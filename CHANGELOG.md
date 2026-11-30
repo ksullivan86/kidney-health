@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Fixed
+
+* Withings and Whoop on the iPhone: a fetch still on its way cannot add data after Disconnect, including after **Also delete**,
+  or after connecting again. Automatic sync also skips a connection removed while it was checking the server.
+
 ## 0.26.0 — 2026-11-26
 
 The iPhone app does what the web app does, with or without a server.
