@@ -5205,7 +5205,10 @@ shows in device mode. Each company is used one of two ways, the server's first (
   raw answers; the page reads them with `js/engine/device_map.js` (twin of `readings_from_groups`, `build_days`, `build_workouts`;
   `tests/data/device_map_vectors.json`) and adds rows with the twins of `store.add_readings` and `store.add_activity`. The way back
   is the static page `handbook/oauth/` on the handbook's Pages site (`DeviceLinks.relayURL`), because Withings takes only an
-  https callback it can match.
+  https callback it can match. A phone fetch keeps the connection it started with and checks it again before importing.
+  Disconnecting or completing a newer sign-in discards an older reply without importing rows or changing its ledger,
+  cursor or status. Automatic sync also rechecks each connection after server discovery, so a connection removed while
+  discovery was pending is skipped.
 
 ## Activity and recovery: Whoop and the active-day calorie extra (schema step 30; design note 28)
 
