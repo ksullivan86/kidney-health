@@ -317,6 +317,7 @@
     // One sync of the phone's own connection: fetch since the cursor, read the answer with the server's rules, add what is new.
     async run(api, user, id) {
       const c = phone.state(api)[id];
+      if (!isDict(c) || !c.connected_at || c.status === 'needs_reconnect') return { result: null, error: null };
       const now = Date.now();
       const nowS = Math.floor(now / 1000);
       const cursor = c.cursor != null && /^\d+$/.test(String(c.cursor)) ? Number(c.cursor) : null;
@@ -324,6 +325,9 @@
         : (cursor != null ? cursor : nowS - FIRST_DAYS.withings * 86400);
       c.last_sync_at = new Date(now).toISOString();
       const res = await ask({ kind: 'deviceFetch', provider: id, since: Math.max(0, since) });
+      // Disconnect or a new sign-in replaces this connection. A reply for its old
+      // connection must not import rows, advance a cursor or change the new status.
+      if (phone.state(api)[id] !== c || !c.connected_at) return { result: null, error: null };
       let doc = null;
       if (res.ok && typeof res.json === 'string') { try { doc = JSON.parse(res.json); } catch (e) { doc = null; } }
       if (!res.ok || !isDict(doc)) {
@@ -392,7 +396,9 @@
       for (const id of ids) {
         const theirs = server && Array.isArray(server.providers) ? server.providers.find((x) => x && x.id === id) : null;
         if (theirs && isDict(theirs.connection) && theirs.connection.status === 'active') continue;
-        const last = st[id].last_sync_at ? Date.parse(st[id].last_sync_at) : NaN;
+        const c = phone.state(api)[id];
+        if (!isDict(c) || !c.connected_at || c.status === 'needs_reconnect') continue;
+        const last = c.last_sync_at ? Date.parse(c.last_sync_at) : NaN;
         if (Number.isFinite(last) && Date.now() - last < SYNC_NOW_MIN_MS) continue;
         const out = await phone.run(api, user, id);
         synced.push({ provider: id, result: out.result, error: out.error });
