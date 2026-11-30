@@ -6104,7 +6104,9 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     agreed on; `l` the phone's own version of that state when its twin's rounding differs (so a done edit never loops); `r` the
     phone's version (or `delete`) the server refused, with `w` why. A row's change waits when the phone no longer has it (delete)
     or its version (`KH.rowVersions` over the API view) differs from `l || b` (edit). Lab results are only added and deleted.
-  * **The account check** (`gate`, §8.8): before anything is sent, `about.account` and the host are compared with the saved ones.
+  * **The account check** (`gate`, §8.8): before anything is sent, the gate requests an uncached `about` check and compares
+    `about.account` and the host with the saved ones. Once a two-way account is established, a missing identity, an offline
+    server or an add-only token pauses sending; it cannot silently fall back to one-way sending for an unknown account.
     The first pairing, or a phone with no rows, takes the account. A different account, or a different host after one, sets `ask`
     and stops everything until the person answers: **Send this iPhone's data to <host>** (step 4's marks cleared, so all is sent as
     new; the receipts and `client_id`s keep it from adding twice; cursor 0), **Replace this iPhone's data with <host>'s** (saved
