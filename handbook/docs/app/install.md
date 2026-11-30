@@ -175,7 +175,8 @@ phone and needs no server ([design note 38][NOTE38]):
   If you change something on the phone that was deleted elsewhere, the app says your change was dropped.
 - **A different server or account.** If you pair the app with another server, or with another person's token, the app asks
   before anything moves: **Send this iPhone's data** there, **Replace this iPhone's data** with the server's (a copy is saved in
-  the Files app first), or **Cancel**.
+  the Files app first), or **Cancel**. The app checks the account again before syncing. Once it has synced both ways,
+  sending waits if the server cannot confirm the account, or if the replacement token can only add.
 - **Food look-ups** go through your server while it can be reached, with the key your server uses for you. A food it finds is
   saved on the phone at once, so it works offline. When your server cannot be reached, the phone uses its own keys from Keys and
   services, if you added them, and otherwise the food list it already has. No key ever moves between the phone and the server.

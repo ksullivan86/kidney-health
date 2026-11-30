@@ -412,9 +412,18 @@
     const api = M.instance;
     const A = M.serverApi;
     if (!api || api._sample === true || !A) return true;
-    const k = await A.check({ force });
-    if (!k || k.state !== 'both' || !k.about || !k.about.account) return true; // no two-way sync: step 4 goes on as before
+    // Phone settings can replace the token while about is still cached. Verify the
+    // current account before a run may send this phone's rows.
+    const k = await A.check({ force: true });
     const st = stateOf(api);
+    if (!k || k.state !== 'both' || !k.about || !k.about.account) {
+      if (!st.account) return true; // a phone that has never synced both ways may still use an add-only token
+      const outcome = k && k.state === 'offline' ? 'offline' : k && k.state === 'add_only' ? 'token' : 'error';
+      setOutcome(st, outcome);
+      await save(api);
+      emit();
+      return false; // an established account must be confirmed before sending again
+    }
     const account = k.about.account;
     const host = k.server || null;
     if (st.account === account) {

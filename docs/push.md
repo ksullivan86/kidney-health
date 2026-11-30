@@ -401,7 +401,10 @@ and only these three paths besides the gateway's.
   it is open, and on **Sync now**. Never while the app is closed.
 * **The account.** The phone keeps `account` from `GET /push/v1/about` with its cursor. A new token for the same account goes on
   from the same cursor. Another account, or another server, stops everything until the person chooses: send this iPhone's data
-  there, replace this iPhone's data with the server's, or cancel. Two people's data are never mixed without that question.
+  there, replace this iPhone's data with the server's, or cancel. The account check requests an uncached identity before a run,
+  so a completed capability cache cannot hide a new pairing. Once a two-way account is established, sending pauses if its
+  identity cannot be confirmed, including offline or with an add-only token. A phone that has never synced both ways can
+  still use an add-only token.
 * **The first sync** of a phone that already has data calls `POST /push/v1/match`, then reads everything from `0`. A row that only
   one side changed since the phone sent it takes that side. A row changed on both, or one the phone cannot tell, goes to a review
   in Settings, **Your iPhone and your server differ**, with **Keep your server's** and **Keep this iPhone's**. A row deleted on the
