@@ -4933,8 +4933,8 @@ Code `app/app_gateway.py`, `GatewayCaller` in `app/auth/deps.py`, `app:sync` in 
 * **`GET /push/v1/about`** (in `BEARER_PATHS`; `405` for other methods): `{account, api_version, app_version, sync: {gateway, changes},
   gateway: [{method, path}], ai: {enabled, available, routes}, services: {usda_search, barcode, barcode_off, barcode_usda, recipe_import,
   instacart, list_sync}, capabilities, features: {usda_search, barcode, ai, changes}, care_team: {enabled, notes, team: [{name, role, areas}],
-  on: [{name, role}]}}` (`care_team` from `sharing.care_team_summary`, read-only, for the phone's Settings → Care team: no id, user name,
-  link or invite; a share past its end date is left out). `account` is the first 32 hex characters of the HMAC-SHA256 of the person's id under the
+  on: [{name, role}]}}` (`care_team` from `sharing.care_team_summary`, read-only, for the phone's Settings → Care team: `name` is the display
+  name, or the user name when there is none; no id, email, link or invite; a share past its end date is left out). `account` is the first 32 hex characters of the HMAC-SHA256 of the person's id under the
   `SECRET_KEY` subkey `kidney-health/v1/app-account` (`brand.HKDF_APP_ACCOUNT_INFO`): stable per person and server, naming neither. `ai.routes`
   is `routes` of `GET /api/ai/status` (empty while the AI is off for the person); `capabilities` is `GET /api/meta`'s.
 

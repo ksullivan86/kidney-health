@@ -335,7 +335,8 @@ What this server offers this person, so the phone can choose without trying each
 * `features` repeats the four answers the phone needs first: `services.usda_search`, `services.barcode`, `ai.available` and
   `sync.changes`.
 * `care_team` is for Settings → Care team on the phone, which only shows it: whether the Care team and its notes are on, who is on
-  the person's Care team (name, role, what they see) and whose Care team the person is on. No ids, user names, links or invites.
+  the person's Care team (name, role, what they see) and whose Care team the person is on. The name is the display name, or the
+  user name when someone has no display name. No ids, emails, links or invites.
 * `200` means the token works both ways. A token that only adds gets `401`, and a server older than this gets `404`.
 * An AI route answers `404` while the AI is off for the person, as on the web. The phone then uses its own AI.
 

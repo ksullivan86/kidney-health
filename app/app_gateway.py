@@ -400,7 +400,7 @@ class AboutFeatures(BaseModel):
 
 
 class AboutCareMember(BaseModel):
-    name: str
+    name: str = Field(description="Their display name, or their user name when they have none. Never an id or email.")
     role: str = Field(description="`viewer`, `care_helper`, `caregiver`, `clinician` or `custom`, as `GET /api/me/shares`.")
     areas: list[str] = Field(default_factory=list, description="What the person shares with them (only in `team`).")
 
@@ -408,7 +408,7 @@ class AboutCareMember(BaseModel):
 class AboutCareTeam(BaseModel):
     enabled: bool = Field(description="The Care team is turned on for this server (`sharing.enabled`).")
     notes: bool = Field(description="Notes from the Care team are on (`care_notes.enabled`).")
-    team: list[AboutCareMember] = Field(description="Who is on the person's Care team: name, role, areas. No id or user name.")
+    team: list[AboutCareMember] = Field(description="Who is on the person's Care team: name, role, areas. No id or email.")
     on: list[AboutCareMember] = Field(description="Whose Care team the person is on: name and role.")
 
 
