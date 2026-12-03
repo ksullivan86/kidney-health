@@ -10,3 +10,13 @@ Owner, 2026-12-03: "any audits you want to do?" → "start". Three, in parallel:
    recipe fetch address check, old-runs dry run by default.
 
 Then: fix confirmed findings of 1 and 2, full tests, release 0.26.1, TestFlight build 12 (no certificate box needed now).
+
+## Results (2026-12-03)
+* Text review: no safety problems; ~20 text fixes done in 8f19cc3 (role text-fixes).
+* Leftovers: done in 3c21cc8, 34ef5f3, 4fb442e, 9edecf8 (role audit-leftovers).
+* Screen walk (390 px, A no server / B both ways; shots in scratchpad walk/shots): 10 confirmed problems. High: Delete my
+  account strands the iPhone app on a demo sign-in; paired both ways the page saves + posts a safety copy every ~5 s idle.
+  Medium: web sign-in/admin parts in Settings → Account; This device says "no server"/"Not paired" while paired; server/admin
+  wording with no server; Labs photo text says "your own network". Low: stray "null" (web too), "Connected Connected.",
+  focus lost after Start / Back to Profile / quick action, duplicate lines, "2 eggs" matched to egg noodles.
+* Fixing: role sync-loop (the save loop; also checks Ask in B) and role screen-fixes (the rest).
