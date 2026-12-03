@@ -5867,7 +5867,8 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   **Apple Health and server**, which posts `settings` to the app's `phone` message handler. Fixed text of `index.html` that speaks of
   "this server" carries its iPhone wording in `data-device-text`, which `js/main.js` puts in place at the start; the texts drawn in
   JavaScript (About, Food data, the scan sheet's Open Food Facts question) check `KH.flags.DEVICE`. Food data has no in-page USDA key
-  widget (the key is in Keys and services).
+  widget (the key is in Keys and services). `js/main.js` redraws the Ask tab (`KH.views.ask.refreshTab`, the microphone too) when
+  `serverChanges.active()` or the first both-ways sync changes, so an open Ask screen turns on without leaving it.
 * **The safety copy**: after each save that changed the person's data, `persist.js` builds the export's document
   (`_exportDocument`, what `GET /api/me/export.json` answers) and posts it to the app's `safetyCopy` handler. It does not go through
   the route, so it writes no `export.created` row: the activity list shows the exports the person made, as the server's own

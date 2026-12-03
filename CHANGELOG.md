@@ -30,6 +30,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * After the iPhone app's setup, the Add food shortcut and Labs → Back to Profile, the focus goes to a tab or the search box,
   not to the page.
 * What fits, Plan the rest of my day and the barcode lookup no longer read the same sentence twice to a screen reader.
+* In the iPhone app paired both ways, an open Ask screen turns on once the first sync is done. You no longer have to leave it and
+  come back.
 * The iPhone app no longer saves and checks your server every few seconds while nothing changes.
 
 ## 0.26.0 — 2026-11-26

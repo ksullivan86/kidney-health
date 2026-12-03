@@ -18,6 +18,10 @@ Task: ten device-mode (iPhone app) screen fixes from the browser walk.
 9. Focus: welcome Start → Today tab; Labs Back → Profile tab (focusTab); quickAction add → #food-search.
 10. sr-only status lines no longer repeat the visible sentence (What fits, Plan the rest of my day, scan problems say the title).
 
+11. (coordinator) An open Ask screen now turns on after the first both-ways sync: main.js subscribes to serverChanges and calls
+    `KH.views.ask.refreshTab()` when `active()` or `_serverChanges.first` changes. Check: ask_walk in tools/e2e/device_mode.py
+    (fails without the fix, 196 passed with it); pin in tests/test_device_screen_fixes.py.
+
 ## "2 eggs" finding (not changed)
 The on-device AI gives `search: 'egg'`. Food search (server `app/foods.py search_rank` and its twin in `js/mock/foods.js`)
 ranks every name starting with "egg" as 0 and breaks ties by name, so "Egg noodles", "Egg roll", "Egg substitute" sort before

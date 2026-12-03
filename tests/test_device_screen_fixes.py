@@ -104,3 +104,11 @@ def test_each_sentence_is_said_once() -> None:
     assert "say(detail);\n    panel(" not in problem
     assert "say('The food databases did not answer.');" in problem
     assert "say('No connection.');" in problem
+
+
+def test_an_open_ask_screen_follows_the_first_both_ways_sync() -> None:
+    # main.js redraws Ask (and its microphone) when the both-ways state changes; tools/e2e/device_mode.py ask_walk checks it.
+    start = MAIN.index("// Ask (and its microphone) turns on once the first both-ways sync is done")
+    part = MAIN[start:start + 900]
+    assert "C.active()" in part and "_serverChanges.first" in part
+    assert "KH.views.ask.refreshTab()" in part

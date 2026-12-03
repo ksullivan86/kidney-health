@@ -30,7 +30,8 @@ stands in for the iPhone app's message handlers. At 375x812 light and 1280x800 d
   and "Use mine"; "Use mine" sends the edit again on the server's version; Settings says it syncs both ways.
 * without a server both ways, the Ask tab is there and says why Ask cannot run, never the web demo's text; Add says a photo of a
   meal needs the server's AI.
-* Ask on the phone (design note 39; 375x812 light), with a stand-in for the change feed and the server's chat: the Ask tab offers the
+* Ask on the phone (design note 39; 375x812 light), with a stand-in for the change feed and the server's chat: an open Ask screen
+  turns on by itself once the first both-ways sync is done; the Ask tab offers the
   conversation and says it always asks before saving; the question goes to the server with trust "ask"; the server's card names
   the phone's own food; Save as eaten adds the entry on the phone with the card's ID; Add offers Plate photo (AI).
 * the Care team on the phone (owner, 2026-11-26; 375x812 light), with a stand-in for the server's gateway: Today shows the new note,
@@ -361,11 +362,25 @@ def ask_walk(browser, base: str) -> None:
     page.wait_for_timeout(800)
     page.evaluate("KH.request('PUT', '/api/device/setup', { done: true }).then(() => KH.mock.local.flush())")  # past the first-start setup
     page.evaluate("KH.request('PATCH', '/api/me/ai', { opt_in: true })")
+    # The Ask screen is open while the first both-ways sync runs: it turns on by itself, with no reload or leaving the screen.
+    page.evaluate("KH.router.show('ask')")
+    page.wait_for_selector("#view-ask:not([hidden])", timeout=30000)
+    for _ in range(50):  # the screen asks for the AI status when it is shown
+        if page.locator("#ask-demo").is_visible():
+            break
+        page.wait_for_timeout(100)
+    before = page.evaluate("({ synced: !!(KH.mock.instance._serverChanges || {}).first, notice: !document.querySelector('#ask-demo').hidden })")
     page.evaluate("KH.mock.serverApi.forget(); KH.mock.serverSync.sendNow()")
     for _ in range(50):
         if page.evaluate("KH.mock.serverChanges.active()"):
             break
         page.wait_for_timeout(100)
+    for _ in range(50):
+        if page.locator("#ask-composer").is_visible():
+            break
+        page.wait_for_timeout(100)
+    check(f"[{tag}] an open Ask screen turns on once the first sync is done", not before["synced"] and before["notice"]
+          and page.locator("#ask-composer").is_visible() and page.locator("#ask-demo").is_hidden(), json.dumps(before))
     page.evaluate("KH.mock.local.flush()")
     page.goto(f"{base}/index.html#ask")
     page.reload()

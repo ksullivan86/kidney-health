@@ -53,6 +53,16 @@
       if (DEVICE && KH.welcome) KH.welcome.maybeShow().catch((e) => console.warn('Setup:', e));
       // With a server both ways (design note 39 step 6): rows that came from the server show on Today without a reload.
       if (DEVICE && KH.mock && KH.mock.serverChanges) {
+        // Ask (and its microphone) turns on once the first both-ways sync is done, also while the Ask screen is open.
+        const C = KH.mock.serverChanges;
+        const syncState = () => `${C.active()}|${!!(KH.mock.instance && KH.mock.instance._serverChanges && KH.mock.instance._serverChanges.first)}`;
+        let askFor = syncState();
+        C.subscribe(() => {
+          const now = syncState();
+          if (now === askFor) return;
+          askFor = now;
+          if (KH.views.ask && KH.views.ask.refreshTab) KH.views.ask.refreshTab().catch(() => false);
+        });
         KH.mock.serverChanges.subscribe(() => {
           if (!KH.mock.serverChanges.takeChanged()) return;
           state.dayLoadedFor = null; state.plan = null; state.trends = null; state.summary = null;
