@@ -15,6 +15,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
   happens when your server has a device connected, and when to update the app. Reminders say to open the app at least once a
   week. The handbook has the missing steps for upgrading from 0.24 to 0.25.
 
+### Fixed
+
+* The iPhone app no longer saves and checks your server every few seconds while nothing changes.
+
 ## 0.26.0 — 2026-11-26
 
 The iPhone app does what the web app does, with or without a server.

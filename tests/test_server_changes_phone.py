@@ -130,3 +130,11 @@ def test_the_fake_server_checks_pass():
     done = subprocess.run(["node", str(ROOT / "tests" / "js" / "server_changes.mjs")], capture_output=True, text=True, timeout=300, check=False)
     assert done.returncode == 0, done.stdout + done.stderr
     assert "server changes:" in done.stdout and "checks passed" in done.stdout
+
+
+def test_an_idle_phone_paired_both_ways_stays_quiet():
+    """Left alone, the page reads the feed every 15 minutes (note 39 §8.5), not in a loop of saves, safety copies and reads, and
+    the automatic safety copy writes no ``export.created`` row (``tests/js/sync_idle.mjs``, on a fake clock)."""
+    done = subprocess.run(["node", str(ROOT / "tests" / "js" / "sync_idle.mjs")], capture_output=True, text=True, timeout=300, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "sync idle:" in done.stdout and "checks passed" in done.stdout

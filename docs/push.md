@@ -398,8 +398,9 @@ A row the phone sent that matched a row already here is named by that row's ID. 
 Steps 6 and 7 of the note (`app/static/js/mock/server_changes.js`). The page owns the rules; the app only carries the requests,
 and only these three paths besides the gateway's.
 
-* **When.** After the new rows are sent (above): 10 seconds after a save, when the app comes to the front, every 15 minutes while
-  it is open, and on **Sync now**. Never while the app is closed.
+* **When.** After the new rows are sent (above): 10 seconds after a change is saved, when the app comes to the front, every 15
+  minutes while it is open, and on **Sync now**. Never while the app is closed. A check that finds nothing new saves nothing and
+  makes no safety copy.
 * **The account.** The phone keeps `account` from `GET /push/v1/about` with its cursor. A new token for the same account goes on
   from the same cursor. Another account, or another server, stops everything until the person chooses: send this iPhone's data
   there, replace this iPhone's data with the server's, or cancel. Two people's data are never mixed without that question.

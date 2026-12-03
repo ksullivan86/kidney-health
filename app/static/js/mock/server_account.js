@@ -60,8 +60,9 @@
   function active(api = M.instance) { try { return !!(api && C() && C().active(api)); } catch (e) { return false; } }
   const accountOf = () => { const k = M.serverApi && M.serverApi.status(); return k && k.about ? k.about.account || null : null; };
   const uidOf = (api) => { try { return api._currentUser().id; } catch (e) { return 1; } };
-  async function save(api) {
-    if (typeof M.onWrite === 'function') M.onWrite(api, 'PUT', '/api/device/server-account');
+  // data: the profile, settings or food preferences here changed (a safety copy follows); else only this module's bookkeeping.
+  async function save(api, data = false) {
+    if (typeof M.onWrite === 'function') M.onWrite(api, 'PUT', data ? '/api/device/server-account/data' : '/api/device/server-account');
     if (!M.local || !M.local.on()) return true;
     const s = await M.local.flush();
     return !(s && (s.error || s.conflict));
@@ -226,6 +227,7 @@
     if (st.account !== account) Object.assign(st, blank(), { account });
     if (!force && st.pulledAt && Date.now() - Date.parse(st.pulledAt) < PULL_EVERY_MS) return status();
     running = true;
+    const before = mineNow(api);
     try {
       st.message = null;
       const profile = await get(st, '/push/v1/api/profile');
@@ -247,11 +249,19 @@
       st.message = 'Your server could not send your profile and settings just now. The app tries again later.';
     } finally {
       running = false;
-      await save(api);
-      if (M.serverChanges) { try { M.serverChanges._touched(); } catch (e) { /* views redraw on their own */ } }
+      const data = mineNow(api) !== before;
+      await save(api, data);
+      if (data && M.serverChanges) { try { M.serverChanges._touched(); } catch (e) { /* views redraw on their own */ } }
       emit();
     }
     return status();
+  }
+  // What a pull can change here, to tell whether it did (the same copy again is no change to save a safety copy of).
+  function mineNow(api) {
+    try {
+      const users = api._settingsState().users;
+      return JSON.stringify([api._profileView(), users[uidOf(api)] || null, [...api._foodPreferences()]]);
+    } catch (e) { return String(Math.random()); }
   }
 
   // The person's answer on the §8.7 card: 'server' keeps the server's; 'mine' sends this phone's.
@@ -271,7 +281,7 @@
     }
     st.card = null;
     st.message = null;
-    await save(api);
+    await save(api, choice === 'mine');
     if (M.serverChanges) { try { M.serverChanges._touched(); } catch (e) { /* views redraw on their own */ } }
     emit();
     return status();

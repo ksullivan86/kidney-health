@@ -5862,8 +5862,11 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   this browser" (the section above).
 * **The screens** show no demo pill, banner or Keep my data button. Settings has no sign-out and no device list, and This device says
   the data is kept on this iPhone, with **Apple Health and server**, which posts `settings` to the app's `phone` message handler.
-* **The safety copy**: after each save `persist.js` gets `GET /api/me/export.json` from the in-page API and posts it to the app's
-  `safetyCopy` handler. Nothing else leaves the page.
+* **The safety copy**: after each save that changed the person's data, `persist.js` builds the export's document
+  (`_exportDocument`, what `GET /api/me/export.json` answers) and posts it to the app's `safetyCopy` handler. It does not go through
+  the route, so it writes no `export.created` row: the activity list shows the exports the person made, as the server's own
+  automatic copies are not listed there either. A save of the sync's own bookkeeping alone (`M.onWrite` with
+  `/api/device/server-sync`, `-changes` or `-account`; status `changedAt` stays) makes no copy. Nothing else leaves the page.
 * **The handbook in the app** (owner, 2026-11-26): the iOS jobs of `ci.yml` and `testflight.yml` build the handbook
   (`handbook/requirements.lock`, `mkdocs build --strict`, about a minute) and run `build_preview.py --device ios/WebApp --handbook
   SITE`. `pack_handbook` copies it into `learn/` (about 12 MB): each inline script of the theme becomes
@@ -5952,8 +5955,9 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     skipped are sent again in halving groups until it is clear which; one skipped alone three times is `stuck`. 400 naming a row
     (`entries.3.date`) marks it `refused` and the rest goes on. 401 stops (automatic runs check again at most hourly); 404/405 says the
     server is too old; 413 halves the request; 429 waits for `Retry-After`; offline keeps the queue; anything else pauses 5 minutes.
-  * **When**: 10 s after a save, when the page becomes visible, at start, and every 15 minutes while it is open with a token both
-    ways; only while paired and after the token check passed (kept a day). `run()` is: the account check of
+  * **When**: 10 s after a save that changed the person's data (`changedAt`, not a save of the sync's own bookkeeping), when the
+    page becomes visible, at start, and every 15 minutes while it is open with a token both ways. A feed read with nothing new, and
+    a run with nothing to send, save nothing; only while paired and after the token check passed (kept a day). `run()` is: the account check of
     `server_changes.js` (`gate`), this queue, then `afterSend` (below). Settings → This device → **Your server** shows the server, the
     rows waiting, when it last sent, refused and stuck rows, the two-way part below, and **Sync now**.
 * **The iPhone's own AI (step 5)**: describe a meal (`POST /api/ai/parse-meal`) and the text of a lab report page
