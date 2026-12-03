@@ -1,4 +1,4 @@
-Status: in progress (2026-12-03): all fixes in; release PR #201 open (0.26.1), waiting on CI; then merge and TestFlight build 12 (no certificate box).
+Status: complete (2026-12-03): 0.26.1 merged (#201, 6995f1a); TestFlight build 12 started.
 
 Status: in progress (2026-12-03)
 
