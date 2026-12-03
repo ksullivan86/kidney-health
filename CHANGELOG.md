@@ -17,6 +17,19 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* The iPhone app no longer offers **Delete my account**. It deleted everything and left a sign-in page with no way back. To
+  start again, use **Settings → This device → Start over with an empty log**.
+* In the iPhone app, Settings → Account shows only your name and your data. The password, email, two-step sign-in, passkeys
+  and sign-in activity parts are gone, since the phone has no sign-in.
+* In the iPhone app, Settings → This device names the server it is paired with as soon as it is paired, not only after the
+  first sync.
+* The iPhone app no longer talks about "this server" or "your admin" where there is none: About, Food data, Profile, the scan
+  sheet and reading a lab report now say what happens on the iPhone.
+* Settings → Meal guidance no longer shows a stray "null" under Plan several days.
+* Connected devices says "Connected" once.
+* After the iPhone app's setup, the Add food shortcut and Labs → Back to Profile, the focus goes to a tab or the search box,
+  not to the page.
+* What fits, Plan the rest of my day and the barcode lookup no longer read the same sentence twice to a screen reader.
 * The iPhone app no longer saves and checks your server every few seconds while nothing changes.
 
 ## 0.26.0 — 2026-11-26

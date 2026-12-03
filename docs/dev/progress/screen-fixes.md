@@ -1,6 +1,7 @@
+Status: complete
+
 # screen-fixes progress
 
-Status: in progress (all ten items done and checked; committing)
 
 Task: ten device-mode (iPhone app) screen fixes from the browser walk.
 
@@ -30,3 +31,5 @@ server + JS + parity vectors; not small, so left for a decision.
   test_guidance_ui, test_plan_days_ui, test_scan_late_reply, test_two_step_ui, test_passkeys_ui, test_oidc_ui, etc. pass.
   test_demo_local_ui fails on persist.js (sync-loop's work in progress, not mine).
 - `python tools/e2e/device_mode.py --out <scratch>`: 195 passed.
+
+Commits: 1d8360b (items 7-10 part), 2437c98 (1, 3-6, 9, tests, handbook). ARCHITECTURE.md and CHANGELOG.md hunks go in with or after the sync-loop commit (both agents edit those files).

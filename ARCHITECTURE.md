@@ -5860,8 +5860,14 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   `_authState()` has one person, `me`, who is not an admin; and `KH.mock.local.boot()` stores the empty account at the first start with
   no question and asks the browser to keep it. Everything else, including saving after each write and reading back, is "Keep my data in
   this browser" (the section above).
-* **The screens** show no demo pill, banner or Keep my data button. Settings has no sign-out and no device list, and This device says
-  the data is kept on this iPhone, with **Apple Health and server**, which posts `settings` to the app's `phone` message handler.
+* **The screens** show no demo pill, banner or Keep my data button. Settings → Account has only the name and Your data: no username,
+  role, password, email, two-step sign-in, passkeys, device list, sign-in activity, sign-out or **Delete my account** (one line points
+  to This device → Start over with an empty log); the in-page audit rows carry no IP. This device says the data is kept on this iPhone
+  and, from `KH.mock.serverApi.pairedHost()`, which server it is paired with (also **Your server** before the first send), with
+  **Apple Health and server**, which posts `settings` to the app's `phone` message handler. Fixed text of `index.html` that speaks of
+  "this server" carries its iPhone wording in `data-device-text`, which `js/main.js` puts in place at the start; the texts drawn in
+  JavaScript (About, Food data, the scan sheet's Open Food Facts question) check `KH.flags.DEVICE`. Food data has no in-page USDA key
+  widget (the key is in Keys and services).
 * **The safety copy**: after each save that changed the person's data, `persist.js` builds the export's document
   (`_exportDocument`, what `GET /api/me/export.json` answers) and posts it to the app's `safetyCopy` handler. It does not go through
   the route, so it writes no `export.created` row: the activity list shows the exports the person made, as the server's own
