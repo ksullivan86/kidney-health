@@ -577,10 +577,13 @@
     return out;
   }
 
-  // When: after a save (debounced), when the app comes to the front, and at the start. Only once the log is read back.
+  // When: after a save that changed the person's data (debounced), when the app comes to the front, and at the start. Only once
+  // the log is read back. A save of the sync's own bookkeeping (a cursor, the time it last ran) is no reason to run again: that
+  // would sync, save and sync again every few seconds (js/mock/persist.js `changedAt`). Otherwise every 15 minutes
+  // (js/mock/server_changes.js EVERY_MS, design note 39 §8.5).
   if (M.local && typeof M.local.subscribe === 'function') {
-    let lastSaved = null;
-    M.local.subscribe((s) => { if (s && s.on && s.savedAt && s.savedAt !== lastSaved) { lastSaved = s.savedAt; soon(); } });
+    let lastChanged = null;
+    M.local.subscribe((s) => { if (s && s.on && s.changedAt && s.changedAt !== lastChanged) { lastChanged = s.changedAt; soon(); } });
   }
   try {
     if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {

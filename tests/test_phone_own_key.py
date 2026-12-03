@@ -173,3 +173,17 @@ def test_the_page_never_sends_a_lab_report_to_the_own_key() -> None:
     assert "'/api/ai/read-lab-report'" not in PAGE[PAGE.index("const OWN_PHOTO"):PAGE.index("for (const [path, featureRoute]")]
     lab = PAGE[PAGE.index("route('POST', '/api/ai/read-lab-report-text'"):]
     assert "viaOwnKey" not in lab[: lab.index("route('*'")]
+
+
+def test_the_page_and_the_phone_agree_on_the_own_key_text_limit() -> None:
+    """OwnAI.swift refuses text over maxText. The page cuts the own key's data block to the same number, and says so plainly
+    when a text is still too long, so the phone never has to refuse it."""
+    swift = re.search(r"static let maxText = ([\d_]+)\n", CODE)
+    page = re.search(r"const DATA_CHARS = \{ own: (\d+), iphone: \d+ \};", PAGE)
+    assert swift and page
+    assert int(swift.group(1).replace("_", "")) == int(page.group(1)) == 60000
+    assert "const OWN_MAX_TEXT = DATA_CHARS.own;" in PAGE
+    assert "It can take at most 60,000 characters." in PAGE
+    own = PAGE[PAGE.index("async function viaOwnKey("):PAGE.index("async function aiStatus(")]
+    assert "payload.text.length > OWN_MAX_TEXT) fail(413, OWN_TOO_LONG" in own
+    assert "if (skipped === 'too_long') fail(413, OWN_TOO_LONG, { reason: 'too_long' });" in PAGE

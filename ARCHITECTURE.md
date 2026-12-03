@@ -1118,7 +1118,9 @@ checks a maintainer runs before tagging are in `docs/maintainers.md`, and everyt
 
 **Unreleased (2026-11-12):** reminders by phone notification (note 35, schema step 35), off until `REMINDERS_ENABLED`.
 
-**Status (2026-11-26): v0.26.0 is prepared.** The iPhone app does what the web app does, with or without a server: Ask
+**Status (2026-12-03): v0.26.1 is prepared.** Fixes from checking the iPhone app screen by screen: no Delete my account or
+sign-in parts on the phone, plain words where there is no server, an open Ask screen that turns on after the first sync, and no
+saving or checking the server every few seconds. No schema step and no new server setting. **v0.26.0**: The iPhone app does what the web app does, with or without a server: Ask
 by voice, the handbook inside the app, reminders, Care team notes, AI order, swaps and day plans, recipe import from a web
 page, Withings and Whoop, and the same export `.zip` as a server. No schema step and no new server setting. **v0.25.0**: The iPhone app runs with no server (note 38: storage, food services, Apple
 Health into the phone's log, the iPhone's own AI, native scanners, Home Screen shortcuts) and with your own server both ways
@@ -4933,8 +4935,8 @@ Code `app/app_gateway.py`, `GatewayCaller` in `app/auth/deps.py`, `app:sync` in 
 * **`GET /push/v1/about`** (in `BEARER_PATHS`; `405` for other methods): `{account, api_version, app_version, sync: {gateway, changes},
   gateway: [{method, path}], ai: {enabled, available, routes}, services: {usda_search, barcode, barcode_off, barcode_usda, recipe_import,
   instacart, list_sync}, capabilities, features: {usda_search, barcode, ai, changes}, care_team: {enabled, notes, team: [{name, role, areas}],
-  on: [{name, role}]}}` (`care_team` from `sharing.care_team_summary`, read-only, for the phone's Settings → Care team: no id, user name,
-  link or invite; a share past its end date is left out). `account` is the first 32 hex characters of the HMAC-SHA256 of the person's id under the
+  on: [{name, role}]}}` (`care_team` from `sharing.care_team_summary`, read-only, for the phone's Settings → Care team: `name` is the display
+  name, or the user name when there is none; no id, email, link or invite; a share past its end date is left out). `account` is the first 32 hex characters of the HMAC-SHA256 of the person's id under the
   `SECRET_KEY` subkey `kidney-health/v1/app-account` (`brand.HKDF_APP_ACCOUNT_INFO`): stable per person and server, naming neither. `ai.routes`
   is `routes` of `GET /api/ai/status` (empty while the AI is off for the person); `capabilities` is `GET /api/meta`'s.
 
@@ -5860,10 +5862,20 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   `_authState()` has one person, `me`, who is not an admin; and `KH.mock.local.boot()` stores the empty account at the first start with
   no question and asks the browser to keep it. Everything else, including saving after each write and reading back, is "Keep my data in
   this browser" (the section above).
-* **The screens** show no demo pill, banner or Keep my data button. Settings has no sign-out and no device list, and This device says
-  the data is kept on this iPhone, with **Apple Health and server**, which posts `settings` to the app's `phone` message handler.
-* **The safety copy**: after each save `persist.js` gets `GET /api/me/export.json` from the in-page API and posts it to the app's
-  `safetyCopy` handler. Nothing else leaves the page.
+* **The screens** show no demo pill, banner or Keep my data button. Settings → Account has only the name and Your data: no username,
+  role, password, email, two-step sign-in, passkeys, device list, sign-in activity, sign-out or **Delete my account** (one line points
+  to This device → Start over with an empty log); the in-page audit rows carry no IP. This device says the data is kept on this iPhone
+  and, from `KH.mock.serverApi.pairedHost()`, which server it is paired with (also **Your server** before the first send), with
+  **Apple Health and server**, which posts `settings` to the app's `phone` message handler. Fixed text of `index.html` that speaks of
+  "this server" carries its iPhone wording in `data-device-text`, which `js/main.js` puts in place at the start; the texts drawn in
+  JavaScript (About, Food data, the scan sheet's Open Food Facts question) check `KH.flags.DEVICE`. Food data has no in-page USDA key
+  widget (the key is in Keys and services). `js/main.js` redraws the Ask tab (`KH.views.ask.refreshTab`, the microphone too) when
+  `serverChanges.active()` or the first both-ways sync changes, so an open Ask screen turns on without leaving it.
+* **The safety copy**: after each save that changed the person's data, `persist.js` builds the export's document
+  (`_exportDocument`, what `GET /api/me/export.json` answers) and posts it to the app's `safetyCopy` handler. It does not go through
+  the route, so it writes no `export.created` row: the activity list shows the exports the person made, as the server's own
+  automatic copies are not listed there either. A save of the sync's own bookkeeping alone (`M.onWrite` with
+  `/api/device/server-sync`, `-changes` or `-account`; status `changedAt` stays) makes no copy. Nothing else leaves the page.
 * **The handbook in the app** (owner, 2026-11-26): the iOS jobs of `ci.yml` and `testflight.yml` build the handbook
   (`handbook/requirements.lock`, `mkdocs build --strict`, about a minute) and run `build_preview.py --device ios/WebApp --handbook
   SITE`. `pack_handbook` copies it into `learn/` (about 12 MB): each inline script of the theme becomes
@@ -5924,8 +5936,8 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   (no time zone: the phone's own; nothing while not allowed) → `{ok, scheduled, permission}`; `test` adds one in 5 s; `openSettings`
   opens the app's page in iOS Settings. The app writes the words (title "Food log", `BODIES`, `TEST_BODY`); the page sends no text.
   A tap opens `PAGES[kind]` (the test: Settings) through `KH.openScreen(name)` (`js/main.js`: `add`, `plan`, `today`, `settings`,
-  device mode only, after the start). The screen says the reminders are for this iPhone only; they are not synced to a paired
-  server. The device build packs `js/views/reminders.js` (`data-device="keep"`); the web demo still leaves it out.
+  device mode only, after the start). The screen says the reminders stay on this iPhone and to open the app at least once a week (it plans 7 days
+  ahead); they are not synced to a paired server. The device build packs `js/views/reminders.js` (`data-device="keep"`); the web demo still leaves it out.
 * **Sending to your server (step 4, the phone side)**: the page owns the queue and the rules; the app only carries the request.
   `js/mock/server_sync.js` (device mode only) finds the rows the server has not taken, builds the `POST /push/v1/sync` body
   ("`POST /push/v1/sync`" above) and asks the `bridge` with `serverInfo` (paired? the host), `serverSyncCheck` (`GET /push/v1/sync`)
@@ -5952,8 +5964,9 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     skipped are sent again in halving groups until it is clear which; one skipped alone three times is `stuck`. 400 naming a row
     (`entries.3.date`) marks it `refused` and the rest goes on. 401 stops (automatic runs check again at most hourly); 404/405 says the
     server is too old; 413 halves the request; 429 waits for `Retry-After`; offline keeps the queue; anything else pauses 5 minutes.
-  * **When**: 10 s after a save, when the page becomes visible, at start, and every 15 minutes while it is open with a token both
-    ways; only while paired and after the token check passed (kept a day). `run()` is: the account check of
+  * **When**: 10 s after a save that changed the person's data (`changedAt`, not a save of the sync's own bookkeeping), when the
+    page becomes visible, at start, and every 15 minutes while it is open with a token both ways. A feed read with nothing new, and
+    a run with nothing to send, save nothing; only while paired and after the token check passed (kept a day). `run()` is: the account check of
     `server_changes.js` (`gate`), this queue, then `afterSend` (below). Settings → This device → **Your server** shows the server, the
     rows waiting, when it last sent, refused and stuck rows, the two-way part below, and **Sync now**.
 * **The iPhone's own AI (step 5)**: describe a meal (`POST /api/ai/parse-meal`) and the text of a lab report page

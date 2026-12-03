@@ -62,7 +62,7 @@ final class Dictation: NSObject {
             return ["error": "unavailable", "message": "This iPhone cannot turn speech into words on the phone itself. Type your question instead."]
         }
         guard await Self.allowed() else {
-            return ["error": "not_allowed", "message": "To speak your question, allow the microphone and speech for this app in the iPhone's Settings."]
+            return ["error": "not_allowed", "message": "To speak your question, open Settings on your iPhone, tap Kidney Health, and turn on Microphone and Speech Recognition."]
         }
         guard continuation == nil, let top = BarcodeScanner.topController() else { return ["error": "busy", "message": "The app is already listening."] }
         return await withCheckedContinuation { (next: CheckedContinuation<[String: Any], Never>) in

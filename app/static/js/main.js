@@ -53,6 +53,16 @@
       if (DEVICE && KH.welcome) KH.welcome.maybeShow().catch((e) => console.warn('Setup:', e));
       // With a server both ways (design note 39 step 6): rows that came from the server show on Today without a reload.
       if (DEVICE && KH.mock && KH.mock.serverChanges) {
+        // Ask (and its microphone) turns on once the first both-ways sync is done, also while the Ask screen is open.
+        const C = KH.mock.serverChanges;
+        const syncState = () => `${C.active()}|${!!(KH.mock.instance && KH.mock.instance._serverChanges && KH.mock.instance._serverChanges.first)}`;
+        let askFor = syncState();
+        C.subscribe(() => {
+          const now = syncState();
+          if (now === askFor) return;
+          askFor = now;
+          if (KH.views.ask && KH.views.ask.refreshTab) KH.views.ask.refreshTab().catch(() => false);
+        });
         KH.mock.serverChanges.subscribe(() => {
           if (!KH.mock.serverChanges.takeChanged()) return;
           state.dayLoadedFor = null; state.plan = null; state.trends = null; state.summary = null;
@@ -72,7 +82,7 @@
     let startedNow;
     const started = new Promise((resolve) => { startedNow = resolve; });
     const QUICK_ACTIONS = {
-      add: () => router.show('add'),
+      add: () => { router.show('add'); const q = $('#food-search'); if (q) q.focus({ preventScroll: true }); }, // the first field, not the page
       scan: () => { router.show('add'); return KH.scan.open(); },
       quick: () => { router.show('add'); KH.views.add.openQuick(); },
     };
@@ -98,6 +108,8 @@
       if (MOCK) document.title = KH.brand.screenName;
       if (DEVICE) { // the iPhone app is called Kidney Health (owner, 2026-11-20): its header says so too
         document.documentElement.classList.add('device-mode'); // base.css leaves out the parts that need a server
+        // Fixed screen text that speaks of "this server" has its iPhone wording in data-device-text (index.html).
+        for (const el of document.querySelectorAll('[data-device-text]')) el.textContent = el.dataset.deviceText;
         document.title = KH.brand.name;
         const brandName = $('.brand-name');
         if (brandName) brandName.textContent = KH.brand.name;

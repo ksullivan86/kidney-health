@@ -36,7 +36,7 @@
   const IOS_HOME = 'On iPhone and iPad, notifications work only in the app on your Home Screen. In Safari, tap Share, then Add to Home Screen. Open the app from there and come back here.';
   const NO_PUSH = 'This browser cannot show notifications from this app.';
   const BLOCKED = 'Notifications are blocked for this site. Allow them in your browser or phone settings, then come back here.';
-  const PHONE_ONLY = 'Reminders set here are for this iPhone only. They are not sent to a server.';
+  const PHONE_ONLY = 'Reminders set here stay on this iPhone. Open the app at least once a week to keep them coming.';
   const PHONE_DENIED = 'Notifications are off for this app. To allow them, open Settings on your iPhone, tap Notifications, then Kidney Health, and turn on Allow Notifications.';
   const PHONE_ASK = 'Your iPhone asks you to allow notifications.';
   const isDevice = () => !!(KH.flags && KH.flags.DEVICE === true);
@@ -200,7 +200,7 @@
     const box = h('div', { id: 'set-reminders-device', role: 'region', 'aria-labelledby': 'set-reminders-device-h' });
     const msg = h('p', { class: 'status-msg', id: 'set-reminders-device-msg', role: 'status', 'aria-live': 'polite' });
     if (!phone || !status || status.error) {
-      box.append(h('p', { class: 'hint', id: 'set-reminders-unsupported' }, (status && status.message) || 'Notifications need the iPhone app.'));
+      box.append(h('p', { class: 'hint', id: 'set-reminders-unsupported' }, (status && status.message) || 'Update the app to use reminders.'));
       return box;
     }
     if (status.permission === 'allowed') {

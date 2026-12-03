@@ -709,9 +709,10 @@ def list_shared_with_me(request: Request, user: CurrentUser, conn: sqlite3.Conne
 
 def care_team_summary(conn: sqlite3.Connection, request: Request, user: User) -> dict[str, Any]:
     """What the iPhone app shows read-only in Settings → Care team (``GET /push/v1/about``, ``care_team``): whether the Care team
-    and its notes are on, who is on the person's Care team (name, role, areas) and whose Care team they are on (name, role). No id,
-    user name, link, invite or switch beyond the role: those are changed in the web app. Reads only (a share past its end date is
-    left out here; ``expire`` ends it on the next web request)."""
+    and its notes are on, who is on the person's Care team (name, role, areas) and whose Care team they are on (name, role). The
+    name is the account's display name, or its user name when it has none (``_name``); never an id or email. No link, invite or
+    switch beyond the role: those are changed in the web app. Reads only (a share past its end date is left out here; ``expire``
+    ends it on the next web request)."""
     if not enabled(conn, request):
         return {"enabled": False, "notes": False, "team": [], "on": []}
     now = clock.now_iso()

@@ -40,6 +40,7 @@
     unavailable: null, // why IndexedDB cannot be used here, once something tried
     persisted: null, // navigator.storage.persist(): true granted, false not granted, null unknown
     savedAt: null, // ISO time of the last save (or of the copy loaded)
+    changedAt: null, // ISO time of the last save that held a change to the person's data (not only sync bookkeeping)
     rev: 0,
     saving: false,
     error: null, // the last save failed: a sentence for the person (the copy on disk is the one before)
@@ -49,24 +50,31 @@
   let override; // tests: a stand-in for window.indexedDB (undefined → the page's own)
   let timer = null;
   let dirty = false;
+  let changed = false; // the waiting save holds a change to the person's data, not only the sync's own bookkeeping
 
   const emit = () => { for (const fn of [...listeners]) { try { fn(status()); } catch (e) { /* a view that threw must not stop a save */ } } };
   function status() {
-    return { on: st.on, blocked: st.blocked, unavailable: st.unavailable, persisted: st.persisted, savedAt: st.savedAt, saving: st.saving,
-      error: st.error, conflict: st.conflict, allowed: allowed() };
+    return { on: st.on, blocked: st.blocked, unavailable: st.unavailable, persisted: st.persisted, savedAt: st.savedAt, changedAt: st.changedAt,
+      saving: st.saving, error: st.error, conflict: st.conflict, allowed: allowed() };
   }
   // The demo build only (scripts/build_preview.py --pages / the self-contained preview set window.KDL_PREVIEW). The installed app,
   // and a development server's ?mock=1 page, never use this.
   function allowed() { return !!(KH.flags && KH.flags.PREVIEW === true && M.instance); }
   // Device mode (design note 38): the app inside the iPhone app keeps its data from the first start, with no question, and hands
-  // a copy of the export to the app after each save (the safety copy in the Files app). Nothing else changes.
+  // a copy of the export to the app after each save that changed the person's data (the safety copy in the Files app). A save of
+  // the sync's own bookkeeping alone (a cursor, when it last ran) makes no copy. The copy is the export's document, built here
+  // without the GET /api/me/export.json route: the person's activity lists the exports they made, not this automatic copy, as the
+  // server's own automatic copies are not listed there either. Nothing else changes.
   function device() { return !!(KH.flags && KH.flags.DEVICE === true); }
   function safetyCopy() {
     if (!device()) return;
     let handler = null;
     try { handler = window.webkit.messageHandlers.safetyCopy; } catch (e) { return; } // outside the iPhone app there is no one to tell
     if (!handler) return;
-    KH.request('GET', '/api/me/export.json')
+    const api = M.instance;
+    if (!api || typeof api._exportDocument !== 'function') return;
+    Promise.resolve()
+      .then(() => api._exportDocument())
       .then((doc) => handler.postMessage(`${JSON.stringify(doc, null, 2)}\n`))
       .catch(() => { /* the next save tries again */ });
   }
@@ -204,9 +212,10 @@
   }
 
   // ---- saving ----
-  function scheduleSave() {
+  function scheduleSave(data = true) {
     if (!st.on || st.conflict) return;
     dirty = true;
+    if (data) changed = true;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => { timer = null; flush(); }, SAVE_DELAY_MS);
   }
@@ -217,16 +226,23 @@
     if (st.saving) { dirty = true; return status(); }
     if (!dirty && !st.error) return status();
     dirty = false;
+    const withData = changed;
+    changed = false;
     st.saving = true; emit();
     try {
       const out = await writeRecord(buildRecord(M.instance), st.rev);
       if (out.conflict) {
         st.conflict = true;
         st.error = 'Another tab changed the data stored in this browser. This page has stopped saving so it cannot overwrite it. Export what you need from here, then reload the page.';
-      } else { st.rev = out.rev; st.savedAt = new Date().toISOString(); st.error = null; safetyCopy(); }
+      } else {
+        st.rev = out.rev; st.savedAt = new Date().toISOString(); st.error = null;
+        if (withData) { st.changedAt = st.savedAt; safetyCopy(); }
+      }
+      if (out.conflict) changed = changed || withData;
     } catch (e) {
       st.error = problem(e, 'The data could not be saved in this browser just now. It is still in this page; it will be tried again after the next change.');
       dirty = true;
+      changed = changed || withData;
     } finally { st.saving = false; }
     emit();
     if (dirty && !st.error && !st.conflict) scheduleSave();
@@ -248,12 +264,12 @@
       const c = classify(rec);
       if (c.kind === 'ok') {
         applyState(M.instance, c.record.state);
-        st.on = true; st.rev = Number.isInteger(rec.rev) ? rec.rev : 0; st.savedAt = rec.savedAt || null;
+        st.on = true; st.rev = Number.isInteger(rec.rev) ? rec.rev : 0; st.savedAt = rec.savedAt || null; st.changedAt = st.savedAt;
         st.persisted = await knowPersistent();
       } else if (c.kind !== 'none') st.blocked = { code: c.kind, message: c.message };
       else if (device()) { // the first start on this phone: keep the empty account from now on
         const out = await writeRecord(buildRecord(M.instance), 'none');
-        if (!out.conflict) { st.on = true; st.rev = out.rev; st.savedAt = new Date().toISOString(); }
+        if (!out.conflict) { st.on = true; st.rev = out.rev; st.savedAt = new Date().toISOString(); st.changedAt = st.savedAt; }
         st.persisted = await askPersistent();
       }
     } catch (e) {
@@ -286,7 +302,8 @@
     let out;
     try { out = await writeRecord(buildRecord(source), 'none'); } catch (e) { st.unavailable = problem(e); emit(); throw unavailableError(problem(e)); }
     if (out.conflict) throw unavailableError('A copy is already stored in this browser by another tab of this demo. Reload this page to use it.');
-    st.on = true; st.rev = out.rev; st.savedAt = new Date().toISOString(); st.error = null; st.unavailable = null; dirty = false;
+    st.on = true; st.rev = out.rev; st.savedAt = new Date().toISOString(); st.changedAt = st.savedAt; st.error = null; st.unavailable = null; dirty = false;
+    changed = false;
     emit();
     return { reload: fresh };
   }
@@ -301,7 +318,7 @@
     fresh._deviceSetup = M.instance && M.instance._deviceSetup ? { ...M.instance._deviceSetup } : undefined;
     const out = await writeRecord(buildRecord(fresh), st.rev);
     if (out.conflict) throw unavailableError('The data on this iPhone changed while starting over. Close the app fully and open it again.');
-    st.rev = out.rev; st.savedAt = new Date().toISOString(); dirty = false;
+    st.rev = out.rev; st.savedAt = new Date().toISOString(); st.changedAt = st.savedAt; dirty = false; changed = false;
     safetyCopy();
     return { reload: true };
   }
@@ -309,19 +326,22 @@
   // Delete the stored copy and go back to the in-memory demo (the caller reloads: the sample demo starts again).
   async function disable() {
     if (timer) { clearTimeout(timer); timer = null; }
-    dirty = false;
+    dirty = false; changed = false;
     const wasOn = st.on;
     st.on = false; // no new save starts from here on; one already running is waited for (it could otherwise write after the delete)
     for (let waited = 0; st.saving && waited < 3000; waited += 25) await new Promise((r) => setTimeout(r, 25));
     try { await deleteDb(); } catch (e) { st.on = wasOn; throw unavailableError(problem(e, 'The stored copy could not be deleted just now.')); }
-    st.rev = 0; st.savedAt = null; st.error = null; st.conflict = false; st.persisted = null;
+    st.rev = 0; st.savedAt = null; st.changedAt = null; st.error = null; st.conflict = false; st.persisted = null;
     emit();
     return { reload: true };
   }
 
   // A POST that only asks (the import's dry run changes nothing) is not a reason to save.
   const ASKS_ONLY = /^\/api\/me\/import\?(?:[^#]*&)?dry_run=(?:1|true|yes|on|t|y)(?:&|$)/i;
-  M.onWrite = (api, method, path) => { if (st.on && api === M.instance && !ASKS_ONLY.test(path)) scheduleSave(); };
+  // The sync's own bookkeeping (js/mock/server_sync.js, server_changes.js, server_account.js): saved, but it is no change of the
+  // person's data, so it makes no safety copy and does not start another sync. They save with '<path>/data' when it is one.
+  const BOOKKEEPING = /^\/api\/device\/server-(?:sync|changes|account)$/;
+  M.onWrite = (api, method, path) => { if (st.on && api === M.instance && !ASKS_ONLY.test(path)) scheduleSave(!BOOKKEEPING.test(path)); };
   M.local = {
     DB_NAME, STORE, KEY, FORMAT, SCHEMA, SAVE_DELAY_MS,
     allowed, device, on: () => st.on, status, boot, probe, enable, disable, flush, restart,

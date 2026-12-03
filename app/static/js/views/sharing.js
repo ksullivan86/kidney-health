@@ -710,7 +710,7 @@
     const body = h('div', { id: 'set-sharing', class: 'sharing', role: 'region', 'aria-labelledby': 'set-care-h' });
     const team = got.care_team;
     if (got.state === 'add_only' || got.state === 'old_server') {
-      body.append(h('p', { class: 'hint' }, 'Your Care team shows here with a token "For the iPhone app, both ways". Make one in your server\'s web app, under Settings → Phone shortcuts.'));
+      body.append(h('p', { class: 'hint' }, 'To see your Care team here, pair this iPhone with your server both ways. In your server\'s web app, open Settings → Account → Your data → Phone shortcuts and make a token for "The iPhone app, both ways".'));
       return body;
     }
     if (!team) {

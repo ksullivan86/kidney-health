@@ -91,6 +91,25 @@ def test_the_app_fetches_only_the_checked_link_with_no_cookies_cache_or_redirect
     assert '["ok": true, "html": html]' in code
 
 
+def test_the_used_address_check_waits_for_the_metrics_and_fails_closed():
+    """Apple does not promise URLSessionTaskMetrics before didCompleteWithError. The answer waits for both, at most
+    ``metricsWait`` after the completion; a page or redirect whose metrics never came is refused as ``blocked``."""
+    code = FETCHER_CODE
+    load = code[code.index("final class RecipePageLoad"):]
+    assert "static let metricsWait: TimeInterval = 2" in load
+    metrics = load[load.index("didFinishCollecting metrics"):load.index("didCompleteWithError")]
+    assert "metricsSeen = true" in metrics and "finish(waited: false)" in metrics
+    complete = load[load.index("didCompleteWithError"):load.index("private func finish(")]
+    assert "completed = result" in complete and "continuation" not in complete and "resume(" not in complete
+    assert "asyncAfter(deadline: .now() + Self.metricsWait) { self.finish(waited: true) }" in complete
+    finish = load[load.index("private func finish("):]
+    assert "guard let completed, let continuation = done, metricsSeen || waited else {" in finish
+    assert "done = nil" in finish and finish.count("continuation.resume(returning: result)") == 1
+    assert 'if wrongAddress {\n            result = .failure(.init("blocked"))' in finish
+    assert '} else if !metricsSeen, case .success = completed {\n            result = .failure(.init("blocked"))' in finish
+    assert load.count(".resume(returning:") == 1  # only finish answers
+
+
 def test_the_bridge_offers_the_kind_and_says_so():
     assert 'case "fetchRecipePage":' in SERVICES and "RecipePageFetcher.shared.answer(request)" in SERVICES
     assert '"recipePage": true' in SERVICES

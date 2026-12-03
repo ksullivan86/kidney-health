@@ -375,8 +375,10 @@
   }
 
   // ---- talking to the server (through js/mock/server_api.js and the app's bridge) ----
-  async function save(api) {
-    if (typeof M.onWrite === 'function') M.onWrite(api, 'PUT', '/api/device/server-changes');
+  // data: rows of the log changed (from the server, a match, the person's choice), so the save makes a safety copy and Today
+  // redraws; else only the sync's own bookkeeping changed, which starts no other sync (js/mock/persist.js BOOKKEEPING).
+  async function save(api, data = false) {
+    if (typeof M.onWrite === 'function') M.onWrite(api, 'PUT', data ? '/api/device/server-changes/data' : '/api/device/server-changes');
     if (!M.local || !M.local.on()) return false;
     const s = await M.local.flush();
     return !(s && (s.error || s.conflict));
@@ -462,7 +464,7 @@
     }
     api._serverChanges = Object.assign(blank(), { account, host });
     changedRows += 1;
-    await save(api);
+    await save(api, true);
     emit();
     if (M.serverSync) M.serverSync.soon(500);
     return status();
@@ -662,6 +664,7 @@
       if (stopped(st, res)) return false;
       const answer = res.json;
       const changes = Array.isArray(answer.changes) ? answer.changes : [];
+      const was = [st.cursor, st.mcursor, st.meals];
       ctx.foods = Array.isArray(answer.foods) ? answer.foods : [];
       for (const c of changes) if (isDict(c)) applyChange(ctx, c, { first: mode === 'first' || mode === 'meals', seen, only: mode === 'meals' ? 'meal' : null });
       if (typeof answer.next === 'string' && /^(0|[1-9][0-9]{0,18})$/.test(answer.next)) after = answer.next;
@@ -669,7 +672,9 @@
       else if (mode !== 'full') st.cursor = after; // the rows and the cursor in one save
       if (mode === 'meals' && !answer.more) st.meals = true;
       st.syncedAt = iso();
-      if (!(await save(api))) { setOutcome(st, 'unsaved'); return false; }
+      // A read with nothing new saves nothing: the time it ran stays in memory until the next save (else every read would save).
+      const moved = changes.length > 0 || ctx.changed > 0 || mode === 'full' || was[0] !== st.cursor || was[1] !== st.mcursor || was[2] !== st.meals;
+      if (moved && !(await save(api, ctx.changed > 0))) { setOutcome(st, 'unsaved'); return false; }
       if (ctx.changed) { changedRows += ctx.changed; ctx.changed = 0; emit(); }
       if (!answer.more) {
         if (mode === 'full') {
@@ -679,7 +684,9 @@
             }
           }
           st.full = false; st.cursor = after;
-          await save(api);
+          const data = ctx.changed > 0;
+          await save(api, data);
+          if (data) { changedRows += ctx.changed; ctx.changed = 0; emit(); }
         }
         return true;
       }
@@ -778,7 +785,7 @@
           ctx.changed += 1;
         }
       });
-      if (!(await save(api))) { setOutcome(st, 'unsaved'); return false; }
+      if (!(await save(api, ctx.changed > 0))) { setOutcome(st, 'unsaved'); return false; }
       if (ctx.changed) { changedRows += ctx.changed; ctx.changed = 0; emit(); }
     }
     return true;
@@ -814,11 +821,12 @@
     if (!force && st.waitUntil && Date.now() < Date.parse(st.waitUntil)) return status();
     running = true; emit();
     try {
+      let dirty = !!st.waitUntil; // what this run changed of the saved bookkeeping, saved once at the end
       st.waitUntil = null;
       const ctx = context(api);
       if (!st.first) {
         if (!(await match(ctx))) return status();
-        if (ctx.changed && !(await save(api))) { setOutcome(st, 'unsaved'); return status(); }
+        if (ctx.changed && !(await save(api, true))) { setOutcome(st, 'unsaved'); return status(); }
         if (!(await receive(ctx, 'first'))) return status();
         st.first = true; st.meals = true;
         await save(api);
@@ -830,8 +838,8 @@
       }
       if (!(await send(ctx))) return status();
       if (!(await receive(ctx, st.full ? 'full' : 'steady'))) return status();
-      setOutcome(st, 'done');
-      await save(api);
+      if (setOutcome(st, 'done')) dirty = true;
+      if (dirty) await save(api); // a run that found nothing to send or read saves nothing
     } catch (e) {
       setOutcome(st, 'error');
     } finally {
@@ -873,7 +881,7 @@
     }
     dropItem(st, kind, id);
     changedRows += 1;
-    await save(api);
+    await save(api, true);
     emit();
     if (M.serverSync) M.serverSync.soon(1000);
     return status();

@@ -7,7 +7,8 @@
 // * only the link typed: https, ports 443 or 80, plain ASCII, no user name; a redirect is followed by hand, at most 3, and each new
 //   link is checked again the same way;
 // * the host is looked up first and every address it has must be a public one (no home, local, link-local or cloud-internal
-//   address); after the request, the address the connection used is checked again (a second look-up cannot slip one in);
+//   address); after the request, the address the connection used is checked again (a second look-up cannot slip one in), and a
+//   page is refused when that check could not run;
 // * at most 2 MiB of page and 15 seconds in all; HTML only; 20 pages an hour, as the server allows one person;
 // * no cookies, no cache, a plain User-Agent; the request carries nothing about the person. The page is not kept and nothing is
 //   logged.
@@ -170,6 +171,10 @@ final class RecipePageOnce: @unchecked Sendable {
 
 /// One request of one page: its own session with no cookies and no cache, no redirect followed, at most 2 MiB kept.
 final class RecipePageLoad: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    /// How long the completion waits for the metrics. Apple does not promise they come first; without them the address the
+    /// connection used was never checked, so a page or a redirect is refused as `blocked`.
+    static let metricsWait: TimeInterval = 2
+
     enum Answer {
         case page(Data, String?)
         case redirect(String)
@@ -180,6 +185,10 @@ final class RecipePageLoad: NSObject, URLSessionDataDelegate, @unchecked Sendabl
     private var answer: Result<Answer, RecipePageError>?
     private var contentType: String?
     private var wrongAddress = false
+    /// The metrics have come, so the address the connection used was checked.
+    private var metricsSeen = false
+    /// The completion's answer, held until the metrics have come too (or `metricsWait` has passed).
+    private var completed: Result<Answer, RecipePageError>?
     private var done: CheckedContinuation<Result<Answer, RecipePageError>, Never>?
 
     func run(_ url: URL) async -> Result<Answer, RecipePageError> {
@@ -262,26 +271,25 @@ final class RecipePageLoad: NSObject, URLSessionDataDelegate, @unchecked Sendabl
         }
     }
 
-    // Apple reports the metrics just before the task completes: the address the connection really used must be a public one too.
+    // The address the connection really used must be a public one too. Apple usually reports the metrics just before the task
+    // completes, but does not promise it, so the answer waits for whichever of the two comes last (`finish`).
     func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) {
         let wrong = metrics.transactionMetrics.contains { m in
             guard !m.isProxyConnection, let remote = m.remoteAddress else { return false }
             guard let bytes = RecipePage.parseAddress(remote) else { return true }
             return RecipePage.classify(bytes) != .global
         }
-        if wrong {
-            lock.lock()
-            wrongAddress = true
-            lock.unlock()
-        }
+        lock.lock()
+        if wrong { wrongAddress = true }
+        metricsSeen = true
+        lock.unlock()
+        finish(waited: false)
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         lock.lock()
-        var result: Result<Answer, RecipePageError>
-        if wrongAddress {
-            result = .failure(.init("blocked"))
-        } else if let answer {
+        let result: Result<Answer, RecipePageError>
+        if let answer {
             result = answer
         } else if let error = error as? URLError {
             result = .failure(.init(error.code == .timedOut || error.code == .cancelled ? "timeout" : "unreachable"))
@@ -290,10 +298,29 @@ final class RecipePageLoad: NSObject, URLSessionDataDelegate, @unchecked Sendabl
         } else {
             result = .success(.page(data, contentType))
         }
-        let continuation = done
-        done = nil
+        completed = result
         data = Data()
         lock.unlock()
-        continuation?.resume(returning: result)
+        finish(waited: false)
+        DispatchQueue.global().asyncAfter(deadline: .now() + Self.metricsWait) { self.finish(waited: true) }
+    }
+
+    /// Answers once both the completion and the metrics have come, or once the completion has waited `metricsWait` for the
+    /// metrics. A page or a redirect whose address was never checked is refused (fails closed); a failure stays that failure.
+    private func finish(waited: Bool) {
+        lock.lock()
+        guard let completed, let continuation = done, metricsSeen || waited else {
+            lock.unlock()
+            return
+        }
+        done = nil
+        var result = completed
+        if wrongAddress {
+            result = .failure(.init("blocked"))
+        } else if !metricsSeen, case .success = completed {
+            result = .failure(.init("blocked"))
+        }
+        lock.unlock()
+        continuation.resume(returning: result)
     }
 }

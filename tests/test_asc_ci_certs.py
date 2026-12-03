@@ -36,6 +36,58 @@ def test_this_run_removes_only_the_development_certificates_on_this_mac():
     assert asc.pick(CERTS, "this-run", set()) == []
 
 
+@pytest.fixture
+def account(monkeypatch):
+    """A stand-in account: the certificates above, and every call recorded. No network, no key."""
+    calls = []
+    listed = [dict(c, attributes=dict(c["attributes"], expirationDate="2027-11-20T10:00:00.000+00:00")) for c in CERTS]
+
+    def call(method, url, jwt):
+        calls.append((method, url))
+        return {"data": listed} if method == "GET" else {}
+
+    monkeypatch.setattr(asc, "call", call)
+    monkeypatch.setattr(asc, "token", lambda *a, **k: "jwt")
+    monkeypatch.setattr(asc, "local_serials", lambda: {"A1B"})
+    for name in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_PATH"):
+        monkeypatch.setenv(name, "x")
+    return calls
+
+
+def test_old_runs_only_lists_without_delete_and_never_prints_a_name(account, capsys):
+    assert asc.main(["asc_ci_certs.py", "old-runs"]) == 0
+    assert [m for m, _ in account] == ["GET"]  # nothing removed
+    out = capsys.readouterr().out
+    assert "Would remove 2 development certificate(s)" in out and "--delete" in out
+    assert "  DEVELOPMENT  created unknown  expires 2027-11-20  serial ...A1B" in out
+    assert "  IOS_DEVELOPMENT  created unknown  expires 2027-11-20  serial ...77" in out
+    for word in ("Created via API", "Pat Example", "Apple Development:", "C0FFEE", "D1"):
+        assert word not in out, word
+
+
+def test_old_runs_delete_removes_them(account, capsys):
+    assert asc.main(["asc_ci_certs.py", "old-runs", "--delete"]) == 0
+    assert [u.rsplit("/", 1)[1] for m, u in account if m == "DELETE"] == ["a", "b"]
+    out = capsys.readouterr().out
+    assert "Removed 2 development certificate(s)" in out and "Pat Example" not in out and "Created via API" not in out
+
+
+def test_this_run_still_removes_without_a_flag_and_wrong_words_do_nothing(account):
+    assert asc.main(["asc_ci_certs.py", "this-run"]) == 0
+    assert [u.rsplit("/", 1)[1] for m, u in account if m == "DELETE"] == ["a"]
+    account.clear()
+    for argv in (["x"], ["x", "old-runs", "--yes"], ["x", "this-run", "--delete"], ["x", "--delete", "old-runs"]):
+        assert asc.main(argv) == 2
+    assert account == []
+
+
+def test_the_serial_shows_only_its_last_six_characters():
+    line = asc.describe(cert("z", "DEVELOPMENT", "00123456789ABC", "Apple Development: Pat Example"), "2026-11-20")
+    assert line == "  DEVELOPMENT  created 2026-11-20  expires unknown  serial ...789ABC"
+    assert asc.start_date("notBefore=Nov  2 10:00:00 2026 GMT\n") == "2026-11-02" and asc.start_date("garbage") == "unknown"
+    assert asc.created_date(cert("z", "DEVELOPMENT", "1")) == "unknown"
+
+
 def test_der_signatures_become_64_bytes():
     r, s = b"\x00" + b"\x81" * 32, b"\x01\x02"
     der = b"\x30" + bytes([4 + len(r) + len(s)]) + b"\x02" + bytes([len(r)]) + r + b"\x02" + bytes([len(s)]) + s

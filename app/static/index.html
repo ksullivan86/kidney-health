@@ -701,7 +701,7 @@
     <form id="profile-form" class="profile-form" novalidate>
       <section class="card" aria-labelledby="pf-about-h">
         <h2 class="card-title" id="pf-about-h">About you</h2>
-        <p class="hint">All optional. These details make the suggested targets fit you better; they stay on this server.</p>
+        <p class="hint">All optional. These details make the suggested targets fit you better; <span data-device-text="they stay on this iPhone, and on your own server if one is paired.">they stay on this server.</span></p>
         <div class="form-grid">
           <div class="field span-2">
             <label for="pf-name">Name</label>
@@ -963,7 +963,7 @@
       <div class="card-head">
         <h2 class="card-title" id="profile-settings-heading">Settings</h2>
       </div>
-      <p class="hint">Your account and password, theme, food-data keys, installing the app on this device, and (for admins) people and server settings.</p>
+      <p class="hint" data-device-text="Your name and data, theme, food data, AI, reminders, and pairing with your own server.">Your account and password, theme, food-data keys, installing the app on this device, and (for admins) people and server settings.</p>
       <button class="btn secondary" type="button" id="profile-open-settings">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.6a7.6 7.6 0 0 0 0-3.2l2-1.5-2-3.5-2.4 1a7.4 7.4 0 0 0-2.7-1.6L14 2.3h-4l-.3 2.5a7.4 7.4 0 0 0-2.7 1.6l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3.2l-2 1.5 2 3.5 2.4-1a7.4 7.4 0 0 0 2.7 1.6l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 2.7-1.6l2.4 1 2-3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         Open Settings
@@ -1075,7 +1075,7 @@
       <h2 class="card-title" id="lab-photo-h">Read a lab report photo or PDF</h2>
       <p id="lab-photo-why" class="muted small" hidden></p>
       <div id="lab-photo-controls" hidden>
-        <p class="muted small">Take a photo or a screenshot of your lab report, or choose the PDF from your lab's website. The AI on your own network copies the printed results; nothing is saved until you check each one against the report, tick it and press Save. The report may show your name and date of birth, so crop the photo to the results table if you can. A PDF stays on this device: you choose the pages. A page with its own text is read as text, which is faster and copies the exact numbers; other pages are drawn here and sent as pictures.</p>
+        <p class="muted small">Take a photo or a screenshot of your lab report, or choose the PDF from your lab's website. <span data-device-text="This iPhone's own AI copies the printed results, or the AI on your own network when your server is paired. A lab report never goes to a company's AI. Nothing">The AI on your own network copies the printed results; nothing</span> is saved until you check each one against the report, tick it and press Save. The report may show your name and date of birth, so crop the photo to the results table if you can. A PDF stays on this device: you choose the pages. A page with its own text is read as text, which is faster and copies the exact numbers; other pages are drawn here and sent as pictures.</p>
         <p id="lab-photo-demo" class="muted small" hidden>This is the demo. Choose a PDF to try reading its text: nothing is sent to an AI, and the results shown are a fixed example.</p>
         <div class="field">
           <label for="lab-photo-file">Photo, screenshot or PDF of the report</label>
@@ -1599,7 +1599,7 @@
     <div class="sheet-head">
       <div>
         <h2 id="sheet-scan-title" class="sheet-title">Scan a barcode</h2>
-        <div class="sheet-sub" id="sheet-scan-sub">The barcode is read on this device; only its number goes to your server.</div>
+        <div class="sheet-sub" id="sheet-scan-sub" data-device-text="The barcode is read on this iPhone; only its number is sent to look it up.">The barcode is read on this device; only its number goes to your server.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>

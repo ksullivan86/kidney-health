@@ -361,4 +361,16 @@ const ok = (fn, label) => { checks += 1; try { fn(); } catch (e) { e.message = `
   ok(() => assert.equal(res.demo, true), 'the fixed example');
 }
 
+// 12. The activity rows the page writes carry no made-up network address on the phone; the online demo keeps its sample one.
+{
+  const { api } = loadPage();
+  api._audit(1, 'data.exported', 'user', 1);
+  const events = api._authState().events;
+  ok(() => assert.equal(events[events.length - 1].ip_prefix, null), 'no address in device mode');
+  const web = loadPage({ device: false }).api;
+  web._audit(1, 'data.exported', 'user', 1);
+  const webEvents = web._authState().events;
+  ok(() => assert.equal(webEvents[webEvents.length - 1].ip_prefix, '192.168.1.0/24'), 'the demo keeps its sample address');
+}
+
 console.log(`device mode: ${checks} checks passed`);

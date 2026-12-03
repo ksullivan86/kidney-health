@@ -307,7 +307,7 @@
     state.profileAutoSuggest = true; // Profile runs "Suggest targets" once the saved profile is on screen
     router.show('profile');
   });
-  $('#labs-back').addEventListener('click', () => router.show('profile'));
+  $('#labs-back').addEventListener('click', () => router.show('profile', { focusTab: true })); // the focus goes to the Profile tab
 
   // ---------------------------------------------------------------------------
   // Import from a spreadsheet (v0.3.1). The file is read here; nothing is sent until "Save", and then only the

@@ -26,7 +26,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.26.0';
+  const APP_VERSION = '0.26.1';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -317,7 +317,8 @@
   // Section: Account
   // ---------------------------------------------------------------------------
   function authMode() { return (state.authStatus || {}).auth_mode || 'local'; }
-  function hasLocalPassword() { return authMode() === 'local' && state.me && state.me.auth_source === 'local'; }
+  // The iPhone app has no sign-in (design note 38), so none of the password parts: password, email, two-step sign-in, passkeys.
+  function hasLocalPassword() { return !KH.flags.DEVICE && authMode() === 'local' && state.me && state.me.auth_source === 'local'; }
 
   function renderAccount() {
     const me = state.me;
@@ -325,10 +326,13 @@
     clear(body);
     if (!me) return;
     const none = authMode() === 'none';
+    // The iPhone app (design note 38): one person on one phone, with no sign-in. So no username, role, password, email,
+    // two-step sign-in, passkeys, device list, sign-in activity or sign-out: only the name and the data.
+    const device = !!KH.flags.DEVICE;
     if (none) {
       body.append(note('danger', h('p', {}, h('strong', {}, 'No sign-in. '), 'This server runs without accounts (AUTH_MODE=none): anyone who can open this page can see and change this data. Your admin can turn sign-in on (docs/accounts.md).')));
     }
-    body.append(kv([
+    body.append(kv(device ? [me.created_at ? ['Log started', fmtDate(me.created_at)] : null] : [
       ['Username', me.username],
       ['Role', ROLE_LABEL[me.role] || me.role],
       ['Signs in with', none ? 'No sign-in' : me.auth_source === 'proxy' ? 'Your sign-in proxy' : 'Username and password'],
@@ -344,7 +348,7 @@
       h('div', { class: 'field' },
         h('label', { for: nameId }, 'Your name'),
         h('div', { class: 'inline-row' }, nameInput, h('button', { class: 'btn secondary', type: 'submit' }, 'Save name')),
-        h('span', { class: 'hint', id: `${nameId}-hint` }, 'Shown in the app and to your admin. Optional.')),
+        h('span', { class: 'hint', id: `${nameId}-hint` }, device ? 'Shown in the app. Optional.' : 'Shown in the app and to your admin. Optional.')),
       nameMsg);
     sheets.onSubmit(nameForm, async (e) => {
       e.preventDefault();
@@ -365,11 +369,9 @@
     if (hasLocalPassword() && KH.passkeys) body.append(KH.passkeys.block()); // js/views/passkeys.js (design note 18)
     if (hasLocalPassword() && KH.oidc) body.append(KH.oidc.block()); // js/views/oidc.js (design note 24): hidden without a provider
 
-    // The iPhone app with no server (design note 38): one person on one phone, so no device list and no signing out.
-    const device = !!KH.flags.DEVICE;
     if (!device) body.append(subtitle('Signed-in devices', 'set-devices-h'), h('div', { id: 'set-devices', 'aria-labelledby': 'set-devices-h', role: 'region' }, loading()));
     body.append(subtitle('Your data', 'set-data-h'), dataBlock(me));
-    body.append(activityBlock());
+    if (!device) body.append(activityBlock());
     if (!none && !device) {
       const out = action('Sign out', 'secondary', async () => { await KH.auth.signOut(); }, { id: 'set-signout' });
       body.append(h('div', { class: 'settings-actions signout-row' }, out,
@@ -570,6 +572,12 @@
     wrap.append(bodyImportBlock());
     wrap.append(pushBlock());
 
+    // The iPhone app has no account to delete: deleting it left a demo sign-in page with no way back. Starting over is in
+    // This device, which keeps the app working.
+    if (KH.flags.DEVICE) {
+      wrap.append(h('p', { class: 'hint', id: 'set-delete-device' }, 'To remove everything from this iPhone, use Start over with an empty log under This device.'));
+      return wrap;
+    }
     // Delete the account (not in AUTH_MODE=none: every request is user 1 there, which must stay)
     if (authMode() === 'none') {
       wrap.append(h('p', { class: 'hint', id: 'set-delete-none' }, 'This server runs without sign-in, so there is no personal account to delete. Remove entries one by one, or ask whoever runs the server.'));
@@ -1139,7 +1147,8 @@
         phone ? h('div', { class: 'settings-actions' }, action('Keys and services', 'secondary', async () => { phone.postMessage('settings'); }, { id: 'set-device-keys' })) : null);
     } else body.append(subtitle('USDA FoodData Central', 'set-usda-h'),
       h('p', { class: 'hint' }, 'Search hundreds of thousands of foods, including branded products, from the U.S. Department of Agriculture. The server looks them up for you.'));
-    const keys = cache.myKeys;
+    // In the iPhone app the USDA key is in Keys and services (the Keychain), never in the page: no key widget here.
+    const keys = KH.flags && KH.flags.DEVICE ? { providers: [] } : cache.myKeys;
     if (keys instanceof Error) body.append(failed(keys));
     else if (!keys) body.append(loading());
     else {
@@ -1203,13 +1212,15 @@
         try {
           const res = await api.updateMySettings({ 'food.off_consent': box.checked });
           cache.mySettings = res.settings;
-          msg.textContent = box.checked ? 'Saved: barcodes you scan may be sent to Open Food Facts.' : 'Saved: barcodes you scan stay on this server.';
+          msg.textContent = box.checked ? 'Saved: barcodes you scan may be sent to Open Food Facts.' : `Saved: barcodes you scan stay on this ${KH.flags.DEVICE ? 'iPhone' : 'server'}.`;
           const src = $(`#${id}-src`); if (src) src.replaceWith(sourceLine(res.settings['food.off_consent'].source, null, { id: `${id}-src` }));
         } catch (err) { box.checked = !box.checked; if (!err.handled) toastError(err); } finally { box.disabled = cache.mySettings['food.off_consent'].editable === false; }
       });
       body.append(h('div', { class: 'setting-row' },
         h('label', { class: 'check', for: id }, box, h('span', { class: 'check-text' }, def ? def.label : 'Send barcodes I scan to Open Food Facts',
-          h('span', { class: 'hint', id: `${id}-help` }, 'Only the barcode number is sent, and only for products this server does not know yet. It works when your admin has turned Open Food Facts lookups on.'))),
+          h('span', { class: 'hint', id: `${id}-help` }, KH.flags.DEVICE
+            ? 'Only the barcode number is sent, and only for products the app does not know yet.'
+            : 'Only the barcode number is sent, and only for products this server does not know yet. It works when your admin has turned Open Food Facts lookups on.'))),
         sourceLine(item.source, null, { id: `${id}-src` }), msg));
     }
     const offAdmin = cache.adminSettings && !(cache.adminSettings instanceof Error) && cache.adminSettings['food.off_enabled'];
@@ -1220,7 +1231,7 @@
         offAdmin.locked_by_env ? null : ' Change it in Server administration → Server settings.'));
     }
     body.append(h('p', { class: 'hint' }, 'Product data from Open Food Facts is © Open Food Facts contributors, under the Open Database License (ODbL). USDA FoodData Central data is in the public domain.'));
-    if (MOCK) {
+    if (MOCK && !KH.flags.DEVICE) {
       body.append(h('p', { class: 'hint' }, 'The demo never contacts USDA or Open Food Facts. Its barcode lookups answer from three sample products '
         + 'recorded from Open Food Facts: Diet Coke (049000028911), Kraft Macaroni & Cheese (021000658831) and Nutella (3017624010701). '
         + 'In the installed app the server asks Open Food Facts for any product barcode.'));
@@ -1807,8 +1818,11 @@
         info.replaceChildren(h('p', { class: 'setting-status' }, 'This log holds the sample data, so nothing is sent. Start over with an empty log to send your own.'));
         return;
       }
+      // The pairing comes from the app (serverApi.check), so the host shows before the first send (s.server is set by a send).
+      const k = A ? A.status() : null;
+      const host = (A && A.pairedHost()) || (k && (k.state === 'not_paired' || k.state === 'no_app') ? null : s.server);
       const parts = [kv([
-        ['Your server', s.server || 'Not paired'],
+        ['Your server', host || 'Not paired'],
         A ? ['Token', TOKEN_TEXT[(A.status() || {}).state] || 'Not known yet'] : null,
         ['Waiting to be sent', s.waiting ? rowsText(s.waiting) : 'Nothing'],
         ['Last sent', s.sentAt ? fmtDateTime(s.sentAt) : 'Not yet'],
@@ -1864,7 +1878,16 @@
       return true;
     };
     if (KH.flags.DEVICE) { // the iPhone app with no server (design note 38)
-      out.append(kv([['This app', 'On this iPhone, with no server'], ['App version', APP_VERSION]]),
+      // "This app" follows the pairing the app reports (js/mock/server_api.js), not a fixed text.
+      const appWhere = h('span', { id: 'set-device-where' });
+      const A = (KH.mock && KH.mock.serverApi) || null;
+      const drawWhere = () => {
+        const host = A ? A.pairedHost() : null;
+        appWhere.textContent = host ? `On this iPhone, paired with ${host}` : 'On this iPhone, with no server';
+      };
+      drawWhere();
+      if (A) { stops.push(A.subscribe(drawWhere)); A.check().then(drawWhere, () => null); }
+      out.append(kv([['This app', appWhere], ['App version', APP_VERSION]]),
         h('p', {}, 'Your data is kept on this iPhone. After each change the app also saves a copy you can find in the Files app, under On My iPhone. Export your data now and then, and keep the file somewhere safe.'));
       const phone = (() => { try { return window.webkit.messageHandlers.phone; } catch (e) { return null; } })();
       if (phone) {
@@ -2715,10 +2738,15 @@
   function renderAbout() {
     const body = $('#set-about-body');
     clear(body);
+    const device = !!(KH.flags && KH.flags.DEVICE);
     body.append(
-      kv([['App version', APP_VERSION], ['Server', (state.authStatus || {}).instance_name || KH.brand.name]]),
+      kv(device ? [['App version', APP_VERSION]] : [['App version', APP_VERSION], ['Server', (state.authStatus || {}).instance_name || KH.brand.name]]),
       subtitle('What is stored, and who can see it'),
-      h('ul', { class: 'about-list' },
+      device ? h('ul', { class: 'about-list', id: 'set-about-stored' }, // the iPhone app (design note 38): no server unless one is paired
+        h('li', {}, 'Your log, foods, saved meals, profile, targets and settings are kept in this app on this iPhone.'),
+        h('li', {}, 'If you pair your own server, what you add is sent to it too. The person who runs that server can read what is on it.'),
+        h('li', {}, 'Keys you add in Keys and services stay in the iPhone\'s Keychain and are never shown again. Your export (Account → Your data) holds everything about you except keys.'))
+      : h('ul', { class: 'about-list' },
         h('li', {}, 'Your log, foods, saved meals, profile, targets and settings are stored on this server, not on the internet. Your account sees only its own data.'),
         h('li', {}, 'The person who runs this server can technically read all data on it. An admin can also create a password reset link for any account and sign in as that person; the activity log records it, and you are told at your next sign-in.'),
         h('li', {}, 'Keys are stored encrypted and are never shown again. Your export (Account → Your data) holds everything about you except passwords, sessions and keys.'),
@@ -2752,7 +2780,9 @@
         ext(O ? O.METHOD_URL : 'https://github.com/ksullivan86/kidney-health/blob/main/app/off.py', 'app/off.py'), '.'),
       h('li', {}, 'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, ',
         ext('https://fdc.nal.usda.gov/', 'fdc.nal.usda.gov'), ' (SR Legacy for the built-in foods; Branded Foods for barcodes and imports).'),
-      h('li', {}, 'Barcodes are read on your device; only the number goes to this server, which asks Open Food Facts (when your admin has turned it on and you agreed) and USDA (when a key is set up).'));
+      h('li', {}, KH.flags && KH.flags.DEVICE
+        ? 'Barcodes are read on this iPhone, and only the number is sent: to your server when one is paired, or else to Open Food Facts and USDA when you turned them on in Keys and services.'
+        : 'Barcodes are read on your device; only the number goes to this server, which asks Open Food Facts (when your admin has turned it on and you agreed) and USDA (when a key is set up).'));
   }
 
   // Where the handbook is (js/learn.js asks the server): this server's copy at /learn, the public copy,

@@ -90,7 +90,9 @@ def test_the_mode_is_off_unless_this_is_the_demo_build():
     assert re.search(r"function allowed\(\) \{ return !!\(KH\.flags && KH\.flags\.PREVIEW === true && M\.instance\); \}", PERSIST)
     for fn in ("boot", "probe", "enable"):
         assert re.search(rf"async function {fn}\([^)]*\) \{{\s*(?:\n\s*)?if \(!allowed\(\)\)", PERSIST), fn
-    assert "M.onWrite = (api, method, path) => { if (st.on && api === M.instance && !ASKS_ONLY.test(path)) scheduleSave(); };" in PERSIST  # only while the mode is on
+    # only while the mode is on; a save of sync bookkeeping is not the person's change (no safety copy, no new sync run)
+    assert ("M.onWrite = (api, method, path) => { if (st.on && api === M.instance && !ASKS_ONLY.test(path)) "
+            "scheduleSave(!BOOKKEEPING.test(path)); };") in PERSIST
     assert "if (!flags.MOCK || flags.PREVIEW !== true || !L) {" in VIEW and "KH.demoLocal = { init() {}, on: () => false" in VIEW
     # main.js starts it inside the demo branch only
     assert "if (MOCK && KH.mock.local) await KH.mock.local.boot();" in MAIN and "if (MOCK && KH.demoLocal) KH.demoLocal.init();" in MAIN

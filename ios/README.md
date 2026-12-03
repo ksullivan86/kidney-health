@@ -85,8 +85,11 @@ Each run uses a new Mac, and Xcode makes an "Apple Development" certificate ther
 again (`scripts/asc_ci_certs.py`), because Apple allows only a few. Runs before build 11 left theirs behind, and build 10 failed
 with "Your account has reached the maximum number of certificates". To clear them, run the workflow once with **Remove the
 development certificates that earlier runs left behind** ticked. It removes only development certificates made with the API key.
-Certificates you made in Xcode on your own Mac, and the distribution certificate, are kept. You can also remove them by hand:
-Certificates, Identifiers & Profiles → Certificates, the ones named "Created via API".
+Certificates you made in Xcode on your own Mac, and the distribution certificate, are kept. To see first what it would remove,
+run `python scripts/asc_ci_certs.py old-runs` with the key: it only lists them. `old-runs --delete` removes them, which is what the
+box does. The list shows each one's type, dates and the end of its serial number, never its name, because the log of a public
+repository is public. You can also remove them by hand: Certificates, Identifiers & Profiles → Certificates, the ones named
+"Created via API".
 
 Family or friends as testers, or an App Store listing, need Apple's review and a privacy policy first (design note 15, out of scope).
 

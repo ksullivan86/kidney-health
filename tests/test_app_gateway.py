@@ -862,3 +862,17 @@ def test_about_names_the_care_team_read_only(care):
     assert ana.delete(f"/api/me/shares/{sid}").status_code == 204
     assert call(ana.app, token, "GET", ABOUT).json()["care_team"]["team"] == []
     assert call(ana.app, sams_token, "GET", ABOUT).json()["care_team"]["on"] == []
+
+
+def test_the_care_team_name_is_the_display_name_or_else_the_user_name(care):
+    """``sharing._name``: the display name when there is one, else the user name; never an id or email. The descriptions say so."""
+    from app.app_gateway import AboutCareMember, AboutCareTeam
+
+    ana, sam, token, sams_token, sid = care
+    assert call(ana.app, token, "GET", ABOUT).json()["care_team"]["team"][0]["name"] == "sam"  # no display name yet
+    assert sam.patch("/api/me", json={"display_name": "Sam Lee"}).status_code == 200
+    team = call(ana.app, token, "GET", ABOUT).json()["care_team"]["team"]
+    assert [m["name"] for m in team] == ["Sam Lee"] and set(team[0]) == {"name", "role", "areas"}
+    assert AboutCareMember.model_fields["name"].description == ("Their display name, or their user name when they have none. "
+                                                                 "Never an id or email.")
+    assert "No id or user name" not in (AboutCareTeam.model_fields["team"].description or "")

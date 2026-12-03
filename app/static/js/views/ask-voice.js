@@ -171,7 +171,7 @@
     renderRead();
   }
   // The iPhone app: the microphone follows Ask and what the app says it can do on the device.
-  const PHONE_NOT_ALLOWED = 'To speak your question, allow the microphone and speech for this app in the iPhone\'s Settings, then come back.';
+  const PHONE_NOT_ALLOWED = 'To speak your question, open Settings on your iPhone, tap Kidney Health, and turn on Microphone and Speech.';
   let phoneVoice = false;
   async function syncPhone() {
     if (!build()) return;
@@ -201,7 +201,7 @@
       return;
     }
     const error = answer && answer.error;
-    if (error === 'cancelled') { line('Nothing was kept.'); return; }
+    if (error === 'cancelled') { line('Cancelled. Nothing was kept.'); return; }
     if (error === 'not_allowed') { line(PHONE_NOT_ALLOWED, 'problem'); return; }
     line((answer && typeof answer.message === 'string' && answer.message) || 'The words could not be worked out. Type your question instead.', 'problem');
   }
