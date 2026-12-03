@@ -1118,7 +1118,9 @@ checks a maintainer runs before tagging are in `docs/maintainers.md`, and everyt
 
 **Unreleased (2026-11-12):** reminders by phone notification (note 35, schema step 35), off until `REMINDERS_ENABLED`.
 
-**Status (2026-11-26): v0.26.0 is prepared.** The iPhone app does what the web app does, with or without a server: Ask
+**Status (2026-12-03): v0.26.1 is prepared.** Fixes from checking the iPhone app screen by screen: no Delete my account or
+sign-in parts on the phone, plain words where there is no server, an open Ask screen that turns on after the first sync, and no
+saving or checking the server every few seconds. No schema step and no new server setting. **v0.26.0**: The iPhone app does what the web app does, with or without a server: Ask
 by voice, the handbook inside the app, reminders, Care team notes, AI order, swaps and day plans, recipe import from a web
 page, Withings and Whoop, and the same export `.zip` as a server. No schema step and no new server setting. **v0.25.0**: The iPhone app runs with no server (note 38: storage, food services, Apple
 Health into the phone's log, the iPhone's own AI, native scanners, Home Screen shortcuts) and with your own server both ways

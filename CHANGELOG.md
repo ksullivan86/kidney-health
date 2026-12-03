@@ -7,6 +7,16 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.26.1 — 2026-12-03
+
+Fixes from checking the iPhone app screen by screen.
+
+### Upgrading from 0.26.0
+
+* No schema step and no new settings. Pull `:0.26` again, or change a pinned tag to `0.26.1`, and restart. A host that
+  tracks `:0.26` with auto-update gets this release on its next pull.
+* The iPhone fixes need the iPhone app from TestFlight, build 12 or later.
+
 ### Changed
 
 * On the iPhone, your own AI key takes up to 60,000 characters, as the app always did. When something is longer, the app now
