@@ -12,11 +12,13 @@ Two ways to run it (both need ASC_KEY_ID, ASC_ISSUER_ID and the path of the .p8 
       Removes the development certificates whose private key is in this Mac's keychains. The Mac is new for each run, so
       those are the ones this run made. The workflow runs it at the end of every run, whether the build worked or not.
 
-  python scripts/asc_ci_certs.py old-runs
-      Removes every development certificate the account lists as made through the API ("Created via API"). Only the TestFlight
-      workflow makes those; their private keys were on Macs that no longer exist. Certificates made in Xcode on a person's own
-      Mac carry that person's name and are never touched. Distribution certificates are never touched either, so builds already
-      in TestFlight or the App Store keep working. The workflow runs this only when the person starting it ticks the box.
+  python scripts/asc_ci_certs.py old-runs [--delete]
+      Lists every development certificate the account lists as made through the API ("Created via API"), and removes them only
+      with --delete. Only the TestFlight workflow makes those; their private keys were on Macs that no longer exist. Certificates
+      made in Xcode on a person's own Mac carry that person's name and are never touched. Distribution certificates are never
+      touched either, so builds already in TestFlight or the App Store keep working. The workflow runs the --delete form only
+      when the person starting it ticks the box. The list shows the count and, for each, its type, dates and the last 6
+      characters of its serial number: never a name, which may be the owner's and the log of a public repository is public.
 
 Standard library only (the runner has no project packages): the token is signed with the openssl command.
 """
@@ -90,6 +92,36 @@ def pick(certs: list[dict], mode: str, local_serials: set[str]) -> list[dict]:
     return [c for c in certs if made_by_api(c)]
 
 
+def created_date(cert: dict) -> str:
+    """The certificate's start date (YYYY-MM-DD) from its content, or "unknown". The API lists no creation date."""
+    content = (cert.get("attributes") or {}).get("certificateContent")
+    if not content:
+        return "unknown"
+    try:
+        der = base64.b64decode(content)
+        out = subprocess.run(["openssl", "x509", "-inform", "DER", "-noout", "-startdate"], input=der,
+                             capture_output=True, check=True).stdout.decode("ascii", "replace")
+        return start_date(out)
+    except (ValueError, OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def start_date(line: str) -> str:
+    """openssl's "notBefore=Nov 20 10:00:00 2026 GMT" as 2026-11-20, or "unknown"."""
+    try:
+        return time.strftime("%Y-%m-%d", time.strptime(" ".join(line.split("=", 1)[1].split()[:4]), "%b %d %H:%M:%S %Y"))
+    except (IndexError, ValueError):
+        return "unknown"
+
+
+def describe(cert: dict, created: str = "unknown") -> str:
+    """One line about a certificate for a public log: type, dates and the serial's last 6 characters. Never its name."""
+    attrs = cert.get("attributes") or {}
+    expires = str(attrs.get("expirationDate") or "")[:10] or "unknown"
+    serial = norm_serial(str(attrs.get("serialNumber") or ""))[-6:]
+    return f"  {attrs.get('certificateType') or 'unknown'}  created {created}  expires {expires}  serial ...{serial}"
+
+
 def local_serials() -> set[str]:
     """Serial numbers of the Apple Development certificates in this Mac's keychains."""
     out = subprocess.run(["security", "find-certificate", "-a", "-c", "Apple Development", "-p"],
@@ -115,17 +147,28 @@ def call(method: str, url: str, jwt: str) -> dict:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2 or argv[1] not in ("this-run", "old-runs"):
+    if argv[1:] not in (["this-run"], ["old-runs"], ["old-runs", "--delete"]):
         print(__doc__)
         return 2
     mode = argv[1]
+    delete = mode == "this-run" or argv[2:] == ["--delete"]
     jwt = token(os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"], os.environ["ASC_KEY_PATH"])
     certs = call("GET", f"{API}/certificates?filter[certificateType]={','.join(DEV_TYPES)}&limit=200", jwt).get("data", [])
     serials = local_serials() if mode == "this-run" else set()
     chosen = pick(certs, mode, serials)
+    kept = len([c for c in certs if (c.get("attributes") or {}).get("certificateType") in DEV_TYPES]) - len(chosen)
+    if not delete:
+        print(f"Would remove {len(chosen)} development certificate(s) made through the API; {kept} other development "
+              "certificate(s) would be kept. Nothing was removed: run again with --delete to remove them.")
+        for cert in chosen:
+            print(describe(cert, created_date(cert)))
+        return 0
+    if mode == "old-runs":
+        print(f"Removing {len(chosen)} development certificate(s) made through the API:")
+        for cert in chosen:
+            print(describe(cert, created_date(cert)))
     for cert in chosen:
         call("DELETE", f"{API}/certificates/{cert['id']}", jwt)
-    kept = len([c for c in certs if (c.get("attributes") or {}).get("certificateType") in DEV_TYPES]) - len(chosen)
     print(f"Removed {len(chosen)} development certificate(s) made by earlier runners; {kept} other development certificate(s) kept.")
     return 0
 

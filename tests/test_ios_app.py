@@ -148,7 +148,7 @@ def test_testflight_runs_by_hand_from_main_with_the_key_only_where_it_is_used():
     assert code.index("trap cleanup EXIT") < code.index('> "$key"')
     # removing the leftovers of earlier runs only when the person starting the run asks for it
     assert "remove_old_ci_certificates:" in code and "default: false" in code
-    assert 'if [ "$REMOVE_OLD" = "true" ]; then python -I -S scripts/asc_ci_certs.py old-runs; fi' in code
+    assert 'if [ "$REMOVE_OLD" = "true" ]; then python -I -S scripts/asc_ci_certs.py old-runs --delete; fi' in code
     assert "-allowProvisioningUpdates" in code and "app-store-connect" in code and 'CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"' in code
 
 
