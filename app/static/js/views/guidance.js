@@ -528,7 +528,7 @@
     }
     const n = notes(res.notes);
     if (n) fitsBody.append(n);
-    fitsStatus.textContent = `${foods.length} ${foods.length === 1 ? 'food fits' : 'foods fit'} ${mealWord}${saved.length ? `, and ${saved.length} ${saved.length === 1 ? 'meal' : 'meals'}` : ''}. ${res.room_text}`;
+    fitsStatus.textContent = `${foods.length} ${foods.length === 1 ? 'food fits' : 'foods fit'} ${mealWord}${saved.length ? `, and ${saved.length} ${saved.length === 1 ? 'meal' : 'meals'}` : ''}.`; // the room left is in the box above, said once
   }
   // "Show other foods": ask again without the foods on the list now, and keep going until none are left.
   function otherFoods(foods) {
@@ -898,7 +898,7 @@
     use.disabled = !entries.length || !!at;
     use.setAttribute('aria-label', entries.length ? `Use this plan: plan ${entries.length} ${entries.length === 1 ? 'food' : 'foods'} for ${fmtDateLong(res.date)}` : 'Use this plan');
     const okMeals = res.meals.filter((m) => m.status !== 'no_fit').length;
-    live.textContent = !res.meals.length ? `Every meal of ${fmtDateLong(res.date)} already has food. Tick the meals to plan anyway.`
+    live.textContent = !res.meals.length ? `Plan option ${res.variant + 1}: no meal to plan.` // the sheet says why, once
       : `Plan option ${res.variant + 1}: ${okMeals} of ${res.meals.length} ${res.meals.length === 1 ? 'meal' : 'meals'} planned, ${entries.length} ${entries.length === 1 ? 'food' : 'foods'}.`;
   }
   function joinWords(words) {
@@ -1625,7 +1625,7 @@
       ? `${marks} ${marks === 1 ? 'food or saved meal is' : 'foods and saved meals are'} marked OK to repeat: a plan may have them every day.`
       : 'No food or saved meal is marked OK to repeat. Mark one in Plan → Plan several days.');
     box.append(check('plan_snack', 'Plan a snack too'),
-      h('span', { class: 'hint' }, 'Meals that may be the same on following days:'), meals, note, forget);
+      h('span', { class: 'hint' }, 'Meals that may be the same on following days:'), meals, note, ...(forget ? [forget] : [])); // append() writes null as text
     return box;
   }
 

@@ -108,7 +108,7 @@
     actions(button('Start', 'primary', async () => {
         try { await setup({ done: true }); } catch (e) { toastError(e); return; }
         dlg.close();
-        KH.router.show('today');
+        KH.router.show('today', { focusTab: true }); // the focus goes to the Today tab, not to the page
       }, 'welcome-done'))));
   }
 

@@ -94,7 +94,7 @@ def test_the_result_address_is_read_once_and_replaced() -> None:
     """
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60).stdout)
     assert got["replaced"] == "/#settings" and got["again"] is False
-    assert got["status"] == "Connected. Not synced yet. 1 weight and 2 blood pressure readings came from Withings."
+    assert got["status"] == "Not synced yet. 1 weight and 2 blood pressure readings came from Withings."  # the pill says Connected
     assert got["reconnect"] == "Withings needs you to connect again."
     assert got["none"] == "Nothing new from Withings." and got["some"] == "Added 1 weight and 0 blood pressure readings."
 

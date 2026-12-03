@@ -105,7 +105,7 @@
     if (!c) return '';
     if (c.status === 'needs_reconnect') return `${provider.name} needs you to connect again.`;
     const last = c.last_success_at ? `Last sync ${whenText(c.last_success_at)}.` : 'Not synced yet.';
-    return `Connected. ${last} ${countsText(c.imported, provider.id || 'withings')} came from ${provider.name}.`;
+    return `${last} ${countsText(c.imported, provider.id || 'withings')} came from ${provider.name}.`; // the pill before it says Connected
   }
   function whatText(provider) {
     const what = provider.what || [];
