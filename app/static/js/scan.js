@@ -419,9 +419,10 @@
   function showProblem(err, code) {
     const data = err.data || {};
     const detail = err.detail || err.message || 'The lookup failed.';
+    // The status line (read out, hidden while a panel shows) says the panel's title, so the panel's sentence is said once.
     if (err.status === 0) {
-      say('Barcode lookups need a connection to your server.');
-      panel('No connection', h('p', {}, 'Barcode lookups need a connection to your server. Enter the food from its label now, or try again when you are connected.'),
+      say('No connection.');
+      panel('No connection', h('p', {}, `Barcode lookups need a connection to ${KH.flags.DEVICE ? 'the internet' : 'your server'}. Enter the food from its label now, or try again when you are connected.`),
         h('div', { class: 'settings-actions' }, enterFromLabel(code), tryAgain()));
       return;
     }
@@ -444,8 +445,11 @@
         if (lastCode) await lookup(lastCode.code, lastCode.format, { typed: lastCode.typed });
       });
       panel('Look this up in Open Food Facts?',
-        h('p', {}, 'This server does not know this product yet. It can ask Open Food Facts, a free database of packaged foods. '
-          + 'Only the barcode number is sent, from your server, and only for products it does not know yet.'),
+        h('p', {}, KH.flags.DEVICE // the iPhone app: the phone asks, or the paired server does
+          ? 'The app does not know this product yet. It can ask Open Food Facts, a free database of packaged foods. '
+            + 'Only the barcode number is sent, and only for products the app does not know yet.'
+          : 'This server does not know this product yet. It can ask Open Food Facts, a free database of packaged foods. '
+            + 'Only the barcode number is sent, from your server, and only for products it does not know yet.'),
         h('p', { class: 'hint' }, 'You can change this any time in Settings → Food data. Product data © Open Food Facts contributors, ODbL.'),
         h('div', { class: 'settings-actions' }, agree, enterFromLabel(data.gtin, '', 'secondary')));
       return;
@@ -458,20 +462,21 @@
       return;
     }
     if (err.status === 502) {
-      say(detail);
+      say('The food databases did not answer.');
       panel('The food databases did not answer', h('p', {}, detail), h('div', { class: 'settings-actions' }, tryAgain(), enterFromLabel(data.gtin)));
       return;
     }
     if (err.status === 400 && data.reason) {
-      say(detail);
-      if (lastCode && lastCode.typed) { KH.forms.fieldError(codeInput, detail, codeRow); codeInput.focus(); clear(resultEl); return; }
-      panel(data.reason === 'check_digit' || data.reason === 'format' ? 'That did not read correctly' : 'This barcode is not looked up',
-        h('p', {}, detail), h('div', { class: 'settings-actions' }, enterFromLabel(null)));
+      if (lastCode && lastCode.typed) { say(detail); KH.forms.fieldError(codeInput, detail, codeRow); codeInput.focus(); clear(resultEl); return; }
+      const title = data.reason === 'check_digit' || data.reason === 'format' ? 'That did not read correctly' : 'This barcode is not looked up';
+      say(`${title}.`);
+      panel(title, h('p', {}, detail), h('div', { class: 'settings-actions' }, enterFromLabel(null)));
       return;
     }
     // 503 lookups off / USDA reasons, and anything else: the server's sentence and the way forward.
-    say(detail);
-    panel(err.status === 503 ? 'Barcode lookups are not available' : 'The lookup failed', h('p', {}, detail),
+    const title = err.status === 503 ? 'Barcode lookups are not available' : 'The lookup failed';
+    say(`${title}.`);
+    panel(title, h('p', {}, detail),
       h('div', { class: 'settings-actions' }, enterFromLabel(data.gtin)));
   }
 

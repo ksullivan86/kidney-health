@@ -144,7 +144,9 @@
     },
     _audit(actor, action, type, target, details = {}) {
       const a = this._authState();
-      a.events.push({ id: a.nextEventId++, at: this._stamp(), actor_user_id: actor, ip_prefix: '192.168.1.0/24', action, target_type: type,
+      // The iPhone app has no network address to show (design note 38): the demo's made-up one stays on the web only.
+      const ip = KH.flags && KH.flags.DEVICE ? null : '192.168.1.0/24';
+      a.events.push({ id: a.nextEventId++, at: this._stamp(), actor_user_id: actor, ip_prefix: ip, action, target_type: type,
         target_id: target == null ? null : String(target), details });
     },
     _userById(id) { return this._authState().users.find((u) => u.id === Number(id)) || null; },

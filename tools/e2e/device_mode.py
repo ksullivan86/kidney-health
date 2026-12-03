@@ -8,8 +8,12 @@ Builds the iPhone app's copy (``scripts/build_preview.py --device``), serves it 
 stands in for the iPhone app's message handlers. At 375x812 light and 1280x800 dark, each in a fresh browser profile:
 
 * there is no demo pill, no demo banner and no "Keep my data in this browser" button; the log starts empty with no sample person;
-* the one person is not an admin, and Settings has no sign-out button and no signed-in devices list; This device says the data is
-  kept on this iPhone and offers "Apple Health and server", which asks the app to open its settings;
+* the one person is not an admin, and Settings has no sign-out button and no signed-in devices list; Account has no Delete my
+  account (one line points to Start over), no password, email, two-step, passkeys or sign-in activity; This device says the data is
+  kept on this iPhone, names the paired server before anything was sent, and offers "Apple Health and server", which asks the app
+  to open its settings;
+* after the setup's Start the focus is on the Today tab; the Add food shortcut puts it in the search box, Labs → Back to Profile on
+  the Profile tab;
 * an entry is added, the page reloaded: the entry is still on Today; after the save the app was handed the safety copy, which holds it;
 * This device → Your server: Sync now hands the new entry to the stand-in app once, and the section names the server and says
   that changes are sent too with a token both ways;
@@ -145,6 +149,8 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.click("#welcome-server-next")
     page.click("#welcome-done")
     page.wait_for_timeout(300)
+    focus = page.evaluate("document.activeElement && document.activeElement.id")
+    check(f"[{tag}] after Start the focus is on the Today tab, not the page", focus == "tab-today", str(focus))
     profile = page.evaluate("KH.request('GET', '/api/profile')")
     check(f"[{tag}] the setup saved the profile", profile.get("name") == "Kim" and profile.get("ckd_stage") == "4" and profile.get("diabetes_chosen") is True)
     check(f"[{tag}] the setup is closed", not page.locator("#sheet-welcome[open]").count())
@@ -171,7 +177,22 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.wait_for_selector("#view-settings:not([hidden])", timeout=30000)
     page.wait_for_timeout(800)
     check(f"[{tag}] no sign-out and no device list", page.locator("#set-signout").count() == 0 and page.locator("#set-devices").count() == 0)
+    # Account has only what the phone can use: no Delete my account (it left a sign-in page with no way back), no sign-in parts.
+    gone = ["#set-delete", "#set-password", "#set-email", "#set-two-step", "#set-passkeys", "#set-activity"]
+    left = [sel for sel in gone if page.locator(sel).count()]
+    check(f"[{tag}] Account has no delete and no sign-in parts", not left, ", ".join(left))
+    account = page.locator("#set-account-body").inner_text()
+    check(f"[{tag}] Account points to Start over and names no admin or address",
+          "Start over with an empty log" in account and "admin" not in account.lower() and "192.168" not in account, account[:200])
+    # The stand-in app is paired: This device says so before anything was sent (it used to say "with no server" and "Not paired").
     body = page.locator("#set-device-body").inner_text()
+    for _ in range(50):
+        if "paired with food.example.org" in body and "Not paired" not in body:
+            break
+        page.wait_for_timeout(100)
+        body = page.locator("#set-device-body").inner_text()
+    check(f"[{tag}] This device shows the pairing before the first send",
+          "On this iPhone, paired with food.example.org" in body and "Not paired" not in body, body[:200])
     check(f"[{tag}] This device says the data is on this iPhone", "kept on this iPhone" in body, body[:120])
     page.click("#set-phone-settings")
     check(f"[{tag}] Apple Health and server asks the app", page.evaluate("window.__kh.phone") == ["settings"])
@@ -215,6 +236,19 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.wait_for_timeout(800)
     check(f"[{tag}] the entry survives a reload", food["name"].split(",")[0].lower() in page.locator("#view-today").inner_text().lower())
     check(f"[{tag}] the setup does not come back once finished", not page.locator("#sheet-welcome[open]").count())
+    # The focus goes to a control, not to the page: the Add food shortcut and Labs → Back to Profile.
+    page.evaluate("KH.quickAction('add')")
+    page.wait_for_timeout(300)
+    focus = page.evaluate("document.activeElement && document.activeElement.id")
+    check(f"[{tag}] the Add food shortcut puts the focus in the search field", focus == "food-search", str(focus))
+    page.evaluate("KH.router.show('labs')")
+    page.wait_for_selector("#view-labs:not([hidden])", timeout=10000)
+    page.click("#labs-back")
+    page.wait_for_timeout(300)
+    focus = page.evaluate("document.activeElement && document.activeElement.id")
+    check(f"[{tag}] Back to Profile puts the focus on the Profile tab", focus == "tab-profile", str(focus))
+    page.goto(f"{base}/index.html#today")
+    page.wait_for_selector("#view-today:not([hidden])", timeout=30000)
     ai_walk(page, base, tag)
     no_server_ask(page, base, tag)
     over = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
@@ -747,6 +781,18 @@ def sync_walk(browser, base: str) -> None:
     check(f"[{tag}] Settings says it syncs both ways, with nothing left to review", "Both ways" in text and page.locator("#set-server-review").count() == 0,
           text[:240])
     check(f"[{tag}] and the badge is gone", not page.locator("#sync-badge").is_visible())
+    # Left alone on Today, nothing changes on either side: no safety copy, no export.created row, and the feed is not read in a
+    # loop (note 39 §8.5: after a change, at the front, on Sync now, and every 15 minutes).
+    page.goto(f"{base}/index.html#today")
+    page.wait_for_selector("#view-today:not([hidden])", timeout=30000)
+    page.wait_for_timeout(12000)  # the run a last change started (10 seconds after its save) has finished
+    page.evaluate("window.__kh.copies.length = 0; window.__kh.api.length = 0;"
+                  " window.__kh.audit0 = KH.mock.instance._authState().events.filter((e) => e.action === 'export.created').length")
+    page.wait_for_timeout(30000)
+    idle = page.evaluate("({ copies: window.__kh.copies.length, reads: window.__kh.api.filter((r) => r.path.startsWith('/push/v1/changes')).length,"
+                         " audit: KH.mock.instance._authState().events.filter((e) => e.action === 'export.created').length - window.__kh.audit0 })")
+    check(f"[{tag}] idle for 30 seconds: no safety copy, no export.created row, the feed not read again",
+          idle["copies"] == 0 and idle["audit"] == 0 and idle["reads"] == 0, json.dumps(idle))
     over = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
     check(f"[{tag}] no sideways scroll", not over)
     check(f"[{tag}] no request to another host", not others, "; ".join(others[:3]))

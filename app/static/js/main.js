@@ -72,7 +72,7 @@
     let startedNow;
     const started = new Promise((resolve) => { startedNow = resolve; });
     const QUICK_ACTIONS = {
-      add: () => router.show('add'),
+      add: () => { router.show('add'); const q = $('#food-search'); if (q) q.focus({ preventScroll: true }); }, // the first field, not the page
       scan: () => { router.show('add'); return KH.scan.open(); },
       quick: () => { router.show('add'); KH.views.add.openQuick(); },
     };
@@ -98,6 +98,8 @@
       if (MOCK) document.title = KH.brand.screenName;
       if (DEVICE) { // the iPhone app is called Kidney Health (owner, 2026-11-20): its header says so too
         document.documentElement.classList.add('device-mode'); // base.css leaves out the parts that need a server
+        // Fixed screen text that speaks of "this server" has its iPhone wording in data-device-text (index.html).
+        for (const el of document.querySelectorAll('[data-device-text]')) el.textContent = el.dataset.deviceText;
         document.title = KH.brand.name;
         const brandName = $('.brand-name');
         if (brandName) brandName.textContent = KH.brand.name;
