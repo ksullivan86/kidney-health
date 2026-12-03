@@ -462,6 +462,10 @@ def build_pages(out_dir: Path, static_dir: Path = STATIC, foods_json: Path = FOO
         markup = markup.replace(f'href="{app_path}"', f'href="{pages_path}"')
     for app_prefix, pages_prefix in prefixes.items():
         markup = markup.replace(f'href="{app_prefix}', f'href="{pages_prefix}')
+    # A link to the server's API leads nowhere without a server: the sign-in page's provider button (design note 24) is hidden
+    # there and js/views/oidc.js sets its address when a provider exists, which a demo or the iPhone app never has. Left in, the
+    # Pages link check (handbook/tools/check_links.py) reports it as a broken page.
+    markup = re.sub(r'\s+href="api/[^"]*"', "", markup)
     leftover = re.findall(r'(?:href|src)="(/[^"]*)"', markup)
     if leftover:
         raise SystemExit(f"index.html: absolute paths the Pages demo cannot serve: {sorted(set(leftover))}")
