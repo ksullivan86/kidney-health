@@ -184,6 +184,7 @@
     const own = await ownStatus(api);
     if (!ownRuns(own, featureRoute)) return { skip: 'not_available' };
     if (typeof payload.text === 'string' && identityIn(api, payload.text)) return { skip: 'identity' };
+    if (typeof payload.text === 'string' && payload.text.length > OWN_MAX_TEXT) fail(413, OWN_TOO_LONG, { reason: 'too_long' });
     if (!prefs(api).opt_in) unavailable('not_opted_in');
     const purpose = PURPOSE[featureRoute];
     if (!ownConsent(api, own, purpose)) {
@@ -576,11 +577,16 @@
   }
   // How much of the data block each AI takes. The server trims candidates (lowest ranked first) until its estimate of the whole
   // request (characters ÷ 3.5) and the answer fit the provider's prompt budget (features._fits). The own key's providers have the
-  // server's cloud budget (32,768 tokens), which the data block never comes near; the cap below only guards against a runaway list.
+  // server's cloud budget (32,768 tokens). The own key's cap is 60,000 characters, the same as OwnAI.swift maxText, which refuses
+  // longer text: about 17,000 tokens, so the rules and the answer still fit that budget. It is the smaller of the two numbers the
+  // page and the phone once had (80,000 here). The page counts UTF-16 units and Swift counts characters, never more, so text the
+  // page lets through always passes the phone.
   // The iPhone's own model has about 4,096 tokens for everything: the rules (about 1,000), the answer's shape and the answer itself
   // (about 1,000) leave about 2,000 tokens, and JSON reads at fewer characters per token than prose, so its data block is cut to
   // 5,000 characters: with the fixed parts that leaves room for about eight candidates. Fewer candidates, the same checks.
-  const DATA_CHARS = { own: 80000, iphone: 5000 };
+  const DATA_CHARS = { own: 60000, iphone: 5000 };
+  const OWN_MAX_TEXT = DATA_CHARS.own;
+  const OWN_TOO_LONG = 'This is too long to send to your own AI key. It can take at most 60,000 characters. Try again with less.';
   const CONTEXT_TOO_SMALL = 'The AI provider\'s prompt budget (AI_CONTEXT_TOKENS) is too small for this request.';
   // AI swaps and AI day plans run on this iPhone's own list: the request names this phone's entries and foods, and a day plan names
   // its saved meals by their ids here. The server's ids differ, so these two never go to the server (phone-ai-more2).
@@ -601,7 +607,7 @@
   async function askPhoneAi(api, ai, featureRoute, task, build, dry) {
     const req = build(DATA_CHARS[ai.kind]);
     if (ai.kind === 'own') {
-      if (!req) return { skip: 'too_small' };
+      if (!req) return { skip: 'too_long' };
       if (identityIn(api, req.text)) return { skip: 'identity' };
       if (!ownConsent(api, ai.own, 'text')) {
         fail(409, 'Agree to send this to the AI provider first.', { consent_required: true, consent: ownConsentRequest(ai.own, 'text') });
@@ -645,7 +651,7 @@
       return got;
     }
     if (skipped === 'identity') fail(503, OWN_IDENTITY, { reason: 'identity' });
-    if (skipped === 'too_small') fail(503, CONTEXT_TOO_SMALL, { reason: 'context_too_small' });
+    if (skipped === 'too_long') fail(413, OWN_TOO_LONG, { reason: 'too_long' });
     fail(503, OWN_GONE, { reason: 'own_unreachable' });
   }
   const phoneAnswer = (feature, mode, got, verdict, notes) => ({ ...verdict, repaired: false, retried: false, trimmed: got.req.trimmed, feature, mode,

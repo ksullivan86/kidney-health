@@ -86,7 +86,9 @@ final class OwnAI: ObservableObject {
     static let conditionTasks: Set<String> = ["next_meal", "recipes", "rerank", "swap", "plan"]
     static let candidateIds = "\"__CANDIDATE_IDS__\""
     /// The page's data: about 400 characters to describe a meal (300 typed, cleaned and escaped as JSON); meal ideas and recipes
-    /// send their candidates, trimmed by the page to fit the provider's prompt (as the server's features._fits).
+    /// send their candidates, trimmed by the page to fit the provider's prompt (as the server's features._fits). The page's cap
+    /// (js/mock/ai.js DATA_CHARS.own) is the same 60,000, so the page trims or tells the person before this refuses anything.
+    /// 60,000 characters is about 17,000 tokens, which leaves room for the rules and the answer in the 32,768-token cloud budget.
     static let maxText = 60_000
     static let maxIds = 60
     /// A photo as base64 (the page sends a JPEG of at most 1,600 pixels on the long side).

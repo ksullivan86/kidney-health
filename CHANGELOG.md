@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Changed
+
+* On the iPhone, your own AI key takes up to 60,000 characters, as the app always did. When something is longer, the app now
+  says so plainly instead of giving a general AI error.
+
 ## 0.26.0 — 2026-11-26
 
 The iPhone app does what the web app does, with or without a server.
