@@ -1,4 +1,4 @@
-# audit-0261: checks after release 0.26.0 (orchestrator note)
+Status: in progress (2026-12-03): all fixes in; release PR #201 open (0.26.1), waiting on CI; then merge and TestFlight build 12 (no certificate box).
 
 Status: in progress (2026-12-03)
 
