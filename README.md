@@ -126,7 +126,7 @@ running a local AI model next to the app. See [docs/deployment.md](docs/deployme
 
 **From 0.25, 0.24, 0.23, 0.22, 0.21, 0.20, 0.19, 0.18, 0.17, 0.16, 0.15, 0.14, 0.13, 0.12, 0.11 or 0.10:** back up `kidney.db` first
 (`podman exec kidney-health python -m app.admin backup /data/before-0.26.0.db`), change the image tag
-to `:0.26`, and start it. The first start updates the database. Nothing new is turned on for you.
+to `:0.26`, and start it. The first start updates the database if your version needs it. Nothing new is turned on for you.
 What changed: [CHANGELOG.md](CHANGELOG.md#upgrading-from-025-read-this-first).
 
 **From 0.9, 0.8, 0.7, 0.6, 0.5, 0.4 or 0.3:** do the same with the tag `:0.26`, and read the notes for each step:

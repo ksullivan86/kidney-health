@@ -76,7 +76,7 @@
       h('p', { class: 'muted' }, 'Or paste the ingredients:'));
     } else {
       body.append(h('p', { class: 'hint', id: 'ri-no-web' }, KH.flags && KH.flags.DEVICE === true
-        ? 'This iPhone app cannot read recipe pages. Paste the ingredients instead.'
+        ? 'Update the app to read recipe pages, or paste the ingredients.'
         : 'Reading recipe pages is off on this server. Paste the ingredients instead.'));
     }
     body.append(

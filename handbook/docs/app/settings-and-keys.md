@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-11-12
+last_checked: 2026-12-03
 fact_checked: 2026-10-05
 sources: [NOTE07, NOTE03, NOTE04, NOTE06, NOTE02, FDC-API, NOTE17, NOTE18, NOTE19, NOTE25, NOTE28, NOTE29, NOTE30, NOTE34, NOTE35, NOTE37]
 ---
@@ -32,7 +32,7 @@ can be shared by your admin or added by you ([design note 07][NOTE07]).
 | **Food data** | your own USDA key, the shared key's status and today's remaining lookups, **Send barcodes I scan to Open Food Facts** ([Barcodes and label photos](barcode-and-photo.md)) |
 | **AI ideas** | opt in, provider, where each feature runs, **Choose which AI each feature uses** (when your admin lets you: [Choosing the AI yourself](ai.md#choosing-the-ai-yourself)), your own AI provider and key, what you agreed to send, AI activity ([Optional AI](ai.md)) |
 | **Assistant access** (when your admin turns it on) | personal tokens for a chat assistant you connect: make one, copy it once, see when it was last used, revoke it ([below](#assistant-access)) |
-| **Reminders** (when your admin turns them on, and always in the iPhone app) | turn on notifications on this phone or computer, reminders to log a meal, plan tomorrow or log your weight, **Send a test**, the devices that get them ([below](#reminders)) |
+| **Reminders** (when your admin turns them on, and always in the iPhone app) | turn on notifications on this phone or computer, reminders to log a meal, plan tomorrow or log your weight, **Send a test**, and the devices that get them, which the iPhone app does not list ([below](#reminders)) |
 | **This device** | installed or not, "Offline ready", storage used, entries waiting to sync with **Sync now**, **Retry** and **Discard**, **Clear offline data on this device** ([Install the app](install.md)) |
 | **Admin** (admins only) | a button that opens **Server administration** (below) |
 | **About & privacy** | what is stored, who can see it, disclaimers, **Learn** (this handbook), data sources and licences ([Privacy and your data](privacy.md)) |
@@ -172,7 +172,7 @@ The iPhone app has reminders too, with no server. They are the iPhone's own noti
 - Reminders set here are for this iPhone only. They are not sent to your server, even when the app is connected to one.
 - The time is your iPhone's time, wherever you are.
 - A meal reminder is skipped when you already logged food for that meal today. The app plans the next 7 days each time you
-  open it or save something, so open it now and then.
+  open it or save something, so open it at least once a week.
 - Tapping a reminder opens the right screen: Add for a meal, Plan, or Today for your weight.
 - Said **Don't Allow** by mistake? Open **Settings** on your iPhone, tap **Notifications**, then **Kidney Health**, and turn on
   **Allow Notifications**. The app's **Open iPhone Settings** button takes you there.

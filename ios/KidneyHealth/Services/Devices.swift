@@ -75,8 +75,8 @@ final class Devices: NSObject, ObservableObject {
         guard DeviceLinks.isPlausibleCredential(id), DeviceLinks.isPlausibleCredential(key) else {
             return "That does not look like a client ID and secret from \(company.name). Paste each one whole."
         }
-        guard let data = try? JSONEncoder().encode(App(id: id, secret: key)) else { return "The app could not be saved on this phone." }
-        do { try Keychain.save(data, as: Self.appItem(company)) } catch { return "The app could not be saved on this phone." }
+        guard let data = try? JSONEncoder().encode(App(id: id, secret: key)) else { return "Your \(company.name) app details could not be saved. Try again." }
+        do { try Keychain.save(data, as: Self.appItem(company)) } catch { return "Your \(company.name) app details could not be saved. Try again." }
         apps.insert(company)
         return nil
     }

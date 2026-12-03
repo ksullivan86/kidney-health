@@ -779,7 +779,7 @@ def _until(page, js: str, seconds: float = 10) -> bool:
 
 
 def reminders_walk(browser, base: str) -> None:
-    """Settings → Reminders in the iPhone app: the safety line, "for this iPhone only", the permission asked from the tap, a reminder
+    """Settings → Reminders in the iPhone app: the safety line, "stay on this iPhone", the permission asked from the tap, a reminder
     added and planned with only its kind and time, a test, and with notifications refused the way to iOS Settings."""
     tag = "reminders"
     ctx = browser.new_context(viewport={"width": 375, "height": 812}, color_scheme="light")
@@ -801,7 +801,7 @@ def reminders_walk(browser, base: str) -> None:
     check(f"[{tag}] Settings lists Reminders", page.locator("#settings-nav").get_by_role("button", name="Reminders").count() == 1)
     text = page.locator("#set-reminders-body").inner_text()
     check(f"[{tag}] the safety line is shown", "Do not rely on them for low blood sugar; use your CGM's alerts." in text, text[:300])
-    check(f"[{tag}] it says reminders are for this iPhone only", "Reminders set here are for this iPhone only." in text)
+    check(f"[{tag}] it says reminders stay on this iPhone", "Reminders set here stay on this iPhone." in text)
     check(f"[{tag}] no list of devices and no demo line", "Devices with notifications on" not in text and "demo" not in text.lower())
     check(f"[{tag}] iOS is not asked before the tap", not any(m["action"] == "allow" for m in page.evaluate("window.__kh.rem")))
     page.click("#set-reminders-on")

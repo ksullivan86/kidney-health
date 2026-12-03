@@ -36,8 +36,8 @@
     + 'Withings readings go to Weight and blood pressure, marked "from Withings"; Whoop days go to Trends, under Activity and recovery.';
   const NOT_SET_UP = '{name} is not set up on this server yet.';
   const DEVICE_INTRO = 'Connect a Withings scale or blood pressure monitor, or a Whoop strap. Withings readings go to Weight and blood '
-    + 'pressure, marked "from Withings"; Whoop days go to Trends, under Activity and recovery. When your server has the company set up, '
-    + 'it is connected there. Otherwise this iPhone connects with your own developer app.';
+    + 'pressure, marked "from Withings"; Whoop days go to Trends, under Activity and recovery. If your server has Withings or Whoop set up, '
+    + 'the app connects there. If not, this iPhone connects with your own developer app.';
   const NOT_SET_UP_PHONE = 'To connect {name} on this iPhone, add your own {name} developer app in Settings → This device → Apple Health '
     + 'and server → Keys and services. If your server has {name} set up, it is used instead while this iPhone can reach it.';
   const PHONE_ERRORS = {
@@ -156,8 +156,8 @@
       if (c.last_error && errors[c.last_error]) box.append(h('p', { class: 'hint', id: `set-devices-${id}-error` }, said(errors[c.last_error], provider.name)));
     }
     if (DEVICE && provider.where === 'server' && provider.phone && provider.phone.connection) {
-      box.append(h('p', { class: 'hint', id: `set-devices-${id}-paused` }, `This iPhone's own connection to ${provider.name} waits while your server's is connected. `
-        + `Its ${id === 'whoop' ? 'days' : 'readings'} reach this iPhone when it syncs with your server.`));
+      box.append(h('p', { class: 'hint', id: `set-devices-${id}-paused` }, `Your server is connected to ${provider.name}, so this iPhone's own connection is paused. `
+        + `Your ${id === 'whoop' ? 'days' : 'readings'} reach this iPhone when it syncs with your server.`));
     }
     const actions = h('div', { class: 'settings-actions' });
     const consentHost = h('div', { class: 'device-consent-host' });
@@ -175,7 +175,7 @@
         try {
           const out = await A.sync(id);
           const errors = onPhone ? { ...ERRORS, ...PHONE_ERRORS } : ERRORS;
-          if (out.error) toast(errors[out.error] ? said(errors[out.error], provider.name) : 'The sync did not work. It is tried again later.', 'error');
+          if (out.error) toast(errors[out.error] ? said(errors[out.error], provider.name) : 'The sync did not work. The app tries again later.', 'error');
           else toast(syncText(out.result, provider), 'ok');
           await render(body, `#set-devices-${id}-sync`);
         } catch (err) { if (!err.handled) toastError(err); } finally { btn.disabled = false; }

@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-07
+last_checked: 2026-12-03
 fact_checked: 2026-10-05
 sources: [NOTE02, NOTE38, NOTE39, WEBKIT-26, CHROME-PWA, MDN-SECURE]
 ---

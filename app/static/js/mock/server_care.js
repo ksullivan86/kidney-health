@@ -26,8 +26,8 @@
   if (!KH.flags || KH.flags.DEVICE !== true || !M) return;
 
   const UNREACHABLE = 'Your server cannot be reached right now. Notes and suggestions from your Care team show only while it can be reached.';
-  const NEEDS_BOTH_WAYS = 'Notes and suggestions from your Care team need a token "For the iPhone app, both ways". Make one in your server\'s web app, under Settings → Phone shortcuts.';
-  const NEEDS_SYNC = 'Turn on sync with your server first (Settings → This iPhone), so the foods this adds reach this iPhone.';
+  const NEEDS_BOTH_WAYS = 'To see notes and suggestions from your Care team, pair this iPhone with your server both ways. In your server\'s web app, open Settings → Account → Your data → Phone shortcuts and make a token for "The iPhone app, both ways".';
+  const NEEDS_SYNC = 'Turn on sync with your server first, in Settings → This device, so the foods reach this iPhone.';
   const REFUSED = 'This version of the app cannot ask your server for this. Update the app.';
   const NOT_PAIRED = new Set(['not_paired', 'no_app']);
   const isDict = (v) => v != null && typeof v === 'object' && !Array.isArray(v);

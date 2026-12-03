@@ -5924,8 +5924,8 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   (no time zone: the phone's own; nothing while not allowed) → `{ok, scheduled, permission}`; `test` adds one in 5 s; `openSettings`
   opens the app's page in iOS Settings. The app writes the words (title "Food log", `BODIES`, `TEST_BODY`); the page sends no text.
   A tap opens `PAGES[kind]` (the test: Settings) through `KH.openScreen(name)` (`js/main.js`: `add`, `plan`, `today`, `settings`,
-  device mode only, after the start). The screen says the reminders are for this iPhone only; they are not synced to a paired
-  server. The device build packs `js/views/reminders.js` (`data-device="keep"`); the web demo still leaves it out.
+  device mode only, after the start). The screen says the reminders stay on this iPhone and to open the app at least once a week (it plans 7 days
+  ahead); they are not synced to a paired server. The device build packs `js/views/reminders.js` (`data-device="keep"`); the web demo still leaves it out.
 * **Sending to your server (step 4, the phone side)**: the page owns the queue and the rules; the app only carries the request.
   `js/mock/server_sync.js` (device mode only) finds the rows the server has not taken, builds the `POST /push/v1/sync` body
   ("`POST /push/v1/sync`" above) and asks the `bridge` with `serverInfo` (paired? the host), `serverSyncCheck` (`GET /push/v1/sync`)

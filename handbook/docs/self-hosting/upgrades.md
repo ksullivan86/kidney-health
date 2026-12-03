@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-29
+last_checked: 2026-12-03
 fact_checked: 2026-10-05
 sources: [DEPLOY, NOTE01, NOTE07, SECDOC, SECURITYMD, PODMAN-QUADLET, ARCH]
 ---
@@ -69,7 +69,19 @@ database. Each step checks before it changes anything, so a restart in the middl
    you verified.
 3. **Nothing new is switched on.** There is no new server setting. The new phone features need the iPhone app from TestFlight,
    build 11 or later.
-4. **Coming from 0.24 or older**, read the 0.25 release notes, then follow the next sections.
+4. **Coming from 0.24 or older**, also follow the next sections.
+
+## From v0.24 to v0.25
+
+1. **Back up first.** The first start runs schema steps 37 and 38. They add tables and an ID on every row, and change no value.
+2. **Change the tag** to `:0.25` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.25`) or to a digest
+   you verified.
+3. **Nothing new is switched on.** Sending from the iPhone app starts only after you set `PUSH_ENABLED=true`. Sync both ways also
+   needs the new `PUSH_APP_SYNC=true`, which is off until you turn it on.
+4. **If your reverse proxy lists the paths it passes on**, also pass `/push/v1/sync`, `/push/v1/about`, `/push/v1/api/`,
+   `/push/v1/changes` and `/push/v1/match` (see `deploy/caddy/Caddyfile.example`). A proxy that passes all of `/push/v1/` needs
+   no change.
+5. **Coming from 0.23 or older**, also follow the next sections.
 
 ## From v0.23 to v0.24
 

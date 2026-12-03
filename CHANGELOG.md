@@ -11,6 +11,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * On the iPhone, your own AI key takes up to 60,000 characters, as the app always did. When something is longer, the app now
   says so plainly instead of giving a general AI error.
+* Clearer words on the iPhone app's new screens: where to make a token for your Care team, how to allow the microphone, what
+  happens when your server has a device connected, and when to update the app. Reminders say to open the app at least once a
+  week. The handbook has the missing steps for upgrading from 0.24 to 0.25.
 
 ## 0.26.0 — 2026-11-26
 
