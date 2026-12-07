@@ -208,7 +208,15 @@
   let storedGen = 0; // counts the writes, so a read that crossed one is not taken for what is stored
   function forgetStored() { stored.clear(); storedGen += 1; }
   // After the start: read the parts again, a few at a time, as the copy to compare with (what IndexedDB hands back is already a
-  // copy). A chunk read while a save went through is dropped; a part not known is written whole by the next save.
+  // copy). It starts LEARN_AFTER_MS after the start, out of the way of the first screen, or at once when a save comes first (the
+  // save waits for it). A chunk read while a save went through is dropped; a part not known is written whole by the next save.
+  const LEARN_AFTER_MS = 2000;
+  let learnFor = null;
+  let learning = null;
+  function learnNow() {
+    if (learnFor && !learning) { const lists = learnFor; learnFor = null; learning = learnStored(lists); }
+    return learning;
+  }
   async function learnStored(lists) {
     const keys = [];
     for (const name of Object.keys(lists || {})) for (let i = 0; i < lists[name]; i++) keys.push(partKey(name, i));
@@ -408,6 +416,8 @@
     return p;
   }
   async function save() {
+    st.saving = true;
+    if (learnFor || learning) await learnNow();
     dirty = false;
     const withData = changed;
     changed = false;
@@ -447,7 +457,7 @@
       const c = classify(rec);
       if (c.kind === 'ok') {
         applyState(M.instance, c.record.state);
-        if (c.record.parts) setTimeout(() => { learnStored(c.record.parts); }, 0);
+        if (c.record.parts) { learnFor = c.record.parts; setTimeout(learnNow, LEARN_AFTER_MS); }
         st.on = true; st.rev = Number.isInteger(rec.rev) ? rec.rev : 0; st.savedAt = rec.savedAt || null; st.changedAt = st.savedAt;
         st.persisted = await knowPersistent();
       } else if (c.kind !== 'none') st.blocked = { code: c.kind, message: c.message };

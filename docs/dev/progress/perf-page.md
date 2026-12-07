@@ -40,11 +40,15 @@ cached Intl formatters, saved-meal chips drawn once per change, import freeId, L
 6. persist.js: the snapshot of stored parts is read again after the start in chunks of 8 (learnStored, guarded by
    storedGen) instead of copying at boot.
 
+7. Docs + CHANGELOG committed via the index (7c72e909): helper /tmp/claude-0/s/432961145547/scratchpad/idx/stage.py
+   stages HEAD + my edits only (shared files hold other agents' hunks), then `git commit` without pathspec.
+8. learnStored starts 2 s after the start (LEARN_AFTER_MS) or when a save comes first (save waits for it): startup under
+   load looked slower with the learning racing the first screen.
+
 ## Next
 
-* Commit persist learnStored + docs (ARCHITECTURE, note 38, ios/README, handbook install, CHANGELOG) via the index
-  (shared files have other agents' hunks: build HEAD + my edit, `git apply --cached`, `git commit` without pathspec).
-* Final perf run, walks tools/e2e/device_mode.py and demo_local.py, targeted pytest.
+* Commit the LEARN_AFTER_MS change; final perf runs on a quiet machine (perf numbers are noisy while pytest runs);
+  walks tools/e2e/device_mode.py and demo_local.py; targeted pytest (log: scratchpad/pytest1.log).
 3. Saved meals chips once per change (views/add.js, guidance.js, plan.js).
 4. mock/import.js freeId with a Set.
 5. Labs table off-DOM.
