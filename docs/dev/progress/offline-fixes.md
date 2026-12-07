@@ -1,4 +1,4 @@
-Status: in progress
+Status: complete
 
 # offline-fixes
 
@@ -39,11 +39,19 @@ pointed at this checkout: `/tmp/claude-0/s/432961145547/scratchpad/offfix/`.
     cd tools/e2e && venv/bin/python device.py --only people --port 8381 --ai-port 8382 --out <scratch>/e2e-people
     audit scripts: cd <scratch>/offfix && KPORT=8761 python s10.py nochannel   (server: python serve.py 8761)
 
-## Next
+## Verified (final)
 
-* Docs: ARCHITECTURE "M2: the offline outbox" + "Offline edits and deletes" (404 delete quiet, 412 own edit), note 02 R5,
-  handbook logging.md "log while offline", CHANGELOG Unreleased → Fixed.
-* Run device.py outbox,changes and regress.py --only 375-light --no-pytest --no-probes.
+* node: offline_fixes 114, outbox_changes 79, outbox_inflight 68, run_vectors all pass.
+* pytest: every test file naming offline.js, auth.js, core.js, settings.js, deps.py or current_user (65 files), and the
+  docs/handbook/CHANGELOG tests: pass.
+* device.py --only outbox,changes,people,demo: 94 passed. regress.py --only 375-light --no-pytest --no-probes: 149 passed.
+* Docs, note 02 R5, install/privacy pages, handbook logging.md and CHANGELOG committed.
+
+## Left alone on purpose
+
+* docs/api/openapi.json: the Problem schema allows extra keys; `user_changed` is documented in ARCHITECTURE only, so the
+  snapshot (shared with other agents' route changes) is not regenerated here.
+* Signing out offline still opens the waiting-entries sheet first, as before (device.py outbox step 6 relies on it).
 
 ## Decisions
 
