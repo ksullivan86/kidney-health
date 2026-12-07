@@ -1,4 +1,4 @@
-Status: in progress
+Status: complete
 
 # Faster test suite (branch test-speed)
 
@@ -35,7 +35,17 @@ with other agents, so compare CPU (user) time as well as wall time.
 * test_safety_set runs `pytest --collect-only` in a fresh process on purpose (strict markers).
 * Short negative waits (smtp.wait timeout 0.3-1 s) check that nothing arrives; they need the wait.
 
-## Next
+5. `shared_route_signatures`: keep FastAPI's typed signature of each route function (weakly) for the
+   session. About 20 % off each test that starts an app.
 
-* Read --durations from the baseline full run, fix the top items.
-* Full run at the end; compare collected and passed counts with the baseline.
+## Result
+
+Full suite, both runs at the same time on the same machine (4 cores, shared):
+
+* Before (479b192): 37 min 47 s wall, 32 min 44 s user. 8,191 collected.
+* After: 19 min 39 s wall, 16 min 6 s user. 8,191 collected; 8,188 passed, 2 skipped, 1 failed.
+* The one failure is also in the baseline: test_vectors_readme says tests/data/README.md does not list
+  `batch_cases` of lab_import_vectors.json. Not fixed here (not a speed issue).
+* The baseline copy also failed two tests only because it ran from a non-git scratch folder.
+
+Reproduce: `python -m pytest -p no:cacheprovider -o addopts="" -q --durations=60 --durations-min=1`.
