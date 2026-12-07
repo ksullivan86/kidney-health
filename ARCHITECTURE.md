@@ -3087,9 +3087,10 @@ browser `js/views/lab_photo.js` (`KH.labPhoto`), `js/engine/pdf_pages.js` (`KH.p
     library has no eval path left; the option is passed anyway, harmlessly) and `render()` takes `canvas` (the old `canvasContext` is deprecated).
     A password-protected file is refused (`PasswordException` → `password`); the app never asks for a password. Error codes: `too_big`, `not_pdf`,
     `password`, `damaged`, `too_many_pages`, `browser`; Cancel is `AbortError`. `render(n)` draws a white page with no annotations, form fields or text
-    layer at the largest scale that keeps the longer side at most 2048 px and the area at most 4 MP (`app/imagecheck.py`'s limits; never above
-    4× the page's size, at least 16 px a side), as a JPEG (quality 0.9) that the view passes to `KH.ai.prepareJpeg` (the photo helper: redrawn on
-    the device at most 1600 px on the longer side, no camera data). `close()` destroys the pdf.js task and terminates the worker.
+    layer at the largest scale that keeps the longer side at most 1600 px (the photo helper's size, so the page is drawn once at its final size;
+    `app/imagecheck.py` allows 2048 px and 4 MP; never above 4× the page's size, at least 16 px a side), as a JPEG (quality 0.9) that the view
+    passes to `KH.ai.prepareJpeg` (the photo helper: at most 1600 px on the longer side, no camera data; a page already that size is only
+    re-encoded, not resized). `close()` destroys the pdf.js task and terminates the worker.
   * *CSP and Trusted Types.* The page's policy gained one name and nothing else: `trusted-types kh-sw kh-xml kh-pdf`. `kh-pdf` is created once, in
     `pdf_pages.js` only, never as a default policy and never allowed twice; its `createScriptURL` returns its input only when it is exactly
     `/vendor/pdfjs-dist-6.4.299/pdf.worker.min.mjs` and throws for anything else, and the one `new Worker(...)` (a Trusted Types sink) is called

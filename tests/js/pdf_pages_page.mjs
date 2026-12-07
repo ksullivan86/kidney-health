@@ -121,7 +121,7 @@ const out = {};
   };
 }
 
-// 2. The scale: the longer side at most 2048 px, the area at most 4 MP, at least 16 px a side, at most 4× the size in points.
+// 2. The scale: the longer side at most 1600 px (the photo helper's size), the area at most 4 MP, at least 16 px a side, at most 4× the size in points.
 {
   const { KH } = makeEnv();
   const plan = (w, h) => { const p = KH.pdfPages.planScale(w, h); return { w: p.width, h: p.height, scale: Math.round(p.scale * 1e4) / 1e4 }; };
@@ -131,7 +131,7 @@ const out = {};
     zero: plan(0, 0), nan: plan(NaN, 100),
   };
   // every size in a grid stays inside the server's limits; at most 4× unless a side would be under 16 px; at least 16 px a side unless
-  // the page is so long that 16 px would break the 2048 px limit (the server then refuses it by its aspect ratio)
+  // the page is so long that 16 px would break the 1600 px limit (the server then refuses it by its aspect ratio)
   const sizes = [1, 3, 7, 10, 16, 50, 100, 226, 300, 612, 595.28, 792, 841.89, 1000, 1500, 2000, 5000, 14400];
   const bad = [];
   let cases = 0;
@@ -139,10 +139,10 @@ const out = {};
     for (const h of sizes) {
       const p = KH.pdfPages.planScale(w, h);
       cases += 1;
-      const inside = p.width <= 2048 && p.height <= 2048 && p.width * p.height <= 4000000 && p.width >= 1 && p.height >= 1;
+      const inside = p.width <= 1600 && p.height <= 1600 && p.width * p.height <= 4000000 && p.width >= 1 && p.height >= 1;
       const short = Math.min(p.width, p.height);
       const upscaled = p.scale > 4 + 1e-9 && Math.min(w, h) * 4 >= 16; // beyond 4× only to reach 16 px on a thin page
-      const tooSmall = short < 16 && Math.max(p.width, p.height) < 2047 && p.width * p.height < 3900000; // 16 px was reachable
+      const tooSmall = short < 16 && Math.max(p.width, p.height) < 1599 && p.width * p.height < 3900000; // 16 px was reachable
       if (!inside || upscaled || tooSmall) bad.push([w, h, p.width, p.height, p.scale]);
     }
   }

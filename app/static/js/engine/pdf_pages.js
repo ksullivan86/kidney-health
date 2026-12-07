@@ -21,11 +21,15 @@
    Limits (all checked here, none by pdf.js):
      * the file: at most 20 MiB (`maxBytes`), checked from file.size BEFORE it is read; the first five bytes must be "%PDF-";
      * the document: at most 50 pages (`maxPages`);
-     * each drawn page: the longer side at most 2048 px and the area at most 4,000,000 px (what app/imagecheck.py accepts: 16–2048 px a
-       side, 4 megapixels, 4:1), at least 16 px a side, and never more than 4× the page's size in points (288 dpi is more than a reader
-       needs, and a postage-stamp page is not blown up to 2000 px). A US Letter or A4 page comes out at about 1583 × 2048 (3.2 MP);
-       a page more than 4:1 long is drawn as it is and the server refuses it, which the screen shows as that page's own line.
-     The picture then goes through the same redraw as every AI photo (KH.ai.prepareJpeg), which removes anything but pixels.
+     * each drawn page: the longer side at most 1600 px, the size the photo helper (KH.ai.prepareJpeg, PHOTO_EDGE in js/views/ai.js)
+       ends at, so the page is drawn at its final size once and the helper does not shrink it again (until 0.26 it was drawn at 2048 px,
+       the server's limit, and then shrunk to 1600: the same picture, one resize more). The area at most 4,000,000 px and 16–2048 px a
+       side stay the server's limits (app/imagecheck.py: 4 megapixels, 4:1), which 1600 px keeps well inside. At least 16 px a side, and
+       never more than 4× the page's size in points (288 dpi is more than a reader needs, and a postage-stamp page is not blown up to
+       1600 px). A US Letter page comes out at 1236 × 1600 (about 145 dpi), an A4 page at 1131 × 1600; a page more than 4:1 long is
+       drawn as it is and the server refuses it, which the screen shows as that page's own line.
+     The picture then goes through the same redraw as every AI photo (KH.ai.prepareJpeg), which removes anything but pixels; at 1600 px
+     it keeps the size and only re-encodes.
 
    What pdf.js is allowed to do (note 13 D1–D4; every option is listed here so an update can be reviewed against the new source):
      * It runs in a module Web Worker that THIS file makes, under the Trusted Types policy `kh-pdf` (named in the CSP's `trusted-types`
@@ -79,7 +83,7 @@
   const LIMITS = Object.freeze({
     MAX_BYTES: 20 * 1024 * 1024, // the file
     MAX_PAGES: 50, // the document
-    MAX_EDGE: 2048, // px, the longer side of a drawn page (app/imagecheck.py MAX_SIDE)
+    MAX_EDGE: 1600, // px, the longer side of a drawn page: KH.ai.prepareJpeg's PHOTO_EDGE (app/imagecheck.py MAX_SIDE is 2048)
     MAX_AREA: 4000000, // px (app/imagecheck.py MAX_PIXELS)
     MIN_EDGE: 16, // px (app/imagecheck.py MIN_SIDE)
     MAX_SCALE: 4, // × the size in points
