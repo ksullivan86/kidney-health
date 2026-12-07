@@ -7,6 +7,16 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.26.2 — 2026-12-07
+
+Food search shows the food itself first.
+
+### Upgrading from 0.26.1
+
+* No schema step and no new settings. Pull `:0.26` again, or change a pinned tag to `0.26.2`, and restart. A host that
+  tracks `:0.26` with auto-update gets this release on its next pull.
+* The iPhone app gets the search change from TestFlight, build 13 or later.
+
 ### Changed
 
 * Food search shows the food itself first: "egg" lists eggs before egg noodles, egg roll and egg substitute, and "rice"

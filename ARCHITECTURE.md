@@ -1118,7 +1118,8 @@ checks a maintainer runs before tagging are in `docs/maintainers.md`, and everyt
 
 **Unreleased (2026-11-12):** reminders by phone notification (note 35, schema step 35), off until `REMINDERS_ENABLED`.
 
-**Status (2026-12-03): v0.26.1 is prepared.** Fixes from checking the iPhone app screen by screen: no Delete my account or
+**Status (2026-12-07): v0.26.2 is prepared.** Food search shows the food itself first, and a plural finds the
+singular. No schema step and no new server setting. **v0.26.1**: Fixes from checking the iPhone app screen by screen: no Delete my account or
 sign-in parts on the phone, plain words where there is no server, an open Ask screen that turns on after the first sync, and no
 saving or checking the server every few seconds. No schema step and no new server setting. **v0.26.0**: The iPhone app does what the web app does, with or without a server: Ask
 by voice, the handbook inside the app, reminders, Care team notes, AI order, swaps and day plans, recipe import from a web
