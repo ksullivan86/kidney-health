@@ -7,9 +7,17 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
-### Upgrading
+## 0.26.4 — 2026-12-07
 
-* Schema step 39. The first start adds an index; it takes a moment on a large log.
+Faster with a large log, one person per page on a shared browser, and fixes in the iPhone app.
+
+### Upgrading from 0.26.3
+
+* Back up first (`podman exec kidney-health python -m app.admin backup /data/before-0.26.4.db`). Schema step 39 runs at the
+  first start. It adds an index for food search and changes nothing that is there. On a large log it takes a moment.
+* No new settings. Pull `:0.26` again, or change a pinned tag to `0.26.4`, and restart. A host that tracks `:0.26` with
+  auto-update gets this release on its next pull.
+* The iPhone app gets these changes from TestFlight, build 15 or later.
 
 ### Changed
 

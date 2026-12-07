@@ -1131,7 +1131,8 @@ checks a maintainer runs before tagging are in `docs/maintainers.md`, and everyt
 
 **Unreleased (2026-11-12):** reminders by phone notification (note 35, schema step 35), off until `REMINDERS_ENABLED`.
 
-**Status (2026-12-07): v0.26.3 is prepared.** Importing labs or Apple Health data with more than 1,000 rows adds all
+**Status (2026-12-07): v0.26.4 is prepared.** Faster with a large log, one person per page on a shared browser, safer
+file readers and fixes in the iPhone app. Schema step 39 (an index); no new server setting. **v0.26.3**: Importing labs or Apple Health data with more than 1,000 rows adds all
 of them, and a few small fixes. No schema step and no new server setting. **v0.26.2**: Food search shows the food itself
 first, and a plural finds the singular. No schema step and no new server setting. **v0.26.1**: Fixes from checking the iPhone app screen by screen: no Delete my account or
 sign-in parts on the phone, plain words where there is no server, an open Ask screen that turns on after the first sync, and no
