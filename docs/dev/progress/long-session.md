@@ -1,0 +1,28 @@
+# long-session: work queue for the owner's long run (orchestrator note)
+
+Status: in progress (2026-12-07)
+
+Owner, 2026-12-07: "fix the 2 eggs search order too" and "start another token burn and stop only when all usage has been
+used, dont stop after the 5h usage limit, keep going ... after the 5hr timer resets". An hourly scheduled check-in brings the
+session back after a limit; each check-in reads this note and carries on with the first item not done.
+
+Rules for every item: CLAUDE.md (safety, no network from the page, security, parity vectors, tests, docs, plain words);
+commit only own paths; never force-push; release through a PR that CI turns green, then TestFlight from main.
+Environment: venv at /tmp/claude-0/s/432961145547/scratchpad/venv (rebuild with
+`python3 -m venv V && V/bin/pip install --no-deps --require-hashes --only-binary=:all: -r requirements-dev.lock` if gone).
+
+## Queue
+1. [in progress] Food search: the food itself first ("Egg, …" before "Egg noodles"), plurals find the singular. app/foods.py
+   search_rank/search_forms, js/mock/foods.js twin, js/offline.js, tests/data/search_rank_vectors.json (new), test_api.
+2. Release 0.26.2 with 1, then TestFlight build 13.
+3. Accessibility walk of the iPhone app (device mode) at 390 px with keyboard and screen-reader checks (tools/e2e/a11y.py is the
+   web one): labels, focus order, contrast in dark mode, target sizes. Fix what is confirmed.
+4. Lab PDF pages drawn once at 1600 px instead of 2048 then 1600 (ROADMAP "Lab results from a PDF report", small follow-up).
+5. A security read of the parts not reviewed in the 0.26 audits: data import, sharing invites, reminders server side, admin
+   settings, MCP tokens. Report, then fix confirmed findings.
+6. Release what 3-5 changed (0.26.3 or 0.27.0), TestFlight.
+7. Then: look for the next owner-visible improvement in ROADMAP "Ideas from the owner" that needs no owner decision; write a
+   short design note first and ask the owner before anything clinical (SARC-F/FRAIL needs clinical review: ask, do not build).
+
+## Done
+(none yet)
