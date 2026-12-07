@@ -21,6 +21,19 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* On a shared browser, waiting entries can no longer be sent into another person's log, and a tab left open for one
+  person no longer shows another's day. When someone else signs in, the other tabs start again for them, and your
+  waiting entries wait until you sign in again.
+* Offline, Today no longer warns about carbohydrate taken to treat a low. It now uses your carb tolerance, and a
+  kidney-only profile gets no meal carbohydrate alert, as online.
+* A change whose answer was lost on the way back no longer comes back as "changed on another device". A delete
+  whose answer was lost is no longer reported as "no longer exists".
+* Signing out and **Clear offline data** now count everything that would be lost: changes waiting for your decision,
+  and another person's waiting entries on the same browser (without showing them).
+* Signing out without a connection now says "Signing out needs a connection to your server."
+* If your sign-in ends while entries wait, the app asks you to sign in instead of only showing "1 to sync".
+* Sending waiting entries gives up after 20 seconds when the server does not answer, and tries again later.
+* An entry logged in a tab just after you signed out in another tab is no longer lost when the page reloads.
 * A recipe page or a food database answer with a very large number no longer causes a server error. The same goes for
   a food, a target or an import file. An import file now refuses whole numbers above 9,007,199,254,740,992 (2^53).
 * A USDA answer in an unexpected shape is reported as a USDA problem instead of a server error, and a barcode lookup
