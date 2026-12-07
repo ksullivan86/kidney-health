@@ -8,7 +8,8 @@ query scoped by the token's owner. Answers have ``Cache-Control: no-store``; the
 **What syncs** (:data:`KINDS`): ``food`` (the person's own foods), ``entry``, ``meal`` (saved meals and recipes), ``lab``,
 ``symptom``, ``weight`` and ``reading``. A row's ``id`` here is its ``client_id`` (schema step 38), the same on every device.
 
-``GET /push/v1/changes?after=<cursor>&limit=<1..500>`` (120 an hour for each token, ``push_changes``) answers::
+``GET /push/v1/changes?after=<cursor>&limit=<1..500>`` (120 reads an hour for each token, ``push_changes``; the next pages of a read,
+with the ``next`` it was just given, 1,000 an hour, ``push_changes_more``) answers::
 
     {"changes": [{"kind": "entry", "id": "<client_id>", "op": "put", "version": "<16 hex>", "row": {…}},
                  {"kind": "lab", "id": "<client_id>", "op": "delete", "version": null}],
@@ -52,6 +53,8 @@ import json
 import logging
 import re
 import sqlite3
+import threading
+from collections import OrderedDict
 from dataclasses import replace
 from datetime import timedelta
 from typing import Any, Literal
@@ -86,8 +89,12 @@ CHANGES_PATH = "/changes"
 MATCH_PATH = "/match"
 
 FEED_LIMIT = "push_changes"
+FEED_MORE_LIMIT = "push_changes_more"
 WRITE_LIMIT = "push_changes_write"
 register_limit(FEED_LIMIT, 120, 3600, "Too many requests from this app. Try again later.")
+# The next pages of one read (the cursor this token was just given with ``more``): a first sync of years of data is dozens of pages,
+# which would use up the 120. Each such page moves the cursor on and the read ends; a read that starts again counts as before.
+register_limit(FEED_MORE_LIMIT, 1000, 3600, "Too many requests from this app. Try again later.")
 register_limit(WRITE_LIMIT, 120, 3600, "Too many requests from this app. Try again later.")
 
 MAX_PAGE = 500
@@ -128,15 +135,21 @@ def food_ref(food: sqlite3.Row, user_id: int) -> dict[str, Any] | None:
 
 
 class Reader:
-    """Rows of one person, in the export's shape, and the foods they use."""
+    """Rows of one person, in the export's shape, and the foods they use. :meth:`rows` reads many rows of a kind in one query (a
+    page of the feed); :meth:`row` is the same for one row."""
 
     def __init__(self, conn: sqlite3.Connection, user_id: int) -> None:
         self.conn = conn
         self.uid = int(user_id)
         self.used: dict[int, sqlite3.Row] = {}  # food id → row, for the answer's ``foods``
+        self.meal_items = meals_module.MealItems(conn)  # every food read once, also for entries
+        self.warnings: dict = {}  # entries of the same food and amount share their warnings (log.entry_fields)
 
     def _use(self, food_id: int) -> dict[str, Any] | None:
-        food = foods_module.fetch_food(self.conn, int(food_id))
+        food_id = int(food_id)
+        if food_id not in self.meal_items.foods:
+            self.meal_items.load([food_id])
+        food = self.meal_items.foods[food_id]
         if food is None:
             return None
         ref = food_ref(food, self.uid)
@@ -144,47 +157,73 @@ class Reader:
             self.used[int(food["id"])] = food
         return ref
 
-    def row(self, kind: str, row_id: int) -> dict[str, Any] | None:
-        c, uid = self.conn, self.uid
+    def _select(self, sql: str, ids: list[int]) -> dict[int, sqlite3.Row]:
+        """``sql`` (ending in ``id IN ({marks})``, with the person as its first parameter) for ``ids``, by id."""
+        out: dict[int, sqlite3.Row] = {}
+        for at in range(0, len(ids), MAX_PAGE):
+            chunk = ids[at:at + MAX_PAGE]
+            for r in self.conn.execute(sql.format(marks=", ".join("?" * len(chunk))), (self.uid, *chunk)):
+                out[int(r["id"])] = r
+        return out
+
+    def rows(self, kind: str, row_ids: list[int]) -> dict[int, dict[str, Any]]:
+        """The person's rows of ``kind`` among ``row_ids``, by id (a row that is not there, or not theirs, is left out). The foods
+        of entries and saved meal items are noted for :meth:`foods` in the order of ``row_ids``."""
+        c = self.conn
+        ids = list(dict.fromkeys(int(i) for i in row_ids))
+        out: dict[int, dict[str, Any]] = {}
         if kind == "entry":
-            r = log_module.fetch_entry(c, uid, row_id)
-            if r is None:
-                return None
-            out = log_module.entry_fields(r)
-            out["food"] = self._use(r["food_id"])
+            found = self._select(log_module._ENTRY_SELECT + " WHERE e.user_id = ? AND e.id IN ({marks})", ids)
+            self.meal_items.load(int(r["food_id"]) for r in found.values())
+            for i in ids:
+                r = found.get(i)
+                if r is not None:
+                    entry = log_module.entry_fields(r, self.warnings)
+                    entry["food"] = self._use(r["food_id"])
+                    out[i] = entry
             return out
         if kind == "food":
-            r = c.execute("SELECT * FROM foods WHERE id = ? AND owner_user_id = ?", (row_id, uid)).fetchone()
-            return None if r is None else foods_module.row_to_food(r)
+            found = self._select("SELECT * FROM foods WHERE owner_user_id = ? AND id IN ({marks})", ids)
+            return {i: foods_module.row_to_food(found[i]) for i in ids if i in found}
         if kind == "meal":
-            r = meals_module.fetch_template(c, uid, row_id)
-            if r is None:
-                return None
-            out = meals_module.row_to_template(c, r)
-            for item in out["items"]:
-                item["food"] = self._use(item["food_id"])
+            found = self._select("SELECT * FROM meal_templates WHERE user_id = ? AND id IN ({marks})", ids)
+            self.meal_items.load_meals(found.values())
+            for i in ids:
+                r = found.get(i)
+                if r is not None:
+                    meal = meals_module.row_to_template(c, r, self.meal_items)
+                    for item in meal["items"]:
+                        item["food"] = self._use(item["food_id"])
+                    out[i] = meal
             return out
         if kind == "lab":
-            r = c.execute(f"SELECT {labs_module.COLUMNS} FROM lab_results WHERE id = ? AND user_id = ?", (row_id, uid)).fetchone()
-            if r is None:
-                return None
-            out = {k: r[k] for k in labs_module.COLUMNS.split(", ")}
-            try:
-                out["unit"] = labs_module.units.analyte_def(r["analyte"]).canonical_unit
-            except labs_module.units.UnitError:  # a row written by a later version, as the export keeps it
-                out["unit"] = ""
-            return {**{k: out[k] for k in labs_module.CSV_COLUMNS}, "client_id": r["client_id"]}
+            found = self._select(f"SELECT {labs_module.COLUMNS} FROM lab_results WHERE user_id = ? AND id IN ({{marks}})", ids)
+            for i in ids:
+                r = found.get(i)
+                if r is None:
+                    continue
+                lab = {k: r[k] for k in labs_module.COLUMNS.split(", ")}
+                try:
+                    lab["unit"] = labs_module.units.analyte_def(r["analyte"]).canonical_unit
+                except labs_module.units.UnitError:  # a row written by a later version, as the export keeps it
+                    lab["unit"] = ""
+                out[i] = {**{k: lab[k] for k in labs_module.CSV_COLUMNS}, "client_id": r["client_id"]}
+            return out
         if kind == "symptom":
-            r = c.execute(f"SELECT {symptoms_module.COLUMNS} FROM symptoms WHERE id = ? AND user_id = ?", (row_id, uid)).fetchone()
-            return None if r is None else {**{k: r[k] for k in symptoms_module.CSV_COLUMNS}, "client_id": r["client_id"]}
+            found = self._select(f"SELECT {symptoms_module.COLUMNS} FROM symptoms WHERE user_id = ? AND id IN ({{marks}})", ids)
+            return {i: {**{k: found[i][k] for k in symptoms_module.CSV_COLUMNS}, "client_id": found[i]["client_id"]}
+                    for i in ids if i in found}
         if kind == "weight":
-            r = c.execute(f"SELECT {body_module.WEIGHT_COLUMNS}, client_id FROM weights WHERE id = ? AND user_id = ?", (row_id, uid)).fetchone()
-            return None if r is None else body_module.export_weight(r)
+            found = self._select(f"SELECT {body_module.WEIGHT_COLUMNS}, client_id FROM weights WHERE user_id = ? AND id IN ({{marks}})", ids)
+            return {i: body_module.export_weight(found[i]) for i in ids if i in found}
         if kind == "reading":
-            r = c.execute(f"SELECT {body_module.READING_COLUMNS}, client_id FROM blood_pressures WHERE id = ? AND user_id = ?",
-                          (row_id, uid)).fetchone()
-            return None if r is None else body_module.export_reading(r)
+            found = self._select(f"SELECT {body_module.READING_COLUMNS}, client_id FROM blood_pressures WHERE user_id = ? "
+                                 f"AND id IN ({{marks}})", ids)
+            return {i: body_module.export_reading(found[i]) for i in ids if i in found}
         raise ValueError(kind)
+
+    def row(self, kind: str, row_id: int) -> dict[str, Any] | None:
+        return self.rows(kind, [row_id]).get(int(row_id))
 
     def by_client_id(self, kind: str, client_id: str) -> tuple[int, dict[str, Any]] | None:
         table, owner = TABLES[kind]
@@ -201,6 +240,47 @@ class Reader:
 # --------------------------------------------------------------------------- #
 # GET /push/v1/changes
 # --------------------------------------------------------------------------- #
+
+
+class FeedWalks:
+    """Per token, the cursor it was last given with ``more``: its next request with that cursor is the next page of the same read
+    (:data:`FEED_MORE_LIMIT`). In memory, as the limits are (one process); a restart only makes the next page count as a new
+    read."""
+
+    MAX_TOKENS = 10_000
+
+    def __init__(self) -> None:
+        self._next: OrderedDict[int, str] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def continues(self, token_id: int, after: str | None) -> bool:
+        with self._lock:
+            return after is not None and self._next.get(token_id) == after
+
+    def forget(self, token_id: int) -> None:
+        with self._lock:
+            self._next.pop(token_id, None)
+
+    def remember(self, token_id: int, cursor: str) -> None:
+        with self._lock:
+            self._next.pop(token_id, None)
+            self._next[token_id] = cursor
+            while len(self._next) > self.MAX_TOKENS:
+                self._next.popitem(last=False)
+
+
+def _walks(request: Request) -> FeedWalks:
+    state = request.app.state
+    walks = getattr(state, "feed_walks", None)
+    if walks is None:
+        with _WALKS_LOCK:
+            walks = getattr(state, "feed_walks", None)
+            if walks is None:
+                walks = state.feed_walks = FeedWalks()
+    return walks
+
+
+_WALKS_LOCK = threading.Lock()
 
 
 def parse_cursor(after: str | None) -> int:
@@ -225,13 +305,19 @@ def read_page(conn: sqlite3.Connection, user_id: int, after: int, limit: int) ->
         more = len(rows) > limit
         rows = rows[:limit]
         reader = Reader(conn, user_id)
+        wanted: dict[str, list[int]] = {}
+        for r in rows:
+            if not r["deleted"]:
+                wanted.setdefault(r["kind"], []).append(int(r["row_id"]))
+        # Each kind in one read; a row's foods are noted for ``foods`` (sorted by id there, so the order read does not matter).
+        read = {kind: reader.rows(kind, ids) for kind, ids in wanted.items()}
         changes: list[dict[str, Any]] = []
         for r in rows:
             kind = r["kind"]
             if r["deleted"]:
                 changes.append({"kind": kind, "id": r["client_id"], "op": "delete", "version": None})
                 continue
-            row = reader.row(kind, int(r["row_id"]))
+            row = read[kind].get(int(r["row_id"]))
             if row is None or not row.get("client_id"):  # cannot happen inside one snapshot; never send a row without its ID
                 continue
             changes.append({"kind": kind, "id": row["client_id"], "op": "put", "version": row_version(kind, row), "row": row})
@@ -250,11 +336,16 @@ def read_changes(request: Request, user: api_tokens.AppSyncUser, after: str | No
                  conn: sqlite3.Connection = Depends(get_db)) -> JSONResponse:
     """The person's changes since ``after``: the module docstring has the whole contract."""
     token = request.state.api_token
-    auth_context(request).limits.take(FEED_LIMIT, f"token:{token.id}")
+    walks = _walks(request)
+    more = walks.continues(token.id, after)
+    auth_context(request).limits.take(FEED_MORE_LIMIT if more else FEED_LIMIT, f"token:{token.id}")
+    walks.forget(token.id)  # one use: the same cursor again counts as a new read
     cursor = parse_cursor(after)
     if not 1 <= limit <= MAX_PAGE:
         raise ApiProblem(400, f"limit must be from 1 to {MAX_PAGE}.", field="limit")
     page = read_page(conn, user.id, cursor, limit)
+    if page["more"]:
+        walks.remember(token.id, page["next"])
     note_use(conn, user, token)
     logger.info("changes: token %d read %s, more=%s", token.id, _summary(page["changes"]), page["more"])
     return JSONResponse(page, headers=NO_STORE)
