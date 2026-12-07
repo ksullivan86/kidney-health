@@ -271,6 +271,9 @@ with the same rules as `store.py`: a ledger so a deleted reading never comes bac
 source (Apple Health too) is already there, and a full day is skipped. While this server has the company connected, the phone's
 own connection waits.
 
+Disconnect also stops a phone fetch that is still waiting for the company. Its late reply cannot add readings, days or
+workouts back, including after **Also delete**. A reply for an older connection is ignored after connecting again.
+
 Callback address. Withings accepts only an https address it can match, and says no to localhost and IP addresses. Its documents say
 nothing about custom app schemes, so the app does not rely on one. Both companies send the person back to a small static page on
 the handbook's GitHub Pages site, `https://ksullivan86.github.io/kidney-health/oauth/` (`handbook/oauth/`). Its script, a separate

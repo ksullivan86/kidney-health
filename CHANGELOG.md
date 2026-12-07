@@ -55,6 +55,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * iPhone app: after deleting the app and installing it again, it starts without the old token and keys.
 * iPhone app: a key that fails to save keeps the one that was there, the iPhone's own AI turning a request down shows
   as a refusal, and an export's temporary file is removed after sharing.
+* Withings and Whoop on the iPhone: a fetch still on its way cannot add data after Disconnect, including after **Also delete**,
+  or after connecting again. Automatic sync also skips a connection removed while it was checking the server.
 
 ## 0.26.3 — 2026-12-07
 
