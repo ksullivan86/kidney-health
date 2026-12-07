@@ -216,9 +216,6 @@
     try { return KH.gtin.normalize(v, 'unknown'); } catch (e) { if (e instanceof KH.gtin.GtinError) throw new Error(e.message); throw e; }
   };
   const gtinField = T.str({ max: 32, nullable: true, after: validateGtin });
-  // data_import.Importer.free_id: the file's client_id when the person has no row of that kind with it yet, else none (the row gets
-  // a new one), so moving to another device by file keeps each row's ID (design note 39 §8.2).
-  const freeId = (rows, cid) => (cid != null && !(rows || []).some((r) => r.client_id === cid) ? cid : null);
   const validateClientId = (v) => {
     if (v == null) return null;
     if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(v)) throw new Error('must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e');
@@ -476,6 +473,18 @@
       this.userId = api._currentUser().id;
       this.counts = new Map(); this.already = new Map(); this.skippedByKind = new Map(); this.skipped = [];
       this.foodMap = new Map(); this.unmatched = new Map(); this.notSelected = [];
+      this.ids = new Map(); // list → the client_ids in it so far (freeId)
+    }
+    // data_import.Importer.free_id: the file's client_id when the person has no row of that kind with it yet, else none (the row
+    // gets a new one), so moving to another device by file keeps each row's ID (design note 39 §8.2). `rows` is the whole list,
+    // `mine` picks the rows that count. The IDs in use are kept in a set that grows as rows are added: a scan of the list for each
+    // row made a large import slow.
+    freeId(rows, cid, mine = null) {
+      if (cid == null) return null;
+      let seen = this.ids.get(rows);
+      if (!seen || seen.n > rows.length) { seen = { set: new Set(), n: 0 }; this.ids.set(rows, seen); }
+      for (; seen.n < rows.length; seen.n += 1) { const r = rows[seen.n]; if (!mine || mine(r)) seen.set.add(r.client_id); }
+      return seen.set.has(cid) ? null : cid;
     }
     skip(knd, index, label, reason) {
       bump(this.skippedByKind, knd);
@@ -511,7 +520,7 @@
       return this.api._insertFood({ source: 'custom', name: food.name, brand: food.brand || null, category: food.category || null, serving_desc: food.serving_desc,
         serving_g: food.serving_g, nutrients: food.nutrients, flags: scan.flags, kidney_notes: scan.kidney_notes, hidden: food.hidden, fdc_id: food.fdc_id,
         gtin: food.gtin, source_url: food.source_url, source_license: food.source_license, ingredients_text: scan.ingredients_text, additives: scan.additives,
-        client_id: freeId(this.api._foods.filter((f) => f.source === 'custom'), food.client_id) });
+        client_id: this.freeId(this.api._foods, food.client_id, (f) => f.source === 'custom') });
     }
     sharedMatch(linked) {
       const shared = this.api._foods.filter((f) => f.source === linked.source).sort((a, b) => a.id - b.id);
@@ -582,7 +591,7 @@
         const key = tupleKey(e.date, e.meal, target, pyRound(e.servings, 3), grams == null ? null : pyRound(grams, 1), e.status, e.created_at);
         if ((have.get(key) || 0) > 0) { have.set(key, have.get(key) - 1); bump(this.already, 'log_entries'); return; }
         const row = api._insertEntry({ date: e.date, meal: e.meal, food, servings: e.servings, grams, note: e.note || null, status: e.status, purpose: e.purpose,
-          createdAt: e.created_at, clientId: freeId(api._entries, e.client_id) });
+          createdAt: e.created_at, clientId: this.freeId(api._entries, e.client_id) });
         row.updated_at = e.updated_at;
         bump(this.counts, 'log_entries');
       });
@@ -612,7 +621,7 @@
         const key = tupleKey(fold(m.name), note, m.meal_hint || null, items.map((i) => [i.food_id, pyRound(i.servings, 3)]));
         if ((have.get(key) || 0) > 0) { have.set(key, have.get(key) - 1); bump(this.already, 'meal_templates'); return; }
         const t = api._insertTemplate({ name: m.name, note: note || null, items, mealHint: m.meal_hint, createdAt: m.created_at,
-          servingsMade: m.servings_made ?? null, steps: m.steps ?? null, sourceUrl: m.source_url ?? null, clientId: freeId(api._templates, m.client_id) });
+          servingsMade: m.servings_made ?? null, steps: m.steps ?? null, sourceUrl: m.source_url ?? null, clientId: this.freeId(api._templates, m.client_id) });
         t.updated_at = m.updated_at;
         bump(this.counts, 'meal_templates');
       });
@@ -627,7 +636,7 @@
         const result = K.convert(lab.analyte, lab.entered_value, lab.entered_unit);
         const key = tupleKey(result.analyte, lab.taken_on, K.formatValue(result.analyte, result.value));
         if ((have.get(key) || 0) > 0) { have.set(key, have.get(key) - 1); bump(this.already, 'lab_results'); continue; }
-        api._insertLab(this.userId, result, lab.taken_on, lab.note || '', lab.created_at, freeId(api._labsOf(this.userId), lab.client_id));
+        api._insertLab(this.userId, result, lab.taken_on, lab.note || '', lab.created_at, this.freeId(api._labsState(), lab.client_id, (r) => r.user_id === this.userId));
         bump(this.counts, 'lab_results');
       }
     }
@@ -647,7 +656,7 @@
           return;
         }
         api._insertSymptom(this.userId, { date: s.date, symptom: s.symptom, label, severity: s.severity, note }, s.created_at,
-          freeId(api._symptomsOf(this.userId), s.client_id));
+          this.freeId(api._symptomsState(), s.client_id, (r) => r.user_id === this.userId));
         bump(perDay, s.date);
         bump(this.counts, 'symptoms');
       });
@@ -677,7 +686,7 @@
           return;
         }
         api._insertWeight(this.userId, rec, { source: w.source, sourceKey: w.source_key == null ? null : w.source_key, createdAt: w.created_at,
-          clientId: freeId(api._weightsOf(this.userId), w.client_id) });
+          clientId: this.freeId(api._bodyState(), w.client_id, (r) => r.user_id === this.userId) });
         const row = api._weights[api._weights.length - 1];
         row.updated_at = w.updated_at;
         if (w.source_key != null) keys.add(w.source_key);
@@ -708,7 +717,7 @@
           return;
         }
         api._insertReading(this.userId, rec, { source: b.source, sourceKey: b.source_key == null ? null : b.source_key, createdAt: b.created_at,
-          clientId: freeId(api._readingsOf(this.userId), b.client_id) });
+          clientId: this.freeId(api._readings, b.client_id, (r) => r.user_id === this.userId) }); // _readingsOf above made the list
         const row = api._readings[api._readings.length - 1];
         row.updated_at = b.updated_at;
         if (b.source_key != null) keys.add(b.source_key);
