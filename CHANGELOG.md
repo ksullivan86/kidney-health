@@ -7,8 +7,13 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Upgrading
+
+* Schema step 39. The first start adds an index; it takes a moment on a large log.
+
 ### Changed
 
+* Exports, saved meals, food search and the iPhone app's first sync are faster with a large log.
 * Food search leaves out an amount typed with the food: "2 eggs" or "1/2 apple" now find eggs and apples. Before, they
   found nothing.
 * The iPhone app no longer pauses after each change when your log is large, and Add and Labs open faster. With a large
