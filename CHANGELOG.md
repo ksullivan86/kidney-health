@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Changed
+
+* Food search leaves out an amount typed with the food: "2 eggs" or "1/2 apple" now find eggs and apples. Before, they
+  found nothing.
+
 ## 0.26.3 — 2026-12-07
 
 Imports keep every row, and a few small fixes.

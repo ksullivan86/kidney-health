@@ -21,7 +21,7 @@ shows warnings **before** you save, so you can change the portion first ([archit
 
 1. Tap **Add**.
 2. Type a few words, for example `rice white`. Every word must match, so fewer words find more. A plural
-   finds the singular too: `eggs` finds "Egg, scrambled". The food itself comes first ("Egg, …" before
+   finds the singular too: `eggs` finds "Egg, scrambled". An amount is left out, so `2 eggs` finds eggs. The food itself comes first ("Egg, …" before
    "Egg noodles"), and among those the ones you logged lately. With the box empty you see **Recent foods**,
    the ones you log most recently, first.
 3. Tap a category chip (**Fruits**, **Vegetables**, **Beverages** …) to narrow the list.

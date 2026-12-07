@@ -209,6 +209,10 @@ def test_search_puts_the_food_itself_first_and_a_plural_finds_it(client):
     names = [f["name"] for f in client.get("/api/foods", params={"q": "apples"}).json()["foods"]]
     assert names[0] == "Apple, raw, with skin"
     assert client.get("/api/foods", params={"q": "glass"}).json()["foods"] == []  # "ss" is not a plural
+    # an amount is left out when other words remain: "2 eggs" finds eggs; "2" alone is still a search
+    names = [f["name"] for f in client.get("/api/foods", params={"q": "2 eggs"}).json()["foods"]]
+    assert names and names[0] == "Egg, scrambled", names
+    assert [f["name"] for f in client.get("/api/foods", params={"q": "1/2 apple"}).json()["foods"]][0] == "Apple, raw, with skin"
 
 
 def test_search_matches_brand_and_escapes_like_wildcards(client):

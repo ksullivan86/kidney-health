@@ -904,8 +904,8 @@
     const u = pathOf(path);
     const uid = userId();
     if (!u || uid == null) return null;
-    const q = (u.searchParams.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
-    const words = q ? q.split(' ').slice(0, 10) : [];
+    const raw = (u.searchParams.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+    const [q, words] = KH.mock && KH.mock.searchTerms ? KH.mock.searchTerms(raw) : [raw, raw ? raw.split(' ').slice(0, 10) : []];
     const category = u.searchParams.get('category') || '';
     const source = u.searchParams.get('source') || '';
     const limit = Math.max(1, Math.min(200, Number(u.searchParams.get('limit')) || 25));

@@ -572,6 +572,21 @@ def search_forms(word: str) -> list[str]:
     return list(dict.fromkeys(forms))
 
 
+_AMOUNT_RE = re.compile(r"[0-9]+(?:[./][0-9]+)?")
+
+
+def search_terms(q: str | None) -> tuple[str, list[str]]:
+    """The text and the words a search looks for. An amount ("2", "1.5", "1/2") is left out when other words remain, so
+    "2 eggs" finds eggs (owner, 2026-12-07); "2" alone is still searched. One LIKE pair per word and SQLite rejects
+    expression trees deeper than 1000, so the words are capped. Twin: KH.mock.searchTerms."""
+    words = " ".join((q or "").lower().split()).split()
+    kept = [w for w in words if not _AMOUNT_RE.fullmatch(w)]
+    if kept:
+        words = kept
+    words = words[:MAX_SEARCH_WORDS]
+    return " ".join(words), words
+
+
 def search_foods(
     conn: sqlite3.Connection,
     user_id: int,
@@ -581,9 +596,7 @@ def search_foods(
     limit: int = 25,
 ) -> list[dict[str, Any]]:
     """Visible foods matching ``q``; "recently logged first" uses only ``user_id``'s own log."""
-    query = " ".join((q or "").lower().split())
-    # One LIKE pair per word; SQLite rejects expression trees deeper than 1000, so cap the words.
-    words = query.split()[:MAX_SEARCH_WORDS]
+    query, words = search_terms(q)
     where = ["f.hidden = 0", access_clause("f")]
     params: list[Any] = [*access_params(user_id)]
     if category:

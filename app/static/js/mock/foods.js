@@ -44,6 +44,15 @@
   // foods.search_rank: 0 the food itself (its name, or the part before the first comma, is the query: "Egg, hard-boiled" for
   // "egg" or "eggs"), 1 name starts with the query, 2 a word starts with the first query word, 3 brand, 4 substring.
   // Pinned by tests/data/search_rank_vectors.json.
+  // foods.search_terms: the text and the words a search looks for; an amount ("2", "1.5", "1/2") is left out when other words
+  // remain, so "2 eggs" finds eggs.
+  function searchTerms(q) {
+    let words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+    const kept = words.filter((w) => !/^[0-9]+(?:[./][0-9]+)?$/.test(w));
+    if (kept.length) words = kept;
+    words = words.slice(0, MAX_SEARCH_WORDS);
+    return [words.join(' '), words];
+  }
   // foods.search_forms: a search word and, for a plural, its singular ("eggs" finds "Egg, scrambled").
   function searchForms(word) {
     const forms = [word];
@@ -195,8 +204,7 @@
       return this._entries.some((e) => e.food_id === id) || this._templates.some((t) => t.items.some((it) => it.food_id === id));
     },
     _searchFoods(q, category, source, limit) {
-      const query = String(q || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
-      const words = query ? query.split(' ').slice(0, MAX_SEARCH_WORDS) : [];
+      const [query, words] = searchTerms(q);
       const last = new Map(); // food_id -> MAX(created_at) of its log entries
       for (const e of this._entries) { const l = last.get(e.food_id); if (l == null || e.created_at > l) last.set(e.food_id, e.created_at); }
       const rows = this._foods.filter((f) => !f.hidden && this._foodVisible(f) && (!category || f.category === category) && (!source || f.source === source)
@@ -392,5 +400,5 @@
     return fail(404, 'Not Found');
   });
 
-  Object.assign(M, { parseBuiltinItem, searchRank, searchForms, fallbackFoods, checkGtin });
+  Object.assign(M, { parseBuiltinItem, searchRank, searchForms, searchTerms, fallbackFoods, checkGtin });
 })();
