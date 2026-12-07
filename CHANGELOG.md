@@ -12,6 +12,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * A password reset also removes sign-in links to an identity provider, as it already removed passkeys.
 * An admin can no longer remove their own last way to sign in.
 
+### Accessibility
+
+* The tab bar fits at 200 % zoom and with large text. Field errors are read out with their field, and there are fewer
+  repeated announcements.
+
 ## 0.26.2 — 2026-12-07
 
 Food search shows the food itself first.

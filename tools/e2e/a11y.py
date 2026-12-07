@@ -69,11 +69,9 @@ OPEN_QUESTIONS: list[tuple[str, str, str]] = [
     ("grow", r"^\(chart label\)",
      "The labels inside the Trends and weight charts are 11 px in the drawing and do not grow with the text size. "
      "Bigger labels need a new chart layout; the same numbers are in 'Show as table', whose text does grow."),
-    ("spill", r'^span "\w+" in nav (spills out of button#tab-|runs off the window)',
-     "At 320 px wide with 200 % text, the words under the icons of the bottom tab bar (Today, Trends, Profile) are wider "
-     "than their tabs, and the first and last run a few pixels off the screen. Break the words, keep the tab words smaller "
-     "than the rest of the text, or show only the icons at that size?"),
 ]
+# The tab words at 320 px with 200 % text (an open question here until 0.26.2) are settled: where the words do not fit the
+# bottom bar shows only the icons, and the words stay as the tabs' names (base.css, the `tabbar` container). audit_fixes() checks it.
 
 RESULTS: list[dict[str, Any]] = []
 OPEN: list[dict[str, Any]] = []
@@ -746,6 +744,79 @@ SHEETS = (  # name, dialog id, how to get to its opener (returns the opener's se
 )
 
 
+TABS_JS = r"""
+() => [...document.querySelectorAll('.tablist .tab')].filter((t) => t.checkVisibility()).map((t) => {
+  const r = t.getBoundingClientRect(), word = t.querySelector('span'), w = word.getBoundingClientRect();
+  return { id: t.id, left: r.left, right: r.right, width: r.width, name: (t.textContent || '').trim(),
+           spill: w.width > 1 && (w.left < r.left - 0.5 || w.right > r.right + 0.5) };
+})
+"""
+
+
+def audit_fixes(w: Walk, base: str) -> None:
+    """Findings of the accessibility audit after 0.26.2: the tab bar at 200 % zoom and 200 % text, the tab order,
+    field errors tied to their field, and one h1 on each screen."""
+    page, cfg = w.page, w.cfg
+    size = page.viewport_size
+    # 200 % zoom on a 390 px phone is a 195 px window; the Labs filter was the other thing that scrolled sideways.
+    page.set_viewport_size({"width": 195, "height": 422})
+    try:
+        for view in ("today", "labs"):
+            page.goto("about:blank")
+            page.goto(f"{base}/#{view}")
+            page.wait_for_selector(f"#view-{view}:not([hidden])", timeout=20000)
+            page.wait_for_timeout(600)
+            tabs = page.evaluate(TABS_JS)
+            check(f"{cfg} {view} at 200 % zoom (195 px): every tab is on screen, named and at least 24 px wide",
+                  [f"{t['id']} {t['left']:.0f}-{t['right']:.0f} '{t['name']}'" for t in tabs
+                   if t["left"] < -0.5 or t["right"] > 195.5 or t["width"] < 24 or not t["name"]] + ([] if len(tabs) >= 5 else ["tabs missing"]), "reflow")
+            sw = page.evaluate("document.documentElement.scrollWidth")
+            check(f"{cfg} {view} at 200 % zoom (195 px): no sideways scrolling", [f"page is {sw} px wide"] if sw > 196 else [], "reflow")
+    finally:
+        page.set_viewport_size(size)
+    show(page, base, "today")
+    big_text(page)
+    tabs = page.evaluate(TABS_JS)
+    check(f"{cfg} tab bar at 200 % text: no word spills out of its tab, every tab is on screen",
+          [t["id"] for t in tabs if t["spill"] or t["left"] < -0.5 or t["right"] > size["width"] + 0.5], "spill")
+    # The tabs come after the header buttons (they were before them, though the bar is at the bottom).
+    show(page, base, "today")
+    order = page.evaluate("""() => { const all = [...document.querySelectorAll('.topbar a[href], .topbar button')].filter((e) => e.checkVisibility());
+      const tab = all.findIndex((e) => e.getAttribute('role') === 'tab'); const gear = all.findIndex((e) => e.id === 'settings-open');
+      return { tab, gear }; }""")
+    check(f"{cfg} Tab reaches the header buttons before the tabs", order["gear"] < order["tab"], "reach")
+    # One h1 on each screen (there was none).
+    for view in SCREENS:
+        show(page, base, view)
+        n = page.evaluate(f"() => document.querySelectorAll('#view-{view} h1').length")
+        check(f"{cfg} {view.capitalize()} has one h1", n == 1, "names")
+    # A field error is tied to its field (WCAG 3.3.1): aria-invalid and the message in aria-describedby.
+    show(page, base, "today")
+    page.click("#body-add-weight")
+    page.wait_for_selector("#sheet-weight[open]")
+    page.fill("#weight-value", "9999")
+    page.click("#weight-save")
+    page.wait_for_timeout(300)
+    tied = page.evaluate("""() => { const i = document.getElementById('weight-value');
+      return i.getAttribute('aria-invalid') === 'true' && (i.getAttribute('aria-describedby') || '').split(' ').includes('weight-error')
+        && document.activeElement === i; }""")
+    page.fill("#weight-value", "150")
+    page.click("#sheet-weight [data-close]")
+    check(f"{cfg} Add weight: a wrong number is tied to its field", tied, "names")
+    page.goto("about:blank")
+    open_entry(page, base)
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#sheet-entry[open]")
+    page.fill("#entry-servings", "0")
+    page.click("#entry-save")
+    page.wait_for_timeout(300)
+    tied = page.evaluate("""() => { const i = document.getElementById('entry-servings'), e = document.getElementById('entry-servings-error');
+      return !!e && e.checkVisibility() && i.getAttribute('aria-invalid') === 'true'
+        && (i.getAttribute('aria-describedby') || '').split(' ').includes('entry-servings-error'); }""")
+    page.keyboard.press("Escape")
+    check(f"{cfg} food sheet: 0 servings is said under the field and tied to it", tied, "names")
+
+
 def sheet_keyboard(w: Walk, base: str, name: str, dlg: str, go: Callable[[Any, str], str], parts: tuple[str, ...]) -> None:
     page = w.page
     w.helpers()
@@ -846,6 +917,8 @@ def run_config(browser: Any, base: str, cookies: dict[str, str], cfg: str, parts
             step(view, screen)
         if "keyboard" in parts:
             step("tab bar", lambda: (show(page, base, "today"), w.tablist()))
+            if width < 720:
+                step("audit fixes", lambda: audit_fixes(w, base))
         if "names" in parts:
             def live() -> None:
                 show(page, base, "today")

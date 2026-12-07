@@ -567,6 +567,14 @@ v0.2 changes to the other views:
   the text follows the person's setting; at 200 % rows wrap and grids drop to fewer columns rather than scroll sideways.
   The page keeps `scroll-padding` for the sticky header and the phone tab bar, so a control reached with Tab is never under
   them. `tools/e2e/a11y.py` checks both, with names and contrast.
+* Tab bar and page order: the phone tab bar is a size container (`tabbar`, `base.css`). Where its six words do not fit (200 %
+  zoom is a 195 px window, or 200 % text) the tabs show only their icons, at least 24 px wide, and each word stays as the tab's
+  name. `nav.tabs` comes after the header buttons in the page, so Tab reaches them first; from 720 px CSS `order` puts the
+  tabs back after the app's name. Each screen has one `h1` (`sr-only` where the screen shows no title).
+* Errors and announcements: a field error is tied to its field (`aria-invalid`, the message in `aria-describedby`): Profile and
+  Labs through `KH.forms.fieldError`, the weight and blood pressure sheets through `showError(box, text, field)`. Live regions
+  are written only when their text changes (the Today date, the Plan week); Sync now says one line in
+  `#set-server-sync-live`; a new Ask answer is read once, by the conversation's `role="log"`.
 * Field edges: the edge of a text field, select or textarea and the box of a hidden radio or checkbox (a row of choices,
   the weight's "when" boxes, the dialysis weekdays) use `--control-border` (`base.css`), at least 3:1 on `--bg`, `--surface`
   and `--surface-2` in both themes (WCAG 1.4.11). `--border` stays the light line of cards, lists and dividers.
