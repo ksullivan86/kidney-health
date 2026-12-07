@@ -23,6 +23,7 @@ import httpx2
 import pytest
 from starlette.testclient import TestClient as BareTestClient
 
+from app.auth import passwords
 from app.config import Settings
 from app.main import create_app
 
@@ -129,6 +130,32 @@ FIXTURE_FOODS: dict[str, Any] = {
     ],
 }
 FIXTURE_FOOD_COUNT = len(FIXTURE_FOODS["foods"])
+
+
+PRODUCTION_ARGON2 = dict(passwords.ARGON2)
+PRODUCTION_SCRYPT = dict(passwords.SCRYPT)
+# The lowest cost each scheme accepts. Almost every test signs in at least once, and a hash at the
+# production cost takes about 30 ms, so the suite would spend minutes hashing. The hash format, the
+# salt, the gate and the rehash rule stay the same; tests/test_passwords.py checks the production cost.
+TEST_ARGON2 = {"memory_cost": 8, "iterations": 1, "lanes": 1}
+TEST_SCRYPT = {"n": 2**4, "r": 8, "p": 1}
+
+
+@pytest.fixture(autouse=True, scope="session")
+def cheap_password_hashing() -> Iterator[None]:
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(passwords, "ARGON2", TEST_ARGON2)
+        mp.setattr(passwords, "SCRYPT", TEST_SCRYPT)
+        mp.setattr(passwords, "_dummy", {})
+        yield
+
+
+@pytest.fixture
+def production_password_cost(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hash at the production cost (for tests of the parameters themselves)."""
+    monkeypatch.setattr(passwords, "ARGON2", PRODUCTION_ARGON2)
+    monkeypatch.setattr(passwords, "SCRYPT", PRODUCTION_SCRYPT)
+    monkeypatch.setattr(passwords, "_dummy", {})
 
 
 @pytest.fixture
