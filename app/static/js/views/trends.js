@@ -3,6 +3,9 @@
    copyable text sheet in the demo, which cannot download files). */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, s, $, $$, clear, api, state, toastError, router, sheets } = KH;
   const { NUT, ASSESSMENT, fmtNum, pct } = KH.rules;
@@ -327,7 +330,7 @@
         const month = p.date.slice(0, 7);
         if (spansMonths && month !== lastLabelledMonth) {
           lastLabelledMonth = month;
-          svg.append(s('text', { class: 'month', x: x0 + slot / 2, y: H - 6, 'text-anchor': 'middle' }, d.toLocaleDateString('en-US', { month: 'short' })));
+          svg.append(s('text', { class: 'month', x: x0 + slot / 2, y: H - 6, 'text-anchor': 'middle' }, dateText(MONTH, d)));
         }
       }
     });

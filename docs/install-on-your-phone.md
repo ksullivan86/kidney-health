@@ -49,6 +49,12 @@ Supported: installable on iOS and iPadOS 17 and later; these steps are written f
 v0.5.0 release was checked in browser emulation, not yet on a real iPhone (CHANGELOG.md, "Known
 limitations"); if a step looks different on yours, please open an issue.
 
+## The iPhone app
+
+There is also a Kidney Health app for iPhone, for now only for testers through TestFlight. It runs the whole app on the phone
+and needs no server. You can connect it to your server with a token made for the iPhone app ([push.md](push.md)). The handbook
+page [Install the app](../handbook/docs/app/install.md) says what it does; [ios/README.md](../ios/README.md) says how it is built.
+
 ## Android
 
 1. Open the app's address in **Chrome**.
@@ -62,8 +68,8 @@ Firefox for Android can also add the app to the home screen from its menu.
 
 ## Computer (Windows, macOS, Linux, ChromeOS)
 
-* **Chrome or Edge:** click the install icon at the right end of the address bar, or open the
-  menu and choose **Install Kidney Diet Log** (Edge: **Apps → Install this site as an app**).
+* **Chrome or Edge:** click the install icon at the right end of the address bar. If there is none, open the browser's menu
+  and choose the item that starts with **Install**.
 * **Safari on a Mac (macOS 14 or later):** **File → Add to Dock**.
 * **Firefox:** use it in a normal tab; Firefox on Windows can pin it as a web app.
 
@@ -113,11 +119,16 @@ working with what this device saved:
   in**, or **Sign out and lose them**. Signing out removes everything this device saved. An entry
   that may have reached your server already is deleted there first. If that cannot be done, the app
   names the entry and asks again: stay signed in and try later, or **Sign out anyway** and delete it
-  on Today when you sign in again.
+  on Today when you sign in again. Signing out needs a connection to your server; without one the app
+  says so and you stay signed in.
 
 Waiting entries are kept in the browser's storage for this app and address, for the person signed
-in; another person signing in on the same phone does not see or send them. Clearing the browser's
-site data, or **Clear offline data on this device**, removes them before they are sent.
+in; another person signing in on the same phone does not see or send them. If someone else signs in
+on the same browser, every other tab of the app starts again for them, and a tab that was still open for
+you never sends your waiting entries into their log. Your entries wait until you sign in again. Signing
+out, or **Clear offline data on this device**, removes everything on this device, also another person's
+waiting entries, so the app first says how many there are (without showing them). Clearing the
+browser's site data removes them too.
 
 ## Keeping the app up to date
 

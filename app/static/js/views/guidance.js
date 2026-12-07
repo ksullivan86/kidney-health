@@ -30,6 +30,10 @@
    none drops list semantics in Safari); async results are announced through role="status" regions. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const DATE_TIME = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+  const TIME = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, $$, clear, state, toast, toastError, router, sheets, request } = KH;
   const { NUT, MEALS, MEAL_LABEL, fmtNum } = KH.rules;
@@ -206,7 +210,7 @@
   }
   function savedText(stamp) {
     const d = stamp ? new Date(stamp) : null;
-    return d && !Number.isNaN(d.getTime()) ? d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : null;
+    return d && !Number.isNaN(d.getTime()) ? dateText(DATE_TIME, d) : null;
   }
   function targetsUsed(targets, { beforeLeave = null } = {}) {
     if (!targets || !targets.values) return null;
@@ -220,7 +224,7 @@
     const open = linkBtn('Check them in Profile', () => { if (beforeLeave) beforeLeave(); router.show('profile'); });
     return h('p', { class: 'hint g-targets tabular' }, `${lead}${parts.length ? `: ${parts.join(' · ')}.` : '.'} `, open);
   }
-  function timeText(d) { return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function timeText(d) { return dateText(TIME, d); }
   function staleNote(at) {
     return at ? h('p', { class: 'g-offline', role: 'note' }, `Saved at ${timeText(at)}. ${NEEDS_CONNECTION} The suggestions update when it is back.`) : null;
   }

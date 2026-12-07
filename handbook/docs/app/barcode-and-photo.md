@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-07
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [NOTE03, NOTE04, ARCH, OFF-API, ODBL, FDC-API, DG12, LEON13, SHERMAN09, FRIDOLFSSON25, A26-6]
 ---
@@ -45,8 +45,8 @@ The server looks in this order and stops at the first match:
 | 3 | **Open Food Facts**, a free database that anyone can edit | the admin switches it on **and** you agree in **Settings → Food data** |
 | 4 | **USDA FoodData Central, branded foods** (US products) | a USDA key, shared by the admin or your own |
 
-**Open Food Facts is off until your admin switches it on** in **Settings** or on the first-run setup
-screen ([architecture contract][ARCH], v0.3 item 8), and then each person decides for their own scans
+**Open Food Facts is off until your admin switches it on** in **Server administration → Server settings** or on the
+first-run setup screen ([architecture contract][ARCH], v0.3 item 8), and then each person decides for their own scans
 with **"Send barcodes I scan to Open Food Facts"**. Its data is shared under the Open Database License,
 and the app shows "Product data © Open Food Facts contributors (ODbL)" on those foods
 ([Open Food Facts][OFF-API]; [ODbL][ODBL]). USDA data is public domain ([USDA API guide][FDC-API]).

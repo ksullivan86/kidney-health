@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import sqlite3
 from collections.abc import Mapping
 from datetime import date as _date, datetime, timedelta
@@ -226,10 +227,31 @@ def row_to_entry(row: sqlite3.Row) -> dict[str, Any]:
     return entry
 
 
-def entry_fields(row: sqlite3.Row) -> dict[str, Any]:
+WarningsCache = dict[tuple[Any, ...], tuple[list[dict[str, Any]], str]]
+
+
+def _entry_warnings(row: sqlite3.Row, nutrients: Mapping[str, Any], cache: WarningsCache | None) -> tuple[list[dict[str, Any]], str]:
+    """``(warnings, kidney rating)`` of an entry; with ``cache``, entries of the same values and food flags share one answer
+    (read-only: an export or a feed page). A value of -0.0 is never a key, as 0.0 equals it."""
+    key = None
+    if cache is not None:
+        values = tuple(nutrients.values())
+        if not (0 in values and any(isinstance(v, float) and v == 0 and math.copysign(1.0, v) < 0 for v in values)):
+            key = (values, row["food_flags_json"], row["food_kidney_notes"])
+            done = cache.get(key)
+            if done is not None:
+                return done
+    warnings = food_warnings(nutrients, parse_flags(row["food_flags_json"]), row["food_kidney_notes"], scope="in this entry")
+    done = (warnings, kidney_rating(warnings))
+    if key is not None:
+        cache[key] = done  # type: ignore[index]
+    return done
+
+
+def entry_fields(row: sqlite3.Row, warnings_cache: WarningsCache | None = None) -> dict[str, Any]:
+    """An entry as the export shows it. ``warnings_cache`` (a dict kept for one read) shares the warnings of equal entries."""
     nutrients = raw_nutrients(row)
-    flags = parse_flags(row["food_flags_json"])
-    warnings = food_warnings(nutrients, flags, row["food_kidney_notes"], scope="in this entry")
+    warnings, rating = _entry_warnings(row, nutrients, warnings_cache)
     grams = row["grams"]
     return {
         "id": row["id"],
@@ -243,7 +265,7 @@ def entry_fields(row: sqlite3.Row) -> dict[str, Any]:
         "status": row["status"],
         "nutrients": round_nutrients(nutrients),
         "warnings": warnings,
-        "kidney_rating": kidney_rating(warnings),
+        "kidney_rating": rating,
         "purpose": _column(row, "purpose"),
         "client_id": _column(row, "client_id"),
         "created_at": row["created_at"],
@@ -695,6 +717,9 @@ def csv_row(row: sqlite3.Row) -> list[Any]:
     return values
 
 
+CSV_CHUNK_ROWS = 500
+
+
 @router.get("/export.csv")
 def export_csv(user: CurrentUser, start: str | None = None, end: str | None = None,
                conn: sqlite3.Connection = Depends(get_db)) -> StreamingResponse:
@@ -705,15 +730,17 @@ def export_csv(user: CurrentUser, start: str | None = None, end: str | None = No
     rows = fetch_entries(conn, user.id, start_s, end_s)  # materialised before the connection closes
 
     def generate():
+        # Many rows per piece: each piece is one hop to a worker thread, so one row each made a long log slow (same bytes).
         buffer = io.StringIO()
         writer = csv.writer(buffer)
         writer.writerow(CSV_COLUMNS)
-        yield buffer.getvalue()
-        for row in rows:
+        for at in range(0, len(rows), CSV_CHUNK_ROWS):
+            writer.writerows([csv_safe(v) for v in csv_row(row)] for row in rows[at:at + CSV_CHUNK_ROWS])
+            yield buffer.getvalue()
             buffer.seek(0)
             buffer.truncate(0)
-            writer.writerow([csv_safe(v) for v in csv_row(row)])
-            yield buffer.getvalue()
+        if buffer.tell():
+            yield buffer.getvalue()  # the header of an empty export
 
     filename = f"{brand.LOG_CSV_PREFIX}{start_s or 'all'}_{end_s or 'all'}.csv"
     return StreamingResponse(

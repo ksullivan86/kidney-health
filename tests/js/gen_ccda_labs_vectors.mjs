@@ -316,6 +316,22 @@ const CASES = [
       '2026-09-04 potassium 4.3 mmol/L', '2026-09-03 potassium 4.2 mmol/L', '2026-09-01 potassium 4.1 mmol/L',
     ],
   }],
+  ['impossible times and time zones are refused, not read as another day', [file('HealthSummary.xml', labs(
+    obs('2823-3', 5.1, 'mmol/L', '20260901100000+9999'),
+    obs('2823-3', 5.2, 'mmol/L', '20260901100000+1401'),
+    obs('2823-3', 5.3, 'mmol/L', '20260901100000-0560'),
+    obs('2823-3', 5.4, 'mmol/L', '202609019999'),
+    obs('2823-3', 5.5, 'mmol/L', '20260901106000'),
+    obs('2823-3', 5.6, 'mmol/L', '20260901100061+0000'),
+    obs('2823-3', 4.1, 'mmol/L', '20260901233000-1400'),
+    obs('2823-3', 4.2, 'mmol/L', '20260903235960+0000'),
+  ))], opts(), {
+    counts: { files: 1, read: 1, observations: 8, badDate: 6, found: 2 },
+    rows: ['2026-09-03 potassium 4.2 mmol/L', '2026-09-02 potassium 4.1 mmol/L'],
+    problemsInclude: ['“20260901100000+9999” is not a date the app can read', '“20260901100000+1401” is not a date the app can read',
+      '“20260901100000-0560” is not a date the app can read', '“202609019999” is not a real time', '“20260901106000” is not a real time',
+      '“20260901100061+0000” is not a real time'],
+  }],
   ['a device ahead of UTC sees the next day', [file('HealthSummary.xml', labs(obs('2823-3', 4.1, 'mmol/L', '20260902203000+0000')))], opts({ tzOffsetMinutes: 600 }), {
     counts: { files: 1, read: 1, observations: 1, found: 1 }, rows: ['2026-09-03 potassium 4.1 mmol/L'],
   }],

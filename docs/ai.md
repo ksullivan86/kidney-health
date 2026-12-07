@@ -25,8 +25,8 @@ ideas asks the same three in a person's words at the top ("How AI help is set up
 
 | Question | Who decides, and where | The choices |
 |---|---|---|
-| **1. Which model answers?** (the *provider*) | The admin: `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL` and `AI_VISION_MODEL` in the environment (the server's shared provider), or more providers in Settings → AI features → AI providers. A person may add **their own** key in Settings → AI features → My own AI provider, if the admin allows it. An admin can also keep **two shared providers at once**, a *local* one (on your network) and a *cloud* one, and pin each feature to one of them ([Which AI does each feature use?](#which-ai-does-each-feature-use)). **Both can come from the environment**: `AI_PROVIDER` with `AI_PROVIDER_ROLE=local`, and `AI_CLOUD_PROVIDER` with the `AI_CLOUD_*` variables, so nothing has to be set by hand in the app ([the recipe](#a-local-ai-and-a-cloud-ai-both-from-the-environment)). | A model at home (Ollama, LM Studio, llama.cpp, vLLM, or LiteLLM in front of them); a cloud API with a key (OpenAI, OpenRouter, Nous Portal); a dedicated, tool-free Hermes Agent profile. Photos need a **vision** model (`AI_VISION_MODEL`). |
-| **2. What may it do?** (the *features*) | The admin switches AI on (`ai.enabled`) and decides on plate photos (`ai.vision_plate_enabled`) and photos to Hermes (`ai.vision_allow_agent`); then each person opts in (Use AI ideas, and a separate consent for photos). | Meal ideas, swaps and day plans (always chosen from foods the rules allowed, and checked again); describe a meal (search words only); read a label (a draft you check); plate photos (names and a rough weight only; off by default). Nothing can chat, give doses or save on its own. |
+| **1. Which model answers?** (the *provider*) | The admin: `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL` and `AI_VISION_MODEL` in the environment (the server's shared provider), or more providers in Server administration → AI providers. A person may add **their own** key in Settings → AI features → My own AI provider, if the admin allows it. An admin can also keep **two shared providers at once**, a *local* one (on your network) and a *cloud* one, and pin each feature to one of them ([Which AI does each feature use?](#which-ai-does-each-feature-use)). **Both can come from the environment**: `AI_PROVIDER` with `AI_PROVIDER_ROLE=local`, and `AI_CLOUD_PROVIDER` with the `AI_CLOUD_*` variables, so nothing has to be set by hand in the app ([the recipe](#a-local-ai-and-a-cloud-ai-both-from-the-environment)). | A model at home (Ollama, LM Studio, llama.cpp, vLLM, or LiteLLM in front of them); a cloud API with a key (OpenAI, OpenRouter, Nous Portal); a dedicated, tool-free Hermes Agent profile. Photos need a **vision** model (`AI_VISION_MODEL`). |
+| **2. What may it do?** (the *features*) | The admin switches AI on (`ai.enabled`) and decides on plate photos (`ai.vision_plate_enabled`) and photos to Hermes (`ai.vision_allow_agent`); then each person opts in (Use AI features, and a separate consent for photos). | Meal ideas, swaps and day plans (always chosen from foods the rules allowed, and checked again); describe a meal (search words only); read a label (a draft you check); plate photos (names and a rough weight only; off by default). Nothing can chat, give doses or save on its own. |
 | **3. Whose key pays, and who can read the request?** | Follows from question 1; the consent sheet shows the provider's data line ([table below](#what-is-sent-and-what-never-is)). | A shared provider uses the server's key, and the admin can read what is sent; an own key uses the person's account at that provider. "What will be sent?" shows each request byte for byte before it goes. |
 
 **Where to start:**
@@ -236,7 +236,7 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   **Other recipes** the same way (ingredients such as oil and flour stay).
   If you change the meal, date or recipe inputs while waiting, the old answer is left out. Ask again for the new choice;
   an answer checked for breakfast is never relabelled as dinner. A request already sent may still use an AI call.
-* **Turning it on.** Settings → **AI ideas** → **Use AI ideas** (off by default). The section says when
+* **Turning it on.** Settings → **AI features** → **Use AI features** (off by default). The section says when
   AI is off on the server. Choose the provider your admin offers, or your own key when allowed.
 * **Where each feature runs.** Once your admin has set up routing, Settings → AI features lists one line per
   feature: *Runs on your local AI (ollama.lan:11434)*, *Runs on OpenAI (api.openai.com), a cloud AI outside your
@@ -266,7 +266,8 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   the cloud AI is never asked. You can agree later, from Settings → AI features (the feature's line has **Allow the cloud AI
   (host) as the fallback**) or from the answer that says the cloud AI was not asked; **Withdraw** in the same Settings
   list takes it back.
-* **Ask.** When your admin has switched Ask on and you use AI ideas, a sixth tab, **Ask**, appears. Type a
+* **Ask.** When your admin has switched Ask on and you use AI features, a sixth tab, **Ask AI**, appears (its screen is
+  headed **AI assistant**). Type a
   question (Enter sends, Shift+Enter starts a new line); the assistant looks up your own numbers and answers
   in a few plain sentences, with **From the app** under the answer: the figures the app itself worked out.
   A low or an emergency in your message gets the app's Treating a low or Get help now card at once, without
@@ -325,7 +326,8 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   "Set · ends in 9xQz" with **Replace** and **Remove**. Changing it asks for your password again. If
   your own provider fails, the app **never** sends your data to the shared one instead.
 * **AI activity.** Settings → AI features → **AI activity** lists each call: when, which feature, which
-  host, the outcome, and (while it is kept, 30 days by default) what was sent and what came back.
+  host and the outcome. By default no text is kept. If your admin keeps it for some days
+  (`AI_AUDIT_RETENTION_DAYS`), it also shows what was sent and what came back.
   The answer that came back is the provider's, before the app's checks: it is captioned so, and words the
   guard never shows (its blocklist: insulin, doses, medicines and the like) read `[hidden]` in that copy
   (`js/engine/aiguard.js`, the browser twin of `app/ai/guard.py`); the stored record and the export keep the
@@ -333,7 +335,7 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   account deletes it.
 * **Limits.** Shared AI calls per day (30 by default; photos and connection tests count); one AI call at
   a time per person; a "busy" message asks you to try again in a few seconds.
-* **Turning it off for you.** Untick **Use AI ideas**, or withdraw your consent. Nothing is sent after
+* **Turning it off for you.** Untick **Use AI features**, or withdraw your consent. Nothing is sent after
   that.
 
 ### Photos
@@ -344,7 +346,7 @@ leaves your device, and how far to trust it.
 ### Lab report photos
 
 *Labs → Read a lab report photo or PDF*, shown only when your admin has a **local AI** (one on your own network) that can read
-photos and you have turned on AI ideas; otherwise the card says why ("Needs a local AI on your own network, which is not
+photos and you have turned on **Use AI features**; otherwise the card says why ("Needs a local AI on your own network, which is not
 set up on this server, so it is off.") and nothing can be sent. A lab report can show your name, your date of birth and
 your record numbers, and the app cannot remove them from a photo, so it is read **only** by the local AI: never by a
 cloud AI, and never by a provider of your own, even if you chose one.
@@ -445,7 +447,7 @@ Instance settings (Server administration → Server settings; each can be locked
 | `ai.route.recipes` (`AI_ROUTE_RECIPES`) | `local` | AI recipes: `local`, `cloud`, `off`, `any` or `local_then_cloud`, like meal ideas |
 | `ai.recipe_steps` (`AI_RECIPE_STEPS`) | `false` | Cooking steps written by AI in AI recipes. Turn it on only after a live run of `scripts/ai_eval.py` on your model with `steps_unsafe_shown` 0 ([Recipes that fit](#recipes-that-fit)) |
 | `ai.route.labs` (`AI_ROUTE_LABS`) | `local` | Reading a photo of a lab report: `local` or `off` **only**. `cloud` and `any` are refused by the setting, the admin screen, the API and the environment (a report shows a name and a date of birth), and a person's own provider is never used for it. With no local AI the feature is off |
-| `ai.person_route_choice` (`AI_PERSON_ROUTE_CHOICE_ENABLED`) | `false` | Lets the people you tick in Server administration → Users choose, per feature, the server's local AI or its cloud AI ([below](#choosing-the-servers-local-or-cloud-ai-yourself)). Off: everyone uses your routing, and stored choices are ignored |
+| `ai.person_route_choice` (`AI_PERSON_ROUTE_CHOICE_ENABLED`) | `false` | Lets the people you tick in Server administration → People choose, per feature, the server's local AI or its cloud AI ([below](#choosing-the-servers-local-or-cloud-ai-yourself)). Off: everyone uses your routing, and stored choices are ignored |
 | `ai.route.local_provider`, `ai.route.cloud_provider` | `0` | The id of the shared provider that is the local AI and the one that is the cloud AI (0: none). Set through the same table, never by hand: a local AI must be on a private host |
 
 **Sign-in off (`AUTH_MODE=none`)**: everyone on the network is an admin, so AI providers and the
@@ -495,7 +497,7 @@ Environment only (never editable at run time; a bad value stops the start with a
 ### Providers and presets
 
 The server's providers come from `AI_PROVIDER` and, for the cloud AI, `AI_CLOUD_PROVIDER`; admins can add more in
-Settings → AI features (admin part) or with `POST /api/admin/ai-providers`. A preset fixes each backend's quirks; you fill in
+Server administration → AI providers or with `POST /api/admin/ai-providers`. A preset fixes each backend's quirks; you fill in
 the address, the model and the key.
 
 | Preset | Default address | JSON mode | Notes |
@@ -702,7 +704,7 @@ to its cloud AI. Everyone else keeps your routing.
 
 1. Turn on **Let chosen people pick the server's local or cloud AI** in Server settings, or set
    `AI_PERSON_ROUTE_CHOICE_ENABLED=true`. It is off by default. While it is off nothing changes for anyone.
-2. In Server administration → Users, open a person and tick **May choose the server's local or cloud AI**. It is off for
+2. In Server administration → People, open a person and tick **May choose the server's local or cloud AI**. It is off for
    everyone at first. Only admins can change it, and each change is in the activity log. Test accounts may have it, which is a
    good way to try it.
 3. That person now sees **Choose which AI each feature uses** in Settings → AI features: for photos, meal ideas, describing a

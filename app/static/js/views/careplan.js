@@ -21,6 +21,9 @@
    memory only. A 404 "Not shared with you." reloads what the person allows: back to the helper's own plan when nothing is left. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, request, state, toast, confirm } = KH;
   const { MEALS, MEAL_LABEL, fmtServings } = KH.rules;
@@ -257,7 +260,7 @@
       const btn = h('button', { class: `plan-day-open care-day-btn${date === current.date ? ' selected' : ''}`, type: 'button',
         'aria-pressed': date === current.date ? 'true' : 'false',
         'aria-label': `${fmtDateLong(date)}: ${counts.eaten} eaten, ${counts.planned} planned${level && level !== 'ok' ? `, ${KH.ui.LEVEL_TEXT[level] || level}` : ''}` },
-      h('span', { class: 'plan-wd' }, parseDate(date).toLocaleDateString('en-US', { weekday: 'short' })), ' ',
+      h('span', { class: 'plan-wd' }, dateText(WEEKDAY, parseDate(date))), ' ',
       h('span', { class: 'plan-dnum' }, String(parseDate(date).getDate())),
       h('span', { class: 'muted small' }, ` ${counts.planned} planned`),
       level && level !== 'ok' ? h('span', { class: `plan-chip level-${level}` }, ` ${KH.ui.LEVEL_TEXT[level] || level}`) : null);

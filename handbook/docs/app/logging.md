@@ -21,7 +21,7 @@ shows warnings **before** you save, so you can change the portion first ([archit
 
 1. Tap **Add**.
 2. Type a few words, for example `rice white`. Every word must match, so fewer words find more. A plural
-   finds the singular too: `eggs` finds "Egg, scrambled". The food itself comes first ("Egg, …" before
+   finds the singular too: `eggs` finds "Egg, scrambled". An amount is left out, so `2 eggs` finds eggs. The food itself comes first ("Egg, …" before
    "Egg noodles"), and among those the ones you logged lately. With the box empty you see **Recent foods**,
    the ones you log most recently, first.
 3. Tap a category chip (**Fruits**, **Vegetables**, **Beverages** …) to narrow the list.
@@ -51,14 +51,11 @@ Weighing is the most accurate way to count carbohydrate ([Carb counting](../eat/
 On **Today**, tap the entry. Change the amount, meal, day or note, then **Save changes**, or tap
 **Delete**. Planned entries have an **Eaten** button; **Mark all eaten** turns a whole meal's plan into
 eaten food ([Planning meals](planning-and-menus.md)).
-While an entry saves or deletes, its controls stay fixed. Close still closes the sheet; a request you already sent
-may finish afterward. Your next draft stays open and editable while Save waits for that earlier request.
+Closing a sheet does not undo a save you already sent.
 
 ## Quick add: type in a label
 
 Use **Add → Quick add** for a packaged food that is not in the list.
-If you close and reopen Quick add while saving, its old reply cannot close or put old errors into the next draft. Closing
-does not cancel a save you already sent.
 
 1. Enter the **name** and the **serving** as the label says it ("2 cakes") and its weight in grams.
 2. Copy the numbers **per serving** from the Nutrition Facts label.
@@ -163,8 +160,14 @@ Your phone also keeps a copy of the last two weeks and the coming week, so **Tod
 offline when the app was installed from an `https://` address (it says it is showing the copy saved on
 this device), and search finds the foods this phone has
 seen. If your server has a problem loading a day, **Today** says the day could not be loaded and
-offers **Retry**. It never shows another day's food under that date. Signing out deletes everything the app kept on the phone, so it asks first when entries are still
-waiting to sync.
+offers **Retry**. It never shows another day's food under that date. Offline, **Today** warns the same way your
+server does: carbohydrate you took to treat a low is never warned about. Signing out deletes everything the app kept on
+the phone, so it asks first when entries are still waiting to sync, yours or another person's. Signing out needs a
+connection to your server.
+
+On a shared browser, entries you log wait for you alone. If someone else signs in on that browser, your open tabs start
+again for them and your waiting entries are not sent until you sign in again. If your sign-in ends while entries wait,
+the app asks you to sign in.
 
 If the server refuses a waiting entry when it arrives (for example, the food was deleted in the
 meantime), the entry is kept as **not saved** with the reason under **Settings → This device**. Tap

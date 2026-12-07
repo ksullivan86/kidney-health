@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any, Mapping
 
@@ -49,8 +50,7 @@ MEALS: tuple[str, ...] = ("breakfast", "lunch", "dinner", "snack")
 _INTEGER_UNITS = {"mg", "mL"}
 
 
-def _half_up(value: float, places: int) -> float:
-    """Decimal half-up rounding on the number's shortest repr, so 26.95 -> 27.0 (not 26.9)."""
+def _half_up_exact(value: float, places: int) -> float:
     try:
         quantum = Decimal(1).scaleb(-places)
         return float(Decimal(repr(float(value))).quantize(quantum, rounding=ROUND_HALF_UP))
@@ -58,17 +58,38 @@ def _half_up(value: float, places: int) -> float:
         return float(value)
 
 
-def round_value(key: str, value: float | None) -> float | int | None:
-    """Round for presentation: mg and mL to integers, everything else to 1 decimal."""
-    if value is None:
-        return None
-    value = float(value)
+# An export or a long feed rounds the same few thousand values hundreds of thousands of times; a Decimal each time was
+# a third of the work. Equal keys give the same answer, except 0.0 and -0.0: zero rounds to itself and keeps its sign.
+_half_up_cached = lru_cache(maxsize=1 << 16)(_half_up_exact)
+
+
+def _half_up(value: float, places: int) -> float:
+    """Decimal half-up rounding on the number's shortest repr, so 26.95 -> 27.0 (not 26.9)."""
+    if value == 0:
+        return float(value)
+    return _half_up_cached(value, places)
+
+
+def _round_exact(key: str, value: float) -> float | int | None:
     if not math.isfinite(value):
         return None
     nutrient = NUTRIENT_BY_KEY.get(key)
     if nutrient is not None and nutrient.unit in _INTEGER_UNITS:
         return int(_half_up(value, 0))
     return _half_up(value, 1)
+
+
+_round_cached = lru_cache(maxsize=1 << 16)(_round_exact)  # as _half_up's cache, and zero again skips it
+
+
+def round_value(key: str, value: float | None) -> float | int | None:
+    """Round for presentation: mg and mL to integers, everything else to 1 decimal."""
+    if value is None:
+        return None
+    value = float(value)
+    if value == 0:
+        return _round_exact(key, value)
+    return _round_cached(key, value)
 
 
 def _fmt(key: str, value: float | int | None) -> str:

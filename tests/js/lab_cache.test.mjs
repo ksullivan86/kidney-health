@@ -35,7 +35,9 @@ function setup() {
       kidneyFunction: () => batches.at(-1).kf.promise,
     },
   };
-  const context = vm.createContext({ window: { KH }, console });
+  // The history is built in a fragment and inserted once, as on the real page.
+  const document = { createDocumentFragment: () => h('#fragment') };
+  const context = vm.createContext({ window: { KH }, document, console });
   for (const file of ['engine/rules.js', 'engine/kidney_function.js', 'engine/targets.js', 'views/labs.js']) {
     vm.runInContext(readFileSync(new URL(file, root), 'utf8'), context);
   }

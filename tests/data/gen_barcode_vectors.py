@@ -356,6 +356,8 @@ OFF_HAND: list[tuple[str, str, object]] = [  # (id, GTIN-14, product: a dict or 
         "energy-kj": {"value": 400, "unit": "kcal"}, "proteins": {"value": 3, "unit": "g"}}}}}),
     ("float_text_numbers", "00049000028911", '{"serving_quantity": 30.0, "serving_quantity_unit": "g", "nova_group": 4.0, '
                                              '"nutriments": {"energy-kcal_100g": 100.0, "proteins_100g": -0.0, "fat_100g": 1E2}}'),
+    ("numbers_of_400_digits", "00049000028911", '{"serving_quantity": 1' + "0" * 400 + ', "serving_quantity_unit": "g", "nova_group": 1'
+                                                + "0" * 400 + ', "nutriments": {"energy-kcal_100g": 1' + "0" * 400 + ', "proteins_100g": 2}}'),
 ]
 OFF_TAGS = ["en:beverages", "en:sweetened-beverages", "en:alcoholic-beverages", "en:dairies", "en:meats", "en:snacks", "en:salts",
             "en:dried-products-to-be-rehydrated", "en:pizzas", "en:fruits", "EN:Sauces", "en:dehydrated-beverages"]

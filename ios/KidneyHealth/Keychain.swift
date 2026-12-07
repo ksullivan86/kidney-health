@@ -23,12 +23,21 @@ enum Keychain {
         case whoopTokens
     }
 
+    /// The secrets the person saved: the server's token and every key. Not the anchors, which only say where a sync got to.
+    static let keys: [Item] = [.token, .usdaKey, .ownAIKey, .withingsApp, .whoopApp, .withingsTokens, .whoopTokens]
+
     struct Failure: Error, Equatable {
         let status: OSStatus
     }
 
+    /// Replaces the item in place, or adds it when there is none. The old value is never deleted first, so a failed save keeps it
+    /// (a rotated token is not lost).
     static func save(_ data: Data, as item: Item) throws {
-        delete(item)
+        let change: [String: Any] = [kSecValueData as String: data,
+                                     kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        let updated = SecItemUpdate(base(item) as CFDictionary, change as CFDictionary)
+        if updated == errSecSuccess { return }
+        guard updated == errSecItemNotFound else { throw Failure(status: updated) }
         var query = base(item)
         query[kSecValueData as String] = data
         query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -60,9 +69,35 @@ enum Keychain {
         SecItemDelete(base(item) as CFDictionary)
     }
 
+    /// Deletes every item this app keeps: the token, the anchors and every key. Used after a reinstall (Keychain items outlive
+    /// the app) and when the person asks to remove everything.
+    static func deleteAll() {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service]
+        SecItemDelete(query as CFDictionary)
+    }
+
     private static func base(_ item: Item) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: service,
          kSecAttrAccount as String: item.rawValue]
+    }
+}
+
+/// Keychain items outlive the app: after it is deleted and installed again, the old token and keys would come back. A fresh
+/// install has nothing in the app's own UserDefaults, while an update keeps them, so the first launch without the marker tells
+/// the two apart. Runs at launch before anything reads the Keychain, and only once the phone was unlocked (before that neither
+/// UserDefaults nor the Keychain can be read).
+enum FreshInstall {
+    static let marker = "install.seen"
+
+    /// Deletes the Keychain items an earlier install left, once. True when it did.
+    @discardableResult
+    static func check(_ defaults: UserDefaults = .standard, domain: String? = Bundle.main.bundleIdentifier) -> Bool {
+        guard !defaults.bool(forKey: marker) else { return false }
+        let earlier = domain.flatMap { defaults.persistentDomain(forName: $0) } ?? [:]
+        defaults.set(true, forKey: marker)
+        guard earlier.isEmpty else { return false } // an update: the app's settings are here, so its keys are the person's
+        Keychain.deleteAll()
+        return true
     }
 }

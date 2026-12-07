@@ -336,7 +336,8 @@ def test_only_this_format_and_version_are_read(client, fresh):
     assert post_import(fresh, doc).status_code == 200
 
 
-@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999", "-1e999"])
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999", "-1e999", pytest.param("1" + "0" * 400, id="400 digits"),
+                                     "-9007199254740993"])
 def test_numbers_must_be_finite(client, fresh, literal):
     populate(client)
     raw = json.dumps(export_doc(client), indent=2)
@@ -364,7 +365,6 @@ def test_text_and_numbers_of_the_wrong_kind_are_refused(client, fresh):
         (lambda d: d["custom_foods"][0].__setitem__("source_url", "javascript:alert(1)"), "custom_foods[0].source_url"),
         (lambda d: d["custom_foods"][0].__setitem__("source_license", "WTFPL"), "custom_foods[0].source_license"),
         (lambda d: d["custom_foods"][0].__setitem__("gtin", "123"), "custom_foods[0].gtin"),
-        (lambda d: d["log_entries"][0].__setitem__("id", 2**70), "log_entries[0].id"),
         (lambda d: d["log_entries"][0].__setitem__("food_id", 0), "log_entries[0].food_id"),
         (lambda d: d["lab_results"][0].__setitem__("analyte", "magic"), "lab_results[0].analyte"),
     ]:
@@ -373,6 +373,28 @@ def test_text_and_numbers_of_the_wrong_kind_are_refused(client, fresh):
         reset_limits(fresh)
         r = post_import(fresh, bad, dry_run=True)
         assert r.status_code == 400 and where in r.json()["detail"], (where, r.text)
+
+
+def test_whole_numbers_beyond_2_to_the_53_are_refused_while_reading(client, fresh):
+    populate(client)
+    doc = export_doc(client)
+    for path, value in [(("log_entries", 0, "id"), 2**70), (("profile", "targets", "potassium_mg"), 10**400), (("version",), 10**400)]:
+        bad = copy.deepcopy(doc)
+        node = bad
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = value
+        reset_limits(fresh)
+        r = post_import(fresh, bad, dry_run=True)
+        assert r.status_code == 400 and "not a finite number (NaN, Infinity or too large)" in r.json()["detail"], (path, r.text)
+    reset_limits(fresh)
+    doc["log_entries"][0]["id"] = 2**53
+    assert post_import(fresh, doc, dry_run=True).status_code == 200
+
+
+def test_a_version_with_a_lone_surrogate_is_refused_plainly(fresh):
+    r = post_import(fresh, None, raw=b'{"format": "kidney-health-export", "version": "\\ud800x"}', dry_run=True)
+    assert r.status_code == 400 and "version \ufffdx of the format" in r.json()["detail"], r.text
 
 
 def test_a_refusal_never_repeats_what_it_was_sent(client, fresh):

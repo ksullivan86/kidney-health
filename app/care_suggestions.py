@@ -170,7 +170,7 @@ def note_problem(note: str | None, person: str) -> str | None:
 def _items(raw: str) -> list[dict[str, Any]]:
     try:
         got = json.loads(raw)
-    except ValueError:
+    except (ValueError, RecursionError):
         return []
     return [i for i in got if isinstance(i, dict)] if isinstance(got, list) else []
 

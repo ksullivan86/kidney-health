@@ -47,10 +47,20 @@
      and the rest go on; failed items are shown with Retry and Discard and never dropped silently. Runs at start,
      when the page becomes visible or is shown again, on `online`, after any successful API call, and every 30 s
      while the page is visible and something waits.
-   * Timeouts: GETs the app can answer offline and the queueable writes give up after 6 s; other GETs after 20 s.
-   * Today shows waiting entries with a "waiting to sync" (or "not saved") badge, in the day's totals; the header
+   * One person per page. The outbox sends only the items of the person this page was opened for (`state.me`), and only
+     while the session is still theirs: each sync run asks GET /api/auth/status first and stops when someone else is
+     signed in on this browser (the page reloads as that person) or nobody is (the sign-in screen shows). Every request
+     also carries `X-Expected-User` (js/core.js), which the server refuses with 409 `user_changed` when the session is
+     another person's. Tabs tell each other on the BroadcastChannel `kdl-session` when someone signs in or out (the
+     other tabs reload) and when the outbox changed (their badge is drawn again).
+   * Timeouts: GETs the app can answer offline and the queueable writes give up after 6 s; other GETs and the sync's
+     batch after 20 s (a lost batch answer is safe: each entry's client_id makes the resend answer "existing").
+   * Today shows waiting entries with a "waiting to sync" (or "not saved") badge, in the day's totals and alerts, worked
+     out as the server does (a low treatment's carbohydrate is never warned about; the person's carb tolerance; no meal
+     carbohydrate alert for a kidney-only profile); the header
      badge shows "Offline" and the number waiting; Settings → This device lists them (Sync now, Retry, Discard,
-     Discard all). Sign-out asks first when something waits (the server's Clear-Site-Data and the purge remove it).
+     Discard all). Sign-out asks first when something waits, also another person's (the server's Clear-Site-Data and the
+     purge remove everything on this device; another person's items are counted, never shown).
    * Resume: when the page becomes visible on a new local day and Today showed "today", it moves to the new day.
 
    Exposes KH.offline and KH.net (the hooks js/core.js calls). */
@@ -105,6 +115,9 @@
         const db = req.result;
         // Settings → "Clear offline data", sign-out or another tab deletes the database: let it.
         db.onversionchange = () => { db.close(); dbPromise = null; };
+        // The browser closed it (the server's sign-out in another tab sent Clear-Site-Data): open a new one next time,
+        // so what is queued from now on is still stored, not kept in this page's memory only.
+        db.onclose = () => { dbPromise = null; };
         persistent = true;
         resolve(db);
       };
@@ -344,6 +357,7 @@
     await store.put('outbox', item);
     if (kind === 'mark') await markExpected(body);
     await refreshCounts();
+    tellTabs('outbox');
     announce('Saved on this device. It will sync when your server can be reached.');
     if (kind === 'mark') {
       const day = state.day && state.day.date === body.date ? state.day : null;
@@ -653,7 +667,14 @@
   function syncNow() {
     if (syncPromise) return syncPromise;
     if (userId() == null || offlineNow()) return Promise.resolve({ sent: 0 });
-    const run = () => syncRun();
+    // Only while the session is still this page's person: nothing of theirs ever goes out under someone else's sign-in.
+    const run = async () => {
+      const who = await sessionCheck();
+      if (who === 'same') return syncRun();
+      if (who === 'other') sessionChanged();
+      else if (who === 'none') signedOutWithWaiting();
+      return { sent: 0, stopped: true, session: who };
+    };
     const p = navigator.locks && typeof navigator.locks.request === 'function'
       ? navigator.locks.request('kdl-sync', { ifAvailable: true }, (lock) => (lock ? run() : { sent: 0, busy: true }))
       : run();
@@ -686,11 +707,31 @@
   // A request of the run: STOP on a network error, 5xx, 429 or a sign-in problem; the error for any other 4xx.
   async function send(path, body, method = 'POST', extra = {}) {
     try { return { ok: true, data: await KH.request(method, path, body, { noQueue: true, quiet401: true, ...extra }) }; } catch (err) {
-      if (err.status === 0 || err.status >= 500 || err.status === 429 || err.status === 401 || err.status === 403) {
+      if (err.status === 0 || err.status >= 500 || err.status === 429 || err.status === 401 || err.status === 403 || err.userChanged) {
         if (err.status === 0 || err.status >= 500) setOffline(true);
-        return STOP;
+        if (err.status === 401) signedOutWithWaiting(); // the session ended: ask the person to sign in, not a silent "1 to sync"
+        return STOP; // a 409 user_changed: js/core.js reloads the page as the person now signed in
       }
       return { error: err };
+    }
+  }
+  // Who the session belongs to now (GET /api/auth/status): 'same' as this page, 'other' (someone else signed in on this
+  // browser), 'none' (signed out, or the session ended) or 'unknown' (no answer: offline).
+  async function sessionCheck() {
+    let st;
+    try { st = await KH.request('GET', '/api/auth/status', undefined, { noQueue: true, quiet401: true }); } catch (err) {
+      if (err.status === 0 || err.status >= 500) setOffline(true);
+      return 'unknown';
+    }
+    const id = st && st.user && Number.isInteger(st.user.id) ? st.user.id : null;
+    if (id == null) return 'none';
+    return id === userId() ? 'same' : 'other';
+  }
+  function sessionChanged() { if (KH.auth && typeof KH.auth.onUserChanged === 'function') KH.auth.onUserChanged(); }
+  // The session ended while something waits: the sign-in screen, so the person can send it (their items stay here).
+  function signedOutWithWaiting() {
+    if (counts.pending + counts.failed + counts.conflict > 0 && KH.auth && typeof KH.auth.onUnauthorized === 'function') {
+      try { KH.auth.onUnauthorized(); } catch (e) { console.error(e); }
     }
   }
   // One edit or delete of an entry on the server, sent with If-Match (the version the person saw). STOP, or what happened:
@@ -698,11 +739,14 @@
   //   { retry }      a 412 whose entry equals the one the change was made on (our own queued "mark eaten" got there first):
   //                  the change goes again, once, with the version the server has now
   //   { conflict }   a 412 with a different entry: kept as a card for the person to decide, nothing sent
-  //   { gone }       a 404: the entry is gone (or never was the person's, which the server does not tell): dropped
+  //   { gone }       a 404 on an edit: the entry is gone (or never was the person's, which the server does not tell): dropped
   //   { failed }     any other 4xx: kept as "not saved" with the server's reason
+  // The person's own change whose answer was lost (a timeout, the connection dropped after the server applied it) is done,
+  // quietly: a 412 whose entry is the one the change was made on with the change applied, or a 404 on a delete (the entry
+  // is gone, which is what the delete asked for).
   async function sendChange(head) {
     const item = await store.get('outbox', head.client_id); // as it is now: an edit may have joined it since the run began
-    if (!item || !isChange(item) || !isQueued(item)) return {};
+    if (!item || !isChange(item) || !isQueued(item) || item.user_id !== userId()) return {};
     if (!item.version && item.base) {
       // The entry came from a copy this device saved before entries had versions: there is nothing to send as If-Match, and
       // sending none would overwrite unchecked. Read the server's entry first and compare it with the one the change was
@@ -719,9 +763,18 @@
       if (current.version) { item.version = current.version; await updateItem(item, (row) => { row.version = current.version; }); }
     }
     const rev = item.rev || 0;
-    const r = await send(item.path, item.kind === 'edit' ? clone(item.body) : undefined, item.method, item.version ? { ifMatch: item.version } : {});
+    let r = await send(item.path, item.kind === 'edit' ? clone(item.body) : undefined, item.method, item.version ? { ifMatch: item.version } : {});
     if (r === STOP) return STOP;
     const followUp = settled.has(item.client_id); // the edit or delete of an entry this device made
+    if (!r.ok && r.error.status === 412 && item.kind === 'edit' && item.base) {
+      const current = r.error.data && r.error.data.current;
+      if (current && sameContent(appliedEntry(item.base, item.body || {}, await foodOf(item.base)), current)) r = { ok: true, data: current, quiet: true };
+    }
+    if (!r.ok && r.error.status === 404 && item.kind === 'delete') {
+      if (followUp) rememberSettled(item.client_id, { deleted: true });
+      await store.del('outbox', item.client_id);
+      return {};
+    }
     if (r.ok) {
       // Done, unless the person changed the entry again while this was on its way (`rev`): then what is left goes next,
       // checked against the entry the server answered with. A delete is the last word.
@@ -739,7 +792,7 @@
         row.state = 'pending'; row.attempts = 0; row.last_error = null;
         return row;
       });
-      return { sent: 1 };
+      return r.quiet ? {} : { sent: 1 };
     }
     const err = r.error;
     if (err.status === 404) {
@@ -762,7 +815,8 @@
   // A create (an entry, a quick add, a "mark eaten") is marked `sent` and its body read in the same step, so a change the
   // person makes from now on is known to come after this send. Resolves to the row as sent, or null when it no longer waits.
   async function startSend(clientId) {
-    return (await store.update('outbox', clientId, (row) => (row && isQueued(row) ? Object.assign(row, { sent: true }) : undefined))) || null;
+    const uid = userId();
+    return (await store.update('outbox', clientId, (row) => (row && isQueued(row) && row.user_id === uid ? Object.assign(row, { sent: true }) : undefined))) || null;
   }
   // The server answered a create with `entry`. Usually the item is done. If the person deleted the entry while it was on its
   // way, the item becomes the delete of the entry the server made; if they edited it, the edit of it (only what differs).
@@ -860,6 +914,7 @@
         if (gone.length) toast(`This entry no longer exists, so your change to ${gone.length === 1 ? `“${gone[0]}”` : `${gone.length} entries`} was dropped.`, 'error');
         refreshViews();
       }
+      tellTabs('outbox');
     }
   }
   function refreshViews() {
@@ -904,8 +959,8 @@
     const u = pathOf(path);
     const uid = userId();
     if (!u || uid == null) return null;
-    const q = (u.searchParams.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
-    const words = q ? q.split(' ').slice(0, 10) : [];
+    const raw = (u.searchParams.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+    const [q, words] = KH.mock && KH.mock.searchTerms ? KH.mock.searchTerms(raw) : [raw, raw ? raw.split(' ').slice(0, 10) : []];
     const category = u.searchParams.get('category') || '';
     const source = u.searchParams.get('source') || '';
     const limit = Math.max(1, Math.min(200, Number(u.searchParams.get('limit')) || 25));
@@ -1008,12 +1063,29 @@
     const order = { breakfast: 0, lunch: 1, dinner: 2, snack: 3 };
     entries.sort((a, b) => (order[a.meal] ?? 3) - (order[b.meal] ?? 3) || (a.status === 'eaten' ? 0 : 1) - (b.status === 'eaten' ? 0 : 1)
       || (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
-    const rows = entries.map((e) => ({ status: e.status, meal: e.meal, nutrients: e.raw || e.nutrients }));
-    const f = KH.mock.dayFigures({ targets, warn_fraction: profile.warn_fraction || 0.8 }, rows);
+    // As log.day_figures does: the purpose of each entry (a low treatment's carbohydrate is left out of its meal's alert),
+    // the whole profile (diabetes: a kidney-only profile has no meal carbohydrate alert; about_tolerance_pct) and the
+    // person's carbohydrate tolerance.
+    const rows = entries.map((e) => ({ status: e.status, meal: e.meal, nutrients: e.raw || e.nutrients, purpose: e.purpose || null }));
+    const tolerance = await carbToleranceFor(base);
+    const f = KH.mock.dayFigures({ ...profile, targets, warn_fraction: profile.warn_fraction || 0.8 }, rows, tolerance);
     for (const e of entries) delete e.raw;
     return Object.assign(base, { entries, targets, totals: f.totals, planned_totals: f.planned_totals, projected_totals: f.projected_totals,
       status: f.status, projected_status: f.projected_status, meals: f.meals, planned_meals: f.planned_meals, alerts: f.alerts,
-      projected_alerts: f.projected_alerts, counts: f.counts });
+      projected_alerts: f.projected_alerts, counts: f.counts, unknown: f.unknown, planned_unknown: f.planned_unknown,
+      projected_unknown: f.projected_unknown, meal_unknown: f.meal_unknown, planned_meal_unknown: f.planned_meal_unknown,
+      carb_tolerance_g: f.carb_tolerance_g });
+  }
+  // The person's carbohydrate tolerance (log.carb_tolerance_for): the day's own answer has it; a day this device has no copy
+  // of takes it from the newest day it has, else the setting's default (js/engine/settings.js, the twin of the server's).
+  async function carbToleranceFor(day) {
+    if (day && day.carb_tolerance_g != null) return day.carb_tolerance_g;
+    const uid = userId();
+    const days = (await store.all('snapshots')).filter((x) => x.user_id === uid && x.path.startsWith('/api/log?date=')
+      && x.data && x.data.carb_tolerance_g != null).sort((a, b) => (a.fetched_at < b.fetched_at ? 1 : -1));
+    if (days.length) return days[0].data.carb_tolerance_g;
+    const guidance = KH.settings && KH.settings.BY_KEY && KH.settings.BY_KEY.guidance;
+    return guidance && guidance.default ? guidance.default.carb_tolerance_g : 0;
   }
 
   // ---------------------------------------------------------------------------
@@ -1033,6 +1105,8 @@
   }
   function timeoutFor(method, path) {
     if (method === 'GET') return snapshotPath(path) || (pathOf(path) || {}).pathname === '/api/foods' ? FAST_MS : SLOW_MS;
+    // The sync's batch: up to 40 entries, so longer than one write, but never open-ended (the Web Lock waits on it).
+    if (method === 'POST' && (pathOf(path) || {}).pathname === '/api/log/batch') return SLOW_MS;
     return kindOf(method, path) ? FAST_MS : 0;
   }
   async function onNetworkError(method, path, body, err, opts) {
@@ -1109,8 +1183,15 @@
       if (counts.pending > 0) syncNow().catch((e) => console.warn('Sync failed:', e));
     }, delay);
   }
-  function onVisible() {
-    if (document.visibilityState !== 'visible' || !started) return;
+  async function onVisible() {
+    if (document.visibilityState !== 'visible' || !started || userId() == null) return;
+    // A page shown again may belong to someone who is no longer signed in on this browser: check before it shows or
+    // sends anything more.
+    if (!offlineNow()) {
+      const who = await sessionCheck();
+      if (who === 'other') { sessionChanged(); return; }
+      if (who === 'none') { await refreshCounts(); signedOutWithWaiting(); return; }
+    }
     const today = util.todayStr();
     if (today !== lastToday) {
       // R5 "Resume": a page that slept through midnight moves Today to the new day.
@@ -1119,6 +1200,28 @@
     }
     refreshCounts().then(() => scheduleSync(0)).catch(() => {});
   }
+  // Tabs of this browser tell each other who signed in or out, and when the outbox changed (BroadcastChannel; none in the
+  // demo, which lives in one page). A tab of another person, or of someone who just signed out, starts again: it never
+  // goes on showing one person's day, or logging into it, under another person's sign-in. A tab of the same person draws
+  // its badge again.
+  const channel = (() => {
+    try { return !MOCK && typeof BroadcastChannel === 'function' ? new BroadcastChannel('kdl-session') : null; } catch (e) { return null; }
+  })();
+  function tellTabs(type, uid = userId()) {
+    if (!channel || uid == null) return;
+    try { channel.postMessage({ type, user_id: uid }); } catch (e) { /* closed */ }
+  }
+  function onTabMessage(m) {
+    const uid = userId();
+    if (!m || typeof m.type !== 'string' || uid == null) return;
+    if (m.type === 'signed-out' || (m.type === 'signed-in' && m.user_id !== uid)) { sessionChanged(); return; }
+    if (m.user_id !== uid) return;
+    refreshCounts().then(() => { if (m.type === 'signed-in') scheduleSync(0); }).catch(() => {});
+  }
+  if (channel) channel.onmessage = (ev) => onTabMessage(ev.data);
+  // js/views/auth.js: a person signed in on this page (also the first page of a sign-in), or signed out of it.
+  function signedIn(user) { if (user && Number.isInteger(user.id)) tellTabs('signed-in', user.id); }
+  function signedOut(uid) { tellTabs('signed-out', uid); }
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('pageshow', onVisible);
   window.addEventListener('online', () => { setOffline(false); scheduleSync(0); });
@@ -1130,6 +1233,7 @@
   // Called once per signed-in page (js/main.js KH.app.start).
   async function start() {
     started = true;
+    tellTabs('signed-in'); // another person's tab of this browser starts again as this one
     lastToday = util.todayStr();
     await refreshCounts();
     scheduleSync(0);
@@ -1161,20 +1265,22 @@
   // server already is deleted there first (loseAll); when that cannot be done the sheet names it and asks again.
   async function beforeSignOut() {
     const items = await myItems();
-    if (!items.length) return true;
+    const others = await othersWaiting();
+    if (!items.length && !others) return true;
     return new Promise((resolve) => {
       let answered = false;
       const finish = (ok) => { if (answered) return; answered = true; resolve(ok); if (unsyncedDlg.open) unsyncedDlg.close(); };
       const draw = (list, left = null) => {
         const onServer = list.some((i) => mayBeOnServer(i) || (i.kind === 'delete' && i.made_here));
-        $('#sheet-unsynced-sub').textContent = left
+        $('#sheet-unsynced-sub').textContent = !list.length ? othersText(others) : left
           ? `${left.length === 1 ? `“${left[0].name}” may already be on your server, and it` : `${left.length} entries may already be on your server, and they`} `
             + `could not be deleted there. Stay signed in and try again later, or sign out and delete ${left.length === 1 ? 'it' : 'them'} on Today when you sign in again.`
           : `${list.some(isChange) ? plural(list.length, 'item on this device has', 'items on this device have')
             : plural(list.length, 'entry on this device has', 'entries on this device have')} not reached your server. `
-            + `Signing out removes them from this device.${onServer ? ' An entry that may have reached your server already is deleted there first.' : ''}`;
+            + `Signing out removes them from this device.${onServer ? ' An entry that may have reached your server already is deleted there first.' : ''}`
+            + (others ? ` ${othersText(others)}` : '');
         const body = clear($('#sheet-unsynced-body'));
-        body.append(h('ul', { class: 'outbox-list' }, list.map((i) => h('li', { class: `outbox-item${i.state === 'failed' ? ' failed' : ''}` },
+        if (list.length) body.append(h('ul', { class: 'outbox-list' }, list.map((i) => h('li', { class: `outbox-item${i.state === 'failed' ? ' failed' : ''}` },
           h('p', { class: 'outbox-title' }, itemLine(i)), i.last_error ? h('p', { class: 'outbox-error' }, i.last_error) : null))));
         const foot = clear($('#sheet-unsynced-foot'));
         const status = h('p', { class: 'status-msg', role: 'status', 'aria-live': 'polite' });
@@ -1184,7 +1290,8 @@
           status.textContent = 'Syncing…';
           await syncNow();
           const now = await myItems();
-          if (!now.length) { status.textContent = 'Everything is synced.'; finish(true); return; }
+          if (!now.length && !others) { status.textContent = 'Everything is synced.'; finish(true); return; }
+          if (!now.length) { draw(now); $('#sheet-unsynced-foot .danger-solid').focus(); return; }
           status.textContent = offline ? 'Your server still cannot be reached.' : `${now.length} still waiting.`;
           trySync.disabled = false;
           draw(now, left && now.some((i) => left.some((l) => l.client_id === i.client_id)) ? left.filter((l) => now.some((i) => i.client_id === l.client_id)) : null);
@@ -1202,12 +1309,39 @@
           const again = $('#sheet-unsynced-foot .danger-solid'); if (again) again.focus();
         });
         body.append(status);
-        foot.append(trySync, h('span', { class: 'spacer' }), cancel, lose);
+        foot.append(...(list.length ? [trySync] : []), h('span', { class: 'spacer' }), cancel, lose);
       };
       draw(items);
       unsyncedDlg.addEventListener('close', () => finish(false), { once: true });
       KH.sheets.open(unsyncedDlg, document.activeElement, $('#sheet-unsynced-foot button'));
     });
+  }
+  // What other people who use this browser left waiting here. Never shown, only counted: the server's sign-out
+  // (Clear-Site-Data) and Clear offline data remove everything on this device, theirs too, so the person is told first.
+  async function othersWaiting() {
+    const uid = userId();
+    return (await allItems()).filter((i) => i.user_id !== uid).length;
+  }
+  function othersText(n) {
+    return n === 1
+      ? 'This device also keeps a change another person made here that has not reached the server. Signing out removes it too, unless they sign in here first.'
+      : `This device also keeps ${n} changes other people made here that have not reached the server. Signing out removes them too, unless they sign in here first.`;
+  }
+  // What "Clear offline data" would lose, as a sentence, or '' when nothing waits: this person's items (with those that
+  // wait for a decision) and, counted only, other people's.
+  async function lossText() {
+    const mine = await myItems();
+    const others = await othersWaiting();
+    const conflictN = mine.filter((i) => i.state === 'conflict').length;
+    const parts = [];
+    if (mine.length) {
+      parts.push(`${haveText(mine)} not reached your server and will be lost${conflictN ? ` (${conflictN === 1 ? 'one of them waits' : `${conflictN} of them wait`} for you to choose which version to keep)` : ''}.`);
+    }
+    if (others) {
+      parts.push(`${others === 1 ? 'A change another person made on this device has' : `${others} changes other people made on this device have`} `
+        + `not reached the server ${mine.length ? 'either ' : ''}and will be lost${mine.length ? ' too' : ''}.`);
+    }
+    return parts.join(' ');
   }
   // Everything this device keeps for offline use, for everyone (sign-out, "Clear offline data").
   async function purge() {
@@ -1355,9 +1489,10 @@
   }
   function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
-  async function pendingCount() { const c = await refreshCounts(); return c.pending + c.failed; }
+  // Everything of this person's that has not reached the server: waiting, not saved, or waiting for a decision.
+  async function pendingCount() { const c = await refreshCounts(); return c.pending + c.failed + c.conflict; }
 
-  KH.offline = { start, syncNow, pendingCount, purge, beforeSignOut, renderDevice, discard, discardAll, loseAll, retry, keepSaved, useMine, items: myItems, onChange,
+  KH.offline = { start, syncNow, pendingCount, lossText, othersWaiting, signedIn, signedOut, purge, beforeSignOut, renderDevice, discard, discardAll, loseAll, retry, keepSaved, useMine, items: myItems, onChange,
     isOffline: () => offline, servedOffline: (obj) => (obj && typeof obj === 'object' ? servedOffline.get(obj) || null : null),
     counts: () => ({ ...counts }), persistent: () => persistent, uuid4, entryView, withWaiting };
 })();

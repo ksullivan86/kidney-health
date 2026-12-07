@@ -333,3 +333,78 @@ def test_the_registered_feed_limit_is_120_an_hour():
     from app.auth import ratelimit
 
     assert (ratelimit.LIMITS[sync_feed.FEED_LIMIT].max_requests, ratelimit.LIMITS[sync_feed.FEED_LIMIT].window_s) == (120, 3600.0)
+
+
+def _limits(monkeypatch, reads: int, more: int) -> None:
+    from app.auth import ratelimit
+
+    monkeypatch.setitem(ratelimit.LIMITS, sync_feed.FEED_LIMIT, ratelimit.Limit(sync_feed.FEED_LIMIT, reads, 3600.0, "Too many"))
+    monkeypatch.setitem(ratelimit.LIMITS, sync_feed.FEED_MORE_LIMIT, ratelimit.Limit(sync_feed.FEED_MORE_LIMIT, more, 3600.0, "Too many"))
+
+
+def test_the_next_pages_of_one_read_count_on_their_own_limit(admin, token, monkeypatch):
+    for _ in range(4):
+        _log(admin)
+    _limits(monkeypatch, reads=1, more=3)
+    after, pages = "0", 0
+    while True:  # a first sync of many pages: one read, then three next pages
+        r = get(admin.app, token, after=after, limit=1)
+        assert r.status_code == 200, r.text
+        pages += 1
+        after = r.json()["next"]
+        if not r.json()["more"]:
+            break
+    assert pages == 4
+    assert get(admin.app, token, after="0").status_code == 429  # a new read counts on the 120
+
+
+def test_the_same_next_page_again_counts_as_a_new_read(admin, token, monkeypatch):
+    for _ in range(3):
+        _log(admin)
+    _limits(monkeypatch, reads=2, more=10)
+    first = get(admin.app, token, limit=1).json()
+    assert get(admin.app, token, after=first["next"], limit=1).status_code == 200  # the next page
+    assert get(admin.app, token, after=first["next"], limit=1).status_code == 200  # again: a read
+    assert get(admin.app, token, after=first["next"], limit=1).status_code == 429
+
+
+def test_the_next_pages_have_a_limit_too(admin, token, monkeypatch):
+    for _ in range(3):
+        _log(admin)
+    _limits(monkeypatch, reads=10, more=1)
+    first = get(admin.app, token, limit=1).json()
+    second = get(admin.app, token, after=first["next"], limit=1).json()
+    r = get(admin.app, token, after=second["next"], limit=1)
+    assert r.status_code == 429 and int(r.headers["retry-after"]) > 0
+    assert get(admin.app, token, after=second["next"], limit=1).status_code == 429  # still the next page: still its limit
+    from app.auth import ratelimit
+
+    monkeypatch.undo()
+    assert (ratelimit.LIMITS[sync_feed.FEED_MORE_LIMIT].max_requests, ratelimit.LIMITS[sync_feed.FEED_MORE_LIMIT].window_s) == (1000, 3600.0)
+
+
+def test_a_page_read_in_one_go_is_the_same_as_row_by_row(admin, token):
+    own = admin.post("/api/foods", json={"name": "Pudding", "serving_desc": "1 bowl", "serving_g": 150,
+                                         "nutrients": {"potassium_mg": 180, "phosphorus_mg": 160}}).json()
+    for query, servings in (("banana", 1), ("pudding", 2), ("banana", 1), ("pudding", 2), ("apple", 0.5)):
+        _log(admin, query, servings=servings)
+    apple, banana = find_food(admin, "apple"), find_food(admin, "banana")
+    admin.post("/api/meals", json={"name": "Usual", "items": [{"food_id": own["id"], "servings": 1}, {"food_id": apple["id"], "servings": 2}]})
+    admin.post("/api/meals", json={"name": "Snack", "items": [{"food_id": own["id"], "servings": 1}, {"food_id": banana["id"], "servings": 1}]})
+    admin.post("/api/labs", json={"analyte": "potassium", "value": 5.1, "unit": "mmol/L", "taken_on": DAY})
+    admin.post("/api/symptoms", json={"date": DAY, "symptom": "itching", "severity": 2})
+    admin.post("/api/body/weights", json={"date": DAY, "time": "07:15", "kg": 70.2, "context": "morning"})
+    admin.post("/api/body/blood-pressure", json={"date": DAY, "time": "07:20", "systolic": 122, "diastolic": 78, "context": "morning"})
+    together, nxt, foods = everything(admin.app, token)
+    one_by_one, nxt1, foods1 = everything(admin.app, token, limit=1)
+    assert len(together) == 12 and json.dumps(together) == json.dumps(one_by_one) and nxt == nxt1 and foods == foods1
+    conn = db(admin)
+    try:
+        uid = conn.execute("SELECT user_id FROM sync_changes LIMIT 1").fetchone()[0]
+        reads: list[str] = []
+        conn.set_trace_callback(reads.append)
+        sync_feed.read_page(conn, uid, 0, 500)
+        conn.set_trace_callback(None)
+    finally:
+        conn.close()
+    assert sum("FROM foods" in sql for sql in reads) == 2  # the person's own foods, and every food the page uses

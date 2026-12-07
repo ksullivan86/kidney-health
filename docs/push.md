@@ -316,7 +316,7 @@ What this server offers this person, so the phone can choose without trying each
 
 ```json
 {"account": "5f1d0c1e9a8b7c6d5e4f3a2b1c0d9e8f",
- "api_version": 1, "app_version": "0.26.3",
+ "api_version": 1, "app_version": "0.26.4",
  "sync": {"gateway": true, "changes": true},
  "gateway": [{"method": "GET", "path": "/api/ai/status"}, …],
  "ai": {"enabled": true, "available": true, "routes": {"meal_ideas": {…}, "labs": {…}, …}},
@@ -363,7 +363,9 @@ the latest state of each row:
 * `version` is the row's version (below). Send `next` back as `after` until `more` is false. Without `after`, or with `0`, the
   feed starts at the beginning.
 * A cursor older than the delete markers kept is `410 {"resync": true}`: read everything again from `0`.
-* At most 120 reads an hour for each token.
+* At most 120 reads an hour for each token. The next page of a read, asked with the `next` just given while `more` was true,
+  counts on its own limit of 1,000 an hour, so a first sync of years of data does not run out. Asking for the same page again,
+  or starting from `0`, counts as a new read.
 
 **Versions.** Every kind has a version, as entries do: a hash of what the person sees of the row, so the same content has the
 same version everywhere. The browser's copy is `app/static/js/engine/row_versions.js`. Each kind's `PUT` and `DELETE` route in

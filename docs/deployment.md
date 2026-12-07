@@ -30,8 +30,8 @@ Contents:
 | Fact | Value |
 |---|---|
 | Image | `ghcr.io/ksullivan86/kidney-health` (linux/amd64 + linux/arm64), based on Chainguard Python (no shell, no pip, no package manager). Pulls need no login once the GHCR package is public; if a pull asks for credentials (`401`, `denied`), the package is private: its owner sets it public under the package's *Package settings* (a repository's visibility does not carry over to its packages). |
-| Tags | `0.26` = the current 0.26.x release (**track this**); `0.26.3` = one release; `latest` = the newest release; `edge` and `sha-<short>` = every push to `main` (testing only) |
-| Verify | `scripts/verify-image.sh 0.26.3` checks the signature and attestations and prints the digest to pin ([`SECURITY.md`](../SECURITY.md)) |
+| Tags | `0.26` = the current 0.26.x release (**track this**); `0.26.4` = one release; `latest` = the newest release; `edge` and `sha-<short>` = every push to `main` (testing only) |
+| Verify | `scripts/verify-image.sh 0.26.4` checks the signature and attestations and prints the digest to pin ([`SECURITY.md`](../SECURITY.md)) |
 | Listens on | TCP **8000**, plain HTTP: put HTTPS on a reverse proxy ([`https.md`](https.md)) |
 | Runs as | UID **10001**, GID 10001 (works with any UID whose GID is 0, too); no capabilities |
 | Writes | only `/data` (`kidney.db`, its `-wal`/`-shm` files) and `/tmp`; the root filesystem can be read-only |
@@ -146,7 +146,7 @@ NetworkPolicy and the compose, Quadlet and `.env.example` comments name the same
 | `PWA_ENABLED` | `true` | `false` is the kill switch for the offline service worker. |
 | `DATA_DIR` | `/data` in the image | Where `kidney.db` lives. |
 | `HANDBOOK_DIR` | `/app/learn` in the image; `handbook/site` in a checkout | The built handbook served at `/learn/`. Without an `index.html` there, `/learn` answers 404 and the app's Learn links use `HANDBOOK_PUBLIC_URL`, or are hidden. The app reads the site once at start: restart it after rebuilding the handbook in place. |
-| `HANDBOOK_PUBLIC_URL` | unset | A published copy of the handbook (for example GitHub Pages), `http(s)://` only: where Learn links point when this server has no handbook, and the "public copy" link in Settings → About. |
+| `HANDBOOK_PUBLIC_URL` | unset | A published copy of the handbook (for example GitHub Pages), `http(s)://` only: where Learn links point when this server has no handbook, and the "public copy" link in Settings → About & privacy. |
 | `PASSWORD_BREACH_CHECK` | `false` | Refuse new passwords found in the Have I Been Pwned list (only the first 5 characters of the password's SHA-1 leave the server, to `api.pwnedpasswords.com`). |
 | `OFF_ENABLED`, `OFF_CONTACT` | off; the project URL | Open Food Facts barcode lookups (only the barcode digits go to `world.openfoodfacts.org`, and only for people who agreed in Settings → Food data) and the contact sent in their `User-Agent`. `OFF_RATE_PER_MINUTE` (10, at most 15), `BARCODE_NEGATIVE_TTL_HOURS` (24) and `USDA_BRANDED_BARCODE` (`true`: with a USDA key, a barcode Open Food Facts does not know, or knows without nutrition facts, is looked up in USDA's branded foods) tune them. See [barcode-and-photos.md](barcode-and-photos.md). |
 | `GUIDANCE_ENABLED` | `true` | Rule-based meal guidance (What fits now, swaps, Plan the rest of my day, insights). It runs on the server and sends nothing out. `GUIDANCE_POOL_PER_ROLE` (200) and `GUIDANCE_BEAM_WIDTH` (16) make planning cheaper on a small server. See [guidance.md](guidance.md). |
@@ -265,13 +265,13 @@ $EDITOR ~/.config/containers/systemd/kidney-health.container     # Image= (see b
 systemctl --user daemon-reload
 systemctl --user start kidney-health
 sudo loginctl enable-linger "$USER"
-systemctl --user enable --now podman-auto-update.timer               # daily pulls of the :0.24 tag
+systemctl --user enable --now podman-auto-update.timer               # daily pulls of the :0.26 tag
 ```
 
 **Which image to run.** Each GitHub release's notes carry the multi-arch index digest of that
-release. For a host managed from git (GitOps), pin it: `Image=ghcr.io/ksullivan86/kidney-health:0.26.3@sha256:<index digest>`
+release. For a host managed from git (GitOps), pin it: `Image=ghcr.io/ksullivan86/kidney-health:0.26.4@sha256:<index digest>`
 and drop `AutoUpdate=registry`; Renovate or Dependabot then open a change that bumps tag and digest
-together, which you review and apply, and `scripts/verify-image.sh 0.26.3` checks the signature and
+together, which you review and apply, and `scripts/verify-image.sh 0.26.4` checks the signature and
 attestations of exactly that digest. The shipped unit instead tracks `:0.26` with `AutoUpdate=registry`
 (patch releases arrive on their own, breaking changes never do): simpler, with the pull happening
 outside your review.
@@ -403,7 +403,7 @@ the overlay's patches in your repository:
 ```yaml
 # kustomization.yaml in your GitOps repository
 resources:
-  - https://github.com/ksullivan86/kidney-health//deploy/k8s?ref=v0.26.3
+  - https://github.com/ksullivan86/kidney-health//deploy/k8s?ref=v0.26.4
   - httproute.yaml
 patches:
   - path: deployment-env.yaml
@@ -485,8 +485,8 @@ an `AI_PRIVATE_HOSTS` entry.
 
 ```bash
 kubectl label --dry-run=server --overwrite ns kidney-health pod-security.kubernetes.io/enforce=restricted   # no warnings
-scripts/verify-image.sh 0.26.3                 # prints the verified digest (also in the release notes)
-cd deploy/k8s-overlays/home && kustomize edit set image ghcr.io/ksullivan86/kidney-health=ghcr.io/ksullivan86/kidney-health:0.26.3@sha256:<digest>
+scripts/verify-image.sh 0.26.4                 # prints the verified digest (also in the release notes)
+cd deploy/k8s-overlays/home && kustomize edit set image ghcr.io/ksullivan86/kidney-health=ghcr.io/ksullivan86/kidney-health:0.26.4@sha256:<digest>
 ```
 
 `imagePullPolicy: IfNotPresent` plus a digest means a node never pulls something you did not verify.
@@ -710,27 +710,41 @@ older one.
 
 ## Upgrades
 
-* **Pin the release digest** (`Image=...:0.26.3@sha256:<index digest>` from the release notes,
+* **Pin the release digest** (`Image=...:0.26.4@sha256:<index digest>` from the release notes,
   checked with `scripts/verify-image.sh`) and let Renovate or Dependabot propose the next one, or
   **track `:0.26`** (patch releases, no breaking changes) with Quadlet `AutoUpdate=registry` and
   `podman-auto-update.timer`. Do not track `:latest` or `:edge` on a machine you care about: `:edge`
   follows every merge to `main`.
 * Before a minor upgrade (for example 0.23 → 0.24): take a backup, read the release notes, then change the tag. The minor
   tag does not move to the next minor on its own: a host that tracks `:0.25` stays on 0.25.x until you change it to `:0.26`.
-  The steps are in [From v0.25 to v0.26](#from-v025-to-v026), [From v0.23 to v0.24](#from-v023-to-v024), [From v0.22 to v0.23](#from-v022-to-v023), [From v0.21 to v0.22](#from-v021-to-v022), [From v0.20 to v0.21](#from-v020-to-v021), [From v0.19 to v0.20](#from-v019-to-v020), [From v0.18 to v0.19](#from-v018-to-v019), [From v0.17 to v0.18](#from-v017-to-v018), [From v0.16 to v0.17](#from-v016-to-v017), [From v0.15 to v0.16](#from-v015-to-v016), [From v0.14 to v0.15](#from-v014-to-v015), [From v0.13 to v0.14](#from-v013-to-v014), [From v0.12 to v0.13](#from-v012-to-v013), [From v0.11 to v0.12](#from-v011-to-v012), [From v0.10 to v0.11](#from-v010-to-v011), [From v0.9 to v0.10](#from-v09-to-v010), [From v0.8 to v0.9](#from-v08-to-v09), [From v0.7 to v0.8](#from-v07-to-v08), [From v0.6 to v0.7](#from-v06-to-v07), [From v0.5 to v0.6](#from-v05-to-v06), [From v0.4 to v0.5](#from-v04-to-v05) and [From v0.3 to v0.4](#from-v03-to-v04).
+  The steps are in [From v0.25 to v0.26](#from-v025-to-v026), [From v0.24 to v0.25](#from-v024-to-v025), [From v0.23 to v0.24](#from-v023-to-v024), [From v0.22 to v0.23](#from-v022-to-v023), [From v0.21 to v0.22](#from-v021-to-v022), [From v0.20 to v0.21](#from-v020-to-v021), [From v0.19 to v0.20](#from-v019-to-v020), [From v0.18 to v0.19](#from-v018-to-v019), [From v0.17 to v0.18](#from-v017-to-v018), [From v0.16 to v0.17](#from-v016-to-v017), [From v0.15 to v0.16](#from-v015-to-v016), [From v0.14 to v0.15](#from-v014-to-v015), [From v0.13 to v0.14](#from-v013-to-v014), [From v0.12 to v0.13](#from-v012-to-v013), [From v0.11 to v0.12](#from-v011-to-v012), [From v0.10 to v0.11](#from-v010-to-v011), [From v0.9 to v0.10](#from-v09-to-v010), [From v0.8 to v0.9](#from-v08-to-v09), [From v0.7 to v0.8](#from-v07-to-v08), [From v0.6 to v0.7](#from-v06-to-v07), [From v0.5 to v0.6](#from-v05-to-v06), [From v0.4 to v0.5](#from-v04-to-v05) and [From v0.3 to v0.4](#from-v03-to-v04).
 * Never mount the Podman or Docker socket into an "updater" container ([`security.md` §7](security.md#7-never-mount-the-container-engines-socket)).
 
 ### From v0.25 to v0.26
 
 Read **Upgrading from 0.25** in [CHANGELOG.md](../CHANGELOG.md#0260--2026-11-26) first.
 
-1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.26.3.db`, or your backup tool).
+1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.26.4.db`, or your backup tool).
    There is no schema step this time.
-2. **Change the tag** from `:0.25` to `:0.26` (or a digest from the 0.26.3 release notes, checked with
-   `scripts/verify-image.sh 0.26.3`). The shipped files already say `:0.26`.
+2. **Change the tag** from `:0.25` to `:0.26` (or a digest from the 0.26.4 release notes, checked with
+   `scripts/verify-image.sh 0.26.4`). The shipped files already say `:0.26`.
 3. **Nothing new is switched on.** There is no new server setting.
-4. **Coming from 0.24 or older**, also read **Upgrading from 0.24** in [CHANGELOG.md](../CHANGELOG.md#0250--2026-11-24), then
-   follow [From v0.23 to v0.24](#from-v023-to-v024) and the sections after it.
+4. **Coming from 0.24 or older**, also follow [From v0.24 to v0.25](#from-v024-to-v025) and the sections after it.
+
+### From v0.24 to v0.25
+
+Read **Upgrading from 0.24** in [CHANGELOG.md](../CHANGELOG.md#0250--2026-11-24) first.
+
+1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.25.0.db`, or your backup tool).
+   Schema steps 37 and 38 run once at the first start. They add tables and an ID on every row, and change no value.
+2. **Change the tag** from `:0.24` to `:0.25` (or a digest from the 0.25.0 release notes, checked with
+   `scripts/verify-image.sh 0.25.0`). The shipped files already say `:0.25`.
+3. **Nothing new is switched on.** Sending from the iPhone app needs `PUSH_ENABLED`. Sync both ways also needs the new
+   `PUSH_APP_SYNC`, off by default ([push.md](push.md)).
+4. **A reverse proxy that lists the paths it passes on** must also pass `/push/v1/sync`, `/push/v1/about`, `/push/v1/api/`,
+   `/push/v1/changes` and `/push/v1/match` (see `deploy/caddy/Caddyfile.example`). A proxy that passes all of `/push/v1/` needs
+   no change.
+5. **Coming from 0.23 or older**, also follow [From v0.23 to v0.24](#from-v023-to-v024) and the sections after it.
 
 ### From v0.23 to v0.24
 
@@ -779,7 +793,7 @@ Read **Upgrading from 0.20** in [CHANGELOG.md](../CHANGELOG.md#0210--2026-11-01)
 2. **Change the tag** from `:0.20` to `:0.21` (or a digest from the 0.21.0 release notes, checked with
    `scripts/verify-image.sh 0.21.0`). The shipped files already say `:0.21`.
 3. **Nothing new is switched on.** People choose the server's local or cloud AI only after you set
-   `AI_PERSON_ROUTE_CHOICE_ENABLED` and tick them in Server administration → Users ([ai.md](ai.md)).
+   `AI_PERSON_ROUTE_CHOICE_ENABLED` and tick them in Server administration → People ([ai.md](ai.md)).
 4. **Coming from 0.19 or older**, also follow [From v0.19 to v0.20](#from-v019-to-v020) and the sections after it.
 
 ### From v0.19 to v0.20

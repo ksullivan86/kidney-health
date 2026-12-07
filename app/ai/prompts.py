@@ -35,6 +35,7 @@ Only whitelisted profile values reach a prompt (never free text).
 from __future__ import annotations
 
 import json
+import math
 from datetime import date as _date
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -488,7 +489,9 @@ def _number(value: Any, key: str) -> float | int | None:
         return None
     try:
         v = float(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(v):
         return None
     if key.endswith("_mg") or key.endswith("_ml") or key == "calories_kcal":
         return int(round(v))

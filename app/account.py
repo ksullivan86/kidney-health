@@ -248,13 +248,14 @@ def _csv(header: Iterable[str], rows: Iterable[Iterable[Any]]) -> str:
     return buffer.getvalue()
 
 
-def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str) -> dict[str, Any]:
-    """The ``export.json`` document for ``user_id`` (only that person's rows)."""
+def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, entries: list[sqlite3.Row] | None = None) -> dict[str, Any]:
+    """The ``export.json`` document for ``user_id`` (only that person's rows). ``entries`` are the person's log rows when the
+    caller has read them already (``fetch_entries(conn, user_id)``)."""
     from . import care_suggestions
     from . import care_notes
     from .foods import row_to_food
     from .log import entry_fields, fetch_entries
-    from .meals import row_to_template
+    from .meals import templates_of
     from .profile import get_profile
 
     uid = int(user_id)
@@ -266,6 +267,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str) -> 
     }
     custom = conn.execute("SELECT * FROM foods WHERE owner_user_id = ? ORDER BY id", (uid,)).fetchall()
     templates = conn.execute("SELECT * FROM meal_templates WHERE user_id = ? ORDER BY id", (uid,)).fetchall()
+    warnings: dict = {}  # entries of the same food and amount share their warnings
     return {
         "format": EXPORT_FORMAT,
         "version": EXPORT_VERSION,
@@ -276,10 +278,10 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str) -> 
                  "email": user["email"], "email_confirmed_at": user["email_confirmed_at"]},
         "profile": get_profile(conn, uid),
         "settings": settings,
-        "log_entries": [entry_fields(r) for r in fetch_entries(conn, uid)],  # no "version": derived, not data
+        "log_entries": [entry_fields(r, warnings) for r in (fetch_entries(conn, uid) if entries is None else entries)],  # no "version"
         "custom_foods": [row_to_food(r) for r in custom],
         "linked_foods": _linked_foods(conn, uid),
-        "meal_templates": [row_to_template(conn, r) for r in templates],
+        "meal_templates": templates_of(conn, templates),
         "lab_results": _lab_results(conn, uid),
         "symptoms": _symptoms(conn, uid),
         "weights": _weights(conn, uid),
@@ -310,9 +312,8 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
     from .nutrients import NUTRIENT_KEYS
 
     uid = int(user_id)
-    data = export_data(conn, uid, app_version=app_version)
-
-    entries = fetch_entries(conn, uid)
+    entries = fetch_entries(conn, uid)  # read once for export.json and log.csv
+    data = export_data(conn, uid, app_version=app_version, entries=entries)
     log_csv = _csv(CSV_COLUMNS, (csv_row(r) for r in entries))  # source and source_license are columns since v0.3
 
     food_rows = []

@@ -301,7 +301,7 @@ class WhoopProvider:
             raise ProviderError("unreachable", "no_answer") from None
         try:
             data = json.loads(raw) if raw else None
-        except ValueError:
+        except (ValueError, RecursionError):
             data = None
         return http_status, data
 

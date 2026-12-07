@@ -7,9 +7,9 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-31
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
-sources: [NOTE01, NOTE02, NOTE03, NOTE04, NOTE31, NOTE07, ARCH, GDPR, NOTE34]
+sources: [NOTE01, NOTE02, NOTE03, NOTE04, NOTE31, NOTE07, ARCH, GDPR, NOTE34, NOTE24, NOTE27, NOTE28, NOTE30, NOTE33, NOTE35]
 ---
 
 # Privacy and your data
@@ -30,7 +30,7 @@ or delete it.
 | Every log entry, your own foods, saved meals, your food preferences (More like this, Less often, Not for me) | server | what the app learns from your log is worked out each time and not stored and never sent to an AI; the foods and groups you marked yourself go to meal ideas and Ask only if you use them ([Optional AI](ai.md)) |
 | Settings, and your own API keys **encrypted** | server | keys are write-only ([Settings and keys](settings-and-keys.md)) |
 | Your activity: sign-ins, password and key changes, exports | server | kept for 365 days by default |
-| AI requests and answers, if you use AI | server | kept for 30 days by default; you can delete them ([Optional AI](ai.md)) |
+| AI requests and answers, if you use AI | server | by default only the time, feature, AI and outcome; your admin can keep the text for some days; you can delete it ([Optional AI](ai.md)) |
 | The app's own files, and the handbook pages you opened | your phone | for opening without a connection; the same for everyone, so signing out keeps them and **Clear offline data on this device** removes them |
 | A copy of your recent days, your profile, the foods this phone has seen, and entries and changes waiting to sync | your phone (only for you) | removed when you sign out or tap **Clear offline data on this device** ([design note 02][NOTE02]) |
 | Photos of a barcode or a label | your phone only | a barcode photo is read on the phone and never uploaded; a label photo is sent only if you ask AI to read it, and the server never keeps it ([Barcodes and label photos](barcode-and-photo.md)) |
@@ -58,15 +58,23 @@ or delete it.
 
 ## What leaves the server
 
-Nothing, unless a feature that needs the internet is switched on: by your admin for the server, or by
-you when you add your own USDA or AI key ([design note 01][NOTE01]):
+Nothing, unless a feature that needs the internet is switched on. Your admin turns each one on for the server, and most
+also wait until you set them up or agree ([design note 01][NOTE01]):
 
 | Feature | What is sent | To |
 |---|---|---|
 | USDA search | your search words | USDA FoodData Central |
 | Barcode lookups | the barcode digits only; Open Food Facts only after **you** agreed in **Settings → Food data** | Open Food Facts and USDA ([design note 03][NOTE03]) |
 | AI ideas and photos (you must opt in and agree to each destination) | stage, targets, today's totals, candidate foods, the text or photo you send; never your name, weight or exact age. Before a cloud AI gets your text, names, places, dates and record numbers in it are replaced with labels ([design note 31][NOTE31]) | the AI provider your admin set up, or your own ([design note 04][NOTE04]) |
+| Speaking to **Ask** (you agree first) | one recording, up to a minute; it is turned into text and not kept | the speech-to-text server your admin set up ([Optional AI](ai.md#talking-to-ask-optional)) |
 | Breached-password check | 5 characters of a scrambled form of your new password, never the password | Have I Been Pwned |
+| Sign in with Google or another provider | the one-time sign-in code; the provider knows you signed in | that provider ([design note 24][NOTE24]) |
+| Email for password resets | your user name and a link, never health data | your admin's mail server, then your email provider ([design note 34][NOTE34]) |
+| Withings or Whoop, after you connect it | nothing about you; the server fetches your readings | Withings or Whoop ([design note 27][NOTE27]; [design note 28][NOTE28]) |
+| **Send** to your shopping list app | each food's name and amount | your own Grocy, KitchenOwl or Mealie ([design note 30][NOTE30]) |
+| **Open in Instacart** | each food's name and amount, after you check the list | Instacart ([design note 33][NOTE33]) |
+| A recipe from a web page | a request for the link you pasted | that web site |
+| Reminders on your phone or computer | one encrypted message such as "Time to log lunch.", no health data | your device's push service: Apple, Google, Mozilla or Microsoft ([design note 35][NOTE35]) |
 
 The handbook (**Learn**) loads nothing from the internet either.
 
@@ -129,7 +137,8 @@ imported", to your activity list.
 4. Everything linked to your account is removed from the live database at once, including AI history.
 
 The iPhone app has no account to delete. To remove everything from the phone, use **Settings → This device → Start over with an
-empty log**. Data on your own server is deleted there, in the web app.
+empty log**, and tap **Remove them** when the app asks about your token and keys. Start over keeps your safety copies in the
+Files app, under On My iPhone; delete them there. Data on your own server is deleted there, in the web app.
 
 Limits: the last admin cannot delete their own account until someone else is an admin. Copies in the
 admin's backups remain until those backups expire. The automatic backup made when a server upgrades to

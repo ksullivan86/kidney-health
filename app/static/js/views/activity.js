@@ -13,6 +13,8 @@
    insulin advice, and nothing about treating a low. All text goes in with h() children (textContent), never as HTML. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const COUNT = new Intl.NumberFormat('en-US');
   const KH = window.KH;
   const { h, s, $, clear, api, toast, toastError } = KH;
   const A = KH.activityRules;
@@ -21,7 +23,7 @@
   const CARBS_LINE = 'Extra calories on active days change your carbs; your care team can help you plan insulin for exercise.';
   const ACCURACY = 'Tracker calories can be off by a lot, in either direction.';
   const NOT_ACTED_ON = 'Recovery, HRV, sleep and strain are shown for you and your care team. The app does not change anything because of them.';
-  const fmtKcal = (n) => `${Math.round(n).toLocaleString('en-US')} kcal`;
+  const fmtKcal = (n) => `${COUNT.format(Math.round(n))} kcal`;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const fmtSleep = (min) => (min == null ? '–' : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`);
   const dash = (v, unit = '') => (v == null ? '–' : `${v}${unit}`);

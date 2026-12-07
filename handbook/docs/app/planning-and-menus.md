@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-11-01
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [ARCH, NOTE06, NOTE08, NOTE25, NOTE29, NOTE30, NOTE33, INSTACART-IDP, SCHEMA-NUTRITION, FDC, Q20, A26-5, K24, DG23, JBDS22]
 ---
@@ -51,7 +51,7 @@ day shows projected potassium, phosphorus, sodium, protein, carbohydrate and flu
 target), colored by how close they are to your targets, and how many items are planned or eaten.
 
 - Tap a day to open it on **Today**.
-- **Last week** / **Next week** move through the weeks.
+- The arrows either side of the week (**Previous week** and **Next week**) move through the weeks.
 - On hemodialysis, your dialysis days are marked.
 
 ## Saved meals
@@ -67,10 +67,7 @@ A saved meal is a list of foods and amounts you eat often, such as "Usual breakf
 | Change or delete it | **Plan** → **Saved meals** → **Edit** or **Delete** |
 
 Each saved meal shows its total carbohydrate and potassium, and the worst rating of its foods.
-After a save or import, an older request will not bring back an out-of-date saved-meal list.
-While a meal is saving or being added to a day, its fields wait for the answer. You can still close it.
-An earlier search or save cannot replace or close a newer draft. Its save button waits for the earlier request
-to finish; if a save fails, your open draft is kept so you can try again.
+If a save fails, your open draft is kept so you can try again. Closing a sheet does not undo a save you already sent.
 The preview while creating or editing a meal says **not listed** for a missing nutrient amount and
 **≥** for a partial amount. Changing **Makes** divides the known amounts between the servings.
 
@@ -104,8 +101,7 @@ Nothing changes until you choose:
   the amounts are made smaller instead and it still makes 100.
 * **Replace this recipe** asks first and shows the carbohydrate per serving before and after. You can undo it.
 
-Undo belongs to the recipe you replaced. Opening another recipe while a save finishes will not
-give it the first recipe's Undo. Changing the fit target clears an older Replace question.
+Undo belongs to the recipe you replaced.
 
 Cooking, soaking and draining are not counted, and seasonings that are not in your food list are not counted. The app says
 so under every result.
@@ -137,10 +133,6 @@ See [Optional AI](ai.md) for what is sent and where.
 **Plan** → **Saved meals** → **Import a recipe** turns a recipe you found into a saved recipe the app can count
 ([design note 30][NOTE30]).
 
-You can close the sheet while it loads. An older reply will not replace a new import you start. During Save, the fields stay
-disabled until saving finishes. If it fails, your checked choices stay for another try. If you close and start another import,
-the first save can still finish, but it will not close the new sheet.
-
 1. **Paste the ingredients**, one on each line, with how many servings the recipe makes. This always works, and nothing leaves
    your server. If your server can read recipe pages, you can paste the **link of a recipe page** instead: your server opens
    the page (your phone does not), reads its ingredients and steps, and keeps only the link. In the iPhone app with no server,
@@ -161,7 +153,7 @@ one in the recipe, as in any saved meal.
 
 ## Copy a day
 
-**Plan** → **Copy…** copies one day's entries onto another day. Choose which meals, and whether to copy
+**Plan** → **Copy day…** copies one day's entries onto another day. Choose which meals, and whether to copy
 everything, only what was eaten, or only what was planned. The copies arrive as **Planned**, with
 numbers worked out again from the foods. A good habit: copy a day that went well onto a day next week.
 
@@ -245,13 +237,6 @@ about you ([design note 30][NOTE30]). Sending again adds the lines again.
 
 A list app on your home network works only if the person who runs your server allowed its address.
 
-If you close the sheet while it is sending, the send may still finish. Reopening waits for that send to finish before you can
-send again. An older reply will not close a sheet you opened for another week.
-
-If you change or remove the connection while a send waits, that send may still finish at the previous list. The app tells you
-what was confirmed sent and asks you to check there before sending again. It will not call that a send to your new list.
-Changing the list, address or key clears the previous list's last-send notice.
-
 ### Open it at Instacart
 
 If the person who runs your server turned it on, **Plan** → **Shopping list** has **Open in Instacart**. Instacart is a grocery
@@ -271,9 +256,6 @@ chose: the same food can come with added salt or phosphate ([Reading labels](../
 
 The link works for 7 days. The app does not keep it. Press the button again to make a new one.
 
-If you close the sheet while it is sending, the send may still finish. Reopening waits for it before you can send again.
-An older reply will not replace the new week's preview or open a tab after you closed its sheet.
-
 ## Planning for someone on your Care team
 
 If someone on your Care team lets you plan, log food or suggest meals for them, the Plan tab shows **Planning for** at the top.
@@ -283,9 +265,8 @@ ate and mark planned food eaten (a **Caregiver**); add their saved meals; or sen
 as it is. **Back to my own plan** takes you back. Food you add shows "Added by" and your name on their day
 ([Care team](settings-and-keys.md#sharing), [design notes 25][NOTE25] and [29][NOTE29]).
 
-**Clear planned days** clears the dates shown in its question. Changing the date fields while the question is open does not
-change those dates. If adding several days stops part way through, choose **Review the plan** before making another plan.
-Some food may already have arrived even if its reply was lost. The same preview cannot be sent again.
+**Clear planned days** clears the dates shown in its question. If adding several days stops part way through, some food may
+already be there: choose **Review the plan** before making another plan.
 
 **Suggestions for you.** When someone on your Care team suggests a meal, it waits at the top of your own Plan tab with what it
 adds to that day. **Add to my plan** adds it as planned food of your own; **No thanks** says no. Nothing changes until you choose.
@@ -305,17 +286,13 @@ is saved until you press **Add to plan**, and the link only names foods from the
 servings: the app works out every number itself. If the link does not open your app, for example on another
 device, use the steps below.
 
-While the foods are being added, the date and tick boxes stay as submitted. You can still close the sheet. If you
-open another menu before that save finishes, you can choose its date and foods; **Add to plan** becomes available
-when the earlier save finishes. Its reply leaves your new choices in place.
-
 To put a menu day into your plan by hand:
 
 - [ ] Open the menu for your stage, for example [Stage 3](../eat/menus/g3.md).
 - [ ] On **Add**, choose the day, search each food by its name, and enter the **grams** from the menu.
       Choose **Planned**.
 - [ ] After the first meal, use **Save as meal** so next time it is one tap.
-- [ ] Repeat for the other meals, then **Copy…** the day to other days you want it.
+- [ ] Repeat for the other meals, then **Copy day…** the day to other days you want it.
 - [ ] Open **Shopping list** for the week, and compare it with the menu's
       [grocery list](../eat/grocery-lists.md).
 

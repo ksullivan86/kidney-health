@@ -7,9 +7,9 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-07
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
-sources: [README, ARCH, NOTE02, NOTE04, NOTE06, NOTE07, A26-6]
+sources: [README, ARCH, NOTE02, NOTE04, NOTE06, NOTE07, NOTE38, A26-6]
 ---
 
 # Using the app
@@ -19,13 +19,15 @@ write down what you eat, and it adds up the nutrients your care team asked you t
 phosphorus, sodium, protein, fluid and carbohydrate ([project README][README]).
 
 It runs on a small server at home or at your clinic, not in a company's cloud. The person who runs
-that server is called the **admin** in these pages.
+that server is called the **admin** in these pages. There is also an iPhone app that works with no server at all
+([design note 38][NOTE38]).
 
 ## What it does
 
 | You want to… | Use | Page |
 |---|---|---|
 | Put the app on your phone's Home Screen | your browser's Share or Install menu | [Install the app](install.md) |
+| Use the app on an iPhone with no server | the Kidney Health iPhone app, for testers through TestFlight | [The iPhone app](install.md#the-iphone-app) |
 | Sign in, set your stage and get starting targets | **Profile** → **Suggest targets** | [First setup](first-setup.md) |
 | Enter lab results and see your eGFR | **Profile** → **Lab results** | [Targets and warnings](targets-and-warnings.md#personalized-targets) |
 | Bring in lab results from a spreadsheet, the iPhone Health app or a patient-portal file, and check each row | **Profile** → **Lab results** → an **Import from…** card | [Targets and warnings](targets-and-warnings.md#import-lab-results-from-the-iphone-health-app) |
@@ -35,7 +37,7 @@ that server is called the **admin** in these pages.
 | Scan a barcode or use a photo of a label | **Add** → **Scan a barcode** or **Quick add** | [Barcodes and label photos](barcode-and-photo.md) |
 | Plan the week, reuse meals, make a shopping list | **Plan** | [Planning meals and using the menus](planning-and-menus.md) |
 | Ask "what fits in my dinner?" | **What fits now** on **Add**, **What fits** on **Today** | [Meal guidance](guidance.md) |
-| Get optional AI ideas | **Settings** → **AI ideas** | [Optional AI](ai.md) |
+| Get optional AI ideas | **Settings** → **AI features** | [Optional AI](ai.md) |
 | Ask a question in plain words, by typing or speaking, when your admin has turned it on | **Ask** | [Optional AI](ai.md#ask-a-chat-inside-the-app-optional) |
 | Tell the app what you like to eat, and see what it noticed in your log | **⋯** next to a suggestion, **Settings** → **Meal guidance** | [Meal guidance](guidance.md) |
 | Add your own USDA or AI key | **Settings** | [Settings and keys](settings-and-keys.md) |
@@ -46,7 +48,7 @@ that server is called the **admin** in these pages.
 | Take numbers to your dietitian | **Trends** → **Export CSV** | [Reports for your care team](reports-for-your-team.md) |
 | See, export or delete your data | **Settings** → **Account** | [Privacy and your data](privacy.md) |
 
-The screens at the bottom of the app are **Today**, **Add**, **Plan**, **Trends** and **Profile**, and **Ask**
+The screens at the bottom of the app are **Today**, **Add**, **Plan**, **Trends** and **Profile**, and **Ask AI**
 when your admin has turned it on ([architecture contract][ARCH]). This handbook opens from the **Learn** entry (the book icon) at the top of
 the app and from **Settings → About & privacy**, at `/learn/` on the same server; warnings and notes in the
 app link to the page that explains them.
@@ -88,7 +90,7 @@ The app is a logging aid. It is **not a medical device** and it gives no medical
 ## Privacy in short
 
 - Your log lives in one database on your admin's server. Your phone keeps only a copy for offline
-  use ([design note 02][NOTE02]).
+  use ([design note 02][NOTE02]). In the iPhone app with no server, your log stays on the iPhone.
 - Each person has their own account. Other people on the same server cannot see your log, and the
   admin's screens have no way to read it. The admin can still reach the database file itself, so pick
   an admin you trust ([design note 07][NOTE07]).
@@ -98,39 +100,9 @@ The app is a logging aid. It is **not a medical device** and it gives no medical
 - You can download everything you logged, and you can delete your account
   ([Privacy and your data](privacy.md)).
 
-## New in version 0.5
+## What is new
 
-- Weight and blood pressure: a card on **Today**, charts in **Trends**, the two numbers your care team gives you, and the
-  handbook's own words for a very high reading ([Weight and blood pressure](weight-and-blood-pressure.md)).
-- Bring your past weights and blood pressure in from the iPhone Health app, or send the latest from an iPhone Shortcut
-  ([Targets and warnings](targets-and-warnings.md), [Weight and blood pressure](weight-and-blood-pressure.md#from-a-phone-shortcut)).
-- Choose the `.zip` itself when you import: you no longer have to unzip it first ([Privacy and your data](privacy.md)).
-- Read a lab report from the PDF your lab's website gives you, on the AI at home only ([Optional AI](ai.md)).
-- A chat assistant you have connected can remember what you like to eat, if you allow it with a separate box
-  ([Optional AI](ai.md)).
-- Tidier screens on a phone and on a computer.
-
-## New in version 0.4
-
-- **Ask**, a chat inside the app that answers from your own numbers, by typing or by speaking, if your admin turns it on
-  ([Optional AI](ai.md)).
-- Symptoms you write down, and one page to print for an appointment ([Reports for your care team](reports-for-your-team.md)).
-- Lab results from a spreadsheet, the iPhone Health app, a patient-portal file or a photo of a report
-  ([Targets and warnings](targets-and-warnings.md)).
-- Changing or deleting an entry works without a connection too ([Logging food](logging.md)).
-- Suggestions that learn what you like, with the reason shown ([Meal guidance](guidance.md)).
-- Move your data to another server ([Privacy and your data](privacy.md)).
-
-## New in version 0.3
-
-- Accounts for everyone in the household, invites, and the **Settings** screen ([design note 07][NOTE07]).
-- Logging while offline, synced once when you are back online ([Install the app](install.md)).
-- Barcode scanning and label photos ([Barcodes and label photos](barcode-and-photo.md)).
-- Starting targets that use your age, sex, activity and lab results, and a **Lab results** screen with
-  your eGFR ([First setup](first-setup.md); [Targets and warnings](targets-and-warnings.md)).
-- Meal guidance: "what fits now", swaps, "plan the rest of my day" and insights ([Meal guidance](guidance.md)).
-- Optional AI features, off unless your admin and you both switch them on ([Optional AI](ai.md)).
-- This handbook, opened from **Learn** in the app.
+Each version's changes are listed for your admin on [Upgrades](../self-hosting/upgrades.md).
 
 ## If something goes wrong
 
@@ -151,5 +123,6 @@ The app is a logging aid. It is **not a medical device** and it gives no medical
 - [Project README][README]: what the app is and is not.
 - [Project architecture contract][ARCH]: screens, warnings, the no-dosing rule.
 - [Design note 02][NOTE02] (install and offline), [design note 04][NOTE04] (optional AI),
-  [design note 06][NOTE06] (meal guidance), [design note 07][NOTE07] (accounts and privacy).
+  [design note 06][NOTE06] (meal guidance), [design note 07][NOTE07] (accounts and privacy),
+  [design note 38][NOTE38] (the iPhone app without a server).
 - [ADA Standards of Care 2026, section 6][A26-6]: treating a low.

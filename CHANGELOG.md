@@ -7,8 +7,62 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.26.4 — 2026-12-07
+
+Faster with a large log, one person per page on a shared browser, and fixes in the iPhone app.
+
+### Upgrading from 0.26.3
+
+* Back up first (`podman exec kidney-health python -m app.admin backup /data/before-0.26.4.db`). Schema step 39 runs at the
+  first start. It adds an index for food search and changes nothing that is there. On a large log it takes a moment.
+* No new settings. Pull `:0.26` again, or change a pinned tag to `0.26.4`, and restart. A host that tracks `:0.26` with
+  auto-update gets this release on its next pull.
+* The iPhone app gets these changes from TestFlight, build 15 or later.
+
+### Changed
+
+* Exports, saved meals, food search and the iPhone app's first sync are faster with a large log.
+* Food search leaves out an amount typed with the food: "2 eggs" or "1/2 apple" now find eggs and apples. Before, they
+  found nothing.
+* The iPhone app no longer pauses after each change when your log is large, and Add and Labs open faster. With a large
+  log, the safety copy in the Files app is made every few minutes and when you leave the app.
+
 ### Fixed
 
+* On a shared browser, waiting entries can no longer be sent into another person's log, and a tab left open for one
+  person no longer shows another's day. When someone else signs in, the other tabs start again for them, and your
+  waiting entries wait until you sign in again.
+* Offline, Today no longer warns about carbohydrate taken to treat a low. It now uses your carb tolerance, and a
+  kidney-only profile gets no meal carbohydrate alert, as online.
+* A change whose answer was lost on the way back no longer comes back as "changed on another device". A delete
+  whose answer was lost is no longer reported as "no longer exists".
+* Signing out and **Clear offline data** now count everything that would be lost: changes waiting for your decision,
+  and another person's waiting entries on the same browser (without showing them).
+* Signing out without a connection now says "Signing out needs a connection to your server."
+* If your sign-in ends while entries wait, the app asks you to sign in instead of only showing "1 to sync".
+* Sending waiting entries gives up after 20 seconds when the server does not answer, and tries again later.
+* An entry logged in a tab just after you signed out in another tab is no longer lost when the page reloads.
+* A recipe page or a food database answer with a very large number no longer causes a server error. The same goes for
+  a food, a target or an import file. An import file now refuses whole numbers above 9,007,199,254,740,992 (2^53).
+* A USDA answer in an unexpected shape is reported as a USDA problem instead of a server error, and a barcode lookup
+  no longer keeps it.
+* A recipe page built to be slow can no longer freeze the iPhone app. A lab spreadsheet built that way no longer
+  freezes the page either.
+* Lab dates with an impossible time or time zone are refused instead of read as another day.
+* A request to the iPhone app's gateway with very deeply nested data is refused instead of causing a server error.
+* iPhone app: **Start over with an empty log** now adds your Apple Health weights and blood pressure readings to the new
+  log again, and asks whether to remove your server's token and keys too.
+* iPhone app: the safety copy keeps the copy before it, never replaces a copy with data by an empty log, and says when
+  a copy could not be saved. A very large log is no longer left without a copy.
+* iPhone app: the lock also hides the app in the app switcher and covers its settings and other sheets. If the
+  iPhone's passcode is removed, the lock turns off and says so instead of keeping you out.
+* iPhone app: the barcode scanner, speaking a question and a server's page no longer leave the app waiting when
+  another screen is still closing.
+* iPhone app: "Up to date with Health" no longer shows when the log on the phone could not take new readings, and a
+  reading that comes in during a sync is no longer left for the next one.
+* iPhone app: after deleting the app and installing it again, it starts without the old token and keys.
+* iPhone app: a key that fails to save keeps the one that was there, the iPhone's own AI turning a request down shows
+  as a refusal, and an export's temporary file is removed after sharing.
 * Withings and Whoop on the iPhone: a fetch still on its way cannot add data after Disconnect, including after **Also delete**,
   or after connecting again. Automatic sync also skips a connection removed while it was checking the server.
 

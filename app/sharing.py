@@ -265,7 +265,7 @@ def _available(request: Request, conn: sqlite3.Connection) -> None:
 def _areas(raw: str) -> list[str]:
     try:
         got = json.loads(raw)
-    except ValueError:
+    except (ValueError, RecursionError):
         return []
     return [a for a in AREAS if a in got] if isinstance(got, list) else []
 

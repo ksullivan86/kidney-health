@@ -340,7 +340,7 @@ async def _read_all(receive: Receive) -> bytes:
 def _only_keys(raw: bytes, keys: frozenset[str]) -> bool:
     try:
         doc = json.loads(raw)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, RecursionError):  # not JSON, or nested so deeply that the parser gives up (Python 3.11 to 3.13)
         return False
     return isinstance(doc, dict) and bool(doc) and set(doc) <= keys
 

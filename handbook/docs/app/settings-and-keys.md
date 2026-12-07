@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-03
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [NOTE07, NOTE03, NOTE04, NOTE06, NOTE02, FDC-API, NOTE17, NOTE18, NOTE19, NOTE25, NOTE28, NOTE29, NOTE30, NOTE34, NOTE35, NOTE37]
 ---
@@ -24,14 +24,14 @@ can be shared by your admin or added by you ([design note 07][NOTE07]).
 |---|---|
 | **Account** | your name, user name, **Change password**, **Email for password resets** (when your admin turns email on), **Two-step sign-in**, **Passkeys**, **Signed-in devices**, **Your data** (export, import, **Phone shortcuts** for an iPhone Shortcut that sends your weight and blood pressure: [Weight and blood pressure](weight-and-blood-pressure.md#from-a-phone-shortcut); delete account), your recent sign-in activity, **Sign out**. In the iPhone app there is no sign-in, so Account holds only your name and **Your data** |
 | **Care team** | family, a caregiver or a dietitian on your server who can look at your log (**Viewer**), also plan your meals (**Care helper**) or also log food you ate (**Caregiver**), with a switch for each thing; invites for you; the Care teams you are on ([Care team](#sharing)); a Clinician who may also write notes for you |
-| **Connected devices** (when your admin sets it up, and always in the iPhone app) | **Connect Withings** so the server fetches your weight, blood pressure and pulse ([Weight and blood pressure](weight-and-blood-pressure.md#from-withings)); **Connect Whoop** for calories burned, strain, recovery, HRV, sleep and workouts ([Activity and recovery](reports-for-your-team.md#activity-and-recovery)), and **Add active-day calories to my target** ([More calories on active days](targets-and-warnings.md#active-day-calories)); **Sync now**; **Disconnect** stops pending imports and sign-ins too. In the iPhone app: through your server, or with your own developer app ([Withings and Whoop in the iPhone app](weight-and-blood-pressure.md#devices-iphone)) |
-| **Shopping list app** (when your admin turns it on) | your own **Grocy**, **KitchenOwl** or **Mealie**: its address and a key you make there, **Test**, the list the food goes to, **Remove**. The key is never shown again. Plan's shopping list then has **Send** ([Send it to your own list app](planning-and-menus.md#send-it-to-your-own-list-app); [design note 30][NOTE30]) |
 | **Preferences** | theme (match device, light, dark), the day your week starts on, **Units for lab results** (US or SI: the unit offered first), **Units for height** (feet and inches, or centimetres: how Profile shows and takes your height) |
 | **Weight and blood pressure** | **Unit for weight** (pounds or kilograms: how the weight log and Profile's two weight boxes show and take a weight; the app saves kilograms either way), the weight-gain alarm and the blood pressure goal your team gave you ([Weight and blood pressure](weight-and-blood-pressure.md)) |
+| **Connected devices** (when your admin sets it up, and always in the iPhone app) | **Connect Withings** so the server fetches your weight, blood pressure and pulse ([Weight and blood pressure](weight-and-blood-pressure.md#from-withings)); **Connect Whoop** for calories burned, strain, recovery, HRV, sleep and workouts ([Activity and recovery](reports-for-your-team.md#activity-and-recovery)), and **Add active-day calories to my target** ([More calories on active days](targets-and-warnings.md#active-day-calories)); **Sync now**; **Disconnect** stops pending imports and sign-ins too. In the iPhone app: through your server, or with your own developer app ([Withings and Whoop in the iPhone app](weight-and-blood-pressure.md#devices-iphone)) |
+| **Shopping list app** (when your admin turns it on) | your own **Grocy**, **KitchenOwl** or **Mealie**: its address and a key you make there, **Test**, the list the food goes to, **Remove**. The key is never shown again. Plan's shopping list then has **Send** ([Send it to your own list app](planning-and-menus.md#send-it-to-your-own-list-app); [design note 30][NOTE30]) |
 | **Meal guidance** | on or off, carbohydrate tolerance, low-treatment amount, foods to leave out, your "Not for me" foods ([Meal guidance](guidance.md)) |
 | **Food data** | your own USDA key, the shared key's status and today's remaining lookups, **Send barcodes I scan to Open Food Facts** ([Barcodes and label photos](barcode-and-photo.md)) |
-| **AI ideas** | opt in, provider, where each feature runs, **Choose which AI each feature uses** (when your admin lets you: [Choosing the AI yourself](ai.md#choosing-the-ai-yourself)), your own AI provider and key, what you agreed to send, AI activity ([Optional AI](ai.md)) |
-| **Assistant access** (when your admin turns it on) | personal tokens for a chat assistant you connect: make one, copy it once, see when it was last used, revoke it ([below](#assistant-access)) |
+| **AI features** | opt in, provider, where each feature runs, **Choose which AI each feature uses** (when your admin lets you: [Choosing the AI yourself](ai.md#choosing-the-ai-yourself)), your own AI provider and key, what you agreed to send, AI activity ([Optional AI](ai.md)) |
+| **Outside AI apps** (when your admin turns it on) | personal tokens for a chat assistant you connect: make one, copy it once, see when it was last used, revoke it ([below](#assistant-access)) |
 | **Reminders** (when your admin turns them on, and always in the iPhone app) | turn on notifications on this phone or computer, reminders to log a meal, plan tomorrow or log your weight, **Send a test**, and the devices that get them, which the iPhone app does not list ([below](#reminders)) |
 | **This device** | installed or not, "Offline ready", storage used, entries waiting to sync with **Sync now**, **Retry** and **Discard**, **Clear offline data on this device** ([Install the app](install.md)) |
 | **Admin** (admins only) | a button that opens **Server administration** (below) |
@@ -78,9 +78,9 @@ only 30 an hour and 50 a day ([USDA API guide][FDC-API]).
 
 1. Sign up at the USDA "Get an API key" page (linked from the [API guide][FDC-API]) with your email.
 2. Copy the key from the email.
-3. In the app: **Settings → Food data → USDA key → Replace** (or **Add**).
-4. Paste the key, tap **Test**, then **Save**. The app asks for your password again if you have not
-   entered it in the last 10 minutes.
+3. In the app: **Settings → Food data → USDA FoodData Central**, then **Add a key** (or **Replace**).
+4. Paste the key and tap **Test and save**. **Save** keeps it without a test. The app asks for your password again if
+   you have not entered it in the last 10 minutes.
 
 ## How keys are shown
 
@@ -116,8 +116,7 @@ So if a switch is grayed out with "Set by the server", only the person who runs 
 - Sensitive actions (changing a password, an email or a key, turning two-step sign-in on or off, adding or removing a passkey, making an assistant token,
   exporting, deleting your account) ask for your password again if you entered it more than 10 minutes ago. If you have a
   passkey, **Use a passkey instead** answers with your fingerprint, face or PIN.
-- If your admin requires a password change while a linked sign-in or **Confirm with** action is waiting, change your password
-  first, then start that action again. Its old reply cannot finish the action.
+- If your admin asks you to change your password while you are doing something else, change it first, then start again.
 
 ## Email for password resets {#email}
 
@@ -235,7 +234,7 @@ computers you can also tap the user name box: your passkey is listed there, and 
 
 Your **Care team** is family, a caregiver or a dietitian who has their own account on your server. You choose what each person
 can see and do, and you can change it or stop it at any time ([design notes 19][NOTE19], [25][NOTE25], [29][NOTE29] and
-[37][NOTE37]). Your admin turns the Care team on first; until then, Settings says so. **Profile → Open Care team** takes you
+[37][NOTE37]). Your admin turns the Care team on first ([`SHARING_ENABLED`](../self-hosting/configuration.md#care-team)); until then, Settings says so. **Profile → Open Care team** takes you
 there too.
 
 There are four roles. A role is a quick way to set what someone may do:
@@ -314,7 +313,7 @@ your own plan is never mixed with theirs. What you see follows what they allow:
 - Pick a day to see what they ate and what is planned. **Add food** searches the foods they can use. If you may log food, choose
   **Planned** or **Eaten**.
 - If you may plan: change an amount and tap **Save**, or **Remove** a planned food. **Plan several days** makes a plan that
-  follows their targets; look it over, then tap **Add to their plan**. **Clear planned days** takes planned food off; eaten food
+  follows their targets; look it over, then tap **Add to plan**. **Clear planned days** takes planned food off; eaten food
   and a planned low treatment always stay. Their **shopping list** works like yours; ticks stay on your device.
 - If you may log food: **Mark eaten** on a planned food, and change or remove eaten food you added.
 - If you may use their saved meals: each one has **Add to plan** and **Add as eaten**, and **Plan several days** can use them.
@@ -330,9 +329,9 @@ The day and the part you are looking at are filled in; change or clear them if y
 read it. You can change or withdraw a note until they read it; after that, write a new one. This is their personal app, not a
 clinic's record: keep your own record as your clinic requires.
 
-## Assistant access
+## Outside AI apps {#assistant-access}
 
-When your admin turns assistant access on, **Settings → Outside AI apps** makes personal **tokens** for a chat
+When your admin turns this on, **Settings → Outside AI apps** makes personal **tokens** for a chat
 assistant you connect. A token lets that assistant read your own food log and targets; it cannot change
 anything, and it never sees anyone else's data, unless you tick **Can also save food and recipes** when you make
 it. Then the assistant can also add food to your log and save recipes as saved meals (it still cannot edit or
@@ -346,7 +345,7 @@ these, after it asks you. It cannot do anything else with that box, and it never
 change is listed in your activity, and a food it set shows in **Settings → Meal guidance → Your food preferences** as
 "from your assistant", where you can remove or change it.
 
-- Give the token a name (the app or device it is for) and choose when it expires: 30 days, 90 days or 1 year.
+- Give the token a name (the app or device it is for) and choose when it expires: 30 days, 90 days, 1 year, or **Never (until you remove it)** unless your admin turned that off.
 - The token is shown **once**, with **Copy token**. Paste it into the assistant straight away: it is not shown
   again. If it is lost, **Revoke** it and make a new one.
 - You can have 5 at a time. **Revoke** ends one at once. Changing your password, a password reset, or your

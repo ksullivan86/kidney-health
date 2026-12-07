@@ -3110,6 +3110,41 @@
   {
    "blocks": [
     {
+     "@type": "Recipe",
+     "name": "Huge",
+     "recipeIngredient": [
+      "1 egg"
+     ],
+     "recipeYield": null
+    }
+   ],
+   "html": "<script type=\"application/ld+json\">{\"@type\": \"Recipe\", \"name\": \"Huge\", \"recipeYield\": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, \"recipeIngredient\": [\"1 egg\"]}</script>",
+   "name": "a yield of 400 digits is no yield",
+   "recipe": {
+    "lines": [
+     "1 egg"
+    ],
+    "lines_cut": false,
+    "name": "Huge",
+    "servings_made": null,
+    "steps": [],
+    "steps_cut": false
+   }
+  },
+  {
+   "blocks": [
+    {
+     "@type": "Organization",
+     "name": "Not a recipe"
+    }
+   ],
+   "html": "<script type=\"application/ld+json\">{\"@type\": \"Recipe\", \"name\": NaN, \"x\": \"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\"</script><script type=\"application/ld+json\">{\"@type\": \"Organization\", \"name\": \"Not a recipe\"}</script>",
+   "name": "an unclosed text after NaN is not JSON",
+   "recipe": null
+  },
+  {
+   "blocks": [
+    {
      "@type": "Organization",
      "name": "Not a recipe"
     }

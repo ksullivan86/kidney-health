@@ -7,6 +7,9 @@
    keys and this device are in Settings. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const DATE_TIME = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, $$, clear, api, state, toast, toastError, router, sheets } = KH;
   const { WEEKDAYS, WEEKDAYS_LONG } = KH.ui;
@@ -275,7 +278,7 @@
     // A fresh database already has a profile row (with a creation timestamp); only call it
     // "saved" once the person has actually stored something.
     const hasContent = p.weight_kg != null || p.height_cm != null || !!p.name || !!p.birth_month || Object.values(p.targets || {}).some((v) => v != null);
-    $('#profile-saved').textContent = p.updated_at && hasContent ? `Last saved ${new Date(p.updated_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}` : '';
+    $('#profile-saved').textContent = p.updated_at && hasContent ? `Last saved ${dateText(DATE_TIME, new Date(p.updated_at))}` : '';
   }
 
   // ---------------------------------------------------------------------------

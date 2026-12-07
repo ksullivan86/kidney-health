@@ -12,6 +12,9 @@
    All text goes in with h() children (textContent), never as HTML. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const DAY_TIME = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, request, toast, toastError, sheets } = KH;
   const { MOCK } = KH.flags;
@@ -52,7 +55,7 @@
   function whenText(iso) {
     const d = new Date(iso);
     if (!iso || Number.isNaN(d.getTime())) return '';
-    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return dateText(DAY_TIME, d);
   }
   const items = (n) => `${n} ${n === 1 ? 'item' : 'items'}`;
 

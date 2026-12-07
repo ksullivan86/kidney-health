@@ -64,6 +64,8 @@ final class PhoneTests: XCTestCase {
         XCTAssertFalse(lock.locked)
         lock.lockIfEnabled()
         XCTAssertFalse(lock.locked)
+        lock.coverIfEnabled() // the app switcher: covered only when the lock is on
+        XCTAssertFalse(lock.covered)
     }
 
     /// Design note 39 §5.4: the serverApi bridge refuses a path off the allow-list, and an odd body, before it looks for a server.

@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-03
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [DEPLOY, NOTE01, NOTE07, SECDOC, SECURITYMD, PODMAN-QUADLET, ARCH]
 ---
@@ -22,8 +22,8 @@ at start-up, so the work is choosing **what to follow** and **keeping a backup**
 
 | Tag | Moves when | Use it for |
 |---|---|---|
-| `0.13` | every 0.13.x patch release | **most homes**: security fixes, no breaking changes |
-| `0.26.3` | never | a fixed release |
+| `0.26` | every 0.26.x patch release | **most homes**: security fixes, no breaking changes |
+| `0.26.4` | never | a fixed release |
 | `latest` | every release, including a new minor version | not on a machine you care about |
 | `edge`, `sha-<short>` | every merge to `main` | testing only |
 
@@ -35,7 +35,7 @@ Tags move only after the image passed a vulnerability scan; pushes to `main` pub
 - **Track `:0.26` with auto-update** (simplest). Quadlet's `AutoUpdate=registry` plus
   `podman-auto-update.timer` pulls new patch releases daily and restarts the service
   ([Podman: Quadlet][PODMAN-QUADLET]).
-- **Pin a digest** (`…:0.26.3@sha256:…`) that you verified with `scripts/verify-image.sh`, and change it on
+- **Pin a digest** (`…:0.26.4@sha256:…`) that you verified with `scripts/verify-image.sh`, and change it on
   purpose ([security policy][SECURITYMD]). This is the default on Kubernetes, with
   `imagePullPolicy: IfNotPresent`.
 
@@ -67,8 +67,8 @@ database. Each step checks before it changes anything, so a restart in the middl
 1. **Back up first.** There is no schema step this time.
 2. **Change the tag** to `:0.26` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.26`) or to a digest
    you verified.
-3. **Nothing new is switched on.** There is no new server setting. The new phone features need the iPhone app from TestFlight,
-   build 11 or later.
+3. **Nothing new is switched on.** There is no new server setting. The new phone features need the latest TestFlight build of the
+   iPhone app.
 4. **Coming from 0.24 or older**, also follow the next sections.
 
 ## From v0.24 to v0.25
@@ -118,7 +118,7 @@ database. Each step checks before it changes anything, so a restart in the middl
 2. **Change the tag** to `:0.21` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.21`) or to a digest
    you verified.
 3. **Nothing new is switched on.** People choose the server's local or cloud AI only after you set
-   `AI_PERSON_ROUTE_CHOICE_ENABLED` and tick them in Server administration → Users.
+   `AI_PERSON_ROUTE_CHOICE_ENABLED` and tick them in Server administration → People.
 4. **Coming from 0.19 or older**, also follow the next sections.
 
 ## From v0.19 to v0.20

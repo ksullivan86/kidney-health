@@ -194,7 +194,7 @@ class WithingsProvider:
             raise ProviderError("provider_error", "http_error")
         try:
             data = json.loads(raw)
-        except ValueError:
+        except (ValueError, RecursionError):
             data = None
         if not isinstance(data, dict) or not isinstance(data.get("status"), int):
             log.warning("Withings: an answer that is not Withings JSON")

@@ -64,16 +64,26 @@ final class Dictation: NSObject {
         guard await Self.allowed() else {
             return ["error": "not_allowed", "message": "To speak your question, open Settings on your iPhone, tap Kidney Health, and turn on Microphone and Speech Recognition."]
         }
-        guard continuation == nil, let top = BarcodeScanner.topController() else { return ["error": "busy", "message": "The app is already listening."] }
+        guard continuation == nil else { return ["error": "busy", "message": "The app is already listening."] }
+        stopping = false
+        model.text = ""
+        model.started = Date()
+        let host = makeSheet()
         return await withCheckedContinuation { (next: CheckedContinuation<[String: Any], Never>) in
             continuation = next
-            do {
-                try start(recognizer)
-            } catch {
-                finish(["error": "failed", "message": "The microphone could not be started. Type your question instead."])
-                return
+            Task { @MainActor in
+                // The sheet first: the microphone starts only once it shows, so it never listens behind another screen.
+                guard await Presenter.present(host) else {
+                    self.finish(["error": "busy", "message": "Another screen is still open. Try again in a moment."])
+                    return
+                }
+                guard self.continuation != nil, !self.stopping else { return } // cancelled or done while the sheet came up
+                do {
+                    try self.start(recognizer)
+                } catch {
+                    self.finish(["error": "failed", "message": "The microphone could not be started. Type your question instead."])
+                }
             }
-            present(on: top)
         }
     }
 
@@ -82,7 +92,6 @@ final class Dictation: NSObject {
     private func start(_ recognizer: SFSpeechRecognizer) throws {
         turn += 1
         stopping = false
-        model.text = ""
         model.started = Date()
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.record, mode: .measurement, options: .duckOthers)
@@ -184,14 +193,14 @@ final class Dictation: NSObject {
 
     // MARK: - The sheet
 
-    private func present(on top: UIViewController) {
+    private func makeSheet() -> UIViewController {
         let host = UIHostingController(rootView: DictationSheet(model: model, done: { [weak self] in self?.done() },
                                                                 cancel: { [weak self] in self?.finish(["error": "cancelled"]) }))
         host.modalPresentationStyle = .pageSheet
         if let sheet = host.sheetPresentationController { sheet.detents = [.medium(), .large()] }
         host.presentationController?.delegate = self
         sheet = host
-        top.present(host, animated: true)
+        return host
     }
 }
 

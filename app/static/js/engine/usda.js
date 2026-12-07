@@ -97,11 +97,13 @@
       const modifier = label(get(portion, 'modifier'), 60) || '';
       const description = label(get(portion, 'portionDescription'), 80) || '';
       let parts = [];
+      let number = NaN;
       try {
-        if (truthy(amount)) parts.push(G(float(amount)));
+        if (truthy(amount)) number = float(amount);
       } catch (e) {
         if (!(e instanceof PyError)) throw e;
       }
+      if (Number.isFinite(number)) parts.push(G(number)); // "inf" or "nan" is no amount
       if (unit && unit.toLowerCase() !== 'undetermined') parts.push(unit);
       if (modifier && modifier.toLowerCase() !== unit.toLowerCase()) parts.push(modifier);
       if (parts.length <= 1 && description && description.toLowerCase() !== 'quantity not specified') parts = [description];

@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-11-12
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [NOTE01, NOTE03, NOTE04, NOTE06, NOTE07, NOTE08, NOTE12, NOTE17, NOTE27, NOTE28, WHOOP-API, NOTE30, NOTE33, NOTE34, NOTE35, NOTE39, NOTE20, DEPLOY, SECDOC, NIST-63B4, FDC-API, OFF-API]
 ---
@@ -40,6 +40,7 @@ the app with a message that names the variable; it never starts half-configured
 | `TRUSTED_PROXIES` | `127.0.0.1,::1` | Addresses whose `X-Forwarded-For` and `-Proto` are believed. Depends on your engine ([Security](security.md)). `FORWARDED_ALLOW_IPS` is ignored. |
 | `MAX_BODY_BYTES` | 1 MiB | Largest JSON request. |
 | `MAX_IMAGE_BYTES` | 4 MiB | Largest photo upload (v0.3 photo features). |
+| `MAX_IMPORT_BYTES` | 16 MiB | Largest file a person can import in **Settings → Account → Your data → Import from a file** (1–64 MiB). |
 | `HSTS_MAX_AGE` | 31536000 | Sent only over HTTPS; `0` turns HSTS off. |
 | `ENABLE_API_DOCS` | `false` | Serves `/docs`, `/redoc` and `/openapi.json` (alias `DOCS_ENABLED`). For a development machine only: they answer without a sign-in and load scripts from a CDN. |
 | `PWA_ENABLED` | `true` | `false` is the kill switch for the offline service worker. |
@@ -74,6 +75,14 @@ the app with a message that names the variable; it never starts half-configured
 | `REGISTRATION_MODE` | `invite` | `invite` (single-use links), `closed` (admin creates accounts), `open` (anyone who reaches the page; HTTPS required). |
 | `AUDIT_RETENTION_DAYS` | 365 | How long security events are kept. |
 | `USDA_SHARED_DAILY_LIMIT` | 200 | Shared-key USDA lookups per person per day (0 = unlimited). |
+| `TEST_ACCOUNT_ENABLED`, `TEST_ACCOUNT_AI`, `TEST_ACCOUNT_PASSWORD_FILE` | `false`, `false`, unset | Two test accounts for testers, `tester` and `tester-helper`, with one password from a file. They can use the server's AI only with `TEST_ACCOUNT_AI`. See [Test accounts for testers](users-and-keys.md#test-accounts-for-testers). |
+
+## Care team {#care-team}
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SHARING_ENABLED` | `false` | The Care team (also **Server administration → Server settings**): each person may let family or a dietitian with an account here see their log or help plan meals. While off, nobody sees anyone else's data ([Care team](../app/settings-and-keys.md#sharing)). |
+| `CARE_NOTES_ENABLED` | `false` | Lets someone on a person's Care team write short notes for them (also **Server administration → Server settings**). Needs the Care team on. Notes never change any data. |
 
 ## Email for password resets {#email}
 
@@ -147,7 +156,7 @@ the variable locks it. Each person still decides whether their own scans go to O
 | Variable | Default | Purpose |
 |---|---|---|
 | `AI_ENABLED` | `false` | Master switch (also **Server administration → Server settings**). While off, every AI route answers "not found" and nothing is sent anywhere. |
-| `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL` | unset | The server's shared provider: a preset (`openai`, `openrouter`, `nous_portal`, `ollama`, `lmstudio`, `llamacpp`, `vllm`, `litellm`, `hermes`, `openai_compatible`). Admins can add more in **Settings → AI features**. |
+| `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL` | unset | The server's shared provider: a preset (`openai`, `openrouter`, `nous_portal`, `ollama`, `lmstudio`, `llamacpp`, `vllm`, `litellm`, `hermes`, `openai_compatible`). Admins can add more in **Server administration → AI providers**. |
 | `AI_API_KEY_FILE` | unset | The shared provider's key (`AI_API_KEY` also works; `OPENAI_API_KEY_FILE` for `openai`). Never stored in the database. |
 | `AI_VISION_MODEL` | empty | Set it to enable label and plate photos. |
 | `AI_PROVIDER_ROLE` | unset | `local` or `cloud`: which role the `AI_PROVIDER` provider has. `local` needs a private host (listed in `AI_PRIVATE_HOSTS`, a name by name) and is checked at start-up. Each AI feature (photos, meal ideas, describing a meal, Ask) uses the local or the cloud AI, whichever you pin it to; the default is local, so a feature stays off until a local AI exists. |
@@ -159,7 +168,7 @@ the variable locks it. Each person still decides whether their own scans go to O
 | `AI_RECIPE_STEPS` | `false` | Cooking steps written by AI in AI recipes. Leave it off until a live run of `scripts/ai_eval.py` on your model shows no unsafe step. |
 | `AI_ROUTE_LABS` | unset (`local`) | Reading a photo of a lab report: `local` or `off` only (`cloud` and `any` stop the start): a report can show a name and a date of birth, so it is read only by your local AI and is off without one. |
 | `AI_ROUTE_PHOTOS`, `AI_ROUTE_MEAL_IDEAS`, `AI_ROUTE_DESCRIBE`, `AI_ROUTE_CHAT` | unset (`local`) | Pin a feature to `local`, `cloud`, `off` or `any` (the older rule: whichever shared provider a person chose). Photos, meal ideas and describing a meal also take `local_then_cloud`: the local AI first, and the cloud AI only when the local answer fails the schema or the app's rules (never when the local AI is unreachable, slow, over quota or declines; only for people who agreed to the cloud host); Ask does not (a value of `local_then_cloud` for `AI_ROUTE_CHAT` stops the start). Leave empty to choose in **Server administration → AI providers → Which AI does each feature use?**; a value here locks the choice. A server that already had a provider keeps `any` until an admin chooses. |
-| `AI_PERSON_ROUTE_CHOICE_ENABLED` | `false` | Lets the people you tick in **Server administration → Users** (**May choose the server's local or cloud AI**) pick, for each AI feature, your local AI or your cloud AI in Settings → AI features. A feature you set to `off` stays off, and lab report photos always stay on the local AI. Off: everyone uses your routing. |
+| `AI_PERSON_ROUTE_CHOICE_ENABLED` | `false` | Lets the people you tick in **Server administration → People** (**May choose the server's local or cloud AI**) pick, for each AI feature, your local AI or your cloud AI in Settings → AI features. A feature you set to `off` stays off, and lab report photos always stay on the local AI. Off: everyone uses your routing. |
 | `AI_EVAL_REPORTS_DIR` | unset | A folder, mounted read-only, with the `*.json` reports that `scripts/ai_eval.py` writes. **Server administration → AI providers → How well each AI is doing** then says, for each feature that is on, whether the model it uses passed the evaluation for the current prompts, and the start-up log warns about each one that failed or has no report. Unset: the screen says there is no reports folder. Mount the folder with `Volume=...:ro` (Quadlet), `volumes:` (compose) or a read-only `volumeMount` (Kubernetes); see the [AI guide](https://github.com/ksullivan86/kidney-health/blob/main/docs/ai.md#how-well-each-ai-is-doing). |
 | `AI_PRIVATE_HOSTS` | empty | `host:port` list that **shared** providers may reach on private addresses, for example `ollama:11434`. No wildcard; the old `ALLOW_PRIVATE_AI_HOSTS` is refused. |
 | `AI_DENY_CIDRS` | empty | Addresses AI calls may never reach: add your own public (WAN) address. |
@@ -172,7 +181,8 @@ the variable locks it. Each person still decides whether their own scans go to O
 | `AI_VOICE_ENABLED` | `false` | The Ask **microphone** (also **Server administration → Server settings**): needs Ask on and a transcription server (`STT_BASE_URL`). While off, there is no microphone. |
 | `STT_BASE_URL`, `STT_MODEL`, `STT_API_KEY_FILE` | unset | The speech-to-text server for the microphone: one OpenAI-compatible server (a local container such as `deploy/compose.stt-whisper.yaml`, or a cloud service), its model name and, if it wants one, its key as a file. A server on your network must be listed in `AI_PRIVATE_HOSTS`, like an Ollama host. Recordings are turned into text and deleted, never stored. `STT_TIMEOUT_S` (60), `STT_DAILY_LIMIT` (100 per person per day) and `STT_MAX_AUDIO_BYTES` (1.5 MiB) tune it. |
 | `AI_HTTP_PROXY` | unset | Explicit egress proxy; `HTTP(S)_PROXY` is ignored for AI on purpose. |
-| `ASSISTANT_ENABLED` | `false` | Assistant access (also **Server administration → Server settings**): each person may make personal tokens for a chat assistant that reads their own food log and targets and, if the person ticks "Can also save food and recipes" for that token, saves food and recipes, and, if the person ticks "Also let it remember tastes" for that token, remembers likes and dislikes (at most 30 changes a day per token; never anything about treating a low). While off, no token works and none can be made. |
+| `AI_ALLOW_TRUSTED_SAVES` | `false` | Lets a person trust **Ask** to save food and recipes without asking each time (also **Server administration → Server settings**). Needs Ask on. Off: Ask shows a card and saves only when the person taps **Save**. |
+| `ASSISTANT_ENABLED` | `false` | Outside AI apps (also **Server administration → Server settings**): each person may make personal tokens for a chat assistant that reads their own food log and targets and, if the person ticks "Can also save food and recipes" for that token, saves food and recipes, and, if the person ticks "Also let it remember tastes" for that token, remembers likes and dislikes (at most 30 changes a day per token; never anything about treating a low). While off, no token works and none can be made. |
 
 Also `AI_TIMEOUT_S`, `AI_VISION_TIMEOUT_S` (120), `AI_MAX_TOKENS` (1500), `AI_STRUCTURED_OUTPUT` (`auto`),
 `AI_REASONING_EFFORT`, `AI_CONTEXT_TOKENS`, `AI_MAX_RESPONSE_BYTES`, `AI_OPENROUTER_ZDR` and `MAX_IMAGE_BYTES`
@@ -184,7 +194,7 @@ Agent profile, OpenAI, OpenRouter), the address rules and troubleshooting are in
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `PUSH_ENABLED` | `false` | Phone shortcuts (also **Server administration → Server settings**): each person may make device tokens (**Settings → Account → Your data → Phone shortcuts**) for an iPhone Shortcut that adds their weight and blood pressure to their own log at `POST /push/v1/body`, or a token for the iPhone app, which can also add the food, lab results and symptoms logged on the phone at `POST /push/v1/sync`. A token can only add; it reads nothing. While off, the routes answer `401` to everyone. The phone must reach the server (home network or your VPN); if a reverse proxy lists the paths it passes on, add `/push/v1/`. Nothing leaves the server for it ([design note 12][NOTE12]; [From a phone shortcut](../app/weight-and-blood-pressure.md#from-a-phone-shortcut)). |
+| `PUSH_ENABLED` | `false` | Phone shortcuts (also **Server administration → Server settings**): each person may make device tokens (**Settings → Account → Your data → Phone shortcuts**) for an iPhone Shortcut that adds their weight and blood pressure to their own log at `POST /push/v1/body`, or a token for the iPhone app, which can also add the food, lab results and symptoms logged on the phone at `POST /push/v1/sync`. These tokens only add; they read nothing (a token both ways is the next row). While off, the routes answer `401` to everyone. The phone must reach the server (home network or your VPN); if a reverse proxy lists the paths it passes on, add `/push/v1/`. Nothing leaves the server for it ([design note 12][NOTE12]; [From a phone shortcut](../app/weight-and-blood-pressure.md#from-a-phone-shortcut)). |
 | `PUSH_APP_SYNC` | `false` | The iPhone app both ways (also **Server administration → Server settings**), under `PUSH_ENABLED`: a person may make a token **for the iPhone app, both ways**. With it the app uses this server's AI and food services as that person, through `/push/v1/api/`, and can read and change their own data there. It can never change a password, a key, a token or the account, and it is never an admin. Lab reports still go only to a local AI. Off: such tokens answer `401`, and tokens that only add keep working. If a reverse proxy lists the paths it passes on, `/push/v1/` covers it ([design note 39][NOTE39]). |
 | `TOKENS_ALLOW_NEVER_EXPIRING` | `true` | Whether people may choose "Never (until you remove it)" when making a token for an outside AI app or a phone shortcut (also **Server administration → Server settings**). Off: every new token expires; tokens made before keep working until revoked. |
 | `DEVICES_ENABLED`, `DEVICES_SYNC_HOURS` | `false`, `4` | Connected devices (also **Server administration → Server settings**): each person may connect their own Withings scale or blood pressure monitor, or their Whoop strap, in **Settings → Connected devices**, and the server fetches their data every few hours. Nothing about the person is sent to Withings or Whoop ([design note 27][NOTE27]; [From a Withings scale or monitor](../app/weight-and-blood-pressure.md#from-withings)). |
@@ -203,12 +213,17 @@ Agent profile, OpenAI, OpenRouter), the address rules and troubleshooting are in
 `GUIDANCE_ENABLED` (`true`), `GUIDANCE_POOL_PER_ROLE` (200), `GUIDANCE_BEAM_WIDTH` (16)
 ([design note 06][NOTE06]).
 
+| Variable | Default | Purpose |
+|---|---|---|
+| `PLAN_DAYS_MAX` | 60 | The most days **Plan several days** makes at once (1–90). Each day takes about 30 ms on a laptop; lower it on a small server. |
+| `PLAN_DAYS_AI_MAX` | 31 | The most days at once for a plan made with AI (1–90, never more than `PLAN_DAYS_MAX`). It has no effect yet: **Plan several days** uses no AI. |
+
 ## The handbook at `/learn`
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `HANDBOOK_DIR` | `/app/learn` in the image; `handbook/site` in a checkout | The built handbook, served at `/learn/` with no sign-in. Without an `index.html` there, `/learn` answers 404 and the app's **Learn** links go to `HANDBOOK_PUBLIC_URL`, or are hidden when that is not set. |
-| `HANDBOOK_PUBLIC_URL` | empty | A published copy (for example on GitHub Pages), `https://` or `http://` only: where the Learn links go when this server has no handbook, and the "public copy" link in **Settings → About**. |
+| `HANDBOOK_PUBLIC_URL` | empty | A published copy (for example on GitHub Pages), `https://` or `http://` only: where the Learn links go when this server has no handbook, and the "public copy" link in **Settings → About & privacy**. |
 
 The image builds the handbook in a separate stage, so it needs no internet at runtime
 ([design note 08][NOTE08]; [Building the handbook](building-the-handbook.md)). The app reads the site

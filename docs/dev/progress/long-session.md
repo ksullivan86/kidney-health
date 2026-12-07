@@ -28,7 +28,9 @@ Environment: venv at /tmp/claude-0/s/432961145547/scratchpad/venv (rebuild with
 6e. [dropped] Apple Health ClinicalRecord entries in export.xml: they only point at the same clinical-records files.
 6f. [done, pushed] All 51 tools/e2e walks pass (stale checks fixed; two real Settings tap-size fixes).
 6g. [done, pushed] Test suite about twice as fast (37:47 → 19:39), nothing weakened.
-6h. Next release (0.26.3) with 6b-6g once the full local run passes.
+6h. [done: merged #205 (941530b), build 14 started; lint fix 0aa67ab: compile every .py on /usr/bin/python3.11 before pushing — local ruff 0.16.9 is older than CI's 0.17] Release 0.26.3, then TestFlight build 14.
+6i. Merged Dependabot #200, #199, #204 (Debian and Caddy digests) and #198 (phone device fetch after Disconnect, 1391e32; the owner said to merge audit PRs that belong to this work). Only #168 open: leave it. Main still to be merged into this branch once the helpers stop committing.
+6j. [done: all four helpers in, full suite passes; release 0.26.4 PR opened] Four checks: fuzz every file reader; sandbox focus errors; big-account performance; handbook against the app. Fix what they confirm, then 0.26.4.
 7. Then: look for the next owner-visible improvement in ROADMAP "Ideas from the owner" that needs no owner decision; write a
    short design note first and ask the owner before anything clinical (SARC-F/FRAIL needs clinical review: ask, do not build).
 
@@ -37,3 +39,13 @@ Environment: venv at /tmp/claude-0/s/432961145547/scratchpad/venv (rebuild with
   part runs before the keyboard part in the same page; it failed before the a11y fixes too. A probe at 200 % text that Tabs to
   Servings (scratchpad probe/probe.py) shows the field clear (elementFromPoint is the input). Left as a harness state question;
   not an app change made blind. Look again if a person reports it.
+
+## Checks after 0.26.3 (2026-12-07)
+* Fuzz: two server 500s from huge JSON integers (recipe yield, nutrients, targets, OFF, USDA), quadratic regexes in the
+  browser recipe reader and the lab spreadsheet reader, unchecked time-zone offsets in FHIR/C-CDA, a lone surrogate in an
+  import error, RecursionError on 3.11 in the gateway: role parser-hardening fixing.
+* Sandbox focus errors: Chromium refuses focus in an untouched frame; harmless; walk filters it now (7390899).
+  Remaining sweep note: the Settings button on Settings does nothing visible (expected).
+* Handbook against the app: 19 fixes done (4c05847, 6247a8f, 1d66ace).
+* Big-account performance: running.
+* "2 eggs": amounts are left out of search words (cdb9699).

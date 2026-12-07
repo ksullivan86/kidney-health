@@ -463,6 +463,11 @@ The exact shapes are in [`docs/push.md`](../../push.md) and ARCHITECTURE.md.
   server's, the same edit was made on both sides and the answer is `done`.
 * The feed's answer also has `foods`, the foods its entries and saved meals use, and each entry and saved meal item names its food
   as `POST /push/v1/sync` does.
+* 2026-12-07, limits: the next page of a read (asked with the `next` the token was just given while `more` was true) counts on its
+  own limit, 1,000 an hour, not on the 120. A first sync of five years is about 75 pages, so one cut short could hit `429` when it
+  started again. Each page still resends the foods its rows use, even ones an earlier page sent: the phone reads a food record only
+  from the page whose rows use it (`js/mock/server_changes.js` `resolveFood`), and a page it skips, or reads for saved meals only,
+  never stores the foods, so leaving them out of later pages is not safe.
 * Step 9: the gateway's list also holds `GET /api/recipe-import`, `POST /api/recipe-import/page`, `GET /api/instacart`,
   `POST /api/instacart/preview` and `/send`, `GET /api/list-sync`, `POST /api/list-sync/preview` and `/send`. The list app is set up
   only in the web app, and pasted ingredients are read on the phone. The phone matches a page's ingredient lines with its own foods.

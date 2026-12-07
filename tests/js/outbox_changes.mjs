@@ -221,7 +221,7 @@ await scenario('a delete that meets a changed entry is a conflict too', async ({
   expect('Use mine on a delete deletes it', [done.sent, stored(a.id)], [1, undefined]);
 });
 
-await scenario('a 404 means the entry is gone: the change is dropped', async ({ KH, api, nav, date, quick }) => {
+await scenario('a 404 means the entry is gone: the change is dropped (a delete quietly: the entry is gone, as asked)', async ({ KH, api, nav, date, quick }) => {
   const a = quick();
   const b = quick({ name: 'Apple' });
   await KH.api.day(date);
@@ -232,7 +232,7 @@ await scenario('a 404 means the entry is gone: the change is dropped', async ({ 
   api.handle('DELETE', `/api/log/${b.id}`);
   nav.onLine = true;
   const r = await KH.offline.syncNow();
-  expect('both dropped, none kept, none failed', [r.gone, r.failed, r.conflicts, (await KH.offline.items()).length], [2, 0, 0, 0]);
+  expect('both dropped, none kept, none failed; only the edit is told', [r.gone, r.failed, r.conflicts, (await KH.offline.items()).length], [1, 0, 0, 0]);
 });
 
 await scenario('a "mark eaten" queued first does not make a conflict of the edit made after it', async ({ KH, api, nav, date, quick, stored }) => {

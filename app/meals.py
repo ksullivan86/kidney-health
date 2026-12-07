@@ -59,7 +59,7 @@ def parse_items(items_json: str | None) -> list[dict[str, Any]]:
         try:
             food_id = int(raw["food_id"])
             servings = float(raw.get("servings", 1))
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             continue
         if servings > 0:
             items.append({"food_id": food_id, "servings": servings})
@@ -111,11 +111,13 @@ def get_template_or_404(conn: sqlite3.Connection, user_id: int, meal_id: int) ->
 
 def build_item(conn: sqlite3.Connection, item: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, float | None] | None]:
     """``(MealItem, unrounded scaled nutrients)``; a food row that vanished yields a hidden placeholder."""
-    servings = float(item["servings"])
-    food = fetch_food(conn, int(item["food_id"]))
+    return _build_item(fetch_food(conn, int(item["food_id"])), int(item["food_id"]), float(item["servings"]))
+
+
+def _build_item(food: sqlite3.Row | None, food_id: int, servings: float) -> tuple[dict[str, Any], dict[str, float | None] | None]:
     if food is None:
         placeholder = {
-            "food_id": int(item["food_id"]),
+            "food_id": food_id,
             "food_name": "Deleted food",
             "servings": round(servings, 3),
             "serving_desc": "unknown",
@@ -138,13 +140,57 @@ def build_item(conn: sqlite3.Connection, item: Mapping[str, Any]) -> tuple[dict[
     return built, scaled
 
 
-def row_to_template(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
+_SQLITE_INT = (-(2**63), 2**63 - 1)
+_IN_CHUNK = 500  # well under SQLite's limit on query parameters
+
+
+class MealItems:
+    """Builds the items of many saved meals: their foods in one query, and each (food, servings) once.
+
+    The answer is the same as :func:`build_item` item by item: every item is a new dict (its ``nutrients`` and the scaled
+    values are shared and never changed). For one read only (the foods are read once)."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+        self.foods: dict[int, sqlite3.Row | None] = {}
+        self.built: dict[tuple[int, float], tuple[dict[str, Any], dict[str, float | None] | None]] = {}
+
+    def load(self, food_ids: Iterable[int]) -> None:
+        """Read the foods not read yet, in a few ``IN`` queries; an id beyond SQLite's integers is no food."""
+        wanted = [i for i in dict.fromkeys(food_ids) if i not in self.foods]
+        for food_id in wanted:
+            self.foods[food_id] = None
+        ids = [i for i in wanted if _SQLITE_INT[0] <= i <= _SQLITE_INT[1]]
+        for start in range(0, len(ids), _IN_CHUNK):
+            chunk = ids[start:start + _IN_CHUNK]
+            marks = ", ".join("?" * len(chunk))
+            for row in self.conn.execute(f"SELECT * FROM foods WHERE id IN ({marks})", chunk):
+                self.foods[int(row["id"])] = row
+
+    def load_meals(self, rows: Iterable[sqlite3.Row]) -> None:
+        self.load(item["food_id"] for row in rows for item in parse_items(row["items_json"]))
+
+    def build(self, item: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, float | None] | None]:
+        food_id, servings = int(item["food_id"]), float(item["servings"])
+        key = (food_id, servings)
+        done = self.built.get(key)
+        if done is None:
+            if food_id not in self.foods:
+                self.load([food_id])
+            done = self.built[key] = _build_item(self.foods[food_id], food_id, servings)
+        built, scaled = done
+        return dict(built), scaled
+
+
+def row_to_template(conn: sqlite3.Connection, row: sqlite3.Row, items_of: MealItems | None = None) -> dict[str, Any]:
+    """A saved meal as the API shows it. ``items_of`` builds the items of many meals at once (same answer)."""
+    build = items_of.build if items_of is not None else (lambda raw: build_item(conn, raw))
     items: list[dict[str, Any]] = []
     totals = empty_totals()
     unknown: dict[str, int] = {}
     counted = 0  # items with a food row (a deleted food's placeholder has none)
     for raw_item in parse_items(row["items_json"]):
-        item, scaled = build_item(conn, raw_item)
+        item, scaled = build(raw_item)
         if scaled is not None:
             add_totals(totals, scaled)
             count_unknown(unknown, scaled)
@@ -168,6 +214,13 @@ def row_to_template(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
+
+
+def templates_of(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
+    """Many saved meals as :func:`row_to_template` shows each, with their foods read in one go."""
+    items_of = MealItems(conn)
+    items_of.load_meals(rows)
+    return [row_to_template(conn, r, items_of) for r in rows]
 
 
 def resolve_items(conn: sqlite3.Connection, user_id: int, items: Iterable[MealItemIn]) -> list[dict[str, Any]]:
@@ -209,7 +262,7 @@ def insert_template(conn: sqlite3.Connection, *, user_id: int, name: str, note: 
 @router.get("", response_model=MealList)
 def list_meals(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     rows = conn.execute("SELECT * FROM meal_templates WHERE user_id = ? ORDER BY name COLLATE NOCASE, id", (user.id,)).fetchall()
-    return {"meals": [row_to_template(conn, r) for r in rows]}
+    return {"meals": templates_of(conn, rows)}
 
 
 @router.post("", response_model=MealTemplate, status_code=201)

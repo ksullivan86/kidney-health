@@ -209,6 +209,10 @@ def test_search_puts_the_food_itself_first_and_a_plural_finds_it(client):
     names = [f["name"] for f in client.get("/api/foods", params={"q": "apples"}).json()["foods"]]
     assert names[0] == "Apple, raw, with skin"
     assert client.get("/api/foods", params={"q": "glass"}).json()["foods"] == []  # "ss" is not a plural
+    # an amount is left out when other words remain: "2 eggs" finds eggs; "2" alone is still a search
+    names = [f["name"] for f in client.get("/api/foods", params={"q": "2 eggs"}).json()["foods"]]
+    assert names and names[0] == "Egg, scrambled", names
+    assert [f["name"] for f in client.get("/api/foods", params={"q": "1/2 apple"}).json()["foods"]][0] == "Apple, raw, with skin"
 
 
 def test_search_matches_brand_and_escapes_like_wildcards(client):
@@ -733,7 +737,18 @@ def usda_client(tmp_path, foods_json, monkeypatch):
         seen.append(request)
         path = request.url.path
         if path == "/fdc/v1/foods/search":
+            if request.url.params["query"] == "wrong shape":
+                return httpx2.Response(200, json={"foods": [{"fdcId": [1]}]})
+            if request.url.params["query"] == "huge":
+                return httpx2.Response(200, content=b'{"foods": [{"fdcId": 1e400}]}', headers={"content-type": "application/json"})
             return httpx2.Response(200, json=SEARCH_RESULT)
+        if path == "/fdc/v1/food/424242":
+            return httpx2.Response(200, json={"description": "Portions as a number", "foodPortions": 5})
+        if path == "/fdc/v1/food/424243":
+            return httpx2.Response(200, json={"description": "Nutrients as a number", "foodNutrients": 7})
+        if path == "/fdc/v1/food/424244":
+            return httpx2.Response(200, json={"description": "Huge numbers", "foodNutrients": [{"nutrientNumber": "306", "amount": 10**400}],
+                                              "foodPortions": [{"gramWeight": 30, "amount": 10**400}]})
         if path == "/fdc/v1/food/173944":
             return httpx2.Response(200, json=SR_BANANA)
         if path == "/fdc/v1/food/171890":
@@ -835,6 +850,22 @@ def test_usda_upstream_errors(usda_client):
     assert usda_client.get("/healthz").json()["foods"] == FIXTURE_FOOD_COUNT  # nothing half-imported
 
 
+def test_usda_answers_of_the_wrong_shape_are_a_bad_gateway(usda_client):
+    for fdc_id in (424242, 424243):
+        r = usda_client.post("/api/foods/usda/import", json={"fdc_id": fdc_id})
+        assert r.status_code == 502 and r.json()["detail"] == "USDA returned an unexpected record", r.text
+    for query in ("wrong shape", "huge"):
+        r = usda_client.get("/api/foods/usda/search", params={"q": query})
+        assert r.status_code == 502 and r.json()["detail"] == "USDA returned an unexpected record", r.text
+    assert usda_client.get("/healthz").json()["foods"] == FIXTURE_FOOD_COUNT
+
+
+def test_usda_numbers_of_hundreds_of_digits_are_no_value(usda_client):
+    r = usda_client.post("/api/foods/usda/import", json={"fdc_id": 424244})
+    assert r.status_code == 200, r.text
+    assert r.json()["nutrients"]["potassium_mg"] is None and r.json()["serving_desc"] == "1 serving (30 g)"
+
+
 # --------------------------------------------------------------------------- #
 # Fixes after review: numeric bounds, non-finite values, oversized ids and queries
 # --------------------------------------------------------------------------- #
@@ -884,6 +915,8 @@ def test_nan_input_yields_400_with_detail_not_500(client):
         {"name": "x", "serving_desc": "1", "serving_g": 10, "nutrients": {"potassium_mg": float("inf")}},
         {"name": "x", "serving_desc": "1", "serving_g": 10, "nutrients": {"potassium_mg": 1e999}},
         {"name": "x", "serving_desc": "1", "serving_g": 10, "nutrients": {"potassium_mg": 1e7}},
+        {"name": "x", "serving_desc": "1", "serving_g": 10, "nutrients": {"potassium_mg": 10**400}},
+        {"name": "x", "serving_desc": "1", "serving_g": 10**400, "nutrients": {}},
     ],
 )
 def test_food_serving_and_nutrient_bounds(client, body):
@@ -905,7 +938,8 @@ def test_sub_gram_serving_cannot_create_an_infinite_entry(client):
 
 @pytest.mark.parametrize(
     "targets",
-    [{"sodium_mg": float("nan")}, {"calcium_mg": float("inf")}, {"calcium_mg": 1e999}, {"protein_g": {"min": 10, "max": float("inf")}}, {"potassium_mg": 1e7}],
+    [{"sodium_mg": float("nan")}, {"calcium_mg": float("inf")}, {"calcium_mg": 1e999}, {"protein_g": {"min": 10, "max": float("inf")}}, {"potassium_mg": 1e7},
+     {"potassium_mg": 10**400}, {"protein_g": {"min": 10, "max": 10**400}}],
 )
 def test_profile_targets_must_be_finite_and_bounded(client, targets):
     r = send_json(client, "PUT", "/api/profile", {"targets": targets})

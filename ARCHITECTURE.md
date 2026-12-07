@@ -882,6 +882,8 @@ Move schema evolution into `app/migrations/` with one module per step, applied i
 | 35 | `m035_reminders.py` | reminders by phone notification (note 35) | two new tables, both `user_id` `ON DELETE CASCADE`: `push_subscriptions` (`endpoint` UNIQUE, `p256dh`, `auth` (base64url), `user_agent`, `created_at`, `last_ok_at`, `last_error`) and `reminders` (`kind` CHECK `log_meal`, `plan_tomorrow` or `weigh_in`; `meal` CHECK the four meals or NULL; `time_local` `HH:MM`; `days` bitmask 1–127, bit 0 Monday; `time_zone` (IANA, `''` = the server's time); `enabled`; `created_at`; `last_sent_on`). Nothing else changes. |
 | 36 | `m036_care_notes.py` | notes from the Care team (note 37 §8) | `shares` and `care_invites` each gain `may_note` (`INTEGER NOT NULL DEFAULT 0 CHECK (… IN (0, 1))`); every existing share starts with it off and the `role` column stays (a Clinician is stored `viewer`). `shares.view_hours` (TEXT, JSON `{hour, areas, last}`): the hourly look rows of a share with notes on (note 37 §6), a counter like `helper_changes`. New table `care_notes` (`owner_user_id` `ON DELETE CASCADE`; `author_user_id` and `share_id` `ON DELETE SET NULL`, so the person keeps a note when the author's account goes; `author_name`; `area` one of the five or NULL; `about_date`; `body` 1 to 1,000 characters; `version`, `created_at`, `edited_at`, `read_at`; never the same person on both sides; an edit never after the read). Indexes on the owner, the share and the author. It does not use step 35's tables, so it runs the same after 34 or 35. |
 | 37 | `m037_app_sync.py` | the iPhone app sends to a server (note 38 §5.5, step 4) | New table `app_sync_rows`: one receipt for each row the iPhone app sent with an app token (`POST /push/v1/sync`). `user_id` `ON DELETE CASCADE`; `api_token_id` `ON DELETE SET NULL` (a purged token keeps its receipts); `kind` CHECK `food`, `entry`, `lab`, `symptom`, `weight` or `reading`; `client_id` (36 characters, the phone's UUID); `row_id` (the row in that kind's table; no foreign key, and every one of those tables uses `AUTOINCREMENT`, so an id is never reused); `added` CHECK 0 or 1 (1: this token added the row; 0: it was already here); `created_at`. `UNIQUE (user_id, kind, client_id)`. Indexes on `(api_token_id, created_at)` and `(user_id, kind, row_id)`. Nothing else changes; not in the export ("Device tokens and `/push/v1`" below). |
+| 38 | `m038_change_feed.py` | the iPhone app syncs both ways (note 39 §8.2, §8.4, step 5) | `client_id` on `foods` (owned rows), `meal_templates`, `lab_results`, `symptoms`, `weights` and `blood_pressures`, unique per person; tables `sync_changes` and `sync_purged` and their triggers ("The change feed" below). |
+| 39 | `m039_log_food_index.py` | faster food search (perf) | Index `log_user_food_created` on `log_entries(user_id, food_id, created_at)`, so food search's "last logged" order reads the index alone instead of the whole log. No table or value changes; on a large log the first start takes a moment to build it. |
 | 23 | `m023_passkeys.py` | passkeys (note 18) | `passkeys` (one row per passkey: `credential_id` BLOB, unique, 1 to 1,023 bytes; `public_key`, the COSE key as sent; `alg`; `user_handle`, 32 random bytes shared by one person's passkeys; `sign_count`; `name`; `backed_up`; `created_at`; `last_used_at`). `ON DELETE CASCADE`. Nothing is sealed: a public key is not a secret. Nobody has a passkey after the upgrade. |
 
 ## Backend file ownership
@@ -1066,10 +1068,13 @@ The demo's state is in memory unless the person turns on **Keep my data in this 
 * **API hooks** (`js/core.js`, one error path for the server and the demo API): `401` → sign-in
   screen, then back to the same view (a different person → a fresh page); `403 reauth_required` →
   the "Enter your password again" sheet, `POST /api/auth/reauth`, and the request is sent again
-  once; `403 password_change_required` → new-password screen; `503 setup_required` → setup screen.
+  once; `403 password_change_required` → new-password screen; `503 setup_required` → setup screen;
+  `409 user_changed` → the page reloads as the person now signed in ("One person per page" below).
   `KH.download()` saves the export zip through the same path.
-* **Sign-out** warns about unsynced offline entries when `KH.offline` exists (M2), calls
-  `POST /api/auth/logout`, follows `redirect` (proxy `PROXY_LOGOUT_URL`), else reloads the page.
+* **Sign-out** warns about unsynced offline entries when `KH.offline` exists (M2), also another person's (counted, never
+  shown), calls `POST /api/auth/logout`, follows `redirect` (proxy `PROXY_LOGOUT_URL`), else reloads the page, and tells the
+  browser's other tabs (they reload). Without a connection it says "Signing out needs a connection to your server." and
+  changes nothing.
 * **Settings view** (`#settings`, no tab; header gear and Profile → Open Settings;
   `js/views/settings.js`): Account (name, password, two-step sign-in from `js/views/two_step.js` (note 17), passkeys from `js/views/passkeys.js` (note 18), signed-in devices, export zip, delete account,
   recent activity, sign out), Care team (its own section after Account, from `js/views/sharing.js`, notes 19 and 25), Preferences (theme saved as `ui.theme`, week start saved with the
@@ -1126,7 +1131,8 @@ checks a maintainer runs before tagging are in `docs/maintainers.md`, and everyt
 
 **Unreleased (2026-11-12):** reminders by phone notification (note 35, schema step 35), off until `REMINDERS_ENABLED`.
 
-**Status (2026-12-07): v0.26.3 is prepared.** Importing labs or Apple Health data with more than 1,000 rows adds all
+**Status (2026-12-07): v0.26.4 is prepared.** Faster with a large log, one person per page on a shared browser, safer
+file readers and fixes in the iPhone app. Schema step 39 (an index); no new server setting. **v0.26.3**: Importing labs or Apple Health data with more than 1,000 rows adds all
 of them, and a few small fixes. No schema step and no new server setting. **v0.26.2**: Food search shows the food itself
 first, and a plural finds the singular. No schema step and no new server setting. **v0.26.1**: Fixes from checking the iPhone app screen by screen: no Delete my account or
 sign-in parts on the phone, plain words where there is no server, an open Ask screen that turns on after the first sync, and no
@@ -1228,6 +1234,11 @@ identity items of note 01 §10. Code: `app/auth/` (`deps`, `routes`, `me`, `admi
   `503 {"detail": "Setup required", "setup_required": true}`.
 * **`must_change_password`**: every route except `POST /api/me/password` and `POST /api/auth/logout`
   answers `403 {"detail": "Choose a new password first", "password_change_required": true}`.
+* **One person per page** (`current_user`, `app/auth/deps.py`): the web app sends `X-Expected-User: <id>` (the person its page
+  was opened for) on every `/api` request but `/api/auth/*`. When the session is now someone else's (another tab of the same
+  browser signed out and in as another person) the answer is `409 {"detail": "Someone else is signed in on this browser now.
+  …", "user_changed": true}` and nothing is read or changed; `js/core.js` then starts the page again (`KH.auth.onUserChanged`).
+  Without the header nothing changes (the iPhone app, scripts, the assistant). Signed out stays a 401.
 * **Re-authentication**: sensitive routes need the password entered on this session within
   `REAUTH_MINUTES` (10), else `403 {"detail": "Please enter your password again", "reauth_required":
   true}`; the client calls `POST /api/auth/reauth` and retries once. Signing in counts as entering
@@ -1398,7 +1409,7 @@ write already sent cannot be cancelled. On failure the reviewed file and choices
 still forgets a preview and invalidates an outstanding dry run.
 
 * **Reading the file** (`parse_export`, nothing is written until all of it is good). `json.loads` refuses NaN,
-  Infinity and numbers beyond a float. `format` must be `kidney-health-export` and `version` `1` (others: 400 with
+  Infinity, numbers beyond a float and whole numbers beyond 2^53 (what a browser holds exactly). `format` must be `kidney-health-export` and `version` `1` (others: 400 with
   the version named). Then pydantic models with `extra="forbid"`, strict types and bounded lists and strings, built
   on the API's own limits and validators (`FoodCreate`'s bounds and `validate_nutrients`/`validate_flags`/
   `validate_gtin`, `LogCreate`'s servings, grams, date and 500-character note, `MealTemplateCreate`'s name and
@@ -1741,7 +1752,8 @@ appear only on the page, in the list of refusals, and no file or file name is st
   `POST /api/labs` and the CSV import; no clinical number is added here.
 * **Day.** First of `effectiveDateTime`, `effectiveInstant`, `effectivePeriod.start`, `issued`. A date alone is taken as written; a time
   with a zone is converted to the calendar day on the device (the zone offset at that instant); a month or year alone, a date that does
-  not exist, a day before 1900 or after tomorrow (the server's allowance) is refused.
+  not exist, an impossible time (with or without a zone; a leap second is allowed), a zone beyond ±14:00, a day before 1900
+  or after tomorrow (the server's allowance) is refused. The C-CDA reader uses the same rule.
 * **Rows.** The same test, day and shown value collapse to one; results already saved (same key as the server's duplicate check) are
   marked and start unticked; **new rows start ticked** (the data come from the person's health system, not from an AI). Every result
   is kept: the review lists the newest 1,000 one by one and the older ones as one ticked line ("Also save the 1,431 older results not
@@ -2508,17 +2520,29 @@ int in the browser.
   `foods` (key `[user_id, id]`) and `outbox` (key `client_id`, index `created_at`), no library; in the demo,
   the preview or a browser without IndexedDB the same stores live in memory. Health data never goes to
   `localStorage`. Everything is per person (`user_id`); another person's items are never sent. Sign-out and
-  *Clear offline data on this device* delete the database (the server's logout also sends `Clear-Site-Data`).
+  *Clear offline data on this device* delete the database (the server's logout also sends `Clear-Site-Data`), so both
+  count what waits first: this person's items (conflicts included) and, without showing them, other people's. A
+  connection the browser closes (`Clear-Site-Data` from another tab) is opened again, so what is queued next is still stored.
+* **One person per page.** The outbox sends only `state.me`'s items, and only while the session is still theirs: each run
+  asks `GET /api/auth/status` first (inside the Web Lock) and stops when someone else is signed in (the page reloads as
+  them) or nobody is (the sign-in screen, so a session that ended with entries waiting is not a silent "1 to sync"); a 401
+  during the run does the same. The page shown again checks the same way. Every request carries `X-Expected-User` (409
+  `user_changed` otherwise, "One person per page" in the auth section). Tabs talk on the BroadcastChannel `kdl-session`:
+  `signed-in` (a page started or a person signed in: another person's tabs reload, this person's sync), `signed-out`
+  (every tab reloads) and `outbox` (the other tabs draw their badge again).
 * **Hooks in `KH.request`** (`KH.net`): `prepare` gives every `POST /api/log` and `/quick` a fresh
-  `client_id` (UUID v4) from its first try; `timeoutFor` aborts a log write or a snapshot read after 6 s;
+  `client_id` (UUID v4) from its first try; `timeoutFor` aborts a log write or a snapshot read after 6 s and the
+  sync's `POST /api/log/batch` after 20 s (a lost answer is safe: the resend answers `existing`; the Web Lock is let go);
   on a network failure (or a 502/503/504 that is not the app's JSON) a log write is **queued** and answered
   with a pending entry (`id: "pending:<client_id>"`, warnings from the rules twin), a `GET` of a saved path
   is answered from this device's copy (`/api/auth/status`, `/api/profile`, `/api/me`, `/api/handbook`,
   `/api/foods/categories`, `/api/meals`, `/api/log?date=` for 13 days back to 7 ahead, `/api/log/range`,
   `/api/log/summary`), and food search from the foods this device has seen (refreshed daily: the builtin list
   from `GET /api/foods/builtin` with the last ETag, 304 while unchanged, builtin foods no longer listed dropped;
-  the person's own and scanned foods ≤ 200 per source); `afterResponse` saves copies and merges waiting entries into the day (totals recomputed with the
-  mock's day maths).
+  the person's own and scanned foods ≤ 200 per source); `afterResponse` saves copies and merges waiting entries into the day (totals
+  and alerts recomputed with the mock's day maths, as `log.day_figures` does: each entry's `purpose`, so a low treatment's
+  carbohydrate is never warned about; the whole profile, so a kidney-only profile has no meal carbohydrate alert; and the
+  person's `carb_tolerance_g` from the day's answer, else the newest saved day, else the setting's default).
 * **Sync:** on `online`, page show, visibility, every 30 s while something waits, and on start; one at a time
   (Web Locks `kdl-sync` across tabs). FIFO: consecutive entries go through `POST /api/log/batch` (≤ 40), a
   quick add or mark-eaten alone; a batch the server refuses is retried without the item its message names
@@ -2537,7 +2561,13 @@ int in the browser.
 * **Checks:** `tests/test_device_ui.py` (static), `tools/e2e/device.py` (Chromium with
   `context.set_offline`: log offline, reload offline from the service worker, reconnect synced once, a lost
   batch answer resent without a second row, an edit and a delete made while the batch answer is on its way, Retry/Discard,
-  the sign-out sheet; the demo's outbox).
+  the sign-out sheet; the demo's outbox; section `people`: a stale tab of another person sends nothing and reloads, a stale
+  read answers 409, tabs that reload on sign-out and redraw their badge, the sign-out sheet and Clear offline data counting
+  another person's change, offline Today's alerts with a low treatment equal to the server's, an edit and a delete whose
+  answer was lost, signing out offline, the batch timeout). `tests/js/offline_fixes.test.mjs` (run by
+  `tests/test_offline_fixes.py`, which also checks the server's 409) pins the session check, offline Today against the demo
+  server's Today (a low treatment, the 10 g tolerance, a day with no saved copy, a kidney-only profile), lost answers, the
+  batch timeout and what Clear offline data counts.
 
 ## M2 API: AI and photos
 
@@ -4989,8 +5019,12 @@ Code `app/sync_feed.py`, `app/row_versions.py` (twin `js/engine/row_versions.js`
   request `script` of `tests/data/row_version_vectors.json` (replayed by `node tests/js/run_vectors.mjs`) and `tests/js/row_ids_demo.mjs`.
   The web app's offline outbox (`js/offline.js`) queues only food log entries; the other kinds need the server, so it sends no
   `If-Match` for them.
-* **`GET /push/v1/changes?after&limit`** (token with `app:sync`, 120 an hour, `push_changes`): `{changes: [{kind, id, op: put|delete,
-  version, row?}], foods: [{ref, food}], next, more}`, one snapshot per page, at most 500. `row` is the export's shape with `client_id`;
+* **`GET /push/v1/changes?after&limit`** (token with `app:sync`, 120 reads an hour, `push_changes`): `{changes: [{kind, id, op: put|delete,
+  version, row?}], foods: [{ref, food}], next, more}`, one snapshot per page, at most 500. The next page of a read, asked with the
+  `next` the token was just given while `more` was true, counts on its own limit instead, 1,000 an hour (`push_changes_more`): a first
+  sync of five years is about 75 pages, which used most of the 120, so a first sync cut short ran into `429`. Each such page moves the
+  cursor on, so a read ends; asking for the same page again, or starting from `0`, counts as a new read. The cursor given is kept in
+  memory per token (`FeedWalks`), as the limits are. A page reads each kind's rows in one query and every food it uses in one more. `row` is the export's shape with `client_id`;
   entries and saved meal items carry `food` as `POST /push/v1/sync`'s food reference.
 * **A food reference** (`app_sync.food_for_ref`, used by `POST /push/v1/sync` and by a saved meal's edit): a `client_id` is a food sent in
   the same request, one an app token sent before (its receipt), or the person's own food with that `client_id` (a food made on the server
@@ -5627,8 +5661,11 @@ No schema step: nothing is stored for any of this.
   like every other item. Each change is sent with its stored `version` as `If-Match`:
   * **2xx**: done and removed (the day is read again).
   * **404**: the entry is gone (or never was the person's; the server does not say which, nor does the app): "This entry no
-    longer exists (<name>), so your change was dropped", the item is removed.
-  * **412**: the entry changed on the server. If the server's `current` still equals the entry the change was made on (the
+    longer exists (<name>), so your change was dropped", the item is removed. A **delete** that meets 404 is removed
+    quietly: the entry is gone, as asked (typically its first answer was lost after the server deleted it).
+  * **412**: the entry changed on the server. If `current` is the entry the change was made on **with the change applied**
+    (the person's own edit reached the server and its answer was lost), the item is done, quietly: no card, no message. If the
+    server's `current` still equals the entry the change was made on (the
     eight fields above; this is the person's own queued "mark eaten" having been sent first, and queueing a mark updates the
     expected entries of the changes already waiting), the change is sent again **once** with `current.version`. Otherwise the
     item becomes a **conflict** (`state: 'conflict'`, `server: current`): nothing is sent, nothing is retried, the badge says
@@ -5701,7 +5738,12 @@ server stays the full version; this mode never exists in the installed app.
   sample demo. The banner reads "kept in this browser only" while it is on, shows a save error or conflict, and says why a copy was not loaded.
 * **Storage** (`js/mock/persist.js`, `KH.mock.local`). One record, key `current` of object store `state` in database `kdl-demo-local`:
   `{format: "kidney-health-demo-local", schema: 1, rev, savedAt, foodsVersion, state}`; `state` is the own properties of the `MockApi` instance
-  (Maps and Sets included, by structured clone; `_guidanceVectors`, a derived cache, is left out). `KH.mock.onWrite(api, method, path)` is called from
+  (Maps and Sets included, by structured clone; `_guidanceVectors`, a derived cache, is left out). A long list (more than 1,000 rows of `_entries`,
+  `_readings`, `_weights`, `_labs` or `_symptoms`) is kept beside the record in parts of 500 rows, keys `<name>#0`, `<name>#1`, …, and left out of
+  `state`; the record is then **schema 2** with `parts: {_entries: 55, ...}`. A save writes the record and only the parts whose rows differ from a
+  copy of what was stored (read again, a few parts at a time, after the start), so one change in years of data writes one part, not the whole
+  log. Record and parts are read and written in one transaction; a missing part makes the copy unreadable (not loaded, not overwritten). A short
+  log stays schema 1. `KH.mock.onWrite(api, method, path)` is called from
   `MockApi.request` after every non-`GET` that did not throw (an import's dry run does not count) and schedules a **debounced save** (1.5 s; also
   when the page is hidden). A copy is read at start (`applyState` replaces the instance's properties) before the first request. Rules:
   * `schema` is the shape of `state`. A copy with a **newer** schema, or one that cannot be read, is **not loaded and never overwritten or deleted**
@@ -5710,7 +5752,8 @@ server stays the full version; this mode never exists in the installed app.
   * `rev` counts the saves. A save is **one transaction** that reads the stored record and writes the next revision only if the stored `rev` is the
     one this page loaded or wrote last (`'none'` when turning on): a second tab that saved first makes this page set `conflict`, **stop saving**
     and say so, so a tab never overwrites another's data. A failed save (quota, a refusing browser) sets `error`, keeps the data in the page and
-    tries again after the next change.
+    tries again after the next change. `flush()` waits for a save that is already running, then saves what it did not hold, so its answer means the
+    data is stored (`window.KHDevice.addBody` answers the iPhone app after it).
   * **Every IndexedDB call is inside try/catch** and rejects with a plain sentence; with no IndexedDB, a `SecurityError` (private browsing, blocked
     site data, a sandboxed frame such as the claude.ai preview host) or a full disk the sheet says so and the demo stays in memory.
   * While the mode is on `KH.net.offlineNow()` is false (there is no server to be offline from), so writes go straight into the stored copy and
@@ -5738,7 +5781,8 @@ server stays the full version; this mode never exists in the installed app.
   is generated by `tests/data/gen_import_vectors.py` against the real server (about 240 requests: every kind of refusal, the flow, an older file, and
   what the account holds afterwards through the ordinary routes) and replayed by `node tests/js/run_vectors.mjs`; `tests/test_import_vectors.py`
   fails when it is stale and checks the twin's limits against `app/data_import.py`. Differences the browser cannot avoid (it has already run
-  `JSON.parse`): a float written `2.0` is the integer 2, an integer beyond 2**53 is rounded, case folding uses `toLowerCase`.
+  `JSON.parse`): a float written `2.0` is the integer 2, a whole number beyond 2**53 is refused even when the file wrote it as a float
+  (`1e20`), case folding uses `toLowerCase`.
 * **A server fix found on the way:** the built-in list gives glucose tablets, gel and shots and the salt substitutes a negative `fdc_id`
   (`data/foods.json`), a copy keeps it, and `ImportFood` / `ImportBuiltinRef` required `fdc_id >= 1`, so an export of a log that used glucose tablets
   was refused by the import. `FdcId` in `app/data_import.py` accepts any database integer (a number that matches no food is "a built-in food this
@@ -5896,8 +5940,13 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   JavaScript (About, Food data, the scan sheet's Open Food Facts question) check `KH.flags.DEVICE`. Food data has no in-page USDA key
   widget (the key is in Keys and services). `js/main.js` redraws the Ask tab (`KH.views.ask.refreshTab`, the microphone too) when
   `serverChanges.active()` or the first both-ways sync changes, so an open Ask screen turns on without leaving it.
-* **The safety copy**: after each save that changed the person's data, `persist.js` builds the export's document
-  (`_exportDocument`, what `GET /api/me/export.json` answers) and posts it to the app's `safetyCopy` handler. It does not go through
+* **The safety copy**: after a save that changed the person's data, `persist.js` builds the export's document
+  (`_exportDocument`, what `GET /api/me/export.json` answers, entries without working out their version) and posts it to the app's `safetyCopy`
+  handler as compact JSON (no indentation; it imports back the same way). With a small log this happens after each such save. When a copy took
+  longer than 100 ms (before the first one is timed: more than 3,000 log entries), the next one waits 3 minutes after the change, so several
+  changes share one copy and the page does not pause after each change; whatever waits is copied at once when the page is hidden (the app goes
+  to the background). **Start over** first copies a change the copy does not hold yet, then posts `'startOver'` to the app's `phone` handler;
+  the new start is not copied until the person changes something in it, so the copy of the old log stays in Files. It does not go through
   the route, so it writes no `export.created` row: the activity list shows the exports the person made, as the server's own
   automatic copies are not listed there either. A save of the sync's own bookkeeping alone (`M.onWrite` with
   `/api/device/server-sync`, `-changes` or `-account`; status `changedAt` stays) makes no copy. Nothing else leaves the page.
@@ -5928,7 +5977,29 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
 * **The iPhone side** (`ios/KidneyHealth/WebShell/`, product-neutral): `WebAppSchemeHandler` serves the packed folder at
   `kidneyhealth-app://app/` (no `..`, no hidden files, only listed types, resolved inside the folder); `WebAppView` keeps the data in
   `WKWebsiteDataStore(forIdentifier:)`, cancels every navigation but its own files, opens a tapped `https` link in Safari, accepts
-  messages only from its own origin, writes the safety copy to Documents atomically, and offers a download (Export) with the share sheet.
+  messages only from its own origin, writes the safety copy to Documents atomically, and offers a download (Export) with the share sheet
+  (the temporary file is deleted when the sheet closes).
+  * **Writing the safety copy** (`SafetyCopy`, rules `SafetyCopyRules` in `KidneyHealthCore`, reached through
+    `WebShellConfig.CopyRules` so the shell stays product-neutral): the `safetyCopy` handler has a reply. The body is the export's
+    text, or `{text, reason: "start_over"}`. The file is written on a serial queue, inside background time. The copy before stays as
+    `<name> (previous).json` (a hard link). A copy with no rows of the person's data (`dataKeys`: the log, own foods, saved meals,
+    labs, symptoms, weights, readings, preferences, activity days, reminders, care notes and suggestions) never replaces one with
+    rows: that one is first moved to `<name> before start over <yyyy-MM-dd HHmm>.json` (or `before an empty log`). Not an export,
+    over 256 MB, or a failed write leave the old copy and answer `{ok: false, error: not_export | too_large | write_failed,
+    message}`; the message shows in the app's own settings until a copy is written. Otherwise `{ok: true}`.
+  * **Start over** (`phone` message `startOver`, or `{kind: 'startOver'}`; also the bridge kind `startOver`): the copy with data is
+    set aside as "before start over", `phoneAnchors` and `phoneSince` are deleted (a running phone sync stops keeping its place and
+    runs again), so the next sync adds the last three months to the new log; the batch routes skip what is already there by
+    `source_key`. The app then asks whether to remove the token and every key (`SyncModel.removeEveryKey`: each Withings and Whoop app
+    as Remove does, the USDA and own AI keys, the token, then every Keychain item of the app's service). The same button is in the
+    app's own settings.
+  * **A reinstall**: Keychain items outlive the app. At launch, once protected data is available, `FreshInstall.check` deletes every
+    Keychain item of the app's service when the app's UserDefaults domain is empty (a fresh install), and only sets its marker
+    after an update.
+  * **Native screens** (`WebShell/Presenter.swift`): the scanner, dictation, a server's page, help pages and the share sheet wait
+    up to 2 s for a screen that is coming or going, present on the top screen, and check 3 s later at most that theirs showed. The
+    page gets `busy` when it did not. Dictation starts the microphone only once its sheet shows. The scanner asks for camera
+    access first when it was never asked.
 * **Food services (step 2)**: `js/mock/device.js` `KH.mock.device.lookup` asks the app's `bridge` reply handler
   (`ios/KidneyHealth/Services/FoodServices.swift`) for a service's raw JSON; the page maps it with the twins of the server's rules
   (`KH.off.trimProduct`, `mapProduct`, `row`; `KH.usda.searchItem`, `mapRecord`, `row`; parity in `tests/data/barcode_vectors.json`
@@ -5942,7 +6013,14 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   `LocalLogTransport`, which plans each request's rows with `Push.plan` (the server's rules and source keys), leaves out watch
   readings, and hands the rest to `window.KHDevice.addBody` (`js/mock/device.js`), which adds them through the batch routes and
   saves before it answers. The phone's anchors (`phoneAnchors`) move on only after that, so readings that come in while the app is
-  closed are added when it opens. The optional lock (`Phone/AppLock.swift`) is off by default and covers the app in the background.
+  closed are added when it opens. A page that refuses the rows answers `{error, status}`; the app passes its words on as a 400, so
+  `Sync.describePhone` says "Some readings were not added: …", never "Up to date". A Health wake or page load during a sync sets a
+  flag and that sync runs again when it ends (the server sync too); a Health wake runs inside background time. A weight or reading
+  deleted or changed in Health stays in the phone's log: `HKDeletedObject` has only the sample's UUID, and the source key is a hash
+  of time, value and source. The optional lock (`Phone/AppLock.swift`) is off by default. When on, `LockCover` shows a window of
+  its own above alerts (`UIWindow.Level.alert + 1`, never key) while the scene is inactive (the app switcher's picture) and while
+  locked (after the background). One unlock question runs at a time. When the device passcode was removed, `unlock()` turns the
+  lock off and RootView says why.
 * **The barcode scanner (native)**: in device mode the Scan sheet asks the bridge for `services`; when `scan` is true its camera
   button says Scan with the camera and sends `scanBarcode`. `Phone/BarcodeScanner.swift` shows Apple's `DataScannerViewController`
   for EAN-13, EAN-8 and UPC-E only and answers `{ ok, code, format }` or `{ error: "cancelled" }`. The page then runs its usual

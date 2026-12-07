@@ -16,16 +16,38 @@ and it can send new weights and blood pressure readings from Apple Health to you
   opens the published handbook in Safari.
 * The page runs in **device mode**: it starts empty, keeps its data on the phone from the first start, and has one person who is not
   an admin. The data lives in a web data store with a fixed identifier, so it comes back after every restart.
-* After each change the page sends its export to the app, which writes it to Documents as `Kidney Health safety copy.json`. The
+* After each change the page sends its export to the app, which writes it to Documents as `Kidney Health safety copy.json`. With a large
+  log it sends it at most every 3 minutes and when the app goes to the background. The
   Files app shows it under On My iPhone. To get the data back, import that file in Settings → Your data.
+  * The copy before stays as `Kidney Health safety copy (previous).json`.
+  * An empty log never takes the place of a copy with data. That copy is first renamed `… before start over <date>.json` (or
+    `… before an empty log <date>.json`). It stays until the person deletes it in Files. The rules are `SafetyCopyRules` in the
+    package.
+  * The copy is written off the main thread. A copy that is not an export, is larger than 256 MB, or could not be written leaves
+    the old one in place. The page gets `{ok: false, error, message}` back, and the app's own settings show the message until a
+    copy is saved again.
+* **Start over** (Settings → This device): the page posts `startOver` to the `phone` handler (the bridge kind `startOver` works
+  too). The app sets the safety copy aside and forgets where the phone's log had got to in Health. The next sync adds the last
+  three months again, and the page skips a reading it already has by its source key. Then the app asks whether to remove the
+  server's token and every key. **Remove the token and every key** in the app's own settings does the same at any time.
+* Keychain items outlive the app. The first launch of a fresh install (nothing in the app's UserDefaults) deletes what an earlier
+  install left. An update keeps them.
 * Export in Settings opens the share sheet, so the person chooses where the file goes.
 * Settings → This device → **Apple Health and server** opens the app's own settings, described below. There:
   * **Keys and services** (`Services/`): USDA FoodData Central with the person's own key and Open Food Facts, each off until turned
     on. The page asks the app through its `bridge` handler; the app fetches from fixed hosts and the page maps the answer with the
     server's rules.
   * **Health in this phone's log** (`Phone/LocalLog.swift`): once Health is allowed, new weights and readings go into the log on the
-    phone when the app is open, with the server's rules and source keys.
-  * **Lock with Face ID or passcode** (`Phone/AppLock.swift`): off by default.
+    phone when the app is open, with the server's rules and source keys. A weight or reading you delete or change in Health
+    stays in the log on the phone. Health tells the app only the deleted sample's ID, and the log's source key is made from the
+    time, value and source, so the two cannot be matched. When the page refuses the rows (not ready, storage full, the save
+    failed), the status says so, never "Up to date". A Health wake during a sync runs that sync again when it ends.
+  * **Lock with Face ID or passcode** (`Phone/AppLock.swift`): off by default. When on, a window of its own covers the app, its
+    sheets and its alerts as soon as the app is not active, so the app switcher shows nothing. It asks again after the app was in
+    the background. If the iPhone's passcode was removed, the lock turns itself off and says so.
+* Native screens (the barcode scanner, dictation, a server's page, help pages, the share sheet) go through
+  `WebShell/Presenter.swift`. It waits for a screen that is still closing and checks that the new one showed. If it did not, the
+  page gets `busy` instead of waiting forever.
 
 ## Apple Health and your server
 

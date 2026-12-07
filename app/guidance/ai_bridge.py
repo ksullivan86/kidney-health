@@ -182,7 +182,7 @@ def _merge(items: Iterable[Mapping[str, Any]]) -> tuple[list[tuple[int, int]] | 
         try:
             food_id = int(raw["food_id"])
             quarters = int(raw["quarters"])
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             return None, "malformed_item"
         if isinstance(raw.get("quarters"), bool) or isinstance(raw.get("food_id"), bool):
             return None, "malformed_item"

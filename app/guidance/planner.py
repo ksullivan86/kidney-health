@@ -54,6 +54,12 @@ _LEVEL_RANK = {"green": 0, "yellow": 1, "red": 2}
 # --------------------------------------------------------------------------- #
 
 
+def _pool_key(f: FoodVec, habit: HabitStats, today: TodayStats) -> tuple[Any, ...]:
+    # The preference term joins the static term, so a liked food is not cut from a long list (note 09 §4.5).
+    return (_LEVEL_RANK[f.level1], -(static_term(f, habit, today) + habit.pref.of(f)),
+            f.k if f.k is not None else float("inf"), f.name_fold, f.id)
+
+
 def build_pools(ctx: GuidanceContext, habit: HabitStats, today: TodayStats, pool_size: int) -> dict[str, list[FoodVec]]:
     """Eligible foods per role, pre-ranked statically (renal level at one serving, then the static term
     ↓, then potassium per serving ↑, name, id) and cut to ``pool_size`` (``GUIDANCE_POOL_PER_ROLE``)."""
@@ -61,11 +67,68 @@ def build_pools(ctx: GuidanceContext, habit: HabitStats, today: TodayStats, pool
     for f in eligible_foods(ctx):
         pools[f.role].append(f)
     for role, foods in pools.items():
-        # The preference term joins the static term, so a liked food is not cut from a long list (note 09 §4.5).
-        foods.sort(key=lambda f: (_LEVEL_RANK[f.level1], -(static_term(f, habit, today) + habit.pref.of(f)),
-                                  f.k if f.k is not None else float("inf"), f.name_fold, f.id))
+        foods.sort(key=lambda f: _pool_key(f, habit, today))
         del foods[pool_size:]
     return pools
+
+
+def pool_size_of(ctx: GuidanceContext) -> int:
+    return max(R.POOL_PER_ROLE_RANGE[0], min(int(ctx.tunables.pool_per_role), R.POOL_PER_ROLE_RANGE[1]))
+
+
+class PoolOrder:
+    """:func:`build_pools` for the days of one plan, with the work done once (several days at once, note 23).
+
+    The days share the eligible foods, the preferences and the habit terms; only "the 2 days before" (``habit.prev2``) and what
+    the day holds (``today``) differ. A food that neither touches has the same key on every day, so the order of those foods is
+    sorted once; each day re-ranks only the foods it touches and merges them in. The keys end in the food's id, so the order is
+    total and the pools are exactly :func:`build_pools`'s."""
+
+    def __init__(self, ctx: GuidanceContext, habit: HabitStats) -> None:
+        self.habit = habit
+        self.size = pool_size_of(ctx)
+        plain = replace(habit, prev2={})
+        nothing = TodayStats(food_ids=frozenset(), families={})
+        self.by_id: dict[int, FoodVec] = {}
+        self.by_family: dict[str, list[FoodVec]] = {}
+        self.order: dict[str, list[FoodVec]] = {role: [] for role in R.ROLES}
+        for f in eligible_foods(ctx):
+            self.by_id[f.id] = f
+            self.by_family.setdefault(f.family, []).append(f)
+            self.order[f.role].append(f)
+        for foods in self.order.values():
+            foods.sort(key=lambda f: _pool_key(f, plain, nothing))
+
+    def same_terms(self, habit: HabitStats) -> bool:
+        """Whether ``habit`` differs from the plan's only in ``prev2`` (else :func:`build_pools` is used)."""
+        h = self.habit
+        return habit.days_14 is h.days_14 and habit.saved_ids is h.saved_ids and habit.pref is h.pref
+
+    def pools(self, habit: HabitStats, today: TodayStats) -> dict[str, list[FoodVec]]:
+        touched: dict[int, FoodVec] = {}
+        for fid in (*habit.prev2, *today.food_ids):
+            f = self.by_id.get(fid)
+            if f is not None:
+                touched[fid] = f
+        for family in today.families:
+            for f in self.by_family.get(family, ()):
+                touched[f.id] = f
+        pools: dict[str, list[FoodVec]] = {}
+        for role, order in self.order.items():
+            moved = [f for f in touched.values() if f.role == role]
+            if not moved:
+                pools[role] = order[:self.size]
+                continue
+            kept: list[FoodVec] = []
+            for f in order:
+                if f.id not in touched:
+                    kept.append(f)
+                    if len(kept) == self.size:
+                        break
+            foods = kept + moved
+            foods.sort(key=lambda f: _pool_key(f, habit, today))
+            pools[role] = foods[:self.size]
+        return pools
 
 
 def step_candidates(scorer: Scorer, pool: Iterable[FoodVec], protein_step: bool) -> list[Evaluation]:
@@ -549,10 +612,11 @@ def _plan_day(ctx: GuidanceContext, meals: Sequence[str] | None = None, *, use_s
               with_options: bool = False, habit: HabitStats | None = None,
               avoid: Mapping[str, frozenset[frozenset[int]]] | None = None,
               recent: Mapping[int, int] | None = None, slots: Sequence[str] | None = None,
-              free: frozenset[str] = frozenset(), habit_free: HabitStats | None = None) -> tuple[dict[str, Any], list[SlotPlan]]:
+              free: frozenset[str] = frozenset(), habit_free: HabitStats | None = None,
+              pool_order: PoolOrder | None = None) -> tuple[dict[str, Any], list[SlotPlan]]:
     """:func:`plan_day` and its slot plans. ``habit``, ``avoid`` (slot → food sets), ``recent``, ``slots`` (the meals to
-    plan, already decided), ``free`` (meals that may repeat: no avoid, no rotation, ``habit_free``) come from
-    :func:`plan_days`; left out, the day is planned on its own."""
+    plan, already decided), ``free`` (meals that may repeat: no avoid, no rotation, ``habit_free``) and ``pool_order`` (the
+    pools' work done once) come from :func:`plan_days`; left out, the day is planned on its own."""
     counter = counter if counter is not None else Counter()
     if slots is None:
         slots = [m for m in R.SLOT_ORDER if m in set(meals)] if meals else default_slots(ctx)
@@ -561,8 +625,11 @@ def _plan_day(ctx: GuidanceContext, meals: Sequence[str] | None = None, *, use_s
     targets, warn = ctx.profile.targets, ctx.profile.warn_fraction
     before = daily_status(_day_totals12(ctx.day), targets, warn)
     habit = habit if habit is not None else habit_stats(ctx)
-    pool_size = max(R.POOL_PER_ROLE_RANGE[0], min(int(ctx.tunables.pool_per_role), R.POOL_PER_ROLE_RANGE[1]))
-    pools = build_pools(ctx, habit, today_stats(ctx.day), pool_size)
+    pool_size = pool_size_of(ctx)
+    if pool_order is not None and pool_order.size == pool_size and pool_order.same_terms(habit):
+        pools = pool_order.pools(habit, today_stats(ctx.day))
+    else:
+        pools = build_pools(ctx, habit, today_stats(ctx.day), pool_size)
     plans: list[SlotPlan] = []
     slot_options: dict[str, list[SlotPlan]] = {}
     for i, slot in enumerate(slots):
@@ -706,6 +773,7 @@ def plan_days(ctx: GuidanceContext, days: Sequence[Sequence[DayEntry]], meals: S
     ok_foods = ctx.prefs.repeat_ok_food_ids
     skip0 = frozenset(skip_first_day)
     habit0 = habit_stats(ctx)
+    pool_order = PoolOrder(ctx, habit0) if len(days) > 1 else None  # one day: build_pools as plan_day does
     carried: list[HistoryEntry] = []
     foods_on: list[frozenset[int]] = []  # per day so far: its foods (logged and planned), low treatments and OK foods left out
     slot_sets: list[dict[str, frozenset[int]]] = []  # per day so far: meal slot → its foods
@@ -747,7 +815,7 @@ def plan_days(ctx: GuidanceContext, days: Sequence[Sequence[DayEntry]], meals: S
         slots = day_slots(ctx_i, meals, snack=snack, skip=skip0 if i == 0 else ())
         result, plans = _plan_day(ctx_i, meals, use_saved_meals=use_saved_meals, use_usual=use_usual,
                                   use_starters=use_starters, variant=variant, counter=counter, habit=habit, avoid=avoid,
-                                  recent=recent, slots=slots, free=free, habit_free=habit_free)
+                                  recent=recent, slots=slots, free=free, habit_free=habit_free, pool_order=pool_order)
         with_plan = _day_with(ctx_i, plans)
         carried.extend(_history_rows(day, with_plan))
         foods_on.append(frozenset(e.food_id for e in with_plan if not e.hypo and e.food_id not in ok_foods))

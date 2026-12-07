@@ -20,13 +20,18 @@
    demo and the preview the same requests go to js/mock/auth.js and js/mock/settings.js. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const DAY = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+  const DAY_YEAR = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const TIME = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, s, $, $$, clear, api, request, download, state, toast, toastError, router, sheets, confirm } = KH;
   const { MOCK, PREVIEW } = KH.flags;
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.26.3';
+  const APP_VERSION = '0.26.4';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -84,13 +89,11 @@
   function toDate(iso) { const d = new Date(iso); return Number.isNaN(d.getTime()) ? null : d; }
   function fmtDate(iso) {
     const d = toDate(iso); if (!d) return '';
-    const opts = { month: 'short', day: 'numeric' };
-    if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
-    return d.toLocaleDateString('en-US', opts);
+    return dateText(d.getFullYear() !== new Date().getFullYear() ? DAY_YEAR : DAY, d); // the year only when it is not this one
   }
   function fmtDateTime(iso) {
     const d = toDate(iso); if (!d) return '';
-    return `${fmtDate(iso)}, ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+    return `${fmtDate(iso)}, ${dateText(TIME, d)}`;
   }
   function relTime(iso) {
     const d = toDate(iso); if (!d) return '';
@@ -1946,10 +1949,11 @@
     const row = h('div', { class: 'settings-actions' });
     const clearBtn = h('button', { class: 'btn secondary', type: 'button', id: 'set-clear-device' }, 'Clear offline data on this device');
     clearBtn.addEventListener('click', async () => {
-      const waiting = KH.offline ? Number(await KH.offline.pendingCount()) || 0 : 0;
+      // What would be lost: this person's items, with those waiting for a decision, and other people's, counted (js/offline.js).
+      const waiting = KH.offline && typeof KH.offline.lossText === 'function' ? await KH.offline.lossText() : '';
       confirm.inline(row, clearBtn, {
         message: waiting
-          ? `Remove the app's offline copy from this device? ${waiting} ${waiting === 1 ? 'entry has' : 'entries have'} not reached your server and will be lost. Your log on the server stays.`
+          ? `Remove the app's offline copy from this device? ${waiting} Your log on the server stays.`
           : "Remove the app's offline copy from this device? Your log stays on the server; the app downloads itself again next time.",
         confirmText: waiting ? 'Clear and lose them' : 'Clear',
         onConfirm: async () => {

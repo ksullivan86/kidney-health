@@ -344,7 +344,7 @@ def target_max(target: Any) -> float | None:
     hi = target.get("max") if isinstance(target, Mapping) else target
     try:
         value = float(hi) if hi is not None else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     if value is None or not math.isfinite(value) or value <= 0:
         return None
@@ -358,7 +358,7 @@ def target_min(target: Any) -> float | None:
     lo = target.get("min")
     try:
         value = float(lo) if lo is not None and not isinstance(lo, bool) else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     if value is None or not math.isfinite(value) or value < 0:
         return None

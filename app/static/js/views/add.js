@@ -38,10 +38,14 @@
     KH.loadMeals().then(renderSavedShortcuts).catch(() => renderSavedShortcuts());
   }
   $('#saved-shortcuts-manage').addEventListener('click', () => router.show('plan'));
+  // Drawn once per saved-meals list (KH.loadMeals keeps the same list until it changes): Add and What fits open faster.
+  let shortcutsFor;
   function renderSavedShortcuts() {
+    const meals = state.meals || [];
+    if (meals === shortcutsFor) return;
+    shortcutsFor = meals;
     const wrap = $('#saved-shortcuts');
     const list = clear($('#saved-shortcuts-list'));
-    const meals = state.meals || [];
     wrap.hidden = !meals.length;
     for (const t of meals) {
       // A total skips foods that do not list the value: "≥ 30" when some do not, "not listed" when none does (never 0).

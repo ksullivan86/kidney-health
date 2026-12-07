@@ -815,8 +815,8 @@ What a replayer must get right:
 How food search orders what it finds. A name whose part before the first comma is what was typed comes first ("Egg, scrambled"
 for "egg"), and a plural also finds its singular ("eggs" finds "Egg, scrambled").
 
-* Server: `app/foods.py` (`search_rank`, `search_forms`, used by `search_foods`).
-* Browser twin: `app/static/js/mock/foods.js` (`searchRank`, `searchForms`), used by the demo, the iPhone app and `js/offline.js`.
+* Server: `app/foods.py` (`search_rank`, `search_forms` and `search_terms`, used by `search_foods`).
+* Browser twin: `app/static/js/mock/foods.js` (`searchRank`, `searchForms`, `searchTerms`), used by the demo, the iPhone app and `js/offline.js`.
 * Made by `tests/data/gen_search_rank_vectors.py`.
 
 Top-level keys:
@@ -824,7 +824,9 @@ Top-level keys:
 * `_about`: where the file comes from.
 * `rank_cases`: `{name, brand: string | null, query, words: [string], rank: int}`. 0 is first.
 * `form_cases`: `{word, forms: [string]}`: the spellings a search word matches.
-* `order_cases`: `{query, names: [string]}`: the first 8 built-in foods (`data/foods.json`) for the query, for a person with no log.
+* `term_cases`: `{q, query, words: [string]}`: what a typed search becomes. An amount (`2`, `1.5`, `1/2`) is left out when other
+  words remain.
+* `order_cases`: `{q, names: [string]}`: the first 8 built-in foods (`data/foods.json`) for what was typed, for a person with no log.
   Foods are sorted by name (lower case) and then by rank, keeping that order within a rank.
 
 ## settings_vectors.json

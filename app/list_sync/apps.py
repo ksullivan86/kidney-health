@@ -212,7 +212,7 @@ class ListApp:
             return None
         try:
             return json.loads(raw)
-        except ValueError:
+        except (ValueError, RecursionError):
             raise ListAppError("app_error") from None
 
     def test(self) -> list[ListRef]:

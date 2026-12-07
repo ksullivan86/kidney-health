@@ -76,7 +76,7 @@ index was signed and attested. Users are told to track `:X.Y` or a verified dige
    * the manual device matrix of note 02 ("Manual device test matrix"): an iPhone, an iPad, an Android
      phone with Chrome, desktop Chrome and Safari, over HTTPS (live camera, install, offline outbox) and
      plain HTTP (barcode photo, typed digits), with an entry edited and another deleted while offline and a conflict made from
-     a second device (the card in Settings → This device), Settings → Your data → Import from a file with the phone's own file
+     a second device (the card in Settings → This device), Settings → Account → Your data → Import from a file with the phone's own file
      picker (choose the export `.zip` kept in the Files app or Android's picker, and an `export.json` from inside it; after closing
      the password prompt, choosing the same file again asks for the password again), and the screen readers (VoiceOver, TalkBack) on Profile, Lab results, the
      entry sheet and Settings;
@@ -85,7 +85,7 @@ index was signed and attested. Users are told to track `:X.Y` or a verified dige
      my profile, targets and settings", the files it refuses and the password prompt); on a phone it is part of the device
      matrix above, because the harness hands the file to the page and only a phone's own file picker shows how a real one
      behaves;
-   * Reading the zip in the browser with a real Health `export.zip` from an iPhone (note 11, "Re-verify"): Settings → Your data
+   * Reading the zip in the browser with a real Health `export.zip` from an iPhone (note 11, "Re-verify"): Settings → Account → Your data
      → Import from a file with the app's own export `.zip` in Safari on the phone and in a desktop browser, the Health import
      sheet and Labs → Import from Apple Health, each with the `.zip` itself. The tests build their own archives (`zipfile` and a
      hand-written builder), so this is the only check on what Apple's archiver really writes (its methods, zip64, the
@@ -258,6 +258,9 @@ A repository variable (Settings → Secrets and variables → Actions → Variab
 * **v0.16.0: not held.** The release runs schema step 29 at start without an automatic copy (it only adds two tables), adds
   the `tzdata` dependency and moves the shipped files from `:0.15` to `:0.16`. A host that tracks `:0.15` stays on 0.15.x.
   CHANGELOG.md, "Upgrading from 0.15", says to take a backup first.
+* **v0.26.4: not held.** A patch: schema step 39 runs at start without an automatic copy (it only adds an index), and no
+  new settings. Faster with a large log, one person per page on a shared browser, safer file readers and iPhone fixes. The
+  iPhone app needs TestFlight build 15 or later. `:0.26` and `:latest` move.
 * **v0.26.3: not held.** A patch: no schema step and no new settings. Imports of more than 1,000 rows keep every row, and
   a few small fixes. The iPhone app needs TestFlight build 14 or later. `:0.26` and `:latest` move.
 * **v0.26.2: not held.** A patch: no schema step and no new settings. Food search shows the food itself first, and a

@@ -117,6 +117,13 @@ enum OnDeviceAI {
                     guard let answer else { return problem("photos_unavailable", "The iPhone's own AI cannot read photos on this phone.") }
                     return ["ok": true, "answer": answer]
                 }
+            } catch let error as LanguageModelSession.GenerationError {
+                switch error {
+                case .guardrailViolation, .refusal: // the model's own safety rules: the page shows the server's refusal text
+                    return problem("refused", "The iPhone's own AI would not answer this.")
+                default:
+                    return problem("ai_failed", "The iPhone's own AI could not answer. Try again, or enter it by hand.")
+                }
             } catch {
                 return problem("ai_failed", "The iPhone's own AI could not answer. Try again, or enter it by hand.")
             }

@@ -11,7 +11,7 @@ Normally the demo keeps nothing: reloading starts over. This page is about the o
 
 ## Keep my data in this browser
 
-The demo's banner has a button, **Keep my data in this browser** (Settings → Your data has the same one). It opens a sheet that
+The demo's banner has a button, **Keep my data in this browser** (Settings → Account → Your data has the same one). It opens a sheet that
 says, in plain words:
 
 * your data stays **only in this browser, on this device**, and **nothing is sent anywhere**;
@@ -31,12 +31,12 @@ makes no difference while the mode is on (there is no server to reach).
 
 ### Export and import
 
-* **Settings → Your data → Export my data (.zip)** (or the same button in the sheet) downloads the server's export `.zip`, made
+* **Settings → Account → Your data → Export my data (.zip)** (or the same button in the sheet) downloads the server's export `.zip`, made
   in the page: `export.json` in the same format (`kidney-health-export`, version 1), with the same keys in the same order, and the
   same CSV files and README as a server's. It holds your log, own foods, saved meals, lab results, symptoms, weights, blood pressure
   readings, food preferences ("Not for me", "More like this", "Less often"), profile and settings. It never holds a password,
   session or key. The AI sections are empty (the demo has no AI).
-* **Settings → Your data → Import from a file** takes an `export.json` from this demo **or from a real server**, or the export `.zip` of a
+* **Settings → Account → Your data → Import from a file** takes an `export.json` from this demo **or from a real server**, or the export `.zip` of a
   real server itself (the page opens it on the device, `js/engine/zip.js`), and works
   exactly like the server's import ([Privacy](privacy.md#moving-your-data-to-another-server)): it shows what the file would add
   before anything changes, refuses a file that is not an export in the server's words (an unknown field, a value out of range,

@@ -130,6 +130,8 @@ def validate_nutrients(values: dict[str, Any] | None) -> dict[str, float | None]
             raise ValueError(f"{key} must be a number")
         try:
             num = float(v)
+        except OverflowError:  # a whole number of hundreds of digits: read as the browser reads it, refused below
+            num = math.inf
         except (TypeError, ValueError) as exc:
             raise ValueError(f"{key} must be a number") from exc
         if not math.isfinite(num) or num < 0:  # NaN, +/-Infinity or negative
@@ -213,6 +215,8 @@ def validate_targets(targets: dict[str, Any] | None) -> dict[str, Any]:
         else:
             try:
                 num = float(v)
+            except OverflowError:  # a whole number of hundreds of digits: read as the browser reads it, refused below
+                num = math.inf
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"{key} target must be a number, a {{min,max}} object or null") from exc
             if not math.isfinite(num):

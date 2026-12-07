@@ -328,7 +328,7 @@ class OffClient:
             raise OffError("invalid_response", "Open Food Facts did not answer with JSON")
         try:
             doc = json.loads(body)
-        except (UnicodeDecodeError, ValueError):
+        except (UnicodeDecodeError, ValueError, RecursionError):
             raise OffError("invalid_response", "Open Food Facts answered with invalid JSON") from None
         if not isinstance(doc, dict):
             raise OffError("invalid_response", "Open Food Facts answered with an unexpected document")
@@ -378,7 +378,10 @@ def _finite_number(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        number = float(value)
+        try:
+            number = float(value)
+        except OverflowError:  # a whole number of hundreds of digits (the browser twin reads it as Infinity)
+            return None
     elif isinstance(value, str):
         try:
             number = float(value.strip().replace(",", "."))

@@ -284,9 +284,82 @@
       ]
     }
   ],
+  "term_cases": [
+    {
+      "q": "2 eggs",
+      "query": "eggs",
+      "words": [
+        "eggs"
+      ]
+    },
+    {
+      "q": "2",
+      "query": "2",
+      "words": [
+        "2"
+      ]
+    },
+    {
+      "q": "1.5 cups rice",
+      "query": "cups rice",
+      "words": [
+        "cups",
+        "rice"
+      ]
+    },
+    {
+      "q": "1/2 apple",
+      "query": "apple",
+      "words": [
+        "apple"
+      ]
+    },
+    {
+      "q": "milk 2%",
+      "query": "milk 2%",
+      "words": [
+        "milk",
+        "2%"
+      ]
+    },
+    {
+      "q": "  Eggs  ",
+      "query": "eggs",
+      "words": [
+        "eggs"
+      ]
+    },
+    {
+      "q": "",
+      "query": "",
+      "words": []
+    },
+    {
+      "q": "7up",
+      "query": "7up",
+      "words": [
+        "7up"
+      ]
+    },
+    {
+      "q": "100 200",
+      "query": "100 200",
+      "words": [
+        "100",
+        "200"
+      ]
+    },
+    {
+      "q": "egg 2 3",
+      "query": "egg",
+      "words": [
+        "egg"
+      ]
+    }
+  ],
   "order_cases": [
     {
-      "query": "egg",
+      "q": "egg",
       "names": [
         "Egg, hard-boiled",
         "Egg, scrambled",
@@ -299,7 +372,7 @@
       ]
     },
     {
-      "query": "eggs",
+      "q": "eggs",
       "names": [
         "Egg, hard-boiled",
         "Egg, scrambled",
@@ -312,11 +385,20 @@
       ]
     },
     {
-      "query": "2 eggs",
-      "names": []
+      "q": "2 eggs",
+      "names": [
+        "Egg, hard-boiled",
+        "Egg, scrambled",
+        "Egg, whole, raw",
+        "Egg noodles, cooked",
+        "Egg roll, pork, heated",
+        "Egg substitute, liquid",
+        "Egg white",
+        "Eggplant, boiled"
+      ]
     },
     {
-      "query": "rice",
+      "q": "rice",
       "names": [
         "Rice, brown, cooked",
         "Rice, white, long-grain, cooked",
@@ -327,7 +409,7 @@
       ]
     },
     {
-      "query": "milk",
+      "q": "milk",
       "names": [
         "Milk, 2% reduced fat",
         "Milk, skim (nonfat)",
@@ -340,7 +422,7 @@
       ]
     },
     {
-      "query": "chicken",
+      "q": "chicken",
       "names": [
         "Chicken, roasted, meat and skin",
         "Chicken breast, batter-fried",
@@ -353,7 +435,7 @@
       ]
     },
     {
-      "query": "potato",
+      "q": "potato",
       "names": [
         "Potato, baked, with skin",
         "Potato, boiled, peeled",
@@ -365,7 +447,7 @@
       ]
     },
     {
-      "query": "potatoes",
+      "q": "potatoes",
       "names": [
         "Potato, baked, with skin",
         "Potato, boiled, peeled",
@@ -377,7 +459,7 @@
       ]
     },
     {
-      "query": "apple",
+      "q": "apple",
       "names": [
         "Apple, raw, with skin",
         "Apple juice",
@@ -389,7 +471,7 @@
       ]
     },
     {
-      "query": "apples",
+      "q": "apples",
       "names": [
         "Apple, raw, with skin",
         "Apple juice",
@@ -401,7 +483,7 @@
       ]
     },
     {
-      "query": "bread",
+      "q": "bread",
       "names": [
         "Bread, multigrain",
         "Bread, raisin",
@@ -414,7 +496,7 @@
       ]
     },
     {
-      "query": "tomatoes",
+      "q": "tomatoes",
       "names": [
         "Tomato, raw",
         "Tomato juice",

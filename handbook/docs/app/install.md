@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-03
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [NOTE02, NOTE38, NOTE39, WEBKIT-26, CHROME-PWA, MDN-SECURE]
 ---
@@ -78,8 +78,8 @@ allows it.
 
 ## Computer
 
-- **Chrome or Edge:** click the install icon at the right end of the address bar, or open the menu and
-  choose **Cast, save, and share → Install page as app** ([Chrome Help][CHROME-PWA]).
+- **Chrome or Edge:** click the install icon at the right end of the address bar. If there is none, open the browser's menu
+  and choose the item that starts with **Install** ([Chrome Help][CHROME-PWA]).
 - **Safari on a Mac (macOS 14 or later):** **File → Add to Dock**.
 - **Firefox:** use it in a normal tab.
 
@@ -116,31 +116,41 @@ the app kept on the phone ([design note 02][NOTE02]).
     If your glucose is low and the app will not load, treat the low anyway and log it later. Nothing
     in the app has to work before you treat a low ([Treating a low](../t1d/treating-a-low.md)).
 
-## The iPhone app, with no server
+## The iPhone app
 
 There is also a Kidney Health app for iPhone, for now only for testers through TestFlight. It runs the whole app on the
 phone and needs no server ([design note 38][NOTE38]):
 
 - It starts empty. Everything you log stays on the iPhone.
-- After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. If you ever
-  need your data back, open the app's **Settings → Your data → Import from a file** and choose that copy.
+- After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. With a
+  large log, the copy is made every few minutes and when you leave the app. If you ever
+  need your data back, open the app's **Settings → Account → Your data → Import from a file** and choose that copy.
+  The copy before it is kept too, as **Kidney Health safety copy (previous)**. If the app is ever handed an empty log, for
+  example after **Start over**, the copy with your data is first kept under a new name with the date, such as **Kidney Health
+  safety copy before start over**. Delete those in the Files app when you no longer need them. If a copy cannot be saved,
+  **Apple Health and server** says so.
 - **Add → Scan a barcode** opens the iPhone's own scanner. Point it at a food barcode and the app looks the code up.
   Tap **Cancel** to type the digits instead.
-- **Learn** links and **Settings → About → Open the handbook** open this handbook inside the app, with no internet. Tap **Done**
+- **Learn** links and **Settings → About & privacy → Open the handbook** open this handbook inside the app, with no internet. Tap **Done**
   to go back to where you were. A link to a source opens in Safari.
 - Touch and hold the app's icon on the Home Screen for shortcuts: **Scan a barcode**, **Add food** and **Quick add**.
 - **Settings → Reminders** gives you a notification at a time you choose, to log a meal, plan tomorrow or log your weight
   ([Reminders in the iPhone app](settings-and-keys.md#reminders-iphone)). They stay on the iPhone.
-- Export your data now and then and keep the file somewhere safe. **Settings → Your data → Export my data (.zip)** makes the same
+- Export your data now and then and keep the file somewhere safe. **Settings → Account → Your data → Export my data (.zip)** makes the same
   `.zip` a server gives: `export.json`, spreadsheet (CSV) files and a README. The share sheet opens so you choose where it goes.
   The file is made on the iPhone and nothing is sent.
 - **Settings → This device → Apple Health and server** holds the phone's own settings:
   - **Apple Health**: allow weight and blood pressure, and new readings are added to the log on the phone when the app is open.
-    Readings from a watch are not added.
+    Readings from a watch are not added. A reading you delete or change in Health stays in the log on the phone, so delete or
+    change it there too.
   - **Keys and services**: look up more foods with your own free USDA key, or barcodes on Open Food Facts. Each is off until you
     turn it on, and sends only the words you type or the barcode you scan.
   - **Your own AI key**, also in Keys and services: no server is needed. See [Your own AI key](#your-own-ai-key-on-the-iphone).
-  - **Lock with Face ID or passcode**: off unless you turn it on.
+  - **Lock with Face ID or passcode**: off unless you turn it on. When it is on, the app is hidden as soon as you leave it, also in
+    the app switcher, and asks for Face ID or your passcode when you come back. If you remove the iPhone's passcode, the lock turns
+    itself off and the app tells you.
+  - **Remove the token and every key** removes your server's token, your USDA and AI keys, and your Withings and Whoop sign-ins
+    from the phone. Your log stays.
   - Connecting your own server is optional. With a token made for the iPhone app, the app sends each new row you add to your
     server when it can be reached ([Connect the Kidney Health iPhone app](weight-and-blood-pressure.md#connect-the-kidney-health-iphone-app)).
     You then see it in the web app and on your other devices, and your care team can use it.
@@ -148,7 +158,10 @@ phone and needs no server ([design note 38][NOTE38]):
     and lets the app use your server's food services and AI ([design note 39][NOTE39]). The server's address screen says which
     kind of token is saved. An older token keeps working for sending what you add.
 - **Settings → This device** says which server the app is paired with, or that it has none. **Start over with an empty log**
-  there deletes everything on the phone. The iPhone app has no account to delete.
+  there deletes your log on the phone. Your last safety copy stays in the Files app. Weights and blood pressure readings from
+  Apple Health from the last three months are added to the new log. The app then asks whether to remove your server's token and
+  your keys too. The iPhone app has no account to delete. If you delete the app and install it again, it starts without the old
+  token and keys.
 - **Settings → This device → Your server** shows how many rows wait to be sent, when the app last synced, and any row your
   server refused. **Sync now** tries at once. With an older token, changes or deletions you make on the phone after a row was
   sent stay on the phone. The app keeps note of them and says how many there are.
@@ -196,8 +209,8 @@ phone and needs no server ([design note 38][NOTE38]):
 - A lab report goes only to an AI on your own network or on the iPhone, never to a company's AI.
 - **Ask**, the AI assistant, works on the phone when your server's admin has turned it on. It uses your server's AI, so it needs
   a connection and a phone that syncs both ways. On the phone it always asks before it saves: tap **Save** on the card and the
-  entry is saved on the phone, then sent to your server. Talking to Ask is not on the phone. When Ask cannot be used, the Ask
-  tab says why and what to do.
+  entry is saved on the phone, then sent to your server. You can also talk to Ask: the iPhone turns your words into text
+  itself and sends no sound ([Talking to Ask](ai.md#talking-to-ask-optional)). When Ask cannot be used, the Ask tab says why and what to do.
 - **Plate photo (AI)** on the Add screen names the foods in a photo of your meal. It uses your server's AI, then your own AI key
   if you turned on photos for it, then the iPhone's own AI on iOS 27. Your server decides which of its AIs may see photos. When
   no AI can read a photo, the Add screen says so under the AI buttons. You tick each food, then choose **Eaten** or **Planned**:

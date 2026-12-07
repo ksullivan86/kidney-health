@@ -41,19 +41,13 @@ enum HelpPages {
     }
 
     /// Shows the sheet at `url` (a help address checked by relativePath).
+    /// Waits for a screen that is still closing (Presenter), so a tap right after closing a sheet is not lost.
     @MainActor static func present(_ url: URL) {
-        guard relativePath(for: url) != nil, packed, let top = topController() else { return }
+        guard relativePath(for: url) != nil, packed else { return }
         let pages = HelpPagesController(start: url)
         let wrapper = UINavigationController(rootViewController: pages)
         wrapper.modalPresentationStyle = .pageSheet
-        top.present(wrapper, animated: true)
-    }
-
-    @MainActor private static func topController() -> UIViewController? {
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
-              var top = scene.keyWindow?.rootViewController else { return nil }
-        while let next = top.presentedViewController { top = next }
-        return top
+        Task { @MainActor in _ = await Presenter.present(wrapper) }
     }
 }
 

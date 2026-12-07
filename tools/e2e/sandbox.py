@@ -92,6 +92,20 @@ def outer_page(theme: str, hash_: str, placement: str) -> str:
 # ---------------------------------------------------------------------------
 # Server
 # ---------------------------------------------------------------------------
+# Chromium refuses focus() inside a frame the person has not touched yet ("focus-without-user-activation"): a page loaded
+# straight onto Labs or Settings in the framed sweeps cannot move focus to its title. That protects the host page and costs
+# a person nothing (once they tap the frame, focus works; the iPhone app and the web app load top-level). Reloading the
+# frame in the same page also replays earlier console messages, so each one is counted once.
+CONSOLE_NOISE = ("focus-without-user-activation",)
+
+
+def note_console(into: list, text: str) -> None:
+    """Add a console message unless it is known noise or already recorded."""
+    if any(n in text for n in CONSOLE_NOISE) or text in into:
+        return
+    into.append(text)
+
+
 class Server:
     def __init__(self, port: int = 0):
         self.requests: list[dict] = []
@@ -480,7 +494,7 @@ class Run:
             # half the position with device_scale_factor 2) - an emulator artefact, not an app bug.
             cdp = ctx.new_cdp_session(page)
             cdp.send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": 47, "bottom": 34, "left": 0, "right": 0}})
-        page.on("console", lambda m: self.console.append(f"{m.type}: {m.text[:400]} @ {m.location.get('url', '')[-40:] if m.location else ''}")
+        page.on("console", lambda m: note_console(self.console, f"{m.type}: {m.text[:400]} @ {m.location.get('url', '')[-40:] if m.location else ''}")
                 if m.type in ("error", "warning") else None)
         page.on("pageerror", lambda e: self.console.append(f"pageerror: {e}"))
         page.on("dialog", lambda d: (self.console.append(f"dialog: {d.type} {d.message[:100]}"), d.dismiss()))
@@ -1042,7 +1056,7 @@ def sweep(port, ctx_kind, vp, scheme, host_theme):
         page = ctx.new_page()
         run.page = page
         page.on("pageerror", lambda e: run.console.append(f"pageerror: {e}"))
-        page.on("console", lambda m: run.console.append(f"{m.type}: {m.text[:300]}") if m.type == "error" else None)
+        page.on("console", lambda m: note_console(run.console, f"{m.type}: {m.text[:300]}") if m.type == "error" else None)
         page.on("dialog", lambda d: (run.console.append(f"dialog: {d.type}"), d.dismiss()))
         clicked = 0
         try:
@@ -1110,7 +1124,7 @@ def probes(port):
                 ctx = browser.new_context(**opts)
                 page = ctx.new_page()
                 r.page = page
-                page.on("console", lambda m: out["console"].append(f"{m.type}: {m.text[:300]}") if m.type == "error" else None)
+                page.on("console", lambda m: note_console(out["console"], f"{m.type}: {m.text[:300]}") if m.type == "error" else None)
                 page.on("pageerror", lambda e: out["console"].append(f"pageerror: {e}"))
                 # 1. Suggest targets after switching to hemodialysis WITHOUT saving
                 r.load(page, "profile")

@@ -224,7 +224,7 @@ def carb_tolerance(tolerance_g: Any) -> float:
     2009/2012, note 06 F4); anything unusable is 0, the goal itself."""
     try:
         value = float(tolerance_g or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 0.0
     return value if math.isfinite(value) and value > 0 else 0.0
 

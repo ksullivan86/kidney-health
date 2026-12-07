@@ -148,6 +148,9 @@ MAP_HAND: list[tuple[str, int, object]] = [  # (id, fdc_id, record: a dict or ra
     ("invisible_text", 45, {"description": "Cola​­ Zero", "brandOwner": "‮Acme", "ingredients": "sodium phos​phate"}),
     ("not_a_dict_nutrient", 46, {"description": "x", "foodNutrients": [{"nutrient": "208", "nutrientNumber": 208, "value": 77}]}),
     ("number_as_int_nutrient", 47, {"description": "x", "foodNutrients": [{"nutrient": {"number": 307}, "amount": 400}]}),
+    ("numbers_of_400_digits", 48, '{"description": "x", "foodNutrients": [{"nutrientNumber": "208", "amount": 1' + "0" * 400 + '}], '
+                                  '"foodPortions": [{"gramWeight": 1' + "0" * 400 + '}, {"gramWeight": 30, "amount": 1' + "0" * 400 + '}], '
+                                  '"servingSize": 1' + "0" * 400 + ', "servingSizeUnit": "g", "labelNutrients": {"sodium": {"value": 1' + "0" * 400 + '}}}'),
 ]
 
 SEARCH_HAND: list[tuple[str, object]] = [

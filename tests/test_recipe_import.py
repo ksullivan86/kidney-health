@@ -95,7 +95,8 @@ def test_name_yield_steps_and_lines() -> None:
 
 @pytest.mark.parametrize("value, want", [
     (4, 4), ("6 servings", 6), (["2", "2 bowls"], 2), ("Makes 8", 8), ("4-6", 4), ("1.5", 1.5), ("0", None), (500, None),
-    ("a big pot", None), (None, None), (True, None), ({"value": 4}, None),
+    ("a big pot", None), (None, None), (True, None), ({"value": 4}, None), pytest.param(10 ** 400, None, id="400 digits"),
+    pytest.param("1" + "0" * 400, None, id="400 digits as text"),
 ])
 def test_yield(value: Any, want: Any) -> None:
     assert P.yield_of(value) == want
@@ -250,6 +251,14 @@ def test_a_page_without_a_recipe_says_so(web: TestClient) -> None:
     assert r.status_code == 422 and r.json()["code"] == "no_recipe" and "Paste the ingredients" in r.json()["detail"]
     site.add("/lemon-chicken", page_html(recipe_jsonld(recipeIngredient=[])))
     assert fetch_page(web).json()["code"] == "no_lines"
+
+
+def test_a_yield_of_hundreds_of_digits_is_no_yield(web: TestClient) -> None:
+    site = attach_site(web.app, FakeSite())
+    site.add("/lemon-chicken", page_html(recipe_jsonld(recipeYield=10 ** 400)))
+    r = fetch_page(web)
+    assert r.status_code == 200, r.text
+    assert r.json()["servings_made"] is None
 
 
 @pytest.mark.parametrize("url", ["javascript:alert(1)", "ftp://recipes.example.com/x", "https://kim:pw@recipes.example.com/x",

@@ -68,7 +68,7 @@ def load_profile(conn: sqlite3.Connection, user_id: int, day: str | None = None)
         p = {**p, "targets": day_extra(conn, user_id, day, p["targets"] or {})[0]}
     try:
         warn = float(p["warn_fraction"])
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         warn = 0.8
     if not math.isfinite(warn) or not 0 < warn <= 1:
         warn = 0.8
@@ -406,7 +406,7 @@ def resolve_combos(foods: Mapping[int, FoodVec], raw: Iterable[Mapping[str, Any]
         try:
             items = tuple((by_fdc[int(i["fdc_id"])], float(i["servings"])) for i in c["items"])
             meal = str(c["meal"])
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             continue
         if meal in R.SLOT_ORDER and items:
             out.append(Combo(id=str(c.get("id", "")), name=str(c.get("name", "")), meal=meal, items=items,

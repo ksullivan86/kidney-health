@@ -112,6 +112,9 @@ final class FoodServices: ObservableObject {
             return await LocalReminders.shared.answer(request)
         case "fetchRecipePage": // a recipe page the person typed, read with no server (RecipePageFetcher.swift)
             return await RecipePageFetcher.shared.answer(request)
+        case "startOver": // the page replaced its log (Settings → This device → Start over); also the "phone" message 'startOver'
+            SafetyCopy.startingOver()
+            return ["ok": true]
         case "enableOff":
             setOn(.openFoodFacts, true) // the page asked the person first, naming the host and what is sent (note 38, D5)
             return ["ok": true]

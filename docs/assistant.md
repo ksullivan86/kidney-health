@@ -362,7 +362,7 @@ assistant of this page's token and MCP sections is a separate way in and needs n
 
 **Switch it on.** Optional AI must be on and set up ([`ai.md`](ai.md)). Then the admin turns on **Server administration
 → Server settings → Optional AI → Ask (a chat with the AI inside the app)** (`ai.chat_enabled`, `AI_CHAT_ENABLED`; off by
-default). Each person who has chosen **Use AI ideas** then sees the **Ask** tab. Switched off, the tab is not shown and
+default). Each person who has chosen **Use AI features** then sees the **Ask AI** tab. Switched off, the tab is not shown and
 `POST /api/ai/chat` answers 404.
 
 **Using it.** Type a question and press Enter (Shift+Enter starts a new line). The first time, a sheet asks you to agree to
