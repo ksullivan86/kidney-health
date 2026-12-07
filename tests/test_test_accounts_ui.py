@@ -54,7 +54,7 @@ def test_screen_names_are_the_apps_own():
     tabs = re.findall(r'id="tab-(\w+)"[^>]*>(?:(?!</button>).)*?<span>([^<]+)</span>', INDEX, re.S)
     for view, label in tabs:
         assert names[view] == label, (view, label)
-    assert names["labs"] == "Lab results" and '<h2 id="labs-title" class="labs-title" tabindex="-1">Lab results</h2>' in INDEX
+    assert names["labs"] == "Lab results" and '<h1 id="labs-title" class="labs-title" tabindex="-1">Lab results</h1>' in INDEX
     assert names["visit"] == "Visit prep" and names["admin"] == "Server administration"
 
 

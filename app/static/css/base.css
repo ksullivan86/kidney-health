@@ -249,6 +249,16 @@ svg { display: inline-block; vertical-align: middle; }
 .tab-icon { width: 24px; height: 24px; flex: none; }
 .tab[aria-selected="true"] { color: var(--accent); }
 .tab:hover { color: var(--text); }
+/* The bottom bar is a size container. Where the six words do not fit (200 % zoom is a 195 px window, or 200 % text),
+   the tabs show only their icons and each word stays as the tab's name for screen readers (WCAG 1.4.10, 1.4.4).
+   Six tabs then fit down to 144 px; each stays at least 24 px wide (WCAG 2.5.8) and 60 px tall. */
+@media (max-width: 719.98px) {
+  .tablist { container: tabbar / inline-size; }
+}
+@container tabbar (max-width: 18.5rem) {
+  .tab { min-width: 24px; padding: 6px 0; }
+  .tab > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -280,7 +290,8 @@ svg { display: inline-block; vertical-align: middle; }
 
 @media (min-width: 720px) {
   :root { --tabbar-h: 0px; }
-  .tabs { position: static; border: 0; background: none; padding: 0; }
+  .tabs { position: static; border: 0; background: none; padding: 0; order: -1; } /* after the name; in the page, after the header buttons */
+  .brand { order: -2; }
   .tablist { gap: 4px; }
   .tab { flex: 0 1 auto; flex-direction: row; gap: 8px; min-height: var(--tap); padding: 0 8px; font-size: 0.95rem; }
   .tab-icon { width: 20px; height: 20px; }
