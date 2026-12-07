@@ -20,17 +20,20 @@
      2.16.840.1.113883.10.20.22.2.3 (Results Section, entries optional), found under ClinicalDocument/component/structuredBody/component/
      section (and sections nested in sections); every other section is ignored;
    * in such a section, entry/organizer/component/observation or entry/observation whose templateId root is 2.16.840.1.113883.10.20.22.4.2
-     (Result Observation; the Result Organizer is 2.16.840.1.113883.10.20.22.4.1); an observation without that templateId is counted as
-     "not a lab result";
+     (Result Observation; the Result Organizer is 2.16.840.1.113883.10.20.22.4.1, whose effectiveTime is read only for a result that has
+     no date of its own); an observation without that templateId is counted as "not a lab result";
    * code/@code with @codeSystem 2.16.840.1.113883.6.1 (LOINC), and the same on code/translation, mapped by the cited LOINC table in
      js/engine/fhir_labs.js; any other code is skipped and counted; a nullFlavor code is no code;
    * statusCode/@code "completed" (anything else is skipped and counted);
    * value of xsi:type PQ with @value (one number: "<5" or ">100" is refused, and so is IVL_PQ, a range or limit) and @unit (a UCUM code),
      converted and range-checked only through js/engine/kidney_function.js (the parity-tested twin of app/units.py): a unit the app does not
      know for that test, or no unit, is refused, never guessed; a value with a nullFlavor (the lab left it blank) is skipped and counted;
-   * the day from effectiveTime/@value, else effectiveTime/low/@value, an HL7 TS value YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ], by the rule of the
-     FHIR reader (fhirLabs.dayOf): a date alone is used as written; a time with a time zone is shown as the calendar day on this device; a
-     month or a year alone, a future day (as the server: more than one day ahead) or a day before 1900 is refused.
+   * the day from the observation's effectiveTime/@value, else its effectiveTime/low/@value; when the observation has neither, from the
+     effectiveTime of the Result Organizer it sits in (low/@value, else @value, else high/@value: C-CDA says the organizer's time spans
+     the times of its observations, and older or real files often date a result only there); never from anything else. An HL7 TS value
+     YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ], by the rule of the FHIR reader (fhirLabs.dayOf): a date alone is used as written; a time with a
+     time zone is shown as the calendar day on this device; a month or a year alone, a future day (as the server: more than one day
+     ahead) or a day before 1900 is refused. A date the observation gives itself wins, even when it is refused.
 
    Source of the OIDs (checked 2026-10-15): HL7 C-CDA (https://hl7.org/cda/us/ccda/), templates ResultsSection (2.16.840.1.113883.10.20.22.2.3.1),
    ResultOrganizer (...4.1) and ResultObservation (...4.2); the HL7 CDA Examples IG example "results with lab location"
@@ -183,14 +186,23 @@
     return FL.dayOf(text, m[1], m[2], m[3], m[4], m[5], m[6], m[7], today, tz);
   }
 
-  // The day of an observation: effectiveTime/@value, else effectiveTime/low/@value.
-  function dateOf(obs, today, tz) {
+  // The @value of an element, or null when the element or the value is missing or blank.
+  function tsAttr(el) {
+    const v = el ? attr(el, 'value') : null;
+    return v !== null && v.trim() ? v : null;
+  }
+
+  /* The day of an observation: its own effectiveTime/@value, else its effectiveTime/low/@value; when it has neither (no effectiveTime, a
+     nullFlavor, only a high), the effectiveTime of its Result Organizer, if any: low/@value, else @value, else high/@value. C-CDA: the
+     observation's effectiveTime is "the clinically relevant time of the measurement" (1..1 in R2.1 and later, but older and real files
+     leave it out or blank), and the organizer's "is an interval that spans the effectiveTimes of the contained result observations"
+     (HL7 C-CDA, ResultObservation and ResultOrganizer). Nothing else is used: no date is made up. */
+  function dateOf(obs, today, tz, organizer) {
     const t = kid(obs, 'effectiveTime');
-    if (!t) return { problem: 'no date' };
-    let raw = attr(t, 'value');
-    if (raw === null || !raw.trim()) {
-      const low = kid(t, 'low');
-      raw = low ? attr(low, 'value') : null;
+    let raw = t ? tsAttr(t) ?? tsAttr(kid(t, 'low')) : null;
+    if (raw === null && organizer) {
+      const o = kid(organizer, 'effectiveTime');
+      raw = o ? tsAttr(kid(o, 'low')) ?? tsAttr(o) ?? tsAttr(kid(o, 'high')) : null;
     }
     return readTs(raw, today, tz);
   }
@@ -218,14 +230,14 @@
     let tooMany = 0;
 
     // One Result Observation.
-    function observation(obs, file) {
+    function observation(obs, organizer, file) {
       if (!col.record()) return;
       const analyte = analyteOf(kid(obs, 'code'));
       if (!analyte) { counts.unknownCode += 1; return; }
       const status = kid(obs, 'statusCode');
       const code = status ? attr(status, 'code') : null;
       if (code === null || code.trim() !== 'completed') { counts.wrongStatus += 1; return; }
-      const when = dateOf(obs, today, tz);
+      const when = dateOf(obs, today, tz, organizer);
       const taken = when.iso || null;
 
       const values = kids(obs, 'value');
@@ -290,22 +302,24 @@
       return found;
     }
 
-    // The observations under a Results section's entries, appended to `out` as [element, isResultObservation]; false when the document is
-    // too big to walk (then nothing from the file is recorded).
+    // The observations under a Results section's entries, appended to `out` as [element, isResultObservation, organizer]: organizer is
+    // the nearest organizer around it when that is a Result Organizer, else null. False when the document is too big to walk (then nothing
+    // from the file is recorded).
     function observationsOf(section, budget, out) {
-      const stack = [[section, 0]];
+      const stack = [[section, 0, null]];
       while (stack.length) {
-        const [el, depth] = stack.pop();
+        const [el, depth, around] = stack.pop();
         budget.n += 1;
         if (budget.n > MAX_ELEMENTS || depth > MAX_DEPTH) return false;
         if (el.localName === 'observation') {
-          out.push([el, hasTemplate(el, [RESULT_OBSERVATION_OID])]);
+          out.push([el, hasTemplate(el, [RESULT_OBSERVATION_OID]), around]);
           continue; // an observation's own children (comments, ranges) are never walked
         }
         const next = ENTRY_PATH.get(el.localName);
         if (!next) continue;
+        const inner = el.localName === 'organizer' ? (hasTemplate(el, [RESULT_ORGANIZER_OID]) ? el : null) : around;
         const list = el.children;
-        for (let i = list.length - 1; i >= 0; i--) if (isHl7(list[i]) && next.includes(list[i].localName)) stack.push([list[i], depth + 1]);
+        for (let i = list.length - 1; i >= 0; i--) if (isHl7(list[i]) && next.includes(list[i].localName)) stack.push([list[i], depth + 1, inner]);
       }
       return true;
     }
@@ -340,8 +354,8 @@
       }
       counts.read += 1;
       if (!sections.length) { counts.noResults += 1; return; }
-      for (const [obs, isResult] of found) {
-        if (isResult) observation(obs, file); else counts.notLab += 1;
+      for (const [obs, isResult, organizer] of found) {
+        if (isResult) observation(obs, organizer, file); else counts.notLab += 1;
       }
     }
 

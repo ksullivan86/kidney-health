@@ -10,6 +10,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 ### Changed
 
 * Importing labs or Apple Health data with more than 1,000 rows now adds all of them, in several steps.
+* Patient-portal lab files: a result dated only on its group of results is now read with that group's date instead of being skipped.
 
 ## 0.26.2 — 2026-12-07
 

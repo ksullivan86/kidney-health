@@ -287,7 +287,8 @@ What to know:
   urine albumin-to-creatinine ratio, creatinine, cystatin C, eGFR and HbA1c), and only results marked completed. Everything else in
   the file (medicines, allergies, vital signs, visits, and tests the app does not use) is skipped and counted.
 - A result is listed as **not imported**, with the reason, when it has no single number (such as "<0.5"), a unit the app cannot
-  convert, no usable date, or a number outside the plausible range. You can type those by hand if you want them.
+  convert, no usable date, or a number outside the plausible range. A result without its own date takes the date of its group of
+  results (a panel), when the file gives one. You can type those by hand if you want them.
 - The app does not read your name, address, record numbers, doctors or the notes in the file, and it does not send the file
   anywhere. It reads up to 20 files at a time, up to 5 MB each. A file that is not a health summary, or that is damaged, is
   skipped and counted; so is a file that contains a document type declaration, which a real health summary does not have.

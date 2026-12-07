@@ -116,7 +116,7 @@ def test_the_engine_reads_only_fixed_paths_and_never_the_people_in_a_file():
     assert not re.search(r"\beval\b|new Function|\bFunction\b|Object\.assign|__proto__|\['constructor'\]", code)
     # the elements it asks for and the attributes it reads: nothing else of a document is touched
     elements = set(re.findall(r"\bkids?\(\s*[\w.]+,\s*'(\w+)'", code))
-    assert elements == {"templateId", "code", "translation", "statusCode", "effectiveTime", "low", "value"}
+    assert elements == {"templateId", "code", "translation", "statusCode", "effectiveTime", "low", "high", "value"}
     attributes = set(re.findall(r"\battr\(\s*[\w.]+,\s*'([\w:]+)'", code))
     assert attributes == {"root", "codeSystem", "code", "nullFlavor", "value", "unit", "xsi:type"}
     structure = set(re.findall(r"'(\w+)'", re.search(r"const SECTION_PATH = (.*)\n\s*const ENTRY_PATH = (.*)\n", code).group(0)))

@@ -388,7 +388,16 @@ shown, does not); nothing is saved until **Save**, and then only the ticked rows
   only by the app's unit table (`app/units.py` through its browser twin), exactly as above: an unknown unit or no unit is listed as
   not imported with the reason, never guessed. A `<5` or `>100` in `@value`, an `IVL_PQ` (a range or limit), a text, coded or
   missing value, a second value, or a `nullFlavor` (the lab left it blank) is listed and left out.
-* **Day.** `effectiveTime/@value`, else `effectiveTime/low/@value`, an HL7 TS value `YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ]`, by the same
+* **Day.** The observation's own `effectiveTime/@value`, else its `effectiveTime/low/@value`. When it has neither (no `effectiveTime`,
+  a `nullFlavor`, or only a `high`), the `effectiveTime` of the Result Organizer it sits in: `low/@value`, else `@value`, else
+  `high/@value`. Only the nearest organizer counts, and only when it carries the Result Organizer template. A date the observation
+  gives itself always wins, even one that is then refused. With no date on either, the result is listed as "no date", as before; no
+  date is ever made up. Why: C-CDA calls the observation's `effectiveTime` "the clinically relevant time of the measurement", such as
+  the time the blood was drawn, and makes it required since R2.1; the organizer's `effectiveTime` is optional and "an interval that
+  spans the effectiveTimes of the contained result observations" ([Result Observation](https://hl7.org/cda/us/ccda/StructureDefinition-ResultObservation.html),
+  [Result Organizer](https://hl7.org/cda/us/ccda/StructureDefinition-ResultOrganizer.html), release 5.0.0 pages, checked 2026-12-07).
+  Older files, and files that meet the rule with a `nullFlavor`, date a panel only on its organizer. The organizer's start (`low`)
+  is used first because a panel is usually one blood draw. The value is an HL7 TS `YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ]`, read by the same
   rules as the Apple Health reader: a date alone is used as written; a time with a time zone is shown as the calendar day on your
   device; a month or year alone, a date that does not exist, a day before 1900 or more than one day ahead is listed as not imported.
 * **Rows.** The same counting, repeat-collapsing and "already saved" marking as the Apple Health reader; every result is kept and

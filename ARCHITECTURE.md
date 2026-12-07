@@ -1824,7 +1824,8 @@ parameter (default: the browser's `DOMParser`); Node tests pass the dev-only `te
   two codes for different tests, none, or a `nullFlavor` code skip the record (counted).
 * **Status, value, unit, day.** `statusCode/@code` = `completed`; `value` with `xsi:type` `PQ`, a plain number in `@value` (`<5`, `>100`,
   `IVL_PQ`, text, a second value, a `nullFlavor` are refused with the reason) and the UCUM `@unit` read through `unitOf` (unknown or missing
-  unit refused); `effectiveTime/@value` else `effectiveTime/low/@value`, an HL7 TS `YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ]` read by `dayOf` (the
+  unit refused); `effectiveTime/@value` else `effectiveTime/low/@value`, else (a result with no date of its own) the `effectiveTime` of the
+  nearest enclosing Result Organizer (`…4.1`): `low/@value`, else `@value`, else `high/@value`; an HL7 TS `YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ]` read by `dayOf` (the
   FHIR reader's rules: a time with a zone is the device's calendar day, a date alone as written, nothing before 1900 or after tomorrow).
 * **Limits.** 20 files per pick (more are refused before any is read), 5 MB per file, 200,000 elements and depth 64 walked per file (all or
   nothing: a file over the budget keeps no row), only structural elements walked (never the narrative, names, addresses, ids, authors,

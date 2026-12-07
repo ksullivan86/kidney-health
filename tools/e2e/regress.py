@@ -246,24 +246,29 @@ def ccda_files() -> list[dict]:
     """Hand-written C-CDA documents like a portal's health summary (made-up person, no real data), parsed by the REAL browser's DOMParser: one
     summary with a Results section (HbA1c in % and in mmol/mol, the albumin/creatinine ratio in two units) and, to be skipped, a pending
     result, a test the app does not keep, a unit it cannot convert, a limit (IVL_PQ), a blank value and a lab result in a Vital Signs
-    section; a file with a DOCTYPE and an entity (refused before it is parsed), a truncated file (a parse error), and a file that is not XML.
+    section; one result dated only on its Result Organizer, as older portal files do (read with the organizer's day); a file with a DOCTYPE
+    and an entity (refused before it is parsed), a truncated file (a parse error), and a file that is not XML.
     HbA1c and urine ratio results only, so they change no suggested target."""
     ns = 'xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
 
     def obs(code: str, time: str, value: str, status: str = "completed") -> str:
         return (f'<component><observation classCode="OBS" moodCode="EVN"><templateId root="2.16.840.1.113883.10.20.22.4.2"/>'
                 f'<id root="1.3.6.1.4.1.99999.3" extension="example-obs"/>'
-                f'<code code="{code}" codeSystem="2.16.840.1.113883.6.1"/><statusCode code="{status}"/><effectiveTime value="{time}"/>{value}'
+                f'<code code="{code}" codeSystem="2.16.840.1.113883.6.1"/><statusCode code="{status}"/>{f'<effectiveTime value="{time}"/>' if time else ""}{value}'
                 '<performer><assignedEntity><assignedPerson><name><given>Dr</given><family>Example</family></name></assignedPerson></assignedEntity></performer>'
                 '</observation></component>')
 
     def pq(value: str, unit: str) -> str:
         return f'<value xsi:type="PQ" value="{value}" unit="{unit}"/>'
 
-    def section(oid: str, title: str, *observations: str) -> str:
+    def organizer(*observations: str, time: str = "") -> str:
+        when = f'<effectiveTime><low value="{time}"/></effectiveTime>' if time else ""
+        return ('<entry><organizer classCode="BATTERY" moodCode="EVN"><templateId root="2.16.840.1.113883.10.20.22.4.1"/>'
+                f'{when}{"".join(observations)}</organizer></entry>')
+
+    def section(oid: str, title: str, *observations: str, more: str = "") -> str:
         return (f'<component><section><templateId root="{oid}"/><title>{title}</title><text>HbA1c 5.0 % (narrative, never read)</text>'
-                '<entry><organizer classCode="BATTERY" moodCode="EVN"><templateId root="2.16.840.1.113883.10.20.22.4.1"/>'
-                f'{"".join(observations)}</organizer></entry></section></component>')
+                f'{organizer(*observations)}{more}</section></component>')
 
     header = ('<recordTarget><patientRole><id root="1.3.6.1.4.1.99999.1" extension="example-0001"/><addr><streetAddressLine>1 Example Street</streetAddressLine></addr>'
               '<patient><name><given>Sam</given><family>Example</family></name><birthTime value="19700101"/></patient></patientRole></recordTarget>')
@@ -274,7 +279,6 @@ def ccda_files() -> list[dict]:
     results = section(
         "2.16.840.1.113883.10.20.22.2.3.1", "Results",
         obs("4548-4", "20260402120000+0000", pq("6.9", "%")),
-        obs("4548-4", "20260315", pq("53", "mmol/mol")),
         obs("9318-7", "20260402", pq("28", "ug/mg{creat}")),
         obs("32294-1", "20260409", pq("2.7", "mg/mmol{creat}")),
         obs("4548-4", "20260410", pq("7.5", "%"), status="active"),
@@ -282,6 +286,7 @@ def ccda_files() -> list[dict]:
         obs("4548-4", "20260411", pq("7.2", "mg/dL")),
         obs("9318-7", "20260412", '<value xsi:type="IVL_PQ"><high value="30" unit="mg/g" inclusive="false"/></value>'),
         obs("4548-4", "20260413", '<value xsi:type="PQ" nullFlavor="NI"/>'),
+        more=organizer(obs("4548-4", "", pq("53", "mmol/mol")), time="20260315"),  # dated only on its organizer
     )
     vitals = section("2.16.840.1.113883.10.20.22.2.4.1", "Vital signs", obs("4548-4", "20260414", pq("6.0", "%")))
     summary = document(results, vitals)
@@ -712,7 +717,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         check(A, "Patient portal file: choosing the files sends nothing (no write, no other host, no file)",
               all(m == "GET" and urlparse(u).netloc == urlparse(BASE).netloc and not body for m, u, body, _rt in picked), str([(m, u) for m, u, _b, _r in picked]))
         ticks = page.locator("#lab-ccda-preview .lab-fhir-list input[type=checkbox]")
-        check(A, "Patient portal file: the four results start ticked, newest first",
+        check(A, "Patient portal file: the four results start ticked, newest first; the oldest is dated only on its organizer",
               ticks.count() == 4 and all(ticks.nth(i).is_checked() for i in range(4))
               and page.locator("#lab-ccda-preview .lab-fhir-list .lab-row-value").all_inner_texts()
               == ["Urine albumin-to-creatinine ratio 2.7 mg/mmol = 23.9 mg/g", "Urine albumin-to-creatinine ratio 28.0 mg/g", "HbA1c 6.9 %", "HbA1c 53 mmol/mol = 7.0 %"],
