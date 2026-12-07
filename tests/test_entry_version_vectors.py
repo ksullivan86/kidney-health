@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -68,8 +66,7 @@ def test_the_vectors_cover_the_rule(committed):
     assert script[25]["answer"]["body"]["purpose"] == "hypo" and script[26]["answer"] == {"ok": True, "body": None}
 
 
-def test_the_node_runner_replays_the_entry_version_vectors():
-    assert shutil.which("node"), "Node.js 22 is needed for the JS parity vectors (CLAUDE.md, Parity): install it and run again"
-    proc = subprocess.run(["node", str(ROOT / "tests" / "js" / "run_vectors.mjs")], capture_output=True, text=True, timeout=120)
+def test_the_node_runner_replays_the_entry_version_vectors(vector_run):
+    proc = vector_run
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "entry version vectors:" in proc.stdout and "checks passed" in proc.stdout

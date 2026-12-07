@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -72,8 +70,7 @@ def test_hypo_treatment_vectors_never_warn_about_carbohydrate() -> None:
     assert w == [] and kidney_rating(w) == "green"
 
 
-def test_js_engine_matches_vectors() -> None:
-    assert shutil.which("node"), "Node.js 22 is needed for the JS parity vectors (CLAUDE.md, Parity): install it and run again"
-    proc = subprocess.run(["node", str(ROOT / "tests" / "js" / "run_vectors.mjs")], capture_output=True, text=True, timeout=120)
+def test_js_engine_matches_vectors(vector_run) -> None:
+    proc = vector_run
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "checks passed" in proc.stdout

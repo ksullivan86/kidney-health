@@ -10,7 +10,7 @@ from app.auth import passwords, policy
 
 
 @pytest.fixture(autouse=True)
-def argon2_scheme():
+def argon2_scheme(production_password_cost):
     passwords.configure("argon2id")
     yield
     passwords.configure("argon2id")
