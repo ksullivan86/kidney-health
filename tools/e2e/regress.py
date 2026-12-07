@@ -252,9 +252,10 @@ def ccda_files() -> list[dict]:
     ns = 'xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
 
     def obs(code: str, time: str, value: str, status: str = "completed") -> str:
+        when = f'<effectiveTime value="{time}"/>' if time else ""  # its own date, or none (then the organizer's is used)
         return (f'<component><observation classCode="OBS" moodCode="EVN"><templateId root="2.16.840.1.113883.10.20.22.4.2"/>'
                 f'<id root="1.3.6.1.4.1.99999.3" extension="example-obs"/>'
-                f'<code code="{code}" codeSystem="2.16.840.1.113883.6.1"/><statusCode code="{status}"/>{f'<effectiveTime value="{time}"/>' if time else ""}{value}'
+                f'<code code="{code}" codeSystem="2.16.840.1.113883.6.1"/><statusCode code="{status}"/>{when}{value}'
                 '<performer><assignedEntity><assignedPerson><name><given>Dr</given><family>Example</family></name></assignedPerson></assignedEntity></performer>'
                 '</observation></component>')
 
