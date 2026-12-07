@@ -191,6 +191,31 @@ def migrated_database_template(tmp_path_factory: pytest.TempPathFactory) -> Iter
         yield
 
 
+@pytest.fixture(autouse=True, scope="session")
+def shared_shell_version() -> Iterator[None]:
+    """Hash the repository's ``app/static`` once per session, not once per app.
+
+    Every app reads all the static files at start-up to name its shell version (about 15 ms). No test changes
+    ``app/static``, so its version is the same all session. Any other folder (the tests of the version itself
+    use a temporary one) is hashed each time, as before."""
+    from app import pwa
+
+    real_shell_version = pwa.shell_version
+    repo_static = (Path(__file__).resolve().parent.parent / "app" / "static").resolve()
+    cached: list[str] = []
+
+    def shell_version(static_dir: Path) -> str:
+        if Path(static_dir).resolve() != repo_static:
+            return real_shell_version(static_dir)
+        if not cached:
+            cached.append(real_shell_version(static_dir))
+        return cached[0]
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(pwa, "shell_version", shell_version)
+        yield
+
+
 @pytest.fixture(scope="session")
 def vector_run() -> subprocess.CompletedProcess[str]:
     """One run of ``node tests/js/run_vectors.mjs`` (CLAUDE.md, Parity), shared by every test that checks its output.
