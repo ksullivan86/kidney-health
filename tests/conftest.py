@@ -216,6 +216,40 @@ def shared_shell_version() -> Iterator[None]:
         yield
 
 
+@pytest.fixture(autouse=True, scope="session")
+def shared_route_signatures() -> Iterator[None]:
+    """Read each route function's typed signature once per session, not once per app.
+
+    FastAPI builds every included route again in each new app, on its first request, and reads each
+    endpoint's and dependency's signature as it does. A function's signature never changes, so the session
+    keeps the first one it reads (weakly: a function made inside one app goes away with it)."""
+    import weakref
+
+    from fastapi.dependencies import utils as fastapi_utils
+
+    real = getattr(fastapi_utils, "get_typed_signature", None)
+    if real is None:  # another FastAPI: nothing to share
+        yield
+        return
+    memo: weakref.WeakKeyDictionary[Any, Any] = weakref.WeakKeyDictionary()
+
+    def get_typed_signature(call: Any) -> Any:
+        try:
+            return memo[call]
+        except (KeyError, TypeError):
+            pass
+        signature = real(call)
+        try:
+            memo[call] = signature
+        except TypeError:  # not weakly referable (a bound method, say): read it each time
+            pass
+        return signature
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(fastapi_utils, "get_typed_signature", get_typed_signature)
+        yield
+
+
 @pytest.fixture(scope="session")
 def vector_run() -> subprocess.CompletedProcess[str]:
     """One run of ``node tests/js/run_vectors.mjs`` (CLAUDE.md, Parity), shared by every test that checks its output.
