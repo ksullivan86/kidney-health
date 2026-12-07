@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // First, before anything reads the Keychain: a reinstall starts without the old install's token and keys. Only once the
         // phone was unlocked, as UserDefaults and the Keychain cannot be read before that.
-        if application.isProtectedDataAvailable { FreshInstall.check() }
+        MainActor.assumeIsolated { if application.isProtectedDataAvailable { FreshInstall.check() } }
         // Before launch ends, so a tapped reminder that opened the app is not lost (Phone/LocalReminders.swift).
         MainActor.assumeIsolated { LocalReminders.shared.install() }
         Task { @MainActor in

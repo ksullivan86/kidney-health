@@ -85,7 +85,7 @@ def test_the_safety_copy_is_written_off_the_main_thread_and_answers_the_page():
     assert "message.frameInfo.securityOrigin.protocol == WebShellConfig.scheme" in body(view, "func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) async")
     save = body(view, "@MainActor static func save(")
     assert "queue.async { next.resume(returning: store(" in save and 'BackgroundTime.begin("Safety copy")' in save
-    assert 'startOver = object["reason"] as? String == "start_over"' in save
+    assert 'let startOver = object?["reason"] as? String == "start_over"' in save
     assert "64 * 1024 * 1024" not in view  # a large log is no longer dropped quietly
     answer = body(view, "@MainActor private static func answer(")
     assert '["ok": false, "error": code, "message": message]' in answer and "UserDefaults.standard.set(message, forKey: problemKey)" in answer

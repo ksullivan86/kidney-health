@@ -1,6 +1,6 @@
 # ios-native-fixes progress
 
-Status: in progress
+Status: complete
 
 Role: fix the native iPhone code after a read-only review (8 items). Own paths: `ios/**`, `tests/test_ios_native_fixes.py`
 (new), `tests/test_ios_app.py`, this note; one hunk of CHANGELOG `## Unreleased`; doc lines in ios/README.md, ARCHITECTURE
@@ -44,3 +44,20 @@ The app accepts all of these, so the page may pick any:
    Export temp file removed after the share sheet; old exports folder cleared.
 Docs: ios/README.md, ARCHITECTURE device mode, handbook install.md/privacy.md, CHANGELOG Fixed. Shared files committed
 hunk-only with `scratchpad/iosfix/shared_commit.py` (temp index; edits recorded in `scratchpad/iosfix/edits.json`).
+
+Follow-up: launch check wrapped in `MainActor.assumeIsolated` (as LocalReminders' install); `SafetyCopy.save` no longer
+shadows a local with `guard let` (Swift may refuse that).
+
+perf-page's `restart()` posts `phone.postMessage('startOver')` after writing the new record, and makes no copy of the empty
+log until the first change: the app then sets the last copy aside as "before start over", and the next change writes a new copy.
+
+## Only a real iPhone can confirm
+
+* Start over: the alert, Remove (Withings/Whoop revoke too), and the next Health sync adding the last three months again.
+* Reinstall: delete and install again, no token or keys; a TestFlight update keeps them.
+* Files app: "(previous)" and "before start over <date>" copies; a large log written without the screen stalling.
+* Lock: app switcher picture covered; settings sheet, server page and help pages covered; one Face ID question; Control Center
+  or a notification banner does not ask again; removing the passcode turns the lock off with the alert.
+* Native screens right after closing a sheet: scanner, dictation, server page show or answer busy; camera question on first scan.
+* A Health wake in the background finishing its round (background time).
+* The on-device AI's GenerationError case names compile with Xcode 27 (CI) and a refusal shows as one.

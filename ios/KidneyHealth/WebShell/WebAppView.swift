@@ -172,13 +172,9 @@ enum SafetyCopy {
     /// The page's message: the export's text, or { text, reason: "start_over" }. Answers { ok: true } once the file is written, or
     /// { ok: false, error, message }.
     @MainActor static func save(_ body: Any) async -> [String: Any] {
-        var text = body as? String
-        var startOver = false
-        if let object = body as? [String: Any] {
-            text = object["text"] as? String
-            startOver = object["reason"] as? String == "start_over"
-        }
-        guard let text else { return answer(.refused("not_export")) }
+        let object = body as? [String: Any]
+        let startOver = object?["reason"] as? String == "start_over"
+        guard let text = (body as? String) ?? (object?["text"] as? String) else { return answer(.refused("not_export")) }
         let time = BackgroundTime.begin("Safety copy") // the copy made as the app leaves the screen is finished
         let outcome = await withCheckedContinuation { (next: CheckedContinuation<Outcome, Never>) in
             queue.async { next.resume(returning: store(Data(text.utf8), startOver: startOver, now: Date())) }
