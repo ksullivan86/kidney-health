@@ -45,8 +45,9 @@ jobs:
   test:
     name: pytest (Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
-    # The suite takes 16 to 27 minutes, depending on the runner; 30 cut a passing run off at 98 % (2026-11-05).
-    timeout-minutes: 45
+    # The suite takes 16 to 45 minutes, depending on the runner and the Python (3.12 is the slowest); 30 cut a passing run off at
+    # 98 % (2026-11-05), and 45 did on Python 3.12 (2026-12-07).
+    timeout-minutes: 60
     permissions:
       contents: read
     strategy:
