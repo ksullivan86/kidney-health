@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-31
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [NOTE07, NOTE04, DEPLOY, SECDOC, NIST-63B4, FDC-API, NOTE24, NOTE26, NOTE32, NOTE34]
 ---
@@ -45,9 +45,9 @@ Alternatives ([deployment guide][DEPLOY]):
 
 ## Invite people
 
-**Server administration → People → Invite**. The app shows a link **once**:
+**Server administration → People → Invite someone**, then **Create invite link**. The app shows a link **once**:
 `https://food.home.example.net/#/invite/…`. Send it however you like; it works once and expires after
-7 days. The secret part sits after `#`, which browsers never send to the server, so it stays out of
+7 days unless you change **Link works for (days)**. The secret part sits after `#`, which browsers never send to the server, so it stays out of
 proxy logs. Revoke unused invites from the same screen.
 
 | `REGISTRATION_MODE` | Who can create an account |
@@ -88,7 +88,7 @@ from other machines ([HTTPS for phones](https.md)).
 
 ## Passwords and lock-outs
 
-- **Server administration → People → Reset link** (24 hours, single use), or `python -m app.admin reset-password USERNAME`.
+- **Server administration → People**, open the person, **Create a password reset link** (24 hours, single use), or `python -m app.admin reset-password USERNAME`.
   `--stdin` sets a password directly (break-glass; also unlocks a locked account).
 - With email set up ([Configuration](configuration.md#email)), people who confirmed an email in **Settings → Account** can use
   **Forgot your password?** themselves. The link works for 1 hour ([design note 34][NOTE34]). You see only "Email confirmed"
