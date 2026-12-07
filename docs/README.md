@@ -8,7 +8,7 @@ using the app; the pages below are for the people who run, maintain and check it
 
 * [README](../README.md): what the app is and is not, features, quick start, licences.
 * [CHANGELOG](../CHANGELOG.md): what changed in each version, upgrade notes, known limitations.
-* [ROADMAP](ROADMAP.md): the owner's next build (a native iOS app, in steps), then work the design notes defer to later versions, with the section that defers it.
+* [ROADMAP](ROADMAP.md): the owner's order of work (reliable daily logging first), the candidates for next, and work the design notes defer to later versions, with the section that defers it.
 * [SECURITY](../SECURITY.md): how to report a vulnerability, supported versions, verifying the image.
 * [LICENSE](../LICENSE) (code, PolyForm Noncommercial 1.0.0) and [handbook/LICENSE](../handbook/LICENSE)
   (handbook text, CC BY-NC-SA 4.0); the data and third-party licences are listed in the
@@ -28,16 +28,17 @@ using the app; the pages below are for the people who run, maintain and check it
 * [Network allowlist](network-allowlist.md): every outbound host the app, the image build, CI and the
   development environment need, and when.
 * [Deployment assets](../deploy/README.md): what each file in `deploy/` is for.
+* [The iOS app](../ios/README.md): the iPhone app, with or without a server: how it is built, what lives where, and TestFlight.
 
 ## Features (for operators and anyone checking the reasoning)
 
 * [Install on your phone](install-on-your-phone.md): installing on iPhone, Android and computers;
-  offline logging; updates (written for the people using the app).
+  the iPhone app; offline logging; updates (written for the people using the app).
 * [Personalised targets and labs](targets-and-labs.md): how each suggested target is worked out, what lab
   results change, the eGFR card, open clinical review.
 * [Weight and blood pressure](body.md): the log of weights and blood pressure readings: the tables, routes and settings, what the app works out
   (kilograms and pounds, the weight-gain alarm, the 7-day means against the goal), the handbook's words for a warning sign, export and import,
-  the demo's twin and its checks (screens come in the next part).
+  the screens, the demo's twin and its checks.
 * [Symptoms](symptoms.md): recording symptoms, loading another day, retrying a failed request and the Trends list.
 * [Meal guidance](guidance.md): what fits now, swaps, treating a low, plan the day, insights; every rule
   and number with its source; performance.
@@ -55,7 +56,8 @@ using the app; the pages below are for the people who run, maintain and check it
 * [Reminders by phone notification](reminders.md): Web Push to a person's phone or computer at times they choose; the switch, the
   push key, the push hosts, what is sent, and why not to rely on it for lows
 * [Phone shortcuts](push.md): device tokens that let an iPhone Shortcut add weights and blood pressure readings to your own log
-  (`POST /push/v1/body`): turning it on, the limits, what a leaked token can do. Add-only; it reads nothing.
+  (`POST /push/v1/body`), tokens for the iPhone app that add what is logged on the phone, and, when the admin allows it, tokens
+  for the iPhone app both ways that also read and change the person's own data: turning each on, the limits, what a leaked token can do.
 * [The online demo](demo.md): the Pages demo, and **Keep my data in this browser** (IndexedDB, off until you choose it): what is
   stored, export and import of `export.json`, when it cannot work.
 * [Try the app: a walk-through for people who know kidney disease](try-it-for-ckd.md): 45 minutes in the demo, with questions to answer. For testers who are not developers.
@@ -100,6 +102,35 @@ using the app; the pages below are for the people who run, maintain and check it
 * [08 The patient handbook site at `/learn`](dev/research/08-handbook-site.md)
 * [09 Learn my food preferences](dev/research/09-food-preferences.md)
 * [10 Weight and blood pressure](dev/research/10-weight-and-blood-pressure.md)
+* [11 Reading a .zip in the browser](dev/research/11-reading-a-zip-in-the-browser.md)
+* [12 Sending weights and blood pressure from an iPhone](dev/research/12-phone-push-tokens.md)
+* [13 Lab results from a PDF report](dev/research/13-lab-results-from-a-pdf.md)
+* [14 Reuse map: this code as a base for other apps](dev/research/14-reuse-map.md)
+* [15 A native iOS app](dev/research/15-native-ios-app.md)
+* [16 Recipes that fit your targets](dev/research/16-recipes-that-fit.md)
+* [17 Two-step sign-in with an authenticator app](dev/research/17-two-step-sign-in.md)
+* [18 Passkeys](dev/research/18-passkeys.md)
+* [19 Read-only sharing with a caregiver or dietitian](dev/research/19-sharing.md)
+* [20 Set the server up by code](dev/research/20-setup-by-code.md)
+* [21 Suggestions from a caregiver or coach](dev/research/21-suggestions-from-a-caregiver.md)
+* [22 The shopping list outside the app](dev/research/22-shopping-lists-and-ordering.md)
+* [23 Planning several days at once](dev/research/23-multi-day-planning.md)
+* [24 Sign in with another account (OpenID Connect)](dev/research/24-oidc-sign-in.md)
+* [25 Care team: invites by user name and a Care helper](dev/research/25-care-team.md)
+* [26 Test accounts and Send feedback](dev/research/26-test-accounts.md)
+* [27 Connected devices and Withings](dev/research/27-connected-devices.md)
+* [28 Whoop, activity and recovery](dev/research/28-whoop-activity.md)
+* [29 The full Care team](dev/research/29-full-care-team.md)
+* [30 Your own list app, and recipes from a web page](dev/research/30-list-sync-and-recipe-import.md)
+* [31 The privacy filter before a cloud AI](dev/research/31-privacy-filter.md)
+* [32 Choosing the local or cloud AI per feature](dev/research/32-choose-local-or-cloud-ai.md)
+* [33 Open the shopping list at Instacart](dev/research/33-instacart.md)
+* [34 Password reset by email](dev/research/34-password-reset-by-email.md)
+* [35 Reminders by phone notification](dev/research/35-reminders.md)
+* [36 Reading a lab PDF's own text](dev/research/36-lab-pdf-text.md)
+* [37 Clinician accounts with notes](dev/research/37-clinician-accounts.md)
+* [38 The iPhone app without a server](dev/research/38-iphone-app-without-a-server.md)
+* [39 The iPhone app with a server, both ways](dev/research/39-iphone-app-with-a-server.md)
 
 ## Research behind the numbers
 

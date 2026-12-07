@@ -101,8 +101,8 @@ For each account, on the server's disk in one SQLite database (`kidney.db`):
   how many entries, or the recipe's name), exports;
 * if the optional AI is on and the person uses it ([ai.md](ai.md)): the providers they agreed to send
   data to, their own AI provider (its key encrypted), a per-day count of AI calls and tokens, and their
-  **AI activity**: what each call sent and received (kept 30 days by default, then only the time,
-  provider and outcome; photos are never stored, only their fingerprint and size). The person sees and
+  **AI activity**: the time, feature, provider and outcome of each call. By default no text is kept;
+  an admin can keep what was sent and received for some days (`AI_AUDIT_RETENTION_DAYS`). Photos are never stored, only their fingerprint and size. The person sees and
   can delete their AI activity in Settings; admins see only the counts. The **Ask** chat is the exception:
   its calls keep no request, answer or message text, only the time, provider, model, the step and tool name and
   the outcome, and the conversation is not stored on the server at all. **Voice input** is another exception: the
@@ -158,7 +158,7 @@ cloud is exactly what a feature pinned to the cloud would send, no more, and nev
 offered this way (it is several calls in a row) and **lab report photos never are**: they stay on the local AI only.
 
 **A person who may choose** ([ai.md](ai.md#choosing-the-servers-local-or-cloud-ai-yourself)). An admin can turn on
-`AI_PERSON_ROUTE_CHOICE_ENABLED` and tick chosen people in Server administration → Users. Those people pick, per feature, the
+`AI_PERSON_ROUTE_CHOICE_ENABLED` and tick chosen people in Server administration → People. Those people pick, per feature, the
 server's local AI or its cloud AI instead of the admin's choice. Picking the cloud AI sends that feature's data to the cloud
 company, after the consent sheet and through the privacy filter below. A feature the admin switched off stays off, lab report
 photos stay on the local AI, and nobody else's routing changes. The server checks the switch and the tick on every request.
@@ -338,7 +338,7 @@ IndexedDB, on this device only**. **Nothing is sent anywhere**: the page makes n
 server to hold a copy. What that means for you:
 
 * it is **not backed up**: clearing site data, private browsing, or the browser deciding to free up space can delete it, so export
-  it regularly (**Settings → Your data → Export my data (.zip)**) and keep the file somewhere private, since it holds
+  it regularly (**Settings → Account → Your data → Export my data (.zip)**) and keep the file somewhere private, since it holds
   your health data;
 * anyone who can use this browser on this device can open the demo and see it (the demo has no real sign-in);
 * **Stop keeping data here** deletes the stored copy; the demo then starts again with its sample data;
@@ -350,7 +350,7 @@ See [The online demo](demo.md).
 
 ## Deleting your account
 
-Settings → Account → Delete account removes your account and everything that belongs to it from the
+Settings → Account → Your data → **Delete my account** removes your account and everything that belongs to it from the
 database at once (log, foods, saved meals, profile, settings, keys, sessions, assistant tokens, usage
 counts, AI provider, consents and AI activity). The
 database overwrites deleted records where it can. What deletion cannot reach:

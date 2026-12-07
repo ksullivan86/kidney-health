@@ -49,6 +49,12 @@ Supported: installable on iOS and iPadOS 17 and later; these steps are written f
 v0.5.0 release was checked in browser emulation, not yet on a real iPhone (CHANGELOG.md, "Known
 limitations"); if a step looks different on yours, please open an issue.
 
+## The iPhone app
+
+There is also a Kidney Health app for iPhone, for now only for testers through TestFlight. It runs the whole app on the phone
+and needs no server. You can connect it to your server with a token made for the iPhone app ([push.md](push.md)). The handbook
+page [Install the app](../handbook/docs/app/install.md) says what it does; [ios/README.md](../ios/README.md) says how it is built.
+
 ## Android
 
 1. Open the app's address in **Chrome**.
@@ -62,8 +68,8 @@ Firefox for Android can also add the app to the home screen from its menu.
 
 ## Computer (Windows, macOS, Linux, ChromeOS)
 
-* **Chrome or Edge:** click the install icon at the right end of the address bar, or open the
-  menu and choose **Install Kidney Diet Log** (Edge: **Apps → Install this site as an app**).
+* **Chrome or Edge:** click the install icon at the right end of the address bar. If there is none, open the browser's menu
+  and choose the item that starts with **Install**.
 * **Safari on a Mac (macOS 14 or later):** **File → Add to Dock**.
 * **Firefox:** use it in a normal tab; Firefox on Windows can pin it as a web app.
 

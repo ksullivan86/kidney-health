@@ -101,7 +101,7 @@ the styles `css/body.css`, the cards and sheets in `index.html`. No screen adds 
 | The **blood pressure sheet** | the top number (systolic) then the bottom number (diastolic), an optional pulse, the one line from MedlinePlus about measuring, an echo of what was typed ("Top 180, bottom 95") so a slip is seen, and the same choices of when it was measured |
 | **Trends**, the card *Weight and blood pressure* | a weight chart (one line, a diamond per weight after dialysis, a dashed line for the profile's dry weight on hemodialysis) and a blood pressure chart (two lines, the goal as dashed lines), plain SVG built with the DOM, each with a **table under it** and a legend; the 7-day averages (each kind of weight on its own) |
 | **Settings → Weight and blood pressure** | the unit, the alarm ("Call my team if my weight goes up by more than [ ] [kg/lb] [between sessions \| in [n] days]", between sessions only on hemodialysis) and the goal ("My blood pressure goal from my team: under [ ] / [ ]"), each saying it is the care team's number and that the app suggests none, and a link to the handbook page |
-| **Settings → Your data** | the import counts, the skipped rows and the "Data imported" activity line name weights and readings; **Import from Apple Health** is a button only when `KH.bodyImport` exists (Part C) |
+| **Settings → Account → Your data** | the import counts, the skipped rows and the "Data imported" activity line name weights and readings; **Import from Apple Health** is a button only when `KH.bodyImport` exists (Part C) |
 | **Profile** | the two weight boxes in the person's unit; under Weight: "Latest in your log: 70.2 kg on Oct 20 — Use this" (not on dialysis, where Profile holds the dry weight); under Weight 6 months ago: "In your log: 74.0 kg on Apr 21 — Use this". Using one fills the box; Save profile still saves |
 | **Visit prep** | the latest weight and the six-month change; on hemodialysis the gains between the last sessions (up to 6, with the alarm if set); the 7-day and 30-day blood pressure averages, how many readings were at or above the goal and any flagged reading with its date and the handbook's block |
 | The **handbook** | *Using the app → Weight and blood pressure* (what to record, how to measure, which device, that the alarm and goal are the team's numbers, what the app shows and does not, a pointer to Get help now); First setup and the hemodialysis page link to it |
@@ -144,7 +144,7 @@ pressure from the Health app*); this is how it works. The contract is ARCHITECTU
 app"; the specification is note 10 §4.8.
 
 * **Opening it.** `KH.bodyImport.open()` (`js/views/body_import.js`) opens the sheet `#sheet-body-import`. The buttons that call it are in Trends
-  (Weight and blood pressure → Import from Apple Health) and Settings → Your data (Part B); the sheet itself has no button of its own.
+  (Weight and blood pressure → Import from Apple Health) and Settings → Account → Your data (Part B); the sheet itself has no button of its own.
 * **Reading.** The person picks `export.zip` itself (or `apple_health_export/export.xml`, if it was already unzipped in the Files app). A `.zip` is opened
   on the device by `KH.zip` (`js/engine/zip.js`, [note 11](dev/research/11-reading-a-zip-in-the-browser.md)): only its `export.xml` is read, as a
   stream checked against its size and CRC-32 as it comes out, into the same scan; a `.zip` with no `export.xml`, a damaged one and a browser
