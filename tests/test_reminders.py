@@ -242,6 +242,14 @@ def test_another_persons_ids_are_404(on: TestClient) -> None:
     assert sam.post("/api/reminders/test").status_code == 409  # sam has no device; the admin's is never used
 
 
+def test_ids_too_big_for_the_database_are_a_validation_error_not_a_crash(on: TestClient) -> None:
+    huge = 2**63  # one past SQLite's largest INTEGER: the sqlite3 binding raised OverflowError (a 500) before 0.26.2
+    for r in (on.patch(f"/api/reminders/{huge}", json={"enabled": False}), on.delete(f"/api/reminders/{huge}"),
+              on.delete(f"/api/reminders/subscriptions/{huge}")):
+        assert r.status_code == 400 and "_id" in r.json()["detail"], r.text
+    assert on.delete(f"/api/reminders/{2**63 - 1}").status_code == 404  # the largest real id is simply not found
+
+
 def test_the_same_browser_moves_to_the_account_that_turned_it_on_last(on: TestClient) -> None:
     sam = add_user(on)
     b = Browser()

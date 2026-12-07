@@ -50,8 +50,8 @@ def test_the_vectors_cover_every_kind_and_the_rules():
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
-def test_the_browser_twin_agrees():
-    done = subprocess.run(["node", str(ROOT / "tests" / "js" / "run_vectors.mjs")], capture_output=True, text=True, timeout=600, check=False)
+def test_the_browser_twin_agrees(vector_run):
+    done = vector_run
     assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
     assert "row version vectors:" in done.stdout
 

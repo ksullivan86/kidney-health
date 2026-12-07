@@ -248,8 +248,15 @@
     return branded.length === 1 ? branded[0].id : null;
   }
 
+  // The host of the paired server as last checked, or null when none is paired (or not checked yet). Settings → This device shows
+  // it before anything was sent.
+  function pairedHost() {
+    if (!known || known.state === 'not_paired' || known.state === 'no_app') return null;
+    return known.server || null;
+  }
+
   M.serverApi = {
-    check, offers, call, failWith, forget, readAbout, base64, localize, foodHere,
+    check, offers, call, failWith, forget, readAbout, base64, localize, foodHere, pairedHost,
     status: () => known,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

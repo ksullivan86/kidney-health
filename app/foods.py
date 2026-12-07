@@ -541,16 +541,35 @@ _TOKEN_RE = re.compile(r"[^a-z0-9]+")
 
 
 def search_rank(name: str, brand: str | None, query: str, words: list[str]) -> int:
-    """0 = name starts with the whole query, 1 = a word in the name starts with the
-    first query word, 2 = brand starts with the query, 3 = plain substring match."""
+    """0 = the food itself: the name, or its part before the first comma, is the query ("Egg, hard-boiled" for "egg" or
+    "eggs"), 1 = name starts with the whole query ("Egg noodles"), 2 = a word in the name starts with the first query word,
+    3 = brand starts with the query, 4 = plain substring match. Food names put the food first and its details after commas,
+    so "egg" finds eggs before egg noodles (owner, 2026-12-07: "2 eggs" listed egg noodles, egg roll and egg substitute
+    first). The same rule is KH.mock.searchRank (js/mock/foods.js), pinned by tests/data/search_rank_vectors.json."""
     n = name.lower()
-    if n.startswith(query):
+    head = " ".join(n.split(",", 1)[0].split())
+    queries = search_forms(query) if query else []
+    if head in queries:
         return 0
-    if words and any(tok.startswith(words[0]) for tok in _TOKEN_RE.split(n) if tok):
+    if any(n.startswith(q) for q in queries) or not query:
         return 1
-    if brand and brand.lower().startswith(query):
+    firsts = search_forms(words[0]) if words else []
+    if firsts and any(tok.startswith(f) for tok in _TOKEN_RE.split(n) if tok for f in firsts):
         return 2
-    return 3
+    if brand and brand.lower().startswith(query):
+        return 3
+    return 4
+
+
+def search_forms(word: str) -> list[str]:
+    """The spellings a search word matches: itself and, for a plural, the singular ("eggs" finds "Egg, scrambled", "tomatoes"
+    finds "Tomato, raw"). Short words and words ending in "ss" ("glass") stay as they are. Twin: KH.mock.searchForms."""
+    forms = [word]
+    if len(word) > 4 and word.endswith("es"):
+        forms.append(word[:-2])
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        forms.append(word[:-1])
+    return list(dict.fromkeys(forms))
 
 
 def search_foods(
@@ -574,8 +593,11 @@ def search_foods(
         where.append("f.source = ?")
         params.append(source)
     for w in words:
-        where.append("(LOWER(f.name) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(f.brand, '')) LIKE ? ESCAPE '\\')")
-        params += [_like(w), _like(w)]
+        forms = search_forms(w)
+        where.append("(" + " OR ".join("LOWER(f.name) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(f.brand, '')) LIKE ? ESCAPE '\\'"
+                                       for _ in forms) + ")")
+        for form in forms:
+            params += [_like(form), _like(form)]
     sql = f"""
         SELECT f.*, l.last_logged
         FROM foods f

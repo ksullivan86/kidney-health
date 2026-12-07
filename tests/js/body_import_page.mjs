@@ -549,6 +549,39 @@ const crowdedXml = () => {
   };
 }
 
+// 11b. unsent on its own: what the server would skip as the same reading is not sent
+{
+  const W = BI.KINDS.weights;
+  const R = BI.KINDS.readings;
+  const w = (date, time, kg) => ({ date, time, kg });
+  const rows = [w('2026-10-01', '07:00', 80.004), w('2026-10-01', '07:00', 80.006), w('2026-10-01', null, 80), w('2026-10-02', '07:00', 80)];
+  const stored = [{ date: '2026-10-01', time: '07:00', kg: 80, source: 'apple_health' }, { date: '2026-10-02', time: '07:00', kg: 80, source: 'manual' },
+    { date: '2026-10-01', time: null, kg: 80, source: 'import' }];
+  const r = BI.unsent(W, rows, stored);
+  const bp = BI.unsent(R, [{ date: '2026-10-01', time: '08:00', systolic: 130, diastolic: 80 }, { date: '2026-10-01', time: '08:00', systolic: 131, diastolic: 80 }],
+    [{ date: '2026-10-01', time: '08:00', systolic: 130, diastolic: 80, source: 'shortcut' }]);
+  out.unsent = {
+    weights: { send: r.send.map((x) => `${x.date} ${x.time} ${x.kg}`), already: r.already },
+    readings: { send: bp.send.map((x) => x.systolic), already: bp.already },
+    notRead: BI.unsent(W, rows, null).send.length,
+    hourText: BI.hourText(61),
+    perHour: BI.BATCHES_PER_HOUR,
+  };
+}
+{
+  // 60,001 weights need 61 requests: the review says up front that the app adds 60,000 now and the rest an hour later
+  let x = '';
+  for (let i = 0; i < 60001; i += 1) x += weightRec(addDays('2026-10-01', -Math.floor(i / 10)), `0${i % 10}:15`, (60 + (i % 100) / 10).toFixed(1), 'kg', 'Scale');
+  fresh(backend());
+  openFresh();
+  await pick(fileOf('export.xml', exportXml(x)));
+  const recent = { hidden: page.byId['body-import-hour'].hidden };
+  const all = radios().find((r) => r.attrs.value === 'all');
+  all.checked = true; await all.fire('change');
+  out.hour = { recent, all: { hidden: page.byId['body-import-hour'].hidden, text: text(page.byId['body-import-hour']) }, go: snapshot().go.text };
+  dlg.close();
+}
+
 // 12. An export.zip: the same review and the same rows as the export.xml inside it, picked by itself
 {
   fresh(backend());

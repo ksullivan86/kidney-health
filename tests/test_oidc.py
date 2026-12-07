@@ -844,3 +844,43 @@ def test_review_non_finite_times_are_refused(admin, anon, provider, change):
     link_admin(admin, provider)
     r = sign_in_with_provider(anon, provider, claims={"sub": "admin-sub", **change})
     assert r.headers["location"] == "/#/oidc/failed"
+
+
+# Security review 2026-12-07 (0.26.2)
+# --------------------------------------------------------------------------- #
+
+
+def test_a_reset_link_removes_provider_links(admin, anon, provider):
+    """Someone who got in may have linked their own provider account; a reset link must end that, as it ends their passkeys."""
+    sam = add_user(admin, username="sam", base_url=HTTPS_URL)
+    r = sam.post("/api/me/oidc/link")
+    assert come_back(sam, provider, r.json()["url"], claims={"sub": "intruder-sub"}).headers["location"] == "/#/oidc/linked"
+    sam_id = sam.get("/api/me").json()["id"]
+    url = admin.post(f"/api/admin/users/{sam_id}/reset-link").json()["url"]
+    person = TestClient(admin.app, base_url=HTTPS_URL)
+    r = person.post("/api/auth/reset", json={"token": url.split("/#/reset/")[1], "password": "a new pass phrase for sam 2026"})
+    assert r.status_code == 200, r.text
+    assert sign_in_with_provider(anon, provider, claims={"sub": "intruder-sub"}).headers["location"] != "/"
+    assert anon.get("/api/me").status_code == 401
+    with database(admin) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM oidc_links WHERE user_id = ?", (sam_id,)).fetchone()[0] == 0
+        rows = conn.execute("SELECT details_json FROM audit_log WHERE action = 'oidc.unlinked' AND target_id = ?", (sam_id,)).fetchall()
+    assert len(rows) == 1 and '"via":"admin_reset_link"' in rows[0][0] and '"count":1' in rows[0][0]
+
+
+def test_an_admin_cannot_remove_their_own_last_way_in(admin, provider):
+    link_admin(admin, provider)
+    me = admin.get("/api/me").json()["id"]
+    with database(admin) as conn:
+        conn.execute("UPDATE users SET password_hash = NULL WHERE id = ?", (me,))
+        conn.commit()
+    r = admin.delete(f"/api/admin/users/{me}/oidc")
+    assert r.status_code == 409 and "no way to sign in" in r.json()["detail"]
+    assert admin.delete(f"/api/admin/users/{me}/passkeys").json() == {"removed": 0}  # nothing to remove, nothing refused
+    assert len(admin.get("/api/me/oidc").json()["links"]) == 1
+
+
+def test_an_admin_with_a_password_can_clear_their_own_links(admin, provider):
+    link_admin(admin, provider)
+    me = admin.get("/api/me").json()["id"]
+    assert admin.delete(f"/api/admin/users/{me}/oidc").json() == {"removed": 1}

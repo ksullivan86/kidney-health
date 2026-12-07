@@ -307,7 +307,7 @@
     state.profileAutoSuggest = true; // Profile runs "Suggest targets" once the saved profile is on screen
     router.show('profile');
   });
-  $('#labs-back').addEventListener('click', () => router.show('profile'));
+  $('#labs-back').addEventListener('click', () => router.show('profile', { focusTab: true })); // the focus goes to the Profile tab
 
   // ---------------------------------------------------------------------------
   // Import from a spreadsheet (v0.3.1). The file is read here; nothing is sent until "Save", and then only the
@@ -317,7 +317,8 @@
   const importFile = $('#lab-import-file');
   const importBox = $('#lab-import-preview');
   const imp = { text: null, units: {}, dateOrder: null, unticked: new Set() }; // unticked: ids the person cleared
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const fmtNum = (n) => Number(n).toLocaleString('en-US');
+  const plural = (n, one, many) => `${fmtNum(n)} ${n === 1 ? one : many}`;
 
   function importError(message) {
     clear(importBox).append(h('p', { class: 'form-error', role: 'alert' }, message));
@@ -337,17 +338,49 @@
 
   // Saves the results the person ticked through POST /api/labs/import (which checks each one again) and shows what happened
   // in `box`: the counts, why any were refused, the potassium banner, and what the results changed. Shared by the CSV import
-  // above and "Read a lab report photo" (js/views/lab_photo.js), so both end the same way. `kept` rows carry analyte, value,
-  // unit, taken_on, label and text; `source` ends the headline ("saved from your file"); `onSaved` runs once the server has
-  // saved them. Returns the server's answer; errors are the caller's to show.
+  // above, the Apple Health and patient-portal imports and "Read a lab report photo", so all end the same way. `kept` rows carry
+  // analyte, value, unit, taken_on, label and text; `source` ends the headline ("saved from your file"); `onSaved` runs once the
+  // server has saved them all. The route takes 1 to 1,000 results, so more go in several requests, one after the other, with a
+  // progress line ("Saving 1,000 of 2,431 results…"). When a later request fails, what was saved stays saved: the box keeps the
+  // review, says how many were saved and that Save again adds the rest (the server skips a result the person already has), and
+  // the error is thrown with `handled` set. Returns the server's answers added up; other errors are the caller's to show.
   async function saveImported(kept, box, source, onSaved = null) {
     const before = await suggestionNow();
-    const res = await api.importLabs(LI.requestBody(kept));
+    const groups = LI.batches(kept);
+    const res = { saved: 0, duplicates: 0, refused: [], alerts: [] };
+    let sent = 0;
+    const progress = groups.length > 1 ? h('p', { class: 'lab-import-progress muted small', role: 'status' }) : null;
+    if (progress) { for (const old of box.querySelectorAll('.lab-import-progress')) old.remove(); box.prepend(progress); }
+    try {
+      for (const group of groups) {
+        if (progress) progress.textContent = `Saving ${fmtNum(sent + group.length)} of ${fmtNum(kept.length)} results…`;
+        const part = await api.importLabs(LI.requestBody(group));
+        res.saved += part.saved;
+        res.duplicates += part.duplicates;
+        for (const x of part.refused) res.refused.push({ index: x.index + sent, reason: x.reason });
+        res.alerts = part.alerts || [];
+        sent += group.length;
+      }
+    } catch (err) {
+      if (progress) progress.remove();
+      if (!sent || err.handled) throw err; // nothing saved yet (the caller shows why), or signed out
+      invalidate();
+      const detail = String(err.detail || err.message || 'Something went wrong').replace(/[.\s]+$/, '');
+      const rest = kept.length - sent;
+      const said = `Saved ${plural(res.saved, 'result', 'results')} before it stopped: ${detail}. ${plural(rest, 'result was', 'results were')} not sent. `
+        + 'Press Save again to add them: results already saved are skipped.';
+      for (const old of box.querySelectorAll('.lab-import-stopped')) old.remove();
+      box.prepend(h('p', { class: 'form-error lab-import-stopped', role: 'alert' }, said));
+      $('#labs-live').textContent = said;
+      await refresh();
+      err.handled = true;
+      throw err;
+    }
     invalidate();
     if (onSaved) onSaved();
     const done = [`Saved ${plural(res.saved, 'result', 'results')}`];
-    if (res.duplicates) done.push(`${res.duplicates} already saved`);
-    if (res.refused.length) done.push(`${res.refused.length} refused`);
+    if (res.duplicates) done.push(`${fmtNum(res.duplicates)} already saved`);
+    if (res.refused.length) done.push(`${fmtNum(res.refused.length)} refused`);
     const out = clear(box);
     out.append(h('p', { class: 'lab-import-summary', role: 'status' }, `${done.join(', ')}.`));
     if (res.refused.length) {
@@ -436,12 +469,10 @@
 
     const save = h('button', { class: 'btn primary', type: 'button', id: 'lab-import-save' }, 'Save');
     const cancel = h('button', { class: 'btn secondary', type: 'button', id: 'lab-import-cancel' }, 'Cancel');
-    const tooMany = h('p', { class: 'hint warn', hidden: true }, `Up to ${LI.MAX_RESULTS.toLocaleString('en-US')} results at a time: untick some, or split the file.`);
     function updateSave() {
       const n = ticks.filter(([cb]) => cb.checked).length;
-      save.textContent = n === 1 ? 'Save 1 result' : `Save ${n} results`;
-      save.disabled = n === 0 || n > LI.MAX_RESULTS;
-      tooMany.hidden = n <= LI.MAX_RESULTS;
+      save.textContent = n === 1 ? 'Save 1 result' : `Save ${fmtNum(n)} results`;
+      save.disabled = n === 0;
     }
     updateSave();
     cancel.addEventListener('click', () => { imp.text = null; imp.unticked = new Set(); importFile.value = ''; clear(importBox); importFile.focus(); });
@@ -457,7 +488,7 @@
         if (err.status === 400) importError(err.detail || err.message); else toastError(err);
       }
     });
-    box.append(tooMany, h('div', { class: 'form-actions' }, save, cancel));
+    box.append(h('div', { class: 'form-actions' }, save, cancel));
   }
 
   // ---------------------------------------------------------------------------

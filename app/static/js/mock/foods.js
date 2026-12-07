@@ -41,13 +41,26 @@
       serving_desc: String(item.serving_desc || `${pyG(sg)} g`), serving_g: sg, nutrients, flags: flags.map(String),
       kidney_notes: item.kidney_notes || null };
   }
-  // foods.search_rank
+  // foods.search_rank: 0 the food itself (its name, or the part before the first comma, is the query: "Egg, hard-boiled" for
+  // "egg" or "eggs"), 1 name starts with the query, 2 a word starts with the first query word, 3 brand, 4 substring.
+  // Pinned by tests/data/search_rank_vectors.json.
+  // foods.search_forms: a search word and, for a plural, its singular ("eggs" finds "Egg, scrambled").
+  function searchForms(word) {
+    const forms = [word];
+    if (word.length > 4 && word.endsWith('es')) forms.push(word.slice(0, -2));
+    if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) forms.push(word.slice(0, -1));
+    return [...new Set(forms)];
+  }
   function searchRank(name, brand, query, words) {
     const n = name.toLowerCase();
-    if (n.startsWith(query)) return 0;
-    if (words.length && n.split(/[^a-z0-9]+/).some((tok) => tok && tok.startsWith(words[0]))) return 1;
-    if (brand && brand.toLowerCase().startsWith(query)) return 2;
-    return 3;
+    const head = n.split(',')[0].split(/\s+/).filter(Boolean).join(' ');
+    const queries = query ? searchForms(query) : [];
+    if (queries.includes(head)) return 0;
+    if (!query || queries.some((q) => n.startsWith(q))) return 1;
+    const firsts = words.length ? searchForms(words[0]) : [];
+    if (firsts.length && n.split(/[^a-z0-9]+/).some((tok) => tok && firsts.some((f) => tok.startsWith(f)))) return 2;
+    if (brand && brand.toLowerCase().startsWith(query)) return 3;
+    return 4;
   }
   // The 24 hand-typed foods used by ?mock=1 when no database is embedded in the page.
   function fallbackFoods() {
@@ -187,7 +200,7 @@
       const last = new Map(); // food_id -> MAX(created_at) of its log entries
       for (const e of this._entries) { const l = last.get(e.food_id); if (l == null || e.created_at > l) last.set(e.food_id, e.created_at); }
       const rows = this._foods.filter((f) => !f.hidden && this._foodVisible(f) && (!category || f.category === category) && (!source || f.source === source)
-        && words.every((w) => asciiLower(f.name).includes(w) || asciiLower(f.brand || '').includes(w)));
+        && words.every((w) => searchForms(w).some((x) => asciiLower(f.name).includes(x) || asciiLower(f.brand || '').includes(x))));
       rows.sort((a, b) => {
         const la = last.get(a.id), lb = last.get(b.id);
         if ((la == null) !== (lb == null)) return la == null ? 1 : -1;
@@ -379,5 +392,5 @@
     return fail(404, 'Not Found');
   });
 
-  Object.assign(M, { parseBuiltinItem, searchRank, fallbackFoods, checkGtin });
+  Object.assign(M, { parseBuiltinItem, searchRank, searchForms, fallbackFoods, checkGtin });
 })();

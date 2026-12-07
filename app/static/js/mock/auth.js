@@ -144,13 +144,15 @@
     },
     _audit(actor, action, type, target, details = {}) {
       const a = this._authState();
-      a.events.push({ id: a.nextEventId++, at: this._stamp(), actor_user_id: actor, ip_prefix: '192.168.1.0/24', action, target_type: type,
+      // The iPhone app has no network address to show (design note 38): the demo's made-up one stays on the web only.
+      const ip = KH.flags && KH.flags.DEVICE ? null : '192.168.1.0/24';
+      a.events.push({ id: a.nextEventId++, at: this._stamp(), actor_user_id: actor, ip_prefix: ip, action, target_type: type,
         target_id: target == null ? null : String(target), details });
     },
     _userById(id) { return this._authState().users.find((u) => u.id === Number(id)) || null; },
     _me(u) {
       return { id: u.id, username: u.username, display_name: u.display_name || '', role: u.role, auth_source: u.auth_source,
-        must_change_password: !!u.must_change_password, created_at: u.created_at };
+        must_change_password: !!u.must_change_password, created_at: u.created_at, test_account: false }; // the demo has no test accounts
     },
     _adminUser(u) {
       const link = u.reset_link && u.reset_link.expires_at > this._stamp() ? u.reset_link : null;
@@ -416,7 +418,8 @@
     this._currentUser();
     const family = qp('family') == null ? 'assistant' : qp('family');
     if (!TOKEN_FAMILIES.includes(family)) fail(400, `family must be one of: ${TOKEN_FAMILIES.join(', ')}.`, { field: 'family' });
-    return { family, enabled: false, max_active: 5, expiry_days: [30, 90, 365, 'never'], default_expiry_days: 90, never_allowed: true, tokens: [] };
+    return { family, enabled: false, max_active: 5, expiry_days: [30, 90, 365, 'never'], default_expiry_days: 90, never_allowed: true, tokens: [],
+      ...(family === 'device' ? { app_sync_enabled: false } : {}) };
   });
   route('POST', '/api/me/tokens', function () { this._currentUser(); this._requireRecent(); fail(409, NO_TOKENS); });
   route('DELETE', /^\/api\/me\/tokens\/(\d+)$/, function () { this._currentUser(); fail(404, 'token not found'); });

@@ -285,9 +285,9 @@ def walk_person(p: Pass, server: Server, base: str, admin_pass: Pass, person: An
     settings_fresh(page)
     page.wait_for_selector("#set-push-name", timeout=15000)
     block = text_of(page, "#set-push")
-    check(f"[{tag}] switched on, the block offers a name and an expiry (90 days to start with) and no off text",
+    check(f"[{tag}] switched on, the block offers a name and an expiry (90 days to start with; 30 days, 1 year or never) and no off text",
           "Your admin has not turned this on" not in block and "No tokens yet." in block
-          and page.input_value("#set-push-expiry") == "90" and page.locator("#set-push-expiry option").count() == 3, block)
+          and page.input_value("#set-push-expiry") == "90" and page.locator("#set-push-expiry option").count() == 4, block)
     heights = page.evaluate("() => [...document.querySelectorAll('#set-push button')].map((b) => Math.round(b.getBoundingClientRect().height))")
     check(f"[{tag}] its buttons are at least 44 px tall and nothing scrolls sideways", min(heights) >= 44 and not overflow(page), str(heights))
 

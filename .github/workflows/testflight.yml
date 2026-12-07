@@ -18,7 +18,8 @@
 # To archive, Xcode also makes an "Apple Development" certificate whose private key stays on the runner. The runner is thrown
 # away after the run, so the last step removes that certificate again (scripts/asc_ci_certs.py this-run). Before that step
 # existed, the leftovers filled the account and build 10 failed with "maximum number of certificates". Tick "Remove the
-# development certificates that earlier runs left behind" once to clear them (scripts/asc_ci_certs.py old-runs).
+# development certificates that earlier runs left behind" once to clear them (scripts/asc_ci_certs.py old-runs --delete;
+# without --delete it only lists them).
 name: TestFlight
 
 on:
@@ -107,7 +108,7 @@ jobs:
           trap cleanup EXIT
           umask 077
           printf '%s\n' "$ASC_KEY_P8" > "$key"
-          if [ "$REMOVE_OLD" = "true" ]; then python -I -S scripts/asc_ci_certs.py old-runs; fi
+          if [ "$REMOVE_OLD" = "true" ]; then python -I -S scripts/asc_ci_certs.py old-runs --delete; fi
           auth=(-allowProvisioningUpdates
                 -authenticationKeyPath "$key"
                 -authenticationKeyID "$ASC_KEY_ID"

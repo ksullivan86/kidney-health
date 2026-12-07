@@ -23,6 +23,10 @@
      time and numbers) take no room, so importing the same file again does not call them "left out". If the server still refuses (another
      device added rows meanwhile, the hourly limit of 60 requests, a version difference), the import STOPS: the sheet shows the server's own
      words and how many were already added, and nothing is dropped silently; pressing Import again carries on, skipping what is already here.
+   * Rows the server would skip as "the same reading" (a stored row that is not typed in by hand, with the same day, time and numbers:
+     app/body.py known_weight_marks / known_reading_marks) are not sent at all but counted as already here (unsent below). So carrying on
+     after a stop sends only the rest, and every request of the hour adds rows. The server takes 60 requests an hour; when the rows need
+     more than 60 requests of 1,000 the review says so before Import: the app adds what fits and the person presses Import again later.
    * When rows were added Today and Trends are loaded again, the way the other imports do (the caches in KH.state are cleared and a
      showing Today or Trends is shown again).
 
@@ -38,6 +42,7 @@
 
   const SOURCE = 'apple_health'; // what a batch row may say besides "import" (app/models.py BodyImportSource)
   const WINDOW_DAYS = 366; // the list routes take at most 366 days
+  const BATCHES_PER_HOUR = 60; // the server's limit on the batch routes (app/auth/ratelimit.py "body_batch"); the demo has none
   const PERIOD_RECENT = 'recent';
   const PERIOD_ALL = 'all';
   const WATCH_NOTE = 'Cuffless devices such as watches and rings are not recommended for checking blood pressure (2025 AHA/ACC guideline). '
@@ -71,11 +76,13 @@
       key: 'weights', many: 'weights', limit: LIMIT.max_weights_per_day,
       list: (start, end) => api.bodyWeights(start, end), post: (rows) => api.importWeights(rows),
       same: (stored, row) => stored.time === row.time && Math.abs(Number(stored.kg) - row.kg) < 0.005,
+      mark: (r) => `${r.date}|${r.time}|${KH.bodyRules.roundKg(r.kg).toFixed(2)}`, // the server's (date, HH:MM, kg as stored)
     },
     readings: {
       key: 'readings', many: 'readings', limit: LIMIT.max_readings_per_day,
       list: (start, end) => api.bloodPressures(start, end), post: (rows) => api.importBloodPressures(rows),
       same: (stored, row) => stored.time === row.time && stored.systolic === row.systolic && stored.diastolic === row.diastolic,
+      mark: (r) => `${r.date}|${r.time}|${Number(r.systolic)}|${Number(r.diastolic)}`, // the server's (date, HH:MM, systolic, diastolic)
     },
   };
 
@@ -91,7 +98,7 @@
   // One import at a time. `seq` numbers the reads: a result that comes back for an older number is dropped.
   const imp = {
     phase: 'pick', seq: 0, ctrl: null, res: null, period: PERIOD_RECENT, since: null, ticked: new Set(), stop: false, batch: null,
-    ui: { hints: {}, watch: [], days: null, controls: [] },
+    ui: { hints: {}, watch: [], days: null, hour: null, controls: [] },
   };
 
   // ---------------------------------------------------------------------------
@@ -187,6 +194,16 @@
     return { keep: dropped.size ? rows.filter((r) => !dropped.has(r)) : rows, leftOut, days };
   }
 
+  /* The rows of `rows` the server would skip as the same reading as one the person has: a stored row that is not "manual", has a time,
+     and has the same day, time and numbers (app/body.py known_weight_marks, known_reading_marks; a row without a time is always sent).
+     Returns {send, already}: the rows to send, in order, and how many were held back. `stored` null (not read): everything is sent. */
+  function unsent(kind, rows, stored) {
+    if (!stored || !stored.length) return { send: rows, already: 0 };
+    const marks = new Set(stored.filter((e) => e.source !== 'manual' && e.time != null).map(kind.mark));
+    const send = rows.filter((r) => r.time == null || !marks.has(kind.mark(r)));
+    return { send, already: rows.length - send.length };
+  }
+
   // The rows the person already has for the days of `rows`, or null when they could not be read (then only the limit is used). The list
   // routes take at most 366 days, so a long file is asked for in windows, and a window with no row of the file in it is not asked for.
   async function storedRows(kind, rows) {
@@ -232,7 +249,7 @@
     imp.period = PERIOD_RECENT;
     imp.since = null;
     imp.batch = null;
-    imp.ui = { hints: {}, watch: [], days: null, controls: [] };
+    imp.ui = { hints: {}, watch: [], days: null, hour: null, controls: [] };
     input.value = '';
     clear(reviewEl);
     problem(null);
@@ -359,6 +376,16 @@
       trimDays(chosen.readings, KINDS.readings.limit, null, KINDS.readings.same), true);
     ui.days.textContent = text;
     ui.days.hidden = !text;
+    const steps = Math.ceil(chosen.weights.length / AH.BATCH_SIZE) + Math.ceil(chosen.readings.length / AH.BATCH_SIZE);
+    ui.hour.hidden = steps <= BATCHES_PER_HOUR;
+    ui.hour.textContent = ui.hour.hidden ? '' : hourText(steps);
+  }
+
+  // More rows than the server takes in an hour: said before Import, in plain words.
+  function hourText(steps) {
+    return `This needs ${fmt(steps)} steps of ${fmt(AH.BATCH_SIZE)} rows, and the server takes ${BATCHES_PER_HOUR} steps an hour. `
+      + `The app adds up to ${fmt(BATCHES_PER_HOUR * AH.BATCH_SIZE)} now and then stops. Press Import again an hour later to add the rest: `
+      + 'what is already here is not sent again.';
   }
 
   function showReview() {
@@ -440,7 +467,8 @@
     }
 
     ui.days = h('p', { class: 'bi-days', id: 'body-import-days', hidden: true });
-    reviewEl.append(ui.days, h('p', { class: 'hint' }, 'Nothing is saved until you press Import. Importing the same file again adds nothing: what is already here is skipped.'));
+    ui.hour = h('p', { class: 'bi-days', id: 'body-import-hour', hidden: true });
+    reviewEl.append(ui.days, ui.hour, h('p', { class: 'hint' }, 'Nothing is saved until you press Import. Importing the same file again adds nothing: what is already here is skipped.'));
     setPhase('review');
     refresh();
     focusHeadline(headline);
@@ -491,8 +519,11 @@
     try {
       status('Checking what you already have…');
       const [haveWeights, haveReadings] = await Promise.all([storedRows(KINDS.weights, chosen.weights), storedRows(KINDS.readings, chosen.readings)]);
-      weightsPlan = trimDays(chosen.weights, KINDS.weights.limit, haveWeights, KINDS.weights.same);
-      readingsPlan = trimDays(chosen.readings, KINDS.readings.limit, haveReadings, KINDS.readings.same);
+      const weightsNew = unsent(KINDS.weights, chosen.weights, haveWeights);
+      const readingsNew = unsent(KINDS.readings, chosen.readings, haveReadings);
+      totals.already += weightsNew.already + readingsNew.already;
+      weightsPlan = trimDays(weightsNew.send, KINDS.weights.limit, haveWeights, KINDS.weights.same);
+      readingsPlan = trimDays(readingsNew.send, KINDS.readings.limit, haveReadings, KINDS.readings.same);
       const finished = (await send(KINDS.weights, weightsPlan.keep, totals)) && (await send(KINDS.readings, readingsPlan.keep, totals));
       const left = leftOutText(weightsPlan, readingsPlan, false);
       if (finished) {
@@ -560,5 +591,5 @@
   cancelBtn.addEventListener('click', onCancel);
   goBtn.addEventListener('click', runImport);
 
-  KH.bodyImport = { open, trimDays };
+  KH.bodyImport = { open, trimDays, unsent, KINDS, hourText, BATCHES_PER_HOUR };
 })();

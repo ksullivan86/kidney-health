@@ -235,7 +235,7 @@
       if (KH.askVoice) KH.askVoice.speak(answer); // reads the checked text aloud when the person asked for that
       thread.push(entry);
       noteServerTrust(answer);
-      els.live.textContent = 'Answer received.';
+      // The new answer is read out once, by the conversation's role=log; no second "Answer received".
     }
     busy = false;
     syncControls();

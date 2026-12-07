@@ -263,13 +263,21 @@ def test_the_demo_lists_no_tokens_and_refuses_to_make_one_with_the_previews_word
         {"method": "GET", "path": "/api/admin/users"},
     ])
     empty = {"enabled": False, "max_active": 5, "expiry_days": [30, 90, 365, "never"], "default_expiry_days": 90, "never_allowed": True, "tokens": []}
-    assert answers[0] == {"ok": True, "body": {"family": "device", **empty}}
+    assert answers[0] == {"ok": True, "body": {"family": "device", **empty, "app_sync_enabled": False}}
     assert answers[1] == {"ok": True, "body": {"family": "assistant", **empty}}
     assert answers[2] == {"ok": False, "status": 400, "detail": "family must be one of: assistant, device."}
     assert answers[3]["ok"] is False and answers[3]["status"] == 409 and answers[3]["detail"].startswith("The preview has no server to send readings to")
     assert answers[4] == {"ok": False, "status": 404, "detail": "token not found"}
     assert answers[5] == {"ok": False, "status": 404, "detail": "token not found"}
     assert all(u["assistant_tokens"] == 0 and u["device_tokens"] == 0 for u in answers[6]["body"]["users"])
+
+
+def test_the_demo_user_has_the_servers_keys():
+    """``app/auth/models.me_dict``: the demo has no test accounts, so ``test_account`` is always false."""
+    me, status = demo([{"method": "GET", "path": "/api/me"}, {"method": "GET", "path": "/api/auth/status"}])
+    keys = {"id", "username", "display_name", "role", "auth_source", "must_change_password", "created_at", "test_account"}
+    assert set(me["body"]) == keys and me["body"]["test_account"] is False
+    assert set(status["body"]["user"]) == keys
 
 
 # --------------------------------------------------------------------------- where a row came from

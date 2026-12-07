@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-29
+last_checked: 2026-12-03
 fact_checked: 2026-10-05
 sources: [DEPLOY, NOTE01, NOTE07, SECDOC, SECURITYMD, PODMAN-QUADLET, ARCH]
 ---
@@ -23,7 +23,7 @@ at start-up, so the work is choosing **what to follow** and **keeping a backup**
 | Tag | Moves when | Use it for |
 |---|---|---|
 | `0.13` | every 0.13.x patch release | **most homes**: security fixes, no breaking changes |
-| `0.26.0` | never | a fixed release |
+| `0.26.3` | never | a fixed release |
 | `latest` | every release, including a new minor version | not on a machine you care about |
 | `edge`, `sha-<short>` | every merge to `main` | testing only |
 
@@ -35,7 +35,7 @@ Tags move only after the image passed a vulnerability scan; pushes to `main` pub
 - **Track `:0.26` with auto-update** (simplest). Quadlet's `AutoUpdate=registry` plus
   `podman-auto-update.timer` pulls new patch releases daily and restarts the service
   ([Podman: Quadlet][PODMAN-QUADLET]).
-- **Pin a digest** (`…:0.26.0@sha256:…`) that you verified with `scripts/verify-image.sh`, and change it on
+- **Pin a digest** (`…:0.26.3@sha256:…`) that you verified with `scripts/verify-image.sh`, and change it on
   purpose ([security policy][SECURITYMD]). This is the default on Kubernetes, with
   `imagePullPolicy: IfNotPresent`.
 
@@ -69,7 +69,19 @@ database. Each step checks before it changes anything, so a restart in the middl
    you verified.
 3. **Nothing new is switched on.** There is no new server setting. The new phone features need the iPhone app from TestFlight,
    build 11 or later.
-4. **Coming from 0.24 or older**, read the 0.25 release notes, then follow the next sections.
+4. **Coming from 0.24 or older**, also follow the next sections.
+
+## From v0.24 to v0.25
+
+1. **Back up first.** The first start runs schema steps 37 and 38. They add tables and an ID on every row, and change no value.
+2. **Change the tag** to `:0.25` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.25`) or to a digest
+   you verified.
+3. **Nothing new is switched on.** Sending from the iPhone app starts only after you set `PUSH_ENABLED=true`. Sync both ways also
+   needs the new `PUSH_APP_SYNC=true`, which is off until you turn it on.
+4. **If your reverse proxy lists the paths it passes on**, also pass `/push/v1/sync`, `/push/v1/about`, `/push/v1/api/`,
+   `/push/v1/changes` and `/push/v1/match` (see `deploy/caddy/Caddyfile.example`). A proxy that passes all of `/push/v1/` needs
+   no change.
+5. **Coming from 0.23 or older**, also follow the next sections.
 
 ## From v0.23 to v0.24
 

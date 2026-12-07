@@ -5,7 +5,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -97,8 +96,7 @@ def test_vectors_are_current():
     )
 
 
-def test_the_node_runner_replays_the_email_vectors():
-    assert shutil.which("node"), "Node.js 22 is needed for the JS parity vectors (CLAUDE.md, Parity)"
-    proc = subprocess.run(["node", str(ROOT / "tests" / "js" / "run_vectors.mjs")], capture_output=True, text=True, timeout=180)
+def test_the_node_runner_replays_the_email_vectors(vector_run):
+    proc = vector_run
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert re.search(r"email vectors: \d+ checks passed", proc.stdout)

@@ -51,7 +51,7 @@ def test_the_files_are_in_the_shell_in_dependency_order_and_in_the_service_worke
     assert scripts.index("js/engine/rules.js") + 1 == scripts.index("js/engine/apple_health.js") < scripts.index("js/engine/body.js") < scripts.index("js/core.js")
     assert scripts.index("js/core.js") < scripts.index("js/mock/body.js") < scripts.index("js/views/body_import.js") < scripts.index("js/main.js")
     assert "'/js/engine/apple_health.js'," in SW and "'/js/views/body_import.js'," in SW
-    assert "KH.bodyImport = { open, trimDays };" in VIEW and "KH.appleHealth = {" in ENGINE
+    assert "KH.bodyImport = { open, trimDays, unsent, KINDS, hourText, BATCHES_PER_HOUR };" in VIEW and "KH.appleHealth = {" in ENGINE
     assert "const KH = window.KH;" in VIEW and "KH.appleHealth" in VIEW and "KH.bodyRules.LIMITS" in VIEW
 
 
@@ -310,10 +310,29 @@ def test_a_refusal_after_the_first_batch_says_1000_were_added_and_names_the_day_
     assert many["problem"] == ["The import stopped: Too many imports of weights and readings. Try again later.",
                                "Added 1,000 weights and 0 readings before it stopped, and they are saved. Press Import to carry on: what is already here is skipped."]
     assert many["posted"] == [{"kind": "weights", "n": 1000}, {"kind": "weights", "n": 1000}] and many["stored"] == 1000
-    assert page["rowNamed"]["problem"][0] == "The import stopped: rows.3.kg: Input should be greater than or equal to 20 (the row dated Jan 25, 2026)"
+    # carrying on sends only the rows not yet here: the 1,000 already stored are held back, so the first request starts at row 1,001
+    assert page["rowNamed"]["problem"][0] == "The import stopped: rows.3.kg: Input should be greater than or equal to 20 (the row dated May 5, 2026)"
     assert page["rowNamed"]["problem"][1] == "Nothing was added. Press Import to try again."
     done = page["manyDone"]
     assert done["result"] == "Added 1,500 weights and 0 readings; 1,000 were already here." and done["stored"] == 2500
+    assert done["posted"] == 5  # 2 + 1 refused + 2: carrying on sends the 1,500 not yet here, never the 1,000 again
+
+
+def test_rows_the_server_would_skip_as_the_same_reading_are_not_sent(page):
+    u = page["unsent"]
+    # app/body.py known_weight_marks: not manual, a time, the same day, time and kg as stored (half up to 0.01 kg)
+    assert u["weights"] == {"send": ["2026-10-01 07:00 80.006", "2026-10-01 null 80", "2026-10-02 07:00 80"], "already": 1}
+    assert u["readings"] == {"send": [131], "already": 1} and u["notRead"] == 4  # stored rows not read: everything is sent
+
+
+def test_more_than_an_hour_of_requests_is_said_before_import(page):
+    from app.auth.ratelimit import LIMITS
+    limit = LIMITS["body_batch"]
+    assert page["unsent"]["perHour"] == limit.max_requests == 60 and limit.window_s == 3600  # the server's own limit
+    hour = page["hour"]
+    assert hour["recent"]["hidden"] is True and hour["go"] == "Import 60,001 weights"
+    assert hour["all"] == {"hidden": False, "text": "This needs 61 steps of 1,000 rows, and the server takes 60 steps an hour. The app adds up to 60,000 now "
+                           "and then stops. Press Import again an hour later to add the rest: what is already here is not sent again."}
 
 
 def test_a_gateway_error_stops_the_same_way_and_a_signed_out_answer_closes_the_sheet(page):

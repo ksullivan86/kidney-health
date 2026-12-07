@@ -132,7 +132,12 @@
     const req = ++peopleRequest;
     let people = [];
     if (authOn() && KH.sharing && state.me) {
-      try { people = ((await KH.sharing.people()).people || []).filter(canHelp); } catch (e) { people = []; } // off: 404
+      // Care team off: GET /api/me/shares answers {enabled: false}, and /api/shared is not asked at all (it answers 404 while off,
+      // which the browser logs as an error on every visit to Plan).
+      try {
+        const mine = await KH.sharing.mine();
+        if (mine && mine.enabled) people = ((await KH.sharing.people()).people || []).filter(canHelp);
+      } catch (e) { people = []; }
     }
     if (req !== peopleRequest) return;
     helping = people;

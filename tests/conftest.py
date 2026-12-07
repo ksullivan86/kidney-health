@@ -15,6 +15,9 @@ then ``POST /api/auth/register``) and returns a client signed in as that person.
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Mapping
@@ -23,6 +26,7 @@ import httpx2
 import pytest
 from starlette.testclient import TestClient as BareTestClient
 
+from app.auth import passwords
 from app.config import Settings
 from app.main import create_app
 
@@ -129,6 +133,139 @@ FIXTURE_FOODS: dict[str, Any] = {
     ],
 }
 FIXTURE_FOOD_COUNT = len(FIXTURE_FOODS["foods"])
+
+
+PRODUCTION_ARGON2 = dict(passwords.ARGON2)
+PRODUCTION_SCRYPT = dict(passwords.SCRYPT)
+# The lowest cost each scheme accepts. Almost every test signs in at least once, and a hash at the
+# production cost takes about 30 ms, so the suite would spend minutes hashing. The hash format, the
+# salt, the gate and the rehash rule stay the same; tests/test_passwords.py checks the production cost.
+TEST_ARGON2 = {"memory_cost": 8, "iterations": 1, "lanes": 1}
+TEST_SCRYPT = {"n": 2**4, "r": 8, "p": 1}
+
+
+@pytest.fixture(autouse=True, scope="session")
+def cheap_password_hashing() -> Iterator[None]:
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(passwords, "ARGON2", TEST_ARGON2)
+        mp.setattr(passwords, "SCRYPT", TEST_SCRYPT)
+        mp.setattr(passwords, "_dummy", {})
+        yield
+
+
+@pytest.fixture(autouse=True, scope="session")
+def migrated_database_template(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+    """Start each app from a copy of one freshly migrated database instead of running every migration again.
+
+    Only the app's start-up (``app.main.init_db``) uses the copy, and only for a database file that does not
+    exist yet. The copy is the same file a fresh ``init_db`` makes. Its two timestamps (user 1 and
+    ``accounts_migrated_at``) are set to now, as the migration would set them, and ``init_db`` still runs on
+    it and finds nothing to apply. Tests of the migrations call ``app.db.init_db`` and ``app.db.migrate``
+    themselves and are not affected."""
+    from app import db as app_db
+    from app import main as app_main
+
+    real_init_db = app_main.init_db
+    template = tmp_path_factory.mktemp("template-db") / "kidney.db"
+    applied = real_init_db(template)
+    assert not Path(f"{template}-wal").exists()  # everything is in the one file
+
+    def init_db(path: Path | str) -> list[int]:
+        if str(path) in ("", ":memory:") or Path(path).exists():
+            return real_init_db(path)
+        shutil.copyfile(template, path)
+        os.chmod(path, app_db.DB_FILE_MODE)
+        conn = app_db.connect(path)
+        try:
+            now = app_db.utcnow()
+            conn.execute("UPDATE users SET created_at = ?, updated_at = ? WHERE id = 1", (now, now))
+            conn.execute("UPDATE meta SET value = ? WHERE key = 'accounts_migrated_at'", (now,))
+            conn.commit()
+        finally:
+            conn.close()
+        assert real_init_db(path) == []
+        return list(applied)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(app_main, "init_db", init_db)
+        yield
+
+
+@pytest.fixture(autouse=True, scope="session")
+def shared_shell_version() -> Iterator[None]:
+    """Hash the repository's ``app/static`` once per session, not once per app.
+
+    Every app reads all the static files at start-up to name its shell version (about 15 ms). No test changes
+    ``app/static``, so its version is the same all session. Any other folder (the tests of the version itself
+    use a temporary one) is hashed each time, as before."""
+    from app import pwa
+
+    real_shell_version = pwa.shell_version
+    repo_static = (Path(__file__).resolve().parent.parent / "app" / "static").resolve()
+    cached: list[str] = []
+
+    def shell_version(static_dir: Path) -> str:
+        if Path(static_dir).resolve() != repo_static:
+            return real_shell_version(static_dir)
+        if not cached:
+            cached.append(real_shell_version(static_dir))
+        return cached[0]
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(pwa, "shell_version", shell_version)
+        yield
+
+
+@pytest.fixture(autouse=True, scope="session")
+def shared_route_signatures() -> Iterator[None]:
+    """Read each route function's typed signature once per session, not once per app.
+
+    FastAPI builds every included route again in each new app, on its first request, and reads each
+    endpoint's and dependency's signature as it does. A function's signature never changes, so the session
+    keeps the first one it reads (weakly: a function made inside one app goes away with it)."""
+    import weakref
+
+    from fastapi.dependencies import utils as fastapi_utils
+
+    real = getattr(fastapi_utils, "get_typed_signature", None)
+    if real is None:  # another FastAPI: nothing to share
+        yield
+        return
+    memo: weakref.WeakKeyDictionary[Any, Any] = weakref.WeakKeyDictionary()
+
+    def get_typed_signature(call: Any) -> Any:
+        try:
+            return memo[call]
+        except (KeyError, TypeError):
+            pass
+        signature = real(call)
+        try:
+            memo[call] = signature
+        except TypeError:  # not weakly referable (a bound method, say): read it each time
+            pass
+        return signature
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(fastapi_utils, "get_typed_signature", get_typed_signature)
+        yield
+
+
+@pytest.fixture(scope="session")
+def vector_run() -> subprocess.CompletedProcess[str]:
+    """One run of ``node tests/js/run_vectors.mjs`` (CLAUDE.md, Parity), shared by every test that checks its output.
+
+    The runner replays all the vector files at once (several seconds), so it runs once per session, not once per test."""
+    assert shutil.which("node"), "Node.js 22 is needed for the JS parity vectors (CLAUDE.md, Parity): install it and run again"
+    runner = Path(__file__).resolve().parent / "js" / "run_vectors.mjs"
+    return subprocess.run(["node", str(runner)], capture_output=True, text=True, timeout=600, check=False)
+
+
+@pytest.fixture
+def production_password_cost(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hash at the production cost (for tests of the parameters themselves)."""
+    monkeypatch.setattr(passwords, "ARGON2", PRODUCTION_ARGON2)
+    monkeypatch.setattr(passwords, "SCRYPT", PRODUCTION_SCRYPT)
+    monkeypatch.setattr(passwords, "_dummy", {})
 
 
 @pytest.fixture

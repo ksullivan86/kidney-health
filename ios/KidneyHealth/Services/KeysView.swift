@@ -36,7 +36,7 @@ struct KeysView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 Button(services.hasUsdaKey ? "Replace the key" : "Save the key") {
-                    keyMessage = services.saveUsdaKey(key) ?? "Saved. The key is kept on this phone only and is not shown again."
+                    keyMessage = services.saveUsdaKey(key) ?? "Saved. The key is kept on this iPhone only and is not shown again."
                     key = ""
                 }
                 .disabled(key.isEmpty)
@@ -51,7 +51,7 @@ struct KeysView: View {
                     .disabled(testing || !services.usdaOn)
                     Button("Remove the key", role: .destructive) {
                         services.removeUsdaKey()
-                        keyMessage = "The key was removed from this phone."
+                        keyMessage = "The key was removed from this iPhone."
                     }
                 }
                 if let keyMessage {
@@ -90,7 +90,7 @@ struct KeysView: View {
                     .autocorrectionDisabled()
                 Button(own.hasKey ? "Save" : "Save the key") {
                     ownMessage = own.save(provider: ownProvider, model: ownModel, key: ownKey)
-                        ?? "Saved. The key is kept on this phone only and is not shown again."
+                        ?? "Saved. The key is kept on this iPhone only and is not shown again."
                     ownKey = ""
                 }
                 .disabled(ownModel.isEmpty || (ownKey.isEmpty && !(own.hasKey && own.provider == ownProvider)))
@@ -106,7 +106,7 @@ struct KeysView: View {
                     Toggle("Also send meal and label photos to this AI", isOn: Binding(get: { own.photosOn }, set: { own.setPhotos($0) }))
                     Button("Remove the key", role: .destructive) {
                         own.remove()
-                        ownMessage = "The key was removed from this phone."
+                        ownMessage = "The key was removed from this iPhone."
                     }
                 }
                 if let ownMessage {
@@ -147,18 +147,18 @@ struct KeysView: View {
                         text: Binding(get: { deviceSecrets[company] ?? "" }, set: { deviceSecrets[company] = $0 }))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            Button(devices.apps.contains(company) ? "Replace the app" : "Save the app") {
+            Button(devices.apps.contains(company) ? "Replace" : "Save") {
                 deviceMessages[company] = devices.saveApp(company, clientID: deviceIDs[company] ?? "", secret: deviceSecrets[company] ?? "")
-                    ?? "Saved. The secret is kept on this phone only and is not shown again."
+                    ?? "Saved. The secret is kept on this iPhone only and is not shown again."
                 deviceIDs[company] = ""
                 deviceSecrets[company] = ""
             }
             .disabled((deviceIDs[company] ?? "").isEmpty || (deviceSecrets[company] ?? "").isEmpty)
             if devices.apps.contains(company) {
-                Button("Remove the app", role: .destructive) {
+                Button("Remove the \(company.name) app", role: .destructive) {
                     Task {
                         await devices.removeApp(company)
-                        deviceMessages[company] = "The app and its sign-in were removed from this phone. Readings already in your log stay."
+                        deviceMessages[company] = "The \(company.name) app and its sign-in were removed from this iPhone. Readings already in your log stay."
                     }
                 }
             }
@@ -168,7 +168,7 @@ struct KeysView: View {
         } header: {
             Text("Your own \(company.name) app")
         } footer: {
-            Text("In the developer portal, set the callback (redirect) address to \(DeviceLinks.relayURL). That page only sends the sign-in back to this app; it keeps nothing. Talks only to \(company.apiHost), and reads only. If your server has \(company.name) set up, it is used instead while this iPhone can reach it.")
+            Text("In the developer portal, enter \(DeviceLinks.relayURL) as the callback address, also called the redirect address. That page only sends the sign-in back to this app and keeps nothing. The app talks only to \(company.apiHost) and only reads. If your server has \(company.name) set up, the app uses your server instead while this iPhone can reach it.")
         }
     }
 }

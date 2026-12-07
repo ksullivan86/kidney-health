@@ -316,7 +316,7 @@ What this server offers this person, so the phone can choose without trying each
 
 ```json
 {"account": "5f1d0c1e9a8b7c6d5e4f3a2b1c0d9e8f",
- "api_version": 1, "app_version": "0.26.0",
+ "api_version": 1, "app_version": "0.26.3",
  "sync": {"gateway": true, "changes": true},
  "gateway": [{"method": "GET", "path": "/api/ai/status"}, …],
  "ai": {"enabled": true, "available": true, "routes": {"meal_ideas": {…}, "labs": {…}, …}},
@@ -335,7 +335,8 @@ What this server offers this person, so the phone can choose without trying each
 * `features` repeats the four answers the phone needs first: `services.usda_search`, `services.barcode`, `ai.available` and
   `sync.changes`.
 * `care_team` is for Settings → Care team on the phone, which only shows it: whether the Care team and its notes are on, who is on
-  the person's Care team (name, role, what they see) and whose Care team the person is on. No ids, user names, links or invites.
+  the person's Care team (name, role, what they see) and whose Care team the person is on. The name is the display name, or the
+  user name when someone has no display name. No ids, emails, links or invites.
 * `200` means the token works both ways. A token that only adds gets `401`, and a server older than this gets `404`.
 * An AI route answers `404` while the AI is off for the person, as on the web. The phone then uses its own AI.
 
@@ -397,8 +398,9 @@ A row the phone sent that matched a row already here is named by that row's ID. 
 Steps 6 and 7 of the note (`app/static/js/mock/server_changes.js`). The page owns the rules; the app only carries the requests,
 and only these three paths besides the gateway's.
 
-* **When.** After the new rows are sent (above): 10 seconds after a save, when the app comes to the front, every 15 minutes while
-  it is open, and on **Sync now**. Never while the app is closed.
+* **When.** After the new rows are sent (above): 10 seconds after a change is saved, when the app comes to the front, every 15
+  minutes while it is open, and on **Sync now**. Never while the app is closed. A check that finds nothing new saves nothing and
+  makes no safety copy.
 * **The account.** The phone keeps `account` from `GET /push/v1/about` with its cursor. A new token for the same account goes on
   from the same cursor. Another account, or another server, stops everything until the person chooses: send this iPhone's data
   there, replace this iPhone's data with the server's, or cancel. Two people's data are never mixed without that question.

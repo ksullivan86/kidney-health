@@ -50,7 +50,9 @@ address.
 * **Forgot your password?** (`POST /api/auth/forgot {username}`) always answers `202` with the same words. Only for an active,
   local, non-test account with a confirmed address does it void the account's older reset links, make a new one for 1 hour and
   email it. The email is sent after the answer, so the answer takes about as long either way. `POST /api/auth/reset` then works
-  unchanged: it signs every other session out, removes every passkey, voids the other links and keeps two-step sign-in.
+  unchanged: it signs every other session out, removes every passkey and every link to a sign-in provider (since 0.26.2, audit
+  `oidc.unlinked` with `via` and `count`; not with `OIDC_ONLY`, where the new password cannot sign in), voids the other links and
+  keeps two-step sign-in. Changing the password in Settings removes neither: the person is signed in and chose it.
 * **Limits.** 10 requests an hour from one address (429 after that). 3 an hour per typed user name, counted whether or not the
   account exists; beyond that the answer is the same 202 and nothing is sent. 5 confirmation or test emails an hour per person.
 * **Admin.** Server administration → About this server says whether email is on and where it goes (never the password), and has

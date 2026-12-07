@@ -237,7 +237,7 @@ class Journey:
               and page.evaluate("() => window.__journeySameDocument === true"), slot[:200])
         if not page.is_checked("#set-ai-slot input[type=checkbox] >> nth=0"):
             page.click("#set-ai-slot label.check >> nth=0")
-        page.wait_for_selector("#set-ai-slot >> text=AI ideas are on for you.")
+        page.wait_for_selector("#set-ai-slot >> text=AI features are on for you.")
         check(area, "Settings → AI features: opted in", admin.json("GET", "/api/me/ai")["settings"]["opt_in"] is True)
         self.shot(page, "01-ai-settings")
         self.problems(area)
@@ -394,6 +394,12 @@ class Journey:
               day["unknown"].get("potassium_mg", 0) >= 1 and day["meal_unknown"]["breakfast"].get("phosphorus_mg", 0) >= 1
               and day["status"]["potassium_mg"]["unknown"] >= 1, json.dumps({k: day[k] for k in ("unknown", "meal_unknown")}))
         self.goto(page, "#today", "#view-today:not([hidden]) #status-bars .stat")
+        # Today can draw this device's copy of the day first; give the fresh answer (with the spread) a moment to replace it.
+        try:
+            wait_js(page, """() => [...document.querySelectorAll('#status-bars .stat')]
+              .some((el) => /^Potassium/.test(el.innerText) && el.innerText.includes('does not list potassium'))""", timeout=10_000)
+        except Exception:  # noqa: BLE001 - the checks below say what the page shows
+            pass
         shown = page.evaluate("""() => {
           const stat = [...document.querySelectorAll('#status-bars .stat')].find((el) => /^Potassium/.test(el.querySelector('.stat-label').textContent));
           const meal = document.querySelector('#meal-h-breakfast').closest('.meal').querySelector('.meal-sum');
@@ -581,7 +587,8 @@ class Journey:
         self.goto(page, "#trends", "#guidance-period:not([hidden])")
         wait_js(page, "document.querySelectorAll('#guidance-period-body li, #guidance-period-body .g-insight').length > 0")
         text = page.inner_text("#guidance-period")
-        check(area, "Trends shows period insights for the last 7 days, with numbers", "potassium" in text.lower() and re.search(r"\d", text), text[:400])
+        # Two cups of milk and chicken a day put phosphorus over its target on every seeded day (potassium stays under).
+        check(area, "Trends shows period insights for the last 7 days, with numbers", "phosphorus" in text.lower() and re.search(r"\d", text), text[:400])
         self.shot(page, "06-trends-insights", full=True)
         self.problems(area)
 
@@ -626,10 +633,17 @@ class Journey:
         self.ctx.clear_cookies()
         self.ctx.set_offline(False)
         self.watch.offline = False
-        for path in ("/api/log/batch", "/api/foods/categories", "/api/foods", "/api/profile", "/api/me", "/api/handbook"):
+        for path in ("/api/log/batch", "/api/foods/categories", "/api/foods", "/api/foods/builtin", "/api/profile", "/api/me",
+                     "/api/handbook"):
             self.watch.expect(path, 401)  # background reads and the sync while nobody is signed in
+        # Let those background requests finish before leaving the page; one still in flight is cut off by the new page load.
+        try:
+            page.wait_for_load_state("networkidle", timeout=10_000)
+        except Exception:  # noqa: BLE001 - a busy page is fine: the cut-off requests below are expected
+            pass
         # The second person opens the invite link on the same browser (a new page load, as from a message).
-        self.watch.expected_failures.add(("/icons/icon.svg", "net::ERR_ABORTED"))  # the tab icon, cut off by leaving the page
+        for path in ("/icons/icon.svg", "/api/log/batch", "/api/foods/builtin"):
+            self.watch.expected_failures.add((path, "net::ERR_ABORTED"))  # the tab icon or a background request, cut off by leaving
         page.goto("about:blank")
         page.goto(f"{self.base}/#/invite/{token}")
         page.wait_for_selector("#form-register:not([hidden])")

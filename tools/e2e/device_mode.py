@@ -8,8 +8,12 @@ Builds the iPhone app's copy (``scripts/build_preview.py --device``), serves it 
 stands in for the iPhone app's message handlers. At 375x812 light and 1280x800 dark, each in a fresh browser profile:
 
 * there is no demo pill, no demo banner and no "Keep my data in this browser" button; the log starts empty with no sample person;
-* the one person is not an admin, and Settings has no sign-out button and no signed-in devices list; This device says the data is
-  kept on this iPhone and offers "Apple Health and server", which asks the app to open its settings;
+* the one person is not an admin, and Settings has no sign-out button and no signed-in devices list; Account has no Delete my
+  account (one line points to Start over), no password, email, two-step, passkeys or sign-in activity; This device says the data is
+  kept on this iPhone, names the paired server before anything was sent, and offers "Apple Health and server", which asks the app
+  to open its settings;
+* after the setup's Start the focus is on the Today tab; the Add food shortcut puts it in the search box, Labs → Back to Profile on
+  the Profile tab;
 * an entry is added, the page reloaded: the entry is still on Today; after the save the app was handed the safety copy, which holds it;
 * This device → Your server: Sync now hands the new entry to the stand-in app once, and the section names the server and says
   that changes are sent too with a token both ways;
@@ -26,7 +30,8 @@ stands in for the iPhone app's message handlers. At 375x812 light and 1280x800 d
   and "Use mine"; "Use mine" sends the edit again on the server's version; Settings says it syncs both ways.
 * without a server both ways, the Ask tab is there and says why Ask cannot run, never the web demo's text; Add says a photo of a
   meal needs the server's AI.
-* Ask on the phone (design note 39; 375x812 light), with a stand-in for the change feed and the server's chat: the Ask tab offers the
+* Ask on the phone (design note 39; 375x812 light), with a stand-in for the change feed and the server's chat: an open Ask screen
+  turns on by itself once the first both-ways sync is done; the Ask tab offers the
   conversation and says it always asks before saving; the question goes to the server with trust "ask"; the server's card names
   the phone's own food; Save as eaten adds the entry on the phone with the card's ID; Add offers Plate photo (AI).
 * the Care team on the phone (owner, 2026-11-26; 375x812 light), with a stand-in for the server's gateway: Today shows the new note,
@@ -134,6 +139,7 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     # The first-start setup (js/views/welcome.js): an empty log of one's own, the profile basics, the optional server, done.
     page.wait_for_selector("#sheet-welcome[open]", timeout=10000)
     check(f"[{tag}] the setup opens at the first start", page.locator("#welcome-title").inner_text() == "Welcome to Kidney Health")
+    check(f"[{tag}] the first start has no Close button (it is finished or skipped)", page.locator("#welcome-close").count() == 0)
     page.click("#welcome-next")
     page.fill("#welcome-name", "Kim")
     page.select_option("#welcome-stage", "4")
@@ -145,6 +151,8 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.click("#welcome-server-next")
     page.click("#welcome-done")
     page.wait_for_timeout(300)
+    focus = page.evaluate("document.activeElement && document.activeElement.id")
+    check(f"[{tag}] after Start the focus is on the Today tab, not the page", focus == "tab-today", str(focus))
     profile = page.evaluate("KH.request('GET', '/api/profile')")
     check(f"[{tag}] the setup saved the profile", profile.get("name") == "Kim" and profile.get("ckd_stage") == "4" and profile.get("diabetes_chosen") is True)
     check(f"[{tag}] the setup is closed", not page.locator("#sheet-welcome[open]").count())
@@ -171,7 +179,22 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.wait_for_selector("#view-settings:not([hidden])", timeout=30000)
     page.wait_for_timeout(800)
     check(f"[{tag}] no sign-out and no device list", page.locator("#set-signout").count() == 0 and page.locator("#set-devices").count() == 0)
+    # Account has only what the phone can use: no Delete my account (it left a sign-in page with no way back), no sign-in parts.
+    gone = ["#set-delete", "#set-password", "#set-email", "#set-two-step", "#set-passkeys", "#set-activity"]
+    left = [sel for sel in gone if page.locator(sel).count()]
+    check(f"[{tag}] Account has no delete and no sign-in parts", not left, ", ".join(left))
+    account = page.locator("#set-account-body").inner_text()
+    check(f"[{tag}] Account points to Start over and names no admin or address",
+          "Start over with an empty log" in account and "admin" not in account.lower() and "192.168" not in account, account[:200])
+    # The stand-in app is paired: This device says so before anything was sent (it used to say "with no server" and "Not paired").
     body = page.locator("#set-device-body").inner_text()
+    for _ in range(50):
+        if "paired with food.example.org" in body and "Not paired" not in body:
+            break
+        page.wait_for_timeout(100)
+        body = page.locator("#set-device-body").inner_text()
+    check(f"[{tag}] This device shows the pairing before the first send",
+          "On this iPhone, paired with food.example.org" in body and "Not paired" not in body, body[:200])
     check(f"[{tag}] This device says the data is on this iPhone", "kept on this iPhone" in body, body[:120])
     page.click("#set-phone-settings")
     check(f"[{tag}] Apple Health and server asks the app", page.evaluate("window.__kh.phone") == ["settings"])
@@ -199,6 +222,19 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.click("#set-server-sync-now")
     page.wait_for_timeout(600)
     check(f"[{tag}] a row is sent once", len([e for b in page.evaluate("window.__kh.sync") for e in b.get("entries", [])]) == 1)
+    # Sync now says one short line once, not the long blocks again on every redraw (WCAG 4.1.3).
+    said = page.locator("#set-server-sync-live").inner_text()
+    live = page.evaluate("[...document.querySelectorAll('#set-device-body [aria-live]')].map((e) => e.id)")
+    check(f"[{tag}] Sync now says one short line; the long blocks are not live regions",
+          0 < len(said) < 120 and "set-server-sync" not in live and "set-server-changes" not in live, f"{said!r} {live}")
+    # Run the setup again from Settings can be closed without finishing it.
+    page.click("#set-run-setup")
+    page.wait_for_selector("#sheet-welcome[open]", timeout=10000)
+    page.click("#welcome-close")
+    page.wait_for_timeout(300)
+    focus = page.evaluate("document.activeElement && document.activeElement.id")
+    check(f"[{tag}] Run the setup again has a Close button that puts the focus back",
+          not page.locator("#sheet-welcome[open]").count() and focus == "set-run-setup", str(focus))
     # The native barcode scanner (owner, 2026-11-21): the Scan sheet offers Apple's scanner, and its code goes to the usual look-up.
     page.goto(f"{base}/index.html#add")
     page.wait_for_selector("#view-add:not([hidden])", timeout=30000)
@@ -215,6 +251,19 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.wait_for_timeout(800)
     check(f"[{tag}] the entry survives a reload", food["name"].split(",")[0].lower() in page.locator("#view-today").inner_text().lower())
     check(f"[{tag}] the setup does not come back once finished", not page.locator("#sheet-welcome[open]").count())
+    # The focus goes to a control, not to the page: the Add food shortcut and Labs → Back to Profile.
+    page.evaluate("KH.quickAction('add')")
+    page.wait_for_timeout(300)
+    focus = page.evaluate("document.activeElement && document.activeElement.id")
+    check(f"[{tag}] the Add food shortcut puts the focus in the search field", focus == "food-search", str(focus))
+    page.evaluate("KH.router.show('labs')")
+    page.wait_for_selector("#view-labs:not([hidden])", timeout=10000)
+    page.click("#labs-back")
+    page.wait_for_timeout(300)
+    focus = page.evaluate("document.activeElement && document.activeElement.id")
+    check(f"[{tag}] Back to Profile puts the focus on the Profile tab", focus == "tab-profile", str(focus))
+    page.goto(f"{base}/index.html#today")
+    page.wait_for_selector("#view-today:not([hidden])", timeout=30000)
     ai_walk(page, base, tag)
     no_server_ask(page, base, tag)
     over = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
@@ -327,11 +376,25 @@ def ask_walk(browser, base: str) -> None:
     page.wait_for_timeout(800)
     page.evaluate("KH.request('PUT', '/api/device/setup', { done: true }).then(() => KH.mock.local.flush())")  # past the first-start setup
     page.evaluate("KH.request('PATCH', '/api/me/ai', { opt_in: true })")
+    # The Ask screen is open while the first both-ways sync runs: it turns on by itself, with no reload or leaving the screen.
+    page.evaluate("KH.router.show('ask')")
+    page.wait_for_selector("#view-ask:not([hidden])", timeout=30000)
+    for _ in range(50):  # the screen asks for the AI status when it is shown
+        if page.locator("#ask-demo").is_visible():
+            break
+        page.wait_for_timeout(100)
+    before = page.evaluate("({ synced: !!(KH.mock.instance._serverChanges || {}).first, notice: !document.querySelector('#ask-demo').hidden })")
     page.evaluate("KH.mock.serverApi.forget(); KH.mock.serverSync.sendNow()")
     for _ in range(50):
         if page.evaluate("KH.mock.serverChanges.active()"):
             break
         page.wait_for_timeout(100)
+    for _ in range(50):
+        if page.locator("#ask-composer").is_visible():
+            break
+        page.wait_for_timeout(100)
+    check(f"[{tag}] an open Ask screen turns on once the first sync is done", not before["synced"] and before["notice"]
+          and page.locator("#ask-composer").is_visible() and page.locator("#ask-demo").is_hidden(), json.dumps(before))
     page.evaluate("KH.mock.local.flush()")
     page.goto(f"{base}/index.html#ask")
     page.reload()
@@ -747,6 +810,18 @@ def sync_walk(browser, base: str) -> None:
     check(f"[{tag}] Settings says it syncs both ways, with nothing left to review", "Both ways" in text and page.locator("#set-server-review").count() == 0,
           text[:240])
     check(f"[{tag}] and the badge is gone", not page.locator("#sync-badge").is_visible())
+    # Left alone on Today, nothing changes on either side: no safety copy, no export.created row, and the feed is not read in a
+    # loop (note 39 §8.5: after a change, at the front, on Sync now, and every 15 minutes).
+    page.goto(f"{base}/index.html#today")
+    page.wait_for_selector("#view-today:not([hidden])", timeout=30000)
+    page.wait_for_timeout(12000)  # the run a last change started (10 seconds after its save) has finished
+    page.evaluate("window.__kh.copies.length = 0; window.__kh.api.length = 0;"
+                  " window.__kh.audit0 = KH.mock.instance._authState().events.filter((e) => e.action === 'export.created').length")
+    page.wait_for_timeout(30000)
+    idle = page.evaluate("({ copies: window.__kh.copies.length, reads: window.__kh.api.filter((r) => r.path.startsWith('/push/v1/changes')).length,"
+                         " audit: KH.mock.instance._authState().events.filter((e) => e.action === 'export.created').length - window.__kh.audit0 })")
+    check(f"[{tag}] idle for 30 seconds: no safety copy, no export.created row, the feed not read again",
+          idle["copies"] == 0 and idle["audit"] == 0 and idle["reads"] == 0, json.dumps(idle))
     over = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
     check(f"[{tag}] no sideways scroll", not over)
     check(f"[{tag}] no request to another host", not others, "; ".join(others[:3]))
@@ -779,7 +854,7 @@ def _until(page, js: str, seconds: float = 10) -> bool:
 
 
 def reminders_walk(browser, base: str) -> None:
-    """Settings → Reminders in the iPhone app: the safety line, "for this iPhone only", the permission asked from the tap, a reminder
+    """Settings → Reminders in the iPhone app: the safety line, "stay on this iPhone", the permission asked from the tap, a reminder
     added and planned with only its kind and time, a test, and with notifications refused the way to iOS Settings."""
     tag = "reminders"
     ctx = browser.new_context(viewport={"width": 375, "height": 812}, color_scheme="light")
@@ -801,7 +876,7 @@ def reminders_walk(browser, base: str) -> None:
     check(f"[{tag}] Settings lists Reminders", page.locator("#settings-nav").get_by_role("button", name="Reminders").count() == 1)
     text = page.locator("#set-reminders-body").inner_text()
     check(f"[{tag}] the safety line is shown", "Do not rely on them for low blood sugar; use your CGM's alerts." in text, text[:300])
-    check(f"[{tag}] it says reminders are for this iPhone only", "Reminders set here are for this iPhone only." in text)
+    check(f"[{tag}] it says reminders stay on this iPhone", "Reminders set here stay on this iPhone." in text)
     check(f"[{tag}] no list of devices and no demo line", "Devices with notifications on" not in text and "demo" not in text.lower())
     check(f"[{tag}] iOS is not asked before the tap", not any(m["action"] == "allow" for m in page.evaluate("window.__kh.rem")))
     page.click("#set-reminders-on")

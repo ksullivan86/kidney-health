@@ -258,6 +258,12 @@ A repository variable (Settings → Secrets and variables → Actions → Variab
 * **v0.16.0: not held.** The release runs schema step 29 at start without an automatic copy (it only adds two tables), adds
   the `tzdata` dependency and moves the shipped files from `:0.15` to `:0.16`. A host that tracks `:0.15` stays on 0.15.x.
   CHANGELOG.md, "Upgrading from 0.15", says to take a backup first.
+* **v0.26.3: not held.** A patch: no schema step and no new settings. Imports of more than 1,000 rows keep every row, and
+  a few small fixes. The iPhone app needs TestFlight build 14 or later. `:0.26` and `:latest` move.
+* **v0.26.2: not held.** A patch: no schema step and no new settings. Food search shows the food itself first, and a
+  plural finds the singular. The iPhone app needs TestFlight build 13 or later. `:0.26` and `:latest` move.
+* **v0.26.1: not held.** A patch: no schema step and no new settings. Fixes from checking the iPhone app screen by screen,
+  which need TestFlight build 12 or later. `:0.26` and `:latest` move.
 * **v0.26.0: not held.** No schema step and no new server setting. The release moves the shipped files from `:0.25` to
   `:0.26`. A host that tracks `:0.25` stays on 0.25.x.
 * **v0.25.0: not held.** Schema steps 37 and 38 (what the iPhone app sent, and the change feed) run at start and only add

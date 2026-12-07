@@ -8,7 +8,7 @@
    3. Your server, optional: what connecting one adds (the log both ways, the server's AI and keys, the care team; owner,
       2026-11-21 and note 39), how to pair, a button that opens the app's own settings, and Not now.
    4. Done.
-   The setup shows at every start until it is finished; Settings → This device → Run the setup again shows it once more.
+   The setup shows at every start until it is finished; Settings → This device → Run the setup again shows it once more, with a Close button.
 
    Shown only in device mode (KH.flags.DEVICE). Nothing leaves the page; DOM built with KH.h and textContent only. */
 (() => {
@@ -27,15 +27,21 @@
   const DIALYSIS = [['none', 'No dialysis'], ['hemodialysis', 'Hemodialysis'], ['peritoneal', 'Peritoneal dialysis']];
   const DIABETES = [['', 'Not sure yet'], ['none', 'No diabetes'], ['type1', 'Type 1'], ['type2', 'Type 2']];
   let ready = false;
+  let closable = false; // reopened from Settings: the sheet has a Close button (the first start has none)
 
   const phone = () => { try { return window.webkit.messageHandlers.phone; } catch (e) { return null; } };
   const field = (label, control) => h('div', { class: 'field' }, h('label', { for: control.id }, label), control);
   const select = (id, options, value) => h('select', { id }, ...options.map(([v, text]) => h('option', { value: v, selected: v === value }, text)));
   const actions = (...buttons) => h('div', { class: 'sheet-foot' }, ...buttons);
-  // One step: the sheet's own head (step and title), body and foot, like every other sheet.
+  const closeButton = () => {
+    const b = h('button', { class: 'icon-btn', type: 'button', id: 'welcome-close', 'aria-label': 'Close' }, KH.ui.closeIcon());
+    b.addEventListener('click', () => dlg.close());
+    return b;
+  };
+  // One step: the sheet's own head (step and title, and Close when reopened from Settings), body and foot, like every other sheet.
   const step = (n, title, children, foot) => [
     h('div', { class: 'sheet-head' }, h('div', {}, h('h2', { id: 'welcome-title', class: 'sheet-title' }, title),
-      h('div', { class: 'sheet-sub' }, `Setting up, step ${n} of 4`))),
+      h('div', { class: 'sheet-sub' }, `Setting up, step ${n} of 4`)), closable ? closeButton() : null),
     h('div', { class: 'sheet-body' }, ...children), foot];
   const choice = (input, title, hint) => h('label', { class: 'choice', for: input.id }, input,
     h('span', { class: 'choice-text' }, h('b', {}, title), h('span', { class: 'hint' }, hint)));
@@ -108,13 +114,15 @@
     actions(button('Start', 'primary', async () => {
         try { await setup({ done: true }); } catch (e) { toastError(e); return; }
         dlg.close();
-        KH.router.show('today');
+        KH.router.show('today', { focusTab: true }); // the focus goes to the Today tab, not to the page
       }, 'welcome-done'))));
   }
 
   const setup = (body) => KH.request('PUT', '/api/device/setup', body);
 
-  function open() {
+  // fromSettings: Settings → This device → Run the setup again, which can be closed without finishing.
+  function open({ fromSettings = false } = {}) {
+    closable = fromSettings;
     if (!ready) { KH.sheets.setup(dlg); ready = true; }
     stepWelcome();
     KH.sheets.open(dlg);

@@ -12,6 +12,95 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * Withings and Whoop on the iPhone: a fetch still on its way cannot add data after Disconnect, including after **Also delete**,
   or after connecting again. Automatic sync also skips a connection removed while it was checking the server.
 
+## 0.26.3 — 2026-12-07
+
+Imports keep every row, and a few small fixes.
+
+### Upgrading from 0.26.2
+
+* No schema step and no new settings. Pull `:0.26` again, or change a pinned tag to `0.26.3`, and restart. A host that
+  tracks `:0.26` with auto-update gets this release on its next pull.
+* The iPhone app gets these changes from TestFlight, build 14 or later.
+
+### Changed
+
+* Importing labs or Apple Health data with more than 1,000 rows now adds all of them, in several steps.
+* Patient-portal lab files: a result dated only on its group of results is now read with that group's date instead of being skipped.
+
+### Fixed
+
+* Settings: the email address field looks like the other fields and is as easy to tap. On a phone, the Care team's
+  "What … may see and do" and "Make a link instead" are easier to tap too.
+
+## 0.26.2 — 2026-12-07
+
+Food search shows the food itself first, two sign-in fixes, and accessibility fixes from a screen-reader and zoom check.
+
+### Upgrading from 0.26.1
+
+* No schema step and no new settings. Pull `:0.26` again, or change a pinned tag to `0.26.2`, and restart. A host that
+  tracks `:0.26` with auto-update gets this release on its next pull.
+* The iPhone app gets these changes from TestFlight, build 13 or later.
+
+### Changed
+
+* Food search shows the food itself first: "egg" lists eggs before egg noodles, egg roll and egg substitute, and "rice"
+  lists rice before rice cakes. A plural finds the singular too, so "eggs" or "tomatoes" now find something. This is the
+  same on a server, in the demo and in the iPhone app.
+
+### Security
+
+* A password reset also removes sign-in links to an identity provider, as it already removed passkeys. Someone who got into
+  an account and linked their own provider identity can no longer keep signing in after the owner resets the password. On a
+  server with provider-only sign-in the links stay, since a password cannot sign in there.
+* An admin can no longer remove their own last way to sign in from the admin screens.
+
+### Accessibility
+
+* The tab bar fits at 200 % zoom and with large text. Where the words do not fit it shows the icons, and a screen reader still
+  reads each tab's name.
+* Field errors for weight, blood pressure, servings and grams are read out with their field, and show under it.
+* Fewer repeated announcements: Sync now says one short line, a new Ask answer is read once, and the date is not read again
+  after each save.
+* Every screen has a main heading, the Labs filter fits at 200 % zoom, and **Run the setup again** has a Close button.
+
+## 0.26.1 — 2026-12-03
+
+Fixes from checking the iPhone app screen by screen.
+
+### Upgrading from 0.26.0
+
+* No schema step and no new settings. Pull `:0.26` again, or change a pinned tag to `0.26.1`, and restart. A host that
+  tracks `:0.26` with auto-update gets this release on its next pull.
+* The iPhone fixes need the iPhone app from TestFlight, build 12 or later.
+
+### Changed
+
+* On the iPhone, your own AI key takes up to 60,000 characters, as the app always did. When something is longer, the app now
+  says so plainly instead of giving a general AI error.
+* Clearer words on the iPhone app's new screens: where to make a token for your Care team, how to allow the microphone, what
+  happens when your server has a device connected, and when to update the app. Reminders say to open the app at least once a
+  week. The handbook has the missing steps for upgrading from 0.24 to 0.25.
+
+### Fixed
+
+* The iPhone app no longer offers **Delete my account**. It deleted everything and left a sign-in page with no way back. To
+  start again, use **Settings → This device → Start over with an empty log**.
+* In the iPhone app, Settings → Account shows only your name and your data. The password, email, two-step sign-in, passkeys
+  and sign-in activity parts are gone, since the phone has no sign-in.
+* In the iPhone app, Settings → This device names the server it is paired with as soon as it is paired, not only after the
+  first sync.
+* The iPhone app no longer talks about "this server" or "your admin" where there is none: About, Food data, Profile, the scan
+  sheet and reading a lab report now say what happens on the iPhone.
+* Settings → Meal guidance no longer shows a stray "null" under Plan several days.
+* Connected devices says "Connected" once.
+* After the iPhone app's setup, the Add food shortcut and Labs → Back to Profile, the focus goes to a tab or the search box,
+  not to the page.
+* What fits, Plan the rest of my day and the barcode lookup no longer read the same sentence twice to a screen reader.
+* In the iPhone app paired both ways, an open Ask screen turns on once the first sync is done. You no longer have to leave it and
+  come back.
+* The iPhone app no longer saves and checks your server every few seconds while nothing changes.
+
 ## 0.26.0 — 2026-11-26
 
 The iPhone app does what the web app does, with or without a server.

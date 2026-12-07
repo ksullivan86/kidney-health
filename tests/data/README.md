@@ -56,6 +56,7 @@ Run the commands from the repository root.
 | `push_vectors.json` | `python3 tests/data/gen_push_vectors.py` |
 | `recipe_page_vectors.json` | `python3 tests/data/gen_recipe_page_vectors.py` |
 | `rules_vectors.json` | `python3 tests/data/gen_rules_vectors.py` |
+| `search_rank_vectors.json` | `python3 tests/data/gen_search_rank_vectors.py` |
 | `settings_vectors.json` | `python3 tests/data/gen_settings_vectors.py` |
 | `symptoms_vectors.json` | `python3 tests/data/gen_symptoms_vectors.py` |
 | `targets_vectors.json` | `python3 tests/data/gen_targets_vectors.py` |
@@ -566,6 +567,8 @@ Top-level keys:
 * `cases`: `{name: string, text: string, options: {today: string, dateOrder?: string, units?: {column: unit}, existing?: [{analyte, taken_on, value}]}, expected: object}`. `expected` is
   `{problem, delimiter, rows, dateColumn, slashDates, dateOrder, dateOrderDetected, columns, ignored, results}`. `text` is the whole file. `columns` says how each column was read and `ignored` lists the headers that are not lab tests.
 * `request_cases`: `{name: string, results: [object], expected: {results: [{analyte, value, unit, taken_on}]}}`, the body of `POST /api/labs/import` for the rows the person kept.
+* `batch_cases`: `{n: int, sizes: [int]}`: how `n` kept rows are split into requests of at most 1,000 (`POST /api/labs/import` takes
+  1 to 1,000), in order.
 
 What a replayer must get right:
 
@@ -806,6 +809,23 @@ What a replayer must get right:
 * Rounding is half up on the decimal text, and everything here is compared exactly. See "Rounding" below.
 * **A food that treats a low gets no carbohydrate warning.** The cases with the `hypo_treatment` flag expect none, at every amount. Its potassium, phosphorus and sodium warnings stay, so a person can still pick the lowest-potassium option. Do not drop or soften these cases.
 * `message` is shown to people and is compared word for word.
+
+## search_rank_vectors.json
+
+How food search orders what it finds. A name whose part before the first comma is what was typed comes first ("Egg, scrambled"
+for "egg"), and a plural also finds its singular ("eggs" finds "Egg, scrambled").
+
+* Server: `app/foods.py` (`search_rank`, `search_forms`, used by `search_foods`).
+* Browser twin: `app/static/js/mock/foods.js` (`searchRank`, `searchForms`), used by the demo, the iPhone app and `js/offline.js`.
+* Made by `tests/data/gen_search_rank_vectors.py`.
+
+Top-level keys:
+
+* `_about`: where the file comes from.
+* `rank_cases`: `{name, brand: string | null, query, words: [string], rank: int}`. 0 is first.
+* `form_cases`: `{word, forms: [string]}`: the spellings a search word matches.
+* `order_cases`: `{query, names: [string]}`: the first 8 built-in foods (`data/foods.json`) for the query, for a person with no log.
+  Foods are sorted by name (lower case) and then by rank, keeping that order within a rank.
 
 ## settings_vectors.json
 

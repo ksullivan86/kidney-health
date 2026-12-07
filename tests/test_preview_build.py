@@ -228,3 +228,11 @@ def test_pages_demo_refuses_an_absolute_path(tmp_path: Path) -> None:
     index.write_text(index.read_text(encoding="utf-8").replace("</main>", '<a href="/api/export">x</a>\n</main>'), encoding="utf-8")
     with pytest.raises(SystemExit, match="absolute paths"):
         _load_builder().build_pages(tmp_path / "out", static_dir=static)
+
+
+def test_pages_demo_has_no_link_to_the_servers_api(pages_demo: Path) -> None:
+    """The first Pages build (2026-12-03) failed its link check on the sign-in page's provider button, a link to
+    api/auth/oidc/start: the demo has no server. The button is hidden there and oidc.js sets the address when a provider exists."""
+    html = (pages_demo / "index.html").read_text(encoding="utf-8")
+    assert 'href="api/' not in html
+    assert 'id="login-oidc-btn">Sign in with single sign-on</a>' in html

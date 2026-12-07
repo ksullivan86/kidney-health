@@ -140,6 +140,7 @@ const ACTIVITY_VECTORS = join(ROOT, 'tests', 'data', 'activity_vectors.json');
 const CARE_VECTORS = join(ROOT, 'tests', 'data', 'care_vectors.json');
 const RECIPE_ENGINE = 'app/static/js/engine/recipe_import.js';
 const LISTS_RECIPES_VECTORS = join(ROOT, 'tests', 'data', 'lists_recipes_vectors.json');
+const SEARCH_RANK_VECTORS = join(ROOT, 'tests', 'data', 'search_rank_vectors.json');
 const AI_DEVICE_VECTORS = join(ROOT, 'tests', 'data', 'ai_device_vectors.json');
 
 function loadEngine() {
@@ -612,9 +613,15 @@ function labImportVectors() {
     checks += 1;
     if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
   };
-  expect('limits', { max_chars: L.MAX_CHARS, max_rows: L.MAX_ROWS, max_results: L.MAX_RESULTS }, doc.limits);
+  expect('limits', { max_chars: L.MAX_CHARS, max_rows: L.MAX_ROWS, batch: L.BATCH }, doc.limits);
   for (const c of doc.cases) expect(c.name, L.analyse(c.text, c.options), c.expected);
   for (const c of doc.request_cases) expect(c.name, L.requestBody(c.results), c.expected);
+  for (const c of doc.batch_cases) {
+    const rows = Array.from({ length: c.n }, (_, i) => i);
+    const groups = L.batches(rows);
+    expect(`batches of ${c.n}`, groups.map((g) => g.length), c.sizes);
+    expect(`batches of ${c.n} keep the order`, groups.flat(), rows);
+  }
   return [checks, failures, `${doc.cases.length} files, ${doc.request_cases.length} request bodies`];
 }
 
@@ -634,7 +641,7 @@ function fhirLabsVectors() {
   };
   expect('limits', {
     max_files: F.MAX_FILES, max_file_bytes: F.MAX_FILE_BYTES, max_depth: F.MAX_DEPTH, max_nodes: F.MAX_NODES, max_bundle_entries: F.MAX_BUNDLE_ENTRIES,
-    max_records: F.MAX_RECORDS, max_collect: F.MAX_COLLECT, max_results: F.MAX_RESULTS, max_problems: F.MAX_PROBLEMS,
+    max_records: F.MAX_RECORDS, max_shown: F.MAX_SHOWN, max_problems: F.MAX_PROBLEMS,
   }, doc.limits);
   expect('LOINC table', F.LOINC_LIST.map(([analyte, code, name, ucum]) => ({ code, analyte, name, ucum, unit: F.mapUnit(analyte, ucum), url: F.loincUrl(code) })), doc.loinc);
   expect('unit spellings', F.UNIT_ALIASES, doc.unit_aliases);
@@ -668,7 +675,7 @@ function ccdaLabsVectors() {
   };
   expect('limits', {
     max_files: C.MAX_FILES, max_file_bytes: C.MAX_FILE_BYTES, max_elements: C.MAX_ELEMENTS, max_depth: C.MAX_DEPTH, max_records: FL.MAX_RECORDS,
-    max_collect: FL.MAX_COLLECT, max_results: FL.MAX_RESULTS, max_problems: FL.MAX_PROBLEMS,
+    max_shown: FL.MAX_SHOWN, max_problems: FL.MAX_PROBLEMS,
   }, doc.limits);
   expect('OIDs', {
     loinc: C.LOINC_OID, results_section: C.RESULTS_SECTION_OIDS, result_organizer: C.RESULT_ORGANIZER_OID, result_observation: C.RESULT_OBSERVATION_OID,
@@ -780,6 +787,32 @@ function deviceMapVectors() {
 }
 
 // Your own list app and recipe import (design note 30).
+// Food search: the demo's KH.mock.searchRank / searchForms (js/mock/foods.js, also used by the iPhone app and offline search) against
+// app/foods.py search_rank / search_forms, and the order of the built-in foods for a few queries (search_foods with no log).
+function searchRankVectors() {
+  const M = loadDemo().mock;
+  const doc = JSON.parse(readFileSync(SEARCH_RANK_VECTORS, 'utf8'));
+  const foods = JSON.parse(readFileSync(join(ROOT, 'data', 'foods.json'), 'utf8')).foods;
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  for (const c of doc.rank_cases) expect(`rank ${c.query} | ${c.name}`, M.searchRank(c.name, c.brand, c.query, c.words), c.rank);
+  for (const c of doc.form_cases) expect(`forms ${c.word}`, M.searchForms(c.word), c.forms);
+  for (const c of doc.order_cases) {
+    const words = c.query ? c.query.split(' ') : [];
+    const low = (s) => String(s || '').toLowerCase();
+    const rows = foods.filter((f) => words.every((w) => M.searchForms(w).some((x) => low(f.name).includes(x) || low(f.brand).includes(x))));
+    rows.sort((a, b) => (low(a.name) < low(b.name) ? -1 : low(a.name) > low(b.name) ? 1 : 0));
+    const ranked = rows.map((f, i) => [f, i]).sort((a, b) => (M.searchRank(a[0].name, a[0].brand || null, c.query, words)
+      - M.searchRank(b[0].name, b[0].brand || null, c.query, words)) || a[1] - b[1]).map(([f]) => f.name);
+    expect(`order ${c.query}`, ranked.slice(0, 8), c.names);
+  }
+  return [checks, failures, `${doc.rank_cases.length} ranks, ${doc.form_cases.length} words, ${doc.order_cases.length} searches`];
+}
+
 function listsRecipesVectors() {
   const context = vm.createContext({ console });
   vm.runInContext(readFileSync(join(ROOT, RECIPE_ENGINE), 'utf8'), context, { filename: RECIPE_ENGINE });
@@ -1622,6 +1655,7 @@ function main() {
     listsRecipesVectors());
   status |= report('ai device', 'tests/data/ai_device_vectors.json vs app/static/js/engine/aijudge.js + lab_report.js', aiDeviceVectors());
   status |= report('ai meal', 'tests/data/ai_meal_vectors.json vs app/static/js/engine/aimeal.js', aiMealVectors());
+  status |= report('food search', 'tests/data/search_rank_vectors.json vs app/static/js/mock/foods.js', searchRankVectors());
   status |= report('recipe page', 'tests/data/recipe_page_vectors.json vs app/static/js/engine/recipe_import.js + js/mock/lists.js', recipePageVectors());
   return status;
 }

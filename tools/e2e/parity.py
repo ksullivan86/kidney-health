@@ -72,6 +72,7 @@ import io
 import json
 import os
 import random
+import re
 import signal
 import subprocess
 import sys
@@ -103,7 +104,17 @@ def configure(out: Path, port: int, static_port: int) -> None:
     BASE = f"http://127.0.0.1:{SERVER_PORT}"
 
 
-IGNORE = frozenset({"id", "created_at", "updated_at"})
+# Every log row, food, meal and reading gets a random ``client_id`` when it has none (schema step 38),
+# on the server and in the demo alike, so it is ignored except in section 12, which sends fixed ids.
+IGNORE = frozenset({"id", "created_at", "updated_at", "client_id"})
+EXACT_CLIENT_IDS = IGNORE - {"client_id"}
+FIXED_CLIENT_ID_PREFIX = "00000000-0000-4000-8000-"  # the ids section 12i sends
+_UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+
+
+def _random_client_ids(s: Any, m: Any) -> bool:
+    """Both sides made their own id: two UUIDs, neither one the walk sent."""
+    return all(isinstance(v, str) and _UUID_RE.match(v) and not v.startswith(FIXED_CLIENT_ID_PREFIX) for v in (s, m))
 
 # --------------------------------------------------------------------------- #
 # Comparison / recording
@@ -129,6 +140,9 @@ def deep_diff(s: Any, m: Any, path: str, ignore: frozenset, out: list, leaves: l
                 continue
             if k not in s:
                 out.append((p, "<absent>", m[k]))
+                continue
+            if k == "client_id" and _random_client_ids(s[k], m[k]):
+                leaves[0] += 1
                 continue
             deep_diff(s[k], m[k], p, ignore, out, leaves)
         return
@@ -1405,7 +1419,7 @@ class Harness:
     # ------------------------------------------------------------------ #
     G = "2026-05-12"  # a Tuesday with 20 days of history before it; no other section logs within 60 days of it
     # Ids that differ between the sides by design (row ids, the saved meal a plan applies) and the profile's timestamp.
-    GIGNORE = IGNORE | {"entry_id", "template_id", "endpoint", "profile_updated_at"}
+    GIGNORE = EXACT_CLIENT_IDS | {"entry_id", "template_id", "endpoint", "profile_updated_at"}
 
     def gboth(self, section: str, label: str, method: str, path: Any, body: Any = None):
         return self.both(section, label, method, path, body, ignore=self.GIGNORE)
@@ -1709,7 +1723,7 @@ class Harness:
         self.gboth(S, "the same batch again (existing, but the item without a client_id is added again)", "POST", "/api/log/batch", {"entries": entries})
         self.gboth(S, "batch: one new, one existing", "POST", "/api/log/batch", {"entries": [
             {**entries[0]}, {"date": B, "meal": "snack", "food_id": f("Apple juice"), "servings": 1, "client_id": uuid(4)}]})
-        self.both(S, f"GET /api/log?date={B}", "GET", f"/api/log?date={B}")
+        self.both(S, f"GET /api/log?date={B}", "GET", f"/api/log?date={B}", ignore=EXACT_CLIENT_IDS)
         for label, body in [
             ("repeated client_id (400)", {"entries": [{**entries[0], "client_id": uuid(9)}, {**entries[1], "client_id": uuid(9).upper()}]}),
             ("41 items (400)", {"entries": [{"date": B, "meal": "snack", "food_id": f("Bread, white")}] * 41}),
@@ -1726,7 +1740,7 @@ class Harness:
             ("no body", None),
         ]:
             self.gboth(S, f"batch {label}", "POST", "/api/log/batch", body)
-        self.both(S, f"GET /api/log?date={B} after refused batches", "GET", f"/api/log?date={B}")
+        self.both(S, f"GET /api/log?date={B} after refused batches", "GET", f"/api/log?date={B}", ignore=EXACT_CLIENT_IDS)
         self.gboth(S, "batch item with the rolled-back client_id now created", "POST", "/api/log/batch", {"entries": [{**entries[3], "client_id": uuid(20)}]})
         body = {"date": B, "meal": "dinner", "food_id": f("Green beans, boiled"), "servings": 1, "client_id": uuid(30)}
         self.gboth(S, "POST /api/log with client_id", "POST", "/api/log", body)
@@ -1751,7 +1765,7 @@ class Harness:
         self.gboth(S, "PUT purpose bad", "PUT", self.entry_path("g-put"), {"purpose": "low"})
         self.gboth(S, "PUT client_id is ignored", "PUT", self.entry_path("g-put"), {"client_id": uuid(50)})
         self.both(S, "copy-day keeps purpose", "POST", "/api/log/copy-day", {"from_date": B, "to_date": d(B, 1)}, ignore=self.GIGNORE)
-        self.both(S, f"GET /api/log?date={d(B, 1)}", "GET", f"/api/log?date={d(B, 1)}")
+        self.both(S, f"GET /api/log?date={d(B, 1)}", "GET", f"/api/log?date={d(B, 1)}", ignore=EXACT_CLIENT_IDS)
         self.both(S, "insights/day with treated lows", "GET", f"/api/guidance/insights/day?date={B}", ignore=self.GIGNORE)
         self.compare_csv(S, f"/api/log/export.csv?start={B}&end={d(B, 1)}")
         self.put_profile(S, "restore", self.PROFILE)

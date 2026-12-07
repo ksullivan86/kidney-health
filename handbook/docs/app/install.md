@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-07
+last_checked: 2026-12-03
 fact_checked: 2026-10-05
 sources: [NOTE02, NOTE38, NOTE39, WEBKIT-26, CHROME-PWA, MDN-SECURE]
 ---
@@ -147,6 +147,8 @@ phone and needs no server ([design note 38][NOTE38]):
   - A token made for **the iPhone app, both ways** does that too. It also keeps the phone and your server in step both ways,
     and lets the app use your server's food services and AI ([design note 39][NOTE39]). The server's address screen says which
     kind of token is saved. An older token keeps working for sending what you add.
+- **Settings → This device** says which server the app is paired with, or that it has none. **Start over with an empty log**
+  there deletes everything on the phone. The iPhone app has no account to delete.
 - **Settings → This device → Your server** shows how many rows wait to be sent, when the app last synced, and any row your
   server refused. **Sync now** tries at once. With an older token, changes or deletions you make on the phone after a row was
   sent stay on the phone. The app keeps note of them and says how many there are.

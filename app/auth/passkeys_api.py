@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..audit import audit
 from ..db import get_db
+from ..models import RowId
 from . import passkeys, webauthn
 from .accounts import require_secure_enough
 from .context import AuthContext, auth_context, public_base, request_ip
@@ -209,7 +210,7 @@ def add_passkey(body: PasskeyAddBody, request: Request, user: RecentUser, conn: 
 
 
 @me_router.patch("/{passkey_id}")
-def rename_passkey(passkey_id: int, body: PasskeyNameBody, request: Request, user: CurrentUser,
+def rename_passkey(passkey_id: RowId, body: PasskeyNameBody, request: Request, user: CurrentUser,
                    conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _only_local(request, user)
     if not passkeys.rename(conn, user.id, passkey_id, passkeys.clean_name(body.name)):

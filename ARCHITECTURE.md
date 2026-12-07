@@ -567,6 +567,14 @@ v0.2 changes to the other views:
   the text follows the person's setting; at 200 % rows wrap and grids drop to fewer columns rather than scroll sideways.
   The page keeps `scroll-padding` for the sticky header and the phone tab bar, so a control reached with Tab is never under
   them. `tools/e2e/a11y.py` checks both, with names and contrast.
+* Tab bar and page order: the phone tab bar is a size container (`tabbar`, `base.css`). Where its six words do not fit (200 %
+  zoom is a 195 px window, or 200 % text) the tabs show only their icons, at least 24 px wide, and each word stays as the tab's
+  name. `nav.tabs` comes after the header buttons in the page, so Tab reaches them first; from 720 px CSS `order` puts the
+  tabs back after the app's name. Each screen has one `h1` (`sr-only` where the screen shows no title).
+* Errors and announcements: a field error is tied to its field (`aria-invalid`, the message in `aria-describedby`): Profile and
+  Labs through `KH.forms.fieldError`, the weight and blood pressure sheets through `showError(box, text, field)`. Live regions
+  are written only when their text changes (the Today date, the Plan week); Sync now says one line in
+  `#set-server-sync-live`; a new Ask answer is read once, by the conversation's `role="log"`.
 * Field edges: the edge of a text field, select or textarea and the box of a hidden radio or checkbox (a row of choices,
   the weight's "when" boxes, the dialysis weekdays) use `--control-border` (`base.css`), at least 3:1 on `--bg`, `--surface`
   and `--surface-2` in both themes (WCAG 1.4.11). `--border` stays the light line of cards, lists and dividers.
@@ -1118,7 +1126,11 @@ checks a maintainer runs before tagging are in `docs/maintainers.md`, and everyt
 
 **Unreleased (2026-11-12):** reminders by phone notification (note 35, schema step 35), off until `REMINDERS_ENABLED`.
 
-**Status (2026-11-26): v0.26.0 is prepared.** The iPhone app does what the web app does, with or without a server: Ask
+**Status (2026-12-07): v0.26.3 is prepared.** Importing labs or Apple Health data with more than 1,000 rows adds all
+of them, and a few small fixes. No schema step and no new server setting. **v0.26.2**: Food search shows the food itself
+first, and a plural finds the singular. No schema step and no new server setting. **v0.26.1**: Fixes from checking the iPhone app screen by screen: no Delete my account or
+sign-in parts on the phone, plain words where there is no server, an open Ask screen that turns on after the first sync, and no
+saving or checking the server every few seconds. No schema step and no new server setting. **v0.26.0**: The iPhone app does what the web app does, with or without a server: Ask
 by voice, the handbook inside the app, reminders, Care team notes, AI order, swaps and day plans, recipe import from a web
 page, Withings and Whoop, and the same export `.zip` as a server. No schema step and no new server setting. **v0.25.0**: The iPhone app runs with no server (note 38: storage, food services, Apple
 Health into the phone's log, the iPhone's own AI, native scanners, Home Screen shortcuts) and with your own server both ways
@@ -1279,7 +1291,7 @@ most 10 flows wait per address (per person for link and re-entry) across provide
 | `POST /api/auth/login` | public | `{username, password, code?}` → `{user: Me, notice}` + cookies; with two-step sign-in on (note 17 §5), the right password and no `code` is a 401 `{detail, totp_required: true, field: "code"}` that is not counted, a wrong code the same 401 counted as a failed sign-in (audit `login.failed` with `via: "code"`), and a recovery code signs in once with a `notice` saying how many are left; 401 `{"detail": "Username or password is incorrect"}`, 429, 400 HTTPS required. 404 in proxy/none mode. With `OIDC_ONLY`, 403 `{detail, oidc_only: true}` before any work for every name but a test account's (the same answer for an unknown name; note 24 §13.2). `notice` (N12): "Your password was reset with a link from an admin on …" once, at the first password sign-in after an admin's reset link changed the password (compared with the newest `login.succeeded` audit event, not `last_login_at`, which the reset's own sign-in updates) |
 | `POST /api/auth/logout` | user | → `{ok: true, redirect?}` (proxy: `PROXY_LOGOUT_URL`); deletes the session, expires both cookie names, `Clear-Site-Data: "cache", "storage"` |
 | `POST /api/auth/register` | public + invite token (or open mode) | `{token?, username, display_name?, password}` → 201 `{user: Me}`, signed in. 403 closed/no invite, 400 bad token, 409 username taken; 403 `{oidc_only: true}` with `OIDC_ONLY` (an invite is redeemed with a provider) |
-| `POST /api/auth/reset` | public + reset token | `{token, password}` → `{user: Me}`; claims the single-use link first (two racing requests: one 200, one 400), signs out every other session, voids the account's other open links, removes every passkey (audit `passkey.removed`, the owner's choice of 2026-11-06), clears `locked`, activates a new account. With two-step sign-in on it sets the password but does not sign in: `{user: null, totp_required: true}` |
+| `POST /api/auth/reset` | public + reset token | `{token, password}` → `{user: Me}`; claims the single-use link first (two racing requests: one 200, one 400), signs out every other session, voids the account's other open links, removes every passkey (audit `passkey.removed`, the owner's choice of 2026-11-06) and every link to a sign-in provider (audit `oidc.unlinked` with `via` and `count`, since 0.26.2; not with `OIDC_ONLY`, where the new password cannot sign in), clears `locked`, activates a new account. With two-step sign-in on it sets the password but does not sign in: `{user: null, totp_required: true}` |
 | `POST /api/auth/reset/info` | public + reset token | `{token}` → `{username, display_name, new_account, expires_at}` for the page the link opens (the owner of an admin-created account never saw its username); 400 (counts as a per-IP failure) when the link is not valid. 404 in proxy/none mode |
 | `POST /api/auth/forgot` | public | `{username}` → **always** `202 {detail: "If that account has a confirmed email, a link is on its way. It works for 1 hour."}` (note 34). For an active local account (not a test account) with a confirmed email: voids the account's open reset links, makes a reset link (`auth_tokens` purpose `reset`, `note: "email"`, `created_by` the account, 1 h) and emails `<PUBLIC_URL>/#/reset/<token>` after answering; audit `user.reset_link_issued` (`via: email`). 10 an hour per address (`forgot_ip`, 429); 3 an hour per typed name (`forgot_account`, counted for any name, then the same 202 and nothing sent). 404 unless `EMAIL_ENABLED` and `AUTH_MODE=local`; 403 `{oidc_only: true}` with `OIDC_ONLY`. A reset with such a link audits `user.password_changed` `via: email_link` |
 | `POST /api/auth/email/confirm` | public + confirmation token | `{token}` → `{ok: true, username}`: confirms the address the link was sent to (`users.email_confirmed_at`), single use, deletes the account's other confirmation links; audit `email.confirmed`. 400 (a per-IP failure) when the link is wrong, used, older than 24 h or for an address the person has changed since; 409 when another account confirmed that address first. Does not sign in. 404 unless email is on |
@@ -1471,8 +1483,8 @@ audited; they are sealed with Fernet under keys derived from `SECRET_KEY` (`app/
 | `POST /api/admin/users/{id}/revoke-sessions` | → `{revoked: n}` |
 | `POST /api/admin/users/{id}/revoke-tokens` | → `{revoked: n}`: ends every active token of the person, **assistant and device tokens alike** (`api_tokens.revoke_all`, reason `admin`; works while `assistant.enabled` and `push.enabled` are off; `n: 0` and no audit row when there is none); 404 for an unknown id; audit `api_token.revoked` (actor the admin, target `user`, details `reason`, `count`). The person's Settings then lists them as revoked |
 | `DELETE /api/admin/users/{id}/totp` | → `{removed: bool}`: turns off the person's two-step sign-in and deletes their recovery codes, for someone who lost both the phone and the codes (note 17 §2); sessions kept; 404 for an unknown id; audit `totp.disabled` (actor the admin, `via: admin`) |
-| `DELETE /api/admin/users/{id}/oidc` | → `{removed: n}`: deletes all of the person's links to a sign-in provider, for a lost or taken-over provider account (note 24 §6); sessions kept; 404 for an unknown id; audit `oidc.unlinked` (actor the admin, `via: admin`, `count`) when there were any. The users list adds `oidc_links`, how many links each person has |
-| `DELETE /api/admin/users/{id}/passkeys` | → `{removed: n}`: deletes all of the person's passkeys, for a lost or stolen device (note 18 §2); sessions kept; 404 for an unknown id; audit `passkey.removed` (actor the admin, `via: admin`, `count`) when there were any |
+| `DELETE /api/admin/users/{id}/oidc` | → `{removed: n}`: deletes all of the person's links to a sign-in provider, for a lost or taken-over provider account (note 24 §6); sessions kept; 404 for an unknown id; 409 when it is the admin's own account and would leave them no way in (since 0.26.2); audit `oidc.unlinked` (actor the admin, `via: admin`, `count`) when there were any. The users list adds `oidc_links`, how many links each person has |
+| `DELETE /api/admin/users/{id}/passkeys` | → `{removed: n}`: deletes all of the person's passkeys, for a lost or stolen device (note 18 §2); sessions kept; 404 for an unknown id; 409 when it is the admin's own account and would leave them no way in (since 0.26.2); audit `passkey.removed` (actor the admin, `via: admin`, `count`) when there were any |
 | `GET /api/admin/invites` · `POST /api/admin/invites` · `DELETE /api/admin/invites/{id}` | POST `{role, note?, ttl_days? (1–90)}` → 201 `{invite, url, expires_at}` (the URL is shown once); list → `{invites: [{id, role, note, created_by, created_at, expires_at, used_at, state}]}`; 409 when registration is `closed` or in proxy mode |
 | `GET /api/admin/settings` · `PATCH /api/admin/settings` | → `{settings: {key: {value, source, locked_by_env, scope}}}`; PATCH `{key: value \| null}`, audited with old and new values |
 | `GET /api/admin/keys` · `PUT/DELETE /api/admin/keys/{provider}` | shared keys: `{providers: [{provider, label, shared: {set, source ("db"\|"env"), locked, last4?, updated_at?}}]}`; PUT `{api_key, test?}`; an env key (`USDA_API_KEY[_FILE]`) is locked (409); 403 in none mode |
@@ -1731,10 +1743,16 @@ appear only on the page, in the list of refusals, and no file or file name is st
   with a zone is converted to the calendar day on the device (the zone offset at that instant); a month or year alone, a date that does
   not exist, a day before 1900 or after tomorrow (the server's allowance) is refused.
 * **Rows.** The same test, day and shown value collapse to one; results already saved (same key as the server's duplicate check) are
-  marked and start unticked; **new rows start ticked** (the data come from the person's health system, not from an AI); at most the
-  newest 1,000 are shown, because `POST /api/labs/import` takes 1 to 1,000 (the rest is counted as left out).
+  marked and start unticked; **new rows start ticked** (the data come from the person's health system, not from an AI). Every result
+  is kept: the review lists the newest 1,000 one by one and the older ones as one ticked line ("Also save the 1,431 older results not
+  listed here"), and Save counts them all.
+* **Sending.** `POST /api/labs/import` takes 1 to 1,000 results, so `KH.views.labs.saveImported` (shared by every lab import) sends
+  more in consecutive requests of 1,000 (`KH.labImport.batches`) with a progress line ("Saving 1,000 of 2,431 results…") and adds up
+  the answers. The route has no hourly limit. If a later request fails, what was saved stays saved, the review stays, and the page
+  says how many were saved and that Save again adds the rest: the server skips a result the person already has (same test, day and
+  shown value), so sending them all again is safe.
 * **Limits.** 2,000 files per pick (more are refused before any file is read), 1 MB per file, depth 40 and 300,000 values per file,
-  5,000 entries per Bundle, 50,000 records and 5,000 collected rows per pick, 100 listed refusals (counts stay exact); `JSON.parse` in
+  5,000 entries per Bundle, 50,000 records per pick, 100 listed refusals (counts stay exact); `JSON.parse` in
   try/catch; the depth/size walk is iterative; no `eval`; all text from a file reaches the page through the `h()` helper (text nodes).
 * **Safety.** Nothing here gives advice or says whether a result is normal; the potassium banner and "what this result changed" come
   from the shared save exactly as for a typed result.
@@ -1807,12 +1825,13 @@ parameter (default: the browser's `DOMParser`); Node tests pass the dev-only `te
   two codes for different tests, none, or a `nullFlavor` code skip the record (counted).
 * **Status, value, unit, day.** `statusCode/@code` = `completed`; `value` with `xsi:type` `PQ`, a plain number in `@value` (`<5`, `>100`,
   `IVL_PQ`, text, a second value, a `nullFlavor` are refused with the reason) and the UCUM `@unit` read through `unitOf` (unknown or missing
-  unit refused); `effectiveTime/@value` else `effectiveTime/low/@value`, an HL7 TS `YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ]` read by `dayOf` (the
+  unit refused); `effectiveTime/@value` else `effectiveTime/low/@value`, else (a result with no date of its own) the `effectiveTime` of the
+  nearest enclosing Result Organizer (`…4.1`): `low/@value`, else `@value`, else `high/@value`; an HL7 TS `YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ]` read by `dayOf` (the
   FHIR reader's rules: a time with a zone is the device's calendar day, a date alone as written, nothing before 1900 or after tomorrow).
 * **Limits.** 20 files per pick (more are refused before any is read), 5 MB per file, 200,000 elements and depth 64 walked per file (all or
   nothing: a file over the budget keeps no row), only structural elements walked (never the narrative, names, addresses, ids, authors,
   performers or notes, which are not read at all: `tests/test_ccda_labs_ui.py` pins the exact element and attribute names the code asks
-  for), 1,000 rows, 100 listed refusals; counts stay exact; text from a file reaches the page only through `h()` (text nodes).
+  for), 50,000 observations per pick, 100 listed refusals; every result found is kept and sent, 1,000 per request; counts stay exact; text from a file reaches the page only through `h()` (text nodes).
 * **Trusted Types (the CSP change).** `require-trusted-types-for 'script'` makes `DOMParser.parseFromString` a sink that throws on a plain
   string, so `app/security.py` lists `kh-xml` (the list is now `trusted-types kh-sw kh-xml kh-pdf`; `kh-pdf` is "PDFs" under "Lab report
   photos"). `kh-xml` is created once, in `ccda_labs.js` only; its `createHTML`
@@ -3085,9 +3104,10 @@ browser `js/views/lab_photo.js` (`KH.labPhoto`), `js/engine/pdf_pages.js` (`KH.p
     library has no eval path left; the option is passed anyway, harmlessly) and `render()` takes `canvas` (the old `canvasContext` is deprecated).
     A password-protected file is refused (`PasswordException` → `password`); the app never asks for a password. Error codes: `too_big`, `not_pdf`,
     `password`, `damaged`, `too_many_pages`, `browser`; Cancel is `AbortError`. `render(n)` draws a white page with no annotations, form fields or text
-    layer at the largest scale that keeps the longer side at most 2048 px and the area at most 4 MP (`app/imagecheck.py`'s limits; never above
-    4× the page's size, at least 16 px a side), as a JPEG (quality 0.9) that the view passes to `KH.ai.prepareJpeg` (the photo helper: redrawn on
-    the device at most 1600 px on the longer side, no camera data). `close()` destroys the pdf.js task and terminates the worker.
+    layer at the largest scale that keeps the longer side at most 1600 px (the photo helper's size, so the page is drawn once at its final size;
+    `app/imagecheck.py` allows 2048 px and 4 MP; never above 4× the page's size, at least 16 px a side), as a JPEG (quality 0.9) that the view
+    passes to `KH.ai.prepareJpeg` (the photo helper: at most 1600 px on the longer side, no camera data; a page already that size is only
+    re-encoded, not resized). `close()` destroys the pdf.js task and terminates the worker.
   * *CSP and Trusted Types.* The page's policy gained one name and nothing else: `trusted-types kh-sw kh-xml kh-pdf`. `kh-pdf` is created once, in
     `pdf_pages.js` only, never as a default policy and never allowed twice; its `createScriptURL` returns its input only when it is exactly
     `/vendor/pdfjs-dist-6.4.299/pdf.worker.min.mjs` and throws for anything else, and the one `new Worker(...)` (a Trusted Types sink) is called
@@ -4033,12 +4053,16 @@ specification; the reader's header comment has its details and `tests/data/apple
   (`trimDays`): for each day it keeps the **first rows in time order, as many as the day can still take** (`KH.bodyRules.LIMITS`: 20 and 30, minus what the
   person already has that day, read from `GET /api/body/weights` and `/blood-pressure` for the days of the file in windows of 366 days, only where the file has
   rows; if they cannot be read, the limit alone). Rows an earlier import of this file stored (a stored row that is not typed in by hand with the same time and
-  numbers) take no room: they are sent again and skipped as "already here", so importing the same file twice does not call them "left out". The result says
+  numbers) take no room and are not sent again (below), so importing the same file twice does not call them "left out". The result says
   "n more on m days were left out (the app keeps at most 20 weights and 30 readings a day)"; the review says "n or more will be left out" from the file alone.
 * **A refusal never loses rows silently.** The server's answer to any request that fails (a 400 for a row, the 429 of the hourly `body_batch` limit, a gateway
   error) **stops the import**: the sheet shows the server's own words (with the day of the row it names), how many weights and readings were already added, and
   that pressing Import again carries on, skipping what is already here. A 401 closes the sheet for the sign-in screen. Closing the sheet during an import stops it
   after the request in flight and says so in a message.
+* **Rows already here are not sent** (`unsent`): a row the server would skip as the same reading (a stored row that is not `manual`, with a time, the same day,
+  `HH:MM` and kilograms as stored, or the same two numbers: `known_weight_marks`, `known_reading_marks`) is held back and counted as already here. So carrying
+  on after a stop sends only the rest, and every request of the hour adds rows. When the chosen rows need more than 60 requests of 1,000 (the `body_batch`
+  limit), the review says so before Import (`#body-import-hour`): the app adds what fits, stops on the 429, and the person presses Import again an hour later.
 * **After rows were added** the caches of Today and Trends (`state.dayLoadedFor`, `trends`, `summary`) are cleared and a showing Today or Trends is shown again,
   as the other imports do.
 * **Checks**: `tests/test_body_import_ui.py` with `tests/js/body_import_page.mjs` (the view against a fake page, a fake backend that keeps the batch rules and
@@ -4933,8 +4957,8 @@ Code `app/app_gateway.py`, `GatewayCaller` in `app/auth/deps.py`, `app:sync` in 
 * **`GET /push/v1/about`** (in `BEARER_PATHS`; `405` for other methods): `{account, api_version, app_version, sync: {gateway, changes},
   gateway: [{method, path}], ai: {enabled, available, routes}, services: {usda_search, barcode, barcode_off, barcode_usda, recipe_import,
   instacart, list_sync}, capabilities, features: {usda_search, barcode, ai, changes}, care_team: {enabled, notes, team: [{name, role, areas}],
-  on: [{name, role}]}}` (`care_team` from `sharing.care_team_summary`, read-only, for the phone's Settings → Care team: no id, user name,
-  link or invite; a share past its end date is left out). `account` is the first 32 hex characters of the HMAC-SHA256 of the person's id under the
+  on: [{name, role}]}}` (`care_team` from `sharing.care_team_summary`, read-only, for the phone's Settings → Care team: `name` is the display
+  name, or the user name when there is none; no id, email, link or invite; a share past its end date is left out). `account` is the first 32 hex characters of the HMAC-SHA256 of the person's id under the
   `SECRET_KEY` subkey `kidney-health/v1/app-account` (`brand.HKDF_APP_ACCOUNT_INFO`): stable per person and server, naming neither. `ai.routes`
   is `routes` of `GET /api/ai/status` (empty while the AI is off for the person); `capabilities` is `GET /api/meta`'s.
 
@@ -5863,10 +5887,20 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   `_authState()` has one person, `me`, who is not an admin; and `KH.mock.local.boot()` stores the empty account at the first start with
   no question and asks the browser to keep it. Everything else, including saving after each write and reading back, is "Keep my data in
   this browser" (the section above).
-* **The screens** show no demo pill, banner or Keep my data button. Settings has no sign-out and no device list, and This device says
-  the data is kept on this iPhone, with **Apple Health and server**, which posts `settings` to the app's `phone` message handler.
-* **The safety copy**: after each save `persist.js` gets `GET /api/me/export.json` from the in-page API and posts it to the app's
-  `safetyCopy` handler. Nothing else leaves the page.
+* **The screens** show no demo pill, banner or Keep my data button. Settings → Account has only the name and Your data: no username,
+  role, password, email, two-step sign-in, passkeys, device list, sign-in activity, sign-out or **Delete my account** (one line points
+  to This device → Start over with an empty log); the in-page audit rows carry no IP. This device says the data is kept on this iPhone
+  and, from `KH.mock.serverApi.pairedHost()`, which server it is paired with (also **Your server** before the first send), with
+  **Apple Health and server**, which posts `settings` to the app's `phone` message handler. Fixed text of `index.html` that speaks of
+  "this server" carries its iPhone wording in `data-device-text`, which `js/main.js` puts in place at the start; the texts drawn in
+  JavaScript (About, Food data, the scan sheet's Open Food Facts question) check `KH.flags.DEVICE`. Food data has no in-page USDA key
+  widget (the key is in Keys and services). `js/main.js` redraws the Ask tab (`KH.views.ask.refreshTab`, the microphone too) when
+  `serverChanges.active()` or the first both-ways sync changes, so an open Ask screen turns on without leaving it.
+* **The safety copy**: after each save that changed the person's data, `persist.js` builds the export's document
+  (`_exportDocument`, what `GET /api/me/export.json` answers) and posts it to the app's `safetyCopy` handler. It does not go through
+  the route, so it writes no `export.created` row: the activity list shows the exports the person made, as the server's own
+  automatic copies are not listed there either. A save of the sync's own bookkeeping alone (`M.onWrite` with
+  `/api/device/server-sync`, `-changes` or `-account`; status `changedAt` stays) makes no copy. Nothing else leaves the page.
 * **The handbook in the app** (owner, 2026-11-26): the iOS jobs of `ci.yml` and `testflight.yml` build the handbook
   (`handbook/requirements.lock`, `mkdocs build --strict`, about a minute) and run `build_preview.py --device ios/WebApp --handbook
   SITE`. `pack_handbook` copies it into `learn/` (about 12 MB): each inline script of the theme becomes
@@ -5927,8 +5961,8 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   (no time zone: the phone's own; nothing while not allowed) → `{ok, scheduled, permission}`; `test` adds one in 5 s; `openSettings`
   opens the app's page in iOS Settings. The app writes the words (title "Food log", `BODIES`, `TEST_BODY`); the page sends no text.
   A tap opens `PAGES[kind]` (the test: Settings) through `KH.openScreen(name)` (`js/main.js`: `add`, `plan`, `today`, `settings`,
-  device mode only, after the start). The screen says the reminders are for this iPhone only; they are not synced to a paired
-  server. The device build packs `js/views/reminders.js` (`data-device="keep"`); the web demo still leaves it out.
+  device mode only, after the start). The screen says the reminders stay on this iPhone and to open the app at least once a week (it plans 7 days
+  ahead); they are not synced to a paired server. The device build packs `js/views/reminders.js` (`data-device="keep"`); the web demo still leaves it out.
 * **Sending to your server (step 4, the phone side)**: the page owns the queue and the rules; the app only carries the request.
   `js/mock/server_sync.js` (device mode only) finds the rows the server has not taken, builds the `POST /push/v1/sync` body
   ("`POST /push/v1/sync`" above) and asks the `bridge` with `serverInfo` (paired? the host), `serverSyncCheck` (`GET /push/v1/sync`)
@@ -5955,8 +5989,9 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     skipped are sent again in halving groups until it is clear which; one skipped alone three times is `stuck`. 400 naming a row
     (`entries.3.date`) marks it `refused` and the rest goes on. 401 stops (automatic runs check again at most hourly); 404/405 says the
     server is too old; 413 halves the request; 429 waits for `Retry-After`; offline keeps the queue; anything else pauses 5 minutes.
-  * **When**: 10 s after a save, when the page becomes visible, at start, and every 15 minutes while it is open with a token both
-    ways; only while paired and after the token check passed (kept a day). `run()` is: the account check of
+  * **When**: 10 s after a save that changed the person's data (`changedAt`, not a save of the sync's own bookkeeping), when the
+    page becomes visible, at start, and every 15 minutes while it is open with a token both ways. A feed read with nothing new, and
+    a run with nothing to send, save nothing; only while paired and after the token check passed (kept a day). `run()` is: the account check of
     `server_changes.js` (`gate`), this queue, then `afterSend` (below). Settings → This device → **Your server** shows the server, the
     rows waiting, when it last sent, refused and stuck rows, the two-way part below, and **Sync now**.
 * **The iPhone's own AI (step 5)**: describe a meal (`POST /api/ai/parse-meal`) and the text of a lab report page

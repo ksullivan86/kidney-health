@@ -228,29 +228,48 @@ def apple_health_files() -> list[dict]:
     return files
 
 
+def big_apple_health_bundle(n: int) -> dict:
+    """One Bundle of `n` made-up HbA1c results, one a day from 2019-01-01 (no real data): more than the 1,000 one request takes.
+    HbA1c only, so they change no suggested target."""
+    from datetime import date, timedelta
+    entries = [{"resource": {"resourceType": "Observation", "id": f"a1c-{i}", "status": "final",
+                             "code": {"coding": [{"system": "http://loinc.org", "code": "4548-4"}]},
+                             "effectiveDateTime": (date(2019, 1, 1) + timedelta(days=i)).isoformat(),
+                             "valueQuantity": {"value": round(6 + (i % 30) / 10, 1), "unit": "%", "system": "http://unitsofmeasure.org", "code": "%"}}}
+               for i in range(n)]
+    return {"name": "Bundle-big.json", "mimeType": "application/json",
+            "buffer": json.dumps({"resourceType": "Bundle", "type": "collection", "entry": entries}).encode()}
+
+
 # --------------------------------------------------------------------------- patient-portal C-CDA files (Lab results → Import from a patient portal file)
 def ccda_files() -> list[dict]:
     """Hand-written C-CDA documents like a portal's health summary (made-up person, no real data), parsed by the REAL browser's DOMParser: one
     summary with a Results section (HbA1c in % and in mmol/mol, the albumin/creatinine ratio in two units) and, to be skipped, a pending
     result, a test the app does not keep, a unit it cannot convert, a limit (IVL_PQ), a blank value and a lab result in a Vital Signs
-    section; a file with a DOCTYPE and an entity (refused before it is parsed), a truncated file (a parse error), and a file that is not XML.
+    section; one result dated only on its Result Organizer, as older portal files do (read with the organizer's day); a file with a DOCTYPE
+    and an entity (refused before it is parsed), a truncated file (a parse error), and a file that is not XML.
     HbA1c and urine ratio results only, so they change no suggested target."""
     ns = 'xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
 
     def obs(code: str, time: str, value: str, status: str = "completed") -> str:
+        when = f'<effectiveTime value="{time}"/>' if time else ""  # its own date, or none (then the organizer's is used)
         return (f'<component><observation classCode="OBS" moodCode="EVN"><templateId root="2.16.840.1.113883.10.20.22.4.2"/>'
                 f'<id root="1.3.6.1.4.1.99999.3" extension="example-obs"/>'
-                f'<code code="{code}" codeSystem="2.16.840.1.113883.6.1"/><statusCode code="{status}"/><effectiveTime value="{time}"/>{value}'
+                f'<code code="{code}" codeSystem="2.16.840.1.113883.6.1"/><statusCode code="{status}"/>{when}{value}'
                 '<performer><assignedEntity><assignedPerson><name><given>Dr</given><family>Example</family></name></assignedPerson></assignedEntity></performer>'
                 '</observation></component>')
 
     def pq(value: str, unit: str) -> str:
         return f'<value xsi:type="PQ" value="{value}" unit="{unit}"/>'
 
-    def section(oid: str, title: str, *observations: str) -> str:
+    def organizer(*observations: str, time: str = "") -> str:
+        when = f'<effectiveTime><low value="{time}"/></effectiveTime>' if time else ""
+        return ('<entry><organizer classCode="BATTERY" moodCode="EVN"><templateId root="2.16.840.1.113883.10.20.22.4.1"/>'
+                f'{when}{"".join(observations)}</organizer></entry>')
+
+    def section(oid: str, title: str, *observations: str, more: str = "") -> str:
         return (f'<component><section><templateId root="{oid}"/><title>{title}</title><text>HbA1c 5.0 % (narrative, never read)</text>'
-                '<entry><organizer classCode="BATTERY" moodCode="EVN"><templateId root="2.16.840.1.113883.10.20.22.4.1"/>'
-                f'{"".join(observations)}</organizer></entry></section></component>')
+                f'{organizer(*observations)}{more}</section></component>')
 
     header = ('<recordTarget><patientRole><id root="1.3.6.1.4.1.99999.1" extension="example-0001"/><addr><streetAddressLine>1 Example Street</streetAddressLine></addr>'
               '<patient><name><given>Sam</given><family>Example</family></name><birthTime value="19700101"/></patient></patientRole></recordTarget>')
@@ -261,7 +280,6 @@ def ccda_files() -> list[dict]:
     results = section(
         "2.16.840.1.113883.10.20.22.2.3.1", "Results",
         obs("4548-4", "20260402120000+0000", pq("6.9", "%")),
-        obs("4548-4", "20260315", pq("53", "mmol/mol")),
         obs("9318-7", "20260402", pq("28", "ug/mg{creat}")),
         obs("32294-1", "20260409", pq("2.7", "mg/mmol{creat}")),
         obs("4548-4", "20260410", pq("7.5", "%"), status="active"),
@@ -269,6 +287,7 @@ def ccda_files() -> list[dict]:
         obs("4548-4", "20260411", pq("7.2", "mg/dL")),
         obs("9318-7", "20260412", '<value xsi:type="IVL_PQ"><high value="30" unit="mg/g" inclusive="false"/></value>'),
         obs("4548-4", "20260413", '<value xsi:type="PQ" nullFlavor="NI"/>'),
+        more=organizer(obs("4548-4", "", pq("53", "mmol/mol")), time="20260315"),  # dated only on its organizer
     )
     vitals = section("2.16.840.1.113883.10.20.22.2.4.1", "Vital signs", obs("4548-4", "20260414", pq("6.0", "%")))
     summary = document(results, vitals)
@@ -686,11 +705,12 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         page.set_input_files("#lab-ccda-file", ccda_files())
         page.wait_for_selector("#lab-ccda-summary")
         # A malformed XML file makes Chromium's parser build an error document (a parsererror element) with inline styles, which the page's CSP
-        # refuses (style-src 'self'): two console messages per broken file, nothing else. The document is never shown; the page reads it as an error.
+        # refuses (style-src 'self'). Older Chromium logged two refusals per broken file; Chromium 158 logs none. Either way nothing else may
+        # reach the console. The document is never shown; the page reads it as an error.
         page.wait_for_timeout(300)
         noise = [c for c in rec.console[n_console:] if xml_parser_style_error(c)]
-        check(A, "Patient portal file: the two broken files add only Chromium's refused inline styles of its parse-error document to the console",
-              noise and len(noise) == len(rec.console[n_console:]) <= 8, str(rec.console[n_console:][:5]))
+        check(A, "Patient portal file: the two broken files add nothing to the console but Chromium's refused inline styles of its parse-error document",
+              len(noise) == len(rec.console[n_console:]) <= 8, str(rec.console[n_console:][:5]))
         rec.console[:] = [c for c in rec.console if c not in noise]
         check(A, "Patient portal file: the real DOMParser reads the summary and the page says what it found, what was refused and why",
               page.inner_text("#lab-ccda-summary") == want_ccda, page.inner_text("#lab-ccda-summary"))
@@ -698,7 +718,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         check(A, "Patient portal file: choosing the files sends nothing (no write, no other host, no file)",
               all(m == "GET" and urlparse(u).netloc == urlparse(BASE).netloc and not body for m, u, body, _rt in picked), str([(m, u) for m, u, _b, _r in picked]))
         ticks = page.locator("#lab-ccda-preview .lab-fhir-list input[type=checkbox]")
-        check(A, "Patient portal file: the four results start ticked, newest first",
+        check(A, "Patient portal file: the four results start ticked, newest first; the oldest is dated only on its organizer",
               ticks.count() == 4 and all(ticks.nth(i).is_checked() for i in range(4))
               and page.locator("#lab-ccda-preview .lab-fhir-list .lab-row-value").all_inner_texts()
               == ["Urine albumin-to-creatinine ratio 2.7 mg/mmol = 23.9 mg/g", "Urine albumin-to-creatinine ratio 28.0 mg/g", "HbA1c 6.9 %", "HbA1c 53 mmol/mol = 7.0 %"],
@@ -729,6 +749,59 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
               and stored[("uacr", "2026-04-02")]["value"] == 28 and stored[("a1c", "2026-04-02")]["value"] == 6.9
               and ("a1c", "2026-03-15") not in stored and ("a1c", "2026-04-14") not in stored and ("a1c", "2026-04-10") not in stored,
               str(sorted(stored)))
+        # ---------------------------------------------------------------- 2c-iv. more than 1,000 results: all of them are sent, 1,000 per request
+        page.set_input_files("#lab-fhir-file", [big_apple_health_bundle(2431)])
+        page.wait_for_selector("#lab-fhir-summary")
+        check(A, "Big Apple Health import: the page counts all 2,431 results", page.inner_text("#lab-fhir-summary") == "2,431 results found in 1 file.",
+              page.inner_text("#lab-fhir-summary"))
+        older = page.inner_text("#lab-fhir-preview .lab-fhir-older")
+        check(A, "Big Apple Health import: the newest 1,000 are listed, the other 1,431 are one ticked line, and Save counts them all",
+              page.locator("#lab-fhir-preview .lab-fhir-list input[type=checkbox]").count() == 1000 and page.is_checked("#lab-fhir-older")
+              and older.startswith("Also save the 1,431 older results not listed here") and page.inner_text("#lab-fhir-save") == "Save 2,431 results",
+              f"{older} / {page.inner_text('#lab-fhir-save')}")
+        ok, d = no_hscroll(page)
+        check(A, "no horizontal scroll with more than 1,000 results open", ok, d)
+        # the second request fails: what was saved stays, the page says so, and Save again adds only the rest (the server skips the saved ones)
+        calls = {"n": 0}
+
+        def second_fails(route):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                route.fulfill(status=502, content_type="application/json", body=json.dumps({"detail": "The server did not answer."}))
+            else:
+                route.continue_()
+        n_before, n_resp, n_console = len(rec.requests), len(rec.responses), len(rec.console)
+        page.route("**/api/labs/import", second_fails)
+        page.click("#lab-fhir-save")
+        page.wait_for_selector("#lab-fhir-preview .lab-import-stopped", timeout=60000)
+        page.unroute("**/api/labs/import")
+        # the message comes first, then the list redraws and Save comes back: wait for the screen to settle before reading it
+        try:
+            page.wait_for_function("() => { const b = document.querySelector('#lab-fhir-save'); return b && !b.disabled"
+                                   " && document.querySelectorAll('#lab-fhir-preview .lab-fhir-list input[type=checkbox]').length === 1000; }",
+                                   timeout=10000)
+        except Exception:
+            pass  # the check below reports what was on screen
+        stopped = page.inner_text("#lab-fhir-preview .lab-import-stopped")
+        check(A, "Big Apple Health import: a failed second request says how many were saved and that Save again adds the rest",
+              stopped == "Saved 1,000 results before it stopped: The server did not answer. 1,431 results were not sent. "
+              "Press Save again to add them: results already saved are skipped." and page.is_enabled("#lab-fhir-save")
+              and page.locator("#lab-fhir-preview .lab-fhir-list input[type=checkbox]").count() == 1000,
+              f"{stopped} [Save enabled: {page.is_enabled('#lab-fhir-save')}, boxes: "
+              f"{page.locator('#lab-fhir-preview .lab-fhir-list input[type=checkbox]').count()}]")
+        # the 502 is this walk's own: drop it from the end-of-walk checks (Chromium logs it as a console error too)
+        rec.responses[n_resp:] = [x for x in rec.responses[n_resp:] if x[2] != 502]
+        rec.console[n_console:] = [c for c in rec.console[n_console:] if "status of 502" not in c[1]]
+        page.click("#lab-fhir-save")
+        page.wait_for_function("() => /^Saved/.test((document.querySelector('#lab-fhir-preview .lab-import-summary') || {}).innerText || '')", timeout=60000)
+        sizes = [len(json.loads(b)["results"]) for m, u, b, _rt in rec.requests[n_before:] if m == "POST" and urlparse(u).path == "/api/labs/import"]
+        check(A, "Big Apple Health import: requests of 1,000, 1,000 (failed), then 1,000, 1,000 and 431 again",
+              sizes == [1000, 1000, 1000, 1000, 431], str(sizes))
+        check(A, "Big Apple Health import: Save again adds the 1,431 not yet saved and skips the 1,000 already saved",
+              page.inner_text("#lab-fhir-preview .lab-import-summary") == "Saved 1,431 results, 1,000 already saved.",
+              page.inner_text("#lab-fhir-preview .lab-import-summary"))
+        a1c = sget("/api/labs?analyte=a1c&limit=1000").json()["labs"]
+        check(A, "Big Apple Health import: the server lists them", len(a1c) == 1000 and "2025-08-27" in {r["taken_on"] for r in a1c}, str(len(a1c)))
         page.click("#labs-back")
         page.wait_for_selector("#view-profile:not([hidden])")
         page.wait_for_selector("#targets-review:not([hidden])")

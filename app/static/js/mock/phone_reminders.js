@@ -22,7 +22,7 @@
   const MAX_PENDING = 60;
   const SCREENS = { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today' }; // app/reminders.py PAGES
   const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
-  const NO_APP = 'Notifications need the iPhone app.';
+  const NO_APP = 'Update the app to use reminders.';
 
   const device = () => !!(KH.flags && KH.flags.DEVICE === true);
   const pad = (n) => String(n).padStart(2, '0');

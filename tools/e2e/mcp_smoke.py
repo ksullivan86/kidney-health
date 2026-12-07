@@ -205,8 +205,8 @@ def saving_part(server: Server, admin: khserver.Api, reader: Mcp) -> None:
         recipe = saver.call("save_recipe", name="Smoke pudding", servings=2, source_url="https://example.org/pudding",
                             ingredients=[{"food": "banana", "amount": 2}, {"food": "white rice 1 cup"}])
         meal = admin.json("GET", f"/api/meals/{recipe['meal']['id']}")
-        check("save_recipe makes a saved meal the meals API shows, with the servings and the link in its note",
-              meal["name"] == "Smoke pudding" and meal["note"] == "Makes 2 servings. Source: https://example.org/pudding"
+        check("save_recipe makes a saved meal the meals API shows, with the servings it makes and its link",
+              meal["name"] == "Smoke pudding" and meal["servings_made"] == 2 and meal["source_url"] == "https://example.org/pudding"
               and len(meal["items"]) == 2, json.dumps(meal)[:300])
 
         events = admin.json("GET", "/api/me/activity")["events"]

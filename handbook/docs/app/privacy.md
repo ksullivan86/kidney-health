@@ -128,6 +128,9 @@ imported", to your activity list.
 3. Read the list of what will be deleted, enter your password and type `DELETE`.
 4. Everything linked to your account is removed from the live database at once, including AI history.
 
+The iPhone app has no account to delete. To remove everything from the phone, use **Settings → This device → Start over with an
+empty log**. Data on your own server is deleted there, in the web app.
+
 Limits: the last admin cannot delete their own account until someone else is an admin. Copies in the
 admin's backups remain until those backups expire. The automatic backup made when a server upgrades to
 v0.3 is deleted 30 days after the upgrade ([design note 07][NOTE07]).

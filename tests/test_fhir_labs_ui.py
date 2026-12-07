@@ -85,7 +85,7 @@ def test_nothing_is_uploaded_the_only_way_out_is_the_csv_imports_own_save():
     assert "KH.views.labs.saveImported(kept, box, 'your Apple Health files', forget)" in VIEW
     assert "importLabs" not in VIEW
     # the shared save is the CSV import's own and is unchanged in what it sends: the ticked rows' test, value, unit and day only
-    assert "api.importLabs(LI.requestBody(kept))" in LABS_JS
+    assert "const groups = LI.batches(kept);" in LABS_JS and "api.importLabs(LI.requestBody(group))" in LABS_JS  # 1,000 per request
     assert "results.map((r) => ({ analyte: r.analyte, value: r.value, unit: r.unit, taken_on: r.taken_on }))" in (STATIC / "js" / "engine" / "lab_import.js").read_text(encoding="utf-8")
     # the file contents are read with File.text() and handed on; the file object itself and its name are never given to the save
     assert "file.text()" in VIEW and "FileReader" not in VIEW and "URL.createObjectURL" not in VIEW
@@ -169,11 +169,15 @@ def test_more_than_2000_files_are_refused_before_any_is_read(page):
     assert page["exactly2000"] == {"read": 2000, "summary": "1 result found in 2,000 files; 1,999 records that are not lab results."}
 
 
-def test_a_bundle_with_over_a_thousand_results_shows_the_newest_thousand(page):
+def test_over_a_thousand_results_are_all_kept_and_sent(page):
     many = page["many"]
-    assert many["summary"] == "1,000 results found in 1 file; 5 left out (the app takes the newest 1,000 at a time)."
-    assert many["rows"] == 1000 and many["save"] == {"text": "Save 1000 results", "disabled": False}  # POST /api/labs/import takes 1 to 1,000
-    assert many["firstDay"] == "day 2025-10-01"
+    assert many["summary"] == "2,431 results found in 1 file; 2 already saved."
+    # the newest 1,000 are listed one by one; the older ones are one ticked line, and Save counts and sends them too
+    assert many["listed"] == 1000 and many["firstDay"] == "day 2025-08-27"
+    assert many["older"] == "Also save the 1,429 older results not listed here (day 2019-01-01 to day 2022-12-01; 2 more already saved)"
+    assert many["olderTicked"] is True and many["save"] == {"text": "Save 2,429 results", "disabled": False}
+    assert many["unticked"] == "Save 1,000 results"
+    assert many["sent"] == {"n": 2429, "newest": "2025-08-27", "oldest": "2019-01-03", "fields": ["analyte", "label", "taken_on", "text", "unit", "value"]}
 
 
 def test_text_from_a_file_is_drawn_as_text(page):

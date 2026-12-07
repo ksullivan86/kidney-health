@@ -7,8 +7,7 @@
   "max_nodes": 300000,
   "max_bundle_entries": 5000,
   "max_records": 50000,
-  "max_collect": 5000,
-  "max_results": 1000,
+  "max_shown": 1000,
   "max_problems": 100
  },
  "loinc": [

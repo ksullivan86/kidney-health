@@ -173,13 +173,33 @@ const summary = () => { const s = find(box, (e) => e.attrs.class === 'lab-import
   out.tooMany = { read: log.read.length, parsed: log.parsed.length, message: text(box), alert: find(box, (e) => e.attrs.role === 'alert').length };
 }
 
-// 5. Exactly 20 files are read (in order, one at a time), and a file with more than 1,000 results shows the newest 1,000.
+// A review of more than 1,000 results: the newest 1,000 listed, the older ones one ticked line, Save counting and sending them all.
+async function bigReview(prefix) {
+  const listed = find(box, (e) => e.tag === 'input' && e.attrs.type === 'checkbox' && String(e.attrs.id).startsWith(`${prefix}-row-`));
+  const older = page.byId[`${prefix}-older`];
+  const line = find(box, (e) => e.attrs.class === 'lab-row lab-fhir-older')[0];
+  const r = { summary: summary(), listed: listed.length, older: line ? text(line) : null, olderTicked: older ? older.checked : null,
+    save: { text: text(byText('Save')), disabled: byText('Save').disabled }, firstDay: text(find(box, (e) => e.attrs.class === 'lab-row-date')[0]) };
+  older.checked = false; await older.fire('change');
+  r.unticked = text(byText('Save'));
+  older.checked = true; await older.fire('change');
+  log.saved = [];
+  await byText('Save').fire('click');
+  await new Promise((res) => setTimeout(res, 0));
+  const kept = log.saved[0].kept;
+  r.sent = { n: kept.length, newest: kept[0].taken_on, oldest: kept[kept.length - 1].taken_on, fields: Object.keys(kept[0]).sort() };
+  log.saved = [];
+  return r;
+}
+
+// 5. Exactly 20 files are read (in order, one at a time), and a file with 2,431 results lists the newest 1,000 and keeps and sends them all.
 {
-  const days = Array.from({ length: 1005 }, (_, i) => new Date(Date.UTC(2023, 0, 1 + i)).toISOString().slice(0, 10).replace(/-/g, ''));
+  const days = Array.from({ length: 2431 }, (_, i) => new Date(Date.UTC(2019, 0, 1 + i)).toISOString().slice(0, 10).replace(/-/g, ''));
+  existing = [{ analyte: 'potassium', taken_on: '2019-01-01', value: 4 }, { analyte: 'potassium', taken_on: '2019-01-02', value: 4.1 }]; // two of the oldest are saved
   await pickFiles([fileOf('big.xml', doc(...days.map((d, i) => obs('2823-3', 4 + (i % 40) / 10, 'mmol/L', d))))]);
-  const boxes = checkboxes();
-  out.many = { summary: summary(), rows: boxes.length, save: { text: text(byText('Save')), disabled: byText('Save').disabled }, firstDay: text(find(box, (e) => e.attrs.class === 'lab-row-date')[0]) };
-  await byText('Cancel').fire('click');
+  existing = [];
+  out.many = await bigReview('lab-ccda');
+
   const twenty = Array.from({ length: CC.MAX_FILES }, (_, i) => fileOf(`s-${i}.xml`, i === 0 ? doc(obs('2823-3', 4.5, 'mmol/L', '20261001')) : '<a/>'));
   await pickFiles(twenty);
   out.exactly20 = { read: log.read.length, order: log.read.slice(0, 3), summary: summary() };

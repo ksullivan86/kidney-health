@@ -201,7 +201,26 @@
     box.classList.toggle('body-seg-4', box.querySelectorAll('input').length >= 4);
   }
   const chosen = (box) => { const r = $('input:checked', box); return r ? r.value : ''; };
-  const showError = (box, text) => { box.textContent = text || ''; box.hidden = !text; };
+  // The message shows at the top of the sheet. The field it is about gets aria-invalid and points to it with
+  // aria-describedby, so a screen reader reads the reason with the field (WCAG 3.3.1), as in Profile. Both are
+  // cleared with the message.
+  const errorField = new WeakMap(); // message box → the field it is about
+  const showError = (box, text, field = null) => {
+    const old = errorField.get(box);
+    if (old) {
+      const ids = (old.getAttribute('aria-describedby') || '').split(/\s+/).filter((x) => x && x !== box.id);
+      if (ids.length) old.setAttribute('aria-describedby', ids.join(' ')); else old.removeAttribute('aria-describedby');
+      old.removeAttribute('aria-invalid');
+    }
+    box.textContent = text || '';
+    box.hidden = !text;
+    if (text && field) {
+      errorField.set(box, field);
+      const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      field.setAttribute('aria-describedby', [...ids, box.id].join(' '));
+      field.setAttribute('aria-invalid', 'true');
+    } else errorField.delete(box);
+  };
   function dayToSave() { return S.shownDate && S.shownDate <= todayStr() ? S.shownDate : todayStr(); }
   function lockMeasurementFields(form, locked) {
     for (const field of form.querySelectorAll('input, select, textarea')) field.disabled = locked;
@@ -259,10 +278,10 @@
     e.preventDefault();
     if (W.writing || !weightDlg.open) return;
     const res = U.weightFromInput(wValue.value, W.units);
-    if (res.error) { showError(wError, res.error); wValue.focus(); return; }
+    if (res.error) { showError(wError, res.error, wValue); wValue.focus(); return; }
     const context = chosen(wCtx);
-    if (!context) { showError(wError, 'Choose when it was taken.'); const first = $('input', wCtx); if (first) first.focus(); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(wDate.value)) { showError(wError, 'Choose the date.'); wDate.focus(); return; }
+    if (!context) { showError(wError, 'Choose when it was taken.', wCtx); const first = $('input', wCtx); if (first) first.focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(wDate.value)) { showError(wError, 'Choose the date.', wDate); wDate.focus(); return; }
     // An edit that leaves the number as shown keeps the stored weight to the hundredth (the box shows one decimal).
     const kg = W.editing && wValue.value.trim() === W.initialText ? W.editing.kg : res.kg;
     const body = { date: wDate.value, time: timeOf(wTime), kg, context, note: wNote.value };
@@ -348,10 +367,10 @@
     const res = U.readingFromInput({ systolic: bTop.value, diastolic: bBottom.value, pulse: bPulse.value });
     const fields = [['systolic', bTop], ['diastolic', bBottom], ['pulse', bPulse]];
     const bad = fields.find(([k]) => res.errors[k]);
-    if (bad) { showError(bError, res.errors[bad[0]]); bad[1].focus(); return; }
+    if (bad) { showError(bError, res.errors[bad[0]], bad[1]); bad[1].focus(); return; }
     const context = chosen(bCtx);
-    if (!context) { showError(bError, 'Choose when it was taken.'); const first = $('input', bCtx); if (first) first.focus(); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(bDate.value)) { showError(bError, 'Choose the date.'); bDate.focus(); return; }
+    if (!context) { showError(bError, 'Choose when it was taken.', bCtx); const first = $('input', bCtx); if (first) first.focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(bDate.value)) { showError(bError, 'Choose the date.', bDate); bDate.focus(); return; }
     const body = { date: bDate.value, time: timeOf(bTime), systolic: res.systolic, diastolic: res.diastolic, pulse: res.pulse, context, note: bNote.value };
     const editing = B.editing;
     const generation = B.generation;
