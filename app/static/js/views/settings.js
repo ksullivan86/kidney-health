@@ -1803,14 +1803,21 @@
     const S = KH.mock.serverSync;
     const A = KH.mock.serverApi || null;
     const C = KH.mock.serverChanges || null;
-    const both = h('div', { id: 'set-server-changes', 'aria-live': 'polite' });
-    const info = h('div', { id: 'set-server-sync', 'aria-live': 'polite' });
+    // The blocks below are redrawn many times during a sync, so they are not live regions: one short line is said
+    // in `said` when Sync now finishes.
+    const both = h('div', { id: 'set-server-changes' });
+    const info = h('div', { id: 'set-server-sync' });
+    const said = h('p', { class: 'sr-only', id: 'set-server-sync-live', role: 'status' });
     const rowsText = (n) => (n === 1 ? '1 row' : `${n} rows`);
     const stay = (n) => (n === 1 ? 'It stays' : 'They stay');
     const listOf = (items, id) => h('ul', { class: 'list', id }, ...items.slice(0, 10).map((x) => h('li', {},
       h('span', { class: 'row-title' }, x.text), x.why ? h('span', { class: 'row-sub' }, x.why) : null)));
     // The button is drawn once, so it keeps the focus while the lines above it change.
-    const now = h('div', { class: 'settings-actions' }, action('Sync now', 'secondary', async () => { await S.sendNow(); }, { id: 'set-server-sync-now' }));
+    const now = h('div', { class: 'settings-actions' }, action('Sync now', 'secondary', async () => {
+      said.textContent = '';
+      await S.sendNow();
+      said.textContent = S.status().message || 'Sync finished.';
+    }, { id: 'set-server-sync-now' }));
     const draw = () => {
       const s = S.status();
       now.hidden = s.sample;
@@ -1855,7 +1862,7 @@
     if (A) { stops.push(A.subscribe(draw)); A.check().then(draw, () => null); }
     if (C) stops.push(C.subscribe(draw));
     if (KH.mock.serverAccount) stops.push(KH.mock.serverAccount.subscribe(draw));
-    const box = h('div', { role: 'region', 'aria-labelledby': 'set-server-sync-h' }, info, both, now,
+    const box = h('div', { role: 'region', 'aria-labelledby': 'set-server-sync-h' }, info, both, now, said,
       h('p', { class: 'hint' }, 'What you add here is sent to your server when it can be reached: food, foods you made, lab results, symptoms, weight and blood pressure. '
         + 'With a token for the iPhone app, both ways, your changes and deletions are sent too, and what is added on your server comes to this iPhone. '
         + 'Saved meals and recipes sync the same way. If a row was changed in both places, you choose which to keep. '
@@ -1907,7 +1914,7 @@
         });
       };
       foot.append(
-        action('Run the setup again', 'secondary', async () => { if (KH.welcome) KH.welcome.open(); }, { id: 'set-run-setup' }),
+        action('Run the setup again', 'secondary', async () => { if (KH.welcome) KH.welcome.open({ fromSettings: true }); }, { id: 'set-run-setup' }),
         action('Start over with an empty log', 'secondary', restart(false), { id: 'set-start-empty' }),
         action('Start over with the sample data', 'secondary', restart(true), { id: 'set-start-sample' }));
       out.append(h('p', { class: 'hint' }, 'Starting over deletes the log on this iPhone. The sample data is for trying the app; start over with an empty log when you are ready.'), foot);

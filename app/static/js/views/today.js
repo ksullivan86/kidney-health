@@ -27,7 +27,6 @@
   function setDate(d) {
     state.date = d;
     dateInput.value = d;
-    dateLabel.textContent = fmtDateLong(d);
     backToToday.hidden = d === todayStr();
     loadDay();
   }
@@ -40,7 +39,9 @@
   async function loadDay() {
     const reqId = ++dayRequest;
     dateInput.value = state.date;
-    dateLabel.textContent = fmtDateLong(state.date);
+    // The label is a live region: written only when the day changes, so saving an entry does not read the date again.
+    const label = fmtDateLong(state.date);
+    if (dateLabel.textContent !== label) dateLabel.textContent = label;
     backToToday.hidden = state.date === todayStr();
     if (KH.symptoms) KH.symptoms.today(state.date).catch((e) => console.warn('Symptoms:', e)); // load independently of the food log
     if (KH.body) KH.body.today(state.date).catch((e) => console.warn('Weight and blood pressure:', e));
