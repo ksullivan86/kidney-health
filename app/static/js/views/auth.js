@@ -756,13 +756,12 @@
   // starts fresh. Returns true when signed out.
   const SIGN_OUT_OFFLINE = 'Signing out needs a connection to your server.';
   async function signOut({ stay = false } = {}) {
-    // The server ends the session; without it nothing is removed and the person stays signed in.
-    if (!MOCK && navigator.onLine === false) { toast(SIGN_OUT_OFFLINE, 'error'); return false; }
     if (!(await mayLeaveUnsynced())) return false;
     let res = null;
     try {
       res = await request('POST', '/api/auth/logout', undefined, { quiet401: true });
     } catch (err) {
+      // The server ends the session: without it nothing is removed and the person stays signed in.
       if (err.status === 0) { toast(SIGN_OUT_OFFLINE, 'error'); return false; }
       if (err.status !== 401) { toastError(err); return false; } // 401: the session had already ended
     }

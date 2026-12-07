@@ -1200,6 +1200,10 @@ def section_people(hx: Harness, state: dict[str, Any]) -> None:
         p2.add_init_script("delete window.BroadcastChannel")
         p2.goto(f"{hx.base}/")
         becomes(p2, "device")
+        p2.wait_for_load_state("networkidle")
+        # The stale tab has no connection while the other tab switches person (a phone that froze it), so it hears nothing.
+        p2.route("**/api/**", lambda route: route.abort("internetdisconnected"))
+        watch.offline = True
         p1.evaluate("KH.auth.signOut()")
         p1.wait_for_selector("#login-username")
         p1.fill("#login-username", "robin")
@@ -1207,8 +1211,7 @@ def section_people(hx: Harness, state: dict[str, Any]) -> None:
         p1.click("#login-submit")
         becomes(p1, "robin")
         p1.wait_for_load_state("networkidle")
-        p2.route("**/api/**", lambda route: route.abort("internetdisconnected"))
-        watch.offline = True
+        p1.wait_for_timeout(2000)  # the browser clears site data (the sign-out's Clear-Site-Data) a moment after the answer
         p2.evaluate(f"KH.api.addEntry({{ date: '{TODAY}', meal: 'snack', food_id: {juice['id']}, servings: 1, purpose: 'hypo', note: 'low at 3' }})")
         check(area, "a stale tab still shows the device owner and keeps the low treatment waiting", who(p2) == "device"
               and p2.evaluate("KH.offline.counts().pending") == 1 and p2.evaluate("KH.offline.persistent()"))
@@ -1268,14 +1271,16 @@ def section_people(hx: Harness, state: dict[str, Any]) -> None:
         for q in (q1, q2):
             q.goto(f"{hx.base}/")
             becomes(q, "robin")
-        q1.route("**/api/**", lambda route: route.abort("internetdisconnected"))
+        for q in (q1, q2):  # no connection: robin's entry waits (a tab with one would send it at once, rightly)
+            q.route("**/api/**", lambda route: route.abort("internetdisconnected"))
         watch.offline = True
         q1.evaluate(f"KH.api.addEntry({{ date: '{TODAY}', meal: 'lunch', food_id: {apple['id']}, servings: 1, note: 'robin waits' }})")
         wait_js(q2, "!document.querySelector('#sync-badge').hidden && document.querySelector('#sync-badge-text').textContent.includes('1 to sync')", 10_000)
         check(area, "the other tab's badge shows the entry waiting", True)
         # Signed in as the device owner on this browser: robin's entry is counted on sign-out, never shown.
         use(ctx, session("device"))
-        q1.unroute("**/api/**")
+        for q in (q1, q2):
+            q.unroute("**/api/**")
         watch.offline = False
         q1.reload()
         becomes(q1, "device")
