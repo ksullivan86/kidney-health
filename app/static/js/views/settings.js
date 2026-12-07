@@ -1949,10 +1949,11 @@
     const row = h('div', { class: 'settings-actions' });
     const clearBtn = h('button', { class: 'btn secondary', type: 'button', id: 'set-clear-device' }, 'Clear offline data on this device');
     clearBtn.addEventListener('click', async () => {
-      const waiting = KH.offline ? Number(await KH.offline.pendingCount()) || 0 : 0;
+      // What would be lost: this person's items, with those waiting for a decision, and other people's, counted (js/offline.js).
+      const waiting = KH.offline && typeof KH.offline.lossText === 'function' ? await KH.offline.lossText() : '';
       confirm.inline(row, clearBtn, {
         message: waiting
-          ? `Remove the app's offline copy from this device? ${waiting} ${waiting === 1 ? 'entry has' : 'entries have'} not reached your server and will be lost. Your log on the server stays.`
+          ? `Remove the app's offline copy from this device? ${waiting} Your log on the server stays.`
           : "Remove the app's offline copy from this device? Your log stays on the server; the app downloads itself again next time.",
         confirmText: waiting ? 'Clear and lose them' : 'Clear',
         onConfirm: async () => {

@@ -77,7 +77,7 @@ OUT = Path(tempfile.gettempdir()) / "kidney-health-e2e" / "device"
 PORT = 8066
 AI_PORT = 8067
 TIMEOUT_MS = 20_000
-SECTIONS = ("photo", "native", "live", "outbox", "changes", "firstvisit", "iostip", "ai", "demo", "shots")
+SECTIONS = ("photo", "native", "live", "outbox", "changes", "people", "firstvisit", "iostip", "ai", "demo", "shots")
 RESULTS: list[dict[str, Any]] = []
 TODAY = date.today().isoformat()
 
@@ -1150,6 +1150,257 @@ DEVICE_SECTION_JS = """() => {
 }"""
 
 
+def section_people(hx: Harness, state: dict[str, Any]) -> None:
+    """One person per page on a shared browser, offline Today's carbohydrate alerts, lost answers, sign-out offline and the
+    batch timeout (the offline audit's fixes; ARCHITECTURE.md "M2: the offline outbox")."""
+    area = "offline: one person per page"
+    robin = state.get("robin")
+    if robin is None:
+        robin = state["robin"] = khserver.invite_user(hx.server, hx.admin, "robin")
+    food = lambda q: hx.api("GET", f"/api/foods?q={q}&limit=1")["foods"][0]  # noqa: E731
+    apple, juice, pear = food("apple raw"), food("apple juice"), food("pear")
+    device_id, robin_id = hx.api("GET", "/api/me")["id"], robin.json("GET", "/api/me")["id"]
+    robin_note = "robin's own note"
+    robin.json("POST", "/api/log", {"date": TODAY, "meal": "dinner", "food_id": pear["id"], "servings": 1, "note": robin_note})
+
+    def session(username: str) -> khserver.Api:
+        """A sign-in of its own: signing it out in the browser leaves the harness's session alone."""
+        api = khserver.Api(hx.base)
+        api.login(username)
+        return api
+
+    def use(ctx: Any, api: khserver.Api) -> None:
+        ctx.clear_cookies()
+        ctx.add_cookies([{"name": k, "value": v, "url": hx.base} for k, v in api.cookies().items()])
+
+    def who(page: Page) -> str | None:
+        return page.evaluate("KH.state.me && KH.state.me.username")
+
+    def becomes(page: Page, username: str) -> None:
+        wait_js(page, f"!!document.querySelector('#view-today:not([hidden])') && KH.state.me && KH.state.me.username === {json.dumps(username)}")
+
+    def calm(watch: Watch) -> None:
+        # A page that starts again cuts its own requests short, and a page whose person just signed out in another tab
+        # hears 401 until it does, and its reads under another person's sign-in are refused (409): not problems of the app's.
+        watch.problems = [p for p in watch.problems if "net::ERR_ABORTED" not in p and not p.startswith(("HTTP 401: GET", "HTTP 409: GET"))]
+
+    def notes(api: Any) -> list[str]:
+        return [e["note"] for e in api.json("GET", f"/api/log?date={TODAY}")["entries"]]
+
+    ctx, watch = hx.context(width=375, height=812, touch=True, signed_in=False)
+    try:
+        # 1. A tab that missed the news (no BroadcastChannel, as a tab the phone froze): the session became robin's in another
+        #    tab, and this page still shows the device owner. Its waiting low treatment never goes into robin's log.
+        use(ctx, session("device"))
+        p1 = ctx.new_page()
+        state["page"] = p1
+        p1.goto(f"{hx.base}/")
+        becomes(p1, "device")
+        p2 = ctx.new_page()
+        p2.add_init_script("delete window.BroadcastChannel")
+        p2.goto(f"{hx.base}/")
+        becomes(p2, "device")
+        p1.evaluate("KH.auth.signOut()")
+        p1.wait_for_selector("#login-username")
+        p1.fill("#login-username", "robin")
+        p1.fill("#login-password", khserver.DEFAULT_PASSWORD)
+        p1.click("#login-submit")
+        becomes(p1, "robin")
+        p1.wait_for_load_state("networkidle")
+        p2.route("**/api/**", lambda route: route.abort("internetdisconnected"))
+        watch.offline = True
+        p2.evaluate(f"KH.api.addEntry({{ date: '{TODAY}', meal: 'snack', food_id: {juice['id']}, servings: 1, purpose: 'hypo', note: 'low at 3' }})")
+        check(area, "a stale tab still shows the device owner and keeps the low treatment waiting", who(p2) == "device"
+              and p2.evaluate("KH.offline.counts().pending") == 1 and p2.evaluate("KH.offline.persistent()"))
+        p2.unroute("**/api/**")
+        watch.offline = False
+        result = p2.evaluate("KH.offline.syncNow().then((r) => JSON.stringify(r))")
+        becomes(p2, "robin")
+        check(area, "its sync checks who is signed in, sends nothing and the tab starts again as robin",
+              json.loads(result).get("session") == "other" and "low at 3" not in notes(robin), result)
+        waiting = p2.evaluate(idb("all", "outbox"))
+        check(area, "the low treatment waits on the device for its owner", [(i["user_id"], i["body"].get("note")) for i in waiting]
+              == [(device_id, "low at 3")], json.dumps(waiting)[:300])
+        snaps = p2.evaluate(idb("all", "snapshots"))
+        check(area, "no copy of robin's day is kept under the device owner", not any(s["user_id"] == device_id and robin_note in json.dumps(s["data"])
+                                                                                  for s in snaps))
+        check(area, "robin's page shows nothing of the device owner's", "low at 3" not in p2.inner_text("#main"))
+        # 2. A stale read is refused: robin's page in a tab without the channel; the browser is signed in as the device owner now.
+        p3 = ctx.new_page()
+        p3.add_init_script("delete window.BroadcastChannel")
+        p3.goto(f"{hx.base}/")
+        becomes(p3, "robin")
+        p3.wait_for_load_state("networkidle")
+        use(ctx, session("device"))
+        answers: list[tuple[int, str]] = []
+
+        def keep(route: Any) -> None:
+            try:
+                res = route.fetch()
+                answers.append((res.status, res.text()))
+                route.fulfill(response=res)
+            except Exception:  # noqa: BLE001 - the page started again meanwhile
+                pass
+
+        p3.route("**/api/log?date=*", keep)
+        p3.evaluate(f"KH.api.day('{TODAY}').catch(() => null); null")
+        deadline = time.monotonic() + 10
+        while not answers and time.monotonic() < deadline:
+            p3.wait_for_timeout(100)
+        refused = answers[0] if answers else (0, "")
+        check(area, "robin's page asking for a day under the device owner's sign-in is refused (409), with nothing in it",
+              refused[0] == 409 and robin_note not in refused[1] and "low at 3" not in refused[1], f"{refused[0]} {refused[1][:200]}")
+        becomes(p3, "device")
+        wait_js(p3, "KH.offline.counts().pending === 0", 40_000)
+        mine = [e for e in hx.entries() if e["note"] == "low at 3"]
+        check(area, "back as its owner, the low treatment reaches the device owner's log, once, as a low treatment",
+              len(mine) == 1 and mine[0]["purpose"] == "hypo" and "low at 3" not in notes(robin), json.dumps(mine)[:200])
+        calm(watch)
+        no_problems(f"{area} (stale tabs)", watch)
+        ctx.close()
+
+        # 3. Tabs that hear the news: a sign-out in one tab sends the other to the sign-in screen; an outbox change in one
+        #    redraws the other's badge.
+        ctx, watch = hx.context(width=375, height=812, touch=True, signed_in=False)
+        use(ctx, session("robin"))
+        q1, q2 = ctx.new_page(), ctx.new_page()
+        state["page"] = q1
+        for q in (q1, q2):
+            q.goto(f"{hx.base}/")
+            becomes(q, "robin")
+        q1.route("**/api/**", lambda route: route.abort("internetdisconnected"))
+        watch.offline = True
+        q1.evaluate(f"KH.api.addEntry({{ date: '{TODAY}', meal: 'lunch', food_id: {apple['id']}, servings: 1, note: 'robin waits' }})")
+        wait_js(q2, "!document.querySelector('#sync-badge').hidden && document.querySelector('#sync-badge-text').textContent.includes('1 to sync')", 10_000)
+        check(area, "the other tab's badge shows the entry waiting", True)
+        # Signed in as the device owner on this browser: robin's entry is counted on sign-out, never shown.
+        use(ctx, session("device"))
+        q1.unroute("**/api/**")
+        watch.offline = False
+        q1.reload()
+        becomes(q1, "device")
+        becomes(q2, "device")  # q1 started as the device owner and told q2, which started again too
+        q1.evaluate("window.__out = KH.auth.signOut(); null")
+        q1.wait_for_selector("#sheet-unsynced[open]")
+        sheet = q1.inner_text("#sheet-unsynced")
+        check(area, "signing out says another person's change waits here and goes too, without showing it",
+              "another person" in sheet and "robin waits" not in sheet and "Apple" not in sheet, sheet[:300])
+        q1.click("#sheet-unsynced-foot >> text=Stay signed in")
+        q1.wait_for_selector("#sheet-unsynced", state="hidden")
+        q1.click("#sync-badge") if q1.is_visible("#sync-badge") else q1.evaluate("KH.router.show('settings')")
+        q1.wait_for_selector("#set-clear-device")
+        q1.click("#set-clear-device")
+        q1.wait_for_selector(".confirm-row .confirm-msg >> text=offline copy")
+        confirm_text = q1.inner_text(".confirm-row .confirm-msg >> text=offline copy")
+        check(area, "Clear offline data says another person's change goes too, without showing it",
+              "another person" in confirm_text and "robin waits" not in confirm_text, confirm_text[:300])
+        q1.click(".confirm-row:has(.confirm-msg:has-text('offline copy')) .confirm-actions .btn.secondary")
+        check(area, "Cancel keeps the other person's change", q1.evaluate("KH.offline.othersWaiting()") == 1)
+        # Signing out: the other tab goes to the sign-in screen.
+        q1.evaluate("window.__out = KH.auth.signOut(); null")
+        q1.wait_for_selector("#sheet-unsynced[open]")
+        q1.click("#sheet-unsynced-foot >> text=Sign out and lose them")
+        q1.wait_for_selector("#login-username")
+        q2.wait_for_selector("#login-username", timeout=10_000)
+        check(area, "a sign-out in one tab takes the other tab to the sign-in screen", q2.is_visible("#login-username"))
+        calm(watch)
+        no_problems(f"{area} (tabs that hear the news)", watch)
+        ctx.close()
+
+        # 4. Offline Today: a low treatment's carbohydrate is never warned about; the alerts are the server's.
+        ctx, watch = hx.context(width=375, height=812, touch=True, signed_in=False)
+        use(ctx, session("device"))
+        page = ctx.new_page()
+        state["page"] = page
+        for e in hx.entries():
+            hx.api("DELETE", f"/api/log/{e['id']}")
+        hx.api("POST", "/api/log", {"date": TODAY, "meal": "lunch", "food_id": apple["id"], "servings": 2})
+        page.goto(f"{hx.base}/")
+        becomes(page, "device")
+        page.evaluate(f"KH.api.food({juice['id']})")  # this device has seen it (as after a search)
+        page.wait_for_load_state("networkidle")
+        watch.offline = True
+        ctx.set_offline(True)
+        page.evaluate(f"KH.api.addEntry({{ date: '{TODAY}', meal: 'lunch', food_id: {juice['id']}, servings: 2, purpose: 'hypo' }})"
+                      ".then(() => KH.views.today.loadDay())")
+        page.wait_for_selector("#view-today:not([hidden]) .badge.pending")
+        offline_day = json.loads(page.evaluate("JSON.stringify(KH.state.day)"))
+        lunch = [a["message"] for a in offline_day["alerts"] if "Lunch" in a["message"]]
+        check(area, "offline, Today does not warn about lunch carbohydrate taken to treat a low", not lunch, json.dumps(lunch))
+        ctx.set_offline(False)
+        watch.offline = False
+        wait_js(page, "KH.offline.counts().pending === 0", 40_000)
+        server_day = hx.api("GET", f"/api/log?date={TODAY}")
+        check(area, "offline Today's alerts are the server's", offline_day["alerts"] == server_day["alerts"]
+              and offline_day["meals"]["lunch"]["carbs_g"] == server_day["meals"]["lunch"]["carbs_g"],
+              json.dumps([offline_day["alerts"], server_day["alerts"]])[:400])
+
+        # 5. The person's own change whose answer was lost: done, no card, no message.
+        page.evaluate("KH.views.today.loadDay()")
+        page.wait_for_load_state("networkidle")
+        target = next(e for e in hx.entries() if e["purpose"] != "hypo")
+
+        def lose(route: Any) -> None:
+            route.fetch()  # the server applies it
+            route.abort("internetdisconnected")  # the page never hears
+
+        page.route(f"**/api/log/{target['id']}", lose)
+        watch.offline = True
+        watch.expect(f"/api/log/{target['id']}", 412)
+        watch.expect(f"/api/log/{target['id']}", 404)
+        page.evaluate(f"KH.api.updateEntry({target['id']}, {{ servings: 3 }}, KH.state.day.entries.find((e) => e.id === {target['id']}))")
+        page.unroute(f"**/api/log/{target['id']}")
+        watch.offline = False
+        page.evaluate("KH.offline.syncNow()")
+        wait_js(page, "KH.offline.counts().pending === 0")
+        check(area, "an edit whose answer was lost is done: no conflict card, nothing waits, applied once",
+              page.evaluate("KH.offline.counts().conflict") == 0 and next(e for e in hx.entries() if e["id"] == target["id"])["servings"] == 3
+              and "another device" not in page.evaluate("document.querySelector('#toast').textContent"))
+        page.evaluate("KH.views.today.loadDay()")
+        page.wait_for_load_state("networkidle")
+        page.route(f"**/api/log/{target['id']}", lose)
+        watch.offline = True
+        page.evaluate(f"KH.api.deleteEntry({target['id']}, KH.state.day.entries.find((e) => e.id === {target['id']}))")
+        page.unroute(f"**/api/log/{target['id']}")
+        watch.offline = False
+        page.evaluate("KH.offline.syncNow()")
+        wait_js(page, "KH.offline.counts().pending === 0")
+        check(area, "a delete whose answer was lost is dropped quietly", all(e["id"] != target["id"] for e in hx.entries())
+              and "no longer exists" not in page.evaluate("document.querySelector('#toast').textContent"))
+
+        # 6. Signing out without a connection says so and changes nothing.
+        watch.offline = True
+        ctx.set_offline(True)
+        out = page.evaluate("KH.auth.signOut()")
+        page.wait_for_timeout(300)
+        toast = page.evaluate("document.querySelector('#toast').textContent")
+        check(area, "signing out offline: 'Signing out needs a connection to your server.', still signed in",
+              out is False and "Signing out needs a connection to your server." in toast and who(page) == "device", toast)
+        ctx.set_offline(False)
+        watch.offline = False
+
+        # 7. The sync's batch gives up (20 s) and lets the next run go.
+        held: list[Any] = []
+        page.route("**/api/log/batch", lambda route: held.append(route))
+        watch.offline = True
+        ctx.set_offline(True)
+        page.evaluate(f"KH.api.addEntry({{ date: '{TODAY}', meal: 'snack', food_id: {apple['id']}, servings: 1 }})")
+        ctx.set_offline(False)
+        watch.expected_failures.add(("/api/log/batch", "net::ERR_ABORTED"))
+        started = time.monotonic()
+        first = json.loads(page.evaluate("KH.offline.syncNow().then((r) => JSON.stringify(r))"))
+        waited = time.monotonic() - started
+        page.unroute("**/api/log/batch")
+        watch.offline = False
+        second = json.loads(page.evaluate("KH.offline.syncNow().then((r) => JSON.stringify(r))"))
+        check(area, "a batch with no answer gives up after about 20 s; the next run sends it",
+              first.get("stopped") and 18 <= waited <= 40 and second.get("sent") == 1, f"{first} {waited:.1f}s {second}")
+        calm(watch)
+    finally:
+        no_problems(area, watch)
+        ctx.close()
+
+
 def section_firstvisit(hx: Harness, state: dict[str, Any]) -> None:
     """The review's repro (three out of three fresh profiles drew the section twice): open Settings first."""
     area = "first visit: Settings → This device"
@@ -1641,6 +1892,7 @@ def main(argv: list[str] | None = None) -> int:
                         "live": lambda: section_live(hx, state, pw),
                         "outbox": lambda: section_outbox(hx, state),
                         "changes": lambda: section_changes(hx, state),
+                        "people": lambda: section_people(hx, state),
                         "firstvisit": lambda: section_firstvisit(hx, state),
                         "iostip": lambda: section_iostip(hx, state),
                         "ai": lambda: section_ai(hx, state, fake),

@@ -5,6 +5,9 @@
   before first-run setup → 503 ``{"setup_required": true}``; while ``must_change_password`` is set
   every route except ``POST /api/me/password`` and ``POST /api/auth/logout`` → 403
   ``{"password_change_required": true}`` (§9 N8).
+  A request with ``X-Expected-User: <id>`` (the web app sends the id of the person its page was opened for) whose
+  person is someone else → 409 ``{"user_changed": true}``: another tab of the same browser signed out and in as another
+  person, so this page must not show or write that person's data (it reloads). Without the header nothing changes.
 * :func:`require_admin` / :data:`AdminUser`: ``role == 'admin'`` or 403. With ``auth.require_two_step_admins`` on (env
   ``AUTH_REQUIRE_TWO_STEP_ADMINS``, design note 17 §10) a local admin in ``AUTH_MODE=local`` also needs two-step sign-in on, or 403
   ``{"two_step_required": true}``; the person can still use the app and turn it on under ``/api/me/totp``.
@@ -36,6 +39,10 @@ from . import housekeeping, proxy, sessions, totp
 from .context import AuthContext, auth_context
 from .errors import ApiProblem, password_change_required, reauth_required, setup_required, sign_in_required
 from .models import User, load_user, setup_required as needs_setup, user_row
+
+# The page's own person (js/core.js); a session that is now someone else's is refused, never answered.
+EXPECTED_USER_HEADER = "X-Expected-User"
+USER_CHANGED = "Someone else is signed in on this browser now. The page reloads for them."
 
 # Routes a person with ``must_change_password`` may still call (GET /api/auth/status is public).
 PASSWORD_CHANGE_EXEMPT = frozenset({("POST", "/api/me/password"), ("POST", "/api/auth/logout")})
@@ -118,6 +125,9 @@ def current_user(request: Request, conn: Annotated[sqlite3.Connection, Depends(g
     user = identify(request, conn)
     if user is None or not user.is_active:
         raise sign_in_required()
+    expected = request.headers.get(EXPECTED_USER_HEADER)
+    if expected is not None and expected.strip() != str(user.id):
+        raise ApiProblem(409, USER_CHANGED, user_changed=True)
     if user.must_change_password and (request.method.upper(), request.url.path) not in PASSWORD_CHANGE_EXEMPT:
         raise password_change_required()
     request.state.user = user

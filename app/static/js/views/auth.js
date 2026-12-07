@@ -432,6 +432,8 @@
     state.me = user;
     forgetLinkToken();
     clearInterval(waitTimer);
+    // The other tabs of this browser: another person's start again as this one; this person's send what waits.
+    if (KH.offline && typeof KH.offline.signedIn === 'function') KH.offline.signedIn(user);
     if (appStarted && appUserId !== user.id) {
       // Another person on this page: start from a clean page so nothing of the previous one stays.
       try { history.replaceState(null, '', '#today'); } catch (e) { /* sandboxed frame */ }
@@ -752,15 +754,22 @@
   }
   // { stay: true } keeps this page (used before opening an invite link); otherwise the page
   // starts fresh. Returns true when signed out.
+  const SIGN_OUT_OFFLINE = 'Signing out needs a connection to your server.';
   async function signOut({ stay = false } = {}) {
+    // The server ends the session; without it nothing is removed and the person stays signed in.
+    if (!MOCK && navigator.onLine === false) { toast(SIGN_OUT_OFFLINE, 'error'); return false; }
     if (!(await mayLeaveUnsynced())) return false;
     let res = null;
     try {
       res = await request('POST', '/api/auth/logout', undefined, { quiet401: true });
     } catch (err) {
+      if (err.status === 0) { toast(SIGN_OUT_OFFLINE, 'error'); return false; }
       if (err.status !== 401) { toastError(err); return false; } // 401: the session had already ended
     }
+    const who = state.me && Number.isInteger(state.me.id) ? state.me.id : null;
     try { if (KH.offline && typeof KH.offline.purge === 'function') await KH.offline.purge(); } catch (e) { /* best effort */ }
+    // The other tabs of this browser start again at the sign-in screen.
+    if (KH.offline && typeof KH.offline.signedOut === 'function') KH.offline.signedOut(who);
     if (res && res.redirect) { window.location.assign(res.redirect); return true; } // the sign-in proxy's own sign-out page
     if (status().auth_mode === 'proxy') {
       state.me = null;

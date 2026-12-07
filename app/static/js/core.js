@@ -248,6 +248,8 @@
   //                                          then sent again, once
   //   403 {password_change_required: true} → onPasswordChangeRequired(err)
   //   503 {setup_required: true}           → onSetupRequired(err)
+  //   409 {user_changed: true}             → onUserChanged(err): this browser's session is now another person's (signed
+  //                                          in elsewhere in this browser); the page starts again as that person
   // ---------------------------------------------------------------------------
   const auth = KH.auth || {};
   if (typeof auth.onUnauthorized !== 'function') {
@@ -258,6 +260,12 @@
   if (typeof auth.reauth !== 'function') auth.reauth = async () => false;
   if (typeof auth.onPasswordChangeRequired !== 'function') auth.onPasswordChangeRequired = () => toast('Choose a new password first.', 'error');
   if (typeof auth.onSetupRequired !== 'function') auth.onSetupRequired = () => toast('This server needs its first-run setup.', 'error');
+  if (typeof auth.onUserChanged !== 'function') {
+    auth.onUserChanged = function onUserChanged() {
+      try { history.replaceState(null, '', '#today'); } catch (e) { /* sandboxed frame */ }
+      window.location.reload();
+    };
+  }
 
   // ---------------------------------------------------------------------------
   // API layer
@@ -292,6 +300,9 @@
     } else if (err.status === 503 && data.setup_required) {
       err.handled = true;
       try { KH.auth.onSetupRequired(err); } catch (e) { console.error(e); }
+    } else if (err.status === 409 && data.user_changed) {
+      err.handled = true; err.userChanged = true;
+      try { KH.auth.onUserChanged(err); } catch (e) { console.error(e); }
     }
     throw err;
   }
@@ -327,6 +338,11 @@
   // { ifMatch, base } an edit or delete of a log entry: ifMatch is the entry's `version` as the person saw it (sent as
   // If-Match: a version that is not the entry's now answers 412 and nothing changes) and base is that entry.
   const VERSION_TEXT = /^[0-9a-f]{1,64}$/i;
+  // The person this page was opened for. The server refuses a request whose session is now someone else's (409
+  // user_changed: another tab of this browser signed out and in as another person), so this page never shows, or writes
+  // into, another person's log. The sign-in routes go without it: they are how a page learns who is signed in.
+  const expectedUser = (path) => (state.me && Number.isInteger(state.me.id) && !String(path).startsWith('/api/auth/')
+    ? { 'X-Expected-User': String(state.me.id) } : {});
   async function request(method, path, body, opts = {}) {
     const net = KH.net;
     if (net && typeof net.prepare === 'function' && !opts.noQueue) body = net.prepare(method, path, body);
@@ -359,6 +375,7 @@
     // Every write carries the app's own header: the server's CSRF check refuses cross-site
     // form posts, which cannot set it (note 07; plain-HTTP LANs send no Sec-Fetch-Site).
     if (method !== 'GET' && method !== 'HEAD') headers['X-Requested-With'] = KH.brand.csrfHeaderValue;
+    Object.assign(headers, expectedUser(path));
     const timeout = net && typeof net.timeoutFor === 'function' ? net.timeoutFor(method, path) : 0;
     const ctrl = timeout && typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeout) : null;
@@ -402,7 +419,7 @@
   async function download(path, fallbackName, opts = {}) {
     let res;
     try {
-      res = await fetch(path, { method: 'GET', headers: { Accept: 'application/zip, application/json' }, credentials: 'same-origin' });
+      res = await fetch(path, { method: 'GET', headers: { Accept: 'application/zip, application/json', ...expectedUser(path) }, credentials: 'same-origin' });
     } catch (e) {
       const err = new Error('Cannot reach the server. Check your connection.');
       err.status = 0; err.detail = err.message; throw err;
