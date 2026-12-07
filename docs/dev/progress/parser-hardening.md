@@ -25,8 +25,12 @@ errors, malformed USDA answers, deep JSON). Each fix gets a regression test.
    Portion amount inf/nan no longer shown ("inf (30 g)") on both sides. JS mock foods.js answers 502 on PyError.
    Tests: test_api usda_answers_of_the_wrong_shape / numbers_of_hundreds; test_barcode_api two tests (all failed before).
 
+7. fhir_labs.js dayOf (also C-CDA): time checked with or without a zone (hh<24, mi<60, ss<=60; a leap second counts as :59);
+   offsets beyond 14:00 or minutes > 59 → "is not a date the app can read". Hand cases in gen_fhir_labs_vectors.mjs and
+   gen_ccda_labs_vectors.mjs ("impossible times and time zones ..."); with the old engine the generator stops (+99:99 read as 2026-08-28).
+
 ## Next
-7, 8; CHANGELOG at the end.
+8; CHANGELOG at the end.
 
 ## Checks
 node tests/js/run_vectors.mjs; node --test tests/js/parser_speed.test.mjs;

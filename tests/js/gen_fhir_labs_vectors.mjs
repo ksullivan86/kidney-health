@@ -241,6 +241,22 @@ const CASES = [
     rows: ['2026-10-16 potassium 4.2 mmol/L', '2026-10-15 potassium 4.1 mmol/L'],
     problemsInclude: ['in the future', 'is before 1900', 'has no day', 'is not a real date', 'is not a date the app can read', 'is not a real time'],
   }],
+  ['impossible times and time zones are refused, not read as another day', [
+    file('zone-99.json', observation('2823-3', 5.1, 'mmol/L', 'mmol/L', '2026-09-01T10:00:00+99:99')),
+    file('zone-past-14.json', observation('2823-3', 5.2, 'mmol/L', 'mmol/L', '2026-09-01T10:00:00+14:01')),
+    file('zone-minute-60.json', observation('2823-3', 5.3, 'mmol/L', 'mmol/L', '2026-09-01T10:00:00-0560')),
+    file('no-zone-hour-99.json', observation('2823-3', 5.4, 'mmol/L', 'mmol/L', '2026-09-01T99:99:00')),
+    file('no-zone-minute-60.json', observation('2823-3', 5.5, 'mmol/L', 'mmol/L', '2026-09-01T10:60')),
+    file('second-61.json', observation('2823-3', 5.6, 'mmol/L', 'mmol/L', '2026-09-01T10:00:61Z')),
+    file('zone-minus-14.json', observation('2823-3', 4.1, 'mmol/L', 'mmol/L', '2026-09-01T23:30:00-14:00')),
+    file('leap-second.json', observation('2823-3', 4.2, 'mmol/L', 'mmol/L', '2026-09-03T23:59:60Z')),
+  ], opts(), {
+    counts: { files: 8, read: 8, observations: 8, badDate: 6, found: 2 },
+    rows: ['2026-09-03 potassium 4.2 mmol/L', '2026-09-02 potassium 4.1 mmol/L'],
+    problemsInclude: ['“2026-09-01T10:00:00+99:99” is not a date the app can read', '“2026-09-01T10:00:00+14:01” is not a date the app can read',
+      '“2026-09-01T10:00:00-0560” is not a date the app can read', '“2026-09-01T99:99:00” is not a real time', '“2026-09-01T10:60” is not a real time',
+      '“2026-09-01T10:00:61Z” is not a real time'],
+  }],
   ['without a today the future is not checked (the page always gives one)', [
     file('far.json', observation('2823-3', 4.4, 'mmol/L', 'mmol/L', '2099-01-01')),
   ], { tzOffsetMinutes: 0 }, { counts: { files: 1, read: 1, observations: 1, found: 1 }, rows: ['2099-01-01 potassium 4.4 mmol/L'] }],

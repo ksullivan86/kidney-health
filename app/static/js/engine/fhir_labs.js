@@ -179,11 +179,19 @@
     let iso = `${y}-${mo}-${d}`;
     if (K.parseIsoDate(iso).error) return { problem: `date ${quote(text)} is not a real date` };
     if (Number(y) < 1900) return { problem: `date ${quote(text)} is before 1900` };
+    // A time is checked with or without a zone (T99:99 is no time); a leap second (:60) is a real time, counted as :59 so it
+    // never moves the day.
+    if (hh !== undefined && (Number(hh) > 23 || Number(mi) > 59 || Number(ss || 0) > 60)) return { problem: `date ${quote(text)} is not a real time` };
     if (hh !== undefined && zone) {
-      if (Number(hh) > 23 || Number(mi) > 59 || Number(ss || 0) > 59) return { problem: `date ${quote(text)} is not a real time` };
-      const sign = zone[0] === '-' ? -1 : 1;
-      const offset = /^[Zz]$/.test(zone) ? 0 : sign * (Number(zone.slice(1, 3)) * 60 + Number(zone.slice(-2)));
-      const ms = Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mi), Number(ss || 0)) - offset * 60000;
+      let offset = 0;
+      if (!/^[Zz]$/.test(zone)) {
+        const zh = Number(zone.slice(1, 3));
+        const zm = Number(zone.slice(-2));
+        // Time zones run from -12:00 to +14:00: a larger offset would move the day, so the value is not read.
+        if (zm > 59 || zh * 60 + zm > 14 * 60) return { problem: `date ${quote(text)} is not a date the app can read` };
+        offset = (zone[0] === '-' ? -1 : 1) * (zh * 60 + zm);
+      }
+      const ms = Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mi), Math.min(Number(ss || 0), 59)) - offset * 60000;
       const local = typeof tz === 'number' ? tz : -new Date(ms).getTimezoneOffset();
       iso = new Date(ms + local * 60000).toISOString().slice(0, 10);
       if (iso < '1900-01-01') return { problem: `date ${quote(text)} is before 1900` };
