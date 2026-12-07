@@ -77,29 +77,32 @@
     const records = [];
     let row = [];
     let field = '';
+    let blank = true; // field.trim() === '', kept as the field grows: trimming it at every quote made a long field slow
     let quoted = false;
     let i = 0;
     while (i < s.length) {
       const c = s[i];
       if (quoted) {
         if (c === '"') {
-          if (s[i + 1] === '"') { field += '"'; i += 2; continue; }
+          if (s[i + 1] === '"') { field += '"'; blank = false; i += 2; continue; }
           quoted = false;
-        } else field += c;
+        } else { field += c; blank = blank && c.trim() === ''; }
         i += 1;
         continue;
       }
-      if (c === '"' && field.trim() === '') { quoted = true; field = ''; i += 1; continue; }
-      if (c === delimiter) { row.push(field); field = ''; i += 1; continue; }
+      if (c === '"' && blank) { quoted = true; field = ''; i += 1; continue; }
+      if (c === delimiter) { row.push(field); field = ''; blank = true; i += 1; continue; }
       if (c === '\n' || c === '\r') {
         row.push(field);
         records.push(row);
         row = [];
         field = '';
+        blank = true;
         i += c === '\r' && s[i + 1] === '\n' ? 2 : 1;
         continue;
       }
       field += c;
+      blank = blank && c.trim() === '';
       i += 1;
     }
     if (field !== '' || row.length) { row.push(field); records.push(row); }
@@ -113,9 +116,23 @@
   function matchHeader(header) {
     const whole = norm(header);
     if (NAMES.has(whole)) return { analyte: NAMES.get(whole), unit: null };
-    const m = /^(.*?)\s*[([]\s*([^)\]]*?)\s*[)\]]$/.exec(tidy(header));
-    if (m && NAMES.has(norm(m[1]))) return { analyte: NAMES.get(norm(m[1])), unit: m[2] || null };
+    const m = nameAndUnit(tidy(header));
+    if (m && NAMES.has(norm(m[0]))) return { analyte: NAMES.get(norm(m[0])), unit: m[1] || null };
     return null;
+  }
+  // "Name (unit)" or "Name [unit]": the text before the bracket and inside it, as /^(.*?)\s*[([]\s*([^)\]]*?)\s*[)\]]$/
+  // reads a tidied header, without that pattern's slow retries on a header full of brackets. The closing bracket ends the
+  // header; the opening one is the first after any other closing bracket.
+  function nameAndUnit(text) {
+    const end = text.length - 1;
+    if (end < 1 || (text[end] !== ')' && text[end] !== ']')) return null;
+    let open = -1;
+    for (let i = 0; i < end; i += 1) {
+      const c = text[i];
+      if (c === ')' || c === ']') open = -1;
+      else if (open < 0 && (c === '(' || c === '[')) open = i;
+    }
+    return open < 0 ? null : [text.slice(0, open).trimEnd(), text.slice(open + 1, end).trim()];
   }
   function isDateHeader(header) { return DATE_HEADERS.includes(norm(header)); }
 

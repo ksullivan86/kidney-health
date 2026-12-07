@@ -252,10 +252,12 @@
     }
   }
   // Python's json.loads also takes NaN, Infinity and -Infinity; here they are read as null (a yield or text of them is empty).
+  // A text always ends, at its closing quote or at the end of the block: one that could fail (no closing quote, a backslash before
+  // a line break) was tried again from every quote after it, which made a hostile block slow. Neither is JSON either way.
   function jsonLoads(text) {
     try { return [true, JSON.parse(text)]; } catch (e) { /* below */ }
     if (!/NaN|Infinity/.test(text)) return [false, null];
-    const fixed = text.replace(/"(?:[^"\\]|\\.)*"|-?Infinity|NaN/g, (t) => (t[0] === '"' ? t : 'null'));
+    const fixed = text.replace(/"(?:[^"\\]|\\[\s\S])*(?:"|\\?$)|-?Infinity|NaN/g, (t) => (t[0] === '"' ? t : 'null'));
     try { return [true, JSON.parse(fixed)]; } catch (e) { return [false, null]; }
   }
   /** The JSON values of the page's application/ld+json scripts; a block that is not JSON is left out. */

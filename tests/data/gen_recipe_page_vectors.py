@@ -86,6 +86,9 @@ PAGES: list[tuple[str, dict[str, Any]]] = [
     ("the wrong type", {"html": ld(RECIPE, "application/json") + ld(RECIPE, "text/ld+json")}),
     ("NaN and Infinity in the JSON", {"html": ld('{"@type": "Recipe", "name": "Odd numbers", "recipeYield": NaN, "x": [Infinity, -Infinity], '
                                                  '"recipeIngredient": ["1 egg"]}')}),
+    ("a yield of 400 digits is no yield", {"html": ld('{"@type": "Recipe", "name": "Huge", "recipeYield": 1' + "0" * 400
+                                                      + ', "recipeIngredient": ["1 egg"]}')}),
+    ("an unclosed text after NaN is not JSON", {"html": ld('{"@type": "Recipe", "name": NaN, "x": "' + '\\"' * 50) + ld(OTHER)}),
     ("a byte order mark is not JSON", {"html": ld("﻿" + RECIPE) + ld(OTHER)}),
     ("white space around the JSON", {"html": ld(" \n " + RECIPE + " \t")}),
     ("only the first 20 scripts count", {"html": ld(OTHER) * 20 + ld(RECIPE)}),
@@ -190,10 +193,12 @@ def page_of(spec: dict[str, Any]) -> str:
 
 
 def strict(value: Any) -> Any:
-    """The blocks as plain JSON: NaN and Infinity as null (JavaScript reads them so), and a text over 1000 characters as
-    ``{"long_text": its length}``."""
+    """The blocks as plain JSON: NaN, Infinity and an integer too large for a float as null (JavaScript reads them so), and a
+    text over 1000 characters as ``{"long_text": its length}``."""
     def clean(v: Any) -> Any:
         if isinstance(v, float) and not math.isfinite(v):
+            return None
+        if isinstance(v, int) and not isinstance(v, bool) and abs(v) > sys.float_info.max:
             return None
         if isinstance(v, str) and len(v) > 1000:
             return {"long_text": len(v)}

@@ -143,7 +143,10 @@ def yield_of(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        number = float(value)
+        try:
+            number = float(value)
+        except OverflowError:  # an integer of hundreds of digits; the JavaScript twin reads it as Infinity
+            return None
     elif isinstance(value, str):
         match = _NUMBER.search(value[:200])
         if not match:

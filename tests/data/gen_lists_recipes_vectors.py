@@ -48,7 +48,7 @@ RECIPE_DOCS: list[Any] = [
     "just a string",
 ]
 
-YIELDS = [4, "6 servings", ["2", "2 bowls"], "Makes 8", "4-6", "1.5", "0", 500, "a big pot", None, True, {"v": 4}, [], ["x", 3]]
+YIELDS = [4, "6 servings", ["2", "2 bowls"], "Makes 8", "4-6", "1.5", "0", 500, "a big pot", None, True, {"v": 4}, [], ["x", 3], 10 ** 400, "1" + "0" * 400]
 
 LINES = [
     "2 cups white rice, rinsed", "1 1/2 lb boneless chicken breast", "½ cup low-sodium chicken broth", "1½ cups whole milk",
