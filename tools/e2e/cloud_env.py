@@ -165,7 +165,7 @@ def walk(browser: Any, admin: Any, local: FakeAi, cloud: FakeAi, ids: dict[str, 
     check(f"[{tag}] the local role says it is set by AI_PROVIDER_ROLE", "The server's own provider (AI_PROVIDER_ROLE=local)" in text)
     check(f"[{tag}] every route is locked by its variable",
           page.evaluate("() => [...document.querySelectorAll('#ai-routing tbody input[type=radio]')].every((i) => i.disabled)")
-          and all(f"Set by the server (AI_ROUTE_{n})" in text for n in ("PHOTOS", "MEAL_IDEAS", "DESCRIBE", "CHAT", "LABS")))
+          and all(f"Set by the server (AI_ROUTE_{n})" in text for n in ("PHOTOS", "MEAL_IDEAS", "DESCRIBE", "CHAT", "LABS", "RECIPES")))
     labs = page.locator("#ai-routing tbody tr", has_text="Lab report photos").first
     check(f"[{tag}] lab report photos offer local or off only", labs.locator("input").count() == 2 and "never sent to a cloud AI" in labs.inner_text())
     check(f"[{tag}] Server administration has no sideways scroll", not overflow(page))
@@ -228,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
            "AI_CLOUD_API_KEY_FILE": str(out / "cloud.key"),
            "AI_PRIVATE_HOSTS": f"127.0.0.1:{args.ai_port},127.0.0.1:{args.cloud_port}",
            "AI_ROUTE_PHOTOS": "local", "AI_ROUTE_LABS": "local", "AI_ROUTE_MEAL_IDEAS": "cloud", "AI_ROUTE_DESCRIBE": "cloud",
-           "AI_ROUTE_CHAT": "cloud",
+           "AI_ROUTE_CHAT": "cloud", "AI_ROUTE_RECIPES": "cloud",
            # No call may leave this machine: a proxy that does not exist for anything but the local servers.
            "HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "ALL_PROXY": "http://127.0.0.1:9",
            "https_proxy": "http://127.0.0.1:9", "http_proxy": "http://127.0.0.1:9", "all_proxy": "http://127.0.0.1:9",

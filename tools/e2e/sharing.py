@@ -464,7 +464,7 @@ def walk_kim_helps(p: Pass, kim: Any, ana: Any) -> None:
     check(f"[{p.tag}] the answer shows how the suggestion fits Ana's day", "Potassium" in text_of(page, "#care-suggest-result"),
           text_of(page, "#care-suggest-result")[:200])
     wait_text(page, "#care-sent", "waiting for an answer")
-    pick("apple")  # the first is apple juice, a food for treating a low
+    pick("apple juice")  # a food for treating a low (search shows "Apple, raw, with skin" first for "apple")
     page.click("#care-suggest-send")
     wait_text(page, "#care-suggest-result", "for treating a low")
     check(f"[{p.tag}] a food for treating a low is left out of suggestions, said plainly",
