@@ -743,6 +743,6 @@
   setupSheet();
 
   KH.sharing = { block, reads, renderDay, openShared, openPending, takeLink, areasText, lastLooked, lastsText, sharingLine, personLine, whoText,
-    questionText, entryLine, roleText, roleOf, doText, needsFood, changesText, people: A.people, AREAS, AREA_LABEL, ROLES, ROLE_LABEL, SWITCHES,
+    questionText, entryLine, roleText, roleOf, doText, needsFood, changesText, mine: A.mine, people: A.people, AREAS, AREA_LABEL, ROLES, ROLE_LABEL, SWITCHES,
     FOOD_SWITCHES, PRESETS, CLINICIAN_NOTE, deviceBlock, deviceLine };
 })();

@@ -699,11 +699,12 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         page.set_input_files("#lab-ccda-file", ccda_files())
         page.wait_for_selector("#lab-ccda-summary")
         # A malformed XML file makes Chromium's parser build an error document (a parsererror element) with inline styles, which the page's CSP
-        # refuses (style-src 'self'): two console messages per broken file, nothing else. The document is never shown; the page reads it as an error.
+        # refuses (style-src 'self'). Older Chromium logged two refusals per broken file; Chromium 158 logs none. Either way nothing else may
+        # reach the console. The document is never shown; the page reads it as an error.
         page.wait_for_timeout(300)
         noise = [c for c in rec.console[n_console:] if xml_parser_style_error(c)]
-        check(A, "Patient portal file: the two broken files add only Chromium's refused inline styles of its parse-error document to the console",
-              noise and len(noise) == len(rec.console[n_console:]) <= 8, str(rec.console[n_console:][:5]))
+        check(A, "Patient portal file: the two broken files add nothing to the console but Chromium's refused inline styles of its parse-error document",
+              len(noise) == len(rec.console[n_console:]) <= 8, str(rec.console[n_console:][:5]))
         rec.console[:] = [c for c in rec.console if c not in noise]
         check(A, "Patient portal file: the real DOMParser reads the summary and the page says what it found, what was refused and why",
               page.inner_text("#lab-ccda-summary") == want_ccda, page.inner_text("#lab-ccda-summary"))
@@ -768,11 +769,20 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         page.click("#lab-fhir-save")
         page.wait_for_selector("#lab-fhir-preview .lab-import-stopped", timeout=60000)
         page.unroute("**/api/labs/import")
+        # the message comes first, then the list redraws and Save comes back: wait for the screen to settle before reading it
+        try:
+            page.wait_for_function("() => { const b = document.querySelector('#lab-fhir-save'); return b && !b.disabled"
+                                   " && document.querySelectorAll('#lab-fhir-preview .lab-fhir-list input[type=checkbox]').length === 1000; }",
+                                   timeout=10000)
+        except Exception:
+            pass  # the check below reports what was on screen
         stopped = page.inner_text("#lab-fhir-preview .lab-import-stopped")
         check(A, "Big Apple Health import: a failed second request says how many were saved and that Save again adds the rest",
               stopped == "Saved 1,000 results before it stopped: The server did not answer. 1,431 results were not sent. "
               "Press Save again to add them: results already saved are skipped." and page.is_enabled("#lab-fhir-save")
-              and page.locator("#lab-fhir-preview .lab-fhir-list input[type=checkbox]").count() == 1000, stopped)
+              and page.locator("#lab-fhir-preview .lab-fhir-list input[type=checkbox]").count() == 1000,
+              f"{stopped} [Save enabled: {page.is_enabled('#lab-fhir-save')}, boxes: "
+              f"{page.locator('#lab-fhir-preview .lab-fhir-list input[type=checkbox]').count()}]")
         # the 502 is this walk's own: drop it from the end-of-walk checks (Chromium logs it as a console error too)
         rec.responses[n_resp:] = [x for x in rec.responses[n_resp:] if x[2] != 502]
         rec.console[n_console:] = [c for c in rec.console[n_console:] if "status of 502" not in c[1]]
