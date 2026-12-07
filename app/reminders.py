@@ -37,6 +37,7 @@ from .auth.deps import CurrentUser
 from .auth.errors import ApiProblem
 from .auth.ratelimit import register_limit
 from .db import connect, get_db, utcnow
+from .models import RowId
 
 log = logging.getLogger(f"{brand.LOGGER_NAME}.reminders")
 
@@ -323,7 +324,7 @@ def add_reminder(body: ReminderIn, request: Request, user: CurrentUser, conn: sq
 
 
 @router.patch("/{reminder_id}", response_model=ReminderOut)
-def change_reminder(reminder_id: int, body: ReminderPatch, request: Request, user: CurrentUser,
+def change_reminder(reminder_id: RowId, body: ReminderPatch, request: Request, user: CurrentUser,
                     conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _require_user(request, user)
     row = _reminder(conn, user.id, reminder_id)
@@ -345,7 +346,7 @@ def change_reminder(reminder_id: int, body: ReminderPatch, request: Request, use
 
 
 @router.delete("/{reminder_id}", status_code=204, response_class=Response)
-def remove_reminder(reminder_id: int, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
+def remove_reminder(reminder_id: RowId, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
     _require_on(request)
     row = _reminder(conn, user.id, reminder_id)
     conn.execute("DELETE FROM reminders WHERE id = ? AND user_id = ?", (row["id"], user.id))
@@ -386,7 +387,7 @@ def add_device(body: PushSubscriptionIn, request: Request, response: Response, u
 
 
 @router.delete("/subscriptions/{device_id}", status_code=204, response_class=Response)
-def remove_device(device_id: int, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
+def remove_device(device_id: RowId, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
     _require_on(request)
     cur = conn.execute("DELETE FROM push_subscriptions WHERE id = ? AND user_id = ?", (int(device_id), user.id))
     if not cur.rowcount:

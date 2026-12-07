@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from .. import brand, settings_registry
 from ..audit import audit
 from ..db import get_db
-from . import api_tokens, clock, passkeys, passwords, sessions, tokens, totp
+from . import api_tokens, clock, oidc_api, passkeys, passwords, sessions, tokens, totp
 from .accounts import (
     PasswordRejected,
     check_local_username,
@@ -279,9 +279,7 @@ PROVIDER_ONLY_SIGNUP = ("This server makes accounts with a sign-in provider only
 
 
 def _oidc_only(request: Request) -> bool:
-    from .oidc_api import only
-
-    return only(request)
+    return oidc_api.only(request)
 
 
 def _typed_sign_in_allowed(conn: sqlite3.Connection, username: str) -> bool:
@@ -532,10 +530,15 @@ def reset(body: ResetBody, request: Request, response: Response, conn: sqlite3.C
     else:
         via = "reset_link"
     audit(conn, user_id, "user.password_changed", "user", user_id, ip=ip, via=via, issued_by=token["created_by"])
-    # A reset link is how an account comes back after someone else got in: a passkey they added must not outlive it.
+    # A reset link is how an account comes back after someone else got in: a passkey or a provider link they added must
+    # not outlive it. The new password is then the way in. With OIDC_ONLY a password cannot sign in, so the links stay
+    # there (removing them would lock the person out); an admin removes a taken-over link in People (note 24 §13.2).
     removed = passkeys.remove_all(conn, user_id)
     if removed:
         audit(conn, user_id, "passkey.removed", "user", user_id, ip=ip, via=via, count=removed)
+    unlinked = 0 if _oidc_only(request) else oidc_api.remove_all(conn, user_id)
+    if unlinked:
+        audit(conn, user_id, "oidc.unlinked", "user", user_id, ip=ip, via=via, count=unlinked)
     if totp.is_enabled(conn, user_id):
         # A link must not skip the second step (note 17 §5): the person signs in with the new password and a code.
         conn.commit()

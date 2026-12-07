@@ -411,6 +411,22 @@ def test_oidc_only_refuses_passwords_and_lets_the_provider_in(only_app, authenti
         assert back.headers["location"] == "/" and anon.get("/api/me").json()["username"] == "ann@example.org"
 
 
+def test_oidc_only_a_reset_link_keeps_the_provider_links(only_app, authentik):
+    """Elsewhere a reset link removes provider links. With OIDC_ONLY the new password cannot sign in, so the links stay."""
+    with TestClient(only_app, base_url=HTTPS_URL) as c:
+        link_row(c, ADMIN_USERNAME, ISSUER_A, "a-admin")
+        sign_in_with_provider(c, authentik, provider_id="authentik", claims={"sub": "a-admin"})
+        me = c.get("/api/me").json()["id"]
+        url = c.post(f"/api/admin/users/{me}/reset-link").json()["url"]
+        person = TestClient(only_app, base_url=HTTPS_URL)
+        r = person.post("/api/auth/reset", json={"token": url.split("/#/reset/")[1], "password": "a new pass phrase for the admin 2026"})
+        assert r.status_code == 200, r.text
+        with database(c) as conn:
+            assert conn.execute("SELECT COUNT(*) FROM oidc_links WHERE user_id = ?", (me,)).fetchone()[0] == 1
+        anon = TestClient(only_app, base_url=HTTPS_URL)
+        assert sign_in_with_provider(anon, authentik, provider_id="authentik", claims={"sub": "a-admin"}).headers["location"] == "/"
+
+
 def test_oidc_only_lets_the_test_accounts_keep_their_password(tmp_path, foods_json, authentik, google, pw_file):  # noqa: F811
     """The test accounts' password file comes from tests/test_test_accounts.py (its pw_file fixture, imported above)."""
     application = create_app(make_settings(tmp_path, foods_json, public_url=PUBLIC_URL, oidc=two_env(only=True),

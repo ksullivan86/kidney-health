@@ -308,12 +308,22 @@ def remove_user_totp(user_id: int, request: Request, admin: RecentAdmin, conn: s
     return {"removed": removed}
 
 
+OWN_LAST_WAY_IN = "This would leave you no way to sign in. Add another way first in Settings → Account, then remove this."
+
+
+def _keep_own_way_in(conn: sqlite3.Connection, admin_id: int, target_id: int, removing: int) -> None:
+    """An admin may clear another person's passkeys or provider links, but never their own last way in (as ``unlink`` refuses)."""
+    if target_id == admin_id and removing and oidc_api.ways_in(conn, admin_id) - removing <= 0:
+        raise ApiProblem(409, OWN_LAST_WAY_IN)
+
+
 @router.delete("/users/{user_id}/passkeys")
 def remove_user_passkeys(user_id: int, request: Request, admin: RecentAdmin, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """Remove all of another person's passkeys, for a lost or stolen device (note 18 §2). They sign in with the password and
     can add new ones. ``{"removed": 0}`` when there were none."""
     _no_accounts_in_none_mode(auth_context(request))
     row = _user_or_404(conn, user_id)
+    _keep_own_way_in(conn, admin.id, int(row["id"]), passkeys.count_for(conn, int(row["id"])))
     removed = passkeys.remove_all(conn, int(row["id"]))
     if removed:
         audit(conn, admin.id, "passkey.removed", "user", int(row["id"]), ip=request_ip(request), via="admin", count=removed)
@@ -327,6 +337,7 @@ def remove_user_oidc_links(user_id: int, request: Request, admin: RecentAdmin, c
     sign in another way, or with a new link. ``{"removed": 0}`` when there were none."""
     _no_accounts_in_none_mode(auth_context(request))
     row = _user_or_404(conn, user_id)
+    _keep_own_way_in(conn, admin.id, int(row["id"]), len(oidc_api.links_for(conn, int(row["id"]))))
     removed = oidc_api.remove_all(conn, int(row["id"]))
     if removed:
         audit(conn, admin.id, "oidc.unlinked", "user", int(row["id"]), ip=request_ip(request), via="admin", count=removed)

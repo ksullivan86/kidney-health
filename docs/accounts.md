@@ -113,8 +113,9 @@ phished or reused from a leak.
   passkey works only there. Opened by an IP address, Settings says why it cannot add one.
 * A failed passkey sign-in counts against the address like a wrong password. A passkey whose counter goes backwards, a sign of a
   copied key, is refused and shown in the person's activity.
-* **A reset link removes every passkey on the account** (since 0.22.2). If someone else got in and added a passkey, the reset
-  ends it. The person adds their own passkeys again after signing in.
+* **A reset link removes every passkey on the account** (since 0.22.2) **and every link to a sign-in provider** (since 0.26.2).
+  If someone else got in and added a passkey or linked their own provider account, the reset ends it. The person adds their own
+  again after signing in. With `OIDC_ONLY` the provider links stay: the new password cannot sign in there.
 * Lost or stolen device: the person removes that passkey in Settings, or you remove all of theirs in **Server administration →
   People → Remove passkeys**, or with `python -m app.admin remove-passkeys USERNAME`.
 * When an action asks for the password again (adding a passkey, changing a key, exporting), **Use a passkey instead** answers
@@ -474,7 +475,7 @@ it directly. `python -m app.admin list-users` shows every account.
 
 Off by default. When you set up a mail server, people can add an email in **Settings → Account → Email for password resets**,
 confirm it with the link it gets (24 hours), and then use **Forgot your password?** on the sign-in page. The link they get works
-once, for 1 hour, and works like an admin's reset link: it signs them out everywhere, removes their passkeys and keeps two-step
+once, for 1 hour, and works like an admin's reset link: it signs them out everywhere, removes their passkeys and provider links and keeps two-step
 sign-in. Design note: [`dev/research/34-password-reset-by-email.md`](dev/research/34-password-reset-by-email.md).
 
 ```sh
