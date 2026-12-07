@@ -1229,7 +1229,7 @@ def section_ai(hx: Harness, state: dict[str, Any], fake: FakeAi) -> None:
         page.wait_for_selector("#set-ai-slot input[type=checkbox]")
         if not page.is_checked("#set-ai-slot input[type=checkbox] >> nth=0"):
             page.click("#set-ai-slot label.check >> nth=0")
-        page.wait_for_selector("#set-ai-slot >> text=AI ideas are on for you.")
+        page.wait_for_selector("#set-ai-slot >> text=AI features are on for you.")
         check(area, "Settings → AI features: opted in", True)
         hx.shot(page, "ai-settings-1280")
         # AI meal ideas: consent once, cards labelled, next to the rule-based list.
@@ -1616,6 +1616,8 @@ def main(argv: list[str] | None = None) -> int:
            "AI_BASE_URL": f"http://127.0.0.1:{args.ai_port}/v1",
            "AI_MODEL": "fake-text", "AI_VISION_MODEL": "fake-vision", "AI_PRIVATE_HOSTS": f"127.0.0.1:{args.ai_port}",
            "AI_SHARED_DAILY_LIMIT": "0", "AI_VISION_PLATE_ENABLED": "true",
+           # The audit list is off by default (0 days since 0.21.1); the walk reads it.
+           "AI_AUDIT_RETENTION_DAYS": "7",
            # No call may leave this machine: a proxy that does not exist for anything but the local servers.
            "HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "ALL_PROXY": "http://127.0.0.1:9",
            "https_proxy": "http://127.0.0.1:9", "http_proxy": "http://127.0.0.1:9", "all_proxy": "http://127.0.0.1:9",
