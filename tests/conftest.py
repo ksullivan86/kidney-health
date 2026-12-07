@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Mapping
@@ -160,8 +162,6 @@ def migrated_database_template(tmp_path_factory: pytest.TempPathFactory) -> Iter
     ``accounts_migrated_at``) are set to now, as the migration would set them, and ``init_db`` still runs on
     it and finds nothing to apply. Tests of the migrations call ``app.db.init_db`` and ``app.db.migrate``
     themselves and are not affected."""
-    import shutil
-
     from app import db as app_db
     from app import main as app_main
 
@@ -189,6 +189,16 @@ def migrated_database_template(tmp_path_factory: pytest.TempPathFactory) -> Iter
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(app_main, "init_db", init_db)
         yield
+
+
+@pytest.fixture(scope="session")
+def vector_run() -> subprocess.CompletedProcess[str]:
+    """One run of ``node tests/js/run_vectors.mjs`` (CLAUDE.md, Parity), shared by every test that checks its output.
+
+    The runner replays all the vector files at once (several seconds), so it runs once per session, not once per test."""
+    assert shutil.which("node"), "Node.js 22 is needed for the JS parity vectors (CLAUDE.md, Parity): install it and run again"
+    runner = Path(__file__).resolve().parent / "js" / "run_vectors.mjs"
+    return subprocess.run(["node", str(runner)], capture_output=True, text=True, timeout=600, check=False)
 
 
 @pytest.fixture
