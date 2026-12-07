@@ -207,13 +207,17 @@
     },
     _entry(id) { return this._entries.find((e) => e.id === Number(id)) || null; },
     _entryByClientId(clientId) { return clientId ? this._entries.find((e) => e.client_id === clientId) || null : null; },
-    _entryView(row) {
+    // log.entry_fields without the version and the Care helper's name: what the export holds of an entry (js/mock/export.js).
+    _entryFields(row) {
       const food = this._food(row.food_id) || { flags: [], kidney_notes: null };
       const warnings = evaluateWarnings(row.nutrients, food.flags, food.kidney_notes, 'in this entry');
-      const view = { id: row.id, date: row.date, meal: row.meal, food_id: row.food_id, food_name: row.food_name, servings: pyRound(row.servings, 3),
+      return { id: row.id, date: row.date, meal: row.meal, food_id: row.food_id, food_name: row.food_name, servings: pyRound(row.servings, 3),
         grams: row.grams == null ? null : pyRound(row.grams, 1), note: row.note, status: row.status, nutrients: roundNutrients(row.nutrients),
         warnings, kidney_rating: ratingFromWarnings(warnings), purpose: row.purpose || null, client_id: row.client_id || null,
         created_at: row.created_at, updated_at: row.updated_at };
+    },
+    _entryView(row) {
+      const view = this._entryFields(row);
       view.version = entryVersion(view);
       view.added_by = row.added_by || null; // schema step 27: the Care helper who planned it (not part of the version)
       return view;

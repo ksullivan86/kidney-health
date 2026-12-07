@@ -34,8 +34,9 @@
       const settings = {};
       for (const key of Object.keys(own).sort()) settings[key] = JSON.parse(JSON.stringify(own[key]));
 
-      // log.entry_fields: the version is derived, not data, and the Care helper's name is not in the file (as on the server)
-      const entries = this._fetchEntries().map((row) => { const v = this._entryView(row); delete v.version; delete v.added_by; return v; });
+      // log.entry_fields: the version is derived, not data (no need to work it out), and the Care helper's name is not in the file
+      // (as on the server)
+      const entries = this._fetchEntries().map((row) => this._entryFields(row));
       // client_id (schema step 38, design note 39 §8.2): every synced row's ID on every device; a shared food has none.
       const customFoods = this._foods.filter((f) => f.source === 'custom').sort(byId).map((f) => ({ ...this._foodView(f), client_id: f.client_id || null }));
       const linked = this._foods.filter((f) => f.source !== 'builtin' && f.source !== 'custom' && this._foodLinks().has(f.id)).sort(byId)

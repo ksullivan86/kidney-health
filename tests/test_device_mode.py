@@ -31,6 +31,16 @@ def test_the_engine_in_device_mode():
     assert "device mode:" in done.stdout and "checks passed" in done.stdout
 
 
+
+def test_a_large_log_saves_in_parts_and_copies_later():
+    """tests/js/device_save.mjs: a long list is stored in parts and a save writes only what changed; the safety copy is compact and
+    waits with a large log, and is made at once when the app goes to the background; flush() waits for a running save; Start
+    over tells the iPhone app and sends no copy of the new start."""
+    assert shutil.which("node"), "Node.js 22 is needed (CLAUDE.md, Parity)"
+    done = subprocess.run(["node", str(ROOT / "tests" / "js" / "device_save.mjs")], capture_output=True, text=True, timeout=180, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "device save:" in done.stdout and "checks passed" in done.stdout
+
 def test_the_device_build_is_the_pages_site_in_device_mode(tmp_path):
     builder = _builder()
     files = builder.build_device(tmp_path)
