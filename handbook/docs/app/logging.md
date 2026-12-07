@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-07
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [ARCH, FDC, FDC-API, FDA-label, DG38, NOTE02, NOTE03, NOTE06, A26-6]
 ---
@@ -20,8 +20,10 @@ shows warnings **before** you save, so you can change the portion first ([archit
 ## The quick way: search
 
 1. Tap **Add**.
-2. Type a few words, for example `rice white`. Every word must match, so fewer words find more. With
-   the box empty you see **Recent foods**, the ones you log most recently, first.
+2. Type a few words, for example `rice white`. Every word must match, so fewer words find more. A plural
+   finds the singular too: `eggs` finds "Egg, scrambled". The food itself comes first ("Egg, …" before
+   "Egg noodles"), and among those the ones you logged lately. With the box empty you see **Recent foods**,
+   the ones you log most recently, first.
 3. Tap a category chip (**Fruits**, **Vegetables**, **Beverages** …) to narrow the list.
 4. Tap the food. The sheet shows its warnings and the numbers **for this amount**.
 5. Pick the meal (**Breakfast**, **Lunch**, **Dinner** or **Snack**) and the amount.

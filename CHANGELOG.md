@@ -7,6 +7,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Changed
+
+* Food search shows the food itself first: "egg" lists eggs before egg noodles, egg roll and egg substitute, and "rice"
+  lists rice before rice cakes. A plural finds the singular too, so "eggs" or "tomatoes" now find something. This is the
+  same on a server, in the demo and in the iPhone app.
+
 ## 0.26.1 — 2026-12-03
 
 Fixes from checking the iPhone app screen by screen.
