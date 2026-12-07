@@ -30,7 +30,8 @@
   const ZIP_AND_FILES = 'Choose either one .zip or the .json files, not both.';
   const zipTooMany = (n) => `This .zip has ${n.toLocaleString('en-US')} clinical-record files; the app reads up to ${FL.MAX_FILES.toLocaleString('en-US')} at a time. In Files, tap the zip to unzip it, then choose only some of the files, for example the Observation files.`;
   const isZipFile = (file) => /\.zip$/i.test(String((file && file.name) || '')) || (file && file.type) === 'application/zip';
-  const plural = (n, singular, other) => `${n} ${n === 1 ? singular : other}`;
+  const fmtNum = (n) => Number(n).toLocaleString('en-US');
+  const plural = (n, singular, other) => `${fmtNum(n)} ${n === 1 ? singular : other}`;
   const fmtDay = (iso) => (KH.views && KH.views.labs && KH.views.labs.fmtDay ? KH.views.labs.fmtDay(iso) : iso);
 
   const input = $('#lab-fhir-file');
@@ -72,9 +73,11 @@
   }
 
   /* review(box, analysis, {onSave, onCancel, prefix, emptyHint}) draws an analysis of KH.fhirLabs (start().finish()): the headline, the
-     table (new rows ticked), the refusals, Save and Cancel. onSave(kept, saveButton) gets the ticked rows as {analyte, value, unit,
-     taken_on, label, text}; the caller sends them. Returns {save, cancel, rows}. The patient-portal import (js/views/lab_ccda.js) draws
-     its analysis with this too: `prefix` (default "lab-fhir") starts every element id, so that two tables on the page never share one,
+     table (new rows ticked), the refusals, Save and Cancel. The table lists the newest FL.MAX_SHOWN (1,000) results one by one; the
+     older ones are one ticked line ("Also save the 1,431 older results not listed"), so a big export does not draw thousands of rows,
+     and Save counts and sends them too. onSave(kept, saveButton) gets the ticked rows as {analyte, value, unit, taken_on, label, text};
+     the caller sends them (KH.views.labs.saveImported, 1,000 per request). Returns {save, cancel, rows}. The patient-portal import
+     (js/views/lab_ccda.js) draws its analysis with this too: `prefix` (default "lab-fhir") starts every element id, so that two tables on the page never share one,
      and `emptyHint` says where to look when nothing was found. */
   function review(into, analysis, opts = {}) {
     const prefix = opts.prefix || 'lab-fhir';
@@ -93,8 +96,11 @@
       into.append(h('p', { class: 'hint' }, 'These come from your health system, not from an AI. The new ones are ticked: untick any you do not want. Nothing is saved until you press Save.'));
     }
 
+    const listed = rows.slice(0, FL.MAX_SHOWN);
+    const older = rows.slice(FL.MAX_SHOWN);
+    const olderNew = older.filter((r) => !r.saved); // as in the table, a result the person already has is not sent again
     const list = h('ul', { class: 'list labs-list lab-import-list lab-fhir-list' });
-    for (const r of rows) {
+    for (const r of listed) {
       const id = `${prefix}-row-${r.index}`;
       const cb = h('input', { type: 'checkbox', id });
       cb.checked = !r.saved; // a result the person already has starts unticked
@@ -105,6 +111,23 @@
         r.saved ? h('span', { class: 'lab-import-saved' }, 'already saved') : null)));
     }
     if (rows.length) into.append(list);
+    let olderBox = null;
+    if (older.length) {
+      const id = `${prefix}-older`;
+      olderBox = h('input', { type: 'checkbox', id });
+      olderBox.checked = olderNew.length > 0;
+      olderBox.disabled = olderNew.length === 0;
+      olderBox.addEventListener('change', () => update());
+      const already = older.length - olderNew.length;
+      const first = older[older.length - 1].taken_on;
+      const last = older[0].taken_on;
+      into.append(h('p', { class: 'lab-row lab-fhir-older' }, olderBox, h('label', { for: id },
+        h('span', { class: 'lab-row-value' }, olderNew.length
+          ? `Also save the ${plural(olderNew.length, 'older result', 'older results')} not listed here`
+          : `The ${plural(older.length, 'older result', 'older results')} not listed here ${older.length === 1 ? 'is' : 'are'} already saved`),
+        h('span', { class: 'hint' }, ` (${first === last ? fmtDay(first) : `${fmtDay(first)} to ${fmtDay(last)}`}`
+          + `${already && olderNew.length ? `; ${fmtNum(already)} more already saved` : ''})`))));
+    }
 
     if (analysis.problems.length) {
       const refused = h('ul', { class: 'list labs-list lab-import-list lab-fhir-refused' });
@@ -120,11 +143,11 @@
 
     const save = h('button', { class: 'btn primary', type: 'button', id: `${prefix}-save` }, 'Save');
     const cancel = h('button', { class: 'btn secondary', type: 'button', id: `${prefix}-cancel` }, rows.length ? 'Cancel' : 'Close');
-    const ticked = () => rows.filter((r) => r.cb.checked);
+    const ticked = () => listed.filter((r) => r.cb.checked).concat(olderBox && olderBox.checked ? olderNew : []);
     function update() {
       const n = ticked().length;
-      save.textContent = n === 1 ? 'Save 1 result' : `Save ${n} results`;
-      save.disabled = n === 0 || n > FL.MAX_RESULTS;
+      save.textContent = n === 1 ? 'Save 1 result' : `Save ${fmtNum(n)} results`;
+      save.disabled = n === 0;
     }
     update();
     save.addEventListener('click', () => {

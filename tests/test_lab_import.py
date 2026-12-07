@@ -7,6 +7,8 @@ checks each one like ``POST /api/labs``, skips repeats and lists what it refused
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -129,6 +131,24 @@ def test_the_request_shape_and_its_limits(client):
     assert full.status_code == 200 and full.json()["saved"] + full.json()["duplicates"] == MAX_LAB_IMPORT
 
 
+def test_sending_the_same_results_again_adds_nothing(client):
+    # The page sends more than 1,000 results in several requests; when one fails, Save sends them all again and the
+    # server skips what it already has, so a retry never adds a result twice.
+    first = [result("potassium", 4.4, "mmol/L", day(1 + i)) for i in range(MAX_LAB_IMPORT)]  # one a day: none repeats another
+    rest = [result("potassium", 4.4, "mmol/L", day(1 + MAX_LAB_IMPORT + i)) for i in range(431)]
+    assert client.post("/api/labs/import", json={"results": first}).json()["saved"] == MAX_LAB_IMPORT
+    again = [client.post("/api/labs/import", json={"results": part}).json() for part in (first, rest)]
+    assert [(a["saved"], a["duplicates"]) for a in again] == [(0, MAX_LAB_IMPORT), (431, 0)]
+    assert len(client.get("/api/labs", params={"limit": 1000}).json()["labs"]) == 1000  # the list route's own page size
+
+
+def test_the_reader_sends_groups_the_import_route_takes():
+    assert VECTORS["limits"]["batch"] == MAX_LAB_IMPORT == 1000
+    sizes = {case["n"]: case["sizes"] for case in VECTORS["batch_cases"]}
+    assert sizes[0] == [] and sizes[1000] == [1000] and sizes[1001] == [1000, 1] and sizes[2431] == [1000, 1000, 431]
+    assert all(0 < size <= MAX_LAB_IMPORT for group in sizes.values() for size in group)
+
+
 def test_import_needs_a_session(anon_client):
     r = anon_client.post("/api/labs/import", json={"results": [result("potassium", 4, "mmol/L", day(1))]})
     assert r.status_code == 401
@@ -186,3 +206,12 @@ def test_the_auth_coverage_list_names_the_route():
     text = (ROOT / "tests" / "test_auth_coverage.py").read_text(encoding="utf-8")
     assert '("post", "/api/labs/import")' in text
 
+
+
+def test_the_shared_save_sends_more_than_1000_results_in_several_requests():
+    # tests/js/lab_save_batches.test.mjs: KH.views.labs.saveImported with a fake API (requests of 1,000, 1,000 and 431 in order,
+    # the progress line, the answers added up, and what the page says when a later request fails).
+    assert shutil.which("node"), "Node.js is required for the lab save regressions"
+    runner = Path(__file__).parent / "js" / "lab_save_batches.test.mjs"
+    result = subprocess.run(["node", "--test", str(runner)], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr

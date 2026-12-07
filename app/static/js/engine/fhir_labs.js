@@ -21,8 +21,9 @@
    * the same test, day and shown value collapse to one row; rows the person already has are marked (the server skips them too).
 
    Limits against huge or hostile files: at most 2,000 files per pick and 1 MB each (checked before a file is read), JSON.parse in
-   try/catch, a depth and node-count check, at most 5,000 entries per Bundle, 50,000 records per pick, 1,000 rows shown (the most
-   recent; POST /api/labs/import takes 1 to 1,000) and 100 listed refusals; counts stay exact. Nothing is evaluated; only fixed
+   try/catch, a depth and node-count check, at most 5,000 entries per Bundle, 50,000 records per pick and 100 listed refusals; counts
+   stay exact. Every result found is kept: the page lists the newest 1,000 (MAX_SHOWN) one by one and the rest as one line,
+   and sends them all, 1,000 per request (POST /api/labs/import takes 1 to 1,000; KH.labImport.batches). Nothing is evaluated; only fixed
    paths of a record are read; all text is for textContent.
 
    LOINC codes. Each one is a code of the LOINC release 2.82 whose long common name was looked up on 2026-10-15 (tx.fhir.org
@@ -34,7 +35,7 @@
    only after the same lookup, and tests/test_fhir_labs.py checks that every analyte and unit exists in app/units.py.
 
    js/engine/ccda_labs.js (lab results from a patient-portal C-CDA file) reuses this module's LOINC table, unit handling, day rule and
-   collector() (counting, collapsing, the 1,000-row cap, the headline) instead of copying them; nothing about FHIR leaks into it.
+   collector() (counting, collapsing, the order of the rows, the headline) instead of copying them; nothing about FHIR leaks into it.
 
    Plain script: needs js/engine/rules.js and js/engine/kidney_function.js first; runs in the page (window.KH.fhirLabs) and under Node
    (tests/js/run_vectors.mjs, tests/data/fhir_labs_vectors.json). No DOM. */
@@ -49,8 +50,7 @@
   const MAX_NODES = 300000; // values and containers in one file
   const MAX_BUNDLE_ENTRIES = 5000; // entries read from one Bundle
   const MAX_RECORDS = 50000; // records looked at in one pick
-  const MAX_COLLECT = 5000; // distinct results held before the newest 1,000 are chosen
-  const MAX_RESULTS = 1000; // rows shown and sent: POST /api/labs/import takes 1 to 1,000
+  const MAX_SHOWN = 1000; // results the review lists one by one (the newest); the rest are one line, and all are sent
   const MAX_PROBLEMS = 100; // refusals listed (the counts stay exact)
   const MAX_CODINGS = 50; // code.coding entries looked at per record
   const MAX_TEXT = 40; // characters of a file's own text (a unit, a name) repeated in a message
@@ -251,7 +251,7 @@
 
   /* The part of a reader that does not depend on the file format, shared with js/engine/ccda_labs.js: the counters, the refusals
      (listed once, up to 100), and the results (converted and range-checked only by js/engine/kidney_function.js, repeats collapsed,
-     rows the person already has marked, the newest 1,000 kept).
+     rows the person already has marked, all kept: at most one per record, so at most 50,000).
      collector({today, existing: [{analyte, taken_on, value}], tzOffsetMinutes}, fileCounts) →
        {counts, problems, today, tz, refuse(analyte, taken_on, text, why, file), record(), keep(analyte, taken_on, value, unit, file),
         results(), summarize(o)}
@@ -298,17 +298,14 @@
       }
       const key = `${analyte}|${taken}|${K.formatValue(analyte, c.value)}`;
       if (seen.has(key)) { counts.duplicates += 1; return; }
-      if (rows.length >= MAX_COLLECT) { counts.leftOut += 1; return; }
       seen.add(key);
       rows.push({ key, analyte, label: K.ANALYTES[analyte].label, taken_on: taken, value, unit, text: `${value} ${unit}`, display: c.display, saved: existing.has(key) });
     }
 
-    // The rows to review, newest day first (the same day in the order of the Labs picker), at most 1,000.
+    // The rows to review, all of them, newest day first (the same day in the order of the Labs picker).
     function results() {
       rows.sort((a, b) => (a.taken_on === b.taken_on ? ORDER.indexOf(a.analyte) - ORDER.indexOf(b.analyte) || a.value - b.value : a.taken_on < b.taken_on ? 1 : -1));
-      const kept = rows.slice(0, MAX_RESULTS);
-      counts.leftOut += rows.length - kept.length;
-      const out = kept.map(({ key, ...row }) => row);
+      const out = rows.map(({ key, ...row }) => row);
       counts.found = out.length;
       counts.saved = out.filter((r) => r.saved).length;
       return out;
@@ -329,7 +326,7 @@
       if (counts.refused) s.push(`${num(counts.refused)} outside the plausible range`);
       if (counts.duplicates) s.push(`${num(counts.duplicates)} repeated`);
       for (const part of o.fileParts || []) s.push(part);
-      if (counts.leftOut) s.push(`${num(counts.leftOut)} left out (the app takes the newest ${num(MAX_RESULTS)} at a time)`);
+      if (counts.leftOut) s.push(`${num(counts.leftOut)} left out (more than the app reads at a time)`);
       return s;
     }
 
@@ -443,7 +440,7 @@
   }
 
   KH.fhirLabs = {
-    MAX_FILES, MAX_FILE_BYTES, MAX_DEPTH, MAX_NODES, MAX_BUNDLE_ENTRIES, MAX_RECORDS, MAX_COLLECT, MAX_RESULTS, MAX_PROBLEMS,
+    MAX_FILES, MAX_FILE_BYTES, MAX_DEPTH, MAX_NODES, MAX_BUNDLE_ENTRIES, MAX_RECORDS, MAX_SHOWN, MAX_PROBLEMS,
     LOINC: Object.fromEntries([...BY_CODE]), LOINC_LIST, loincUrl, ORDER, UNIT_ALIASES: Object.fromEntries([...UNIT_ALIASES]),
     mapUnit, unitOf, readDate, dayOf, dateOf, analyteOf, withinLimits, tooManyFiles, start, analyse,
     // shared with js/engine/ccda_labs.js (the C-CDA reader): the format-independent half of a reader and the text helpers

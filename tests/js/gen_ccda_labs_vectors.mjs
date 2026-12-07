@@ -59,9 +59,11 @@ function obs(code, value, unit, date, o = {}) {
     + `${o.value ?? `<value xsi:type="PQ" value="${value}" unit="${unit}"/>`}${PERFORMER}${o.after ?? ''}</observation>`;
 }
 const component = (inner) => `<component>${inner}</component>`;
-const organizer = (...inner) => `<entry typeCode="DRIV"><organizer classCode="BATTERY" moodCode="EVN">${template(RESULT_ORGANIZER, '2015-08-01')}${template(RESULT_ORGANIZER)}`
+// A Result Organizer whose effectiveTime is `time` (an element, or '' for none) around the observations.
+const timedOrganizer = (time, ...inner) => `<entry typeCode="DRIV"><organizer classCode="BATTERY" moodCode="EVN">${template(RESULT_ORGANIZER, '2015-08-01')}${template(RESULT_ORGANIZER)}`
   + `<id root="1.3.6.1.4.1.99999.4" extension="example-org"/><code code="24323-8" codeSystem="${LOINC}" displayName="Comprehensive metabolic 2000 panel"/>`
-  + `<statusCode code="completed"/><effectiveTime><low value="20260301"/></effectiveTime>${inner.map(component).join('')}</organizer></entry>`;
+  + `<statusCode code="completed"/>${time}${inner.map(component).join('')}</organizer></entry>`;
+const organizer = (...inner) => timedOrganizer('<effectiveTime><low value="20260301"/></effectiveTime>', ...inner);
 const entry = (inner) => `<entry typeCode="DRIV">${inner}</entry>`;
 const NARRATIVE = '<text><table><thead><tr><th>Test</th><th>Result</th></tr></thead><tbody><tr><td>Potassium</td><td>4.1 mmol/L</td></tr></tbody></table></text>';
 const section = (templates, content, title = 'Results') => `<section>${templates}<code code="30954-2" codeSystem="${LOINC}" displayName="Relevant diagnostic tests and/or laboratory data"/><title>${title}</title>${NARRATIVE}${content}</section>`;
@@ -70,6 +72,7 @@ const results = (...entries) => component(section(REQUIRED, entries.join('')));
 const ccda = (...sections) => `<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="CDA.xsl"?>\n<ClinicalDocument ${NS}>${HEADER}`
   + `<component><structuredBody>${sections.join('')}</structuredBody></component></ClinicalDocument>`;
 const labs = (...observations) => ccda(results(organizer(...observations)));
+const undatedLabs = (...observations) => ccda(results(timedOrganizer('', ...observations))); // an organizer with no effectiveTime
 const file = (name, text) => ({ name, text });
 
 // Every code in the table: [value as the lab printed it, the UCUM unit].
@@ -223,7 +226,7 @@ const CASES = [
     rows: ['2026-09-10 potassium 4.3 mmol/L', '2026-09-09 potassium 4.4 mmol/L'],
     problemsInclude: ['“<0.5” is not a single number', '“>90” is not a single number', '“≥6” is not a single number', 'a range or a limit', 'the result is not a single number'],
   }],
-  ['a value the lab left blank (nullFlavor) is skipped and counted, and so is a code, a day or an observation that is blank', [file('HealthSummary.xml', labs(
+  ['a value the lab left blank (nullFlavor) is skipped and counted, and so is a code, a day or an observation that is blank', [file('HealthSummary.xml', undatedLabs(
     obs('2823-3', 4.5, 'mmol/L', '20260901', { value: '<value xsi:type="PQ" nullFlavor="NI"/>' }),
     obs('2823-3', 4.5, 'mmol/L', '20260902', { value: '<value nullFlavor="UNK"/>' }),
     obs('2823-3', 4.5, 'mmol/L', '20260903', { code: '<code nullFlavor="NI"/>' }),
@@ -245,7 +248,7 @@ const CASES = [
     problemsInclude: ['Potassium 15.0 mmol/L is outside the plausible range 1.5–9 mmol/L', 'Creatinine (blood) 150.00 mg/dL is outside the plausible range 0.1–25 mg/dL', 'Potassium must be a non-negative number'],
   }],
   // ---- the day ---------------------------------------------------------------------------------------------------------------
-  ['the day: effectiveTime/@value, else effectiveTime/low/@value; a date alone is used as written', [file('HealthSummary.xml', labs(
+  ['the day: effectiveTime/@value, else effectiveTime/low/@value; a date alone is used as written', [file('HealthSummary.xml', undatedLabs(
     obs('2823-3', 4.1, 'mmol/L', '20260901'),
     obs('2823-3', 4.2, 'mmol/L', '', { time: '<effectiveTime><low value="20260902"/><high value="20260903"/></effectiveTime>' }),
     obs('2823-3', 4.3, 'mmol/L', '', { time: '<effectiveTime value="20260904"><low value="20260801"/></effectiveTime>' }),
@@ -257,6 +260,47 @@ const CASES = [
     rows: ['2026-09-05 potassium 4.4 mmol/L', '2026-09-04 potassium 4.3 mmol/L', '2026-09-02 potassium 4.2 mmol/L', '2026-09-01 potassium 4.1 mmol/L'],
     problemsInclude: ['no date'],
   }],
+  ['a result with no date of its own takes the date of its Result Organizer (low, else value, else high)', [
+    file('organizer-low.xml', ccda(results(timedOrganizer('<effectiveTime><low value="20260810"/><high value="20260812"/></effectiveTime>',
+      obs('2823-3', 4.1, 'mmol/L', '', { time: '' }), // no effectiveTime at all
+      obs('2160-0', 1.6, 'mg/dL', '', { time: '<effectiveTime nullFlavor="UNK"/>' }), // a blank one
+      obs('2777-1', 3.8, 'mg/dL', '', { time: '<effectiveTime><high value="20260820"/></effectiveTime>' }), // only a high of its own
+    )))),
+    file('organizer-value.xml', ccda(results(timedOrganizer('<effectiveTime value="20260815083000-0500"/>', obs('1751-7', 3.9, 'g/dL', '', { time: '' }))))),
+    file('organizer-high.xml', ccda(results(timedOrganizer('<effectiveTime><low nullFlavor="UNK"/><high value="20260816"/></effectiveTime>', obs('2823-3', 4.3, 'mmol/L', '', { time: '' }))))),
+  ], opts(), {
+    counts: { files: 3, read: 3, observations: 5, found: 5 },
+    rows: ['2026-08-16 potassium 4.3 mmol/L', '2026-08-15 albumin 3.9 g/dL', '2026-08-10 potassium 4.1 mmol/L', '2026-08-10 phosphate 3.8 mg/dL', '2026-08-10 creatinine 1.60 mg/dL'],
+  }],
+  ['a result with its own date keeps it inside an organizer with another, even a date that is refused', [file('HealthSummary.xml', ccda(results(
+    timedOrganizer('<effectiveTime><low value="20260801"/><high value="20260805"/></effectiveTime>',
+      obs('2823-3', 4.2, 'mmol/L', '20260803'),
+      obs('2160-0', 1.5, 'mg/dL', '', { time: '<effectiveTime><low value="20260804"/></effectiveTime>' }),
+      obs('2823-3', 4.4, 'mmol/L', '202608'), // its own date has no day: refused, not replaced by the organizer's
+    ),
+  )))], opts(), {
+    counts: { files: 1, read: 1, observations: 3, badDate: 1, found: 2 },
+    rows: ['2026-08-04 creatinine 1.50 mg/dL', '2026-08-03 potassium 4.2 mmol/L'],
+    problemsInclude: ['has no day'],
+  }],
+  ['a result with no date of its own and none on its organizer is skipped, and only a Result Organizer lends its date', [
+    file('neither.xml', ccda(results(
+      timedOrganizer('', obs('2823-3', 4.1, 'mmol/L', '', { time: '' })),
+      timedOrganizer('<effectiveTime nullFlavor="UNK"><low nullFlavor="UNK"/></effectiveTime>', obs('2823-3', 4.2, 'mmol/L', '', { time: '<effectiveTime nullFlavor="NI"/>' })),
+      entry(obs('2823-3', 4.3, 'mmol/L', '', { time: '' })), // no organizer at all
+      // an organizer that is not a Result Organizer (no templateId) lends nothing
+      entry(`<organizer classCode="BATTERY" moodCode="EVN"><statusCode code="completed"/><effectiveTime value="20260801"/>${component(obs('2823-3', 4.4, 'mmol/L', '', { time: '' }))}</organizer>`),
+      // the nearest organizer counts: an untemplated one inside a dated Result Organizer lends nothing either
+      timedOrganizer('<effectiveTime value="20260802"/>', `<organizer classCode="CLUSTER" moodCode="EVN"><effectiveTime value="20260803"/>${component(obs('2823-3', 4.5, 'mmol/L', '', { time: '' }))}</organizer>`),
+    ))),
+  ], opts(), {
+    counts: { files: 1, read: 1, observations: 5, badDate: 5 },
+    rows: [],
+    problemsInclude: ['no date'],
+  }],
+  ['an organizer date in the future is refused like any other date', [file('HealthSummary.xml', ccda(results(
+    timedOrganizer('<effectiveTime><low value="20261101"/></effectiveTime>', obs('2823-3', 4.1, 'mmol/L', '', { time: '' })),
+  )))], opts(), { counts: { files: 1, read: 1, observations: 1, badDate: 1 }, rows: [], problemsInclude: ['in the future'] }],
   ['a time with a time zone is the calendar day on this device; a day alone or a time without a zone is used as written', [file('HealthSummary.xml', labs(
     obs('2823-3', 4.1, 'mmol/L', '20260902033000+0000'),
     obs('2823-3', 4.2, 'mmol/L', '20260903223000-0700'),
@@ -374,8 +418,8 @@ CASES.push(['more than 20 files are refused as a pick, before any is read', { re
 CASES.push(['exactly 20 files are read', { repeat_file: { name: 'visit-{n}.xml', text: labs(obs('2823-3', 4.4, 'mmol/L', '{date}')), count: C.MAX_FILES, dates_from: '20260101' } }, opts(), {
   counts: { files: 20, read: 20, observations: 20, found: 20 }, rowCount: 20,
 }]);
-// 1,005 distinct results in one file: the newest 1,000 are shown, 5 are counted as left out (POST /api/labs/import takes 1 to 1,000).
-CASES.push(['a file with over a thousand results shows the newest thousand', [{
+// 1,005 distinct results in one file: all are kept (the page sends them 1,000 per request: POST /api/labs/import takes 1 to 1,000).
+CASES.push(['a file with over a thousand results keeps them all', [{
   name: 'big.xml',
   repeat: {
     prefix: `<ClinicalDocument ${NS}><component><structuredBody><component><section>${REQUIRED}<entry><organizer classCode="BATTERY" moodCode="EVN">${template(RESULT_ORGANIZER)}`,
@@ -386,7 +430,7 @@ CASES.push(['a file with over a thousand results shows the newest thousand', [{
     dates_from: '20230101',
   },
 }], opts(), {
-  counts: { files: 1, read: 1, observations: 1005, found: 1000, leftOut: 5 }, rowCount: 1000, firstRows: ['2025-10-01 potassium 4.4 mmol/L'],
+  counts: { files: 1, read: 1, observations: 1005, found: 1005, leftOut: 0 }, rowCount: 1005, firstRows: ['2025-10-01 potassium 4.4 mmol/L'],
 }]);
 
 // ---- build the file and check each `want` ----------------------------------------------------------------------------------------
@@ -434,7 +478,7 @@ if (problems.length) {
 
 const doc = {
   about: 'js/engine/ccda_labs.js answers (Lab results → Import from a patient portal file, a C-CDA XML health summary parsed and read on the device); generated by tests/js/gen_ccda_labs_vectors.mjs from hand-written documents and hand-written expectations (the script stops if the module disagrees), replayed by tests/js/run_vectors.mjs with the dev-only parser tests/js/mini_xml.mjs, cross-checked against app/units.py by tests/test_ccda_labs.py',
-  limits: { max_files: C.MAX_FILES, max_file_bytes: C.MAX_FILE_BYTES, max_elements: C.MAX_ELEMENTS, max_depth: C.MAX_DEPTH, max_records: FL.MAX_RECORDS, max_collect: FL.MAX_COLLECT, max_results: FL.MAX_RESULTS, max_problems: FL.MAX_PROBLEMS },
+  limits: { max_files: C.MAX_FILES, max_file_bytes: C.MAX_FILE_BYTES, max_elements: C.MAX_ELEMENTS, max_depth: C.MAX_DEPTH, max_records: FL.MAX_RECORDS, max_shown: FL.MAX_SHOWN, max_problems: FL.MAX_PROBLEMS },
   oids: { loinc: C.LOINC_OID, results_section: C.RESULTS_SECTION_OIDS, result_organizer: C.RESULT_ORGANIZER_OID, result_observation: C.RESULT_OBSERVATION_OID, results_section_code: C.RESULTS_SECTION_CODE, namespace: C.NS_HL7 },
   cases,
 };

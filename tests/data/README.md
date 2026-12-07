@@ -567,6 +567,8 @@ Top-level keys:
 * `cases`: `{name: string, text: string, options: {today: string, dateOrder?: string, units?: {column: unit}, existing?: [{analyte, taken_on, value}]}, expected: object}`. `expected` is
   `{problem, delimiter, rows, dateColumn, slashDates, dateOrder, dateOrderDetected, columns, ignored, results}`. `text` is the whole file. `columns` says how each column was read and `ignored` lists the headers that are not lab tests.
 * `request_cases`: `{name: string, results: [object], expected: {results: [{analyte, value, unit, taken_on}]}}`, the body of `POST /api/labs/import` for the rows the person kept.
+* `batch_cases`: `{n: int, sizes: [int]}`: how `n` kept rows are split into requests of at most 1,000 (`POST /api/labs/import` takes
+  1 to 1,000), in order.
 
 What a replayer must get right:
 

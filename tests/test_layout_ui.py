@@ -151,6 +151,12 @@ def test_a_link_button_after_a_sentence_takes_its_own_line_at_a_full_44_px() -> 
     assert "link-btn inline" not in TODAY_JS and "link-btn inline" not in read("js", "views", "guidance.js")
 
 
+def test_the_care_team_disclosures_are_full_44_px_targets_on_a_phone() -> None:
+    """tools/e2e/sandbox.py measured "What <name> may see and do" and "Make a link instead" at 23 px tall on a phone."""
+    phone = block(TOUCH, "@media (pointer: coarse), (max-width: 719.98px)")
+    assert "min-height: var(--tap)" in rule(phone, ".care-switches > summary, .care-link > summary")
+
+
 def test_two_boxes_side_by_side_line_up_in_settings_too() -> None:
     """Settings → blood pressure goal (top and bottom number) and Admin → Invite someone (Role, Link works for (days))."""
     assert "h('div', { class: 'form-grid align-end' },\n        h('div', { class: 'field' }, h('label', { for: 'set-body-goal-systolic' }" in BODY_JS
@@ -215,7 +221,7 @@ def test_text_grows_with_the_size_the_person_chose() -> None:
 def test_every_text_field_has_the_field_style_and_a_readable_placeholder() -> None:
     """The web address field of a saved meal had no field style: 29 px tall, and a grey box in the dark theme. A textarea's
     placeholder had the browser's grey, 3.9:1 on the dark surface."""
-    assert 'input[type="date"], input[type="url"], select, textarea {' in BASE
+    assert 'input[type="date"], input[type="url"], input[type="email"], select, textarea {' in BASE  # email: Settings → Account
     assert "input::placeholder, textarea::placeholder { color: var(--text-3);" in BASE
 
 
@@ -254,7 +260,7 @@ THEMES = {  # the light tokens, and the two places the dark tokens are set (the 
 }
 # The rules that draw the edge of a field, a select, or the box of a hidden radio or checkbox.
 CONTROL_EDGES = (
-    (BASE, 'input[type="text"], input[type="number"], input[type="search"], input[type="date"], input[type="url"], select, textarea'),
+    (BASE, 'input[type="text"], input[type="number"], input[type="search"], input[type="date"], input[type="url"], input[type="email"], select, textarea'),
     (AUTH_CSS, 'input[type="password"]'),
     (BODY_CSS, 'input[type="time"]'),
     (PROFILE_CSS, 'input[type="month"]'),

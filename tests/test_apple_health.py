@@ -212,8 +212,8 @@ def test_the_committed_vectors_are_what_the_generator_writes():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-def test_the_node_runner_replays_the_apple_health_vectors():
-    done = run_node(str(ROOT / "tests" / "js" / "run_vectors.mjs"), timeout=300)
+def test_the_node_runner_replays_the_apple_health_vectors(vector_run):
+    done = vector_run
     assert done.returncode == 0, done.stdout + done.stderr
     assert "apple health vectors:" in done.stdout and "checks passed" in done.stdout
 

@@ -2,7 +2,8 @@
 
    The file is read on this device: Lab results → "Import from a spreadsheet" parses it here and shows
    every result before anything is saved, and only the results the person keeps are sent
-   (POST /api/labs/import, which converts and checks each one again with the rules of POST /api/labs).
+   (POST /api/labs/import, which converts and checks each one again with the rules of POST /api/labs;
+   it takes 1 to 1,000 results, so the page sends more in groups of 1,000: batches()).
    Columns that are not lab tests (a name, a record number, a doctor) never leave the page.
 
    The file: a header row, then one row per test date. One column holds the date ("Date", "Taken on",
@@ -25,8 +26,9 @@
   const K = KH.kidney;
 
   const MAX_CHARS = 1024 * 1024; // the file limit (1 MB); the page checks the file size before reading it
-  const MAX_ROWS = 1000; // data rows
-  const MAX_RESULTS = 1000; // results in one POST /api/labs/import
+  const MAX_ROWS = 5000; // data rows: the page lists every result, so this keeps the list one a phone can draw
+  const BATCH = 1000; // results in one POST /api/labs/import (it takes 1 to 1,000): more are sent in several requests
+  const num = (n) => Number(n).toLocaleString('en-US');
 
   // Header names per test (compared lowercased, spaces collapsed); each test's label and key count too.
   const ALIASES = {
@@ -199,7 +201,7 @@
     if (!records.length) { out.problem = 'The file is empty.'; return out; }
     const [head, ...data] = records;
     out.rows = data.length;
-    if (data.length > MAX_ROWS) { out.problem = `The file has ${data.length} rows; the app reads up to ${MAX_ROWS} at a time. Split it into smaller files.`; return out; }
+    if (data.length > MAX_ROWS) { out.problem = `The file has ${num(data.length)} rows; the app reads up to ${num(MAX_ROWS)} at a time. Split it into smaller files.`; return out; }
 
     head.cells.forEach((header, index) => {
       if (out.dateColumn == null && isDateHeader(header)) { out.dateColumn = index; return; }
@@ -284,5 +286,12 @@
     return { results: results.map((r) => ({ analyte: r.analyte, value: r.value, unit: r.unit, taken_on: r.taken_on })) };
   }
 
-  KH.labImport = { MAX_CHARS, MAX_ROWS, MAX_RESULTS, ALIASES, DATE_HEADERS, parseCsv, detectDelimiter, matchHeader, parseValue, dateParts, analyse, requestBody };
+  // The results in groups of BATCH (what one POST /api/labs/import takes), in the order given; no results, no groups.
+  function batches(results, size = BATCH) {
+    const out = [];
+    for (let i = 0; i < results.length; i += size) out.push(results.slice(i, i + size));
+    return out;
+  }
+
+  KH.labImport = { MAX_CHARS, MAX_ROWS, BATCH, batches, ALIASES, DATE_HEADERS, parseCsv, detectDelimiter, matchHeader, parseValue, dateParts, analyse, requestBody };
 })(typeof window !== 'undefined' ? window : globalThis);

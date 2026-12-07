@@ -242,8 +242,10 @@ every result, and only the results you keep are saved on your server.
    **clinical-records** folder (one per record: lab results, medicines, visits). You do not need to unzip it or open them.
 3. The app reads the files and shows a line such as "41 results found in 380 files". Below it are the results it
    recognised, each converted to the app's units. The results you do not have yet are **ticked**: untick any you do not want.
-   A result you already saved is not ticked.
-4. Tap **Save**. A potassium of 6.0 mmol/L or more shows the same urgent warning as when you type it.
+   A result you already saved is not ticked. If there are more than 1,000, the newest 1,000 are listed and the older ones are
+   one line, also ticked, that you can untick.
+4. Tap **Save**. The button says how many will be saved. A potassium of 6.0 mmol/L or more shows the same urgent warning as when
+   you type it.
 
 If the app says it cannot open a zip (an older browser), or you already unzipped it, do this for step 2 instead: in **Files**, tap the
 zip file to unzip it and open the new folder **apple_health_export**, then **clinical-records**. In the app, tap **Choose Files**, go to
@@ -258,6 +260,8 @@ What to know:
   cannot convert, no usable date, or a number outside the plausible range. You can type those by hand if you want them.
 - The app does not read your name, your record numbers, your doctors or the notes in the files, and it does not send
   the files anywhere. It reads up to 2,000 files at a time, up to 1 MB each; if you have more, choose some of them.
+- There is no limit on how many results are saved. The app sends them 1,000 at a time and shows how far it is. If it stops
+  part way, the results already sent are saved; tap **Save** again to add the rest. Results you already have are skipped.
 - The app only copies the numbers. It does not say whether a result is normal, high or low, and it never changes your saved
   targets: talk to your care team about what a result means.
 
@@ -274,7 +278,7 @@ every result, and only the results you keep are saved on your server.
    pick the **.xml** file (you can pick several), and tap **Open**.
 3. The app reads the file and shows a line such as "12 results found in 1 file". Below it are the results it recognised, each
    converted to the app's units. The results you do not have yet are **ticked**: untick any you do not want. A result you already
-   saved is not ticked.
+   saved is not ticked. As with the Health app, more than 1,000 results are all saved, 1,000 at a time.
 4. Tap **Save**. A potassium of 6.0 mmol/L or more shows the same urgent warning as when you type it.
 
 What to know:
@@ -283,7 +287,8 @@ What to know:
   urine albumin-to-creatinine ratio, creatinine, cystatin C, eGFR and HbA1c), and only results marked completed. Everything else in
   the file (medicines, allergies, vital signs, visits, and tests the app does not use) is skipped and counted.
 - A result is listed as **not imported**, with the reason, when it has no single number (such as "<0.5"), a unit the app cannot
-  convert, no usable date, or a number outside the plausible range. You can type those by hand if you want them.
+  convert, no usable date, or a number outside the plausible range. A result without its own date takes the date of its group of
+  results (a panel), when the file gives one. You can type those by hand if you want them.
 - The app does not read your name, address, record numbers, doctors or the notes in the file, and it does not send the file
   anywhere. It reads up to 20 files at a time, up to 5 MB each. A file that is not a health summary, or that is damaged, is
   skipped and counted; so is a file that contains a document type declaration, which a real health summary does not have.
@@ -323,6 +328,9 @@ What to know:
   "Watch" in its name on its own, with a note, and leaves it unticked: tick it only if you want those readings in your log.
 - The app keeps at most 20 weights and 30 blood pressure readings a day. If the file has more on one day, the earliest of that day
   are kept and the sheet says how many were left out.
+- The app sends the weights and readings 1,000 at a time, and the server takes 60 of those steps an hour. A file with more than
+  60,000 weights and readings in the chosen dates takes more than an hour: the sheet says so before you tap **Import**, adds what it
+  can, and stops. Tap **Import** again an hour later to add the rest. What is already in your log is not sent again.
 - The app only copies the numbers. It does not say whether a weight or a reading is good or bad, and it never changes the
   weight in your Profile: talk to your care team about what they mean.
 

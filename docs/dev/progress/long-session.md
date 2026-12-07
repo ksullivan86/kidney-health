@@ -14,7 +14,7 @@ Environment: venv at /tmp/claude-0/s/432961145547/scratchpad/venv (rebuild with
 ## Queue
 1. [done, 262c9f2; 35 search test files pass] Food search: the food itself first ("Egg, …" before "Egg noodles"), plurals find the singular. app/foods.py
    search_rank/search_forms, js/mock/foods.js twin, js/offline.js, tests/data/search_rank_vectors.json (new), test_api.
-2. [bump done, 8d0df7a] Release 0.26.2 with 1, 4 and the fixes of 3 and 5 (fold their Unreleased CHANGELOG lines into the
+2. [done: merged as #203 (2d8e7de), TestFlight build 13 started] Release 0.26.2 with 1, 4 and the fixes of 3 and 5 (fold their Unreleased CHANGELOG lines into the
    0.26.2 section when both are in), then PR, CI, merge, TestFlight build 13.
 3. [done: a391151..d996c67] Accessibility walk of the iPhone app (device mode) at 390 px with keyboard and screen-reader checks (tools/e2e/a11y.py is the
    web one): labels, focus order, contrast in dark mode, target sizes. Fix what is confirmed.
@@ -22,6 +22,13 @@ Environment: venv at /tmp/claude-0/s/432961145547/scratchpad/venv (rebuild with
 5. [done: fcdcf33, 80b3cdb] A security read of the parts not reviewed in the 0.26 audits: data import, sharing invites, reminders server side, admin
    settings, MCP tokens. Report, then fix confirmed findings.
 6. Release what 3-5 changed (0.26.3 or 0.27.0), TestFlight.
+6b. [done, pushed] Imports send every lab result and Apple Health row, 1,000 per request.
+6c. [done, pushed] Plan asks for the Care team only when it is on (a 404 on every visit); regress.py settles.
+6d. [done, pushed] C-CDA: a result dated only on its Result Organizer is read with that date.
+6e. [dropped] Apple Health ClinicalRecord entries in export.xml: they only point at the same clinical-records files.
+6f. [done, pushed] All 51 tools/e2e walks pass (stale checks fixed; two real Settings tap-size fixes).
+6g. [done, pushed] Test suite about twice as fast (37:47 → 19:39), nothing weakened.
+6h. Next release (0.26.3) with 6b-6g once the full local run passes.
 7. Then: look for the next owner-visible improvement in ROADMAP "Ideas from the owner" that needs no owner decision; write a
    short design note first and ask the owner before anything clinical (SARC-F/FRAIL needs clinical review: ask, do not build).
 

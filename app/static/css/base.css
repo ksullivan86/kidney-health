@@ -398,7 +398,7 @@ svg { display: inline-block; vertical-align: middle; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; border: 0; padding: 0; margin: 0; }
 .field label, .field legend, .field .label { font-size: 0.85rem; font-weight: 600; color: var(--text-2); }
 .field legend { padding: 0; margin-bottom: 6px; }
-input[type="text"], input[type="number"], input[type="search"], input[type="date"], input[type="url"], select, textarea {
+input[type="text"], input[type="number"], input[type="search"], input[type="date"], input[type="url"], input[type="email"], select, textarea {
   width: 100%; min-height: var(--tap); padding: 8px 12px; border-radius: var(--radius-sm);
   border: 1px solid var(--control-border); background: var(--surface); color: var(--text);
 }
