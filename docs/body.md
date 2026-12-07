@@ -161,6 +161,12 @@ app"; the specification is note 10 §4.8.
 * **Sending.** Import sends the rows of the period in batches of 1,000, weights first, **without the source name** and with `source: "apple_health"`
   (what `WeightBatchRow` and `BloodPressureBatchRow` accept besides `import`), each with its `source_key`, so importing the same file again adds nothing
   ("c were already here"). The result reads "Added a weights and b readings; c were already here", and Today and Trends are loaded again.
+* **Rows already here are not sent.** Before sending, a row the server would skip as the same reading (a stored row that is not `manual`, with the
+  same day, `HH:MM` and kilograms, or the same two numbers) is held back and counted as already here. So carrying on after a stop sends only the
+  rest, and each of the hour's 60 requests adds rows. When the chosen rows need more than 60 requests of 1,000, the review says so before Import
+  ("This needs 61 steps of 1,000 rows, and the server takes 60 steps an hour…"): the app adds what fits and the person presses Import again an
+  hour later. It does not wait on its own, because the sheet may be closed and the phone may sleep; a plain message and a second tap are
+  simpler and honest.
 * **A day with more than the app keeps.** One person holds at most 20 weights and 30 readings a day, and a batch with a row that would overfill a day is
   refused **whole**. So the sheet keeps the **first rows of such a day in time order**, as many as the day can still take (the limits minus what the
   person already has that day, read through the list routes for the days of the file), and says "n more on m days were left out (the app keeps at most

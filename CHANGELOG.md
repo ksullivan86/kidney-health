@@ -7,6 +7,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Changed
+
+* Importing labs or Apple Health data with more than 1,000 rows now adds all of them, in several steps.
+
 ## 0.26.2 — 2026-12-07
 
 Food search shows the food itself first, two sign-in fixes, and accessibility fixes from a screen-reader and zoom check.

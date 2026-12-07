@@ -1,6 +1,7 @@
 # import-batches: send every imported row, 1,000 per request
 
-Status: in progress
+Status: complete (committed locally, NOT pushed: wait for the orchestrator's word that the release merged, then
+`git fetch origin claude/adoring-sagan-th5swr && git merge --no-edit FETCH_HEAD && git push -q origin HEAD`)
 
 ## Findings (verified by reading the code)
 * POST /api/labs/import: 1 to 1,000 results, NO rate limit, and the server skips a result the person already has
@@ -30,5 +31,16 @@ Status: in progress
 `$PY -m pytest -q -p no:cacheprovider tests/test_body_import_ui.py tests/test_fhir_labs_ui.py tests/test_ccda_labs_ui.py tests/test_ccda_labs.py tests/test_fhir_labs.py tests/test_lab_import.py tests/test_lab_photo_ui.py tests/test_lab_cache.py`
 `node tests/js/run_vectors.mjs`
 
-## Next
-Chromium walks (tools/e2e/regress.py lab parts, body_import.py) with a case over 1,000 rows; docs; changelog. NOT pushed (release in CI).
+* Chromium walks: tools/e2e/regress.py 2c-iv (2,431 HbA1c results in one Bundle; second request forced to 502; Save again
+  sends 1,000+1,000+431 and the server answers "1,000 already saved") and tools/e2e/body_import.py (2,500 weights, second
+  request forced to 429; Import again sends only 1,000+500). body_import.py: 330 passed, 0 failed. regress.py --only 375-light:
+  the new checks pass; 3 failures (portal console noise, /api/shared 404 twice) are the same on the release commit 44d9fed.
+* Docs: ARCHITECTURE.md (lab sending, body unsent rows), docs/targets-and-labs.md, docs/body.md, handbook
+  app/targets-and-warnings.md, docs/ROADMAP.md (struck), CHANGELOG.md Unreleased/Changed.
+
+## Decisions
+* Labs have no hourly limit and the server skips results already saved, so a retry resends all ticked results; the page
+  says how many were saved and how many were not sent.
+* Body: no automatic waiting for the hour (the sheet may close, the phone may sleep); a plain note before Import and a second
+  tap later. Rows the server would skip are held back so the retry spends requests only on new rows.
+* Server limits unchanged (1,000 rows per request; 60/h for body), so docs/api unchanged.

@@ -264,7 +264,9 @@ eGFR, which have one); dates like 03/04/2026 follow the order you pick, unless a
 Values the app cannot read as one number ("<0.5", ">90", "1,200"), dates in the future and results outside
 the plausible range are listed as not imported, with the reason. A result already saved (same test, date
 and value as shown) is not ticked, and the server skips repeats as well (`POST /api/labs/import`). Up to
-1 MB and 1,000 rows per file.
+1 MB and 5,000 rows per file. Save sends the ticked results 1,000 at a time (the most `POST /api/labs/import` takes) and
+shows how far it is ("Saving 1,000 of 2,431 results…"). If a later step fails, the results already sent stay saved, and
+pressing Save again adds the rest: results already saved are skipped.
 
 **Import from Apple Health (clinical records)** (on the same view, next to the spreadsheet import): if you linked your
 health system in the iPhone Health app, its lab results can be imported from the Health export. The app never sees the
@@ -304,7 +306,8 @@ or sent. What the reader (`js/engine/fhir_labs.js`, `KH.fhirLabs`) does with a f
   before 1900 or a date that does not exist is listed as not imported;
 * collapses the same test, day and shown value to one row (a result in a Bundle and in its own file, or under two codes);
 * stops at the limits: **at most 2,000 files per pick (more are refused before any is read), 1 MB per file, a depth and size
-  check on every parsed file, 1,000 rows shown (the newest; the rest are counted as left out)**. A file that is not JSON,
+  check on every parsed file, 50,000 records per pick**. Every result found is kept: the review lists the newest 1,000 one by
+  one and the older ones as one ticked line, and Save sends them all, 1,000 at a time, as the spreadsheet import does. A file that is not JSON,
   is too large, too deeply nested or cannot be read is skipped and counted. Nothing in a file is ever evaluated, and text
   from a file is only ever shown as text.
 
@@ -388,7 +391,8 @@ shown, does not); nothing is saved until **Save**, and then only the ticked rows
 * **Day.** `effectiveTime/@value`, else `effectiveTime/low/@value`, an HL7 TS value `YYYYMMDD[HHMM[SS[.S]]][+/-ZZZZ]`, by the same
   rules as the Apple Health reader: a date alone is used as written; a time with a time zone is shown as the calendar day on your
   device; a month or year alone, a date that does not exist, a day before 1900 or more than one day ahead is listed as not imported.
-* **Rows.** The same counting, repeat-collapsing, "already saved" marking and 1,000-row cap (the newest) as the Apple Health reader.
+* **Rows.** The same counting, repeat-collapsing and "already saved" marking as the Apple Health reader; every result is kept and
+  sent, 1,000 at a time.
 
 The template identifiers (checked on 2026-10-15 against HL7's publications; the reader matches the `root` only, so the
 `extension` that tells the versions apart, for example `2015-08-01`, does not matter):

@@ -1742,10 +1742,16 @@ appear only on the page, in the list of refusals, and no file or file name is st
   with a zone is converted to the calendar day on the device (the zone offset at that instant); a month or year alone, a date that does
   not exist, a day before 1900 or after tomorrow (the server's allowance) is refused.
 * **Rows.** The same test, day and shown value collapse to one; results already saved (same key as the server's duplicate check) are
-  marked and start unticked; **new rows start ticked** (the data come from the person's health system, not from an AI); at most the
-  newest 1,000 are shown, because `POST /api/labs/import` takes 1 to 1,000 (the rest is counted as left out).
+  marked and start unticked; **new rows start ticked** (the data come from the person's health system, not from an AI). Every result
+  is kept: the review lists the newest 1,000 one by one and the older ones as one ticked line ("Also save the 1,431 older results not
+  listed here"), and Save counts them all.
+* **Sending.** `POST /api/labs/import` takes 1 to 1,000 results, so `KH.views.labs.saveImported` (shared by every lab import) sends
+  more in consecutive requests of 1,000 (`KH.labImport.batches`) with a progress line ("Saving 1,000 of 2,431 results…") and adds up
+  the answers. The route has no hourly limit. If a later request fails, what was saved stays saved, the review stays, and the page
+  says how many were saved and that Save again adds the rest: the server skips a result the person already has (same test, day and
+  shown value), so sending them all again is safe.
 * **Limits.** 2,000 files per pick (more are refused before any file is read), 1 MB per file, depth 40 and 300,000 values per file,
-  5,000 entries per Bundle, 50,000 records and 5,000 collected rows per pick, 100 listed refusals (counts stay exact); `JSON.parse` in
+  5,000 entries per Bundle, 50,000 records per pick, 100 listed refusals (counts stay exact); `JSON.parse` in
   try/catch; the depth/size walk is iterative; no `eval`; all text from a file reaches the page through the `h()` helper (text nodes).
 * **Safety.** Nothing here gives advice or says whether a result is normal; the potassium banner and "what this result changed" come
   from the shared save exactly as for a typed result.
@@ -1823,7 +1829,7 @@ parameter (default: the browser's `DOMParser`); Node tests pass the dev-only `te
 * **Limits.** 20 files per pick (more are refused before any is read), 5 MB per file, 200,000 elements and depth 64 walked per file (all or
   nothing: a file over the budget keeps no row), only structural elements walked (never the narrative, names, addresses, ids, authors,
   performers or notes, which are not read at all: `tests/test_ccda_labs_ui.py` pins the exact element and attribute names the code asks
-  for), 1,000 rows, 100 listed refusals; counts stay exact; text from a file reaches the page only through `h()` (text nodes).
+  for), 50,000 observations per pick, 100 listed refusals; every result found is kept and sent, 1,000 per request; counts stay exact; text from a file reaches the page only through `h()` (text nodes).
 * **Trusted Types (the CSP change).** `require-trusted-types-for 'script'` makes `DOMParser.parseFromString` a sink that throws on a plain
   string, so `app/security.py` lists `kh-xml` (the list is now `trusted-types kh-sw kh-xml kh-pdf`; `kh-pdf` is "PDFs" under "Lab report
   photos"). `kh-xml` is created once, in `ccda_labs.js` only; its `createHTML`
@@ -4045,12 +4051,16 @@ specification; the reader's header comment has its details and `tests/data/apple
   (`trimDays`): for each day it keeps the **first rows in time order, as many as the day can still take** (`KH.bodyRules.LIMITS`: 20 and 30, minus what the
   person already has that day, read from `GET /api/body/weights` and `/blood-pressure` for the days of the file in windows of 366 days, only where the file has
   rows; if they cannot be read, the limit alone). Rows an earlier import of this file stored (a stored row that is not typed in by hand with the same time and
-  numbers) take no room: they are sent again and skipped as "already here", so importing the same file twice does not call them "left out". The result says
+  numbers) take no room and are not sent again (below), so importing the same file twice does not call them "left out". The result says
   "n more on m days were left out (the app keeps at most 20 weights and 30 readings a day)"; the review says "n or more will be left out" from the file alone.
 * **A refusal never loses rows silently.** The server's answer to any request that fails (a 400 for a row, the 429 of the hourly `body_batch` limit, a gateway
   error) **stops the import**: the sheet shows the server's own words (with the day of the row it names), how many weights and readings were already added, and
   that pressing Import again carries on, skipping what is already here. A 401 closes the sheet for the sign-in screen. Closing the sheet during an import stops it
   after the request in flight and says so in a message.
+* **Rows already here are not sent** (`unsent`): a row the server would skip as the same reading (a stored row that is not `manual`, with a time, the same day,
+  `HH:MM` and kilograms as stored, or the same two numbers: `known_weight_marks`, `known_reading_marks`) is held back and counted as already here. So carrying
+  on after a stop sends only the rest, and every request of the hour adds rows. When the chosen rows need more than 60 requests of 1,000 (the `body_batch`
+  limit), the review says so before Import (`#body-import-hour`): the app adds what fits, stops on the 429, and the person presses Import again an hour later.
 * **After rows were added** the caches of Today and Trends (`state.dayLoadedFor`, `trends`, `summary`) are cleared and a showing Today or Trends is shown again,
   as the other imports do.
 * **Checks**: `tests/test_body_import_ui.py` with `tests/js/body_import_page.mjs` (the view against a fake page, a fake backend that keeps the batch rules and
