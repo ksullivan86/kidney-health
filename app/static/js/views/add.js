@@ -192,6 +192,7 @@
   // servings / status: prefilled by a suggestion (KH.guidance: What fits now, swap ideas).
   async function openEntrySheet(mode, { food, entry, meal, trigger, servings = null, status = null }) {
     restoreEntryFields();
+    KH.forms.clearFieldErrors(entryForm);
     const turn = ++sheet.turn;
     sheet.pendingFood = null;
     sheet.mode = mode; sheet.food = food || null; sheet.entry = entry || null;
@@ -362,13 +363,16 @@
     e.preventDefault();
     if (sheet.busy || !entryDlg.open) return;
     const sv = servingsValue();
-    if (!(sv > 0)) { toast('Servings must be more than 0', 'error'); entryServings.focus(); return; }
-    if (sv > 1000) { toast('Servings must be 1000 or fewer', 'error'); entryServings.focus(); return; }
+    // A wrong amount is said under its field and read with it (WCAG 3.3.1), not only in a toast.
+    KH.forms.clearFieldErrors(entryForm);
+    const servingsError = (message) => { KH.forms.fieldError(entryServings, message, entryServings.closest('.stepper')); entryServings.focus(); };
+    if (!(sv > 0)) { servingsError('Servings must be more than 0.'); return; }
+    if (sv > 1000) { servingsError('Servings must be 1000 or fewer.'); return; }
     const meal = selectedMeal($('#entry-meal'));
     const status = selectedStatus($('#entry-status'));
     const note = entryNote.value.trim() || null;
     const grams = sheet.lastEdited === 'grams' && entryGrams.value !== '' ? Number(entryGrams.value) : null;
-    if (grams != null && !(grams > 0 && grams <= 100000)) { toast('Grams must be between 1 and 100,000', 'error'); entryGrams.focus(); return; }
+    if (grams != null && !(grams > 0 && grams <= 100000)) { KH.forms.fieldError(entryGrams, 'Grams must be between 1 and 100,000.'); entryGrams.focus(); return; }
     const turn = sheet.turn;
     const current = () => entryCurrent(turn);
     const date = state.date;

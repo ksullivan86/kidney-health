@@ -9,6 +9,7 @@ from datetime import timedelta as _timedelta
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
+from fastapi import Path
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer, model_validator
 
 from .nutrients import ABOUT_TOLERANCE_MAX_PCT, FLAGS, NUTRIENT_KEYS, TARGET_KEYS
@@ -23,6 +24,8 @@ MAX_GRAMS = 100_000.0  # weight entered for one entry
 MAX_SCALE = 100.0  # saved-meal apply scale
 MAX_NUTRIENT_VALUE = 1_000_000.0  # per serving (1 kg of a mineral, 1e6 kcal) or per target
 MAX_SQLITE_INT = 2**63 - 1  # larger ids make the sqlite3 binding raise OverflowError
+# A row id in a URL path: a larger number is a 422, never a 500 from the sqlite3 binding.
+RowId = Annotated[int, Path(ge=1, le=MAX_SQLITE_INT)]
 
 Meal = Literal["breakfast", "lunch", "dinner", "snack"]
 CkdStage = Literal["1", "2", "3a", "3b", "4", "5"]

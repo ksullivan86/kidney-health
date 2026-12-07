@@ -38,7 +38,8 @@ can be shared by your admin or added by you ([design note 07][NOTE07]).
 | **About & privacy** | what is stored, who can see it, disclaimers, **Learn** (this handbook), data sources and licences ([Privacy and your data](privacy.md)) |
 
 **Bigger text.** The app has no text size setting of its own. It follows the text size you choose in your browser's settings,
-and zoom works too. At twice the normal size, the screens still fit without scrolling sideways.
+and zoom works too. At twice the normal size, the screens still fit without scrolling sideways. When the words under the
+tabs at the bottom do not fit, the tabs show only their icons, and a screen reader still reads each tab's name.
 
 ## Server administration (admins only)
 
@@ -130,7 +131,7 @@ optional. The app uses it for one thing only: to send you a link if you forget y
 
 If you forget your password, tap **Forgot your password?** on the sign-in page and type your user name. If your account has a
 confirmed email, a link comes within a few minutes. It works once, for 1 hour. Choosing a new password signs you out on your
-other devices and removes your passkeys. Two-step sign-in still asks for your code.
+other devices and removes your passkeys and links to a sign-in provider. Two-step sign-in still asks for your code.
 
 - Nobody else sees your address. Your admin sees only that you have a confirmed email.
 - **Change** or **Remove** it at any time. Removing it needs no email. Without one, your admin can still make you a reset link.
@@ -211,7 +212,8 @@ assistant tokens keep working.
 A passkey lets you sign in with your fingerprint, your face or your phone's PIN, with no password and no code to type. The
 passkey stays on your phone or computer, and it only works on your own server's address, so nobody can guess it or trick you
 into typing it on a fake page ([design note 18][NOTE18]). Your password keeps working too. If you set a new password with a reset
-link, your passkeys are removed, in case someone else added one. Add yours again after you sign in.
+link, your passkeys and links to a sign-in provider are removed, in case someone else added one. Add yours again after you
+sign in.
 
 To add one:
 

@@ -912,7 +912,8 @@
     const lower = KH.mock && KH.mock.asciiLower ? KH.mock.asciiLower : (s) => String(s).toLowerCase();
     let rows = (await store.all('foods')).filter((r) => r.user_id === uid && r.food && !r.food.hidden
       && (!category || r.food.category === category) && (!source || r.food.source === source)
-      && words.every((w) => lower(r.food.name).includes(w) || lower(r.food.brand || '').includes(w)));
+      && words.every((w) => (KH.mock && KH.mock.searchForms ? KH.mock.searchForms(w) : [w])
+        .some((x) => lower(r.food.name).includes(x) || lower(r.food.brand || '').includes(x))));
     rows.sort((a, b) => (a.seen_at < b.seen_at ? 1 : a.seen_at > b.seen_at ? -1 : 0) || String(a.food.name).localeCompare(String(b.food.name)));
     if (words.length && KH.mock && KH.mock.searchRank) {
       rows = rows.map((r, i) => [r, i]).sort((a, b) => (KH.mock.searchRank(a[0].food.name, a[0].food.brand, q, words)

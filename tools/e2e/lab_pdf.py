@@ -18,7 +18,7 @@ service worker) and 1280x800 dark (service worker allowed, so the module, the wo
   has text, so "Read the text" is chosen first and this walk picks "Read pictures of the pages" (the text path is
   ``tools/e2e/lab_pdf_text.py``); the list then says each page is drawn here and sent as a picture; nothing is sent by choosing it;
 * "Read the report" opens the consent sheet (withdrawn first, so it shows), which says the same line; "Agree and send" reads page by page
-  ("Reading page 2 of 2…"); the fake AI got exactly two requests, each one JPEG of a page (no EXIF, within 2048 px, drawn: dark pixels
+  ("Reading page 2 of 2…"); the fake AI got exactly two requests, each one JPEG of a page (no EXIF, a Letter page at 1236 × 1600 px, drawn once at the photo helper's size, drawn: dark pixels
   in it, the two different), the browser sent nothing but those JPEGs (no body starts with %PDF-), and the server never saw a PDF;
 * one table of rows with the page of each, the repeated row shown once, every row unticked, a row without a date waits for one; the
   date is entered and Save sends the ticked rows through ``POST /api/labs/import`` (the labs list through the API equals them);
@@ -371,8 +371,8 @@ def walk(hx: Harness, ai: LabAi, provider_id: int, tag: str, width: int, height:
         check(f"[{tag}] the AI got one request per ticked page, each with one JPEG", len(ai.lab_requests) == 2
               and all(r["images"] == 1 and r["jpeg"] == [True] for r in ai.lab_requests), json.dumps(ai.lab_requests)[:400])
         sizes = [r["sizes"][0] for r in ai.lab_requests if r["sizes"] and r["sizes"][0]]
-        check(f"[{tag}] each picture is a page: within 2048 px, the page's proportions (Letter), no camera data",
-              len(sizes) == 2 and all(max(w, h) <= 2048 and abs(w / h - 612 / 792) < 0.01 for w, h in sizes)
+        check(f"[{tag}] each picture is a page: a Letter page at 1236 x 1600 px (the photo helper's size), no camera data",
+              len(sizes) == 2 and all((w, h) == (1236, 1600) for w, h in sizes)
               and all(not any(r["exif"]) for r in ai.lab_requests), f"{sizes} {[r['exif'] for r in ai.lab_requests]}")
         check(f"[{tag}] the two pictures are different", ai.lab_requests[0]["sha"] != ai.lab_requests[1]["sha"])
         pictures = page.evaluate(ANALYSE)

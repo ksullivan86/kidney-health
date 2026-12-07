@@ -139,6 +139,7 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     # The first-start setup (js/views/welcome.js): an empty log of one's own, the profile basics, the optional server, done.
     page.wait_for_selector("#sheet-welcome[open]", timeout=10000)
     check(f"[{tag}] the setup opens at the first start", page.locator("#welcome-title").inner_text() == "Welcome to Kidney Health")
+    check(f"[{tag}] the first start has no Close button (it is finished or skipped)", page.locator("#welcome-close").count() == 0)
     page.click("#welcome-next")
     page.fill("#welcome-name", "Kim")
     page.select_option("#welcome-stage", "4")
@@ -221,6 +222,19 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.click("#set-server-sync-now")
     page.wait_for_timeout(600)
     check(f"[{tag}] a row is sent once", len([e for b in page.evaluate("window.__kh.sync") for e in b.get("entries", [])]) == 1)
+    # Sync now says one short line once, not the long blocks again on every redraw (WCAG 4.1.3).
+    said = page.locator("#set-server-sync-live").inner_text()
+    live = page.evaluate("[...document.querySelectorAll('#set-device-body [aria-live]')].map((e) => e.id)")
+    check(f"[{tag}] Sync now says one short line; the long blocks are not live regions",
+          0 < len(said) < 120 and "set-server-sync" not in live and "set-server-changes" not in live, f"{said!r} {live}")
+    # Run the setup again from Settings can be closed without finishing it.
+    page.click("#set-run-setup")
+    page.wait_for_selector("#sheet-welcome[open]", timeout=10000)
+    page.click("#welcome-close")
+    page.wait_for_timeout(300)
+    focus = page.evaluate("document.activeElement && document.activeElement.id")
+    check(f"[{tag}] Run the setup again has a Close button that puts the focus back",
+          not page.locator("#sheet-welcome[open]").count() and focus == "set-run-setup", str(focus))
     # The native barcode scanner (owner, 2026-11-21): the Scan sheet offers Apple's scanner, and its code goes to the usual look-up.
     page.goto(f"{base}/index.html#add")
     page.wait_for_selector("#view-add:not([hidden])", timeout=30000)

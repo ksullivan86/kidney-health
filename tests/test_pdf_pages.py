@@ -111,7 +111,7 @@ def test_the_header_documents_every_option_and_every_error_code_and_limit():
     header = SOURCE[:SOURCE.index("(function (root)")]
     for word in ("isEvalSupported", "enableXfa", "disableAutoFetch", "disableStream", "disableRange", "stopAtErrors", "workerPort",
                  "cMapUrl", "standardFontDataUrl", "wasmUrl", "iccUrl", "kh-pdf", "AnnotationMode", "background", "fake worker",
-                 "20 MiB", "50 pages", "2048", "4,000,000", "AbortError", "app/security.py"):
+                 "20 MiB", "50 pages", "1600", "2048", "4,000,000", "KH.ai.prepareJpeg", "PHOTO_EDGE", "AbortError", "app/security.py"):
         assert word in header, word
     for code in ("too_big", "not_pdf", "password", "damaged", "too_many_pages", "browser"):
         assert re.search(rf"^\s+{code}\s", header, flags=re.M), code
@@ -128,10 +128,20 @@ def test_the_files_this_feature_touches_still_parse(path):
 # --------------------------------------------------------------------------- the file run in Node
 def test_exports_and_limits(ran):
     assert ran["exports"] == ["ERROR_CODES", "LIMITS", "PDFJS_URL", "WORKER_URL", "open", "planScale", "supported"]
-    assert ran["limits"] == {"MAX_BYTES": 20 * 1024 * 1024, "MAX_PAGES": 50, "MAX_EDGE": 2048, "MAX_AREA": 4000000, "MIN_EDGE": 16, "MAX_SCALE": 4,
+    assert ran["limits"] == {"MAX_BYTES": 20 * 1024 * 1024, "MAX_PAGES": 50, "MAX_EDGE": 1600, "MAX_AREA": 4000000, "MIN_EDGE": 16, "MAX_SCALE": 4,
                              "JPEG_QUALITY": 0.9}
     assert ran["urls"] == {"pdfjs": PDFJS_URL, "worker": WORKER_URL}
     assert ran["codes"] == ["too_big", "not_pdf", "password", "damaged", "too_many_pages", "browser"]
+
+
+def test_a_page_is_drawn_at_the_size_the_photo_helper_ends_at(ran):
+    """Each page goes through KH.ai.prepareJpeg, which keeps a picture of at most PHOTO_EDGE px as it is. Drawing the page at that size
+    once means the helper only re-encodes it; a larger MAX_EDGE would be shrunk again, a smaller one would send less than a photo."""
+    ai = (STATIC / "js" / "views" / "ai.js").read_text(encoding="utf-8")
+    edge = re.search(r"const PHOTO_EDGE = (\d+);", ai)
+    assert edge and ran["limits"]["MAX_EDGE"] == int(edge.group(1)) == 1600
+    assert "Math.min(1, PHOTO_EDGE / Math.max(w0, h0))" in ai  # never enlarged, so a page at 1600 px keeps its size
+    assert ran["limits"]["MAX_EDGE"] <= 2048 and ran["limits"]["MAX_EDGE"] ** 2 <= ran["limits"]["MAX_AREA"]  # app/imagecheck.py
 
 
 def test_supported_needs_a_worker_promise_with_resolvers_and_a_canvas_that_makes_a_jpeg(ran):
@@ -140,16 +150,17 @@ def test_supported_needs_a_worker_promise_with_resolvers_and_a_canvas_that_makes
 
 def test_the_scale_keeps_every_page_inside_what_the_server_accepts(ran):
     scale = ran["scale"]
-    assert (scale["letter"]["w"], scale["letter"]["h"]) == (1582, 2048)  # note 13 D5: about 1583 x 2048, 3.2 MP
-    assert (scale["a4"]["w"], scale["a4"]["h"]) == (1448, 2048)
-    assert (scale["landscape"]["w"], scale["landscape"]["h"]) == (2048, 1582)
-    assert (scale["receipt"]["w"], scale["receipt"]["h"]) == (578, 2048)  # a long page, still under 4:1
+    # drawn once at the photo helper's 1600 px (KH.ai.prepareJpeg); until 0.26 a Letter page was 1582 x 2048 and then shrunk to 1236 x 1600
+    assert (scale["letter"]["w"], scale["letter"]["h"]) == (1236, 1600)
+    assert (scale["a4"]["w"], scale["a4"]["h"]) == (1131, 1600)
+    assert (scale["landscape"]["w"], scale["landscape"]["h"]) == (1600, 1236)
+    assert (scale["receipt"]["w"], scale["receipt"]["h"]) == (452, 1600)  # a long page, still under 4:1
     assert (scale["tiny"]["w"], scale["tiny"]["h"]) == (40, 40) and scale["tiny"]["scale"] == 4  # never blown up beyond 4x
     assert (scale["tinier"]["w"], scale["tinier"]["h"]) == (16, 16)  # raised to 16 px a side
-    assert (scale["poster"]["w"], scale["poster"]["h"]) == (1462, 2048)  # a huge page is shrunk
-    assert (scale["square"]["w"], scale["square"]["h"]) == (2000, 2000)  # 4 MP rather than 2048 x 2048
+    assert (scale["poster"]["w"], scale["poster"]["h"]) == (1142, 1600)  # a huge page is shrunk
+    assert (scale["square"]["w"], scale["square"]["h"]) == (1600, 1600)  # 2.56 MP, inside the server's 4 MP
     assert (scale["small"]["w"], scale["small"]["h"]) == (400, 560)
-    assert scale["zero"] == scale["letter"] and (scale["nan"]["w"], scale["nan"]["h"]) == (2048, 334)  # a page with no size is a Letter page / the default width
+    assert scale["zero"] == scale["letter"] and (scale["nan"]["w"], scale["nan"]["h"]) == (1600, 261)  # a page with no size is a Letter page / the default width
     assert ran["scaleGrid"]["cases"] >= 300 and ran["scaleGrid"]["bad"] == []
 
 
@@ -182,9 +193,9 @@ def test_without_trusted_types_the_url_string_is_used(ran):
 
 def test_a_page_is_drawn_white_without_annotations_then_released(ran):
     render = ran["render"]
-    assert render["first"] == {"type": "image/jpeg", "quality": 0.9, "w": 1582, "h": 2048}
-    assert render["second"] == {"type": "image/jpeg", "w": 1448, "h": 2048}
-    for r, size in zip(render["renders"], ((1582, 2048), (1448, 2048)), strict=True):
+    assert render["first"] == {"type": "image/jpeg", "quality": 0.9, "w": 1236, "h": 1600}
+    assert render["second"] == {"type": "image/jpeg", "w": 1131, "h": 1600}
+    for r, size in zip(render["renders"], ((1236, 1600), (1131, 1600)), strict=True):
         assert r["keys"] == ["annotationMode", "background", "canvas", "canvasHeight", "canvasWidth", "page", "viewport"]  # no canvasContext, no intent
         assert r["background"] == "#ffffff" and r["annotationMode"] == 0  # AnnotationMode.DISABLE
         assert (r["canvasW"], r["canvasH"]) == size
@@ -259,8 +270,8 @@ def test_a_page_that_cannot_be_drawn_leaves_the_document_usable(ran):
 
 
 def test_pages_of_different_shapes_come_out_inside_the_limits(ran):
-    assert ran["shapes"] == [[1582, 2048], [1448, 2048], [578, 2048], [40, 40], [2048, 1582]]
-    assert all(w <= 2048 and h <= 2048 and w * h <= 4_000_000 for w, h in ran["shapes"])
+    assert ran["shapes"] == [[1236, 1600], [1131, 1600], [452, 1600], [40, 40], [1600, 1236]]
+    assert all(w <= 1600 and h <= 1600 and w * h <= 4_000_000 for w, h in ran["shapes"])
 
 
 def test_a_pages_own_text_comes_back_as_plain_items(ran):

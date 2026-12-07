@@ -66,7 +66,10 @@ from other machines ([HTTPS for phones](https.md)).
   server status. **No impersonation and no log viewer.**
 - An admin can issue a password-reset link for anyone. That signs the person out everywhere and tells
   them at their next sign-in, and it appears in their activity, so it cannot be done quietly
-  ([design note 07][NOTE07]).
+  ([design note 07][NOTE07]). Using the link also removes the person's passkeys and links to a sign-in
+  provider, in case someone else added one. With `OIDC_ONLY` the provider links stay, since the new
+  password cannot sign in there.
+- In **People** you can remove anyone's passkeys or provider links, but not your own last way to sign in.
 - Open reset and setup links are listed under each account in **Server administration → People**, with
   who created them, and can be revoked there. A link someone made for **your own** account is
   flagged in your row.

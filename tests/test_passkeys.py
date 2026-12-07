@@ -149,6 +149,12 @@ def test_the_same_passkey_twice_and_the_limit_of_ten(client: TestClient) -> None
     assert r.status_code == 409 and "10 passkeys" in r.json()["detail"]
 
 
+def test_a_passkey_id_too_big_for_the_database_is_a_validation_error(client: TestClient) -> None:
+    r = client.patch(f"/api/me/passkeys/{2**63}", json={"name": "Phone"})  # a 500 from the sqlite3 binding before 0.26.2
+    assert r.status_code == 400 and "passkey_id" in r.json()["detail"], r.text
+    assert client.delete(f"/api/me/passkeys/{2**63}").status_code == 404  # removing already answered "not found"
+
+
 def test_rename_and_remove_and_not_yours_is_404(pair: tuple[TestClient, TestClient]) -> None:
     admin, sam = pair
     _, item = add_passkey(sam)

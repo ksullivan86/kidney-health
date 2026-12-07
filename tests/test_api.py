@@ -196,6 +196,21 @@ def test_search_prefix_matches_rank_first_and_every_word_must_match(client):
     assert client.get("/api/foods", params={"q": "zzzz"}).json()["foods"] == []
 
 
+def test_search_puts_the_food_itself_first_and_a_plural_finds_it(client):
+    """Owner, 2026-12-07: "2 eggs" listed egg noodles, egg roll and egg substitute before a plain egg, and "eggs" found no egg at
+    all. The food itself (its name before the first comma) comes first, and a plural also matches its singular."""
+    for name in ("Egg noodles, cooked", "Egg roll", "Egg, scrambled"):
+        assert client.post("/api/foods", json={"name": name, "serving_desc": "1 serving", "serving_g": 50,
+                                                "nutrients": {"protein_g": 5}}).status_code == 201
+    for q in ("egg", "eggs", "EGGS"):
+        names = [f["name"] for f in client.get("/api/foods", params={"q": q}).json()["foods"]]
+        assert names[0] == "Egg, scrambled", (q, names)
+        assert names.index("Egg, scrambled") < names.index("Egg noodles, cooked") < names.index("Egg roll"), (q, names)
+    names = [f["name"] for f in client.get("/api/foods", params={"q": "apples"}).json()["foods"]]
+    assert names[0] == "Apple, raw, with skin"
+    assert client.get("/api/foods", params={"q": "glass"}).json()["foods"] == []  # "ss" is not a plural
+
+
 def test_search_matches_brand_and_escapes_like_wildcards(client):
     client.post("/api/foods", json={"name": "Protein bar", "brand": "Acme 100% Whey", "serving_desc": "1 bar", "serving_g": 50, "nutrients": {"protein_g": 20}})
     assert [f["name"] for f in client.get("/api/foods", params={"q": "acme"}).json()["foods"]] == ["Protein bar"]

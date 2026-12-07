@@ -172,7 +172,11 @@ account here."). Audit `oidc.linked` (`via: settings`).
 
 **Unlinking.** `DELETE /api/me/oidc/{id}` (re-auth). Refused with 409 when it is the person's last way in: no password, no passkey and
 no other link. Audit `oidc.unlinked`. Another person's link id is 404, like everything else. An admin can remove all of an account's
-links (`DELETE /api/admin/users/{id}/oidc`, for a lost provider account), and the people list shows how many each person has.
+links (`DELETE /api/admin/users/{id}/oidc`, for a lost provider account), and the people list shows how many each person has. For
+the admin's own account it is refused with 409 when it would leave no way in, as `unlink` is (since 0.26.2; the same for
+`DELETE /api/admin/users/{id}/passkeys`). Using a reset link removes every link, as it removes every passkey: someone who got in
+may have linked their own provider account (since 0.26.2). With `OIDC_ONLY` the links stay, since the password set by the link
+cannot sign in there (§13.2).
 
 ## 7. Sessions and throttles
 

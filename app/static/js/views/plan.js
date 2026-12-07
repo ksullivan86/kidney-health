@@ -58,7 +58,9 @@
     const start = ensurePlanStart();
     const end = addDays(start, 6);
     const thisWeek = currentWeekStart();
-    $('#week-label').textContent = start === thisWeek ? 'This week' : start === addDays(thisWeek, 7) ? 'Next week' : start === addDays(thisWeek, -7) ? 'Last week' : `Week of ${fmtMonthDay(start)}`;
+    const weekText = start === thisWeek ? 'This week' : start === addDays(thisWeek, 7) ? 'Next week' : start === addDays(thisWeek, -7) ? 'Last week' : `Week of ${fmtMonthDay(start)}`;
+    const weekLabel = $('#week-label'); // a live region: written only when the week changes
+    if (weekLabel.textContent !== weekText) weekLabel.textContent = weekText;
     $('#week-range').textContent = fmtRange(start, end);
     $('#week-this').hidden = start === thisWeek;
     planGridEl.style.opacity = state.plan ? '0.6' : '';
@@ -90,7 +92,7 @@
       // v0.3.1: "running high" (periods.pattern_alerts); Today shows the whole message.
       const pattern = d.pattern_alerts || [];
       const patternNames = [...new Set(pattern.map((a) => (NUT[a.nutrient] ? NUT[a.nutrient].label.toLowerCase() : a.nutrient)))];
-      const card = h('article', { class: `plan-day${isToday ? ' today' : ''}${isPast ? ' past' : ''}${dial ? ' dialysis' : ''}`, role: 'listitem' });
+      const card = h('div', { class: `plan-day${isToday ? ' today' : ''}${isPast ? ' past' : ''}${dial ? ' dialysis' : ''}`, role: 'listitem' });
       const open = h('button', { class: 'plan-day-open', type: 'button',
         'aria-label': `${fmtDateLong(date)}${dial ? ', dialysis day' : ''}: ${counts.eaten} eaten, ${counts.planned} planned`
           + `${patternNames.length ? `, running high: ${patternNames.join(', ')}` : ''}. Open in Today` });
