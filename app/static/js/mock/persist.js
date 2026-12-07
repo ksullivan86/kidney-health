@@ -157,7 +157,8 @@
     });
   }
   // The stored record with its parts put back into `state` (schema 2), in one transaction. A part that is missing or not a list
-  // makes the record unreadable (classify), so it is neither loaded nor overwritten. The parts as read are remembered as `stored`.
+  // makes the record unreadable (classify), so it is neither loaded nor overwritten. What the parts hold is learnt after the start
+  // (learnStored), off the way of the first screen.
   async function readRecord() {
     const db = await openDb({ create: false });
     if (!db) return null;
@@ -189,7 +190,8 @@
       const value = got.value;
       if (value === undefined) return null;
       const lists = value && typeof value === 'object' ? value.parts : null;
-      if (lists == null) { stored.clear(); return value; }
+      forgetStored();
+      if (lists == null) return value;
       if (got.bad || typeof lists !== 'object' || !value.state || typeof value.state !== 'object') return { ...value, state: null };
       const state = { ...value.state };
       for (const name of Object.keys(lists)) {
@@ -197,14 +199,41 @@
         if (pieces.some((rows) => !Array.isArray(rows))) return { ...value, state: null };
         state[name] = [].concat(...pieces);
       }
-      stored.clear();
-      for (const [key, rows] of got.pieces) stored.set(key, copyData(rows));
       return { ...value, state };
     } finally { try { db.close(); } catch (e) { /* ignore */ } }
   }
 
   // ---- parts (schema 2) ----
-  const stored = new Map(); // part key → a copy of the rows as stored, to tell which parts a save must write
+  const stored = new Map(); // part key → a copy of the rows as stored, to tell which parts a save must write (none known: write it)
+  let storedGen = 0; // counts the writes, so a read that crossed one is not taken for what is stored
+  function forgetStored() { stored.clear(); storedGen += 1; }
+  // After the start: read the parts again, a few at a time, as the copy to compare with (what IndexedDB hands back is already a
+  // copy). A chunk read while a save went through is dropped; a part not known is written whole by the next save.
+  async function learnStored(lists) {
+    const keys = [];
+    for (const name of Object.keys(lists || {})) for (let i = 0; i < lists[name]; i++) keys.push(partKey(name, i));
+    if (!keys.length) return;
+    let db = null;
+    try {
+      db = await openDb({ create: false });
+      for (let at = 0; db && at < keys.length; at += 8) {
+        await new Promise((r) => setTimeout(r, 30));
+        const chunk = keys.slice(at, at + 8).filter((k) => !stored.has(k));
+        if (!chunk.length) continue;
+        const gen = storedGen;
+        const got = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readonly');
+          const os = tx.objectStore(STORE);
+          const out = new Map();
+          for (const key of chunk) { const req = os.get(key); req.onsuccess = () => out.set(key, req.result); }
+          tx.oncomplete = () => resolve(out);
+          tx.onabort = () => reject(tx.error);
+        });
+        if (gen !== storedGen) continue;
+        for (const [key, rows] of got) if (Array.isArray(rows) && !stored.has(key)) stored.set(key, rows);
+      }
+    } catch (e) { /* the next save writes the parts it does not know */ } finally { if (db) { try { db.close(); } catch (e) { /* ignore */ } } }
+  }
   const plainObject = (v) => v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
   // A copy of plain data (lists, plain objects, numbers, text). Anything else is kept as it is: `same` never finds it equal, so
   // a part that holds one is always written.
@@ -305,6 +334,7 @@
         };
         tx.oncomplete = () => {
           if (outcome && !outcome.conflict) { // what is stored now: the parts written, and those left as they were
+            storedGen += 1;
             for (const key of [...stored.keys()]) {
               const [name, i] = key.split('#');
               if (!lists || !(Number(i) < (lists[name] || 0))) stored.delete(key);
@@ -417,6 +447,7 @@
       const c = classify(rec);
       if (c.kind === 'ok') {
         applyState(M.instance, c.record.state);
+        if (c.record.parts) setTimeout(() => { learnStored(c.record.parts); }, 0);
         st.on = true; st.rev = Number.isInteger(rec.rev) ? rec.rev : 0; st.savedAt = rec.savedAt || null; st.changedAt = st.savedAt;
         st.persisted = await knowPersistent();
       } else if (c.kind !== 'none') st.blocked = { code: c.kind, message: c.message };
@@ -497,7 +528,7 @@
     for (let waited = 0; st.saving && waited < 3000; waited += 25) await new Promise((r) => setTimeout(r, 25));
     try { await deleteDb(); } catch (e) { st.on = wasOn; throw unavailableError(problem(e, 'The stored copy could not be deleted just now.')); }
     st.rev = 0; st.savedAt = null; st.changedAt = null; st.error = null; st.conflict = false; st.persisted = null;
-    stored.clear();
+    forgetStored();
     emit();
     return { reload: true };
   }

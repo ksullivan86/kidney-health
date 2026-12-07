@@ -122,7 +122,8 @@ There is also a Kidney Health app for iPhone, for now only for testers through T
 phone and needs no server ([design note 38][NOTE38]):
 
 - It starts empty. Everything you log stays on the iPhone.
-- After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. If you ever
+- After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. With a
+  large log, the copy is made every few minutes and when you leave the app. If you ever
   need your data back, open the app's **Settings → Account → Your data → Import from a file** and choose that copy.
 - **Add → Scan a barcode** opens the iPhone's own scanner. Point it at a food barcode and the app looks the code up.
   Tap **Cancel** to type the digits instead.

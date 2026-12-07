@@ -11,6 +11,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * Food search leaves out an amount typed with the food: "2 eggs" or "1/2 apple" now find eggs and apples. Before, they
   found nothing.
+* The iPhone app no longer pauses after each change when your log is large, and Add and Labs open faster. With a large
+  log, the safety copy in the Files app is made every few minutes and when you leave the app.
 
 ### Fixed
 

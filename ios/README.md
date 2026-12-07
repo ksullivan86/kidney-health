@@ -16,7 +16,8 @@ and it can send new weights and blood pressure readings from Apple Health to you
   opens the published handbook in Safari.
 * The page runs in **device mode**: it starts empty, keeps its data on the phone from the first start, and has one person who is not
   an admin. The data lives in a web data store with a fixed identifier, so it comes back after every restart.
-* After each change the page sends its export to the app, which writes it to Documents as `Kidney Health safety copy.json`. The
+* After each change the page sends its export to the app, which writes it to Documents as `Kidney Health safety copy.json`. With a large
+  log it sends it at most every 3 minutes and when the app goes to the background. The
   Files app shows it under On My iPhone. To get the data back, import that file in Settings → Your data.
 * Export in Settings opens the share sheet, so the person chooses where the file goes.
 * Settings → This device → **Apple Health and server** opens the app's own settings, described below. There:

@@ -32,8 +32,19 @@ cached Intl formatters, saved-meal chips drawn once per change, import freeId, L
    invalid date -> "Invalid Date" like toLocale*), rules.js own cache; views converted. Equivalence checked with a
    scratch script (all options used, invalid dates, en-GB).
 
+3. Saved meals drawn once per change: add.js (identity of state.meals), plan.js (JSON of the list; redraw when a
+   `.confirm-row` is open). Committed with 2 (7f852010).
+4. mock/import.js freeId: per-Importer set per list, grown as rows are added (node bench with 27k client_ids, 1x:
+   7.3 s -> 1.7 s; script /tmp/claude-0/s/432961145547/scratchpad/bench/bench.mjs old|new). Commit 137f9d5e.
+5. Labs history built in a DocumentFragment, one fmtDay per row. Device Labs 1353 -> ~740 ms (with 2).
+6. persist.js: the snapshot of stored parts is read again after the start in chunks of 8 (learnStored, guarded by
+   storedGen) instead of copying at boot.
+
 ## Next
 
+* Commit persist learnStored + docs (ARCHITECTURE, note 38, ios/README, handbook install, CHANGELOG) via the index
+  (shared files have other agents' hunks: build HEAD + my edit, `git apply --cached`, `git commit` without pathspec).
+* Final perf run, walks tools/e2e/device_mode.py and demo_local.py, targeted pytest.
 3. Saved meals chips once per change (views/add.js, guidance.js, plan.js).
 4. mock/import.js freeId with a Set.
 5. Labs table off-DOM.

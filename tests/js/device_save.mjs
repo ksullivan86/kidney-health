@@ -95,6 +95,7 @@ const profile = createFakeIndexedDB();
   ok(() => assert.equal(api._entries[700].note, 'more salt than usual'), 'in its place');
   ok(() => assert.equal(api._symptoms.length, 3), 'with the rest of the state');
   const first = raw(profile).get('_entries#0');
+  await wait(300); // what the parts hold is read again after the start
   await api.request('POST', '/api/symptoms', { date: D, symptom: 'itching', severity: 3 });
   await local.flush();
   ok(() => assert.equal(raw(profile).get('_entries#0'), first, 'unchanged'), 'after a start, a save writes no unchanged part');

@@ -83,7 +83,8 @@ nothing to cache and no server to reach.
 
 * The log lives in the web view's IndexedDB (F4), as in the browser mode today.
 * **A safety copy:** after each change, debounced like today, the app also writes `export.json` to the app's own folder on the
-  phone. If the web view's store were ever lost, the app offers to import that copy. The person can see and copy it in the
+  phone. With a large log (owner, 2026-12-07) the copy is made at most every 3 minutes and whenever the app goes to the background, so
+  the app does not pause after each change; the data itself is still saved on the phone after every change. If the web view's store were ever lost, the app offers to import that copy. The person can see and copy it in the
   Files app (On My iPhone → Kidney Health).
 * **Backups:** an iPhone backup to iCloud or to a computer includes app data unless the app opts out. Decision D3 says which.
 * **Lock:** an optional Face ID or passcode lock (LocalAuthentication), off by default (D4). There is no sign-in, because the

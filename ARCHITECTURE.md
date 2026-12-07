@@ -5699,7 +5699,12 @@ server stays the full version; this mode never exists in the installed app.
   sample demo. The banner reads "kept in this browser only" while it is on, shows a save error or conflict, and says why a copy was not loaded.
 * **Storage** (`js/mock/persist.js`, `KH.mock.local`). One record, key `current` of object store `state` in database `kdl-demo-local`:
   `{format: "kidney-health-demo-local", schema: 1, rev, savedAt, foodsVersion, state}`; `state` is the own properties of the `MockApi` instance
-  (Maps and Sets included, by structured clone; `_guidanceVectors`, a derived cache, is left out). `KH.mock.onWrite(api, method, path)` is called from
+  (Maps and Sets included, by structured clone; `_guidanceVectors`, a derived cache, is left out). A long list (more than 1,000 rows of `_entries`,
+  `_readings`, `_weights`, `_labs` or `_symptoms`) is kept beside the record in parts of 500 rows, keys `<name>#0`, `<name>#1`, …, and left out of
+  `state`; the record is then **schema 2** with `parts: {_entries: 55, ...}`. A save writes the record and only the parts whose rows differ from a
+  copy of what was stored (read again, a few parts at a time, after the start), so one change in years of data writes one part, not the whole
+  log. Record and parts are read and written in one transaction; a missing part makes the copy unreadable (not loaded, not overwritten). A short
+  log stays schema 1. `KH.mock.onWrite(api, method, path)` is called from
   `MockApi.request` after every non-`GET` that did not throw (an import's dry run does not count) and schedules a **debounced save** (1.5 s; also
   when the page is hidden). A copy is read at start (`applyState` replaces the instance's properties) before the first request. Rules:
   * `schema` is the shape of `state`. A copy with a **newer** schema, or one that cannot be read, is **not loaded and never overwritten or deleted**
@@ -5708,7 +5713,8 @@ server stays the full version; this mode never exists in the installed app.
   * `rev` counts the saves. A save is **one transaction** that reads the stored record and writes the next revision only if the stored `rev` is the
     one this page loaded or wrote last (`'none'` when turning on): a second tab that saved first makes this page set `conflict`, **stop saving**
     and say so, so a tab never overwrites another's data. A failed save (quota, a refusing browser) sets `error`, keeps the data in the page and
-    tries again after the next change.
+    tries again after the next change. `flush()` waits for a save that is already running, then saves what it did not hold, so its answer means the
+    data is stored (`window.KHDevice.addBody` answers the iPhone app after it).
   * **Every IndexedDB call is inside try/catch** and rejects with a plain sentence; with no IndexedDB, a `SecurityError` (private browsing, blocked
     site data, a sandboxed frame such as the claude.ai preview host) or a full disk the sheet says so and the demo stays in memory.
   * While the mode is on `KH.net.offlineNow()` is false (there is no server to be offline from), so writes go straight into the stored copy and
@@ -5895,8 +5901,13 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   JavaScript (About, Food data, the scan sheet's Open Food Facts question) check `KH.flags.DEVICE`. Food data has no in-page USDA key
   widget (the key is in Keys and services). `js/main.js` redraws the Ask tab (`KH.views.ask.refreshTab`, the microphone too) when
   `serverChanges.active()` or the first both-ways sync changes, so an open Ask screen turns on without leaving it.
-* **The safety copy**: after each save that changed the person's data, `persist.js` builds the export's document
-  (`_exportDocument`, what `GET /api/me/export.json` answers) and posts it to the app's `safetyCopy` handler. It does not go through
+* **The safety copy**: after a save that changed the person's data, `persist.js` builds the export's document
+  (`_exportDocument`, what `GET /api/me/export.json` answers, entries without working out their version) and posts it to the app's `safetyCopy`
+  handler as compact JSON (no indentation; it imports back the same way). With a small log this happens after each such save. When a copy took
+  longer than 100 ms (before the first one is timed: more than 3,000 log entries), the next one waits 3 minutes after the change, so several
+  changes share one copy and the page does not pause after each change; whatever waits is copied at once when the page is hidden (the app goes
+  to the background). **Start over** first copies a change the copy does not hold yet, then posts `'startOver'` to the app's `phone` handler;
+  the new start is not copied until the person changes something in it, so the copy of the old log stays in Files. It does not go through
   the route, so it writes no `export.created` row: the activity list shows the exports the person made, as the server's own
   automatic copies are not listed there either. A save of the sync's own bookkeeping alone (`M.onWrite` with
   `/api/device/server-sync`, `-changes` or `-account`; status `changedAt` stays) makes no copy. Nothing else leaves the page.
