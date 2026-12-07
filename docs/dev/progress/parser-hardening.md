@@ -1,6 +1,6 @@
 # parser-hardening progress
 
-Status: in progress
+Status: complete
 
 Task: fix 8 fuzz findings (huge ints → 500, quadratic JS regexes, lab date ranges, surrogate in
 errors, malformed USDA answers, deep JSON). Each fix gets a regression test.
@@ -35,8 +35,9 @@ errors, malformed USDA answers, deep JSON). Each fix gets a regression test.
    and a stubbed json for newer Pythons; failed before).
 CHANGELOG `### Fixed` and ARCHITECTURE (import 2^53 rule, twin note, FHIR/C-CDA day rule) updated.
 
-## Next
-Full `python -m pytest` run (in progress); then Status: complete.
+## Final check
+Full `python -m pytest`: everything passed except 42 UI page tests (body import, C-CDA page, care notes, care team).
+Other agents were editing UI files in the same tree during the run. Run again on their own, all four files pass.
 
 ## Checks
 node tests/js/run_vectors.mjs; node --test tests/js/parser_speed.test.mjs;
