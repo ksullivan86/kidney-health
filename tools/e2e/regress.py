@@ -228,6 +228,19 @@ def apple_health_files() -> list[dict]:
     return files
 
 
+def big_apple_health_bundle(n: int) -> dict:
+    """One Bundle of `n` made-up HbA1c results, one a day from 2019-01-01 (no real data): more than the 1,000 one request takes.
+    HbA1c only, so they change no suggested target."""
+    from datetime import date, timedelta
+    entries = [{"resource": {"resourceType": "Observation", "id": f"a1c-{i}", "status": "final",
+                             "code": {"coding": [{"system": "http://loinc.org", "code": "4548-4"}]},
+                             "effectiveDateTime": (date(2019, 1, 1) + timedelta(days=i)).isoformat(),
+                             "valueQuantity": {"value": round(6 + (i % 30) / 10, 1), "unit": "%", "system": "http://unitsofmeasure.org", "code": "%"}}}
+               for i in range(n)]
+    return {"name": "Bundle-big.json", "mimeType": "application/json",
+            "buffer": json.dumps({"resourceType": "Bundle", "type": "collection", "entry": entries}).encode()}
+
+
 # --------------------------------------------------------------------------- patient-portal C-CDA files (Lab results → Import from a patient portal file)
 def ccda_files() -> list[dict]:
     """Hand-written C-CDA documents like a portal's health summary (made-up person, no real data), parsed by the REAL browser's DOMParser: one
@@ -729,6 +742,50 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
               and stored[("uacr", "2026-04-02")]["value"] == 28 and stored[("a1c", "2026-04-02")]["value"] == 6.9
               and ("a1c", "2026-03-15") not in stored and ("a1c", "2026-04-14") not in stored and ("a1c", "2026-04-10") not in stored,
               str(sorted(stored)))
+        # ---------------------------------------------------------------- 2c-iv. more than 1,000 results: all of them are sent, 1,000 per request
+        page.set_input_files("#lab-fhir-file", [big_apple_health_bundle(2431)])
+        page.wait_for_selector("#lab-fhir-summary")
+        check(A, "Big Apple Health import: the page counts all 2,431 results", page.inner_text("#lab-fhir-summary") == "2,431 results found in 1 file.",
+              page.inner_text("#lab-fhir-summary"))
+        older = page.inner_text("#lab-fhir-preview .lab-fhir-older")
+        check(A, "Big Apple Health import: the newest 1,000 are listed, the other 1,431 are one ticked line, and Save counts them all",
+              page.locator("#lab-fhir-preview .lab-fhir-list input[type=checkbox]").count() == 1000 and page.is_checked("#lab-fhir-older")
+              and older.startswith("Also save the 1,431 older results not listed here") and page.inner_text("#lab-fhir-save") == "Save 2,431 results",
+              f"{older} / {page.inner_text('#lab-fhir-save')}")
+        ok, d = no_hscroll(page)
+        check(A, "no horizontal scroll with more than 1,000 results open", ok, d)
+        # the second request fails: what was saved stays, the page says so, and Save again adds only the rest (the server skips the saved ones)
+        calls = {"n": 0}
+
+        def second_fails(route):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                route.fulfill(status=502, content_type="application/json", body=json.dumps({"detail": "The server did not answer."}))
+            else:
+                route.continue_()
+        n_before, n_resp, n_console = len(rec.requests), len(rec.responses), len(rec.console)
+        page.route("**/api/labs/import", second_fails)
+        page.click("#lab-fhir-save")
+        page.wait_for_selector("#lab-fhir-preview .lab-import-stopped", timeout=60000)
+        page.unroute("**/api/labs/import")
+        stopped = page.inner_text("#lab-fhir-preview .lab-import-stopped")
+        check(A, "Big Apple Health import: a failed second request says how many were saved and that Save again adds the rest",
+              stopped == "Saved 1,000 results before it stopped: The server did not answer. 1,431 results were not sent. "
+              "Press Save again to add them: results already saved are skipped." and page.is_enabled("#lab-fhir-save")
+              and page.locator("#lab-fhir-preview .lab-fhir-list input[type=checkbox]").count() == 1000, stopped)
+        # the 502 is this walk's own: drop it from the end-of-walk checks (Chromium logs it as a console error too)
+        rec.responses[n_resp:] = [x for x in rec.responses[n_resp:] if x[2] != 502]
+        rec.console[n_console:] = [c for c in rec.console[n_console:] if "status of 502" not in c[1]]
+        page.click("#lab-fhir-save")
+        page.wait_for_function("() => /^Saved/.test((document.querySelector('#lab-fhir-preview .lab-import-summary') || {}).innerText || '')", timeout=60000)
+        sizes = [len(json.loads(b)["results"]) for m, u, b, _rt in rec.requests[n_before:] if m == "POST" and urlparse(u).path == "/api/labs/import"]
+        check(A, "Big Apple Health import: requests of 1,000, 1,000 (failed), then 1,000, 1,000 and 431 again",
+              sizes == [1000, 1000, 1000, 1000, 431], str(sizes))
+        check(A, "Big Apple Health import: Save again adds the 1,431 not yet saved and skips the 1,000 already saved",
+              page.inner_text("#lab-fhir-preview .lab-import-summary") == "Saved 1,431 results, 1,000 already saved.",
+              page.inner_text("#lab-fhir-preview .lab-import-summary"))
+        a1c = sget("/api/labs?analyte=a1c&limit=1000").json()["labs"]
+        check(A, "Big Apple Health import: the server lists them", len(a1c) == 1000 and "2025-08-27" in {r["taken_on"] for r in a1c}, str(len(a1c)))
         page.click("#labs-back")
         page.wait_for_selector("#view-profile:not([hidden])")
         page.wait_for_selector("#targets-review:not([hidden])")

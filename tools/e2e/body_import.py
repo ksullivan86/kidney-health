@@ -29,6 +29,8 @@ glucose, insulin and step records that must be ignored) is chosen, inside an ``e
   and the same file again adds 0;
 * a refusal from the server in the middle (the blood pressure batch answers 400) stops with the server's words and says what was
   already added; pressing Import again carries on without repeating the weights;
+* 2,500 weights go in requests of 1,000; when the second one fails, pressing Import again sends only the 1,500 not yet there
+  (1,000 and 500) and the result counts the 1,000 already here;
 * Cancel while a slow read is in progress aborts it (the stream is cancelled), shows the progress line first, and sends nothing;
   the same for a big .zip (its export.xml stored, so that reading it takes a while);
 * no console error, no CSP violation, no dialog, no request to any other host.
@@ -200,6 +202,17 @@ def crowded_export() -> Export:
     x.weight(25, "07:30", "70.7", "kg", "Withings Body+")
     for i in range(25):
         x.weight(20, f"06:{i:02d}", f"{70 + i / 100:.2f}", "kg", "Withings Body+")
+    return x
+
+
+MANY_FROM = 300  # the 2,500 weights are on the 250 days from 300 days ago back, away from every other file's days
+
+
+def many_export() -> Export:
+    """2,500 weights, 10 a day: three requests of at most 1,000."""
+    x = Export()
+    for i in range(2500):
+        x.weight(MANY_FROM + i // 10, f"06:{i % 10:02d}", f"{60 + (i % 100) / 10:.1f}", "kg", "Withings Body+")
     return x
 
 
@@ -520,6 +533,40 @@ def one_pass(browser: Any, base: str, out: Path, files: dict[str, Path], width: 
         check(f"[{tag}] pressing Import again carries on without repeating the weight", "Added 0 weights and 1 reading; 1 was already here." in result, result[:300])
         close_sheet(page)
 
+    # ---- 2,500 weights: requests of 1,000; the second fails, and Import again sends only the 1,500 not yet here (a real server only)
+    if not mock:
+        calls = {"n": 0}
+
+        def second_fails(route: Any) -> None:
+            calls["n"] += 1
+            if calls["n"] == 2:
+                route.fulfill(status=429, content_type="application/json", body=json.dumps({"detail": "Too many imports of weights and readings. Try again later."}))
+            else:
+                route.continue_()
+        page.route("**/api/body/weights/batch", second_fails)
+        open_sheet(page)
+        choose(page, files["many"])
+        await_review(page)
+        page.check("#body-import-period-all")
+        go = page.inner_text("#body-import-go")
+        check(f"[{tag}] 2,500 weights: the button counts them all, and no hourly note (3 requests)", go == "Import 2,500 weights" and page.is_hidden("#body-import-hour"), go)
+        sent = len(watch.batches)
+        import_now(page)
+        problem = page.inner_text("#body-import-problem")
+        check(f"[{tag}] 2,500 weights: the failed second request stops with the server's words and says 1,000 are saved",
+              "Too many imports of weights and readings. Try again later." in problem
+              and "Added 1,000 weights and 0 readings before it stopped, and they are saved. Press Import to carry on" in problem, problem)
+        watch.errors[:] = [e for e in watch.errors if "status of 429" not in e]
+        page.unroute("**/api/body/weights/batch")
+        result = import_now(page)
+        sizes = [len(json.loads(b)["rows"]) for _p, b in watch.batches[sent:]]
+        check(f"[{tag}] 2,500 weights: requests of 1,000 and 1,000 (refused), then only the 1,500 not yet here: 1,000 and 500",
+              sizes == [1000, 1000, 1000, 500], str(sizes))
+        check(f"[{tag}] 2,500 weights: the result counts the 1,000 already here", "Added 1,500 weights and 0 readings; 1,000 were already here." in result, result[:300])
+        stored = admin.json("GET", "/api/body/weights", params={"start": day(MANY_FROM + 249), "end": day(MANY_FROM)})["weights"]
+        check(f"[{tag}] 2,500 weights: the server has all of them", len(stored) == 2500, str(len(stored)))
+        close_sheet(page)
+
     # ---- a day of 25 weights
     day_w = day(20)
     if manual_first:
@@ -600,6 +647,7 @@ def main(argv: list[str] | None = None) -> int:
         "main": main_export().write(out / "files" / "export.xml"),
         "crowded": crowded_export().write(out / "files" / "crowded.xml"),
         "refusal": refusal_export().write(out / "files" / "refusal.xml"),
+        "many": many_export().write(out / "files" / "many.xml"),
         "big": big_export(out / "files" / "big.xml"),
     }
     files["main_zip"] = health_zip(out / "files" / "export.zip", files["main"])
