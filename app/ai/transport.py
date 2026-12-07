@@ -294,7 +294,7 @@ async def send_json(
                         chunks.append(part)
                     try:
                         data = json.loads(b"".join(chunks).decode("utf-8"))
-                    except (UnicodeDecodeError, ValueError):
+                    except (UnicodeDecodeError, ValueError, RecursionError):
                         raise AiTransportError("invalid_response", "the answer is not valid JSON", status=status) from None
                     return HttpResult(status, data, int((time.monotonic() - started) * 1000), dict(response.headers))
                 finally:

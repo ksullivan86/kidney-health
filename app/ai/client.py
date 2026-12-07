@@ -269,7 +269,7 @@ def extract_json(text: str | None) -> Any:
                 if depth == 0:
                     try:
                         return json.loads(s[start : i + 1])
-                    except ValueError:
+                    except (ValueError, RecursionError):
                         break
         start = s.find("{", start + 1)
     raise JsonNotFound("no complete JSON object in the reply")

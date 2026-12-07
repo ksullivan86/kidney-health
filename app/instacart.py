@@ -230,7 +230,7 @@ class InstacartClient:
             raise InstacartError(code)
         try:
             data = json.loads(raw)
-        except ValueError:
+        except (ValueError, RecursionError):
             raise InstacartError("bad_answer") from None
         return check_link(data.get("products_link_url") if isinstance(data, dict) else None)
 

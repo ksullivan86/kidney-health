@@ -313,7 +313,7 @@ EDIT_MODELS: dict[str, type[BaseModel]] = {
 def _read_json(raw: bytes, model: type[BaseModel]) -> Any:
     try:
         doc = json.loads(raw)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         raise ApiProblem(400, "The body is not valid JSON.") from None
     try:
         return model.model_validate(doc)

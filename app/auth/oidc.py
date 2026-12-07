@@ -297,8 +297,11 @@ def split_jws(token: str) -> tuple[dict[str, Any], dict[str, Any], bytes, bytes]
     if not isinstance(token, str) or len(token) > MAX_TOKEN_CHARS or token.count(".") != 2:
         raise ValueError("not a compact JWS")
     head_b64, body_b64, sig_b64 = token.split(".")
-    header = json.loads(b64url_decode(head_b64))
-    claims = json.loads(b64url_decode(body_b64))
+    try:
+        header = json.loads(b64url_decode(head_b64))
+        claims = json.loads(b64url_decode(body_b64))
+    except RecursionError:
+        raise ValueError("header or claims are nested too deeply") from None
     if not isinstance(header, dict) or not isinstance(claims, dict):
         raise ValueError("header or claims are not objects")
     return header, claims, f"{head_b64}.{body_b64}".encode("ascii"), b64url_decode(sig_b64)
@@ -384,7 +387,7 @@ class OidcClient:
             raise OidcError("unavailable", "unreachable") from None
         try:
             data = json.loads(body) if body else None
-        except ValueError:
+        except (ValueError, RecursionError):
             data = None
         return status, data
 

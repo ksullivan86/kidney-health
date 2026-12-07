@@ -29,8 +29,14 @@ errors, malformed USDA answers, deep JSON). Each fix gets a regression test.
    offsets beyond 14:00 or minutes > 59 → "is not a date the app can read". Hand cases in gen_fhir_labs_vectors.mjs and
    gen_ccda_labs_vectors.mjs ("impossible times and time zones ..."); with the old engine the generator stops (+99:99 read as 2026-08-28).
 
+8. app_gateway._only_keys catches RecursionError (403 like other bad bodies there). RecursionError added to every
+   json.loads of outside data that caught only ValueError (webauthn, sync_feed, sharing, care_suggestions, off, foods, list_sync,
+   instacart, withings, whoop, oidc incl. split_jws, ai transport/client/quality). Test: test_app_gateway deep body (3.11 parser
+   and a stubbed json for newer Pythons; failed before).
+CHANGELOG `### Fixed` and ARCHITECTURE (import 2^53 rule, twin note, FHIR/C-CDA day rule) updated.
+
 ## Next
-8; CHANGELOG at the end.
+Full `python -m pytest` run (in progress); then Status: complete.
 
 ## Checks
 node tests/js/run_vectors.mjs; node --test tests/js/parser_speed.test.mjs;

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from types import SimpleNamespace
 from typing import Any, Iterator
 
 import httpx2
@@ -876,3 +877,16 @@ def test_the_care_team_name_is_the_display_name_or_else_the_user_name(care):
     assert AboutCareMember.model_fields["name"].description == ("Their display name, or their user name when they have none. "
                                                                  "Never an id or email.")
     assert "No id or user name" not in (AboutCareTeam.model_fields["team"].description or "")
+
+
+def test_a_body_nested_too_deeply_is_refused_like_any_other(admin, token, monkeypatch):
+    """Python 3.11 gives up on JSON nested this deep (RecursionError); that is a refusal, never a server error."""
+    deep = b'{"ui.theme": ' + b"[" * 8000 + b"]" * 8000 + b"}"
+    r = call(admin.app, token, "PATCH", f"{GATEWAY}/me/settings", content=deep, headers={"Content-Type": "application/json"})
+    assert r.status_code == 403 and r.json()["detail"].startswith("From the iPhone app this can change only")
+
+    def too_deep(raw):
+        raise RecursionError("maximum recursion depth exceeded while decoding a JSON array")
+
+    monkeypatch.setattr(app_gateway, "json", SimpleNamespace(loads=too_deep))  # the same on a Python whose parser goes deeper
+    assert app_gateway._only_keys(b'{"food.off_consent": true}', frozenset({"food.off_consent"})) is False

@@ -740,7 +740,7 @@ def _usda_fetch(path: str, params: Mapping[str, Any], api_key: str, *, guard: st
         raise UsdaError(502, "USDA did not answer with JSON")
     try:
         return json.loads(body)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise UsdaError(502, "USDA returned invalid JSON") from exc
 
 

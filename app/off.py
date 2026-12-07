@@ -328,7 +328,7 @@ class OffClient:
             raise OffError("invalid_response", "Open Food Facts did not answer with JSON")
         try:
             doc = json.loads(body)
-        except (UnicodeDecodeError, ValueError):
+        except (UnicodeDecodeError, ValueError, RecursionError):
             raise OffError("invalid_response", "Open Food Facts answered with invalid JSON") from None
         if not isinstance(doc, dict):
             raise OffError("invalid_response", "Open Food Facts answered with an unexpected document")

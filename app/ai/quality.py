@@ -110,7 +110,7 @@ def classify(feature: str, status: str, verdict: Mapping[str, Any] | None = None
 def _verdict(raw: Any) -> dict[str, Any]:
     try:
         value = json.loads(raw) if isinstance(raw, str) else None
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
     return value if isinstance(value, dict) else {}
 

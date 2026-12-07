@@ -269,7 +269,7 @@ def check_client_data(raw: bytes, *, kind: str, challenge: bytes, origins: tuple
     """§7.1 steps 5 to 10 and §7.2 steps 10 to 14: the JSON the browser signed."""
     try:
         data = json.loads(bytes(raw).decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
+    except (UnicodeDecodeError, ValueError, RecursionError) as exc:
         raise WebAuthnError("The browser's data is not valid JSON.") from exc
     if not isinstance(data, dict):
         raise WebAuthnError("The browser's data is not valid JSON.")

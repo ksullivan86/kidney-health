@@ -12,6 +12,17 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * Food search leaves out an amount typed with the food: "2 eggs" or "1/2 apple" now find eggs and apples. Before, they
   found nothing.
 
+### Fixed
+
+* A recipe page or a food database answer with a very large number no longer causes a server error. The same goes for
+  a food, a target or an import file. An import file now refuses whole numbers above 9,007,199,254,740,992 (2^53).
+* A USDA answer in an unexpected shape is reported as a USDA problem instead of a server error, and a barcode lookup
+  no longer keeps it.
+* A recipe page built to be slow can no longer freeze the iPhone app. A lab spreadsheet built that way no longer
+  freezes the page either.
+* Lab dates with an impossible time or time zone are refused instead of read as another day.
+* A request to the iPhone app's gateway with very deeply nested data is refused instead of causing a server error.
+
 ## 0.26.3 — 2026-12-07
 
 Imports keep every row, and a few small fixes.
