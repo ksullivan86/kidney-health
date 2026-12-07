@@ -828,12 +828,14 @@ def sheet_keyboard(w: Walk, base: str, name: str, dlg: str, go: Callable[[Any, s
     page.wait_for_timeout(250)
     inside = page.evaluate(f"() => document.getElementById('{dlg}').contains(document.activeElement)")
     check(f"{w.cfg} {name}: opening it with Enter moves focus into it", inside, "sheet-focus")
+    # The keyboard walk goes first: contrast() takes element screenshots that scroll the sheet's body, which can leave the
+    # focused control above the visible area before the walk's first measurement.
+    if "keyboard" in parts:
+        w.tab_walk(name, f"#{dlg}", start_top=False)
     if "names" in parts:
         w.names(name, f"#{dlg}")
     if "contrast" in parts:
         w.contrast(name, f"#{dlg}")
-    if "keyboard" in parts:
-        w.tab_walk(name, f"#{dlg}", start_top=False)
     page.keyboard.press("Escape")
     page.wait_for_timeout(250)
     closed = page.evaluate(f"() => !document.getElementById('{dlg}').open")

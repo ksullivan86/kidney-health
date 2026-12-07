@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upgrade a populated older database to this version's schema and check every row came along.
 
-    python tools/e2e/upgrade.py                      # both: v0.2 (8b8d4ec) and the M1 schema v3 (9ef9151)
+    python tools/e2e/upgrade.py                      # both: v0.2 (8b8d4ec) and the v0.3.0 release (schema step 7)
     python tools/e2e/upgrade.py --only v3 --port 8071 --out /tmp/kh-upgrade
 
 For each starting point it unpacks that commit of this repository with ``git archive`` (no worktree, the
@@ -12,8 +12,9 @@ a copy of that directory and compares, through the API and in SQLite:
 
 * every entry (food, meal, status, servings, grams, nutrients), the day totals, the profile and its targets, saved
   meals, custom foods and the CSV rows are the same as before;
-* the new columns hold their "nothing yet" values (``purpose`` and ``client_id`` null, ``meal_hint`` null, ``gtin``
-  null, empty ``additives``/``quality``) and every step 4–7 table exists; ``meta.schema_version`` is the newest step;
+* the new columns hold their "nothing yet" values (``purpose`` null, ``meal_hint`` null, ``gtin`` null, empty
+  ``additives``/``quality``), each entry has its own ``client_id`` (step 38 gives every row one) and every step 4–7
+  table exists; ``meta.schema_version`` is the newest step;
 * the v0.3 features work on the old data: a lab result changes the suggestion, What fits now and the plan answer,
   ``POST /api/log/batch`` and a ``client_id`` replay, the export zip carries the old rows and the new ones;
 * v0.2 only: the old ``APP_PASSWORD`` becomes the admin's password (user 1 keeps the data), ``kidney.db.pre-v3.bak``
@@ -27,6 +28,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import re
 import shutil
 import sqlite3
 import stat
@@ -44,8 +46,12 @@ from khserver import REPO, Api, Server
 
 OUT = Path(tempfile.gettempdir()) / "kidney-health-e2e" / "upgrade"
 PORT = 8071
-STARTS = {"v0.2": "8b8d4ec", "v3": "9ef9151"}  # the v0.2 release; the M1 build (schema step 3) before M2 started
+# The v0.2 release; the v0.3.0 release tag (schema step 7). The "v3" start used to be 9ef9151, an M1 build at schema step 3,
+# but that commit lives only on a pull request's branch (v0.3.0 was squashed), so a clone of the repository does not have it.
+STARTS = {"v0.2": "8b8d4ec", "v3": "v0.3.0"}
+START_SCHEMA = "7"  # meta.schema_version of the v0.3.0 database
 RESULTS: list[dict[str, Any]] = []
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 DAY, NEXT = "2026-09-30", "2026-10-01"
 APP_PASSWORD = "violet harbour 9 compass ridge"
 USDA_KEY = "own-usda-key-for-the-upgrade-0123456789"
@@ -113,8 +119,11 @@ def compare(area: str, before: dict[str, Any], api: Api, custom: str) -> None:
               [core(e) for e in after[key]["entries"]] == [core(e) for e in before[key]["entries"]],
               json.dumps([core(e) for e in after[key]["entries"]])[:400])
         check(area, f"totals of {before[key]['date']} unchanged", after[key]["totals"] == before[key]["totals"])
-        check(area, f"entries of {before[key]['date']} have no purpose or client_id yet",
-              all(e.get("purpose") is None and e.get("client_id") is None for e in after[key]["entries"]))
+        check(area, f"entries of {before[key]['date']} have no purpose yet and each got its own client_id (schema step 38)",
+              all(e.get("purpose") is None and isinstance(e.get("client_id"), str) and UUID_RE.match(e["client_id"])
+                  for e in after[key]["entries"])
+              and len({e["client_id"] for e in after[key]["entries"]}) == len(after[key]["entries"]),
+              json.dumps([e.get("client_id") for e in after[key]["entries"]]))
     keys = ("name", "weight_kg", "ckd_stage", "dialysis", "dialysis_days", "week_start", "targets")
     check(area, "profile and targets unchanged", {k: after["profile"][k] for k in keys} == {k: before["profile"][k] for k in keys},
           json.dumps({k: after["profile"].get(k) for k in keys})[:300])
@@ -215,10 +224,10 @@ def from_v02(out: Path, port: int, python: str) -> None:
         new.stop()
 
 
-# --------------------------------------------------------------------------- M1 (schema v3) → now
+# --------------------------------------------------------------------------- v0.3.0 (schema step 7) → now
 
 def from_v3(out: Path, port: int, python: str) -> None:
-    area = "v3 (M1)"
+    area = "v3 (v0.3.0)"
     src = unpack(STARTS["v3"], out / "src-v3")
     old = Server(port, out / "data-v3", log_path=out / "server-v3.log", repo=src, python=python)
     old.start()
@@ -227,14 +236,14 @@ def from_v3(out: Path, port: int, python: str) -> None:
         sam = khserver.invite_user(old, admin, "sam")
         admin.json("PATCH", "/api/me/settings", {"ui.theme": "dark"})
         key = admin.call("PUT", "/api/me/keys/usda", {"api_key": USDA_KEY})
-        check(area, "M1: a personal USDA key is stored", key.status_code == 200, key.text[:200])
+        check(area, "v0.3.0: a personal USDA key is stored", key.status_code == 200, key.text[:200])
         fill(admin, custom="Mum's lentil stew")
         fill(sam, custom="Sam's bean chili")
         before = {"mum": snapshot(admin), "sam": snapshot(sam)}
         conn = sqlite3.connect(out / "data-v3" / "kidney.db")
         version = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0]
         conn.close()
-        check(area, "the starting database is schema v3", version == "3", version)
+        check(area, f"the starting database is schema step {START_SCHEMA}", version == START_SCHEMA, version)
         admin.close()
         sam.close()
     finally:
