@@ -17,6 +17,8 @@
   /* A link button that follows a sentence takes its own line, a full 44 px target: beside the words its box would push their lines apart. */
   .profile-choose-note .link-btn, .g-targets .link-btn { display: flex; margin-left: -8px; }
   .details-card > summary, .inline-details > summary { min-height: var(--tap); display: flex; align-items: center; padding: 4px 0; }
+  /* Settings → Care team: these keep their disclosure triangle, so they grow by padding instead of becoming flex boxes. */
+  .care-switches > summary, .care-link > summary { min-height: var(--tap); box-sizing: border-box; padding-block: 10px; cursor: pointer; }
   .check input { margin-top: 12px; }
   .check .check-text { padding-top: 11px; }
   .shop-check input { margin-top: 0; }

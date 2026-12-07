@@ -152,12 +152,12 @@ def test_replay_app_answers_usda_from_the_recorded_fixtures():
 
 
 def test_upgrade_starting_points_exist():
-    """upgrade.py unpacks these commits with git archive; they must stay reachable in the history."""
+    """upgrade.py unpacks these commits or release tags with git archive; they must stay reachable in the history."""
     import subprocess
 
     spec = importlib.util.spec_from_file_location("upgrade_harness", E2E / "upgrade.py")
     text = (E2E / "upgrade.py").read_text(encoding="utf-8")
-    starts = dict(re.findall(r'"(v0\.2|v3)": "([0-9a-f]{7,40})"', text))
+    starts = dict(re.findall(r'"(v0\.2|v3)": "([0-9a-f]{7,40}|v\d+\.\d+\.\d+)"', text))
     assert set(starts) == {"v0.2", "v3"} and spec is not None
     for rev in starts.values():
         if subprocess.run(["git", "-C", str(REPO), "rev-parse", "--is-shallow-repository"], capture_output=True, text=True).stdout.strip() == "true":
