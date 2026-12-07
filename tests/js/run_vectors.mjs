@@ -613,9 +613,15 @@ function labImportVectors() {
     checks += 1;
     if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
   };
-  expect('limits', { max_chars: L.MAX_CHARS, max_rows: L.MAX_ROWS, max_results: L.MAX_RESULTS }, doc.limits);
+  expect('limits', { max_chars: L.MAX_CHARS, max_rows: L.MAX_ROWS, batch: L.BATCH }, doc.limits);
   for (const c of doc.cases) expect(c.name, L.analyse(c.text, c.options), c.expected);
   for (const c of doc.request_cases) expect(c.name, L.requestBody(c.results), c.expected);
+  for (const c of doc.batch_cases) {
+    const rows = Array.from({ length: c.n }, (_, i) => i);
+    const groups = L.batches(rows);
+    expect(`batches of ${c.n}`, groups.map((g) => g.length), c.sizes);
+    expect(`batches of ${c.n} keep the order`, groups.flat(), rows);
+  }
   return [checks, failures, `${doc.cases.length} files, ${doc.request_cases.length} request bodies`];
 }
 
@@ -635,7 +641,7 @@ function fhirLabsVectors() {
   };
   expect('limits', {
     max_files: F.MAX_FILES, max_file_bytes: F.MAX_FILE_BYTES, max_depth: F.MAX_DEPTH, max_nodes: F.MAX_NODES, max_bundle_entries: F.MAX_BUNDLE_ENTRIES,
-    max_records: F.MAX_RECORDS, max_collect: F.MAX_COLLECT, max_results: F.MAX_RESULTS, max_problems: F.MAX_PROBLEMS,
+    max_records: F.MAX_RECORDS, max_shown: F.MAX_SHOWN, max_problems: F.MAX_PROBLEMS,
   }, doc.limits);
   expect('LOINC table', F.LOINC_LIST.map(([analyte, code, name, ucum]) => ({ code, analyte, name, ucum, unit: F.mapUnit(analyte, ucum), url: F.loincUrl(code) })), doc.loinc);
   expect('unit spellings', F.UNIT_ALIASES, doc.unit_aliases);
@@ -669,7 +675,7 @@ function ccdaLabsVectors() {
   };
   expect('limits', {
     max_files: C.MAX_FILES, max_file_bytes: C.MAX_FILE_BYTES, max_elements: C.MAX_ELEMENTS, max_depth: C.MAX_DEPTH, max_records: FL.MAX_RECORDS,
-    max_collect: FL.MAX_COLLECT, max_results: FL.MAX_RESULTS, max_problems: FL.MAX_PROBLEMS,
+    max_shown: FL.MAX_SHOWN, max_problems: FL.MAX_PROBLEMS,
   }, doc.limits);
   expect('OIDs', {
     loinc: C.LOINC_OID, results_section: C.RESULTS_SECTION_OIDS, result_organizer: C.RESULT_ORGANIZER_OID, result_observation: C.RESULT_OBSERVATION_OID,

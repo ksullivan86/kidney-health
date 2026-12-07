@@ -8,7 +8,7 @@
    module turns the parsed document into the same kind of rows as the CSV and Apple Health imports (js/engine/lab_import.js,
    js/engine/fhir_labs.js), the page shows them in the same review table, and only the rows the person keeps are sent, through
    POST /api/labs/import (KH.views.labs.saveImported). The LOINC table, the unit handling, the day rule and the counting, collapsing,
-   "already saved" marking and 1,000-row cap are those of js/engine/fhir_labs.js (KH.fhirLabs), used, not copied.
+   "already saved" marking and the order of the rows are those of js/engine/fhir_labs.js (KH.fhirLabs), used, not copied.
 
    Refused before anything is parsed: a file over 5 MB, more than 20 files in one pick, and any file that contains "<!DOCTYPE" or
    "<!ENTITY" (a real C-CDA has no DTD; the file is refused and counted with that reason, never "cleaned"; the Trusted Types policy
@@ -39,8 +39,8 @@
 
    Limits against huge or hostile files: at most 20 files per pick and 5 MB each (checked before a file is read), at most 200,000 elements
    walked and 64 levels deep per file (only the section, entry, organizer and observation elements are walked, never the narrative),
-   50,000 observations per pick, 1,000 rows shown (the newest; POST /api/labs/import takes 1 to 1,000) and 100 listed refusals; counts
-   stay exact. Nothing is evaluated; only fixed paths of a document are read; all text is for textContent.
+   50,000 observations per pick and 100 listed refusals; counts stay exact. Every result found is kept and sent, 1,000 per request
+   (POST /api/labs/import takes 1 to 1,000). Nothing is evaluated; only fixed paths of a document are read; all text is for textContent.
 
    Plain script: needs js/engine/rules.js, js/engine/kidney_function.js and js/engine/fhir_labs.js first; runs in the page
    (window.KH.ccdaLabs, which parses with DOMParser) and under Node (tests/js/run_vectors.mjs, tests/data/ccda_labs_vectors.json, which

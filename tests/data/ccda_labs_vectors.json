@@ -6,8 +6,7 @@
   "max_elements": 200000,
   "max_depth": 64,
   "max_records": 50000,
-  "max_collect": 5000,
-  "max_results": 1000,
+  "max_shown": 1000,
   "max_problems": 100
  },
  "oids": {
@@ -3061,7 +3060,7 @@
    }
   },
   {
-   "name": "a file with over a thousand results shows the newest thousand",
+   "name": "a file with over a thousand results keeps them all",
    "files": [
     {
      "name": "big.xml",
@@ -3101,8 +3100,8 @@
      "badDate": 0,
      "refused": 0,
      "duplicates": 0,
-     "leftOut": 5,
-     "found": 1000,
+     "leftOut": 0,
+     "found": 1005,
      "saved": 0,
      "problemsHidden": 0
     },
@@ -13106,12 +13105,61 @@
       "text": "4.4 mmol/L",
       "display": "4.4 mmol/L",
       "saved": false
+     },
+     {
+      "analyte": "potassium",
+      "label": "Potassium",
+      "taken_on": "2023-01-05",
+      "value": 4.4,
+      "unit": "mmol/L",
+      "text": "4.4 mmol/L",
+      "display": "4.4 mmol/L",
+      "saved": false
+     },
+     {
+      "analyte": "potassium",
+      "label": "Potassium",
+      "taken_on": "2023-01-04",
+      "value": 4.4,
+      "unit": "mmol/L",
+      "text": "4.4 mmol/L",
+      "display": "4.4 mmol/L",
+      "saved": false
+     },
+     {
+      "analyte": "potassium",
+      "label": "Potassium",
+      "taken_on": "2023-01-03",
+      "value": 4.4,
+      "unit": "mmol/L",
+      "text": "4.4 mmol/L",
+      "display": "4.4 mmol/L",
+      "saved": false
+     },
+     {
+      "analyte": "potassium",
+      "label": "Potassium",
+      "taken_on": "2023-01-02",
+      "value": 4.4,
+      "unit": "mmol/L",
+      "text": "4.4 mmol/L",
+      "display": "4.4 mmol/L",
+      "saved": false
+     },
+     {
+      "analyte": "potassium",
+      "label": "Potassium",
+      "taken_on": "2023-01-01",
+      "value": 4.4,
+      "unit": "mmol/L",
+      "text": "4.4 mmol/L",
+      "display": "4.4 mmol/L",
+      "saved": false
      }
     ],
     "problems": [],
     "summary": [
-     "1,000 results found in 1 file",
-     "5 left out (the app takes the newest 1,000 at a time)"
+     "1,005 results found in 1 file"
     ]
    }
   }

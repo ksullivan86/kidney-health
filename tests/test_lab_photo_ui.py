@@ -57,7 +57,7 @@ def test_it_reaches_the_server_only_through_the_apps_own_ai_client_and_the_share
     assert "KH.ai.uploadPhoto('lab-report'" in PHOTO_JS and "KH.ai.withConsent('labs'" in PHOTO_JS and "KH.ai.prepareJpeg(" in PHOTO_JS
     assert "KH.views.labs.saveImported(" in PHOTO_JS and "importLabs" not in PHOTO_JS  # saving is the CSV import's own save
     # the shared save is the CSV import's, unchanged in what it sends: only the ticked results, through POST /api/labs/import
-    assert "api.importLabs(LI.requestBody(kept))" in LABS_JS and "async function saveImported(kept, box, source, onSaved = null)" in LABS_JS
+    assert "api.importLabs(LI.requestBody(group))" in LABS_JS and "async function saveImported(kept, box, source, onSaved = null)" in LABS_JS
     assert "saveImported(kept, importBox, 'your file'" in LABS_JS
     assert "KH.views.labs = { refresh, renderReview, parseValue, saveImported, fmtDay };" in LABS_JS
     assert "if (KH.labPhoto) KH.labPhoto.show();" in LABS_JS

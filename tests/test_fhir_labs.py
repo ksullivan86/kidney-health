@@ -243,9 +243,9 @@ def test_dates_follow_the_rule_in_the_docs():
 def test_limits_are_the_ones_the_brief_names():
     limits = VECTORS["limits"]
     assert limits["max_files"] == 2000 and limits["max_file_bytes"] == 1024 * 1024
-    assert limits["max_results"] == 1000  # what POST /api/labs/import takes
-    from app.models import MAX_LAB_IMPORT
-    assert limits["max_results"] == MAX_LAB_IMPORT
+    assert limits["max_shown"] == 1000  # listed one by one in the review; every result is kept and sent, 1,000 per request
+    assert "max_results" not in limits and "max_collect" not in limits  # no cap on what is sent but the 50,000 records of a pick
+    assert limits["max_records"] == 50000
     big = case("more than 2,000 files")["expected"]
     assert big["problem"].startswith("You chose 2,001 files") and big["results"] == [] and big["counts"]["read"] == 0
     assert case("a file the page could not read")["expected"]["counts"]["tooBig"] == 2

@@ -154,13 +154,33 @@ const summary = () => { const s = find(box, (e) => e.attrs.class === 'lab-import
   out.tooMany = { read: log.read.length, message: text(box), alert: find(box, (e) => e.attrs.role === 'alert').length };
 }
 
-// 5. Exactly 2,000 files are read (in order), and a Bundle with more than 1,000 results shows the newest 1,000.
+// A review of more than 1,000 results: the newest 1,000 listed, the older ones one ticked line, Save counting and sending them all.
+async function bigReview(prefix) {
+  const listed = find(box, (e) => e.tag === 'input' && e.attrs.type === 'checkbox' && String(e.attrs.id).startsWith(`${prefix}-row-`));
+  const older = page.byId[`${prefix}-older`];
+  const line = find(box, (e) => e.attrs.class === 'lab-row lab-fhir-older')[0];
+  const r = { summary: summary(), listed: listed.length, older: line ? text(line) : null, olderTicked: older ? older.checked : null,
+    save: { text: text(byText('Save')), disabled: byText('Save').disabled }, firstDay: text(find(box, (e) => e.attrs.class === 'lab-row-date')[0]) };
+  older.checked = false; await older.fire('change');
+  r.unticked = text(byText('Save'));
+  older.checked = true; await older.fire('change');
+  log.saved = [];
+  await byText('Save').fire('click');
+  await new Promise((res) => setTimeout(res, 0));
+  const kept = log.saved[0].kept;
+  r.sent = { n: kept.length, newest: kept[0].taken_on, oldest: kept[kept.length - 1].taken_on, fields: Object.keys(kept[0]).sort() };
+  log.saved = [];
+  return r;
+}
+
+// 5. Exactly 2,000 files are read (in order), and a Bundle with 2,431 results lists the newest 1,000 and keeps and sends them all.
 {
-  const entries = Array.from({ length: 1005 }, (_, i) => ({ resource: obs('2823-3', 4 + (i % 40) / 10, 'mmol/L', new Date(Date.UTC(2023, 0, 1 + i)).toISOString().slice(0, 10)) }));
+  const entries = Array.from({ length: 2431 }, (_, i) => ({ resource: obs('2823-3', 4 + (i % 40) / 10, 'mmol/L', new Date(Date.UTC(2019, 0, 1 + i)).toISOString().slice(0, 10)) }));
+  existing = [{ analyte: 'potassium', taken_on: '2019-01-01', value: 4 }, { analyte: 'potassium', taken_on: '2019-01-02', value: 4.1 }]; // two of the oldest are saved
   await pickFiles([fileOf('Bundle-big.json', { resourceType: 'Bundle', type: 'collection', entry: entries })]);
-  const boxes = checkboxes();
-  out.many = { summary: summary(), rows: boxes.length, save: { text: text(byText('Save')), disabled: byText('Save').disabled }, firstDay: text(find(box, (e) => e.attrs.class === 'lab-row-date')[0]) };
-  await byText('Cancel').fire('click');
+  existing = [];
+  out.many = await bigReview('lab-fhir');
+
   const two = Array.from({ length: FL.MAX_FILES }, (_, i) => fileOf(`o-${i}.json`, i === 0 ? obs('2823-3', 4.5, 'mmol/L', '2026-10-01') : '{}'));
   await pickFiles(two);
   out.exactly2000 = { read: log.read.length, summary: summary() };

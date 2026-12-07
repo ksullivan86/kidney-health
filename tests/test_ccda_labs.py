@@ -208,9 +208,9 @@ def test_the_fhir_readers_counting_rules_hold_here_too():
     saved = case("a result the person already has")["expected"]
     assert saved["counts"]["saved"] == 1 and [r["saved"] for r in saved["results"]] == [True, False]
     big = case("a file with over a thousand results")["expected"]
-    assert big["counts"]["found"] == 1000 and big["counts"]["leftOut"] == 5 and big["counts"]["observations"] == 1005
-    from app.models import MAX_LAB_IMPORT
-    assert VECTORS["limits"]["max_results"] == MAX_LAB_IMPORT == 1000  # what POST /api/labs/import takes
+    assert big["counts"]["found"] == 1005 and big["counts"]["leftOut"] == 0 and big["counts"]["observations"] == 1005  # all kept
+    assert len(big["results"]) == 1005  # the page sends them 1,000 per request (KH.labImport.batches)
+    assert VECTORS["limits"]["max_shown"] == 1000  # listed one by one in the review; the rest are one line
 
 
 def test_limits_are_the_ones_the_brief_names():
