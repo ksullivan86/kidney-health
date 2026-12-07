@@ -15,6 +15,7 @@ then ``POST /api/auth/register``) and returns a client signed in as that person.
 from __future__ import annotations
 
 import json
+import os
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Mapping
@@ -147,6 +148,46 @@ def cheap_password_hashing() -> Iterator[None]:
         mp.setattr(passwords, "ARGON2", TEST_ARGON2)
         mp.setattr(passwords, "SCRYPT", TEST_SCRYPT)
         mp.setattr(passwords, "_dummy", {})
+        yield
+
+
+@pytest.fixture(autouse=True, scope="session")
+def migrated_database_template(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+    """Start each app from a copy of one freshly migrated database instead of running every migration again.
+
+    Only the app's start-up (``app.main.init_db``) uses the copy, and only for a database file that does not
+    exist yet. The copy is the same file a fresh ``init_db`` makes. Its two timestamps (user 1 and
+    ``accounts_migrated_at``) are set to now, as the migration would set them, and ``init_db`` still runs on
+    it and finds nothing to apply. Tests of the migrations call ``app.db.init_db`` and ``app.db.migrate``
+    themselves and are not affected."""
+    import shutil
+
+    from app import db as app_db
+    from app import main as app_main
+
+    real_init_db = app_main.init_db
+    template = tmp_path_factory.mktemp("template-db") / "kidney.db"
+    applied = real_init_db(template)
+    assert not Path(f"{template}-wal").exists()  # everything is in the one file
+
+    def init_db(path: Path | str) -> list[int]:
+        if str(path) in ("", ":memory:") or Path(path).exists():
+            return real_init_db(path)
+        shutil.copyfile(template, path)
+        os.chmod(path, app_db.DB_FILE_MODE)
+        conn = app_db.connect(path)
+        try:
+            now = app_db.utcnow()
+            conn.execute("UPDATE users SET created_at = ?, updated_at = ? WHERE id = 1", (now, now))
+            conn.execute("UPDATE meta SET value = ? WHERE key = 'accounts_migrated_at'", (now,))
+            conn.commit()
+        finally:
+            conn.close()
+        assert real_init_db(path) == []
+        return list(applied)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(app_main, "init_db", init_db)
         yield
 
 
