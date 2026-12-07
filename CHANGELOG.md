@@ -7,6 +7,16 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.26.3 — 2026-12-07
+
+Imports keep every row, and a few small fixes.
+
+### Upgrading from 0.26.2
+
+* No schema step and no new settings. Pull `:0.26` again, or change a pinned tag to `0.26.3`, and restart. A host that
+  tracks `:0.26` with auto-update gets this release on its next pull.
+* The iPhone app gets these changes from TestFlight, build 14 or later.
+
 ### Changed
 
 * Importing labs or Apple Health data with more than 1,000 rows now adds all of them, in several steps.
