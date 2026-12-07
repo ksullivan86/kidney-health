@@ -4,6 +4,7 @@
 // copies the folder and changes only this file: the scheme, the store's identifier and the safety copy's file name. The web
 // app itself takes its names from app/brand.py and js/engine/brand.js.
 import Foundation
+import KidneyHealthCore
 import WebKit
 
 enum WebShellConfig {
@@ -22,6 +23,8 @@ enum WebShellConfig {
     static let storeID = UUID(uuidString: "9C1E4B7A-3D52-4F6B-8A10-5E2C7D9B4F61")!
     /// The safety copy in the app's Documents folder, which the Files app shows under On My iPhone.
     static let safetyCopyName = "Kidney Health safety copy.json"
+    /// What counts as data in this app's export, so an empty log never takes the place of a copy with data (SafetyCopy).
+    typealias CopyRules = SafetyCopyRules
 
     /// The app's handler for the page's "bridge" messages (its food services), or nil for an app without one.
     static func bridge() -> WKScriptMessageHandlerWithReply? { FoodBridgeHandler() }
@@ -35,6 +38,10 @@ enum WebShellConfig {
     }
 
     @MainActor static func pageGone() { PageBridge.shared.pageGone() }
+
+    /// The page replaced its log with a new one (Settings → This device → Start over): Apple Health readings go into the new log
+    /// again, and the app asks whether its keys should go too.
+    @MainActor static func startedOver() { SyncModel.shared.startedOver() }
 
     static func url(_ path: String) -> URL {
         URL(string: "\(scheme)://\(host)\(path)")!

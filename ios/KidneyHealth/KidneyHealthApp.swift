@@ -21,6 +21,9 @@ struct KidneyHealthApp: App {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        // First, before anything reads the Keychain: a reinstall starts without the old install's token and keys. Only once the
+        // phone was unlocked, as UserDefaults and the Keychain cannot be read before that.
+        if application.isProtectedDataAvailable { FreshInstall.check() }
         // Before launch ends, so a tapped reminder that opened the app is not lost (Phone/LocalReminders.swift).
         MainActor.assumeIsolated { LocalReminders.shared.install() }
         Task { @MainActor in
@@ -40,7 +43,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 /// The web app, full screen. Its Settings → This device → "Apple Health and server" opens the app's own settings as a sheet;
-/// so does a pairing link from the Camera, which the sheet then asks about.
+/// so does a pairing link from the Camera, which the sheet then asks about. The lock's cover is a window of its own (AppLock).
 struct RootView: View {
     @EnvironmentObject private var model: SyncModel
     @ObservedObject private var lock = AppLock.shared
@@ -51,18 +54,33 @@ struct RootView: View {
     var body: some View {
         WebAppView(openPhoneSettings: { showSettings = true })
             .ignoresSafeArea()
-            .overlay { if lock.locked { LockScreen(lock: lock) } } // covers the app, the app switcher's picture included
-            .task { if lock.locked { await lock.unlock() } }
+            .task {
+                lock.showCover() // locked at the start: the cover is up before anything shows
+                if lock.locked { await lock.unlock() }
+            }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background: lock.lockIfEnabled()
+                case .inactive: lock.coverIfEnabled() // before iOS takes the app switcher's picture
                 case .active:
+                    lock.uncover()
                     Task {
                         if lock.locked { await lock.unlock() }
                         await model.syncToPhone()
                     }
-                default: break
+                @unknown default: break
                 }
+            }
+            .alert("The lock is off", isPresented: $lock.turnedOff) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(AppLock.noPasscodeOff)
+            }
+            .alert("Remove your keys too?", isPresented: $model.askToRemoveKeys) {
+                Button("Remove them", role: .destructive) { Task { await model.removeEveryKey() } }
+                Button("Keep them", role: .cancel) {}
+            } message: {
+                Text(SyncModel.removeKeysQuestion)
             }
             .onOpenURL { url in
                 openedURL = url

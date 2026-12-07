@@ -40,6 +40,7 @@ final class Devices: NSObject, ObservableObject {
     private let session: URLSession
     private var signIn: ASWebAuthenticationSession?
     private var pageClosed: CheckedContinuation<Void, Never>?
+    private var pageOpen = false
 
     private struct App: Codable {
         let id: String
@@ -141,20 +142,25 @@ final class Devices: NSObject, ObservableObject {
         guard Keychain.read(.token) != nil, let url = DeviceLinks.serverPage(address, company: company), url.scheme == "https" else {
             return ["error": "not_paired"]
         }
-        guard pageClosed == nil, let top = BarcodeScanner.topController() else { return ["error": "busy"] }
+        guard !pageOpen else { return ["error": "busy"] }
         let page = SFSafariViewController(url: url)
         page.dismissButtonStyle = .done
         page.delegate = self
         page.modalPresentationStyle = .pageSheet
         page.presentationController?.delegate = self // a swipe down closes it too, without safariViewControllerDidFinish
-        await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in
-            pageClosed = next
-            top.present(page, animated: true)
+        pageOpen = true
+        guard await Presenter.present(page) else { // another screen was in the way: the page hears "busy", never waits
+            pageOpen = false
+            return ["error": "busy"]
+        }
+        if pageOpen { // not closed already while it came up
+            await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in pageClosed = next }
         }
         return ["ok": true]
     }
 
     fileprivate func closed() {
+        pageOpen = false
         pageClosed?.resume()
         pageClosed = nil
     }

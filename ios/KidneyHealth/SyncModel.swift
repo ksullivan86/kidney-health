@@ -21,6 +21,8 @@ final class SyncModel: ObservableObject {
     /// What the last sync into the log on this phone did (design note 38, step 3).
     @Published private(set) var phoneStatus: String
     @Published private(set) var phoneSyncing = false
+    /// After Start over with an empty log: ask whether the server's token and the keys should go too (RootView shows the question).
+    @Published var askToRemoveKeys = false
     /// What the saved token can do on its server (design note 39 §5.1): both ways, add only, or not known yet.
     @Published private(set) var tokenKind: ServerAPI.TokenKind
 
@@ -29,6 +31,11 @@ final class SyncModel: ObservableObject {
     private let transport: PushTransport
     private var observing = false
     private var settingsGeneration: UInt64 = 0
+    /// Changes when the page starts over, so a sync into the old log does not keep its place in Health for the new one.
+    private var phoneGeneration: UInt64 = 0
+    /// A Health wake or a page load while a sync runs: that sync runs once more when it ends, so nothing new waits for the next wake.
+    private var phoneAgain = false
+    private var sendAgain = false
 
     private func generationIsCurrent(_ generation: UInt64) -> Bool { generation == settingsGeneration }
 
@@ -182,18 +189,63 @@ final class SyncModel: ObservableObject {
         guard let health, !observing, defaults.bool(forKey: Key.healthAsked) || toServer else { return }
         observing = true
         health.observe {
+            // Health may wake the app in the background: ask iOS for the time to finish, so the round is not cut off halfway.
+            let time = await BackgroundTime.begin("Apple Health")
             await SyncModel.shared.syncToPhone()
             await SyncModel.shared.syncNow()
+            await time.end()
         }
+    }
+
+    /// The page started over (Settings → This device → Start over): its log is new. Where the sync into the phone's log had got to
+    /// in Health is forgotten, so the next sync adds the last three months again; the page skips a reading it already has by its
+    /// source key. The token and keys stay until the person answers the question this raises (removeEveryKey).
+    func startedOver() {
+        phoneGeneration &+= 1
+        Keychain.delete(.phoneAnchors)
+        defaults.removeObject(forKey: Key.phoneSince)
+        setPhoneStatus("Nothing added from Health yet.")
+        if phoneSyncing { phoneAgain = true }
+        askToRemoveKeys = Keychain.keys.contains { Keychain.read($0) != nil }
+    }
+
+    /// Asked after Start over with an empty log (RootView), so "delete everything on this iPhone" can be true for the keys too.
+    static let removeKeysQuestion = "Your log on this iPhone is new, but the token for your server, your USDA and AI keys, and your "
+        + "Withings and Whoop sign-ins are still saved on this iPhone. Remove them too? What was sent to your server stays there."
+    static let removeKeysText = "This removes the token for your server, your USDA and AI keys, and your Withings and Whoop sign-ins "
+        + "from this iPhone. Your log stays. What was sent to your server stays there."
+
+    /// Removes the server's token and every key this app keeps: USDA, the person's own AI, and Withings and Whoop (each company is
+    /// asked to end the access first, as Remove does in Keys and services). What was sent to a server stays there.
+    func removeEveryKey() async {
+        askToRemoveKeys = false
+        for company in DeviceCompany.allCases { await Devices.shared.removeApp(company) }
+        FoodServices.shared.removeUsdaKey()
+        OwnAI.shared.remove()
+        removeToken()
+        Keychain.deleteAll()
+        setStatus("The token and every key were removed from this phone.")
     }
 
     /// Adds what is new in Health to the log on this phone (design note 38, step 3), in rounds like the server sync, through the page
     /// (LocalLogTransport). A round's anchor is kept only when the page saved all of it; while the app is not open the page is not
     /// there, and the next sync adds the round. Has its own anchors and start day, so the server sync is not changed.
     func syncToPhone() async {
-        guard !phoneSyncing, let health, defaults.bool(forKey: Key.healthAsked) else { return }
+        guard let health, defaults.bool(forKey: Key.healthAsked) else { return }
+        if phoneSyncing {
+            phoneAgain = true
+            return
+        }
         phoneSyncing = true
         defer { phoneSyncing = false }
+        repeat {
+            phoneAgain = false
+            await phoneRounds(health)
+        } while phoneAgain
+    }
+
+    private func phoneRounds(_ health: HealthReading) async {
+        let generation = phoneGeneration
         let today = Self.day(Date())
         if defaults.string(forKey: Key.phoneSince) == nil {
             defaults.set(Push.defaultSince(today), forKey: Key.phoneSince)
@@ -210,20 +262,13 @@ final class SyncModel: ObservableObject {
                 return
             }
             let outcome = await Sync.run(round.batch, to: LocalLogTransport.url, token: "", today: today, since: since, transport: local)
+            guard generation == phoneGeneration else { return } // the page started over meanwhile: run again from the start
             total = Self.adding(outcome, to: total)
             guard let keep = outcome.anchorToKeep else { break }
             try? Keychain.save(keep, as: .phoneAnchors)
             if !round.more { break }
         }
-        switch total.state {
-        case .offline:
-            setPhoneStatus("New readings are added when the app is open.")
-        case .refused(let text):
-            setPhoneStatus("Some readings were not added: \(text)")
-        default:
-            let added = total.addedWeights + total.addedReadings
-            setPhoneStatus(added == 0 ? "Up to date with Health." : "Added \(total.addedWeights) weights and \(total.addedReadings) readings from Health.")
-        }
+        setPhoneStatus(Sync.describePhone(total))
     }
 
     private func setPhoneStatus(_ text: String) {
@@ -234,15 +279,26 @@ final class SyncModel: ObservableObject {
     /// Sends what is new, in rounds of at most 500 samples of each kind. A round's anchor is kept only when the server took all of
     /// it, so a failed round is sent again next time; the server counts the repeats as already there.
     func syncNow() async {
-        guard !syncing, !defaults.bool(forKey: Key.sendingPaused), let health, let url = Settings.pushURL(address),
+        if syncing {
+            sendAgain = true
+            return
+        }
+        syncing = true
+        defer { syncing = false }
+        repeat {
+            sendAgain = false
+            await sendRounds()
+        } while sendAgain
+    }
+
+    private func sendRounds() async {
+        guard !defaults.bool(forKey: Key.sendingPaused), let health, let url = Settings.pushURL(address),
               let tokenData = Keychain.read(.token), let token = String(data: tokenData, encoding: .utf8) else { return }
         if let until = defaults.object(forKey: Key.waitUntil) as? Date, until > Date() { return }
         let generation = settingsGeneration
         let activeTransport = SettingsTransport(base: transport, isCurrent: { [weak self] in
             await self?.generationIsCurrent(generation) ?? false
         })
-        syncing = true
-        defer { syncing = false }
         let today = Self.day(Date())
         if defaults.string(forKey: Key.since) == nil {
             defaults.set(Push.defaultSince(today), forKey: Key.since)

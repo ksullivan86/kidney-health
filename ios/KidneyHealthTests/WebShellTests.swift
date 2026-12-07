@@ -38,12 +38,33 @@ final class WebShellTests: XCTestCase {
     }
 
     func testTheSafetyCopyIsWrittenToDocuments() throws {
-        try? FileManager.default.removeItem(at: SafetyCopy.fileURL)
-        SafetyCopy.write("{\"format\":\"kidney-health-export\"}\n")
-        let text = try String(contentsOf: SafetyCopy.fileURL, encoding: .utf8)
-        XCTAssertTrue(text.contains("kidney-health-export"))
-        SafetyCopy.write("") // an empty message never replaces a good copy
-        XCTAssertTrue(try String(contentsOf: SafetyCopy.fileURL, encoding: .utf8).contains("kidney-health-export"))
-        try? FileManager.default.removeItem(at: SafetyCopy.fileURL)
+        let manager = FileManager.default
+        let aside = { try manager.contentsOfDirectory(atPath: SafetyCopy.folder.path).filter { $0.contains(" before ") } }
+        let clean = {
+            for name in (try? aside()) ?? [] { try? manager.removeItem(at: SafetyCopy.folder.appendingPathComponent(name)) }
+            try? manager.removeItem(at: SafetyCopy.fileURL)
+            try? manager.removeItem(at: SafetyCopy.previousURL)
+        }
+        clean()
+        let full = Data(#"{"format":"kidney-health-export","weights":[{"kg":70}]}"#.utf8)
+        let more = Data(#"{"format":"kidney-health-export","weights":[{"kg":70},{"kg":71}]}"#.utf8)
+        let empty = Data(#"{"format":"kidney-health-export","weights":[]}"#.utf8)
+        XCTAssertEqual(SafetyCopy.store(full, startOver: false, now: Date()), .written)
+        XCTAssertEqual(try Data(contentsOf: SafetyCopy.fileURL), full)
+        XCTAssertEqual(SafetyCopy.store(Data(), startOver: false, now: Date()), .refused("not_export")) // never replaces a good copy
+        XCTAssertEqual(SafetyCopy.store(Data("not json".utf8), startOver: false, now: Date()), .refused("not_export"))
+        XCTAssertEqual(try Data(contentsOf: SafetyCopy.fileURL), full)
+        // the copy before stays as the previous copy
+        XCTAssertEqual(SafetyCopy.store(more, startOver: false, now: Date()), .written)
+        XCTAssertEqual(try Data(contentsOf: SafetyCopy.fileURL), more)
+        XCTAssertEqual(try Data(contentsOf: SafetyCopy.previousURL), full)
+        // an empty log never takes the place of a copy with data: that copy is set aside under a dated name first
+        XCTAssertEqual(SafetyCopy.store(empty, startOver: true, now: Date()), .written)
+        XCTAssertEqual(try Data(contentsOf: SafetyCopy.fileURL), empty)
+        let kept = try aside()
+        XCTAssertEqual(kept.count, 1)
+        XCTAssertTrue(kept[0].contains("before start over"))
+        XCTAssertEqual(try Data(contentsOf: SafetyCopy.folder.appendingPathComponent(kept[0])), more)
+        clean()
     }
 }

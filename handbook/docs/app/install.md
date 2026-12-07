@@ -125,6 +125,10 @@ phone and needs no server ([design note 38][NOTE38]):
 - After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. With a
   large log, the copy is made every few minutes and when you leave the app. If you ever
   need your data back, open the app's **Settings → Account → Your data → Import from a file** and choose that copy.
+  The copy before it is kept too, as **Kidney Health safety copy (previous)**. If the app is ever handed an empty log, for
+  example after **Start over**, the copy with your data is first kept under a new name with the date, such as **Kidney Health
+  safety copy before start over**. Delete those in the Files app when you no longer need them. If a copy cannot be saved,
+  **Apple Health and server** says so.
 - **Add → Scan a barcode** opens the iPhone's own scanner. Point it at a food barcode and the app looks the code up.
   Tap **Cancel** to type the digits instead.
 - **Learn** links and **Settings → About & privacy → Open the handbook** open this handbook inside the app, with no internet. Tap **Done**
@@ -137,11 +141,16 @@ phone and needs no server ([design note 38][NOTE38]):
   The file is made on the iPhone and nothing is sent.
 - **Settings → This device → Apple Health and server** holds the phone's own settings:
   - **Apple Health**: allow weight and blood pressure, and new readings are added to the log on the phone when the app is open.
-    Readings from a watch are not added.
+    Readings from a watch are not added. A reading you delete or change in Health stays in the log on the phone, so delete or
+    change it there too.
   - **Keys and services**: look up more foods with your own free USDA key, or barcodes on Open Food Facts. Each is off until you
     turn it on, and sends only the words you type or the barcode you scan.
   - **Your own AI key**, also in Keys and services: no server is needed. See [Your own AI key](#your-own-ai-key-on-the-iphone).
-  - **Lock with Face ID or passcode**: off unless you turn it on.
+  - **Lock with Face ID or passcode**: off unless you turn it on. When it is on, the app is hidden as soon as you leave it, also in
+    the app switcher, and asks for Face ID or your passcode when you come back. If you remove the iPhone's passcode, the lock turns
+    itself off and the app tells you.
+  - **Remove the token and every key** removes your server's token, your USDA and AI keys, and your Withings and Whoop sign-ins
+    from the phone. Your log stays.
   - Connecting your own server is optional. With a token made for the iPhone app, the app sends each new row you add to your
     server when it can be reached ([Connect the Kidney Health iPhone app](weight-and-blood-pressure.md#connect-the-kidney-health-iphone-app)).
     You then see it in the web app and on your other devices, and your care team can use it.
@@ -149,7 +158,10 @@ phone and needs no server ([design note 38][NOTE38]):
     and lets the app use your server's food services and AI ([design note 39][NOTE39]). The server's address screen says which
     kind of token is saved. An older token keeps working for sending what you add.
 - **Settings → This device** says which server the app is paired with, or that it has none. **Start over with an empty log**
-  there deletes everything on the phone. The iPhone app has no account to delete.
+  there deletes your log on the phone. Your last safety copy stays in the Files app. Weights and blood pressure readings from
+  Apple Health from the last three months are added to the new log. The app then asks whether to remove your server's token and
+  your keys too. The iPhone app has no account to delete. If you delete the app and install it again, it starts without the old
+  token and keys.
 - **Settings → This device → Your server** shows how many rows wait to be sent, when the app last synced, and any row your
   server refused. **Sync now** tries at once. With an older token, changes or deletions you make on the phone after a row was
   sent stay on the phone. The app keeps note of them and says how many there are.

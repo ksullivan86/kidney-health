@@ -5938,7 +5938,29 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
 * **The iPhone side** (`ios/KidneyHealth/WebShell/`, product-neutral): `WebAppSchemeHandler` serves the packed folder at
   `kidneyhealth-app://app/` (no `..`, no hidden files, only listed types, resolved inside the folder); `WebAppView` keeps the data in
   `WKWebsiteDataStore(forIdentifier:)`, cancels every navigation but its own files, opens a tapped `https` link in Safari, accepts
-  messages only from its own origin, writes the safety copy to Documents atomically, and offers a download (Export) with the share sheet.
+  messages only from its own origin, writes the safety copy to Documents atomically, and offers a download (Export) with the share sheet
+  (the temporary file is deleted when the sheet closes).
+  * **Writing the safety copy** (`SafetyCopy`, rules `SafetyCopyRules` in `KidneyHealthCore`, reached through
+    `WebShellConfig.CopyRules` so the shell stays product-neutral): the `safetyCopy` handler has a reply. The body is the export's
+    text, or `{text, reason: "start_over"}`. The file is written on a serial queue, inside background time. The copy before stays as
+    `<name> (previous).json` (a hard link). A copy with no rows of the person's data (`dataKeys`: the log, own foods, saved meals,
+    labs, symptoms, weights, readings, preferences, activity days, reminders, care notes and suggestions) never replaces one with
+    rows: that one is first moved to `<name> before start over <yyyy-MM-dd HHmm>.json` (or `before an empty log`). Not an export,
+    over 256 MB, or a failed write leave the old copy and answer `{ok: false, error: not_export | too_large | write_failed,
+    message}`; the message shows in the app's own settings until a copy is written. Otherwise `{ok: true}`.
+  * **Start over** (`phone` message `startOver`, or `{kind: 'startOver'}`; also the bridge kind `startOver`): the copy with data is
+    set aside as "before start over", `phoneAnchors` and `phoneSince` are deleted (a running phone sync stops keeping its place and
+    runs again), so the next sync adds the last three months to the new log; the batch routes skip what is already there by
+    `source_key`. The app then asks whether to remove the token and every key (`SyncModel.removeEveryKey`: each Withings and Whoop app
+    as Remove does, the USDA and own AI keys, the token, then every Keychain item of the app's service). The same button is in the
+    app's own settings.
+  * **A reinstall**: Keychain items outlive the app. At launch, once protected data is available, `FreshInstall.check` deletes every
+    Keychain item of the app's service when the app's UserDefaults domain is empty (a fresh install), and only sets its marker
+    after an update.
+  * **Native screens** (`WebShell/Presenter.swift`): the scanner, dictation, a server's page, help pages and the share sheet wait
+    up to 2 s for a screen that is coming or going, present on the top screen, and check 3 s later at most that theirs showed. The
+    page gets `busy` when it did not. Dictation starts the microphone only once its sheet shows. The scanner asks for camera
+    access first when it was never asked.
 * **Food services (step 2)**: `js/mock/device.js` `KH.mock.device.lookup` asks the app's `bridge` reply handler
   (`ios/KidneyHealth/Services/FoodServices.swift`) for a service's raw JSON; the page maps it with the twins of the server's rules
   (`KH.off.trimProduct`, `mapProduct`, `row`; `KH.usda.searchItem`, `mapRecord`, `row`; parity in `tests/data/barcode_vectors.json`
@@ -5952,7 +5974,14 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   `LocalLogTransport`, which plans each request's rows with `Push.plan` (the server's rules and source keys), leaves out watch
   readings, and hands the rest to `window.KHDevice.addBody` (`js/mock/device.js`), which adds them through the batch routes and
   saves before it answers. The phone's anchors (`phoneAnchors`) move on only after that, so readings that come in while the app is
-  closed are added when it opens. The optional lock (`Phone/AppLock.swift`) is off by default and covers the app in the background.
+  closed are added when it opens. A page that refuses the rows answers `{error, status}`; the app passes its words on as a 400, so
+  `Sync.describePhone` says "Some readings were not added: …", never "Up to date". A Health wake or page load during a sync sets a
+  flag and that sync runs again when it ends (the server sync too); a Health wake runs inside background time. A weight or reading
+  deleted or changed in Health stays in the phone's log: `HKDeletedObject` has only the sample's UUID, and the source key is a hash
+  of time, value and source. The optional lock (`Phone/AppLock.swift`) is off by default. When on, `LockCover` shows a window of
+  its own above alerts (`UIWindow.Level.alert + 1`, never key) while the scene is inactive (the app switcher's picture) and while
+  locked (after the background). One unlock question runs at a time. When the device passcode was removed, `unlock()` turns the
+  lock off and RootView says why.
 * **The barcode scanner (native)**: in device mode the Scan sheet asks the bridge for `services`; when `scan` is true its camera
   button says Scan with the camera and sends `scanBarcode`. `Phone/BarcodeScanner.swift` shows Apple's `DataScannerViewController`
   for EAN-13, EAN-8 and UPC-E only and answers `{ ok, code, format }` or `{ error: "cancelled" }`. The page then runs its usual

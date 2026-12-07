@@ -55,8 +55,10 @@ struct LocalLogTransport: PushTransport {
             throw URLError(.cannotConnectToHost) // the page is not open: Sync reports "offline" and keeps the old anchor
         }
         if let problem = answer["error"] as? String {
+            // The page refused the rows (not ready yet, storage full, the save failed): Sync stops, keeps the old anchor, and the
+            // phone's status line says the page's own words (Sync.describePhone), never "Up to date".
             let detail = try JSONSerialization.data(withJSONObject: ["detail": problem])
-            return HTTPReply(status: answer["status"] as? Int ?? 400, body: detail)
+            return HTTPReply(status: 400, body: detail)
         }
         let added = answer["added"] as? [String: Int] ?? [:]
         let skipped = answer["skipped"] as? [String: Int] ?? [:]

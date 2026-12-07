@@ -24,6 +24,19 @@ the API. Security fixes are released as patch versions of the newest minor versi
   freezes the page either.
 * Lab dates with an impossible time or time zone are refused instead of read as another day.
 * A request to the iPhone app's gateway with very deeply nested data is refused instead of causing a server error.
+* iPhone app: **Start over with an empty log** now adds your Apple Health weights and blood pressure readings to the new
+  log again, and asks whether to remove your server's token and keys too.
+* iPhone app: the safety copy keeps the copy before it, never replaces a copy with data by an empty log, and says when
+  a copy could not be saved. A very large log is no longer left without a copy.
+* iPhone app: the lock also hides the app in the app switcher and covers its settings and other sheets. If the
+  iPhone's passcode is removed, the lock turns off and says so instead of keeping you out.
+* iPhone app: the barcode scanner, speaking a question and a server's page no longer leave the app waiting when
+  another screen is still closing.
+* iPhone app: "Up to date with Health" no longer shows when the log on the phone could not take new readings, and a
+  reading that comes in during a sync is no longer left for the next one.
+* iPhone app: after deleting the app and installing it again, it starts without the old token and keys.
+* iPhone app: a key that fails to save keeps the one that was there, the iPhone's own AI turning a request down shows
+  as a refusal, and an export's temporary file is removed after sharing.
 
 ## 0.26.3 — 2026-12-07
 

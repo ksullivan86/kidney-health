@@ -205,4 +205,18 @@ final class SyncTests: XCTestCase {
             XCTAssertFalse(Settings.isDeviceToken(bad), bad)
         }
     }
+
+    /// The phone's own log (design note 38, step 3): only a sync that went through says "Up to date"; a page that refused the rows
+    /// (not ready, storage full, the save failed) says so in its own words.
+    func testThePhoneLogStatusSaysWhenThePageRefused() {
+        XCTAssertEqual(Sync.describePhone(SyncOutcome(state: .done)), "Up to date with Health.")
+        XCTAssertEqual(Sync.describePhone(SyncOutcome(state: .done, addedWeights: 2, addedReadings: 1)),
+                       "Added 2 weights and 1 readings from Health.")
+        XCTAssertEqual(Sync.describePhone(SyncOutcome(state: .offline)), "New readings are added when the app is open.")
+        XCTAssertEqual(Sync.describePhone(SyncOutcome(state: .refused("The log is not ready yet."))),
+                       "Some readings were not added: The log is not ready yet. The app tries again when you open it.")
+        for state: SyncOutcome.State in [.serverError(503), .wait(seconds: 5), .needsNewToken] {
+            XCTAssertFalse(Sync.describePhone(SyncOutcome(state: state)).contains("Up to date"))
+        }
+    }
 }

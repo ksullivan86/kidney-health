@@ -137,7 +137,8 @@ imported", to your activity list.
 4. Everything linked to your account is removed from the live database at once, including AI history.
 
 The iPhone app has no account to delete. To remove everything from the phone, use **Settings → This device → Start over with an
-empty log**. Data on your own server is deleted there, in the web app.
+empty log**, and tap **Remove them** when the app asks about your token and keys. Start over keeps your safety copies in the
+Files app, under On My iPhone; delete them there. Data on your own server is deleted there, in the web app.
 
 Limits: the last admin cannot delete their own account until someone else is an admin. Copies in the
 admin's backups remain until those backups expire. The automatic backup made when a server upgrades to

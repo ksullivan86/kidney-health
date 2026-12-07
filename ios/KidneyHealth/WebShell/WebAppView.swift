@@ -3,7 +3,9 @@
 // * The page loads only the packed files (WebAppSchemeHandler); every other navigation is cancelled, except an https link the
 //   person taps, which opens in Safari.
 // * Its data is kept in a web data store with a fixed identifier, so the same store comes back after every restart.
-// * After each save the page sends the export; it is written to the Documents folder as the safety copy (the Files app shows it).
+// * After each save the page sends the export; it is written to the Documents folder as the safety copy (the Files app shows it),
+//   off the main thread, keeping the copy before it, and never over a copy with data by an empty log (SafetyCopy below).
+// * "startOver" from the page (Settings → This device → Start over) sets the safety copy aside and tells the app (WebShellConfig).
 // * A file the page downloads (Export) is offered with the share sheet, so the person chooses where it goes.
 // * A link to the packed help pages (the handbook) opens them in a sheet of their own (HelpPages.swift).
 // * "Phone settings" in the page asks the app to show its own settings (Apple Health and the server).
@@ -20,7 +22,8 @@ struct WebAppView: UIViewRepresentable {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: WebShellConfig.storeID)
         configuration.setURLSchemeHandler(WebAppSchemeHandler(), forURLScheme: WebShellConfig.scheme)
-        configuration.userContentController.add(context.coordinator, name: "safetyCopy")
+        // with a reply, so the page can say when a copy could not be saved
+        configuration.userContentController.addScriptMessageHandler(SafetyCopyHandler(), contentWorld: .page, name: "safetyCopy")
         configuration.userContentController.add(context.coordinator, name: "phone")
         if let bridge = context.coordinator.bridge { // the app's own services for the page (WebShellConfig.bridge)
             configuration.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "bridge")
@@ -38,7 +41,7 @@ struct WebAppView: UIViewRepresentable {
     func updateUIView(_ view: WKWebView, context: Context) {}
 
     static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
-        view.configuration.userContentController.removeScriptMessageHandler(forName: "safetyCopy")
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "safetyCopy", contentWorld: .page)
         view.configuration.userContentController.removeScriptMessageHandler(forName: "phone")
         view.configuration.userContentController.removeScriptMessageHandler(forName: "bridge", contentWorld: .page)
         Task { @MainActor in WebShellConfig.pageGone() }
@@ -57,14 +60,11 @@ struct WebAppView: UIViewRepresentable {
             // Only the packed page may talk to the app.
             guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.protocol == WebShellConfig.scheme,
                   message.frameInfo.securityOrigin.host == WebShellConfig.host else { return }
-            switch message.name {
-            case "safetyCopy":
-                if let text = message.body as? String { SafetyCopy.write(text) }
-            case "phone":
-                if (message.body as? String) == "settings" { openPhoneSettings() }
-            default:
-                break
-            }
+            guard message.name == "phone" else { return }
+            // 'settings', or 'startOver' ({kind: 'startOver'} too) after the page replaced its log with a new one
+            let name = (message.body as? String) ?? ((message.body as? [String: Any])?["kind"] as? String)
+            if name == "settings" { openPhoneSettings() }
+            if name == "startOver" { MainActor.assumeIsolated { SafetyCopy.startingOver() } } // WebKit calls on the main thread
         }
 
         // MARK: navigation
@@ -115,6 +115,7 @@ struct WebAppView: UIViewRepresentable {
                       completionHandler: @escaping @MainActor @Sendable (URL?) -> Void) {
             let name = (suggestedFilename as NSString).lastPathComponent
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("exports", isDirectory: true)
+            if downloads.isEmpty { try? FileManager.default.removeItem(at: folder) } // an export an earlier run left behind
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let target = folder.appendingPathComponent(name.isEmpty ? "export.json" : name)
             try? FileManager.default.removeItem(at: target)
@@ -124,35 +125,164 @@ struct WebAppView: UIViewRepresentable {
 
         func downloadDidFinish(_ download: WKDownload) {
             guard let file = downloads.removeValue(forKey: ObjectIdentifier(download)) else { return }
-            Share.present([file])
+            Share.present(file: file)
         }
 
         func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-            downloads.removeValue(forKey: ObjectIdentifier(download))
+            if let file = downloads.removeValue(forKey: ObjectIdentifier(download)) { try? FileManager.default.removeItem(at: file) }
         }
+    }
+}
+
+/// The page's "safetyCopy" handler: answers once the copy is written, only to the app's own page.
+final class SafetyCopyHandler: NSObject, WKScriptMessageHandlerWithReply {
+    @MainActor
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) async -> (Any?, String?) {
+        guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.protocol == WebShellConfig.scheme,
+              message.frameInfo.securityOrigin.host == WebShellConfig.host else { return (nil, "refused") }
+        return (await SafetyCopy.save(message.body), nil)
     }
 }
 
 /// The export the page sends after each save, kept in Documents so the person can find it in the Files app and import it again.
+///
+/// * Written on a queue of its own (a copy of years of data takes a moment), in one step, protected while the phone is locked.
+/// * The copy before stays as "<name> (previous).json" (a hard link, so a large file is not written twice).
+/// * A copy with data is never replaced by an empty log (Start over, or a web data store that came back empty): it is set
+///   aside under a dated name first ("<name> before start over 2026-12-07 1430.json"). The person deletes those in Files.
+/// * A copy that is not an export, too large, or could not be written leaves the old one as it is; the page hears why, and the
+///   app's own settings say so until a copy is saved again.
 enum SafetyCopy {
-    static var fileURL: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent(WebShellConfig.safetyCopyName)
+    enum Outcome: Equatable, Sendable {
+        case written
+        case refused(String) // not_export, too_large or write_failed
     }
 
-    /// Writes the copy in one step (a half-written file is never left), protected while the phone is locked.
-    static func write(_ text: String) {
-        guard let data = text.data(using: .utf8), !data.isEmpty, data.count < 64 * 1024 * 1024 else { return }
-        try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    static let queue = DispatchQueue(label: "safety-copy", qos: .utility)
+    static let problemKey = "safetyCopy.problem"
+
+    static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+    static var fileURL: URL { folder.appendingPathComponent(WebShellConfig.safetyCopyName) }
+    static var baseName: String { (WebShellConfig.safetyCopyName as NSString).deletingPathExtension }
+    static var previousURL: URL { folder.appendingPathComponent("\(baseName) (previous).json") }
+
+    /// Why the last copy was not saved, in plain words, or nil.
+    static var problem: String? { UserDefaults.standard.string(forKey: problemKey) }
+
+    /// The page's message: the export's text, or { text, reason: "start_over" }. Answers { ok: true } once the file is written, or
+    /// { ok: false, error, message }.
+    @MainActor static func save(_ body: Any) async -> [String: Any] {
+        var text = body as? String
+        var startOver = false
+        if let object = body as? [String: Any] {
+            text = object["text"] as? String
+            startOver = object["reason"] as? String == "start_over"
+        }
+        guard let text else { return answer(.refused("not_export")) }
+        let time = BackgroundTime.begin("Safety copy") // the copy made as the app leaves the screen is finished
+        let outcome = await withCheckedContinuation { (next: CheckedContinuation<Outcome, Never>) in
+            queue.async { next.resume(returning: store(Data(text.utf8), startOver: startOver, now: Date())) }
+        }
+        time.end()
+        return answer(outcome)
+    }
+
+    @MainActor private static func answer(_ outcome: Outcome) -> [String: Any] {
+        guard case .refused(let code) = outcome else {
+            UserDefaults.standard.removeObject(forKey: problemKey)
+            return ["ok": true]
+        }
+        let message: String
+        switch code {
+        case "too_large": message = "Your data is too large for the safety copy. The copy before it is kept. Export your data now and then instead."
+        case "write_failed": message = "The safety copy could not be saved. This iPhone may be full. The copy before it is kept."
+        default: message = "The app could not read the safety copy it was given. The copy before it is kept."
+        }
+        UserDefaults.standard.set(message, forKey: problemKey)
+        return ["ok": false, "error": code, "message": message]
+    }
+
+    /// The page is starting over: a copy with data is set aside as "<name> before start over <date>.json", in order with the copies.
+    @MainActor static func startingOver() {
+        queue.async {
+            guard FileManager.default.fileExists(atPath: fileURL.path), oldContent() == .hasData else { return }
+            _ = setAside(startOver: true, now: Date())
+        }
+        WebShellConfig.startedOver()
+    }
+
+    /// Writes one copy (on `queue`; the tests call it directly).
+    static func store(_ data: Data, startOver: Bool, now: Date) -> Outcome {
+        let old: WebShellConfig.CopyRules.Content? = FileManager.default.fileExists(atPath: fileURL.path) ? oldContent() : nil
+        switch WebShellConfig.CopyRules.plan(new: WebShellConfig.CopyRules.content(data), bytes: data.count, old: old) {
+        case .refuse(let code):
+            return .refused(code)
+        case .setAsideThenWrite:
+            guard setAside(startOver: startOver, now: now) else { return .refused("write_failed") }
+        case .write:
+            keepPrevious()
+        }
+        do {
+            try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            return .written
+        } catch {
+            return .refused("write_failed")
+        }
+    }
+
+    /// What the copy on the phone holds. A large one is not read: it has data.
+    private static func oldContent() -> WebShellConfig.CopyRules.Content {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
+        let size = (attributes?[.size] as? NSNumber)?.intValue ?? 0
+        if size > WebShellConfig.CopyRules.countLimit { return .hasData }
+        guard let data = try? Data(contentsOf: fileURL) else { return .unreadable }
+        return WebShellConfig.CopyRules.content(data)
+    }
+
+    /// The copy on the phone becomes the previous copy before the new one is written.
+    private static func keepPrevious() {
+        let manager = FileManager.default
+        guard manager.fileExists(atPath: fileURL.path) else { return }
+        try? manager.removeItem(at: previousURL)
+        do {
+            try manager.linkItem(at: fileURL, to: previousURL)
+        } catch {
+            try? manager.copyItem(at: fileURL, to: previousURL)
+        }
+    }
+
+    /// Moves the copy on the phone to a dated name. False when it could not be moved (then nothing is written over it).
+    static func setAside(startOver: Bool, now: Date) -> Bool {
+        let manager = FileManager.default
+        guard manager.fileExists(atPath: fileURL.path) else { return true }
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd HHmm"
+        let stamp = format.string(from: now)
+        var target = folder.appendingPathComponent(WebShellConfig.CopyRules.asideName(base: baseName, startOver: startOver, stamp: stamp))
+        var n = 2
+        while manager.fileExists(atPath: target.path) {
+            target = folder.appendingPathComponent(WebShellConfig.CopyRules.asideName(base: baseName, startOver: startOver, stamp: "\(stamp) \(n)"))
+            n += 1
+        }
+        do {
+            try manager.moveItem(at: fileURL, to: target)
+            return true
+        } catch {
+            return false
+        }
     }
 }
 
 enum Share {
-    @MainActor static func present(_ items: [Any]) {
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
-              var top = scene.keyWindow?.rootViewController else { return }
-        while let next = top.presentedViewController { top = next }
-        let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        sheet.popoverPresentationController?.sourceView = top.view
-        top.present(sheet, animated: true)
+    /// Offers the file with the share sheet. The temporary file is deleted once the sheet closes (or could not show), so no copy
+    /// of the person's data stays behind in the app's temporary folder.
+    @MainActor static func present(file: URL) {
+        let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = Presenter.top()?.view
+        sheet.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: file) }
+        Task { @MainActor in
+            if !(await Presenter.present(sheet)) { try? FileManager.default.removeItem(at: file) }
+        }
     }
 }

@@ -233,6 +233,23 @@ public enum Sync {
         return lines.joined(separator: " ")
     }
 
+    /// The status line of a sync into the log on this phone (design note 38, step 3). Only a sync that went through says "Up to
+    /// date": a page that refused the rows (not ready yet, storage full, the save failed) says so, and the rows are added later.
+    public static func describePhone(_ outcome: SyncOutcome) -> String {
+        switch outcome.state {
+        case .done:
+            let added = outcome.addedWeights + outcome.addedReadings
+            return added == 0 ? "Up to date with Health."
+                : "Added \(outcome.addedWeights) weights and \(outcome.addedReadings) readings from Health."
+        case .offline:
+            return "New readings are added when the app is open."
+        case .refused(let detail):
+            return "Some readings were not added: \(detail) The app tries again when you open it."
+        case .needsNewToken, .wait, .serverError:
+            return "New readings could not be added just now. The app tries again when you open it."
+        }
+    }
+
     private static func count(_ n: Int, _ word: String) -> String { "\(n) \(word)\(n == 1 ? "" : "s")" }
 }
 

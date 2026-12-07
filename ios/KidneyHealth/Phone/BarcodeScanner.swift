@@ -4,6 +4,7 @@
 // (VisionKit) for food barcodes only (EAN-13, EAN-8, UPC-E; a UPC-A code reads as EAN-13 with a leading 0, which the server's rules
 // accept), and answers the first code it reads: { ok: true, code, format }, or { error: "cancelled" | "unavailable" }. Everything else,
 // the look-up, the server's food rules and asking before anything is saved, stays in the page, so the rules live in one place.
+import AVFoundation
 import UIKit
 import Vision
 import VisionKit
@@ -13,8 +14,16 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     static let shared = BarcodeScanner()
     private var continuation: CheckedContinuation<[String: Any], Never>?
     private weak var scanner: DataScannerViewController?
+    private var asking = false
 
-    static var available: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
+    /// The answer when the scanner could not be shown: another screen was in the way (one still closing, or a scan already open).
+    static let busy: [String: Any] = ["error": "busy", "message": "Another screen is still open. Try again in a moment."]
+
+    /// Whether this iPhone can scan: a camera that can, and camera access allowed or not asked yet (scan() asks first).
+    static var available: Bool {
+        DataScannerViewController.isSupported
+            && (DataScannerViewController.isAvailable || AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined)
+    }
 
     /// The page's format names (js/engine/gtin.js FORMATS) for what Vision reports.
     nonisolated static func format(_ symbology: VNBarcodeSymbology) -> String? {
@@ -27,10 +36,16 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     }
 
     func scan() async -> [String: Any] {
-        guard Self.available else {
+        guard continuation == nil, !asking else { return Self.busy }
+        if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined { // iOS asks with the Info.plist sentence, once
+            asking = true
+            _ = await AVCaptureDevice.requestAccess(for: .video)
+            asking = false
+        }
+        guard DataScannerViewController.isSupported, DataScannerViewController.isAvailable else {
             return ["error": "unavailable", "message": "This iPhone cannot scan barcodes, or the camera is not allowed. Type the digits instead."]
         }
-        guard continuation == nil, let top = Self.topController() else { return ["error": "busy", "message": "A scan is already open."] }
+        guard continuation == nil else { return Self.busy }
         let controller = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce])],
                                                    qualityLevel: .balanced, recognizesMultipleItems: false,
                                                    isHighFrameRateTrackingEnabled: true, isHighlightingEnabled: true)
@@ -43,7 +58,13 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         scanner = controller
         return await withCheckedContinuation { (next: CheckedContinuation<[String: Any], Never>) in
             continuation = next
-            top.present(wrapper, animated: true) { try? controller.startScanning() }
+            Task { @MainActor in
+                if await Presenter.present(wrapper) {
+                    try? controller.startScanning()
+                } else {
+                    self.finish(Self.busy) // the page hears "busy" instead of waiting for a scanner that never showed
+                }
+            }
         }
     }
 
@@ -56,19 +77,15 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         }
     }
 
+    /// Closes the scanner (also one that showed too late to be waited for) and answers the page once.
     private func finish(_ answer: [String: Any]) {
+        scanner?.stopScanning()
+        if scanner?.navigationController?.presentingViewController != nil {
+            scanner?.navigationController?.dismiss(animated: true)
+        }
         guard let next = continuation else { return }
         continuation = nil
-        scanner?.stopScanning()
-        scanner?.navigationController?.dismiss(animated: true)
         next.resume(returning: answer)
-    }
-
-    static func topController() -> UIViewController? {
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
-              var top = scene.keyWindow?.rootViewController else { return nil }
-        while let next = top.presentedViewController { top = next }
-        return top
     }
 }
 

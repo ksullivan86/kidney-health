@@ -15,6 +15,7 @@ struct ContentView: View {
     /// The address and token of a QR code the Camera opened the app with, until the person says yes or no.
     @State private var pairing: Pairing.Link?
     @State private var scanning = false
+    @State private var removingKeys = false
 
     var body: some View {
         NavigationStack {
@@ -103,15 +104,29 @@ struct ContentView: View {
                 } header: {
                     Text("Health in this phone's log")
                 } footer: {
-                    Text("Once you allow Health above, new weights and blood pressure readings are added to the log on this phone when the app is open. Readings from a watch are not added.")
+                    Text("Once you allow Health above, new weights and blood pressure readings are added to the log on this phone when the app is open. Readings from a watch are not added. A reading you delete or change in Health stays in the log on this phone: delete or change it there too.")
                 }
 
                 Section {
                     NavigationLink("Keys and services") { KeysView() }
                     Toggle("Lock with Face ID or passcode", isOn: Binding(get: { lock.enabled },
                                                                          set: { on in Task { await lock.setEnabled(on) } }))
+                    if let problem = lock.problem {
+                        Text(problem).foregroundStyle(.red)
+                    }
+                    Button("Remove the token and every key", role: .destructive) { removingKeys = true }
                 } footer: {
                     Text("Keys and services finds more foods with your own USDA key or Open Food Facts, and adds your own AI key. No server is needed for either. The lock asks for Face ID or your passcode each time you come back to the app.")
+                }
+
+                if let problem = SafetyCopy.problem {
+                    Section {
+                        Text(problem).foregroundStyle(.red)
+                    } header: {
+                        Text("Safety copy")
+                    } footer: {
+                        Text("The safety copy is in the Files app, under On My iPhone. It is saved again after your next change.")
+                    }
                 }
 
                 Section {
@@ -152,6 +167,12 @@ struct ContentView: View {
             Button("Cancel", role: .cancel) {}
         } message: { link in
             Text(model.pairingQuestion(link))
+        }
+        .alert("Remove the token and every key?", isPresented: $removingKeys) {
+            Button("Remove them", role: .destructive) { Task { await model.removeEveryKey() } }
+            Button("Keep them", role: .cancel) {}
+        } message: {
+            Text(SyncModel.removeKeysText)
         }
     }
 
