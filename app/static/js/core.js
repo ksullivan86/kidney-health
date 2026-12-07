@@ -95,18 +95,24 @@
   function todayStr() { return localISO(new Date()); }
   function parseDate(str) { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d); }
   function addDays(str, n) { const d = parseDate(str); d.setDate(d.getDate() + n); return localISO(d); }
+  // Formatters made once (toLocaleDateString made a new one on each call: slow in long lists). The text is the same.
+  const MONTH_DAY = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+  const WEEKDAY_MONTH_DAY = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  const SHORT_WEEKDAY_MONTH_DAY = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const UP_TO_1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocaleDateString
   function fmtDateLong(str) {
     const d = parseDate(str);
     const t = todayStr();
-    if (str === t) return `Today, ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-    if (str === addDays(t, -1)) return `Yesterday, ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-    if (str === addDays(t, 1)) return `Tomorrow, ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    if (str === t) return `Today, ${dateText(MONTH_DAY, d)}`;
+    if (str === addDays(t, -1)) return `Yesterday, ${dateText(MONTH_DAY, d)}`;
+    if (str === addDays(t, 1)) return `Tomorrow, ${dateText(MONTH_DAY, d)}`;
+    return dateText(WEEKDAY_MONTH_DAY, d);
   }
   function fmtDateShort(str) {
-    return parseDate(str).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return dateText(SHORT_WEEKDAY_MONTH_DAY, parseDate(str));
   }
-  function fmtMonthDay(str) { return parseDate(str).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+  function fmtMonthDay(str) { return dateText(MONTH_DAY, parseDate(str)); }
   function fmtRange(start, end) { return `${fmtMonthDay(start)} – ${fmtMonthDay(end)}`; }
   function weekdayMon(str) { return (parseDate(str).getDay() + 6) % 7; } // 0 = Monday … 6 = Sunday
   function weekStartOf(str, weekStart) {
@@ -119,7 +125,7 @@
     if (pctValue == null || !Number.isFinite(Number(pctValue))) return null;
     const n = Math.round(Number(pctValue) * 10) / 10;
     if (Math.abs(n) < 0.05) return 'no change';
-    return `${n > 0 ? '+' : '−'}${Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 1 })} %`;
+    return `${n > 0 ? '+' : '−'}${UP_TO_1.format(Math.abs(n))} %`;
   }
   function defaultMealForNow() {
     const hr = new Date().getHours();

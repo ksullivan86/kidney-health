@@ -27,6 +27,9 @@
    header, tabs, banners and the controls; black on white; one page where it fits) are in css/visit.css. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const DAY_YEAR = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, api, state, router } = KH;
   const V = KH.visitPrep;
@@ -50,7 +53,7 @@
     'visit-q-h': ['My questions', () => 'Questions to ask'],
   };
 
-  const fmtDay = (iso) => parseDate(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const fmtDay = (iso) => dateText(DAY_YEAR, parseDate(iso));
   const note = (text, cls = '') => h('p', { class: `visit-note${cls ? ` ${cls}` : ''}` }, text);
   const live = (text) => { $('#visit-live').textContent = text; };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

@@ -22,6 +22,10 @@
    * History: every result, newest first, grouped by test, with deletion. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const COUNT = new Intl.NumberFormat('en-US');
+  const DAY_YEAR = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, api, state, toast, toastError, router, sheets } = KH;
   const { todayStr, addDays, parseDate } = KH.util;
@@ -62,7 +66,7 @@
     return h('a', { class: 'learn-more', href, target: '_blank', rel: 'noopener' }, text || `Learn: ${label(analyte)}`, h('span', { class: 'sr-only' }, ' (opens in a new tab)'));
   }
   // "Oct 5, 2026": lab results span years, so the year is always shown.
-  const fmtDay = (iso) => parseDate(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const fmtDay = (iso) => dateText(DAY_YEAR, parseDate(iso));
 
   // ---------------------------------------------------------------------------
   // Shared helpers (Profile's summary card uses them too)
@@ -317,7 +321,7 @@
   const importFile = $('#lab-import-file');
   const importBox = $('#lab-import-preview');
   const imp = { text: null, units: {}, dateOrder: null, unticked: new Set() }; // unticked: ids the person cleared
-  const fmtNum = (n) => Number(n).toLocaleString('en-US');
+  const fmtNum = (n) => COUNT.format(Number(n));
   const plural = (n, one, many) => `${fmtNum(n)} ${n === 1 ? one : many}`;
 
   function importError(message) {
@@ -532,20 +536,23 @@
       box.append(h('p', { class: 'empty-state' }, only ? `No ${label(only).toLowerCase()} results yet.` : 'No results yet. Add one above.'));
       return;
     }
+    // Every row is drawn, off the page first: the groups go in with one insertion (a long history drew slowly row by row).
+    const groups = document.createDocumentFragment();
     for (const [a, rows] of shown) {
       const list = h('ul', { class: 'list labs-list' });
       for (const r of rows) {
         const veryHigh = r.analyte === 'potassium' && Number(r.value) >= T.POTASSIUM_VERY_HIGH;
-        const del = h('button', { class: 'link-btn danger-link', type: 'button', 'aria-label': `Delete ${r.label} ${r.display} from ${fmtDay(r.taken_on)}` }, 'Delete');
+        const day = fmtDay(r.taken_on);
+        const del = h('button', { class: 'link-btn danger-link', type: 'button', 'aria-label': `Delete ${r.label} ${r.display} from ${day}` }, 'Delete');
         const actions = h('div', { class: 'lab-row-actions' }, del);
         del.addEventListener('click', (ev) => KH.confirm.inline(actions, ev.currentTarget, {
-          message: `Delete ${r.label.toLowerCase()} ${r.display} from ${fmtDay(r.taken_on)}?`,
+          message: `Delete ${r.label.toLowerCase()} ${r.display} from ${day}?`,
           onConfirm: async () => {
             await api.deleteLab(r.id);
             invalidate();
             if (state.targetsReview) noteReview({}, await suggestionNow(), null);
             toast('Result deleted', 'ok');
-            $('#labs-live').textContent = `Deleted ${r.label} ${r.display} from ${fmtDay(r.taken_on)}.`;
+            $('#labs-live').textContent = `Deleted ${r.label} ${r.display} from ${day}.`;
             await refresh();
             $('#labs-history-h').focus();
             return true;
@@ -553,14 +560,15 @@
         }));
         list.append(h('li', { class: 'lab-row' },
           h('div', { class: 'lab-row-main' },
-            h('span', { class: 'lab-row-date' }, fmtDay(r.taken_on)),
+            h('span', { class: 'lab-row-date' }, day),
             h('span', { class: 'lab-row-value' }, r.display, veryHigh ? h('span', { class: 'badge very-high' }, 'Very high') : null),
             r.note ? h('span', { class: 'lab-row-note' }, r.note) : null),
           actions));
       }
       const more = learnLink(a);
-      box.append(h('section', { class: 'labs-group', 'aria-label': label(a) }, h('h3', { class: 'labs-group-title' }, label(a), more ? [' ', more] : null), list));
+      groups.append(h('section', { class: 'labs-group', 'aria-label': label(a) }, h('h3', { class: 'labs-group-title' }, label(a), more ? [' ', more] : null), list));
     }
+    box.append(groups);
   }
   filterSel.addEventListener('change', () => { if (cache.data) renderHistory(cache.data.labs); });
 

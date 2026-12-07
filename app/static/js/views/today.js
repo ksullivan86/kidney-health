@@ -8,6 +8,9 @@
    device instead of the editor. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const WEEKDAY_TIME = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, api, state, toast, toastError, router } = KH;
   const { NUT, NUTRIENTS, MEALS, ROLE_WORD, fmtNum, fmtWithUnit, fmtServings, pct } = KH.rules;
@@ -87,7 +90,7 @@
     clear(alertsEl);
     const saved = KH.offline ? KH.offline.servedOffline(day) : null;
     if (saved) {
-      const at = saved.fetched_at ? new Date(saved.fetched_at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : null;
+      const at = saved.fetched_at ? dateText(WEEKDAY_TIME, new Date(saved.fetched_at)) : null;
       alertsEl.append(h('p', { class: 'offline-note', role: 'note' }, at ? `Offline: this is the copy this device saved ${at}. ` : 'Offline: this device has no copy of this day. ',
         'Food you add now waits here and syncs when your server can be reached.'));
     }

@@ -17,6 +17,10 @@
    (textContent), never as HTML. The demo shows a sample Care team (js/mock/care.js). */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const DAY_YEAR = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const TIME_24 = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, request, toast, toastError, confirm, sheets, state } = KH;
   const { MOCK } = KH.flags;
@@ -108,7 +112,7 @@
   function fmtDay(iso) {
     if (!iso) return '';
     const d = new Date(String(iso).length === 10 ? `${iso}T12:00:00` : iso);
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return Number.isNaN(d.getTime()) ? '' : dateText(DAY_YEAR, d);
   }
   /** When the other person last looked, in words. `today` is YYYY-MM-DD (UTC, as the server counts views). With `area` (a share
       with notes on writes each look by area and hour, design note 37 §6): "last looked today 14:05 at lab results". */
@@ -116,7 +120,7 @@
     if (!iso) return 'has not looked yet';
     if (area && AREA_LABEL[area]) {
       const d = new Date(iso);
-      const time = Number.isNaN(d.getTime()) ? '' : ` ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+      const time = Number.isNaN(d.getTime()) ? '' : ` ${dateText(TIME_24, d)}`;
       return `${String(iso).slice(0, 10) === today ? 'last looked today' : `last looked ${fmtDay(iso)}`}${time} at ${AREA_LABEL[area]}`;
     }
     return String(iso).slice(0, 10) === today ? 'looked today' : `last looked ${fmtDay(iso)}`;

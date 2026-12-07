@@ -3,6 +3,8 @@
    that copy a day, apply a saved meal and save a logged meal as a saved meal. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const UP_TO_2 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   const KH = window.KH;
   const { h, $, $$, clear, api, state, toast, toastError, router, sheets, confirm } = KH;
   const { NUT, NUTRIENTS, MEALS, MEAL_LABEL, fmtNum, fmtServings, pct } = KH.rules;
@@ -21,7 +23,7 @@
   const shoppingEl = $('#shopping-list');
   let planRequest = 0;
 
-  function fmtTimes(n) { return `${(Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}×`; }
+  function fmtTimes(n) { return `${UP_TO_2.format(Math.round(n * 100) / 100)}×`; }
   function weekStartPref() { return state.profile && state.profile.week_start === 'sunday' ? 'sunday' : 'monday'; }
   function currentWeekStart() { return weekStartOf(todayStr(), weekStartPref()); }
   function ensurePlanStart() {
@@ -142,9 +144,14 @@
   }
 
   // ---- Saved meals list ----------------------------------------------------
+  // Plan reads the list again on each visit; it is drawn again only when it changed (or a Delete question is open in it).
+  let drawnMeals = null;
   function renderSavedMeals() {
-    clear(savedMealsEl);
     const meals = state.meals || [];
+    const drawn = JSON.stringify(meals);
+    if (drawn === drawnMeals && !savedMealsEl.querySelector('.confirm-row')) return;
+    drawnMeals = drawn;
+    clear(savedMealsEl);
     if (!meals.length) {
       savedMealsEl.append(h('li', { class: 'empty-state' }, 'No saved meals yet. Create one here, or use "Save as meal" under a meal in Today.'));
       return;

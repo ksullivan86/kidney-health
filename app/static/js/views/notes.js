@@ -17,6 +17,12 @@
    app paired with a server answers from that server only while it can be reached (js/mock/server_care.js). */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const COUNT = new Intl.NumberFormat('en-US');
+  const DAY_YEAR = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const DAY_YEAR_TIME = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const LONG_DAY = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, request, toast, toastError, confirm, sheets, state, router } = KH;
   const { parseDate } = KH.util;
@@ -40,12 +46,12 @@
   // Pure helpers (tests/js/notes_ui.test.mjs runs them in Node)
   // ---------------------------------------------------------------------------
   function dayWords(iso) {
-    return parseDate(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    return dateText(LONG_DAY, parseDate(iso));
   }
   function whenWords(iso) {
     if (!iso) return '';
     const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return Number.isNaN(d.getTime()) ? '' : dateText(DAY_YEAR_TIME, d);
   }
   /** What a note is about, in words: "About Tuesday, Nov 10, 2026, your food log", "About your lab results", or null. `whose`
       is "your" for the person and "Ana's" for the writer. */
@@ -60,7 +66,7 @@
   }
   /** For the writer: "Read on Nov 12, 2026" or "Not read yet". */
   function readText(note) {
-    return note.read_at ? `Read on ${new Date(note.read_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : 'Not read yet';
+    return note.read_at ? `Read on ${dateText(DAY_YEAR, new Date(note.read_at))}` : 'Not read yet';
   }
   /** The Today card: "1 new note from Dee", "2 new notes from Dee and Sam", "3 new notes from your Care team". */
   function newNotesText(unread, names) {
@@ -69,7 +75,7 @@
     return `${unread} new ${unread === 1 ? 'note' : 'notes'} from ${from}`;
   }
   /** "120 of 1,000 characters". */
-  function counterText(text) { return `${[...String(text || '')].length.toLocaleString('en-US')} of ${MAX_BODY.toLocaleString('en-US')} characters`; }
+  function counterText(text) { return `${COUNT.format([...String(text || '')].length)} of ${COUNT.format(MAX_BODY)} characters`; }
   /** How many notes were written in [start, end] (YYYY-MM-DD, by the day they were written), for Visit prep. */
   function countInPeriod(notes, start, end) {
     return (notes || []).filter((n) => { const d = String(n.created_at || '').slice(0, 10); return d >= start && d <= end; }).length;

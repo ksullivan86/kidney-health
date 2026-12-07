@@ -34,6 +34,10 @@
    handler or style; the only network calls are the app's own API; nothing is stored in the browser. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const COUNT = new Intl.NumberFormat('en-US');
+  const DAY_YEAR = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, api, state, toast, router, sheets } = KH;
   const { todayStr, addDays, parseDate } = KH.util;
@@ -61,13 +65,13 @@
   const FILE_UNREADABLE = 'The file could not be read. Make sure it is on this device (in Files, tap it once so it downloads), then choose it again.';
   const isZipFile = (file) => /\.zip$/i.test(String(file.name || '')) || file.type === 'application/zip';
 
-  const fmt = (n) => Number(n).toLocaleString('en-US');
+  const fmt = (n) => COUNT.format(Number(n));
   const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
   const weightsText = (n) => plural(n, 'weight', 'weights');
   const readingsText = (n, long = false) => plural(n, long ? 'blood pressure reading' : 'reading', long ? 'blood pressure readings' : 'readings');
   const recordsText = (n) => plural(n, 'record', 'records');
   const countsText = (c) => `${weightsText(c.weights)} and ${readingsText(c.readings)}`;
-  const fmtDay = (iso) => parseDate(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const fmtDay = (iso) => dateText(DAY_YEAR, parseDate(iso));
   const megabytes = (bytes) => `${(bytes / 1048576).toFixed(bytes >= 10 * 1048576 ? 0 : 1)} MB`;
 
   // The two kinds of row, with what differs between them. `same` says whether a stored row (list route) is probably the file's row.

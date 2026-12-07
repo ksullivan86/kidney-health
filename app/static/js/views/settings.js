@@ -20,6 +20,11 @@
    demo and the preview the same requests go to js/mock/auth.js and js/mock/settings.js. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const DAY = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+  const DAY_YEAR = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const TIME = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+  const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, s, $, $$, clear, api, request, download, state, toast, toastError, router, sheets, confirm } = KH;
   const { MOCK, PREVIEW } = KH.flags;
@@ -84,13 +89,11 @@
   function toDate(iso) { const d = new Date(iso); return Number.isNaN(d.getTime()) ? null : d; }
   function fmtDate(iso) {
     const d = toDate(iso); if (!d) return '';
-    const opts = { month: 'short', day: 'numeric' };
-    if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
-    return d.toLocaleDateString('en-US', opts);
+    return dateText(d.getFullYear() !== new Date().getFullYear() ? DAY_YEAR : DAY, d); // the year only when it is not this one
   }
   function fmtDateTime(iso) {
     const d = toDate(iso); if (!d) return '';
-    return `${fmtDate(iso)}, ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+    return `${fmtDate(iso)}, ${dateText(TIME, d)}`;
   }
   function relTime(iso) {
     const d = toDate(iso); if (!d) return '';

@@ -82,15 +82,22 @@
   // ---------------------------------------------------------------------------
   function isInt(key) { const u = NUT[key] && NUT[key].unit; return u === 'mg' || u === 'kcal' || u === 'mL'; }
   function roundVal(v, key) { return isInt(key) ? Math.round(v) : Math.round(v * 10) / 10; }
+  // One Intl.NumberFormat per number of decimals (building one is slow; the text is the same as toLocaleString's).
+  const numberFormats = new Map();
+  function upTo(digits) {
+    let f = numberFormats.get(digits);
+    if (!f) { f = new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }); numberFormats.set(digits, f); }
+    return f;
+  }
   function fmtNum(v, key) {
     if (v == null || Number.isNaN(Number(v))) return '–';
     const r = roundVal(Number(v), key);
-    return r.toLocaleString('en-US', { maximumFractionDigits: isInt(key) ? 0 : 1 });
+    return upTo(isInt(key) ? 0 : 1).format(r);
   }
   function fmtWithUnit(v, key) { return `${fmtNum(v, key)} ${NUT[key].unit}`; }
   function fmtServings(n) {
     const r = Math.round(n * 100) / 100;
-    return `${r.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${r === 1 ? 'serving' : 'servings'}`;
+    return `${upTo(2).format(r)} ${r === 1 ? 'serving' : 'servings'}`;
   }
   function pct(fraction) { return Math.round((fraction || 0) * 100); }
 

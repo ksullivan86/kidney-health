@@ -19,6 +19,8 @@
    style; the only network call is the app's own API, through saveImported; nothing is stored in the browser. */
 (() => {
   'use strict';
+  // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
+  const COUNT = new Intl.NumberFormat('en-US');
   const KH = window.KH;
   const { h, $, clear } = KH;
   const FL = KH.fhirLabs;
@@ -28,9 +30,9 @@
   const ZIP_UNREADABLE = 'This .zip could not be read (it may be damaged or not finished downloading). Export from the Health app again, or unzip it in Files and choose the files in apple_health_export/clinical-records.';
   const ZIP_NO_FOLDER = 'This .zip has no clinical-records folder. It is there only if you linked your health system in the Health app.';
   const ZIP_AND_FILES = 'Choose either one .zip or the .json files, not both.';
-  const zipTooMany = (n) => `This .zip has ${n.toLocaleString('en-US')} clinical-record files; the app reads up to ${FL.MAX_FILES.toLocaleString('en-US')} at a time. In Files, tap the zip to unzip it, then choose only some of the files, for example the Observation files.`;
+  const zipTooMany = (n) => `This .zip has ${COUNT.format(n)} clinical-record files; the app reads up to ${COUNT.format(FL.MAX_FILES)} at a time. In Files, tap the zip to unzip it, then choose only some of the files, for example the Observation files.`;
   const isZipFile = (file) => /\.zip$/i.test(String((file && file.name) || '')) || (file && file.type) === 'application/zip';
-  const fmtNum = (n) => Number(n).toLocaleString('en-US');
+  const fmtNum = (n) => COUNT.format(Number(n));
   const plural = (n, singular, other) => `${fmtNum(n)} ${n === 1 ? singular : other}`;
   const fmtDay = (iso) => (KH.views && KH.views.labs && KH.views.labs.fmtDay ? KH.views.labs.fmtDay(iso) : iso);
 
