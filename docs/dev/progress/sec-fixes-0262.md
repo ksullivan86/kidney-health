@@ -1,6 +1,7 @@
+Status: complete
+
 # sec-fixes-0262: three review findings for 0.26.2
 
-Status: in progress
 
 ## Done
 1. Reset link removes provider (OIDC) links too (app/auth/routes.py `reset`), audit `oidc.unlinked` with `via` and `count`.
@@ -22,6 +23,6 @@ Status: in progress
 Docs done: note 34, note 24 §6, docs/accounts.md, handbook settings-and-keys and users-and-keys.
 Targeted suites passed (oidc*, passkeys, auth*, reset_email*, api_tokens, reminders, phone_reminders, body, openapi, admin_cli).
 
-## Next
-Wait for the "Release 0.26.2" commit, then: ARCHITECTURE.md (rows for POST /api/auth/reset and DELETE /api/admin/users/{id}/oidc
-and /passkeys), regenerate docs/api/openapi.json (`python scripts/gen_openapi.py`), CHANGELOG ### Security lines.
+## Finished
+ARCHITECTURE.md rows, CHANGELOG ### Security (fix 3 left out: older sections list no such fixes); openapi.json already
+held the bounds (regenerated in the release commit), `gen_openapi.py --check` clean.
