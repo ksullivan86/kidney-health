@@ -275,6 +275,10 @@
     if (answer.error) fail(USDA_DEVICE_ERRORS[answer.error] || 503, answer.message || 'USDA_API_KEY not configured');
     try { return JSON.parse(answer.json); } catch (e) { return fail(502, 'USDA returned an unexpected record'); }
   }
+  // A record of the wrong shape (a number where a list belongs ...): the server's mapping raises and it answers 502.
+  function usdaShaped(read) {
+    try { return read(); } catch (e) { if (e instanceof KH.off.py.PyError) fail(502, 'USDA returned an unexpected record'); throw e; }
+  }
   const device = () => !!(KH.flags && KH.flags.DEVICE && KH.mock.device);
   // Design note 39 §7 (step 3): with a token both ways, USDA goes through the person's server, with the key the server would use
   // for them; the server's own limits and outbound checks apply. Only when the server cannot be reached, or answers that it has
@@ -295,7 +299,7 @@
     return viaServer('usda', 'GET', `/api/foods/usda/search?q=${encodeURIComponent(query)}`).then((served) => {
       if (served) return { foods: Array.isArray(served.foods) ? served.foods : [] }; // already in the server's shape
       return deviceUsda({ kind: 'usdaSearch', q: query }).then((data) => ({
-        foods: ((data && data.foods) || []).map((item) => KH.usda.searchItem(item)).filter(Boolean) }));
+        foods: usdaShaped(() => KH.off.py.iter(KH.off.py.get(data, 'foods')).map((item) => KH.usda.searchItem(item))).filter(Boolean) }));
     });
   });
   route('POST', '/api/foods/usda/import', function ({ body }) {
@@ -313,7 +317,7 @@
     _usdaFromRecord(data, fdcId) {
       const b = { fdc_id: fdcId };
       if (!M.isDict(data)) fail(502, 'USDA returned an unexpected record');
-      const r = KH.usda.row(KH.usda.mapRecord(data, b.fdc_id), b.fdc_id);
+      const r = KH.usda.row(usdaShaped(() => KH.usda.mapRecord(data, b.fdc_id)), b.fdc_id);
       let food = this._foods.find((f) => f.source === 'usda' && f.fdc_id === b.fdc_id) || null;
       const values = { name: r.name, brand: r.brand, category: r.category, serving_desc: r.serving_desc, serving_g: r.serving_g,
         nutrients: { ...r.nutrients }, flags: [...r.flags], kidney_notes: r.kidney_notes };

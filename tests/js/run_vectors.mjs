@@ -1262,6 +1262,8 @@ function importVectors() {
   const err = (body) => { try { api.handle('POST', '/api/me/import?dry_run=1', body); return null; } catch (e) { return e.detail; } };
   expect('a number too large for a float', err({ format: 'kidney-health-export', version: 1, log_entries: [{ servings: JSON.parse('1e999') }] }),
     'The file was not imported. The file holds a value that is not a finite number (NaN, Infinity or too large). A real export never does; nothing was imported.');
+  expect('a whole number beyond 2**53', err({ format: 'kidney-health-export', version: 1, profile: { targets: { potassium_mg: 2 ** 60 } } }),
+    'The file was not imported. The file holds a value that is not a finite number (NaN, Infinity or too large). A real export never does; nothing was imported.');
   expect('a very long list is read without overflowing the stack', err({ format: 'kidney-health-export', version: 1, user: new Array(300000).fill(1) }), null);
   let deepList = []; for (let n = 0; n < 40; n++) deepList = [deepList];
   expect('a list nested too deeply', err({ format: 'kidney-health-export', version: 1, user: deepList }), 'The file was not imported. This is not a Kidney Health export: the file is nested too deeply.');

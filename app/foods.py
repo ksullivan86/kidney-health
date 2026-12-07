@@ -777,10 +777,11 @@ def _usda_serving(data: Mapping[str, Any]) -> tuple[float, str]:
         description = clean_label(portion.get("portionDescription"), max_len=80) or ""
         parts: list[str] = []
         try:
-            if amount:
-                parts.append(f"{float(amount):g}")
+            number = _as_float(amount) if amount else math.nan
         except (TypeError, ValueError):
-            pass
+            number = math.nan
+        if math.isfinite(number):  # "inf" or "nan" is no amount
+            parts.append(f"{number:g}")
         if unit and unit.lower() != "undetermined":
             parts.append(unit)
         if modifier and modifier.lower() != unit.lower():
@@ -820,11 +821,19 @@ class UsdaMapped:
     quality: list[str] = field(default_factory=list)
 
 
+def _as_float(value: Any) -> float:
+    """``float(value)``, with a whole number too large for a float read as infinity, as the browser twin reads it."""
+    try:
+        return float(value)
+    except OverflowError:
+        return math.inf if value > 0 else -math.inf
+
+
 def _finite(value: Any) -> float | None:
     if isinstance(value, bool) or value is None:
         return None
     try:
-        number = float(value)
+        number = _as_float(value)
     except (TypeError, ValueError):
         return None
     return number if math.isfinite(number) and number >= 0 else None
@@ -990,13 +999,27 @@ def usda_search_records(query: str, page_size: int, api_key: str, *, guard: str,
     return [item for item in items if isinstance(item, Mapping)] if isinstance(items, list) else []
 
 
+UNEXPECTED_RECORD = "USDA returned an unexpected record"
+# What reading an answer of the wrong shape raises (a number where a list belongs, a list where a number belongs ...).
+WRONG_SHAPE = (AttributeError, TypeError, ValueError, OverflowError)
+
+
+def map_usda_answer(data: Any, fdc_id: int) -> UsdaMapped:
+    """:func:`map_usda_record` of a record as FoodData Central sent it: one of the wrong shape raises :class:`UsdaError`
+    502, as an answer that is not JSON does."""
+    if not isinstance(data, Mapping):
+        raise UsdaError(502, UNEXPECTED_RECORD)
+    try:
+        return map_usda_record(data, fdc_id)
+    except WRONG_SHAPE:
+        raise UsdaError(502, UNEXPECTED_RECORD) from None
+
+
 def usda_record(fdc_id: int, api_key: str, *, guard: str, own_key: bool = False) -> UsdaMapped:
     """FoodData Central's record for ``fdc_id``, mapped as an import maps it. Nothing is saved (the assistant's
     ``check_meal``, ``log_food`` and ``save_recipe``, ``app/mcp``). Raises :class:`UsdaError`."""
     data = _usda_fetch(f"/food/{fdc_id}", {}, api_key, guard=guard, own_key=own_key)
-    if not isinstance(data, Mapping):
-        raise UsdaError(502, "USDA returned an unexpected record")
-    return map_usda_record(data, fdc_id)
+    return map_usda_answer(data, fdc_id)
 
 
 def add_usda_food(conn: sqlite3.Connection, user_id: int, fdc_id: int, mapped: UsdaMapped) -> int:
@@ -1050,13 +1073,13 @@ def usda_find_by_gtin(gtin14: str, api_key: str, *, guard: str, own_key: bool = 
                 continue
             try:
                 fdc_id = int(item.get("fdcId"))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 continue
             if not 0 < fdc_id < 2**63:
                 continue
             record = _usda_fetch(f"/food/{fdc_id}", {}, api_key, guard=guard, own_key=own_key)
             if not isinstance(record, Mapping):
-                raise UsdaError(502, "USDA returned an unexpected record")
+                raise UsdaError(502, UNEXPECTED_RECORD)
             if loose_gtin14(record.get("gtinUpc")) not in (None, gtin14):
                 log.warning("USDA record %s carries another barcode than its search result; ignored", fdc_id)
                 return None
@@ -1136,12 +1159,12 @@ def usda_search(request: Request, user: CurrentUser, q: str = Query("", max_leng
     cred = usda_credential(request, conn, user.id, user.can_use_shared)
     data = _usda_get("/foods/search", {"query": query, "pageSize": USDA_PAGE_SIZE}, cred.api_key,
                      guard=guard_id(cred, user.id), own_key=cred.scope == "own")
-    foods = []
-    for item in (data or {}).get("foods") or []:
-        hit = usda_search_item(item)
-        if hit is not None:
-            foods.append(hit)
-    return {"foods": foods}
+    items = data.get("foods") if isinstance(data, Mapping) else None
+    try:
+        hits = [usda_search_item(item) for item in items or [] if isinstance(item, Mapping)]
+    except WRONG_SHAPE:
+        raise HTTPException(status_code=502, detail=UNEXPECTED_RECORD) from None
+    return {"foods": [hit for hit in hits if hit is not None]}
 
 
 @router.post("/usda/import", response_model=Food)
@@ -1150,9 +1173,10 @@ def usda_import(body: UsdaImport, request: Request, user: CurrentUser, conn: sql
     it to the caller (another person's import of the same food is reused, never exposed)."""
     cred = usda_credential(request, conn, user.id, user.can_use_shared)
     data = _usda_get(f"/food/{body.fdc_id}", {}, cred.api_key, guard=guard_id(cred, user.id), own_key=cred.scope == "own")
-    if not isinstance(data, Mapping):
-        raise HTTPException(status_code=502, detail="USDA returned an unexpected record")
-    mapped = map_usda_record(data, body.fdc_id)
+    try:
+        mapped = map_usda_answer(data, body.fdc_id)
+    except UsdaError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from None
     food_id = add_usda_food(conn, user.id, body.fdc_id, mapped)
     conn.commit()
     return row_to_food(fetch_food(conn, food_id))

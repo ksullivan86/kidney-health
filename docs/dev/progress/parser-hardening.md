@@ -14,8 +14,19 @@ errors, malformed USDA answers, deep JSON). Each fix gets a regression test.
 4. lab_import.js: parseCsv tracks `blank`; matchHeader uses linear nameAndUnit() equal to the old regex (2M random diffs: 0,
    scratchpad/diff_hdr.mjs). Timing: tests/js/parser_speed.test.mjs (+ tests/test_parser_speed.py); old engines time out (>90 s).
 
+2. Huge numbers: models validate_nutrients/targets read OverflowError as inf (as JS); data_import json.loads(parse_int=
+   _bounded_int) refuses |n| > 2**53 as NotFinite (JS twin mock/import.js nonFinite refuses |n| > 2**53 too; vector step
+   "number beyond the database" changed; run_vectors hand check "a whole number beyond 2**53"); off._finite_number,
+   foods._as_float/_finite, mcp/tools, guidance/*, meals, nutrients, rules_kidney, ai/prompts _number (non-finite → None, as JS).
+   Vectors: usda + barcode "numbers_of_400_digits". Import vectors cannot hold Infinity (replay re-stringifies), so no 400-digit cases there.
+5. short() replaces lone surrogates with U+FFFD (JS twin too). Test: test_a_version_with_a_lone_surrogate_is_refused_plainly.
+6. foods.map_usda_answer (WRONG_SHAPE → UsdaError 502 "USDA returned an unexpected record"): usda_import, usda_record,
+   usda_search (non-mapping items skipped, as JS), barcode usda_step (maps before caching; cached bad record ignored).
+   Portion amount inf/nan no longer shown ("inf (30 g)") on both sides. JS mock foods.js answers 502 on PyError.
+   Tests: test_api usda_answers_of_the_wrong_shape / numbers_of_hundreds; test_barcode_api two tests (all failed before).
+
 ## Next
-2, 5, 6, 7, 8; CHANGELOG at the end.
+7, 8; CHANGELOG at the end.
 
 ## Checks
 node tests/js/run_vectors.mjs; node --test tests/js/parser_speed.test.mjs;

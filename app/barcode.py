@@ -330,9 +330,17 @@ def _cached_fdc_id(cached: CacheRow) -> int | None:
     """The FoodData Central id of a cached ``found`` record, or ``None`` when the row is unusable."""
     try:
         fdc_id = int((cached.payload or {}).get("fdc_id") or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return fdc_id if 0 < fdc_id < 2**63 and isinstance((cached.payload or {}).get("record"), dict) else None
+
+
+def _cached_usda(cached: CacheRow, fdc_id: int) -> UsdaMapped | None:
+    """The cached record mapped, or None when it cannot be read (a record cached before such records were refused)."""
+    try:
+        return foods.map_usda_answer((cached.payload or {}).get("record") or {}, fdc_id)
+    except UsdaError:
+        return None
 
 
 def usda_step(conn: sqlite3.Connection, ctx: "Ctx", gtin14: str) -> UsdaOutcome:
@@ -345,9 +353,9 @@ def usda_step(conn: sqlite3.Connection, ctx: "Ctx", gtin14: str) -> UsdaOutcome:
     if cached is not None:
         stale = ctx.refresh and cached.age() >= REFRESH_AFTER
         fdc_id = _cached_fdc_id(cached)
-        if cached.status == "found" and fdc_id and not stale:
-            record = cached.payload.get("record") or {}  # type: ignore[union-attr]
-            return UsdaOutcome("found", fdc_id, foods.map_usda_record(record, fdc_id), cached.fetched_at)
+        mapped = _cached_usda(cached, fdc_id) if cached.status == "found" and fdc_id and not stale else None
+        if mapped is not None:
+            return UsdaOutcome("found", fdc_id, mapped, cached.fetched_at)
         if cached.status == "not_found" and cached.age() < timedelta(hours=ctx.negative_ttl_hours) and not stale:
             return UsdaOutcome("not_found", fetched_at=cached.fetched_at)
     try:
@@ -369,9 +377,14 @@ def usda_step(conn: sqlite3.Connection, ctx: "Ctx", gtin14: str) -> UsdaOutcome:
         fetched_at = cache_put(conn, gtin14, "usda", "not_found", None)
         return UsdaOutcome("not_found", fetched_at=fetched_at)
     fdc_id, record = hit
-    trimmed = _trim_usda_record(record)
+    try:
+        trimmed = _trim_usda_record(record)
+        mapped = foods.map_usda_answer(trimmed, fdc_id)
+    except (UsdaError, *foods.WRONG_SHAPE):  # an answer of the wrong shape is a failed lookup, and is not kept
+        log.warning("USDA branded record %d could not be read", fdc_id)
+        return UsdaOutcome("error", reason="error")
     fetched_at = cache_put(conn, gtin14, "usda", "found", {"fdc_id": fdc_id, "record": trimmed})
-    return UsdaOutcome("found", fdc_id, foods.map_usda_record(trimmed, fdc_id), fetched_at)
+    return UsdaOutcome("found", fdc_id, mapped, fetched_at)
 
 
 # --------------------------------------------------------------------------- #
@@ -660,9 +673,9 @@ def remap_cached(conn: sqlite3.Connection) -> dict[str, int]:
             off_outcome = OffOutcome(_off_status_of(mapped), mapped, off_row.fetched_at)
         usda_outcome = UsdaOutcome("not_found")
         fdc_id = _cached_fdc_id(usda_row) if usda_row is not None and usda_row.status == "found" else None
-        if fdc_id:
-            usda_outcome = UsdaOutcome("found", fdc_id, foods.map_usda_record(usda_row.payload["record"], fdc_id),  # type: ignore[index]
-                                       usda_row.fetched_at)  # type: ignore[union-attr]
+        usda_mapped = _cached_usda(usda_row, fdc_id) if usda_row is not None and fdc_id else None
+        if fdc_id and usda_mapped is not None:
+            usda_outcome = UsdaOutcome("found", fdc_id, usda_mapped, usda_row.fetched_at)  # type: ignore[union-attr]
         assembled = assemble(gtin14, off_outcome, usda_outcome)
         if assembled is None:
             continue

@@ -406,14 +406,14 @@ def usda_results(call: Call, query: str, room: int, seen: set[int]) -> tuple[lis
     for record in records:
         try:
             fdc_id = int(record.get("fdcId"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             continue
         if not 0 < fdc_id <= MAX_ROW_ID or fdc_id in seen:
             continue
         seen.add(fdc_id)
         try:
             out.append(usda_food(record, fdc_id))
-        except (TypeError, ValueError, KeyError, AttributeError):  # one odd record never costs the other results
+        except (TypeError, ValueError, OverflowError, KeyError, AttributeError):  # one odd record never costs the other results
             logger.warning("assistant search: USDA record %d could not be mapped; skipped", fdc_id)
             continue
         if len(out) >= room:

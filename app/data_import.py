@@ -12,7 +12,7 @@ The file is untrusted input (it may have been edited, or made up to look like an
 
 * **Strict shape.** Every record kind has a pydantic model with ``extra="forbid"``, strict types, bounded lists
   and strings, and the API's own limits and validators (:mod:`app.models`), so an imported record is never one the
-  normal API would refuse. NaN, Infinity and numbers too large for a float are refused while the JSON is read. The
+  normal API would refuse. NaN, Infinity, numbers too large for a float and whole numbers beyond 2**53 are refused while the JSON is read. The
   first problem refuses the whole file with a message that names the record kind and its position (``log_entries[17]
   .date: ...``) and never repeats a value back. Only ``format`` ``kidney-health-export`` version 1 is read.
 * **Never imported, even when present:** the ``user`` section, passwords and sessions, assistant tokens, AI keys,
@@ -170,6 +170,7 @@ _TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$")
 _OFF_PAGE_RE = re.compile(r"^https://world\.openfoodfacts\.org/product/\d{8,14}$")
 _LICENSES = frozenset({"ODbL-1.0", "CC0-1.0", "CC0-1.0 AND ODbL-1.0"})
 _CTRL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+")
+_SURROGATE_RE = re.compile("[\ud800-\udfff]")
 
 
 # --------------------------------------------------------------------------- #
@@ -188,7 +189,7 @@ class ImportRefused(Exception):
 
 
 class NotFinite(ValueError):
-    """The JSON holds NaN, Infinity or a number beyond what a float can hold."""
+    """The JSON holds NaN, Infinity, a number beyond what a float can hold or a whole number beyond 2**53."""
 
 
 def _refuse_constant(name: str) -> Any:
@@ -202,9 +203,24 @@ def _finite_float(text: str) -> float:
     return value
 
 
+MAX_WHOLE = 2**53  # the largest whole number every reader of the file (a browser too) holds exactly
+
+
+def _bounded_int(text: str) -> int:
+    """A whole number of at most :data:`MAX_WHOLE` either way: a longer one is refused before it is converted, so a
+    number of hundreds of digits never reaches a check that would turn it into a float."""
+    if len(text.lstrip("-")) > len(str(MAX_WHOLE)):
+        raise NotFinite(text[:20])
+    value = int(text)
+    if abs(value) > MAX_WHOLE:
+        raise NotFinite(text)
+    return value
+
+
 def short(text: Any, limit: int = 60) -> str:
-    """A value from the file made safe to show: control characters out, cut at ``limit``."""
-    clean = _CTRL_RE.sub(" ", str(text)).strip()
+    """A value from the file made safe to show: control characters and lone surrogates (which no answer can encode) out,
+    cut at ``limit``."""
+    clean = _CTRL_RE.sub(" ", _SURROGATE_RE.sub("\ufffd", str(text))).strip()
     return clean if len(clean) <= limit else clean[: limit - 1] + "…"
 
 
@@ -759,7 +775,7 @@ def nested_deeper_than(value: Any, limit: int) -> bool:
 def parse_export(raw: bytes) -> ExportFile:
     """The validated file, or :class:`ImportRefused` (nothing has touched the database yet)."""
     try:
-        data = json.loads(raw, parse_constant=_refuse_constant, parse_float=_finite_float)
+        data = json.loads(raw, parse_constant=_refuse_constant, parse_float=_finite_float, parse_int=_bounded_int)
     except NotFinite:
         raise ImportRefused("The file holds a value that is not a finite number (NaN, Infinity or too large). "
                             "A real export never does; nothing was imported.") from None

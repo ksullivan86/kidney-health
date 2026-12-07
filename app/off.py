@@ -378,7 +378,10 @@ def _finite_number(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        number = float(value)
+        try:
+            number = float(value)
+        except OverflowError:  # a whole number of hundreds of digits (the browser twin reads it as Infinity)
+            return None
     elif isinstance(value, str):
         try:
             number = float(value.strip().replace(",", "."))

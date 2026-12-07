@@ -59,7 +59,7 @@ def parse_items(items_json: str | None) -> list[dict[str, Any]]:
         try:
             food_id = int(raw["food_id"])
             servings = float(raw.get("servings", 1))
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             continue
         if servings > 0:
             items.append({"food_id": food_id, "servings": servings})

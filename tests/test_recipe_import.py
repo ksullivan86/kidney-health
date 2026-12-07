@@ -95,7 +95,8 @@ def test_name_yield_steps_and_lines() -> None:
 
 @pytest.mark.parametrize("value, want", [
     (4, 4), ("6 servings", 6), (["2", "2 bowls"], 2), ("Makes 8", 8), ("4-6", 4), ("1.5", 1.5), ("0", None), (500, None),
-    ("a big pot", None), (None, None), (True, None), ({"value": 4}, None), (10 ** 400, None), ("1" + "0" * 400, None),
+    ("a big pot", None), (None, None), (True, None), ({"value": 4}, None), pytest.param(10 ** 400, None, id="400 digits"),
+    pytest.param("1" + "0" * 400, None, id="400 digits as text"),
 ])
 def test_yield(value: Any, want: Any) -> None:
     assert P.yield_of(value) == want

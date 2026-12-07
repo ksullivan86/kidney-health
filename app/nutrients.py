@@ -150,7 +150,7 @@ def about_tolerance(pct: Any) -> float:
     """The tolerance in percent, clamped to 0..``ABOUT_TOLERANCE_MAX_PCT``; anything unusable is 0."""
     try:
         value = float(pct or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 0.0
     if not math.isfinite(value):
         return 0.0
@@ -183,7 +183,7 @@ def _finite_fraction(item: Mapping[str, Any]) -> float | None:
         return None
     try:
         value = float(fraction)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return value if math.isfinite(value) else None
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import sqlite3
 import zipfile
 from typing import Any, Iterator
 
@@ -762,3 +763,21 @@ def test_assemble_merge_rules() -> None:
     merged = assemble("00021000658831", OffOutcome("found", kraft, None), UsdaOutcome("found", 1458203, um, None))
     assert not [q for q in merged.provenance.quality if q.startswith("filled_from")]
     assert assemble(gtin, OffOutcome("not_found"), UsdaOutcome("not_found")) is None
+
+
+def test_numbers_of_hundreds_of_digits_from_open_food_facts_are_no_value(world: World) -> None:
+    code = _synthetic_off(world, "01234567891", {
+        "product_name": "Huge numbers", "serving_quantity": 10**400, "serving_quantity_unit": "g", "nova_group": 10**400,
+        "nutriments": {"energy-kcal_100g": 10**400, "proteins_100g": 2}})
+    r = world.scan(code)
+    assert r.status_code == 200, r.text
+    food = r.json()["food"]
+    assert food["nutrients"]["calories_kcal"] is None and food["nutrients"]["protein_g"] == 2 and food["serving_g"] == 100
+
+
+def test_a_usda_record_of_the_wrong_shape_is_a_failed_lookup(world_only_usda: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(foods_module, "usda_find_by_gtin", lambda gtin14, *a, **k: (4242, {"description": "x", "foodPortions": 5}))
+    r = world_only_usda.scan("028400421584", "upc_a")
+    assert r.status_code == 502, r.text
+    with sqlite3.connect(world_only_usda.client.app.state.settings.db_path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM barcode_cache").fetchone()[0] == 0  # not kept

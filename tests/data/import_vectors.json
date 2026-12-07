@@ -8114,9 +8114,9 @@
    "answer": {
     "status": 400,
     "body": {
-     "detail": "The file was not imported. builtin_foods[1].fdc_id: Input should be greater than or equal to -9223372036854775807",
-     "kind": "builtin_foods",
-     "index": 1
+     "detail": "The file was not imported. The file holds a value that is not a finite number (NaN, Infinity or too large). A real export never does; nothing was imported.",
+     "kind": null,
+     "index": null
     }
    }
   },

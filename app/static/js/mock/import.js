@@ -12,8 +12,9 @@
 
    Parity: tests/data/import_vectors.json (tests/data/gen_import_vectors.py runs a request script against the real server) is
    replayed against this file by `node tests/js/run_vectors.mjs` ("import" section). Known differences, because the browser has
-   already parsed the file with JSON.parse: a float written 2.0 is the integer 2 here (strict integer fields accept it), an integer
-   beyond 2**53 is rounded, and case folding uses toLowerCase (the server's casefold also maps the German sharp s). */
+   already parsed the file with JSON.parse: a float written 2.0 is the integer 2 here (strict integer fields accept it), a whole
+   number beyond 2**53 is refused as too large even when the file wrote it as a float (1e20; the server refuses only one written
+   as a whole number), and case folding uses toLowerCase (the server's casefold also maps the German sharp s). */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -67,8 +68,10 @@
   const CTRL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g;
   const chars = (s) => Array.from(s);
   const clip = (s, n) => { const c = chars(s); return c.length <= n ? s : `${c.slice(0, n - 1).join('')}…`; };
-  // importer.short: a value from the file made safe to show: control characters out, cut at `limit`.
-  function short(text, limit = 60) { return clip(String(text).replace(CTRL, ' ').trim(), limit); }
+  // A surrogate without its other half: the server's JSON reader keeps one, and no answer can encode it.
+  const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+  // importer.short: a value from the file made safe to show: control characters and lone surrogates out, cut at `limit`.
+  function short(text, limit = 60) { return clip(String(text).replace(LONE_SURROGATE, '\uFFFD').replace(CTRL, ' ').trim(), limit); }
   // Python str.strip(): the characters str.isspace() accepts (js/mock/symptoms.js has the same).
   const PY_SPACE = '\\t\\n\\u000b\\u000c\\r\\u001c-\\u001f \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
   const PY_STRIP = new RegExp(`^[${PY_SPACE}]+|[${PY_SPACE}]+$`, 'g');
@@ -402,12 +405,14 @@
     return new Refused(text ? `${text}: ${message}` : message, knd, index);
   }
 
-  // json.loads(parse_constant=…, parse_float=…) refuses what JSON.parse turned into Infinity; nested_deeper_than has no recursion.
+  // json.loads(parse_constant=…, parse_float=…, parse_int=…) refuses what JSON.parse turned into Infinity and whole numbers beyond
+  // 2**53; nested_deeper_than has no recursion.
+  const MAX_WHOLE = 2 ** 53;
   function nonFinite(value) {
     const stack = [value];
     while (stack.length) {
       const item = stack.pop();
-      if (typeof item === 'number') { if (!Number.isFinite(item)) return true; } else if (Array.isArray(item)) { for (const v of item) stack.push(v); } // no spread: a long list must not overflow the call
+      if (typeof item === 'number') { if (!Number.isFinite(item) || Math.abs(item) > MAX_WHOLE) return true; } else if (Array.isArray(item)) { for (const v of item) stack.push(v); } // no spread: a long list must not overflow the call
       else if (isDict(item)) { for (const v of Object.values(item)) stack.push(v); }
     }
     return false;
