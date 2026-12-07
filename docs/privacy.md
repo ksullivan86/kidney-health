@@ -114,7 +114,8 @@ For each account, on the server's disk in one SQLite database (`kidney.db`):
 device): the app's offline copy, the days, foods and settings it last showed (13 days back to 7 ahead)
 so it can open without a connection, and entries logged, edited or deleted while offline until the server has them
 ([Offline](install-on-your-phone.md#offline)). Signing out, **Clear offline data on this device** and
-the server's sign-out answer (`Clear-Site-Data`) remove all of it. Photos of barcodes and labels are
+the server's sign-out answer (`Clear-Site-Data`) remove all of it. On a shared browser, a page opened for one person
+never shows or sends anything under another person's sign-in: the server refuses its requests and the page starts again. Photos of barcodes and labels are
 read on the device; a barcode photo is never uploaded, and a label photo only when the person asks AI
 to read it (resized, without location data).
 

@@ -1068,10 +1068,13 @@ The demo's state is in memory unless the person turns on **Keep my data in this 
 * **API hooks** (`js/core.js`, one error path for the server and the demo API): `401` → sign-in
   screen, then back to the same view (a different person → a fresh page); `403 reauth_required` →
   the "Enter your password again" sheet, `POST /api/auth/reauth`, and the request is sent again
-  once; `403 password_change_required` → new-password screen; `503 setup_required` → setup screen.
+  once; `403 password_change_required` → new-password screen; `503 setup_required` → setup screen;
+  `409 user_changed` → the page reloads as the person now signed in ("One person per page" below).
   `KH.download()` saves the export zip through the same path.
-* **Sign-out** warns about unsynced offline entries when `KH.offline` exists (M2), calls
-  `POST /api/auth/logout`, follows `redirect` (proxy `PROXY_LOGOUT_URL`), else reloads the page.
+* **Sign-out** warns about unsynced offline entries when `KH.offline` exists (M2), also another person's (counted, never
+  shown), calls `POST /api/auth/logout`, follows `redirect` (proxy `PROXY_LOGOUT_URL`), else reloads the page, and tells the
+  browser's other tabs (they reload). Without a connection it says "Signing out needs a connection to your server." and
+  changes nothing.
 * **Settings view** (`#settings`, no tab; header gear and Profile → Open Settings;
   `js/views/settings.js`): Account (name, password, two-step sign-in from `js/views/two_step.js` (note 17), passkeys from `js/views/passkeys.js` (note 18), signed-in devices, export zip, delete account,
   recent activity, sign out), Care team (its own section after Account, from `js/views/sharing.js`, notes 19 and 25), Preferences (theme saved as `ui.theme`, week start saved with the
@@ -1230,6 +1233,11 @@ identity items of note 01 §10. Code: `app/auth/` (`deps`, `routes`, `me`, `admi
   `503 {"detail": "Setup required", "setup_required": true}`.
 * **`must_change_password`**: every route except `POST /api/me/password` and `POST /api/auth/logout`
   answers `403 {"detail": "Choose a new password first", "password_change_required": true}`.
+* **One person per page** (`current_user`, `app/auth/deps.py`): the web app sends `X-Expected-User: <id>` (the person its page
+  was opened for) on every `/api` request but `/api/auth/*`. When the session is now someone else's (another tab of the same
+  browser signed out and in as another person) the answer is `409 {"detail": "Someone else is signed in on this browser now.
+  …", "user_changed": true}` and nothing is read or changed; `js/core.js` then starts the page again (`KH.auth.onUserChanged`).
+  Without the header nothing changes (the iPhone app, scripts, the assistant). Signed out stays a 401.
 * **Re-authentication**: sensitive routes need the password entered on this session within
   `REAUTH_MINUTES` (10), else `403 {"detail": "Please enter your password again", "reauth_required":
   true}`; the client calls `POST /api/auth/reauth` and retries once. Signing in counts as entering
@@ -2511,17 +2519,29 @@ int in the browser.
   `foods` (key `[user_id, id]`) and `outbox` (key `client_id`, index `created_at`), no library; in the demo,
   the preview or a browser without IndexedDB the same stores live in memory. Health data never goes to
   `localStorage`. Everything is per person (`user_id`); another person's items are never sent. Sign-out and
-  *Clear offline data on this device* delete the database (the server's logout also sends `Clear-Site-Data`).
+  *Clear offline data on this device* delete the database (the server's logout also sends `Clear-Site-Data`), so both
+  count what waits first: this person's items (conflicts included) and, without showing them, other people's. A
+  connection the browser closes (`Clear-Site-Data` from another tab) is opened again, so what is queued next is still stored.
+* **One person per page.** The outbox sends only `state.me`'s items, and only while the session is still theirs: each run
+  asks `GET /api/auth/status` first (inside the Web Lock) and stops when someone else is signed in (the page reloads as
+  them) or nobody is (the sign-in screen, so a session that ended with entries waiting is not a silent "1 to sync"); a 401
+  during the run does the same. The page shown again checks the same way. Every request carries `X-Expected-User` (409
+  `user_changed` otherwise, "One person per page" in the auth section). Tabs talk on the BroadcastChannel `kdl-session`:
+  `signed-in` (a page started or a person signed in: another person's tabs reload, this person's sync), `signed-out`
+  (every tab reloads) and `outbox` (the other tabs draw their badge again).
 * **Hooks in `KH.request`** (`KH.net`): `prepare` gives every `POST /api/log` and `/quick` a fresh
-  `client_id` (UUID v4) from its first try; `timeoutFor` aborts a log write or a snapshot read after 6 s;
+  `client_id` (UUID v4) from its first try; `timeoutFor` aborts a log write or a snapshot read after 6 s and the
+  sync's `POST /api/log/batch` after 20 s (a lost answer is safe: the resend answers `existing`; the Web Lock is let go);
   on a network failure (or a 502/503/504 that is not the app's JSON) a log write is **queued** and answered
   with a pending entry (`id: "pending:<client_id>"`, warnings from the rules twin), a `GET` of a saved path
   is answered from this device's copy (`/api/auth/status`, `/api/profile`, `/api/me`, `/api/handbook`,
   `/api/foods/categories`, `/api/meals`, `/api/log?date=` for 13 days back to 7 ahead, `/api/log/range`,
   `/api/log/summary`), and food search from the foods this device has seen (refreshed daily: the builtin list
   from `GET /api/foods/builtin` with the last ETag, 304 while unchanged, builtin foods no longer listed dropped;
-  the person's own and scanned foods ≤ 200 per source); `afterResponse` saves copies and merges waiting entries into the day (totals recomputed with the
-  mock's day maths).
+  the person's own and scanned foods ≤ 200 per source); `afterResponse` saves copies and merges waiting entries into the day (totals
+  and alerts recomputed with the mock's day maths, as `log.day_figures` does: each entry's `purpose`, so a low treatment's
+  carbohydrate is never warned about; the whole profile, so a kidney-only profile has no meal carbohydrate alert; and the
+  person's `carb_tolerance_g` from the day's answer, else the newest saved day, else the setting's default).
 * **Sync:** on `online`, page show, visibility, every 30 s while something waits, and on start; one at a time
   (Web Locks `kdl-sync` across tabs). FIFO: consecutive entries go through `POST /api/log/batch` (≤ 40), a
   quick add or mark-eaten alone; a batch the server refuses is retried without the item its message names
@@ -2540,7 +2560,13 @@ int in the browser.
 * **Checks:** `tests/test_device_ui.py` (static), `tools/e2e/device.py` (Chromium with
   `context.set_offline`: log offline, reload offline from the service worker, reconnect synced once, a lost
   batch answer resent without a second row, an edit and a delete made while the batch answer is on its way, Retry/Discard,
-  the sign-out sheet; the demo's outbox).
+  the sign-out sheet; the demo's outbox; section `people`: a stale tab of another person sends nothing and reloads, a stale
+  read answers 409, tabs that reload on sign-out and redraw their badge, the sign-out sheet and Clear offline data counting
+  another person's change, offline Today's alerts with a low treatment equal to the server's, an edit and a delete whose
+  answer was lost, signing out offline, the batch timeout). `tests/js/offline_fixes.test.mjs` (run by
+  `tests/test_offline_fixes.py`, which also checks the server's 409) pins the session check, offline Today against the demo
+  server's Today (a low treatment, the 10 g tolerance, a day with no saved copy, a kidney-only profile), lost answers, the
+  batch timeout and what Clear offline data counts.
 
 ## M2 API: AI and photos
 
@@ -5631,8 +5657,11 @@ No schema step: nothing is stored for any of this.
   like every other item. Each change is sent with its stored `version` as `If-Match`:
   * **2xx**: done and removed (the day is read again).
   * **404**: the entry is gone (or never was the person's; the server does not say which, nor does the app): "This entry no
-    longer exists (<name>), so your change was dropped", the item is removed.
-  * **412**: the entry changed on the server. If the server's `current` still equals the entry the change was made on (the
+    longer exists (<name>), so your change was dropped", the item is removed. A **delete** that meets 404 is removed
+    quietly: the entry is gone, as asked (typically its first answer was lost after the server deleted it).
+  * **412**: the entry changed on the server. If `current` is the entry the change was made on **with the change applied**
+    (the person's own edit reached the server and its answer was lost), the item is done, quietly: no card, no message. If the
+    server's `current` still equals the entry the change was made on (the
     eight fields above; this is the person's own queued "mark eaten" having been sent first, and queueing a mark updates the
     expected entries of the changes already waiting), the change is sent again **once** with `current.version`. Otherwise the
     item becomes a **conflict** (`state: 'conflict'`, `server: current`): nothing is sent, nothing is retried, the badge says

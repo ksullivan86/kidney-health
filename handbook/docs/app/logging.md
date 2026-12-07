@@ -160,8 +160,14 @@ Your phone also keeps a copy of the last two weeks and the coming week, so **Tod
 offline when the app was installed from an `https://` address (it says it is showing the copy saved on
 this device), and search finds the foods this phone has
 seen. If your server has a problem loading a day, **Today** says the day could not be loaded and
-offers **Retry**. It never shows another day's food under that date. Signing out deletes everything the app kept on the phone, so it asks first when entries are still
-waiting to sync.
+offers **Retry**. It never shows another day's food under that date. Offline, **Today** warns the same way your
+server does: carbohydrate you took to treat a low is never warned about. Signing out deletes everything the app kept on
+the phone, so it asks first when entries are still waiting to sync, yours or another person's. Signing out needs a
+connection to your server.
+
+On a shared browser, entries you log wait for you alone. If someone else signs in on that browser, your open tabs start
+again for them and your waiting entries are not sent until you sign in again. If your sign-in ends while entries wait,
+the app asks you to sign in.
 
 If the server refuses a waiting entry when it arrives (for example, the food was deleted in the
 meantime), the entry is kept as **not saved** with the reason under **Settings → This device**. Tap

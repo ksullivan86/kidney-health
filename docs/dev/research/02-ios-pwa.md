@@ -566,11 +566,22 @@ self.addEventListener('fetch', (e) => {
   * On a 4xx, mark the item `failed` and **show it** with Retry and Discard. Never drop health
     data silently.
 * **Timeouts:** every API fetch uses an `AbortController` with a 6 s timeout. Away from home, a
-  private IP can hang for more than a minute.
+  private IP can hang for more than a minute. **Update (offline audit):** other reads and the sync's
+  `POST /api/log/batch` give up after 20 s; the `client_id` makes a lost batch answer safe.
+* **One person per page (offline audit):** a tab whose browser session changed person must never send
+  its queue or show the new person's data. Before each replay the outbox asks `GET /api/auth/status`
+  and stops (and reloads) when the session is someone else's; every request carries
+  `X-Expected-User`, which the server answers with 409 `user_changed` when it differs; tabs tell each
+  other about sign-in, sign-out and outbox changes over `BroadcastChannel('kdl-session')`.
+* **Offline Today (offline audit):** the day's figures are worked out like `log.day_figures`, with each
+  entry's `purpose`, the whole profile and the person's carb tolerance, so a low treatment's
+  carbohydrate is never warned about offline either.
 * **Resume:** on becoming visible, if the local date changed and the user was on "today", move to
   the new today and refetch.
 * **Logout / user switch:**
   1. If the outbox has entries for this user, warn: "3 entries have not synced and will be lost".
+     **Update (offline audit):** `Clear-Site-Data` removes every person's rows, so the sheet also
+     counts other people's waiting changes, without showing them. Signing out needs the server.
   2. Then `indexedDB.deleteDatabase('kdl')`.
   3. The logout response sends `Clear-Site-Data: "cache", "storage"` (iOS 17+). This also removes
      the service worker; it re-registers on the next load.

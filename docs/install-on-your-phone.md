@@ -119,11 +119,16 @@ working with what this device saved:
   in**, or **Sign out and lose them**. Signing out removes everything this device saved. An entry
   that may have reached your server already is deleted there first. If that cannot be done, the app
   names the entry and asks again: stay signed in and try later, or **Sign out anyway** and delete it
-  on Today when you sign in again.
+  on Today when you sign in again. Signing out needs a connection to your server; without one the app
+  says so and you stay signed in.
 
 Waiting entries are kept in the browser's storage for this app and address, for the person signed
-in; another person signing in on the same phone does not see or send them. Clearing the browser's
-site data, or **Clear offline data on this device**, removes them before they are sent.
+in; another person signing in on the same phone does not see or send them. If someone else signs in
+on the same browser, every other tab of the app starts again for them, and a tab that was still open for
+you never sends your waiting entries into their log. Your entries wait until you sign in again. Signing
+out, or **Clear offline data on this device**, removes everything on this device, also another person's
+waiting entries, so the app first says how many there are (without showing them). Clearing the
+browser's site data removes them too.
 
 ## Keeping the app up to date
 
