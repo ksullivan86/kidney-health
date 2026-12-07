@@ -7,31 +7,37 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
-### Security
-
-* A password reset also removes sign-in links to an identity provider, as it already removed passkeys.
-* An admin can no longer remove their own last way to sign in.
-
-### Accessibility
-
-* The tab bar fits at 200 % zoom and with large text. Field errors are read out with their field, and there are fewer
-  repeated announcements.
-
 ## 0.26.2 — 2026-12-07
 
-Food search shows the food itself first.
+Food search shows the food itself first, two sign-in fixes, and accessibility fixes from a screen-reader and zoom check.
 
 ### Upgrading from 0.26.1
 
 * No schema step and no new settings. Pull `:0.26` again, or change a pinned tag to `0.26.2`, and restart. A host that
   tracks `:0.26` with auto-update gets this release on its next pull.
-* The iPhone app gets the search change from TestFlight, build 13 or later.
+* The iPhone app gets these changes from TestFlight, build 13 or later.
 
 ### Changed
 
 * Food search shows the food itself first: "egg" lists eggs before egg noodles, egg roll and egg substitute, and "rice"
   lists rice before rice cakes. A plural finds the singular too, so "eggs" or "tomatoes" now find something. This is the
   same on a server, in the demo and in the iPhone app.
+
+### Security
+
+* A password reset also removes sign-in links to an identity provider, as it already removed passkeys. Someone who got into
+  an account and linked their own provider identity can no longer keep signing in after the owner resets the password. On a
+  server with provider-only sign-in the links stay, since a password cannot sign in there.
+* An admin can no longer remove their own last way to sign in from the admin screens.
+
+### Accessibility
+
+* The tab bar fits at 200 % zoom and with large text. Where the words do not fit it shows the icons, and a screen reader still
+  reads each tab's name.
+* Field errors for weight, blood pressure, servings and grams are read out with their field, and show under it.
+* Fewer repeated announcements: Sync now says one short line, a new Ask answer is read once, and the date is not read again
+  after each save.
+* Every screen has a main heading, the Labs filter fits at 200 % zoom, and **Run the setup again** has a Close button.
 
 ## 0.26.1 — 2026-12-03
 
