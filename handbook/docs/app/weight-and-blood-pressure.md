@@ -338,6 +338,9 @@ above hold here too: nothing is added twice, a reading you deleted does not come
 If Apple Health already has the same reading at the same minute, it is not added again. Whoop days go to Trends
 ([design note 27][NOTE27]; [design note 28][NOTE28]).
 
+A reply still on its way cannot add data after you disconnect, including after **Also delete**. If you connect again,
+the old fetch cannot add its readings or change the new connection.
+
 - If your server has the company connected, the iPhone's own connection waits. Your server's readings reach the iPhone by sync.
 - Nothing about you is sent to the company. The app only signs in and reads.
 - Whoop asks developers to keep the secret on a server ([WHOOP developer documentation][WHOOP-API], OAuth). Here it is your
