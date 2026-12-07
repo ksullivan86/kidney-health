@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-03
+last_checked: 2026-12-07
 fact_checked: 2026-10-22
 sources: [NOTE10, NOTE12, NOTE27, NOTE28, NOTE39, WHOOP-API, APPLE-SHORTCUTS, ARCH, NOTE05, MEDLINE-BPM, NHLBI-BPS, K21BP, AHA25BP, AHA-CUFFLESS, DG28a, NKF-HDaccess]
 ---
@@ -41,8 +41,7 @@ pressure**. Nothing is saved until you press **Save**. Each entry has **Edit** a
   nothing ([architecture contract][ARCH]).
 - If the server cannot save it, the sheet stays open with what you typed and the message shows on top of
   it. Press **Save** again to try once more.
-- While saving, the fields stay fixed. **Close** or **Cancel** still closes the sheet; a save you already submitted may finish
-  afterward. A late reply cannot close your next draft. You can type that draft while its **Save** waits for the earlier save.
+- Closing a sheet does not undo a save you already sent.
 - A weight draft uses the unit printed beside its box, even if settings refresh while it is open.
 
 ## How to measure blood pressure at home {#how-to-measure}
@@ -142,7 +141,7 @@ it on. If **Settings → Account → Your data → Phone shortcuts** says "Your 
 ([Configuration](../self-hosting/configuration.md); [design note 12][NOTE12]).
 
 **What the token can do.** You make a **token** in **Settings → Account → Your data → Phone shortcuts**: a name, such as "Morning
-weight", and when it ends (30 days, 90 days or 1 year). It is shown **once**, with **Copy token** and the address to
+weight", and when it ends (30 days, 90 days, 1 year, or **Never (until you remove it)** unless your admin turned that off). It is shown **once**, with **Copy token** and the address to
 send to (this server's address followed by `/push/v1/body`). The token can only **add** weights and blood pressure
 readings to your own log. It cannot read your log, change or delete anything, or open any other part of the app.
 Treat it like a password: never post it or send it by email.
@@ -254,10 +253,6 @@ When the server has an `https://` address, the page also shows a **QR code** wit
 iPhone app, which sends new weights and readings from Health by itself. The app is not in the App Store yet, and a Shortcut
 does not need the code. Point the iPhone Camera at it and tap the link: the app asks "Pair with" and your server's name
 before it saves anything. Keep the code private, like the token, and do not photograph it.
-
-In the iPhone app, changing the server or token starts a fresh sync position; saving the same settings keeps
-it. Removing or replacing them stops further requests with the old settings. A request already sent may
-finish, but its reply cannot bring back the old status or position.
 
 If your server stops accepting the app's token, for example after you change your password, the app stops sending. Open it
 and tap **Test connection** or **Save** when the token works again, and it carries on from where it stopped.

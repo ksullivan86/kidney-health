@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-03
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [NOTE04, NOTE31, NOTE32, NOTE03, NOTE06, OPENAI-DATA, OPENROUTER-ROUTING, OLLAMA-OAI, HERMES-API, FRIDOLFSSON25, A26-6, ASSISTANT-DOC]
 ---
@@ -59,7 +59,7 @@ this middle way. The line then reads "Runs on your local AI (host); if its answe
 the app's checks (it was not usable, or the app's rules threw all of it out) **and** you agreed to send that kind of data
 to that company. It is not asked when the AI at home is switched off, slow, over its limit or declines the question. The
 consent sheet names both and has its own tick box for the company, so you can leave it off (you can agree later in Settings → AI
-ideas). When the company's AI answered,
+features). When the company's AI answered,
 the answer says so: "The local AI's answer did not pass the app's checks, so the cloud AI (host) answered." Both calls show
 in your AI activity and count in your daily limit. Ask and lab report photos never work this way.
 
@@ -175,9 +175,7 @@ have your own OpenAI, OpenRouter or Nous Portal key, you may be able to add it i
 My own AI provider** (and, if your admin allows it, the address of another AI server that uses HTTPS).
 Your key is encrypted on the server and never shown again; changing it asks for your password. If your
 own provider fails, the app never sends your data to the shared one instead
-([Settings and keys](settings-and-keys.md)).
-If you change your AI settings while **Test connection** is waiting, test the new settings again. The old reply cannot mark
-the new settings as tested.
+([Settings and keys](settings-and-keys.md)). If you change your AI settings, test them again.
 
 ## Where to find it
 
@@ -195,7 +193,7 @@ The request you already sent may still count as an AI call.
 
 On the **Lab results** screen, below "Import from a spreadsheet", **Read a lab report photo or PDF** copies the printed results
 from a photo or a screenshot of your report, or from the PDF your lab's website gives you. It appears only when your admin has an AI at
-home and you have turned on AI ideas; otherwise the card says why, for example "Needs a local AI on
+home and you have turned on **Use AI features**; otherwise the card says why, for example "Needs a local AI on
 your own network, which is not set up on this server, so it is off."
 
 1. Take a photo, or choose a screenshot, and crop it to the results table if you can. A report can show your name, your
@@ -248,7 +246,7 @@ is faster and copies the exact numbers.
 ## Turn it on
 
 1. Check that your admin has switched AI on (**Settings → AI features** says whether it is on).
-2. Tick **Use AI ideas**.
+2. Tick **Use AI features**.
 3. Choose the provider your admin offers, or your own key if allowed.
 4. Decide whether to share age band and sex. It is off by default.
 5. Optional: write food preferences such as "vegetarian, no fish" in **Settings → Meal guidance → Your food preferences** (the field is there when your server offers AI).
@@ -257,12 +255,13 @@ is faster and copies the exact numbers.
 
 ## Take it back
 
-- Untick **Use AI ideas** to stop all AI calls for your account.
+- Untick **Use AI features** to stop all AI calls for your account.
 - **Settings → AI features → AI activity** lists what was sent and what came back. What came back is the AI
   server's own answer, before the app checked it: the app used only the parts that passed, so words it never
   shows you, such as anything about insulin, doses or medicines, read [hidden] there. It is not advice. Your
   data export keeps the full text. **Delete my AI history** removes it. **What you agreed to send** has **Withdraw** for each server.
-  Stored requests are kept for 30 days by default; admins see only counts, not contents.
+  By default the app keeps no text, only the time, feature, AI and outcome. Your admin can choose to keep the text for some
+  days. Admins see only counts, not contents.
 - If your admin changes a provider's address, everyone is asked for consent again.
 
 ## Limits to keep in mind
@@ -279,7 +278,8 @@ is faster and copies the exact numbers.
 
 ## Ask: a chat inside the app (optional)
 
-If your admin switches on **Ask**, a tab called **Ask** appears for people who use AI ideas. You type a question,
+If your admin switches on **Ask**, a tab called **Ask AI** appears for people who use AI features. Its screen is headed
+**AI assistant**. You type a question,
 for example "How much potassium do I have left today?" or "Can I have a banana as a snack?", and press Enter.
 
 - The assistant **looks up your own numbers in the app** (your targets, your day, a food) and answers in a few

@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-03
+last_checked: 2026-12-07
 fact_checked: 2026-10-05
 sources: [NOTE02, NOTE38, NOTE39, WEBKIT-26, CHROME-PWA, MDN-SECURE]
 ---
@@ -78,8 +78,8 @@ allows it.
 
 ## Computer
 
-- **Chrome or Edge:** click the install icon at the right end of the address bar, or open the menu and
-  choose **Cast, save, and share → Install page as app** ([Chrome Help][CHROME-PWA]).
+- **Chrome or Edge:** click the install icon at the right end of the address bar. If there is none, open the browser's menu
+  and choose the item that starts with **Install** ([Chrome Help][CHROME-PWA]).
 - **Safari on a Mac (macOS 14 or later):** **File → Add to Dock**.
 - **Firefox:** use it in a normal tab.
 
@@ -116,22 +116,22 @@ the app kept on the phone ([design note 02][NOTE02]).
     If your glucose is low and the app will not load, treat the low anyway and log it later. Nothing
     in the app has to work before you treat a low ([Treating a low](../t1d/treating-a-low.md)).
 
-## The iPhone app, with no server
+## The iPhone app
 
 There is also a Kidney Health app for iPhone, for now only for testers through TestFlight. It runs the whole app on the
 phone and needs no server ([design note 38][NOTE38]):
 
 - It starts empty. Everything you log stays on the iPhone.
 - After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. If you ever
-  need your data back, open the app's **Settings → Your data → Import from a file** and choose that copy.
+  need your data back, open the app's **Settings → Account → Your data → Import from a file** and choose that copy.
 - **Add → Scan a barcode** opens the iPhone's own scanner. Point it at a food barcode and the app looks the code up.
   Tap **Cancel** to type the digits instead.
-- **Learn** links and **Settings → About → Open the handbook** open this handbook inside the app, with no internet. Tap **Done**
+- **Learn** links and **Settings → About & privacy → Open the handbook** open this handbook inside the app, with no internet. Tap **Done**
   to go back to where you were. A link to a source opens in Safari.
 - Touch and hold the app's icon on the Home Screen for shortcuts: **Scan a barcode**, **Add food** and **Quick add**.
 - **Settings → Reminders** gives you a notification at a time you choose, to log a meal, plan tomorrow or log your weight
   ([Reminders in the iPhone app](settings-and-keys.md#reminders-iphone)). They stay on the iPhone.
-- Export your data now and then and keep the file somewhere safe. **Settings → Your data → Export my data (.zip)** makes the same
+- Export your data now and then and keep the file somewhere safe. **Settings → Account → Your data → Export my data (.zip)** makes the same
   `.zip` a server gives: `export.json`, spreadsheet (CSV) files and a README. The share sheet opens so you choose where it goes.
   The file is made on the iPhone and nothing is sent.
 - **Settings → This device → Apple Health and server** holds the phone's own settings:
@@ -196,8 +196,8 @@ phone and needs no server ([design note 38][NOTE38]):
 - A lab report goes only to an AI on your own network or on the iPhone, never to a company's AI.
 - **Ask**, the AI assistant, works on the phone when your server's admin has turned it on. It uses your server's AI, so it needs
   a connection and a phone that syncs both ways. On the phone it always asks before it saves: tap **Save** on the card and the
-  entry is saved on the phone, then sent to your server. Talking to Ask is not on the phone. When Ask cannot be used, the Ask
-  tab says why and what to do.
+  entry is saved on the phone, then sent to your server. You can also talk to Ask: the iPhone turns your words into text
+  itself and sends no sound ([Talking to Ask](ai.md#talking-to-ask-optional)). When Ask cannot be used, the Ask tab says why and what to do.
 - **Plate photo (AI)** on the Add screen names the foods in a photo of your meal. It uses your server's AI, then your own AI key
   if you turned on photos for it, then the iPhone's own AI on iOS 27. Your server decides which of its AIs may see photos. When
   no AI can read a photo, the Add screen says so under the AI buttons. You tick each food, then choose **Eaten** or **Planned**:
