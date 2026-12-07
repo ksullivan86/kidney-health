@@ -1,6 +1,6 @@
 # perf-page progress
 
-Status: in progress
+Status: complete
 
 Role: make the page faster without changing what a person sees or what is saved (device mode save + safety copy,
 cached Intl formatters, saved-meal chips drawn once per change, import freeId, Labs table drawn off-DOM).
@@ -28,9 +28,9 @@ cached Intl formatters, saved-meal chips drawn once per change, import freeId, L
    * Numbers at 4x, heavy account (before -> after): longest freeze after one change 2783 -> 150-190 ms; add one entry,
      request answered 3924 -> 174 ms; _exportDocument 2144 -> ~850 ms; whole-state IDB put 618 ms -> only changed parts;
      copy at background 2.1 s (29.8 MiB instead of 46.2 MiB).
-2. Cached Intl formatters: core.js `KH.util.numberFormat/dateFormat/localeNumber/localeDate` (keyed by options;
-   invalid date -> "Invalid Date" like toLocale*), rules.js own cache; views converted. Equivalence checked with a
-   scratch script (all options used, invalid dates, en-GB).
+2. Cached Intl formatters: one module-level formatter per option set in core.js, rules.js (cache by digits) and each view
+   (no shared KH.util helper: node tests stub KH.util). `dateText` returns "Invalid Date" for a bad date like
+   toLocale*String. Equivalence checked with a scratch script (all options used, invalid dates, en-GB).
 
 3. Saved meals drawn once per change: add.js (identity of state.meals), plan.js (JSON of the list; redraw when a
    `.confirm-row` is open). Committed with 2 (7f852010).
@@ -45,10 +45,30 @@ cached Intl formatters, saved-meal chips drawn once per change, import freeId, L
 8. learnStored starts 2 s after the start (LEARN_AFTER_MS) or when a save comes first (save waits for it): startup under
    load looked slower with the learning racing the first screen.
 
-## Next
+## Final numbers (4x CPU, 390x844, heavy account; machine load ~4 from other agents)
 
-* Commit the LEARN_AFTER_MS change; final perf runs on a quiet machine (perf numbers are noisy while pytest runs);
-  walks tools/e2e/device_mode.py and demo_local.py; targeted pytest (log: scratchpad/pytest1.log).
-3. Saved meals chips once per change (views/add.js, guidance.js, plan.js).
-4. mock/import.js freeId with a Set.
-5. Labs table off-DOM.
+| | before | after |
+|---|---|---|
+| longest freeze after one change | 2783 ms | 90-295 ms (100-190 quiet) |
+| add one entry, request answered | 3924 ms | 139 ms |
+| one mock write (POST symptom) | 287-374 ms | 47 ms |
+| flush (build record + IndexedDB) | 618 ms put | 307 ms |
+| _exportDocument | 2144 ms | ~1150 ms |
+| safety copy size | 46.2 MiB | 29.8 MiB |
+| copy at background | every save | 1.5 s, once |
+| Labs | 1353 ms | ~740-1260 ms |
+| import with client_ids (node, 1x) | 7.3 s | 1.7 s |
+
+* Startup A/B (siteA = HEAD, siteB = HEAD with the old persist.js): first reload after import 3016/2620 vs 2750/2721 ms,
+  the same. Later reloads in siteA include the old page's background copy (it runs on `visibilitychange` hidden at
+  reload); in siteB that copy ran right after the save. Profile: no startup cost from reading parts.
+* What is left in a save: `same()` (180-300 ms busy at 4x) and the record clone (70-100 ms). Making the compare async
+  would let rows change between parts of one save, so it was not done.
+* Follow-up for the owner of mock/devices.js: every start posts `sync-due`, which counts as a change of data even when
+  nothing synced, so one background copy per session is made. It was a copy at every start before.
+
+## Checks (at HEAD 290f8f71 and later)
+
+* node tests/js/run_vectors.mjs; device_save, device_mode, sync_idle, demo_local_storage and the other node tests: pass.
+* tools/e2e/device_mode.py 202 passed; tools/e2e/demo_local.py 92 passed (outputs deleted).
+* targeted pytest (device mode, demo, offline, export/import): pass.
