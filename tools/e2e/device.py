@@ -1159,7 +1159,7 @@ def section_people(hx: Harness, state: dict[str, Any]) -> None:
         robin = state["robin"] = khserver.invite_user(hx.server, hx.admin, "robin")
     food = lambda q: hx.api("GET", f"/api/foods?q={q}&limit=1")["foods"][0]  # noqa: E731
     apple, juice, pear = food("apple raw"), food("apple juice"), food("pear")
-    device_id, robin_id = hx.api("GET", "/api/me")["id"], robin.json("GET", "/api/me")["id"]
+    device_id = hx.api("GET", "/api/me")["id"]
     robin_note = "robin's own note"
     robin.json("POST", "/api/log", {"date": TODAY, "meal": "dinner", "food_id": pear["id"], "servings": 1, "note": robin_note})
 
