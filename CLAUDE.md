@@ -25,6 +25,18 @@ Rules that every change must keep:
   once, and leave out filler, stacked qualifiers and long asides in brackets. It should read like a
   person wrote it, not a tool.
 
+## Two apps share this base
+
+A general health app will be built as a copy of this repository, with the kidney parts taken out. Its name is not chosen yet.
+`ksullivan86/feed-me` is the family app, not this one. [`docs/dev/two-apps.md`](docs/dev/two-apps.md) has the rules. In short:
+
+* **Shared work is done here first.** That covers security, the log, diabetes, sync, the iPhone app, plugins, the scale, disk
+  writes, iPad and Mac. The general app then merges it in.
+* **Every audit covers both apps.** An audit of this code also checks the general app for the same problem, and the report says
+  what was found in each.
+* **A shared fix found in the general app is made here too,** in the same session.
+* **The general app keeps every rule in this file,** and the safety tests (`python -m pytest -m safety`) pass in both.
+
 ## Long-running agent work: checkpoint as you go
 
 Agent runs can be cut off at any moment (usage limits, restarts). Files you wrote survive; your

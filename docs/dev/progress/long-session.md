@@ -1,6 +1,6 @@
 # long-session: work queue for the owner's long run (orchestrator note)
 
-Status: in progress (2026-12-07)
+Status: complete (2026-12-07, paused at the owner's request)
 
 Owner, 2026-12-07: "fix the 2 eggs search order too" and "start another token burn and stop only when all usage has been
 used, dont stop after the 5h usage limit, keep going ... after the 5hr timer resets". An hourly scheduled check-in brings the
@@ -30,7 +30,7 @@ Environment: venv at /tmp/claude-0/s/432961145547/scratchpad/venv (rebuild with
 6g. [done, pushed] Test suite about twice as fast (37:47 → 19:39), nothing weakened.
 6h. [done: merged #205 (941530b), build 14 started; lint fix 0aa67ab: compile every .py on /usr/bin/python3.11 before pushing — local ruff 0.16.9 is older than CI's 0.17] Release 0.26.3, then TestFlight build 14.
 6i. Merged Dependabot #200, #199, #204 (Debian and Caddy digests) and #198 (phone device fetch after Disconnect, 1391e32; the owner said to merge audit PRs that belong to this work). Only #168 open: leave it. Main still to be merged into this branch once the helpers stop committing.
-6j. [done: all four helpers in, full suite passes; release 0.26.4 PR opened] Four checks: fuzz every file reader; sandbox focus errors; big-account performance; handbook against the app. Fix what they confirm, then 0.26.4.
+6j. [done: all four helpers in; released as 0.26.4 (#206, be880fb), TestFlight build 15 started] Four checks: fuzz every file reader; sandbox focus errors; big-account performance; handbook against the app. Fix what they confirm, then 0.26.4.
 7. Then: look for the next owner-visible improvement in ROADMAP "Ideas from the owner" that needs no owner decision; write a
    short design note first and ask the owner before anything clinical (SARC-F/FRAIL needs clinical review: ask, do not build).
 
