@@ -143,6 +143,19 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   Storage test after a force-quit, Offload App and 7 days, and the iPhone's own AI on a phone with Apple Intelligence. Care team
   notes, Withings and Whoop, reminders, Ask by voice and the handbook came to the phone in 0.26.0. Connecting Withings or Whoop
   to your server still happens in the web app.
+* **An iPad app and a Mac app (the owner's, 2026-12-08).** Both apps need these: Kidney Health and the general health app
+  ([two-apps.md](dev/two-apps.md)). Build them here, in the base, so the general app gets them by merging.
+  * **iPad, small, about one or two days.** The iPhone app already installs on an iPad.
+    * Add iPad to the project's device family.
+    * Support every orientation and split view, as Apple requires.
+    * Add the iPad icon sizes.
+    * Check every screen on a larger display.
+
+    Apple Health, the on-device AI and the app lock all work on an iPad.
+  * **Mac, first step: almost no work.** Offer the iPad app on Apple-silicon Macs, with one setting in App Store Connect and no
+    new build. The Mac has no Apple Health, so Health sync is off there. The on-device AI, the Keychain and the app lock with Touch
+    ID still work.
+  * **Mac, later if wanted: a few days to a week more.** A Mac app with Mac menus and windows.
 * **A native iOS app (large; the owner's, 2026-10-22; [note 15](dev/research/15-native-ios-app.md)).** The next build, in three steps: see
   "Next" at the top. After the Health sync companion comes the full shell if wanted (option B: a `WKWebView` around the person's own server,
   which gives up the service worker's offline shell, and later an Android app with Health Connect). A public App Store listing is a

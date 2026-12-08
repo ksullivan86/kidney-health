@@ -232,3 +232,7 @@ the first group changes behaviour or any vector, so `python -m pytest` and `node
 3. **With the iOS design note:** change 6 (a Swift test target that replays the JSON vectors). Swift runs on Linux too, so the vector replay need not wait for macOS runners or an Apple account.
 4. **Only when a second product starts:** changes 8 to 15. In particular the `RulePack` split is not built ahead of need. The safety protections stay on by default in every pack.
 5. **The licence is the owner's decision** (risk 8). The code is PolyForm Noncommercial, so a commercial general product needs the owner to relicense or dual-license first. The owner is the only human author, so they can.
+6. **The second product starts as a copy (the owner, 2026-12-08).** The general app gets its own private repository, made as a full copy of this
+   one with this repository as its `upstream`, instead of being a build of this repository. Shared work is still done here first and merged down,
+   and every audit covers both apps. The rules are in [`docs/dev/two-apps.md`](../two-apps.md). The `RulePack` split (§2.2) is still the way to
+   take the kidney parts out of the copy.
