@@ -116,6 +116,8 @@ medicines. The app makes no claim about them.
 
 Weigh the food, and the grams fill in on their own.
 
+* **The first choice is the Half Decent Scale.** Its maker publishes the Bluetooth protocol. The roadmap item "A kitchen scale
+  that fills in the grams" has what the 2026-12-08 check found.
 * **Bluetooth goes through the iPhone app, using Core Bluetooth.** Safari and the iPhone's web view have no Web Bluetooth.
   * Many kitchen scales use their own Bluetooth formats. Find one or two models whose format is documented or well known, and
     ask the owner before buying or building for one.
