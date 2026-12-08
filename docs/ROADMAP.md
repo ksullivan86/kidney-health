@@ -158,22 +158,35 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   * **Mac, later if wanted: a few days to a week more.** A Mac app with Mac menus and windows.
 * **A kitchen scale that fills in the grams (the owner's, 2026-12-08).** You weigh the food, the app shows the live weight, and you
   tap to use it. Exact grams make potassium, phosphate and carbohydrate counts more accurate. Both apps need it
-  ([two-apps.md](dev/two-apps.md)). A design note comes first. A check of the options on 2026-12-08 found:
-  * **First choice: the Half Decent Scale, over Bluetooth, in the iPhone app.** Its maker publishes the Bluetooth protocol
-    (decentespresso.com, "Decent Scale API" and "Programmers guide to the Half Decent Scale").
-    * It needs no pairing code, account or cloud.
-    * It sends the weight ten times a second, to 0.1 g. The older model's documentation says it weighs up to 2,000 g.
-    * The app has to send a short "still here" message every 5 seconds.
-    * It is a coffee scale, and it has no reliable "weight is steady" signal, so the app decides when the weight is steady.
-    * Its firmware is open source (GPL 3). We write our own code from the published description and copy none of theirs,
-      because this project's licence is different.
-  * **Wi-Fi, for people with Home Assistant:** a home-made scale with ESPHome and an HX711 load cell sends its weight to the
-    server on the home network. It uses a device token that may only send scale readings. The Half Decent Scale's Wi-Fi mode is
-    not documented, so it is not used.
-  * **Not now: other kitchen scales.** For brands like Etekcity, only partial reverse-engineered protocols exist.
-  * **In a browser:** Safari and the iPhone have no Web Bluetooth, so the scale works through the iPhone app. Chrome and Edge on a
-    computer or Android could come later.
-  * **The person stays in control.** Nothing is saved without a tap, and a missing reading is never taken as zero.
+  ([two-apps.md](dev/two-apps.md)). A design note comes first.
+  * **A family shares one scale (the owner, 2026-12-08).** Several people may weigh their meals at about the same time, so the
+    scale cannot belong to one phone. Bluetooth scales usually take one connection at a time. So:
+    * **With a server:** one always-on bridge holds the scale's connection and sends the live weight to the server. That can be a
+      small ESP32 board in the kitchen running ESPHome, or a Wi-Fi scale. Every signed-in person on that server sees the live
+      weight in their own app and taps to use it in their own log. Whether ESPHome can hold the chosen scale's Bluetooth
+      connection is checked in the design note.
+    * **With no server (the iPhone app alone):** the phone connects only while its person is weighing and lets go as soon as the
+      weight is used or the sheet closes, so the next phone can connect.
+    * **Taking turns:** when someone starts weighing, the others see that the scale is in use and by whom, and can take over.
+      The design note decides how one plate's weight is kept from going into two people's logs by mistake.
+    * **Privacy:** the live weight is only a number. The saved entry is private to the person who saved it, like every other
+      entry.
+  * **What a check of the options on 2026-12-08 found:**
+    * **First choice of scale: the Half Decent Scale, over Bluetooth.** Its maker publishes the Bluetooth protocol
+      (decentespresso.com, "Decent Scale API" and "Programmers guide to the Half Decent Scale").
+      * It needs no pairing code, account or cloud.
+      * It sends the weight ten times a second, to 0.1 g. The older model's documentation says it weighs up to 2,000 g.
+      * The app has to send a short "still here" message every 5 seconds.
+      * It is a coffee scale, and it has no reliable "weight is steady" signal, so the app decides when the weight is steady.
+      * Its firmware is open source (GPL 3). We write our own code from the published description and copy none of theirs,
+        because this project's licence is different.
+    * **Wi-Fi, for people with Home Assistant:** a home-made scale with ESPHome and an HX711 load cell sends its weight to the
+      server on the home network. It uses a device token that may only send scale readings. The Half Decent Scale's Wi-Fi mode is
+      not documented, so it is not used.
+    * **Not now: other kitchen scales.** For brands like Etekcity, only partial reverse-engineered protocols exist.
+    * **In a browser:** Safari and the iPhone have no Web Bluetooth. With a server the browser needs none, because it shows the
+      bridge's live weight. Without a server, the scale works through the iPhone app.
+    * **The person stays in control.** Nothing is saved without a tap, and a missing reading is never taken as zero.
   * **Waiting on the owner:** whether to buy a Half Decent Scale to test with.
 * **A native iOS app (large; the owner's, 2026-10-22; [note 15](dev/research/15-native-ios-app.md)).** The next build, in three steps: see
   "Next" at the top. After the Health sync companion comes the full shell if wanted (option B: a `WKWebView` around the person's own server,

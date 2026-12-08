@@ -116,6 +116,11 @@ medicines. The app makes no claim about them.
 
 Weigh the food, and the grams fill in on their own.
 
+* **A family shares one scale.** Several people may weigh at about the same time, and Bluetooth scales usually take one
+  connection at a time. So, with a server, one always-on bridge holds the scale's connection and sends the live weight to the
+  server. That can be an ESP32 board running ESPHome, or a Wi-Fi scale. Every person sees it in their own app and taps to use it
+  in their own log. The iPhone app on its own connects only while its person is weighing, then lets go. The roadmap item has
+  the details: taking turns, and keeping one plate out of two people's logs.
 * **The first choice is the Half Decent Scale.** Its maker publishes the Bluetooth protocol. The roadmap item "A kitchen scale
   that fills in the grams" has what the 2026-12-08 check found.
 * **Bluetooth goes through the iPhone app, using Core Bluetooth.** Safari and the iPhone's web view have no Web Bluetooth.
