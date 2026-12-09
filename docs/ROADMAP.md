@@ -172,17 +172,29 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
     * **Privacy:** the live weight is only a number. The saved entry is private to the person who saved it, like every other
       entry.
   * **What a check of the options on 2026-12-08 found:**
-    * **First choice of scale: the Half Decent Scale, over Bluetooth.** Its maker publishes the Bluetooth protocol
-      (decentespresso.com, "Decent Scale API" and "Programmers guide to the Half Decent Scale").
+    * **First choice of scale: the Half Decent Scale.** Its maker publishes the Bluetooth protocol (decentespresso.com, "Decent
+      Scale API" and "Programmers guide to the Half Decent Scale").
       * It needs no pairing code, account or cloud.
       * It sends the weight ten times a second, to 0.1 g. The older model's documentation says it weighs up to 2,000 g.
       * The app has to send a short "still here" message every 5 seconds.
       * It is a coffee scale, and it has no reliable "weight is steady" signal, so the app decides when the weight is steady.
-      * Its firmware is open source (GPL 3). We write our own code from the published description and copy none of theirs,
-        because this project's licence is different.
-    * **Wi-Fi, for people with Home Assistant:** a home-made scale with ESPHome and an HX711 load cell sends its weight to the
-      server on the home network. It uses a device token that may only send scale readings. The Half Decent Scale's Wi-Fi mode is
-      not documented, so it is not used.
+      * **Accuracy:** the maker says 0.1 g. No independent test was found. It comes with a 50 g weight to check and recalibrate
+        it, and it has a drift setting for warm-up. For food, plus or minus 1 g is plenty, so either way it is more than
+        accurate enough.
+      * **It also works over Wi-Fi.** In Wi-Fi mode it joins the home network and calls itself `hds.local`. It sends the live
+        weight over a WebSocket on the home network, so the server can read it with no bridge. Everyone sees the weight at
+        once. This was found in notes on its open-source firmware and must be checked against the maker's own code first.
+        * Its Wi-Fi connection has no password. Anyone on the network can read it or switch it off. Put it on a separate
+          network for home devices that only the server can reach.
+        * The server's outbound calls refuse home-network addresses by default. The admin would allow the scale's address
+          in settings, and only that address.
+      * **It is open hardware.** The maker says its case, circuit board and firmware are all open, and offers STL files to
+        print the case. Its firmware is GPL 3. We write our own code from the published description and copy none of
+        theirs, because this project's licence is different.
+    * **Home-made Wi-Fi scale, for people who build their own:** a kitchen scale's load cell with an HX711 amplifier and an
+      ESP32 board running ESPHome sends its weight to the server on the home network. It uses a device token that may only
+      send scale readings. Well built and calibrated, these reach about plus or minus 1 g. They need a few minutes to warm up,
+      a stiff base, and the board kept away from the load cell's wires.
     * **Not now: other kitchen scales.** For brands like Etekcity, only partial reverse-engineered protocols exist.
     * **In a browser:** Safari and the iPhone have no Web Bluetooth. With a server the browser needs none, because it shows the
       bridge's live weight. Without a server, the scale works through the iPhone app.
