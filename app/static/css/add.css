@@ -32,3 +32,10 @@
 .meal-chip-main { display: flex; flex-direction: column; min-width: 0; }
 .meal-chip-name { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meal-chip-sub { font-size: 0.76rem; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* The kitchen scale in the entry sheet (js/views/scale.js) */
+.scale-open { margin-top: 4px; padding-left: 0; min-height: var(--tap, 44px); }
+.scale-panel { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-2); }
+.scale-weight { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.2; }
+.scale-status { margin: 4px 0 10px; text-align: center; color: var(--text-2); min-height: 1.4em; }
+.scale-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }

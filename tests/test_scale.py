@@ -404,10 +404,12 @@ def test_two_people_share_one_scale(tmp_path: Path, foods_json: Path, pretend: P
         try:
             view = admin.get("/api/scale").json()
             assert view["available"] is True and set(view) == {"available", "state", "grams", "recent", "holder", "mine"}
+            assert view["state"] == "idle"  # only asking whether there is a scale does not connect to it
+            assert admin.get("/api/scale?live=true").json()["state"] in ("connecting", "ready")
             assert admin.post("/api/scale/claim", json={"take_over": False}).json()["mine"] is True
             held = sam.post("/api/scale/claim", json={"take_over": False})
-            assert held.status_code == 409 and held.json()["detail"]["error"] == "held"
-            assert held.json()["detail"]["holder"]["name"]
+            assert held.status_code == 409 and held.json()["error"] == "held"
+            assert held.json()["holder"]["name"] and held.json()["detail"].endswith("is using the scale.")
             assert sam.post("/api/scale/tare").status_code == 409
             assert sam.get("/api/scale").json()["mine"] is False
             taken = sam.post("/api/scale/claim", json={"take_over": True})

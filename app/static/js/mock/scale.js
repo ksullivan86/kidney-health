@@ -1,0 +1,115 @@
+/* Kidney Diet Log — the kitchen scale without a server of the page's own: /api/scale in the demo and in the iPhone app.
+
+   The server's routes are app/scale/api.py; every answer here has the same shape:
+       { available, state, grams, recent: [[age_ms, grams], ...], holder, mine }
+   * The demo has a pretend scale: an empty scale for 2 seconds, then a bowl of 152.4 g that settles, with a little noise. Zero
+     takes away what is on it. Nobody else uses a pretend scale, so `holder` is null unless you hold it.
+   * In the iPhone app (KH.flags.DEVICE) the scale is, in this order:
+     1. the paired server's Wi-Fi scale, through the gateway (js/mock/server_api.js), when the server has one: the household's;
+     2. else this iPhone's own Bluetooth (ios/KidneyHealth/Phone/KitchenScale.swift), through the bridge kinds scaleStatus,
+        scaleRead, scaleTare and scaleStop.
+     Which one is chosen when the entry sheet asks GET /api/scale (without ?live), and kept while the panel is open.
+   Nothing here is kept: js/mock/persist.js does not save after these routes, and the state is in this closure, not the account. */
+(() => {
+  'use strict';
+  const KH = window.KH;
+  const M = KH.mock;
+  if (!M) return;
+  const DEVICE = !!(KH.flags && KH.flags.DEVICE);
+  const SERVER_TTL_MS = 5 * 60 * 1000;
+
+  // ---- the demo's pretend scale ----
+  const pretend = { since: null, offset: 0, held: false };
+  const BOWL_G = 152.4;
+  function noise(i) { const x = Math.sin(i * 12.9898) * 43758.5453; return (x - Math.floor(x) - 0.5) * 0.08; }
+  function raw(ms) {
+    const i = Math.floor(ms / 100);
+    if (ms < 2000) return noise(i);
+    if (ms < 3200) return BOWL_G * ((ms - 2000) / 1200) + (i % 3) * 1.7;
+    return BOWL_G + noise(i);
+  }
+  function pretendView() {
+    const now = Date.now();
+    if (pretend.since == null) pretend.since = now;
+    const t = now - pretend.since;
+    const recent = []; // a reading every 100 ms for the last 2 seconds, newest last, as the scale sends 10 a second
+    for (let k = Math.max(0, Math.ceil((t - 1999) / 100)); k * 100 <= t; k++) {
+      recent.push([t - k * 100, Math.round((raw(k * 100) - pretend.offset) * 10) / 10]);
+    }
+    return { available: true, state: 'ready', grams: recent.length ? recent[recent.length - 1][1] : null, recent,
+      holder: pretend.held ? { name: 'You', since_s: 0 } : null, mine: pretend.held };
+  }
+
+  // ---- the iPhone app ----
+  let source = null; // { kind: 'server' | 'phone', at }
+  async function bridge(kind) {
+    let handler = null;
+    try { handler = window.webkit.messageHandlers.bridge; } catch (e) { handler = null; }
+    if (!handler) return { error: 'no_app' };
+    try {
+      const answer = await handler.postMessage({ kind });
+      return answer && typeof answer === 'object' ? answer : { error: 'bad_answer' };
+    } catch (e) {
+      return { error: 'bridge' };
+    }
+  }
+  async function serverHasScale() {
+    if (!M.serverApi || !(await M.serverApi.offers('scale'))) return false;
+    const res = await M.serverApi.call('GET', '/api/scale');
+    return !res.error && !res.offline && res.status === 200 && !!(res.json && res.json.available);
+  }
+  async function choose(force) {
+    if (!force && source && Date.now() - source.at < SERVER_TTL_MS) return source.kind;
+    let kind = null;
+    if (await serverHasScale()) kind = 'server';
+    else if ((await bridge('scaleStatus')).ok) kind = 'phone'; // also when Bluetooth is not allowed: the panel says how to allow it
+    source = kind ? { kind, at: Date.now() } : null;
+    return kind;
+  }
+  async function viaServer(method, path, body) {
+    const res = await M.serverApi.call(method, path, body === undefined ? {} : { body });
+    if (res.offline || res.error) { source = null; M.fail(503, 'Your server could not be reached.'); }
+    if (res.status !== 200) M.serverApi.failWith(res);
+    return res.json;
+  }
+  function phoneView(answer) {
+    if (!answer || answer.error) return { available: true, state: 'unreachable', grams: null, recent: [], holder: null, mine: true };
+    return { available: true, state: String(answer.state || 'connecting'), grams: Number.isFinite(answer.grams) ? answer.grams : null,
+      recent: Array.isArray(answer.recent) ? answer.recent : [], holder: null, mine: true };
+  }
+
+  M.route('GET', '/api/scale', async function ({ qp }) {
+    const live = /^(1|true|yes|on)$/i.test(String(qp('live') || ''));
+    if (!DEVICE) {
+      if (!live) return { available: true, state: 'idle', grams: null, recent: [], holder: null, mine: pretend.held };
+      return pretendView();
+    }
+    const kind = live && source ? source.kind : await choose(false);
+    if (!kind) return { available: false };
+    if (kind === 'server') return viaServer('GET', live ? '/api/scale?live=true' : '/api/scale');
+    if (!live) return { available: true, state: 'idle', grams: null, recent: [], holder: null, mine: true };
+    return phoneView(await bridge('scaleRead'));
+  });
+  M.route('POST', '/api/scale/claim', async function ({ body }) {
+    if (!DEVICE) { pretend.held = true; return pretendView(); }
+    if (source && source.kind === 'server') return viaServer('POST', '/api/scale/claim', { take_over: !!(body && body.take_over) });
+    return phoneView(await bridge('scaleRead'));
+  });
+  M.route('POST', '/api/scale/release', async function () {
+    if (!DEVICE) { pretend.held = false; pretend.since = null; pretend.offset = 0; return { ...pretendView(), mine: false, holder: null }; }
+    if (source && source.kind === 'server') return viaServer('POST', '/api/scale/release');
+    await bridge('scaleStop');
+    return { available: true, state: 'idle', grams: null, recent: [], holder: null, mine: false };
+  });
+  M.route('POST', '/api/scale/tare', async function () {
+    if (!DEVICE) {
+      const view = pretendView();
+      if (view.recent.length) pretend.offset += view.recent[view.recent.length - 1][1];
+      return pretendView();
+    }
+    if (source && source.kind === 'server') return viaServer('POST', '/api/scale/tare');
+    const answer = await bridge('scaleTare');
+    if (answer.error) M.fail(503, answer.message || 'The scale is not connected yet.');
+    return phoneView(await bridge('scaleRead'));
+  });
+})();

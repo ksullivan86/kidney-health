@@ -265,6 +265,7 @@
 				INFOPLIST_FILE = "KidneyHealth-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Kidney Health";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Bluetooth reads the weight from your kitchen scale while you add a food. Nothing else is read or sent.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID unlocks the app when you turn on its lock.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads barcodes and takes photos of food labels. Nothing leaves this iPhone unless you send it.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone hears the question you speak to Ask. The words are worked out on this iPhone and the sound is not kept.";
@@ -301,6 +302,7 @@
 				INFOPLIST_FILE = "KidneyHealth-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Kidney Health";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Bluetooth reads the weight from your kitchen scale while you add a food. Nothing else is read or sent.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID unlocks the app when you turn on its lock.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads barcodes and takes photos of food labels. Nothing leaves this iPhone unless you send it.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone hears the question you speak to Ask. The words are worked out on this iPhone and the sound is not kept.";

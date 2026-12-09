@@ -62,7 +62,7 @@ def test_no_code_names_another_health_type(word):
 
 def test_no_third_party_packages_and_only_apple_frameworks():
     assert "XCRemoteSwiftPackageReference" not in PROJECT
-    allowed = {"AuthenticationServices", "AVFoundation", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
+    allowed = {"AuthenticationServices", "AVFoundation", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
                "PackageDescription", "KidneyHealthCore", "KidneyHealth"}
     for name, text in SWIFT.items():
         for module in re.findall(r"^(?:@testable )?import (\w+)", text, re.M):
@@ -292,6 +292,26 @@ def test_the_iphones_own_ai_does_narrow_tasks_and_keeps_nothing():
         assert word not in code, word  # the model is never given a dosing task
 
 
+def test_the_kitchen_scale_reads_weights_only_and_keeps_them_in_memory():
+    """ROADMAP "A kitchen scale": Bluetooth only for the scale's service, asked for only when the person opens the scale panel, the
+    connection let go when the page stops asking, and nothing written or sent. The page decides when the weight is steady."""
+    scale = CODE["KidneyHealth/Phone/KitchenScale.swift"]
+    core = CODE["KidneyHealthCore/Sources/KidneyHealthCore/KitchenScale.swift"]
+    assert 'public static let service = "FFF0"' in core
+    assert "scanForPeripherals(withServices: [CBUUID(string: HalfDecentScale.service)])" in scale
+    assert scale.count("CBCentralManager(") == 1 and "CBManager.authorization" in scale  # status asks for nothing
+    for word in ("UserDefaults", "FileManager", "URLSession", "Keychain", "write(to", "steady"):
+        assert word not in scale.split("import KidneyHealthCore", 1)[1], word
+    assert "static let letGoAfter: TimeInterval = 10" in scale
+    services = APP["KidneyHealth/Services/FoodServices.swift"]
+    assert 'case "scaleStatus", "scaleRead", "scaleTare", "scaleStop":' in services
+    usage = re.findall(r'INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "([^"]*)";', PROJECT)
+    assert len(usage) == 2 and len(set(usage)) == 1 and "kitchen scale" in usage[0]
+    page = (ROOT / "app" / "static" / "js" / "mock" / "scale.js").read_text(encoding="utf-8")
+    for kind in ("scaleStatus", "scaleRead", "scaleTare", "scaleStop"):
+        assert f"bridge('{kind}')" in page, kind
+
+
 def test_the_server_api_bridge_carries_only_its_allow_list():
     """Design note 39 §5.4, steps 3 and 4: one bridge kind, serverApi, carries the page's request to the paired server's gateway.
     The app checks the method and path against a short allow-list first (KidneyHealthCore/ServerAPI.swift): GET /push/v1/about, the
@@ -316,6 +336,9 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("GET", "/push/v1/api/recipe-import"), ("POST", "/push/v1/api/recipe-import/page"),
         ("GET", "/push/v1/api/instacart"), ("POST", "/push/v1/api/instacart/preview"), ("POST", "/push/v1/api/instacart/send"),
         ("GET", "/push/v1/api/list-sync"), ("POST", "/push/v1/api/list-sync/preview"), ("POST", "/push/v1/api/list-sync/send"),
+        # the household's kitchen scale on the server's home network
+        ("GET", "/push/v1/api/scale"), ("POST", "/push/v1/api/scale/claim"), ("POST", "/push/v1/api/scale/release"),
+        ("POST", "/push/v1/api/scale/tare"),
         ("GET", "/push/v1/changes"), ("POST", "/push/v1/changes"), ("POST", "/push/v1/match"),
         # step 8: the profile, targets, account settings and food preferences the server owns; a food by its id or by the search
         ("GET", "/push/v1/api/profile"), ("PUT", "/push/v1/api/profile"), ("GET", "/push/v1/api/me/settings"),

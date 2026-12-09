@@ -112,6 +112,8 @@ final class FoodServices: ObservableObject {
             return await LocalReminders.shared.answer(request)
         case "fetchRecipePage": // a recipe page the person typed, read with no server (RecipePageFetcher.swift)
             return await RecipePageFetcher.shared.answer(request)
+        case "scaleStatus", "scaleRead", "scaleTare", "scaleStop": // the kitchen scale over Bluetooth (Phone/KitchenScale.swift)
+            return KitchenScale.shared.answer(kind)
         case "startOver": // the page replaced its log (Settings → This device → Start over); also the "phone" message 'startOver'
             SafetyCopy.startingOver()
             return ["ok": true]
