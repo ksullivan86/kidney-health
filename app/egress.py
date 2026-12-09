@@ -247,6 +247,32 @@ def read_capped(response: httpx2.Response, limit: int) -> bytes:
     return b"".join(chunks)
 
 
+def connect_home(host: str, port: int, *, timeout: float, resolver: Resolver | None = None) -> socket.socket:
+    """A TCP connection to a device on the home network, such as the kitchen scale (``KITCHEN_SCALE_URL``).
+
+    The host comes from the operator's environment, never from a request. It is resolved now and **every** address must be on
+    the home network (private, loopback, CGNAT or unique-local): a public address is refused, and so is every address
+    :func:`classify_address` denies. The connection goes to the checked address itself, so a second DNS answer cannot move it.
+    No proxy is used: a proxy could not reach the home network.
+    """
+    try:
+        raw = (resolver or system_resolver)(host, port)
+    except (OSError, UnicodeError) as exc:
+        raise BlockedAddress(f"dns_failed: {host} could not be resolved") from exc
+    addresses: list[IPAddress] = []
+    for item in raw:
+        try:
+            addresses.append(ipaddress.ip_address(item))
+        except ValueError:
+            raise BlockedAddress(f"dns_failed: {host} resolved to a malformed address") from None
+    if not addresses:
+        raise BlockedAddress(f"dns_failed: {host} has no address")
+    for address in addresses:
+        if classify_address(address) != "private":
+            log.warning("refused a home-network connection to %s: it resolves to an address outside the home network", host)
+            raise BlockedAddress(f"blocked_address: {host} is not on the home network")
+    return socket.create_connection((str(addresses[0]), port), timeout=timeout)
+
 
 _T = TypeVar("_T")
 _POOLS: dict[str, concurrent.futures.ThreadPoolExecutor] = {}
