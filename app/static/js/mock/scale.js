@@ -62,7 +62,12 @@
     if (!force && source && Date.now() - source.at < SERVER_TTL_MS) return source.kind;
     let kind = null;
     if (await serverHasScale()) kind = 'server';
-    else if ((await bridge('scaleStatus')).ok) kind = 'phone'; // also when Bluetooth is not allowed: the panel says how to allow it
+    else {
+      // The phone's own scale only once the person turned it on in Keys and services (reason 'off' until then); also when
+      // Bluetooth is not allowed, so the panel can say how to allow it.
+      const status = await bridge('scaleStatus');
+      if (status.ok && (status.available !== false || status.reason === 'not_allowed')) kind = 'phone';
+    }
     source = kind ? { kind, at: Date.now() } : null;
     return kind;
   }

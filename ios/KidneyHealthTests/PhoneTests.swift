@@ -52,6 +52,13 @@ final class PhoneTests: XCTestCase {
     @MainActor
     func testTheKitchenScaleAsksForNothingUntilItIsUsed() async {
         let services = FoodServices(defaults: UserDefaults(suiteName: "PhoneTests-\(UUID().uuidString)")!)
+        XCTAssertFalse(services.scaleOn)
+        let off = await services.answer(["kind": "scaleStatus"])
+        XCTAssertEqual(off["available"] as? Bool, false)
+        XCTAssertEqual(off["reason"] as? String, "off")
+        let read = await services.answer(["kind": "scaleRead"])
+        XCTAssertEqual(read["available"] as? Bool, false, "while off, nothing turns Bluetooth on")
+        services.setScaleOn(true)
         let status = await services.answer(["kind": "scaleStatus"])
         XCTAssertEqual(status["ok"] as? Bool, true)
         XCTAssertNotNil(status["available"] as? Bool)

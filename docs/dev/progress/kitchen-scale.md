@@ -1,6 +1,6 @@
 # kitchen-scale: the grams from a kitchen scale, over Bluetooth and Wi-Fi
 
-Status: in progress (started 2026-12-09)
+Status: complete (2026-12-09). Built and tested here; not yet tried on a real scale.
 
 The owner asked for both Bluetooth and Wi-Fi now (2026-12-09), with the real-scale checks left for when their
 Half Decent Scale (HDS) arrives. ROADMAP "A kitchen scale that fills in the grams" is the plan.
@@ -42,10 +42,22 @@ Half Decent Scale (HDS) arrives. ROADMAP "A kitchen scale that fills in the gram
   xor = 0x03 ^ bytes 1..5. Always 0xCE (no steady flag). Tare `03 0F 00 00 00 01 0D` (byte 5 = 1 keeps the heartbeat rule);
   heartbeat `03 0A 03 FF FF 00 0A` at least every 5 s or the scale drops the connection.
 
-## In progress
+* Page: `js/engine/scale.js` (steadiness), `js/views/scale.js` (panel in the entry sheet), `js/mock/scale.js` (demo scale;
+  device mode picks the paired server's scale, else the phone's Bluetooth). Grams take 0.1 g.
+* iPhone: `KidneyHealthCore/KitchenScale.swift` (packets, tested with swift test), `Phone/KitchenScale.swift` (CoreBluetooth),
+  bridge kinds in `FoodServices.swift`. Bluetooth is off until **Use a Bluetooth kitchen scale** is turned on in Keys and
+  services (`service.kitchenScale`); until then the kinds answer `available: false, reason: "off"`.
+* Docs: `docs/kitchen-scale.md`, ARCHITECTURE "The kitchen scale", handbook logging and configuration, CHANGELOG, OpenAPI.
 
-## Next
+## Next (needs the real scale)
+* Check the WebSocket path `/snapshot`, the Bluetooth packets, the heartbeat timing and the steadiness band.
+* Build the iPhone app in Xcode (CoreBluetooth can't be built here).
 
 ## Decisions
+* Steadiness is decided only on the page, so Wi-Fi, Bluetooth and the demo behave the same.
+* The server connects only while someone has the panel open, and keeps nothing on disk.
+* The Wi-Fi scale is the household's: everyone sees the reading and who holds it (a documented exception to user scoping).
 
 ## Checks
+`python -m pytest`, `node tests/js/run_vectors.mjs`, `node --test tests/js/kitchen_scale*.test.mjs`,
+`swift test --package-path ios/KidneyHealthCore`.

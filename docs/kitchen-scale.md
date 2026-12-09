@@ -64,7 +64,8 @@ never changes the scale's settings or firmware.
 
 ## The iPhone app
 
-* With no server, or a server with no scale, the iPhone app uses its own Bluetooth.
+* With no server, or a server with no scale, the iPhone app can use its own Bluetooth. It is off until you turn on **Use a
+  Bluetooth kitchen scale** in **Keys and services**, so people without a scale never see the button.
 * Paired with a server that has a scale, it uses the server's scale, so the family shares one.
 * The first time someone taps **Use the kitchen scale**, iOS asks to use Bluetooth. Nothing asks before that.
 * Bluetooth readings stay in the app's memory for 2 seconds. Nothing is written or sent.

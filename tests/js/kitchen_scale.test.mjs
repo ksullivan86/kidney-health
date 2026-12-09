@@ -138,6 +138,15 @@ test('the iPhone app paired with a server that has a scale uses the household\'s
   assert.ok(!asked.some((r) => /^scale/.test(r.kind)), 'the phone\'s own Bluetooth is not used');
 });
 
+test('the iPhone app\'s own scale stays hidden until it is turned on in Keys and services', async () => {
+  const { api } = deviceDemo((req) => {
+    if (req.kind === 'serverInfo') return { ok: true, paired: false };
+    if (req.kind === 'scaleStatus') return { ok: true, available: false, reason: 'off' };
+    return { error: 'bad_request' };
+  });
+  assert.equal((await api.request('GET', '/api/scale')).available, false);
+});
+
 test('the iPhone app with no app bridge has no scale', async () => {
   const KH = loadDemo({ navigator: { userAgent: 'node', onLine: true, storage: {} }, globals: { KDL_PREVIEW: true, KDL_DEVICE: true } });
   const api = KH.mock.start({ seed: false });

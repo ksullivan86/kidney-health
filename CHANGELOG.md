@@ -13,7 +13,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
   holds still the grams fill in by themselves. It works with the Half Decent Scale, which reads to 0.1 g:
   * over your home Wi-Fi through the server, shared by everyone signed in. Others see who is weighing and can take over. Set
     `KITCHEN_SCALE_URL` to the scale's address ([docs/kitchen-scale.md](docs/kitchen-scale.md));
-  * over Bluetooth from the iPhone app, with no server. The iPhone asks to use Bluetooth the first time.
+  * over Bluetooth from the iPhone app, with no server. Turn it on in **Keys and services**; the iPhone asks to use Bluetooth
+    the first time.
   The server connects only while someone is weighing and keeps no readings. The demo has a pretend scale. Not yet checked
   with a real scale.
 * Grams now take a tenth of a gram, in the entry sheet and when you edit an entry.

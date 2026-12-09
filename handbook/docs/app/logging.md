@@ -60,7 +60,8 @@ The app supports the Half Decent Scale, which weighs up to 2 kg. Everyone in the
 weigh, the others see your name and can tap **Take over** if you forgot to finish. Tap **Done** when you have finished, so the
 next person can use it. Weights are not kept anywhere: the app only reads the scale while the panel is open.
 
-In the iPhone app, the first time you use the scale, the iPhone asks to use Bluetooth. If you said no, allow it in the Settings
+For a Bluetooth scale in the iPhone app, first turn on **Use a Bluetooth kitchen scale** in **Keys and services**. The first
+time you use the scale, the iPhone asks to use Bluetooth. If you said no, allow it in the Settings
 app under Kidney Health. The server owner's setup is in the repository's
 [kitchen scale guide](https://github.com/ksullivan86/kidney-health/blob/main/docs/kitchen-scale.md).
 

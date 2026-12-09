@@ -305,6 +305,8 @@ def test_the_kitchen_scale_reads_weights_only_and_keeps_them_in_memory():
     assert "static let letGoAfter: TimeInterval = 10" in scale
     services = APP["KidneyHealth/Services/FoodServices.swift"]
     assert 'case "scaleStatus", "scaleRead", "scaleTare", "scaleStop":' in services
+    assert 'guard scaleOn || kind == "scaleStop" else' in services and 'scaleOn = defaults.bool(forKey: "service.kitchenScale")' in services
+    assert 'Toggle("Use a Bluetooth kitchen scale"' in APP["KidneyHealth/Services/KeysView.swift"]  # off until the person turns it on
     usage = re.findall(r'INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "([^"]*)";', PROJECT)
     assert len(usage) == 2 and len(set(usage)) == 1 and "kitchen scale" in usage[0]
     page = (ROOT / "app" / "static" / "js" / "mock" / "scale.js").read_text(encoding="utf-8")
