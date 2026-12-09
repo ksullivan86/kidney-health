@@ -1442,8 +1442,18 @@
         </div>
         <div class="field">
           <label for="entry-grams">Grams</label>
-          <input id="entry-grams" type="number" inputmode="decimal" min="0" max="100000" step="1" placeholder="optional">
+          <input id="entry-grams" type="number" inputmode="decimal" min="0" max="100000" step="0.1" placeholder="optional">
           <span class="hint" id="entry-grams-hint"></span>
+          <button type="button" class="link-btn scale-open" id="entry-scale-open" hidden>Use the kitchen scale</button>
+        </div>
+        <div class="field span-2 scale-panel" id="entry-scale" hidden>
+          <div class="scale-weight" id="entry-scale-weight" aria-hidden="true">– g</div>
+          <p class="scale-status" id="entry-scale-status" role="status" aria-live="polite"></p>
+          <div class="scale-actions">
+            <button type="button" class="btn secondary" id="entry-scale-tare">Zero</button>
+            <button type="button" class="btn secondary" id="entry-scale-take" hidden>Take over</button>
+            <button type="button" class="btn secondary" id="entry-scale-done">Done</button>
+          </div>
         </div>
         <div class="field span-2 edit-only">
           <label for="entry-date">Date</label>
@@ -2605,6 +2615,7 @@
 <script src="js/engine/menu_link.js"></script>
 <script src="js/engine/symptoms.js"></script>
 <script src="js/engine/body.js"></script>
+<script src="js/engine/scale.js"></script>
 <script src="js/engine/visitprep.js"></script>
 <script src="js/engine/body_ui.js"></script>
 <script src="js/engine/activity.js"></script>
@@ -2652,6 +2663,7 @@
 <script src="js/mock/devices.js"></script>
 <script src="js/mock/activity.js"></script>
 <script src="js/mock/lists.js"></script>
+<script src="js/mock/scale.js"></script>
 <script src="js/mock/reminders.js"></script>
 <script src="js/mock/handbook.js"></script>
 <script src="js/mock/meta.js"></script>
@@ -2669,6 +2681,7 @@
 <script src="js/mock/seed.js"></script>
 <script src="js/views/today.js"></script>
 <script src="js/views/add.js"></script>
+<script src="js/views/scale.js"></script>
 <script src="js/views/plan.js"></script>
 <script src="js/views/menuplan.js"></script>
 <script src="js/views/trends.js"></script>

@@ -71,6 +71,13 @@ struct KeysView: View {
                 Text("Talks to world.openfoodfacts.org and sends only the barcode. No key is needed. Product data © Open Food Facts contributors, ODbL. It is written by volunteers, so check it against the package.")
             }
             Section {
+                Toggle("Use a Bluetooth kitchen scale", isOn: Binding(get: { services.scaleOn }, set: { services.setScaleOn($0) }))
+            } header: {
+                Text("Kitchen scale")
+            } footer: {
+                Text("For a Half Decent Scale. Use the kitchen scale then shows under Grams when you add a food. The app connects only while you weigh, and lets go when you finish, so another phone can use it. Nothing is kept or sent. A scale on your server's Wi-Fi works without this.")
+            }
+            Section {
                 Text(own.ready
                      ? "Using \(own.provider?.label ?? "your provider") with your own key. Your server's AI is used first when this iPhone is paired with one both ways."
                      : "Add a key from an AI company to use AI features with no server. Your server's AI is used first when this iPhone is paired with one both ways.")

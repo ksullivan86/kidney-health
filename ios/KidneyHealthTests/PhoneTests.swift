@@ -48,6 +48,26 @@ final class PhoneTests: XCTestCase {
         XCTAssertTrue(services.offOn)
     }
 
+    /// The kitchen scale's bridge answers without turning Bluetooth on: only scaleRead does that (and iOS then asks).
+    @MainActor
+    func testTheKitchenScaleAsksForNothingUntilItIsUsed() async {
+        let services = FoodServices(defaults: UserDefaults(suiteName: "PhoneTests-\(UUID().uuidString)")!)
+        XCTAssertFalse(services.scaleOn)
+        let off = await services.answer(["kind": "scaleStatus"])
+        XCTAssertEqual(off["available"] as? Bool, false)
+        XCTAssertEqual(off["reason"] as? String, "off")
+        let read = await services.answer(["kind": "scaleRead"])
+        XCTAssertEqual(read["available"] as? Bool, false, "while off, nothing turns Bluetooth on")
+        services.setScaleOn(true)
+        let status = await services.answer(["kind": "scaleStatus"])
+        XCTAssertEqual(status["ok"] as? Bool, true)
+        XCTAssertNotNil(status["available"] as? Bool)
+        let tare = await services.answer(["kind": "scaleTare"])
+        XCTAssertEqual(tare["error"] as? String, "not_ready")
+        let stop = await services.answer(["kind": "scaleStop"])
+        XCTAssertEqual(stop["ok"] as? Bool, true)
+    }
+
     @MainActor
     func testAUsdaKeyMustLookLikeOne() {
         XCTAssertTrue(FoodServices.isPlausibleKey("abcdEFGH1234abcdEFGH1234abcdEFGH1234abcd"))

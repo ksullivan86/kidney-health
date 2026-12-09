@@ -42,6 +42,9 @@ Keys (defaults in brackets):
 * Your own list app (design note 30): ``LIST_SYNC_ALLOWED_HOSTS`` [empty]: the private host names, addresses and networks (CIDR)
   a person's Grocy, KitchenOwl or Mealie may be on (``Settings.list_sync_allowed_hosts``). Env only, like every outbound allowlist.
   The switches ``LIST_SYNC_ENABLED`` and ``RECIPE_IMPORT_ENABLED`` are settings (``lists.sync_enabled``, ``recipes.import_enabled``).
+* The kitchen scale (ROADMAP "A kitchen scale"): ``KITCHEN_SCALE_URL`` [empty]: the ``ws://`` address of a Wi-Fi scale on the
+  home network, such as ``ws://192.168.1.40/snapshot`` (``Settings.kitchen_scale_url``). Env only, like every outbound
+  allowlist. It must be on the home network: a public address is refused at every connection (``egress.connect_home``).
 * Instacart (design note 33; :class:`InstacartEnv`, ``Settings.instacart``): ``INSTACART_API_KEY_FILE`` (only as a file:
   ``INSTACART_API_KEY`` is refused), the server owner's own key, and ``INSTACART_BASE_URL`` [``https://connect.instacart.com``;
   the development host is ``https://connect.dev.instacart.tools``]. Env only. The switch ``INSTACART_ENABLED`` is a setting
@@ -399,6 +402,20 @@ class WithingsEnv:
 
 
 _WITHINGS_CLIENT_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+
+
+def load_kitchen_scale_url(env: Mapping[str, str]) -> str:
+    """``KITCHEN_SCALE_URL``: a ``ws://`` address, checked now so a typo stops the start with a plain sentence."""
+    raw = (env.get("KITCHEN_SCALE_URL") or "").strip()
+    if not raw:
+        return ""
+    from .scale.ws import check_url  # no import cycle: app.scale.ws imports only app.egress
+
+    try:
+        check_url(raw)
+    except ValueError as exc:
+        raise ConfigError(f"KITCHEN_SCALE_URL: {exc}") from None
+    return raw
 
 
 def load_withings_env(env: Mapping[str, str]) -> WithingsEnv:
@@ -821,6 +838,8 @@ class Settings:
     whoop: WhoopEnv = field(default_factory=WhoopEnv, repr=False)
     # Your own list app (design note 30): private hosts, addresses and networks a list app may be on (LIST_SYNC_ALLOWED_HOSTS).
     list_sync_allowed_hosts: tuple[str, ...] = ()
+    # The kitchen scale on the home network (KITCHEN_SCALE_URL); none for Settings built in code.
+    kitchen_scale_url: str = ""
     # Instacart (design note 33): the server owner's key and host; no key for Settings built in code.
     instacart: InstacartEnv = field(default_factory=InstacartEnv, repr=False)
     # Email for password resets (design note 34): off for Settings built in code.
@@ -1219,6 +1238,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         withings=load_withings_env(env),
         whoop=load_whoop_env(env),
         list_sync_allowed_hosts=tuple(h.lower() for h in _split_list(env.get("LIST_SYNC_ALLOWED_HOSTS"))),
+        kitchen_scale_url=load_kitchen_scale_url(env),
         instacart=load_instacart_env(env),
         email=load_email_env(env),
         reminders=load_reminders_env(env),

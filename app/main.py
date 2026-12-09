@@ -37,6 +37,7 @@ from . import data_import  # POST /api/me/import: the person's own export.json (
 from . import meta  # design note 14 change 4: GET /api/meta (versions, capabilities, the nutrient registry)
 from . import care_suggestions  # schema step 31: suggestions from the Care team (/api/shared/{id}/suggestions, /api/me/suggestions)
 from . import care_notes  # schema step 36: notes from the Care team (/api/shared/{id}/notes, /api/me/notes)
+from .scale import api as scale_api  # the kitchen scale: /api/scale (KITCHEN_SCALE_URL)
 from . import sharing  # schema step 24: read-only sharing with a caregiver or dietitian (/api/me/shares, /api/shared)
 from . import feedback, test_accounts  # schema step 28: test accounts, Send feedback (/api/feedback, /api/admin/feedback)
 from . import activity as activity_api  # schema step 30: Whoop days, workouts, the active-day calorie extra (/api/activity)
@@ -130,6 +131,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            hub = getattr(app.state, "kitchen_scale", None)
+            if hub is not None:
+                hub.stop()
             for task in (devices_task, reminders_task):
                 if task is None:
                     continue
@@ -207,6 +211,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(recipe_import_api.router)
     app.include_router(instacart_api.router)
     app.include_router(reminders.router)
+    app.include_router(scale_api.router)  # the kitchen scale (KITCHEN_SCALE_URL)
 
     @app.get("/healthz")
     def healthz(conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:

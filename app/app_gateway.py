@@ -113,6 +113,11 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/list-sync"),
     ("POST", "/api/list-sync/preview"),
     ("POST", "/api/list-sync/send"),
+    # The household's kitchen scale on the home network (KITCHEN_SCALE_URL): its live weight and taking turns. Nothing is stored.
+    ("GET", "/api/scale"),
+    ("POST", "/api/scale/claim"),
+    ("POST", "/api/scale/release"),
+    ("POST", "/api/scale/tare"),
     # What the server owns and the phone shows (§8.1, D5, step 8): the profile and targets, the account settings (PATCH takes only
     # the keys in BODY_KEYS) and the food preferences, read on each sync and changed only while connected, through the routes that
     # check them for the web app. One food the person can use, and the food search, name a preference's food by this server's id.

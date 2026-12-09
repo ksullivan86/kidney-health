@@ -274,6 +274,8 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/recipe-import"), ("POST", "/api/recipe-import/page"),
         ("GET", "/api/instacart"), ("POST", "/api/instacart/preview"), ("POST", "/api/instacart/send"),
         ("GET", "/api/list-sync"), ("POST", "/api/list-sync/preview"), ("POST", "/api/list-sync/send"),
+        # the household's kitchen scale on the home network: the live weight and taking turns
+        ("GET", "/api/scale"), ("POST", "/api/scale/claim"), ("POST", "/api/scale/release"), ("POST", "/api/scale/tare"),
         # step 8: the profile, targets, account settings and food preferences, which the server owns; one food and the food search
         ("GET", "/api/profile"), ("PUT", "/api/profile"), ("GET", "/api/me/settings"),
         ("GET", "/api/guidance/preferences"), ("PUT", "/api/guidance/preferences/{food_id}"), ("DELETE", "/api/guidance/preferences/{food_id}"),

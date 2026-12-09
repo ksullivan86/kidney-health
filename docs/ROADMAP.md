@@ -158,7 +158,11 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   * **Mac, later if wanted: a few days to a week more.** A Mac app with Mac menus and windows.
 * **A kitchen scale that fills in the grams (the owner's, 2026-12-08).** You weigh the food, the app shows the live weight, and you
   tap to use it. Exact grams make potassium, phosphate and carbohydrate counts more accurate. Both apps need it
-  ([two-apps.md](dev/two-apps.md)). A design note comes first.
+  ([two-apps.md](dev/two-apps.md)).
+  * **Built, not yet tried on a real scale (2026-12-09).** The Half Decent Scale over Wi-Fi through the server (shared by the
+    household, with taking turns) and over Bluetooth from the iPhone app; the grams fill in once the weight holds still
+    ([kitchen-scale.md](kitchen-scale.md)). Left for when the owner's scale arrives: check the Wi-Fi address and the Bluetooth
+    packets on the real scale, tune how long the weight must hold still, and try it on an iPhone through TestFlight.
   * **A family shares one scale (the owner, 2026-12-08).** Several people may weigh their meals at about the same time, so the
     scale cannot belong to one phone. Bluetooth scales usually take one connection at a time. So:
     * **With a server:** one always-on bridge holds the scale's connection and sends the live weight to the server. That can be a
