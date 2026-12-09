@@ -116,6 +116,14 @@ dietitian about your targets.
 """
 
 
+def export_template(template: dict[str, Any]) -> dict[str, Any]:
+    """A saved meal as export.json keeps it: without Make it's fields (design note 40: ``photo``, ``make_order`` and each item's
+    ``serving_g``), which the file's version 1 does not have and the import would refuse."""
+    out = {k: v for k, v in template.items() if k not in ("photo", "make_order")}
+    out["items"] = [{k: v for k, v in item.items() if k != "serving_g"} for item in template["items"]]
+    return out
+
+
 def _rows(conn: sqlite3.Connection, sql: str, params: Sequence[Any]) -> list[dict[str, Any]]:
     return [{k: r[k] for k in r.keys()} for r in conn.execute(sql, params).fetchall()]
 
@@ -281,7 +289,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "log_entries": [entry_fields(r, warnings) for r in (fetch_entries(conn, uid) if entries is None else entries)],  # no "version"
         "custom_foods": [row_to_food(r) for r in custom],
         "linked_foods": _linked_foods(conn, uid),
-        "meal_templates": templates_of(conn, templates),
+        "meal_templates": [export_template(t) for t in templates_of(conn, templates)],
         "lab_results": _lab_results(conn, uid),
         "symptoms": _symptoms(conn, uid),
         "weights": _weights(conn, uid),

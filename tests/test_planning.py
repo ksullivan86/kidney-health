@@ -371,7 +371,7 @@ def test_meal_crud_shape_and_alphabetical_list(client):
     assert meal["created_at"].endswith("Z") and meal["updated_at"].endswith("Z")
     item = meal["items"][0]
     assert item == {
-        "food_id": egg["id"], "food_name": "Egg white, raw", "servings": 2, "serving_desc": "1 large (33 g)",
+        "food_id": egg["id"], "food_name": "Egg white, raw", "servings": 2, "serving_desc": "1 large (33 g)", "serving_g": 33.0,
         "nutrients": item["nutrients"], "kidney_rating": "yellow", "hidden": False,
     }
     assert item["nutrients"]["protein_g"] == 7.2 and item["nutrients"]["potassium_mg"] == 108
