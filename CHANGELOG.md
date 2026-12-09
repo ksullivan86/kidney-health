@@ -9,6 +9,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Make it.** **Make it** on the Add tab shows your saved meals as a menu with pictures. Pick one and the app takes you through
+  it one ingredient at a time, in a sensible order: for a smoothie the liquid first and the ice last, for overnight oats the oats
+  first. With a kitchen scale each ingredient is weighed in the same bowl. At the end you log what you actually put in, for
+  today or tomorrow. You can add your own photo of a meal and change the order; the app keeps both
+  ([note 40](docs/dev/research/40-make-it.md)).
 * **A kitchen scale fills in the grams.** In the food entry sheet, **Use the kitchen scale** shows the live weight, and when it
   holds still the grams fill in by themselves. It works with the Half Decent Scale, which reads to 0.1 g:
   * over your home Wi-Fi through the server, shared by everyone signed in. Others see who is weighing and can take over. Set

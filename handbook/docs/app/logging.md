@@ -65,6 +65,22 @@ time you use the scale, the iPhone asks to use Bluetooth. If you said no, allow 
 app under Kidney Health. The server owner's setup is in the repository's
 [kitchen scale guide](https://github.com/ksullivan86/kidney-health/blob/main/docs/kitchen-scale.md).
 
+## Make a saved meal step by step
+
+If you make the same breakfast or smoothie most days, save it once as a meal, then use **Make it** on the **Add** tab.
+
+1. Tap **Make it**. Your saved meals show as cards with pictures.
+2. Tap a meal. You see its ingredients in the order to add them: for a smoothie the liquid first and the ice last, for
+   overnight oats the oats first. Use ↑ and ↓ to change the order. The app keeps your order.
+3. Tap **Start making**. The app shows one ingredient at a time with the amount you saved. With a kitchen scale, put your bowl,
+   jar or blender cup on the scale first. Add the ingredient; when the weight holds still it fills in. Tap **Next** and the scale
+   goes back to zero for the next one. Without a scale, type the amount or keep the saved one. **Skip** leaves an ingredient out.
+4. At the end, check what went in, choose **Today** or **Tomorrow** and the meal, and tap **Log it**. Today is logged as eaten;
+   tomorrow goes in your plan. Nothing is logged before you tap **Log it**.
+
+To use your own picture, open the meal and tap **Add a photo**. The app makes the photo smaller and removes the location and
+camera details before it is saved.
+
 ## Change or delete an entry
 
 On **Today**, tap the entry. Change the amount, meal, day or note, then **Save changes**, or tap

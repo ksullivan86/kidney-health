@@ -132,6 +132,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [37 Clinician accounts with notes](dev/research/37-clinician-accounts.md)
 * [38 The iPhone app without a server](dev/research/38-iphone-app-without-a-server.md)
 * [39 The iPhone app with a server, both ways](dev/research/39-iphone-app-with-a-server.md)
+* [40 Make it: saved meals as a menu, made one ingredient at a time](dev/research/40-make-it.md)
 
 ## Research behind the numbers
 

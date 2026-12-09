@@ -188,6 +188,8 @@ def test_service_worker_template_caches_exactly_the_shell() -> None:
     assert m, "SHELL_URLS not found"
     shell = json.loads(m.group(1).replace("'", '"').replace(",\n]", "\n]"))
     expected = {"/"} | {"/" + r.lstrip("/") for r in _local_refs()}  # the page and everything it loads
+    # and the drawings of Make it, which js/views/make.js names in code (design note 40)
+    expected |= {f"/img/make/{p.name}" for p in (STATIC / "img" / "make").glob("*.svg")}
     assert set(shell) == expected
     assert len(shell) == len(set(shell))
     for url in shell:

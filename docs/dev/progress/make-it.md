@@ -13,7 +13,7 @@ Status: in progress (started 2026-12-09). Owner asked: "yes start on part 1".
 * Checked in Chromium at 390 px: menu, meal, a step with the demo scale, done, Log it.
 
 ## Next
-* Docs: design note 40, ARCHITECTURE, docs/make-it.md, handbook logging page, CHANGELOG, ROADMAP.
+* Docs done: design note 40, ARCHITECTURE "Make it", handbook logging page, CHANGELOG, ROADMAP. Migration test m040.
 * Full pytest, then a PR when the owner asks.
 
 ## Decisions

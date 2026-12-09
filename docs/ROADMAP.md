@@ -156,6 +156,10 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
     new build. The Mac has no Apple Health, so Health sync is off there. The on-device AI, the Keychain and the app lock with Touch
     ID still work.
   * **Mac, later if wanted: a few days to a week more.** A Mac app with Mac menus and windows.
+* **Make it, and a pantry (the owner's, 2026-12-09; [note 40](dev/research/40-make-it.md)).** Part 1 is built: saved meals as a
+  menu with pictures, made one ingredient at a time with the scale, logged with what was actually put in. Next, in this order:
+  a pantry kept in the app with optional Grocy and Tandoor links; setting up the pantry from a photo (local AI only), then a
+  barcode or a weight for each item; and meals from Mealie, Tandoor, KitchenOwl and Grocy recipes in the menu.
 * **A kitchen scale that fills in the grams (the owner's, 2026-12-08).** You weigh the food, the app shows the live weight, and you
   tap to use it. Exact grams make potassium, phosphate and carbohydrate counts more accurate. Both apps need it
   ([two-apps.md](dev/two-apps.md)).
