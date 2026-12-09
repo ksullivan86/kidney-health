@@ -1,6 +1,6 @@
 # make-it: saved meals as a menu with pictures, made one ingredient at a time
 
-Status: in progress (started 2026-12-09). Owner asked: "yes start on part 1".
+Status: complete for part 1 (2026-12-09). Owner asked: "yes start on part 1". Parts 2 to 4 wait for the owner (note 40 §7).
 
 ## Done
 * Server: schema step 40 `meal_making` (photo, photo_sha, make_order_json), `app/making.py` (GET/PUT/DELETE
@@ -14,7 +14,7 @@ Status: in progress (started 2026-12-09). Owner asked: "yes start on part 1".
 
 ## Next
 * Docs done: design note 40, ARCHITECTURE "Make it", handbook logging page, CHANGELOG, ROADMAP. Migration test m040.
-* Full pytest, then a PR when the owner asks.
+* Full pytest passes. Export file unchanged (Make it's fields left out, `account.export_template`). A PR when the owner asks.
 
 ## Decisions
 * Photos and the order live in their own table, so they are not a change of the saved meal (no row version, no sync change).
