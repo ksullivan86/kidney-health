@@ -37649,6 +37649,7 @@
          "food_name": "Banana, raw",
          "servings": 1.0,
          "serving_desc": "1 medium (118 g)",
+         "serving_g": 118.0,
          "nutrients": {
           "calories_kcal": 105.0,
           "protein_g": 1.3,
@@ -37699,6 +37700,8 @@
         "fluid_ml": 0
        },
        "unknown": {},
+       "photo": null,
+       "make_order": null,
        "kidney_rating": "red"
       },
       {
@@ -37710,6 +37713,7 @@
          "food_name": "My soup",
          "servings": 1.0,
          "serving_desc": "1 bowl",
+         "serving_g": 300.0,
          "nutrients": {
           "calories_kcal": null,
           "protein_g": null,
@@ -37731,6 +37735,7 @@
          "food_name": "Banana, raw",
          "servings": 2.0,
          "serving_desc": "1 medium (118 g)",
+         "serving_g": 118.0,
          "nutrients": {
           "calories_kcal": 210.0,
           "protein_g": 2.6,
@@ -37790,6 +37795,8 @@
         "sodium_mg": 1,
         "calcium_mg": 1
        },
+       "photo": null,
+       "make_order": null,
        "kidney_rating": "red"
       }
      ]

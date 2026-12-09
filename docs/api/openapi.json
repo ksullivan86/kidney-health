@@ -6374,6 +6374,28 @@
         "title": "LowCard",
         "type": "object"
       },
+      "MakeOrderIn": {
+        "additionalProperties": false,
+        "properties": {
+          "food_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Ids"
+          }
+        },
+        "title": "MakeOrderIn",
+        "type": "object"
+      },
       "MarkEaten": {
         "description": "``POST /api/log/mark-eaten``: every planned entry of the day (or meal) becomes eaten.",
         "properties": {
@@ -6659,6 +6681,30 @@
       },
       "MealApply": {
         "properties": {
+          "amounts": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amounts"
+          },
           "date": {
             "title": "Date",
             "type": "string"
@@ -6800,6 +6846,20 @@
             "title": "Serving Desc",
             "type": "string"
           },
+          "serving_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serving G"
+          },
           "servings": {
             "anyOf": [
               {
@@ -6888,6 +6948,20 @@
             "title": "Kidney Rating",
             "type": "string"
           },
+          "make_order": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Order"
+          },
           "meal_hint": {
             "anyOf": [
               {
@@ -6937,6 +7011,17 @@
             "default": {},
             "title": "Per Serving",
             "type": "object"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
           },
           "servings_made": {
             "anyOf": [
@@ -8475,6 +8560,39 @@
           "notes"
         ],
         "title": "PeriodSummary",
+        "type": "object"
+      },
+      "PhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "jpeg": {
+            "maxLength": 533341,
+            "title": "Jpeg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jpeg"
+        ],
+        "title": "PhotoIn",
+        "type": "object"
+      },
+      "PhotoOut": {
+        "properties": {
+          "jpeg": {
+            "title": "Jpeg",
+            "type": "string"
+          },
+          "sha": {
+            "title": "Sha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jpeg",
+          "sha"
+        ],
+        "title": "PhotoOut",
         "type": "object"
       },
       "PlanDayRequest": {
@@ -26524,6 +26642,229 @@
           }
         ],
         "summary": "Apply Meal",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/meals/{meal_id}/make-order": {
+      "put": {
+        "operationId": "meals_put_make_order",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeOrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealTemplate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Put Make Order",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/meals/{meal_id}/photo": {
+      "delete": {
+        "operationId": "meals_delete_photo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Photo",
+        "tags": [
+          "meals"
+        ]
+      },
+      "get": {
+        "operationId": "meals_get_photo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Photo",
+        "tags": [
+          "meals"
+        ]
+      },
+      "put": {
+        "operationId": "meals_put_photo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealTemplate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Put Photo",
         "tags": [
           "meals"
         ]

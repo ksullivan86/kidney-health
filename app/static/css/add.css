@@ -39,3 +39,35 @@
 .scale-weight { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.2; }
 .scale-status { margin: 4px 0 10px; text-align: center; color: var(--text-2); min-height: 1.4em; }
 .scale-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Make it (js/views/make.js, design note 40) ---------- */
+.make-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 12px; }
+.make-card {
+  width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 0 0 10px; text-align: left; overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.make-card:hover { background: var(--surface-2); }
+.make-card-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--surface-2); }
+.make-card-name { padding: 4px 10px 0; font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+.make-card-sub { padding: 0 10px; font-size: 0.8rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.make-hero-img { width: 100%; max-height: 14rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); display: block; background: var(--surface-2); }
+.make-hero-img.is-drawing { object-fit: contain; background: none; }
+.make-photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.make-h { font-size: 1rem; margin: 14px 0 6px; }
+.make-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.make-row { display: flex; align-items: center; gap: 12px; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.make-row-img { width: 48px; height: 48px; flex: none; border-radius: 10px; }
+.make-row-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.make-row-name { font-weight: 600; }
+.make-row-sub { font-size: 0.82rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.make-row-move { display: flex; gap: 2px; }
+.make-row-move .icon-btn { font-size: 1.1rem; }
+.make-hint { font-size: 0.85rem; }
+.make-progress { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-bottom: 12px; }
+.make-progress-bar { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.make-step-img { display: block; width: min(11rem, 60%); aspect-ratio: 1; margin: 0 auto 8px; border-radius: 24px; }
+.make-plan { text-align: center; font-size: 1.05rem; margin: 0 0 10px; }
+.make-scale { margin-bottom: 10px; }
+.make-amount input { font-size: 1.1rem; }
+.make-total { font-weight: 700; margin: 10px 0; }
+.make-sheet .sheet-foot { flex-wrap: wrap; }

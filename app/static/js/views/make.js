@@ -1,0 +1,404 @@
+/* Kidney Diet Log — Make it (design note 40): saved meals as a menu with pictures, then one ingredient at a time.
+
+   The Add tab's "Make it" button opens one sheet with four screens:
+   1. The menu: every saved meal as a card with the person's photo or a drawing (img/make/), and its calories and protein.
+   2. A meal: its picture, what the whole meal holds, and the ingredients in the order to add them (KH.make.steps). ↑ and ↓
+      change the order, which is kept (PUT /api/meals/{id}/make-order). The person can add, change or remove a photo
+      (PUT and DELETE /api/meals/{id}/photo): it is redrawn here as a JPEG of at most 1024 px, so no location or camera data
+      leaves the device, and the server checks it again.
+   3. One step per ingredient: its picture and the saved amount. With a kitchen scale (GET /api/scale) the live weight fills the
+      amount when it holds still, and the scale is set to zero when the person moves on, so each ingredient is weighed alone in
+      the same bowl. Without one the person types the amount or keeps the saved one. Skip leaves an ingredient out.
+   4. Done: what went in, for today or tomorrow and which meal. "Log it" sends POST /api/meals/{id}/apply with `amounts`, the
+      servings actually used. Tomorrow is planned, today is eaten.
+
+   Nothing is logged before "Log it". The scale is let go when the sheet closes. */
+(() => {
+  'use strict';
+  const KH = window.KH;
+  const { $, h, clear, request, toast, toastError, state, util, sheets } = KH;
+  const { MEAL_LABEL, fmtNum, fmtServings } = KH.rules;
+
+  const dlg = $('#sheet-make');
+  const openBtn = $('#btn-make');
+  if (!dlg || !openBtn || !KH.make) return;
+  sheets.setup(dlg);
+
+  const PICS = 'img/make/';
+  const PHOTO_EDGE = 1024;
+  const PHOTO_QUALITY = 0.85;
+  const POLL_MS = 250;
+  const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
+
+  const st = {
+    meals: [],
+    meal: null, // the saved meal being looked at or made
+    steps: [], // [{ item, index }]
+    at: 0, // the step shown
+    amounts: [], // by index in meal.items: servings, or null when skipped
+    turn: 0,
+  };
+  const photos = new Map(); // meal id → { sha, url }
+
+  // ---------------------------------------------------------------- helpers
+  function fillSheet(title, sub) {
+    $('.sheet-title', dlg).textContent = title;
+    const subEl = $('.sheet-sub', dlg);
+    subEl.textContent = sub || '';
+    subEl.hidden = !sub;
+    const body = clear($('.sheet-body', dlg));
+    body.scrollTop = 0;
+    return { body, foot: clear($('.sheet-foot', dlg)) };
+  }
+  const btn = (text, cls, onclick, extra = {}) => h('button', { type: 'button', class: `btn ${cls}`, onclick, ...extra }, text);
+  const kcal = (n) => (n == null ? null : `${fmtNum(n, 'calories_kcal')} kcal`);
+  const grams = (n) => `${Math.round(n * 10) / 10} g`;
+
+  function nutrientLine(n) {
+    if (!n) return '';
+    const parts = [kcal(n.calories_kcal), n.protein_g == null ? null : `${fmtNum(n.protein_g, 'protein_g')} g protein`];
+    return parts.filter(Boolean).join(' · ');
+  }
+
+  // A drawing that cannot load (the one-file preview has none) leaves an empty tile, not a broken image.
+  function picture(src, alt, cls) {
+    const img = h('img', { class: cls, src, alt, loading: 'lazy', decoding: 'async' });
+    img.addEventListener('error', () => { if (img.src.endsWith('.svg')) img.style.visibility = 'hidden'; });
+    return img;
+  }
+
+  async function photoUrl(meal) {
+    if (!meal.photo) return null;
+    const known = photos.get(meal.id);
+    if (known && known.sha === meal.photo) return known.url;
+    try {
+      const got = await request('GET', `/api/meals/${meal.id}/photo`);
+      const bytes = Uint8Array.from(atob(got.jpeg), (c) => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+      if (known) URL.revokeObjectURL(known.url);
+      photos.set(meal.id, { sha: meal.photo, url });
+      return url;
+    } catch (e) { return null; }
+  }
+
+  function mealImage(meal, cls) {
+    const img = picture(`${PICS}${KH.make.mealPicture(meal)}.svg`, '', `${cls} is-drawing`);
+    if (meal.photo) photoUrl(meal).then((url) => { if (url) { img.src = url; img.alt = `Your photo of ${meal.name}`; img.classList.remove('is-drawing'); } });
+    return img;
+  }
+
+  // ---------------------------------------------------------------- the scale
+  const scale = { available: false, mine: false, open: false, timer: null, inFlight: false, onReading: null, view: null };
+  const scaleReq = (method, path, body) => request(method, path, body, { noQueue: true, quiet401: false });
+
+  async function scaleCheck() {
+    try { const v = await scaleReq('GET', '/api/scale'); scale.available = !!(v && v.available); } catch (e) { scale.available = false; }
+    return scale.available;
+  }
+  async function scaleClaim(takeOver = false) {
+    try { await scaleReq('POST', '/api/scale/claim', { take_over: !!takeOver }); scale.mine = true; } catch (e) { scale.mine = false; }
+  }
+  async function scaleTare() {
+    if (!scale.mine) return;
+    try { await scaleReq('POST', '/api/scale/tare'); } catch (e) { /* the next reading says what is wrong */ }
+  }
+  async function scalePoll() {
+    scale.timer = null;
+    if (!scale.open || scale.inFlight) return;
+    scale.inFlight = true;
+    let view = null;
+    try { view = await scaleReq('GET', '/api/scale?live=true'); } catch (e) { view = null; }
+    scale.inFlight = false;
+    if (!scale.open) return;
+    scale.view = view;
+    if (view && view.state === 'ready' && !view.mine && !view.holder) scaleClaim(false);
+    if (scale.onReading) scale.onReading(view);
+    if (scale.open && document.visibilityState !== 'hidden') scale.timer = setTimeout(scalePoll, POLL_MS);
+  }
+  async function scaleStart() {
+    if (scale.open || !scale.available) return;
+    scale.open = true;
+    await scaleClaim(false);
+    scalePoll();
+  }
+  function scaleStop() {
+    scale.open = false; scale.onReading = null;
+    if (scale.timer) { clearTimeout(scale.timer); scale.timer = null; }
+    if (scale.mine) scaleReq('POST', '/api/scale/release').catch(() => {});
+    scale.mine = false;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (scale.open && document.visibilityState !== 'hidden' && !scale.timer && !scale.inFlight) scalePoll();
+  });
+
+  // ---------------------------------------------------------------- 1. the menu
+  async function showMenu() {
+    const turn = ++st.turn;
+    scaleStop();
+    const { body, foot } = fillSheet('Make it', 'Pick a saved meal. The app takes you through it one ingredient at a time.');
+    body.append(h('p', { class: 'muted', role: 'status' }, 'Loading your saved meals…'));
+    foot.append(btn('Close', 'secondary', () => dlg.close()));
+    let meals;
+    try { meals = await KH.loadMeals(true); } catch (e) { if (turn === st.turn) { clear(body); body.append(h('p', { class: 'form-error', role: 'alert' }, 'Your saved meals could not be loaded. Try again.')); } return; }
+    if (turn !== st.turn) return;
+    st.meals = meals.filter((m) => (m.items || []).some((it) => !it.hidden));
+    clear(body);
+    if (!st.meals.length) {
+      body.append(h('p', { class: 'empty-state' }, 'You have no saved meals yet. Save one in Plan, under Saved meals, or from a meal on the Today screen. It then shows here.'));
+      return;
+    }
+    const grid = h('ul', { class: 'make-grid', role: 'list' });
+    for (const m of st.meals) {
+      const per = m.servings_made ? m.per_serving : m.totals;
+      grid.append(h('li', {}, h('button', { type: 'button', class: 'make-card', onclick: () => showMeal(m) },
+        mealImage(m, 'make-card-img'),
+        h('span', { class: 'make-card-name' }, m.name),
+        h('span', { class: 'make-card-sub' }, nutrientLine(per) || `${m.items.length} ${m.items.length === 1 ? 'ingredient' : 'ingredients'}`))));
+    }
+    body.append(grid);
+  }
+
+  // ---------------------------------------------------------------- 2. a meal
+  function showMeal(meal) {
+    ++st.turn;
+    st.meal = meal;
+    st.steps = KH.make.steps(meal);
+    const { body, foot } = fillSheet(meal.name, nutrientLine(meal.totals) ? `The whole meal: ${nutrientLine(meal.totals)}` : '');
+    const hero = h('div', { class: 'make-hero' }, mealImage(meal, 'make-hero-img'));
+    const fileId = `make-photo-${meal.id}`;
+    const file = h('input', { id: fileId, type: 'file', accept: 'image/*', class: 'sr-only' });
+    file.addEventListener('change', () => { const f = file.files && file.files[0]; if (f) savePhoto(meal, f); });
+    const photoRow = h('div', { class: 'make-photo-row' },
+      h('label', { for: fileId, class: 'btn secondary' }, meal.photo ? 'Change photo' : 'Add a photo'), file,
+      meal.photo ? btn('Remove photo', 'link-btn', () => removePhoto(meal)) : null);
+    const list = h('ol', { class: 'make-list' });
+    st.steps.forEach((s, i) => {
+      const up = h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Move ${s.item.food_name} earlier`, disabled: i === 0, onclick: () => move(i, -1) }, '↑');
+      const down = h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Move ${s.item.food_name} later`, disabled: i === st.steps.length - 1, onclick: () => move(i, 1) }, '↓');
+      list.append(h('li', { class: 'make-row' },
+        picture(`${PICS}${KH.make.picture(s.item.food_name)}.svg`, '', 'make-row-img'),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, s.item.food_name), h('span', { class: 'make-row-sub' }, amountText(s.item))),
+        h('span', { class: 'make-row-move' }, up, down)));
+    });
+    body.append(hero, photoRow, h('h3', { class: 'make-h' }, 'In this order'), list,
+      h('p', { class: 'muted make-hint' }, 'Use ↑ and ↓ to change the order. The app keeps your order for next time.'));
+    foot.append(btn('Back', 'secondary', showMenu), btn('Start making', 'primary', startMaking));
+  }
+
+  function amountText(item) {
+    const g = KH.make.targetGrams(item);
+    const servings = Number(item.servings);
+    const count = Math.round(servings * 100) / 100;
+    // "1 tbsp (12 g)" next to "12 g" says the grams twice: the grams in brackets go when the grams are shown.
+    const serving = g != null && item.serving_desc ? item.serving_desc.replace(/\s*\([\d.,]+\s*g\)\s*$/, '') : item.serving_desc;
+    const desc = serving ? (count === 1 ? serving : `${count} × ${serving}`) : fmtServings(servings);
+    return g != null ? `${grams(g)} · ${desc}` : desc;
+  }
+
+  async function move(i, by) {
+    const j = i + by;
+    if (j < 0 || j >= st.steps.length) return;
+    const order = st.steps.map((s) => s.item.food_id);
+    [order[i], order[j]] = [order[j], order[i]];
+    try {
+      const meal = await request('PUT', `/api/meals/${st.meal.id}/make-order`, { food_ids: order });
+      KH.invalidateMeals();
+      showMeal(meal);
+      const moved = dlg.querySelector(`.make-row:nth-child(${j + 1}) .icon-btn:not([disabled])`);
+      if (moved) moved.focus();
+    } catch (e) { toastError(e); }
+  }
+
+  async function prepareJpeg(fileObj) {
+    let source;
+    try { source = await createImageBitmap(fileObj, { imageOrientation: 'from-image' }); } catch (e) {
+      source = await new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(fileObj);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('This photo could not be opened. Try a JPEG or PNG.')); };
+        img.src = url;
+      });
+    }
+    const w0 = source.width || source.naturalWidth;
+    const h0 = source.height || source.naturalHeight;
+    if (!w0 || !h0) throw new Error('This photo could not be opened.');
+    const k = Math.min(1, PHOTO_EDGE / Math.max(w0, h0));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(16, Math.round(w0 * k));
+    canvas.height = Math.max(16, Math.round(h0 * k));
+    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+    if (source.close) source.close();
+    const blob = await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The photo could not be prepared.'))), 'image/jpeg', PHOTO_QUALITY));
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    let text = '';
+    for (let i = 0; i < buf.length; i += 0x8000) text += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return btoa(text);
+  }
+
+  async function savePhoto(meal, fileObj) {
+    try {
+      const jpeg = await prepareJpeg(fileObj);
+      const saved = await request('PUT', `/api/meals/${meal.id}/photo`, { jpeg });
+      KH.invalidateMeals();
+      toast('Photo saved.', 'ok');
+      showMeal(saved);
+    } catch (e) { toastError(e); }
+  }
+
+  async function removePhoto(meal) {
+    try {
+      await request('DELETE', `/api/meals/${meal.id}/photo`);
+      const known = photos.get(meal.id);
+      if (known) { URL.revokeObjectURL(known.url); photos.delete(meal.id); }
+      KH.invalidateMeals();
+      showMeal({ ...meal, photo: null });
+    } catch (e) { toastError(e); }
+  }
+
+  // ---------------------------------------------------------------- 3. one step per ingredient
+  async function startMaking() {
+    st.amounts = st.meal.items.map(() => null);
+    st.at = 0;
+    await scaleCheck();
+    if (scale.available) { await scaleStart(); await scaleTare(); }
+    showStep();
+  }
+
+  function showStep() {
+    const turn = ++st.turn;
+    const step = st.steps[st.at];
+    const item = step.item;
+    const n = st.steps.length;
+    const target = KH.make.targetGrams(item);
+    const byWeight = target != null;
+    const { body, foot } = fillSheet(item.food_name, `Step ${st.at + 1} of ${n}${st.at === 0 && scale.available ? '. Put your bowl, jar or blender cup on the scale first.' : ''}`);
+    const progress = h('div', { class: 'make-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(n), 'aria-valuenow': String(st.at + 1), 'aria-label': 'Steps done' },
+      h('span', { class: 'make-progress-bar', style: `width: ${Math.round(((st.at + 1) / n) * 100)}%` }));
+    const pic = picture(`${PICS}${KH.make.picture(item.food_name)}.svg`, '', 'make-step-img');
+    const plan = h('p', { class: 'make-plan' }, 'Add ', h('strong', {}, amountText(item)));
+    const id = `make-amount-${st.at}`;
+    const saved = st.amounts[step.index];
+    const startValue = saved != null ? (byWeight ? saved * Number(item.serving_g) : saved) : (byWeight ? target : Number(item.servings));
+    const input = h('input', { id, type: 'number', inputmode: 'decimal', min: '0', step: byWeight ? '0.1' : '0.25', value: String(Math.round(startValue * 10) / 10) });
+    const field = h('div', { class: 'field make-amount' }, h('label', { for: id }, byWeight ? 'Grams put in' : 'Servings put in'), input);
+    body.append(progress, pic, plan);
+    let weightEl = null;
+    let statusEl = null;
+    if (scale.available && byWeight) {
+      weightEl = h('div', { class: 'scale-weight', 'aria-hidden': 'true' }, '– g');
+      statusEl = h('p', { class: 'scale-status', role: 'status', 'aria-live': 'polite' }, 'Connecting to the scale…');
+      const zero = btn('Zero', 'secondary', async () => { await scaleTare(); statusEl.textContent = 'Set to zero.'; });
+      body.append(h('div', { class: 'scale-panel make-scale' }, weightEl, statusEl, h('div', { class: 'scale-actions' }, zero)));
+      let last = null;
+      scale.onReading = (view) => {
+        if (turn !== st.turn) return;
+        if (!view || !view.available) { statusEl.textContent = 'The scale could not be reached. Type the amount instead.'; return; }
+        if (view.state !== 'ready') { weightEl.textContent = '– g'; statusEl.textContent = 'Connecting to the scale…'; return; }
+        if (!view.mine && view.holder) { statusEl.textContent = `${view.holder.name} is using the scale.`; return; }
+        const r = KH.scaleEngine.steady(view.recent);
+        weightEl.textContent = r.grams == null ? '– g' : `${r.grams.toFixed(1)} g`;
+        if (r.grams == null) { statusEl.textContent = 'Waiting for a reading…'; return; }
+        if (!r.steady) { statusEl.textContent = 'Hold still…'; return; }
+        if (!KH.scaleEngine.fillable(r.grams)) { statusEl.textContent = `Add the ${item.food_name.toLowerCase()}.`; return; }
+        if (last == null || Math.abs(last - r.grams) >= 0.05) { last = r.grams; input.value = String(r.grams); }
+        statusEl.textContent = `${r.grams.toFixed(1)} g. Tap Next when it is all in.`;
+      };
+    } else {
+      scale.onReading = null;
+    }
+    body.append(field);
+    const read = () => {
+      const v = Number(input.value);
+      if (!Number.isFinite(v) || v < 0) return undefined;
+      return byWeight ? KH.make.servingsFor(v, item) : Math.round(v * 1000) / 1000;
+    };
+    const back = btn('Back', 'secondary', () => { if (st.at === 0) { scaleStop(); showMeal(st.meal); } else { st.at -= 1; showStep(); } });
+    const skip = btn('Skip', 'secondary', () => { st.amounts[step.index] = null; next(); });
+    const go = btn(st.at === n - 1 ? 'Finish' : 'Next', 'primary', () => {
+      const servings = read();
+      if (servings === undefined) { input.focus(); toast('Enter the amount you put in.', 'error'); return; }
+      st.amounts[step.index] = servings > 0 ? servings : null;
+      next();
+    });
+    foot.append(back, skip, go);
+  }
+
+  async function next() {
+    if (st.at < st.steps.length - 1) {
+      st.at += 1;
+      showStep();
+      await scaleTare(); // the next ingredient is weighed alone, in the same bowl
+    } else {
+      showDone();
+    }
+  }
+
+  // ---------------------------------------------------------------- 4. done
+  function showDone() {
+    ++st.turn;
+    scaleStop();
+    const meal = st.meal;
+    const { body, foot } = fillSheet(`${meal.name} is ready`, 'Check what went in, then log it.');
+    const list = h('ul', { class: 'make-list make-done' });
+    let total = 0;
+    let anyKcal = false;
+    for (const s of st.steps) {
+      const servings = st.amounts[s.index];
+      const per = s.item.servings ? (s.item.nutrients || {}).calories_kcal / Number(s.item.servings) : null;
+      const k = servings && per != null && Number.isFinite(per) ? per * servings : null;
+      if (k != null) { total += k; anyKcal = true; }
+      const g = servings && s.item.serving_g ? servings * Number(s.item.serving_g) : null;
+      list.append(h('li', { class: 'make-row' },
+        picture(`${PICS}${KH.make.picture(s.item.food_name)}.svg`, '', 'make-row-img'),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, s.item.food_name),
+          h('span', { class: 'make-row-sub' }, !servings ? 'Left out' : [g != null ? grams(g) : fmtServings(servings), k != null ? ` · ${kcal(k)}` : '']))));
+    }
+    const today = util.todayStr();
+    const tomorrow = util.addDays(today, 1);
+    const dayId = 'make-day';
+    const mealId = 'make-meal';
+    const daySeg = h('div', { class: 'segmented meal-seg', id: dayId },
+      h('input', { type: 'radio', name: 'make-day', id: 'make-day-today', value: today, checked: true }), h('label', { for: 'make-day-today' }, 'Today'),
+      h('input', { type: 'radio', name: 'make-day', id: 'make-day-tomorrow', value: tomorrow }), h('label', { for: 'make-day-tomorrow' }, 'Tomorrow'));
+    const slot = meal.meal_hint || util.defaultMealForNow();
+    const mealSeg = h('div', { class: 'segmented meal-seg', id: mealId },
+      MEALS.map((m) => [h('input', { type: 'radio', name: 'make-meal', id: `make-meal-${m}`, value: m, checked: m === slot }),
+        h('label', { for: `make-meal-${m}` }, MEAL_LABEL[m])]));
+    body.append(list,
+      anyKcal ? h('p', { class: 'make-total' }, `About ${kcal(total)} in all.`) : null,
+      h('fieldset', { class: 'field' }, h('legend', {}, 'For'), daySeg),
+      h('fieldset', { class: 'field' }, h('legend', {}, 'Meal'), mealSeg),
+      h('p', { class: 'muted' }, 'Today is logged as eaten. Tomorrow is added to your plan.'));
+    const log = btn('Log it', 'primary', async (e) => {
+      const date = $('input[name="make-day"]:checked', dlg).value;
+      const which = $('input[name="make-meal"]:checked', dlg).value;
+      const status = date === today ? 'eaten' : 'planned';
+      const button = e.currentTarget;
+      button.disabled = true;
+      try {
+        const res = await KH.api.applyMeal(meal.id, { date, meal: which, status, amounts: st.amounts });
+        const n = res && res.entries ? res.entries.length : 0;
+        dlg.close();
+        toast(`${status === 'eaten' ? 'Logged' : 'Planned'} ${meal.name} (${n} ${n === 1 ? 'food' : 'foods'}) for ${MEAL_LABEL[which].toLowerCase()}, ${status === 'eaten' ? 'today' : 'tomorrow'}.`, 'ok');
+        state.dayLoadedFor = null; state.trends = null; state.summary = null;
+        if (state.view === 'today' && KH.views && KH.views.today) KH.views.today.loadDay();
+      } catch (err) { button.disabled = false; toastError(err); }
+    });
+    if (!st.amounts.some((a) => a)) log.disabled = true;
+    foot.append(btn('Back', 'secondary', () => { st.at = st.steps.length - 1; startAgainAt(st.at); }), log);
+  }
+
+  async function startAgainAt(i) {
+    st.at = i;
+    if (scale.available) await scaleStart();
+    showStep();
+  }
+
+  // ---------------------------------------------------------------- open and close
+  openBtn.addEventListener('click', (e) => { showMenu(); sheets.open(dlg, e.currentTarget); });
+  dlg.addEventListener('close', () => { ++st.turn; scaleStop(); });
+
+  KH.views = KH.views || {};
+  KH.views.make = { open: (trigger) => { showMenu(); sheets.open(dlg, trigger || openBtn); } };
+})();
