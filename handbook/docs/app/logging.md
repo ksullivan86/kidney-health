@@ -46,6 +46,24 @@ works out the servings for you.
 
 Weighing is the most accurate way to count carbohydrate ([Carb counting](../eat/carb-counting.md)).
 
+### With a kitchen scale
+
+If your server has a kitchen scale on your home Wi-Fi, or you use the iPhone app with a Bluetooth scale, **Use the kitchen
+scale** shows under **Grams**.
+
+1. Tap **Use the kitchen scale**. The live weight shows.
+2. Put the empty plate or bowl on the scale and tap **Zero**.
+3. Add the food. When the weight holds still, the grams fill in by themselves and the servings follow.
+4. Check the amount, then add the food as usual. Nothing is saved until you do.
+
+The app supports the Half Decent Scale, which weighs up to 2 kg. Everyone in the household can use one Wi-Fi scale. While you
+weigh, the others see your name and can tap **Take over** if you forgot to finish. Tap **Done** when you have finished, so the
+next person can use it. Weights are not kept anywhere: the app only reads the scale while the panel is open.
+
+In the iPhone app, the first time you use the scale, the iPhone asks to use Bluetooth. If you said no, allow it in the Settings
+app under Kidney Health. The server owner's setup is in the repository's
+[kitchen scale guide](https://github.com/ksullivan86/kidney-health/blob/main/docs/kitchen-scale.md).
+
 ## Change or delete an entry
 
 On **Today**, tap the entry. Change the amount, meal, day or note, then **Save changes**, or tap

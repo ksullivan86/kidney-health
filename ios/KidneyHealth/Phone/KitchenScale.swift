@@ -72,9 +72,10 @@ final class KitchenScale: NSObject {
         let time = now
         readings.trim(time)
         let ready = state == "ready"
-        return ["ok": true, "available": true, "state": state,
-                "grams": ready ? readings.latest.map { $0 as Any } ?? NSNull() : NSNull(),
-                "recent": ready ? readings.recent(time) : [],
+        var grams: Any = NSNull()
+        if ready, let latest = readings.latest { grams = latest }
+        let recent: [[Double]] = ready ? readings.recent(time) : []
+        return ["ok": true, "available": true, "state": state, "grams": grams, "recent": recent,
                 "holder": NSNull(), "mine": true]
     }
 
@@ -193,7 +194,8 @@ extension KitchenScale: CBCentralManagerDelegate, CBPeripheralDelegate {
     nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         MainActor.assumeIsolated {
             guard let service = peripheral.services?.first(where: { $0.uuid == CBUUID(string: HalfDecentScale.service) }) else {
-                return lost()
+                lost()
+                return
             }
             peripheral.discoverCharacteristics([CBUUID(string: HalfDecentScale.notify), CBUUID(string: HalfDecentScale.write)],
                                                for: service)
@@ -204,7 +206,10 @@ extension KitchenScale: CBCentralManagerDelegate, CBPeripheralDelegate {
         MainActor.assumeIsolated {
             let found = service.characteristics ?? []
             guard let notify = found.first(where: { $0.uuid == CBUUID(string: HalfDecentScale.notify) }),
-                  let write = found.first(where: { $0.uuid == CBUUID(string: HalfDecentScale.write) }) else { return lost() }
+                  let write = found.first(where: { $0.uuid == CBUUID(string: HalfDecentScale.write) }) else {
+                lost()
+                return
+            }
             writer = write
             peripheral.setNotifyValue(true, for: notify)
             beat()

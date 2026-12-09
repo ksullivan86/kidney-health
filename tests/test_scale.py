@@ -10,12 +10,13 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 import socket
 import struct
 import threading
 import time
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Iterator
 
 import pytest
 
@@ -105,7 +106,7 @@ class PretendScale:
                 head += conn.recv(1024)
             lines = head.decode("latin-1").split("\r\n")
             self.paths.append(lines[0].split(" ")[1])
-            key = next(l.split(":", 1)[1].strip() for l in lines if l.lower().startswith("sec-websocket-key:"))
+            key = next(line.split(":", 1)[1].strip() for line in lines if line.lower().startswith("sec-websocket-key:"))
             accept = self.accept or base64.b64encode(hashlib.sha1((key + GUID).encode()).digest()).decode()
             conn.sendall(f"HTTP/1.1 {self.status}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                          f"Sec-WebSocket-Accept: {accept}\r\n\r\n".encode())
@@ -421,19 +422,11 @@ def test_two_people_share_one_scale(tmp_path: Path, foods_json: Path, pretend: P
             admin.app.state.kitchen_scale.stop()
 
 
-def test_nothing_about_the_scale_is_written_to_disk(tmp_path: Path, foods_json: Path, pretend: PretendScale) -> None:
-    import sqlite3
-
-    settings = make_settings(tmp_path, foods_json, kitchen_scale_url=pretend.url)
-    with TestClient(create_app(settings)) as c:
-        sign_in(c)
-        conn = sqlite3.connect(settings.db_path)
-        before = conn.execute("SELECT total_changes()").fetchone()
-        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        conn.close()
-        c.get("/api/scale")
-        c.post("/api/scale/claim", json={})
-        c.post("/api/scale/release")
-        assert not any("scale" in t for t in tables), tables
-        c.app.state.kitchen_scale.stop()
-    assert before is not None
+def test_nothing_about_the_scale_is_written_to_disk() -> None:
+    """The readings and the hold live in memory: the scale's code has no database, file or settings write."""
+    root = Path(__file__).resolve().parents[1] / "app" / "scale"
+    for path in sorted(root.glob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        for word in ("sqlite", "get_db", "conn.", "write_text", "write_bytes", "settings_store", "audit"):
+            assert word not in text, (path.name, word)
+        assert not re.search(r"(?<![.\w])(?<!def )open\(", text), path.name  # the built-in open(), not WebSocket.open

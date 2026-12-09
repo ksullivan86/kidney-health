@@ -21,6 +21,9 @@ name, so enforcing the allowlist is then the proxy's job (docs/security.md). Onl
 hosts use this module; the optional AI layer has its own policy for configurable base URLs
 (note 04 R5).
 
+:func:`connect_home` opens a TCP connection to a device on the home network (the kitchen scale), only when every address
+the operator's host resolves to is private, and to the checked address.
+
 :func:`read_capped` reads a streamed response body up to a limit of **decoded** bytes (httpx
 decompresses gzip transparently, so counting raw bytes would let a small compressed body inflate in
 memory; note 03 §9 B6).

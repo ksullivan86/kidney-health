@@ -1993,6 +1993,18 @@
         "title": "ChatMessage",
         "type": "object"
       },
+      "ClaimBody": {
+        "additionalProperties": false,
+        "properties": {
+          "take_over": {
+            "default": false,
+            "title": "Take Over",
+            "type": "boolean"
+          }
+        },
+        "title": "ClaimBody",
+        "type": "object"
+      },
       "ClearPlanned": {
         "additionalProperties": false,
         "description": "``POST /api/log/clear-planned`` (design note 23 §5): take the planned food off ``start``…``end`` (at most the server's\n``PLAN_DAYS_MAX`` days, default 60).\nWith ``ids``, only those entries. Eaten food and planned low treatments always stay.",
@@ -27223,6 +27235,198 @@
         "summary": "Change Reminder",
         "tags": [
           "reminders"
+        ]
+      }
+    },
+    "/api/scale": {
+      "get": {
+        "operationId": "scale_get_scale",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "live",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Live",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Scale Get Scale",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Scale",
+        "tags": [
+          "scale"
+        ]
+      }
+    },
+    "/api/scale/claim": {
+      "post": {
+        "operationId": "scale_claim",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ClaimBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Scale Claim",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Claim",
+        "tags": [
+          "scale"
+        ]
+      }
+    },
+    "/api/scale/release": {
+      "post": {
+        "operationId": "scale_release",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Scale Release",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Release",
+        "tags": [
+          "scale"
+        ]
+      }
+    },
+    "/api/scale/tare": {
+      "post": {
+        "operationId": "scale_tare",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Scale Tare",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Tare",
+        "tags": [
+          "scale"
         ]
       }
     },

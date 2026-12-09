@@ -2434,6 +2434,10 @@ and pinning is its job. `read_capped` counts decoded bytes. Every outbound clien
 `app/webpush.py`) or, for AI,
 `app/ai/transport.py`'s `PinnedTransport`; `tests/test_egress.py` fails on any other client.
 
+A device on the home network (the kitchen scale) is not HTTP: `egress.connect_home(host, port)` resolves the operator's host,
+refuses it unless **every** address is on the home network (`classify_address` says `private`: private, loopback, CGNAT,
+unique-local), and opens the TCP connection to the checked address, with no proxy. `app/scale/ws.py` is the only caller.
+
 Email (note 34) is SMTP, not HTTP, so it is outside this rule: `app/mail.py` connects with `smtplib` only to `SMTP_HOST`, which
 the operator sets in the environment, never to a host from a request. Only the recipient comes from a person, checked by
 `app.mail.check_address` (ASCII, no spaces or line breaks). TLS is verified (`ssl.create_default_context`); plain SMTP is a
@@ -6340,3 +6344,44 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   `tools/e2e/device_mode.py` (Chromium, with a sync walk: an entry from the server on Today, a conflict card, Use mine, the review
   badge and mark, a saved meal and the profile from the server).
 
+## The kitchen scale (ROADMAP "A kitchen scale that fills in the grams")
+
+The food entry sheet reads grams from a Half Decent Scale: over the home network through the server, or over Bluetooth from the
+iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from the maker's firmware, not yet checked on a scale.
+
+* **One answer shape for every source.** `{available, state, grams, recent, holder, mine}`. `state` is `idle`, `connecting`,
+  `ready`, `unreachable`, and in the iPhone app also `bluetooth_off` or `not_allowed`. `recent` is the last 2 s of readings,
+  `[[age_ms, grams], ...]`, newest last, grams to 0.1 g. `{available: false}` when there is no scale.
+* **Steadiness is the page's.** `js/engine/scale.js` (`KH.scaleEngine.steady(recent)`): at least 3 readings in the last
+  1200 ms spanning 800 ms, the newest at most 700 ms old, all within 0.3 g or 0.2 % of the weight. The value is their median.
+  The scale has no reliable steady flag, so the server and Swift only pass readings on. `fillable` refuses under 0.5 g.
+* **Server** (`app/scale/`). `KITCHEN_SCALE_URL` (env only, `ws://`, checked at start) names the scale. `hub.Hub` holds one
+  WebSocket while anyone looked in the last 30 s (`GET /api/scale?live=true`), keeps readings in memory for 2 s, drops a
+  connection that is silent for 5 s, retries after 2, 5, then 10 s, and sends `{"command":"rate","value":"10k"}` once after
+  connecting. One process (uvicorn without `--workers`) makes memory enough. Nothing is written to the database or to disk.
+* **Routes** (`app/scale/api.py`; all `current_user`, CSRF on writes; on the iPhone gateway's list):
+  * `GET /api/scale[?live=true]`: the answer above. Without `live` it does not connect.
+  * `POST /api/scale/claim` `{take_over}`: hold the scale. Someone else's hold is `409` `{detail, error: "held", holder}`.
+  * `POST /api/scale/release`: let go of your own hold.
+  * `POST /api/scale/tare`: only the holder (`409` otherwise), `503` while not connected.
+  A hold lapses 20 s after the holder's page stops asking. `holder` is `{name, since_s}`, the display name or user name.
+* **Shared on purpose.** The scale is the household's, so every account sees the same reading and the holder's name: the one
+  exception to "every query is scoped by `user.id`". There is no query and nothing stored, and the holder's name is the only
+  personal thing shown. `docs/kitchen-scale.md` tells the server owner.
+* **Page.** `js/views/scale.js` puts **Use the kitchen scale** in the grams field (it goes when grams do) and a panel below it:
+  the live number (`aria-hidden`), a polite status line, Zero, Take over and Done. It asks `?live=true` every 250 ms while open
+  and visible, claims on open, releases on Done or when the sheet closes, and fills the grams field with a steady, fillable
+  weight by setting its value and firing `input`, so add.js treats it as typed. The grams field takes 0.1 g (`step="0.1"`),
+  and an edited entry shows its grams to 0.1 g.
+* **Demo and iPhone app** (`js/mock/scale.js`). The demo answers with a pretend scale (empty for 2 s, then 152.4 g that
+  settles; Zero subtracts). The iPhone app uses the paired server's scale when `GET /api/scale` there says `available`, else its
+  own Bluetooth through the bridge kinds `scaleStatus` (asks nothing), `scaleRead`, `scaleTare` and `scaleStop`. The scale's
+  routes never make `js/mock/persist.js` save.
+* **iPhone Bluetooth** (`ios/KidneyHealth/Phone/KitchenScale.swift`, `KidneyHealthCore/KitchenScale.swift`). Service `FFF0`,
+  notifications on `FFF4`, commands to `36F5`. A weight packet is `[0x03, 0xCE, hi, lo, 0, 0, xor]`, a signed big-endian count
+  of tenths of a gram; xor is `0x03 ^ bytes 1…5`. The heartbeat `03 0A 03 FF FF 00 0A` goes every 2 s (the scale drops a quiet
+  connection after 5 s). Tare is `03 0F 00 00 00 01 0D`. The `CBCentralManager` is made, and iOS asks for Bluetooth, only on
+  the first `scaleRead`. The app lets go 10 s after the page stops asking, and stops looking after 15 s. Readings stay in memory.
+* **Tests.** `tests/test_scale.py` (a pretend WebSocket scale on loopback; the address rules; taking turns; the routes),
+  `tests/test_kitchen_scale_ui.py` with `tests/js/kitchen_scale.test.mjs` and `kitchen_scale_panel.test.mjs`,
+  `KitchenScaleTests.swift`, and pins in `tests/test_ios_app.py` and `tests/test_app_gateway.py`.
