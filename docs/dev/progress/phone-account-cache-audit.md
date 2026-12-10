@@ -24,9 +24,9 @@ established a two-way account. No clinical values, import mapping, schemas or to
 ## Evidence and remaining validation
 
 - Executed the two real JavaScript modules in the isolated runner with the native bridge faked. Current main:
-  **8 failing cases, 4 passing controls**. Fixed source: **all 12 pass**.
+  **8 failing cases, 4 passing controls**. Fixed source: **all 14 pass**.
 - Cases cover same-host and different-host account changes, offline/add-only/missing identity with a completed cache
-  and with a forced check, plus same-account, same-account address changes, sample and first-use add-only controls.
+  and with a forced check, plus same-account, same-account address changes, sample and first-use add-only controls, and add-only/unpaired phones with no saved two-way state.
 - The identical harness is `tests/js/phone_account_cache.mjs`, called by `tests/test_phone_account_cache.py`.
 - These are isolated JavaScript results, not local Node, pytest, browser or simulator results. The Cloud executor is
   starting at this checkpoint; no files on it have been changed. Full CI and real browser/native checks remain pending.
@@ -38,6 +38,19 @@ established a two-way account. No clinical values, import mapping, schemas or to
 Kidney Health: reproduced and fixed here. General health app: the current `docs/dev/two-apps.md` says it has not
 started and its name/repository are undecided; no second repository is identified to inspect or patch. This is
 shared sync code and must carry over when that app is created. `ksullivan86/feed-me` is explicitly a different app.
+
+## CI correction and current checkpoint
+
+- Initial Python 3.15 CI job 149057482045: 7,740 passed, 6 skipped, 1 failed. The existing legacy add-only check
+  in server_changes.mjs caught stateOf creating a blank _serverChanges object where none should be persisted.
+- Corrected the code to inspect existing state with peek, then create it only when an established account needs
+  an outcome or a valid two-way identity is available. The original legacy test is unchanged. Added two no-state controls;
+  all 14 isolated cases pass. Full CI rerun pending after this fix.
+- A separate isolated sender check has now reproduced the mid-run lead with a fake native bridge: about/account check A,
+  native info/check A, pairing changes during the local flush, then serverSync sends the synthetic A row under B and marks
+  it sent. This remains unfixed by this PR. Its body records the trace. No real server or native execution was used.
+- The Cloud executor subsequently failed to query its configuration capabilities. No local Node/Python/browser/native
+  checks are claimed. Companion pantry editor fix: PR #215, with its own progress note and CI.
 
 ## Scope and next lead
 
