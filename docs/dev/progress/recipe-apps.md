@@ -1,6 +1,7 @@
+Status: complete
 # Progress: recipe-apps (Make it part 4: meals from recipe apps)
 
-Status: in progress (full test run pending). Branch `claude/recipe-apps`.
+Status: complete. Full pytest passed (about 8,380 passed, 2 skipped), ruff and node vectors pass. Branch `claude/recipe-apps`.
 
 ## Done
 * Design note docs/dev/research/42-recipe-apps.md (API facts from each app's source, fetched from raw.githubusercontent.com).
