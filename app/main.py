@@ -20,6 +20,7 @@ from fastapi.exceptions import RequestValidationError
 from . import brand
 from . import auth, crypto, foods, log as log_router, mail, meals, profile, pwa, security
 from . import making  # schema step 40: /api/meals/{id}/photo and /make-order (design note 40, Make it)
+from . import pantry  # schema step 41: /api/pantry (design note 41)
 from . import labs  # M2 targets: /api/labs
 from . import symptoms  # schema step 15: /api/symptoms
 from . import body  # schema step 18: /api/body (weight and blood pressure)
@@ -179,6 +180,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(log_router.router)
     app.include_router(meals.router)
     app.include_router(making.router)
+    app.include_router(pantry.router)
     app.include_router(meals.plan_router)
     app.include_router(labs.router)
     app.include_router(symptoms.router)
