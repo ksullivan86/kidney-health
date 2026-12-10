@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Fixed
+
+* iPhone two-way sync checks the account again before sending instead of reusing a completed capability cache. After a
+  two-way account is established, sending waits if the account cannot be confirmed or the replacement token can only add.
+
 ### Added
 
 * **Pantry.** **Pantry** on the Add tab lists what is in your cupboard, fridge and freezer: packs, grams in the open pack and
