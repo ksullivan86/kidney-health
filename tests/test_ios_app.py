@@ -338,6 +338,11 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("GET", "/push/v1/api/recipe-import"), ("POST", "/push/v1/api/recipe-import/page"),
         ("GET", "/push/v1/api/instacart"), ("POST", "/push/v1/api/instacart/preview"), ("POST", "/push/v1/api/instacart/send"),
         ("GET", "/push/v1/api/list-sync"), ("POST", "/push/v1/api/list-sync/preview"), ("POST", "/push/v1/api/list-sync/send"),
+        # the pantry is the server's while paired; Grocy and Tandoor are used here but set up in the web app only
+        ("GET", "/push/v1/api/pantry"), ("POST", "/push/v1/api/pantry"), ("PUT", "/push/v1/api/pantry/{item_id}"),
+        ("DELETE", "/push/v1/api/pantry/{item_id}"), ("POST", "/push/v1/api/pantry/use"), ("GET", "/push/v1/api/pantry/links"),
+        ("POST", "/push/v1/api/pantry/links/grocy/test"), ("POST", "/push/v1/api/pantry/links/tandoor/test"),
+        ("POST", "/push/v1/api/pantry/links/grocy/import"), ("POST", "/push/v1/api/pantry/links/tandoor/on-hand"),
         # the household's kitchen scale on the server's home network
         ("GET", "/push/v1/api/scale"), ("POST", "/push/v1/api/scale/claim"), ("POST", "/push/v1/api/scale/release"),
         ("POST", "/push/v1/api/scale/tare"),
@@ -353,9 +358,9 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/me/suggestions/{suggestion_id}/decline"),
     ]
     # a path placeholder is a row's id: digits only, matched segment by segment
-    assert 'idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}"]' in core
+    assert 'idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}"]' in core
     assert 'if Route.idSegments.contains(w)' in core and '$0.matches(plain)' in core
-    assert set(re.findall(r"\{[a-z_]+\}", "".join(p for _, p in listed))) == {"{food_id}", "{note_id}", "{suggestion_id}"}
+    assert set(re.findall(r"\{[a-z_]+\}", "".join(p for _, p in listed))) == {"{food_id}", "{note_id}", "{suggestion_id}", "{item_id}"}
     # the notes take only their page; marking one read sends the version shown (If-Match), which the bridge carries as it is
     assert 'Route("GET", "/push/v1/api/me/notes", query: ["before", "limit"])' in core
     for _, path in listed:
@@ -369,6 +374,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         if path.startswith("/push/v1/api/"):
             api = "/api" + path.removeprefix("/push/v1/api")
             api = re.sub(r"^/api/devices/(withings|whoop)", "/api/devices/{provider_id}", api)  # the app names each company
+            api = re.sub(r"^/api/pantry/links/(grocy|tandoor)/test$", "/api/pantry/links/{app}/test", api)  # and each app
             assert (method, api) in ALLOWED, (method, path)
     for _, path in listed:
         for word in ("/admin", "/auth", "/tokens", "/sessions", "/provider", "/me/import", "/export", "/keys", "delete", "transcribe"):

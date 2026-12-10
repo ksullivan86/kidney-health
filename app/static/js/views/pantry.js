@@ -227,7 +227,13 @@
     const row = h('div', { class: 'pantry-links' });
     if (grocy) row.append(btn('Bring in from Grocy', 'secondary', (e) => importGrocy(e.currentTarget, status)));
     if (tandoor) row.append(btn('Mark on hand in Tandoor', 'secondary', (e) => tandoorOnHand(e.currentTarget, status)));
-    row.append(btn(grocy || tandoor ? 'Grocy and Tandoor' : 'Link Grocy or Tandoor', 'link-btn', () => showLinks(info)));
+    // In the iPhone app the links are set up in the server's web app, so no key is typed on the phone (setup_here: false).
+    if (info.setup_here === false) {
+      if (!grocy && !tandoor) return h('div', {}, h('h3', { class: 'make-h' }, 'Your other apps'),
+        h('p', { class: 'muted' }, "To use Grocy or Tandoor here, link them in your server's web app first."));
+    } else {
+      row.append(btn(grocy || tandoor ? 'Grocy and Tandoor' : 'Link Grocy or Tandoor', 'link-btn', () => showLinks(info)));
+    }
     return h('div', {}, h('h3', { class: 'make-h' }, 'Your other apps'), row, status);
   }
 

@@ -276,6 +276,10 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/list-sync"), ("POST", "/api/list-sync/preview"), ("POST", "/api/list-sync/send"),
         # the household's kitchen scale on the home network: the live weight and taking turns
         ("GET", "/api/scale"), ("POST", "/api/scale/claim"), ("POST", "/api/scale/release"), ("POST", "/api/scale/tare"),
+        # the pantry, so the phone and the server have one; its Grocy and Tandoor links are used, never set up (no key moves)
+        ("GET", "/api/pantry"), ("POST", "/api/pantry"), ("PUT", "/api/pantry/{item_id}"), ("DELETE", "/api/pantry/{item_id}"),
+        ("POST", "/api/pantry/use"), ("GET", "/api/pantry/links"), ("POST", "/api/pantry/links/{app}/test"),
+        ("POST", "/api/pantry/links/grocy/import"), ("POST", "/api/pantry/links/tandoor/on-hand"),
         # step 8: the profile, targets, account settings and food preferences, which the server owns; one food and the food search
         ("GET", "/api/profile"), ("PUT", "/api/profile"), ("GET", "/api/me/settings"),
         ("GET", "/api/guidance/preferences"), ("PUT", "/api/guidance/preferences/{food_id}"), ("DELETE", "/api/guidance/preferences/{food_id}"),
@@ -292,6 +296,8 @@ def test_the_allow_list_is_pinned(anon_client):
     for method in ("PUT", "DELETE"):
         assert (method, "/api/list-sync") not in ALLOWED
     assert ("POST", "/api/list-sync/test") not in ALLOWED
+    for method in ("PUT", "DELETE"):  # a pantry link's address and key are set up in the web app only
+        assert (method, "/api/pantry/links/{app}") not in ALLOWED
     assert app_gateway.BODY_KEYS == {
         ("PATCH", "/api/me/settings"): {"food.off_consent", "user.units.labs", "user.units.weight", "user.units.height", "body.weight_alarm",
                                         "body.bp_goal", "guidance"},
@@ -429,7 +435,9 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert re.fullmatch(r"[0-9a-f]{32}", about["account"])
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
-    assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync"}
+    assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
+                                      "pantry", "pantry_links"}
+    assert about["services"]["pantry"] is True and about["services"]["pantry_links"] is False  # the links follow lists.sync_enabled
     assert about["capabilities"]["push"] is True
     assert about["api_version"] == admin.get("/api/meta").json()["api_version"]
 
@@ -892,3 +900,24 @@ def test_a_body_nested_too_deeply_is_refused_like_any_other(admin, token, monkey
 
     monkeypatch.setattr(app_gateway, "json", SimpleNamespace(loads=too_deep))  # the same on a Python whose parser goes deeper
     assert app_gateway._only_keys(b'{"food.off_consent": true}', frozenset({"food.off_consent"})) is False
+
+
+def test_the_phone_uses_the_servers_pantry(admin, token):
+    """Paired both ways, the phone's pantry is the server's: add, list, change, take stock out and remove, as the token's owner. The
+    Grocy and Tandoor links can be read, but never set up from the phone."""
+    banana = admin.get("/api/foods", params={"q": "banana"}).json()["foods"][0]["id"]
+    made = call(admin.app, token, "POST", "/push/v1/api/pantry", json={"name": "Bananas", "food_id": banana, "open_g": 300})
+    assert made.status_code == 201, made.text
+    item = made.json()
+    assert [i["id"] for i in admin.get("/api/pantry").json()["items"]] == [item["id"]]  # the web app sees the same pantry
+    changed = call(admin.app, token, "PUT", f"/push/v1/api/pantry/{item['id']}", json={"name": "Bananas", "food_id": banana, "open_g": 250})
+    assert changed.status_code == 200 and changed.json()["open_g"] == 250
+    used = call(admin.app, token, "POST", "/push/v1/api/pantry/use", json={"items": [{"food_id": banana, "grams": 100}]})
+    assert used.status_code == 200 and used.json()["used"][0]["on_hand_g"] == 150
+    links = call(admin.app, token, "GET", "/push/v1/api/pantry/links")
+    assert links.status_code == 200 and links.json()["enabled"] is False
+    for method in ("PUT", "DELETE"):
+        refused = call(admin.app, token, method, "/push/v1/api/pantry/links/grocy", json={"base_url": "https://grocy.example.com", "key": "k"})
+        assert refused.status_code == 404 and refused.json()["detail"] == app_gateway.NOT_ON_LIST
+    assert call(admin.app, token, "DELETE", f"/push/v1/api/pantry/{item['id']}").status_code == 204
+    assert admin.get("/api/pantry").json()["items"] == []

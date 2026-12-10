@@ -23,10 +23,10 @@ public enum ServerAPI {
         }
 
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
-        public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}"]
+        public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}"]
 
         /// True when `plain` (a path with no query) is this route's path. A segment of `idSegments` (`{food_id}`, `{note_id}`,
-        /// `{suggestion_id}`) stands for one row's id: 1 to 18 digits and nothing else.
+        /// `{suggestion_id}`, `{item_id}`) stands for one row's id: 1 to 18 digits and nothing else.
         public func matches(_ plain: String) -> Bool {
             guard path.contains("{") else { return path == plain }
             let want = path.split(separator: "/", omittingEmptySubsequences: false)
@@ -95,6 +95,18 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/list-sync"),
         Route("POST", "/push/v1/api/list-sync/preview"),
         Route("POST", "/push/v1/api/list-sync/send"),
+        // The pantry (note 41): while paired both ways the phone's pantry is the server's. Grocy and Tandoor are used from here
+        // (bring stock in, mark on hand, test); their address and key are set up in the web app only, so no key moves.
+        Route("GET", "/push/v1/api/pantry"),
+        Route("POST", "/push/v1/api/pantry"),
+        Route("PUT", "/push/v1/api/pantry/{item_id}"),
+        Route("DELETE", "/push/v1/api/pantry/{item_id}"),
+        Route("POST", "/push/v1/api/pantry/use"),
+        Route("GET", "/push/v1/api/pantry/links"),
+        Route("POST", "/push/v1/api/pantry/links/grocy/test"),
+        Route("POST", "/push/v1/api/pantry/links/tandoor/test"),
+        Route("POST", "/push/v1/api/pantry/links/grocy/import"),
+        Route("POST", "/push/v1/api/pantry/links/tandoor/on-hand"),
         // The household's kitchen scale on the server's home network: its live weight and taking turns
         Route("GET", "/push/v1/api/scale"),
         Route("POST", "/push/v1/api/scale/claim"),

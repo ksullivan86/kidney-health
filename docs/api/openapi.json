@@ -361,6 +361,16 @@
             "title": "List Sync",
             "type": "boolean"
           },
+          "pantry": {
+            "description": "The person's pantry is on this server (`/api/pantry`): the phone uses it instead of its own.",
+            "title": "Pantry",
+            "type": "boolean"
+          },
+          "pantry_links": {
+            "description": "Links to the person's own Grocy and Tandoor may be used (`lists.sync_enabled`).",
+            "title": "Pantry Links",
+            "type": "boolean"
+          },
           "recipe_import": {
             "description": "This server reads a recipe page from its link (`RECIPE_IMPORT_ENABLED`).",
             "title": "Recipe Import",
@@ -379,7 +389,9 @@
           "barcode_usda",
           "recipe_import",
           "instacart",
-          "list_sync"
+          "list_sync",
+          "pantry",
+          "pantry_links"
         ],
         "title": "AboutServices",
         "type": "object"

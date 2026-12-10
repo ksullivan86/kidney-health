@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **The iPhone app uses your server's pantry.** Paired with a server, the phone and the web app share one pantry. Items added on
+  the phone before pairing move to the server. **Bring in from Grocy** and **Mark on hand in Tandoor** work from the phone too;
+  the links are set up in the web app.
 * **Build your own Wi-Fi kitchen scale.** Rebuild a cheap kitchen scale with an ESP32, an HX711 and a small screen, flash it
   with ESPHome using `deploy/esphome/kitchen-scale.yaml`, and set `KITCHEN_SCALE_URL=http://<its address>`. It weighs as much as
   the scale did, often 5 kg, and works like the Half Decent Scale in the app ([docs/kitchen-scale.md](docs/kitchen-scale.md)).

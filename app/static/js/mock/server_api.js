@@ -79,6 +79,7 @@
     return { account: typeof json.account === 'string' ? json.account.slice(0, 200) : null, version: Number(json.api_version) || null,
       sync: pick('sync'), usda: pick('usda_search', 'usda'), barcode: pick('barcodes', 'barcode'), ai: pick('ai'), aiRoutes: routes,
       recipe: service('recipe_import'), instacart: service('instacart'), listSync: service('list_sync'),
+      pantry: service('pantry'), pantryLinks: service('pantry_links'), // the server's pantry (js/mock/pantry.js)
       changes: isDict(json.sync) && typeof json.sync.changes === 'boolean' ? json.sync.changes : pick('changes'), // the change feed (note 39 step 5)
       careTeam: careTeamOf(json.care_team) }; // Settings → Care team, read-only (js/mock/server_care.js)
   }

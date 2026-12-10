@@ -94,13 +94,43 @@
     },
   });
 
-  route('GET', '/api/pantry', function () { return { items: this._pantrySorted().map((it) => this._pantryView(it)) }; });
-  route('POST', '/api/pantry', function ({ body }) {
-    const fields = itemBody(body);
-    if (fields.food_id != null) this._foodOr404(fields.food_id);
-    return this._pantryView(this._pantryAdd(fields));
-  });
-  route('POST', '/api/pantry/use', function ({ body }) {
+  // ---- the routes on this page or phone ----
+  const local = {
+    list() { return { items: this._pantrySorted().map((it) => this._pantryView(it)) }; },
+    add({ body }) {
+      const fields = itemBody(body);
+      if (fields.food_id != null) this._foodOr404(fields.food_id);
+      return this._pantryView(this._pantryAdd(fields));
+    },
+    use({ body }) {
+      const b = useBody(body);
+      return this._pantryUse(b.items.map((it) => [it.food_id, it.grams]));
+    },
+    // Links to the person's own Grocy and Tandoor go from the server (app/pantry_links.py): the demo, and the iPhone app with no
+    // server, answer as a server whose admin has not allowed them.
+    links() {
+      this._currentUser();
+      return { enabled: false, can_use: false, private_hosts: false, apps: [], links: [] };
+    },
+    link() { this._currentUser(); fail(404, 'Not Found'); },
+    item({ method, id, body }) {
+      if (method === 'PUT') {
+        const fields = itemBody(body); // the body is checked before the item is looked up, as FastAPI does
+        const it = this._pantryItem(id);
+        if (fields.food_id != null) this._foodOr404(fields.food_id);
+        Object.assign(it, fields, { updated_at: this._stamp() });
+        return this._pantryView(it);
+      }
+      if (method === 'DELETE') {
+        const it = this._pantryItem(id);
+        const st = this._pantryState();
+        st.items.splice(st.items.indexOf(it), 1);
+        return null;
+      }
+      return fail(405, 'Method Not Allowed');
+    },
+  };
+  function useBody(body) {
     const c = new Check(body);
     c.models('items', (ic) => {
       ic.num('food_id', { int: true, ge: 1, maxId: true, required: true, nullable: false });
@@ -110,29 +140,129 @@
     for (const k of Object.keys(c.body)) if (k !== 'items') c.err(k, 'Extra inputs are not permitted');
     const b = c.done();
     if (b.items.length > MAX_USE) fail(400, `items: List should have at most ${MAX_USE} items after validation, not ${b.items.length}`);
-    return this._pantryUse(b.items.map((it) => [it.food_id, it.grams]));
-  });
-  // Links to the person's own Grocy and Tandoor go from the server (app/pantry_links.py): the demo and the iPhone app answer as a
-  // server whose admin has not allowed them.
-  route('GET', '/api/pantry/links', function () {
-    this._currentUser();
-    return { enabled: false, can_use: false, private_hosts: false, apps: [], links: [] };
-  });
-  route('*', /^\/api\/pantry\/links\/.+$/, function () { this._currentUser(); fail(404, 'Not Found'); });
-  route('*', '/api/pantry/{id}', function ({ method, id, body }) {
-    if (method === 'PUT') {
-      const fields = itemBody(body); // the body is checked before the item is looked up, as FastAPI does
-      const it = this._pantryItem(id);
-      if (fields.food_id != null) this._foodOr404(fields.food_id);
-      Object.assign(it, fields, { updated_at: this._stamp() });
-      return this._pantryView(it);
-    }
-    if (method === 'DELETE') {
-      const it = this._pantryItem(id);
-      const st = this._pantryState();
+    return b;
+  }
+
+  // ---- the iPhone app paired both ways: the server's pantry, through its gateway (app/app_gateway.py) ----
+  // While the server offers it (`services.pantry` of GET /push/v1/about), the phone's pantry is the server's, so the phone and the
+  // web app never show two lists. The phone's own items, kept from before it was paired, are sent there once and then removed
+  // here. Rows keep the server's ids. Food ids differ between the phone and the server, so a food is named by its name: the
+  // server's `food_name` finds the food here (js/mock/server_api.js foodHere), and a food here is found on the server by its exact
+  // name and brand (GET /api/foods). A food that cannot be found keeps the item, without its food. Grocy and Tandoor are used
+  // from the phone; their address and key are set up in the web app only (`setup_here: false`), so no key moves.
+  const DEVICE = !!(KH.flags && KH.flags.DEVICE === true);
+  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this iPhone is online.';
+  const isDict = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+  const onServerIds = new Map(); // a food id here → the server's, learned while the page is open
+  const hereIds = new Map(); // the server's food id → the one here
+  async function serverHas(what) {
+    const S = M.serverApi;
+    if (!S) return false;
+    const k = await S.check();
+    return k.state === 'both' && !!k.about && k.about[what] === true;
+  }
+  async function viaServer(method, path, body) {
+    const S = M.serverApi;
+    const res = await S.call(method, path, body === undefined ? {} : { body });
+    if (res.offline || res.error) fail(503, UNREACHABLE);
+    if (res.status >= 400) S.failWith(res);
+    return res;
+  }
+  function here(api, serverId, name) {
+    if (serverId == null) return null;
+    if (hereIds.has(serverId)) return hereIds.get(serverId);
+    const id = M.serverApi.foodHere(api, name);
+    if (id != null) { hereIds.set(serverId, id); onServerIds.set(id, serverId); }
+    return id;
+  }
+  async function onServer(api, id) {
+    if (id == null) return null;
+    if (onServerIds.has(id)) return onServerIds.get(id);
+    const food = api._food(id);
+    if (!food) return null;
+    const res = await viaServer('GET', `/api/foods?q=${encodeURIComponent(food.name.slice(0, 100))}&limit=50`);
+    const foods = isDict(res.json) && Array.isArray(res.json.foods) ? res.json.foods : [];
+    const same = foods.filter((f) => isDict(f) && f.name === food.name && (f.brand || null) === (food.brand || null));
+    if (same.length !== 1) return null;
+    onServerIds.set(id, same[0].id);
+    hereIds.set(same[0].id, id);
+    return same[0].id;
+  }
+  function shown(api, item) {
+    if (!isDict(item)) return item;
+    return { ...item, food_id: here(api, item.food_id, item.food_name) };
+  }
+  async function forServer(api, body) {
+    if (!isDict(body) || body.food_id == null) return body;
+    return { ...body, food_id: await onServer(api, body.food_id) };
+  }
+  // The phone's own items, once: sent to the server, then removed here.
+  async function sendOwn(api) {
+    const mine = api._pantryMine();
+    if (!mine.length) return;
+    for (const it of [...mine]) {
+      const body = await forServer(api, { name: it.name, food_id: it.food_id, place: it.place, packs: it.packs, pack_g: it.pack_g,
+        open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode });
+      await viaServer('POST', '/api/pantry', body);
+      const st = api._pantryState();
       st.items.splice(st.items.indexOf(it), 1);
-      return null;
+      if (M.onWrite) M.onWrite(api, 'POST', '/api/pantry');
     }
-    return fail(405, 'Method Not Allowed');
-  });
+  }
+  const server = {
+    async list() {
+      await sendOwn(this);
+      const res = await viaServer('GET', '/api/pantry');
+      const items = isDict(res.json) && Array.isArray(res.json.items) ? res.json.items : [];
+      return { items: items.map((it) => shown(this, it)) };
+    },
+    async add({ body }) {
+      itemBody(body); // checked here first, so a mistake reads the same with or without the server
+      return shown(this, (await viaServer('POST', '/api/pantry', await forServer(this, body))).json);
+    },
+    async use({ body }) {
+      const b = useBody(body);
+      const lines = [];
+      const missingHere = [];
+      for (const it of b.items) {
+        const id = await onServer(this, it.food_id);
+        if (id == null) { if (!missingHere.includes(it.food_id)) missingHere.push(it.food_id); } else lines.push({ food_id: id, grams: it.grams });
+      }
+      if (!lines.length) return { used: [], missing: missingHere, unknown: [], short: [], grocy: null };
+      const json = (await viaServer('POST', '/api/pantry/use', { items: lines })).json;
+      const back = (id) => (hereIds.has(id) ? hereIds.get(id) : id);
+      return { ...json, used: (json.used || []).map((u) => ({ ...u, food_id: back(u.food_id) })),
+        missing: [...(json.missing || []).map(back), ...missingHere], short: (json.short || []).map((s) => ({ ...s, food_id: back(s.food_id) })) };
+    },
+    async links() {
+      if (!(await serverHas('pantryLinks'))) return local.links.call(this);
+      return { ...(await viaServer('GET', '/api/pantry/links')).json, setup_here: false };
+    },
+    async link({ method, path }) {
+      const tail = path.replace(/^\/api\/pantry\/links/, '').split('?')[0];
+      const allowed = method === 'POST' && ['/grocy/import', '/tandoor/on-hand', '/grocy/test', '/tandoor/test'].includes(tail);
+      if (!allowed) fail(404, 'Set up Grocy and Tandoor in your server\'s web app.');
+      return (await viaServer('POST', `/api/pantry/links${tail}`)).json;
+    },
+    async item({ method, id, body }) {
+      if (method === 'PUT') {
+        itemBody(body);
+        return shown(this, (await viaServer('PUT', `/api/pantry/${Number(id)}`, await forServer(this, body))).json);
+      }
+      if (method === 'DELETE') { await viaServer('DELETE', `/api/pantry/${Number(id)}`); return null; }
+      return fail(405, 'Method Not Allowed');
+    },
+  };
+  // The demo, and the iPhone app with no server: the routes here. Paired both ways with a server that has the pantry: its routes.
+  const either = (name) => function (args) {
+    if (!DEVICE) return local[name].call(this, args);
+    return serverHas('pantry').then((yes) => (yes ? server[name] : local[name]).call(this, args));
+  };
+
+  route('GET', '/api/pantry', either('list'));
+  route('POST', '/api/pantry', either('add'));
+  route('POST', '/api/pantry/use', either('use'));
+  route('GET', '/api/pantry/links', either('links'));
+  route('*', /^\/api\/pantry\/links\/.+$/, either('link'));
+  route('*', '/api/pantry/{id}', either('item'));
 })();

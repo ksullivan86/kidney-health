@@ -106,6 +106,10 @@ or Tandoor** and enter the app's address and key.
 
 Only item names and amounts are sent. The key is kept locked on the server and never shown again.
 
+In the iPhone app paired with your server, the pantry is the one on your server, so the phone and the web app show the same
+list. Things you added on the phone before pairing are moved there. Grocy and Tandoor work from the phone too, once you have
+linked them in the web app. With no server, the pantry stays on your phone.
+
 ## Change or delete an entry
 
 On **Today**, tap the entry. Change the amount, meal, day or note, then **Save changes**, or tap

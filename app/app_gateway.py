@@ -113,6 +113,18 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/list-sync"),
     ("POST", "/api/list-sync/preview"),
     ("POST", "/api/list-sync/send"),
+    # The pantry (note 41): the person's pantry on the server is the phone's pantry while paired both ways, so the two never differ.
+    # The links to their own Grocy and Tandoor are used from the phone (bring stock in, mark on hand); setting a link up (its
+    # address and key) stays in the web app, so no key moves.
+    ("GET", "/api/pantry"),
+    ("POST", "/api/pantry"),
+    ("PUT", "/api/pantry/{item_id}"),
+    ("DELETE", "/api/pantry/{item_id}"),
+    ("POST", "/api/pantry/use"),
+    ("GET", "/api/pantry/links"),
+    ("POST", "/api/pantry/links/{app}/test"),
+    ("POST", "/api/pantry/links/grocy/import"),
+    ("POST", "/api/pantry/links/tandoor/on-hand"),
     # The household's kitchen scale on the home network (KITCHEN_SCALE_URL): its live weight and taking turns. Nothing is stored.
     ("GET", "/api/scale"),
     ("POST", "/api/scale/claim"),
@@ -390,6 +402,8 @@ class AboutServices(BaseModel):
     recipe_import: bool = Field(description="This server reads a recipe page from its link (`RECIPE_IMPORT_ENABLED`).")
     instacart: bool
     list_sync: bool
+    pantry: bool = Field(description="The person's pantry is on this server (`/api/pantry`): the phone uses it instead of its own.")
+    pantry_links: bool = Field(description="Links to the person's own Grocy and Tandoor may be used (`lists.sync_enabled`).")
 
 
 class AboutSync(BaseModel):
@@ -453,7 +467,8 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
         "ai": {"enabled": ai_on, "available": bool(view and view["available"]), "routes": dict(view["routes"]) if view else {}},
         "services": {"usda_search": usda, "barcode": caps["barcode"], "barcode_off": caps["barcode_off"],
                      "barcode_usda": caps["barcode_usda"], "recipe_import": recipe_import_api.web_enabled(request, conn),
-                     "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn)},
+                     "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn),
+                     "pantry": True, "pantry_links": list_sync_api.enabled(request, conn)},
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},
         "care_team": sharing.care_team_summary(conn, request, person),

@@ -277,6 +277,8 @@ phone, the person makes a new token and pairs again.
    | `GET /api/recipe-import`, `POST /api/recipe-import/page` | a recipe from a web page: the server reads the page through its checked connection, as for the web app |
    | `GET /api/instacart`, `POST /api/instacart/preview`, `/api/instacart/send` | the Plan's shopping list at Instacart, with the server's key |
    | `GET /api/list-sync`, `POST /api/list-sync/preview`, `/api/list-sync/send` | sending the shopping list to the person's own list app |
+   | `GET` and `POST /api/pantry`, `PUT` and `DELETE /api/pantry/{item_id}`, `POST /api/pantry/use` | the pantry: while paired both ways the phone's pantry is the server's, so the two never differ |
+   | `GET /api/pantry/links`, `POST /api/pantry/links/{app}/test`, `/api/pantry/links/grocy/import`, `/api/pantry/links/tandoor/on-hand` | using the person's own Grocy and Tandoor. Setting a link up (its address and key) is not on the list: it is done in the web app |
    | `GET /api/devices`, `POST /api/devices/{provider_id}/sync`, `DELETE /api/devices/{provider_id}` | Withings and Whoop on the server: the person's status, Sync now and Disconnect. Connecting is not on the list (below) |
    | `GET /api/activity`, `PUT /api/activity/extra` | the Whoop days for Trends, and the active-day calorie setting |
    | `GET /api/me/notes`, `POST /api/me/notes/{note_id}/read`, `DELETE /api/me/notes/{note_id}` | notes from the person's Care team: read them, mark one read with the version shown (`If-Match`), delete one |

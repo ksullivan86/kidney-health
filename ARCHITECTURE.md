@@ -6430,7 +6430,14 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
   shopping list link's switch (`lists.sync_enabled`) and address rules (`LIST_SYNC_ALLOWED_HOSTS`, the checked transport, no
   redirects). Keys are write-only, sealed with purpose `pantry-link`. **Bring in from Grocy** adds or updates one item per Grocy
   product; `POST /api/pantry/use` also consumes the grams in Grocy for products Grocy counts by weight, after the pantry here has
-  changed and without undoing it when Grocy fails. **Mark on hand in Tandoor** sets `food_onhand` by exact name. The demo and the
-  iPhone app answer as a server with the switch off.
-* **Not yet**: the pantry is not synced between the iPhone app and the server, and not in the export.
+  changed and without undoing it when Grocy fails. **Mark on hand in Tandoor** sets `food_onhand` by exact name. The demo, and
+  the iPhone app with no server, answer as a server with the switch off.
+* **The iPhone app** (`js/mock/pantry.js`). Paired both ways with a server whose `GET /push/v1/about` says `services.pantry`, the
+  phone's pantry is the server's, through the gateway: one list, never two. The phone's own items are sent there once, then
+  removed from the phone. Food ids differ between the two, so a food is named by its name: the server's `food_name` finds the
+  food on the phone (`serverApi.foodHere`), and a phone food is found on the server by its exact name and brand
+  (`GET /api/foods`). An item whose food is not found is kept without it, and a used food the server does not know is `missing`.
+  Offline, the pantry says the server cannot be reached; it never shows a stale copy. Grocy and Tandoor are used from the phone
+  (`services.pantry_links`), and set up only in the web app (`setup_here: false`), so no key moves.
+* **Not yet**: the pantry is not in the export.
 

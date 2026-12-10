@@ -68,6 +68,16 @@ final class ServerAPITests: XCTestCase {
         ] {
             XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
         }
+        // the pantry is the server's while paired: item ids are digits; Grocy and Tandoor are used but never set up from here
+        XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/pantry/12"))
+        XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/pantry/use"))
+        XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/pantry/links/grocy/import"))
+        for (method, path) in [
+            ("PUT", "/push/v1/api/pantry/links/grocy"), ("DELETE", "/push/v1/api/pantry/links/tandoor"),
+            ("PUT", "/push/v1/api/pantry/x"), ("POST", "/push/v1/api/pantry/links/other/test"),
+        ] {
+            XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
+        }
         // the Care team's notes and suggestions for the person: ids are digits; never sharing itself, never writing a note
         XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/me/notes?before=12&limit=50")?.query.map(\.name), ["before", "limit"])
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/me/notes/12/read"))
