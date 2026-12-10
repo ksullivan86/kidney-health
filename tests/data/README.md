@@ -52,6 +52,7 @@ Run the commands from the repository root.
 | `menu_link_vectors.json` | none: written by hand |
 | `meta_vectors.json` | `python3 tests/data/gen_meta_vectors.py` |
 | `personal_target_vectors.json` | none: copied from a design note |
+| `pantry_vectors.json` | `python3 tests/data/gen_pantry_vectors.py` |
 | `phone_reminder_vectors.json` | none: written by hand |
 | `push_vectors.json` | `python3 tests/data/gen_push_vectors.py` |
 | `recipe_page_vectors.json` | `python3 tests/data/gen_recipe_page_vectors.py` |
@@ -678,6 +679,23 @@ What a replayer must get right:
 
 * In this file `rules` uses the note's rule ids (`P-2`). In `targets_vectors.json` the same rule is `P-2d` or `P-2n`.
 * The values are the note's. If a vector is wrong, change the note first and then this file.
+
+## pantry_vectors.json
+
+The pantry: grams on hand, taking what a meal used out of stock, and every pantry route (design note 41).
+
+* Server: `app/pantry.py`.
+* Browser twin: `app/static/js/engine/pantry.js` and the demo routes `app/static/js/mock/pantry.js`.
+* Made by `tests/data/gen_pantry_vectors.py`.
+
+Top-level keys:
+
+* `limits`: `max_items`, `max_grams`, `max_packs`, `max_use`, `name_max` and `places`.
+* `on_hand_cases`: `{packs: int, pack_g: number | null, open_g: number | null, on_hand_g: number | null}`.
+* `take_cases`: `{name, items: [{id, packs, pack_g, open_g, best_before}], grams: number, result: {changes, unknown, short_g}}`.
+* `script`: one request script (see "Request scripts" below). A step with `food: k` makes the k-th food: compare only whether it
+  worked. `"{{food:k}}"` in a body or path is that food's id, and a `food_id` or `missing` id in an answer is written back as the
+  marker, because the server and the demo number foods differently.
 
 ## pairing_vectors.json
 
