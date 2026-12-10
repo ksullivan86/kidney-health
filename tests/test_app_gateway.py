@@ -265,6 +265,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("POST", "/api/ai/next-meal"), ("POST", "/api/ai/parse-meal"), ("POST", "/api/ai/recipes"), ("POST", "/api/ai/chat"),
         ("POST", "/api/ai/transcribe"), ("POST", "/api/vision/label"), ("POST", "/api/vision/plate"),
         ("POST", "/api/ai/read-lab-report"), ("POST", "/api/ai/read-lab-report-text"),
+        ("POST", "/api/vision/pantry"),  # a photo of the pantry: the local AI only, as for the lab routes (note 41 §8)
         ("GET", "/api/foods/usda/search"), ("POST", "/api/foods/usda/import"), ("POST", "/api/foods/barcode"),
         ("PATCH", "/api/me/settings"), ("PATCH", "/api/me/ai"),
         # connected devices (owner, 2026-11-26): status, Sync now, Disconnect, the Whoop days; never start or the way back
@@ -280,6 +281,8 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/pantry"), ("POST", "/api/pantry"), ("PUT", "/api/pantry/{item_id}"), ("DELETE", "/api/pantry/{item_id}"),
         ("POST", "/api/pantry/use"), ("GET", "/api/pantry/links"), ("POST", "/api/pantry/links/{app}/test"),
         ("POST", "/api/pantry/links/grocy/import"), ("POST", "/api/pantry/links/tandoor/on-hand"),
+        # recipes from the person's recipe app (note 42): read only; the phone saves the meal itself
+        ("GET", "/api/recipe-apps"), ("GET", "/api/recipe-apps/{app}/recipes"), ("GET", "/api/recipe-apps/{app}/recipes/{recipe_id}"),
         # step 8: the profile, targets, account settings and food preferences, which the server owns; one food and the food search
         ("GET", "/api/profile"), ("PUT", "/api/profile"), ("GET", "/api/me/settings"),
         ("GET", "/api/guidance/preferences"), ("PUT", "/api/guidance/preferences/{food_id}"), ("DELETE", "/api/guidance/preferences/{food_id}"),
@@ -436,8 +439,9 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
-                                      "pantry", "pantry_links"}
+                                      "pantry", "pantry_links", "recipe_apps"}
     assert about["services"]["pantry"] is True and about["services"]["pantry_links"] is False  # the links follow lists.sync_enabled
+    assert about["services"]["recipe_apps"] is False  # and so do the recipe apps
     assert about["capabilities"]["push"] is True
     assert about["api_version"] == admin.get("/api/meta").json()["api_version"]
 
@@ -921,3 +925,83 @@ def test_the_phone_uses_the_servers_pantry(admin, token):
         assert refused.status_code == 404 and refused.json()["detail"] == app_gateway.NOT_ON_LIST
     assert call(admin.app, token, "DELETE", f"/push/v1/api/pantry/{item['id']}").status_code == 204
     assert admin.get("/api/pantry").json()["items"] == []
+
+
+
+def test_a_pantry_photo_goes_through_the_gateway_to_the_local_ai_only(tmp_path, foods_json):
+    """Note 41 §8 on the phone: the same route, so the same rules. The local AI only, even with photos routed to the cloud and the
+    person's own key set; the photos consent asked for and given through the gateway, to the local AI; nothing saved."""
+    from ai_support import FakeProvider, attach_routed, chat
+    from test_ai_routes import OWN_KEY
+    from test_ai_routing import Rig, add_local, cloud_id, fakes, ready, route, routed_settings, turn_on
+    from test_pantry_photo import GOOD
+    from test_vision_api import LABEL_JPG
+    from app.main import create_app
+
+    with TestClient(create_app(routed_settings(tmp_path, foods_json)), base_url=HTTPS_URL) as c:
+        sign_in(c)
+        turn_on(c)
+        rig = Rig(c, add_local(c), cloud_id(c))
+        assert route(c, local_provider=rig.local, cloud_provider=rig.cloud, photos="cloud").status_code == 200
+        r = c.put("/api/me/ai/provider", json={"preset": "openai", "model": "gpt-6-luna", "vision_model": "gpt-6-luna", "api_key": OWN_KEY})
+        assert r.status_code == 200, r.text
+        switches(c)
+        token = make_sync(c)["token"]
+        ready(c, {rig.cloud: ("photos",)})  # consent to the cloud AI does not stand in for the local AI
+        assert call(c.app, token, "GET", f"{GATEWAY}/ai/status").json()["features"]["pantry_photo"] is True
+
+        def send() -> tuple[Any, Any, Any, Any]:
+            local, cloud = fakes(chat(GOOD), cloud_answers=(chat(GOOD),))
+            own = FakeProvider([chat(GOOD)])
+            with attach_routed(c.app, local=local, cloud=cloud, own=own):
+                got = call(c.app, token, "POST", f"{GATEWAY}/vision/pantry", content=LABEL_JPG, headers={"Content-Type": "image/jpeg"})
+            return got, local, cloud, own
+
+        r, local, cloud, own = send()
+        assert r.status_code == 409 and r.json()["consent"]["provider_id"] == rig.local and r.json()["consent"]["purpose"] == "photos"
+        assert local.requests == [] and cloud.requests == [] and own.requests == []
+        given = call(c.app, token, "POST", f"{GATEWAY}/ai/consent", json={"provider_id": rig.local, "purpose": "photos"})
+        assert given.status_code == 200, given.text
+        before = c.get("/api/pantry").json()["items"]
+        r, local, cloud, own = send()
+        assert r.status_code == 200, r.text
+        assert r.json()["provider"]["id"] == rig.local and [i["name"] for i in r.json()["items"]] == ["Rolled oats", "Whole milk"]
+        assert local.calls == 1 and cloud.requests == [] and own.requests == []
+        assert c.get("/api/pantry").json()["items"] == before  # nothing is saved
+
+
+def test_the_phone_reads_recipes_from_the_persons_recipe_app(tmp_path, foods_json):
+    """Note 42 on the phone: the apps, a search and one recipe as a draft, as the token's owner; another person's token reads
+    nothing through this person's link; nothing is saved."""
+    from test_recipe_apps import FakeApps, attach, list_link
+
+    settings = make_settings(tmp_path, foods_json)
+    with signed_in_client(settings, base_url=HTTPS_URL) as a:
+        switches(a)
+        token = make_sync(a)["token"]
+        about = call(a.app, token, "GET", ABOUT).json()
+        assert about["services"]["recipe_apps"] is False
+        assert call(a.app, token, "GET", f"{GATEWAY}/recipe-apps").json() == {"enabled": False, "apps": [], "help": None}
+        assert a.patch("/api/admin/settings", json={"lists.sync_enabled": True}).status_code == 200
+        fake = attach(a.app, FakeApps())
+        list_link(a, "mealie")
+        assert call(a.app, token, "GET", ABOUT).json()["services"]["recipe_apps"] is True
+        apps = call(a.app, token, "GET", f"{GATEWAY}/recipe-apps").json()
+        assert apps["apps"] == [{"id": "mealie", "name": "Mealie", "link": "list"}]
+        found = call(a.app, token, "GET", f"{GATEWAY}/recipe-apps/mealie/recipes", params={"q": "chicken"}).json()
+        assert [r["id"] for r in found["recipes"]] == ["chicken-and-rice"]
+        draft = call(a.app, token, "GET", f"{GATEWAY}/recipe-apps/mealie/recipes/chicken-and-rice")
+        assert draft.status_code == 200, draft.text
+        assert draft.json()["name"] == "Chicken and rice" and draft.json()["app"] == "mealie" and draft.json()["lines"]
+        assert a.get("/api/meals").json()["meals"] == []  # nothing is saved
+        calls = len(fake.calls)
+        sam = add_user(a)
+        sams = make_sync(sam)["token"]
+        assert call(a.app, sams, "GET", f"{GATEWAY}/recipe-apps").json()["apps"] == []
+        for path in ("/recipe-apps/mealie/recipes", "/recipe-apps/mealie/recipes/chicken-and-rice"):
+            assert call(a.app, sams, "GET", f"{GATEWAY}{path}").status_code == 404
+        assert len(fake.calls) == calls  # nothing was asked of the app for them
+        for method in ("PUT", "DELETE"):  # the link itself is set up in the web app only
+            body = {"app": "mealie", "base_url": "https://x.example.com", "key": "k"}
+            refused = call(a.app, token, method, f"{GATEWAY}/list-sync", json=body)
+            assert refused.status_code == 404 and refused.json()["detail"] == app_gateway.NOT_ON_LIST

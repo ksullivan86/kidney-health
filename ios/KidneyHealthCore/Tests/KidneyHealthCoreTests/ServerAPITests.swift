@@ -94,7 +94,20 @@ final class ServerAPITests: XCTestCase {
             XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
         }
         XCTAssertEqual(ServerAPI.routes.filter(\.photo).map(\.path),
-                       ["/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate"])
+                       ["/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/pantry"])
+        // recipes from the person's recipe app: a Mealie slug or a number; never a link's set-up, never anything but these four apps
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps"))
+        XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps/mealie/recipes?q=rice")?.query.map(\.name), ["q"])
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps/mealie/recipes/chicken-and-rice"))
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps/tandoor/recipes/12"))
+        for (method, path) in [
+            ("GET", "/push/v1/api/recipe-apps/paprika/recipes"), ("GET", "/push/v1/api/recipe-apps/mealie/recipes/bad.slug"),
+            ("GET", "/push/v1/api/recipe-apps/mealie/recipes/" + String(repeating: "a", count: 101)),
+            ("POST", "/push/v1/api/recipe-apps/mealie/recipes"), ("GET", "/push/v1/api/recipe-apps/mealie/recipes?search=x"),
+            ("GET", "/push/v1/api/recipe-apps/mealie/recipes/a/b"),
+        ] {
+            XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
+        }
         // a settings route takes only its own keys
         let consent = ServerAPI.route(method: "PATCH", path: "/push/v1/api/me/settings")!.route
         XCTAssertTrue(consent.allows(["food.off_consent": true]))

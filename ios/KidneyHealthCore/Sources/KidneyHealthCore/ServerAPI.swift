@@ -25,8 +25,13 @@ public enum ServerAPI {
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
         public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}"]
 
+        /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
+        /// (a Mealie recipe is named by its slug).
+        public static let slugSegments: Set<Substring> = ["{recipe_id}"]
+
         /// True when `plain` (a path with no query) is this route's path. A segment of `idSegments` (`{food_id}`, `{note_id}`,
-        /// `{suggestion_id}`, `{item_id}`) stands for one row's id: 1 to 18 digits and nothing else.
+        /// `{suggestion_id}`, `{item_id}`) stands for one row's id: 1 to 18 digits and nothing else. A segment of `slugSegments`
+        /// (`{recipe_id}`) stands for 1 to 100 ASCII letters, digits, `-` and `_`.
         public func matches(_ plain: String) -> Bool {
             guard path.contains("{") else { return path == plain }
             let want = path.split(separator: "/", omittingEmptySubsequences: false)
@@ -35,6 +40,10 @@ public enum ServerAPI {
             for (w, g) in zip(want, got) {
                 if Route.idSegments.contains(w) {
                     guard (1...18).contains(g.count), g.allSatisfy({ ("0"..."9").contains($0) }) else { return false }
+                } else if Route.slugSegments.contains(w) {
+                    guard (1...100).contains(g.count),
+                          g.allSatisfy({ ("0"..."9").contains($0) || ("a"..."z").contains($0) || ("A"..."Z").contains($0) || $0 == "-" || $0 == "_" })
+                    else { return false }
                 } else if w != g {
                     return false
                 }
@@ -85,6 +94,8 @@ public enum ServerAPI {
         Route("POST", "/push/v1/api/ai/read-lab-report", query: ["dry_run"], photo: true),
         Route("POST", "/push/v1/api/vision/label", query: ["dry_run"], photo: true),
         Route("POST", "/push/v1/api/vision/plate", query: ["dry_run"], photo: true),
+        // A photo of the pantry (note 41 §8): only the server's route, which runs on its local AI only, like the lab routes
+        Route("POST", "/push/v1/api/vision/pantry", query: ["dry_run"], photo: true),
         // The server's other services (note 39 §7, step 9): a recipe page it reads, the shopping list at Instacart or in the
         // person's own list app, with the server's keys
         Route("GET", "/push/v1/api/recipe-import"),
@@ -107,6 +118,17 @@ public enum ServerAPI {
         Route("POST", "/push/v1/api/pantry/links/tandoor/test"),
         Route("POST", "/push/v1/api/pantry/links/grocy/import"),
         Route("POST", "/push/v1/api/pantry/links/tandoor/on-hand"),
+        // Recipes from the person's own recipe app (note 42): the apps they linked, a search and one recipe to check. Nothing is
+        // saved there; the links are set up in the web app only, so no key moves.
+        Route("GET", "/push/v1/api/recipe-apps"),
+        Route("GET", "/push/v1/api/recipe-apps/mealie/recipes", query: ["q"]),
+        Route("GET", "/push/v1/api/recipe-apps/tandoor/recipes", query: ["q"]),
+        Route("GET", "/push/v1/api/recipe-apps/kitchenowl/recipes", query: ["q"]),
+        Route("GET", "/push/v1/api/recipe-apps/grocy/recipes", query: ["q"]),
+        Route("GET", "/push/v1/api/recipe-apps/mealie/recipes/{recipe_id}"),
+        Route("GET", "/push/v1/api/recipe-apps/tandoor/recipes/{recipe_id}"),
+        Route("GET", "/push/v1/api/recipe-apps/kitchenowl/recipes/{recipe_id}"),
+        Route("GET", "/push/v1/api/recipe-apps/grocy/recipes/{recipe_id}"),
         // The household's kitchen scale on the server's home network: its live weight and taking turns
         Route("GET", "/push/v1/api/scale"),
         Route("POST", "/push/v1/api/scale/claim"),

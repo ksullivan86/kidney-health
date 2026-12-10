@@ -265,11 +265,51 @@
   route('GET', '/api/pantry/links', either('links'));
   route('*', /^\/api\/pantry\/links\/.+$/, either('link'));
   route('*', '/api/pantry/{id}', either('item'));
-  // Recipes from a recipe app (app/recipe_apps.py, design note 42): the demo and the iPhone app answer as the server does with the
-  // switch off, so Make it shows no "Bring in a recipe" button.
+  // Recipes from a recipe app (app/recipe_apps.py, design note 42). The demo, and the iPhone app with no server or with a server
+  // that does not offer them (`services.recipe_apps` of GET /push/v1/about), answer as the server does with the switch off, so Make
+  // it shows no "Bring in a recipe" button. Paired both ways with a server that offers them, the apps, the list and the search are
+  // the server's. A recipe comes as the server's draft, whose foods are the server's, with ids that differ here. So the phone keeps
+  // the recipe's name, servings, steps and each line's words, amount and unit, and matches every line again with its own foods,
+  // as for a recipe page the server read (js/mock/lists.js). No food id of the server is kept: saving (POST /api/meals on this
+  // phone) links only this phone's foods, and a line with no food here is left for the person to search. The links themselves are
+  // set up in the server's web app, so no key moves.
+  const RECIPE_APPS = { mealie: 'Mealie', tandoor: 'Tandoor', kitchenowl: 'KitchenOwl', grocy: 'Grocy' };
+  const RECIPE_ID = /^[A-Za-z0-9_-]{1,100}$/;
+  const PHONE_HELP = 'To bring in recipes, link your Mealie, KitchenOwl, Tandoor or Grocy in your server\'s web app.';
+  const recipeAppsOff = () => ({ enabled: false, apps: [], help: null });
+  const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : null);
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   route('GET', '/api/recipe-apps', function () {
     this._currentUser();
-    return { enabled: false, apps: [], help: null };
+    if (!DEVICE) return recipeAppsOff();
+    return serverHas('recipeApps').then(async (yes) => {
+      if (!yes) return recipeAppsOff();
+      const res = await M.serverApi.call('GET', '/api/recipe-apps');
+      const json = res.status === 200 && isDict(res.json) ? res.json : null;
+      if (!json || json.enabled !== true || !Array.isArray(json.apps)) return recipeAppsOff(); // offline too: Make it asks each time
+      const apps = json.apps.filter((a) => isDict(a) && own(RECIPE_APPS, a.id)).map((a) => ({ id: a.id, name: RECIPE_APPS[a.id], link: str(a.link, 20) }));
+      return { enabled: true, apps, help: apps.length ? null : PHONE_HELP };
+    });
   });
-  route('*', /^\/api\/recipe-apps\/.+$/, function () { this._currentUser(); fail(404, 'Not Found'); });
+  route('GET', /^\/api\/recipe-apps\/([^/]+)\/recipes(?:\/([^/]+))?$/, function ({ ids, qp }) {
+    this._currentUser();
+    const [app, rid] = ids;
+    if (!DEVICE || !own(RECIPE_APPS, app) || (rid !== undefined && !RECIPE_ID.test(rid))) fail(404, 'Not Found');
+    return serverHas('recipeApps').then(async (yes) => {
+      if (!yes) fail(404, 'Not Found');
+      if (rid === undefined) {
+        const q = (qp('q') || '').slice(0, 100);
+        return (await viaServer('GET', `/api/recipe-apps/${app}/recipes?q=${encodeURIComponent(q)}`)).json;
+      }
+      const d = (await viaServer('GET', `/api/recipe-apps/${app}/recipes/${rid}`)).json;
+      if (!isDict(d) || !Array.isArray(d.lines)) fail(502, 'Your server gave an answer the app could not read.');
+      const lines = d.lines.filter(isDict).map((l) => ({ text: str(l.text, 500) || '', amount: num(l.amount), unit: str(l.unit, 20),
+        food_text: str(l.food_text, 500) || '', note: str(l.note, 500) }));
+      const recipe = { name: str(d.name, 200), servings_made: num(d.servings_made), steps: Array.isArray(d.steps) ? d.steps.filter((x) => typeof x === 'string') : [],
+        steps_cut: !!d.steps_cut, lines_cut: !!d.lines_cut };
+      return { ...this._importDraftOfLines(recipe, lines, null), app, app_name: RECIPE_APPS[app] };
+    });
+  });
+  route('*', /^\/api\/recipe-apps(?:\/.*)?$/, function () { this._currentUser(); fail(404, 'Not Found'); });
 })();

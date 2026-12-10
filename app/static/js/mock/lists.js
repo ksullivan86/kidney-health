@@ -118,9 +118,13 @@
       return this._shopping(b.start, b.end).items.map(listItem);
     },
     _importDraft(recipe, sourceUrl) {
+      return this._importDraftOfLines(recipe, recipe.lines.map((text) => R.parseLine(text)), sourceUrl);
+    },
+    // Twin of app/recipe_import/api.py draft_of_lines: lines already read (R.parseLine's shape), each matched with this person's
+    // own foods. A recipe app's lines come here with their own amount and unit (js/mock/pantry.js, the iPhone app with a server).
+    _importDraftOfLines(recipe, parsedLines, sourceUrl) {
       const lines = [];
-      for (const text of recipe.lines) {
-        const parsed = R.parseLine(text);
+      for (const parsed of parsedLines) {
         if (!parsed.text) continue;
         let matches = [];
         for (const q of R.searchTerms(parsed.food_text)) {
