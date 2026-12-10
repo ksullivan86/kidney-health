@@ -162,7 +162,7 @@ class MealieRecipes(Mealie):
         for x in data.get("recipeIngredient") or []:
             if not isinstance(x, dict):
                 continue
-            unit = x.get("unit") if isinstance(x.get("unit"), dict) else {}
+            unit: dict[str, Any] = x["unit"] if isinstance(x.get("unit"), dict) else {}
             out.append(Ingredient(amount=_num(x.get("quantity")), units=(_text(unit.get("name")), _text(unit.get("abbreviation"))),
                                   food=_name_of(x.get("food")), note=_text(x.get("note")),
                                   text=_text(x.get("display")) or _text(x.get("note")) or _text(x.get("originalText"))))
