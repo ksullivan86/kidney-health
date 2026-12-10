@@ -22,6 +22,7 @@ from . import auth, crypto, foods, log as log_router, mail, meals, profile, pwa,
 from . import making  # schema step 40: /api/meals/{id}/photo and /make-order (design note 40, Make it)
 from . import pantry  # schema step 41: /api/pantry (design note 41)
 from . import pantry_links  # /api/pantry/links: Grocy and Tandoor (design note 41 §5)
+from . import recipe_apps  # /api/recipe-apps: recipes from Mealie, Tandoor, KitchenOwl, Grocy (design note 42)
 from . import labs  # M2 targets: /api/labs
 from . import symptoms  # schema step 15: /api/symptoms
 from . import body  # schema step 18: /api/body (weight and blood pressure)
@@ -183,6 +184,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(making.router)
     app.include_router(pantry.router)
     app.include_router(pantry_links.router)
+    app.include_router(recipe_apps.router)
     app.include_router(meals.plan_router)
     app.include_router(labs.router)
     app.include_router(symptoms.router)
