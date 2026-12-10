@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Meals from your recipe app.** If your shopping list or pantry is linked to Mealie, Tandoor, KitchenOwl or Grocy, the **Make
+  it** menu shows **Bring in a recipe** from it. Pick a recipe, check the food the app chose for each ingredient, and save it as a
+  meal. Weights are turned into grams; an amount the app cannot read is left for you to type. Design note 42.
 * **Pantry.** **Pantry** on the Add tab lists what is in your cupboard, fridge and freezer: packs, grams in the open pack and
   best-before dates. With a kitchen scale, **Weigh it** fills in what is left in an open pack. When you finish **Make it**, the
   grams you used come out of stock. If your admin allows links to your own apps, the pantry can bring your stock in from

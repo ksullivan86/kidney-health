@@ -134,6 +134,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [39 The iPhone app with a server, both ways](dev/research/39-iphone-app-with-a-server.md)
 * [40 Make it: saved meals as a menu, made one ingredient at a time](dev/research/40-make-it.md)
 * [41 The pantry](dev/research/41-pantry.md)
+* [42 Meals from recipe apps](dev/research/42-recipe-apps.md)
 
 ## Research behind the numbers
 
