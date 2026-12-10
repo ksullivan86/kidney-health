@@ -9,6 +9,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Set up the pantry from a photo.** **Add from a photo** in the Pantry lists the foods on a shelf, in the fridge or in the
+  freezer. Tick what to add, then go through each one: tap the food it is, check the packs, weigh an open one. The photo goes
+  only to the AI on your own network, never to a cloud AI, and is not kept. Medicines are left out. **Read a barcode photo** on
+  an item reads the barcode on your device.
 * **The iPhone app uses your server's pantry.** Paired with a server, the phone and the web app share one pantry. Items added on
   the phone before pairing move to the server. **Bring in from Grocy** and **Mark on hand in Tandoor** work from the phone too;
   the links are set up in the web app.

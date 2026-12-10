@@ -800,6 +800,10 @@ def status_view(request: Request, conn: sqlite3.Connection, user: User) -> dict[
     labs_cfg = routes["labs"].cfg  # local-only: the shared provider holding the role "local", never a person's own
     lab_report = on("labs") and bool(labs_cfg and labs_cfg.vision_model and labs_cfg.local_only and _photos_allowed(conn, state, labs_cfg))
     lab_report_text = on("labs") and bool(labs_cfg and labs_cfg.local_only)  # the text of a lab PDF (note 36): no vision model needed
+    # A photo of the pantry (design note 41 §8): the local AI only, whatever the photos route says; it follows the photos switch.
+    pantry_cfg = R.resolve_local_photo(conn, state.store, _keyring(request), state.settings, state.policy, user_id=user.id,
+                                       can_use_shared=user.can_use_shared, require_opt_in=False).cfg
+    pantry_photo = opted_in and bool(pantry_cfg and pantry_cfg.vision_model and pantry_cfg.local_only and _photos_allowed(conn, state, pantry_cfg))
     chat_on = on("chat") and bool(state.store.get(conn, "ai.chat_enabled"))
     voice_cfg = voice_config(request, conn) if chat_on else None  # voice is part of Ask: it follows the chat route
     voice = None
@@ -826,7 +830,7 @@ def status_view(request: Request, conn: sqlite3.Connection, user: User) -> dict[
         "features": {"next_meal": on("meal_ideas"), "parse_meal": on("describe"), "label": on("photos") and photos,
                      "plate": on("photos") and photos and bool(state.store.get(conn, "ai.vision_plate_enabled")),
                      "chat": chat_on, "voice": voice is not None, "lab_report": lab_report,
-                     "lab_report_text": lab_report_text, "recipes": on("recipes"),
+                     "lab_report_text": lab_report_text, "pantry_photo": pantry_photo, "recipes": on("recipes"),
                      "recipe_steps": on("recipes") and bool(state.store.get(conn, "ai.recipe_steps"))},
         "voice": voice,
         "trust": _trust_view(conn, state, prefs),
@@ -1215,6 +1219,14 @@ def give_consent(body: ConsentBody, request: Request, user: CurrentUser, conn: s
         return {"consent": given, **asked}
     serving = [_resolve(request, conn, user, feature) for feature in R.features_for_purpose(body.purpose)]
     usable = [r.cfg for r in serving if r.cfg is not None]
+    if body.purpose == "photos" and usable:
+        # A photo of the pantry (design note 41 §8) goes to the local AI whatever the photos route says: the person agrees to that
+        # host for photos too. It follows the photos switch, so it is only offered while photos are on for someone.
+        state = ai_state(request)
+        local = R.resolve_local_photo(conn, state.store, _keyring(request), state.settings, state.policy, user_id=user.id,
+                                      can_use_shared=user.can_use_shared)
+        if local.cfg is not None:
+            usable.append(local.cfg)
     if not usable:
         raise unavailable(next((r.reason for r in serving if r.reason), None) or "not_configured")
     # A ``local_then_cloud`` feature also asks for the cloud AI it falls back to (the consent for that host is separate: without it

@@ -6439,5 +6439,11 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
   (`GET /api/foods`). An item whose food is not found is kept without it, and a used food the server does not know is `missing`.
   Offline, the pantry says the server cannot be reached; it never shows a stale copy. Grocy and Tandoor are used from the phone
   (`services.pantry_links`), and set up only in the web app (`setup_here: false`), so no key moves.
-* **Not yet**: the pantry is not in the export.
+* **Set up from a photo** (note 41 §8; `POST /api/vision/pantry`, `app/vision.py`, `features.prepare_pantry_photo`). Local AI
+  only: `routing.resolve_local_photo` picks the shared provider holding the role `local`, pinned to the private network, whatever
+  the photos route says, and never a person's own provider or a fallback. It follows the photos switch and the `photos` consent
+  (the consent route accepts that host for photos too). `GET /api/ai/status` says `features.pantry_photo`. The answer lists foods
+  seen with up to three of the person's own foods each; nothing is saved and the activity row keeps no content. The Pantry sheet
+  walks through the ticked items one at a time. **Read a barcode photo** decodes on the device (`KH.scan.decodeFile`).
+* **Not yet**: the pantry is not in the export. The demo and the iPhone app do not offer setting up from a photo.
 

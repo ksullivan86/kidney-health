@@ -1,6 +1,6 @@
 {
   "about": "Made by tests/data/gen_ai_device_vectors.py from app/ai (features, guard, chat, prompts, lab_report); replayed against js/engine/aijudge.js and js/engine/lab_report.js by tests/js/run_vectors.mjs.",
-  "constants": {"refused_text": "This is outside what the app's AI helps with. Your care team can answer it.", "prompt_version": "2026-11-12.1", "parse_text_chars": 300, "units": ["serving", "g", "ml", "cup", "tbsp", "tsp", "slice", "piece", "oz", "fl_oz", "none"], "max_parse_items": 8, "max_lab_rows": 60},
+  "constants": {"refused_text": "This is outside what the app's AI helps with. Your care team can answer it.", "prompt_version": "2026-12-10.1", "parse_text_chars": 300, "units": ["serving", "g", "ml", "cup", "tbsp", "tsp", "slice", "piece", "oz", "fl_oz", "none"], "max_parse_items": 8, "max_lab_rows": 60},
   "foods": [
     {"id":1,"name":"Egg, whole, boiled","serving_desc":"1 large (50 g)","serving_g":50.0},
     {"id":2,"name":"Rice, white, cooked","serving_desc":"1 cup (158 g)","serving_g":158.0},

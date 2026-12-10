@@ -38,6 +38,7 @@ MAX_RERANK = 12
 MAX_SWAP_PICKS = 3
 MAX_PARSE_ITEMS = 8
 MAX_PLATE_ITEMS = 8
+MAX_PANTRY_ITEMS = 20  # a photo of one shelf (design note 41 §8)
 MAX_LAB_ROWS = 60  # result lines read from one report photo
 LAB_OTHER = "other"  # a result line that is not one of the app's lab tests (counted and dropped by the app)
 MAX_LAB_TEXT = 120  # a copied test name, unit or date (longer text fails the answer; a longer-but-wrong name is dropped by the app)
@@ -166,6 +167,19 @@ def plate_schema() -> dict[str, Any]:
         "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
     })
     return _object({"status": {"type": "string", "enum": ["ok", "no_food", "unsure"]}, "items": _array(item, hi=MAX_PLATE_ITEMS)})
+
+
+def pantry_photo_schema() -> dict[str, Any]:
+    """A photo of a shelf, fridge or freezer (design note 41 §8): the foods and drinks seen, with a short search name, how many
+    packs are seen and whether one is open. Never nutrients, weights or anything about medicines."""
+    item = _object({
+        "name": _str(),
+        "search": _str(),
+        "count": {"type": "integer"},
+        "opened": {"type": "boolean"},
+        "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
+    })
+    return _object({"status": {"type": "string", "enum": ["ok", "no_food", "unsure"]}, "items": _array(item, hi=MAX_PANTRY_ITEMS)})
 
 
 def lab_report_schema() -> dict[str, Any]:
@@ -355,6 +369,21 @@ class PlateAnswer(BaseModel):
     model_config = _FORBID
     status: Literal["ok", "no_food", "unsure"]
     items: Annotated[list[PlateItem], Field(max_length=MAX_PLATE_ITEMS)]
+
+
+class PantryPhotoItem(BaseModel):
+    model_config = _FORBID
+    name: ShortText
+    search: ShortText
+    count: Annotated[int, Field(ge=0, le=99)]
+    opened: bool
+    confidence: Literal["low", "medium", "high"]
+
+
+class PantryPhotoAnswer(BaseModel):
+    model_config = _FORBID
+    status: Literal["ok", "no_food", "unsure"]
+    items: Annotated[list[PantryPhotoItem], Field(max_length=MAX_PANTRY_ITEMS)]
 
 
 class LabReportRow(BaseModel):

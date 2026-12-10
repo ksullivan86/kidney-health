@@ -31806,6 +31806,65 @@
         ]
       }
     },
+    "/api/vision/pantry": {
+      "post": {
+        "description": "What is on this shelf: ``{status, items, dropped, notice, provider, ...}``, each item with up to three of the person's own\nfoods that match. Nothing is saved. Local AI only, with the person's consent for photos to it; no fallback of any kind.",
+        "operationId": "vision_pantry_photo",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dry Run",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Vision Pantry Photo",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Pantry Photo",
+        "tags": [
+          "vision"
+        ]
+      }
+    },
     "/api/vision/plate": {
       "post": {
         "description": "What is on this plate: names and a rough weight, matched to the person's own foods (off by default).",

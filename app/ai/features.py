@@ -645,6 +645,47 @@ def prepare_plate(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[
                     judge=judge, purpose="photos", vision=True, images=[image])
 
 
+PANTRY_PHOTO_NOTICE = "Read by your own AI from a photo. Check each one before you add it."
+
+
+def prepare_pantry_photo(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[[str], list[dict[str, Any]]]) -> Prepared:
+    """A photo of a shelf, fridge or freezer (design note 41 §8): the foods seen, each with up to three of the person's own foods
+    that match its search name. Nothing is saved; the person walks through the list and adds what they want.
+
+    A shelf can show a prescription label with a name, so ``cfg`` must be the local AI pinned to the private network
+    (``cfg.local_only``), and nothing the model says is kept in the AI activity row (only the photo's fingerprint is)."""
+    if not cfg.local_only:
+        raise LocalOnlyRequired("a photo of the pantry is read only by the local AI")
+    schema = schemas.pantry_photo_schema()
+    body = _vision_body(cfg, "pantry_photo", schema, "pantry_photo", image)
+
+    def judge(answer: schemas.PantryPhotoAnswer) -> dict[str, Any]:
+        if answer.status != "ok" or not answer.items:
+            message = ("No food was found in this photo." if answer.status != "unsure"
+                       else "The AI was not sure what is in this photo. Add the items yourself instead.")
+            return {"status": "no_food" if answer.status == "ok" else answer.status, "message": message, "items": [], "dropped": [],
+                    "notice": PANTRY_PHOTO_NOTICE}
+        items, dropped, seen = [], [], set()
+        for index, item in enumerate(answer.items):
+            name, why = guard.name_policy(item.name, schemas.MAX_NAME_CHARS)
+            query, why2 = guard.name_policy(item.search, schemas.MAX_NAME_CHARS)
+            if name is None or query is None:
+                dropped.append({"index": index, "reason": f"text_policy:{why or why2}"})
+                continue
+            if name.casefold() in seen:
+                dropped.append({"index": index, "reason": "repeated"})
+                continue
+            seen.add(name.casefold())
+            candidates = [{"id": f.get("id"), "name": f.get("name"), "brand": f.get("brand"), "serving_g": f.get("serving_g")}
+                          for f in search(query)[:3]]
+            items.append({"name": name, "search": query, "count": item.count, "opened": item.opened, "confidence": item.confidence,
+                          "ticked": item.confidence != "low", "candidates": candidates})
+        return {"status": "ok", "items": items, "dropped": dropped, "notice": PANTRY_PHOTO_NOTICE}
+
+    return Prepared(feature="pantry_photo", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.PantryPhotoAnswer),
+                    judge=judge, purpose="photos", vision=True, images=[image], keep_response=False, local_only=True)
+
+
 def person_for(profile: Mapping[str, Any], prefs: Mapping[str, Any], today: _date,
                tastes: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The ``person`` object of meal ideas and Ask. ``tastes`` is :func:`app.guidance.context.explicit_preferences`: what the

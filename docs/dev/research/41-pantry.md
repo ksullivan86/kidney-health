@@ -2,7 +2,7 @@
 
 The owner's wish (2026-12-09): know what is in the pantry, fridge and freezer, so making a meal can take what was used out of
 stock, and so the person is not tied to one app. This is part 2 of the plan in [note 40 §7](40-make-it.md). Setting up the pantry
-from a photo is part 3, and meals from recipe apps are part 4.
+from a photo is part 3 (§8), and meals from recipe apps are part 4.
 
 ## 1. What the pantry holds
 
@@ -92,3 +92,24 @@ Every route needs a signed-in person and is scoped to them.
 * `GET /api/pantry` → `{"items": [...]}`, by place and then name.
 * `POST /api/pantry` → the new item (201). `PUT /api/pantry/{id}` replaces an item. `DELETE /api/pantry/{id}` → 204.
 * `POST /api/pantry/use` → `{"used": [...], "missing": [...], "unknown": [...], "short": [...]}`.
+
+## 8. Setting up from a photo (part 3)
+
+The owner's rule (2026-12-10): a photo of the pantry goes to the local AI only. A shelf can show a prescription label with a
+name on it, and the app cannot take that out of a photo.
+
+* **Where it goes.** `POST /api/vision/pantry` sends the photo to the shared provider that holds the role `local`, pinned to
+  the private network (`app/ai/routing.py resolve_local_photo`). Never the cloud AI, never a person's own provider, and never
+  as a fallback, whatever the photos route says. It follows the photos switch: when photos are off, so is this. The person
+  agrees to send photos to that host (consent purpose `photos`), as for any photo.
+* **What comes back.** The AI lists the foods and drinks it sees, each with a short search name, how many packs it sees and
+  whether one is open. The prompt tells it to leave out medicines, anything with a pharmacy label and anything that is not food,
+  and never to copy a name, address or number. It gives no weights and no nutrients. The app drops names that fail the text
+  rules and repeats, and adds up to three of the person's own foods that match each search name. An item the AI was not sure
+  of starts unticked.
+* **What is kept.** Nothing. The answer is a list to walk through; no item is added without a tap. The activity row keeps the
+  photo's fingerprint and counts only, never the answer (`keep_response=False`).
+* **The walk-through** (`js/views/pantry.js`). The person says where the photo is of, takes it, and ticks what to add. Each
+  ticked item then opens as a new item: "Item 2 of 5, from your photo", with the matching foods to tap, the packs seen, **Weigh
+  it** for an open one, and **Read a barcode photo** (read on the device, never sent). **Add and next**, **Skip** or **Stop**.
+* **Not yet.** The demo and the iPhone app do not offer it.

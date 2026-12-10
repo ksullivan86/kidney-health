@@ -49,7 +49,8 @@ from starlette.concurrency import run_in_threadpool
 
 from .ai import features as F
 from .ai import lab_report as LR
-from .ai.routes import _resolve, ai_slot, ai_state, check_consent, dry_run_of, require_ai_enabled, run_call, unavailable
+from .ai import routing as R
+from .ai.routes import _keyring, _resolve, ai_slot, ai_state, check_consent, dry_run_of, require_ai_enabled, run_call, unavailable
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .auth.models import User
@@ -193,6 +194,50 @@ async def plate(request: Request, user: CurrentUser, background: BackgroundTasks
             return await dry_run_of(conn, user, request, prep)
         result = await run_call(request, conn, user, prep, background, slot_held=True)
     _upstream_error(result)
+    return result
+
+
+# --------------------------------------------------------------------------- #
+# A photo of the pantry (design note 41 §8; local AI only)
+# --------------------------------------------------------------------------- #
+
+
+def _pantry_config(request: Request, conn: sqlite3.Connection, user: User):  # noqa: ANN202 - ProviderConfig
+    """The local AI for a photo of the pantry, or the reason there is none (503). It follows the photos switch, but only the local
+    AI ever reads it: a shelf can show a prescription label with a name on it."""
+    state = ai_state(request)
+    resolved = R.resolve_local_photo(conn, state.store, _keyring(request), state.settings, state.policy, user_id=user.id,
+                                     can_use_shared=user.can_use_shared)
+    if not resolved.ok:
+        raise unavailable(resolved.reason or "not_configured")
+    cfg = resolved.cfg
+    assert cfg is not None
+    if resolved.role != "local" or not cfg.local_only:  # routing guarantees this; the photo is never sent anywhere else
+        raise unavailable("local_not_private")
+    if not cfg.vision_model:
+        raise ApiProblem(503, "Reading a photo needs a vision model; your admin has not set one for the local AI.", reason="vision_not_configured")
+    if not cfg.preset_def.photos_by_default and not state.store.get(conn, "ai.vision_allow_agent"):
+        raise ApiProblem(503, "Photos are not sent to an agent provider on this server (AI_VISION_ALLOW_AGENT).", reason="agent_not_allowed")
+    return cfg
+
+
+@router.post("/pantry")
+async def pantry_photo(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
+                       conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """What is on this shelf: ``{status, items, dropped, notice, provider, ...}``, each item with up to three of the person's own
+    foods that match. Nothing is saved. Local AI only, with the person's consent for photos to it; no fallback of any kind."""
+    cfg = await run_in_threadpool(_pantry_config, request, conn, user)
+    photo_headers(request)
+    if not dry_run:
+        await run_in_threadpool(check_consent, conn, user, cfg, "photos")
+    async with ai_slot(request, conn, user.id):
+        image = await read_photo(request)
+        prep = F.prepare_pantry_photo(cfg, image, search=F.search_function(conn, user.id))
+        if dry_run:
+            return prep.dry_run(request.app.version)
+        result = await run_call(request, conn, user, prep, background, slot_held=True)
+    _upstream_error(result)
+    result.setdefault("items", [])
     return result
 
 

@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-07
+last_checked: 2026-12-10
 fact_checked: 2026-10-05
 sources: [ARCH, FDC, FDC-API, FDA-label, DG38, NOTE02, NOTE03, NOTE06, A26-6]
 ---
@@ -105,6 +105,20 @@ or Tandoor** and enter the app's address and key.
   shopping list leaves out what you have.
 
 Only item names and amounts are sent. The key is kept locked on the server and never shown again.
+
+### Set up the pantry from a photo
+
+If your server has its own AI on your home network that can read photos, the Pantry has **Add from a photo**.
+
+1. Say whether the photo is of the cupboard, the fridge or the freezer, and take a photo of one shelf.
+2. Tap **Read the photo**. The first time, the app asks if you agree to send photos to your own AI.
+3. Tick the things you want to add. Each one then opens in turn. Tap the food it is, check the number of packs, and weigh an
+   open one. Tap **Add and next**, or **Skip**.
+
+The photo goes only to the AI on your own network, never to a cloud AI, because a shelf can show a medicine label with your
+name on it. Medicines are left out. The photo is not kept, and nothing is added until you tap.
+
+**Read a barcode photo** on any item reads the barcode on your device. That photo is not sent anywhere.
 
 In the iPhone app paired with your server, the pantry is the one on your server, so the phone and the web app show the same
 list. Things you added on the phone before pairing are moved there. Grocy and Tandoor work from the phone too, once you have

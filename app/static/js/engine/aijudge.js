@@ -310,7 +310,7 @@
     return { ok: true, answer: { status: raw.status, rows }, malformed: raw.rows.length - rows.length };
   }
 
-  const PROMPT_VERSION = '2026-11-12.1'; // prompts.PROMPT_VERSION: the prompts in ai-prompts.json and the checks in this file
+  const PROMPT_VERSION = '2026-12-10.1'; // prompts.PROMPT_VERSION: the prompts in ai-prompts.json and the checks in this file
   const REFUSED_TEXT = 'This is outside what the app\'s AI helps with. Your care team can answer it.'; // guard.REFUSED_TEXT
   const PARSE_NOTICE = 'AI split your text into foods; pick the right match for each one. Nothing is logged until you add it.';
   // prepare_parse_meal's judge. `search(query)` is the person's own food search; `malformed` the indexes checkParseMeal left out.
