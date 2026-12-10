@@ -125,3 +125,22 @@ def test_the_item_goes_with_the_account_and_survives_its_food(client: TestClient
     conn.execute("DELETE FROM users")
     conn.commit()
     assert conn.execute("SELECT COUNT(*) FROM pantry_items").fetchone()[0] == 0
+
+
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
+STATIC = ROOT / "app" / "static"
+
+
+def test_the_screen_is_wired_in() -> None:
+    index = (STATIC / "index.html").read_text(encoding="utf-8")
+    sw = (STATIC / "sw.js").read_text(encoding="utf-8")
+    assert 'id="btn-pantry"' in index and 'id="sheet-pantry"' in index
+    order = [index.index(f'src="js/{p}"') for p in ("engine/pantry.js", "mock/pantry.js", "views/make.js", "views/pantry.js")]
+    assert order == sorted(order)
+    for path in ("/js/engine/pantry.js", "/js/mock/pantry.js", "/js/views/pantry.js"):
+        assert f"'{path}'" in sw, f"{path} is not kept for offline use"
+    view = (STATIC / "js" / "views" / "pantry.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in view  # text only, built with h()
+    make = (STATIC / "js" / "views" / "make.js").read_text(encoding="utf-8")
+    assert "KH.views.pantry.use(used)" in make  # Make it takes what went in out of stock, after the meal is logged
+    assert make.index("KH.api.applyMeal") < make.index("KH.views.pantry.use(used)")

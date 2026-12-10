@@ -370,6 +370,14 @@
       h('fieldset', { class: 'field' }, h('legend', {}, 'For'), daySeg),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Meal'), mealSeg),
       h('p', { class: 'muted' }, 'Today is logged as eaten. Tomorrow is added to your plan.'));
+    // The pantry (design note 41): what went in comes out of stock, for today and for tomorrow alike (it went in the jar now).
+    const used = st.steps.map((s) => ({ food_id: s.item.food_id, grams: st.amounts[s.index] && s.item.serving_g ? Math.round(st.amounts[s.index] * Number(s.item.serving_g) * 10) / 10 : 0 }))
+      .filter((l) => l.grams > 0);
+    const take = h('input', { type: 'checkbox', id: 'make-take', checked: true });
+    const takeRow = h('p', { class: 'make-take', hidden: true }, take, h('label', { for: 'make-take' }, 'Take it out of the pantry'));
+    body.append(takeRow);
+    const turn = st.turn;
+    if (used.length && KH.views.pantry) KH.views.pantry.matching(used.map((l) => l.food_id)).then((items) => { if (items && turn === st.turn) takeRow.hidden = false; });
     const log = btn('Log it', 'primary', async (e) => {
       const date = $('input[name="make-day"]:checked', dlg).value;
       const which = $('input[name="make-meal"]:checked', dlg).value;
@@ -379,8 +387,12 @@
       try {
         const res = await KH.api.applyMeal(meal.id, { date, meal: which, status, amounts: st.amounts });
         const n = res && res.entries ? res.entries.length : 0;
+        let pantryNote = '';
+        if (!takeRow.hidden && take.checked) {
+          try { pantryNote = await KH.views.pantry.use(used); } catch (err) { pantryNote = 'The pantry could not be updated.'; }
+        }
         dlg.close();
-        toast(`${status === 'eaten' ? 'Logged' : 'Planned'} ${meal.name} (${n} ${n === 1 ? 'food' : 'foods'}) for ${MEAL_LABEL[which].toLowerCase()}, ${status === 'eaten' ? 'today' : 'tomorrow'}.`, 'ok');
+        toast(`${status === 'eaten' ? 'Logged' : 'Planned'} ${meal.name} (${n} ${n === 1 ? 'food' : 'foods'}) for ${MEAL_LABEL[which].toLowerCase()}, ${status === 'eaten' ? 'today' : 'tomorrow'}.${pantryNote ? ` ${pantryNote}` : ''}`, 'ok');
         state.dayLoadedFor = null; state.trends = null; state.summary = null;
         if (state.view === 'today' && KH.views && KH.views.today) KH.views.today.loadDay();
       } catch (err) { button.disabled = false; toastError(err); }

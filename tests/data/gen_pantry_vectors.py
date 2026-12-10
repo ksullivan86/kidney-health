@@ -132,6 +132,9 @@ def script() -> list[dict[str, Any]]:
     ]:
         add(f"use: {name}", POST, f"{C}/use", body)
     add("nothing was stored by the refusals", GET, C)
+    add("links, while the admin has not allowed them", GET, f"{C}/links")
+    add("a link cannot be set up then", PUT, f"{C}/links/grocy", {"base_url": "https://grocy.example.com", "key": "k" * 20})
+    add("nor brought in", POST, f"{C}/links/grocy/import")
     return steps
 
 

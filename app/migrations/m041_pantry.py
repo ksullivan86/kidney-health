@@ -2,7 +2,7 @@
 
 * ``pantry_items``: one row per thing on a shelf: its name, the food it is (or NULL), where it is kept, unopened packs and their
   size, grams left in the open pack, the empty container's weight, a best-before date and a barcode. ``link_app`` and ``link_id``
-  name the Grocy product an item was brought in from. The food goes to NULL when it is deleted; the item stays.
+  name the Grocy product an item was brought in from, and ``link_unit`` is ``g`` or ``kg`` when Grocy counts it by weight. The food goes to NULL when it is deleted; the item stays.
 * ``pantry_links``: the person's Grocy and Tandoor, one row per app: the address and the key sealed with the app's keyring (purpose
   ``pantry-link``, owner the person's id), and the last test and sync.
 
@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS pantry_items (
   barcode TEXT,
   link_app TEXT,                               -- grocy, when the item came from there
   link_id TEXT,                                -- the product's id in that app
+  link_unit TEXT,                              -- g or kg when that app counts it by weight
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

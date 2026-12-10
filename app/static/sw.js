@@ -138,6 +138,7 @@ const SHELL_URLS = [
   '/js/views/add.js',
   '/js/views/scale.js',
   '/js/views/make.js',
+  '/js/views/pantry.js',
   '/js/views/plan.js',
   '/js/views/menuplan.js',
   '/js/views/trends.js',

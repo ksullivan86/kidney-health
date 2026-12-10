@@ -17,7 +17,7 @@ import math
 import sqlite3
 from typing import Any, Iterable, Literal
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import foods
@@ -110,11 +110,18 @@ class ShortFood(BaseModel):
     grams: float
 
 
+class GrocyResult(BaseModel):
+    sent: int
+    error: str | None
+    message: str | None
+
+
 class UseResult(BaseModel):
     used: list[UsedItem]
     missing: list[int]
     unknown: list[ItemRef]
     short: list[ShortFood]
+    grocy: GrocyResult | None  # the grams taken out of Grocy too (design note 41 §5); null when nothing was for Grocy
 
 
 # --------------------------------------------------------------------------- #
@@ -341,11 +348,14 @@ def use_stock(conn: sqlite3.Connection, user_id: int, lines: list[tuple[int, flo
     for slot in used.values():
         row = by_id[slot["id"]]
         slot["on_hand_g"] = on_hand(row["packs"], row["pack_g"], row["open_g"])
-    return {"used": list(used.values()), "missing": missing, "unknown": list(unknown.values()), "short": short}
+    return {"used": list(used.values()), "missing": missing, "unknown": list(unknown.values()), "short": short, "grocy": None}
 
 
 @router.post("/use", response_model=UseResult)
-def use(body: UseIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+def use(body: UseIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    from .pantry_links import consume_in_grocy  # pantry_links imports this module
+
     result = use_stock(conn, user.id, [(line.food_id, line.grams) for line in body.items])
     conn.commit()
+    result["grocy"] = consume_in_grocy(request, conn, user.id, result["used"])
     return result

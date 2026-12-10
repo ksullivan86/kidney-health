@@ -955,7 +955,8 @@
        "food_id": "{{food:3}}",
        "grams": 59.4
       }
-     ]
+     ],
+     "grocy": null
     }
    }
   },
@@ -1121,7 +1122,8 @@
        "food_id": "{{food:2}}",
        "grams": 50.0
       }
-     ]
+     ],
+     "grocy": null
     }
    }
   },
@@ -1727,6 +1729,45 @@
       }
      ]
     }
+   }
+  },
+  {
+   "name": "links, while the admin has not allowed them",
+   "method": "GET",
+   "path": "/api/pantry/links",
+   "answer": {
+    "ok": true,
+    "body": {
+     "enabled": false,
+     "can_use": false,
+     "private_hosts": false,
+     "apps": [],
+     "links": []
+    }
+   }
+  },
+  {
+   "name": "a link cannot be set up then",
+   "method": "PUT",
+   "path": "/api/pantry/links/grocy",
+   "body": {
+    "base_url": "https://grocy.example.com",
+    "key": "kkkkkkkkkkkkkkkkkkkk"
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Not Found"
+   }
+  },
+  {
+   "name": "nor brought in",
+   "method": "POST",
+   "path": "/api/pantry/links/grocy/import",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Not Found"
    }
   }
  ]

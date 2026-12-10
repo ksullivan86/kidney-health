@@ -1077,8 +1077,9 @@ register(
         label="Let people send the shopping list to their own Grocy, KitchenOwl or Mealie",
         help="Off by default. When on, each person can add their own list app's address and key in Settings → Shopping list "
         "app, then send the Plan's shopping list to it. Only the foods' names and amounts are sent. A list app on a home "
-        "address works only when the server lists it in LIST_SYNC_ALLOWED_HOSTS (see docs/list-sync.md). While off, nothing is "
-        "sent and the section is hidden; turned on again, saved addresses work again.",
+        "address works only when the server lists it in LIST_SYNC_ALLOWED_HOSTS (see docs/list-sync.md). The same switch lets "
+        "each person link their pantry to their own Grocy or Tandoor. While off, nothing is sent and the section is hidden; "
+        "turned on again, saved addresses work again.",
     ),
     SettingDef(
         key="recipes.import_enabled",

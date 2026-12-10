@@ -90,7 +90,7 @@
         if (result.short_g) short.push({ food_id: foodId, grams: result.short_g });
       }
       for (const slot of used.values()) { const row = byId.get(slot.id); slot.on_hand_g = P.onHand(row.packs, row.pack_g, row.open_g); }
-      return { used: [...used.values()], missing, unknown: [...unknown.values()], short };
+      return { used: [...used.values()], missing, unknown: [...unknown.values()], short, grocy: null }; // the demo has no Grocy
     },
   });
 
@@ -112,6 +112,13 @@
     if (b.items.length > MAX_USE) fail(400, `items: List should have at most ${MAX_USE} items after validation, not ${b.items.length}`);
     return this._pantryUse(b.items.map((it) => [it.food_id, it.grams]));
   });
+  // Links to the person's own Grocy and Tandoor go from the server (app/pantry_links.py): the demo and the iPhone app answer as a
+  // server whose admin has not allowed them.
+  route('GET', '/api/pantry/links', function () {
+    this._currentUser();
+    return { enabled: false, can_use: false, private_hosts: false, apps: [], links: [] };
+  });
+  route('*', /^\/api\/pantry\/links\/.+$/, function () { this._currentUser(); fail(404, 'Not Found'); });
   route('*', '/api/pantry/{id}', function ({ method, id, body }) {
     if (method === 'PUT') {
       const fields = itemBody(body); // the body is checked before the item is looked up, as FastAPI does

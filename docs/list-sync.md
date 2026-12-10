@@ -93,6 +93,20 @@ of each app.
 
 A send that stops half way says how many items went first.
 
+## The pantry's links: Grocy and Tandoor
+
+The same switch and the same address rules also let each person link their **pantry** to their own Grocy and Tandoor
+([design note 41](dev/research/41-pantry.md)). The person sets them up in **Add → Pantry → Link Grocy or Tandoor**.
+
+* **Grocy.** **Bring in from Grocy** reads the stock (`GET /api/stock`, the quantity units, the locations and the barcodes) and
+  adds or updates one pantry item per product. Grams and kilograms become grams; any other unit becomes a count of packs.
+  After **Make it**, the grams used are taken out of Grocy too, for products Grocy counts by weight
+  (`POST /api/stock/products/{id}/consume` with `exact_amount`).
+* **Tandoor.** **Mark on hand in Tandoor** finds each Tandoor food with the same name as a pantry item and sets its "on hand"
+  mark (`PATCH /api/food/{id}/` with `food_onhand`).
+* Sent: the key in the app's header, item names and amounts. A separate key per app, sealed with purpose `pantry-link`.
+  Limits per person: 30 runs an hour; taking stock out of Grocy after Make it is never refused.
+
 ## For people who change the code
 
 * Server: `app/list_sync/apps.py` (the address rules, the transport, one small class per app) and `app/list_sync/api.py` (the
