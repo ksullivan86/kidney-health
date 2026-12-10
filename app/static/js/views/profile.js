@@ -553,7 +553,7 @@
     const learn = KH.learn ? KH.learn.link('pages', 'targets') : null;
     box.append(h('div', { class: 'notes-title' }, 'No suggested targets for you'), h('p', {}, message),
       h('p', { class: 'muted small' }, 'Your saved targets have not changed. Type the targets your care team gives you below, then press Save profile.'),
-      learn ? h('p', { class: 'notes-learn' }, learn) : null);
+      learn ? h('p', { class: 'notes-learn' }, learn) : '');
     box.dataset.code = code;
     box.hidden = false;
     $('#suggest-live').textContent = message;

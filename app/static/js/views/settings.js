@@ -1148,7 +1148,7 @@
       }
       body.append(subtitle('USDA FoodData Central and Open Food Facts', 'set-usda-h'), using,
         h('p', { class: 'hint' }, 'To look up more foods, add your own USDA key or turn on Open Food Facts in the phone settings: Keys and services. Each is off until you turn it on.'),
-        phone ? h('div', { class: 'settings-actions' }, action('Keys and services', 'secondary', async () => { phone.postMessage('settings'); }, { id: 'set-device-keys' })) : null);
+        phone ? h('div', { class: 'settings-actions' }, action('Keys and services', 'secondary', async () => { phone.postMessage('settings'); }, { id: 'set-device-keys' })) : '');
     } else body.append(subtitle('USDA FoodData Central', 'set-usda-h'),
       h('p', { class: 'hint' }, 'Search hundreds of thousands of foods, including branded products, from the U.S. Department of Agriculture. The server looks them up for you.'));
     // In the iPhone app the USDA key is in Keys and services (the Keychain), never in the page: no key widget here.

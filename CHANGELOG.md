@@ -41,6 +41,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
   with a real scale.
 * Grams now take a tenth of a gram, in the entry sheet and when you edit an entry.
 
+### Fixed
+
+* Some screens showed the word "null" where a line was missing: the recipe check screen, a label or plate photo with no
+  warnings, Weight and blood pressure, suggested targets, the AI provider form, the USDA settings and a chart's tooltip.
+
 ## 0.26.4 — 2026-12-07
 
 Faster with a large log, one person per page on a shared browser, and fixes in the iPhone app.

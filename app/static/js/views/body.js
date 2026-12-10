@@ -427,7 +427,7 @@
     clear(body);
     const how = learnLink('weight_and_blood_pressure', 'Learn: Weight and blood pressure');
     body.append(h('p', { class: 'hint' }, 'The app keeps a log of your weights and blood pressure readings. The two numbers below are the ones your care team gave you: the app never suggests a weight-gain alarm or a blood pressure goal.'),
-      how ? h('p', { class: 'notes-learn' }, how) : null);
+      how ? h('p', { class: 'notes-learn' }, how) : '');
 
     // -- the unit
     const unitSel = h('select', { id: 'set-body-unit', 'aria-describedby': 'set-body-unit-hint set-body-unit-src' },

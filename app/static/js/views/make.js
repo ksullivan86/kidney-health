@@ -426,7 +426,7 @@
       MEALS.map((m) => [h('input', { type: 'radio', name: 'make-meal', id: `make-meal-${m}`, value: m, checked: m === slot }),
         h('label', { for: `make-meal-${m}` }, MEAL_LABEL[m])]));
     body.append(list,
-      anyKcal ? h('p', { class: 'make-total' }, `About ${kcal(total)} in all.`) : null,
+      anyKcal ? h('p', { class: 'make-total' }, `About ${kcal(total)} in all.`) : '',
       h('fieldset', { class: 'field' }, h('legend', {}, 'For'), daySeg),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Meal'), mealSeg),
       h('p', { class: 'muted' }, 'Today is logged as eaten. Tomorrow is added to your plan.'));

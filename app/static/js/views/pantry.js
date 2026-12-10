@@ -215,7 +215,7 @@
       weighBtn, weighStatus,
       field('pantry-tare-g', 'Weight of the empty container, in grams', tareG, 'Taken off when you weigh the open pack.'),
       field('pantry-best', 'Best before', best),
-      field('pantry-barcode', 'Barcode', barcode), codeBtn, codeFile, codeStatus,
+      field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeFile, codeStatus,
       error);
 
     const save = btn(walking ? 'Add and next' : (isNew ? 'Add' : 'Save'), 'primary', async (e) => {
@@ -242,7 +242,7 @@
       try { await request('DELETE', `/api/pantry/${it.id}`); toast(`Removed ${it.name}.`, 'ok'); showList(); } catch (err) { toastError(err); }
     });
     if (walking) foot.append(btn('Stop', 'secondary', () => endWalk()), btn('Skip', 'secondary', () => nextInWalk()), save);
-    else foot.append(btn('Back', 'secondary', showList), remove, save);
+    else foot.append(...[btn('Back', 'secondary', showList), remove, save].filter(Boolean));
     if (isNew && !walking) name.focus();
   }
 

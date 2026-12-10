@@ -151,7 +151,7 @@
     $('#recipe-import-back').hidden = !!st.fromApp;
     $('#sheet-recipe-import-sub').textContent = draft.app_name ? `From your ${draft.app_name}` : draft.source_url ? 'From a recipe page' : 'From your pasted ingredients';
     const body = clear($('#recipe-import-body'));
-    body.append(
+    body.append(...[ // Element.append writes null as the text "null": leave the missing parts out
       h('div', { class: 'form-grid' },
         h('div', { class: 'field' }, h('label', { for: 'ri-review-name' }, 'Name ', h('span', { class: 'req', 'aria-hidden': 'true' }, '*')),
           h('input', { id: 'ri-review-name', type: 'text', maxlength: 200, required: true, value: draft.name || '' })),
@@ -167,7 +167,7 @@
       h('p', { class: 'hint ri-estimate', id: 'ri-estimate' }, draft.estimate),
       draft.steps.length ? h('details', { id: 'ri-steps' }, h('summary', {}, `${draft.steps.length} cooking ${draft.steps.length === 1 ? 'step' : 'steps'} from the ${draft.app_name ? 'recipe' : 'page'}`),
         h('ol', {}, ...draft.steps.map((s) => h('li', {}, s))),
-        draft.steps_cut ? h('p', { class: 'hint' }, `The ${draft.app_name ? 'recipe' : 'page'} had more than 20 steps; the rest were left out.`) : null) : null);
+        draft.steps_cut ? h('p', { class: 'hint' }, `The ${draft.app_name ? 'recipe' : 'page'} had more than 20 steps; the rest were left out.`) : null) : null].filter((part) => part != null));
     $('#ri-review-name').addEventListener('input', update);
     $('#ri-review-makes').addEventListener('input', update);
     st.rows.forEach((row, i) => $('#ri-lines').append(lineItem(row, i)));

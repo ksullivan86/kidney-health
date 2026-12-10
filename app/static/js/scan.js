@@ -715,7 +715,7 @@
     $('#quick-form').dispatchEvent(new Event('input', { bubbles: true }));
     const checks = (answer.checks || []).map((c) => h('li', {}, c.message));
     out.append(note('caution', h('p', {}, h('strong', {}, answer.notice || 'Read by AI from your photo. Check every number against the label before saving.'))),
-      checks.length ? h('ul', { class: 'ai-checks' }, checks) : null, ...fallbackLines(answer));
+      checks.length ? h('ul', { class: 'ai-checks' }, checks) : '', ...fallbackLines(answer));
     toast('The form is filled from your photo. Check every number.');
     const needs = (answer.needs || [])[0];
     const focus = needs === 'name' ? $('#q-name') : needs === 'serving_g' ? $('#q-serving-g') : $('#q-name');
