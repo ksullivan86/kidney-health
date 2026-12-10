@@ -862,6 +862,99 @@
         "title": "Alert",
         "type": "object"
       },
+      "AppDraft": {
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "app_name": {
+            "title": "App Name",
+            "type": "string"
+          },
+          "estimate": {
+            "title": "Estimate",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "lines_cut": {
+            "title": "Lines Cut",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "notice": {
+            "title": "Notice",
+            "type": "string"
+          },
+          "servings_made": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings Made"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "steps_cut": {
+            "title": "Steps Cut",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "servings_made",
+          "steps",
+          "steps_cut",
+          "lines_cut",
+          "source_url",
+          "lines",
+          "notice",
+          "estimate",
+          "app",
+          "app_name"
+        ],
+        "title": "AppDraft",
+        "type": "object"
+      },
       "AppOut": {
         "properties": {
           "id": {
@@ -888,6 +981,91 @@
           "key_help"
         ],
         "title": "AppOut",
+        "type": "object"
+      },
+      "AppRecipeOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "servings"
+        ],
+        "title": "AppRecipeOut",
+        "type": "object"
+      },
+      "AppRecipesOut": {
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "app_name": {
+            "title": "App Name",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          },
+          "recipes": {
+            "items": {
+              "$ref": "#/components/schemas/AppRecipeOut"
+            },
+            "title": "Recipes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "app",
+          "app_name",
+          "recipes",
+          "more",
+          "error",
+          "message"
+        ],
+        "title": "AppRecipesOut",
         "type": "object"
       },
       "AppliedRule": {
@@ -11397,6 +11575,62 @@
           "password"
         ],
         "title": "ReauthBody",
+        "type": "object"
+      },
+      "RecipeAppOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "link"
+        ],
+        "title": "RecipeAppOut",
+        "type": "object"
+      },
+      "RecipeAppsOut": {
+        "properties": {
+          "apps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeAppOut"
+            },
+            "title": "Apps",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help"
+          }
+        },
+        "required": [
+          "enabled",
+          "apps",
+          "help"
+        ],
+        "title": "RecipeAppsOut",
         "type": "object"
       },
       "RecipesBody": {
@@ -28414,6 +28648,178 @@
         "summary": "Suggested Targets",
         "tags": [
           "profile"
+        ]
+      }
+    },
+    "/api/recipe-apps": {
+      "get": {
+        "operationId": "recipes_get_apps",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeAppsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Apps",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipe-apps/{app}/recipes": {
+      "get": {
+        "operationId": "recipes_list_recipes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "enum": [
+                "mealie",
+                "tandoor",
+                "kitchenowl",
+                "grocy"
+              ],
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppRecipesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Recipes",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipe-apps/{app}/recipes/{recipe_id}": {
+      "get": {
+        "operationId": "recipes_recipe_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "enum": [
+                "mealie",
+                "tandoor",
+                "kitchenowl",
+                "grocy"
+              ],
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "title": "Recipe Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Recipe Draft",
+        "tags": [
+          "recipes"
         ]
       }
     },

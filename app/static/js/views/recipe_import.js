@@ -9,6 +9,9 @@
    left out go into the recipe's note. Saving is the ordinary POST /api/meals with the page's link, so every rule runs again.
    A food marked as a low treatment stays one, as in any saved meal; nothing here warns against it.
 
+   KH.recipeImportView.openDraft({ trigger, draft, onSaved }) starts at step 2 with a recipe read from the person's recipe app
+   (Make it, design note 42; GET /api/recipe-apps/{app}/recipes/{id}).
+
    KH.recipeImportView.open({ trigger, onSaved }) (KH.recipeImport is the parser, js/engine/recipe_import.js). The demo answers any link with its sample page (js/mock/lists.js).
    In the iPhone app (device mode) `read_on` says who reads the page: 'phone' (the iPhone app fetches it and this page reads it,
    with no server) or 'server' (the paired server); the words on the sheet say which, and that nothing else leaves the phone.
@@ -38,7 +41,7 @@
   function goButton(text, disabled = false) { const b = $('#recipe-import-go'); b.textContent = text; b.disabled = disabled; }
 
   async function open({ trigger, onSaved } = {}) {
-    const session = st = { step: 'source', info: null, draft: null, rows: [], onSaved: onSaved || null, busy: false, turn: 0 };
+    const session = st = { step: 'source', info: null, draft: null, rows: [], onSaved: onSaved || null, busy: false, turn: 0, fromApp: false };
     clear($('#recipe-import-body')).append(h('p', { class: 'muted' }, 'Loading…'));
     $('#recipe-import-back').hidden = true;
     $('#recipe-import-back').disabled = false;
@@ -48,6 +51,14 @@
     if (!current(session)) return;
     showSource();
     (st.info.web ? $('#ri-url') : $('#ri-text')).focus();
+  }
+
+  /** Straight to step 2 with a draft read from the person's recipe app (Make it, design note 42). There is no step 1 to go
+      back to: Cancel closes the sheet. */
+  function openDraft({ trigger, draft, onSaved } = {}) {
+    st = { step: 'review', info: { web: false, estimate: draft.estimate }, draft: null, rows: [], onSaved: onSaved || null, busy: false, turn: 0, fromApp: true };
+    sheets.open(dlg, trigger, $('[data-close]', dlg));
+    showReview(draft);
   }
 
   // ---------------------------------------------------------------------------
@@ -137,8 +148,8 @@
       return { line, options: line.matches.map((m) => m.food), choice: first ? 0 : 'skip',
         servings: first && first.servings != null ? first.servings : null, checked: false };
     });
-    $('#recipe-import-back').hidden = false;
-    $('#sheet-recipe-import-sub').textContent = draft.source_url ? 'From a recipe page' : 'From your pasted ingredients';
+    $('#recipe-import-back').hidden = !!st.fromApp;
+    $('#sheet-recipe-import-sub').textContent = draft.app_name ? `From your ${draft.app_name}` : draft.source_url ? 'From a recipe page' : 'From your pasted ingredients';
     const body = clear($('#recipe-import-body'));
     body.append(
       h('div', { class: 'form-grid' },
@@ -154,9 +165,9 @@
       h('div', { class: 'preview' }, h('div', { class: 'preview-head' }, h('h3', { class: 'preview-title' }, 'One serving'), h('span', { class: 'muted small', id: 'ri-count' })),
         h('div', { id: 'ri-key', class: 'key-numbers' }), h('p', { class: 'hint', id: 'ri-left-out' }), h('div', { id: 'ri-warnings', class: 'warnings' })),
       h('p', { class: 'hint ri-estimate', id: 'ri-estimate' }, draft.estimate),
-      draft.steps.length ? h('details', { id: 'ri-steps' }, h('summary', {}, `${draft.steps.length} cooking ${draft.steps.length === 1 ? 'step' : 'steps'} from the page`),
+      draft.steps.length ? h('details', { id: 'ri-steps' }, h('summary', {}, `${draft.steps.length} cooking ${draft.steps.length === 1 ? 'step' : 'steps'} from the ${draft.app_name ? 'recipe' : 'page'}`),
         h('ol', {}, ...draft.steps.map((s) => h('li', {}, s))),
-        draft.steps_cut ? h('p', { class: 'hint' }, 'The page had more than 20 steps; the rest were left out.') : null) : null);
+        draft.steps_cut ? h('p', { class: 'hint' }, `The ${draft.app_name ? 'recipe' : 'page'} had more than 20 steps; the rest were left out.`) : null) : null);
     $('#ri-review-name').addEventListener('input', update);
     $('#ri-review-makes').addEventListener('input', update);
     st.rows.forEach((row, i) => $('#ri-lines').append(lineItem(row, i)));
@@ -317,12 +328,12 @@
     }
   }
 
-  $('#recipe-import-back').addEventListener('click', () => { if (!st || st.busy) return; showSource(); const f = st.info.web ? $('#ri-url') : $('#ri-text'); if (f) f.focus(); });
+  $('#recipe-import-back').addEventListener('click', () => { if (!st || st.busy || st.fromApp) return; showSource(); const f = st.info.web ? $('#ri-url') : $('#ri-text'); if (f) f.focus(); });
   sheets.onSubmit($('#recipe-import-form'), (e) => {
     e.preventDefault();
     if (!st || !dlg.open || !st.info || st.busy) return;
     if (st.step === 'source') readText(); else save();
   });
 
-  KH.recipeImportView = { open };
+  KH.recipeImportView = { open, openDraft };
 })();

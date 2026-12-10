@@ -6447,3 +6447,24 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
   walks through the ticked items one at a time. **Read a barcode photo** decodes on the device (`KH.scan.decodeFile`).
 * **Not yet**: the pantry is not in the export. The demo and the iPhone app do not offer setting up from a photo.
 
+## Meals from recipe apps (design note 42)
+
+Saved recipes from the person's own Mealie, Tandoor, KitchenOwl or Grocy, brought into Make it as saved meals.
+
+* **Links** (`app/recipe_apps.py`, `/api/recipe-apps`). No new link and no new key. Mealie and KitchenOwl are read with the
+  shopping list link (`list_sync`), Tandoor with the pantry link (`pantry_links`), Grocy with the pantry link if there is one,
+  else the shopping list link. Same switch (`lists.sync_enabled`), same checked transport and address rules. While the switch is
+  off, `GET /api/recipe-apps` answers `enabled: false` and every other route is 404. No link for an app is 404.
+* **Routes.** `GET /api/recipe-apps`: the apps the person can read, or `help` that says where to link one.
+  `GET /api/recipe-apps/{app}/recipes?q=`: at most 50 recipes by name, `more` when there are others; a failure of the app is a
+  short code in a 200. `GET /api/recipe-apps/{app}/recipes/{id}`: the recipe as recipe import's draft (`draft_of_lines` in
+  `app/recipe_import/api.py`, the same `match_line`), plus `app` and `app_name`; a failure of the app is 422 with its code. Both
+  reads share the limit `recipe_app` (120 an hour). Nothing is written: the person saves with `POST /api/meals`.
+* **Amounts** (`line_of`). A weight is turned into grams (g, kg, oz, lb and German names); a volume or count unit the recipe
+  parser reads is kept; any other unit leaves the amount for the person. An ingredient with no food is read as a pasted line.
+  Grocy keeps an ingredient's amount in the product's stock unit unless it is counted in single units.
+* **Screens.** Make it's menu shows **Bring in a recipe from <app>** for each app (`js/views/make.js`), then a list with a search
+  box, then recipe import's check screen (`KH.recipeImportView.openDraft` in `js/views/recipe_import.js`). The demo and the iPhone
+  app answer as a server with the switch off (`js/mock/pantry.js`, `tests/data/pantry_vectors.json`). Recipe pictures are not
+  shown.
+

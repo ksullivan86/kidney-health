@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Meals from your recipe app.** If your shopping list or pantry is linked to Mealie, Tandoor, KitchenOwl or Grocy, the **Make
+  it** menu shows **Bring in a recipe** from it. Pick a recipe, check the food the app chose for each ingredient, and save it as a
+  meal. Weights are turned into grams; an amount the app cannot read is left for you to type. Design note 42.
 * **Set up the pantry from a photo.** **Add from a photo** in the Pantry lists the foods on a shelf, in the fridge or in the
   freezer. Tick what to add, then go through each one: tap the food it is, check the packs, weigh an open one. The photo goes
   only to the AI on your own network, never to a cloud AI, and is not kept. Medicines are left out. **Read a barcode photo** on

@@ -82,6 +82,19 @@ If you make the same breakfast or smoothie most days, save it once as a meal, th
 To use your own picture, open the meal and tap **Add a photo**. The app makes the photo smaller and removes the location and
 camera details before it is saved.
 
+### Bring in a recipe from your recipe app
+
+If you keep recipes in **Mealie**, **Tandoor**, **KitchenOwl** or **Grocy**, and your shopping list or pantry is linked to that
+app, the **Make it** menu shows **Bring in a recipe from** your app.
+
+1. Tap it. Your recipes show in a list. Type in the search box to find one.
+2. Tap a recipe. The app matches each ingredient to a food in your list and works out the amount where it can.
+3. Check every line. Choose another food if the match is wrong, type the amount if it is empty, or leave a line out.
+4. Tap **Save recipe**. It is now a saved meal and shows in the **Make it** menu.
+
+Nothing is saved until you tap **Save recipe**, and nothing is changed in your recipe app. The numbers are estimates: they come
+from the app's own food list, not from your recipe app.
+
 ## Keep track of your pantry
 
 **Pantry** on the **Add** tab lists what is in your cupboard, fridge and freezer.

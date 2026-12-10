@@ -265,4 +265,11 @@
   route('GET', '/api/pantry/links', either('links'));
   route('*', /^\/api\/pantry\/links\/.+$/, either('link'));
   route('*', '/api/pantry/{id}', either('item'));
+  // Recipes from a recipe app (app/recipe_apps.py, design note 42): the demo and the iPhone app answer as the server does with the
+  // switch off, so Make it shows no "Bring in a recipe" button.
+  route('GET', '/api/recipe-apps', function () {
+    this._currentUser();
+    return { enabled: false, apps: [], help: null };
+  });
+  route('*', /^\/api\/recipe-apps\/.+$/, function () { this._currentUser(); fail(404, 'Not Found'); });
 })();

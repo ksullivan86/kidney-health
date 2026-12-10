@@ -159,8 +159,8 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
 * **Make it, and a pantry (the owner's, 2026-12-09; [note 40](dev/research/40-make-it.md)).** Part 1 is built: saved meals as a
   menu with pictures, made one ingredient at a time with the scale, logged with what was actually put in. Part 2 is built: the
   pantry in the app, linked to Grocy and Tandoor if wanted ([note 41](dev/research/41-pantry.md)). Part 3 is built: setting up
-  the pantry from a photo, local AI only, then a barcode or a weight for each item. Next: meals from Mealie, Tandoor, KitchenOwl
-  and Grocy recipes in the menu.
+  the pantry from a photo, local AI only, then a barcode or a weight for each item. Part 4 is built: meals from Mealie, Tandoor,
+  KitchenOwl and Grocy recipes in the menu, each ingredient checked ([note 42](dev/research/42-recipe-apps.md)).
 * **A kitchen scale that fills in the grams (the owner's, 2026-12-08).** You weigh the food, the app shows the live weight, and you
   tap to use it. Exact grams make potassium, phosphate and carbohydrate counts more accurate. Both apps need it
   ([two-apps.md](dev/two-apps.md)).

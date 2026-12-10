@@ -58,6 +58,7 @@ import test_migration_m038
 import test_sync_feed
 import test_pantry
 import test_pantry_links
+import test_recipe_apps
 import test_migration_m041
 from ai_support import FakeProvider, attach, chat
 from conftest import DAY, HTTPS_URL, TestClient, add_user, find_food, sign_in
@@ -91,7 +92,8 @@ MATRIX: dict[str, tuple[str, ...]] = {
                      "test_migration_m041.test_a_step_40_database_gains_the_tables_and_they_cascade"),
     "pantry_links": ("test_pantry_links.test_another_person_never_sees_or_uses_a_link",
                      "test_pantry_links.test_the_key_is_write_only_and_sealed_for_its_owner",
-                     "test_migration_m041.test_a_step_40_database_gains_the_tables_and_they_cascade"),
+                     "test_migration_m041.test_a_step_40_database_gains_the_tables_and_they_cascade",
+                     "test_recipe_apps.test_another_person_never_reads_recipes_through_a_link"),  # recipes read with it (note 42)
     "meal_templates": ("test_isolation.test_b_gets_404_on_every_id_bearing_route_of_a", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs", "test_data_import.test_a_crafted_food_id_never_reaches_another_persons_food"),
     "user_profiles": ("test_isolation.test_b_never_sees_a_rows_in_lists_summaries_and_search", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs"),
     "user_settings": ("test_isolation_v03.test_guidance_preferences_are_per_person", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs"),
@@ -164,7 +166,8 @@ MATRIX: dict[str, tuple[str, ...]] = {
                            "test_migration_m035.test_a_step_34_database_gains_the_tables_check_and_cascade"),
     "list_sync": ("test_list_sync.test_another_person_never_sees_or_uses_it",  # your own list app, step 32 (note 30)
                   "test_list_sync.test_the_key_is_write_only_and_sealed_for_its_owner",
-                  "test_migration_m032.test_a_step_31_database_gains_the_table_and_runs_twice"),
+                  "test_migration_m032.test_a_step_31_database_gains_the_table_and_runs_twice",
+                  "test_recipe_apps.test_another_person_never_reads_recipes_through_a_link"),  # recipes read with it (note 42)
     "device_connections": ("test_connected_devices.test_another_persons_connection_is_404",  # connected devices, step 29 (note 27)
                            "test_connected_devices.test_one_withings_account_belongs_to_one_person_here",
                            "test_connected_devices.test_deleting_the_account_deletes_its_connection_and_ledger"),
@@ -202,7 +205,7 @@ MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolatio
            "test_reminders": test_reminders, "test_migration_m035": test_migration_m035, "test_care_notes": test_care_notes,
            "test_app_sync": test_app_sync, "test_migration_m037": test_migration_m037, "test_migration_m038": test_migration_m038,
            "test_sync_feed": test_sync_feed, "test_making": test_making,
-           "test_pantry": test_pantry, "test_pantry_links": test_pantry_links,
+           "test_pantry": test_pantry, "test_pantry_links": test_pantry_links, "test_recipe_apps": test_recipe_apps,
            "test_migration_m041": test_migration_m041}
 
 
