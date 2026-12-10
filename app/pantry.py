@@ -252,14 +252,50 @@ def _one(conn: sqlite3.Connection, user_id: int, item_id: int) -> dict[str, Any]
     return _view(row, names)
 
 
-def _fields(conn: sqlite3.Connection, user_id: int, body: PantryItemIn) -> dict[str, Any]:
-    if body.food_id is not None:
-        foods.get_food_or_404(conn, user_id, body.food_id)
+def stored_fields(body: PantryItemIn, food_id: int | None) -> dict[str, Any]:
+    """The columns of a checked item, grams kept to 0.1 g. ``food_id`` is one the caller has checked the person may use."""
     return {
-        "name": body.name, "food_id": body.food_id, "place": body.place, "packs": body.packs,
+        "name": body.name, "food_id": food_id, "place": body.place, "packs": body.packs,
         "pack_g": grams_of(tenths(body.pack_g)), "open_g": grams_of(tenths(body.open_g)), "tare_g": grams_of(tenths(body.tare_g)),
         "best_before": body.best_before, "barcode": body.barcode,
     }
+
+
+def _fields(conn: sqlite3.Connection, user_id: int, body: PantryItemIn) -> dict[str, Any]:
+    if body.food_id is not None:
+        foods.get_food_or_404(conn, user_id, body.food_id)
+    return stored_fields(body, body.food_id)
+
+
+# The person's data export (app/account.py): the items as stored, oldest first, without user_id. ``food_name`` lets an import on
+# another server check a built-in food; a food the person may no longer use is left out (food_id and food_name null).
+EXPORT_FIELDS = ("id", "name", "food_id", "food_name", "place", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
+                 "link_app", "link_id", "link_unit", "created_at", "updated_at")
+CSV_COLUMNS = ("id", "name", "food_id", "food_name", "place", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
+               "created_at", "updated_at")
+
+
+def export_rows(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
+    if not _ready(conn):
+        return []
+    rows = conn.execute("SELECT * FROM pantry_items WHERE user_id = ? ORDER BY created_at, id", (int(user_id),)).fetchall()
+    names = _food_names(conn, user_id, (r["food_id"] for r in rows if r["food_id"] is not None))
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        food_id = r["food_id"] if r["food_id"] is not None and int(r["food_id"]) in names else None
+        row = {k: r[k] for k in EXPORT_FIELDS if k not in ("food_id", "food_name")}
+        row["food_id"] = food_id
+        row["food_name"] = names[int(food_id)] if food_id is not None else None
+        out.append({k: row[k] for k in EXPORT_FIELDS})
+    return out
+
+
+def export_links(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
+    """The person's Grocy and Tandoor addresses, for the export: never the key, its id or the last test's words."""
+    if not table_exists(conn, "pantry_links"):
+        return []
+    return [{"app": r["app"], "base_url": r["base_url"]}
+            for r in conn.execute("SELECT app, base_url FROM pantry_links WHERE user_id = ? ORDER BY app", (int(user_id),))]
 
 
 def add_item(conn: sqlite3.Connection, user_id: int, fields: dict[str, Any], link_app: str | None = None,

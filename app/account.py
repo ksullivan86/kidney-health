@@ -2,7 +2,7 @@
 
 * :func:`build_export` returns a ``.zip`` with ``export.json`` (the documented shape below),
   ``log.csv``, ``foods.csv``, ``meals.csv``, ``labs.csv``, ``symptoms.csv``, ``weights.csv``, ``blood_pressure.csv``,
-  ``activity.csv``, ``workouts.csv`` and ``README.txt``. It never contains
+  ``activity.csv``, ``workouts.csv``, ``pantry.csv`` and ``README.txt``. It never contains
   passwords, session data or API keys (not even their last four characters). Every CSV cell that a
   spreadsheet would run as a formula is escaped (:func:`app.log.csv_safe`).
 * :func:`delete_user` audits, then ``DELETE FROM users`` (every personal table cascades: entries,
@@ -16,7 +16,7 @@
      "user": {username, display_name, created_at}, "profile", "settings", "log_entries",
      "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
      "activity", "food_preferences", "ai_usage", "ai_consents", "ai_provider", "builtin_foods", "activity_days",
-     "activity_workouts", "activity_extra"}
+     "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links"}
 
 ``activity_days``, ``activity_workouts`` and ``activity_extra`` (schema step 30; design note 28) are the person's Whoop days
 ``[{date, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes, sleep_performance_pct, finished, source}]``, workouts
@@ -52,6 +52,13 @@ another server, ``linked_foods`` items also carry ``gtin`` and ``food`` (the who
 ``custom_foods`` item) and ``builtin_foods`` lists ``[{id, name, fdc_id}]`` for the built-in foods the person's
 entries, saved meals and "Not for me" list point at. Both are additions to version 1: an older file without them
 still imports (:mod:`app.data_import` says what it can and cannot match).
+
+``pantry`` (schema step 41; design note 41) lists what is in the person's cupboard, fridge and freezer, oldest first, as stored:
+``[{id, name, food_id, food_name, place, packs, pack_g, open_g, tare_g, best_before, barcode, link_app, link_id, link_unit,
+created_at, updated_at}]`` (grams to 0.1 g; ``link_*`` name the Grocy product an item came from). ``food_id`` points at the food in
+``custom_foods``, ``linked_foods`` or ``builtin_foods``, like a log entry's; ``food_name`` is that food's name. ``pantry_links`` lists
+the person's Grocy and Tandoor as ``[{app, base_url}]`` only: never the key, its id or anything from a test. Optional additions to
+version 1. The import brings the items back and never reads ``pantry_links``.
 
 AI (v0.3, schema step 6; note 04 §9 A8): ``ai_audit`` is the person's AI activity (what was sent and
 received while kept, never images), ``ai_usage`` the daily call and token counts, ``ai_consents`` the
@@ -96,11 +103,13 @@ This archive holds everything this server stores about your account, in two form
                  pulse, date, time and when they were taken (empty if none).
 * activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
 * workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
+* pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
 
 export.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,
 and the foods where you switched off what the app learned from your log; the food groups you chose are in
 "settings"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as
 the server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.
+If you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.
 
 What is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any
 API keys you stored (not even part of them). The person who runs the server keeps backups of the
@@ -181,7 +190,7 @@ def _linked_foods(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]
 
 
 def _builtin_foods(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
-    """``[{id, name, fdc_id}]`` of the built-in foods the person's entries, saved meals and "Not for me" list use, so
+    """``[{id, name, fdc_id}]`` of the built-in foods the person's entries, saved meals, food preferences and pantry use, so
     another server can find the same built-in food by its FoodData Central id."""
     from .meals import parse_items
 
@@ -191,6 +200,8 @@ def _builtin_foods(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any
         ids.update(item["food_id"] for item in parse_items(r[0]))  # tolerant of a malformed row, like the meals API
     if table_exists(conn, "food_preferences"):
         ids.update(r[0] for r in conn.execute("SELECT food_id FROM food_preferences WHERE user_id = ?", (uid,)))
+    if table_exists(conn, "pantry_items"):
+        ids.update(r[0] for r in conn.execute("SELECT food_id FROM pantry_items WHERE user_id = ? AND food_id IS NOT NULL", (uid,)))
     out: list[dict[str, Any]] = []
     wanted = sorted(ids)
     for start in range(0, len(wanted), 500):
@@ -261,6 +272,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
     caller has read them already (``fetch_entries(conn, user_id)``)."""
     from . import care_suggestions
     from . import care_notes
+    from . import pantry
     from .foods import row_to_food
     from .log import entry_fields, fetch_entries
     from .meals import templates_of
@@ -305,6 +317,8 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "care_suggestions": care_suggestions.export_rows(conn, uid),  # schema step 31 (note 29 §9); the import skips it
         "reminders": _reminders(conn, uid),  # schema step 35 (note 35): never the devices or their keys; the import skips it
         "care_notes": care_notes.export_rows(conn, uid),  # schema step 36 (note 37 §10); the person's notes only; the import skips it
+        "pantry": pantry.export_rows(conn, uid),  # schema step 41 (note 41 §4)
+        "pantry_links": pantry.export_links(conn, uid),  # the addresses only, never a key; the import skips it
     }
 
 
@@ -357,6 +371,10 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
     activity_csv = _csv(DAY_COLUMNS, ([row.get(k) for k in DAY_COLUMNS] for row in data["activity_days"]))
     workouts_csv = _csv(WORKOUT_COLUMNS, ([row.get(k) for k in WORKOUT_COLUMNS] for row in data["activity_workouts"]))
 
+    from .pantry import CSV_COLUMNS as PANTRY_CSV_COLUMNS
+
+    pantry_csv = _csv(PANTRY_CSV_COLUMNS, ([row.get(k) for k in PANTRY_CSV_COLUMNS] for row in data["pantry"]))
+
     buffer = io.BytesIO()
     stamp = datetime.now(timezone.utc).timetuple()[:6]
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -371,6 +389,7 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
             ("blood_pressure.csv", blood_pressure_csv),
             ("activity.csv", activity_csv),
             ("workouts.csv", workouts_csv),
+            ("pantry.csv", pantry_csv),
             ("README.txt", README),
         ):
             info = zipfile.ZipInfo(name, date_time=stamp)

@@ -44,14 +44,15 @@ def test_the_page_agrees_with_the_server_on_what_is_never_sent_and_how_big_a_fil
     assert size and int(size.group(1)) * 1024 * 1024 == Settings.__dataclass_fields__["max_import_bytes"].default
     shown = {k for k, _, _ in re.findall(r"\['([a-z_]+)', '([^']+)', '([^']+)'\]", BLOCK[BLOCK.index("const IMPORT_KINDS"):BLOCK.index("const IMPORT_SKIP_WHAT")])}
     assert shown == {"log_entries", "custom_foods", "shared_foods_kept_as_own", "shared_foods_linked", "meal_templates",
-                     "lab_results", "symptoms", "weights", "blood_pressures", "food_preferences", "settings"}
+                     "lab_results", "symptoms", "weights", "blood_pressures", "food_preferences", "pantry", "settings"}
     # the sizes of a file or an account, the skipped rows and the activity list name weights and readings too (note 10 Part B)
     sizes = BLOCK[BLOCK.index("function importSizes"):BLOCK.index("function importBlock")]
-    assert "r.weights || 0" in sizes and "r.blood_pressures || 0" in sizes
+    assert "r.weights || 0" in sizes and "r.blood_pressures || 0" in sizes and "r.pantry" in sizes
     skip = BLOCK[BLOCK.index("const IMPORT_SKIP_WHAT"):BLOCK.index("const IMPORT_SKIP_SHOWN")]
-    assert "weights: 'Weight'" in skip and "blood_pressures: 'Blood pressure reading'" in skip
+    assert "weights: 'Weight'" in skip and "blood_pressures: 'Blood pressure reading'" in skip and "pantry: 'Pantry item'" in skip
     detail = SETTINGS_JS[SETTINGS_JS.index("if (ev.action === 'data.imported')"):SETTINGS_JS.index("if (ev.action === 'assistant.food_logged')")]
     assert "[d.weights, 'weight', 'weights']" in detail and "[d.blood_pressures, 'blood pressure reading', 'blood pressure readings']" in detail
+    assert "[d.pantry, 'pantry item', 'pantry items']" in detail
 
 
 def test_the_page_never_keeps_the_file_or_builds_html_from_it() -> None:

@@ -26,14 +26,14 @@
   const EXPORT_FORMAT = KH.brand.exportFormat;
   const SUPPORTED_VERSION = 1;
   const MAX_ENTRIES = 30000, MAX_CUSTOM_FOODS = 5000, MAX_LINKED_FOODS = 5000, MAX_BUILTIN_REFS = 5000, MAX_MEALS = 1000, MAX_MEAL_ITEMS = 100;
-  const MAX_LABS = 5000, MAX_SYMPTOMS = 20000, MAX_WEIGHTS = 20000, MAX_BLOOD_PRESSURES = 20000, MAX_SETTINGS = 200, MAX_SKIPPED_SHOWN = 100, MAX_MESSAGE_CHARS = 200, MAX_NOTE_CHARS = 1000;
+  const MAX_LABS = 5000, MAX_SYMPTOMS = 20000, MAX_WEIGHTS = 20000, MAX_BLOOD_PRESSURES = 20000, MAX_PANTRY = 1000, MAX_SETTINGS = 200, MAX_SKIPPED_SHOWN = 100, MAX_MESSAGE_CHARS = 200, MAX_NOTE_CHARS = 1000;
   const MAX_NOT_FOR_ME = 500;
   const MAX_FOOD_PREFERENCES = 1000;
   const MAX_DEPTH = 32;
   const MAX_IMPORT_BYTES = 16 * 1024 * 1024;
   const MIN_SERVING_G = 0.1, MAX_SERVING_G = 100000, MAX_SERVINGS = 1000, MAX_GRAMS = 100000, MAX_NUTRIENT_VALUE = 1000000;
   const IMPORTED_SETTINGS = ['guidance', 'ui.theme', 'user.units.labs', 'food.scan_prefer_camera', 'user.units.weight', 'user.units.height', 'body.weight_alarm', 'body.bp_goal'];
-  const SKIPPED_SECTIONS = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'care_suggestions', 'reminders', 'care_notes'];
+  const SKIPPED_SECTIONS = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'care_suggestions', 'reminders', 'care_notes', 'pantry_links'];
   const NOT_IMPORTED = [
     'Your username, password and sign-in sessions',
     'Assistant access tokens and any API keys (an export never holds them; a file that does is ignored)',
@@ -44,17 +44,21 @@
     "Meal suggestions from your Care team (they came from other people's accounts)",
     'Your reminders (set them again here, and turn on notifications on each device)',
     "Notes from your Care team (they are other people's words)",
+    'Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)',
   ];
-  const RULE = 'Your file\'s foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings and food preferences are added to this account. '
-    + 'If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights or blood pressure readings, nothing is imported unless you '
+  const RULE = 'Your file\'s foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this '
+    + 'account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is '
+    + 'imported unless you '
     + 'choose "Add to my existing data". Then whatever is already '
     + 'here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with '
     + 'the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure '
-    + 'reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note. So importing the same file '
+    + 'reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the '
+    + 'same name, food, place, amounts, date and barcode. So importing the same file '
     + 'again adds nothing. Your profile, targets and settings are replaced only if you choose "Also replace my profile, targets and settings".';
   const COUNT_KEYS = ['log_entries', 'custom_foods', 'shared_foods_kept_as_own', 'shared_foods_linked', 'built_in_foods_matched', 'meal_templates', 'lab_results',
-    'symptoms', 'weights', 'blood_pressures', 'food_preferences', 'profile', 'settings'];
-  const ALREADY_KEYS = ['log_entries', 'custom_foods', 'shared_foods_linked', 'meal_templates', 'lab_results', 'symptoms', 'weights', 'blood_pressures', 'food_preferences'];
+    'symptoms', 'weights', 'blood_pressures', 'food_preferences', 'pantry', 'profile', 'settings'];
+  const ALREADY_KEYS = ['log_entries', 'custom_foods', 'shared_foods_linked', 'meal_templates', 'lab_results', 'symptoms', 'weights', 'blood_pressures', 'food_preferences',
+    'pantry'];
   const TOO_DEEP = `This is not a ${KH.brand.name} export: the file is nested too deeply.`;
   const NOT_FINITE = 'The file holds a value that is not a finite number (NaN, Infinity or too large). A real export never does; nothing was imported.';
   const GAVE_UP = 'The file was not imported. ';
@@ -296,6 +300,16 @@
   const weightRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, kg: r.kg, context: r.context, note: r.note || '' });
   const readingRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, systolic: r.systolic, diastolic: r.diastolic,
     pulse: r.pulse === undefined ? null : r.pulse, context: r.context, note: r.note || '' });
+  // A pantry item (schema step 41): checked exactly like POST /api/pantry; the id is never used, nor Grocy's product id (link_*).
+  const pantryModel = T.model('ImportPantryItem', [
+    ['id', ID, required], ['name', T.str(), required], ['food_id', idOrNull], ['food_name', short$(200, 0, true)], ['place', T.str(), required],
+    ['packs', T.int({}), required], ['pack_g', T.num({ nullable: true })], ['open_g', T.num({ nullable: true })], ['tare_g', T.num({ nullable: true })],
+    ['best_before', T.str({ nullable: true })], ['barcode', T.str({ nullable: true })], ['link_app', short$(40, 0, true)], ['link_id', short$(200, 0, true)],
+    ['link_unit', short$(10, 0, true)], ['created_at', TS, required], ['updated_at', TS, required]], {
+    after: (r) => { viaRequestBody(() => M.instance._pantryBody(pantryRequest(r)), 'item'); return r; } });
+  const pantryRequest = (r) => ({ name: r.name, place: r.place, packs: r.packs, pack_g: r.pack_g === undefined ? null : r.pack_g,
+    open_g: r.open_g === undefined ? null : r.open_g, tare_g: r.tare_g === undefined ? null : r.tare_g, best_before: r.best_before === undefined ? null : r.best_before,
+    barcode: r.barcode === undefined ? null : r.barcode });
   // A file from before schema step 17 holds only not_for_me rows without source and updated_at.
   const preferenceModel = T.model('ImportFoodPreference', [['food_id', ID, required], ['name', short$(200), required],
     ['preference', T.lit(['like', 'less', 'not_for_me', 'neutral']), required], ['created_at', TS, required],
@@ -378,7 +392,7 @@
     kind('log_entries', entryModel, MAX_ENTRIES), kind('custom_foods', foodModel, MAX_CUSTOM_FOODS), kind('linked_foods', linkedModel, MAX_LINKED_FOODS),
     kind('builtin_foods', builtinRefModel, MAX_BUILTIN_REFS), kind('meal_templates', mealModel, MAX_MEALS), kind('lab_results', labModel, MAX_LABS),
     kind('symptoms', symptomModel, MAX_SYMPTOMS), kind('weights', weightModel, MAX_WEIGHTS), kind('blood_pressures', readingModel, MAX_BLOOD_PRESSURES),
-    kind('food_preferences', preferenceModel, MAX_FOOD_PREFERENCES),
+    kind('food_preferences', preferenceModel, MAX_FOOD_PREFERENCES), kind('pantry', pantryModel, MAX_PANTRY),
     ...SKIPPED_SECTIONS.map((name) => [name, (v) => v]),
   ], {
     after: (doc) => {
@@ -437,7 +451,7 @@
     let doc;
     try { doc = EXPORT_FILE(data, []); } catch (e) { if (e instanceof Bad) throw refusal(e); throw e; }
     for (const key of ['settings']) if (doc[key] === undefined) doc[key] = {};
-    for (const [key] of [['log_entries'], ['custom_foods'], ['linked_foods'], ['builtin_foods'], ['meal_templates'], ['lab_results'], ['symptoms'], ['weights'], ['blood_pressures'], ['food_preferences']]) {
+    for (const [key] of [['log_entries'], ['custom_foods'], ['linked_foods'], ['builtin_foods'], ['meal_templates'], ['lab_results'], ['symptoms'], ['weights'], ['blood_pressures'], ['food_preferences'], ['pantry']]) {
       if (doc[key] === undefined) doc[key] = [];
     }
     if (doc.profile === undefined) doc.profile = null;
@@ -494,7 +508,7 @@
       const a = this.api;
       return { log_entries: a._entries.length, custom_foods: a._foods.filter((f) => f.source === 'custom').length, meal_templates: a._templates.length,
         lab_results: a._labsOf(this.userId).length, symptoms: a._symptomsOf(this.userId).length, weights: a._weightsOf(this.userId).length,
-        blood_pressures: a._readingsOf(this.userId).length };
+        blood_pressures: a._readingsOf(this.userId).length, pantry: a._pantry ? a._pantryMine().length : 0 };
     }
     // -- foods
     foodKey(name, brand, category, servingDesc, servingG, values, flags, notes, gtin, hidden) {
@@ -564,6 +578,7 @@
       for (const e of doc.log_entries) see(e.food_id, e.food_name);
       for (const m of doc.meal_templates) for (const it of m.items) see(it.food_id, it.food_name);
       for (const p of doc.food_preferences) see(p.food_id, p.name);
+      for (const it of doc.pantry) if (it.food_id != null) see(it.food_id, it.food_name || '');
       const listed = new Set(doc.builtin_foods.map((r) => r.id));
       for (const ref of doc.builtin_foods) {
         const row = this.builtinMatch(ref.id, ref.name, ref.fdc_id, false);
@@ -743,6 +758,31 @@
         bump(this.counts, 'food_preferences');
       });
     }
+    // -- the pantry (schema step 41): checked like POST /api/pantry; an unmatched food leaves the item without it (and says so); an item
+    // already here is left out; a full pantry skips the rest; Grocy's product ids are never kept.
+    importPantry() {
+      const api = this.api;
+      const identity = (f) => tupleKey(fold(f.name), f.food_id, f.place, f.packs, f.pack_g, f.open_g, f.tare_g, f.best_before, f.barcode);
+      const mine = api._pantry ? api._pantryMine() : [];
+      const have = countOf();
+      for (const r of mine) bump(have, identity(r));
+      let count = mine.length;
+      this.doc.pantry.forEach((p, index) => {
+        const body = api._pantryBody(pantryRequest(p)); // the same cleaning as POST /api/pantry
+        const target = p.food_id == null ? null : (this.foodMap.has(p.food_id) ? this.foodMap.get(p.food_id) : null);
+        const fields = { ...body, food_id: target };
+        const key = identity(fields);
+        if ((have.get(key) || 0) > 0) { have.set(key, have.get(key) - 1); bump(this.already, 'pantry'); return; }
+        if (count >= MAX_PANTRY) { this.skip('pantry', index, body.name, `your pantry is full (${MAX_PANTRY} items)`); return; }
+        if (p.food_id != null && target == null) {
+          this.skip('pantry', index, `${body.name}: ${p.food_name || 'its food'}`, `kept without its food, which is ${this.unmatched.get(p.food_id) || 'not in the file'}`);
+        }
+        const st = api._pantryState();
+        st.items.push({ id: st.nextId++, user_id: this.userId, ...fields, link_app: null, link_id: null, created_at: p.created_at, updated_at: p.updated_at });
+        count += 1;
+        bump(this.counts, 'pantry');
+      });
+    }
     // -- profile, targets, settings
     importProfileAndSettings() {
       const { doc, api } = this;
@@ -775,7 +815,8 @@
     run() {
       const existing = this.existingCounts();
       if (Object.values(existing).some((n) => n > 0) && !this.merge) throw new Blocked(existing);
-      this.resolveFoods(); this.importEntries(); this.importMeals(); this.importLabs(); this.importSymptoms(); this.importWeights(); this.importBloodPressures(); this.importPreferences(); this.importProfileAndSettings();
+      this.resolveFoods(); this.importEntries(); this.importMeals(); this.importLabs(); this.importSymptoms(); this.importWeights(); this.importBloodPressures(); this.importPreferences(); this.importPantry();
+      this.importProfileAndSettings();
     }
     skippedAnswer() {
       const total = [...this.skippedByKind.values()].reduce((a, b) => a + b, 0);
@@ -787,7 +828,7 @@
     format: doc.format, version: doc.version, exported_at: doc.exported_at === undefined ? null : doc.exported_at, app_version: doc.app_version ? short(doc.app_version, 40) : null,
     records: { log_entries: doc.log_entries.length, custom_foods: doc.custom_foods.length, linked_foods: doc.linked_foods.length, meal_templates: doc.meal_templates.length,
       lab_results: doc.lab_results.length, symptoms: doc.symptoms.length, weights: doc.weights.length, blood_pressures: doc.blood_pressures.length,
-      food_preferences: doc.food_preferences.length, profile: doc.profile != null ? 1 : 0 },
+      food_preferences: doc.food_preferences.length, pantry: doc.pantry.length, profile: doc.profile != null ? 1 : 0 },
   });
   const zeroed = (keys) => Object.fromEntries(keys.map((k) => [k, 0]));
   const blockedAnswer = (existing, { dryRun, merge, replaceProfile, summary }) => ({
@@ -799,7 +840,7 @@
 
   // What the import touches, so a dry run can put it all back (the server runs it in a transaction it then rolls back).
   const TABLES = ['_foods', '_foodById', '_nextFoodId', '_entries', '_nextEntryId', '_templates', '_nextTemplateId', '_labs', '_nextLabId', '_symptoms', '_nextSymptomId',
-    '_weights', '_nextWeightId', '_readings', '_nextReadingId', '_foodPrefs', '_links', '_profile', '_settings', '_lastUs'];
+    '_weights', '_nextWeightId', '_readings', '_nextReadingId', '_foodPrefs', '_links', '_profile', '_settings', '_lastUs', '_pantry'];
   function snapshotTables(api) {
     api._foodPreferences(); // a copy saved before the preference profile (`_notForMe`) is converted first, so a dry run puts the new shape back
     const snap = {};
@@ -839,7 +880,7 @@
         const c = importer.counts;
         this._audit(user.id, 'data.imported', 'user', user.id, { merge, profile: !!c.get('profile'), log_entries: c.get('log_entries') || 0, custom_foods: c.get('custom_foods') || 0,
           meal_templates: c.get('meal_templates') || 0, lab_results: c.get('lab_results') || 0, symptoms: c.get('symptoms') || 0, weights: c.get('weights') || 0,
-          blood_pressures: c.get('blood_pressures') || 0, food_preferences: c.get('food_preferences') || 0 });
+          blood_pressures: c.get('blood_pressures') || 0, food_preferences: c.get('food_preferences') || 0, pantry: c.get('pantry') || 0 });
         committed = true;
       }
     } catch (e) {

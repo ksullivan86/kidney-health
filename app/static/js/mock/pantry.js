@@ -40,6 +40,8 @@
   }
 
   Object.assign(MockApi.prototype, {
+    // The checks of POST /api/pantry, for the import of export.json (js/mock/import.js, app/data_import.py ImportPantryItem).
+    _pantryBody(body) { return itemBody(body); },
     _pantryState() { return this._pantry || (this._pantry = { items: [], nextId: 1 }); },
     _pantryMine() { const me = this._currentUser().id; return this._pantryState().items.filter((x) => x.user_id === me); },
     _pantryItem(id) {

@@ -66,10 +66,21 @@
         .filter((p) => p.food).sort((a, b) => a.food.id - b.food.id)
         .map((p) => ({ food_id: p.food.id, name: p.food.name, preference: p.row.preference, created_at: p.row.created_at,
           source: p.row.source || 'person', updated_at: p.row.updated_at || p.row.created_at }));
-      // The built-in foods the entries, saved meals and food preferences point at, so another server can find them by FoodData Central id.
+      // pantry (schema step 41, app/pantry.py export_rows): the items as stored, oldest first, without user_id; a food the person may
+      // no longer use is left out (food_id and food_name null).
+      const pantry = (this._pantry ? this._pantryMine() : []).slice()
+        .sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id - b.id)).map((it) => {
+          const f = it.food_id == null ? null : this._food(it.food_id);
+          const food = f && this._foodVisible(f) ? f : null;
+          return { id: it.id, name: it.name, food_id: food ? food.id : null, food_name: food ? food.name : null, place: it.place, packs: it.packs,
+            pack_g: it.pack_g, open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode, link_app: it.link_app || null,
+            link_id: it.link_id || null, link_unit: it.link_unit || null, created_at: it.created_at, updated_at: it.updated_at };
+        });
+      // The built-in foods the entries, saved meals, food preferences and pantry point at, so another server can find them by FoodData Central id.
       const used = new Set(entries.map((e) => e.food_id));
       for (const t of this._templates) for (const it of t.items) used.add(it.food_id);
       for (const p of prefs) used.add(p.food_id);
+      for (const it of pantry) if (it.food_id != null) used.add(it.food_id);
       const builtin = [...used].map((id) => this._food(id)).filter((f) => f && f.source === 'builtin').sort(byId)
         .map((f) => ({ id: f.id, name: f.name, fdc_id: f.fdc_id }));
       const a = this._authState();
@@ -104,6 +115,8 @@
         care_suggestions: this._careExport ? this._careExport() : [], // suggestions from the Care team (js/mock/care.js)
         reminders: this._remindersExport ? this._remindersExport() : [], // reminders (js/mock/reminders.js); never the devices
         care_notes: this._careNotesExport ? this._careNotesExport() : [], // notes from the Care team (js/mock/care.js)
+        pantry,
+        pantry_links: [], // the demo has no Grocy or Tandoor; a server writes [{app, base_url}], never a key
       };
     },
   });
@@ -142,6 +155,7 @@
   const READING_COLUMNS = ['id', 'date', 'time', 'systolic', 'diastolic', 'pulse', 'context', 'note', 'source', 'source_key', 'created_at', 'updated_at'];
   const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source'];
   const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source'];
+  const PANTRY_COLUMNS = ['id', 'name', 'food_id', 'food_name', 'place', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'created_at', 'updated_at'];
   const pick = (names) => (row) => names.map((k) => (row[k] === undefined ? null : row[k]));
 
   // account.README, word for word (tests/data/export_vectors.json holds the server's text).
@@ -165,11 +179,13 @@ This archive holds everything this server stores about your account, in two form
                  pulse, date, time and when they were taken (empty if none).
 * activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
 * workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
+* pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
 
 export.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,
 and the foods where you switched off what the app learned from your log; the food groups you chose are in
 "settings"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as
 the server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.
+If you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.
 
 What is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any
 API keys you stored (not even part of them). The person who runs the server keeps backups of the
@@ -211,6 +227,7 @@ dietitian about your targets.
       ['blood_pressure.csv', csv(plainCols(READING_COLUMNS), (doc.blood_pressures || []).map(pick(READING_COLUMNS)))],
       ['activity.csv', csv(plainCols(DAY_COLUMNS, { strain: 'f', hrv_ms: 'f', finished: 'b' }), (doc.activity_days || []).map(pick(DAY_COLUMNS)))],
       ['workouts.csv', csv(plainCols(WORKOUT_COLUMNS, { strain: 'f' }), (doc.activity_workouts || []).map(pick(WORKOUT_COLUMNS)))],
+      ['pantry.csv', csv(plainCols(PANTRY_COLUMNS, { pack_g: 'f', open_g: 'f', tare_g: 'f' }), (doc.pantry || []).map(pick(PANTRY_COLUMNS)))],
     ];
   }
 

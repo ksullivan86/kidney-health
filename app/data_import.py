@@ -26,11 +26,14 @@ The file is untrusted input (it may have been edited, or made up to look like an
   the new ids; one whose food is neither in the file nor built in is skipped and listed, never guessed.
   An entry's nutrient numbers are recomputed from its food and servings, as every entry is, never taken from the
   file.
-* **Duplicates.** An account that already has entries, own foods, saved meals, lab results, symptoms, weights or blood
-  pressure readings is refused (409) unless the person chose ``merge=1`` ("Add to my existing data"); then whatever is
+* **Duplicates.** An account that already has entries, own foods, saved meals, lab results, symptoms, weights, blood
+  pressure readings or pantry items is refused (409) unless the person chose ``merge=1`` ("Add to my existing data"); then whatever is
   already here is left out (:data:`RULE`), so importing the same file again adds nothing. A weight or reading that carries a
   ``source_key`` (it came from an import) is left out when the person has that key; one without a key (typed by the person)
   is left out when an identical one is here.
+* **The pantry** (schema step 41): items are checked like ``POST /api/pantry`` and point at the new food ids; an item whose
+  food cannot be matched is kept without its food and listed. A Grocy product id (``link_app``, ``link_id``, ``link_unit``) is
+  never kept, since the Grocy link is not moved; ``pantry_links`` (addresses only) is never read.
 * The person's profile, targets and settings are replaced only with ``replace_profile=1``: they are clinical
   settings the person may have agreed with their care team on this server.
 
@@ -103,6 +106,7 @@ from .models import (
     validate_nutrients,
 )
 from .nutrients import NUTRIENT_KEYS
+from .pantry import MAX_ITEMS as MAX_PANTRY_ITEMS, PantryItemIn, stored_fields
 from .profile import apply_profile_changes, get_profile
 from .security import register_body_limit
 from .settings_store import SettingLocked, SettingNotEditable, SettingsUnavailable
@@ -125,6 +129,7 @@ MAX_LABS = 5_000
 MAX_SYMPTOMS = 20_000
 MAX_WEIGHTS = 20_000
 MAX_BLOOD_PRESSURES = 20_000
+MAX_PANTRY = 1_000  # the pantry's own limit (app/pantry.py MAX_ITEMS)
 MAX_SETTINGS = 200
 MAX_SKIPPED_SHOWN = 100  # skipped items listed in the answer; the total is always given
 MAX_MESSAGE_CHARS = 200
@@ -139,7 +144,7 @@ IMPORTED_SETTINGS: tuple[str, ...] = ("guidance", "ui.theme", "user.units.labs",
 
 # Sections the export writes that belong to the server, not to the person's records: accepted, never read.
 SKIPPED_SECTIONS: tuple[str, ...] = ("user", "ai_audit", "activity", "ai_usage", "ai_consents", "ai_provider", "activity_days",
-                                     "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes")
+                                     "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry_links")
 
 NOT_IMPORTED: tuple[str, ...] = (
     "Your username, password and sign-in sessions",
@@ -152,17 +157,19 @@ NOT_IMPORTED: tuple[str, ...] = (
     "Meal suggestions from your Care team (they came from other people's accounts)",
     "Your reminders (set them again here, and turn on notifications on each device)",
     "Notes from your Care team (they are other people's words)",
+    "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
 )
 
 RULE = (
-    "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings and food "
-    "preferences are added to this account. If the account already has entries, foods of your own, saved meals, lab "
-    "results, symptoms, weights or blood pressure readings, nothing is "
+    "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food "
+    "preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved "
+    "meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is "
     "imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with "
     "the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a "
     "saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same "
     "date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or "
-    "one you typed with the same date, time, numbers, circumstances and note. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets "
+    "one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, "
+    "amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets "
     "and settings\"."
 )
 
@@ -628,6 +635,48 @@ class ImportBloodPressure(_Strict):
         return self
 
 
+class ImportPantryItem(_Strict):
+    """A pantry item of ``export.json`` (schema step 41). Checked exactly like ``POST /api/pantry``; the id in the file is never
+    used. ``link_app``, ``link_id`` and ``link_unit`` name a Grocy product: read, never kept (the Grocy link itself is not moved,
+    and stock must never be taken out of a Grocy by another Grocy's product id)."""
+
+    id: Id
+    name: str
+    food_id: Id | None = None
+    food_name: _short(200) | None = None
+    place: str
+    packs: int
+    pack_g: Finite | None = None
+    open_g: Finite | None = None
+    tare_g: Finite | None = None
+    best_before: str | None = None
+    barcode: str | None = None
+    link_app: _short(40) | None = None
+    link_id: _short(200) | None = None
+    link_unit: _short(10) | None = None
+    created_at: Timestamp
+    updated_at: Timestamp
+
+    @field_validator("created_at", "updated_at")
+    @classmethod
+    def _time(cls, v: str) -> str:
+        return parse_timestamp(v)
+
+    def as_recorded(self) -> PantryItemIn:
+        return PantryItemIn(name=self.name, place=self.place, packs=self.packs, pack_g=self.pack_g, open_g=self.open_g,  # type: ignore[arg-type]
+                            tare_g=self.tare_g, best_before=self.best_before, barcode=self.barcode)
+
+    @model_validator(mode="after")
+    def _as_recorded(self) -> "ImportPantryItem":
+        try:
+            self.as_recorded()
+        except ValidationError as exc:
+            first = exc.errors(include_url=False, include_context=False, include_input=False)[0]
+            where = ".".join(str(p) for p in first["loc"]) or "item"
+            raise ValueError(f"{where}: {str(first['msg']).removeprefix('Value error, ')[:120]}") from None
+        return self
+
+
 class ImportFoodPreference(_Strict):
     """A food preference of ``export.json`` (:mod:`app.account`). A file from before schema step 17 holds only
     ``not_for_me`` rows without ``source`` and ``updated_at``; they import as the person's own, changed when made."""
@@ -677,6 +726,7 @@ class ExportFile(_Strict):
     weights: Annotated[list[ImportWeight], Field(max_length=MAX_WEIGHTS)] = []
     blood_pressures: Annotated[list[ImportBloodPressure], Field(max_length=MAX_BLOOD_PRESSURES)] = []
     food_preferences: Annotated[list[ImportFoodPreference], Field(max_length=MAX_FOOD_PREFERENCES)] = []
+    pantry: Annotated[list[ImportPantryItem], Field(max_length=MAX_PANTRY)] = []
     # Accepted without looking inside, never read or stored.
     user: Any = None
     ai_audit: Any = None
@@ -690,6 +740,7 @@ class ExportFile(_Strict):
     care_suggestions: Any = None
     reminders: Any = None
     care_notes: Any = None
+    pantry_links: Any = None
 
     @field_validator("exported_at")
     @classmethod
@@ -920,6 +971,7 @@ class Importer:
             "symptoms": c.execute("SELECT COUNT(*) FROM symptoms WHERE user_id = ?", (u,)).fetchone()[0],
             "weights": c.execute("SELECT COUNT(*) FROM weights WHERE user_id = ?", (u,)).fetchone()[0],
             "blood_pressures": c.execute("SELECT COUNT(*) FROM blood_pressures WHERE user_id = ?", (u,)).fetchone()[0],
+            "pantry": c.execute("SELECT COUNT(*) FROM pantry_items WHERE user_id = ?", (u,)).fetchone()[0],
         }
 
     # -- foods ----------------------------------------------------------------------------------------------------
@@ -1009,6 +1061,9 @@ class Importer:
                 seen.setdefault(item.food_id, set()).add(item.food_name.casefold())
         for pref in doc.food_preferences:
             seen.setdefault(pref.food_id, set()).add(pref.name.casefold())
+        for item in doc.pantry:
+            if item.food_id is not None:
+                seen.setdefault(item.food_id, set()).add((item.food_name or "").casefold())
         listed = {ref.id for ref in doc.builtin_foods}
         for ref in doc.builtin_foods:
             row = self._builtin_match(ref.id, ref.name, ref.fdc_id, by_id=False)
@@ -1247,6 +1302,43 @@ class Importer:
             never += p.preference == PREFERENCE_NOT_FOR_ME
             self.counts["food_preferences"] += 1
 
+    # -- the pantry (schema step 41) --------------------------------------------------------------------------------
+    def import_pantry(self) -> None:
+        """Items come back checked like ``POST /api/pantry``. A food that cannot be matched leaves the item without its food (and
+        says so); an item already here is left out; a full pantry skips the rest. Grocy's product ids are never kept."""
+        c, u = self.conn, self.uid
+
+        def identity(f: Mapping[str, Any]) -> tuple:
+            return (f["name"].casefold(), f["food_id"], f["place"], f["packs"], f["pack_g"], f["open_g"], f["tare_g"], f["best_before"],
+                    f["barcode"])
+
+        have: Counter[tuple] = Counter(identity(r) for r in c.execute(
+            "SELECT name, food_id, place, packs, pack_g, open_g, tare_g, best_before, barcode FROM pantry_items WHERE user_id = ?", (u,)))
+        count = c.execute("SELECT COUNT(*) FROM pantry_items WHERE user_id = ?", (u,)).fetchone()[0]
+        for index, p in enumerate(self.doc.pantry):
+            body = p.as_recorded()  # the same cleaning as POST /api/pantry (text stripped, grams to 0.1 g)
+            target = None if p.food_id is None else self.food_map.get(p.food_id)
+            fields = stored_fields(body, target)
+            key = identity(fields)
+            if have[key] > 0:
+                have[key] -= 1
+                self.already["pantry"] += 1
+                continue
+            if count >= MAX_PANTRY_ITEMS:
+                self.skip("pantry", index, body.name, f"your pantry is full ({MAX_PANTRY_ITEMS} items)")
+                continue
+            if p.food_id is not None and target is None:
+                self.skip("pantry", index, f"{body.name}: {p.food_name or 'its food'}",
+                          f"kept without its food, which is {self.unmatched.get(p.food_id, 'not in the file')}")
+            c.execute(
+                """INSERT INTO pantry_items (user_id, name, food_id, place, packs, pack_g, open_g, tare_g, best_before, barcode,
+                                             created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (u, fields["name"], fields["food_id"], fields["place"], fields["packs"], fields["pack_g"], fields["open_g"], fields["tare_g"],
+                 fields["best_before"], fields["barcode"], p.created_at, p.updated_at),
+            )
+            count += 1
+            self.counts["pantry"] += 1
+
     # -- profile, targets, settings -----------------------------------------------------------------------------------
     def import_profile_and_settings(self) -> None:
         doc = self.doc
@@ -1290,6 +1382,7 @@ class Importer:
         self.import_weights()
         self.import_blood_pressures()
         self.import_preferences()
+        self.import_pantry()
         self.import_profile_and_settings()
 
     def skipped_answer(self) -> dict[str, Any]:
@@ -1299,9 +1392,10 @@ class Importer:
 
 
 COUNT_KEYS = ("log_entries", "custom_foods", "shared_foods_kept_as_own", "shared_foods_linked", "built_in_foods_matched",
-              "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "food_preferences", "profile", "settings")
+              "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "food_preferences", "pantry", "profile",
+              "settings")
 ALREADY_KEYS = ("log_entries", "custom_foods", "shared_foods_linked", "meal_templates", "lab_results", "symptoms",
-                "weights", "blood_pressures", "food_preferences")
+                "weights", "blood_pressures", "food_preferences", "pantry")
 
 
 def _file_summary(doc: ExportFile) -> dict[str, Any]:
@@ -1312,7 +1406,7 @@ def _file_summary(doc: ExportFile) -> dict[str, Any]:
                     "linked_foods": len(doc.linked_foods), "meal_templates": len(doc.meal_templates),
                     "lab_results": len(doc.lab_results), "symptoms": len(doc.symptoms),
                     "weights": len(doc.weights), "blood_pressures": len(doc.blood_pressures),
-                    "food_preferences": len(doc.food_preferences),
+                    "food_preferences": len(doc.food_preferences), "pantry": len(doc.pantry),
                     "profile": 1 if doc.profile is not None else 0},
     }
 
@@ -1335,7 +1429,7 @@ def run_import(conn: sqlite3.Connection, user_id: int, raw: bytes, *, dry_run: b
         else:
             audit(conn, user_id, "data.imported", "user", user_id, ip=ip, merge=merge, profile=bool(importer.counts["profile"]),
                   **{k: int(importer.counts[k]) for k in ("log_entries", "custom_foods", "meal_templates", "lab_results",
-                                                          "symptoms", "weights", "blood_pressures", "food_preferences")})
+                                                          "symptoms", "weights", "blood_pressures", "food_preferences", "pantry")})
             conn.commit()
             committed = True
     except sqlite3.OperationalError as exc:

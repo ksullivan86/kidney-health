@@ -651,7 +651,7 @@
     browser: 'This browser cannot open a .zip here. Open the .zip on your device and choose the export.json inside it.',
   };
   // Parts of an export the import never reads (AI activity, sign-in activity, the account itself): not even sent.
-  const IMPORT_NEVER_SENT = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'care_suggestions', 'reminders', 'care_notes'];
+  const IMPORT_NEVER_SENT = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'care_suggestions', 'reminders', 'care_notes', 'pantry_links'];
   const IMPORT_KINDS = [
     ['log_entries', 'log entry', 'log entries'],
     ['custom_foods', 'food of yours', 'foods of yours'],
@@ -663,10 +663,11 @@
     ['weights', 'weight', 'weights'],
     ['blood_pressures', 'blood pressure reading', 'blood pressure readings'],
     ['food_preferences', 'food preference', 'food preferences'],
+    ['pantry', 'pantry item', 'pantry items'],
     ['settings', 'setting', 'settings'],
   ];
   const IMPORT_SKIP_WHAT = { log_entries: 'Log entry', meal_templates: 'Saved meal', symptoms: 'Symptom', weights: 'Weight', blood_pressures: 'Blood pressure reading',
-    food_preferences: 'Food preference', settings: 'Setting' };
+    food_preferences: 'Food preference', pantry: 'Pantry item', settings: 'Setting' };
   const IMPORT_SKIP_SHOWN = 12;
   const importCount = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function importLines(counts) {
@@ -674,12 +675,14 @@
     if (counts.profile) lines.push('your profile and targets');
     return lines;
   }
-  // "2 log entries, 1 food of yours, 1 saved meal, 0 lab results, 0 symptoms, 0 weights, 0 blood pressure readings" for the sizes of a file or an account.
+  // "2 log entries, 1 food of yours, 1 saved meal, 0 lab results, 0 symptoms, 0 weights, 0 blood pressure readings" for the sizes of a file or an account,
+  // and the pantry items when there are any.
   function importSizes(r) {
     return [importCount(r.log_entries || 0, 'log entry', 'log entries'), importCount(r.custom_foods || 0, 'food of yours', 'foods of yours'),
       importCount(r.meal_templates || 0, 'saved meal', 'saved meals'), importCount(r.lab_results || 0, 'lab result', 'lab results'),
       importCount(r.symptoms || 0, 'symptom', 'symptoms'), importCount(r.weights || 0, 'weight', 'weights'),
-      importCount(r.blood_pressures || 0, 'blood pressure reading', 'blood pressure readings')].join(', ');
+      importCount(r.blood_pressures || 0, 'blood pressure reading', 'blood pressure readings'),
+      ...(r.pantry ? [importCount(r.pantry, 'pantry item', 'pantry items')] : [])].join(', ');
   }
   function importBlock() {
     const wrap = h('div', { class: 'import-block', id: 'set-import' }, subtitle('Import from a file', 'set-import-h'));
@@ -941,7 +944,7 @@
     if (ev.action === 'app.server_used') return d.via ? `with “${d.via}”` : '';
     if (ev.action === 'data.imported') {
       return [[d.log_entries, 'entry', 'entries'], [d.custom_foods, 'food', 'foods'], [d.meal_templates, 'saved meal', 'saved meals'], [d.lab_results, 'lab result', 'lab results'], [d.symptoms, 'symptom', 'symptoms'],
-        [d.weights, 'weight', 'weights'], [d.blood_pressures, 'blood pressure reading', 'blood pressure readings']]
+        [d.weights, 'weight', 'weights'], [d.blood_pressures, 'blood pressure reading', 'blood pressure readings'], [d.pantry, 'pantry item', 'pantry items']]
         .filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join(', ') || 'nothing new';
     }
     if (ev.action === 'assistant.food_logged') return `${d.entries} ${d.entries === 1 ? 'entry' : 'entries'}, ${d.status}, ${d.meal} on ${d.date}, with “${d.via}”`;
