@@ -50,8 +50,17 @@ holds still. The open grams are that weight less `tare_g`. Without a scale, the 
 ## 4. Whose pantry
 
 Each person's pantry is their own, like the rest of their log: every query is scoped by `user.id` and someone else's item is 404.
-A family that shares a kitchen can share stock through Grocy (§5). The iPhone app keeps its own pantry on the phone for now. It
-is not synced, and it is not in the data export yet.
+A family that shares a kitchen can share stock through Grocy (§5). Paired both ways with a server, the iPhone app uses the
+server's pantry; without a server it keeps its own on the phone.
+
+The pantry is in the person's data export: `export.json` has `pantry` (the items as stored, oldest first, with the food's name)
+and `pantry_links` (only `app` and `base_url`, never a key), and the archive has `pantry.csv`. The import brings the items back,
+checked like `POST /api/pantry`. An item's food is found the way a log entry's is; when it cannot be, the item comes back
+without its food and the answer lists it. On "Add to my existing data", an item with the same name, food, place, amounts, date
+and barcode is left out. The Grocy fields (`link_app`, `link_id`, `link_unit`) are dropped: the Grocy link itself, with its key,
+is not moved, and taking stock out of Grocy by a product id that may belong to another Grocy would change the wrong stock. The
+cost is that **Bring in from Grocy** on the new server adds those products as new items rather than updating them. Links are
+set up again by hand.
 
 ## 5. Links to other apps (parts 2b and 2c)
 

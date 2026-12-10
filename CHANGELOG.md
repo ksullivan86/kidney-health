@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Your pantry is in your data export.** **Export my data** now holds your pantry, and **Import from a file** brings it back
+  on another server. Grocy and Tandoor keys are never in the file; link those apps again after a move.
 * **Meals from your recipe app.** If your shopping list or pantry is linked to Mealie, Tandoor, KitchenOwl or Grocy, the **Make
   it** menu shows **Bring in a recipe** from it. Pick a recipe, check the food the app chose for each ingredient, and save it as a
   meal. Weights are turned into grams; an amount the app cannot read is left for you to type. Design note 42.

@@ -1370,7 +1370,7 @@ optional HIBP check (`PASSWORD_BREACH_CHECK`, off by default; the k-anonymity ra
 | `POST /api/me/tokens` | user *(re-auth)* | `{name, expires_in_days?: 30\|90\|365\|"never", can_log?: bool = false, can_prefs?: bool = false, family?: "assistant"\|"device" = "assistant", kind?: "shortcut"\|"app"}` → 201 TokenItem + `token` (the only time it is sent); `can_log` adds the scope `assistant:log` (save food and recipes) and `can_prefs` the scope `assistant:prefs` (remember tastes: `set_food_preference`), two separate choices, neither giving the other (both give `assistant:read`); both are a 400 for a device token. A device token's `kind` is `shortcut` (default: the one scope `body:write`) or `app` (`body:write` and `app:add`, note 38 §5.5); `kind` is a 400 for an assistant token; 409 that family's switch is off, 400 five active **in that family**, 429 after 20 in an hour (both families together) |
 | `DELETE /api/me/tokens/{id}` | user | → 204 (also while the switch is off; an ended token: no change); 404 if not yours |
 | `DELETE /api/me/tokens/{id}/body-rows` | user | "Delete what it sent": → `{deleted: {weights, readings}}` after deleting every weight and reading the person's **device** token `id` sent (`api_token_id`), nothing else; for an app token also `{entries, labs, symptoms, foods}`: the rows its receipts say it added (`app_sync_rows`, `added = 1`), and its own foods that nothing of the person's uses any more; works for a revoked or expired token still listed; audit `body.token_rows_deleted`; 404 if not yours, not a device token or already purged |
-| `GET /api/me/export.zip` | user *(re-auth)* | → `application/zip` (`Content-Disposition: attachment; filename="kidney-health-<username>-<date>.zip"`, `Cache-Control: no-store`) with `export.json`, `log.csv`, `foods.csv`, `meals.csv`, `labs.csv`, `symptoms.csv`, `weights.csv`, `blood_pressure.csv`, `README.txt`; no passwords, sessions or keys |
+| `GET /api/me/export.zip` | user *(re-auth)* | → `application/zip` (`Content-Disposition: attachment; filename="kidney-health-<username>-<date>.zip"`, `Cache-Control: no-store`) with `export.json`, `log.csv`, `foods.csv`, `meals.csv`, `labs.csv`, `symptoms.csv`, `weights.csv`, `blood_pressure.csv`, `activity.csv`, `workouts.csv`, `pantry.csv`, `README.txt`; no passwords, sessions or keys |
 | `POST /api/me/import?dry_run=&merge=&replace_profile=` | user *(re-auth)* | body: the `export.json` file as `application/json` (up to `MAX_IMPORT_BYTES`, 16 MiB, for this path only) → the report below; 400 the file is refused (naming the record kind and position), 409 the account has data and `merge` was not set, 413 too large, 415 not JSON, 429 after 20 in an hour. See "Import of `export.json`" |
 
 ```json
@@ -6445,7 +6445,15 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
   (the consent route accepts that host for photos too). `GET /api/ai/status` says `features.pantry_photo`. The answer lists foods
   seen with up to three of the person's own foods each; nothing is saved and the activity row keeps no content. The Pantry sheet
   walks through the ticked items one at a time. **Read a barcode photo** decodes on the device (`KH.scan.decodeFile`).
-* **Not yet**: the pantry is not in the export. The demo and the iPhone app do not offer setting up from a photo.
+* **Export and import** (note 41 §4). `export.json` → `pantry` (the items as stored, oldest first, without `user_id`, with
+  `food_name`; their foods are in `custom_foods`, `linked_foods` or `builtin_foods`) and `pantry_links` (`[{app, base_url}]` only,
+  never a key), and the archive gains `pantry.csv` (formula-escaped). The import (`ImportPantryItem`, `Importer.import_pantry`)
+  checks each item like `POST /api/pantry`, maps its food through `food_map` (an unmatched food keeps the item without it, listed
+  under `skipped`), leaves out an item already here on merge (same name, food, place, amounts, date and barcode) and skips the rest
+  when the pantry is full. `link_app`, `link_id` and `link_unit` are never kept: the Grocy link is not moved, and stock must never
+  be taken out of one Grocy with another's product id. `pantry_links` is in `SKIPPED_SECTIONS`. Twins: `js/mock/export.js`,
+  `js/mock/import.js` (`tests/data/export_vectors.json`, `tests/data/import_vectors.json`).
+* **Not yet**: the demo and the iPhone app do not offer setting up from a photo.
 
 ## Meals from recipe apps (design note 42)
 

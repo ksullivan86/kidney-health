@@ -107,7 +107,8 @@ from the app's own food list, not from your recipe app.
 
 When you finish **Make it**, leave **Take it out of the pantry** ticked. After you tap **Log it**, the grams you used come out of
 stock: from the open pack first, then from the pack with the soonest best-before date. The pantry is a count of what is on your
-shelf. It does not change any nutrition number.
+shelf. It does not change any nutrition number. Your pantry is in **Export my data**, and comes back with **Import from a file**
+([Take your data with you](privacy.md#take-your-data-with-you)).
 
 If your server's admin allows links to your own apps, the pantry can also work with **Grocy** and **Tandoor**. Tap **Link Grocy
 or Tandoor** and enter the app's address and key.

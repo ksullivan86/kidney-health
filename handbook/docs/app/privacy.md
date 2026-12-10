@@ -27,6 +27,7 @@ or delete it.
 | Profile, targets and lab results | server | |
 | Symptoms you write down (the symptom, the date, how bad, your note) | server | in your export; never sent to an AI provider or to an assistant |
 | Weights and blood pressure readings you write down (the number, the date and time, when you took it, your note), and the alarm and goal you set | server | in your export; never in a log or the activity list, and never sent to an AI provider or to an assistant ([Weight and blood pressure](weight-and-blood-pressure.md)) |
+| Your pantry: what is in your cupboard, fridge and freezer, and the address of your Grocy or Tandoor if you linked one | server | in your export, without the Grocy or Tandoor key ([Keep track of your pantry](logging.md#keep-track-of-your-pantry)) |
 | Every log entry, your own foods, saved meals, your food preferences (More like this, Less often, Not for me) | server | what the app learns from your log is worked out each time and not stored and never sent to an AI; the foods and groups you marked yourself go to meal ideas and Ask only if you use them ([Optional AI](ai.md)) |
 | Settings, and your own API keys **encrypted** | server | keys are write-only ([Settings and keys](settings-and-keys.md)) |
 | Your activity: sign-ins, password and key changes, exports | server | kept for 365 days by default |
@@ -83,8 +84,8 @@ The handbook (**Learn**) loads nothing from the internet either.
 - **Trends → Export CSV** saves every entry for the days on screen, for your dietitian
   ([Reports for your care team](reports-for-your-team.md)).
 - **Settings → Account → Your data → Export my data (.zip)** downloads one file with everything you
-  entered: profile, settings, every entry, your foods, saved meals, lab results, symptoms, food preferences, AI
-  history and activity, as JSON and CSV, plus a `README.txt` that explains the files. No passwords,
+  entered: profile, settings, every entry, your foods, saved meals, lab results, symptoms, food preferences, your
+  pantry, AI history and activity, as JSON and CSV, plus a `README.txt` that explains the files. No passwords,
   sessions or keys are included. You may need to enter your password again first
   ([design note 07][NOTE07]).
 - **Settings → Account → Your data → Import from a file** brings an export back into your account, for
@@ -107,19 +108,21 @@ The handbook (**Learn**) loads nothing from the internet either.
    wait for the answer. A write already sent cannot be cancelled. If the answer fails, your file and
    choices stay here; check your data before trying again.
 
-What comes across: your log entries, the foods you made, saved meals, lab results, symptoms and food preferences,
-and the USDA and Open Food Facts foods you used (kept as your own copies if the new server does not have
+What comes across: your log entries, the foods you made, saved meals, lab results, symptoms, food preferences, your
+pantry, and the USDA and Open Food Facts foods you used (kept as your own copies if the new server does not have
 them, with their licence note). The numbers of an entry are worked out again from its food and amount, as
-for any entry you log.
+for any entry you log. A pantry item whose food cannot be matched comes across without its food, and is listed.
 
 What does not come across, even if a file has it: your password and sign-in sessions, assistant tokens and
 every key, your AI history and the AI providers you agreed to, and your Open Food Facts choice. You agree
-to those again on the new server.
+to those again on the new server. Your links to Grocy and Tandoor do not come across either: link them again on the new
+server. Pantry items you brought in from Grocy lose their tie to it, so a later **Bring in from Grocy** adds them again
+rather than updating them.
 
 Two boxes, both off at first:
 
 - **Add to my existing data.** A new account is empty, so you do not need it. If the account already has
-  entries, foods, saved meals, lab results or symptoms, the import is refused unless you tick it; then anything that
+  entries, foods, saved meals, lab results, symptoms or pantry items, the import is refused unless you tick it; then anything that
   is already there is left out, so importing the same file twice adds nothing.
 - **Also replace my profile, targets and settings.** Your profile, food targets and meal-guidance
   settings are replaced by the ones in the file. They stay off by default because targets are best set
