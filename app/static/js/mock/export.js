@@ -42,7 +42,12 @@
       const linked = this._foods.filter((f) => f.source !== 'builtin' && f.source !== 'custom' && this._foodLinks().has(f.id)).sort(byId)
         .map((f) => ({ id: f.id, name: f.name, source: f.source, fdc_id: f.fdc_id, linked_at: null, gtin: f.gtin || null,
           food: { ...this._foodView(f), client_id: null } }));
-      const templates = this._templates.slice().sort(byId).map((t) => { const v = this._templateView(t); return { id: v.id, client_id: t.client_id || null, ...v }; });
+      // Make it's fields (note 40: photo, make_order, items' serving_g) stay out of the file, as on the server (account.export_template).
+      const templates = this._templates.slice().sort(byId).map((t) => {
+        const { photo, make_order, ...v } = this._templateView(t); // eslint-disable-line no-unused-vars
+        v.items = v.items.map(({ serving_g, ...it }) => it); // eslint-disable-line no-unused-vars
+        return { id: v.id, client_id: t.client_id || null, ...v };
+      });
       const labs = this._labsOf(uid).slice().sort((a, b) => (a.taken_on < b.taken_on ? -1 : a.taken_on > b.taken_on ? 1 : a.id - b.id)).map((r) => ({
         id: r.id, analyte: r.analyte, value: r.value, unit: (KH.kidney.ANALYTES[r.analyte] || {}).canonical_unit || '',
         entered_value: r.entered_value, entered_unit: r.entered_unit, taken_on: r.taken_on, note: r.note, created_at: r.created_at, client_id: r.client_id || null }));

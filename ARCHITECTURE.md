@@ -6387,3 +6387,23 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
 * **Tests.** `tests/test_scale.py` (a pretend WebSocket scale on loopback; the address rules; taking turns; the routes),
   `tests/test_kitchen_scale_ui.py` with `tests/js/kitchen_scale.test.mjs` and `kitchen_scale_panel.test.mjs`,
   `KitchenScaleTests.swift`, and pins in `tests/test_ios_app.py` and `tests/test_app_gateway.py`.
+
+## Make it (design note 40)
+
+Saved meals as a menu with pictures, made one ingredient at a time.
+
+* **Menu and screens** (`js/views/make.js`, `#btn-make` on Add, `#sheet-make`). The menu shows each saved meal with the person's
+  photo or a drawing from `img/make/`. A meal shows its ingredients in making order with ↑ and ↓. **Start making** shows one
+  ingredient per screen; with a scale (`GET /api/scale`, as in the entry sheet) the steady weight fills the amount, and moving on
+  sets the scale to zero (`POST /api/scale/tare`). The scale is let go when the sheet closes. **Log it** sends
+  `POST /api/meals/{id}/apply` with `amounts`; today is `eaten`, tomorrow `planned`.
+* **Order and pictures** (`js/engine/make.js`, `tests/js/make.test.mjs`). A meal named smoothie, shake or blend is made liquid
+  first and ice last; any other meal dry things first, then liquid, then fruit and toppings. The person's order
+  (`make_order`) wins; foods it does not name follow.
+* **Data** (schema step 40, `meal_making`; `app/making.py`). A photo (JPEG rewritten by `check_jpeg`, at most 400 KB) and an
+  order per saved meal, in their own table, so neither is a change of the saved meal (no row version, no sync change). Saved
+  meals show `photo`, `make_order` and each item's `serving_g`. Routes: `GET`, `PUT`, `DELETE /api/meals/{id}/photo` (base64 JPEG
+  in JSON) and `PUT /api/meals/{id}/make-order`. Not-yours is 404. The demo's twin is in `js/mock/meals.js`.
+* **Photos stay where they were added.** They are not synced between the iPhone app and the server and not in the export yet.
+* **Drawings** (`app/static/img/make/*.svg`): made for this app, nothing loaded from outside, listed in `sw.js` and copied by
+  `scripts/build_preview.py` into the demo and the iPhone app.

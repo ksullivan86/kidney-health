@@ -450,6 +450,9 @@ def build_pages(out_dir: Path, static_dir: Path = STATIC, foods_json: Path = FOO
 
     # The app's icon (the installed-app tags stay out), so the browser does not ask the site root for /favicon.ico.
     head_tags = [f'<link rel="icon" href="{copy(static_dir / "icons" / "icon.svg")}" type="image/svg+xml">']
+    # The drawings of "Make it" (js/views/make.js names them in code, so they are not found in the markup).
+    for picture in sorted((static_dir / "img" / "make").glob("*.svg")):
+        copy(picture)
     for kind, path in _assets(head, static_dir, "head"):
         rel = copy(path)
         head_tags.append(f'<link rel="stylesheet" href="{rel}">' if kind == "style" else f'<script src="{rel}"></script>')

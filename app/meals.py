@@ -17,6 +17,7 @@ from .auth.deps import CurrentUser, current_user
 from .db import get_db, utcnow
 from .row_versions import IfMatch, check_if_match, precondition_failed
 from .foods import fetch_food, fetch_user_food, get_food_or_404, parse_flags, raw_nutrients
+from .making import making_of
 from .log import fetch_entries, fetch_entry, insert_entry, parse_range, resolve_purpose, row_to_entry
 from .models import (
     MealApply,
@@ -133,6 +134,7 @@ def _build_item(food: sqlite3.Row | None, food_id: int, servings: float) -> tupl
         "food_name": food["name"],
         "servings": round(servings, 3),
         "serving_desc": food["serving_desc"],
+        "serving_g": float(food["serving_g"]) if food["serving_g"] is not None else None,
         "nutrients": round_nutrients(scaled),
         "kidney_rating": kidney_rating(warnings),
         "hidden": bool(food["hidden"]),
@@ -182,8 +184,10 @@ class MealItems:
         return dict(built), scaled
 
 
-def row_to_template(conn: sqlite3.Connection, row: sqlite3.Row, items_of: MealItems | None = None) -> dict[str, Any]:
-    """A saved meal as the API shows it. ``items_of`` builds the items of many meals at once (same answer)."""
+def row_to_template(conn: sqlite3.Connection, row: sqlite3.Row, items_of: MealItems | None = None,
+                    making: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """A saved meal as the API shows it. ``items_of`` builds the items of many meals at once (same answer); ``making`` is
+    :func:`app.making.making_of` for many meals at once."""
     build = items_of.build if items_of is not None else (lambda raw: build_item(conn, raw))
     items: list[dict[str, Any]] = []
     totals = empty_totals()
@@ -197,6 +201,9 @@ def row_to_template(conn: sqlite3.Connection, row: sqlite3.Row, items_of: MealIt
             counted += 1
         items.append(item)
     servings_made, steps, source_url = recipe_fields(row)
+    if making is None:
+        making = making_of(conn, row["user_id"], [row["id"]])
+    made = making.get(int(row["id"]), {})
     return {
         "id": row["id"],
         "client_id": row["client_id"] if "client_id" in row.keys() else None,  # design note 39 §8.2 (the API's model leaves it out)
@@ -211,6 +218,8 @@ def row_to_template(conn: sqlite3.Connection, row: sqlite3.Row, items_of: MealIt
         "source_url": source_url,
         "per_serving": per_serving(totals, unknown, counted, servings_made),
         "unknown": unknown,
+        "photo": made.get("photo"),  # schema step 40 (note 40): a short hash of the person's photo, or null
+        "make_order": made.get("make_order"),  # the food ids in the order the person makes it, or null for the app's order
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -220,7 +229,8 @@ def templates_of(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[dict
     """Many saved meals as :func:`row_to_template` shows each, with their foods read in one go."""
     items_of = MealItems(conn)
     items_of.load_meals(rows)
-    return [row_to_template(conn, r, items_of) for r in rows]
+    making = making_of(conn, rows[0]["user_id"], [r["id"] for r in rows]) if rows else {}
+    return [row_to_template(conn, r, items_of, making) for r in rows]
 
 
 def resolve_items(conn: sqlite3.Connection, user_id: int, items: Iterable[MealItemIn]) -> list[dict[str, Any]]:
@@ -343,8 +353,20 @@ def apply_template(conn: sqlite3.Connection, user_id: int, meal_id: int, body: M
     items = parse_items(row["items_json"])
     if not items:
         raise HTTPException(status_code=400, detail="this saved meal has no items")
+    amounts = body.amounts
+    if amounts is not None:
+        # Make it (note 40 §5): what was actually put in, one amount per item in the saved meal's own order; 0 or null leaves it out.
+        if len(amounts) != len(items):
+            raise HTTPException(status_code=422, detail=f"amounts must have one value for each of the {len(items)} items")
+        if not any(a for a in amounts):
+            raise HTTPException(status_code=422, detail="amounts leave out every item")
     created: list[int] = []
-    for item in items:
+    for index, item in enumerate(items):
+        servings = item["servings"] * body.scale
+        if amounts is not None:
+            if not amounts[index]:
+                continue
+            servings = float(amounts[index])
         food = fetch_user_food(conn, user_id, item["food_id"])
         if food is None:
             raise HTTPException(
@@ -353,7 +375,7 @@ def apply_template(conn: sqlite3.Connection, user_id: int, meal_id: int, body: M
             )
         created.append(
             insert_entry(
-                conn, user_id=user_id, date=body.date, meal=body.meal, food=food, servings=item["servings"] * body.scale,
+                conn, user_id=user_id, date=body.date, meal=body.meal, food=food, servings=servings,
                 grams=None, note=None, status=body.status, added_by=added_by,
                 # A food for treating a low stays marked as one, so nobody else can change it (note 29 §3).
                 purpose=resolve_purpose(food, None),

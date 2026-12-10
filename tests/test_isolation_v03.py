@@ -27,6 +27,7 @@ import test_ai_routes as ai_tests
 import test_api_tokens
 import test_auth_coverage
 import test_data_import
+import test_making
 import test_export_delete
 import test_isolation
 import test_lab_photo
@@ -81,6 +82,7 @@ MATRIX: dict[str, tuple[str, ...]] = {
               "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs", "test_data_import.test_a_crafted_food_id_never_reaches_another_persons_food"),
     "user_food_links": ("test_isolation.test_shared_usda_row_links_without_exposing_and_unlink_is_per_person",
                         "test_data_import.test_a_usda_food_is_linked_when_the_server_has_the_shared_row"),
+    "meal_making": ("test_making.test_someone_elses_meal_is_not_found",),  # schema step 40: a saved meal's photo and order
     "meal_templates": ("test_isolation.test_b_gets_404_on_every_id_bearing_route_of_a", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs", "test_data_import.test_a_crafted_food_id_never_reaches_another_persons_food"),
     "user_profiles": ("test_isolation.test_b_never_sees_a_rows_in_lists_summaries_and_search", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs"),
     "user_settings": ("test_isolation_v03.test_guidance_preferences_are_per_person", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs"),
@@ -190,7 +192,7 @@ MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolatio
            "test_list_sync": test_list_sync, "test_migration_m032": test_migration_m032,
            "test_reminders": test_reminders, "test_migration_m035": test_migration_m035, "test_care_notes": test_care_notes,
            "test_app_sync": test_app_sync, "test_migration_m037": test_migration_m037, "test_migration_m038": test_migration_m038,
-           "test_sync_feed": test_sync_feed}
+           "test_sync_feed": test_sync_feed, "test_making": test_making}
 
 
 def _tables_with_people(conn: sqlite3.Connection) -> dict[str, list[str]]:

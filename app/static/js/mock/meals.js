@@ -4,7 +4,10 @@
    null). POST accepts it, PUT keeps the stored one when the field is left out (a v0.2 client) and
    clears it on null, POST /from-log sets it to the source meal and leaves low-treatment entries out.
    v0.7 (note 16 §5.1): a recipe also has servings_made, steps and source_url, kept the same way, and every saved meal
-   gives per_serving and unknown. */
+   gives per_serving and unknown.
+   Make it (note 40, twin of app/making.py): a saved meal's photo (base64 JPEG in `_mealMaking`), its making order, item
+   serving_g, and apply with `amounts`. The photo's short id is a hash of its own here (the server's is SHA-256): a page only
+   compares it with the one it had. */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -42,6 +45,7 @@
         for (const key of NUTRIENT_KEYS) if (scaled[key] == null) unknown[key] = (unknown[key] || 0) + 1;
         counted += 1;
         items.push({ food_id: food.id, food_name: food.name, servings: pyRound(it.servings, 3), serving_desc: food.serving_desc,
+          serving_g: food.serving_g == null ? null : Number(food.serving_g),
           nutrients: roundNutrients(scaled), kidney_rating: ratingFromWarnings(warnings), hidden: food.hidden });
       }
       const rank = { green: 0, yellow: 1, red: 2 };
@@ -52,7 +56,9 @@
       for (const key of NUTRIENT_KEYS) perServing[key] = counted && (unknown[key] || 0) >= counted ? null : (totals[key] || 0) / divide;
       return { id: t.id, name: t.name, note: t.note, meal_hint: t.meal_hint || null, items, totals: roundNutrients(totals), kidney_rating: worst,
         servings_made: t.servings_made ?? null, steps: t.steps && t.steps.length ? [...t.steps] : null, source_url: t.source_url ?? null,
-        per_serving: roundNutrients(perServing), unknown, created_at: t.created_at, updated_at: t.updated_at };
+        per_serving: roundNutrients(perServing), unknown,
+        photo: (this._mealMaking && this._mealMaking[t.id] && this._mealMaking[t.id].sha) || null,
+        make_order: (this._mealMaking && this._mealMaking[t.id] && this._mealMaking[t.id].make_order) || null, created_at: t.created_at, updated_at: t.updated_at };
     },
     _templateBody(body) {
       const c = new Check(body);
@@ -142,16 +148,72 @@
     c.date('date'); c.choice('meal', MEAL_KEYS, { required: true });
     c.choice('status', ['eaten', 'planned'], { def: 'planned' });
     c.num('scale', { def: 1, gt: 0, le: 100, nullable: false });
+    let amounts = null;
+    if (c.has('amounts') && body.amounts != null) {
+      if (!Array.isArray(body.amounts)) c.err('amounts', 'Input should be a valid list');
+      else if (body.amounts.length > 200) c.err('amounts', 'List should have at most 200 items after validation, not ' + body.amounts.length);
+      else if (body.amounts.some((a) => a != null && (typeof a !== 'number' || !Number.isFinite(a) || a < 0 || a > 1000))) c.err('amounts', 'Input should be a number from 0 to 1000');
+      else amounts = body.amounts;
+    }
     const b = c.done();
     const t = this._template(id);
     if (!t.items.length) fail(400, 'this saved meal has no items');
+    if (amounts) {
+      if (amounts.length !== t.items.length) fail(422, `amounts must have one value for each of the ${t.items.length} items`);
+      if (!amounts.some((a) => a)) fail(422, 'amounts leave out every item');
+    }
     const created = [];
-    for (const it of t.items) {
+    for (const [index, it] of t.items.entries()) {
+      let servings = it.servings * b.scale;
+      if (amounts) { if (!amounts[index]) continue; servings = Number(amounts[index]); }
       const food = this._food(it.food_id);
       if (!food) fail(404, `food ${it.food_id} used by this saved meal no longer exists; edit the meal first`);
-      created.push(this._insertEntry({ date: b.date, meal: b.meal, food, servings: it.servings * b.scale, grams: null, note: null, status: b.status, purpose: KH.mock.resolvePurpose(food, null) }));
+      created.push(this._insertEntry({ date: b.date, meal: b.meal, food, servings, grams: null, note: null, status: b.status, purpose: KH.mock.resolvePurpose(food, null) }));
     }
     return { entries: created.map((r) => this._entryView(r)) };
+  });
+  // ---- Make it (twin of app/making.py) ----
+  const MAX_PHOTO_BYTES = 400000;
+  function shortHash(text) { // FNV-1a, twice, as 16 hex characters
+    let a = 0x811c9dc5, b = 0x01000193 ^ text.length;
+    for (let i = 0; i < text.length; i += 1) { const ch = text.charCodeAt(i); a = Math.imul(a ^ ch, 0x01000193) >>> 0; b = Math.imul(b ^ ch, 0x01000193 + 2) >>> 0; }
+    return (a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0')).slice(0, 16);
+  }
+  function making(api, id) { api._mealMaking = api._mealMaking || {}; return api._mealMaking[id] || (api._mealMaking[id] = {}); }
+  function tidy(api, id) { const m = api._mealMaking && api._mealMaking[id]; if (m && !m.photo && !m.make_order) delete api._mealMaking[id]; }
+  route('*', '/api/meals/{id}/photo', function ({ method, id, body }) {
+    const t = this._template(id);
+    const m = this._mealMaking && this._mealMaking[t.id];
+    if (method === 'GET') {
+      if (!m || !m.photo) fail(404, 'This saved meal has no photo.');
+      return { jpeg: m.photo, sha: m.sha };
+    }
+    if (method === 'DELETE') { if (m) { delete m.photo; delete m.sha; tidy(this, t.id); } return null; }
+    if (method !== 'PUT') return fail(405, 'Method Not Allowed');
+    const c = new Check(body);
+    c.str('jpeg', { required: true, max: Math.floor(MAX_PHOTO_BYTES * 4 / 3) + 8, nullable: false });
+    const b = c.done();
+    let raw;
+    try { raw = atob(b.jpeg); } catch (e) { fail(422, 'The photo could not be read.'); }
+    if (raw.length > MAX_PHOTO_BYTES) fail(413, `The photo is larger than ${Math.floor(MAX_PHOTO_BYTES / 1024)} KiB.`);
+    if (!raw.startsWith('\xff\xd8\xff')) fail(415, 'Send the photo as a JPEG (image/jpeg).');
+    const slot = making(this, t.id);
+    slot.photo = b.jpeg; slot.sha = shortHash(b.jpeg);
+    return this._templateView(t);
+  });
+  route('PUT', '/api/meals/{id}/make-order', function ({ id, body }) {
+    const t = this._template(id);
+    const ids = body && body.food_ids;
+    if (body && typeof body === 'object' && Object.keys(body).some((k) => k !== 'food_ids')) fail(422, 'Extra inputs are not permitted');
+    if (ids != null && (!Array.isArray(ids) || ids.length > 200 || ids.some((v) => !Number.isInteger(v)))) fail(422, 'food_ids must be a list of food ids');
+    if (ids && ids.length) {
+      const inMeal = new Set(t.items.map((it) => Number(it.food_id)));
+      if (ids.some((v) => !inMeal.has(v))) fail(422, 'Every food in the order must be in the saved meal.');
+      making(this, t.id).make_order = [...new Set(ids)];
+    } else if (this._mealMaking && this._mealMaking[t.id]) {
+      delete this._mealMaking[t.id].make_order; tidy(this, t.id);
+    }
+    return this._templateView(t);
   });
   route('*', '/api/meals/{id}', function ({ method, id, body, header }) {
     const b = method === 'PUT' ? this._templateBody(body) : null;
@@ -169,7 +231,7 @@
       Object.assign(t, { name: b.name, note: b.note, meal_hint: mealHint, items: b.items.map((it) => ({ food_id: Number(it.food_id), servings: Number(it.servings) })), updated_at: this._stamp() });
       return this._templateView(t);
     }
-    if (method === 'DELETE') { this._templates.splice(this._templates.indexOf(t), 1); return null; }
+    if (method === 'DELETE') { this._templates.splice(this._templates.indexOf(t), 1); if (this._mealMaking) delete this._mealMaking[t.id]; return null; }
     return fail(404, 'Not Found');
   });
   route('GET', '/api/plan/shopping', function ({ qp }) { return this._shopping(qp('start'), qp('end')); });

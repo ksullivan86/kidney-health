@@ -823,6 +823,7 @@ class MealItem(BaseModel):
     food_name: str
     servings: Number
     serving_desc: str
+    serving_g: Number | None = None  # note 40: grams in one serving, so a page can turn a weight into servings
     nutrients: dict[str, Number | None]
     kidney_rating: Rating
     hidden: bool
@@ -840,6 +841,8 @@ class MealTemplate(BaseModel):
     source_url: str | None = None
     per_serving: dict[str, Number | None] = {}  # totals ÷ servings_made; null when no item lists the nutrient
     unknown: dict[str, int] = {}  # how many items do not list each nutrient (only keys with a count)
+    photo: str | None = None  # schema step 40 (note 40): a short hash of the person's photo, or null
+    make_order: list[int] | None = None  # the food ids in the order the person makes it, or null
     kidney_rating: Rating
     created_at: str
     updated_at: str
@@ -875,6 +878,9 @@ class MealApply(BaseModel):
     meal: Meal
     status: EntryStatus = "planned"
     scale: float = Field(default=1, gt=0, le=MAX_SCALE, allow_inf_nan=False)
+    # Make it (note 40 §5): the servings actually put in, one per item in the saved meal's order (0 or null: left out). Replaces
+    # the saved amounts and ``scale``.
+    amounts: list[Annotated[float, Field(ge=0, le=MAX_SERVINGS, allow_inf_nan=False)] | None] | None = Field(default=None, max_length=200)
 
     @field_validator("date")
     @classmethod
