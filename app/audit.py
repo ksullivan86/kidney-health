@@ -117,6 +117,8 @@ ACTIONS: set[str] = {
     "list_sync.set_up",  # your own list app (design note 30; app/list_sync/)
     "list_sync.removed",
     "list_sync.sent",
+    "pantry_link.set_up",  # the pantry's Grocy and Tandoor links (design note 41; app/pantry_links.py)
+    "pantry_link.removed",
     "instacart.sent",  # the shopping list opened at Instacart (design note 33; app/instacart.py)
     "email.set",  # email for password resets (design note 34; app/auth/email_api.py); never the address
     "email.confirmed",
@@ -188,6 +190,8 @@ USER_VISIBLE_ACTIONS = frozenset(
         "list_sync.set_up",
         "list_sync.removed",
         "list_sync.sent",
+        "pantry_link.set_up",
+        "pantry_link.removed",
         "instacart.sent",
         "email.set",
         "email.confirmed",

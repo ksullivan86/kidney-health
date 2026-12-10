@@ -81,6 +81,30 @@ If you make the same breakfast or smoothie most days, save it once as a meal, th
 To use your own picture, open the meal and tap **Add a photo**. The app makes the photo smaller and removes the location and
 camera details before it is saved.
 
+## Keep track of your pantry
+
+**Pantry** on the **Add** tab lists what is in your cupboard, fridge and freezer.
+
+1. Tap **Add an item**. Give it a name and link it to a food, such as rolled oats. Only linked items are used by **Make it**.
+2. Enter how many unopened packs you have and the grams in a full pack, from the label. If a pack is open, enter the grams left
+   in it.
+3. With a kitchen scale, tap **Weigh it** and put the open pack on the scale. Enter the weight of the empty container once, and
+   the app takes it off each time.
+
+When you finish **Make it**, leave **Take it out of the pantry** ticked. After you tap **Log it**, the grams you used come out of
+stock: from the open pack first, then from the pack with the soonest best-before date. The pantry is a count of what is on your
+shelf. It does not change any nutrition number.
+
+If your server's admin allows links to your own apps, the pantry can also work with **Grocy** and **Tandoor**. Tap **Link Grocy
+or Tandoor** and enter the app's address and key.
+
+* **Bring in from Grocy** copies your Grocy stock into the pantry. After **Make it**, what you used comes out of Grocy too, for
+  things Grocy counts in grams.
+* **Mark on hand in Tandoor** marks each Tandoor food that has the same name as a pantry item as on hand, or not, so Tandoor's
+  shopping list leaves out what you have.
+
+Only item names and amounts are sent. The key is kept locked on the server and never shown again.
+
 ## Change or delete an entry
 
 On **Today**, tap the entry. Change the amount, meal, day or note, then **Save changes**, or tap

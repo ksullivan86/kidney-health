@@ -9,6 +9,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Pantry.** **Pantry** on the Add tab lists what is in your cupboard, fridge and freezer: packs, grams in the open pack and
+  best-before dates. With a kitchen scale, **Weigh it** fills in what is left in an open pack. When you finish **Make it**, the
+  grams you used come out of stock. If your admin allows links to your own apps, the pantry can bring your stock in from
+  Grocy, take what you use out of Grocy, and mark what you have as on hand in Tandoor. Design note 41.
 * **Make it.** **Make it** on the Add tab shows your saved meals as a menu with pictures. Pick one and the app takes you through
   it one ingredient at a time, in a sensible order: for a smoothie the liquid first and the ice last, for overnight oats the oats
   first. With a kitchen scale each ingredient is weighed in the same bowl. At the end you log what you actually put in, for

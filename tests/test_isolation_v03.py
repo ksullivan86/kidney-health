@@ -56,6 +56,9 @@ import test_app_sync
 import test_migration_m037
 import test_migration_m038
 import test_sync_feed
+import test_pantry
+import test_pantry_links
+import test_migration_m041
 from ai_support import FakeProvider, attach, chat
 from conftest import DAY, HTTPS_URL, TestClient, add_user, find_food, sign_in
 from app.config import AiEnv
@@ -83,6 +86,12 @@ MATRIX: dict[str, tuple[str, ...]] = {
     "user_food_links": ("test_isolation.test_shared_usda_row_links_without_exposing_and_unlink_is_per_person",
                         "test_data_import.test_a_usda_food_is_linked_when_the_server_has_the_shared_row"),
     "meal_making": ("test_making.test_someone_elses_meal_is_not_found",),  # schema step 40: a saved meal's photo and order
+    "pantry_items": ("test_pantry.test_someone_elses_item_is_not_found",  # the pantry, step 41 (note 41)
+                     "test_pantry.test_an_item_may_only_name_a_food_you_may_use",
+                     "test_migration_m041.test_a_step_40_database_gains_the_tables_and_they_cascade"),
+    "pantry_links": ("test_pantry_links.test_another_person_never_sees_or_uses_a_link",
+                     "test_pantry_links.test_the_key_is_write_only_and_sealed_for_its_owner",
+                     "test_migration_m041.test_a_step_40_database_gains_the_tables_and_they_cascade"),
     "meal_templates": ("test_isolation.test_b_gets_404_on_every_id_bearing_route_of_a", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs", "test_data_import.test_a_crafted_food_id_never_reaches_another_persons_food"),
     "user_profiles": ("test_isolation.test_b_never_sees_a_rows_in_lists_summaries_and_search", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs"),
     "user_settings": ("test_isolation_v03.test_guidance_preferences_are_per_person", "test_data_import.test_importing_another_persons_file_gives_you_copies_and_changes_nothing_of_theirs"),
@@ -192,7 +201,9 @@ MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolatio
            "test_list_sync": test_list_sync, "test_migration_m032": test_migration_m032,
            "test_reminders": test_reminders, "test_migration_m035": test_migration_m035, "test_care_notes": test_care_notes,
            "test_app_sync": test_app_sync, "test_migration_m037": test_migration_m037, "test_migration_m038": test_migration_m038,
-           "test_sync_feed": test_sync_feed, "test_making": test_making}
+           "test_sync_feed": test_sync_feed, "test_making": test_making,
+           "test_pantry": test_pantry, "test_pantry_links": test_pantry_links,
+           "test_migration_m041": test_migration_m041}
 
 
 def _tables_with_people(conn: sqlite3.Connection) -> dict[str, list[str]]:

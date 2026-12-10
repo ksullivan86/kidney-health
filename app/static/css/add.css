@@ -71,3 +71,12 @@
 .make-amount input { font-size: 1.1rem; }
 .make-total { font-weight: 700; margin: 10px 0; }
 .make-sheet .sheet-foot { flex-wrap: wrap; }
+
+/* Pantry (js/views/pantry.js, design note 41) */
+.pantry-row { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.pantry-food-row { margin: 2px 0 6px; }
+.pantry-food { font-weight: 600; }
+.pantry-results { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.make-take { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; }
+.pantry-links, .pantry-link-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pantry-link { border-top: 1px solid var(--border); padding-top: 4px; margin-top: 8px; }

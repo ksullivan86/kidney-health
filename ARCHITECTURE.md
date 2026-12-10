@@ -6407,3 +6407,27 @@ Saved meals as a menu with pictures, made one ingredient at a time.
 * **Photos stay where they were added.** They are not synced between the iPhone app and the server and not in the export yet.
 * **Drawings** (`app/static/img/make/*.svg`): made for this app, nothing loaded from outside, listed in `sw.js` and copied by
   `scripts/build_preview.py` into the demo and the iPhone app.
+
+## The pantry (design note 41)
+
+What is in the cupboard, fridge and freezer, so Make it can take what a meal used out of stock.
+
+* **Screens** (`js/views/pantry.js`, `#btn-pantry` on Add, `#sheet-pantry`). A list by place, and one screen per item: name, the
+  food it is, place, unopened packs and their size, grams in the open pack, the empty container's weight, best before and barcode.
+  With a kitchen scale, **Weigh it** fills in the open grams once the weight holds still, less the container.
+* **Taking stock out** (`app/pantry.py take`, twin `js/engine/pantry.js`). An open pack first, then the soonest best-before date,
+  then the oldest item; a pack of known size is opened when the open one runs out; stock never goes below 0. Grams are worked in
+  whole tenths so both sides round alike (`tests/data/pantry_vectors.json`). The Make it done screen offers **Take it out of the
+  pantry** when a food of the meal is in the pantry, and calls `POST /api/pantry/use` after the meal is logged or planned.
+* **Data** (schema step 41, `pantry_items`, `pantry_links`). Items are the person's own: every query is scoped by `user.id`, an item
+  may only name a food the person may use, and not-yours is 404. An item stays when its food is deleted (`food_id` becomes NULL).
+  `pantry_links` holds the Grocy and Tandoor addresses and sealed keys. Routes: `GET`, `POST /api/pantry`, `PUT`, `DELETE
+  /api/pantry/{id}` and `POST /api/pantry/use`. The demo's twin is `js/mock/pantry.js`.
+* **Links** (`app/pantry_links.py`, `app/pantry_apps.py`; `/api/pantry/links`). The person's own Grocy and Tandoor, under the
+  shopping list link's switch (`lists.sync_enabled`) and address rules (`LIST_SYNC_ALLOWED_HOSTS`, the checked transport, no
+  redirects). Keys are write-only, sealed with purpose `pantry-link`. **Bring in from Grocy** adds or updates one item per Grocy
+  product; `POST /api/pantry/use` also consumes the grams in Grocy for products Grocy counts by weight, after the pantry here has
+  changed and without undoing it when Grocy fails. **Mark on hand in Tandoor** sets `food_onhand` by exact name. The demo and the
+  iPhone app answer as a server with the switch off.
+* **Not yet**: the pantry is not synced between the iPhone app and the server, and not in the export.
+

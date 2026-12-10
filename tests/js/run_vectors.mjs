@@ -129,6 +129,7 @@ const MENU_LINK_ENGINE = 'app/static/js/engine/menu_link.js';
 const MENU_LINK_VECTORS = join(ROOT, 'tests', 'data', 'menu_link_vectors.json');
 const SYMPTOMS_VECTORS = join(ROOT, 'tests', 'data', 'symptoms_vectors.json');
 const BODY_VECTORS = join(ROOT, 'tests', 'data', 'body_vectors.json');
+const PANTRY_VECTORS = join(ROOT, 'tests', 'data', 'pantry_vectors.json');
 const ENTRY_VERSION_VECTORS = join(ROOT, 'tests', 'data', 'entry_version_vectors.json');
 const ROW_VERSION_ENGINE = 'app/static/js/engine/row_versions.js';
 const ROW_VERSION_VECTORS = join(ROOT, 'tests', 'data', 'row_version_vectors.json');
@@ -985,6 +986,78 @@ function symptomsVectors() {
   return [checks, failures, `${doc.script.length} requests, ${doc.row_cases.length} rows, ${doc.summarise_cases.length} groupings`];
 }
 
+// The pantry (design note 41): KH.pantry.onHand and take, then one request script on a fresh demo account. "{{food:k}}" is the
+// k-th food the script made (the server and the demo number foods differently); created_at and updated_at are <ts>.
+function pantryVectors() {
+  const KH = loadDemo();
+  const P = KH.pantry;
+  const doc = JSON.parse(readFileSync(PANTRY_VECTORS, 'utf8'));
+  const foodsData = JSON.parse(readFileSync(join(ROOT, 'data', 'foods.json'), 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  expect('places', P.PLACES, doc.limits.places);
+  for (const c of doc.on_hand_cases) expect(`on hand ${c.packs} × ${c.pack_g} + ${c.open_g}`, P.onHand(c.packs, c.pack_g, c.open_g), c.on_hand_g);
+  for (const c of doc.take_cases) expect(`take: ${c.name}`, P.take(c.items, c.grams), c.result);
+
+  const FOOD = /\{\{food:(\d+)\}\}/g;
+  const foods = {};
+  const withFoods = (v) => {
+    if (typeof v === 'string') {
+      const whole = /^\{\{food:(\d+)\}\}$/.exec(v);
+      if (whole) return foods[whole[1]];
+      return v.replace(FOOD, (m, k) => String(foods[k]));
+    }
+    if (Array.isArray(v)) return v.map(withFoods);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([key, x]) => [key, withFoods(x)]));
+    return v;
+  };
+  const asMarkers = (v, key = '') => {
+    if (typeof v === 'number' && Number.isInteger(v) && (key === 'food_id' || key === 'missing')) {
+      const hit = Object.entries(foods).find(([, id]) => id === v);
+      return hit ? `{{food:${hit[0]}}}` : v;
+    }
+    if (Array.isArray(v)) return v.map((x) => asMarkers(x, key));
+    if (v && typeof v === 'object') {
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, (k === 'created_at' || k === 'updated_at') && typeof x === 'string' ? '<ts>' : asMarkers(x, k)]));
+    }
+    return v;
+  };
+  const api = new KH.mock.MockApi({ foodsData, seed: false }); // a fresh account, like the server's
+  KH.mock.instance = api;
+  doc.script.forEach((step, i) => {
+    let got;
+    try {
+      const body = step.body === undefined ? undefined : withFoods(step.body);
+      const res = api.handle(step.method, withFoods(step.path), body);
+      if (step.food !== undefined) { foods[step.food] = res.id; got = { ok: true }; } else got = { ok: true, body: res == null ? null : asMarkers(plain(res)) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, got, step.answer);
+  });
+
+  // Another person's item is invisible and a 404 (the script above ran as the demo's own person).
+  const mine = api._currentUser().id;
+  const st = api._pantryState();
+  st.items.push({ id: st.nextId++, user_id: mine + 1000, name: 'Not yours', food_id: null, place: 'cupboard', packs: 0, pack_g: null,
+    open_g: 50, tare_g: null, best_before: null, barcode: null, created_at: 'x', updated_at: 'x' });
+  const foreign = st.items[st.items.length - 1];
+  expect('a foreign item is not listed', api.handle('GET', '/api/pantry').items.some((it) => it.id === foreign.id), false);
+  for (const method of ['PUT', 'DELETE']) {
+    let got;
+    try { api.handle(method, `/api/pantry/${foreign.id}`, { name: 'Mine' }); got = 'allowed'; } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { status: e.status, detail: e.detail } : String(e);
+    }
+    expect(`${method} of a foreign item`, got, { status: 404, detail: 'That pantry item was not found.' });
+  }
+  expect('the foreign item is untouched', [foreign.name, foreign.open_g], ['Not yours', 50]);
+  return [checks, failures, `${doc.take_cases.length} take cases, ${doc.script.length} requests`];
+}
+
 // Weight and blood pressure: the pure functions of js/engine/body.js, then one request script on a fresh demo account (no sample
 // data, like the server's), with {{today:N}} markers as for the symptoms; created_at and updated_at are <ts>. A step marked quiet
 // is set-up: only whether it worked is compared.
@@ -1646,6 +1719,7 @@ function main() {
   status |= report('menu link', 'tests/data/menu_link_vectors.json vs app/static/js/engine/menu_link.js', menuLinkVectors());
   status |= report('symptoms', 'tests/data/symptoms_vectors.json vs app/static/js/engine/symptoms.js + js/mock/symptoms.js', symptomsVectors());
   status |= report('body', 'tests/data/body_vectors.json vs app/static/js/engine/body.js + js/mock/body.js', bodyVectors());
+  status |= report('pantry', 'tests/data/pantry_vectors.json vs app/static/js/engine/pantry.js + js/mock/pantry.js', pantryVectors());
   status |= report('entry version', 'tests/data/entry_version_vectors.json vs app/static/js/mock/log.js', entryVersionVectors());
   status |= report('row version', 'tests/data/row_version_vectors.json vs app/static/js/engine/row_versions.js', rowVersionVectors());
   status |= report('import', 'tests/data/import_vectors.json vs app/static/js/mock/import.js', importVectors());

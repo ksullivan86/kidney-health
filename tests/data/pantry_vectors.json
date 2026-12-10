@@ -1,0 +1,1774 @@
+{
+ "limits": {
+  "max_items": 1000,
+  "max_grams": 100000.0,
+  "max_packs": 999,
+  "max_use": 200,
+  "name_max": 120,
+  "places": [
+   "cupboard",
+   "fridge",
+   "freezer"
+  ]
+ },
+ "on_hand_cases": [
+  {
+   "packs": 0,
+   "pack_g": null,
+   "open_g": null,
+   "on_hand_g": 0.0
+  },
+  {
+   "packs": 0,
+   "pack_g": null,
+   "open_g": 12.34,
+   "on_hand_g": 12.3
+  },
+  {
+   "packs": 2,
+   "pack_g": null,
+   "open_g": 5,
+   "on_hand_g": null
+  },
+  {
+   "packs": 2,
+   "pack_g": 500,
+   "open_g": null,
+   "on_hand_g": 1000.0
+  },
+  {
+   "packs": 3,
+   "pack_g": 33.33,
+   "open_g": 0.05,
+   "on_hand_g": 100.0
+  },
+  {
+   "packs": 1,
+   "pack_g": 0.15,
+   "open_g": 0.25,
+   "on_hand_g": 0.5
+  },
+  {
+   "packs": 999,
+   "pack_g": 100000,
+   "open_g": 100000,
+   "on_hand_g": 100000000.0
+  },
+  {
+   "packs": 0,
+   "pack_g": 250,
+   "open_g": 0,
+   "on_hand_g": 0.0
+  },
+  {
+   "packs": 1,
+   "pack_g": 1e-09,
+   "open_g": null,
+   "on_hand_g": 0.0
+  },
+  {
+   "packs": 4,
+   "pack_g": 12.25,
+   "open_g": 7.75,
+   "on_hand_g": 57.0
+  }
+ ],
+ "take_cases": [
+  {
+   "name": "nothing to take from",
+   "items": [],
+   "grams": 40,
+   "result": {
+    "changes": [],
+    "unknown": [],
+    "short_g": 40.0
+   }
+  },
+  {
+   "name": "from the open pack",
+   "items": [
+    {
+     "id": 1,
+     "packs": 0,
+     "pack_g": null,
+     "open_g": 100,
+     "best_before": null
+    }
+   ],
+   "grams": 40,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 40.0,
+      "packs": 0,
+      "open_g": 60.0
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "the open pack runs out exactly",
+   "items": [
+    {
+     "id": 1,
+     "packs": 0,
+     "pack_g": null,
+     "open_g": 40,
+     "best_before": null
+    }
+   ],
+   "grams": 40,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 40.0,
+      "packs": 0,
+      "open_g": null
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "opens a pack of known size",
+   "items": [
+    {
+     "id": 1,
+     "packs": 2,
+     "pack_g": 500,
+     "open_g": 10,
+     "best_before": null
+    }
+   ],
+   "grams": 40,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 40.0,
+      "packs": 1,
+      "open_g": 470.0
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "opens several packs",
+   "items": [
+    {
+     "id": 1,
+     "packs": 3,
+     "pack_g": 33.3,
+     "open_g": 0.1,
+     "best_before": null
+    }
+   ],
+   "grams": 66.7,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 66.7,
+      "packs": 1,
+      "open_g": null
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "an unopened pack of unknown size",
+   "items": [
+    {
+     "id": 1,
+     "packs": 2,
+     "pack_g": null,
+     "open_g": null,
+     "best_before": null
+    }
+   ],
+   "grams": 40,
+   "result": {
+    "changes": [],
+    "unknown": [
+     1
+    ],
+    "short_g": 40.0
+   }
+  },
+  {
+   "name": "unknown size after the open pack runs out",
+   "items": [
+    {
+     "id": 1,
+     "packs": 2,
+     "pack_g": null,
+     "open_g": 15,
+     "best_before": null
+    }
+   ],
+   "grams": 40,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 15.0,
+      "packs": 2,
+      "open_g": null
+     }
+    ],
+    "unknown": [
+     1
+    ],
+    "short_g": 25.0
+   }
+  },
+  {
+   "name": "short when everything runs out",
+   "items": [
+    {
+     "id": 1,
+     "packs": 1,
+     "pack_g": 20,
+     "open_g": 5,
+     "best_before": null
+    }
+   ],
+   "grams": 40,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 25.0,
+      "packs": 0,
+      "open_g": null
+     }
+    ],
+    "unknown": [],
+    "short_g": 15.0
+   }
+  },
+  {
+   "name": "an open pack first, then the soonest date",
+   "items": [
+    {
+     "id": 1,
+     "packs": 1,
+     "pack_g": 500,
+     "open_g": null,
+     "best_before": "2027-06-01"
+    },
+    {
+     "id": 2,
+     "packs": 1,
+     "pack_g": 500,
+     "open_g": null,
+     "best_before": "2027-01-01"
+    },
+    {
+     "id": 3,
+     "packs": 0,
+     "pack_g": null,
+     "open_g": 30,
+     "best_before": "2027-12-01"
+    }
+   ],
+   "grams": 40,
+   "result": {
+    "changes": [
+     {
+      "id": 3,
+      "taken": 30.0,
+      "packs": 0,
+      "open_g": null
+     },
+     {
+      "id": 2,
+      "taken": 10.0,
+      "packs": 0,
+      "open_g": 490.0
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "no date comes last",
+   "items": [
+    {
+     "id": 1,
+     "packs": 1,
+     "pack_g": 100,
+     "open_g": null,
+     "best_before": null
+    },
+    {
+     "id": 2,
+     "packs": 1,
+     "pack_g": 100,
+     "open_g": null,
+     "best_before": "2030-01-01"
+    }
+   ],
+   "grams": 150,
+   "result": {
+    "changes": [
+     {
+      "id": 2,
+      "taken": 100.0,
+      "packs": 0,
+      "open_g": null
+     },
+     {
+      "id": 1,
+      "taken": 50.0,
+      "packs": 0,
+      "open_g": 50.0
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "the oldest item when dates are equal",
+   "items": [
+    {
+     "id": 5,
+     "packs": 1,
+     "pack_g": 100,
+     "open_g": null,
+     "best_before": "2027-01-01"
+    },
+    {
+     "id": 2,
+     "packs": 1,
+     "pack_g": 100,
+     "open_g": null,
+     "best_before": "2027-01-01"
+    }
+   ],
+   "grams": 50,
+   "result": {
+    "changes": [
+     {
+      "id": 2,
+      "taken": 50.0,
+      "packs": 0,
+      "open_g": 50.0
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "an empty open pack counts as not open",
+   "items": [
+    {
+     "id": 1,
+     "packs": 0,
+     "pack_g": null,
+     "open_g": 0,
+     "best_before": null
+    },
+    {
+     "id": 2,
+     "packs": 0,
+     "pack_g": null,
+     "open_g": 10,
+     "best_before": null
+    }
+   ],
+   "grams": 5,
+   "result": {
+    "changes": [
+     {
+      "id": 2,
+      "taken": 5.0,
+      "packs": 0,
+      "open_g": 5.0
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "an empty open pack with a pack behind it",
+   "items": [
+    {
+     "id": 1,
+     "packs": 1,
+     "pack_g": 50,
+     "open_g": 0,
+     "best_before": null
+    }
+   ],
+   "grams": 20,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 20.0,
+      "packs": 0,
+      "open_g": 30.0
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "half a tenth rounds up",
+   "items": [
+    {
+     "id": 1,
+     "packs": 0,
+     "pack_g": null,
+     "open_g": 10.05,
+     "best_before": null
+    }
+   ],
+   "grams": 10.05,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 10.1,
+      "packs": 0,
+      "open_g": null
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "small amounts",
+   "items": [
+    {
+     "id": 1,
+     "packs": 0,
+     "pack_g": null,
+     "open_g": 0.3,
+     "best_before": null
+    }
+   ],
+   "grams": 0.04,
+   "result": {
+    "changes": [],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  },
+  {
+   "name": "big amounts",
+   "items": [
+    {
+     "id": 1,
+     "packs": 999,
+     "pack_g": 100000,
+     "open_g": 100000,
+     "best_before": null
+    }
+   ],
+   "grams": 100000,
+   "result": {
+    "changes": [
+     {
+      "id": 1,
+      "taken": 100000.0,
+      "packs": 999,
+      "open_g": null
+     }
+    ],
+    "unknown": [],
+    "short_g": 0.0
+   }
+  }
+ ],
+ "script": [
+  {
+   "name": "make food 1",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 1,
+   "body": {
+    "name": "Rolled oats (pantry vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (40 g)",
+    "serving_g": 40,
+    "nutrients": {
+     "calories_kcal": 100
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "make food 2",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 2,
+   "body": {
+    "name": "Milk (pantry vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (250 g)",
+    "serving_g": 250,
+    "nutrients": {
+     "calories_kcal": 100
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "make food 3",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 3,
+   "body": {
+    "name": "Honey (pantry vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (21 g)",
+    "serving_g": 21,
+    "nutrients": {
+     "calories_kcal": 100
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "an empty pantry",
+   "method": "GET",
+   "path": "/api/pantry",
+   "answer": {
+    "ok": true,
+    "body": {
+     "items": []
+    }
+   }
+  },
+  {
+   "name": "oats with a food, packs and an open bag",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "  Oats  ",
+    "food_id": "{{food:1}}",
+    "packs": 2,
+    "pack_g": 500,
+    "open_g": 320.04,
+    "tare_g": 35,
+    "best_before": "2027-03-01",
+    "barcode": " 05000112637922 "
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Oats",
+     "food_id": "{{food:1}}",
+     "food_name": "Rolled oats (pantry vectors)",
+     "place": "cupboard",
+     "packs": 2,
+     "pack_g": 500.0,
+     "open_g": 320.0,
+     "tare_g": 35.0,
+     "on_hand_g": 1320.0,
+     "best_before": "2027-03-01",
+     "barcode": "05000112637922",
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "milk in the fridge, size unknown",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Milk",
+    "food_id": "{{food:2}}",
+    "place": "fridge",
+    "packs": 1
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Milk",
+     "food_id": "{{food:2}}",
+     "food_name": "Milk (pantry vectors)",
+     "place": "fridge",
+     "packs": 1,
+     "pack_g": null,
+     "open_g": null,
+     "tare_g": null,
+     "on_hand_g": null,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "frozen berries, nothing else",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "berries",
+    "place": "freezer"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 3,
+     "name": "berries",
+     "food_id": null,
+     "food_name": null,
+     "place": "freezer",
+     "packs": 0,
+     "pack_g": null,
+     "open_g": null,
+     "tare_g": null,
+     "on_hand_g": 0.0,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "another bag of oats, sooner date",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Oats (old)",
+    "food_id": "{{food:1}}",
+    "packs": 1,
+    "pack_g": 500,
+    "best_before": "2027-01-01"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 4,
+     "name": "Oats (old)",
+     "food_id": "{{food:1}}",
+     "food_name": "Rolled oats (pantry vectors)",
+     "place": "cupboard",
+     "packs": 1,
+     "pack_g": 500.0,
+     "open_g": null,
+     "tare_g": null,
+     "on_hand_g": 500.0,
+     "best_before": "2027-01-01",
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "numbers as text",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Honey",
+    "food_id": "{{food:3}}",
+    "packs": "1",
+    "pack_g": "340.55",
+    "open_g": null
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 5,
+     "name": "Honey",
+     "food_id": "{{food:3}}",
+     "food_name": "Honey (pantry vectors)",
+     "place": "cupboard",
+     "packs": 1,
+     "pack_g": 340.6,
+     "open_g": null,
+     "tare_g": null,
+     "on_hand_g": 340.6,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the list, by place and name",
+   "method": "GET",
+   "path": "/api/pantry",
+   "answer": {
+    "ok": true,
+    "body": {
+     "items": [
+      {
+       "id": 5,
+       "name": "Honey",
+       "food_id": "{{food:3}}",
+       "food_name": "Honey (pantry vectors)",
+       "place": "cupboard",
+       "packs": 1,
+       "pack_g": 340.6,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 340.6,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Oats",
+       "food_id": "{{food:1}}",
+       "food_name": "Rolled oats (pantry vectors)",
+       "place": "cupboard",
+       "packs": 2,
+       "pack_g": 500.0,
+       "open_g": 320.0,
+       "tare_g": 35.0,
+       "on_hand_g": 1320.0,
+       "best_before": "2027-03-01",
+       "barcode": "05000112637922",
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 4,
+       "name": "Oats (old)",
+       "food_id": "{{food:1}}",
+       "food_name": "Rolled oats (pantry vectors)",
+       "place": "cupboard",
+       "packs": 1,
+       "pack_g": 500.0,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 500.0,
+       "best_before": "2027-01-01",
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 2,
+       "name": "Milk",
+       "food_id": "{{food:2}}",
+       "food_name": "Milk (pantry vectors)",
+       "place": "fridge",
+       "packs": 1,
+       "pack_g": null,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": null,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 3,
+       "name": "berries",
+       "food_id": null,
+       "food_name": null,
+       "place": "freezer",
+       "packs": 0,
+       "pack_g": null,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 0.0,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "change the milk",
+   "method": "PUT",
+   "path": "/api/pantry/2",
+   "body": {
+    "name": "Milk",
+    "food_id": "{{food:2}}",
+    "place": "fridge",
+    "packs": 0,
+    "open_g": 900
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Milk",
+     "food_id": "{{food:2}}",
+     "food_name": "Milk (pantry vectors)",
+     "place": "fridge",
+     "packs": 0,
+     "pack_g": null,
+     "open_g": 900.0,
+     "tare_g": null,
+     "on_hand_g": 900.0,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "change an item that is not there",
+   "method": "PUT",
+   "path": "/api/pantry/99",
+   "body": {
+    "name": "x"
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That pantry item was not found."
+   }
+  },
+  {
+   "name": "a bad body on an item that is not there",
+   "method": "PUT",
+   "path": "/api/pantry/99",
+   "body": {
+    "name": ""
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at least 1 character"
+   }
+  },
+  {
+   "name": "use oats, milk, honey and a food with no item",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "grams": 340
+     },
+     {
+      "food_id": "{{food:2}}",
+      "grams": 1000
+     },
+     {
+      "food_id": "{{food:3}}",
+      "grams": 400.04
+     },
+     {
+      "food_id": 999999,
+      "grams": 5
+     },
+     {
+      "food_id": "{{food:1}}",
+      "grams": 0.25
+     }
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "used": [
+      {
+       "id": 1,
+       "name": "Oats",
+       "food_id": "{{food:1}}",
+       "grams": 340.3,
+       "on_hand_g": 979.7
+      },
+      {
+       "id": 2,
+       "name": "Milk",
+       "food_id": "{{food:2}}",
+       "grams": 900.0,
+       "on_hand_g": 0.0
+      },
+      {
+       "id": 5,
+       "name": "Honey",
+       "food_id": "{{food:3}}",
+       "grams": 340.6,
+       "on_hand_g": 0.0
+      }
+     ],
+     "missing": [
+      999999
+     ],
+     "unknown": [],
+     "short": [
+      {
+       "food_id": "{{food:2}}",
+       "grams": 100.0
+      },
+      {
+       "food_id": "{{food:3}}",
+       "grams": 59.4
+      }
+     ],
+     "grocy": null
+    }
+   }
+  },
+  {
+   "name": "the list after using",
+   "method": "GET",
+   "path": "/api/pantry",
+   "answer": {
+    "ok": true,
+    "body": {
+     "items": [
+      {
+       "id": 5,
+       "name": "Honey",
+       "food_id": "{{food:3}}",
+       "food_name": "Honey (pantry vectors)",
+       "place": "cupboard",
+       "packs": 0,
+       "pack_g": 340.6,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 0.0,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Oats",
+       "food_id": "{{food:1}}",
+       "food_name": "Rolled oats (pantry vectors)",
+       "place": "cupboard",
+       "packs": 1,
+       "pack_g": 500.0,
+       "open_g": 479.7,
+       "tare_g": 35.0,
+       "on_hand_g": 979.7,
+       "best_before": "2027-03-01",
+       "barcode": "05000112637922",
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 4,
+       "name": "Oats (old)",
+       "food_id": "{{food:1}}",
+       "food_name": "Rolled oats (pantry vectors)",
+       "place": "cupboard",
+       "packs": 1,
+       "pack_g": 500.0,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 500.0,
+       "best_before": "2027-01-01",
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 2,
+       "name": "Milk",
+       "food_id": "{{food:2}}",
+       "food_name": "Milk (pantry vectors)",
+       "place": "fridge",
+       "packs": 0,
+       "pack_g": null,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 0.0,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 3,
+       "name": "berries",
+       "food_id": null,
+       "food_name": null,
+       "place": "freezer",
+       "packs": 0,
+       "pack_g": null,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 0.0,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a pack of unknown size is not counted",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Milk (new)",
+    "food_id": "{{food:2}}",
+    "place": "fridge",
+    "packs": 1
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 6,
+     "name": "Milk (new)",
+     "food_id": "{{food:2}}",
+     "food_name": "Milk (pantry vectors)",
+     "place": "fridge",
+     "packs": 1,
+     "pack_g": null,
+     "open_g": null,
+     "tare_g": null,
+     "on_hand_g": null,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "use milk from a pack of unknown size",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:2}}",
+      "grams": 50
+     }
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "used": [],
+     "missing": [],
+     "unknown": [
+      {
+       "id": 6,
+       "name": "Milk (new)"
+      }
+     ],
+     "short": [
+      {
+       "food_id": "{{food:2}}",
+       "grams": 50.0
+      }
+     ],
+     "grocy": null
+    }
+   }
+  },
+  {
+   "name": "delete the berries",
+   "method": "DELETE",
+   "path": "/api/pantry/3",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "delete them again",
+   "method": "DELETE",
+   "path": "/api/pantry/3",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That pantry item was not found."
+   }
+  },
+  {
+   "name": "a food that is not there",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Oats",
+    "food_id": 999999
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "food 999999 not found"
+   }
+  },
+  {
+   "name": "POST: no name",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "place": "fridge"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Field required"
+   }
+  },
+  {
+   "name": "POST: an empty name",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "   "
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at least 1 character"
+   }
+  },
+  {
+   "name": "POST: a name too long",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at most 120 characters"
+   }
+  },
+  {
+   "name": "POST: a name that is a number",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": 5
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Input should be a valid string"
+   }
+  },
+  {
+   "name": "POST: an unknown place",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "place": "shed"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "place: Input should be 'cupboard', 'fridge' or 'freezer'"
+   }
+  },
+  {
+   "name": "POST: packs below 0",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "packs": -1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "packs: Input should be greater than or equal to 0"
+   }
+  },
+  {
+   "name": "POST: too many packs",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "packs": 1000
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "packs: Input should be less than or equal to 999"
+   }
+  },
+  {
+   "name": "POST: half a pack",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "packs": 1.5
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "packs: Input should be a valid integer, got a number with a fractional part"
+   }
+  },
+  {
+   "name": "POST: null packs",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "packs": null
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "packs: Input should be a valid integer"
+   }
+  },
+  {
+   "name": "POST: a pack of 0 g",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "pack_g": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "pack_g: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "POST: open grams below 0",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "open_g": -0.1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "open_g: Input should be greater than or equal to 0"
+   }
+  },
+  {
+   "name": "POST: too many open grams",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "open_g": 100001
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "open_g: Input should be less than or equal to 100000"
+   }
+  },
+  {
+   "name": "POST: open grams not a number",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "open_g": "lots"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "open_g: Input should be a valid number, unable to parse string as a number"
+   }
+  },
+  {
+   "name": "POST: a container below 0",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "tare_g": -1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "tare_g: Input should be greater than or equal to 0"
+   }
+  },
+  {
+   "name": "POST: a date not on the calendar",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "best_before": "2027-02-30"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "best_before: date is not a valid calendar date"
+   }
+  },
+  {
+   "name": "POST: a date in the wrong form",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "best_before": "1/3/2027"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "best_before: date must be formatted YYYY-MM-DD"
+   }
+  },
+  {
+   "name": "POST: a barcode with letters",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "barcode": "12ab5678"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "barcode: String should match pattern '^\\d{8,14}$'"
+   }
+  },
+  {
+   "name": "POST: a barcode too short",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "barcode": "1234567"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "barcode: String should match pattern '^\\d{8,14}$'"
+   }
+  },
+  {
+   "name": "POST: a barcode that is a number",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "barcode": 12345678
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "barcode: Input should be a valid string"
+   }
+  },
+  {
+   "name": "POST: a food id of 0",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "food_id": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "food_id: Input should be greater than or equal to 1"
+   }
+  },
+  {
+   "name": "POST: an unknown field",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "user_id": 2
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "user_id: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "POST: nothing",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {},
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Field required"
+   }
+  },
+  {
+   "name": "POST: a list",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": [
+    {
+     "name": "x"
+    }
+   ],
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "Input should be a valid dictionary or object to extract fields from"
+   }
+  },
+  {
+   "name": "POST with no body",
+   "method": "POST",
+   "path": "/api/pantry",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "Field required"
+   }
+  },
+  {
+   "name": "use: no items",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": []
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: List should have at least 1 item after validation, not 0"
+   }
+  },
+  {
+   "name": "use: no grams",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}"
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.grams: Field required"
+   }
+  },
+  {
+   "name": "use: 0 grams",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "grams": 0
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.grams: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "use: too many grams",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "grams": 100001
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.grams: Input should be less than or equal to 100000"
+   }
+  },
+  {
+   "name": "use: an extra field",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "grams": 1,
+      "x": 1
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "use: items not a list",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": 5
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: Input should be a valid list"
+   }
+  },
+  {
+   "name": "use: an item not an object",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     5
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0: Input should be a valid dictionary or object to extract fields from"
+   }
+  },
+  {
+   "name": "use: no items field",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {},
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: Field required"
+   }
+  },
+  {
+   "name": "use: an extra top field",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "grams": 1
+     }
+    ],
+    "x": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "nothing was stored by the refusals",
+   "method": "GET",
+   "path": "/api/pantry",
+   "answer": {
+    "ok": true,
+    "body": {
+     "items": [
+      {
+       "id": 5,
+       "name": "Honey",
+       "food_id": "{{food:3}}",
+       "food_name": "Honey (pantry vectors)",
+       "place": "cupboard",
+       "packs": 0,
+       "pack_g": 340.6,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 0.0,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Oats",
+       "food_id": "{{food:1}}",
+       "food_name": "Rolled oats (pantry vectors)",
+       "place": "cupboard",
+       "packs": 1,
+       "pack_g": 500.0,
+       "open_g": 479.7,
+       "tare_g": 35.0,
+       "on_hand_g": 979.7,
+       "best_before": "2027-03-01",
+       "barcode": "05000112637922",
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 4,
+       "name": "Oats (old)",
+       "food_id": "{{food:1}}",
+       "food_name": "Rolled oats (pantry vectors)",
+       "place": "cupboard",
+       "packs": 1,
+       "pack_g": 500.0,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 500.0,
+       "best_before": "2027-01-01",
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 2,
+       "name": "Milk",
+       "food_id": "{{food:2}}",
+       "food_name": "Milk (pantry vectors)",
+       "place": "fridge",
+       "packs": 0,
+       "pack_g": null,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": 0.0,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 6,
+       "name": "Milk (new)",
+       "food_id": "{{food:2}}",
+       "food_name": "Milk (pantry vectors)",
+       "place": "fridge",
+       "packs": 1,
+       "pack_g": null,
+       "open_g": null,
+       "tare_g": null,
+       "on_hand_g": null,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "links, while the admin has not allowed them",
+   "method": "GET",
+   "path": "/api/pantry/links",
+   "answer": {
+    "ok": true,
+    "body": {
+     "enabled": false,
+     "can_use": false,
+     "private_hosts": false,
+     "apps": [],
+     "links": []
+    }
+   }
+  },
+  {
+   "name": "a link cannot be set up then",
+   "method": "PUT",
+   "path": "/api/pantry/links/grocy",
+   "body": {
+    "base_url": "https://grocy.example.com",
+    "key": "kkkkkkkkkkkkkkkkkkkk"
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Not Found"
+   }
+  },
+  {
+   "name": "nor brought in",
+   "method": "POST",
+   "path": "/api/pantry/links/grocy/import",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Not Found"
+   }
+  }
+ ]
+}
