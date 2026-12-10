@@ -6,6 +6,8 @@ using the app; the pages below are for the people who run, maintain and check it
 
 ## Start here
 
+* [Audit handoff](dev/audit-handoff.md): saved fixes, verification evidence, current PRs and reproducible remaining leads.
+
 * [README](../README.md): what the app is and is not, features, quick start, licences.
 * [CHANGELOG](../CHANGELOG.md): what changed in each version, upgrade notes, known limitations.
 * [ROADMAP](ROADMAP.md): the owner's order of work (reliable daily logging first), the candidates for next, and work the design notes defer to later versions, with the section that defers it.
