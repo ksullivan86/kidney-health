@@ -135,6 +135,9 @@ def script() -> list[dict[str, Any]]:
     add("links, while the admin has not allowed them", GET, f"{C}/links")
     add("a link cannot be set up then", PUT, f"{C}/links/grocy", {"base_url": "https://grocy.example.com", "key": "k" * 20})
     add("nor brought in", POST, f"{C}/links/grocy/import")
+    add("recipe apps (note 42), while the admin has not allowed them", GET, "/api/recipe-apps")
+    add("no recipes are listed then", GET, "/api/recipe-apps/mealie/recipes?q=oats")
+    add("nor read", GET, "/api/recipe-apps/tandoor/recipes/12")
     return steps
 
 

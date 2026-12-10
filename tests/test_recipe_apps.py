@@ -362,3 +362,30 @@ def test_line_of(ing: Ingredient, want: tuple[str, Any, Any]) -> None:
     assert line is not None and (line["text"], line["amount"], line["unit"]) == want
     assert line_of(Ingredient()) is None
     assert json.dumps(line)
+
+
+# --------------------------------------------------------------------------- #
+# The screens and the demo
+# --------------------------------------------------------------------------- #
+
+STATIC = Path(__file__).resolve().parents[1] / "app" / "static"
+
+
+def test_make_it_offers_the_linked_apps_and_hands_the_draft_to_the_check_screen() -> None:
+    view = (STATIC / "js" / "views" / "make.js").read_text(encoding="utf-8")
+    assert "'/api/recipe-apps'" in view and "/api/recipe-apps/${encodeURIComponent(app.id)}/recipes" in view
+    assert "Bring in a recipe from ${app.name}" in view and "if (turn !== st.turn || !info || !info.enabled) return;" in view
+    assert "KH.recipeImportView.openDraft(" in view and "innerHTML" not in view
+    check = (STATIC / "js" / "views" / "recipe_import.js").read_text(encoding="utf-8")
+    assert "KH.recipeImportView = { open, openDraft };" in check
+    assert "api.createMeal(body)" in check  # saved with the ordinary saved-meal route
+    for text in (view, check):  # nothing about insulin was added
+        assert "insulin" not in text.lower()
+
+
+def test_the_demo_has_no_recipe_app() -> None:
+    mock = (STATIC / "js" / "mock" / "pantry.js").read_text(encoding="utf-8")
+    assert "route('GET', '/api/recipe-apps'" in mock and "{ enabled: false, apps: [], help: null }" in mock
+    vectors = json.loads((Path(__file__).resolve().parent / "data" / "pantry_vectors.json").read_text(encoding="utf-8"))
+    paths = {s["path"] for s in vectors["script"]}
+    assert {"/api/recipe-apps", "/api/recipe-apps/mealie/recipes?q=oats", "/api/recipe-apps/tandoor/recipes/12"} <= paths

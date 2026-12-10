@@ -119,6 +119,13 @@
     return { enabled: false, can_use: false, private_hosts: false, apps: [], links: [] };
   });
   route('*', /^\/api\/pantry\/links\/.+$/, function () { this._currentUser(); fail(404, 'Not Found'); });
+  // Recipes from a recipe app (app/recipe_apps.py, design note 42): the demo has none, so it answers as the server does with the
+  // switch off. Make it then shows no "Bring in a recipe" button.
+  route('GET', '/api/recipe-apps', function () {
+    this._currentUser();
+    return { enabled: false, apps: [], help: null };
+  });
+  route('*', /^\/api\/recipe-apps\/.+$/, function () { this._currentUser(); fail(404, 'Not Found'); });
   route('*', '/api/pantry/{id}', function ({ method, id, body }) {
     if (method === 'PUT') {
       const fields = itemBody(body); // the body is checked before the item is looked up, as FastAPI does

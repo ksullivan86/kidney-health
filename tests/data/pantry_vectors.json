@@ -1769,6 +1769,39 @@
     "status": 404,
     "detail": "Not Found"
    }
+  },
+  {
+   "name": "recipe apps (note 42), while the admin has not allowed them",
+   "method": "GET",
+   "path": "/api/recipe-apps",
+   "answer": {
+    "ok": true,
+    "body": {
+     "enabled": false,
+     "apps": [],
+     "help": null
+    }
+   }
+  },
+  {
+   "name": "no recipes are listed then",
+   "method": "GET",
+   "path": "/api/recipe-apps/mealie/recipes?q=oats",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Not Found"
+   }
+  },
+  {
+   "name": "nor read",
+   "method": "GET",
+   "path": "/api/recipe-apps/tandoor/recipes/12",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Not Found"
+   }
   }
  ]
 }

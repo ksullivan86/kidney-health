@@ -12,7 +12,11 @@
    4. Done: what went in, for today or tomorrow and which meal. "Log it" sends POST /api/meals/{id}/apply with `amounts`, the
       servings actually used. Tomorrow is planned, today is eaten.
 
-   Nothing is logged before "Log it". The scale is let go when the sheet closes. */
+   Nothing is logged before "Log it". The scale is let go when the sheet closes.
+
+   Below the menu, "Bring in a recipe from <app>" for each recipe app the person has linked (design note 42; GET /api/recipe-apps):
+   their recipes with a search box, then the chosen one opens on recipe import's "check each ingredient" screen
+   (KH.recipeImportView.openDraft). Saving makes an ordinary saved meal, and the menu opens again with it. */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -143,8 +147,10 @@
     if (turn !== st.turn) return;
     st.meals = meals.filter((m) => (m.items || []).some((it) => !it.hidden));
     clear(body);
+    const fromApps = h('div', { class: 'make-apps' });
+    recipeApps(turn, fromApps);
     if (!st.meals.length) {
-      body.append(h('p', { class: 'empty-state' }, 'You have no saved meals yet. Save one in Plan, under Saved meals, or from a meal on the Today screen. It then shows here.'));
+      body.append(h('p', { class: 'empty-state' }, 'You have no saved meals yet. Save one in Plan, under Saved meals, or from a meal on the Today screen. It then shows here.'), fromApps);
       return;
     }
     const grid = h('ul', { class: 'make-grid', role: 'list' });
@@ -155,7 +161,61 @@
         h('span', { class: 'make-card-name' }, m.name),
         h('span', { class: 'make-card-sub' }, nutrientLine(per) || `${m.items.length} ${m.items.length === 1 ? 'ingredient' : 'ingredients'}`))));
     }
-    body.append(grid);
+    body.append(grid, fromApps);
+  }
+
+  // ---------------------------------------------------------------- 1b. recipes from the person's recipe app (design note 42)
+  // GET /api/recipe-apps says which apps the person has linked. Nothing shows while the server's switch is off (the demo too).
+  async function recipeApps(turn, box) {
+    let info;
+    try { info = await request('GET', '/api/recipe-apps', undefined, { noQueue: true }); } catch (e) { return; }
+    if (turn !== st.turn || !info || !info.enabled) return;
+    if (!info.apps.length) { if (info.help) box.append(h('p', { class: 'muted make-hint' }, info.help)); return; }
+    for (const app of info.apps) box.append(btn(`Bring in a recipe from ${app.name}`, 'secondary', () => showRecipes(app)));
+  }
+
+  function showRecipes(app) {
+    const turn = ++st.turn;
+    const { body, foot } = fillSheet(`Recipes in ${app.name}`, 'Pick one. You then check each ingredient before it is saved.');
+    const input = h('input', { id: 'make-recipe-q', type: 'search', maxlength: 100, autocomplete: 'off', placeholder: 'Search your recipes' });
+    const find = btn('Search', 'secondary', () => load());
+    const list = h('ul', { class: 'list compact-list', 'aria-label': `Recipes in ${app.name}` });
+    const status = h('p', { class: 'muted', role: 'status' }, 'Loading your recipes…');
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); load(); } });
+    body.append(h('div', { class: 'field' }, h('label', { for: 'make-recipe-q' }, 'Search'), h('div', { class: 'search-row' }, input, find)), status, list);
+    foot.append(btn('Back', 'secondary', showMenu));
+    let req = 0;
+    async function load() {
+      const mine = ++req;
+      status.textContent = 'Loading your recipes…';
+      clear(list);
+      let res;
+      try {
+        res = await request('GET', `/api/recipe-apps/${encodeURIComponent(app.id)}/recipes?q=${encodeURIComponent(input.value.trim())}`, undefined, { noQueue: true });
+      } catch (err) { if (mine === req && turn === st.turn) { status.textContent = ''; toastError(err); } return; }
+      if (mine !== req || turn !== st.turn) return;
+      if (res.error) { status.textContent = res.message || 'Your recipe app could not be read.'; return; }
+      status.textContent = !res.recipes.length ? 'No recipes found.' : res.more ? `The first ${res.recipes.length} recipes. Search to find others.` : '';
+      for (const r of res.recipes) {
+        list.append(h('li', {}, h('button', { type: 'button', class: 'row-btn compact', onclick: (e) => pick(app, r, e.currentTarget, turn) },
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, r.name),
+            r.servings ? h('div', { class: 'row-sub' }, `Makes ${Math.round(r.servings * 100) / 100} ${r.servings === 1 ? 'serving' : 'servings'}`) : null))));
+      }
+    }
+    load();
+    setTimeout(() => { if (turn === st.turn) input.focus(); }, 0);
+  }
+
+  async function pick(app, recipe, button, turn) {
+    if (button.disabled) return;
+    button.disabled = true;
+    let draft;
+    try {
+      draft = await request('GET', `/api/recipe-apps/${encodeURIComponent(app.id)}/recipes/${encodeURIComponent(recipe.id)}`, undefined, { noQueue: true });
+    } catch (err) { button.disabled = false; if (!err.handled) toastError(err); return; }
+    if (turn !== st.turn || !dlg.open) return;
+    dlg.close();
+    KH.recipeImportView.openDraft({ trigger: openBtn, draft, onSaved: () => KH.views.make.open(openBtn) });
   }
 
   // ---------------------------------------------------------------- 2. a meal
