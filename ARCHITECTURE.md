@@ -6355,7 +6355,10 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
 * **Steadiness is the page's.** `js/engine/scale.js` (`KH.scaleEngine.steady(recent)`): at least 3 readings in the last
   1200 ms spanning 800 ms, the newest at most 700 ms old, all within 0.3 g or 0.2 % of the weight. The value is their median.
   The scale has no reliable steady flag, so the server and Swift only pass readings on. `fillable` refuses under 0.5 g.
-* **Server** (`app/scale/`). `KITCHEN_SCALE_URL` (env only, `ws://`, checked at start) names the scale. `hub.Hub` holds one
+* **Server** (`app/scale/`). `KITCHEN_SCALE_URL` (env only, checked at start) names the scale: `ws://` is a Half Decent
+  Scale, `http://` (the address only) a home-made ESPHome scale (`deploy/esphome/kitchen-scale.yaml`). For ESPHome,
+  `esphome.EventStream` reads `GET /events` and passes on `state` events for the `Weight` sensor, and a tare is a separate
+  `POST /button/Tare/press` (`/button/tare/press` before ESPHome 2025). It has the WebSocket's shape, so the hub is the same. `hub.Hub` holds one
   WebSocket while anyone looked in the last 30 s (`GET /api/scale?live=true`), keeps readings in memory for 2 s, drops a
   connection that is silent for 5 s, retries after 2, 5, then 10 s, and sends `{"command":"rate","value":"10k"}` once after
   connecting. One process (uvicorn without `--workers`) makes memory enough. Nothing is written to the database or to disk.

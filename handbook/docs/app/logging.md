@@ -56,7 +56,8 @@ scale** shows under **Grams**.
 3. Add the food. When the weight holds still, the grams fill in by themselves and the servings follow.
 4. Check the amount, then add the food as usual. Nothing is saved until you do.
 
-The app supports the Half Decent Scale, which weighs up to 2 kg. Everyone in the household can use one Wi-Fi scale. While you
+The app supports the Half Decent Scale, which weighs up to 2 kg, and a home-made Wi-Fi scale: a cheap kitchen scale rebuilt
+with ESPHome, which weighs as much as the scale did. Everyone in the household can use one Wi-Fi scale. While you
 weigh, the others see your name and can tap **Take over** if you forgot to finish. Tap **Done** when you have finished, so the
 next person can use it. Weights are not kept anywhere: the app only reads the scale while the panel is open.
 

@@ -40,6 +40,43 @@ See the handbook: [Servings or grams → With a kitchen scale](../handbook/docs/
 `KITCHEN_SCALE_URL` is read only from the environment, never from the app. A typo stops the server at start with a plain
 sentence.
 
+### Build your own scale (ESPHome)
+
+A cheap kitchen scale can be rebuilt as a Wi-Fi scale. You keep its case, platform, load cell and two buttons, and swap its
+board for an ESP32 running [ESPHome](https://esphome.io). It weighs up to what the scale did (often 5 kg), to about 1 g.
+Liore Shai's [write-up](https://liore.com/arduino-esp32-load-cell-kitchen-scale-home-assistant/) shows the same rebuild of an
+Amazon Basics kitchen scale.
+
+**You need** (about $10 on top of the scale):
+
+* a kitchen scale with a single load cell under the middle of the platform (most cheap ones);
+* an ESP32-C3 Super Mini board;
+* an HX711 load cell amplifier board;
+* a 0.91 inch SSD1306 OLED screen (128 × 32, I2C);
+* thin wire and a soldering iron.
+
+**Steps:**
+
+1. Open the scale. Take out its board, screen and battery holder. Keep the load cell (four wires) and the two buttons.
+2. Wire it as the top of [`deploy/esphome/kitchen-scale.yaml`](../deploy/esphome/kitchen-scale.yaml) says. Keep the load
+   cell's wires short and away from the ESP32's aerial.
+3. Copy `deploy/esphome/secrets.example.yaml` to `secrets.yaml` next to it and put your Wi-Fi name and password in it.
+4. Flash it over USB: `esphome run kitchen-scale.yaml`. Later updates go over Wi-Fi.
+5. **Calibrate once.** With the scale empty, hold the right button for 3 seconds. Put a known weight on (500 g unless you
+   change `calibration_grams`; a kitchen weight is best), then press the right button once. The scale remembers it. Check it
+   with something else you know the weight of.
+6. Reserve an address for it in your router, then set the server's address to it, with `http://` and nothing after:
+
+   ```bash
+   KITCHEN_SCALE_URL=http://192.168.1.41
+   ```
+
+The left button sets the scale to zero, the same as **Zero** in the app. The scale shows whole grams on its screen and sends
+tenths of a gram to the app. The server reads the scale's `Weight` sensor from ESPHome's web server (`/events`) and presses
+its `Tare` button. It reads them by name, so keep those two names if you change the file.
+
+A home-made scale works only through the server. The iPhone app's own Bluetooth works with the Half Decent Scale only.
+
 ### The rules the server follows
 
 * **Home network only.** The address must be on your home network: a private address such as `192.168.x.x`, `10.x.x.x` or a
@@ -58,7 +95,8 @@ sentence.
 ### Security
 
 The scale's Wi-Fi connection has **no password**: anyone on your network can read it, set it to zero or turn it off. That is
-how the maker built it, and the same is true of its Bluetooth. If you can, put the scale on a separate network for smart
+how the maker built it, and the same is true of its Bluetooth. A home-made ESPHome scale is the same: its web page is open to
+your network. If you can, put the scale on a separate network for smart
 devices, and allow the server to reach only the scale's address there. The server only reads weights and sends "zero". It
 never changes the scale's settings or firmware.
 
@@ -79,9 +117,11 @@ weight must hold still before it counts as steady, and reconnecting after the sc
 
 ## For developers
 
-* Server: `app/scale/` (`ws.py` a small WebSocket client, `hds.py` the scale's Wi-Fi messages, `hub.py` the shared connection
-  and taking turns, `api.py` the routes), `app/egress.py` `connect_home`. Tests: `tests/test_scale.py`, with a pretend scale on
-  loopback.
+* Server: `app/scale/` (`ws.py` a small WebSocket client, `hds.py` the scale's Wi-Fi messages, `esphome.py` a home-made
+  ESPHome scale's event stream and its Tare button, `hub.py` the shared connection
+  and taking turns, `api.py` the routes), `app/egress.py` `connect_home`. Tests: `tests/test_scale.py` and
+  `tests/test_scale_esphome.py`, with pretend scales on loopback. The ESPHome file is `deploy/esphome/kitchen-scale.yaml`;
+  `esphome config` passes on ESPHome 2026.11.
 * Page: `js/engine/scale.js` (when the weight is steady), `js/views/scale.js` (the panel), `js/mock/scale.js` (the demo's
   pretend scale, and the iPhone app's choice of scale). Tests: `tests/test_kitchen_scale_ui.py` and `tests/js/kitchen_scale*.mjs`.
 * iPhone: `ios/KidneyHealthCore/Sources/KidneyHealthCore/KitchenScale.swift` (packets, Linux-tested) and

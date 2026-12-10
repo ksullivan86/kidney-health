@@ -200,6 +200,8 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
       * **It is open hardware.** The maker says its case, circuit board and firmware are all open, and offers STL files to
         print the case. Its firmware is GPL 3. We write our own code from the published description and copy none of
         theirs, because this project's licence is different.
+    * **Built (2026-12-10): a rebuilt kitchen scale running ESPHome** (`deploy/esphome/kitchen-scale.yaml`, read by the
+      server from `/events`). The owner asked for one that weighs more than 2 kg. Not yet tried on a real build.
     * **Home-made Wi-Fi scale, for people who build their own:** a kitchen scale's load cell with an HX711 amplifier and an
       ESP32 board running ESPHome sends its weight to the server on the home network. It uses a device token that may only
       send scale readings. Well built and calibrated, these reach about plus or minus 1 g. They need a few minutes to warm up,

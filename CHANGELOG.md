@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Build your own Wi-Fi kitchen scale.** Rebuild a cheap kitchen scale with an ESP32, an HX711 and a small screen, flash it
+  with ESPHome using `deploy/esphome/kitchen-scale.yaml`, and set `KITCHEN_SCALE_URL=http://<its address>`. It weighs as much as
+  the scale did, often 5 kg, and works like the Half Decent Scale in the app ([docs/kitchen-scale.md](docs/kitchen-scale.md)).
 * **Pantry.** **Pantry** on the Add tab lists what is in your cupboard, fridge and freezer: packs, grams in the open pack and
   best-before dates. With a kitchen scale, **Weigh it** fills in what is left in an open pack. When you finish **Make it**, the
   grams you used come out of stock. If your admin allows links to your own apps, the pantry can bring your stock in from

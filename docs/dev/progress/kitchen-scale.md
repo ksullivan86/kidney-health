@@ -49,6 +49,16 @@ Half Decent Scale (HDS) arrives. ROADMAP "A kitchen scale that fills in the gram
   services (`service.kitchenScale`); until then the kinds answer `available: false, reason: "off"`.
 * Docs: `docs/kitchen-scale.md`, ARCHITECTURE "The kitchen scale", handbook logging and configuration, CHANGELOG, OpenAPI.
 
+## Home-made ESPHome scale (2026-12-10)
+* The owner wanted more than 2 kg, so: a cheap kitchen scale rebuilt with an ESP32-C3, an HX711 and an SSD1306 OLED, running
+  `deploy/esphome/kitchen-scale.yaml` (sensor `Weight`, button `Tare`, calibration on the right button). `esphome config` and
+  `esphome compile` pass on ESPHome 2026.11.2.
+* Server: `app/scale/esphome.py`. `KITCHEN_SCALE_URL=http://<address>` picks it. `EventStream` reads `GET /events` (SSE) and
+  has the WebSocket's shape, so the hub is unchanged; tare is `POST /button/Tare/press`, then `/button/tare/press` on 404.
+  Event ids and the URL match were read from ESPHome 2026.11's `web_server.cpp` (`sensor/Weight`, matched by name).
+* Tests: `tests/test_scale_esphome.py` (pretend ESPHome on loopback). Docs: `docs/kitchen-scale.md` "Build your own scale".
+* Not done: the iPhone app's Bluetooth reads only the Half Decent Scale. Not tried on a real build.
+
 ## Next (needs the real scale)
 * Check the WebSocket path `/snapshot`, the Bluetooth packets, the heartbeat timing and the steadiness band.
 * Build the iPhone app in Xcode (CoreBluetooth can't be built here).
