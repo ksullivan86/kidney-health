@@ -6415,6 +6415,8 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
 * **Screens** (`js/views/pantry.js`, `#btn-pantry` on Add, `#sheet-pantry`). A list by place, and one screen per item: name, the
   food it is, place, unopened packs and their size, grams in the open pack, the empty container's weight, best before and barcode.
   With a kitchen scale, **Weigh it** fills in the open grams once the weight holds still, less the container.
+  Each item editor captures its turn: a completed Add, Save or Remove returns to the list only if that editor is still current.
+  A late failure is announced without placing its error on a new item draft.
 * **Taking stock out** (`app/pantry.py take`, twin `js/engine/pantry.js`). An open pack first, then the soonest best-before date,
   then the oldest item; a pack of known size is opened when the open one runs out; stock never goes below 0. Grams are worked in
   whole tenths so both sides round alike (`tests/data/pantry_vectors.json`). The Make it done screen offers **Take it out of the

@@ -25,6 +25,9 @@ kept to 0.1 g.
 
 The pantry holds no clinical numbers and changes no nutrition total. It only counts what is on the shelf.
 
+The item editor keeps each opening separate. If Add, Save or Remove finishes after the person moved to another item,
+its reply leaves the new draft in place. A failed earlier write is announced rather than left in an editor no longer shown.
+
 ## 2. Taking stock out
 
 `POST /api/pantry/use` takes `{"items": [{"food_id": 12, "grams": 40}, …]}`. For each food:

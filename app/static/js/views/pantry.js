@@ -120,7 +120,7 @@
   const numOrNull = (input) => (input.value.trim() === '' ? null : Number(input.value));
 
   async function showItem(item) {
-    ++st.turn;
+    const turn = ++st.turn;
     scaleStop();
     const isNew = !item;
     const it = item || { name: '', food_id: null, food_name: null, place: 'cupboard', packs: 0, pack_g: null, open_g: null, tare_g: null, best_before: null, barcode: null };
@@ -198,15 +198,23 @@
       try {
         await request(isNew ? 'POST' : 'PUT', isNew ? '/api/pantry' : `/api/pantry/${it.id}`, payload);
         toast(isNew ? `Added ${payload.name}.` : `Saved ${payload.name}.`, 'ok');
-        showList();
+        if (turn === st.turn) showList();
       } catch (err) {
+        if (turn !== st.turn) {
+          if (!(err && err.handled)) toastError(err);
+          return;
+        }
         button.disabled = false;
         error.textContent = (err && (err.detail || err.message)) ? String(err.detail || err.message) : 'This could not be saved.';
         error.hidden = false;
       }
     });
     const remove = isNew ? null : btn('Remove', 'link-btn', async () => {
-      try { await request('DELETE', `/api/pantry/${it.id}`); toast(`Removed ${it.name}.`, 'ok'); showList(); } catch (err) { toastError(err); }
+      try {
+        await request('DELETE', `/api/pantry/${it.id}`);
+        toast(`Removed ${it.name}.`, 'ok');
+        if (turn === st.turn) showList();
+      } catch (err) { toastError(err); }
     });
     foot.append(btn('Back', 'secondary', showList), remove, save);
     if (isNew) name.focus();
