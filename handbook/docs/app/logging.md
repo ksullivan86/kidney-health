@@ -95,6 +95,9 @@ app, the **Make it** menu shows **Bring in a recipe from** your app.
 Nothing is saved until you tap **Save recipe**, and nothing is changed in your recipe app. The numbers are estimates: they come
 from the app's own food list, not from your recipe app.
 
+In the iPhone app paired with your server, this works too once you have linked your recipe app in the web app. Your server reads
+the recipe, and the phone matches each ingredient to a food on your phone. With no server, the button does not show.
+
 ## Keep track of your pantry
 
 **Pantry** on the **Add** tab lists what is in your cupboard, fridge and freezer.
@@ -136,6 +139,10 @@ name on it. Medicines are left out. The photo is not kept, and nothing is added 
 In the iPhone app paired with your server, the pantry is the one on your server, so the phone and the web app show the same
 list. Things you added on the phone before pairing are moved there. Grocy and Tandoor work from the phone too, once you have
 linked them in the web app. With no server, the pantry stays on your phone.
+
+**Add from a photo** shows in the iPhone app when it is paired with a server that offers it. The photo goes to your server's AI on
+your network, and nowhere else: not to your own AI key, and not to the iPhone's own AI. With no server, there is no **Add from a
+photo**.
 
 ## Change or delete an entry
 

@@ -112,4 +112,8 @@ name on it, and the app cannot take that out of a photo.
 * **The walk-through** (`js/views/pantry.js`). The person says where the photo is of, takes it, and ticks what to add. Each
   ticked item then opens as a new item: "Item 2 of 5, from your photo", with the matching foods to tap, the packs seen, **Weigh
   it** for an open one, and **Read a barcode photo** (read on the device, never sent). **Add and next**, **Skip** or **Stop**.
-* **Not yet.** The demo and the iPhone app do not offer it.
+* **The iPhone app.** Paired both ways with a server that offers it (`features.pantry_photo`), the phone sends the photo to the
+  server's own route through the gateway, and nowhere else: not to the person's own AI key and not to Apple's model. The consent
+  question is the server's. The matching foods are named by the phone's own foods of the same name and brand; one the phone does
+  not have is left out, so an item is never linked to another food.
+* **Not yet.** The demo, and the iPhone app with no server, do not offer it.

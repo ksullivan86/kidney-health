@@ -371,6 +371,11 @@
             "title": "Pantry Links",
             "type": "boolean"
           },
+          "recipe_apps": {
+            "description": "Recipes may be read from the person's own recipe app (`/api/recipe-apps`, `lists.sync_enabled`).",
+            "title": "Recipe Apps",
+            "type": "boolean"
+          },
           "recipe_import": {
             "description": "This server reads a recipe page from its link (`RECIPE_IMPORT_ENABLED`).",
             "title": "Recipe Import",
@@ -391,7 +396,8 @@
           "instacart",
           "list_sync",
           "pantry",
-          "pantry_links"
+          "pantry_links",
+          "recipe_apps"
         ],
         "title": "AboutServices",
         "type": "object"

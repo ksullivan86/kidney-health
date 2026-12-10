@@ -6445,7 +6445,12 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
   (the consent route accepts that host for photos too). `GET /api/ai/status` says `features.pantry_photo`. The answer lists foods
   seen with up to three of the person's own foods each; nothing is saved and the activity row keeps no content. The Pantry sheet
   walks through the ticked items one at a time. **Read a barcode photo** decodes on the device (`KH.scan.decodeFile`).
-* **Not yet**: the pantry is not in the export. The demo and the iPhone app do not offer setting up from a photo.
+* **A photo in the iPhone app** (`js/mock/ai.js`). Paired both ways, the photo goes through the gateway to the server's own
+  `POST /api/vision/pantry`, and only there: never to the person's own AI key and never to Apple's model, so the local-only rule
+  holds on the phone too. **Add from a photo** shows exactly when the server's `GET /api/ai/status` says `features.pantry_photo`
+  (and "Use only this iPhone's AI" is off). The consent question is the server's, answered through the gateway. Each matching
+  food is the server's; the phone names it by its own food of the same name and brand, and leaves out one it does not have.
+* **Not yet**: the pantry is not in the export. The demo and the iPhone app with no server do not offer setting up from a photo.
 
 ## Meals from recipe apps (design note 42)
 
@@ -6464,7 +6469,13 @@ Saved recipes from the person's own Mealie, Tandoor, KitchenOwl or Grocy, brough
   parser reads is kept; any other unit leaves the amount for the person. An ingredient with no food is read as a pasted line.
   Grocy keeps an ingredient's amount in the product's stock unit unless it is counted in single units.
 * **Screens.** Make it's menu shows **Bring in a recipe from <app>** for each app (`js/views/make.js`), then a list with a search
-  box, then recipe import's check screen (`KH.recipeImportView.openDraft` in `js/views/recipe_import.js`). The demo and the iPhone
-  app answer as a server with the switch off (`js/mock/pantry.js`, `tests/data/pantry_vectors.json`). Recipe pictures are not
-  shown.
+  box, then recipe import's check screen (`KH.recipeImportView.openDraft` in `js/views/recipe_import.js`). The demo, and the
+  iPhone app with no server, answer as a server with the switch off (`js/mock/pantry.js`, `tests/data/pantry_vectors.json`).
+  Recipe pictures are not shown.
+* **The iPhone app** (`js/mock/pantry.js`). Paired both ways with a server whose `GET /push/v1/about` says `services.recipe_apps`,
+  the apps, the list and the search are the server's, through the gateway. The server's draft names the server's foods, whose ids
+  differ on the phone, so the phone keeps the recipe's name, servings, steps and each line's words, amount and unit, and matches
+  every line again with its own foods (`_importDraftOfLines`, the twin of `draft_of_lines`). No server food id reaches the phone:
+  saving is the phone's own `POST /api/meals`, which then syncs, and a line with no food on the phone is left for the person to
+  search. The links are set up in the web app only, so no key moves.
 

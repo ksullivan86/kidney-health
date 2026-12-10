@@ -1,4 +1,4 @@
-Status: in progress
+Status: in progress (docs done; full pytest running)
 
 # iPhone app: the pantry photo and recipe apps through the server
 
