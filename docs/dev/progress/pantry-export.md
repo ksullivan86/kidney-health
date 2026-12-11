@@ -1,3 +1,5 @@
+Status: complete
+
 # Progress: pantry in the data export (role pantry-export)
 
 Branch `claude/pantry-export`, from `claude/adoring-sagan-th5swr` (8548c9d2). No pull request.
@@ -19,8 +21,10 @@ Branch `claude/pantry-export`, from `claude/adoring-sagan-th5swr` (8548c9d2). No
 6. Docs: ARCHITECTURE.md (pantry section, export route), note 41 §4, handbook privacy.md and logging.md, docs/privacy.md,
    CHANGELOG. OpenAPI regenerated: unchanged.
 
-## In progress
-- Full suite: `python -m pytest -q -p no:cacheprovider` (~45 min), `ruff check app tests`.
+## Checks
+- Full suite: 8437 passed, 2 skipped, 1 failed. The failure, `tests/test_ai_routing_ui.py::test_the_ui_rule_is_the_servers_rule_and_the_new_pieces_are_wired`,
+  is in files this branch does not touch and fails the same way on the base commit's code (it looks for a line in the AI script).
+- `ruff check app tests`: clean. `node tests/js/run_vectors.mjs` and `node tests/js/export_vectors.mjs`: pass.
 
 ## Decisions
 - Grocy `link_app`, `link_id`, `link_unit` are exported (they are stored) but dropped on import: the Grocy link itself (address,
