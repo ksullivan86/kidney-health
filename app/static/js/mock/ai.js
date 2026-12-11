@@ -30,8 +30,10 @@
    answer is shown as it is: a safety answer (treating a low, get help now, ask your care team) is never asked anywhere else, a
    consent question (409) opens the same consent sheet as the web app, a daily limit (429) is the server's.
    Lab report text and photos go only to the server's lab routes, which run only on its local AI, or to the iPhone's own model. They
-   are never put in any other request and never fall back to a cloud model. The server's foods in an answer are kept on this phone
-   and named by its own ids (M.serverApi.localize); an idea that names a food this phone does not have is left out.
+   are never put in any other request and never fall back to a cloud model. A photo of the pantry (note 41 §8) goes only to the
+   server's own route, read by its local AI; nothing on the phone reads it, not the own key and not Apple's model. The server's
+   foods in an answer are kept on this phone and named by its own ids (M.serverApi.localize); an idea that names a food this phone
+   does not have is left out.
 
    ASK ON THE PHONE (the chat, POST /api/ai/chat). Only the server's AI, and only while this phone syncs both ways with it
    (js/mock/server_changes.js active()): the assistant reads the person's log on the server, so the two must be in step. The iPhone's
@@ -425,7 +427,7 @@
     const mine = dev && isDict(dev.routes.meal_ideas) && dev.routes.meal_ideas.available ? dev.routes.meal_ideas : null;
     const swapPlan = { available: !!mine, label: mine && isDict(mine.runs_on) ? mine.runs_on.label : null,
       stays: !!mine && mine.runs_on_phone !== 'own' }; // stays: Apple's on-device model, so nothing leaves the phone
-    if (!ss || !Object.keys(ROUTES).some(runs)) {
+    if (!ss || !(Object.keys(ROUTES).some(runs) || pantryOnServer(ss))) {
       if (!dev) fail(404, 'Not Found'); // no AI anywhere: as a server with AI off
       return { ...dev, swap_plan: swapPlan };
     }
@@ -438,6 +440,7 @@
       features[k] = runs(f) ? !!(ss.features && ss.features[k]) : !!(dev && dev.features[k]);
     }
     features.voice = false; // the phone does not send recordings
+    features.pantry_photo = pantryOnServer(ss); // only the server's local AI reads a photo of the pantry (below)
     const consent = {};
     for (const purpose of ['text', 'photos', 'chat', 'labs', 'voice']) {
       const served = Object.keys(ROUTES).some((f) => PURPOSE[f] === purpose && runs(f));
@@ -829,6 +832,36 @@
       });
     });
   }
+  // A photo of the pantry (design note 41 §8): only the server's route, which runs only on its local AI. A shelf can show a
+  // prescription label with a name on it, so the photo never goes to the person's own key or to Apple's model, and nothing here
+  // reads it: when the server does not offer it, the answer is 404, as on a server without it. The foods each item matches are the
+  // server's; each is named by the food of the same name (and brand) on this phone, and one this phone does not have is left out,
+  // so an item is never linked to another food. The Pantry's "Add from a photo" shows only while GET /api/ai/status says so.
+  const pantryOnServer = (ss) => !!ss && ss.opted_in !== false && isDict(ss.features) && ss.features.pantry_photo === true;
+  function pantryHere(api, answer) {
+    if (!isDict(answer) || answer.dry_run || !Array.isArray(answer.items)) return answer;
+    const items = answer.items.filter(isDict).map((item) => ({ ...item,
+      candidates: (Array.isArray(item.candidates) ? item.candidates : []).filter(isDict).map((c) => {
+        const id = KH.mock.serverApi.foodHere(api, c.name, c.brand == null ? null : c.brand);
+        const food = id == null ? null : api._food(id);
+        return food ? { id, name: food.name, brand: food.brand || null, serving_g: food.serving_g ?? null } : null;
+      }).filter(Boolean) }));
+    return { ...answer, items };
+  }
+  route('POST', '/api/vision/pantry', function ({ body, qp }) {
+    if (!device()) fail(404, 'Not Found');
+    if (!body || typeof body.arrayBuffer !== 'function') fail(415, 'Send the photo as a JPEG (Content-Type: image/jpeg).', { reason: 'not_jpeg' });
+    const S = KH.mock.serverApi;
+    if (!S) fail(404, 'Not Found');
+    return serverStatus(this).then(async (ss) => {
+      if (!pantryOnServer(ss)) fail(404, 'Not Found');
+      const res = await S.call('POST', `/api/vision/pantry${query(qp)}`, { jpeg: await S.base64(body) });
+      if (res.offline || res.error) { forgetServer(); fail(503, SERVER_GONE, { reason: 'server_unreachable' }); }
+      if (res.status >= 200 && res.status < 300) return pantryHere(this, res.json);
+      if (res.status === 404 || res.status === 503) forgetServer();
+      return S.failWith(res);
+    });
+  });
   // A label or plate photo on this iPhone's own model (note 39 §6.6): iOS 27 only. The photo stays on the phone. null when this
   // iPhone's model cannot read photos (the next step of the order runs); else the checked answer, as the server's route gives it.
   async function photoOnDevice(api, task, jpeg, dry, check) {

@@ -94,4 +94,10 @@ every line before Save.
 ## 7. The demo and the iPhone app
 
 The demo has no recipe app: `GET /api/recipe-apps` answers `enabled: false`, and the other routes `404`, as the server does with
-the switch off (checked by `tests/data/pantry_vectors.json`). The iPhone app does not offer this yet.
+the switch off (checked by `tests/data/pantry_vectors.json`). So does the iPhone app with no server.
+
+Paired both ways with a server that offers it (`services.recipe_apps` in `GET /push/v1/about`), the iPhone app uses the server's
+apps, list and search through the gateway. The draft's foods are the server's, and their ids differ on the phone. The phone keeps
+the recipe's name, servings, steps and each line's words, amount and unit, and matches every line again with its own foods, as it
+does for a recipe page the server read. Saving is the phone's own `POST /api/meals`, which then syncs. A line with no food on the
+phone is left for the person to search, never filled with another food. The links are set up in the web app only.
