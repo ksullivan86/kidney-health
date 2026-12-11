@@ -177,7 +177,7 @@ def test_the_ui_rule_is_the_servers_rule_and_the_new_pieces_are_wired():
     from app.ai import config as K
 
     assert K.FALLBACK_RULE.replace("'", "\\'") in ROUTING_JS.replace("'\n    + '", "")
-    for needle in ("function fallbackDryRun(f)", "dry.cloud_fallback ? fallbackDryRun(dry.cloud_fallback) : null",
+    for needle in ("function fallbackDryRun(f)", "dry.cloud_fallback ? fallbackDryRun(dry.cloud_fallback) : ''",
                    "function fallbackNotes(answer)", "const f = answer && answer.cloud_fallback;", "consent.fallback",
                    "api.consent({ provider_id: fb.provider_id", "fallbackNotes, droppedNotes };"):
         assert needle in AI_JS, needle

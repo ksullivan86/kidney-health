@@ -1,4 +1,4 @@
-Status: in progress (docs done; full pytest running)
+Status: complete
 
 # iPhone app: the pantry photo and recipe apps through the server
 
@@ -35,10 +35,16 @@ foods, and a line with no food on the phone is left empty for the person to sear
 other choice; re-matching was chosen because it needs no lookups and cannot link a wrong food. The relay test shows the phone picks
 the same foods as the server when both hold the same food list.
 
-## Next
+## Checks (2026-12-11)
 
-* Docs: docs/push.md table, ARCHITECTURE.md, note 41 §8, note 42, handbook, CHANGELOG.
-* openapi regen; run vectors, ruff, full pytest.
+* Docs: docs/push.md table and about example, ARCHITECTURE.md (pantry and recipe apps), note 41 §8, note 42 §7, handbook
+  logging.md, CHANGELOG. docs/api/openapi.json regenerated (`services.recipe_apps`).
+* Full `python -m pytest -q -p no:cacheprovider`: one failure, not from this work:
+  `test_ai_routing_ui.py::test_the_ui_rule_is_the_servers_rule_and_the_new_pieces_are_wired` pinned `: null` in
+  js/views/ai.js, which commit 8548c9d2 changed to `: ''`. The needle in the test is updated; that file and test_no_null_text.py
+  now pass. Every other test passed.
+* `node tests/js/run_vectors.mjs` and `ruff check app tests` pass.
+* Swift is not built here (no toolchain).
 
 ## Commands
 
