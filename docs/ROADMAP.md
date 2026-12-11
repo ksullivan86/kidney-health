@@ -3,7 +3,7 @@
 One line per item, with the specification that defers it (the design notes are in
 [`docs/dev/research/`](dev/research/)). Items leave this list when they ship (move them to
 [CHANGELOG.md](../CHANGELOG.md)) or when the owner drops them. Each feature owner appends to its own
-section. Last reviewed for the v0.26.4 release (2026-12-07).
+section. Last reviewed for the v0.27.0 release (2026-12-11).
 
 ## First: daily logging you can trust (the owner, 2026-10-29)
 
@@ -160,7 +160,8 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   menu with pictures, made one ingredient at a time with the scale, logged with what was actually put in. Part 2 is built: the
   pantry in the app, linked to Grocy and Tandoor if wanted ([note 41](dev/research/41-pantry.md)). Part 3 is built: setting up
   the pantry from a photo, local AI only, then a barcode or a weight for each item. Part 4 is built: meals from Mealie, Tandoor,
-  KitchenOwl and Grocy recipes in the menu, each ingredient checked ([note 42](dev/research/42-recipe-apps.md)).
+  KitchenOwl and Grocy recipes in the menu, each ingredient checked ([note 42](dev/research/42-recipe-apps.md)). All four parts
+  are in 0.27.0. Still to try: the links against running copies of those apps.
 * **A kitchen scale that fills in the grams (the owner's, 2026-12-08).** You weigh the food, the app shows the live weight, and you
   tap to use it. Exact grams make potassium, phosphate and carbohydrate counts more accurate. Both apps need it
   ([two-apps.md](dev/two-apps.md)).

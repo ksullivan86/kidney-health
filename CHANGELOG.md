@@ -7,6 +7,25 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.27.0 — 2026-12-11
+
+Make it, a pantry, and a kitchen scale that fills in the grams.
+
+### Upgrading from 0.26 (read this first)
+
+* Back up first (`podman exec kidney-health python -m app.admin backup /data/before-0.27.0.db`). Schema steps 40 and 41 run at
+  the first start. They add tables for a saved meal's photo and order, and for the pantry. Nothing that is there changes.
+* New optional settings: `KITCHEN_SCALE_URL` for a Wi-Fi kitchen scale ([docs/kitchen-scale.md](docs/kitchen-scale.md)). The
+  Grocy, Tandoor and recipe app links use the shopping list switch and `LIST_SYNC_ALLOWED_HOSTS` you may already have.
+* Setting up the pantry from a photo needs a local AI on your own network that can read photos. It never uses a cloud AI.
+* Pull `:0.27`, or change a pinned tag to `0.27.0`, and restart.
+
+### Known limitations
+
+* The kitchen scale has not been tried with a real scale yet, nor the ESPHome build on real hardware.
+* The links to Grocy, Tandoor, Mealie and KitchenOwl were built from each project's source and checked against fakes, not
+  against running copies of those apps.
+
 ### Added
 
 * **Your pantry is in your data export.** **Export my data** now holds your pantry, and **Import from a file** brings it back

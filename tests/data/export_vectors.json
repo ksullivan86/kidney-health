@@ -16,12 +16,12 @@
  "doc": {
   "format": "kidney-health-export",
   "version": 1,
-  "exported_at": "2026-12-10T10:35:39.844088Z",
-  "app_version": "0.26.4",
+  "exported_at": "2026-12-11T06:27:30.334527Z",
+  "app_version": "0.27.0",
   "user": {
    "username": "admin",
    "display_name": "",
-   "created_at": "2026-12-10T10:35:38.939888Z",
+   "created_at": "2026-12-11T06:27:29.461803Z",
    "email": null,
    "email_confirmed_at": null
   },
@@ -51,7 +51,7 @@
    "pd_dialysate_kcal": null,
    "ckd_stage_chosen": false,
    "diabetes_chosen": false,
-   "updated_at": "2026-12-10T10:35:39.844136Z"
+   "updated_at": "2026-12-11T06:27:30.334588Z"
   },
   "settings": {},
   "log_entries": [
@@ -97,7 +97,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "926a0d74-625e-4f67-8703-3c1066fc5453",
+    "client_id": "6450f05a-f188-49dc-bfb4-8df5aa1e6fd3",
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z"
    },
@@ -143,7 +143,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "0ffae832-9714-4e98-bf52-814880f5d67d",
+    "client_id": "f5d7ba8e-3b2d-4797-8955-ed340742bacb",
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z"
    },
@@ -174,7 +174,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": "hypo",
-    "client_id": "fffa640d-e5f7-4839-8166-6b4449a89c2c",
+    "client_id": "3d9e6151-6f07-4c81-8e59-7815c6959119",
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z"
    },
@@ -205,7 +205,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": null,
-    "client_id": "1493a332-aa06-4075-9766-ed79e1e36c98",
+    "client_id": "064ffafd-6439-4d14-b035-77f57d763968",
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z"
    }
@@ -274,7 +274,7 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "6b981307-cf3b-4dc2-9fc5-be4bb24a72c8"
+    "client_id": "61c23e42-2bc7-4bb8-8f0e-2cd8b9867898"
    },
    {
     "id": 397,
@@ -312,7 +312,7 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "67dfcea9-081b-4eb6-9693-b28a85a9205f"
+    "client_id": "98f66510-857e-4b5c-8519-26c9bea9828d"
    },
    {
     "id": 398,
@@ -356,14 +356,14 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "0c65debc-5e4e-4d33-a19b-b225ee6bd157"
+    "client_id": "b3169e66-c96f-4b21-ac50-e7fd8329062c"
    }
   ],
   "linked_foods": [],
   "meal_templates": [
    {
     "id": 1,
-    "client_id": "30314534-8a5f-4f52-8eec-f92e7d3d02b9",
+    "client_id": "994d1fd2-d5cf-497f-8a97-66b09afeb497",
     "name": "@SUM(1+1) lunch",
     "note": "for work, packed",
     "meal_hint": null,
@@ -484,7 +484,7 @@
    },
    {
     "id": 2,
-    "client_id": "e889bd9e-3c6f-44fd-967d-90f4896df67c",
+    "client_id": "8baaf163-ef10-4b46-8033-42818b30c31b",
     "name": "Just tea",
     "note": null,
     "meal_hint": null,
@@ -571,7 +571,7 @@
     "taken_on": "2026-10-05",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "710cc00c-7551-4d27-8ff7-dd009c80c250"
+    "client_id": "d969f610-3e16-4dfc-aceb-4fac5fb09921"
    },
    {
     "id": 2,
@@ -583,7 +583,7 @@
     "taken_on": "2026-10-06",
     "note": "=fasting, early",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "41c948d0-daef-4f60-927e-ee8dc0fa8e73"
+    "client_id": "5e093f7c-449f-495f-a2cb-e30440df9857"
    },
    {
     "id": 3,
@@ -595,7 +595,7 @@
     "taken_on": "2026-10-07",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "2498d467-100c-4b4a-be41-f21647616a55"
+    "client_id": "9ce8ac6d-0427-4f24-ac2a-16644bbd1d31"
    }
   ],
   "symptoms": [
@@ -607,7 +607,7 @@
     "severity": 1,
     "note": "after dialysis",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "cb74a72f-d299-494c-9157-9ef20636af8e"
+    "client_id": "ce2390d4-cc59-49c9-9f2d-5e5da6069c13"
    },
    {
     "id": 2,
@@ -617,7 +617,7 @@
     "severity": 2,
     "note": "line one\nline two",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "c0dec3e1-bd49-4469-bdd6-fffc9d2d8953"
+    "client_id": "b465591d-58e3-4263-b58f-8951107ed89d"
    }
   ],
   "weights": [
@@ -632,7 +632,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "abfec821-c64a-45ff-bb83-4a9c112cf0e7"
+    "client_id": "6f7524f6-301d-41ae-ac1f-2487ede99b31"
    },
    {
     "id": 2,
@@ -645,7 +645,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "6a9cbf9b-535c-4753-93a9-71a4ade4796e"
+    "client_id": "ddb60b84-500d-4806-be6d-33977adca23f"
    }
   ],
   "blood_pressures": [
@@ -662,7 +662,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "4b8fc721-ec40-4f95-bdd7-b4d18eecf668"
+    "client_id": "beb71641-acee-4580-b45b-32558d0c6009"
    },
    {
     "id": 2,
@@ -677,14 +677,14 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "9e75d5be-64fa-4c4b-b32f-ade2417cb11e"
+    "client_id": "11a1ba62-3ae3-4ed7-a510-7f25bc8be751"
    }
   ],
   "ai_audit": [],
   "activity": [
    {
     "id": 2,
-    "at": "2026-12-10T10:35:39.352624Z",
+    "at": "2026-12-11T06:27:29.828017Z",
     "actor_user_id": 1,
     "ip_prefix": null,
     "action": "login.succeeded",
