@@ -9,9 +9,9 @@
 # caches (nothing to poison); event data reaches shell steps only through env variables.
 name: CI
 
+# Once per change, on its pull request (owner, 2026-12-10: "stop the dual test"): the run on
+# the push to main repeated what the pull request had just passed.
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
