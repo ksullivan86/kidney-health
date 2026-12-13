@@ -5,8 +5,8 @@
 
    * share(servings, grams, totalG): the servings of one food in `grams` of a pot that weighs `totalG` and holds `servings` of it.
    * leftAfter(leftG, grams): grams left once `grams` are served, never below 0.
-   * bowl(per100g, grams): what `grams` of the batch holds, from its `per_100g`, for showing before it is logged. A nutrient the
-     batch does not know stays null. */
+   * bowl(batch, grams): what `grams` of the batch holds, from its `totals`, for showing before it is logged. A nutrient no
+     food in the batch lists (null in `per_100g`) stays null. */
 (() => {
   'use strict';
   const KH = (window.KH = window.KH || {});
@@ -20,10 +20,13 @@
     return Math.max((tenths(leftG) || 0) - (tenths(grams) || 0), 0) / 10;
   }
 
-  function bowl(per100g, grams) {
+  function bowl(batch, grams) {
     const out = {};
     const t = tenths(grams) || 0;
-    for (const [key, value] of Object.entries(per100g || {})) out[key] = value == null ? null : Number(value) * t / 1000;
+    const total = tenths(batch.total_g) || 1;
+    for (const [key, value] of Object.entries(batch.totals || {})) {
+      out[key] = value == null || (batch.per_100g || {})[key] == null ? null : Number(value) * t / total;
+    }
     return out;
   }
 

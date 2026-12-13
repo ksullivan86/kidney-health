@@ -82,3 +82,5 @@
 .make-take { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; }
 .pantry-links, .pantry-link-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pantry-link { border-top: 1px solid var(--border); padding-top: 4px; margin-top: 8px; }
+/* Cook a batch (design note 43): the person's batches above the saved meals in Make it. */
+.make-batches:empty { display: none; }

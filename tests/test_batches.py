@@ -168,3 +168,26 @@ def test_the_arithmetic() -> None:
     assert batches.share(2, 333.33, 1000) == 2 * 3333 / 10000
     assert batches.left_after(100, 30.04) == 70.0 and batches.left_after(10, 25) == 0.0
 
+
+
+def test_the_page_side_runs_in_node() -> None:
+    import shutil
+    import subprocess
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    assert shutil.which("node"), "Node.js is required for the Cook a batch tests"
+    result = subprocess.run(["node", "--test", "--test-timeout=30000", str(root / "tests" / "js" / "batch.test.mjs")],
+                            capture_output=True, text=True, timeout=120)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_the_screens_are_wired_in() -> None:
+    from pathlib import Path
+    static = Path(__file__).resolve().parents[1] / "app" / "static"
+    index = (static / "index.html").read_text(encoding="utf-8")
+    sw = (static / "sw.js").read_text(encoding="utf-8")
+    assert index.index('src="js/engine/batch.js"') < index.index('src="js/mock/batches.js"') < index.index('src="js/views/make.js"')
+    assert "'/js/engine/batch.js'" in sw and "'/js/mock/batches.js'" in sw
+    view = (static / "js" / "views" / "make.js").read_text(encoding="utf-8")
+    assert "'/api/batches'" in view and "/serve`" in view
+    assert "Nothing is logged yet" in view  # saving a batch logs nothing; each bowl is logged when it is served
