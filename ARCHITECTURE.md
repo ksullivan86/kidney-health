@@ -6411,6 +6411,25 @@ Saved meals as a menu with pictures, made one ingredient at a time.
 * **Drawings** (`app/static/img/make/*.svg`): made for this app, nothing loaded from outside, listed in `sw.js` and copied by
   `scripts/build_preview.py` into the demo and the iPhone app.
 
+## Cook a batch (design note 43)
+
+A pot of soup or stew that bowls are logged from by weight.
+
+* **Screens** (`js/views/make.js`). Make it's done screen has **Save it as a batch**: a name, and the grams of water and anything
+  else not in the list, added to what the app weighed. The menu lists **Your batches**. A batch's screen fills the grams of a
+  bowl from the scale (empty bowl on, **Zero**, fill), shows what the bowl holds, and logs it with **Log the bowl**. **Change the
+  weights** takes a new weight for a pot that cooked down.
+* **Arithmetic** (`app/batches.py share`, `left_after`; twin `js/engine/batch.js`). A bowl of `g` grams is `g / total_g` of every
+  food. Grams are whole tenths, as in the pantry (`tests/data/batch_vectors.json`).
+* **Logging.** `POST /api/batches/{id}/serve` writes one entry per food with the note "From <name>", through `insert_entry` and
+  `resolve_purpose`, so totals, ratings and a food that treats a low work as for a saved meal. Saving a batch logs nothing. A
+  bowl is refused, and nothing is logged, when a food of the batch no longer exists.
+* **Data** (schema step 42, `batches`). Scoped by `user.id`; not-yours is 404; a batch may only name foods the person may use.
+  At most 50 batches a person. Routes: `GET`, `POST /api/batches`, `PUT`, `DELETE /api/batches/{id}`,
+  `POST /api/batches/{id}/serve`. The demo's twin is `js/mock/batches.js`.
+* **Not yet**: a batch shared by a household, sync with the iPhone app, and the export. The entries logged from a batch are
+  ordinary entries and do sync and export.
+
 ## The pantry (design note 41)
 
 What is in the cupboard, fridge and freezer, so Make it can take what a meal used out of stock.

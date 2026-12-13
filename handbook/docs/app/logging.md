@@ -82,6 +82,26 @@ If you make the same breakfast or smoothie most days, save it once as a meal, th
 To use your own picture, open the meal and tap **Add a photo**. The app makes the photo smaller and removes the location and
 camera details before it is saved.
 
+## Cook a pot and log each bowl
+
+For a pot of soup, stew or chili that you eat over several meals, save it as a batch. You then log each bowl by its weight.
+
+1. Save the recipe as a meal, then go through it with **Make it** as above, with the pot on the scale.
+2. On the last screen, tap **Save it as a batch** instead of **Log it**.
+3. Type the grams of water you added, and anything else that is not in the list. Water has weight but no calories, so the app
+   needs it to work out a bowl. Tap **Save the batch**. Nothing is logged yet.
+4. When you serve, tap **Make it** and pick the pot under **Your batches**. Put your empty bowl on the scale, tap **Zero**, and
+   fill the bowl. Without a scale, type the grams.
+5. The app shows what your bowl holds. Choose the day and the meal, and tap **Log the bowl**.
+
+Stir the pot before you serve. The app counts every bowl as an even share of the pot.
+
+If the pot cooked down with the lid off, weigh what is in it, open the batch, tap **Change the weights** and type the new
+weight. Bowls you log after that use it.
+
+A batch belongs to you, on the device or server where you made it. Someone else in your home cannot log a bowl from it yet.
+When the pot is finished, open the batch and tap **Remove this batch**. What you logged from it stays.
+
 ### Bring in a recipe from your recipe app
 
 If you keep recipes in **Mealie**, **Tandoor**, **KitchenOwl** or **Grocy**, and your shopping list or pantry is linked to that

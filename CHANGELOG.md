@@ -7,6 +7,17 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Upgrading
+
+* Schema step 42 runs at the first start. It adds one table for batches. Nothing that is there changes.
+
+### Added
+
+* **Cook a batch.** Make a pot of soup or stew with Make it, then tap **Save it as a batch**. The app keeps what went in the pot
+  and what it weighs. Later, weigh or type each bowl and tap **Log the bowl**. The app logs that bowl's share of every food, and
+  shows how much is left. A batch belongs to one person and stays where it was made: it is not synced to the iPhone app or put in
+  the export yet ([design note 43](docs/dev/research/43-cook-a-batch.md)).
+
 ## 0.27.0 — 2026-12-11
 
 Make it, a pantry, and a kitchen scale that fills in the grams.

@@ -28,6 +28,8 @@ import test_api_tokens
 import test_auth_coverage
 import test_data_import
 import test_making
+import test_batches
+import test_migration_m042
 import test_export_delete
 import test_isolation
 import test_lab_photo
@@ -87,6 +89,9 @@ MATRIX: dict[str, tuple[str, ...]] = {
     "user_food_links": ("test_isolation.test_shared_usda_row_links_without_exposing_and_unlink_is_per_person",
                         "test_data_import.test_a_usda_food_is_linked_when_the_server_has_the_shared_row"),
     "meal_making": ("test_making.test_someone_elses_meal_is_not_found",),  # schema step 40: a saved meal's photo and order
+    "batches": ("test_batches.test_someone_elses_batch_is_not_found",  # Cook a batch, step 42 (note 43)
+                "test_batches.test_a_batch_may_only_name_foods_you_may_use",
+                "test_migration_m042.test_a_step_41_database_gains_the_table_and_it_cascades"),
     "pantry_items": ("test_pantry.test_someone_elses_item_is_not_found",  # the pantry, step 41 (note 41)
                      "test_pantry.test_an_item_may_only_name_a_food_you_may_use",
                      "test_migration_m041.test_a_step_40_database_gains_the_tables_and_they_cascade"),
@@ -205,7 +210,7 @@ MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolatio
            "test_reminders": test_reminders, "test_migration_m035": test_migration_m035, "test_care_notes": test_care_notes,
            "test_app_sync": test_app_sync, "test_migration_m037": test_migration_m037, "test_migration_m038": test_migration_m038,
            "test_sync_feed": test_sync_feed, "test_making": test_making,
-           "test_pantry": test_pantry, "test_pantry_links": test_pantry_links, "test_recipe_apps": test_recipe_apps,
+           "test_batches": test_batches, "test_migration_m042": test_migration_m042, "test_pantry": test_pantry, "test_pantry_links": test_pantry_links, "test_recipe_apps": test_recipe_apps,
            "test_migration_m041": test_migration_m041}
 
 
