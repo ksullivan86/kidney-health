@@ -1,4 +1,4 @@
-Status: in progress (code, tests and docs written; full test run and PR pending)
+Status: in progress (draft PR #218 open against the release branch for CI; point it at main after #217 merges)
 
 # Cook a batch (design note 43)
 
