@@ -82,9 +82,9 @@ Half Decent Scale (HDS) arrives. ROADMAP "A kitchen scale that fills in the gram
 * `deploy/esphome/qn_ks.h` reads the frames. `tests/test_scale_bridge.py` builds it with g++ and checks the one real frame
   from the write-up and made-up ones (15 pass; `python -m pytest tests/test_scale_bridge.py`).
 * `esphome config arboleaf-scale-bridge.yaml` passes on ESPHome 2026.11.3 (needs a `secrets.yaml`).
-* **Not done:** `esphome compile` could not run in the cloud session: the ESP-IDF download host `dl.espressif.com` is not
-  allowed there. Build it on a computer with open internet before trusting it. Not tried on a real scale or board.
-  The board sets the client's address at run time with `set_address` (ESPHome `esp32_ble_client`), which the compile
-  would confirm. The iPhone app's own Bluetooth still reads only the Half Decent Scale.
+* `esphome compile arboleaf-scale-bridge.yaml` passes (ESPHome 2026.11.3, ESP-IDF 5.5.6, esp32c3): RAM 42.5 %, flash
+  70.8 %. In a cloud session it needs the hosts `dl.espressif.com` and `components-file.espressif.com` allowed.
+* **Not done:** not tried on a real scale or board. The board sets the client's address at run time with `set_address`
+  (ESPHome `esp32_ble_client`); it builds, but only a real scale shows that it connects. The iPhone app's own Bluetooth still reads only the Half Decent Scale.
 * Other scales looked at: Renpho ES-SNG01 (5 kg, 1 g, full write-up with remote tare in
   lapelotanodobla/ha-renpho-food-scale), Etekcity ESN00 (partly decoded). Coffee scales stop near 2 kg.

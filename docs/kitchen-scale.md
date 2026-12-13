@@ -155,7 +155,7 @@ weight must hold still before it counts as steady, and reconnecting after the sc
 
 The Arboleaf bridge is not checked on a real scale or board either. Its message layout comes from
 [jaxer/ha-qn-kitchen-scale](https://github.com/jaxer/ha-qn-kitchen-scale) (read 2026-12-13), which was captured from a
-Yolanda CK10A. `esphome config` passes on ESPHome 2026.11.3; the firmware has not been built yet. To check with a real
+Yolanda CK10A. `esphome compile` passes on ESPHome 2026.11.3 for an ESP32-C3. To check with a real
 scale: that the board finds and connects to it, that an ESP32-C3 has enough memory for Bluetooth and the web page
 together, how long the scale stays awake, and its largest weight.
 
