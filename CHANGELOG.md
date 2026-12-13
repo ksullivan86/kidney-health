@@ -7,6 +7,14 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Added
+
+* **Use an Arboleaf CK10A Bluetooth kitchen scale.** A small ESP32-C3 board near the scale listens to it over Bluetooth
+  and passes the weight to the server, with no soldering and no Home Assistant. Flash the board with
+  `deploy/esphome/arboleaf-scale-bridge.yaml` and set `KITCHEN_SCALE_URL=http://<the board's address>`
+  ([docs/kitchen-scale.md](docs/kitchen-scale.md)). It also fits the Yolanda CK10A and other scales that show up as
+  "QN-KS". Not yet checked with a real scale.
+
 ## 0.27.0 — 2026-12-11
 
 Make it, a pantry, and a kitchen scale that fills in the grams.
