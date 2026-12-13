@@ -6358,7 +6358,8 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
 * **Server** (`app/scale/`). `KITCHEN_SCALE_URL` (env only, checked at start) names the scale: `ws://` is a Half Decent
   Scale, `http://` (the address only) a home-made ESPHome scale (`deploy/esphome/kitchen-scale.yaml`) or an ESP32 board that
   listens to an Arboleaf CK10A over Bluetooth (`deploy/esphome/arboleaf-scale-bridge.yaml`, the same `Weight` and `Tare`
-  names, so the server cannot tell them apart). For ESPHome,
+  names, so the server cannot tell them apart), or one that reads a lab scale's RS-232 port
+  (`deploy/esphome/serial-scale-bridge.yaml`). For ESPHome,
   `esphome.EventStream` reads `GET /events` and passes on `state` events for the `Weight` sensor, and a tare is a separate
   `POST /button/Tare/press` (`/button/tare/press` before ESPHome 2025). It has the WebSocket's shape, so the hub is the same. `hub.Hub` holds one
   WebSocket while anyone looked in the last 30 s (`GET /api/scale?live=true`), keeps readings in memory for 2 s, drops a

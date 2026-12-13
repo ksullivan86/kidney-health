@@ -14,6 +14,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
   `deploy/esphome/arboleaf-scale-bridge.yaml` and set `KITCHEN_SCALE_URL=http://<the board's address>`
   ([docs/kitchen-scale.md](docs/kitchen-scale.md)). It also fits the Yolanda CK10A and other scales that show up as
   "QN-KS". Not yet checked with a real scale.
+* **Use a lab scale with a data port.** A low-cost 5 kg lab scale that reads to 0.01 g (RUISHAN, U.S. Solid, Bonvoisin and
+  others like them) can feed the app through its RS-232 port and an ESP32-C3 board. Flash the board with
+  `deploy/esphome/serial-scale-bridge.yaml` and set `KITCHEN_SCALE_URL=http://<the board's address>`
+  ([docs/kitchen-scale.md](docs/kitchen-scale.md)). Not yet checked with a real scale.
 
 ## 0.27.0 — 2026-12-11
 

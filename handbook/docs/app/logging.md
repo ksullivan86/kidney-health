@@ -58,7 +58,7 @@ scale** shows under **Grams**.
 
 The app supports the Half Decent Scale, which weighs up to 2 kg, and a home-made Wi-Fi scale: a cheap kitchen scale rebuilt
 with ESPHome, which weighs as much as the scale did. It also works with an Arboleaf CK10A Bluetooth kitchen scale, with a
-small board beside it that passes the weight on. Everyone in the household can use one scale through the server. While you
+small board beside it that passes the weight on, and with a lab scale that has a data port. Everyone in the household can use one scale through the server. While you
 weigh, the others see your name and can tap **Take over** if you forgot to finish. Tap **Done** when you have finished, so the
 next person can use it. Weights are not kept anywhere: the app only reads the scale while the panel is open.
 

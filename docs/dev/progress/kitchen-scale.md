@@ -88,3 +88,22 @@ Half Decent Scale (HDS) arrives. ROADMAP "A kitchen scale that fills in the gram
   (ESPHome `esp32_ble_client`); it builds, but only a real scale shows that it connects. The iPhone app's own Bluetooth still reads only the Half Decent Scale.
 * Other scales looked at: Renpho ES-SNG01 (5 kg, 1 g, full write-up with remote tare in
   lapelotanodobla/ha-renpho-food-scale), Etekcity ESN00 (partly decoded). Coffee scales stop near 2 kg.
+
+## Bridge for a lab scale's RS-232 port (2026-12-13)
+* The owner then asked for production-scale accuracy at about $100 or less, with the board fitted inside the scale's
+  case. Candidates, all 5 kg x 0.01 g strain-gauge lab scales that send text from an RS-232 port: RUISHAN (Amazon
+  B08XN8HM8C, $98.99, 500 g calibration weight included, settles in up to 5 s), U.S. Solid USS-DBS28-50 ($100, RS-232 and
+  USB, settles in up to 1.5 s, mains only), Bonvoisin (rechargeable, price not confirmed). RUISHAN recommended; the owner
+  has not chosen yet. No maker publishes the exact line layout or a tare command; sister-model manuals say 9600 8N1,
+  continuous or on-key output.
+* `deploy/esphome/serial-scale-bridge.yaml`: UART RX on GPIO4 (through a MAX3232), reads lines, offers `Weight` (2
+  decimals) and `Tare` (worked out on the board), at most 10 readings a second, no reading after 3 s of silence, and a
+  "Last line from the scale" text sensor for working out an unknown layout.
+* `deploy/esphome/scale_line.h` reads one line: one number, sign before it, unit g/none/kg; lb, oz, pcs, % and two
+  numbers are refused. `tests/test_scale_serial.py` builds it with g++ (27 pass).
+* `esphome compile serial-scale-bridge.yaml` passes (RAM 31.8 %, flash 47.3 %).
+* **Not done:** not tried on a real scale. When one arrives: read "Last line from the scale", fix `scale_line.h` if the
+  layout differs, confirm baud rate and the sending pin. Note `app/scale/esphome.py` rounds to 0.1 g, so the app shows
+  tenths even though the board sends hundredths.
+* Dearer scales with published commands, if the owner wants more later: Adam Highland HCB 6001 ($641, T and Z commands),
+  A&D EK-6100i ($866, `ST,+001234.5  g` lines, Z command).

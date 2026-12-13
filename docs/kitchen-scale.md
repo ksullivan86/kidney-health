@@ -13,7 +13,8 @@ There are two ways in:
 The app supports the [Half Decent Scale](https://decentespresso.com/scale). It reads to 0.1 g and weighs up to about 2 kg. Its
 maker publishes how it talks over Bluetooth and Wi-Fi, and the code here follows the maker's firmware. Through the server
 it also works with a [home-made scale](#build-your-own-scale-esphome) and with an
-[Arboleaf CK10A Bluetooth scale](#use-a-bluetooth-kitchen-scale-you-bought-arboleaf-ck10a) and a small board.
+[Arboleaf CK10A Bluetooth scale](#use-a-bluetooth-kitchen-scale-you-bought-arboleaf-ck10a) and a small board, and with
+a [lab scale that has a data port](#use-a-lab-scale-with-a-data-port).
 
 ## For people using the app
 
@@ -115,6 +116,44 @@ Things to know:
 
 A scale used this way works only through the server, like a home-made one.
 
+### Use a lab scale with a data port
+
+A low-cost lab scale weighs more exactly than a kitchen scale: the 5 kg models read to 0.01 g. Many have a 9-pin RS-232
+port that sends the weight as text. A small ESP32 board reads that port and passes the weight to the server over your Wi-Fi.
+
+This is written for the RUISHAN, U.S. Solid and Bonvoisin 5 kg × 0.01 g scales and others like them.
+
+**You need** an ESP32-C3 board, a MAX3232 adapter board (it makes the port's signal safe for the ESP32), and a few wires
+or a 9-pin plug.
+
+**Steps:**
+
+1. On the scale, set the port to send all the time ("continuous") at 9600 baud, and set the unit to grams. The scale's
+   manual says how.
+2. Wire it as the top of [`deploy/esphome/serial-scale-bridge.yaml`](../deploy/esphome/serial-scale-bridge.yaml) says: the
+   port's sending pin and ground to the adapter, the adapter to the board.
+3. Copy `deploy/esphome/secrets.example.yaml` to `secrets.yaml` next to it and put your Wi-Fi name and password in it.
+4. Flash the board over USB: `esphome run serial-scale-bridge.yaml`. Later updates go over Wi-Fi.
+5. Reserve an address for the board in your router, then set the server's address to it, with `http://` and nothing after:
+
+   ```bash
+   KITCHEN_SCALE_URL=http://192.168.1.43
+   ```
+
+6. **Check it.** Open `http://<the board's address>`. **Last line from the scale** shows what the scale sends, and
+   **Weight** shows the grams read from it. Then tap **Use the kitchen scale** in the app.
+
+Things to know:
+
+* **Let it warm up.** These scales ask for 5 to 30 minutes after you switch them on before the weight is right.
+* **Zero.** **Zero** in the app is worked out on the board, so the app shows zero but the scale's own screen does not
+  change. The scale's own tare key works as usual.
+* **If the weight does not show** but **Last line from the scale** does, the scale writes its lines in a way the board
+  does not read yet. Note the line down: `deploy/esphome/scale_line.h` is where it is read.
+* **Putting the board inside the scale.** There is room in most of these cases. Take the board's power from the scale's
+  low-voltage input through a small step-down converter, and keep the board away from the load cell and its thin wires.
+  Opening the scale may end its warranty.
+
 ### The rules the server follows
 
 * **Home network only.** The address must be on your home network: a private address such as `192.168.x.x`, `10.x.x.x` or a
@@ -159,6 +198,10 @@ Yolanda CK10A. `esphome compile` passes on ESPHome 2026.11.3 for an ESP32-C3. To
 scale: that the board finds and connects to it, that an ESP32-C3 has enough memory for Bluetooth and the web page
 together, how long the scale stays awake, and its largest weight.
 
+The lab scale bridge is not checked on a real scale either. These makers do not publish the exact text their scales
+send, so the board reads any line that holds one number in grams. `esphome compile` passes on ESPHome 2026.11.3. To check
+with a real scale: the lines it sends, its baud rate, and which pin of its port sends them.
+
 ## For developers
 
 * Server: `app/scale/` (`ws.py` a small WebSocket client, `hds.py` the scale's Wi-Fi messages, `esphome.py` a home-made
@@ -168,6 +211,8 @@ together, how long the scale stays awake, and its largest weight.
   `esphome config` passes on ESPHome 2026.11.
 * The Bluetooth bridge: `deploy/esphome/arboleaf-scale-bridge.yaml` and `deploy/esphome/qn_ks.h` (reads the scale's
   messages; plain C++, built and checked by `tests/test_scale_bridge.py`). The server side is the same `esphome.py`.
+* The lab scale bridge: `deploy/esphome/serial-scale-bridge.yaml` and `deploy/esphome/scale_line.h` (reads one line of
+  text; plain C++, built and checked by `tests/test_scale_serial.py`).
 * Page: `js/engine/scale.js` (when the weight is steady), `js/views/scale.js` (the panel), `js/mock/scale.js` (the demo's
   pretend scale, and the iPhone app's choice of scale). Tests: `tests/test_kitchen_scale_ui.py` and `tests/js/kitchen_scale*.mjs`.
 * iPhone: `ios/KidneyHealthCore/Sources/KidneyHealthCore/KitchenScale.swift` (packets, Linux-tested) and
