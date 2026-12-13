@@ -240,16 +240,18 @@ def serve(batch_id: int, body: ServeIn, user: CurrentUser, conn: sqlite3.Connect
     if (tenths(body.grams) or 0) > (tenths(row["total_g"]) or 0):
         raise ApiProblem(422, f"That is more than the whole batch, which weighed {row['total_g']:g} g.")
     note = f"From {row['name']}"[:NOTE_MAX]
-    created: list[int] = []
-    for item in parse_items(row["items_json"]):
-        food = fetch_user_food(conn, user.id, item["food_id"])
-        if food is None:
-            raise ApiProblem(404, "A food in this batch no longer exists, so a bowl cannot be worked out. Remove the batch and log the bowl by hand.")
-        created.append(insert_entry(
+    items = parse_items(row["items_json"])
+    foods = [fetch_user_food(conn, user.id, item["food_id"]) for item in items]
+    if any(food is None for food in foods):  # checked before anything is logged
+        raise ApiProblem(404, "A food in this batch no longer exists, so a bowl cannot be worked out. Remove the batch and log the bowl by hand.")
+    created = [
+        insert_entry(
             conn, user_id=user.id, date=body.date, meal=body.meal, food=food, servings=share(item["servings"], body.grams, row["total_g"]),
             grams=None, note=note, status=body.status,
             purpose=resolve_purpose(food, None),  # a food for treating a low stays marked as one, as with a saved meal
-        ))
+        )
+        for item, food in zip(items, foods)
+    ]
     conn.execute("UPDATE batches SET left_g = ?, updated_at = ? WHERE id = ? AND user_id = ?",
                  (left_after(row["left_g"], body.grams), utcnow(), batch_id, user.id))
     conn.commit()
