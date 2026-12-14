@@ -206,6 +206,11 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
         theirs, because this project's licence is different.
     * **Built (2026-12-10): a rebuilt kitchen scale running ESPHome** (`deploy/esphome/kitchen-scale.yaml`, read by the
       server from `/events`). The owner asked for one that weighs more than 2 kg. Not yet tried on a real build.
+    * **Built (2026-12-13): a bridge for a shop-bought Bluetooth scale** (`deploy/esphome/arboleaf-scale-bridge.yaml`). An
+      ESP32-C3 listens to an Arboleaf CK10A and offers the same `Weight` and `Tare` as the home-made scale. Not yet tried
+      on a real scale.
+    * **Built (2026-12-13): a bridge for a lab scale's RS-232 port** (`deploy/esphome/serial-scale-bridge.yaml`), for
+      5 kg × 0.01 g lab scales. The owner wants production-scale accuracy at about $100. Not yet tried on a real scale.
     * **Home-made Wi-Fi scale, for people who build their own:** a kitchen scale's load cell with an HX711 amplifier and an
       ESP32 board running ESPHome sends its weight to the server on the home network. It uses a device token that may only
       send scale readings. Well built and calibrated, these reach about plus or minus 1 g. They need a few minutes to warm up,
