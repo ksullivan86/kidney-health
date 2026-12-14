@@ -1,0 +1,163 @@
+# A bridge from a lab scale's RS-232 port to the app (docs/kitchen-scale.md, "Use a lab scale with a data port").
+#
+# For low-cost lab scales that send the weight as text from a 9-pin RS-232 port: the RUISHAN, U.S. Solid and Bonvoisin
+# 5 kg x 0.01 g scales and others like them. An ESP32-C3 board reads the port and shows the weight on your Wi-Fi the
+# same way the home-made scale does.
+#
+# Wiring. The port's signal is not safe for the board as it is: put a MAX3232 adapter board between them.
+#   Scale 9-pin port: pin that sends data (pin 2 or 3, see the scale's manual) -> MAX3232 RS-232 input
+#                     pin 5 (ground) -> ground
+#   MAX3232: TTL output (RX/RO) -> GPIO4 on the board     VCC -> 3V3     GND -> GND
+# Inside the scale's case you can skip the adapter if you take the signal before the scale's own RS-232 chip.
+# Measure it first: it must rest at 3.3 V. If it rests at 5 V, bring it down with two resistors. If it rests at 0 V
+# or below, it is still an RS-232 signal: use the adapter.
+#
+# On the scale, set the port to send all the time ("continuous"), at 9600 baud, and set the unit to grams.
+#
+# 1. Put your Wi-Fi name and password in secrets.yaml next to this file (see secrets.example.yaml).
+# 2. Flash the board over USB the first time: `esphome run serial-scale-bridge.yaml`. Later updates go over Wi-Fi.
+# 3. In the app's server, set KITCHEN_SCALE_URL to http://<the board's address>, such as http://192.168.1.43.
+#
+# The board's own web page (http://<the board's address>) shows the weight and the last line the scale sent, which
+# helps when a scale writes its lines in a way this file does not read yet.
+#
+# "Tare" here is worked out on the board: the app shows zero, the scale's own screen does not change.
+#
+# The board's web page has no password, like the home-made scale's: keep it on a home network only you use.
+
+substitutions:
+  name: kitchen-scale-serial
+  friendly_name: Kitchen scale
+  baud_rate: "9600"
+  rx_pin: GPIO4
+  rx_inverted: "false"  # "true" only if the signal comes through a single transistor that flips it
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  includes:
+    - scale_line.h
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: WARN
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Kitchen scale setup"
+
+captive_portal:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# The app's server reads GET /events and presses POST /button/Tare/press.
+web_server:
+  port: 80
+  version: 3
+
+uart:
+  id: scale_uart
+  rx_pin:
+    number: ${rx_pin}
+    inverted: ${rx_inverted}
+  baud_rate: ${baud_rate}
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 512
+
+globals:
+  - id: scale_grams  # the last weight the scale sent; NAN while nothing readable has come for 3 seconds
+    type: float
+    initial_value: "NAN"
+  - id: tare_grams  # what "Tare" in the app takes off
+    type: float
+    initial_value: "0"
+  - id: last_reading_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: last_sent_ms
+    type: uint32_t
+    initial_value: "0"
+
+sensor:
+  - platform: template
+    id: weight
+    name: Weight
+    unit_of_measurement: g
+    device_class: weight
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(scale_grams))) return NAN;
+      return roundf((id(scale_grams) - id(tare_grams)) * 100.0f) / 100.0f;
+
+interval:
+  # Read whole lines from the scale. At most 10 readings a second are passed on.
+  - interval: 20ms
+    then:
+      - lambda: |-
+          static std::string line;
+          uint8_t c;
+          while (id(scale_uart).available() > 0 && id(scale_uart).read_byte(&c)) {
+            if (c == '\n' || c == '\r') {
+              if (line.empty()) continue;
+              float grams = scale_line::grams(line.c_str(), line.size());
+              id(last_line).publish_state(line);
+              line.clear();
+              if (std::isnan(grams)) continue;
+              uint32_t now = millis();
+              id(scale_grams) = grams;
+              id(last_reading_ms) = now;
+              if (now - id(last_sent_ms) >= 90) {
+                id(last_sent_ms) = now;
+                id(weight).update();
+              }
+            } else if (c >= 0x20 && c < 0x7F && line.size() < scale_line::MAX_LEN) {
+              line.push_back(static_cast<char>(c));
+            } else {
+              line.clear();  // noise, or a line too long to be a weight
+            }
+          }
+  # A scale that is off, unplugged or not set to send all the time stops being a reading after 3 seconds.
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!std::isnan(id(scale_grams)) && millis() - id(last_reading_ms) > 3000) {
+            id(scale_grams) = NAN;
+            id(tare_grams) = 0.0f;
+            id(weight).update();
+          }
+
+button:
+  - platform: template
+    id: tare_button
+    name: Tare
+    on_press:
+      - lambda: |-
+          if (!std::isnan(id(scale_grams))) id(tare_grams) = id(scale_grams);
+      - component.update: weight
+
+binary_sensor:
+  - platform: template
+    name: Scale connected
+    entity_category: diagnostic
+    lambda: 'return !std::isnan(id(scale_grams));'
+
+text_sensor:
+  - platform: template
+    id: last_line
+    name: Last line from the scale
+    entity_category: diagnostic
+    update_interval: never
+    filters:
+      - throttle: 1s

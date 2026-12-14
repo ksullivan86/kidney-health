@@ -17,6 +17,15 @@ the API. Security fixes are released as patch versions of the newest minor versi
   and what it weighs. Later, weigh or type each bowl and tap **Log the bowl**. The app logs that bowl's share of every food, and
   shows how much is left. A batch belongs to one person and stays where it was made: it is not synced to the iPhone app or put in
   the export yet ([design note 43](docs/dev/research/43-cook-a-batch.md)).
+* **Use an Arboleaf CK10A Bluetooth kitchen scale.** A small ESP32-C3 board near the scale listens to it over Bluetooth
+  and passes the weight to the server, with no soldering and no Home Assistant. Flash the board with
+  `deploy/esphome/arboleaf-scale-bridge.yaml` and set `KITCHEN_SCALE_URL=http://<the board's address>`
+  ([docs/kitchen-scale.md](docs/kitchen-scale.md)). It also fits the Yolanda CK10A and other scales that show up as
+  "QN-KS". Not yet checked with a real scale.
+* **Use a lab scale with a data port.** A low-cost 5 kg lab scale that reads to 0.01 g (RUISHAN, U.S. Solid, Bonvoisin and
+  others like them) can feed the app through its RS-232 port and an ESP32-C3 board. Flash the board with
+  `deploy/esphome/serial-scale-bridge.yaml` and set `KITCHEN_SCALE_URL=http://<the board's address>`
+  ([docs/kitchen-scale.md](docs/kitchen-scale.md)). Not yet checked with a real scale.
 
 ### Changed
 
