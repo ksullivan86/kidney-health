@@ -57,7 +57,7 @@
             }
           }
         },
-        "description": "Refused. On `/api`: an unsafe request without the `X-Requested-With: kidney-health` header or from another site; a route for admins (`Admins only`); the password must be entered again (`reauth_required`) or changed first (`password_change_required`). On `/mcp`, `/push/v1/body` and `/push/v1/check`: a foreign `Origin` header."
+        "description": "Refused. On `/api`: an unsafe request without the `X-Requested-With: kidney-health` header or from another site; a route for admins (`Admins only`); the password must be entered again (`reauth_required`) or changed first (`password_change_required`). On `/mcp`, `/push/v1/body` and `/push/v1/check`: a foreign `Origin` header. Under `/push/v1/kitchen/`: any `Origin` header, or a Kitchen Wall token that may only read."
       },
       "MethodNotAllowed": {
         "content": {
@@ -138,63 +138,6 @@
       }
     },
     "schemas": {
-      "About": {
-        "properties": {
-          "account": {
-            "description": "Opaque and stable for this person on this server; names neither. A new value means a different account or server.",
-            "title": "Account",
-            "type": "string"
-          },
-          "ai": {
-            "$ref": "#/components/schemas/AboutAi"
-          },
-          "api_version": {
-            "title": "Api Version",
-            "type": "integer"
-          },
-          "app_version": {
-            "title": "App Version",
-            "type": "string"
-          },
-          "capabilities": {
-            "$ref": "#/components/schemas/Capabilities"
-          },
-          "care_team": {
-            "$ref": "#/components/schemas/AboutCareTeam",
-            "description": "Read-only, for Settings → Care team on the phone (owner, 2026-11-26). Sharing is changed in the web app."
-          },
-          "features": {
-            "$ref": "#/components/schemas/AboutFeatures"
-          },
-          "gateway": {
-            "items": {
-              "$ref": "#/components/schemas/AboutRoute"
-            },
-            "title": "Gateway",
-            "type": "array"
-          },
-          "services": {
-            "$ref": "#/components/schemas/AboutServices"
-          },
-          "sync": {
-            "$ref": "#/components/schemas/AboutSync"
-          }
-        },
-        "required": [
-          "account",
-          "api_version",
-          "app_version",
-          "sync",
-          "gateway",
-          "ai",
-          "services",
-          "capabilities",
-          "features",
-          "care_team"
-        ],
-        "title": "About",
-        "type": "object"
-      },
       "AboutAi": {
         "properties": {
           "available": {
@@ -2577,6 +2520,51 @@
           "provider_id"
         ],
         "title": "ConsentBody",
+        "type": "object"
+      },
+      "CookIn": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "meal"
+        ],
+        "title": "CookIn",
+        "type": "object"
+      },
+      "CookResult": {
+        "properties": {
+          "cooked": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Cooked",
+            "type": "array"
+          },
+          "pantry": {
+            "$ref": "#/components/schemas/UseResult"
+          }
+        },
+        "required": [
+          "cooked",
+          "pantry"
+        ],
+        "title": "CookResult",
         "type": "object"
       },
       "CopyDay": {
@@ -8158,6 +8146,24 @@
           "expires_at"
         ],
         "title": "NewInvite",
+        "type": "object"
+      },
+      "NewToken": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/TokenItem"
+          },
+          "token": {
+            "description": "Shown once. Only its SHA-256 is kept.",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "item"
+        ],
+        "title": "NewToken",
         "type": "object"
       },
       "NextMealBody": {
@@ -15244,6 +15250,107 @@
         "title": "TokenCreate",
         "type": "object"
       },
+      "TokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "can_change": {
+            "default": false,
+            "title": "Can Change",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "TokenIn",
+        "type": "object"
+      },
+      "TokenItem": {
+        "properties": {
+          "can_change": {
+            "title": "Can Change",
+            "type": "boolean"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "made_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made By"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "The first 12 characters, to tell tokens apart. Never the whole token.",
+            "title": "Prefix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "can_change",
+          "made_by",
+          "created_at",
+          "last_used_at"
+        ],
+        "title": "TokenItem",
+        "type": "object"
+      },
+      "TokenList": {
+        "properties": {
+          "enabled": {
+            "description": "The admin has turned Kitchen Wall on (`kitchen.enabled`).",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "tokens": {
+            "items": {
+              "$ref": "#/components/schemas/TokenItem"
+            },
+            "title": "Tokens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "tokens"
+        ],
+        "title": "TokenList",
+        "type": "object"
+      },
       "TotpCodeBody": {
         "properties": {
           "code": {
@@ -16192,6 +16299,63 @@
         "title": "WorkoutOut",
         "type": "object"
       },
+      "app__app_gateway__About": {
+        "properties": {
+          "account": {
+            "description": "Opaque and stable for this person on this server; names neither. A new value means a different account or server.",
+            "title": "Account",
+            "type": "string"
+          },
+          "ai": {
+            "$ref": "#/components/schemas/AboutAi"
+          },
+          "api_version": {
+            "title": "Api Version",
+            "type": "integer"
+          },
+          "app_version": {
+            "title": "App Version",
+            "type": "string"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          },
+          "care_team": {
+            "$ref": "#/components/schemas/AboutCareTeam",
+            "description": "Read-only, for Settings → Care team on the phone (owner, 2026-11-26). Sharing is changed in the web app."
+          },
+          "features": {
+            "$ref": "#/components/schemas/AboutFeatures"
+          },
+          "gateway": {
+            "items": {
+              "$ref": "#/components/schemas/AboutRoute"
+            },
+            "title": "Gateway",
+            "type": "array"
+          },
+          "services": {
+            "$ref": "#/components/schemas/AboutServices"
+          },
+          "sync": {
+            "$ref": "#/components/schemas/AboutSync"
+          }
+        },
+        "required": [
+          "account",
+          "api_version",
+          "app_version",
+          "sync",
+          "gateway",
+          "ai",
+          "services",
+          "capabilities",
+          "features",
+          "care_team"
+        ],
+        "title": "About",
+        "type": "object"
+      },
       "app__app_sync__SyncCounts": {
         "properties": {
           "entries": {
@@ -16393,6 +16557,38 @@
           "message"
         ],
         "title": "SendOut",
+        "type": "object"
+      },
+      "app__kitchen__About": {
+        "properties": {
+          "api_version": {
+            "title": "Api Version",
+            "type": "integer"
+          },
+          "can_change": {
+            "title": "Can Change",
+            "type": "boolean"
+          },
+          "household": {
+            "title": "Household",
+            "type": "string"
+          },
+          "units": {
+            "description": "What a pantry item may be counted in. Only `g` items come out of stock by weight.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "household",
+          "can_change",
+          "units",
+          "api_version"
+        ],
+        "title": "About",
         "type": "object"
       },
       "app__list_sync__api__ConnectionOut": {
@@ -16699,6 +16895,12 @@
       "deviceToken": {
         "bearerFormat": "khd_ followed by 43 characters",
         "description": "A device token (`Authorization: Bearer khd_...`), made in Settings, Phone shortcuts. A shortcut token has the one scope `body:write` and works only at `POST /push/v1/body` (and `GET /push/v1/check`, which tests it), where it adds weights and blood pressure readings. An app token also has `app:add` and also works at `POST /push/v1/sync` (and `GET /push/v1/sync`, which tests it), where the iPhone app adds the rows it made. Both work only while the instance switch `push.enabled` is on and read nothing. No cookie is read there. A token of the kind \"The iPhone app, both ways\" also has `app:sync` (only while `push.app_sync` is on too): it works at `GET /push/v1/about`, and at the gateway `/push/v1/api/<path>`, which runs the `/api/<path>` route of a short allow-list (the AI features and the food lookups) as the token's owner, never as an admin. The gateway refuses any `Origin` header and answers 404 for a route that is not on its list; `GET /push/v1/about` names the list.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "kitchenToken": {
+        "bearerFormat": "khk_ followed by 43 characters",
+        "description": "A household's Kitchen Wall token (`Authorization: Bearer khk_...`), made by an owner of the household in Settings, Household. It works only under `/push/v1/kitchen/`, only while the instance switch `kitchen.enabled` is on, and reaches only that household's pantry and meal plan. A token made to read only gets 403 on every change. No cookie is read there, and any `Origin` header is refused.",
         "scheme": "bearer",
         "type": "http"
       },
@@ -24350,6 +24552,135 @@
         ]
       }
     },
+    "/api/household/kitchen-tokens": {
+      "get": {
+        "operationId": "household_list_tokens",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Tokens",
+        "tags": [
+          "household"
+        ]
+      },
+      "post": {
+        "operationId": "household_create_token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewToken"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Token",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/kitchen-tokens/{token_id}": {
+      "delete": {
+        "operationId": "household_remove_token",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_id",
+            "required": true,
+            "schema": {
+              "title": "Token Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove Token",
+        "tags": [
+          "household"
+        ]
+      }
+    },
     "/api/household/leave": {
       "post": {
         "operationId": "household_leave_household",
@@ -24591,6 +24922,57 @@
           }
         ],
         "summary": "Add To Plan",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/plan/cooked": {
+      "post": {
+        "operationId": "household_cooked",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Cooked",
         "tags": [
           "household"
         ]
@@ -34158,7 +34540,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/About"
+                  "$ref": "#/components/schemas/app__app_gateway__About"
                 }
               }
             },
@@ -34560,6 +34942,552 @@
         "summary": "Not offered: GET only (405)",
         "tags": [
           "push"
+        ]
+      }
+    },
+    "/push/v1/kitchen/about": {
+      "get": {
+        "operationId": "kitchen_about",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__kitchen__About"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "The household this Kitchen Wall token is for",
+        "tags": [
+          "kitchen"
+        ]
+      }
+    },
+    "/push/v1/kitchen/pantry": {
+      "get": {
+        "operationId": "kitchen_wall_pantry",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PantryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "The household's pantry",
+        "tags": [
+          "kitchen"
+        ]
+      },
+      "post": {
+        "operationId": "kitchen_wall_pantry_add",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PantryItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PantryItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "Add to the household's pantry",
+        "tags": [
+          "kitchen"
+        ]
+      }
+    },
+    "/push/v1/kitchen/pantry/use": {
+      "post": {
+        "description": "As ``POST /api/pantry/use``, but never in a person's own Grocy: that link and its key are theirs.",
+        "operationId": "kitchen_wall_pantry_use",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UseResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "Take grams out of the household's pantry",
+        "tags": [
+          "kitchen"
+        ]
+      }
+    },
+    "/push/v1/kitchen/pantry/{item_id}": {
+      "delete": {
+        "operationId": "kitchen_wall_pantry_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "Remove a pantry item",
+        "tags": [
+          "kitchen"
+        ]
+      },
+      "put": {
+        "operationId": "kitchen_wall_pantry_change",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PantryItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PantryItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "Change a pantry item",
+        "tags": [
+          "kitchen"
+        ]
+      }
+    },
+    "/push/v1/kitchen/plan": {
+      "get": {
+        "operationId": "kitchen_wall_plan",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "The household's meal plan for some days",
+        "tags": [
+          "kitchen"
+        ]
+      },
+      "post": {
+        "operationId": "kitchen_wall_plan_add",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "Plan a food or saved meal for a day",
+        "tags": [
+          "kitchen"
+        ]
+      }
+    },
+    "/push/v1/kitchen/plan/cooked": {
+      "post": {
+        "description": "Marks the meal's planned rows cooked and takes their grams out of the pantry, once. Never in a person's own Grocy.",
+        "operationId": "kitchen_wall_plan_cooked",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "Mark a planned meal cooked",
+        "tags": [
+          "kitchen"
+        ]
+      }
+    },
+    "/push/v1/kitchen/plan/{row_id}": {
+      "delete": {
+        "operationId": "kitchen_wall_plan_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "title": "Row Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "Remove a planned meal",
+        "tags": [
+          "kitchen"
+        ]
+      },
+      "put": {
+        "operationId": "kitchen_wall_plan_change",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "title": "Row Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "Move or change a planned meal",
+        "tags": [
+          "kitchen"
         ]
       }
     },

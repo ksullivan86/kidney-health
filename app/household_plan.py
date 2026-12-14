@@ -4,11 +4,16 @@
 * ``POST /api/household/plan`` ``{"date", "meal", "meal_id" | "food_id", "servings", "note"}`` → the planned row (201).
 * ``PUT /api/household/plan/{id}`` ``{"date", "meal", "servings", "note"}`` → moved or changed.
 * ``DELETE /api/household/plan/{id}`` → 204.
+* ``POST /api/household/plan/cooked`` ``{"date", "meal"}`` → ``{"cooked": [ids], "pantry": <as POST /api/pantry/use>}``: marks
+  that meal's planned rows cooked and takes their grams out of the pantry, once (409 when they all were already).
 
 Only people in a household have one: anyone else gets 404, and a row of another household is 404. Anyone in the household may
 add, move or remove a row. A planned saved meal must be one of the person's own; a planned food must be one they may use, or one
-their household already names. Nothing here is in anyone's log: each person logs their own share of what was cooked. Marking a
-meal cooked, which takes its grams out of the pantry, comes with the Kitchen Wall routes (note 44 §4.2).
+their household already names. Nothing here is in anyone's log: each person logs their own share of what was cooked.
+
+**Cooked** (note 44 §4.2): a planned food is its servings times the food's serving in grams. A planned saved meal is each of its
+foods, scaled by the planned servings over the servings the meal makes (1 for a plain saved meal). The grams come out of the
+pantry as ``POST /api/pantry/use`` takes them. The Kitchen Wall (``app/kitchen.py``) uses the same function.
 """
 from __future__ import annotations
 
@@ -22,8 +27,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, utcnow
+from .foods import fetch_food
 from .household import NOT_IN_ONE, _available, food_or_404, household_of
+from .meals import parse_items, recipe_fields
 from .models import Meal, validate_date
+from .pantry import UseResult, use_stock
 
 router = APIRouter(prefix="/api/household/plan", tags=["household"], dependencies=[Depends(current_user)])
 
@@ -32,6 +40,8 @@ MAX_ROWS = 2000  # per household
 MAX_SERVINGS = 50.0
 NOTE_MAX = 200
 NOT_FOUND = "That planned meal was not found."
+NOTHING_PLANNED = "Nothing is planned for that meal."
+ALREADY_COOKED = "That meal is already marked cooked."
 
 
 class PlanIn(BaseModel):
@@ -68,6 +78,17 @@ class PlanChange(BaseModel):
         return validate_date(value)
 
 
+class CookIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    date: str
+    meal: Meal
+
+    @field_validator("date")
+    @classmethod
+    def _date(cls, value: str) -> str:
+        return validate_date(value)
+
+
 class PlanRow(BaseModel):
     id: int
     date: str
@@ -86,6 +107,11 @@ class PlanRow(BaseModel):
 
 class PlanList(BaseModel):
     plan: list[PlanRow]
+
+
+class CookResult(BaseModel):
+    cooked: list[int]
+    pantry: UseResult
 
 
 def _household_or_404(conn: sqlite3.Connection, user_id: int) -> int:
@@ -182,3 +208,57 @@ def remove_from_plan(row_id: int, request: Request, user: CurrentUser, conn: sql
     conn.execute("DELETE FROM household_plan WHERE id = ? AND household_id = ?", (row_id, hid))
     conn.commit()
     return Response(status_code=204)
+
+
+def grams_of_rows(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[tuple[int, float]]:
+    """``(food_id, grams)`` for planned rows, each food once, in the order first met (module docstring, "Cooked")."""
+    totals: dict[int, float] = {}
+
+    def add(food_id: int, servings: float) -> None:
+        food = fetch_food(conn, food_id)
+        if food is None or not food["serving_g"]:
+            return
+        totals[food_id] = totals.get(food_id, 0.0) + servings * float(food["serving_g"])
+
+    for row in rows:
+        if row["food_id"] is not None:
+            add(int(row["food_id"]), float(row["servings"]))
+        elif row["meal_id"] is not None:
+            meal = conn.execute("SELECT * FROM meal_templates WHERE id = ?", (int(row["meal_id"]),)).fetchone()
+            if meal is None:
+                continue
+            makes = recipe_fields(meal)[0] or 1.0
+            for item in parse_items(meal["items_json"]):
+                add(int(item["food_id"]), float(item["servings"]) * float(row["servings"]) / makes)
+    return [(food_id, round(grams, 1)) for food_id, grams in totals.items() if grams > 0]
+
+
+def cook(conn: sqlite3.Connection, user_id: int, household_id: int, day: str, meal: str) -> dict[str, Any]:
+    """Mark the meal's planned rows cooked and take their grams out of the household's pantry, as ``user_id`` (a member). The
+    caller commits. 404 when nothing is planned, 409 when every row was already cooked."""
+    rows = conn.execute("SELECT * FROM household_plan WHERE household_id = ? AND date = ? AND meal = ? ORDER BY id",
+                        (household_id, day, meal)).fetchall()
+    if not rows:
+        raise ApiProblem(404, NOTHING_PLANNED)
+    todo = [r for r in rows if r["cooked_at"] is None]
+    if not todo:
+        raise ApiProblem(409, ALREADY_COOKED, reason="already_cooked")
+    now = utcnow()
+    ids = [int(r["id"]) for r in todo]
+    conn.executemany("UPDATE household_plan SET cooked_at = ?, updated_at = ? WHERE id = ? AND household_id = ?",
+                     [(now, now, i, household_id) for i in ids])
+    lines = grams_of_rows(conn, todo)
+    result = use_stock(conn, user_id, lines) if lines else {"used": [], "missing": [], "unknown": [], "short": [], "grocy": None}
+    return {"cooked": ids, "pantry": result}
+
+
+@router.post("/cooked", response_model=CookResult)
+def cooked(body: CookIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    from .pantry_links import consume_in_grocy
+
+    _available(request)
+    hid = _household_or_404(conn, user.id)
+    result = cook(conn, user.id, hid, body.date, body.meal)
+    conn.commit()
+    result["pantry"]["grocy"] = consume_in_grocy(request, conn, user.id, result["pantry"]["used"])
+    return result

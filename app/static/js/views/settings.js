@@ -2435,6 +2435,7 @@
     ['Connected devices', ['devices.enabled', 'devices.sync_hours']],
     ['Shopping list app and recipe import', ['lists.sync_enabled', 'recipes.import_enabled']],
     ['Instacart', ['lists.instacart_enabled']],
+    ['Kitchen Wall', ['kitchen.enabled']],
     // Design note 26: not in the demo (it has no accounts of its own to make).
     ['Test accounts', ['test_accounts.enabled', 'test_accounts.ai']],
     ['Activity log', ['audit.retention_days']],

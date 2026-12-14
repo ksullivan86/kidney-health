@@ -221,13 +221,29 @@ SYNC_ROUTES = {("post", "/push/v1/sync"), ("get", "/push/v1/sync")}
 # The iPhone app both ways (design note 39; app/app_gateway.py): a device token with app:sync, under push.enabled and push.app_sync.
 # GET /push/v1/about says what the server offers; the gateway /push/v1/api/<path> is a middleware, not a route (tests/test_app_gateway.py).
 TWO_WAY_ROUTES = {("get", "/push/v1/about"), ("get", "/push/v1/changes"), ("post", "/push/v1/changes"), ("post", "/push/v1/match")}
+# A household's Kitchen Wall (design note 44 §3; app/kitchen.py): a kitchen token (khk_) under kitchen.enabled, never a session.
+KITCHEN_ROUTES = {("get", "/push/v1/kitchen/about"), ("get", "/push/v1/kitchen/pantry"), ("post", "/push/v1/kitchen/pantry"),
+                  ("put", "/push/v1/kitchen/pantry/{item_id}"), ("delete", "/push/v1/kitchen/pantry/{item_id}"),
+                  ("post", "/push/v1/kitchen/pantry/use"), ("get", "/push/v1/kitchen/plan"), ("post", "/push/v1/kitchen/plan"),
+                  ("put", "/push/v1/kitchen/plan/{row_id}"), ("delete", "/push/v1/kitchen/plan/{row_id}"),
+                  ("post", "/push/v1/kitchen/plan/cooked")}
 
 
 def test_the_bearer_routes_are_the_only_write_routes_outside_the_api(anon_client):
     unsafe = {(m, p) for m, p, _ in _walk(anon_client.app.routes)
               if not p.startswith("/api/") and m in ("post", "put", "patch", "delete")}
     assert BEARER_ROUTES | {r for r in PUSH_ROUTES | SYNC_ROUTES if r[0] == "post"} <= unsafe
-    assert {p for _, p in unsafe} == {p for _, p in BEARER_ROUTES | PUSH_ROUTES | SYNC_ROUTES | TWO_WAY_ROUTES}, sorted(unsafe)  # the other methods: 405
+    expected = {p for _, p in BEARER_ROUTES | PUSH_ROUTES | SYNC_ROUTES | TWO_WAY_ROUTES} | {p for m, p in KITCHEN_ROUTES if m != "get"}
+    assert {p for _, p in unsafe} == expected, sorted(unsafe)  # the other methods: 405
+
+
+def test_the_kitchen_routes_need_a_kitchen_token_and_never_take_a_session(client):
+    walked = {(m, p) for m, p, _ in _walk(client.app.routes) if p.startswith("/push/v1/kitchen")}
+    assert walked == KITCHEN_ROUTES
+    assert client.patch("/api/admin/settings", json={"kitchen.enabled": True}).status_code == 200
+    for method, path in sorted(KITCHEN_ROUTES):
+        r = client.request(method.upper(), re.sub(r"\{[^}]+\}", "1", path), json={})
+        assert r.status_code == 401, (method, path)  # the session cookie of an admin opens nothing
 
 
 def test_the_two_way_routes_need_a_token_with_app_sync_and_never_take_a_session(client):

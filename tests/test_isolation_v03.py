@@ -206,6 +206,8 @@ SHARED_OR_SYSTEM = {
     "households": "a household's name only; who is in it is household_members (note 44 §2.1)",
     "household_invites": "a household's one-time codes, hashed; only its owners list or cancel them (tests/test_household.py)",
     "household_plan": "a household's meal plan, scoped by household_id; another household's row is 404 (tests/test_household_plan.py)",
+    "kitchen_tokens": "a household's Kitchen Wall tokens, hashed; only its owners make or remove them, and a token reaches only its "
+                      "household (tests/test_kitchen.py)",
 }
 MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
