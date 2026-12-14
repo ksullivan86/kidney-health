@@ -4,8 +4,9 @@
 * ``POST /api/pantry`` → the new item (201). ``PUT /api/pantry/{id}`` replaces it. ``DELETE /api/pantry/{id}`` → 204.
 * ``POST /api/pantry/use`` ``{"items": [{"food_id", "grams"}]}`` → what was taken, what was missing and what could not be counted.
 
-Every route needs a signed-in person and is scoped to them: someone else's item is 404, and an item may only name a food the person
-may use. The pantry holds no clinical numbers and changes no nutrition total.
+Every route needs a signed-in person and is scoped to them, or to their household's pantry when they are in one (design note 44
+§2.1; :func:`app.household.scope`): an item of anyone else is 404. An item may only name a food the person may use, or one their
+household's pantry already names. The pantry holds no clinical numbers and changes no nutrition total.
 
 :func:`take` is the one place stock is taken out. The demo and the iPhone app use its twin, ``KH.pantry.take`` in
 ``js/engine/pantry.js``, checked by ``tests/data/pantry_vectors.json``. Grams are kept in tenths, as whole numbers, so both
@@ -24,12 +25,13 @@ from . import foods
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
+from .household import food_or_404, scope
 from .models import validate_date
 
 router = APIRouter(prefix="/api/pantry", tags=["pantry"], dependencies=[Depends(current_user)])
 
 PLACES = ("cupboard", "fridge", "freezer")
-MAX_ITEMS = 1000  # per person
+MAX_ITEMS = 1000  # per person, or per household
 MAX_GRAMS = 100_000.0
 MAX_PACKS = 999
 MAX_USE = 200
@@ -199,15 +201,20 @@ def _ready(conn: sqlite3.Connection) -> bool:
     return table_exists(conn, "pantry_items")
 
 
-def _food_names(conn: sqlite3.Connection, user_id: int, food_ids: Iterable[int]) -> dict[int, str]:
+def _food_names(conn: sqlite3.Connection, user_id: int, food_ids: Iterable[int], *, shared: bool = False) -> dict[int, str]:
+    """The names of foods the person may use. ``shared``: the ids come from their household's rows, which a member who could
+    use each food added, so every one of them may be read."""
     ids = sorted({int(i) for i in food_ids})
     if not ids:
         return {}
     marks = ",".join("?" * len(ids))
-    rows = conn.execute(
-        f"SELECT f.id, f.name FROM foods f WHERE f.id IN ({marks}) AND {foods.access_clause('f')}",
-        (*ids, *foods.access_params(user_id)),
-    ).fetchall()
+    if shared:
+        rows = conn.execute(f"SELECT f.id, f.name FROM foods f WHERE f.id IN ({marks})", ids).fetchall()
+    else:
+        rows = conn.execute(
+            f"SELECT f.id, f.name FROM foods f WHERE f.id IN ({marks}) AND {foods.access_clause('f')}",
+            (*ids, *foods.access_params(user_id)),
+        ).fetchall()
     return {int(r["id"]): r["name"] for r in rows}
 
 
@@ -226,21 +233,33 @@ def _view(row: sqlite3.Row, names: dict[int, str]) -> dict[str, Any]:
 def _rows(conn: sqlite3.Connection, user_id: int) -> list[sqlite3.Row]:
     if not _ready(conn):
         return []
+    where, params, _ = scope(conn, user_id)
     return conn.execute(
-        """SELECT * FROM pantry_items WHERE user_id = ?
-           ORDER BY CASE place WHEN 'cupboard' THEN 0 WHEN 'fridge' THEN 1 ELSE 2 END, name COLLATE NOCASE, id""",
-        (user_id,),
+        f"""SELECT * FROM pantry_items WHERE {where}
+            ORDER BY CASE place WHEN 'cupboard' THEN 0 WHEN 'fridge' THEN 1 ELSE 2 END, name COLLATE NOCASE, id""",
+        params,
     ).fetchall()
+
+
+def _names_for(conn: sqlite3.Connection, user_id: int, rows: list[sqlite3.Row]) -> dict[int, str]:
+    ids = [r["food_id"] for r in rows if r["food_id"] is not None]
+    return _food_names(conn, user_id, ids, shared=any(r["household_id"] is not None for r in rows))
 
 
 def items_of(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
     rows = _rows(conn, user_id)
-    names = _food_names(conn, user_id, (r["food_id"] for r in rows if r["food_id"] is not None))
+    names = _names_for(conn, user_id, rows)
     return [_view(r, names) for r in rows]
 
 
 def _row_or_404(conn: sqlite3.Connection, user_id: int, item_id: int) -> sqlite3.Row:
-    row = conn.execute("SELECT * FROM pantry_items WHERE id = ? AND user_id = ?", (item_id, user_id)).fetchone() if _ready(conn) else None
+    row = None
+    if _ready(conn):
+        where, params, _ = scope(conn, user_id)
+        try:
+            row = conn.execute(f"SELECT * FROM pantry_items WHERE id = ? AND {where}", (item_id, *params)).fetchone()
+        except OverflowError:  # an id beyond SQLite's 64-bit INTEGER: no such row
+            row = None
     if row is None:
         raise ApiProblem(404, "That pantry item was not found.")
     return row
@@ -248,8 +267,7 @@ def _row_or_404(conn: sqlite3.Connection, user_id: int, item_id: int) -> sqlite3
 
 def _one(conn: sqlite3.Connection, user_id: int, item_id: int) -> dict[str, Any]:
     row = _row_or_404(conn, user_id, item_id)
-    names = _food_names(conn, user_id, [row["food_id"]] if row["food_id"] is not None else [])
-    return _view(row, names)
+    return _view(row, _names_for(conn, user_id, [row]))
 
 
 def stored_fields(body: PantryItemIn, food_id: int | None) -> dict[str, Any]:
@@ -263,7 +281,7 @@ def stored_fields(body: PantryItemIn, food_id: int | None) -> dict[str, Any]:
 
 def _fields(conn: sqlite3.Connection, user_id: int, body: PantryItemIn) -> dict[str, Any]:
     if body.food_id is not None:
-        foods.get_food_or_404(conn, user_id, body.food_id)
+        food_or_404(conn, user_id, body.food_id)  # the person's own, or one their household's pantry already names
     return stored_fields(body, body.food_id)
 
 
@@ -300,16 +318,18 @@ def export_links(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]
 
 def add_item(conn: sqlite3.Connection, user_id: int, fields: dict[str, Any], link_app: str | None = None,
              link_id: str | None = None) -> int:
-    """Insert one item (the caller checked the fields and commits)."""
-    count = conn.execute("SELECT COUNT(*) FROM pantry_items WHERE user_id = ?", (user_id,)).fetchone()[0]
+    """Insert one item into the person's pantry, their household's when they are in one (the caller checked the fields and
+    commits)."""
+    where, params, household_id = scope(conn, user_id)
+    count = conn.execute(f"SELECT COUNT(*) FROM pantry_items WHERE {where}", params).fetchone()[0]
     if count >= MAX_ITEMS:
         raise ApiProblem(409, f"The pantry holds at most {MAX_ITEMS} items. Remove some first.", reason="pantry_full")
     now = utcnow()
     cur = conn.execute(
-        """INSERT INTO pantry_items (user_id, name, food_id, place, packs, pack_g, open_g, tare_g, best_before, barcode, link_app,
-                                     link_id, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (user_id, fields["name"], fields["food_id"], fields["place"], fields["packs"], fields["pack_g"], fields["open_g"],
+        """INSERT INTO pantry_items (user_id, household_id, name, food_id, place, packs, pack_g, open_g, tare_g, best_before, barcode,
+                                     link_app, link_id, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (user_id, household_id, fields["name"], fields["food_id"], fields["place"], fields["packs"], fields["pack_g"], fields["open_g"],
          fields["tare_g"], fields["best_before"], fields["barcode"], link_app, link_id, now, now),
     )
     return int(cur.lastrowid)
@@ -338,9 +358,9 @@ def replace_item(item_id: int, body: PantryItemIn, user: CurrentUser, conn: sqli
     fields = _fields(conn, user.id, body)
     conn.execute(
         """UPDATE pantry_items SET name = ?, food_id = ?, place = ?, packs = ?, pack_g = ?, open_g = ?, tare_g = ?, best_before = ?,
-                  barcode = ?, updated_at = ? WHERE id = ? AND user_id = ?""",
+                  barcode = ?, updated_at = ? WHERE id = ?""",  # _row_or_404 checked the scope
         (fields["name"], fields["food_id"], fields["place"], fields["packs"], fields["pack_g"], fields["open_g"], fields["tare_g"],
-         fields["best_before"], fields["barcode"], utcnow(), item_id, user.id),
+         fields["best_before"], fields["barcode"], utcnow(), item_id),
     )
     conn.commit()
     return _one(conn, user.id, item_id)
@@ -349,13 +369,13 @@ def replace_item(item_id: int, body: PantryItemIn, user: CurrentUser, conn: sqli
 @router.delete("/{item_id}", status_code=204, response_class=Response)
 def delete_item(item_id: int, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
     _row_or_404(conn, user.id, item_id)
-    conn.execute("DELETE FROM pantry_items WHERE id = ? AND user_id = ?", (item_id, user.id))
+    conn.execute("DELETE FROM pantry_items WHERE id = ?", (item_id,))  # _row_or_404 checked the scope
     conn.commit()
     return Response(status_code=204)
 
 
 def use_stock(conn: sqlite3.Connection, user_id: int, lines: list[tuple[int, float]]) -> dict[str, Any]:
-    """Take each ``(food_id, grams)`` out of the person's pantry, in order (the caller commits)."""
+    """Take each ``(food_id, grams)`` out of the person's pantry, or their household's, in order (the caller commits)."""
     rows = [dict(r) for r in _rows(conn, user_id)]
     by_id = {r["id"]: r for r in rows}
     used: dict[int, dict[str, Any]] = {}
@@ -373,8 +393,8 @@ def use_stock(conn: sqlite3.Connection, user_id: int, lines: list[tuple[int, flo
         for change in result["changes"]:
             row = by_id[change["id"]]
             row["packs"], row["open_g"] = change["packs"], change["open_g"]
-            conn.execute("UPDATE pantry_items SET packs = ?, open_g = ?, updated_at = ? WHERE id = ? AND user_id = ?",
-                         (row["packs"], row["open_g"], now, row["id"], user_id))
+            conn.execute("UPDATE pantry_items SET packs = ?, open_g = ?, updated_at = ? WHERE id = ?",
+                         (row["packs"], row["open_g"], now, row["id"]))  # one of _rows: in the person's scope
             slot = used.setdefault(row["id"], {"id": row["id"], "name": row["name"], "food_id": food_id, "grams": 0.0})
             slot["grams"] = grams_of((tenths(slot["grams"]) or 0) + (tenths(change["taken"]) or 0))
         for item_id in result["unknown"]:

@@ -127,6 +127,13 @@ ACTIONS: set[str] = {
     "reminder.removed",
     "reminder.device_added",
     "reminder.device_removed",
+    "household.created",  # a household that shares a pantry (design note 44 §2.1; app/household.py); never the code
+    "household.joined",
+    "household.left",
+    "household.member_removed",
+    "household.role_changed",
+    "household.invite_created",
+    "household.invite_cancelled",
 }
 USER_VISIBLE_ACTIONS = frozenset(
     {
@@ -200,6 +207,13 @@ USER_VISIBLE_ACTIONS = frozenset(
         "reminder.removed",
         "reminder.device_added",
         "reminder.device_removed",
+        "household.created",
+        "household.joined",
+        "household.left",
+        "household.member_removed",
+        "household.role_changed",
+        "household.invite_created",
+        "household.invite_cancelled",
     }
 )
 _ACTION = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")

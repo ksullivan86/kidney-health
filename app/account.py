@@ -75,7 +75,7 @@ import zipfile
 from datetime import datetime, timezone
 from typing import Any, Iterable, Sequence
 
-from . import brand
+from . import brand, household
 from .audit import USER_VISIBLE_ACTIONS, audit, list_events
 from .db import table_columns, table_exists, utcnow
 
@@ -414,6 +414,7 @@ def delete_user(conn: sqlite3.Connection, user_id: int, *, actor_id: int | None,
     from .auth.tokens import void_issued_by
 
     uid = int(user_id)
+    household.release(conn, uid)  # the household's pantry and batches pass to someone who stays (design note 44 §2.1)
     voided = void_issued_by(conn, uid)
     revoke_all(conn, uid, reason="account_deleted", actor_id=actor_id, ip=ip)
     audit(conn, actor_id, action, "user", uid, ip=ip, **({"links_revoked": voided} if voided else {}))

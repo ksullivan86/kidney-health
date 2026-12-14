@@ -9,8 +9,9 @@
 A bowl of ``grams`` is ``grams / total_g`` of every food in the pot, logged as one entry per food, like a saved meal. So the day's
 totals, the kidney ratings and a food that treats a low all work as they do for any entry, and there are no new clinical numbers.
 
-Every route needs a signed-in person and is scoped to them: someone else's batch is 404, and a batch may only name foods the
-person may use.
+Every route needs a signed-in person and is scoped to them, or to their household when they are in one (design note 44 §2.1;
+:func:`app.household.scope`): a batch of anyone else is 404. A new batch may only name foods the person may use. A bowl is logged in
+the log of the person who ate it.
 
 :func:`share` and :func:`left_after` are the arithmetic. The demo and the iPhone app use their twins, ``KH.batch`` in
 ``js/engine/batch.js``, checked by ``tests/data/batch_vectors.json``. Grams are worked in whole tenths, as the pantry does.
@@ -27,7 +28,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
-from .foods import fetch_user_food, get_food_or_404
+from .foods import get_food_or_404
+from .household import food_for, scope
 from .log import fetch_entry, insert_entry, resolve_purpose, row_to_entry
 from .meals import MealItems, parse_items, per_serving, worst_rating
 from .models import MAX_SERVINGS, Entry, EntryStatus, Meal, MealItem, Number, Rating, validate_date
@@ -36,7 +38,7 @@ from .pantry import grams_of, tenths
 
 router = APIRouter(prefix="/api/batches", tags=["batches"], dependencies=[Depends(current_user)])
 
-MAX_BATCHES = 50  # per person
+MAX_BATCHES = 50  # per person, or per household
 MAX_GRAMS = 50_000.0  # everything in one pot
 MIN_GRAMS = 0.1
 MAX_ITEMS = 200
@@ -132,12 +134,16 @@ def _ready(conn: sqlite3.Connection) -> bool:
 def _rows(conn: sqlite3.Connection, user_id: int) -> list[sqlite3.Row]:
     if not _ready(conn):
         return []
-    return conn.execute("SELECT * FROM batches WHERE user_id = ? ORDER BY created_at DESC, id DESC", (user_id,)).fetchall()
+    where, params, _ = scope(conn, user_id)
+    return conn.execute(f"SELECT * FROM batches WHERE {where} ORDER BY created_at DESC, id DESC", params).fetchall()
 
 
 def _row_or_404(conn: sqlite3.Connection, user_id: int, batch_id: int) -> sqlite3.Row:
     try:
-        row = conn.execute("SELECT * FROM batches WHERE id = ? AND user_id = ?", (batch_id, user_id)).fetchone() if _ready(conn) else None
+        row = None
+        if _ready(conn):
+            where, params, _ = scope(conn, user_id)
+            row = conn.execute(f"SELECT * FROM batches WHERE id = ? AND {where}", (batch_id, *params)).fetchone()
     except OverflowError:  # an id beyond SQLite's 64-bit INTEGER: no such row
         row = None
     if row is None:
@@ -145,7 +151,7 @@ def _row_or_404(conn: sqlite3.Connection, user_id: int, batch_id: int) -> sqlite
     return row
 
 
-def _view(row: sqlite3.Row, items_of: MealItems) -> dict[str, Any]:
+def _view(row: sqlite3.Row, items_of: MealItems, viewer: int) -> dict[str, Any]:
     items: list[dict[str, Any]] = []
     totals = empty_totals()
     unknown: dict[str, int] = {}
@@ -159,7 +165,8 @@ def _view(row: sqlite3.Row, items_of: MealItems) -> dict[str, Any]:
         items.append(item)
     total_t = tenths(row["total_g"]) or 1
     return {
-        "id": row["id"], "name": row["name"], "meal_id": row["meal_id"], "items": items,
+        "id": row["id"], "name": row["name"], "items": items,
+        "meal_id": row["meal_id"] if row["user_id"] == viewer else None,  # the saved meal is the maker's own
         "total_g": row["total_g"], "left_g": row["left_g"],
         "totals": round_nutrients(totals),
         "per_100g": per_serving(totals, unknown, counted, total_t / 1000),  # 100 g is 1000 tenths
@@ -169,14 +176,14 @@ def _view(row: sqlite3.Row, items_of: MealItems) -> dict[str, Any]:
     }
 
 
-def _views(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
+def _views(conn: sqlite3.Connection, rows: list[sqlite3.Row], viewer: int) -> list[dict[str, Any]]:
     items_of = MealItems(conn)
     items_of.load_meals(rows)
-    return [_view(r, items_of) for r in rows]
+    return [_view(r, items_of, int(viewer)) for r in rows]
 
 
 def _one(conn: sqlite3.Connection, user_id: int, batch_id: int) -> dict[str, Any]:
-    return _views(conn, [_row_or_404(conn, user_id, batch_id)])[0]
+    return _views(conn, [_row_or_404(conn, user_id, batch_id)], user_id)[0]
 
 
 # --------------------------------------------------------------------------- #
@@ -186,7 +193,7 @@ def _one(conn: sqlite3.Connection, user_id: int, batch_id: int) -> dict[str, Any
 
 @router.get("", response_model=BatchList)
 def list_batches(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    return {"batches": _views(conn, _rows(conn, user.id))}
+    return {"batches": _views(conn, _rows(conn, user.id), user.id)}
 
 
 @router.post("", response_model=Batch, status_code=201)
@@ -197,16 +204,17 @@ def create_batch(body: BatchIn, user: CurrentUser, conn: sqlite3.Connection = De
     if body.meal_id is not None:  # only a saved meal of the person's own is kept as the link
         found = conn.execute("SELECT id FROM meal_templates WHERE id = ? AND user_id = ?", (body.meal_id, user.id)).fetchone()
         meal_id = int(found["id"]) if found else None
-    count = conn.execute("SELECT COUNT(*) FROM batches WHERE user_id = ?", (user.id,)).fetchone()[0]
+    where, params, household_id = scope(conn, user.id)
+    count = conn.execute(f"SELECT COUNT(*) FROM batches WHERE {where}", params).fetchone()[0]
     if count >= MAX_BATCHES:
         raise ApiProblem(409, f"You can keep at most {MAX_BATCHES} batches. Remove one you have finished first.", reason="batches_full")
     now = utcnow()
     total = grams_of(tenths(body.total_g))
     items = [{"food_id": i.food_id, "servings": float(i.servings)} for i in body.items]
     cur = conn.execute(
-        """INSERT INTO batches (user_id, name, meal_id, items_json, total_g, left_g, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-        (user.id, body.name, meal_id, json.dumps(items), total, total, now, now),
+        """INSERT INTO batches (user_id, household_id, name, meal_id, items_json, total_g, left_g, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (user.id, household_id, body.name, meal_id, json.dumps(items), total, total, now, now),
     )
     conn.commit()
     return _one(conn, user.id, int(cur.lastrowid))
@@ -219,8 +227,8 @@ def change_batch(batch_id: int, body: BatchChange, user: CurrentUser, conn: sqli
     left = grams_of(tenths(body.left_g))
     if left > total:
         raise ApiProblem(422, "There cannot be more left than the whole batch weighed.")
-    conn.execute("UPDATE batches SET name = ?, total_g = ?, left_g = ?, updated_at = ? WHERE id = ? AND user_id = ?",
-                 (body.name, total, left, utcnow(), batch_id, user.id))
+    conn.execute("UPDATE batches SET name = ?, total_g = ?, left_g = ?, updated_at = ? WHERE id = ?",
+                 (body.name, total, left, utcnow(), batch_id))  # _row_or_404 checked the scope
     conn.commit()
     return _one(conn, user.id, batch_id)
 
@@ -228,7 +236,7 @@ def change_batch(batch_id: int, body: BatchChange, user: CurrentUser, conn: sqli
 @router.delete("/{batch_id}", status_code=204, response_class=Response)
 def delete_batch(batch_id: int, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
     _row_or_404(conn, user.id, batch_id)
-    conn.execute("DELETE FROM batches WHERE id = ? AND user_id = ?", (batch_id, user.id))
+    conn.execute("DELETE FROM batches WHERE id = ?", (batch_id,))  # _row_or_404 checked the scope
     conn.commit()
     return Response(status_code=204)
 
@@ -241,7 +249,7 @@ def serve(batch_id: int, body: ServeIn, user: CurrentUser, conn: sqlite3.Connect
         raise ApiProblem(422, f"That is more than the whole batch, which weighed {row['total_g']:g} g.")
     note = f"From {row['name']}"[:NOTE_MAX]
     items = parse_items(row["items_json"])
-    foods = [fetch_user_food(conn, user.id, item["food_id"]) for item in items]
+    foods = [food_for(conn, user.id, item["food_id"]) for item in items]  # the person's own, or named by their household
     if any(food is None for food in foods):  # checked before anything is logged
         raise ApiProblem(404, "A food in this batch no longer exists, so a bowl cannot be worked out. Remove the batch and log the bowl by hand.")
     created = [
@@ -252,7 +260,7 @@ def serve(batch_id: int, body: ServeIn, user: CurrentUser, conn: sqlite3.Connect
         )
         for item, food in zip(items, foods)
     ]
-    conn.execute("UPDATE batches SET left_g = ?, updated_at = ? WHERE id = ? AND user_id = ?",
-                 (left_after(row["left_g"], body.grams), utcnow(), batch_id, user.id))
+    conn.execute("UPDATE batches SET left_g = ?, updated_at = ? WHERE id = ?",
+                 (left_after(row["left_g"], body.grams), utcnow(), batch_id))  # _row_or_404 checked the scope
     conn.commit()
     return {"entries": [row_to_entry(fetch_entry(conn, user.id, entry_id)) for entry_id in created], "batch": _one(conn, user.id, batch_id)}

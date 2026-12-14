@@ -30,6 +30,8 @@ import test_data_import
 import test_making
 import test_batches
 import test_migration_m042
+import test_household
+import test_migration_m043
 import test_export_delete
 import test_isolation
 import test_lab_photo
@@ -89,11 +91,16 @@ MATRIX: dict[str, tuple[str, ...]] = {
     "user_food_links": ("test_isolation.test_shared_usda_row_links_without_exposing_and_unlink_is_per_person",
                         "test_data_import.test_a_usda_food_is_linked_when_the_server_has_the_shared_row"),
     "meal_making": ("test_making.test_someone_elses_meal_is_not_found",),  # schema step 40: a saved meal's photo and order
+    "household_members": ("test_household.test_another_household_never_sees_or_changes_ours",  # households, step 43 (note 44)
+                          "test_household.test_only_an_owner_invites_renames_and_removes",
+                          "test_migration_m043.test_a_step_42_database_gains_the_tables_and_they_cascade"),
     "batches": ("test_batches.test_someone_elses_batch_is_not_found",  # Cook a batch, step 42 (note 43)
+                "test_household.test_another_household_never_sees_or_changes_ours",
                 "test_batches.test_a_batch_may_only_name_foods_you_may_use",
                 "test_migration_m042.test_a_step_41_database_gains_the_table_and_it_cascades"),
     "pantry_items": ("test_pantry.test_someone_elses_item_is_not_found",  # the pantry, step 41 (note 41)
                      "test_pantry.test_an_item_may_only_name_a_food_you_may_use",
+                     "test_household.test_another_household_never_sees_or_changes_ours",  # shared in a household, step 43
                      "test_migration_m041.test_a_step_40_database_gains_the_tables_and_they_cascade"),
     "pantry_links": ("test_pantry_links.test_another_person_never_sees_or_uses_a_link",
                      "test_pantry_links.test_the_key_is_write_only_and_sealed_for_its_owner",
@@ -196,6 +203,8 @@ SHARED_OR_SYSTEM = {
     "profile": "the frozen v0.2 row, never read after schema step 3",
     "meta": "schema version and counters",
     "sqlite_sequence": "SQLite internal",
+    "households": "a household's name only; who is in it is household_members (note 44 §2.1)",
+    "household_invites": "a household's one-time codes, hashed; only its owners list or cancel them (tests/test_household.py)",
 }
 MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
@@ -211,7 +220,7 @@ MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolatio
            "test_app_sync": test_app_sync, "test_migration_m037": test_migration_m037, "test_migration_m038": test_migration_m038,
            "test_sync_feed": test_sync_feed, "test_making": test_making,
            "test_batches": test_batches, "test_migration_m042": test_migration_m042, "test_pantry": test_pantry, "test_pantry_links": test_pantry_links, "test_recipe_apps": test_recipe_apps,
-           "test_migration_m041": test_migration_m041}
+           "test_migration_m041": test_migration_m041, "test_household": test_household, "test_migration_m043": test_migration_m043}
 
 
 def _tables_with_people(conn: sqlite3.Connection) -> dict[str, list[str]]:
