@@ -61,6 +61,10 @@ def connect(path: Path | str) -> sqlite3.Connection:
     conn.execute("PRAGMA busy_timeout = 5000")
     # Zero deleted b-tree content when it costs no extra I/O (note 07 §4.14: account deletion).
     conn.execute("PRAGMA secure_delete = FAST")
+    # Fewer disk syncs: in WAL mode, NORMAL syncs at each checkpoint instead of at every commit. The database stays whole if the
+    # app or the machine stops; a power cut can lose the last few seconds of changes. This keeps disk wear down (owner's rule,
+    # 2026-12-14: be gentle with the disk).
+    conn.execute("PRAGMA synchronous = NORMAL")
     return conn
 
 

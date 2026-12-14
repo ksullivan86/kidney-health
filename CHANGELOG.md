@@ -7,6 +7,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Changed
+
+* **Less writing to disk.** The image no longer writes a log line for every request; set `UVICORN_ACCESS_LOG=true` to get
+  them back. The database syncs to disk at each checkpoint instead of at every save. It stays whole if the server stops, but a
+  power cut can lose the last few seconds of changes.
+
 ## 0.27.0 — 2026-12-11
 
 Make it, a pantry, and a kitchen scale that fills in the grams.
