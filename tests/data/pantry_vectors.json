@@ -559,7 +559,8 @@
    "answer": {
     "ok": true,
     "body": {
-     "items": []
+     "items": [],
+     "household": null
     }
    }
   },
@@ -825,7 +826,8 @@
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
-     ]
+     ],
+     "household": null
     }
    }
   },
@@ -1058,7 +1060,8 @@
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
-     ]
+     ],
+     "household": null
     }
    }
   },
@@ -1727,7 +1730,8 @@
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
-     ]
+     ],
+     "household": null
     }
    }
   },
