@@ -136,6 +136,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [41 The pantry](dev/research/41-pantry.md)
 * [42 Meals from recipe apps](dev/research/42-recipe-apps.md)
 * [43 Cook a batch: a pot that bowls are logged from by weight](dev/research/43-cook-a-batch.md)
+* [44 The Kitchen Wall link (planned)](dev/research/44-kitchen-wall-link.md)
 
 ## Research behind the numbers
 
