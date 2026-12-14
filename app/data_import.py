@@ -645,6 +645,7 @@ class ImportPantryItem(_Strict):
     food_id: Id | None = None
     food_name: _short(200) | None = None
     place: str
+    unit: str = "g"  # schema step 44; a file from before it counts everything in grams
     packs: int
     pack_g: Finite | None = None
     open_g: Finite | None = None
@@ -663,7 +664,7 @@ class ImportPantryItem(_Strict):
         return parse_timestamp(v)
 
     def as_recorded(self) -> PantryItemIn:
-        return PantryItemIn(name=self.name, place=self.place, packs=self.packs, pack_g=self.pack_g, open_g=self.open_g,  # type: ignore[arg-type]
+        return PantryItemIn(name=self.name, place=self.place, unit=self.unit, packs=self.packs, pack_g=self.pack_g, open_g=self.open_g,  # type: ignore[arg-type]
                             tare_g=self.tare_g, best_before=self.best_before, barcode=self.barcode)
 
     @model_validator(mode="after")
@@ -1309,11 +1310,12 @@ class Importer:
         c, u = self.conn, self.uid
 
         def identity(f: Mapping[str, Any]) -> tuple:
-            return (f["name"].casefold(), f["food_id"], f["place"], f["packs"], f["pack_g"], f["open_g"], f["tare_g"], f["best_before"],
+            return (f["name"].casefold(), f["food_id"], f["place"], f["unit"], f["packs"], f["pack_g"], f["open_g"], f["tare_g"], f["best_before"],
                     f["barcode"])
 
         have: Counter[tuple] = Counter(identity(r) for r in c.execute(
-            "SELECT name, food_id, place, packs, pack_g, open_g, tare_g, best_before, barcode FROM pantry_items WHERE user_id = ?", (u,)))
+            "SELECT name, food_id, place, unit, packs, pack_g, open_g, tare_g, best_before, barcode FROM pantry_items WHERE user_id = ?",
+            (u,)))
         count = c.execute("SELECT COUNT(*) FROM pantry_items WHERE user_id = ?", (u,)).fetchone()[0]
         for index, p in enumerate(self.doc.pantry):
             body = p.as_recorded()  # the same cleaning as POST /api/pantry (text stripped, grams to 0.1 g)
@@ -1331,9 +1333,9 @@ class Importer:
                 self.skip("pantry", index, f"{body.name}: {p.food_name or 'its food'}",
                           f"kept without its food, which is {self.unmatched.get(p.food_id, 'not in the file')}")
             c.execute(
-                """INSERT INTO pantry_items (user_id, name, food_id, place, packs, pack_g, open_g, tare_g, best_before, barcode,
-                                             created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (u, fields["name"], fields["food_id"], fields["place"], fields["packs"], fields["pack_g"], fields["open_g"], fields["tare_g"],
+                """INSERT INTO pantry_items (user_id, name, food_id, place, unit, packs, pack_g, open_g, tare_g, best_before, barcode,
+                                             created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (u, fields["name"], fields["food_id"], fields["place"], fields["unit"], fields["packs"], fields["pack_g"], fields["open_g"], fields["tare_g"],
                  fields["best_before"], fields["barcode"], p.created_at, p.updated_at),
             )
             count += 1

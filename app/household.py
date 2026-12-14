@@ -107,9 +107,12 @@ def scope(conn: sqlite3.Connection, user_id: int, alias: str = "") -> tuple[str,
 
 
 def shared_food_ids(conn: sqlite3.Connection, household_id: int) -> set[int]:
-    """Every food a row of the household's pantry or batches names."""
+    """Every food a row of the household's pantry, batches or meal plan names."""
     ids = {int(r[0]) for r in conn.execute(
         "SELECT DISTINCT food_id FROM pantry_items WHERE household_id = ? AND food_id IS NOT NULL", (household_id,))}
+    if table_exists(conn, "household_plan"):
+        ids.update(int(r[0]) for r in conn.execute(
+            "SELECT DISTINCT food_id FROM household_plan WHERE household_id = ? AND food_id IS NOT NULL", (household_id,)))
     if table_exists(conn, "batches"):
         for (raw,) in conn.execute("SELECT items_json FROM batches WHERE household_id = ?", (household_id,)):
             ids.update(_item_food_ids(raw))
@@ -171,6 +174,11 @@ def _hand_over(conn: sqlite3.Connection, household_id: int, from_user: int, to_u
         copies[food_id] = _copy_food(conn, food_id, to_user)
     for old, new in copies.items():
         conn.execute("UPDATE pantry_items SET food_id = ? WHERE household_id = ? AND food_id = ?", (new, household_id, old))
+        if table_exists(conn, "household_plan"):
+            conn.execute("UPDATE household_plan SET food_id = ? WHERE household_id = ? AND food_id = ?", (new, household_id, old))
+    if table_exists(conn, "household_plan"):  # a saved meal stays its maker's own: the planned row keeps its name, not the link
+        conn.execute("""UPDATE household_plan SET meal_id = NULL WHERE household_id = ?
+                        AND meal_id IN (SELECT id FROM meal_templates WHERE user_id = ?)""", (household_id, from_user))
     if table_exists(conn, "batches"):
         for row in conn.execute("SELECT id, items_json FROM batches WHERE household_id = ?", (household_id,)).fetchall():
             try:

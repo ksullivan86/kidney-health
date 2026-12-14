@@ -9145,6 +9145,10 @@
             ],
             "title": "Tare G"
           },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
           "updated_at": {
             "title": "Updated At",
             "type": "string"
@@ -9156,6 +9160,7 @@
           "food_id",
           "food_name",
           "place",
+          "unit",
           "packs",
           "pack_g",
           "open_g",
@@ -9271,6 +9276,16 @@
               }
             ],
             "title": "Tare G"
+          },
+          "unit": {
+            "default": "g",
+            "enum": [
+              "g",
+              "ml",
+              "pcs"
+            ],
+            "title": "Unit",
+            "type": "string"
           }
         },
         "required": [
@@ -9828,6 +9843,44 @@
           "sha"
         ],
         "title": "PhotoOut",
+        "type": "object"
+      },
+      "PlanChange": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          },
+          "servings": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 50.0,
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "meal",
+          "servings"
+        ],
+        "title": "PlanChange",
         "type": "object"
       },
       "PlanDayRequest": {
@@ -10538,6 +10591,86 @@
         "title": "PlanDaysResponse",
         "type": "object"
       },
+      "PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "food_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "meal_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Id"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          },
+          "servings": {
+            "default": 1.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 50.0,
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "meal"
+        ],
+        "title": "PlanIn",
+        "type": "object"
+      },
+      "PlanList": {
+        "properties": {
+          "plan": {
+            "items": {
+              "$ref": "#/components/schemas/PlanRow"
+            },
+            "title": "Plan",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "PlanList",
+        "type": "object"
+      },
       "PlanMeal": {
         "additionalProperties": false,
         "properties": {
@@ -10728,6 +10861,107 @@
           "reason"
         ],
         "title": "PlanMeal",
+        "type": "object"
+      },
+      "PlanRow": {
+        "properties": {
+          "added_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By"
+          },
+          "cooked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooked At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "food_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "meal": {
+            "title": "Meal",
+            "type": "string"
+          },
+          "meal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "number"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "meal",
+          "meal_id",
+          "food_id",
+          "name",
+          "servings",
+          "note",
+          "added_by",
+          "cooked_at",
+          "gone",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PlanRow",
         "type": "object"
       },
       "PortionOption": {
@@ -24250,6 +24484,221 @@
           }
         ],
         "summary": "Set Role",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/plan": {
+      "get": {
+        "operationId": "household_list_plan",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Plan",
+        "tags": [
+          "household"
+        ]
+      },
+      "post": {
+        "operationId": "household_add_to_plan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add To Plan",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/plan/{row_id}": {
+      "delete": {
+        "operationId": "household_remove_from_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "title": "Row Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove From Plan",
+        "tags": [
+          "household"
+        ]
+      },
+      "put": {
+        "operationId": "household_change_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "title": "Row Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change Plan",
         "tags": [
           "household"
         ]

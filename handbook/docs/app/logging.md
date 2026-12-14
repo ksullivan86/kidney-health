@@ -126,6 +126,8 @@ the recipe, and the phone matches each ingredient to a food on your phone. With 
 1. Tap **Add an item**. Give it a name and link it to a food, such as rolled oats. Only linked items are used by **Make it**.
 2. Enter how many unopened packs you have and the grams in a full pack, from the label. If a pack is open, enter the grams left
    in it.
+   Under **Counted in**, choose millilitres or pieces for things you count that way, such as milk or eggs. **Make it** only
+   takes out what is counted in grams, so change the others by hand.
 3. With a kitchen scale, tap **Weigh it** and put the open pack on the scale. Enter the weight of the empty container once, and
    the app takes it off each time.
 

@@ -25,6 +25,7 @@
 
   const P = KH.pantry;
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
+  const UNIT_LABEL = { g: 'Grams', ml: 'Millilitres', pcs: 'Pieces' };
   const POLL_MS = 250;
   const st = { turn: 0, items: [], walk: null };
 
@@ -174,6 +175,10 @@
     const placeSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-place' },
       P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-place', id: `pantry-place-${p}`, value: p, checked: p === it.place }),
         h('label', { for: `pantry-place-${p}` }, PLACE_LABEL[p])]));
+    // What the amounts count (schema step 44): grams, millilitres or pieces. Only grams are taken out by Make it.
+    const unitSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-unit' },
+      P.UNITS.map((u) => [h('input', { type: 'radio', name: 'pantry-unit', id: `pantry-unit-${u}`, value: u, checked: u === (it.unit || 'g') }),
+        h('label', { for: `pantry-unit-${u}` }, UNIT_LABEL[u])]));
     const packs = h('input', { id: 'pantry-packs', type: 'number', inputmode: 'numeric', min: '0', max: '999', step: '1', value: String(it.packs || 0) });
     const packG = numberInput('pantry-pack-g', it.pack_g);
     const openG = numberInput('pantry-open-g', it.open_g);
@@ -203,8 +208,21 @@
         weighStatus.textContent = tare ? `${g.toFixed(1)} g on the scale, less ${tare} g for the container: ${net} g.` : `${g.toFixed(1)} g.`;
       });
     }, { hidden: true });
-    scaleAvailable().then((ok) => { weighBtn.hidden = !ok; });
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    const packField = field('pantry-pack-g', 'Grams in a full pack', packG, 'From the label. Leave it empty if you do not know.');
+    const openField = field('pantry-open-g', 'Grams left in the open pack', openG, 'Leave it empty if none is open.');
+    const tareField = field('pantry-tare-g', 'Weight of the empty container, in grams', tareG, 'Taken off when you weigh the open pack.');
+    const unitHint = h('span', { class: 'hint', id: 'pantry-unit-hint' });
+    const unitNow = () => ($('input[name="pantry-unit"]:checked', unitSeg) || {}).value || 'g';
+    const showUnit = () => {
+      const u = unitNow();
+      $('label', packField).textContent = `${UNIT_LABEL[u]} in a full pack`;
+      $('label', openField).textContent = `${UNIT_LABEL[u]} left in the open pack`;
+      tareField.hidden = u !== 'g';
+      unitHint.textContent = u === 'g' ? '' : 'Make it takes out only what is counted in grams. Change this one by hand.';
+      scaleAvailable().then((ok) => { weighBtn.hidden = !ok || unitNow() !== 'g'; });
+    };
+    unitSeg.addEventListener('change', showUnit);
 
     body.append(
       field('pantry-name', 'Name', name),
@@ -212,11 +230,11 @@
         picks.childNodes.length ? h('p', { class: 'hint' }, 'Foods of yours that match:') : null, picks.childNodes.length ? picks : null,
         h('span', { class: 'hint' }, 'Link it to a food so Make it can take what you use.')),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Kept in'), placeSeg),
+      h('fieldset', { class: 'field' }, h('legend', {}, 'Counted in'), unitSeg, unitHint),
       field('pantry-packs', 'Unopened packs', packs),
-      field('pantry-pack-g', 'Grams in a full pack', packG, 'From the label. Leave it empty if you do not know.'),
-      field('pantry-open-g', 'Grams left in the open pack', openG, 'Leave it empty if none is open.'),
+      packField, openField,
       weighBtn, weighStatus,
-      field('pantry-tare-g', 'Weight of the empty container, in grams', tareG, 'Taken off when you weigh the open pack.'),
+      tareField,
       field('pantry-best', 'Best before', best),
       field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeFile, codeStatus,
       error);
@@ -224,7 +242,7 @@
     const save = btn(walking ? 'Add and next' : (isNew ? 'Add' : 'Save'), 'primary', async (e) => {
       const button = e.currentTarget;
       const payload = {
-        name: name.value.trim(), food_id: foodId, place: $('input[name="pantry-place"]:checked', dlg).value,
+        name: name.value.trim(), food_id: foodId, place: $('input[name="pantry-place"]:checked', dlg).value, unit: unitNow(),
         packs: Number(packs.value || 0), pack_g: numOrNull(packG), open_g: numOrNull(openG), tare_g: numOrNull(tareG),
         best_before: best.value || null, barcode: barcode.value.trim() || null,
       };
@@ -246,6 +264,7 @@
     });
     if (walking) foot.append(btn('Stop', 'secondary', () => endWalk()), btn('Skip', 'secondary', () => nextInWalk()), save);
     else foot.append(...[btn('Back', 'secondary', showList), remove, save].filter(Boolean));
+    showUnit();
     if (isNew && !walking) name.focus();
   }
 

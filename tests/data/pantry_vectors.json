@@ -586,6 +586,7 @@
      "food_id": "{{food:1}}",
      "food_name": "Rolled oats (pantry vectors)",
      "place": "cupboard",
+     "unit": "g",
      "packs": 2,
      "pack_g": 500.0,
      "open_g": 320.0,
@@ -618,6 +619,7 @@
      "food_id": "{{food:2}}",
      "food_name": "Milk (pantry vectors)",
      "place": "fridge",
+     "unit": "g",
      "packs": 1,
      "pack_g": null,
      "open_g": null,
@@ -648,6 +650,7 @@
      "food_id": null,
      "food_name": null,
      "place": "freezer",
+     "unit": "g",
      "packs": 0,
      "pack_g": null,
      "open_g": null,
@@ -681,6 +684,7 @@
      "food_id": "{{food:1}}",
      "food_name": "Rolled oats (pantry vectors)",
      "place": "cupboard",
+     "unit": "g",
      "packs": 1,
      "pack_g": 500.0,
      "open_g": null,
@@ -714,6 +718,7 @@
      "food_id": "{{food:3}}",
      "food_name": "Honey (pantry vectors)",
      "place": "cupboard",
+     "unit": "g",
      "packs": 1,
      "pack_g": 340.6,
      "open_g": null,
@@ -742,6 +747,7 @@
        "food_id": "{{food:3}}",
        "food_name": "Honey (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 1,
        "pack_g": 340.6,
        "open_g": null,
@@ -760,6 +766,7 @@
        "food_id": "{{food:1}}",
        "food_name": "Rolled oats (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 2,
        "pack_g": 500.0,
        "open_g": 320.0,
@@ -778,6 +785,7 @@
        "food_id": "{{food:1}}",
        "food_name": "Rolled oats (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 1,
        "pack_g": 500.0,
        "open_g": null,
@@ -796,6 +804,7 @@
        "food_id": "{{food:2}}",
        "food_name": "Milk (pantry vectors)",
        "place": "fridge",
+       "unit": "g",
        "packs": 1,
        "pack_g": null,
        "open_g": null,
@@ -814,6 +823,7 @@
        "food_id": null,
        "food_name": null,
        "place": "freezer",
+       "unit": "g",
        "packs": 0,
        "pack_g": null,
        "open_g": null,
@@ -850,6 +860,7 @@
      "food_id": "{{food:2}}",
      "food_name": "Milk (pantry vectors)",
      "place": "fridge",
+     "unit": "g",
      "packs": 0,
      "pack_g": null,
      "open_g": 900.0,
@@ -976,6 +987,7 @@
        "food_id": "{{food:3}}",
        "food_name": "Honey (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 0,
        "pack_g": 340.6,
        "open_g": null,
@@ -994,6 +1006,7 @@
        "food_id": "{{food:1}}",
        "food_name": "Rolled oats (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 1,
        "pack_g": 500.0,
        "open_g": 479.7,
@@ -1012,6 +1025,7 @@
        "food_id": "{{food:1}}",
        "food_name": "Rolled oats (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 1,
        "pack_g": 500.0,
        "open_g": null,
@@ -1030,6 +1044,7 @@
        "food_id": "{{food:2}}",
        "food_name": "Milk (pantry vectors)",
        "place": "fridge",
+       "unit": "g",
        "packs": 0,
        "pack_g": null,
        "open_g": null,
@@ -1048,6 +1063,7 @@
        "food_id": null,
        "food_name": null,
        "place": "freezer",
+       "unit": "g",
        "packs": 0,
        "pack_g": null,
        "open_g": null,
@@ -1083,6 +1099,7 @@
      "food_id": "{{food:2}}",
      "food_name": "Milk (pantry vectors)",
      "place": "fridge",
+     "unit": "g",
      "packs": 1,
      "pack_g": null,
      "open_g": null,
@@ -1128,6 +1145,127 @@
      ],
      "grocy": null
     }
+   }
+  },
+  {
+   "name": "milk counted in millilitres",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Milk (carton)",
+    "food_id": "{{food:2}}",
+    "place": "fridge",
+    "unit": "ml",
+    "packs": 2,
+    "pack_g": 1000,
+    "open_g": 450.04
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 7,
+     "name": "Milk (carton)",
+     "food_id": "{{food:2}}",
+     "food_name": "Milk (pantry vectors)",
+     "place": "fridge",
+     "unit": "ml",
+     "packs": 2,
+     "pack_g": 1000.0,
+     "open_g": 450.0,
+     "tare_g": null,
+     "on_hand_g": 2450.0,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "eggs counted in pieces",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Eggs",
+    "unit": "pcs",
+    "packs": 1,
+    "pack_g": 12,
+    "open_g": 5
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 8,
+     "name": "Eggs",
+     "food_id": null,
+     "food_name": null,
+     "place": "cupboard",
+     "unit": "pcs",
+     "packs": 1,
+     "pack_g": 12.0,
+     "open_g": 5.0,
+     "tare_g": null,
+     "on_hand_g": 17.0,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "use milk: the millilitres are left as they are",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:2}}",
+      "grams": 100
+     }
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "used": [],
+     "missing": [],
+     "unknown": [
+      {
+       "id": 7,
+       "name": "Milk (carton)"
+      },
+      {
+       "id": 6,
+       "name": "Milk (new)"
+      }
+     ],
+     "short": [
+      {
+       "food_id": "{{food:2}}",
+       "grams": 100.0
+      }
+     ],
+     "grocy": null
+    }
+   }
+  },
+  {
+   "name": "a unit that is not known",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "x",
+    "unit": "cups"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "unit: Input should be 'g', 'ml' or 'pcs'"
    }
   },
   {
@@ -1641,11 +1779,31 @@
     "body": {
      "items": [
       {
+       "id": 8,
+       "name": "Eggs",
+       "food_id": null,
+       "food_name": null,
+       "place": "cupboard",
+       "unit": "pcs",
+       "packs": 1,
+       "pack_g": 12.0,
+       "open_g": 5.0,
+       "tare_g": null,
+       "on_hand_g": 17.0,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
        "id": 5,
        "name": "Honey",
        "food_id": "{{food:3}}",
        "food_name": "Honey (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 0,
        "pack_g": 340.6,
        "open_g": null,
@@ -1664,6 +1822,7 @@
        "food_id": "{{food:1}}",
        "food_name": "Rolled oats (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 1,
        "pack_g": 500.0,
        "open_g": 479.7,
@@ -1682,6 +1841,7 @@
        "food_id": "{{food:1}}",
        "food_name": "Rolled oats (pantry vectors)",
        "place": "cupboard",
+       "unit": "g",
        "packs": 1,
        "pack_g": 500.0,
        "open_g": null,
@@ -1700,6 +1860,7 @@
        "food_id": "{{food:2}}",
        "food_name": "Milk (pantry vectors)",
        "place": "fridge",
+       "unit": "g",
        "packs": 0,
        "pack_g": null,
        "open_g": null,
@@ -1713,11 +1874,31 @@
        "updated_at": "<ts>"
       },
       {
+       "id": 7,
+       "name": "Milk (carton)",
+       "food_id": "{{food:2}}",
+       "food_name": "Milk (pantry vectors)",
+       "place": "fridge",
+       "unit": "ml",
+       "packs": 2,
+       "pack_g": 1000.0,
+       "open_g": 450.0,
+       "tare_g": null,
+       "on_hand_g": 2450.0,
+       "best_before": null,
+       "barcode": null,
+       "link_app": null,
+       "link_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
        "id": 6,
        "name": "Milk (new)",
        "food_id": "{{food:2}}",
        "food_name": "Milk (pantry vectors)",
        "place": "fridge",
+       "unit": "g",
        "packs": 1,
        "pack_g": null,
        "open_g": null,

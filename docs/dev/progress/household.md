@@ -20,3 +20,10 @@ Status: complete (2026-12-14). Branch claude/kitchen-wall-link.
 
 ## Reproduce
 `python -m pytest tests/test_household.py tests/test_household_ui.py tests/test_migration_m043.py tests/test_isolation_v03.py tests/test_pantry.py tests/test_batches.py`
+
+## Step 2 (2026-12-14, branch claude/kitchen-wall-plan)
+* Schema step 44 (`m044_kitchen_plan.py`): `pantry_items.unit` (g, ml, pcs) and `household_plan`.
+* `app/household_plan.py`: `/api/household/plan` GET (≤ 62 days), POST, PUT, DELETE; 404 outside a household.
+* Units in the pantry (server, `js/mock/pantry.js`, `js/engine/pantry.js` amountText/qty, export and import twins, the pantry
+  form's "Counted in"). Only g items are taken out; others go to `unknown`.
+* Vectors regenerated: pantry, import, export. Tests: test_household_plan.py, test_migration_m044.py.

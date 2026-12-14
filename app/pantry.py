@@ -31,6 +31,7 @@ from .models import validate_date
 router = APIRouter(prefix="/api/pantry", tags=["pantry"], dependencies=[Depends(current_user)])
 
 PLACES = ("cupboard", "fridge", "freezer")
+UNITS = ("g", "ml", "pcs")  # what pack_g, open_g and on_hand_g count (schema step 44, design note 44 §4.1)
 MAX_ITEMS = 1000  # per person, or per household
 MAX_GRAMS = 100_000.0
 MAX_PACKS = 999
@@ -47,6 +48,7 @@ class PantryItemIn(BaseModel):
     name: str = Field(min_length=1, max_length=NAME_MAX)
     food_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
     place: Literal["cupboard", "fridge", "freezer"] = "cupboard"
+    unit: Literal["g", "ml", "pcs"] = "g"
     packs: int = Field(default=0, ge=0, le=MAX_PACKS)
     pack_g: float | None = Field(default=None, gt=0, le=MAX_GRAMS, allow_inf_nan=False)
     open_g: float | None = Grams
@@ -77,6 +79,7 @@ class PantryItem(BaseModel):
     food_id: int | None
     food_name: str | None
     place: str
+    unit: str  # g, ml or pcs: what pack_g, open_g and on_hand_g count. Only g items are taken out by POST /api/pantry/use.
     packs: int
     pack_g: float | None
     open_g: float | None
@@ -224,7 +227,7 @@ def _view(row: sqlite3.Row, names: dict[int, str]) -> dict[str, Any]:
     return {
         "id": row["id"], "name": row["name"], "food_id": food_id,
         "food_name": names.get(int(food_id)) if food_id is not None else None,
-        "place": row["place"], "packs": row["packs"], "pack_g": row["pack_g"], "open_g": row["open_g"], "tare_g": row["tare_g"],
+        "place": row["place"], "unit": row["unit"], "packs": row["packs"], "pack_g": row["pack_g"], "open_g": row["open_g"], "tare_g": row["tare_g"],
         "on_hand_g": on_hand(row["packs"], row["pack_g"], row["open_g"]),
         "best_before": row["best_before"], "barcode": row["barcode"], "link_app": row["link_app"], "link_id": row["link_id"],
         "created_at": row["created_at"], "updated_at": row["updated_at"],
@@ -274,7 +277,7 @@ def _one(conn: sqlite3.Connection, user_id: int, item_id: int) -> dict[str, Any]
 def stored_fields(body: PantryItemIn, food_id: int | None) -> dict[str, Any]:
     """The columns of a checked item, grams kept to 0.1 g. ``food_id`` is one the caller has checked the person may use."""
     return {
-        "name": body.name, "food_id": food_id, "place": body.place, "packs": body.packs,
+        "name": body.name, "food_id": food_id, "place": body.place, "unit": body.unit, "packs": body.packs,
         "pack_g": grams_of(tenths(body.pack_g)), "open_g": grams_of(tenths(body.open_g)), "tare_g": grams_of(tenths(body.tare_g)),
         "best_before": body.best_before, "barcode": body.barcode,
     }
@@ -288,9 +291,9 @@ def _fields(conn: sqlite3.Connection, user_id: int, body: PantryItemIn) -> dict[
 
 # The person's data export (app/account.py): the items as stored, oldest first, without user_id. ``food_name`` lets an import on
 # another server check a built-in food; a food the person may no longer use is left out (food_id and food_name null).
-EXPORT_FIELDS = ("id", "name", "food_id", "food_name", "place", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
+EXPORT_FIELDS = ("id", "name", "food_id", "food_name", "place", "unit", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
                  "link_app", "link_id", "link_unit", "created_at", "updated_at")
-CSV_COLUMNS = ("id", "name", "food_id", "food_name", "place", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
+CSV_COLUMNS = ("id", "name", "food_id", "food_name", "place", "unit", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
                "created_at", "updated_at")
 
 
@@ -327,10 +330,10 @@ def add_item(conn: sqlite3.Connection, user_id: int, fields: dict[str, Any], lin
         raise ApiProblem(409, f"The pantry holds at most {MAX_ITEMS} items. Remove some first.", reason="pantry_full")
     now = utcnow()
     cur = conn.execute(
-        """INSERT INTO pantry_items (user_id, household_id, name, food_id, place, packs, pack_g, open_g, tare_g, best_before, barcode,
-                                     link_app, link_id, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (user_id, household_id, fields["name"], fields["food_id"], fields["place"], fields["packs"], fields["pack_g"], fields["open_g"],
+        """INSERT INTO pantry_items (user_id, household_id, name, food_id, place, unit, packs, pack_g, open_g, tare_g, best_before,
+                                     barcode, link_app, link_id, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (user_id, household_id, fields["name"], fields["food_id"], fields["place"], fields.get("unit", "g"), fields["packs"], fields["pack_g"], fields["open_g"],
          fields["tare_g"], fields["best_before"], fields["barcode"], link_app, link_id, now, now),
     )
     return int(cur.lastrowid)
@@ -359,9 +362,9 @@ def replace_item(item_id: int, body: PantryItemIn, user: CurrentUser, conn: sqli
     _row_or_404(conn, user.id, item_id)
     fields = _fields(conn, user.id, body)
     conn.execute(
-        """UPDATE pantry_items SET name = ?, food_id = ?, place = ?, packs = ?, pack_g = ?, open_g = ?, tare_g = ?, best_before = ?,
-                  barcode = ?, updated_at = ? WHERE id = ?""",  # _row_or_404 checked the scope
-        (fields["name"], fields["food_id"], fields["place"], fields["packs"], fields["pack_g"], fields["open_g"], fields["tare_g"],
+        """UPDATE pantry_items SET name = ?, food_id = ?, place = ?, unit = ?, packs = ?, pack_g = ?, open_g = ?, tare_g = ?,
+                  best_before = ?, barcode = ?, updated_at = ? WHERE id = ?""",  # _row_or_404 checked the scope
+        (fields["name"], fields["food_id"], fields["place"], fields["unit"], fields["packs"], fields["pack_g"], fields["open_g"], fields["tare_g"],
          fields["best_before"], fields["barcode"], utcnow(), item_id),
     )
     conn.commit()
@@ -386,9 +389,11 @@ def use_stock(conn: sqlite3.Connection, user_id: int, lines: list[tuple[int, flo
     short: list[dict[str, Any]] = []
     now = utcnow()
     for food_id, grams in lines:
-        mine = [r for r in rows if r["food_id"] == food_id]
+        mine = [r for r in rows if r["food_id"] == food_id and r["unit"] == "g"]
+        for other in (r for r in rows if r["food_id"] == food_id and r["unit"] != "g"):  # counted in ml or pieces: left as it is
+            unknown.setdefault(other["id"], {"id": other["id"], "name": other["name"]})
         if not mine:
-            if food_id not in missing:
+            if food_id not in missing and not any(r["food_id"] == food_id for r in rows):
                 missing.append(food_id)
             continue
         result = take(mine, grams)

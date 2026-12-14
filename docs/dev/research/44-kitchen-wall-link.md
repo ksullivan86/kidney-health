@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Planned 2026-12-14. The owner chose a household pantry (§2, option B) the same day. §6 step 1, the household, is built (schema step 43, `app/household.py`). Steps 2 to 6 are not. |
+| Status | Planned 2026-12-14. The owner chose a household pantry (§2, option B) the same day. §6 step 1, the household, is built (schema step 43, `app/household.py`). Step 2, units and the household plan, is built (schema step 44, `app/household_plan.py`). Steps 3 to 6 are not. |
 | Owner's words | "Id like kitchen wall to beable to connect to the food logger for the panty and any planned meals." "both versions the logger should have that connection, dont limit it to just the non kideny logger. remember both versions should get the same features except for the kidney features." (2026-12-14) |
 | Who it is for | A household with a Kitchen Wall screen: see what is in the pantry, add to it, see the planned meals, and mark a meal as cooked so its ingredients come off the pantry. |
 | Builds on | The pantry ([note 41](41-pantry.md)), Cook a batch ([note 43](43-cook-a-batch.md)), planned entries and `POST /api/log/mark-eaten`, API tokens (`app/auth/api_tokens.py`), the change feed (`app/sync_feed.py`, note 39 §8). |

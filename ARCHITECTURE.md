@@ -6456,6 +6456,11 @@ People on one server who share one pantry and its batches. Each keeps their own 
   `GET /api/pantry` names the household. Each change is in the person's activity list (`household.*`).
 * **Screens** (`js/views/household.js`, Settings → Household). Not in the demo or the iPhone app: the phone uses the server's
   pantry through the gateway, so it sees the household's pantry when paired.
+* **The meal plan** (schema step 44, `household_plan`; `app/household_plan.py`, `/api/household/plan`). What the house is cooking:
+  a date, a meal, and a saved meal of the person who plans it or a food they may use, with servings and a note. `GET` takes a
+  range of up to 62 days; `POST`, `PUT /{id}` (date, meal, servings, note) and `DELETE /{id}` are open to everyone in the household.
+  It is not anyone's log. A row keeps the name it was planned with, and says `gone` when its saved meal or food was deleted, or
+  when the person whose saved meal it was left. No screen in the app yet: Kitchen Wall reads and writes it (note 44 §4).
 
 ## The pantry (design note 41)
 
@@ -6468,6 +6473,9 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
   then the oldest item; a pack of known size is opened when the open one runs out; stock never goes below 0. Grams are worked in
   whole tenths so both sides round alike (`tests/data/pantry_vectors.json`). The Make it done screen offers **Take it out of the
   pantry** when a food of the meal is in the pantry, and calls `POST /api/pantry/use` after the meal is logged or planned.
+* **Units** (schema step 44, `pantry_items.unit`). An item counts grams (`g`), millilitres (`ml`) or pieces (`pcs`); `pack_g`,
+  `open_g` and `on_hand_g` are in that unit. Only `g` items are taken out by `POST /api/pantry/use`; an item of the food in another
+  unit is listed under `unknown` and left as it is. The demo's twin, the export and the import carry the unit.
 * **Data** (schema step 41, `pantry_items`, `pantry_links`). Items are the person's own: every query is scoped by `user.id`, an item
   may only name a food the person may use, and not-yours is 404. An item stays when its food is deleted (`food_id` becomes NULL).
   `pantry_links` holds the Grocy and Tandoor addresses and sealed keys. Routes: `GET`, `POST /api/pantry`, `PUT`, `DELETE

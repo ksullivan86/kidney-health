@@ -33,13 +33,13 @@ test('the demo exports its pantry and a fresh account imports it back', () => {
   assert.deepEqual(Object.keys(doc).slice(-2), ['pantry', 'pantry_links']);
   assert.deepEqual(doc.pantry_links, []);
   assert.deepEqual(doc.pantry.map((i) => i.name), ['Soup jars', 'Bananas', '=Tin']);
-  assert.deepEqual(Object.keys(doc.pantry[0]), ['id', 'name', 'food_id', 'food_name', 'place', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode',
+  assert.deepEqual(Object.keys(doc.pantry[0]), ['id', 'name', 'food_id', 'food_name', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode',
     'link_app', 'link_id', 'link_unit', 'created_at', 'updated_at']);
   assert.equal(doc.pantry[0].food_name, 'My soup');
   assert.ok(doc.builtin_foods.some((f) => f.id === banana.id), 'the banana can be found again by its FoodData Central number');
   const zip = api._exportArchive(new Date('2026-12-10T10:00:00Z'));
   const csv = zip.files.find(([name]) => name === 'pantry.csv')[1];
-  assert.match(csv, /\r\n3,'=Tin,,,freezer,0,,,,,12345678,/);
+  assert.match(csv, /\r\n3,'=Tin,,,freezer,g,0,,,,,12345678,/);
 
   // a fresh account, no sample data: the dry run counts, the import keeps
   const KH2 = loadDemo();

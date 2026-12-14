@@ -56,16 +56,22 @@
     return { changes, unknown, short_g: gramsOf(Math.max(left, 0)) };
   }
 
-  const g = (n) => `${Number(n).toLocaleString('en-GB', { maximumFractionDigits: 1 })} g`;
+  // An amount in the item's unit (schema step 44): grams, millilitres or pieces.
+  function qty(n, unit) {
+    const num = Number(n).toLocaleString('en-GB', { maximumFractionDigits: 1 });
+    if (unit === 'pcs') return `${num} ${Number(n) === 1 ? 'piece' : 'pieces'}`;
+    return `${num} ${unit === 'ml' ? 'ml' : 'g'}`;
+  }
   function amountText(item) {
     const parts = [];
+    const u = item.unit || 'g';
     if (item.packs) {
       const unit = item.packs === 1 ? 'pack' : 'packs';
-      parts.push(item.pack_g != null ? `${item.packs} ${unit} of ${g(item.pack_g)}` : `${item.packs} ${unit}`);
+      parts.push(item.pack_g != null ? `${item.packs} ${unit} of ${qty(item.pack_g, u)}` : `${item.packs} ${unit}`);
     }
-    if (item.open_g != null) parts.push(`${g(item.open_g)} open`);
+    if (item.open_g != null) parts.push(`${qty(item.open_g, u)} open`);
     return parts.length ? parts.join(', ') : 'None left';
   }
 
-  KH.pantry = { tenths, onHand, orderKey, take, amountText, PLACES: ['cupboard', 'fridge', 'freezer'] };
+  KH.pantry = { tenths, onHand, orderKey, take, amountText, qty, PLACES: ['cupboard', 'fridge', 'freezer'], UNITS: ['g', 'ml', 'pcs'] };
 })();

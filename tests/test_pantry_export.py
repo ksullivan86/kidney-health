@@ -13,7 +13,7 @@ import pytest
 from conftest import TestClient, make_settings, signed_in_client
 from test_data_import import export_doc, post_import
 
-ITEM_KEYS = ["id", "name", "food_id", "food_name", "place", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
+ITEM_KEYS = ["id", "name", "food_id", "food_name", "place", "unit", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
              "link_app", "link_id", "link_unit", "created_at", "updated_at"]
 
 
@@ -83,9 +83,9 @@ def test_the_export_holds_the_pantry_oldest_first_with_its_foods_named(client):
         assert z.namelist()[-2:] == ["pantry.csv", "README.txt"]
         rows = list(csv.reader(io.StringIO(z.read("pantry.csv").decode("utf-8"))))
         readme = z.read("README.txt").decode("utf-8")
-    assert rows[0] == ["id", "name", "food_id", "food_name", "place", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
+    assert rows[0] == ["id", "name", "food_id", "food_name", "place", "unit", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
                        "created_at", "updated_at"]
-    assert rows[3][1] == "'=Mystery tin, \"old\"" and rows[1][6:9] == ["500.0", "320.0", "35.0"] and len(rows) == 4
+    assert rows[3][1] == "'=Mystery tin, \"old\"" and rows[1][7:10] == ["500.0", "320.0", "35.0"] and len(rows) == 4
     assert "pantry.csv" in readme and "never their keys" in readme
 
 

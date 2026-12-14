@@ -72,7 +72,7 @@
         .sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id - b.id)).map((it) => {
           const f = it.food_id == null ? null : this._food(it.food_id);
           const food = f && this._foodVisible(f) ? f : null;
-          return { id: it.id, name: it.name, food_id: food ? food.id : null, food_name: food ? food.name : null, place: it.place, packs: it.packs,
+          return { id: it.id, name: it.name, food_id: food ? food.id : null, food_name: food ? food.name : null, place: it.place, unit: it.unit || 'g', packs: it.packs,
             pack_g: it.pack_g, open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode, link_app: it.link_app || null,
             link_id: it.link_id || null, link_unit: it.link_unit || null, created_at: it.created_at, updated_at: it.updated_at };
         });
@@ -155,7 +155,7 @@
   const READING_COLUMNS = ['id', 'date', 'time', 'systolic', 'diastolic', 'pulse', 'context', 'note', 'source', 'source_key', 'created_at', 'updated_at'];
   const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source'];
   const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source'];
-  const PANTRY_COLUMNS = ['id', 'name', 'food_id', 'food_name', 'place', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'created_at', 'updated_at'];
+  const PANTRY_COLUMNS = ['id', 'name', 'food_id', 'food_name', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'created_at', 'updated_at'];
   const pick = (names) => (row) => names.map((k) => (row[k] === undefined ? null : row[k]));
 
   // account.README, word for word (tests/data/export_vectors.json holds the server's text).
