@@ -1,6 +1,6 @@
 """The pantry: what is on the shelf, and taking what a meal used out of it (design note 41; schema step 41, ``pantry_items``).
 
-* ``GET /api/pantry`` → ``{"items": [...]}``, by place (cupboard, fridge, freezer) and then name.
+* ``GET /api/pantry`` → ``{"items": [...], "household"}``, by place (cupboard, fridge, freezer) and then name.
 * ``POST /api/pantry`` → the new item (201). ``PUT /api/pantry/{id}`` replaces it. ``DELETE /api/pantry/{id}`` → 204.
 * ``POST /api/pantry/use`` ``{"items": [{"food_id", "grams"}]}`` → what was taken, what was missing and what could not be counted.
 
@@ -25,7 +25,7 @@ from . import foods
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
-from .household import food_or_404, scope
+from .household import food_or_404, membership, scope
 from .models import validate_date
 
 router = APIRouter(prefix="/api/pantry", tags=["pantry"], dependencies=[Depends(current_user)])
@@ -92,6 +92,7 @@ class PantryItem(BaseModel):
 
 class PantryList(BaseModel):
     items: list[PantryItem]
+    household: str | None = None  # the household's name when the pantry is shared (design note 44 §2.1)
 
 
 class UsedItem(BaseModel):
@@ -342,7 +343,8 @@ def add_item(conn: sqlite3.Connection, user_id: int, fields: dict[str, Any], lin
 
 @router.get("", response_model=PantryList)
 def list_items(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    return {"items": items_of(conn, user.id)}
+    house = membership(conn, user.id)
+    return {"items": items_of(conn, user.id), "household": house["name"] if house is not None else None}
 
 
 @router.post("", response_model=PantryItem, status_code=201)

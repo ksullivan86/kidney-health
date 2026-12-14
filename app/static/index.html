@@ -1270,6 +1270,13 @@
       <div id="set-care-section" class="settings-body"></div>
     </section>
 
+    <!-- A household that shares one pantry and its batches (design note 44 §2.1; js/views/household.js): shown only on a server with
+         accounts, never in the demo or the iPhone app. -->
+    <section class="card settings-section" id="set-household" data-title="Household" aria-labelledby="set-household-h" hidden>
+      <h2 class="card-title" id="set-household-h">Household</h2>
+      <div id="set-household-body" class="settings-body"></div>
+    </section>
+
     <section class="card settings-section" id="set-prefs" data-title="Preferences" aria-labelledby="set-prefs-h">
       <h2 class="card-title" id="set-prefs-h">Preferences</h2>
       <div class="settings-body">
@@ -2753,6 +2760,7 @@
 <script src="js/views/list_sync.js"></script>
 <script src="js/views/instacart.js"></script>
 <script src="js/views/reminders.js" data-preview="omit" data-device="keep"></script>
+<script src="js/views/household.js"></script>
 <script src="js/views/recipe_import.js"></script>
 <script src="js/views/ai.js"></script>
 <script src="js/views/ai_routing.js"></script>

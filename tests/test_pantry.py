@@ -23,7 +23,7 @@ def add(client: TestClient, **fields) -> dict:
 
 
 def test_an_item_is_added_shown_changed_and_removed(client: TestClient) -> None:
-    assert client.get("/api/pantry").json() == {"items": []}
+    assert client.get("/api/pantry").json()["items"] == []
     oats = food(client, "Rolled oats", 40)
     item = add(client, name="  Oats  ", food_id=oats, packs=2, pack_g=500, open_g=320.04, tare_g=35, best_before="2027-03-01",
                barcode="05000112637922")
@@ -63,7 +63,7 @@ def test_someone_elses_item_is_not_found(two_clients: tuple[TestClient, TestClie
     owner, other = two_clients
     oats = food(owner, "Rolled oats", 40)
     item = add(owner, food_id=oats, open_g=200)
-    assert other.get("/api/pantry").json() == {"items": []}
+    assert other.get("/api/pantry").json()["items"] == []
     assert other.put(f"/api/pantry/{item['id']}", json={"name": "Mine"}).status_code == 404
     assert other.delete(f"/api/pantry/{item['id']}").status_code == 404
     used = other.post("/api/pantry/use", json={"items": [{"food_id": oats, "grams": 50}]}).json()

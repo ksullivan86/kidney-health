@@ -6427,11 +6427,35 @@ A pot of soup or stew that bowls are logged from by weight.
 * **Logging.** `POST /api/batches/{id}/serve` writes one entry per food with the note "From <name>", through `insert_entry` and
   `resolve_purpose`, so totals, ratings and a food that treats a low work as for a saved meal. Saving a batch logs nothing. A
   bowl is refused, and nothing is logged, when a food of the batch no longer exists.
-* **Data** (schema step 42, `batches`). Scoped by `user.id`; not-yours is 404; a batch may only name foods the person may use.
-  At most 50 batches a person. Routes: `GET`, `POST /api/batches`, `PUT`, `DELETE /api/batches/{id}`,
+* **Data** (schema step 42, `batches`). Scoped by `user.id`, or by the household (below); not-yours is 404; a new batch may only
+  name foods the person may use. At most 50 batches a person or household. Routes: `GET`, `POST /api/batches`, `PUT`, `DELETE /api/batches/{id}`,
   `POST /api/batches/{id}/serve`. The demo's twin is `js/mock/batches.js`.
-* **Not yet**: a batch shared by a household, sync with the iPhone app, and the export. The entries logged from a batch are
+* **Not yet**: sync with the iPhone app, and the export. The entries logged from a batch are
   ordinary entries and do sync and export.
+
+## A household (design note 44 §2.1)
+
+People on one server who share one pantry and its batches. Each keeps their own log, profile, labs, targets, notes and foods.
+
+* **Data** (schema step 43). `households`, `household_members` (`owner` or `member`; a person is in one household at most) and
+  `household_invites` (the SHA-256 of a one-time code, 48 hours). `pantry_items.household_id` and `batches.household_id` mark the
+  shared rows; `user_id` stays the person who added each one.
+* **The one check** (`app/household.py scope`). Every query on `pantry_items` and `batches` uses it: in a household, the
+  household's rows; otherwise the person's own rows that are in no household. Another household's row, or another person's, is 404.
+* **Foods** (`household.food_for`). A shared row names a food that the member who added it may use. Others read it through the
+  row: names in the pantry and batches, a bowl logged from a batch, the same food named on a new pantry item. It does not join
+  their food list.
+* **Leaving** (`household.release`, also run by `account.delete_user` and the test-account reset before the account goes). The
+  person's shared rows pass to someone who stays (the owner who took them out, else an owner, else the first to join, who becomes
+  an owner). A custom food of theirs that a shared row names is copied to that person, hidden from their food list, and the rows
+  point at the copy. Grocy links are cleared from the rows. The last person out keeps the rows as their own. The last owner cannot
+  leave while others are in it.
+* **Routes** (`/api/household`): `GET`, `POST` (make, with `move_mine`), `PUT` (rename), `POST /invites`, `DELETE /invites/{id}`,
+  `POST /join` (rate limited; a wrong, used or old code and a test account joining a real household are the same 404),
+  `POST /leave`, `PUT` and `DELETE /members/{user_id}`. Owner-only routes are 403 for a member. All are 404 with `AUTH_MODE=none`.
+  `GET /api/pantry` names the household. Each change is in the person's activity list (`household.*`).
+* **Screens** (`js/views/household.js`, Settings → Household). Not in the demo or the iPhone app: the phone uses the server's
+  pantry through the gateway, so it sees the household's pantry when paired.
 
 ## The pantry (design note 41)
 

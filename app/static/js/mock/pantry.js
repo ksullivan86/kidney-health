@@ -98,7 +98,7 @@
 
   // ---- the routes on this page or phone ----
   const local = {
-    list() { return { items: this._pantrySorted().map((it) => this._pantryView(it)) }; },
+    list() { return { items: this._pantrySorted().map((it) => this._pantryView(it)), household: null }; }, // the demo has no household
     add({ body }) {
       const fields = itemBody(body);
       if (fields.food_id != null) this._foodOr404(fields.food_id);

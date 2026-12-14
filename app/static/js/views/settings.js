@@ -897,6 +897,9 @@
     'email.set': 'Email for password resets saved', 'email.confirmed': 'Email for password resets confirmed', 'email.removed': 'Email for password resets removed',
     'reminder.set': 'Reminder saved', 'reminder.removed': 'Reminder removed', 'reminder.device_added': 'Notifications turned on for a device',
     'reminder.device_removed': 'Notifications turned off for a device',
+    'household.created': 'Household made', 'household.joined': 'Joined a household', 'household.left': 'Left the household',
+    'household.member_removed': 'Took someone out of the household', 'household.role_changed': 'Changed who owns the household',
+    'household.invite_created': 'Household code made', 'household.invite_cancelled': 'Household code cancelled',
     'test_accounts.created': 'Test account made', 'test_accounts.enabled': 'Test account turned on', 'test_accounts.disabled': 'Test account turned off',
     'test_accounts.reset': 'Test accounts reset',
   };
@@ -2871,6 +2874,17 @@
     sec.hidden = !show;
     renderNav();
   }
+  // Settings → Household (js/views/household.js, design note 44 §2.1): shown only on a server with accounts.
+  let householdDraw = 0;
+  async function renderHousehold() {
+    const sec = $('#set-household');
+    if (!sec || !KH.household) return;
+    const ticket = ++householdDraw;
+    const show = await KH.household.render($('#set-household-body'));
+    if (ticket !== householdDraw || sec.hidden === !show) return;
+    sec.hidden = !show;
+    renderNav();
+  }
   // Settings → Shopping list app (js/views/list_sync.js, design note 30): shown only while the server has it on.
   let listsDraw = 0;
   async function renderLists() {
@@ -2947,6 +2961,7 @@
     renderConnected().catch((err) => console.warn('Connected devices:', err));
     renderLists().catch((err) => console.warn('Shopping list app:', err));
     renderReminders().catch((err) => console.warn('Reminders:', err));
+    renderHousehold().catch((err) => console.warn('Household:', err));
     renderAbout();
     cache.myKeys = null;
     renderFood();

@@ -163,8 +163,12 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   KitchenOwl and Grocy recipes in the menu, each ingredient checked ([note 42](dev/research/42-recipe-apps.md)). All four parts
   are in 0.27.0. Still to try: the links against running copies of those apps.
 * **Cook a batch (the owner's, 2026-12-13; [note 43](dev/research/43-cook-a-batch.md)).** Built: a pot made with Make it is saved
-  as a batch, and each bowl is logged by weight as its share of every food. Next: a batch the whole household can log from, a
+  as a batch, and each bowl is logged by weight as its share of every food. A household can share its batches (below). Next: a
   batch in the pantry, sync with the iPhone app and the export.
+* **The Kitchen Wall link (the owner's, 2026-12-14; [note 44](dev/research/44-kitchen-wall-link.md)).** Kitchen Wall, the
+  family's wall screen, reads and changes the pantry and the meal plan. Both apps get it. Built: a household that shares one
+  pantry and its batches, each person keeping their own log. Next: amounts in ml and pieces, the household's meal plan, the
+  `kitchen` token, the wall's routes and the change feed.
 * **A kitchen scale that fills in the grams (the owner's, 2026-12-08).** You weigh the food, the app shows the live weight, and you
   tap to use it. Exact grams make potassium, phosphate and carbohydrate counts more accurate. Both apps need it
   ([two-apps.md](dev/two-apps.md)).

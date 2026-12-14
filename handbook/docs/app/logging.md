@@ -166,6 +166,23 @@ linked them in the web app. With no server, the pantry stays on your phone.
 your network, and nowhere else: not to your own AI key, and not to the iPhone's own AI. With no server, there is no **Add from a
 photo**.
 
+### Share the pantry with your household
+
+People who live together can share one pantry and their batches of soup. Each person keeps their own food log, profile, lab
+results and their own foods. Everyone needs an account on the same server.
+
+1. One person opens **Settings → Household**, gives it a name and taps **Make a household**.
+2. They tap **Make a code to invite someone** and give the code to the next person. A code works once, for 2 days.
+3. The other person opens **Settings → Household** on their own account, types the code and taps **Join**.
+
+When you make or join a household you can move your own pantry and batches into it. Anything you do not move stays yours and comes
+back if you leave. Everyone in the household sees the same pantry and the same batches, and anyone can change them. A bowl from a
+shared batch goes in the log of the person who eats it.
+
+If you leave, or someone is taken out, what they added stays in the household's pantry. If it names one of their own foods, the
+household keeps a copy of that food. An owner can invite people, make someone else an owner and take someone out. The last owner
+has to make someone else an owner before they can leave.
+
 ## Change or delete an entry
 
 On **Today**, tap the entry. Change the amount, meal, day or note, then **Save changes**, or tap

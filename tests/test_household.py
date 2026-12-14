@@ -47,6 +47,7 @@ def db(client: TestClient) -> sqlite3.Connection:
 
 def test_no_household_at_first(client: TestClient) -> None:
     assert client.get("/api/household").json() == {"household": None, "mine": {"pantry": 0, "batches": 0}}
+    assert client.get("/api/pantry").json() == {"items": [], "household": None}
 
 
 def test_make_a_household_and_rename_it(client: TestClient) -> None:
@@ -74,6 +75,7 @@ def test_join_with_a_code_and_share_the_pantry_but_not_the_log(two_clients: tupl
     assert [(m["name"], m["role"], m["you"]) for m in home["members"]] == [("admin", "owner", False), ("sam", "member", True)]
     assert home["invites"] == []  # only an owner sees the codes
     assert pantry_names(sam) == ["Rice"]  # the household's pantry; Sam's own tea waits until they leave
+    assert sam.get("/api/pantry").json()["household"] == "Home"
     assert sam.get("/api/household").json()["mine"] == {"pantry": 1, "batches": 0}
 
     sam.post("/api/pantry", json={"name": "Beans"})
@@ -128,7 +130,7 @@ def test_another_household_never_sees_or_changes_ours(two_clients: tuple[TestCli
     make(sam, "Next door")
     owner_invite = owner.post("/api/household/invites").json()
     for outsider in (sam, kim):  # in another household, or in none
-        assert outsider.get("/api/pantry").json() == {"items": []}
+        assert outsider.get("/api/pantry").json()["items"] == []
         assert outsider.get("/api/batches").json() == {"batches": []}
         assert outsider.put(f"/api/pantry/{item['id']}", json={"name": "Mine"}).status_code == 404
         assert outsider.delete(f"/api/pantry/{item['id']}").status_code == 404

@@ -92,13 +92,16 @@
     foot.append(btn('Close', 'secondary', () => dlg.close()), photoBtn, btn('Add an item', 'primary', () => showItem(null)));
     photoOffered().then((yes) => { if (yes && turn === st.turn) photoBtn.hidden = false; });
     let items;
-    try { items = (await request('GET', '/api/pantry')).items; } catch (e) {
+    let house = null;
+    try { ({ items, household: house = null } = await request('GET', '/api/pantry')); } catch (e) {
       if (turn === st.turn) { clear(body); body.append(h('p', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.')); }
       return;
     }
     if (turn !== st.turn) return;
     st.items = items;
     clear(body);
+    // A household's pantry (design note 44 §2.1): everyone in it sees and changes the same items.
+    if (house) body.append(h('p', { class: 'hint', id: 'pantry-household' }, `Shared with everyone in ${house}.`));
     linksSection(turn).then((section) => { if (section && turn === st.turn) body.append(section); });
     if (!items.length) {
       body.append(h('p', { class: 'empty-state' }, 'Your pantry is empty. Add the things you use most, such as oats, milk or protein powder. Link each one to a food, and Make it takes what you use out of stock.'));
