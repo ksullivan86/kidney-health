@@ -107,6 +107,9 @@ VOLUME ["/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD ["python", "-m", "app.healthcheck"]
 
+# No line per request on stdout: the engine keeps container output on disk, and a page load is about 120 requests, with the
+# kitchen scale asking four times a second. That is many small writes for no use. Set UVICORN_ACCESS_LOG=true to see them.
+ENV UVICORN_ACCESS_LOG=false
 ENV UVICORN_LIMIT_CONCURRENCY=512
 ENTRYPOINT ["python", "-m", "uvicorn", "app.main:app"]
 CMD ["--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-server-header", \

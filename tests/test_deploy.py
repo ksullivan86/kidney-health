@@ -435,6 +435,8 @@ def test_containerfile_hardening(path):
     # The cap comes from the environment so an admin can change it; 64 was too low for one page load behind a proxy.
     assert "--limit-concurrency" not in args
     assert re.search(r"^ENV UVICORN_LIMIT_CONCURRENCY=512$", runtime, re.M)
+    # No access log by default: container output is kept on disk, and every request would add a line (disk wear).
+    assert re.search(r"^ENV UVICORN_ACCESS_LOG=false$", runtime, re.M)
     assert "forwarded-allow-ips" not in text
     # SPDX expression: the code (LICENSE) and the handbook text in /app/learn (handbook/LICENSE).
     # hadolint cannot parse SPDX expressions, so .hadolint.yaml checks it as text and this pins it.
