@@ -135,4 +135,5 @@ def test_app_connections_use_secure_delete():
 
     conn = db.connect(":memory:")
     assert conn.execute("PRAGMA secure_delete").fetchone()[0] == 2  # FAST
+    assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1  # NORMAL: fewer disk syncs in WAL mode
     conn.close()
