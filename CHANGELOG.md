@@ -14,9 +14,16 @@ the API. Security fixes are released as patch versions of the newest minor versi
   that is there changes.
 * Schema step 44 runs at the first start. It adds a unit to pantry items (every item you have is counted in grams) and a table for
   a household's meal plan.
+* Schema step 45 runs at the first start. It adds one table for Kitchen Wall tokens. Nothing that is there changes.
+* `KITCHEN_ENABLED` is new and off by default. A reverse proxy that lists the paths it passes on must also pass `/push/v1/kitchen/`.
 
 ### Added
 
+* **Connect a Kitchen Wall.** When the admin turns on `KITCHEN_ENABLED`, an owner of a household can make a token for the
+  household's Kitchen Wall in **Settings → Household**. The wall can show the pantry and the meal plan and, if allowed, add to
+  the pantry and mark a planned meal cooked, which takes its food out of the pantry. It never sees anyone's log, profile or lab
+  results ([docs/kitchen-wall.md](docs/kitchen-wall.md)). The app can mark a planned meal cooked too
+  (`POST /api/household/plan/cooked`).
 * **Cook a batch.** Make a pot of soup or stew with Make it, then tap **Save it as a batch**. The app keeps what went in the pot
   and what it weighs. Later, weigh or type each bowl and tap **Log the bowl**. The app logs that bowl's share of every food, and
   shows how much is left. A batch belongs to one person and stays where it was made: it is not synced to the iPhone app or put in

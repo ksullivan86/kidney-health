@@ -185,6 +185,11 @@ If you leave, or someone is taken out, what they added stays in the household's 
 household keeps a copy of that food. An owner can invite people, make someone else an owner and take someone out. The last owner
 has to make someone else an owner before they can leave.
 
+If your household has a Kitchen Wall screen, an owner can connect it in **Settings → Household → Kitchen Wall**. Tap
+**Make a token** and copy the token into the wall's settings. The wall can show the pantry and the household's meal plan. If you
+leave **Let it change the pantry and plan** ticked, it can also add to the pantry and mark a planned meal cooked, which takes its
+food out of the pantry. The wall never sees anyone's food log, profile or lab results. The admin has to turn Kitchen Wall on first.
+
 ## Change or delete an entry
 
 On **Today**, tap the entry. Change the amount, meal, day or note, then **Save changes**, or tap

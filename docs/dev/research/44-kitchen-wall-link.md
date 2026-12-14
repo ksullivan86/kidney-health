@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Planned 2026-12-14. The owner chose a household pantry (§2, option B) the same day. §6 step 1, the household, is built (schema step 43, `app/household.py`). Step 2, units and the household plan, is built (schema step 44, `app/household_plan.py`). Steps 3 to 6 are not. |
+| Status | Planned 2026-12-14. The owner chose a household pantry (§2, option B) the same day. §6 step 1, the household, is built (schema step 43, `app/household.py`). Step 2, units and the household plan, is built (schema step 44, `app/household_plan.py`). Steps 3 and 4, the token and the wall's routes, are built (schema step 45, `app/kitchen.py`, guide [kitchen-wall.md](../../kitchen-wall.md)). Step 5, the change feed, is not. |
 | Owner's words | "Id like kitchen wall to beable to connect to the food logger for the panty and any planned meals." "both versions the logger should have that connection, dont limit it to just the non kideny logger. remember both versions should get the same features except for the kidney features." (2026-12-14) |
 | Who it is for | A household with a Kitchen Wall screen: see what is in the pantry, add to it, see the planned meals, and mark a meal as cooked so its ingredients come off the pantry. |
 | Builds on | The pantry ([note 41](41-pantry.md)), Cook a batch ([note 43](43-cook-a-batch.md)), planned entries and `POST /api/log/mark-eaten`, API tokens (`app/auth/api_tokens.py`), the change feed (`app/sync_feed.py`, note 39 §8). |
@@ -47,21 +47,32 @@ Today every pantry item, saved meal, plan and batch belongs to one person. A kit
 
 ## 3. The token
 
-A new token family, `kitchen`, made by a household owner in Settings and shown once, like the assistant tokens. Scopes: `pantry:read`,
-`pantry:write`, `plan:read`, `plan:write` and `log:write`. It reaches only the routes in §4, under `/push/v1/kitchen/`, with the
-gateway's checks: no cookie, `Origin` refused, rate limits, and every query scoped to the token's household. The admin turns the family
-on with `kitchen.enabled`, which is off by default.
+A `kitchen` token (`khk_`), made by a household owner in Settings → Household and shown once. It reaches only the routes in §4,
+under `/push/v1/kitchen/`, with the gateway's checks: no cookie, `Origin` refused, rate limits, and every query scoped to the
+token's household. The admin turns it on with `kitchen.enabled`, which is off by default.
+
+As built (schema step 45, `app/kitchen.py`):
+
+* The tokens have their own table, `kitchen_tokens`, not a third family in `api_tokens`. A kitchen token belongs to a household,
+  not a person, and the code for the other two families assumes a person owns each token.
+* Instead of five scopes there is one choice: read only, or read and change (`can_change`). There is no `log:write`: the wall
+  writes to no one's log (§4.2), so each person logs their own share.
+* A token does not expire. An owner removes it, which deletes the row. It keeps working when the owner who made it leaves, and
+  ends with the household. At most 5 a household.
+* Each request runs as one person in the household with the role `user`: the maker while they are in it, else an owner, else a
+  member, who can use the app now. That person's rules decide which foods and saved meals can be planned.
 
 ## 4. What Kitchen Wall can do
 
 1. **The pantry.** List, add, change and remove items, with the pantry routes as they are. New: an amount can be in `g`, `ml` or
    `pcs` (a schema step adds `unit` to `pantry_items`, default `g`). Taking stock out stays in grams for `g` items. `ml` and `pcs`
    items are changed by hand or by the wall.
-2. **Cook a planned meal.** `POST .../plan/cooked` `{"date", "meal"}` marks that meal's planned entries as eaten (the work of
-   `mark-eaten`) and takes their grams out of the pantry (the work of `POST /api/pantry/use`). The wall can also log a bowl from a
-   batch.
-3. **The meal plan.** Read the planned entries for a range. Add a planned food or a saved meal for a day. Move or remove one. These
-   are the log and saved-meal routes there are now, with `status: "planned"`.
+2. **Cook a planned meal.** `POST .../plan/cooked` `{"date", "meal"}` marks that meal's rows in the household plan cooked
+   (`cooked_at`) and takes their grams out of the pantry (the work of `POST /api/pantry/use`), once. As built, it does not touch
+   anyone's log: the plan is the household's, and each person logs their own share. The app has the same route at
+   `POST /api/household/plan/cooked`.
+3. **The meal plan.** Read the household plan for a range. Add a planned food or a saved meal for a day. Move or remove one. As
+   built, these are the household plan routes of step 2, not the personal log.
 4. **Changes.** The change feed gains the kinds `pantry` and `plan`, with the same cursor, so the wall can ask what changed since
    its last read every minute or so. A push to a webhook can come later, through the checked transport.
 

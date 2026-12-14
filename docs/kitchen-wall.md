@@ -1,0 +1,66 @@
+# Connect a Kitchen Wall
+
+Kitchen Wall is a screen in the kitchen. It can show a household's pantry and meal plan, add to the pantry, and mark a planned meal
+cooked so its food comes out of the pantry. This page is for the person who sets it up and for whoever builds the wall's side.
+The plan behind it is [design note 44](dev/research/44-kitchen-wall-link.md).
+
+The wall never sees anyone's food log, profile, lab results or notes, and it writes to no one's log. Each person still logs what
+they ate in their own app.
+
+## Turn it on
+
+1. The admin turns on **Let households connect a Kitchen Wall** in **Server administration → Server settings**, or sets
+   `KITCHEN_ENABLED=true`. It is off by default.
+2. Someone makes a household in **Settings → Household** and invites the people they live with.
+3. An owner of the household opens **Settings → Household → Kitchen Wall**, gives the token a name and taps **Make a token**.
+   Leave **Let it change the pantry and plan** ticked unless the wall should only show things.
+4. Copy the token and the server address into Kitchen Wall's settings. The token is shown once. Only its fingerprint is kept.
+
+To stop a wall, an owner taps **Remove** next to its token. It stops at once. A household can have 5 tokens.
+
+A token belongs to the household. It keeps working when the owner who made it leaves, and it ends when the household ends.
+
+## For the wall's side
+
+Send every request with `Authorization: Bearer khk_…` and nothing else: no cookie, no `Origin` header. A request with an `Origin`
+header is refused (`403`), so call the server from the wall's own server, not from a browser page. Every answer has
+`Cache-Control: no-store`.
+
+All paths are under `/push/v1/kitchen/`. The bodies and answers are the same as the app's own routes, which the
+[API reference](api/README.md) describes in full.
+
+| Method and path | What it does | Same as |
+|---|---|---|
+| `GET about` | The household's name, whether the token may change things (`can_change`), the units and the API version. Use it to test a token. | |
+| `GET pantry` | The household's pantry. | `GET /api/pantry` |
+| `POST pantry` | Add an item. | `POST /api/pantry` |
+| `PUT pantry/{id}` | Change an item. | `PUT /api/pantry/{id}` |
+| `DELETE pantry/{id}` | Remove an item. | `DELETE /api/pantry/{id}` |
+| `POST pantry/use` | Take grams of foods out of stock. | `POST /api/pantry/use` |
+| `GET plan?start=&end=` | The meal plan for up to 62 days. | `GET /api/household/plan` |
+| `POST plan` | Plan a food or a saved meal for a day and meal. | `POST /api/household/plan` |
+| `PUT plan/{id}` | Move or change a planned meal. | `PUT /api/household/plan/{id}` |
+| `DELETE plan/{id}` | Remove a planned meal. | `DELETE /api/household/plan/{id}` |
+| `POST plan/cooked` | `{"date", "meal"}`: mark that meal cooked and take its grams out of the pantry. | `POST /api/household/plan/cooked` |
+
+Things to know:
+
+* **Units.** A pantry item has `unit`: `g`, `ml` or `pcs`. `pack_g` and `open_g` count that unit. Only `g` items come out of stock
+  by weight; change the others with `PUT pantry/{id}`.
+* **Cooked.** A planned food takes its servings times the food's serving in grams. A planned saved meal takes each of its foods,
+  scaled by the planned servings. It works once: a second call for the same meal answers `409`. Nothing planned is `404`.
+  The answer has `cooked` (the planned rows) and `pantry`, which says what was used, what was not in the pantry, and what ran short.
+* **Grocy.** The wall's changes stay in this server's pantry. They are never sent to anyone's own Grocy.
+* **Read only.** A token without `can_change` gets `403` on every change.
+* **Errors.** A missing, wrong or removed token, or Kitchen Wall turned off, is the same `401` with `WWW-Authenticate: Bearer`.
+  Too many wrong tokens from one address get `429` with `Retry-After`. A row of another household is `404`.
+* **Limits.** 600 requests an hour for each token. Read the pantry and plan once a minute at most.
+* **Who it runs as.** Each request runs as one person in the household: the owner who made the token while they are in it,
+  otherwise an owner, otherwise a member. A planned food must be one that person may use or one the household's pantry names.
+  Each change is in that person's activity list as "Kitchen Wall changed the pantry or meal plan".
+
+Coming next: the change feed for the pantry and the plan, so the wall can ask what changed since it last looked.
+
+## Reverse proxies
+
+A proxy that lists the paths it passes on must also pass `/push/v1/kitchen/`.

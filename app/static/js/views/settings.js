@@ -900,6 +900,8 @@
     'household.created': 'Household made', 'household.joined': 'Joined a household', 'household.left': 'Left the household',
     'household.member_removed': 'Took someone out of the household', 'household.role_changed': 'Changed who owns the household',
     'household.invite_created': 'Household code made', 'household.invite_cancelled': 'Household code cancelled',
+    'kitchen_token.created': 'Kitchen Wall token made', 'kitchen_token.removed': 'Kitchen Wall token removed',
+    'kitchen.changed': 'Kitchen Wall changed the pantry or meal plan',
     'test_accounts.created': 'Test account made', 'test_accounts.enabled': 'Test account turned on', 'test_accounts.disabled': 'Test account turned off',
     'test_accounts.reset': 'Test accounts reset',
   };

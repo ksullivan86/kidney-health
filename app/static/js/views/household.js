@@ -6,6 +6,8 @@
    * Not in one: make a household, or join one with a code from an owner. Both can move your own pantry and batches in.
    * In one: who is in it, a code to invite someone (shown once), codes still waiting, and Leave. An owner can rename it, make
      someone an owner and take someone out.
+   * Kitchen Wall (design note 44 §3; app/kitchen.py): the household's wall tokens. An owner makes one (shown once) or removes one,
+     while the admin has kitchen.enabled on. Everyone in the household sees the list.
    * Each person's food log, profile, labs and own foods are never shared. The words say so where it matters.
 
    All text goes in with h() children (textContent), never as HTML. */
@@ -25,6 +27,9 @@
     leave: () => request('POST', '/api/household/leave', undefined, { noQueue: true }),
     role: (id, role) => request('PUT', `/api/household/members/${encodeURIComponent(id)}`, { role }, { noQueue: true }),
     remove: (id) => request('DELETE', `/api/household/members/${encodeURIComponent(id)}`, undefined, { noQueue: true }),
+    walls: () => request('GET', '/api/household/kitchen-tokens', undefined, { noQueue: true }),
+    makeWall: (body) => request('POST', '/api/household/kitchen-tokens', body, { noQueue: true }),
+    removeWall: (id) => request('DELETE', `/api/household/kitchen-tokens/${encodeURIComponent(id)}`, undefined, { noQueue: true }),
   };
 
   const INTRO = 'Share one pantry and your batches of soup with the people you live with. Each person keeps their own food log, profile and lab results.';
@@ -61,6 +66,8 @@
     }
     if (ticket !== drawSeq) return true;
     clear(body).append(h('p', {}, INTRO), ...(res.household ? inOne(body, res) : notInOne(body, res)));
+    const wallBox = $('#set-house-kitchen', body);
+    if (wallBox) await drawWalls(body, wallBox, res.household.role === 'owner', ticket);
     if (focusSel) { const el = $(focusSel, body); if (el) el.focus(); }
     return true;
   }
@@ -189,6 +196,8 @@
       }
     }
 
+    parts.push(h('div', { id: 'set-house-kitchen' }));
+
     const actions = h('div', { class: 'settings-actions' });
     const leave = h('button', { class: 'btn secondary', type: 'button', id: 'set-house-leave' }, 'Leave the household');
     leave.addEventListener('click', () => confirm.inline(actions, leave, {
@@ -201,6 +210,68 @@
     actions.append(leave);
     parts.push(h('h4', { class: 'settings-minor' }, 'Leave'), actions);
     return parts;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Kitchen Wall: the household's wall tokens
+  // ---------------------------------------------------------------------------
+  async function drawWalls(body, box, owner, ticket) {
+    let res;
+    try { res = await A.walls(); } catch (err) { if (ticket === drawSeq) clear(box); return; }
+    if (ticket !== drawSeq) return;
+    if (!res.enabled && !res.tokens.length) {
+      clear(box);
+      if (owner) box.append(h('h4', { class: 'settings-minor' }, 'Kitchen Wall'),
+        h('p', { class: 'hint', id: 'set-house-kitchen-off' }, 'A Kitchen Wall can show this household\'s pantry and meal plan. Kitchen Wall is turned off on this server. Ask your admin to turn it on in Server administration → Server settings.'));
+      return;
+    }
+    const parts = [h('h4', { class: 'settings-minor', id: 'set-house-kitchen-h' }, 'Kitchen Wall'),
+      h('p', {}, 'A Kitchen Wall can show this household\'s pantry and meal plan, and mark a planned meal cooked. It never sees anyone\'s food log, profile or lab results.')];
+    if (!res.enabled) parts.push(h('p', { class: 'hint' }, 'Kitchen Wall is turned off on this server, so these tokens do not work now.'));
+    if (res.tokens.length) {
+      const ul = h('ul', { class: 'list device-list', id: 'set-house-walls', 'aria-labelledby': 'set-house-kitchen-h' });
+      for (const t of res.tokens) {
+        const actions = h('div', { class: 'token-actions' });
+        if (owner) {
+          const rm = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Remove the token ${t.name}` }, 'Remove');
+          rm.addEventListener('click', () => confirm.inline(actions, rm, {
+            message: `Remove ${t.name}? The wall that uses it stops working at once.`,
+            confirmText: 'Remove',
+            onConfirm: async () => { await A.removeWall(t.id); toast('Token removed', 'ok'); await render(body, '#set-house-wall-name'); return true; },
+          }));
+          actions.append(rm);
+        }
+        const used = t.last_used_at ? `last used ${fmtWhen(t.last_used_at)}` : 'not used yet';
+        ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, t.name),
+          h('span', { class: 'row-sub' }, `${t.can_change ? 'Can change the pantry and plan' : 'Read only'}, ${used}. Starts ${t.prefix}…`)), actions));
+      }
+      parts.push(ul);
+    }
+    if (owner && res.enabled) {
+      const name = h('input', { id: 'set-house-wall-name', type: 'text', maxlength: 60, autocomplete: 'off', value: 'Kitchen Wall' });
+      const change = h('input', { type: 'checkbox', id: 'set-house-wall-change' });
+      change.checked = true;
+      const make = h('button', { class: 'btn primary', type: 'button', id: 'set-house-wall-make' }, 'Make a token');
+      const shown = h('div', { id: 'set-house-wall-shown', 'aria-live': 'polite' });
+      make.addEventListener('click', async () => {
+        make.disabled = true;
+        try {
+          const made = await A.makeWall({ name: name.value.trim(), can_change: change.checked });
+          await render(body);
+          const out = $('#set-house-wall-shown', body);
+          if (out) {
+            clear(out).append(h('p', {}, 'Paste this token and this server\'s address into Kitchen Wall\'s settings. It is not shown again.'),
+              h('p', { class: 'setting-status' }, h('code', { id: 'set-house-wall-value', tabindex: '0' }, made.token)),
+              h('p', { class: 'hint' }, `Server address: ${window.location.origin}`));
+            $('#set-house-wall-value', out).focus();
+          }
+        } catch (err) { if (!err.handled) toastError(err); } finally { make.disabled = false; }
+      });
+      parts.push(h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-wall-name' }, 'Name for the new token'), name)),
+        h('label', { class: 'check', for: 'set-house-wall-change' }, change, h('span', { class: 'check-text' }, 'Let it change the pantry and plan')),
+        h('div', { class: 'settings-actions' }, make), shown);
+    }
+    clear(box).append(...parts);
   }
 
   KH.household = { render };

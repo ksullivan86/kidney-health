@@ -42,6 +42,16 @@ def test_the_words_say_what_is_shared_and_what_is_not() -> None:
         assert f"'{action}':" in SETTINGS
 
 
+def test_the_kitchen_wall_block() -> None:
+    """Owners make and remove the household's Kitchen Wall tokens; the token is shown once; the words say what the wall never sees."""
+    assert "request('GET', '/api/household/kitchen-tokens'" in VIEW
+    assert "It never sees anyone\\'s food log, profile or lab results." in VIEW
+    assert "It is not shown again." in VIEW and "if (owner && res.enabled) {" in VIEW
+    assert "The wall that uses it stops working at once." in VIEW
+    for action in ("kitchen_token.created", "kitchen_token.removed", "kitchen.changed"):
+        assert f"'{action}':" in SETTINGS
+
+
 def test_no_html_is_built_from_text() -> None:
     assert "innerHTML" not in VIEW and "insertAdjacentHTML" not in VIEW
 

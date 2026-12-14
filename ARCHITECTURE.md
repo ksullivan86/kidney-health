@@ -6461,6 +6461,20 @@ People on one server who share one pantry and its batches. Each keeps their own 
   range of up to 62 days; `POST`, `PUT /{id}` (date, meal, servings, note) and `DELETE /{id}` are open to everyone in the household.
   It is not anyone's log. A row keeps the name it was planned with, and says `gone` when its saved meal or food was deleted, or
   when the person whose saved meal it was left. No screen in the app yet: Kitchen Wall reads and writes it (note 44 §4).
+  `POST /cooked` `{"date", "meal"}` marks that meal's rows cooked and takes their grams out of the pantry, once (409 after):
+  a food is servings times its serving in grams; a saved meal is each of its foods scaled by planned servings over the servings it
+  makes. Nothing goes in anyone's log.
+* **Kitchen Wall** (schema step 45, `kitchen_tokens`; `app/kitchen.py`; guide `docs/kitchen-wall.md`; note 44 §3). An owner makes a
+  token (`khk_` + 43 characters; only the SHA-256 is kept; shown once; read only or read and change; 5 a household) at
+  `/api/household/kitchen-tokens`, and removes it there (the row is deleted). Everyone in the household sees the list. The wall's
+  routes are under `/push/v1/kitchen/`: `about`, the pantry (list, add, change, remove, use) and the plan (list, add, change,
+  remove, cooked), each calling the same functions as the `/api` routes. Checks: the instance switch `kitchen.enabled` (off by
+  default), the token, the address's sign-in throttle (the same generic 401 as the other tokens), 600 requests an hour a token,
+  403 on a change for a read-only token. The security middleware refuses any `Origin` or browser `Sec-Fetch-Site` there, as on
+  the gateway, and no cookie is read. A request runs as one person in the household with the role `user` (the maker while in it,
+  else an owner, else a member, who can use the app now). The token belongs to the household: it survives its maker leaving and
+  goes with the household. Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
+  changes never reach anyone's Grocy. `last_used_at` is written at most every 5 minutes.
 
 ## The pantry (design note 41)
 
