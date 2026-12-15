@@ -82,20 +82,19 @@ def cloud_consent(client: TestClient, rig: Rig, purpose: str = "text") -> None:
 # --------------------------------------------------------------------------- #
 
 
-def test_the_structured_features_take_the_route_and_ask_and_labs_refuse_it(fb):
-    for feature in ("photos", "meal_ideas", "describe"):
+def test_every_feature_but_labs_takes_the_route_and_labs_refuses_it(fb):
+    for feature in ("photos", "meal_ideas", "describe", "chat"):
         assert route(fb.client, **{feature: "local_then_cloud"}).status_code == 200
         assert route(fb.client, **{feature: "local"}).status_code == 200
-    for feature in ("chat", "labs"):
-        r = route(fb.client, **{feature: "local_then_cloud"})
-        assert r.status_code == 400, (feature, r.text)
+    r = route(fb.client, labs="local_then_cloud")
+    assert r.status_code == 400, r.text
     status = {f["feature"]: f for f in fb.client.get("/api/admin/ai-routing").json()["features"]}
-    assert status["chat"]["route"] == "local" and status["labs"]["route"] == "local"  # nothing changed
-    assert all("local_then_cloud" in status[f]["allowed"] for f in ("photos", "meal_ideas", "describe"))
-    assert "local_then_cloud" not in status["chat"]["allowed"] and "local_then_cloud" not in status["labs"]["allowed"]
+    assert status["labs"]["route"] == "local"  # nothing changed
+    assert all("local_then_cloud" in status[f]["allowed"] for f in ("photos", "meal_ideas", "describe", "chat"))
+    assert "local_then_cloud" not in status["labs"]["allowed"]
 
 
-def test_plan_refuses_the_route_for_ask_and_labs_with_a_reason(fb):
+def test_plan_refuses_the_route_for_labs_with_a_reason(fb):
     state = fb.client.app.state
     conn = sqlite3.connect(state.settings.db_path)
     conn.row_factory = sqlite3.Row
@@ -103,9 +102,7 @@ def test_plan_refuses_the_route_for_ask_and_labs_with_a_reason(fb):
         args = (conn, state.ai.store, state.settings, state.ai.policy)
         ok = R.plan(*args, features={"photos": "local_then_cloud", "meal_ideas": "local_then_cloud", "describe": "local_then_cloud"}, providers={})
         assert ok == {"ai.route.photos": "local_then_cloud", "ai.route.meal_ideas": "local_then_cloud", "ai.route.describe": "local_then_cloud"}
-        with pytest.raises(R.RoutingError) as chat_err:
-            R.plan(*args, features={"chat": "local_then_cloud"}, providers={})
-        assert chat_err.value.status == 400 and chat_err.value.extra["reason"] == "no_fallback" and "several AI calls" in str(chat_err.value)
+        assert R.plan(*args, features={"chat": "local_then_cloud"}, providers={}) == {"ai.route.chat": "local_then_cloud"}
         with pytest.raises(R.RoutingError) as labs_err:
             R.plan(*args, features={"labs": "local_then_cloud"}, providers={})
         assert labs_err.value.status == 400 and labs_err.value.extra["reason"] == "local_only" and "never sent to a cloud AI" in str(labs_err.value)
@@ -115,20 +112,19 @@ def test_plan_refuses_the_route_for_ask_and_labs_with_a_reason(fb):
 
 def test_labs_stays_local_only_exactly_as_it_was():
     assert R.LOCAL_ONLY == ("labs",) and R.LOCAL_ONLY_ROUTES == ("local", "off")
-    assert R.allowed_routes("labs") == ("local", "off") and R.FALLBACK_FEATURES == ("photos", "meal_ideas", "describe", "recipes")
-    assert "chat" not in R.FALLBACK_FEATURES and "labs" not in R.FALLBACK_FEATURES
-    assert R.allowed_routes("chat") == R.ROUTES and "local_then_cloud" not in R.ROUTES
+    assert R.allowed_routes("labs") == ("local", "off") and R.FALLBACK_FEATURES == ("photos", "meal_ideas", "describe", "recipes", "chat")
+    assert "labs" not in R.FALLBACK_FEATURES and R.DOWN_ONLY_FALLBACK == ("chat",)  # Ask moves only when the local AI is down
+    assert "local_then_cloud" not in R.ROUTES
 
 
-def test_the_settings_and_the_environment_refuse_it_for_ask_and_labs(fb):
-    for key in ("ai.route.chat", "ai.route.labs"):
-        r = fb.client.patch("/api/admin/settings", json={key: "local_then_cloud"})
-        assert r.status_code == 400, (key, r.text)
-    for key in ("ai.route.photos", "ai.route.meal_ideas", "ai.route.describe"):
+def test_the_settings_and_the_environment_refuse_it_for_labs(fb):
+    r = fb.client.patch("/api/admin/settings", json={"ai.route.labs": "local_then_cloud"})
+    assert r.status_code == 400, r.text
+    for key in ("ai.route.photos", "ai.route.meal_ideas", "ai.route.describe", "ai.route.chat"):
         assert fb.client.patch("/api/admin/settings", json={key: "local_then_cloud"}).status_code == 200
-    for env in ("AI_ROUTE_CHAT", "AI_ROUTE_LABS"):
-        with pytest.raises(Exception):
-            SettingsStore(env={env: "local_then_cloud"}).env_value(REGISTRY[f"ai.route.{env.removeprefix('AI_ROUTE_').lower()}"])
+    with pytest.raises(Exception):
+        SettingsStore(env={"AI_ROUTE_LABS": "local_then_cloud"}).env_value(REGISTRY["ai.route.labs"])
+    assert SettingsStore(env={"AI_ROUTE_CHAT": "local_then_cloud"}).env_value(REGISTRY["ai.route.chat"]) == (True, "local_then_cloud")
     assert SettingsStore(env={"AI_ROUTE_PHOTOS": "local_then_cloud"}).env_value(REGISTRY["ai.route.photos"]) == (True, "local_then_cloud")
 
 
@@ -662,3 +658,59 @@ def test_ai_recipes_take_the_route_and_a_rejected_local_recipe_goes_to_the_cloud
     body = r.json()
     assert r.status_code == 200 and body["status"] == "ok" and body["provider"]["id"] == fb.cloud
     assert body["cloud_fallback"]["answered"] is True and local.calls == 1 and cloud.calls == 1
+
+
+# --------------------------------------------------------------------------- #
+# Ask: the cloud AI only when the local AI is down at the first call of a message
+# --------------------------------------------------------------------------- #
+def _ask(client: TestClient, text: str = "what is left today"):
+    return client.post("/api/ai/chat", json={"messages": [{"role": "user", "text": text}]})
+
+
+def _ask_ready(fb: Rig, *, cloud: bool = True) -> None:
+    assert route(fb.client, chat="local_then_cloud").status_code == 200
+    assert fb.client.put("/api/profile", json={"targets": TARGETS}).status_code == 200
+    ready(fb.client, {fb.local: ("chat",), **({fb.cloud: ("chat",)} if cloud else {})})
+
+
+def _refuse(request):
+    return httpx2.ConnectError("refused", request=request)
+
+
+def test_ask_goes_to_the_cloud_when_the_local_ai_is_down_and_says_so(fb):
+    _ask_ready(fb)
+    local, cloud = FakeProvider(route=_refuse, address=PRIVATE_IP), FakeProvider([chat({"answer": "You have room left today."})])
+    with attach_routed(fb.client.app, local=local, cloud=cloud):
+        r = _ask(fb.client)
+    body = r.json()
+    assert r.status_code == 200 and body["kind"] == "answer" and body["provider"]["id"] == fb.cloud, body
+    assert body["cloud_fallback"]["why"] == "local_down" and body["cloud_fallback"]["answered"] is True
+    assert body["cloud_fallback"]["message"] == DOWN_RULE and cloud.calls == 1
+
+
+def test_ask_with_a_working_local_ai_never_reaches_the_cloud(fb):
+    _ask_ready(fb)
+    local, cloud = FakeProvider([chat({"answer": "You have room left today."})], address=PRIVATE_IP), FakeProvider()
+    with attach_routed(fb.client.app, local=local, cloud=cloud):
+        body = _ask(fb.client).json()
+    assert body["kind"] == "answer" and body["provider"]["id"] == fb.local and "cloud_fallback" not in body and cloud.requests == []
+
+
+def test_ask_does_not_move_for_a_bad_answer_a_wrong_set_up_or_part_way_through(fb):
+    _ask_ready(fb)
+    part_way = [chat({"call": {"tool": "get_day", "arguments": {}}}), {"status": 500, "body": {}}, {"status": 500, "body": {}}]
+    for local_answers in ([chat("not json"), chat("not json")], [{"status": 404, "body": {}}], part_way):
+        local, cloud = FakeProvider(local_answers, address=PRIVATE_IP), FakeProvider()
+        with attach_routed(fb.client.app, local=local, cloud=cloud):
+            body = _ask(fb.client).json()
+        assert cloud.requests == [] and "cloud_fallback" not in body, body
+
+
+def test_ask_without_consent_for_the_cloud_host_sends_nothing_there_and_offers_the_consent(fb):
+    _ask_ready(fb, cloud=False)
+    local, cloud = FakeProvider(route=_refuse, address=PRIVATE_IP), FakeProvider()
+    with attach_routed(fb.client.app, local=local, cloud=cloud):
+        body = _ask(fb.client).json()
+    assert body["kind"] == "error" and cloud.requests == []
+    assert body["cloud_fallback"]["used"] is False and body["cloud_fallback"]["reason"] == "no_consent"
+    assert body["cloud_fallback"]["consent"]["as_fallback"] is True
