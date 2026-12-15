@@ -64,8 +64,8 @@ from ..db import get_db, table_exists
 from . import clock, housekeeping
 from .accounts import begin_immediate
 from .context import AuthContext, auth_context, public_base, request_ip
-from .deps import CurrentUser, RecentUser, _none_mode_user, current_user
-from .errors import ApiProblem, too_many
+from .deps import CurrentUser, _none_mode_user, current_user, gateway_caller, require_recent_auth
+from .errors import ApiProblem, reauth_required, too_many
 from .models import User, clean_display, load_user
 from .ratelimit import register_limit
 from .schemas import TOKEN_NAME_MAX, ExpiryDays, Never, TokenCreate
@@ -613,9 +613,11 @@ def never_allowed(conn: sqlite3.Connection, ctx: AuthContext) -> bool:
 
 
 @router.post("", status_code=201)
-def create_my_token(body: TokenCreate, request: Request, user: RecentUser,
+def create_my_token(body: TokenCreate, request: Request, user: CurrentUser,
                     conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    """A new token, in this answer only (``token``); needs a recent password, like saving a key. ``family`` is
+    """A new token, in this answer only (``token``); needs a recent password, like saving a key, except a token for the
+    iPhone app (``kind`` ``app`` or ``app_sync``): the owner's rule (2026-12-14) is that adding the iPhone app never asks
+    for the password again. A request through the gateway is still refused. ``family`` is
     ``assistant`` (default) or ``device``. An assistant token is read-only unless ``can_log`` (default false) also lets it
     save food and recipes (``assistant:log``) and ``can_prefs`` (default false) lets it remember tastes (``assistant:prefs``).
     A device token's ``kind`` is ``shortcut`` (default; scopes ``["body:write"]``) or ``app`` (``["body:write", "app:add"]``,
@@ -631,6 +633,11 @@ def create_my_token(body: TokenCreate, request: Request, user: RecentUser,
     if family != DEVICE and body.kind is not None:
         raise ApiProblem(400, "Only a phone token has a kind: shortcut or app.", field="kind")
     kind = (body.kind or "shortcut") if family == DEVICE else None
+    if kind in APP_KINDS:
+        if gateway_caller(request) is not None:  # a token never makes another token
+            raise reauth_required()
+    else:
+        require_recent_auth(user, request)
     if not is_enabled(conn, ctx, family):
         raise ApiProblem(409, DEVICE_SWITCHED_OFF if family == DEVICE else SWITCHED_OFF)
     if kind == "app_sync" and not app_sync_enabled(conn, ctx):

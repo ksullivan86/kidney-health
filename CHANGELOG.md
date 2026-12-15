@@ -19,6 +19,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Changed
 
+* **Connecting the iPhone app is one press.** Settings → Account → Your data → Phone shortcuts has **Connect the iPhone app**.
+  It makes the token and shows a QR code with this server's address and the token, so there is nothing to type. It is a token
+  both ways when the server allows that. Making a token for the iPhone app no longer asks for your password again. A
+  Shortcut token and an assistant token still do.
 * **Adding food takes fewer steps.** On **Add**, **Scan** sits next to the search box, and **What fits now** comes after the search
   and the buttons. A search with no match offers **Search USDA** for the same words, and the USDA sheet starts that search.
 * **The pantry starts from a scan.** **Scan to add** reads a pack's barcode and fills in its name and food. A barcode already in

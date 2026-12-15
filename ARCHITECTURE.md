@@ -4265,7 +4265,7 @@ TokenItem = {"id": 3, "name": "Open WebUI", "prefix": "kha_AbCd1234", "scopes": 
   (`"never"`, while `tokens.allow_never_expiring` [`TOKENS_ALLOW_NEVER_EXPIRING`, on] allows it, else 400; stored as
   `api_tokens.NEVER_EXPIRES_AT`, `9999-12-31T23:59:59.999999Z`, because `expires_at` is `NOT NULL`, so every expiry check and the
   housekeeping stay as they are and no schema step is needed; shown as `expires_at: null`, note 24 §13.3); making one
-  needs a recent password (like keys and the export) and is limited to 20 an hour (`ratelimit` `api_tokens`).
+  needs a recent password (like keys and the export), except a device token of kind `app` or `app_sync` (adding the iPhone app never asks again; owner rule 2026-12-14), and is limited to 20 an hour (`ratelimit` `api_tokens`).
 * The list holds active tokens and those that ended in the last 30 days, newest first; the daily housekeeping
   deletes older ended rows. Tokens are not in the export (a credential, like sessions).
 

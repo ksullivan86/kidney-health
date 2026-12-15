@@ -53,7 +53,7 @@ off, nobody can make such a token, and the tokens made before answer `401`; toke
   **once**, when it is made; the server keeps only its SHA-256.
 * A person has at most **5 active device tokens** (5 assistant tokens besides), valid **30, 90 (default) or 365 days**, or until it is revoked when the admin allows tokens that never expire
   (`TOKENS_ALLOW_NEVER_EXPIRING`, on by default). Making one needs a
-  recent password (like saving a key) and is limited to 20 tokens an hour in all.
+  recent password (like saving a key), except a token for the iPhone app, and is limited to 20 tokens an hour in all.
 * A token has a name (for example "Morning weight"), shows when it was last used and how many weights and readings it sent that are still in
   the log, and is **revoked** at once in Settings. Every token
   also ends when its owner's password is changed or reset, when the account is disabled or deleted and when an admin presses **Revoke
@@ -441,6 +441,10 @@ and only these three paths besides the gateway's.
 * **"N to review"**: the sync badge in the header counts what waits for the person, and Today marks such an entry "needs review".
 
 ## Pairing the iPhone app by QR code
+
+The quick way is **Connect the iPhone app** at the top of Phone shortcuts. One press makes the token, both ways when the
+server allows it, and shows the QR code. A token for the iPhone app is made without asking for the password again. A Shortcut
+token still asks.
 
 When a device token is made, `POST /api/me/tokens` also answers `pair_url`, and Settings → Account → Your data → Phone shortcuts draws it as a QR code
 next to the token. It is shown once, like the token.

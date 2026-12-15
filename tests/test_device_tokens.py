@@ -259,6 +259,16 @@ def test_making_a_device_token_needs_a_recent_password(admin, fake_clock):
     make_device(admin, "Late")
 
 
+def test_adding_the_iphone_app_needs_no_recent_password(admin, fake_clock):
+    """The owner's rule: adding the iPhone app never asks for the password again. A Shortcut or assistant token still does."""
+    fake_clock.advance(minutes=11)  # REAUTH_MINUTES is 10
+    r = admin.post("/api/me/tokens", json={"name": "iPhone", "family": "device", "kind": "app"})
+    assert r.status_code == 201 and r.json()["kind"] == "app" and r.json()["token"].startswith("khd_")
+    for body in ({"name": "Shortcut", "family": "device"}, {"name": "Assistant"}):
+        late = admin.post("/api/me/tokens", json=body)
+        assert late.status_code == 403 and late.json()["reauth_required"] is True
+
+
 def test_expiry_and_last_use_work_as_for_assistant_tokens(admin, fake_clock):
     item = make_device(admin, days=30)
     assert push(admin.app, item["token"], {"weights": [weight()]}).status_code == 200
@@ -572,3 +582,12 @@ def test_log_lines_hide_a_device_token_like_an_assistant_token():
         shown = redact(f"refused {token} from 10.0.0.1")
         assert token not in shown and f"{prefix}[redacted]" in shown
         assert token not in redact(f"Authorization: Bearer {token}")
+
+
+def test_settings_has_one_press_to_connect_the_iphone_app():
+    """Static: the button makes an app token (both ways when the server allows it) and the QR code comes first."""
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "app" / "static" / "js" / "views" / "settings.js").read_text(encoding="utf-8")
+    block = js[js.index("function pushConnectApp"):js.index("// made: the answer of POST /api/me/tokens")]
+    assert "'Connect the iPhone app'" in block and "kind: both ? 'app_sync' : 'app'" in block and "family: 'device'" in block
+    assert "isAppKind(made.kind) ? [pushPairBox(made), box, address]" in js
