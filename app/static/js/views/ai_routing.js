@@ -38,7 +38,7 @@
       return `${feature.label}: as before, this goes to whichever shared provider each person chose, which may be a cloud AI outside your network.`;
     }
     if (route === FALLBACK && cloud && hasLocal) { // with no cloud AI chosen it behaves as local, with no local AI it is off: nothing leaves the network
-      return `${feature.label}: local first. If the local AI's answer fails the app's checks, this sends ${feature.sends} to ${cloud.host}, `
+      return `${feature.label}: local first. If the local AI is down or its answer fails the app's checks, this sends ${feature.sends} to ${cloud.host}, `
         + 'outside your network, for people who agreed to that.';
     }
     return null;
@@ -60,7 +60,7 @@
             if (!(await KH.ai.askConsent(fb.request, null, agree))) return;
             fb.given = true;
             agree.hidden = true;
-            clear(line).append(` Agreed: if the local AI's answer fails the app's checks, ${host} is asked.`);
+            clear(line).append(` Agreed: if the local AI is down or its answer fails the app's checks, ${host} is asked.`);
           } catch (e) { if (!e.handled && !e.cancelled && KH.toastError) KH.toastError(e); }
         });
         li.append(line, ' ', agree);
@@ -97,6 +97,7 @@
     }
 
     const chosen = {}; // feature → the route picked now
+    const radios = {}; // feature → route → its radio button, for "All features" below
     const table = h('table', { class: 'ai-routing-table' });
     table.append(h('caption', { class: 'sr-only' }, 'Which AI does each feature use?'));
     const head = h('tr', {}, h('th', { scope: 'col' }, 'Feature'));
@@ -121,15 +122,44 @@
         const input = h('input', { type: 'radio', name, value: c, checked: f.route === c, 'aria-label': `${f.label}: ${ROUTE_TEXT[c]}` });
         input.disabled = !data.writable || !!f.locked_by_env || (c === 'any' && f.route !== 'any');
         input.addEventListener('change', () => { chosen[f.feature] = c; refresh(); });
+        (radios[f.feature] = radios[f.feature] || {})[c] = input;
         row.append(h('td', {}, input));
       }
       body.append(row);
     }
     table.append(body);
+    // One choice for every feature (owner, 2026-12-14): Local, Cloud, or Auto, which is "Local, then cloud". It only fills in the
+    // table below; nothing is saved until Save. A feature that does not offer the choice keeps its row: lab report photos are
+    // never moved, and a row the server's environment sets is left alone.
+    if (data.writable) {
+      const all = h('div', { class: 'settings-actions ai-route-all', role: 'group', 'aria-label': 'Set every feature at once' });
+      const said = h('div', { class: 'hint ai-route-all-said', role: 'status', 'aria-live': 'polite' });
+      const setAll = (route, word) => {
+        let left = 0;
+        for (const f of data.features) {
+          const input = radios[f.feature] && radios[f.feature][route];
+          if (f.allowed && !f.allowed.includes('cloud')) continue; // lab report photos: local or off, always
+          if (!input || input.disabled) { left += 1; continue; }
+          input.checked = true;
+          chosen[f.feature] = route;
+        }
+        refresh();
+        said.textContent = `Every feature is set to ${word} in the table below${left ? `, except ${left} that the server sets` : ''}. `
+          + 'Lab report photos stay as they are. Nothing is saved until you press Save.';
+      };
+      const choices = [['local', 'Local', 'local'], ['cloud', 'Cloud', 'cloud'], ...(showFallback ? [[FALLBACK, 'Auto (local, then cloud)', 'Auto']] : [])];
+      for (const [route, text, word] of choices) {
+        const b = h('button', { class: 'btn secondary', type: 'button', 'data-route-all': route }, text);
+        b.addEventListener('click', () => setAll(route, word));
+        all.append(b);
+      }
+      wrap.append(h('p', { class: 'ai-route-all-h' }, h('b', {}, 'All features:')), all, said);
+    }
     wrap.append(table);
     if (showFallback) {
-      wrap.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Local, then cloud: '), FALLBACK_RULE,
-        ' Only people who agreed to send that to the cloud host are affected. Ask and lab report photos cannot use it.'));
+      wrap.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Local, then cloud (Auto): '), FALLBACK_RULE,
+        ' Only people who agreed to send that to the cloud host are affected. Ask moves to the cloud AI only when the local AI is'
+        + ' down as a message starts. Lab report photos cannot use it.'));
     }
 
     // Roles: which shared provider is the local AI and which is the cloud AI.

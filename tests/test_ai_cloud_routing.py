@@ -417,7 +417,7 @@ def test_photos_and_labs_do_not_take_the_fallback_unless_chosen_and_labs_never(t
     agree(two)
     assert route(two.client, photos="local_then_cloud").status_code == 200
     assert route(two.client, labs="local_then_cloud").status_code == 400
-    assert route(two.client, chat="local_then_cloud").status_code == 400
+    assert route(two.client, chat="local_then_cloud").status_code == 200  # Ask takes it for a local AI that is down
 
 
 def test_no_cloud_value_from_the_environment_changes_the_first_providers_settings(tmp_path, foods_json):

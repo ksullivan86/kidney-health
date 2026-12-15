@@ -11,7 +11,7 @@ they get; the local one can be told to answer with something that is not JSON. T
 
 * the admin table offers "Local, then cloud" for photos, meal ideas and describe a meal with the one-line rule, and for Ask and
   lab report photos shows that it is not offered;
-* Settings → AI features reads "Runs on your local AI (host); if its answer fails the app's checks, on the cloud AI (host)." for
+* Settings → AI features reads "Runs on your local AI (host); if it is down or its answer fails the app's checks, on the cloud AI (host)." for
   the three features and the plain local line for Ask;
 * the first AI meal ideas request opens the consent sheet, which names both hosts, says the cloud one is used only if the local
   AI's answer fails the app's checks and has its own tick box; nothing reaches either AI before "Agree and send";
@@ -177,7 +177,7 @@ def walk(browser: Any, admin: Any, local: FakeAi, cloud: FakeAi, ids: dict[str, 
     page.goto("/#settings")
     page.wait_for_selector("#set-ai-slot .ai-routing-lines", timeout=15000)
     lines = page.inner_text(".ai-routing-lines")
-    expected = f"Runs on your local AI ({local_host}); if its answer fails the app's checks, on the cloud AI ({cloud_host})."
+    expected = f"Runs on your local AI ({local_host}); if it is down or its answer fails the app's checks, on the cloud AI ({cloud_host})."
     check(f"[{tag}] Settings reads the local-then-cloud line for meal ideas", f"Meal ideas: {expected}" in lines, lines[:400])
     check(f"[{tag}] Ask keeps the plain local line", f"Ask: Runs on your local AI ({local_host})." in lines, lines[:400])
     check(f"[{tag}] Settings offers to agree to the cloud AI for meal ideas",
@@ -191,7 +191,7 @@ def walk(browser: Any, admin: Any, local: FakeAi, cloud: FakeAi, ids: dict[str, 
     sheet = page.inner_text("#sheet-ai-consent")
     check(f"[{tag}] the consent sheet names the local host and the cloud host", local_host in sheet and cloud_host in sheet, sheet[:400])
     check(f"[{tag}] it says the cloud AI is used only if the local answer fails the app's checks",
-          "Only if the local AI's answer fails the app's checks, the same request goes a second time to" in sheet
+          "Only if the local AI is down or its answer fails the app's checks, the same request goes a second time to" in sheet
           and "or if its answer fails the app's checks." in sheet, sheet[:600])
     check(f"[{tag}] it has its own tick box for the cloud AI, off by default",
           page.locator("#sheet-ai-consent label", has_text=f"Also allow the cloud AI ({cloud_host}) as the fallback").count() == 1

@@ -19,6 +19,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Changed
 
+* **One switch for the AI: Local, Cloud or Auto.** In **Server administration → AI providers** the new **All features** buttons
+  set every AI feature at once. **Auto** asks the local AI first. The cloud AI is asked when the local AI cannot be reached,
+  takes too long or has an error, or when its answer fails the app's checks. Before this, Auto did not cover a local AI that
+  was down, and Ask could not use it. Ask moves to the cloud AI only when the local AI is down as a message starts.
+  Lab report photos stay on the local AI. Every request to a cloud AI still has names, places, dates, phone numbers, emails
+  and addresses replaced with labels first, and goes only for people who agreed to that cloud host.
 * **Adding food takes fewer steps.** On **Add**, **Scan** sits next to the search box, and **What fits now** comes after the search
   and the buttons. A search with no match offers **Search USDA** for the same words, and the USDA sheet starts that search.
 * **The pantry starts from a scan.** **Scan to add** reads a pack's barcode and fills in its name and food. A barcode already in

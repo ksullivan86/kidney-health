@@ -364,7 +364,7 @@ def runs_on_text(resolved: K.Resolved) -> str:
     if resolved.role == "local":
         fallback = resolved.fallback.cfg if resolved.fallback is not None else None
         if fallback is not None:  # local_then_cloud with a usable cloud AI (tier 3)
-            return f"Runs on your local AI ({cfg.host}); if its answer fails the app's checks, on the cloud AI ({fallback.host})."
+            return f"Runs on your local AI ({cfg.host}); if it is down or its answer fails the app's checks, on the cloud AI ({fallback.host})."
         return f"Runs on your local AI ({cfg.host}).{mine}"
     if resolved.role == "own":
         return f"Runs on your own AI provider, {cfg.label} ({cfg.host}), outside your network."

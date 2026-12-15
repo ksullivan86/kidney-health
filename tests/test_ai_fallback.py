@@ -136,8 +136,9 @@ def test_a_stored_value_labs_would_never_accept_still_reads_local_only_and_never
     conn.close()
     fb.client.app.state.settings_store.invalidate()
     routes = fb.client.get("/api/ai/status").json()["routes"]
-    assert routes["labs"]["route"] == "local" and routes["labs"]["fallback"] is None and routes["chat"]["fallback"] is None
+    assert routes["labs"]["route"] == "local" and routes["labs"]["fallback"] is None
     assert routes["labs"]["role"] == "local" and routes["chat"]["role"] == "local"
+    assert routes["chat"]["fallback"]["request"]["host"] == "api.openai.com"  # Ask may take it now (local AI down); labs never
 
 
 def test_defaults_and_the_upgrade_rule_do_not_choose_the_route(tmp_path, foods_json):
@@ -158,7 +159,7 @@ def test_defaults_and_the_upgrade_rule_do_not_choose_the_route(tmp_path, foods_j
 def test_both_roles_are_held_and_the_person_reads_one_line(fb):
     me = fb.client.get("/api/me/ai").json()["routing"]
     lines = {f["feature"]: f["text"] for f in me["features"]}
-    assert lines["meal_ideas"] == ("Runs on your local AI (ollama.lan:11434); if its answer fails the app's checks, on the cloud AI (api.openai.com).")
+    assert lines["meal_ideas"] == ("Runs on your local AI (ollama.lan:11434); if it is down or its answer fails the app's checks, on the cloud AI (api.openai.com).")
     assert lines["chat"] == "Runs on your local AI (ollama.lan:11434)." and lines["labs"] == "Runs on your local AI (ollama.lan:11434)."
     status = fb.client.get("/api/ai/status").json()["routes"]["describe"]
     assert status["route"] == "local_then_cloud" and status["role"] == "local" and status["runs_on"]["id"] == fb.local
@@ -714,3 +715,28 @@ def test_ask_without_consent_for_the_cloud_host_sends_nothing_there_and_offers_t
     assert body["kind"] == "error" and cloud.requests == []
     assert body["cloud_fallback"]["used"] is False and body["cloud_fallback"]["reason"] == "no_consent"
     assert body["cloud_fallback"]["consent"]["as_fallback"] is True
+
+
+def test_what_goes_to_the_cloud_when_the_local_ai_is_down_is_filtered_like_any_cloud_request(fb):
+    """Owner, 2026-12-14: "we need to make sure the sensitive data is never sent to the cloud". The local AI gets the words as
+    typed; the cloud AI gets labels in place of the e-mail address and the phone number, as it does on the route "cloud"."""
+    _ask_ready(fb)
+    said = "my email is jo.rivers@example.org and my phone is 555-123-4567, what is left today"
+    local, cloud = FakeProvider(route=_refuse, address=PRIVATE_IP), FakeProvider([chat({"answer": "You have room left today."})])
+    with attach_routed(fb.client.app, local=local, cloud=cloud):
+        body = _ask(fb.client, said).json()
+    assert body["provider"]["id"] == fb.cloud and cloud.calls == 1
+    sent = cloud.chat_requests[0].content.decode("utf-8")
+    assert "jo.rivers@example.org" not in sent and "555-123-4567" not in sent
+    assert "[EMAIL_1]" in sent and "[PHONE_1]" in sent
+
+
+def test_a_lab_report_never_goes_to_the_cloud_even_with_every_feature_on_auto_and_the_local_ai_down(fb):
+    for feature in ("photos", "meal_ideas", "describe", "chat", "recipes"):
+        assert route(fb.client, **{feature: "local_then_cloud"}).status_code == 200
+    assert route(fb.client, labs="local_then_cloud").status_code == 400
+    ready(fb.client, {fb.local: ("labs",)})
+    local, cloud = FakeProvider(route=_refuse, address=PRIVATE_IP), FakeProvider()
+    with attach_routed(fb.client.app, local=local, cloud=cloud):
+        r = photo(fb.client, "/api/ai/read-lab-report", LABEL_JPG)
+    assert cloud.requests == [] and "cloud_fallback" not in r.text
