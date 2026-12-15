@@ -49,6 +49,16 @@ Half Decent Scale (HDS) arrives. ROADMAP "A kitchen scale that fills in the gram
   services (`service.kitchenScale`); until then the kinds answer `available: false, reason: "off"`.
 * Docs: `docs/kitchen-scale.md`, ARCHITECTURE "The kitchen scale", handbook logging and configuration, CHANGELOG, OpenAPI.
 
+## Home-made ESPHome scale (2026-12-10)
+* The owner wanted more than 2 kg, so: a cheap kitchen scale rebuilt with an ESP32-C3, an HX711 and an SSD1306 OLED, running
+  `deploy/esphome/kitchen-scale.yaml` (sensor `Weight`, button `Tare`, calibration on the right button). `esphome config` and
+  `esphome compile` pass on ESPHome 2026.11.2.
+* Server: `app/scale/esphome.py`. `KITCHEN_SCALE_URL=http://<address>` picks it. `EventStream` reads `GET /events` (SSE) and
+  has the WebSocket's shape, so the hub is unchanged; tare is `POST /button/Tare/press`, then `/button/tare/press` on 404.
+  Event ids and the URL match were read from ESPHome 2026.11's `web_server.cpp` (`sensor/Weight`, matched by name).
+* Tests: `tests/test_scale_esphome.py` (pretend ESPHome on loopback). Docs: `docs/kitchen-scale.md` "Build your own scale".
+* Not done: the iPhone app's Bluetooth reads only the Half Decent Scale. Not tried on a real build.
+
 ## Next (needs the real scale)
 * Check the WebSocket path `/snapshot`, the Bluetooth packets, the heartbeat timing and the steadiness band.
 * Build the iPhone app in Xcode (CoreBluetooth can't be built here).
@@ -61,3 +71,39 @@ Half Decent Scale (HDS) arrives. ROADMAP "A kitchen scale that fills in the gram
 ## Checks
 `python -m pytest`, `node tests/js/run_vectors.mjs`, `node --test tests/js/kitchen_scale*.test.mjs`,
 `swift test --package-path ios/KidneyHealthCore`.
+
+## Bridge for a shop-bought Bluetooth scale (2026-12-13)
+* The owner asked for a ready-made scale instead of a rebuild, has spare ESP32-C3 boards, and chose the Arboleaf CK10A.
+  It shows up over Bluetooth as "QN-KS". Its messages are written up in jaxer/ha-qn-kitchen-scale `docs/protocol.md` (MIT,
+  from a Yolanda CK10A): service FFF0, notify FFF1, 18-byte frames, no command needed, no known remote tare.
+* `deploy/esphome/arboleaf-scale-bridge.yaml`: the board finds the first QN-KS scale (or `scale_mac`), connects with
+  `ble_client`, and offers `Weight` and `Tare` on its web server, so `app/scale/esphome.py` reads it unchanged. Tare is
+  taken off on the board. A still weight is sent again each second, because the hub drops a scale silent for 5 s.
+* `deploy/esphome/qn_ks.h` reads the frames. `tests/test_scale_bridge.py` builds it with g++ and checks the one real frame
+  from the write-up and made-up ones (15 pass; `python -m pytest tests/test_scale_bridge.py`).
+* `esphome config arboleaf-scale-bridge.yaml` passes on ESPHome 2026.11.3 (needs a `secrets.yaml`).
+* `esphome compile arboleaf-scale-bridge.yaml` passes (ESPHome 2026.11.3, ESP-IDF 5.5.6, esp32c3): RAM 42.5 %, flash
+  70.8 %. In a cloud session it needs the hosts `dl.espressif.com` and `components-file.espressif.com` allowed.
+* **Not done:** not tried on a real scale or board. The board sets the client's address at run time with `set_address`
+  (ESPHome `esp32_ble_client`); it builds, but only a real scale shows that it connects. The iPhone app's own Bluetooth still reads only the Half Decent Scale.
+* Other scales looked at: Renpho ES-SNG01 (5 kg, 1 g, full write-up with remote tare in
+  lapelotanodobla/ha-renpho-food-scale), Etekcity ESN00 (partly decoded). Coffee scales stop near 2 kg.
+
+## Bridge for a lab scale's RS-232 port (2026-12-13)
+* The owner then asked for production-scale accuracy at about $100 or less, with the board fitted inside the scale's
+  case. Candidates, all 5 kg x 0.01 g strain-gauge lab scales that send text from an RS-232 port: RUISHAN (Amazon
+  B08XN8HM8C, $98.99, 500 g calibration weight included, settles in up to 5 s), U.S. Solid USS-DBS28-50 ($100, RS-232 and
+  USB, settles in up to 1.5 s, mains only), Bonvoisin (rechargeable, price not confirmed). RUISHAN recommended; the owner
+  has not chosen yet. No maker publishes the exact line layout or a tare command; sister-model manuals say 9600 8N1,
+  continuous or on-key output.
+* `deploy/esphome/serial-scale-bridge.yaml`: UART RX on GPIO4 (through a MAX3232), reads lines, offers `Weight` (2
+  decimals) and `Tare` (worked out on the board), at most 10 readings a second, no reading after 3 s of silence, and a
+  "Last line from the scale" text sensor for working out an unknown layout.
+* `deploy/esphome/scale_line.h` reads one line: one number, sign before it, unit g/none/kg; lb, oz, pcs, % and two
+  numbers are refused. `tests/test_scale_serial.py` builds it with g++ (27 pass).
+* `esphome compile serial-scale-bridge.yaml` passes (RAM 31.8 %, flash 47.3 %).
+* **Not done:** not tried on a real scale. When one arrives: read "Last line from the scale", fix `scale_line.h` if the
+  layout differs, confirm baud rate and the sending pin. Note `app/scale/esphome.py` rounds to 0.1 g, so the app shows
+  tenths even though the board sends hundredths.
+* Dearer scales with published commands, if the owner wants more later: Adam Highland HCB 6001 ($641, T and Z commands),
+  A&D EK-6100i ($866, `ST,+001234.5  g` lines, Z command).

@@ -1,0 +1,194 @@
+# A home-made Wi-Fi kitchen scale for the app (docs/kitchen-scale.md, "Build your own scale").
+#
+# Take a cheap kitchen scale (one with a single load cell, such as the Amazon Basics digital kitchen scale), remove its
+# board, and fit:
+#   * an ESP32-C3 Super Mini board,
+#   * an HX711 load cell amplifier board,
+#   * a 0.91 inch SSD1306 OLED screen (128 x 32, I2C),
+#   * the scale's own two buttons.
+#
+# Wiring (ESP32-C3 Super Mini):
+#   HX711   DT -> GPIO4   SCK -> GPIO5   VCC -> 3V3   GND -> GND
+#           E+ / E- / A+ / A- -> the load cell's red / black / white / green wires (colours vary; if the weight goes down
+#           when you press, swap A+ and A-. Calibration below fixes the sign too.)
+#   OLED    SDA -> GPIO6  SCL -> GPIO7   VCC -> 3V3   GND -> GND
+#   Buttons left (Tare) -> GPIO0 and GND      right (Calibrate) -> GPIO1 and GND
+#
+# Put your Wi-Fi name and password in secrets.yaml next to this file (see secrets.example.yaml), then flash it with
+# `esphome run kitchen-scale.yaml` over USB the first time. Later updates go over Wi-Fi.
+#
+# Calibrate once: with the scale empty, hold the right button for 3 seconds. Put the calibration weight on
+# (calibration_grams below; a 500 ml bottle of water is close to 500 g, a kitchen weight is better), then press the right
+# button once. The scale remembers it.
+#
+# In the app's server, set KITCHEN_SCALE_URL to http://<the scale's address>, such as http://192.168.1.41.
+# The scale's web server has no password, like the Half Decent Scale's: keep it on a home network only you use.
+
+substitutions:
+  name: kitchen-scale
+  friendly_name: Kitchen scale
+  calibration_grams: "500"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    priority: -100
+    then:
+      - delay: 3s  # let the load cell settle, then call the empty scale zero
+      - button.press: tare_button
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: WARN
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Kitchen scale setup"
+
+captive_portal:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# The app's server reads GET /events and presses POST /button/tare/press.
+web_server:
+  port: 80
+  version: 3
+
+globals:
+  - id: zero_raw
+    type: float
+    initial_value: "0"
+  - id: grams_per_count
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: calibrating
+    type: bool
+    initial_value: "false"
+
+i2c:
+  sda: GPIO6
+  scl: GPIO7
+
+sensor:
+  - platform: hx711
+    id: raw_weight
+    internal: true
+    dout_pin: GPIO4
+    clk_pin: GPIO5
+    gain: 128
+    update_interval: 100ms  # 10 readings a second, so the app can tell when the weight is steady
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 1
+    on_value:
+      then:
+        - component.update: weight
+
+  - platform: template
+    id: weight
+    name: Weight
+    unit_of_measurement: g
+    device_class: weight
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+    lambda: |-
+      if (id(grams_per_count) == 0.0f || isnan(id(raw_weight).state)) return NAN;
+      return roundf((id(raw_weight).state - id(zero_raw)) * id(grams_per_count) * 10.0f) / 10.0f;
+
+button:
+  - platform: template
+    id: tare_button
+    name: Tare
+    on_press:
+      - lambda: |-
+          if (!isnan(id(raw_weight).state)) id(zero_raw) = id(raw_weight).state;
+
+binary_sensor:
+  - platform: gpio
+    id: tare_key
+    internal: true
+    pin:
+      number: GPIO0
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 20ms
+    on_press:
+      - button.press: tare_button
+
+  - platform: gpio
+    id: calibrate_key
+    internal: true
+    pin:
+      number: GPIO1
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 20ms
+    on_click:
+      # A short press with the weight on finishes a calibration.
+      - min_length: 20ms
+        max_length: 1s
+        then:
+          - lambda: |-
+              if (!id(calibrating) || isnan(id(raw_weight).state)) return;
+              float counts = id(raw_weight).state - id(zero_raw);
+              if (fabsf(counts) < 1000.0f) return;  // nothing on the scale yet
+              id(grams_per_count) = ${calibration_grams}.0f / counts;
+              id(calibrating) = false;
+      # Holding it for 3 seconds with the scale empty starts one.
+      - min_length: 3s
+        max_length: 20s
+        then:
+          - lambda: |-
+              if (isnan(id(raw_weight).state)) return;
+              id(zero_raw) = id(raw_weight).state;
+              id(calibrating) = true;
+
+font:
+  - file: "gfonts://Roboto@700"
+    id: big
+    size: 24
+  - file: "gfonts://Roboto"
+    id: small
+    size: 11
+
+display:
+  - platform: ssd1306_i2c
+    model: "SSD1306 128x32"
+    address: 0x3C
+    update_interval: 200ms
+    lambda: |-
+      if (id(calibrating)) {
+        it.print(0, 0, id(small), "Put ${calibration_grams} g on,");
+        it.print(0, 16, id(small), "then press right key");
+        return;
+      }
+      if (id(grams_per_count) == 0.0f) {
+        it.print(0, 0, id(small), "Not calibrated yet:");
+        it.print(0, 16, id(small), "hold right key 3 s");
+        return;
+      }
+      float g = id(weight).state;
+      if (isnan(g)) {
+        it.print(64, 16, id(big), TextAlign::CENTER, "...");
+        return;
+      }
+      if (fabsf(g) < 0.5f) g = 0.0f;
+      it.printf(127, 16, id(big), TextAlign::CENTER_RIGHT, "%.0f g", g);

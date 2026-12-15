@@ -9,6 +9,9 @@ final class ServerAPITests: XCTestCase {
         XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/about"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/foods/barcode"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/ai/read-lab-report-text?dry_run=true"))
+        // the front of a pack is the label route with a side (design note 45); the plate route takes no side
+        XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/vision/label?side=front&dry_run=true"))
+        XCTAssertNil(ServerAPI.route(method: "POST", path: "/push/v1/api/vision/plate?side=front"))
         let search = ServerAPI.route(method: "GET", path: "/push/v1/api/foods/usda/search?q=white%20rice")
         XCTAssertEqual(search?.query.first?.value, "white%20rice") // kept as the page encoded it
         for (method, path) in [
@@ -68,6 +71,16 @@ final class ServerAPITests: XCTestCase {
         ] {
             XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
         }
+        // the pantry is the server's while paired: item ids are digits; Grocy and Tandoor are used but never set up from here
+        XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/pantry/12"))
+        XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/pantry/use"))
+        XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/pantry/links/grocy/import"))
+        for (method, path) in [
+            ("PUT", "/push/v1/api/pantry/links/grocy"), ("DELETE", "/push/v1/api/pantry/links/tandoor"),
+            ("PUT", "/push/v1/api/pantry/x"), ("POST", "/push/v1/api/pantry/links/other/test"),
+        ] {
+            XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
+        }
         // the Care team's notes and suggestions for the person: ids are digits; never sharing itself, never writing a note
         XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/me/notes?before=12&limit=50")?.query.map(\.name), ["before", "limit"])
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/me/notes/12/read"))
@@ -84,7 +97,20 @@ final class ServerAPITests: XCTestCase {
             XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
         }
         XCTAssertEqual(ServerAPI.routes.filter(\.photo).map(\.path),
-                       ["/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate"])
+                       ["/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/pantry"])
+        // recipes from the person's recipe app: a Mealie slug or a number; never a link's set-up, never anything but these four apps
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps"))
+        XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps/mealie/recipes?q=rice")?.query.map(\.name), ["q"])
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps/mealie/recipes/chicken-and-rice"))
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps/tandoor/recipes/12"))
+        for (method, path) in [
+            ("GET", "/push/v1/api/recipe-apps/paprika/recipes"), ("GET", "/push/v1/api/recipe-apps/mealie/recipes/bad.slug"),
+            ("GET", "/push/v1/api/recipe-apps/mealie/recipes/" + String(repeating: "a", count: 101)),
+            ("POST", "/push/v1/api/recipe-apps/mealie/recipes"), ("GET", "/push/v1/api/recipe-apps/mealie/recipes?search=x"),
+            ("GET", "/push/v1/api/recipe-apps/mealie/recipes/a/b"),
+        ] {
+            XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
+        }
         // a settings route takes only its own keys
         let consent = ServerAPI.route(method: "PATCH", path: "/push/v1/api/me/settings")!.route
         XCTAssertTrue(consent.allows(["food.off_consent": true]))

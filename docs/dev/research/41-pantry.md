@@ -2,7 +2,7 @@
 
 The owner's wish (2026-12-09): know what is in the pantry, fridge and freezer, so making a meal can take what was used out of
 stock, and so the person is not tied to one app. This is part 2 of the plan in [note 40 §7](40-make-it.md). Setting up the pantry
-from a photo is part 3, and meals from recipe apps are part 4.
+from a photo is part 3 (§8), and meals from recipe apps are part 4.
 
 ## 1. What the pantry holds
 
@@ -53,8 +53,17 @@ holds still. The open grams are that weight less `tare_g`. Without a scale, the 
 ## 4. Whose pantry
 
 Each person's pantry is their own, like the rest of their log: every query is scoped by `user.id` and someone else's item is 404.
-A family that shares a kitchen can share stock through Grocy (§5). The iPhone app keeps its own pantry on the phone for now. It
-is not synced, and it is not in the data export yet.
+A family that shares a kitchen can share stock through Grocy (§5). Paired both ways with a server, the iPhone app uses the
+server's pantry; without a server it keeps its own on the phone.
+
+The pantry is in the person's data export: `export.json` has `pantry` (the items as stored, oldest first, with the food's name)
+and `pantry_links` (only `app` and `base_url`, never a key), and the archive has `pantry.csv`. The import brings the items back,
+checked like `POST /api/pantry`. An item's food is found the way a log entry's is; when it cannot be, the item comes back
+without its food and the answer lists it. On "Add to my existing data", an item with the same name, food, place, amounts, date
+and barcode is left out. The Grocy fields (`link_app`, `link_id`, `link_unit`) are dropped: the Grocy link itself, with its key,
+is not moved, and taking stock out of Grocy by a product id that may belong to another Grocy would change the wrong stock. The
+cost is that **Bring in from Grocy** on the new server adds those products as new items rather than updating them. Links are
+set up again by hand.
 
 ## 5. Links to other apps (parts 2b and 2c)
 
@@ -95,3 +104,28 @@ Every route needs a signed-in person and is scoped to them.
 * `GET /api/pantry` → `{"items": [...]}`, by place and then name.
 * `POST /api/pantry` → the new item (201). `PUT /api/pantry/{id}` replaces an item. `DELETE /api/pantry/{id}` → 204.
 * `POST /api/pantry/use` → `{"used": [...], "missing": [...], "unknown": [...], "short": [...]}`.
+
+## 8. Setting up from a photo (part 3)
+
+The owner's rule (2026-12-10): a photo of the pantry goes to the local AI only. A shelf can show a prescription label with a
+name on it, and the app cannot take that out of a photo.
+
+* **Where it goes.** `POST /api/vision/pantry` sends the photo to the shared provider that holds the role `local`, pinned to
+  the private network (`app/ai/routing.py resolve_local_photo`). Never the cloud AI, never a person's own provider, and never
+  as a fallback, whatever the photos route says. It follows the photos switch: when photos are off, so is this. The person
+  agrees to send photos to that host (consent purpose `photos`), as for any photo.
+* **What comes back.** The AI lists the foods and drinks it sees, each with a short search name, how many packs it sees and
+  whether one is open. The prompt tells it to leave out medicines, anything with a pharmacy label and anything that is not food,
+  and never to copy a name, address or number. It gives no weights and no nutrients. The app drops names that fail the text
+  rules and repeats, and adds up to three of the person's own foods that match each search name. An item the AI was not sure
+  of starts unticked.
+* **What is kept.** Nothing. The answer is a list to walk through; no item is added without a tap. The activity row keeps the
+  photo's fingerprint and counts only, never the answer (`keep_response=False`).
+* **The walk-through** (`js/views/pantry.js`). The person says where the photo is of, takes it, and ticks what to add. Each
+  ticked item then opens as a new item: "Item 2 of 5, from your photo", with the matching foods to tap, the packs seen, **Weigh
+  it** for an open one, and **Read a barcode photo** (read on the device, never sent). **Add and next**, **Skip** or **Stop**.
+* **The iPhone app.** Paired both ways with a server that offers it (`features.pantry_photo`), the phone sends the photo to the
+  server's own route through the gateway, and nowhere else: not to the person's own AI key and not to Apple's model. The consent
+  question is the server's. The matching foods are named by the phone's own foods of the same name and brand; one the phone does
+  not have is left out, so an item is never linked to another food.
+* **Not yet.** The demo, and the iPhone app with no server, do not offer it.

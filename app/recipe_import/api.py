@@ -143,9 +143,15 @@ def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any]) -
 
 
 def draft(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any], source_url: str | None) -> dict[str, Any]:
+    return draft_of_lines(conn, user_id, recipe, [P.parse_line(text) for text in recipe["lines"]], source_url)
+
+
+def draft_of_lines(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any], parsed_lines: list[dict[str, Any]],
+                   source_url: str | None) -> dict[str, Any]:
+    """The draft for lines already read (:func:`parse.parse_line`'s shape). A recipe app's ingredients come here with their own
+    amount and unit (``app/recipe_apps.py``); every line is matched the same way."""
     lines = []
-    for text in recipe["lines"]:
-        parsed = P.parse_line(text)
+    for parsed in parsed_lines:
         if not parsed["text"]:
             continue
         lines.append({**parsed, "matches": match_line(conn, user_id, parsed)})

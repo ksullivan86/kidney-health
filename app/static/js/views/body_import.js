@@ -262,10 +262,30 @@
     setPhase('pick');
   }
 
+  // The iPhone app reads new weights and readings from Apple Health by itself, adds them to the log on the phone and sends them to
+  // the paired server (owner, 2026-12-14: "should sync with apple health in the app and then with the server"). There the sheet leads
+  // with that and a way to the app's own Health switch; the file stays for bringing in older readings.
+  const phoneApp = () => { try { return KH.flags.DEVICE ? window.webkit.messageHandlers.phone || null : null; } catch (e) { return null; } };
+  function showLive() {
+    const live = $('#body-import-live');
+    if (!live) return;
+    const phone = phoneApp();
+    live.hidden = !phone;
+    if (!phone) return;
+    const go = h('button', { class: 'btn primary', type: 'button', id: 'body-import-health' }, 'Turn on Apple Health');
+    go.addEventListener('click', () => { dlg.close(); phone.postMessage('settings'); });
+    clear(live).append(
+      h('p', {}, 'This app reads new weights and blood pressure readings from Apple Health by itself, adds them to your log, and sends them to your server when this iPhone is paired with it.'),
+      h('p', { class: 'hint' }, 'To turn it on: tap the button, then Allow weight and blood pressure. Readings from a watch are left out.'),
+      h('div', { class: 'bi-live-actions' }, go),
+      h('h3', { class: 'bi-live-h' }, 'Or bring in older readings from a Health export'));
+  }
+
   function open(trigger) {
     if (imp.phase === 'importing') { sheets.open(dlg, trigger); return; } // an import is still running: show it
     reset();
-    sheets.open(dlg, trigger, input);
+    showLive();
+    sheets.open(dlg, trigger, phoneApp() ? $('#body-import-health') : input);
   }
 
   function refuse(message) {

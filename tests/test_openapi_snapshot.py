@@ -281,12 +281,13 @@ def test_the_bearer_routes_answer_what_the_document_says(client):
 
 def test_the_security_schemes_are_present(committed):
     schemes = committed["components"]["securitySchemes"]
-    assert set(schemes) == {"session", "assistantToken", "deviceToken"}
+    assert set(schemes) == {"session", "assistantToken", "deviceToken", "kitchenToken"}
     session = schemes["session"]
     assert (session["type"], session["in"], session["name"]) == ("apiKey", "cookie", "kh_session")
     for text in ("__Host-kh_session", "kh_session", "X-Requested-With: kidney-health", "POST, PUT, PATCH, DELETE", "403"):
         assert text in session["description"], text
-    for name, prefix, route in (("assistantToken", "kha_", "/mcp"), ("deviceToken", "khd_", "/push/v1/body")):
+    for name, prefix, route in (("assistantToken", "kha_", "/mcp"), ("deviceToken", "khd_", "/push/v1/body"),
+                                ("kitchenToken", "khk_", "/push/v1/kitchen/")):
         scheme = schemes[name]
         assert (scheme["type"], scheme["scheme"]) == ("http", "bearer") and prefix in scheme["bearerFormat"]
         assert prefix in scheme["description"] and route in scheme["description"]
@@ -317,6 +318,8 @@ def test_each_route_has_the_scheme_its_dependencies_give_it(committed, client):
                                 ("get", "/push/v1/about"), ("get", "/push/v1/changes"), ("post", "/push/v1/changes"),
                                 ("post", "/push/v1/match")):
             assert scheme == [{"deviceToken": []}]
+        elif path.startswith("/push/v1/kitchen/"):
+            assert scheme == [{"kitchenToken": []}], (method, path)
         else:
             assert scheme is None, (method, path)  # /healthz, /sw.js and the 405 stubs
         seen[json.dumps(scheme)] += 1
@@ -336,8 +339,14 @@ def test_the_public_list_is_what_an_anonymous_caller_gets_through(committed, ano
 def test_the_bearer_paths_are_the_apps(committed):
     assert {p for (_, p) in openapi_doc.BEARER_OPERATIONS} == set(security.BEARER_PATHS)
     assert set(openapi_doc.BEARER_OPERATIONS.values()) == {"assistantToken", "deviceToken"}
-    unsafe_outside_api = {(m, p) for (m, p), op in operations(committed).items() if not p.startswith("/api/") and m in ("post", "put", "patch", "delete")}
+    unsafe_outside_api = {(m, p) for (m, p), op in operations(committed).items() if not p.startswith("/api/") and m in ("post", "put", "patch", "delete")
+                          and not p.startswith(security.KITCHEN_PREFIX)}
     assert {p for _, p in unsafe_outside_api} == set(security.BEARER_PATHS)
+
+
+def test_the_kitchen_wall_routes_take_the_kitchen_token(committed):
+    kitchen = {k: op for k, op in operations(committed).items() if k[1].startswith(security.KITCHEN_PREFIX)}
+    assert len(kitchen) == 11 and all(op["security"] == [{"kitchenToken": []}] for op in kitchen.values())
 
 
 # --------------------------------------------------------------------------- #

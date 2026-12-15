@@ -42,8 +42,9 @@ Keys (defaults in brackets):
 * Your own list app (design note 30): ``LIST_SYNC_ALLOWED_HOSTS`` [empty]: the private host names, addresses and networks (CIDR)
   a person's Grocy, KitchenOwl or Mealie may be on (``Settings.list_sync_allowed_hosts``). Env only, like every outbound allowlist.
   The switches ``LIST_SYNC_ENABLED`` and ``RECIPE_IMPORT_ENABLED`` are settings (``lists.sync_enabled``, ``recipes.import_enabled``).
-* The kitchen scale (ROADMAP "A kitchen scale"): ``KITCHEN_SCALE_URL`` [empty]: the ``ws://`` address of a Wi-Fi scale on the
-  home network, such as ``ws://192.168.1.40/snapshot`` (``Settings.kitchen_scale_url``). Env only, like every outbound
+* The kitchen scale (ROADMAP "A kitchen scale"): ``KITCHEN_SCALE_URL`` [empty]: the address of a Wi-Fi scale on the
+  home network: ``ws://192.168.1.40/snapshot`` for a Half Decent Scale, or ``http://192.168.1.41`` for a home-made scale
+  running ESPHome (``Settings.kitchen_scale_url``). Env only, like every outbound
   allowlist. It must be on the home network: a public address is refused at every connection (``egress.connect_home``).
 * Instacart (design note 33; :class:`InstacartEnv`, ``Settings.instacart``): ``INSTACART_API_KEY_FILE`` (only as a file:
   ``INSTACART_API_KEY`` is refused), the server owner's own key, and ``INSTACART_BASE_URL`` [``https://connect.instacart.com``;
@@ -405,14 +406,14 @@ _WITHINGS_CLIENT_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 
 
 def load_kitchen_scale_url(env: Mapping[str, str]) -> str:
-    """``KITCHEN_SCALE_URL``: a ``ws://`` address, checked now so a typo stops the start with a plain sentence."""
+    """``KITCHEN_SCALE_URL``: a ``ws://`` (Half Decent Scale) or ``http://`` (ESPHome) address, checked now so a typo stops the start with a plain sentence."""
     raw = (env.get("KITCHEN_SCALE_URL") or "").strip()
     if not raw:
         return ""
-    from .scale.ws import check_url  # no import cycle: app.scale.ws imports only app.egress
+    from .scale import esphome, ws  # no import cycle: these import only app.egress
 
     try:
-        check_url(raw)
+        (esphome.check_url if esphome.is_esphome(raw) else ws.check_url)(raw)
     except ValueError as exc:
         raise ConfigError(f"KITCHEN_SCALE_URL: {exc}") from None
     return raw

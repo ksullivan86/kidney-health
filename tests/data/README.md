@@ -37,6 +37,7 @@ Run the commands from the repository root.
 | `ai_meal_vectors.json` | `python3 tests/data/gen_ai_meal_vectors.py` |
 | `apple_health_vectors.json` | `node tests/js/gen_apple_health_vectors.mjs` |
 | `barcode_vectors.json` | `python3 tests/data/gen_barcode_vectors.py` |
+| `batch_vectors.json` | `python3 tests/data/gen_batch_vectors.py` |
 | `body_vectors.json` | `python3 tests/data/gen_body_vectors.py` |
 | `care_vectors.json` | `python3 tests/data/gen_care_vectors.py` |
 | `device_map_vectors.json` | `python3 tests/data/gen_device_map_vectors.py` |
@@ -239,6 +240,22 @@ What a replayer must get right:
 * `additive_cases` also pass `null` and values that are not text. The expected answer is still a full `result`.
 * `flags`, `kidney_notes` and `notes` in a `result` are shown to people word for word.
 * A `gtin_cases` answer is compared as a whole: the 14-digit form, the class, the Open Food Facts code and the USDA candidates in their order.
+
+## batch_vectors.json
+
+Cook a batch: a bowl's share of a pot by weight, what is left, and every batch route (design note 43).
+
+* Server: `app/batches.py`.
+* Browser twin: `app/static/js/engine/batch.js` and the demo routes `app/static/js/mock/batches.js`.
+* Made by `tests/data/gen_batch_vectors.py`.
+
+Top-level keys:
+
+* `limits`: `max_batches`, `max_grams`, `min_grams`, `max_items` and `name_max`.
+* `share_cases`: `{servings: number, grams: number, total_g: number, share: number}`.
+* `left_cases`: `{left_g: number, grams: number, left: number}`.
+* `script`: one request script (see "Request scripts" below), with the pantry's markers for foods. A log entry's `client_id` is
+  `<id>`, because each side makes its own.
 
 ## body_vectors.json
 

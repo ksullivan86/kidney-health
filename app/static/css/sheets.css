@@ -112,6 +112,10 @@
 #body-import-problem p + p { margin-top: 8px; }
 .bi-headline { font-weight: 600; overflow-wrap: anywhere; }
 .bi-headline:focus { outline: none; }
+/* The iPhone app reads Apple Health itself: the sheet leads with that (js/views/body_import.js showLive). */
+#body-import-live { margin-bottom: 12px; }
+.bi-live-actions { display: flex; gap: 8px; margin: 8px 0 4px; }
+.bi-live-h { font-size: 0.95rem; margin: 16px 0 0; }
 .bi-headline:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .bi-range, .bi-sources, .bi-left-title { font-size: 0.9rem; color: var(--text-2); overflow-wrap: anywhere; }
 .bi-left-title { margin-bottom: -8px !important; font-weight: 600; }

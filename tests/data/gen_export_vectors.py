@@ -76,6 +76,10 @@ def fill(client: Any, db_path: Path) -> None:
     ok(client.post("/api/body/weights", json={"date": D2, "kg": 72, "context": "other"}))
     ok(client.post("/api/body/blood-pressure", json={"date": D1, "systolic": 128, "diastolic": 78, "pulse": 66, "context": "morning", "time": "07:35"}))
     ok(client.post("/api/body/blood-pressure", json={"date": D2, "systolic": 141, "diastolic": 90, "context": "other", "note": "after the stairs, tired"}))
+    ok(client.post("/api/pantry", json={"name": "Oats, rolled", "food_id": stew["id"], "packs": 2, "pack_g": 500, "open_g": 320.04, "tare_g": 35,
+                                        "best_before": "2027-03-01", "barcode": "05000112637922"}))
+    ok(client.post("/api/pantry", json={"name": "Bananas", "food_id": banana["id"], "place": "fridge", "packs": 6}))
+    ok(client.post("/api/pantry", json={"name": "=Mystery tin, \"old\"", "place": "freezer", "open_g": 0}))
     uid = client.get("/api/me").json()["id"]
     conn = sqlite3.connect(db_path)
     try:
@@ -87,7 +91,7 @@ def fill(client: Any, db_path: Path) -> None:
         conn.execute("""INSERT INTO activity_workouts (user_id, date, start_time, end_time, minutes, sport, kcal, strain, source, source_key, created_at, updated_at)
                         VALUES (?, ?, '17:05', '17:50', 45, 'Walking, brisk', 210, 6.25, 'whoop', 'whoop:workout:a', ?, ?)""", (uid, D1, NOW, NOW))
         # Fixed times, so the file is the same at every run (the twin copies them from the document either way).
-        for table in ("log_entries", "foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures"):
+        for table in ("log_entries", "foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "pantry_items"):
             cols = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
             sets = ", ".join(f"{c} = ?" for c in ("created_at", "updated_at") if c in cols)
             conn.execute(f"UPDATE {table} SET {sets} WHERE {'user_id' if 'user_id' in cols else 'owner_user_id'} = ?",

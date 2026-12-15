@@ -72,6 +72,7 @@ ideas asks the same three in a person's words at the top ("How AI help is set up
 | **Re-order, swap, plan** (modes `rerank`, `swap`, `plan`) | An order of rule candidates, a pick among the rule swaps, or a pick among the planner's options per meal | Keeps the rule numbers and warnings; a plan is rebuilt and checked for the whole day again | The rule order, swaps and plan |
 | **Describe a meal** (`POST /api/ai/parse-meal`) | Phrases with a search term, an amount and a unit ("2 eggs" → `egg`, 2, `piece`) | Searches **your** food list for each phrase (3 matches at most); converts the amount only when the food's serving supports that unit; you pick each match | Normal search |
 | **Read a label** (`POST /api/vision/label`) | The printed values, `null` for anything not printed; the ingredient text | Converts salt to sodium (÷ 2.5) and % Daily Value to mg (FDA daily values, marked "estimated"), scales per-100 g labels, checks plausibility (energy vs fat, carbs and protein within 20 % + 20 kcal; minerals not implausibly high), scans the ingredients for phosphate and potassium additives with the app's own rules; returns a **draft** of a custom food that you check and save | Type the label into Quick add |
+| **Read the front of a pack** (`POST /api/vision/label?side=front`; part of Read a label) | The printed product name, brand and net amount, `null` for anything not printed; never nutrients | Converts ounces, pounds and fluid ounces to grams or millilitres with fixed factors; leaves an amount above 100 kg or 100 L empty; returns the name and pack size for you to check. Nothing is saved | Type the name and the pack size |
 | **Plate photo** (`POST /api/vision/plate`, off by default) | Food names, a search term, a rough weight and how sure it is | Matches each name in **your** food list; suggests servings from the weight; unsure items start unticked; a fixed warning about photo portions | Normal search |
 | **Read a lab report photo** (`POST /api/ai/read-lab-report`, **local AI only**) | The printed result lines of the app's own lab tests (`potassium`, `phosphate`, `albumin`, `bicarbonate`, `uacr`, `creatinine`, `cystatin_c`, `egfr`, `a1c`): the number and unit exactly as printed, and the date as printed or `null`. Never a judgement, a range or advice | Keeps only the app's own tests and units, runs the checks of `POST /api/labs` on every value (a plausible number, converted by the app) and refuses a future date, counts what it left out ("3 lines were not recognised"), and returns **proposed rows**: every row starts **unticked**, a missing or ambiguous date is entered by you, and only the rows you tick are saved, through the ordinary `POST /api/labs/import`. It never says whether a value is normal, high or low | Type the result in Labs, or import a CSV |
 
@@ -342,6 +343,14 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
 
 See [`barcode-and-photos.md`](barcode-and-photos.md#photos): what a label or plate photo does, what
 leaves your device, and how far to trust it.
+
+### Pantry photos
+
+*Add → Pantry → Add from a photo*, shown only when your admin has a **local AI** that can read photos, photos are switched on,
+and you have turned on **Use AI features**. A shelf can show a medicine label with your name, so this photo goes only to the
+local AI, even when other photos go to a cloud AI, and never to your own provider. You agree to send photos to that host the
+first time. The AI lists the foods it sees and leaves out medicines; it gives no weights or nutrients. You tick what to add and
+check each one. The photo and the answer are not kept ([design note 41 §8](dev/research/41-pantry.md)).
 
 ### Lab report photos
 

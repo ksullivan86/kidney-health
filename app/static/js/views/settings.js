@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.26.4';
+  const APP_VERSION = '0.27.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -651,7 +651,7 @@
     browser: 'This browser cannot open a .zip here. Open the .zip on your device and choose the export.json inside it.',
   };
   // Parts of an export the import never reads (AI activity, sign-in activity, the account itself): not even sent.
-  const IMPORT_NEVER_SENT = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'care_suggestions', 'reminders', 'care_notes'];
+  const IMPORT_NEVER_SENT = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'care_suggestions', 'reminders', 'care_notes', 'pantry_links'];
   const IMPORT_KINDS = [
     ['log_entries', 'log entry', 'log entries'],
     ['custom_foods', 'food of yours', 'foods of yours'],
@@ -663,10 +663,11 @@
     ['weights', 'weight', 'weights'],
     ['blood_pressures', 'blood pressure reading', 'blood pressure readings'],
     ['food_preferences', 'food preference', 'food preferences'],
+    ['pantry', 'pantry item', 'pantry items'],
     ['settings', 'setting', 'settings'],
   ];
   const IMPORT_SKIP_WHAT = { log_entries: 'Log entry', meal_templates: 'Saved meal', symptoms: 'Symptom', weights: 'Weight', blood_pressures: 'Blood pressure reading',
-    food_preferences: 'Food preference', settings: 'Setting' };
+    food_preferences: 'Food preference', pantry: 'Pantry item', settings: 'Setting' };
   const IMPORT_SKIP_SHOWN = 12;
   const importCount = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function importLines(counts) {
@@ -674,12 +675,14 @@
     if (counts.profile) lines.push('your profile and targets');
     return lines;
   }
-  // "2 log entries, 1 food of yours, 1 saved meal, 0 lab results, 0 symptoms, 0 weights, 0 blood pressure readings" for the sizes of a file or an account.
+  // "2 log entries, 1 food of yours, 1 saved meal, 0 lab results, 0 symptoms, 0 weights, 0 blood pressure readings" for the sizes of a file or an account,
+  // and the pantry items when there are any.
   function importSizes(r) {
     return [importCount(r.log_entries || 0, 'log entry', 'log entries'), importCount(r.custom_foods || 0, 'food of yours', 'foods of yours'),
       importCount(r.meal_templates || 0, 'saved meal', 'saved meals'), importCount(r.lab_results || 0, 'lab result', 'lab results'),
       importCount(r.symptoms || 0, 'symptom', 'symptoms'), importCount(r.weights || 0, 'weight', 'weights'),
-      importCount(r.blood_pressures || 0, 'blood pressure reading', 'blood pressure readings')].join(', ');
+      importCount(r.blood_pressures || 0, 'blood pressure reading', 'blood pressure readings'),
+      ...(r.pantry ? [importCount(r.pantry, 'pantry item', 'pantry items')] : [])].join(', ');
   }
   function importBlock() {
     const wrap = h('div', { class: 'import-block', id: 'set-import' }, subtitle('Import from a file', 'set-import-h'));
@@ -894,6 +897,11 @@
     'email.set': 'Email for password resets saved', 'email.confirmed': 'Email for password resets confirmed', 'email.removed': 'Email for password resets removed',
     'reminder.set': 'Reminder saved', 'reminder.removed': 'Reminder removed', 'reminder.device_added': 'Notifications turned on for a device',
     'reminder.device_removed': 'Notifications turned off for a device',
+    'household.created': 'Household made', 'household.joined': 'Joined a household', 'household.left': 'Left the household',
+    'household.member_removed': 'Took someone out of the household', 'household.role_changed': 'Changed who owns the household',
+    'household.invite_created': 'Household code made', 'household.invite_cancelled': 'Household code cancelled',
+    'kitchen_token.created': 'Kitchen Wall token made', 'kitchen_token.removed': 'Kitchen Wall token removed',
+    'kitchen.changed': 'Kitchen Wall changed the pantry or meal plan',
     'test_accounts.created': 'Test account made', 'test_accounts.enabled': 'Test account turned on', 'test_accounts.disabled': 'Test account turned off',
     'test_accounts.reset': 'Test accounts reset',
   };
@@ -941,7 +949,7 @@
     if (ev.action === 'app.server_used') return d.via ? `with “${d.via}”` : '';
     if (ev.action === 'data.imported') {
       return [[d.log_entries, 'entry', 'entries'], [d.custom_foods, 'food', 'foods'], [d.meal_templates, 'saved meal', 'saved meals'], [d.lab_results, 'lab result', 'lab results'], [d.symptoms, 'symptom', 'symptoms'],
-        [d.weights, 'weight', 'weights'], [d.blood_pressures, 'blood pressure reading', 'blood pressure readings']]
+        [d.weights, 'weight', 'weights'], [d.blood_pressures, 'blood pressure reading', 'blood pressure readings'], [d.pantry, 'pantry item', 'pantry items']]
         .filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join(', ') || 'nothing new';
     }
     if (ev.action === 'assistant.food_logged') return `${d.entries} ${d.entries === 1 ? 'entry' : 'entries'}, ${d.status}, ${d.meal} on ${d.date}, with “${d.via}”`;
@@ -1148,7 +1156,7 @@
       }
       body.append(subtitle('USDA FoodData Central and Open Food Facts', 'set-usda-h'), using,
         h('p', { class: 'hint' }, 'To look up more foods, add your own USDA key or turn on Open Food Facts in the phone settings: Keys and services. Each is off until you turn it on.'),
-        phone ? h('div', { class: 'settings-actions' }, action('Keys and services', 'secondary', async () => { phone.postMessage('settings'); }, { id: 'set-device-keys' })) : null);
+        phone ? h('div', { class: 'settings-actions' }, action('Keys and services', 'secondary', async () => { phone.postMessage('settings'); }, { id: 'set-device-keys' })) : '');
     } else body.append(subtitle('USDA FoodData Central', 'set-usda-h'),
       h('p', { class: 'hint' }, 'Search hundreds of thousands of foods, including branded products, from the U.S. Department of Agriculture. The server looks them up for you.'));
     // In the iPhone app the USDA key is in Keys and services (the Keychain), never in the page: no key widget here.
@@ -2429,6 +2437,7 @@
     ['Connected devices', ['devices.enabled', 'devices.sync_hours']],
     ['Shopping list app and recipe import', ['lists.sync_enabled', 'recipes.import_enabled']],
     ['Instacart', ['lists.instacart_enabled']],
+    ['Kitchen Wall', ['kitchen.enabled']],
     // Design note 26: not in the demo (it has no accounts of its own to make).
     ['Test accounts', ['test_accounts.enabled', 'test_accounts.ai']],
     ['Activity log', ['audit.retention_days']],
@@ -2868,6 +2877,17 @@
     sec.hidden = !show;
     renderNav();
   }
+  // Settings → Household (js/views/household.js, design note 44 §2.1): shown only on a server with accounts.
+  let householdDraw = 0;
+  async function renderHousehold() {
+    const sec = $('#set-household');
+    if (!sec || !KH.household) return;
+    const ticket = ++householdDraw;
+    const show = await KH.household.render($('#set-household-body'));
+    if (ticket !== householdDraw || sec.hidden === !show) return;
+    sec.hidden = !show;
+    renderNav();
+  }
   // Settings → Shopping list app (js/views/list_sync.js, design note 30): shown only while the server has it on.
   let listsDraw = 0;
   async function renderLists() {
@@ -2944,6 +2964,7 @@
     renderConnected().catch((err) => console.warn('Connected devices:', err));
     renderLists().catch((err) => console.warn('Shopping list app:', err));
     renderReminders().catch((err) => console.warn('Reminders:', err));
+    renderHousehold().catch((err) => console.warn('Household:', err));
     renderAbout();
     cache.myKeys = null;
     renderFood();

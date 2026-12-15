@@ -140,6 +140,29 @@
     return box;
   }
 
+  // The card sits below the meals on Today, so a reading with a handbook note or a weight over the alarm is also named at the
+  // top of the page, in the same words, with a button that goes to the card.
+  function renderPointer(flagged, alarm) {
+    const box = $('#body-pointer');
+    if (!box) return;
+    clear(box);
+    const lines = [];
+    if (flagged.length) lines.push({ level: flagged[0].flag.prominent ? 'over' : 'caution', text: `Blood pressure ${readingText(flagged[0])} has a note. ` });
+    if (alarm && alarm.status === 'compared' && alarm.over_alarm) lines.push({ level: 'caution', text: `Weight ${U.gainText(alarm.gain_kg, S.units)}. Over your alarm. ` });
+    for (const line of lines) {
+      const go = h('button', { class: 'link-btn', type: 'button' }, 'See weight and blood pressure');
+      go.addEventListener('click', () => {
+        const heading = $('#body-today-h');
+        if (!heading) return;
+        heading.setAttribute('tabindex', '-1');
+        heading.scrollIntoView({ block: 'center' });
+        heading.focus({ preventScroll: true });
+      });
+      box.append(h('div', { class: `alert level-${line.level}` }, ratingIcon(line.level, { decorative: true }), h('div', {}, h('b', {}, line.text), go)));
+    }
+    box.hidden = !lines.length;
+  }
+
   function renderToday(weights, readings, summary) {
     clear(todayBody);
     // a very high reading first, and prominent: one block (its words are the same for every such reading)
@@ -150,6 +173,7 @@
     }
     const alarmSet = !!(summary && summary.weight && summary.weight.alarm);
     const goalSet = !!(summary && summary.bp && U.goalText(summary.bp.goal));
+    renderPointer(flagged, alarmSet ? summary.weight.alarm : null);
     if (alarmSet) todayBody.append(alarmLine(summary.weight.alarm, summary.weight.latest));
     if (goalSet) todayBody.append(goalLine(summary.bp));
     if (!weights.length && !readings.length) todayBody.append(message('No weight or blood pressure recorded for this day.'));
@@ -166,6 +190,7 @@
     const req = ++S.req;
     S.shownDate = date;
     S.summary = null;
+    renderPointer([], null);
     const future = date > todayStr();
     addWeightBtn.disabled = future;
     addBpBtn.disabled = future;
@@ -427,7 +452,7 @@
     clear(body);
     const how = learnLink('weight_and_blood_pressure', 'Learn: Weight and blood pressure');
     body.append(h('p', { class: 'hint' }, 'The app keeps a log of your weights and blood pressure readings. The two numbers below are the ones your care team gave you: the app never suggests a weight-gain alarm or a blood pressure goal.'),
-      how ? h('p', { class: 'notes-learn' }, how) : null);
+      how ? h('p', { class: 'notes-learn' }, how) : '');
 
     // -- the unit
     const unitSel = h('select', { id: 'set-body-unit', 'aria-describedby': 'set-body-unit-hint set-body-unit-src' },

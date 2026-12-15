@@ -53,6 +53,7 @@ PINNED = {
     "VERSION_HEADER": "X-KDL-Version",
     "ASSISTANT_TOKEN_PREFIX": "kha_",
     "DEVICE_TOKEN_PREFIX": "khd_",
+    "KITCHEN_TOKEN_PREFIX": "khk_",
     "PAIRING_SCHEME": "kidneyhealth",
     "BEARER_REALM": "kidney-health",
     "MCP_SERVER_NAME": "kidney-health",
@@ -282,7 +283,7 @@ def test_the_scripts_read_the_browser_copy(path: str) -> None:
 
 # The compatibility literals. A string in the code that contains one of them is a place that spells a brand value out.
 # Display names such as "Kidney Health" in the AI prompts are not on this list: they are prose.
-PY_LITERALS = ("kh_session", "kh_device", "kha_", "khd_", "kidney.db", "kidney-health", "kidney_health", "X-KDL-Version", "KidneyHealth/", "kidney-log_")
+PY_LITERALS = ("kh_session", "kh_device", "kha_", "khd_", "khk_", "kidney.db", "kidney-health", "kidney_health", "X-KDL-Version", "KidneyHealth/", "kidney-log_")
 JS_LITERALS = ("kh_session", "kha_", "khd_", "kidney.db", "kidney-health", "X-KDL-Version", "kidney-log_")
 
 # Where a literal may stay, and why. Tests, docs, deploy files, tools/e2e and migrations (released steps are never edited) are not

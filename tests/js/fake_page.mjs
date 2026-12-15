@@ -46,6 +46,7 @@ export function makePage() {
       }
     }
     appendChild(k) { this.append(k); return k; }
+    get childNodes() { return this.children; }
     replaceChildren(...kids) { for (const c of this.children) c.parent = null; this.children = []; this.append(...kids); }
     replaceWith(node) { const p = this.parent; if (!p) return; const i = p.children.indexOf(this); if (node.parent) node.parent.children = node.parent.children.filter((c) => c !== node); node.parent = p; p.children[i] = node; this.parent = null; }
     remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); this.parent = null; }

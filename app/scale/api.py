@@ -4,7 +4,8 @@ The scale belongs to the household, not to one person, so its live weight is the
 deliberate exception to "every query is scoped by ``user.id``": there is no query, nothing is stored, and the only thing
 about a person it shows is the display name of whoever is weighing, so the others know to wait or take over.
 
-* ``GET /api/scale``: ``{available: false}`` when the server has no scale (``KITCHEN_SCALE_URL`` is empty). Otherwise the
+* ``GET /api/scale``: ``{available: false}`` when the server has no scale (``KITCHEN_SCALE_URL`` is empty). A ``ws://``
+  address is a Half Decent Scale; an ``http://`` address is a home-made ESPHome scale (``app/scale/esphome.py``). Otherwise the
   state, the latest grams, the last 2 seconds of readings (``recent``, ``[age_ms, grams]``, newest last), who holds the
   scale and whether it is you. Only ``?live=true`` (the open scale panel) connects to the scale, and keeps the connection
   open for 30 seconds more; without it the answer only says whether there is a scale.
@@ -22,8 +23,9 @@ from pydantic import BaseModel, ConfigDict
 
 from ..auth.deps import CurrentUser, current_user
 from ..auth.errors import ApiProblem
+from . import esphome
 from .hds import HalfDecentScale
-from .hub import Hub
+from .hub import CONNECT_TIMEOUT_S, Hub
 
 router = APIRouter(prefix="/api/scale", tags=["scale"], dependencies=[Depends(current_user)])
 
@@ -39,7 +41,11 @@ def hub_of(request: Request) -> Hub | None:
         return None
     hub = getattr(request.app.state, "kitchen_scale", None)
     if hub is None:
-        hub = request.app.state.kitchen_scale = Hub(url, HalfDecentScale())
+        if esphome.is_esphome(url):  # a home-made scale running ESPHome (http://)
+            hub = Hub(url, esphome.EspHomeScale(), opener=lambda u: esphome.EventStream.open(u, timeout=CONNECT_TIMEOUT_S))
+        else:  # the Half Decent Scale (ws://)
+            hub = Hub(url, HalfDecentScale())
+        request.app.state.kitchen_scale = hub
     return hub
 
 

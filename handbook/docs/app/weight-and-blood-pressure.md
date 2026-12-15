@@ -25,8 +25,8 @@ Record the weights and readings your care team asks for. Your team also tells yo
 pages say when to weigh yourself: see [In-center hemodialysis](../stages/hemodialysis-in-centre.md) and
 [Fluid](../eat/fluid.md).
 
-Open **Today**, find the card **Weight and blood pressure**, and press **Add weight** or **Add blood
-pressure**. Nothing is saved until you press **Save**. Each entry has **Edit** and **Delete**.
+Open **Today** and press **Weight & BP** in the row under the header. That goes to the card **Weight and
+blood pressure**, below the day's meals. Press **Add weight** or **Add blood pressure**. Nothing is saved until you press **Save**. Each entry has **Edit** and **Delete**.
 
 - **A weight** asks when it was taken: morning, before dialysis, after dialysis or other. The two dialysis
   choices show only when your Profile says you are on dialysis. You type it in pounds or in kilograms, as

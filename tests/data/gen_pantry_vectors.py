@@ -105,6 +105,12 @@ def script() -> list[dict[str, Any]]:
     add("the list after using", GET, C)
     add("a pack of unknown size is not counted", POST, C, {"name": "Milk (new)", "food_id": f2, "place": "fridge", "packs": 1})
     add("use milk from a pack of unknown size", POST, f"{C}/use", {"items": [{"food_id": f2, "grams": 50}]})
+    # Amounts in millilitres or pieces (schema step 44): kept as typed, never taken out by weight.
+    add("milk counted in millilitres", POST, C, {"name": "Milk (carton)", "food_id": f2, "place": "fridge", "unit": "ml", "packs": 2,
+                                                 "pack_g": 1000, "open_g": 450.04})
+    add("eggs counted in pieces", POST, C, {"name": "Eggs", "unit": "pcs", "packs": 1, "pack_g": 12, "open_g": 5})
+    add("use milk: the millilitres are left as they are", POST, f"{C}/use", {"items": [{"food_id": f2, "grams": 100}]})
+    add("a unit that is not known", POST, C, {"name": "x", "unit": "cups"})
     add("delete the berries", DELETE, f"{C}/3")
     add("delete them again", DELETE, f"{C}/3")
     add("a food that is not there", POST, C, {"name": "Oats", "food_id": 999999})
@@ -135,6 +141,9 @@ def script() -> list[dict[str, Any]]:
     add("links, while the admin has not allowed them", GET, f"{C}/links")
     add("a link cannot be set up then", PUT, f"{C}/links/grocy", {"base_url": "https://grocy.example.com", "key": "k" * 20})
     add("nor brought in", POST, f"{C}/links/grocy/import")
+    add("recipe apps (note 42), while the admin has not allowed them", GET, "/api/recipe-apps")
+    add("no recipes are listed then", GET, "/api/recipe-apps/mealie/recipes?q=oats")
+    add("nor read", GET, "/api/recipe-apps/tandoor/recipes/12")
     return steps
 
 

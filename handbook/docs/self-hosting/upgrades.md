@@ -22,8 +22,8 @@ at start-up, so the work is choosing **what to follow** and **keeping a backup**
 
 | Tag | Moves when | Use it for |
 |---|---|---|
-| `0.26` | every 0.26.x patch release | **most homes**: security fixes, no breaking changes |
-| `0.26.4` | never | a fixed release |
+| `0.27` | every 0.27.x patch release | **most homes**: security fixes, no breaking changes |
+| `0.27.0` | never | a fixed release |
 | `latest` | every release, including a new minor version | not on a machine you care about |
 | `edge`, `sha-<short>` | every merge to `main` | testing only |
 
@@ -32,14 +32,14 @@ Tags move only after the image passed a vulnerability scan; pushes to `main` pub
 
 ## Tag or digest?
 
-- **Track `:0.26` with auto-update** (simplest). Quadlet's `AutoUpdate=registry` plus
+- **Track `:0.27` with auto-update** (simplest). Quadlet's `AutoUpdate=registry` plus
   `podman-auto-update.timer` pulls new patch releases daily and restarts the service
   ([Podman: Quadlet][PODMAN-QUADLET]).
-- **Pin a digest** (`…:0.26.4@sha256:…`) that you verified with `scripts/verify-image.sh`, and change it on
+- **Pin a digest** (`…:0.27.0@sha256:…`) that you verified with `scripts/verify-image.sh`, and change it on
   purpose ([security policy][SECURITYMD]). This is the default on Kubernetes, with
   `imagePullPolicy: IfNotPresent`.
 
-Auto-update trusts whoever controls the tag you follow. Signing and the `:0.26` advice reduce that risk
+Auto-update trusts whoever controls the tag you follow. Signing and the `:0.27` advice reduce that risk
 but do not remove it.
 
 !!! warning "Never mount the container engine's socket into an updater"
@@ -53,7 +53,7 @@ but do not remove it.
 - [ ] Read the release notes for changed settings and removed features.
 - [ ] Replace your deployment files if the notes say so.
 - [ ] Change the tag (or digest), start, and watch the log. The minor tag does not move to the next minor on its own: a host
-      that tracks `:0.25` stays on 0.25.x until you change it to `:0.26`.
+      that tracks `:0.26` stays on 0.26.x until you change it to `:0.27`.
 - [ ] Open the app, check **Server administration → About this server** for the version and schema.
 
 ## Database migrations
@@ -61,6 +61,15 @@ but do not remove it.
 Schema changes are numbered, append-only steps that run in order at start-up and are recorded in the
 database. Each step checks before it changes anything, so a restart in the middle is safe
 ([architecture contract][ARCH]). A backup restores into the same or a newer version, never an older one.
+
+## From v0.26 to v0.27
+
+1. **Back up first.** Schema steps 40 and 41 run at the first start. They only add tables.
+2. **Change the tag** to `:0.27` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.27`) or to a digest
+   you verified.
+3. **Nothing new is switched on.** One new optional setting, `KITCHEN_SCALE_URL`, for a Wi-Fi kitchen scale. The new iPhone
+   features need the latest TestFlight build of the iPhone app.
+4. **Coming from 0.25 or older**, also follow the next sections.
 
 ## From v0.25 to v0.26
 

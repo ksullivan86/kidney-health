@@ -258,6 +258,39 @@ def _resolve_feature(conn: sqlite3.Connection, store: SettingsStore, keyring: Ke
     return held
 
 
+def resolve_local_photo(conn: sqlite3.Connection, store: SettingsStore, keyring: Keyring, settings: Settings, policy: NetPolicy, *,
+                        user_id: int, can_use_shared: bool, require_opt_in: bool = True) -> K.Resolved:
+    """The local AI for a photo of the pantry (design note 41 §8), whatever the ``photos`` route says, or the reason there is none.
+
+    A shelf can show a prescription label with a name on it, so this photo goes only to the shared provider holding the role
+    ``local``, pinned to the private network: never the cloud AI, never a person's own provider, never as a fallback. It follows the
+    ``photos`` switch: when photos are ``off``, so is this. The consent purpose is ``photos`` (agreed for the local AI)."""
+    if not store.get(conn, "ai.enabled") or not test_accounts.ai_allowed(conn, store, user_id):
+        return K.Resolved(None, None, "disabled", feature="photos")
+    if require_opt_in and not K.ai_prefs(conn, store, user_id).get("opt_in"):
+        return K.Resolved(None, None, "not_opted_in", feature="photos")
+    if str(store.get(conn, route_key("photos"))) == "off":
+        return K.Resolved(None, None, "feature_off", feature="photos", route="off")
+    if not K.shared_rows(conn):
+        return K.Resolved(None, None, "not_configured", feature="photos", route="local")
+    if not can_use_shared:
+        return K.Resolved(None, None, "not_allowed", feature="photos", route="local")
+    row = role_row(conn, store, settings, "local")
+    if row is None:
+        return K.Resolved(None, None, "no_local_provider", feature="photos", route="local")
+    if not K.usable(row):
+        return K.Resolved(row, None, "provider_disabled", feature="photos", route="local")
+    try:
+        cfg = K.to_config(row, keyring, settings, user_id=user_id)
+    except InvalidToken:
+        log.warning("the key of shared AI provider %s cannot be decrypted with the current SECRET_KEY; set it again", row["id"])
+        return K.Resolved(row, None, "provider_disabled", feature="photos", route="local")
+    held = _holding(conn, store, settings, policy, K.Resolved(row, cfg, None, feature="photos", route="local"))
+    if held.cfg is not None and not (held.role == "local" and held.cfg.local_only):
+        return K.Resolved(row, None, "local_not_private", feature="photos", route="local", role=held.role)
+    return held
+
+
 def _cloud_fallback(conn: sqlite3.Connection, store: SettingsStore, keyring: Keyring, settings: Settings, *, user_id: int,
                     feature: str, first: Mapping[str, Any]) -> K.Resolved | None:
     """The shared provider holding the role ``cloud``, as the second call of a ``local_then_cloud`` feature, or None (the feature

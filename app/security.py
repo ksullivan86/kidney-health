@@ -22,8 +22,9 @@ the outermost middleware comes first:
    ``X-Requested-With: kidney-health`` on unsafe ``/api`` requests, and no cross-site or same-site
    reads of ``/api`` at all. The bearer-only paths (:data:`BEARER_PATHS`, exactly ``/mcp``,
    ``/push/v1/body``, ``/push/v1/check``, ``/push/v1/sync`` and the iPhone app's two-way paths) get only the ``Origin`` check, on every
-   method. The gateway ``/push/v1/api/…`` (:data:`GATEWAY_PREFIX`, design note 39 §5.2) refuses any ``Origin`` and any
-   ``Sec-Fetch-Site`` but ``none``: the iPhone app sends neither, and no browser page has a reason to call it. One exception to the
+   method. The gateway ``/push/v1/api/…`` (:data:`GATEWAY_PREFIX`, design note 39 §5.2) and the Kitchen Wall's
+   ``/push/v1/kitchen/…`` (:data:`KITCHEN_PREFIX`, design note 44 §3) refuse any ``Origin`` and any ``Sec-Fetch-Site`` but
+   ``none``: the iPhone app and the wall's server send neither, and no browser page has a reason to call them. One exception to the
    cross-site read rule: the sign-in provider's way back (:data:`PROVIDER_RETURN_RE`), a top-level ``GET`` navigation only
    (design note 24 §3; its own state and cookie checks stop a forged one).
 
@@ -123,9 +124,18 @@ BEARER_PATHS = frozenset({"/mcp", "/push/v1/body", "/push/v1/check", "/push/v1/s
 GATEWAY_PREFIX = "/push/v1/api/"
 
 
+# A household's Kitchen Wall (design note 44 §3; app/kitchen.py): another server, never a browser, so the gateway's rule applies.
+KITCHEN_PREFIX = "/push/v1/kitchen/"
+
+
 def is_gateway_path(path: str) -> bool:
     """``/push/v1/api`` itself or anything below it."""
     return path == GATEWAY_PREFIX.rstrip("/") or path.startswith(GATEWAY_PREFIX)
+
+
+def is_kitchen_path(path: str) -> bool:
+    """``/push/v1/kitchen`` itself or anything below it."""
+    return path == KITCHEN_PREFIX.rstrip("/") or path.startswith(KITCHEN_PREFIX)
 
 
 def gateway_api_path(path: str) -> str:
@@ -298,7 +308,7 @@ class SecurityHeadersMiddleware:
             headers[name] = value
         if https and self.hsts_max_age > 0:
             headers["Strict-Transport-Security"] = f"max-age={self.hsts_max_age}"
-        if is_api_path(path) or is_gateway_path(path):
+        if is_api_path(path) or is_gateway_path(path) or is_kitchen_path(path):
             headers["Cache-Control"] = "no-store"
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
@@ -629,7 +639,7 @@ class CsrfMiddleware:
         path = scope.get("path", "")
         method = scope.get("method", "GET").upper()
         headers = Headers(scope=scope)
-        if is_gateway_path(path):  # the iPhone app's gateway: no browser at all (design note 39 §9)
+        if is_gateway_path(path) or is_kitchen_path(path):  # the iPhone app's gateway and the Kitchen Wall: no browser at all
             site = (headers.get("sec-fetch-site") or "none").strip().lower()
             if headers.get("origin") is not None or site != "none":
                 await _json_response(403, "Cross-site request refused")(scope, receive, send)
@@ -738,10 +748,10 @@ _SECRETS_LOCK = threading.Lock()
 _SECRET_MIN_LENGTH = 6
 _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]+"), r"\1 " + REDACTED),
-    # assistant tokens (app/auth/api_tokens.py) and device tokens (phone shortcuts)
+    # assistant tokens (app/auth/api_tokens.py), device tokens (phone shortcuts) and Kitchen Wall tokens (app/kitchen.py)
     *(
         (re.compile(rf"\b{re.escape(prefix)}[A-Za-z0-9_-]{{43}}(?![A-Za-z0-9_-])"), prefix + REDACTED)
-        for prefix in (brand.ASSISTANT_TOKEN_PREFIX, brand.DEVICE_TOKEN_PREFIX)
+        for prefix in (brand.ASSISTANT_TOKEN_PREFIX, brand.DEVICE_TOKEN_PREFIX, brand.KITCHEN_TOKEN_PREFIX)
     ),
     (
         re.compile(r"(?i)\b(x-api-key|x-proxy-secret|api[_-]?key|password|passwd|secret|token)(\s*[=:]\s*)([^\s&,;\"']+)"),

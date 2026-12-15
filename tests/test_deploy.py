@@ -435,6 +435,8 @@ def test_containerfile_hardening(path):
     # The cap comes from the environment so an admin can change it; 64 was too low for one page load behind a proxy.
     assert "--limit-concurrency" not in args
     assert re.search(r"^ENV UVICORN_LIMIT_CONCURRENCY=512$", runtime, re.M)
+    # No access log by default: container output is kept on disk, and every request would add a line (disk wear).
+    assert re.search(r"^ENV UVICORN_ACCESS_LOG=false$", runtime, re.M)
     assert "forwarded-allow-ips" not in text
     # SPDX expression: the code (LICENSE) and the handbook text in /app/learn (handbook/LICENSE).
     # hadolint cannot parse SPDX expressions, so .hadolint.yaml checks it as text and this pins it.
@@ -543,7 +545,7 @@ def quadlet(path: str) -> dict[str, list[str]]:
 def test_quadlet_unit_is_hardened():
     q = quadlet("deploy/quadlet/kidney-health.container")
     one = lambda key: q[f"Container.{key}"][0]  # noqa: E731
-    assert one("Image") == "ghcr.io/ksullivan86/kidney-health:0.26"
+    assert one("Image") == "ghcr.io/ksullivan86/kidney-health:0.27"
     assert one("Network") == "pasta"
     assert one("PublishPort").startswith("127.0.0.1:")
     assert one("ReadOnly") == "true" and one("NoNewPrivileges") == "true"
@@ -577,7 +579,7 @@ def test_compose_is_hardened_and_uses_file_secrets():
         "SECRET_KEY_FILE: /run/secrets/secret_key",
         "file: ./secrets/secret_key",
         'test: ["CMD", "python", "-m", "app.healthcheck"]',
-        "image: ghcr.io/ksullivan86/kidney-health:0.26",
+        "image: ghcr.io/ksullivan86/kidney-health:0.27",
     ):
         assert needle in text, needle
     active = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))

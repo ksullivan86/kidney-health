@@ -21,7 +21,7 @@ async function auditPantryReplies(source, makePage, deferred, settle) {
         for (const name of ['value', 'checked', 'hidden', 'disabled']) if (attrs && name in attrs) el[name] = name === 'value' ? String(attrs[name]) : !!attrs[name];
         return el;
       },
-      pantry: {PLACES: ['cupboard'], amountText: () => '100 g'},
+      pantry: {PLACES: ['cupboard'], UNITS: ['g', 'ml', 'pcs'], amountText: () => '100 g'},
       util: {todayStr: () => '2026-12-10'},
       sheets: {setup() {}, open(d) { d.showModal(); }},
       toast: (text, kind) => toasts.push({text, kind}),
