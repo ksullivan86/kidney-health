@@ -829,8 +829,8 @@ def consents_of(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
 
 
 # The one rule for the cloud fallback of a ``local_then_cloud`` feature, in the words of the consent sheet, the admin table and the docs.
-FALLBACK_RULE = ("The cloud AI is asked only if the local AI's answer fails the app's checks. It is not asked when the local AI "
-                 "cannot be reached, takes too long, is over its limit or declines the question.")
+FALLBACK_RULE = ("The cloud AI is asked only if the local AI cannot be reached, takes too long or has an error, or if its answer "
+                 "fails the app's checks. It is not asked when the local AI is over its limit or declines the question.")
 
 
 def labs_notice(host: str) -> list[str]:

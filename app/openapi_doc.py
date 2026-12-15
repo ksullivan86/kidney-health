@@ -16,7 +16,7 @@ place, so the document at ``/openapi.json`` (off unless ``ENABLE_API_DOCS``) and
   that answer 409, 415 or 429 (:data:`CONFLICT`, :data:`UNSUPPORTED_MEDIA`, :data:`RATE_LIMITED`). Every ``/api`` operation also has a
   ``default`` response with the same shape, so a status the list does not name is still described.
 * **Security schemes**: ``session`` (the cookie, and the CSRF header it needs), ``assistantToken`` (``kha_`` at ``/mcp``) and
-  ``deviceToken`` (``khd_`` at ``POST /push/v1/body``). Which one a route has is read from its dependencies
+  ``deviceToken`` (``khd_`` at ``POST /push/v1/body``) and ``kitchenToken`` (``khk_`` under ``/push/v1/kitchen/``). Which one a route has is read from its dependencies
   (:func:`_needs_session`: ``current_user`` anywhere in the dependency tree) and from :data:`BEARER_OPERATIONS`, which a test holds equal
   to ``security.BEARER_PATHS``.
 
@@ -43,6 +43,8 @@ from .auth.deps import current_user
 SESSION = "session"
 ASSISTANT_TOKEN = "assistantToken"
 DEVICE_TOKEN = "deviceToken"
+KITCHEN_TOKEN = "kitchenToken"
+KITCHEN_PREFIX = "/push/v1/kitchen/"  # every route below it takes a household's Kitchen Wall token (app/kitchen.py)
 
 HTTP_METHODS = ("get", "put", "post", "delete", "options", "head", "patch", "trace")
 UNSAFE_METHODS = ("post", "put", "patch", "delete")
@@ -245,7 +247,8 @@ def _responses() -> dict[str, Any]:
         "Forbidden": _problem_response(
             f"Refused. On `/api`: an unsafe request without the `X-Requested-With: {brand.CSRF_HEADER_VALUE}` header or from another site; a route "
             "for admins (`Admins only`); the password must be entered again (`reauth_required`) or changed first (`password_change_required`). "
-            "On `/mcp`, `/push/v1/body` and `/push/v1/check`: a foreign `Origin` header."
+            "On `/mcp`, `/push/v1/body` and `/push/v1/check`: a foreign `Origin` header. Under `/push/v1/kitchen/`: any `Origin` header, "
+            "or a Kitchen Wall token that may only read."
         ),
         "NotFound": _problem_response(
             "The record does not exist or is not the signed-in person's (the two look the same), or the feature is switched off on this server "
@@ -294,6 +297,17 @@ def _security_schemes() -> dict[str, Any]:
                 f"An assistant access token (`Authorization: Bearer {brand.ASSISTANT_TOKEN_PREFIX}...`), made in Settings, Outside AI apps, with the scope `assistant:read` and "
                 "optionally `assistant:log`. It works only at `/mcp`, and only while the instance switch `assistant.enabled` is on. No cookie is "
                 "read there, and the cookie checks of `/api` do not apply."
+            ),
+        },
+        KITCHEN_TOKEN: {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": f"{brand.KITCHEN_TOKEN_PREFIX} followed by 43 characters",
+            "description": (
+                f"A household's Kitchen Wall token (`Authorization: Bearer {brand.KITCHEN_TOKEN_PREFIX}...`), made by an owner of the household in "
+                "Settings, Household. It works only under `/push/v1/kitchen/`, only while the instance switch `kitchen.enabled` is on, and reaches only "
+                "that household's pantry and meal plan. A token made to read only gets 403 on every change. No cookie is read there, and any "
+                "`Origin` header is refused."
             ),
         },
         DEVICE_TOKEN: {
@@ -382,9 +396,13 @@ def _drop_validation_422(responses: dict[str, Any]) -> bool:
     return False  # a 422 the route declares itself
 
 
+def _bearer_of(method: str, path: str) -> str | None:
+    return BEARER_OPERATIONS.get((method, path)) or (KITCHEN_TOKEN if path.startswith(KITCHEN_PREFIX) else None)
+
+
 def _statuses(method: str, path: str, opid: str, facts: Facts | None, had_validation: bool) -> dict[str, str]:
     """``{status: shared response}`` this operation is known to answer, from the structure of the app."""
-    bearer = BEARER_OPERATIONS.get((method, path))
+    bearer = _bearer_of(method, path)
     api = _is_api(path)
     wanted: dict[str, str] = {}
     session = bool(facts and facts.session)
@@ -417,7 +435,7 @@ def _document_operation(op: dict[str, Any], method: str, path: str, facts: Facts
     responses: dict[str, Any] = op.setdefault("responses", {})
     had_validation = _drop_validation_422(responses)
     opid = op["operationId"]
-    bearer = BEARER_OPERATIONS.get((method, path))
+    bearer = _bearer_of(method, path)
 
     if opid.endswith(NOT_ALLOWED_SUFFIX):  # the 405 stubs of /mcp and /push/v1: FastAPI shows their code path's 200
         op["responses"] = {"405": _ref_response("MethodNotAllowed")}

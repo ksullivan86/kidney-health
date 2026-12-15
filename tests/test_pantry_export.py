@@ -13,7 +13,7 @@ import pytest
 from conftest import TestClient, make_settings, signed_in_client
 from test_data_import import export_doc, post_import
 
-ITEM_KEYS = ["id", "name", "food_id", "food_name", "place", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
+ITEM_KEYS = ["id", "name", "food_id", "food_name", "place", "unit", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
              "link_app", "link_id", "link_unit", "created_at", "updated_at"]
 
 
@@ -83,9 +83,9 @@ def test_the_export_holds_the_pantry_oldest_first_with_its_foods_named(client):
         assert z.namelist()[-2:] == ["pantry.csv", "README.txt"]
         rows = list(csv.reader(io.StringIO(z.read("pantry.csv").decode("utf-8"))))
         readme = z.read("README.txt").decode("utf-8")
-    assert rows[0] == ["id", "name", "food_id", "food_name", "place", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
+    assert rows[0] == ["id", "name", "food_id", "food_name", "place", "unit", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode",
                        "created_at", "updated_at"]
-    assert rows[3][1] == "'=Mystery tin, \"old\"" and rows[1][6:9] == ["500.0", "320.0", "35.0"] and len(rows) == 4
+    assert rows[3][1] == "'=Mystery tin, \"old\"" and rows[1][7:10] == ["500.0", "320.0", "35.0"] and len(rows) == 4
     assert "pantry.csv" in readme and "never their keys" in readme
 
 
@@ -129,7 +129,7 @@ def test_round_trip_into_a_fresh_server(client, fresh):
         conn.execute("UPDATE pantry_items SET link_app = 'grocy', link_id = '17', link_unit = 'g' WHERE name = 'Oats'")
     doc = export_doc(client)
     dry = post_import(fresh, doc, dry_run=True).json()
-    assert dry["counts"]["pantry"] == 3 and dry["file"]["records"]["pantry"] == 3 and fresh.get("/api/pantry").json() == {"items": []}
+    assert dry["counts"]["pantry"] == 3 and dry["file"]["records"]["pantry"] == 3 and fresh.get("/api/pantry").json()["items"] == []
     r = post_import(fresh, doc)
     assert r.status_code == 200, r.text
     answer = r.json()
@@ -198,7 +198,7 @@ def test_items_are_checked_like_the_pantry_screen(client, fresh):
         bad["pantry"][0][field] = value
         r = post_import(fresh, bad, dry_run=True)
         assert r.status_code == 400 and said in r.json()["detail"], (field, r.text)
-    assert fresh.get("/api/pantry").json() == {"items": []}
+    assert fresh.get("/api/pantry").json()["items"] == []
     # text is cleaned and grams kept to 0.1 g, as POST /api/pantry does
     doc["pantry"][0].update(name="  Porridge oats ", open_g=12.345, barcode=" 05000112637922 ")
     assert post_import(fresh, doc).status_code == 200

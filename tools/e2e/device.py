@@ -35,7 +35,7 @@ the service worker and the camera are allowed):
                and next to the rule-based list, text only; Quick add's label photo beside the form, "Read the label
                for me": the browser sends a JPEG ≤ 1600 px without EXIF, fields marked "from photo", logged.
 * ``demo``     ``/?mock=1``: the demo's three recorded products (consent, attribution link, quality notes), a
-               barcode it does not know → "Enter from the label" with the number, the outbox against the demo API.
+               barcode it does not know → "Add this food" with the number, the outbox against the demo API.
 * ``firstvisit`` three fresh browser profiles opened straight at ``/#settings`` with the service worker allowed:
                while the first visit's worker takes control (js/pwa.js re-renders Settings → This device, possibly
                twice), the section is drawn once: one "Works offline" row that ends on "Yes", one "Entries waiting to
@@ -1682,16 +1682,16 @@ def section_demo(hx: Harness, state: dict[str, Any]) -> None:
         scan_sheet(page)
         page.fill("#scan-code", CRACKERS)
         page.click("#scan-go")
-        page.wait_for_selector("#scan-result >> text=Enter from the label")
+        page.wait_for_selector("#scan-result >> text=Add this food")
         check(area, "a barcode the demo does not know names the samples", "three sample products" in page.inner_text("#scan-result"))
-        page.click("#scan-result >> text=Enter from the label")
+        page.click("#scan-result >> text=Add this food")
         page.wait_for_selector("#sheet-quick[open]")
         try:
-            wait_js(page, "document.activeElement && document.activeElement.id === 'q-photo'", 3000)
+            wait_js(page, "document.activeElement && document.activeElement.id === 'q-front'", 3000)
         except Exception:  # noqa: BLE001 - the check below reports it
             pass
-        check(area, "'Enter from the label' opens Quick add with the barcode and the photo prompt",
-              page.input_value("#q-gtin") == CRACKERS and page.evaluate("document.activeElement.id") == "q-photo",
+        check(area, "'Add this food' opens the three steps with the barcode, at the photo of the front",
+              page.input_value("#q-gtin") == CRACKERS and page.evaluate("document.activeElement.id") == "q-front",
               f"{page.input_value('#q-gtin')} focus {page.evaluate('document.activeElement.id')}")
         page.keyboard.press("Escape")
         # The outbox against the demo API.

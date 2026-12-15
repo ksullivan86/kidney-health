@@ -404,8 +404,10 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
                                                        "body.weight_alarm", "body.bp_goal", "guidance"}  # the app and the server agree
     assert 'Route("PATCH", "/push/v1/api/me/ai", bodyKeys: ["opt_in"])' in core
     # photos go only to the server's photo routes; the pantry's, like the lab report's, is read by its local AI only
-    assert re.findall(r'Route\("POST", "([^"]+)", query: \["dry_run"\], photo: true\)', core) == [
+    # the label route also takes a side: the front of a pack (design note 45)
+    assert re.findall(r'Route\("POST", "([^"]+)", query: \["dry_run"(?:, "side")?\], photo: true\)', core) == [
         "/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/pantry"]
+    assert core.count('"side"') == 1 and 'Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side"], photo: true)' in core
     sync = CODE["KidneyHealth/Services/ServerSync.swift"]
     assert 'case "serverApi":' in sync
     assert 'ServerAPI.route(method: method, path: path) else { return ["error": "refused"] }' in sync

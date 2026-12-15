@@ -2696,7 +2696,7 @@ query takes `user.id`; another person's provider, consent or AI activity is neve
 | `DELETE /api/ai/consent/{provider_id}` | `?purpose=text\|photos\|chat\|voice\|labs` (all when left out) → 204; 404 when there is none |
 | `GET /api/ai/audit` | `before`, `limit` 1–200 (50) → `{events: [{id, created_at, feature, provider_id, model, destination_host, prompt_version, request_json, response_text, verdict_json, latency_ms, status}]}` (the person's own) |
 | `DELETE /api/ai/audit` | → 204 ("Delete my AI history"; usage counts stay) |
-| `POST /api/vision/label` | raw `image/jpeg` body (`?dry_run=true`) → `AiAnswer` with `{draft: FoodCreate-shaped (flags empty), from_photo (fields the AI read, the serving included), estimated (from % Daily Value or salt, or the 100 g / 100 mL serving of a per-100 label), needs, checks, notice}` or `{status: "not_a_label" \| "unreadable", draft: null}`; never saves |
+| `POST /api/vision/label` | raw `image/jpeg` body (`?dry_run=true`) → `AiAnswer` with `{draft: FoodCreate-shaped (flags empty), from_photo (fields the AI read, the serving included), estimated (from % Daily Value or salt, or the 100 g / 100 mL serving of a per-100 label), needs, checks, notice}` or `{status: "not_a_label" \| "unreadable", draft: null}`; never saves. `?side=front` reads the front of the pack instead (design note 45): `{front: {name, brand, pack_text, pack_amount, pack_unit (g or ml, converted by the server), count}, from_photo, needs, notice}` or `{status: "not_a_pack" \| "unreadable", front: null}`; the same switches, consent, limits and `read_label` activity rows |
 | `POST /api/vision/plate` | raw `image/jpeg` body (`?dry_run=true`) → `AiAnswer` with `{items: [{name, search, grams_estimate, portion_text, confidence, ticked, candidates: [{food, servings}] (≤ 3)}], banner, notice}`; off unless `ai.vision_plate_enabled` |
 | `POST /api/ai/read-lab-report-text` | `{text, page}` (one page of a lab report PDF as text, at most 20,000 characters; `?dry_run=true`) → the same answer as the photo route, with `dropped.not_in_text` and `page`. **Local AI only**, purpose `labs`, no vision model needed; `413 too_long_for_ai` over the prompt budget; never saves ("Text from a PDF" under "Lab report photos") |
 | `POST /api/ai/read-lab-report` | raw `image/jpeg` body (`?dry_run=true`) → `{status: "ok" \| "no_results" \| "not_a_lab_report" \| "unreadable", rows: [{analyte, label, value, unit, display, taken_on \| null, printed_date \| null, date_problem \| null, date_note \| null}], dropped: {unknown_analyte, unknown_unit, out_of_range}, dropped_notes: [text], message?, notice, provider: {id, label, model, host}, …}` (the `AiAnswer` fields). **Local AI only** and its own consent purpose `labs`; never saves ("Lab report photos" below) |
@@ -2712,7 +2712,7 @@ query takes `user.id`; another person's provider, consent or AI activity is neve
 | `DELETE /api/admin/ai-providers/{id}` *(re-auth)* | → 204; `409` for an env provider |
 | `POST /api/admin/ai-providers/{id}/probe` *(re-auth)* | → `{probe, provider}` (20 per hour; may show the first 300 characters of an error body, shared providers only) |
 | `GET /api/admin/ai-routing` | → `{features: [{feature, label, sends, route, source, locked_by_env, allowed}], roles: {local, cloud: {id, label, host, private} \| null}, providers: [{id, label, host, private, role, photos, usable, locked, env}], env_role, env_cloud, as_before, defaults, writable}` |
-| `PUT /api/admin/ai-routing` *(re-auth)* | any of `{photos, meal_ideas, describe: "local" \| "cloud" \| "off" \| "any" \| "local_then_cloud", chat: "local" \| "cloud" \| "off" \| "any", labs: "local" \| "off", local_provider, cloud_provider: shared provider id (0 clears)}` → the view above. `400 not_private` (a local AI must be a private host), `400 no_fallback` (`local_then_cloud` for `chat`), `400 local_only` (`cloud`, `any` or `local_then_cloud` for `labs`), `400 same_provider`, `404` (not a shared provider), `409 locked` (an env lock, or the env provider's role from `AI_PROVIDER_ROLE`), `403` with `AUTH_MODE=none`; each changed key is audited as `settings.changed` |
+| `PUT /api/admin/ai-routing` *(re-auth)* | any of `{photos, meal_ideas, describe, chat: "local" \| "cloud" \| "off" \| "any" \| "local_then_cloud", labs: "local" \| "off", local_provider, cloud_provider: shared provider id (0 clears)}` → the view above. `400 not_private` (a local AI must be a private host), `400 local_only` (`cloud`, `any` or `local_then_cloud` for `labs`), `400 same_provider`, `404` (not a shared provider), `409 locked` (an env lock, or the env provider's role from `AI_PROVIDER_ROLE`), `403` with `AUTH_MODE=none`; each changed key is audited as `settings.changed` |
 | `GET /api/admin/ai-quality` | → `{enabled, window_days: 14, last_calls: 20, min_calls: 8, warn_percent: 70, prompt_version, reports: {configured, readable, files, reports, ignored: {malformed, too_big, outside_folder, unreadable, over_limit}}, features: [{feature, label, route, provider: {id, label, preset, host, model}, live: {calls, window_days, counts: {usable, no_fit, unread, refused, dropped, invalid, error}, unusable, warn, summary, message}, evaluation: {state, warn, message, date, prompt_version, file, failed, role, upstream}}]}` (admins; read only; counts only, never content, a user or a path; a feature that is off or has no usable AI has no row) |
 | `GET /api/admin/ai-usage` | `days` 1–366 (30) → `{days, usage: [{user_id, username, provider_id, key_scope, requests, prompt_tokens, completion_tokens}]}` (counts only, never content) |
 
@@ -2777,7 +2777,7 @@ operators: `docs/ai.md` "Which AI does each feature use?"; what goes where: `doc
   provider and purpose, so moving a feature to another provider asks again for that provider.
 * **Settings** (instance scope; `app/settings_registry.py`, the twin `js/engine/settings.js` and
 `tests/data/settings_vectors.json`): `ai.route.photos|meal_ideas|describe|chat` (`local` \| `cloud` \| `off` \| `any`, and for
-  `photos`, `meal_ideas` and `describe` also `local_then_cloud` (tier 3, below),
+  `photos`, `meal_ideas`, `describe` and `chat` also `local_then_cloud` (tier 3, below),
   default `local`; env locks `AI_ROUTE_PHOTOS`, `AI_ROUTE_MEAL_IDEAS`, `AI_ROUTE_DESCRIBE`, `AI_ROUTE_CHAT`), `ai.route.labs`
   (`local` \| `off` only, default `local`, env lock `AI_ROUTE_LABS`) and
   `ai.route.local_provider`, `ai.route.cloud_provider` (a shared provider id, 0 = none; ids are never reused because
@@ -2855,10 +2855,10 @@ Code: `routing.FALLBACK_ROUTE` / `FALLBACK_FEATURES` / `allowed_routes`, `Resolv
 `dry_run_of`, `vision._vision_config`, `config.consent_request(fallback=...)` and `FALLBACK_RULE`. People and operators:
 `docs/ai.md` "Local first, cloud only when the local answer fails"; what goes where: `docs/privacy.md`.
 
-* **The route.** `ai.route.photos|meal_ideas|describe` also accept `local_then_cloud` (the type is `AiStructuredRoute` in
+* **The route.** `ai.route.photos|meal_ideas|describe|recipes|chat` also accept `local_then_cloud` (the type is `AiStructuredRoute` in
   `app/settings_registry.py`, mirrored in `js/engine/settings.js` and the vectors; `tests/data/gen_settings_vectors.py` adds
-  `local_then_cloud` as a bad value for `ai.route.chat` and `ai.route.labs`). **Not** `chat` (several calls in a row; `plan`
-  refuses it with `400 no_fallback`, the registry type, the settings route and the environment refuse it too) and **never** `labs`:
+  `local_then_cloud` as a bad value for `ai.route.labs`). `chat` takes it for a local AI that is down only
+  (`routing.DOWN_ONLY_FALLBACK`, see Ask below). **Never** `labs`:
   `LOCAL_ONLY` and `LOCAL_ONLY_ROUTES` are unchanged, `allowed_routes("labs")` is still `("local", "off")`. Defaults (`local`),
   `initialise` (`any` for an upgraded server, `local` for `labs`) and every existing route are unchanged: nothing changes until
   an admin picks it.
@@ -2867,22 +2867,30 @@ Code: `routing.FALLBACK_ROUTE` / `FALLBACK_FEATURES` / `allowed_routes`, `Resolv
   provider holding the role `cloud` as `Resolved.fallback` (None when there is none, it is switched off, its key cannot be read, or
   it is the local provider). A person's own provider (or `any`) takes the old branch: no local first, never a fallback. So both
   roles are needed for the fallback; with no cloud provider the feature behaves as `local`, with no local provider it is off.
-  `runs_on_text` reads "Runs on your local AI (host); if its answer fails the app's checks, on the cloud AI (host)."
+  `runs_on_text` reads "Runs on your local AI (host); if it is down or its answer fails the app's checks, on the cloud AI (host)."
 * **Preparing both requests.** The prepare step builds the request for the local provider and, when `Resolved.fallback` is set,
   `Prepared.cloud`: the same prepare function called with the cloud `ProviderConfig`, so the cloud request is exactly what route
   `cloud` sends (its model or vision model, structured mode and prompt budget; the same data and photo). A cloud prompt budget the
   request does not fit, or a cloud provider with no vision model (photos), means no fallback for that request.
-* **When the cloud is asked** (`run_call`, `Attempt.failed_checks`). After the local call: `result.status == "invalid"` (the
+* **When the cloud is asked** (`run_call`, `Attempt.falls_back` = `failed_checks` or `local_down`). After the local call: an
+  error in `routes.LOCAL_DOWN` (`dns_failed`, `connect_failed`, `timeout`, `http_5xx`), or `result.status == "invalid"` (the
   validator rejected the reply after the one repair turn: no JSON, wrong shape, empty, truncated) or `result.status == "ok"` and
   `features.judge_rejected(verdict)` (`dropped_all`, or a food list whose items were all dropped by the text policy). **Not** for
-  `error` (unreachable, timeout, `http_*`, `blocked_address`), a refusal (`refused`, or the model's own `no_fit`), a judge crash,
+  any other `error` (`http_401`, `http_403`, `http_404`, `http_429`, `blocked_address`: a wrong set-up is not hidden by the
+  cloud), a refusal (`refused`, or the model's own `no_fit`), a judge crash,
   nor when the local call never started (quota, busy, consent): those answer as with `local`. Then `_clear_fallback` requires the
   person's `ai_consents` row for the cloud provider, the **same purpose** and the current policy version (`no_consent` otherwise:
   nothing is sent), the Hermes tool check and one unit of quota (`quota_exhausted` or the tool-check reason otherwise). The second
   call runs inside the same concurrency slot.
+* **Ask** (`run_chat`). `_prepare_chat` builds `Prepared.cloud` with `_chat_for`. The cloud AI takes the whole message only
+  when the first model call failed with a `LOCAL_DOWN` error, before any tool ran or anything was saved, and the person agreed
+  to the cloud host for Ask. Failed checks never move Ask. Without consent the local error is returned with `cloud_fallback`
+  (`reason: no_consent`).
+* **Every cloud request is filtered.** The fallback request goes through `privacy_filter` like any request to a non-local
+  provider, and `labs` has no cloud request at all (`tests/test_ai_fallback.py`).
 * **Result.** `provider` names the AI that gave the shown answer. The cloud's answer is shown when it is usable (`ok` or
   `refused`, `Attempt.usable`); otherwise the local failure is shown. `cloud_fallback` is added to the answer only when the local
-  answer failed the checks: `used`, `answered`, `reason`, `message` (the plain line), `local` and `cloud` providers, `local_audit_id`,
+  AI was down or its answer failed the checks: `why` (`local_down` or `failed_checks`), `used`, `answered`, `reason`, `message` (the plain line), `local` and `cloud` providers, `local_audit_id`,
   `audit_id`, and for `no_consent` a `consent` request (with `as_fallback` and the rule) so the page can offer to agree. Photo
   routes answer a failure on both as `502` with the message appended to `detail` and `cloud_fallback` in the body. A usable cloud
   answer is kept for the 10-minute reuse under its own key (`_cache_key(..., fallback=True)`: the scope carries `:fallback`, so
@@ -2896,7 +2904,8 @@ Code: `routing.FALLBACK_ROUTE` / `FALLBACK_FEATURES` / `allowed_routes`, `Resolv
   provider's id for the feature's purpose. `?dry_run=true` returns the local request and `cloud_fallback` (host, model, the second
   request's exact body, `consent` true/false/null, and the message "a second request with the same content may go to <host>,
   but only if the local AI's answer fails the app's checks"); nothing is sent by looking.
-* **Frontend.** `js/views/ai_routing.js`: the column "Local, then cloud" (only where `allowed` has it), the one-line rule, the
+* **Frontend.** `js/views/ai_routing.js`: the "All features" buttons (Local, Cloud, Auto: they fill the table and skip `labs`
+  and rows locked by the environment), the column "Local, then cloud" (only where `allowed` has it), the one-line rule, the
   warning, the role hints; `personLines` adds, for a feature whose `route_view.fallback.given` is false, "Allow the cloud AI
   (host) as the fallback" (it opens the consent sheet with `fallback.request`, `as_fallback`). `route_view` always carries
   `fallback: {runs_on, rule, given, request}` for such a feature (and `consent` in the status endpoint). `js/views/ai.js`: `fallbackDryRun`, the consent sheet, `fallbackNotes` (shown by `droppedNotes`, so
@@ -4265,7 +4274,7 @@ TokenItem = {"id": 3, "name": "Open WebUI", "prefix": "kha_AbCd1234", "scopes": 
   (`"never"`, while `tokens.allow_never_expiring` [`TOKENS_ALLOW_NEVER_EXPIRING`, on] allows it, else 400; stored as
   `api_tokens.NEVER_EXPIRES_AT`, `9999-12-31T23:59:59.999999Z`, because `expires_at` is `NOT NULL`, so every expiry check and the
   housekeeping stay as they are and no schema step is needed; shown as `expires_at: null`, note 24 §13.3); making one
-  needs a recent password (like keys and the export) and is limited to 20 an hour (`ratelimit` `api_tokens`).
+  needs a recent password (like keys and the export), except a device token of kind `app` or `app_sync` (adding the iPhone app never asks again; owner rule 2026-12-14), and is limited to 20 an hour (`ratelimit` `api_tokens`).
 * The list holds active tokens and those that ended in the last 30 days, newest first; the daily housekeeping
   deletes older ended rows. Tokens are not in the export (a credential, like sessions).
 
@@ -6224,7 +6233,9 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     agreed on; `l` the phone's own version of that state when its twin's rounding differs (so a done edit never loops); `r` the
     phone's version (or `delete`) the server refused, with `w` why. A row's change waits when the phone no longer has it (delete)
     or its version (`KH.rowVersions` over the API view) differs from `l || b` (edit). Lab results are only added and deleted.
-  * **The account check** (`gate`, §8.8): before anything is sent, `about.account` and the host are compared with the saved ones.
+  * **The account check** (`gate`, §8.8): before anything is sent, the gate requests an uncached `about` check and compares
+    `about.account` and the host with the saved ones. Once a two-way account is established, a missing identity, an offline
+    server or an add-only token pauses sending; it cannot silently fall back to one-way sending for an unknown account.
     The first pairing, or a phone with no rows, takes the account. A different account, or a different host after one, sets `ask`
     and stops everything until the person answers: **Send this iPhone's data to <host>** (step 4's marks cleared, so all is sent as
     new; the receipts and `client_id`s keep it from adding twice; cursor 0), **Replace this iPhone's data with <host>'s** (saved
@@ -6414,6 +6425,68 @@ Saved meals as a menu with pictures, made one ingredient at a time.
 * **Drawings** (`app/static/img/make/*.svg`): made for this app, nothing loaded from outside, listed in `sw.js` and copied by
   `scripts/build_preview.py` into the demo and the iPhone app.
 
+## Cook a batch (design note 43)
+
+A pot of soup or stew that bowls are logged from by weight.
+
+* **Screens** (`js/views/make.js`). Make it's done screen has **Save it as a batch**: a name, and the grams of water and anything
+  else not in the list, added to what the app weighed. The menu lists **Your batches**. A batch's screen fills the grams of a
+  bowl from the scale (empty bowl on, **Zero**, fill), shows what the bowl holds, and logs it with **Log the bowl**. **Change the
+  weights** takes a new weight for a pot that cooked down.
+* **Arithmetic** (`app/batches.py share`, `left_after`; twin `js/engine/batch.js`). A bowl of `g` grams is `g / total_g` of every
+  food. Grams are whole tenths, as in the pantry (`tests/data/batch_vectors.json`).
+* **Logging.** `POST /api/batches/{id}/serve` writes one entry per food with the note "From <name>", through `insert_entry` and
+  `resolve_purpose`, so totals, ratings and a food that treats a low work as for a saved meal. Saving a batch logs nothing. A
+  bowl is refused, and nothing is logged, when a food of the batch no longer exists.
+* **Data** (schema step 42, `batches`). Scoped by `user.id`, or by the household (below); not-yours is 404; a new batch may only
+  name foods the person may use. At most 50 batches a person or household. Routes: `GET`, `POST /api/batches`, `PUT`, `DELETE /api/batches/{id}`,
+  `POST /api/batches/{id}/serve`. The demo's twin is `js/mock/batches.js`.
+* **Not yet**: sync with the iPhone app, and the export. The entries logged from a batch are
+  ordinary entries and do sync and export.
+
+## A household (design note 44 §2.1)
+
+People on one server who share one pantry and its batches. Each keeps their own log, profile, labs, targets, notes and foods.
+
+* **Data** (schema step 43). `households`, `household_members` (`owner` or `member`; a person is in one household at most) and
+  `household_invites` (the SHA-256 of a one-time code, 48 hours). `pantry_items.household_id` and `batches.household_id` mark the
+  shared rows; `user_id` stays the person who added each one.
+* **The one check** (`app/household.py scope`). Every query on `pantry_items` and `batches` uses it: in a household, the
+  household's rows; otherwise the person's own rows that are in no household. Another household's row, or another person's, is 404.
+* **Foods** (`household.food_for`). A shared row names a food that the member who added it may use. Others read it through the
+  row: names in the pantry and batches, a bowl logged from a batch, the same food named on a new pantry item. It does not join
+  their food list.
+* **Leaving** (`household.release`, also run by `account.delete_user` and the test-account reset before the account goes). The
+  person's shared rows pass to someone who stays (the owner who took them out, else an owner, else the first to join, who becomes
+  an owner). A custom food of theirs that a shared row names is copied to that person, hidden from their food list, and the rows
+  point at the copy. Grocy links are cleared from the rows. The last person out keeps the rows as their own. The last owner cannot
+  leave while others are in it.
+* **Routes** (`/api/household`): `GET`, `POST` (make, with `move_mine`), `PUT` (rename), `POST /invites`, `DELETE /invites/{id}`,
+  `POST /join` (rate limited; a wrong, used or old code and a test account joining a real household are the same 404),
+  `POST /leave`, `PUT` and `DELETE /members/{user_id}`. Owner-only routes are 403 for a member. All are 404 with `AUTH_MODE=none`.
+  `GET /api/pantry` names the household. Each change is in the person's activity list (`household.*`).
+* **Screens** (`js/views/household.js`, Settings → Household). Not in the demo or the iPhone app: the phone uses the server's
+  pantry through the gateway, so it sees the household's pantry when paired.
+* **The meal plan** (schema step 44, `household_plan`; `app/household_plan.py`, `/api/household/plan`). What the house is cooking:
+  a date, a meal, and a saved meal of the person who plans it or a food they may use, with servings and a note. `GET` takes a
+  range of up to 62 days; `POST`, `PUT /{id}` (date, meal, servings, note) and `DELETE /{id}` are open to everyone in the household.
+  It is not anyone's log. A row keeps the name it was planned with, and says `gone` when its saved meal or food was deleted, or
+  when the person whose saved meal it was left. No screen in the app yet: Kitchen Wall reads and writes it (note 44 §4).
+  `POST /cooked` `{"date", "meal"}` marks that meal's rows cooked and takes their grams out of the pantry, once (409 after):
+  a food is servings times its serving in grams; a saved meal is each of its foods scaled by planned servings over the servings it
+  makes. Nothing goes in anyone's log.
+* **Kitchen Wall** (schema step 45, `kitchen_tokens`; `app/kitchen.py`; guide `docs/kitchen-wall.md`; note 44 §3). An owner makes a
+  token (`khk_` + 43 characters; only the SHA-256 is kept; shown once; read only or read and change; 5 a household) at
+  `/api/household/kitchen-tokens`, and removes it there (the row is deleted). Everyone in the household sees the list. The wall's
+  routes are under `/push/v1/kitchen/`: `about`, the pantry (list, add, change, remove, use) and the plan (list, add, change,
+  remove, cooked), each calling the same functions as the `/api` routes. Checks: the instance switch `kitchen.enabled` (off by
+  default), the token, the address's sign-in throttle (the same generic 401 as the other tokens), 600 requests an hour a token,
+  403 on a change for a read-only token. The security middleware refuses any `Origin` or browser `Sec-Fetch-Site` there, as on
+  the gateway, and no cookie is read. A request runs as one person in the household with the role `user` (the maker while in it,
+  else an owner, else a member, who can use the app now). The token belongs to the household: it survives its maker leaving and
+  goes with the household. Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
+  changes never reach anyone's Grocy. `last_used_at` is written at most every 5 minutes.
+
 ## The pantry (design note 41)
 
 What is in the cupboard, fridge and freezer, so Make it can take what a meal used out of stock.
@@ -6421,10 +6494,15 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
 * **Screens** (`js/views/pantry.js`, `#btn-pantry` on Add, `#sheet-pantry`). A list by place, and one screen per item: name, the
   food it is, place, unopened packs and their size, grams in the open pack, the empty container's weight, best before and barcode.
   With a kitchen scale, **Weigh it** fills in the open grams once the weight holds still, less the container.
+  Each item editor captures its turn: a completed Add, Save or Remove returns to the list only if that editor is still current.
+  A late failure is announced without placing its error on a new item draft.
 * **Taking stock out** (`app/pantry.py take`, twin `js/engine/pantry.js`). An open pack first, then the soonest best-before date,
   then the oldest item; a pack of known size is opened when the open one runs out; stock never goes below 0. Grams are worked in
   whole tenths so both sides round alike (`tests/data/pantry_vectors.json`). The Make it done screen offers **Take it out of the
   pantry** when a food of the meal is in the pantry, and calls `POST /api/pantry/use` after the meal is logged or planned.
+* **Units** (schema step 44, `pantry_items.unit`). An item counts grams (`g`), millilitres (`ml`) or pieces (`pcs`); `pack_g`,
+  `open_g` and `on_hand_g` are in that unit. Only `g` items are taken out by `POST /api/pantry/use`; an item of the food in another
+  unit is listed under `unknown` and left as it is. The demo's twin, the export and the import carry the unit.
 * **Data** (schema step 41, `pantry_items`, `pantry_links`). Items are the person's own: every query is scoped by `user.id`, an item
   may only name a food the person may use, and not-yours is 404. An item stays when its food is deleted (`food_id` becomes NULL).
   `pantry_links` holds the Grocy and Tandoor addresses and sealed keys. Routes: `GET`, `POST /api/pantry`, `PUT`, `DELETE

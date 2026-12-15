@@ -151,6 +151,8 @@ Environment=TRUSTED_PROXIES=127.0.0.1,::1
 # Environment=PUSH_ENABLED=true
 # The iPhone app both ways (docs/push.md): under PUSH_ENABLED, its token also uses this server's AI and food services. Off by default.
 # Environment=PUSH_APP_SYNC=true
+# A household's Kitchen Wall (docs/kitchen-wall.md): an owner makes a token; the wall reads and changes the pantry and meal plan. Off by default.
+# Environment=KITCHEN_ENABLED=true
 # Read-only sharing (docs/accounts.md): a person may let someone else with an account here read parts of their log. Off by default.
 # Environment=SHARING_ENABLED=true
 # Test accounts for testers (docs/test-the-full-app.md): tester and tester-helper, never admins. Their one password is a Podman

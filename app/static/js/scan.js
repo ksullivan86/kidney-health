@@ -49,6 +49,9 @@
   const video = $('#scan-video');
   sheets.setup(dlg);
   let trigger = null;
+  // Pick mode (KH.scan.open({ onPick })): the Pantry asks for a product. A found food, or the digits alone when it is not found, go
+  // back to the caller instead of the entry sheet. null when the sheet was opened from Add.
+  let pick = null;
   let seq = 0;
   const uid = (p) => `${p}-${++seq}`;
 
@@ -390,6 +393,7 @@
     const food = res.food;
     say(`Found ${food.name}.`);
     state.dayLoadedFor = null; // a new linked food may now show in search
+    if (pick) { const done = pick; pick = null; dlg.close(); done({ food, code: lastCode ? lastCode.code : null, name: food.name }); return; }
     const back = trigger && document.contains(trigger) ? trigger : $('#btn-scan');
     dlg.close();
     KH.views.add.openEntrySheet('add', { food, trigger: back });
@@ -398,10 +402,21 @@
   // The scanned or typed digits, for "Enter from the label" (the server stores them as a GTIN-14).
   function enterFromLabel(gtin, name, cls = 'primary') {
     const digits = lastCode ? lastCode.code : gtin || '';
+    if (pick) { // the Pantry: add the food from its pack and come back with it, or keep only the barcode and the name
+      const addIt = h('button', { class: `btn ${cls}`, type: 'button', onclick: () => {
+        const done = pick; pick = null; dlg.close();
+        KH.views.add.openQuick({ name: name || '', gtin: digits, guide: true,
+          onSaved: ({ food, pack }) => done({ food, code: digits || null, name: food.name, pack, added: true }) });
+      } }, 'Add this food');
+      const keep = h('button', { class: 'btn secondary', type: 'button', onclick: () => {
+        const done = pick; pick = null; dlg.close(); done({ food: null, code: digits || null, name: name || '' });
+      } }, 'Use this barcode');
+      return [addIt, keep];
+    }
     return h('button', { class: `btn ${cls}`, type: 'button', onclick: () => {
       dlg.close();
-      KH.views.add.openQuick({ name: name || '', gtin: digits, trigger: $('#btn-scan'), photoFirst: true });
-    } }, 'Enter from the label');
+      KH.views.add.openQuick({ name: name || '', gtin: digits, trigger: $('#btn-scan'), guide: true });
+    } }, 'Add this food');
   }
   function tryAgain(label = 'Try again') {
     return actionButton(label, 'secondary', async () => { if (lastCode) await lookup(lastCode.code, lastCode.format, { typed: lastCode.typed }); });
@@ -483,8 +498,10 @@
   // ---------------------------------------------------------------------------
   // Opening the sheet
   // ---------------------------------------------------------------------------
-  function open({ trigger: from = null } = {}) {
+  function open({ trigger: from = null, onPick = null } = {}) {
     trigger = from;
+    pick = typeof onPick === 'function' ? onPick : null;
+    $('#sheet-scan-title').textContent = pick ? 'Scan to add to the pantry' : 'Scan a barcode';
     lookupTurn += 1;
     stopCamera();
     clear(resultEl);
@@ -704,7 +721,8 @@
       if (label) label.append(' ', tag);
       input.addEventListener('input', () => { input.classList.remove('from-photo'); tag.remove(); }, { once: true });
     };
-    fill($('#q-name'), d.name, 'name');
+    // A label often has no product name on it: the name typed, or read from the front of the pack, stays.
+    if (d.name || !$('#q-name').value.trim()) fill($('#q-name'), d.name, 'name');
     fill($('#q-serving-desc'), d.serving_desc, 'serving_desc');
     fill($('#q-serving-g'), d.serving_g, 'serving_g');
     for (const key of Object.keys(NUT)) {
@@ -718,17 +736,208 @@
       checks.length ? h('ul', { class: 'ai-checks' }, checks) : '', ...fallbackLines(answer));
     toast('The form is filled from your photo. Check every number.');
     const needs = (answer.needs || [])[0];
-    const focus = needs === 'name' ? $('#q-name') : needs === 'serving_g' ? $('#q-serving-g') : $('#q-name');
-    setTimeout(() => focus.focus(), 0);
+    const focus = needs === 'name' && !$('#q-name').value.trim() ? $('#q-name') : needs === 'serving_g' ? $('#q-serving-g') : $('#q-name');
+    // In the three steps the form is not shown yet: the next step's button takes the focus.
+    setTimeout(() => (guide.on && guide.step === 2 ? $('#q-guide-next') : focus).focus(), 0);
   }
 
-  // Called by Quick add when it opens (js/views/add.js): a fresh panel, the photo first when asked.
-  function quickOpened({ photoFirst = false } = {}) {
+  // ---------------------------------------------------------------------------
+  // A food that is in no database (design note 45): Quick add as three steps. 1. A photo of the front of the pack gives the name
+  // and the pack size. 2. A photo of the nutrition label gives the numbers. 3. The person checks and saves. Each photo is only
+  // shown, unless the person asks AI to read it. Every step can be done by typing, and none can save anything.
+  // ---------------------------------------------------------------------------
+  const guideBox = $('#q-guide');
+  const guideNav = $('#q-guide-nav');
+  const guideHead = $('#q-guide-h');
+  const frontPart = $('#q-front-part');
+  const labelPart = $('#q-label-part');
+  const frontInput = $('#q-front');
+  const frontView = $('#q-front-view');
+  const frontImg = $('#q-front-img');
+  const frontAi = $('#q-front-ai');
+  const frontName = $('#q-front-name');
+  const packAmount = $('#q-pack-amount');
+  const packUnit = $('#q-pack-unit');
+  const front = { file: null, url: null, jpeg: null, turn: 0 };
+  const guide = { on: false, step: 0 };
+  const STEPS = [null,
+    { head: 'Step 1 of 3. The front of the pack', hint: 'Take a photo that shows the name and the size of the pack. You can also type them.', next: 'Next: the nutrition label' },
+    { head: 'Step 2 of 3. The nutrition label', hint: 'Take a photo of the Nutrition Facts panel, with the ingredient list if it fits. You can also type the numbers in the next step.', next: 'Next: check and save' },
+    { head: 'Step 3 of 3. Check and save', hint: 'Check each number against the pack. Nothing is saved until you press a button at the bottom.', next: '' }];
+
+  function showStep(n, { focus = true } = {}) {
+    guide.step = n;
+    quickDlg.classList.remove('guide-1', 'guide-2', 'guide-3');
+    quickDlg.classList.add(`guide-${n}`);
+    guideHead.textContent = STEPS[n].head;
+    $('#q-guide-hint').textContent = STEPS[n].hint;
+    for (const li of $$('#q-guide-steps li')) {
+      if (Number(li.dataset.step) === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    }
+    frontPart.hidden = n !== 1;
+    labelPart.hidden = n === 1;
+    $('#q-guide-back').hidden = n === 1;
+    $('#q-guide-next').hidden = n === 3;
+    $('#q-guide-next').textContent = STEPS[n].next;
+    const body = $('.sheet-body', quickDlg);
+    if (body) body.scrollTop = 0;
+    if (focus) guideHead.focus();
+  }
+  $('#q-guide-next').addEventListener('click', () => { if (guide.on && guide.step < 3) showStep(guide.step + 1); });
+  $('#q-guide-back').addEventListener('click', () => { if (guide.on && guide.step > 1) showStep(guide.step - 1); });
+  // The name typed or read in step 1 is the food's name; step 3 shows it again in the form, where it can still be changed.
+  frontName.addEventListener('input', () => {
+    $('#q-name').value = frontName.value;
+    $('#quick-form').dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  function dropFront() {
+    if (front.url) URL.revokeObjectURL(front.url);
+    front.file = null; front.url = null; front.jpeg = null; front.turn += 1;
+    frontImg.removeAttribute('src');
+    frontView.hidden = true;
+    clear(frontAi);
+    frontAi.hidden = true;
+  }
+  frontInput.addEventListener('change', () => {
+    const file = frontInput.files && frontInput.files[0];
+    dropFront();
+    if (!file) return;
+    front.file = file;
+    front.url = URL.createObjectURL(file);
+    frontImg.src = front.url;
+    frontView.hidden = false;
+    renderFrontAi().catch((e) => console.warn('AI pack reading unavailable:', e));
+  });
+  $('#q-front-remove').addEventListener('click', () => { dropFront(); frontInput.value = ''; frontInput.focus(); });
+  quickDlg.addEventListener('close', () => { dropFront(); frontInput.value = ''; });
+
+  // "Organic quinoa (Kirkland Signature)": the brand goes with the name unless the name already says it.
+  function nameWithBrand(name, brand) {
+    const n = String(name || '').trim();
+    const b = String(brand || '').trim();
+    if (!b || n.toLowerCase().includes(b.toLowerCase())) return n.slice(0, 120);
+    return (n ? `${n} (${b})` : b).slice(0, 120);
+  }
+  // The front of the pack into the step's fields, each marked until the person changes it.
+  function fillFromFront(answer, out) {
+    clear(out);
+    if (answer.status !== 'ok' || !answer.front) {
+      const text = answer.status === 'not_a_pack' ? 'This does not look like the front of a food pack. Try again, or type the name.'
+        : answer.status === 'unreadable' ? 'The pack could not be read. Try a sharper photo in good light, or type the name.'
+          : answer.message || 'The AI answer could not be used. Type the name from the pack.';
+      out.append(note('caution', h('p', {}, text)), ...fallbackLines(answer));
+      return;
+    }
+    const f = answer.front;
+    const mark = (input, value) => {
+      if (value == null || value === '') return;
+      input.value = String(value);
+      const label = document.querySelector(`label[for="${input.id}"]`);
+      if (label) $$('.ai-tag', label).forEach((t) => t.remove());
+      input.classList.add('from-photo');
+      const tag = h('span', { class: 'ai-tag' }, 'from photo');
+      if (label) label.append(' ', tag);
+      input.addEventListener('input', () => { input.classList.remove('from-photo'); tag.remove(); }, { once: true });
+    };
+    mark(frontName, nameWithBrand(f.name, f.brand));
+    if (frontName.value) $('#q-name').value = frontName.value;
+    if (f.pack_amount != null && (f.pack_unit === 'g' || f.pack_unit === 'ml')) {
+      packUnit.value = f.pack_unit;
+      mark(packAmount, f.pack_amount);
+    }
+    $('#quick-form').dispatchEvent(new Event('input', { bubbles: true }));
+    const printed = f.pack_text ? h('p', { class: 'hint' }, `Printed on the pack: ${f.pack_text}`) : '';
+    out.append(note('caution', h('p', {}, h('strong', {}, answer.notice || 'Read by AI from your photo. Check the name and the pack size against the pack before saving.'))),
+      printed, ...fallbackLines(answer));
+    toast(frontName.value ? 'The name is filled from your photo. Check it.' : 'No name was found. Type it from the pack.');
+    setTimeout(() => (frontName.value ? $('#q-guide-next') : frontName).focus(), 0);
+  }
+
+  async function renderFrontAi() {
+    clear(frontAi);
+    frontAi.hidden = true;
+    if (!front.file) return;
+    if (MOCK && !KH.flags.DEVICE) {
+      frontAi.append(h('p', { class: 'hint' }, 'In the installed app, AI can read the name and the size for you when your admin has switched it on. This demo never sends photos anywhere.'));
+      frontAi.hidden = false;
+      return;
+    }
+    if (!KH.ai || typeof KH.ai.status !== 'function') return;
+    const st = await KH.ai.status();
+    if (!st || !st.enabled || !st.available || !(st.features && st.features.label)) return;
+    const out = h('div', { class: 'ai-results', 'aria-live': 'polite' });
+    const err = h('div', { class: 'form-error', role: 'alert' });
+    const jpeg = async () => {
+      if (front.jpeg) return front.jpeg;
+      const turn = front.turn;
+      const blob = await KH.ai.prepareJpeg(front.file);
+      if (turn !== front.turn) return null;
+      front.jpeg = blob;
+      return blob;
+    };
+    const label = 'Read the pack for me (AI)';
+    const read = actionButton(label, 'secondary', async (btn) => {
+      clear(err); clear(out);
+      btn.textContent = 'Reading…';
+      out.setAttribute('aria-busy', 'true');
+      const turn = front.turn;
+      try {
+        const blob = await jpeg();
+        if (!blob) return;
+        const answer = await KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('front', blob, false), () => KH.ai.uploadPhoto('front', blob, true), btn);
+        if (answer && turn === front.turn) fillFromFront(answer, out); // an answer for a photo that is gone fills nothing
+      } catch (e) {
+        if (turn !== front.turn) return;
+        if (!e.handled && !e.cancelled) err.append(h('p', {}, e.detail || e.message || 'The pack could not be read. Type the name instead.'));
+      } finally { btn.textContent = label; out.removeAttribute('aria-busy'); }
+    });
+    const what = actionButton('What will be sent?', 'secondary', async (btn) => {
+      clear(err);
+      const turn = front.turn;
+      try {
+        const blob = await jpeg();
+        const sent = blob ? await KH.ai.uploadPhoto('front', blob, true) : null;
+        if (sent && turn === front.turn) await KH.ai.showSent(sent, { trigger: btn });
+      } catch (e) { if (!e.handled && turn === front.turn) err.append(h('p', {}, e.detail || e.message)); }
+    });
+    frontAi.append(h('p', { class: 'hint' }, `AI (${st.provider ? st.provider.label : 'your AI service'}) can copy the name and the pack size from this photo. Check them before you go on.`),
+      h('div', { class: 'settings-actions' }, read, what), err, out);
+    frontAi.hidden = false;
+  }
+
+  // What the pack holds, as the Pantry counts it, or null when the person left it empty.
+  function guidePack() {
+    const amount = Number(packAmount.value);
+    if (!guide.on || !packAmount.value.trim() || !(amount > 0) || amount > 100000) return null;
+    return { pack_g: Math.round(amount * 10) / 10, unit: packUnit.value === 'ml' ? 'ml' : 'g' };
+  }
+
+  // Called by Quick add when it opens (js/views/add.js): a fresh panel, the photo first when asked, the three steps when guided.
+  function quickOpened({ photoFirst = false, guide: guided = false, name = '' } = {}) {
     dropPhoto();
+    dropFront();
     photoInput.value = '';
-    $('#quick-photo').classList.toggle('prompt', !!photoFirst);
+    frontInput.value = '';
+    for (const input of [frontName, packAmount]) {
+      input.classList.remove('from-photo');
+      const label = document.querySelector(`label[for="${input.id}"]`);
+      if (label) $$('.ai-tag', label).forEach((t) => t.remove());
+    }
+    frontName.value = name;
+    packAmount.value = '';
+    packUnit.value = 'g';
+    guide.on = !!guided;
+    guideBox.hidden = !guided;
+    guideNav.hidden = !guided;
+    quickDlg.classList.toggle('guided', !!guided);
+    quickDlg.classList.remove('guide-1', 'guide-2', 'guide-3');
+    frontPart.hidden = true;
+    labelPart.hidden = false;
+    $('#quick-photo').classList.toggle('prompt', !!photoFirst && !guided);
+    if (guided) showStep(1, { focus: false });
   }
 
   KH.scan = { open, lookup, decodeFile, getDetector, decoder: () => decoderKind, liveSupported, stopCamera, attributionsOf,
-    renderProvenance, quickOpened, newTab, FORMATS };
+    renderProvenance, quickOpened, guidePack, nameWithBrand, newTab, FORMATS };
 })();

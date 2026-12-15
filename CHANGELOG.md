@@ -7,8 +7,71 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Upgrading
+
+* Schema step 42 runs at the first start. It adds one table for batches. Nothing that is there changes.
+* Schema step 43 runs at the first start. It adds three tables for households and a column to the pantry and batches. Nothing
+  that is there changes.
+* Schema step 44 runs at the first start. It adds a unit to pantry items (every item you have is counted in grams) and a table for
+  a household's meal plan.
+* Schema step 45 runs at the first start. It adds one table for Kitchen Wall tokens. Nothing that is there changes.
+* `KITCHEN_ENABLED` is new and off by default. A reverse proxy that lists the paths it passes on must also pass `/push/v1/kitchen/`.
+
+### Changed
+
+* **Connecting the iPhone app is one press.** Settings → Account → Your data → Phone shortcuts has **Connect the iPhone app**.
+  It makes the token and shows a QR code with this server's address and the token, so there is nothing to type. It is a token
+  both ways when the server allows that. Making a token for the iPhone app no longer asks for your password again. A
+  Shortcut token and an assistant token still do.
+* **Profile shows when changes are not saved.** After you type in Profile or press **Suggest targets**, the **Save profile**
+  button stays in view with the line "Your changes are not saved yet." Leaving Profile and coming back keeps what you typed.
+  Before, it was put back to the saved values without a word.
+* **The iPhone app says when your targets stay on the phone.** Profile and targets saved in the app reach the web app only
+  when the phone is paired with a token for "The iPhone app, both ways". Without it, Profile in the app now says so and has
+  a button to the phone settings.
+* **One switch for the AI: Local, Cloud or Auto.** In **Server administration → AI providers** the new **All features** buttons
+  set every AI feature at once. **Auto** asks the local AI first. The cloud AI is asked when the local AI cannot be reached,
+  takes too long or has an error, or when its answer fails the app's checks. Before this, Auto did not cover a local AI that
+  was down, and Ask could not use it. Ask moves to the cloud AI only when the local AI is down as a message starts.
+  Lab report photos stay on the local AI. Every request to a cloud AI still has names, places, dates, phone numbers, emails
+  and addresses replaced with labels first, and goes only for people who agreed to that cloud host.
+* **Adding food takes fewer steps.** On **Add**, **Scan** sits next to the search box, and **What fits now** comes after the search
+  and the buttons. A search with no match offers **Search USDA** for the same words, and the USDA sheet starts that search.
+* **The pantry starts from a scan.** **Scan to add** reads a pack's barcode and fills in its name and food. A barcode already in
+  the pantry adds one more pack. What is counted, the container's weight and the barcode are under **More**.
+* **The iPhone app explains USDA and Apple Health.** USDA search in the app says which step is missing: pairing, a token both
+  ways, or a USDA key on the server. The Health sheet in the app leads with the app's own Apple Health reading, and the export file
+  is for older readings.
+* **Long screens are easier to get around.** Today, Plan, Trends and Profile have a row of buttons under the header that jump to
+  each part of the screen. On a phone the Settings sections are one row that stays in view. On **Today** the meal ideas and the
+  day's meals now come right after the daily status, with symptoms and weight and blood pressure below them. A weight over your
+  alarm, or a blood pressure reading with a note, is still named at the top.
+
 ### Added
 
+* **Add a food that is in no database, from its pack.** A barcode that is not found, or a search with no match, now offers three
+  short steps: a photo of the front for the name and the pack size, a photo of the nutrition label for the numbers, then check
+  and save. With AI switched on, a button on each step reads the photo for you. You can save the food without logging it. From
+  the pantry's **Scan to add** the food comes back to the pantry with its pack size filled in. The iPhone app reads the front
+  photo through your server only.
+
+* **Connect a Kitchen Wall.** When the admin turns on `KITCHEN_ENABLED`, an owner of a household can make a token for the
+  household's Kitchen Wall in **Settings → Household**. The wall can show the pantry and the meal plan and, if allowed, add to
+  the pantry and mark a planned meal cooked, which takes its food out of the pantry. It never sees anyone's log, profile or lab
+  results ([docs/kitchen-wall.md](docs/kitchen-wall.md)). The app can mark a planned meal cooked too
+  (`POST /api/household/plan/cooked`).
+* **Cook a batch.** Make a pot of soup or stew with Make it, then tap **Save it as a batch**. The app keeps what went in the pot
+  and what it weighs. Later, weigh or type each bowl and tap **Log the bowl**. The app logs that bowl's share of every food, and
+  shows how much is left. A batch belongs to one person and stays where it was made: it is not synced to the iPhone app or put in
+  the export yet ([design note 43](docs/dev/research/43-cook-a-batch.md)).
+* **Pantry amounts in millilitres or pieces.** An item can be counted in grams, millilitres or pieces, such as a carton of milk
+  or a box of eggs. **Make it** takes out only what is counted in grams; change the others by hand.
+* **A meal plan for the household** (`/api/household/plan`). Everyone in a household can plan what the house is cooking, by day
+  and meal. Kitchen Wall will show and change it. There is no screen for it in the app yet.
+* **Share the pantry with your household.** In **Settings → Household**, make a household and give the people you live with a
+  code to join. Everyone in it sees and changes the same pantry and batches of soup. Each person keeps their own food log,
+  profile, lab results and foods ([design note 44](docs/dev/research/44-kitchen-wall-link.md)). This is the first part of the
+  link to Kitchen Wall.
 * **Use an Arboleaf CK10A Bluetooth kitchen scale.** A small ESP32-C3 board near the scale listens to it over Bluetooth
   and passes the weight to the server, with no soldering and no Home Assistant. Flash the board with
   `deploy/esphome/arboleaf-scale-bridge.yaml` and set `KITCHEN_SCALE_URL=http://<the board's address>`
@@ -24,6 +87,15 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Less writing to disk.** The image no longer writes a log line for every request; set `UVICORN_ACCESS_LOG=true` to get
   them back. The database syncs to disk at each checkpoint instead of at every save. It stays whole if the server stops, but a
   power cut can lose the last few seconds of changes.
+
+### Fixed
+
+* **A "not found" from the AI server is explained better.** It now says the model name or address may be wrong, or the AI
+  server may be down behind its proxy. Before, it only blamed the model or address, which hid an outage.
+* iPhone two-way sync checks the account again before sending instead of reusing a completed capability cache. After a
+  two-way account is established, sending waits if the account cannot be confirmed or the replacement token can only add.
+* Pantry: a late Add, Save or Remove reply leaves a newly opened item draft in place. Failures of an earlier save are
+  announced instead of being hidden on an editor that is no longer shown.
 
 ## 0.27.0 — 2026-12-11
 

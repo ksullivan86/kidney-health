@@ -152,12 +152,12 @@ def test_local_then_cloud_is_offered_only_where_the_server_allows_it_with_the_on
     # the rule, in the server's own words
     from app.ai import config as K
 
-    assert f["rule"].startswith("Local, then cloud: " + K.FALLBACK_RULE)
-    assert "Ask and lab report photos cannot use it." in f["rule"]
+    assert f["rule"].startswith("Local, then cloud (Auto): " + K.FALLBACK_RULE)
+    assert "Lab report photos cannot use it." in f["rule"]
 
 
 def test_choosing_local_then_cloud_says_what_goes_to_the_cloud_and_when_and_saves_only_that(page):
-    assert page["fallbackChosen"] == ("Meal ideas: local first. If the local AI's answer fails the app's checks, this sends your meal data "
+    assert page["fallbackChosen"] == ("Meal ideas: local first. If the local AI is down or its answer fails the app's checks, this sends your meal data "
                                       "(stage, targets, today's totals and the foods the rules offered) to api.openai.com, outside your network, "
                                       "for people who agreed to that.")
     assert page["fallbackSaved"] == {"meal_ideas": "local_then_cloud"}
@@ -196,7 +196,7 @@ def test_settings_offers_to_agree_to_the_cloud_ai_later_only_where_the_person_ha
     assert "hidden" not in a["declined"] and "never asked" in a["declined"]["line"]  # closing the sheet changes nothing
     assert a["asked"] == [[1, "api.openai.com", "text", True], [1, "api.openai.com", "text", True]]  # the server's own request
     assert a["after"]["hidden"] is True
-    assert "Agreed: if the local AI's answer fails the app's checks, api.openai.com is asked." in a["after"]["line"]
+    assert "Agreed: if the local AI is down or its answer fails the app's checks, api.openai.com is asked." in a["after"]["line"]
     assert "never asked" not in a["after"]["line"]
 
 
@@ -208,3 +208,15 @@ def test_the_phone_layout_rules_of_the_routing_pieces_stay():
     assert re.search(r"\.ai-routing-table thead th \{ overflow-wrap: break-word;", CSS)  # `anywhere` lets the table squeeze a column mid-word
     assert re.search(r"\.ai-routing \.form-grid \.hint \{ overflow-wrap: anywhere;", CSS)
     assert re.search(r"\.ai-routing \.form-grid \.field \{ min-width: 0;", CSS)
+
+
+def test_one_switch_sets_every_feature_but_lab_reports():
+    """All features: Local, Cloud or Auto in one press. Lab reports and rows locked by the environment are left alone."""
+    js = (STATIC / "js" / "views" / "ai_routing.js").read_text(encoding="utf-8")
+    assert "ai-route-all" in js and "data-route-all" in js
+    for label in ("Local", "Cloud", "Auto (local, then cloud)"):
+        assert label in js
+    block = js[js.index("ai-route-all"):]
+    assert "!f.allowed.includes('cloud')" in block  # lab report photos are skipped
+    assert "input.disabled" in block  # a row the server sets is left alone
+    assert "Nothing is saved until you press Save" in block

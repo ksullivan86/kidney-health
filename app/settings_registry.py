@@ -785,12 +785,13 @@ register(
     ),
     SettingDef(
         key="ai.route.chat",
-        model=AiRoute,
+        model=AiStructuredRoute,
         default="local",
         scope="instance",
         env="AI_ROUTE_CHAT",
         label="Which AI answers in Ask",
-        help="local, cloud, off or any. Default local. Needs Ask (ai.chat_enabled) on as well.",
+        help="local, cloud, off, any or local_then_cloud (the cloud AI only when the local AI is down). Default local. "
+        "Needs Ask (ai.chat_enabled) on as well.",
     ),
     SettingDef(
         key="ai.route.labs",
@@ -1020,6 +1021,21 @@ register(
         "also add the food, lab results and symptoms logged on the phone. A token can only add: it cannot "
         "read or change anything. While off, no token can be made or used; turned on again, tokens that have not expired "
         "or been revoked work again.",
+    ),
+)
+# Design note 44 §3: a household's Kitchen Wall (app/kitchen.py).
+register(
+    SettingDef(
+        key="kitchen.enabled",
+        model=bool,
+        default=False,
+        scope="instance",
+        env="KITCHEN_ENABLED",
+        label="Let households connect a Kitchen Wall",
+        help="Off by default. When on, an owner of a household can make a token in Settings → Household for the household's "
+        "Kitchen Wall. With it, the wall can read the household's pantry and meal plan and, if the owner allows it, change them and "
+        "mark a planned meal cooked. It never sees anyone's log, profile, labs or notes. While off, no token can be made or used; "
+        "turned on again, tokens that were not removed work again.",
     ),
 )
 # Design note 39 §5.1: the iPhone app both ways (app/app_gateway.py). Under push.enabled: an admin can let phones add without letting

@@ -64,7 +64,7 @@ def test_the_today_card_has_an_add_button_and_a_polite_status_line():
     assert '<h2 id="symptoms-today-h" class="card-title">Symptoms</h2>' in card
     assert re.search(r'<button class="btn secondary" type="button" id="symptoms-add">.*?Add\s*</button>', card, re.S)
     assert 'id="symptoms-live" role="status"' in card and 'id="symptoms-today-body"' in card
-    assert INDEX.index('id="status-bars"') < INDEX.index('id="symptoms-today"') < INDEX.index('id="guidance-today"')  # a compact row below the day's status
+    assert INDEX.index('id="status-bars"') < INDEX.index('id="meals"') < INDEX.index('id="symptoms-today"')  # below the day's meals
 
 
 def test_the_sheet_is_a_bottom_sheet_with_symptom_severity_date_and_note():

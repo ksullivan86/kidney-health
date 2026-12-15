@@ -138,7 +138,9 @@
   // an AbortSignal) lets the caller stop the request: it rejects with the browser's AbortError, which is not turned into a message
   // (a PDF lab report is read page by page and has a Cancel button, js/views/lab_photo.js).
   async function uploadPhoto(kind, blob, dry, signal) {
-    const photoPath = `${kind === 'lab-report' ? '/api/ai/read-lab-report' : `/api/vision/${kind}`}${dry ? '?dry_run=true' : ''}`;
+    // `front` is the label route reading the front of a pack (POST /api/vision/label?side=front, design note 45).
+    const base = kind === 'lab-report' ? '/api/ai/read-lab-report' : kind === 'front' ? '/api/vision/label?side=front' : `/api/vision/${kind}`;
+    const photoPath = `${base}${dry ? `${base.includes('?') ? '&' : '?'}dry_run=true` : ''}`;
     // The iPhone app: the in-page API hands the photo to the person's server's AI through the app (design note 39, js/mock/ai.js).
     if (MOCK && DEVICE) return request('POST', photoPath, blob, { noQueue: true });
     if (MOCK) throw Object.assign(new Error('Photos are read by AI only in the installed app.'), { status: 0 });
@@ -325,10 +327,10 @@
       dry.cloud_fallback ? fallbackDryRun(dry.cloud_fallback) : '');
   }
   // Privacy tier 3 (local first, cloud only when the local answer fails): a second request with the same content may go to the
-  // cloud AI, but only if the local AI's answer fails the app's checks. Shown under the request that is sent first.
+  // cloud AI, but only if the local AI is down or its answer fails the app's checks. Shown under the request that is sent first.
   function fallbackDryRun(f) {
     return h('section', { class: 'ai-dry-fallback' },
-      h('h4', { class: 'settings-minor' }, 'Only if the local AI\'s answer fails the app\'s checks'),
+      h('h4', { class: 'settings-minor' }, 'Only if the local AI is down or its answer fails the app\'s checks'),
       h('p', {}, f.message),
       h('dl', { class: 'kv' },
         h('div', { class: 'kv-row' }, h('dt', {}, 'Would go to'), h('dd', {}, `${f.provider ? f.provider.label : ''} · ${f.host}`)),
@@ -361,7 +363,7 @@
     const voice = consent.purpose === 'voice';
     const fb = !voice && consent.fallback ? consent.fallback : null; // local first, then this cloud AI only if the answer fails the checks
     const sub = `${consent.provider_label} · ${consent.host}`
-      + (fb ? `, then ${fb.provider_label} · ${fb.host} only if the answer fails the app's checks` : '');
+      + (fb ? `, then ${fb.provider_label} · ${fb.host} only if the local AI is down or its answer fails the app's checks` : '');
     const { body, foot } = fillSheet(consentEl, voice ? 'Before your recording is sent' : 'Before anything is sent', sub);
     const showId = uid('ai-preview');
     const showEach = h('input', { type: 'checkbox', id: showId });
@@ -379,7 +381,7 @@
       !consent.local && !voice && !notice && !consent.own_key ? h('p', { class: 'hint ai-privacy-filter' }, PRIVACY_FILTER_TEXT) : null,
       consent.own_key ? h('p', { class: 'hint ai-own-key' }, OWN_KEY_CONSENT_TEXT) : null,
       fb ? h('div', { class: 'ai-consent-fallback' },
-        h('p', {}, 'Only if the local AI\'s answer fails the app\'s checks, the same request goes a second time to ', h('strong', {}, fb.provider_label),
+        h('p', {}, 'Only if the local AI is down or its answer fails the app\'s checks, the same request goes a second time to ', h('strong', {}, fb.provider_label),
           ' at ', h('strong', { class: 'ai-host' }, fb.host), ', outside your network.'),
         h('p', { class: 'hint' }, fb.rule),
         note('caution', h('p', {}, fb.policy)),
@@ -448,7 +450,7 @@
       const agree = button(`Allow the cloud AI (${f.consent.host}) as the fallback`, 'secondary', async (btn) => {
         if (await askConsent(f.consent, null, btn)) {
           btn.hidden = true;
-          toast('Agreed. If the local AI\'s answer fails the app\'s checks again, the cloud AI will be asked.');
+          toast('Agreed. If the local AI is down or its answer fails the app\'s checks, the cloud AI will be asked.');
         }
       });
       out.push(h('div', { class: 'settings-actions' }, agree));

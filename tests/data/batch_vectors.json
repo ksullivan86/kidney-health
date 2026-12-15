@@ -1,0 +1,3292 @@
+{
+ "limits": {
+  "max_batches": 50,
+  "max_grams": 50000.0,
+  "min_grams": 0.1,
+  "max_items": 200,
+  "name_max": 120
+ },
+ "share_cases": [
+  {
+   "servings": 5,
+   "grams": 400,
+   "total_g": 2000,
+   "share": 1.0
+  },
+  {
+   "servings": 4,
+   "grams": 400,
+   "total_g": 2000,
+   "share": 0.8
+  },
+  {
+   "servings": 3,
+   "grams": 0.05,
+   "total_g": 0.1,
+   "share": 3.0
+  },
+  {
+   "servings": 2,
+   "grams": 333.33,
+   "total_g": 1000,
+   "share": 0.6666
+  },
+  {
+   "servings": 0.333,
+   "grams": 250.25,
+   "total_g": 1875.5,
+   "share": 0.04444142895227939
+  },
+  {
+   "servings": 1,
+   "grams": 0.1,
+   "total_g": 50000,
+   "share": 2e-06
+  },
+  {
+   "servings": 1000,
+   "grams": 50000,
+   "total_g": 50000,
+   "share": 1000.0
+  },
+  {
+   "servings": 1.5,
+   "grams": 123.45,
+   "total_g": 4567.8,
+   "share": 0.040555628530145806
+  },
+  {
+   "servings": 0.001,
+   "grams": 0.14,
+   "total_g": 0.15,
+   "share": 0.0005
+  },
+  {
+   "servings": 7,
+   "grams": 99.95,
+   "total_g": 100,
+   "share": 7.0
+  }
+ ],
+ "left_cases": [
+  {
+   "left_g": 100,
+   "grams": 30.04,
+   "left": 70.0
+  },
+  {
+   "left_g": 10,
+   "grams": 25,
+   "left": 0.0
+  },
+  {
+   "left_g": 2000,
+   "grams": 400,
+   "left": 1600.0
+  },
+  {
+   "left_g": 0.1,
+   "grams": 0.05,
+   "left": 0.0
+  },
+  {
+   "left_g": 0,
+   "grams": 5,
+   "left": 0.0
+  },
+  {
+   "left_g": 1875.5,
+   "grams": 250.25,
+   "left": 1625.2
+  },
+  {
+   "left_g": 50000,
+   "grams": 50000,
+   "left": 0.0
+  },
+  {
+   "left_g": 12.3,
+   "grams": 12.25,
+   "left": 0.0
+  }
+ ],
+ "script": [
+  {
+   "name": "make food 1",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 1,
+   "body": {
+    "name": "Chicken (batch vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (100 g)",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 200,
+     "protein_g": 30,
+     "potassium_mg": 250,
+     "sodium_mg": 70
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "make food 2",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 2,
+   "body": {
+    "name": "Carrot (batch vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (50 g)",
+    "serving_g": 50,
+    "nutrients": {
+     "calories_kcal": 20,
+     "protein_g": 0.5
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "make food 3",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 3,
+   "body": {
+    "name": "Stock (batch vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (240 g)",
+    "serving_g": 240,
+    "nutrients": {
+     "calories_kcal": 12,
+     "protein_g": 1.3,
+     "sodium_mg": 860,
+     "potassium_mg": 45
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "no batches",
+   "method": "GET",
+   "path": "/api/batches",
+   "answer": {
+    "ok": true,
+    "body": {
+     "batches": []
+    }
+   }
+  },
+  {
+   "name": "a pot of soup",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "  Chicken soup  ",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 5
+     },
+     {
+      "food_id": "{{food:2}}",
+      "servings": 4
+     },
+     {
+      "food_id": "{{food:3}}",
+      "servings": 3.5
+     }
+    ],
+    "total_g": 2540.04
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Chicken soup",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 5.0,
+       "serving_desc": "1 serving (100 g)",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1000.0,
+        "protein_g": 150.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 350,
+        "potassium_mg": 1250,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Carrot (batch vectors)",
+       "servings": 4.0,
+       "serving_desc": "1 serving (50 g)",
+       "serving_g": 50.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": 2.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Stock (batch vectors)",
+       "servings": 3.5,
+       "serving_desc": "1 serving (240 g)",
+       "serving_g": 240.0,
+       "nutrients": {
+        "calories_kcal": 42.0,
+        "protein_g": 4.6,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 3010,
+        "potassium_mg": 158,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      }
+     ],
+     "total_g": 2540.0,
+     "left_g": 2540.0,
+     "totals": {
+      "calories_kcal": 1122.0,
+      "protein_g": 156.6,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 3360,
+      "potassium_mg": 1408,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "per_100g": {
+      "calories_kcal": 44.2,
+      "protein_g": 6.2,
+      "fat_g": null,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 132,
+      "potassium_mg": 55,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "sodium_mg": 1,
+      "potassium_mg": 1
+     },
+     "kidney_rating": "red",
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "a second pot, numbers as text",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "Stew",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": "2.5"
+     }
+    ],
+    "total_g": "900",
+    "meal_id": 999
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 2.5,
+       "serving_desc": "1 serving (100 g)",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 500.0,
+        "protein_g": 75.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 175,
+        "potassium_mg": 625,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      }
+     ],
+     "total_g": 900.0,
+     "left_g": 900.0,
+     "totals": {
+      "calories_kcal": 500.0,
+      "protein_g": 75.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 175,
+      "potassium_mg": 625,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "per_100g": {
+      "calories_kcal": 55.6,
+      "protein_g": 8.3,
+      "fat_g": null,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 19,
+      "potassium_mg": 69,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "fat_g": 1,
+      "sat_fat_g": 1,
+      "carbs_g": 1,
+      "fiber_g": 1,
+      "sugar_g": 1,
+      "phosphorus_mg": 1,
+      "calcium_mg": 1
+     },
+     "kidney_rating": "red",
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the list, newest first",
+   "method": "GET",
+   "path": "/api/batches",
+   "answer": {
+    "ok": true,
+    "body": {
+     "batches": [
+      {
+       "id": 2,
+       "name": "Stew",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Chicken (batch vectors)",
+         "servings": 2.5,
+         "serving_desc": "1 serving (100 g)",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 500.0,
+          "protein_g": 75.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 175,
+          "potassium_mg": 625,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        }
+       ],
+       "total_g": 900.0,
+       "left_g": 900.0,
+       "totals": {
+        "calories_kcal": 500.0,
+        "protein_g": 75.0,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 175,
+        "potassium_mg": 625,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "per_100g": {
+        "calories_kcal": 55.6,
+        "protein_g": 8.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 19,
+        "potassium_mg": 69,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "fat_g": 1,
+        "sat_fat_g": 1,
+        "carbs_g": 1,
+        "fiber_g": 1,
+        "sugar_g": 1,
+        "phosphorus_mg": 1,
+        "calcium_mg": 1
+       },
+       "kidney_rating": "red",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Chicken soup",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Chicken (batch vectors)",
+         "servings": 5.0,
+         "serving_desc": "1 serving (100 g)",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 1000.0,
+          "protein_g": 150.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 350,
+          "potassium_mg": 1250,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        },
+        {
+         "food_id": "{{food:2}}",
+         "food_name": "Carrot (batch vectors)",
+         "servings": 4.0,
+         "serving_desc": "1 serving (50 g)",
+         "serving_g": 50.0,
+         "nutrients": {
+          "calories_kcal": 80.0,
+          "protein_g": 2.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "green",
+         "hidden": false
+        },
+        {
+         "food_id": "{{food:3}}",
+         "food_name": "Stock (batch vectors)",
+         "servings": 3.5,
+         "serving_desc": "1 serving (240 g)",
+         "serving_g": 240.0,
+         "nutrients": {
+          "calories_kcal": 42.0,
+          "protein_g": 4.6,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 3010,
+          "potassium_mg": 158,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        }
+       ],
+       "total_g": 2540.0,
+       "left_g": 2540.0,
+       "totals": {
+        "calories_kcal": 1122.0,
+        "protein_g": 156.6,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 3360,
+        "potassium_mg": 1408,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "per_100g": {
+        "calories_kcal": 44.2,
+        "protein_g": 6.2,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 132,
+        "potassium_mg": 55,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "fat_g": 3,
+        "sat_fat_g": 3,
+        "carbs_g": 3,
+        "fiber_g": 3,
+        "sugar_g": 3,
+        "phosphorus_mg": 3,
+        "calcium_mg": 3,
+        "sodium_mg": 1,
+        "potassium_mg": 1
+       },
+       "kidney_rating": "red",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a bowl for dinner",
+   "method": "POST",
+   "path": "/api/batches/1/serve",
+   "body": {
+    "grams": 400,
+    "date": "2026-12-13",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 1,
+       "date": "2026-12-13",
+       "meal": "dinner",
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 0.787,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 157.5,
+        "protein_g": 23.6,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 55,
+        "potassium_mg": 197,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 197,
+         "flag": null,
+         "message": "Moderate potassium: 197 mg in this entry"
+        },
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 23.6,
+         "flag": null,
+         "message": "Moderate protein: 23.6 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "18f29ad2fff4aae7",
+       "added_by": null
+      },
+      {
+       "id": 2,
+       "date": "2026-12-13",
+       "meal": "dinner",
+       "food_id": "{{food:2}}",
+       "food_name": "Carrot (batch vectors)",
+       "servings": 0.63,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 12.6,
+        "protein_g": 0.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "99fcff7775298091",
+       "added_by": null
+      },
+      {
+       "id": 3,
+       "date": "2026-12-13",
+       "meal": "dinner",
+       "food_id": "{{food:3}}",
+       "food_name": "Stock (batch vectors)",
+       "servings": 0.551,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 6.6,
+        "protein_g": 0.7,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 474,
+        "potassium_mg": 25,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "sodium_mg",
+         "level": "high",
+         "value": 474,
+         "flag": null,
+         "message": "High sodium: 474 mg in this entry"
+        }
+       ],
+       "kidney_rating": "red",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "aefebd5acfe00b8e",
+       "added_by": null
+      }
+     ],
+     "batch": {
+      "id": 1,
+      "name": "Chicken soup",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Chicken (batch vectors)",
+        "servings": 5.0,
+        "serving_desc": "1 serving (100 g)",
+        "serving_g": 100.0,
+        "nutrients": {
+         "calories_kcal": 1000.0,
+         "protein_g": 150.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 350,
+         "potassium_mg": 1250,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "red",
+        "hidden": false
+       },
+       {
+        "food_id": "{{food:2}}",
+        "food_name": "Carrot (batch vectors)",
+        "servings": 4.0,
+        "serving_desc": "1 serving (50 g)",
+        "serving_g": 50.0,
+        "nutrients": {
+         "calories_kcal": 80.0,
+         "protein_g": 2.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "green",
+        "hidden": false
+       },
+       {
+        "food_id": "{{food:3}}",
+        "food_name": "Stock (batch vectors)",
+        "servings": 3.5,
+        "serving_desc": "1 serving (240 g)",
+        "serving_g": 240.0,
+        "nutrients": {
+         "calories_kcal": 42.0,
+         "protein_g": 4.6,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 3010,
+         "potassium_mg": 158,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "red",
+        "hidden": false
+       }
+      ],
+      "total_g": 2540.0,
+      "left_g": 2140.0,
+      "totals": {
+       "calories_kcal": 1122.0,
+       "protein_g": 156.6,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 3360,
+       "potassium_mg": 1408,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "per_100g": {
+       "calories_kcal": 44.2,
+       "protein_g": 6.2,
+       "fat_g": null,
+       "sat_fat_g": null,
+       "carbs_g": null,
+       "fiber_g": null,
+       "sugar_g": null,
+       "sodium_mg": 132,
+       "potassium_mg": 55,
+       "phosphorus_mg": null,
+       "calcium_mg": null,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "sodium_mg": 1,
+       "potassium_mg": 1
+      },
+      "kidney_rating": "red",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "a planned bowl, an odd weight",
+   "method": "POST",
+   "path": "/api/batches/1/serve",
+   "body": {
+    "grams": 333.33,
+    "date": "2026-12-13",
+    "meal": "lunch",
+    "status": "planned"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 4,
+       "date": "2026-12-13",
+       "meal": "lunch",
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 0.656,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 131.2,
+        "protein_g": 19.7,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 46,
+        "potassium_mg": 164,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 164,
+         "flag": null,
+         "message": "Moderate potassium: 164 mg in this entry"
+        },
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 19.7,
+         "flag": null,
+         "message": "Moderate protein: 19.7 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "4369221858c4a6ed",
+       "added_by": null
+      },
+      {
+       "id": 5,
+       "date": "2026-12-13",
+       "meal": "lunch",
+       "food_id": "{{food:2}}",
+       "food_name": "Carrot (batch vectors)",
+       "servings": 0.525,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 10.5,
+        "protein_g": 0.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "cf9721fb3cb442a1",
+       "added_by": null
+      },
+      {
+       "id": 6,
+       "date": "2026-12-13",
+       "meal": "lunch",
+       "food_id": "{{food:3}}",
+       "food_name": "Stock (batch vectors)",
+       "servings": 0.459,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 5.5,
+        "protein_g": 0.6,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 395,
+        "potassium_mg": 21,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "sodium_mg",
+         "level": "medium",
+         "value": 395,
+         "flag": null,
+         "message": "Moderate sodium: 395 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "067b403171d37e12",
+       "added_by": null
+      }
+     ],
+     "batch": {
+      "id": 1,
+      "name": "Chicken soup",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Chicken (batch vectors)",
+        "servings": 5.0,
+        "serving_desc": "1 serving (100 g)",
+        "serving_g": 100.0,
+        "nutrients": {
+         "calories_kcal": 1000.0,
+         "protein_g": 150.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 350,
+         "potassium_mg": 1250,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "red",
+        "hidden": false
+       },
+       {
+        "food_id": "{{food:2}}",
+        "food_name": "Carrot (batch vectors)",
+        "servings": 4.0,
+        "serving_desc": "1 serving (50 g)",
+        "serving_g": 50.0,
+        "nutrients": {
+         "calories_kcal": 80.0,
+         "protein_g": 2.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "green",
+        "hidden": false
+       },
+       {
+        "food_id": "{{food:3}}",
+        "food_name": "Stock (batch vectors)",
+        "servings": 3.5,
+        "serving_desc": "1 serving (240 g)",
+        "serving_g": 240.0,
+        "nutrients": {
+         "calories_kcal": 42.0,
+         "protein_g": 4.6,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 3010,
+         "potassium_mg": 158,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "red",
+        "hidden": false
+       }
+      ],
+      "total_g": 2540.0,
+      "left_g": 1806.7,
+      "totals": {
+       "calories_kcal": 1122.0,
+       "protein_g": 156.6,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 3360,
+       "potassium_mg": 1408,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "per_100g": {
+       "calories_kcal": 44.2,
+       "protein_g": 6.2,
+       "fat_g": null,
+       "sat_fat_g": null,
+       "carbs_g": null,
+       "fiber_g": null,
+       "sugar_g": null,
+       "sodium_mg": 132,
+       "potassium_mg": 55,
+       "phosphorus_mg": null,
+       "calcium_mg": null,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "sodium_mg": 1,
+       "potassium_mg": 1
+      },
+      "kidney_rating": "red",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "the day holds both bowls",
+   "method": "GET",
+   "path": "/api/log?date=2026-12-13",
+   "answer": {
+    "ok": true,
+    "body": {
+     "date": "2026-12-13",
+     "entries": [
+      {
+       "id": 4,
+       "date": "2026-12-13",
+       "meal": "lunch",
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 0.656,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 131.2,
+        "protein_g": 19.7,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 46,
+        "potassium_mg": 164,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 164,
+         "flag": null,
+         "message": "Moderate potassium: 164 mg in this entry"
+        },
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 19.7,
+         "flag": null,
+         "message": "Moderate protein: 19.7 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "4369221858c4a6ed",
+       "added_by": null
+      },
+      {
+       "id": 5,
+       "date": "2026-12-13",
+       "meal": "lunch",
+       "food_id": "{{food:2}}",
+       "food_name": "Carrot (batch vectors)",
+       "servings": 0.525,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 10.5,
+        "protein_g": 0.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "cf9721fb3cb442a1",
+       "added_by": null
+      },
+      {
+       "id": 6,
+       "date": "2026-12-13",
+       "meal": "lunch",
+       "food_id": "{{food:3}}",
+       "food_name": "Stock (batch vectors)",
+       "servings": 0.459,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 5.5,
+        "protein_g": 0.6,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 395,
+        "potassium_mg": 21,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "sodium_mg",
+         "level": "medium",
+         "value": 395,
+         "flag": null,
+         "message": "Moderate sodium: 395 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "067b403171d37e12",
+       "added_by": null
+      },
+      {
+       "id": 1,
+       "date": "2026-12-13",
+       "meal": "dinner",
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 0.787,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 157.5,
+        "protein_g": 23.6,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 55,
+        "potassium_mg": 197,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 197,
+         "flag": null,
+         "message": "Moderate potassium: 197 mg in this entry"
+        },
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 23.6,
+         "flag": null,
+         "message": "Moderate protein: 23.6 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "18f29ad2fff4aae7",
+       "added_by": null
+      },
+      {
+       "id": 2,
+       "date": "2026-12-13",
+       "meal": "dinner",
+       "food_id": "{{food:2}}",
+       "food_name": "Carrot (batch vectors)",
+       "servings": 0.63,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 12.6,
+        "protein_g": 0.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "99fcff7775298091",
+       "added_by": null
+      },
+      {
+       "id": 3,
+       "date": "2026-12-13",
+       "meal": "dinner",
+       "food_id": "{{food:3}}",
+       "food_name": "Stock (batch vectors)",
+       "servings": 0.551,
+       "grams": null,
+       "note": "From Chicken soup",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 6.6,
+        "protein_g": 0.7,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 474,
+        "potassium_mg": 25,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "sodium_mg",
+         "level": "high",
+         "value": 474,
+         "flag": null,
+         "message": "High sodium: 474 mg in this entry"
+        }
+       ],
+       "kidney_rating": "red",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "aefebd5acfe00b8e",
+       "added_by": null
+      }
+     ],
+     "totals": {
+      "calories_kcal": 176.7,
+      "protein_g": 24.7,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 529,
+      "potassium_mg": 222,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "planned_totals": {
+      "calories_kcal": 147.2,
+      "protein_g": 20.5,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 441,
+      "potassium_mg": 185,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "projected_totals": {
+      "calories_kcal": 323.9,
+      "protein_g": 45.2,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 970,
+      "potassium_mg": 406,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "targets": {},
+     "status": {},
+     "projected_status": {},
+     "meals": {
+      "breakfast": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "lunch": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "dinner": {
+       "calories_kcal": 176.7,
+       "protein_g": 24.7,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 529,
+       "potassium_mg": 222,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "snack": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      }
+     },
+     "planned_meals": {
+      "breakfast": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "lunch": {
+       "calories_kcal": 147.2,
+       "protein_g": 20.5,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 441,
+       "potassium_mg": 185,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "dinner": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "snack": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      }
+     },
+     "alerts": [],
+     "projected_alerts": [],
+     "counts": {
+      "eaten": 3,
+      "planned": 3
+     },
+     "unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "sodium_mg": 1,
+      "potassium_mg": 1
+     },
+     "planned_unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "sodium_mg": 1,
+      "potassium_mg": 1
+     },
+     "projected_unknown": {
+      "fat_g": 6,
+      "sat_fat_g": 6,
+      "carbs_g": 6,
+      "fiber_g": 6,
+      "sugar_g": 6,
+      "phosphorus_mg": 6,
+      "calcium_mg": 6,
+      "sodium_mg": 2,
+      "potassium_mg": 2
+     },
+     "meal_unknown": {
+      "breakfast": {},
+      "lunch": {},
+      "dinner": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "sodium_mg": 1,
+       "potassium_mg": 1
+      },
+      "snack": {}
+     },
+     "planned_meal_unknown": {
+      "breakfast": {},
+      "lunch": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "sodium_mg": 1,
+       "potassium_mg": 1
+      },
+      "dinner": {},
+      "snack": {}
+     },
+     "carb_tolerance_g": 10.0,
+     "pattern_alerts": [],
+     "calorie_extra": null
+    }
+   }
+  },
+  {
+   "name": "it cooked down",
+   "method": "PUT",
+   "path": "/api/batches/1",
+   "body": {
+    "name": "Chicken soup (cooked)",
+    "total_g": 2100,
+    "left_g": 1500.06
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Chicken soup (cooked)",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 5.0,
+       "serving_desc": "1 serving (100 g)",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1000.0,
+        "protein_g": 150.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 350,
+        "potassium_mg": 1250,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Carrot (batch vectors)",
+       "servings": 4.0,
+       "serving_desc": "1 serving (50 g)",
+       "serving_g": 50.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": 2.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Stock (batch vectors)",
+       "servings": 3.5,
+       "serving_desc": "1 serving (240 g)",
+       "serving_g": 240.0,
+       "nutrients": {
+        "calories_kcal": 42.0,
+        "protein_g": 4.6,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 3010,
+        "potassium_mg": 158,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      }
+     ],
+     "total_g": 2100.0,
+     "left_g": 1500.1,
+     "totals": {
+      "calories_kcal": 1122.0,
+      "protein_g": 156.6,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 3360,
+      "potassium_mg": 1408,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "per_100g": {
+      "calories_kcal": 53.4,
+      "protein_g": 7.5,
+      "fat_g": null,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 160,
+      "potassium_mg": 67,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "sodium_mg": 1,
+      "potassium_mg": 1
+     },
+     "kidney_rating": "red",
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "a bowl after that",
+   "method": "POST",
+   "path": "/api/batches/1/serve",
+   "body": {
+    "grams": 1499.96,
+    "date": "2026-12-13",
+    "meal": "snack"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 7,
+       "date": "2026-12-13",
+       "meal": "snack",
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 3.571,
+       "grams": null,
+       "note": "From Chicken soup (cooked)",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 714.3,
+        "protein_g": 107.1,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 250,
+        "potassium_mg": 893,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "high",
+         "value": 893,
+         "flag": null,
+         "message": "High potassium: 893 mg in this entry"
+        },
+        {
+         "nutrient": "protein_g",
+         "level": "high",
+         "value": 107.1,
+         "flag": null,
+         "message": "Large protein portion: 107.1 g in this entry"
+        },
+        {
+         "nutrient": "sodium_mg",
+         "level": "medium",
+         "value": 250,
+         "flag": null,
+         "message": "Moderate sodium: 250 mg in this entry"
+        }
+       ],
+       "kidney_rating": "red",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "667aaad974d2568b",
+       "added_by": null
+      },
+      {
+       "id": 8,
+       "date": "2026-12-13",
+       "meal": "snack",
+       "food_id": "{{food:2}}",
+       "food_name": "Carrot (batch vectors)",
+       "servings": 2.857,
+       "grams": null,
+       "note": "From Chicken soup (cooked)",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 57.1,
+        "protein_g": 1.4,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "a425e109c46f80bf",
+       "added_by": null
+      },
+      {
+       "id": 9,
+       "date": "2026-12-13",
+       "meal": "snack",
+       "food_id": "{{food:3}}",
+       "food_name": "Stock (batch vectors)",
+       "servings": 2.5,
+       "grams": null,
+       "note": "From Chicken soup (cooked)",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 30.0,
+        "protein_g": 3.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 2150,
+        "potassium_mg": 113,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "sodium_mg",
+         "level": "high",
+         "value": 2150,
+         "flag": null,
+         "message": "High sodium: 2150 mg in this entry"
+        },
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 113,
+         "flag": null,
+         "message": "Moderate potassium: 113 mg in this entry"
+        }
+       ],
+       "kidney_rating": "red",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "1ad3ff01d5ecc794",
+       "added_by": null
+      }
+     ],
+     "batch": {
+      "id": 1,
+      "name": "Chicken soup (cooked)",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Chicken (batch vectors)",
+        "servings": 5.0,
+        "serving_desc": "1 serving (100 g)",
+        "serving_g": 100.0,
+        "nutrients": {
+         "calories_kcal": 1000.0,
+         "protein_g": 150.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 350,
+         "potassium_mg": 1250,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "red",
+        "hidden": false
+       },
+       {
+        "food_id": "{{food:2}}",
+        "food_name": "Carrot (batch vectors)",
+        "servings": 4.0,
+        "serving_desc": "1 serving (50 g)",
+        "serving_g": 50.0,
+        "nutrients": {
+         "calories_kcal": 80.0,
+         "protein_g": 2.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "green",
+        "hidden": false
+       },
+       {
+        "food_id": "{{food:3}}",
+        "food_name": "Stock (batch vectors)",
+        "servings": 3.5,
+        "serving_desc": "1 serving (240 g)",
+        "serving_g": 240.0,
+        "nutrients": {
+         "calories_kcal": 42.0,
+         "protein_g": 4.6,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 3010,
+         "potassium_mg": 158,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "red",
+        "hidden": false
+       }
+      ],
+      "total_g": 2100.0,
+      "left_g": 0.1,
+      "totals": {
+       "calories_kcal": 1122.0,
+       "protein_g": 156.6,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 3360,
+       "potassium_mg": 1408,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "per_100g": {
+       "calories_kcal": 53.4,
+       "protein_g": 7.5,
+       "fat_g": null,
+       "sat_fat_g": null,
+       "carbs_g": null,
+       "fiber_g": null,
+       "sugar_g": null,
+       "sodium_mg": 160,
+       "potassium_mg": 67,
+       "phosphorus_mg": null,
+       "calcium_mg": null,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "sodium_mg": 1,
+       "potassium_mg": 1
+      },
+      "kidney_rating": "red",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "more than is left empties it",
+   "method": "POST",
+   "path": "/api/batches/1/serve",
+   "body": {
+    "grams": 300,
+    "date": "2026-12-13",
+    "meal": "snack"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 10,
+       "date": "2026-12-13",
+       "meal": "snack",
+       "food_id": "{{food:1}}",
+       "food_name": "Chicken (batch vectors)",
+       "servings": 0.714,
+       "grams": null,
+       "note": "From Chicken soup (cooked)",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 142.9,
+        "protein_g": 21.4,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 50,
+        "potassium_mg": 179,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 179,
+         "flag": null,
+         "message": "Moderate potassium: 179 mg in this entry"
+        },
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 21.4,
+         "flag": null,
+         "message": "Moderate protein: 21.4 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "d8360977199d3b03",
+       "added_by": null
+      },
+      {
+       "id": 11,
+       "date": "2026-12-13",
+       "meal": "snack",
+       "food_id": "{{food:2}}",
+       "food_name": "Carrot (batch vectors)",
+       "servings": 0.571,
+       "grams": null,
+       "note": "From Chicken soup (cooked)",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 11.4,
+        "protein_g": 0.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "e52b3fdbb56061ed",
+       "added_by": null
+      },
+      {
+       "id": 12,
+       "date": "2026-12-13",
+       "meal": "snack",
+       "food_id": "{{food:3}}",
+       "food_name": "Stock (batch vectors)",
+       "servings": 0.5,
+       "grams": null,
+       "note": "From Chicken soup (cooked)",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 6.0,
+        "protein_g": 0.7,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 430,
+        "potassium_mg": 23,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "sodium_mg",
+         "level": "high",
+         "value": 430,
+         "flag": null,
+         "message": "High sodium: 430 mg in this entry"
+        }
+       ],
+       "kidney_rating": "red",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "ecdb6ec76853a0d7",
+       "added_by": null
+      }
+     ],
+     "batch": {
+      "id": 1,
+      "name": "Chicken soup (cooked)",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Chicken (batch vectors)",
+        "servings": 5.0,
+        "serving_desc": "1 serving (100 g)",
+        "serving_g": 100.0,
+        "nutrients": {
+         "calories_kcal": 1000.0,
+         "protein_g": 150.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 350,
+         "potassium_mg": 1250,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "red",
+        "hidden": false
+       },
+       {
+        "food_id": "{{food:2}}",
+        "food_name": "Carrot (batch vectors)",
+        "servings": 4.0,
+        "serving_desc": "1 serving (50 g)",
+        "serving_g": 50.0,
+        "nutrients": {
+         "calories_kcal": 80.0,
+         "protein_g": 2.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "green",
+        "hidden": false
+       },
+       {
+        "food_id": "{{food:3}}",
+        "food_name": "Stock (batch vectors)",
+        "servings": 3.5,
+        "serving_desc": "1 serving (240 g)",
+        "serving_g": 240.0,
+        "nutrients": {
+         "calories_kcal": 42.0,
+         "protein_g": 4.6,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 3010,
+         "potassium_mg": 158,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "red",
+        "hidden": false
+       }
+      ],
+      "total_g": 2100.0,
+      "left_g": 0.0,
+      "totals": {
+       "calories_kcal": 1122.0,
+       "protein_g": 156.6,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 3360,
+       "potassium_mg": 1408,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "per_100g": {
+       "calories_kcal": 53.4,
+       "protein_g": 7.5,
+       "fat_g": null,
+       "sat_fat_g": null,
+       "carbs_g": null,
+       "fiber_g": null,
+       "sugar_g": null,
+       "sodium_mg": 160,
+       "potassium_mg": 67,
+       "phosphorus_mg": null,
+       "calcium_mg": null,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "sodium_mg": 1,
+       "potassium_mg": 1
+      },
+      "kidney_rating": "red",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "more than the whole pot",
+   "method": "POST",
+   "path": "/api/batches/1/serve",
+   "body": {
+    "grams": 2100.1,
+    "date": "2026-12-13",
+    "meal": "snack"
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "That is more than the whole batch, which weighed 2100 g."
+   }
+  },
+  {
+   "name": "more left than the whole pot",
+   "method": "PUT",
+   "path": "/api/batches/1",
+   "body": {
+    "name": "x",
+    "total_g": 100,
+    "left_g": 100.1
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "There cannot be more left than the whole batch weighed."
+   }
+  },
+  {
+   "name": "change a batch that is not there",
+   "method": "PUT",
+   "path": "/api/batches/99",
+   "body": {
+    "name": "x",
+    "total_g": 1,
+    "left_g": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That batch was not found."
+   }
+  },
+  {
+   "name": "a bad body on a batch that is not there",
+   "method": "PUT",
+   "path": "/api/batches/99",
+   "body": {
+    "name": ""
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at least 1 character; total_g: Field required; left_g: Field required"
+   }
+  },
+  {
+   "name": "a bowl from a batch that is not there",
+   "method": "POST",
+   "path": "/api/batches/99/serve",
+   "body": {
+    "grams": 100,
+    "date": "2026-12-13",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That batch was not found."
+   }
+  },
+  {
+   "name": "a food that is not there",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "Soup",
+    "items": [
+     {
+      "food_id": 999999,
+      "servings": 1
+     }
+    ],
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "food 999999 not found"
+   }
+  },
+  {
+   "name": "POST: no name",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Field required"
+   }
+  },
+  {
+   "name": "POST: an empty name",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "   ",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at least 1 character"
+   }
+  },
+  {
+   "name": "POST: a name too long",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at most 120 characters"
+   }
+  },
+  {
+   "name": "POST: no items",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: Field required"
+   }
+  },
+  {
+   "name": "POST: an empty list",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [],
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: List should have at least 1 item after validation, not 0"
+   }
+  },
+  {
+   "name": "POST: items not a list",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": 5,
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: Input should be a valid list"
+   }
+  },
+  {
+   "name": "POST: 0 servings",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 0
+     }
+    ],
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.servings: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "POST: too many servings",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1001
+     }
+    ],
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.servings: Input should be less than or equal to 1000"
+   }
+  },
+  {
+   "name": "POST: an item with an extra field",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1,
+      "x": 1
+     }
+    ],
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "POST: no weight",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Field required"
+   }
+  },
+  {
+   "name": "POST: a weight of 0",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Input should be greater than or equal to 0.1"
+   }
+  },
+  {
+   "name": "POST: a weight under a tenth",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": 0.04
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Input should be greater than or equal to 0.1"
+   }
+  },
+  {
+   "name": "POST: too heavy",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": 50001
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Input should be less than or equal to 50000"
+   }
+  },
+  {
+   "name": "POST: a weight not a number",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": "lots"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Input should be a valid number, unable to parse string as a number"
+   }
+  },
+  {
+   "name": "POST: a null weight",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": null
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Input should be a valid number"
+   }
+  },
+  {
+   "name": "POST: a meal id of 0",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": 100,
+    "meal_id": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "meal_id: Input should be greater than or equal to 1"
+   }
+  },
+  {
+   "name": "POST: an unknown field",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "total_g": 100,
+    "user_id": 2
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "user_id: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "POST: nothing",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": {},
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Field required; items: Field required; total_g: Field required"
+   }
+  },
+  {
+   "name": "POST: a list",
+   "method": "POST",
+   "path": "/api/batches",
+   "body": [
+    {
+     "name": "x"
+    }
+   ],
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "Input should be a valid dictionary or object to extract fields from"
+   }
+  },
+  {
+   "name": "POST with no body",
+   "method": "POST",
+   "path": "/api/batches",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "Field required"
+   }
+  },
+  {
+   "name": "serve: no grams",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "grams: Field required"
+   }
+  },
+  {
+   "name": "serve: 0 grams",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "grams": 0,
+    "date": "2026-12-13",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "grams: Input should be greater than or equal to 0.1"
+   }
+  },
+  {
+   "name": "serve: too many grams",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "grams": 50001,
+    "date": "2026-12-13",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "grams: Input should be less than or equal to 50000"
+   }
+  },
+  {
+   "name": "serve: no date",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "grams": 100,
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "date: Field required"
+   }
+  },
+  {
+   "name": "serve: a date not on the calendar",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "grams": 100,
+    "date": "2026-02-30",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "date: date is not a valid calendar date"
+   }
+  },
+  {
+   "name": "serve: an unknown meal",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "grams": 100,
+    "date": "2026-12-13",
+    "meal": "tea"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "meal: Input should be 'breakfast', 'lunch', 'dinner' or 'snack'"
+   }
+  },
+  {
+   "name": "serve: no meal",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "grams": 100,
+    "date": "2026-12-13"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "meal: Field required"
+   }
+  },
+  {
+   "name": "serve: an unknown status",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "grams": 100,
+    "date": "2026-12-13",
+    "meal": "dinner",
+    "status": "maybe"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "status: Input should be 'eaten' or 'planned'"
+   }
+  },
+  {
+   "name": "serve: an extra field",
+   "method": "POST",
+   "path": "/api/batches/2/serve",
+   "body": {
+    "grams": 100,
+    "date": "2026-12-13",
+    "meal": "dinner",
+    "x": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "PUT: no left",
+   "method": "PUT",
+   "path": "/api/batches/2",
+   "body": {
+    "name": "x",
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "left_g: Field required"
+   }
+  },
+  {
+   "name": "PUT: left below 0",
+   "method": "PUT",
+   "path": "/api/batches/2",
+   "body": {
+    "name": "x",
+    "total_g": 100,
+    "left_g": -1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "left_g: Input should be greater than or equal to 0"
+   }
+  },
+  {
+   "name": "PUT: an extra field",
+   "method": "PUT",
+   "path": "/api/batches/2",
+   "body": {
+    "name": "x",
+    "total_g": 100,
+    "left_g": 1,
+    "items": []
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "nothing was changed by the refusals",
+   "method": "GET",
+   "path": "/api/batches",
+   "answer": {
+    "ok": true,
+    "body": {
+     "batches": [
+      {
+       "id": 2,
+       "name": "Stew",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Chicken (batch vectors)",
+         "servings": 2.5,
+         "serving_desc": "1 serving (100 g)",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 500.0,
+          "protein_g": 75.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 175,
+          "potassium_mg": 625,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        }
+       ],
+       "total_g": 900.0,
+       "left_g": 900.0,
+       "totals": {
+        "calories_kcal": 500.0,
+        "protein_g": 75.0,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 175,
+        "potassium_mg": 625,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "per_100g": {
+        "calories_kcal": 55.6,
+        "protein_g": 8.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 19,
+        "potassium_mg": 69,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "fat_g": 1,
+        "sat_fat_g": 1,
+        "carbs_g": 1,
+        "fiber_g": 1,
+        "sugar_g": 1,
+        "phosphorus_mg": 1,
+        "calcium_mg": 1
+       },
+       "kidney_rating": "red",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Chicken soup (cooked)",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Chicken (batch vectors)",
+         "servings": 5.0,
+         "serving_desc": "1 serving (100 g)",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 1000.0,
+          "protein_g": 150.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 350,
+          "potassium_mg": 1250,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        },
+        {
+         "food_id": "{{food:2}}",
+         "food_name": "Carrot (batch vectors)",
+         "servings": 4.0,
+         "serving_desc": "1 serving (50 g)",
+         "serving_g": 50.0,
+         "nutrients": {
+          "calories_kcal": 80.0,
+          "protein_g": 2.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "green",
+         "hidden": false
+        },
+        {
+         "food_id": "{{food:3}}",
+         "food_name": "Stock (batch vectors)",
+         "servings": 3.5,
+         "serving_desc": "1 serving (240 g)",
+         "serving_g": 240.0,
+         "nutrients": {
+          "calories_kcal": 42.0,
+          "protein_g": 4.6,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 3010,
+          "potassium_mg": 158,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        }
+       ],
+       "total_g": 2100.0,
+       "left_g": 0.0,
+       "totals": {
+        "calories_kcal": 1122.0,
+        "protein_g": 156.6,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 3360,
+        "potassium_mg": 1408,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "per_100g": {
+        "calories_kcal": 53.4,
+        "protein_g": 7.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 160,
+        "potassium_mg": 67,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "fat_g": 3,
+        "sat_fat_g": 3,
+        "carbs_g": 3,
+        "fiber_g": 3,
+        "sugar_g": 3,
+        "phosphorus_mg": 3,
+        "calcium_mg": 3,
+        "sodium_mg": 1,
+        "potassium_mg": 1
+       },
+       "kidney_rating": "red",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "remove the stew",
+   "method": "DELETE",
+   "path": "/api/batches/2",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "remove it again",
+   "method": "DELETE",
+   "path": "/api/batches/2",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That batch was not found."
+   }
+  },
+  {
+   "name": "the list at the end",
+   "method": "GET",
+   "path": "/api/batches",
+   "answer": {
+    "ok": true,
+    "body": {
+     "batches": [
+      {
+       "id": 1,
+       "name": "Chicken soup (cooked)",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Chicken (batch vectors)",
+         "servings": 5.0,
+         "serving_desc": "1 serving (100 g)",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 1000.0,
+          "protein_g": 150.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 350,
+          "potassium_mg": 1250,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        },
+        {
+         "food_id": "{{food:2}}",
+         "food_name": "Carrot (batch vectors)",
+         "servings": 4.0,
+         "serving_desc": "1 serving (50 g)",
+         "serving_g": 50.0,
+         "nutrients": {
+          "calories_kcal": 80.0,
+          "protein_g": 2.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "green",
+         "hidden": false
+        },
+        {
+         "food_id": "{{food:3}}",
+         "food_name": "Stock (batch vectors)",
+         "servings": 3.5,
+         "serving_desc": "1 serving (240 g)",
+         "serving_g": 240.0,
+         "nutrients": {
+          "calories_kcal": 42.0,
+          "protein_g": 4.6,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 3010,
+          "potassium_mg": 158,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        }
+       ],
+       "total_g": 2100.0,
+       "left_g": 0.0,
+       "totals": {
+        "calories_kcal": 1122.0,
+        "protein_g": 156.6,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 3360,
+        "potassium_mg": 1408,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "per_100g": {
+        "calories_kcal": 53.4,
+        "protein_g": 7.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 160,
+        "potassium_mg": 67,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "fat_g": 3,
+        "sat_fat_g": 3,
+        "carbs_g": 3,
+        "fiber_g": 3,
+        "sugar_g": 3,
+        "phosphorus_mg": 3,
+        "calcium_mg": 3,
+        "sodium_mg": 1,
+        "potassium_mg": 1
+       },
+       "kidney_rating": "red",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

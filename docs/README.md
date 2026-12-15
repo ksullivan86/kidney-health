@@ -59,6 +59,8 @@ using the app; the pages below are for the people who run, maintain and check it
 * [Phone shortcuts](push.md): device tokens that let an iPhone Shortcut add weights and blood pressure readings to your own log
   (`POST /push/v1/body`), tokens for the iPhone app that add what is logged on the phone, and, when the admin allows it, tokens
   for the iPhone app both ways that also read and change the person's own data: turning each on, the limits, what a leaked token can do.
+* [Connect a Kitchen Wall](kitchen-wall.md): a household's token for its Kitchen Wall screen, made by an owner; the routes under
+  `/push/v1/kitchen/` for the pantry and the meal plan, "cooked", the switch and the limits.
 * [The online demo](demo.md): the Pages demo, and **Keep my data in this browser** (IndexedDB, off until you choose it): what is
   stored, export and import of `export.json`, when it cannot work.
 * [Try the app: a walk-through for people who know kidney disease](try-it-for-ckd.md): 45 minutes in the demo, with questions to answer. For testers who are not developers.
@@ -135,6 +137,8 @@ using the app; the pages below are for the people who run, maintain and check it
 * [40 Make it: saved meals as a menu, made one ingredient at a time](dev/research/40-make-it.md)
 * [41 The pantry](dev/research/41-pantry.md)
 * [42 Meals from recipe apps](dev/research/42-recipe-apps.md)
+* [43 Cook a batch: a pot that bowls are logged from by weight](dev/research/43-cook-a-batch.md)
+* [44 The Kitchen Wall link (planned)](dev/research/44-kitchen-wall-link.md)
 
 ## Research behind the numbers
 

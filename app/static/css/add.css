@@ -14,6 +14,8 @@
 #category-chips { min-height: 44px; } /* reserve the row while categories load: no layout jump */
 .add-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .add-actions .btn { flex: 1 1 0; min-width: min(100%, max-content); } /* equal widths; wrap when both do not fit (320 px); a label longer than the row wraps */
+/* Four actions in two even rows on a phone (owner, 2026-12-14: make adding simpler), so no label breaks over two lines. */
+@media (max-width: 560px) { .add-actions { display: grid; grid-template-columns: 1fr 1fr; } .add-actions .btn { min-width: 0; } }
 .results-head { margin: 4px 0 -4px; }
 .food-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2px 12px; box-shadow: var(--shadow); }
 .food-list .empty-state { padding: 14px 4px; }
@@ -81,4 +83,13 @@
 .pantry-results { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .make-take { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; }
 .pantry-links, .pantry-link-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pantry-more { margin: 8px 0; }
+.pantry-more > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: var(--tap); display: flex; align-items: center; }
+.pantry-more[open] > summary { margin-bottom: 8px; }
 .pantry-link { border-top: 1px solid var(--border); padding-top: 4px; margin-top: 8px; }
+/* Cook a batch (design note 43): the person's batches above the saved meals in Make it. */
+.make-batches:empty { display: none; }
+
+/* While a search is typed, its results come right under the search box and the buttons. The ideas and the saved meals come
+   back when the search box is cleared. */
+#view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts { display: none; }

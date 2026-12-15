@@ -59001,6 +59001,7 @@
        "name": "Ghost jar",
        "food_name": null,
        "place": "cupboard",
+       "unit": "g",
        "packs": 1,
        "pack_g": null,
        "open_g": null,
@@ -59015,6 +59016,7 @@
        "name": "Rice bag",
        "food_name": "Rice, white, long-grain, cooked",
        "place": "cupboard",
+       "unit": "g",
        "packs": 0,
        "pack_g": null,
        "open_g": 12.3,
@@ -59029,6 +59031,7 @@
        "name": "Soup jars",
        "food_name": "My soup",
        "place": "cupboard",
+       "unit": "g",
        "packs": 2,
        "pack_g": 500.0,
        "open_g": 320.0,
@@ -59043,6 +59046,7 @@
        "name": "Tea",
        "food_name": null,
        "place": "cupboard",
+       "unit": "g",
        "packs": 1,
        "pack_g": null,
        "open_g": null,
@@ -59057,6 +59061,7 @@
        "name": "Bananas",
        "food_name": "Banana, raw",
        "place": "fridge",
+       "unit": "g",
        "packs": 6,
        "pack_g": null,
        "open_g": null,
@@ -59071,6 +59076,7 @@
        "name": "Old tin",
        "food_name": null,
        "place": "freezer",
+       "unit": "g",
        "packs": 0,
        "pack_g": null,
        "open_g": 0.0,
@@ -59085,6 +59091,7 @@
        "name": "Old tin",
        "food_name": null,
        "place": "freezer",
+       "unit": "g",
        "packs": 0,
        "pack_g": null,
        "open_g": 0.0,
@@ -59099,6 +59106,7 @@
        "name": "Old tin",
        "food_name": null,
        "place": "freezer",
+       "unit": "g",
        "packs": 1,
        "pack_g": null,
        "open_g": 0.0,
@@ -59109,7 +59117,8 @@
        "link_app": null,
        "link_id": null
       }
-     ]
+     ],
+     "household": null
     }
    }
   }

@@ -83,6 +83,26 @@ If you make the same breakfast or smoothie most days, save it once as a meal, th
 To use your own picture, open the meal and tap **Add a photo**. The app makes the photo smaller and removes the location and
 camera details before it is saved.
 
+## Cook a pot and log each bowl
+
+For a pot of soup, stew or chili that you eat over several meals, save it as a batch. You then log each bowl by its weight.
+
+1. Save the recipe as a meal, then go through it with **Make it** as above, with the pot on the scale.
+2. On the last screen, tap **Save it as a batch** instead of **Log it**.
+3. Type the grams of water you added, and anything else that is not in the list. Water has weight but no calories, so the app
+   needs it to work out a bowl. Tap **Save the batch**. Nothing is logged yet.
+4. When you serve, tap **Make it** and pick the pot under **Your batches**. Put your empty bowl on the scale, tap **Zero**, and
+   fill the bowl. Without a scale, type the grams.
+5. The app shows what your bowl holds. Choose the day and the meal, and tap **Log the bowl**.
+
+Stir the pot before you serve. The app counts every bowl as an even share of the pot.
+
+If the pot cooked down with the lid off, weigh what is in it, open the batch, tap **Change the weights** and type the new
+weight. Bowls you log after that use it.
+
+A batch belongs to you, on the device or server where you made it. Someone else in your home cannot log a bowl from it yet.
+When the pot is finished, open the batch and tap **Remove this batch**. What you logged from it stays.
+
 ### Bring in a recipe from your recipe app
 
 If you keep recipes in **Mealie**, **Tandoor**, **KitchenOwl** or **Grocy**, and your shopping list or pantry is linked to that
@@ -103,9 +123,14 @@ the recipe, and the phone matches each ingredient to a food on your phone. With 
 
 **Pantry** on the **Add** tab lists what is in your cupboard, fridge and freezer.
 
-1. Tap **Add an item**. Give it a name and link it to a food, such as rolled oats. Only linked items are used by **Make it**.
-2. Enter how many unopened packs you have and the grams in a full pack, from the label. If a pack is open, enter the grams left
-   in it.
+1. Tap **Scan to add** and scan the pack's barcode. A product the app finds fills in its name and food, with one pack. A product
+   it does not find keeps the barcode, and you type the name. If the barcode is already in your pantry, that item opens with one
+   more pack. With no barcode, tap **Add by hand**, give it a name and link it to a food, such as rolled oats. Only linked items
+   are used by **Make it**.
+2. Say where it is kept and how many unopened packs you have, and the grams in a full pack, from the label. If a pack is open,
+   enter the grams left in it.
+   Under **More**, choose millilitres or pieces for things you count that way, such as milk or eggs. **Make it** only
+   takes out what is counted in grams, so change the others by hand.
 3. With a kitchen scale, tap **Weigh it** and put the open pack on the scale. Enter the weight of the empty container once, and
    the app takes it off each time.
 
@@ -145,6 +170,28 @@ linked them in the web app. With no server, the pantry stays on your phone.
 **Add from a photo** shows in the iPhone app when it is paired with a server that offers it. The photo goes to your server's AI on
 your network, and nowhere else: not to your own AI key, and not to the iPhone's own AI. With no server, there is no **Add from a
 photo**.
+
+### Share the pantry with your household
+
+People who live together can share one pantry and their batches of soup. Each person keeps their own food log, profile, lab
+results and their own foods. Everyone needs an account on the same server.
+
+1. One person opens **Settings → Household**, gives it a name and taps **Make a household**.
+2. They tap **Make a code to invite someone** and give the code to the next person. A code works once, for 2 days.
+3. The other person opens **Settings → Household** on their own account, types the code and taps **Join**.
+
+When you make or join a household you can move your own pantry and batches into it. Anything you do not move stays yours and comes
+back if you leave. Everyone in the household sees the same pantry and the same batches, and anyone can change them. A bowl from a
+shared batch goes in the log of the person who eats it.
+
+If you leave, or someone is taken out, what they added stays in the household's pantry. If it names one of their own foods, the
+household keeps a copy of that food. An owner can invite people, make someone else an owner and take someone out. The last owner
+has to make someone else an owner before they can leave.
+
+If your household has a Kitchen Wall screen, an owner can connect it in **Settings → Household → Kitchen Wall**. Tap
+**Make a token** and copy the token into the wall's settings. The wall can show the pantry and the household's meal plan. If you
+leave **Let it change the pantry and plan** ticked, it can also add to the pantry and mark a planned meal cooked, which takes its
+food out of the pantry. The wall never sees anyone's food log, profile or lab results. The admin has to turn Kitchen Wall on first.
 
 ## Change or delete an entry
 
@@ -187,7 +234,7 @@ each line means.
 
 ## Scan a barcode
 
-**Add → Scan a barcode** reads a packaged food's barcode with the camera, from a photo, or from the
+**Add → Scan** reads a packaged food's barcode with the camera, from a photo, or from the
 digits you type. Your phone reads the code itself and sends only the number to your server. A food you
 saved with that barcode is always found; other products are looked up only if your admin turned on
 barcode lookups ([design note 03][NOTE03]). The details, and what to do when a product is not found,

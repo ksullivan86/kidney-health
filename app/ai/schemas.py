@@ -158,6 +158,20 @@ def read_label_schema() -> dict[str, Any]:
     })
 
 
+def read_front_schema() -> dict[str, Any]:
+    """The front of a pack (design note 45): what the product is called and how much is in the pack, as printed. No nutrients:
+    those come from the nutrition label, read by :func:`read_label_schema`."""
+    return _object({
+        "status": {"type": "string", "enum": ["ok", "not_a_pack", "unreadable"]},
+        "product_name": _nullable("string"),
+        "brand": _nullable("string"),
+        "net_text": _nullable("string"),
+        "net_amount": _nullable("number"),
+        "net_unit": {"type": "string", "enum": ["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "none"]},
+        "count": _nullable("integer"),
+    })
+
+
 def plate_schema() -> dict[str, Any]:
     """Note 03 R9 (names and a gram estimate; never nutrients) with note 04's ``search`` term."""
     item = _object({
@@ -355,6 +369,17 @@ class LabelAnswer(BaseModel):
     percent_dv: LabelPercentDv
     ingredients_text: Annotated[str, StringConstraints(max_length=8000)] | None
     label_style: Literal["us_nutrition_facts", "eu_nutrition_declaration", "other"]
+
+
+class FrontAnswer(BaseModel):
+    model_config = _FORBID
+    status: Literal["ok", "not_a_pack", "unreadable"]
+    product_name: Annotated[str, StringConstraints(max_length=400)] | None
+    brand: Annotated[str, StringConstraints(max_length=400)] | None
+    net_text: Annotated[str, StringConstraints(max_length=200)] | None
+    net_amount: Annotated[float, Field(gt=0, le=100_000, allow_inf_nan=False)] | None
+    net_unit: Literal["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "none"]
+    count: Annotated[int, Field(ge=1, le=1000)] | None
 
 
 class PlateItem(BaseModel):

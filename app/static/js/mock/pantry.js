@@ -11,7 +11,7 @@
   const P = KH.pantry;
 
   const MAX_ITEMS = 1000, MAX_GRAMS = 100000, MAX_PACKS = 999, MAX_USE = 200, NAME_MAX = 120;
-  const FIELDS = ['name', 'food_id', 'place', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode'];
+  const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode'];
   const BARCODE = /^\d{8,14}$/;
   const PLACE_RANK = { cupboard: 0, fridge: 1, freezer: 2 };
   const round1 = (g) => (g == null ? null : P.tenths(g) / 10);
@@ -21,6 +21,7 @@
     c.str('name', { required: true, min: 1, max: NAME_MAX, nullable: false });
     c.num('food_id', { int: true, ge: 1, maxId: true });
     c.choice('place', P.PLACES, { def: 'cupboard' });
+    c.choice('unit', P.UNITS, { def: 'g' });
     c.num('packs', { int: true, ge: 0, le: MAX_PACKS, def: 0, nullable: false });
     c.num('pack_g', { gt: 0, le: MAX_GRAMS });
     c.num('open_g', { ge: 0, le: MAX_GRAMS });
@@ -35,7 +36,7 @@
     }
     for (const k of Object.keys(c.body)) if (!FIELDS.includes(k)) c.err(k, 'Extra inputs are not permitted');
     const b = c.done();
-    return { name: b.name, food_id: b.food_id ?? null, place: b.place, packs: b.packs ?? 0, pack_g: round1(b.pack_g ?? null),
+    return { name: b.name, food_id: b.food_id ?? null, place: b.place, unit: b.unit, packs: b.packs ?? 0, pack_g: round1(b.pack_g ?? null),
       open_g: round1(b.open_g ?? null), tare_g: round1(b.tare_g ?? null), best_before: b.best_before ?? null, barcode: b.barcode ?? null };
   }
 
@@ -53,7 +54,7 @@
     _pantryView(it) {
       let foodName = null;
       if (it.food_id != null) { const f = this._food(it.food_id); if (f && this._foodVisible(f)) foodName = f.name; }
-      return { id: it.id, name: it.name, food_id: it.food_id, food_name: foodName, place: it.place, packs: it.packs, pack_g: it.pack_g,
+      return { id: it.id, name: it.name, food_id: it.food_id, food_name: foodName, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
         open_g: it.open_g, tare_g: it.tare_g, on_hand_g: P.onHand(it.packs, it.pack_g, it.open_g), best_before: it.best_before,
         barcode: it.barcode, link_app: it.link_app || null, link_id: it.link_id || null, created_at: it.created_at, updated_at: it.updated_at };
     },
@@ -78,8 +79,11 @@
       const unknown = new Map();
       const now = this._stamp();
       for (const [foodId, grams] of lines) {
-        const mine = rows.filter((r) => r.food_id === foodId);
-        if (!mine.length) { if (!missing.includes(foodId)) missing.push(foodId); continue; }
+        const mine = rows.filter((r) => r.food_id === foodId && (r.unit || 'g') === 'g');
+        for (const other of rows.filter((r) => r.food_id === foodId && (r.unit || 'g') !== 'g')) { // counted in ml or pieces: left as it is
+          if (!unknown.has(other.id)) unknown.set(other.id, { id: other.id, name: other.name });
+        }
+        if (!mine.length) { if (!missing.includes(foodId) && !rows.some((r) => r.food_id === foodId)) missing.push(foodId); continue; }
         const result = P.take(mine, grams);
         for (const ch of result.changes) {
           const row = byId.get(ch.id);
@@ -98,7 +102,7 @@
 
   // ---- the routes on this page or phone ----
   const local = {
-    list() { return { items: this._pantrySorted().map((it) => this._pantryView(it)) }; },
+    list() { return { items: this._pantrySorted().map((it) => this._pantryView(it)), household: null }; }, // the demo has no household
     add({ body }) {
       const fields = itemBody(body);
       if (fields.food_id != null) this._foodOr404(fields.food_id);
@@ -203,7 +207,7 @@
     const mine = api._pantryMine();
     if (!mine.length) return;
     for (const it of [...mine]) {
-      const body = await forServer(api, { name: it.name, food_id: it.food_id, place: it.place, packs: it.packs, pack_g: it.pack_g,
+      const body = await forServer(api, { name: it.name, food_id: it.food_id, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
         open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode });
       await viaServer('POST', '/api/pantry', body);
       const st = api._pantryState();

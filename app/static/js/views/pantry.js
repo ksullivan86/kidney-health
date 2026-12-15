@@ -10,7 +10,11 @@
       Then each ticked item opens in turn as a new item ("Item 2 of 5"), with the foods that match it, the count seen, and
       "Weigh it" for an open pack. Add and next, or Skip. Nothing is added without a tap. The photo is redrawn on the device
       without camera data (KH.ai.prepareJpeg) and is not kept.
-   4. "Read a barcode photo" on an item reads the digits on this device (KH.scan.decodeFile); the photo is never sent.
+   4. "Scan to add" (the first button) opens the Scan sheet in pick mode (KH.scan.open({ onPick })): a product it finds fills in the
+      name, the food and the barcode; one it does not find keeps the barcode. A barcode already in the pantry opens that item with
+      one more pack. "Scan" on an item fills in its barcode the same way. In the iPhone app the scan is Apple's own scanner.
+   5. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
+      the container's weight and the barcode are under "More".
 
    Text only, built with h(). The scale is let go when the sheet closes or the weighing ends. */
 (() => {
@@ -25,6 +29,7 @@
 
   const P = KH.pantry;
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
+  const UNIT_LABEL = { g: 'Grams', ml: 'Millilitres', pcs: 'Pieces' };
   const POLL_MS = 250;
   const st = { turn: 0, items: [], walk: null };
 
@@ -89,16 +94,21 @@
     body.append(h('p', { class: 'muted', role: 'status' }, 'Loading your pantry…'));
     st.walk = null;
     const photoBtn = btn('Add from a photo', 'secondary', () => showPhoto(), { hidden: true });
-    foot.append(btn('Close', 'secondary', () => dlg.close()), photoBtn, btn('Add an item', 'primary', () => showItem(null)));
+    const scanBtn = canScan() ? btn('Scan to add', 'primary', (e) => scanToAdd(e.currentTarget), { id: 'pantry-scan-add' }) : null;
+    foot.append(...[btn('Close', 'secondary', () => dlg.close()), photoBtn,
+      btn(scanBtn ? 'Add by hand' : 'Add an item', scanBtn ? 'secondary' : 'primary', () => showItem(null), { id: 'pantry-add-hand' }), scanBtn].filter(Boolean));
     photoOffered().then((yes) => { if (yes && turn === st.turn) photoBtn.hidden = false; });
     let items;
-    try { items = (await request('GET', '/api/pantry')).items; } catch (e) {
+    let house = null;
+    try { ({ items, household: house = null } = await request('GET', '/api/pantry')); } catch (e) {
       if (turn === st.turn) { clear(body); body.append(h('p', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.')); }
       return;
     }
     if (turn !== st.turn) return;
     st.items = items;
     clear(body);
+    // A household's pantry (design note 44 §2.1): everyone in it sees and changes the same items.
+    if (house) body.append(h('p', { class: 'hint', id: 'pantry-household' }, `Shared with everyone in ${house}.`));
     linksSection(turn).then((section) => { if (section && turn === st.turn) body.append(section); });
     if (!items.length) {
       body.append(h('p', { class: 'empty-state' }, 'Your pantry is empty. Add the things you use most, such as oats, milk or protein powder. Link each one to a food, and Make it takes what you use out of stock.'));
@@ -120,6 +130,21 @@
     }
   }
 
+  // ---------------------------------------------------------------- scanning (KH.scan in pick mode)
+  const canScan = () => !!(KH.scan && typeof KH.scan.open === 'function');
+  function scanToAdd(trigger) {
+    KH.scan.open({ trigger, onPick: ({ food, code, name, pack = null, added = false }) => {
+      const same = code ? st.items.find((it) => it.barcode && it.barcode.replace(/^0+/, '') === String(code).replace(/^0+/, '')) : null;
+      if (same) { showItem({ ...same, packs: Math.min(999, (same.packs || 0) + 1) }, null, 'You have this already. One more pack is counted: check it and tap Save.'); return; }
+      // `added`: the food was not in any database and was just added from its pack (js/scan.js), with the pack size when given.
+      const size = pack ? { pack_g: pack.pack_g, unit: pack.unit } : {};
+      if (added && !dlg.open) sheets.open(dlg, trigger || openBtn);
+      showItem(null, { item: { packs: 1, name: (food && food.name) || name || '', food_id: food ? food.id : null, food_name: food ? food.name : null, barcode: code || null, ...size } },
+        added ? 'The food is saved. Say where it is kept and how many packs, then tap Add.'
+          : food ? 'Found it. Say where it is kept and how many packs, then tap Add.' : 'Not found, but the barcode is kept. Give it a name.');
+    } });
+  }
+
   // ---------------------------------------------------------------- 2. one item
   function field(id, label, input, hint) {
     return h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('span', { class: 'hint' }, hint) : null);
@@ -129,15 +154,15 @@
   }
   const numOrNull = (input) => (input.value.trim() === '' ? null : Number(input.value));
 
-  async function showItem(item, draft = null) {
-    ++st.turn;
+  async function showItem(item, draft = null, note = '') {
+    const turn = ++st.turn;
     scaleStop();
     const isNew = !item;
     const blank = { name: '', food_id: null, food_name: null, place: 'cupboard', packs: 0, pack_g: null, open_g: null, tare_g: null, best_before: null, barcode: null };
     const it = item || { ...blank, ...(draft ? draft.item : {}) };
     const walking = !!(draft && st.walk);
     const sub = walking ? `Item ${st.walk.at + 1} of ${st.walk.items.length}, from your photo.${draft.opened ? ' One looked open: weigh it or type the grams left.' : ''}`
-      : (it.link_app === 'grocy' ? 'Brought in from Grocy.' : '');
+      : (note || (it.link_app === 'grocy' ? 'Brought in from Grocy.' : ''));
     const { body, foot } = fillSheet(isNew ? (walking ? it.name : 'Add to the pantry') : it.name, sub);
     let foodId = it.food_id;
 
@@ -171,6 +196,10 @@
     const placeSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-place' },
       P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-place', id: `pantry-place-${p}`, value: p, checked: p === it.place }),
         h('label', { for: `pantry-place-${p}` }, PLACE_LABEL[p])]));
+    // What the amounts count (schema step 44): grams, millilitres or pieces. Only grams are taken out by Make it.
+    const unitSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-unit' },
+      P.UNITS.map((u) => [h('input', { type: 'radio', name: 'pantry-unit', id: `pantry-unit-${u}`, value: u, checked: u === (it.unit || 'g') }),
+        h('label', { for: `pantry-unit-${u}` }, UNIT_LABEL[u])]));
     const packs = h('input', { id: 'pantry-packs', type: 'number', inputmode: 'numeric', min: '0', max: '999', step: '1', value: String(it.packs || 0) });
     const packG = numberInput('pantry-pack-g', it.pack_g);
     const openG = numberInput('pantry-open-g', it.open_g);
@@ -178,18 +207,10 @@
     const best = h('input', { id: 'pantry-best', type: 'date', value: it.best_before || '' });
     const barcode = h('input', { id: 'pantry-barcode', type: 'text', inputmode: 'numeric', maxlength: '14', autocomplete: 'off', value: it.barcode || '' });
     const codeStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
-    const codeFile = h('input', { type: 'file', accept: 'image/*', hidden: true });
-    codeFile.addEventListener('change', async () => {
-      const file = codeFile.files && codeFile.files[0];
-      codeFile.value = '';
-      if (!file) return;
-      codeStatus.textContent = 'Reading the barcode…';
-      try {
-        const hit = await KH.scan.decodeFile(file);
-        if (hit) { barcode.value = hit.code; codeStatus.textContent = `Read ${hit.code}.`; } else codeStatus.textContent = 'No barcode was found in that photo. Type the digits instead.';
-      } catch (err) { codeStatus.textContent = (err && err.message) || 'The barcode could not be read. Type the digits instead.'; }
-    });
-    const codeBtn = KH.scan && KH.scan.decodeFile ? btn('Read a barcode photo', 'link-btn', () => codeFile.click()) : null;
+    const codeBtn = canScan() ? btn('Scan', 'secondary', (e) => KH.scan.open({ trigger: e.currentTarget, onPick: ({ food, code }) => {
+      if (code) { barcode.value = code; codeStatus.textContent = `Barcode ${code}.`; }
+      if (food && !foodId) { foodId = food.id; foodShown.textContent = food.name; if (!name.value.trim()) name.value = food.name; }
+    } }), { id: 'pantry-barcode-scan' }) : null;
     const weighStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     const weighBtn = btn('Weigh it', 'secondary', () => {
       weighStatus.textContent = 'Put the open pack on the scale.';
@@ -200,9 +221,27 @@
         weighStatus.textContent = tare ? `${g.toFixed(1)} g on the scale, less ${tare} g for the container: ${net} g.` : `${g.toFixed(1)} g.`;
       });
     }, { hidden: true });
-    scaleAvailable().then((ok) => { weighBtn.hidden = !ok; });
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    const packField = field('pantry-pack-g', 'Grams in a full pack', packG, 'From the label. Leave it empty if you do not know.');
+    const openField = field('pantry-open-g', 'Grams left in the open pack', openG, 'Leave it empty if none is open.');
+    const tareField = field('pantry-tare-g', 'Weight of the empty container, in grams', tareG, 'Taken off when you weigh the open pack.');
+    const unitHint = h('span', { class: 'hint', id: 'pantry-unit-hint' });
+    const unitNow = () => ($('input[name="pantry-unit"]:checked', unitSeg) || {}).value || 'g';
+    const showUnit = () => {
+      const u = unitNow();
+      $('label', packField).textContent = `${UNIT_LABEL[u]} in a full pack`;
+      $('label', openField).textContent = `${UNIT_LABEL[u]} left in the open pack`;
+      tareField.hidden = u !== 'g';
+      unitHint.textContent = u === 'g' ? '' : 'Make it takes out only what is counted in grams. Change this one by hand.';
+      scaleAvailable().then((ok) => { weighBtn.hidden = !ok || unitNow() !== 'g'; });
+    };
+    unitSeg.addEventListener('change', showUnit);
 
+    const more = h('details', { class: 'pantry-more', id: 'pantry-more' }, h('summary', {}, 'More: grams or pieces, the container, the barcode'),
+      h('fieldset', { class: 'field' }, h('legend', {}, 'Counted in'), unitSeg, unitHint),
+      tareField,
+      field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeStatus);
+    if ((it.unit && it.unit !== 'g') || it.tare_g) more.open = true;
     body.append(
       field('pantry-name', 'Name', name),
       h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', unlink), search, results,
@@ -210,18 +249,16 @@
         h('span', { class: 'hint' }, 'Link it to a food so Make it can take what you use.')),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Kept in'), placeSeg),
       field('pantry-packs', 'Unopened packs', packs),
-      field('pantry-pack-g', 'Grams in a full pack', packG, 'From the label. Leave it empty if you do not know.'),
-      field('pantry-open-g', 'Grams left in the open pack', openG, 'Leave it empty if none is open.'),
+      packField, openField,
       weighBtn, weighStatus,
-      field('pantry-tare-g', 'Weight of the empty container, in grams', tareG, 'Taken off when you weigh the open pack.'),
       field('pantry-best', 'Best before', best),
-      field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeFile, codeStatus,
+      more,
       error);
 
     const save = btn(walking ? 'Add and next' : (isNew ? 'Add' : 'Save'), 'primary', async (e) => {
       const button = e.currentTarget;
       const payload = {
-        name: name.value.trim(), food_id: foodId, place: $('input[name="pantry-place"]:checked', dlg).value,
+        name: name.value.trim(), food_id: foodId, place: $('input[name="pantry-place"]:checked', dlg).value, unit: unitNow(),
         packs: Number(packs.value || 0), pack_g: numOrNull(packG), open_g: numOrNull(openG), tare_g: numOrNull(tareG),
         best_before: best.value || null, barcode: barcode.value.trim() || null,
       };
@@ -231,18 +268,27 @@
         await request(isNew ? 'POST' : 'PUT', isNew ? '/api/pantry' : `/api/pantry/${it.id}`, payload);
         if (walking) { st.walk.added += 1; nextInWalk(); return; }
         toast(isNew ? `Added ${payload.name}.` : `Saved ${payload.name}.`, 'ok');
-        showList();
+        if (turn === st.turn) showList();
       } catch (err) {
+        if (turn !== st.turn) {
+          if (!(err && err.handled)) toastError(err);
+          return;
+        }
         button.disabled = false;
         error.textContent = (err && (err.detail || err.message)) ? String(err.detail || err.message) : 'This could not be saved.';
         error.hidden = false;
       }
     });
     const remove = isNew ? null : btn('Remove', 'link-btn', async () => {
-      try { await request('DELETE', `/api/pantry/${it.id}`); toast(`Removed ${it.name}.`, 'ok'); showList(); } catch (err) { toastError(err); }
+      try {
+        await request('DELETE', `/api/pantry/${it.id}`);
+        toast(`Removed ${it.name}.`, 'ok');
+        if (turn === st.turn) showList();
+      } catch (err) { toastError(err); }
     });
     if (walking) foot.append(btn('Stop', 'secondary', () => endWalk()), btn('Skip', 'secondary', () => nextInWalk()), save);
     else foot.append(...[btn('Back', 'secondary', showList), remove, save].filter(Boolean));
+    showUnit();
     if (isNew && !walking) name.focus();
   }
 

@@ -36,6 +36,7 @@ from .auth.errors import ApiProblem
 from .auth.ratelimit import register_limit
 from .crypto import InvalidToken, Keyring
 from .db import get_db, utcnow
+from .household import scope
 from .list_sync.api import ERROR_TEXT as LIST_ERROR_TEXT
 from .list_sync.api import allowlist_of, enabled, net_of
 from .list_sync.apps import DEADLINE_S, ListAppError, check_base_url
@@ -265,22 +266,25 @@ def import_grocy(request: Request, user: CurrentUser, conn: sqlite3.Connection =
     if code is None:
         now = utcnow()
         seen: set[str] = set()
+        # The rows this person brought in from their own Grocy, in their pantry or their household's (design note 44 §2.1).
+        where, params, _ = scope(conn, user.id)
+        own = f"{where} AND user_id = ? AND link_app = 'grocy'"
+        own_params = (*params, user.id)
         for line in lines:
             seen.add(line.product_id)
-            mine = conn.execute("SELECT id FROM pantry_items WHERE user_id = ? AND link_app = 'grocy' AND link_id = ?",
-                                (user.id, line.product_id)).fetchall()
+            mine = conn.execute(f"SELECT id FROM pantry_items WHERE {own} AND link_id = ?", (*own_params, line.product_id)).fetchall()
             if mine:
                 # By weight: all of Grocy's grams, no packs. In pieces: the unopened ones, and the person's own open grams while
                 # Grocy says one is open.
-                conn.execute("""UPDATE pantry_items SET packs = ?,
+                conn.execute(f"""UPDATE pantry_items SET packs = ?,
                                   open_g = CASE WHEN ? IS NOT NULL THEN ? WHEN ? THEN open_g ELSE NULL END,
                                   pack_g = CASE WHEN ? IS NULL THEN pack_g ELSE NULL END,
-                                  best_before = ?, link_unit = ?, updated_at = ? WHERE user_id = ? AND link_app = 'grocy' AND link_id = ?""",
-                             (line.packs, line.open_g, line.open_g, int(line.opened), line.unit, line.best_before, line.unit, now, user.id,
-                              line.product_id))
+                                  best_before = ?, link_unit = ?, updated_at = ? WHERE {own} AND link_id = ?""",
+                             (line.packs, line.open_g, line.open_g, int(line.opened), line.unit, line.best_before, line.unit, now,
+                              *own_params, line.product_id))
                 updated += len(mine)
                 continue
-            count = conn.execute("SELECT COUNT(*) FROM pantry_items WHERE user_id = ?", (user.id,)).fetchone()[0]
+            count = conn.execute(f"SELECT COUNT(*) FROM pantry_items WHERE {where}", params).fetchone()[0]
             if count >= MAX_ITEMS:
                 skipped += 1
                 continue
@@ -289,7 +293,7 @@ def import_grocy(request: Request, user: CurrentUser, conn: sqlite3.Connection =
             item_id = add_item(conn, user.id, fields, link_app="grocy", link_id=line.product_id)
             conn.execute("UPDATE pantry_items SET link_unit = ? WHERE id = ?", (line.unit, item_id))
             added += 1
-        for gone in conn.execute("SELECT id, link_id FROM pantry_items WHERE user_id = ? AND link_app = 'grocy'", (user.id,)).fetchall():
+        for gone in conn.execute(f"SELECT id, link_id FROM pantry_items WHERE {own}", own_params).fetchall():
             if gone["link_id"] not in seen:
                 cur = conn.execute("""UPDATE pantry_items SET packs = 0, open_g = NULL, updated_at = ?
                                       WHERE id = ? AND (packs != 0 OR open_g IS NOT NULL)""", (now, gone["id"]))
@@ -305,7 +309,8 @@ def tandoor_on_hand(request: Request, user: CurrentUser, conn: sqlite3.Connectio
     _require_on(request, conn)
     row = _require_row(conn, user.id, "tandoor")
     wanted: dict[str, tuple[str, bool]] = {}  # casefolded name → (name as written, on hand)
-    for item in conn.execute("SELECT name, packs, pack_g, open_g FROM pantry_items WHERE user_id = ? ORDER BY id", (user.id,)):
+    where, params, _ = scope(conn, user.id)
+    for item in conn.execute(f"SELECT name, packs, pack_g, open_g FROM pantry_items WHERE {where} ORDER BY id", params):
         has = bool(item["packs"]) or (item["open_g"] is not None and item["open_g"] > 0)
         key = item["name"].strip().casefold()
         name, before = wanted.get(key, (item["name"].strip(), False))

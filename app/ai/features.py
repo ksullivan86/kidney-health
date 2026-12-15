@@ -199,7 +199,7 @@ class Prepared:
         """R9 step 4: destination, headers without the key, the exact body, the image byte count.
 
         With a cloud fallback (route ``local_then_cloud``) the answer also says, under ``cloud_fallback``, that a second request
-        with the same content may go to the cloud host **only if the local AI's answer fails the app's checks**, and shows that
+        with the same content may go to the cloud host **only if the local AI is down or its answer fails the app's checks**, and shows that
         request too. ``cloud_consent`` is whether the person already agreed to send this purpose to that host (without it
         nothing is sent there).
 
@@ -237,8 +237,9 @@ class Prepared:
                 **{k: second[k] for k in ("destination", "host", "provider", "method", "headers", "body", "image_bytes", "images",
                                           "trimmed_candidates", "privacy_filter")},
                 "model": self.cloud.model, "consent": cloud_consent, "rule": FALLBACK_RULE,
-                "message": f"A second request with the same content may go to {host}, but only if the local AI's answer fails the "
-                           f"app's checks. If its answer passes, or the local AI cannot be reached, nothing is sent there.{refused}",
+                "message": f"A second request with the same content may go to {host}, but only if the local AI cannot be reached, "
+                           f"takes too long or has an error, or if its answer fails the app's checks. If its answer passes, nothing "
+                           f"is sent there.{refused}",
             }
         return out
 
@@ -558,6 +559,45 @@ def prepare_read_label(cfg: ProviderConfig, image: CheckedImage) -> Prepared:
     # The route adds ``provider`` ({id, label, model, host}) to every answer (note 03 R8 step 5).
     return Prepared(feature="read_label", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.LabelAnswer),
                     judge=label_draft, purpose="photos", vision=True, images=[image])
+
+
+FRONT_NOTICE = "Read by AI from your photo. Check the name and the pack size against the pack before saving."
+# Printed units to the two the pantry counts in. Fixed, exact conversions (NIST Handbook 44, Appendix C): 1 oz = 28.349523125 g,
+# 1 lb = 453.59237 g, 1 US fl oz = 29.5735295625 mL.
+_NET_TO_BASE = {"g": ("g", 1.0), "kg": ("g", 1000.0), "oz": ("g", 28.349523125), "lb": ("g", 453.59237),
+                "ml": ("ml", 1.0), "l": ("ml", 1000.0), "fl_oz": ("ml", 29.5735295625)}
+MAX_PACK = 100_000.0  # grams or millilitres in one pack: above this the amount is left for the person to type
+
+
+def front_draft(answer: schemas.FrontAnswer) -> dict[str, Any]:
+    """The front of a pack as the person will check it (design note 45): the name, the brand, and the pack size in grams or
+    millilitres. The model copies what is printed; the conversion from ounces or pounds is done here. Nothing is saved."""
+    if answer.status != "ok":
+        message = ("This does not look like the front of a food pack." if answer.status == "not_a_pack"
+                   else "The pack could not be read; try a sharper photo with less glare.")
+        return {"status": answer.status, "message": message, "front": None}
+    name = clean_text(answer.product_name, max_len=200)
+    brand = clean_text(answer.brand, max_len=200)
+    text = clean_text(answer.net_text, max_len=120)
+    amount = unit = None
+    if answer.net_amount is not None and answer.net_unit in _NET_TO_BASE:
+        unit, factor = _NET_TO_BASE[answer.net_unit]
+        amount = round(float(answer.net_amount) * factor, 1)
+        if not 0 < amount <= MAX_PACK:
+            amount = unit = None
+    front = {"name": name or "", "brand": brand, "pack_text": text, "pack_amount": amount, "pack_unit": unit, "count": answer.count}
+    from_photo = [k for k in ("name", "brand", "pack_text", "pack_amount", "count") if front[k] not in (None, "")]
+    return {"status": "ok", "front": front, "from_photo": from_photo, "needs": [] if front["name"] else ["name"],
+            "notice": FRONT_NOTICE}
+
+
+def prepare_read_front(cfg: ProviderConfig, image: CheckedImage) -> Prepared:
+    """The front of a pack (``POST /api/vision/label?side=front``). It is the label feature's second photo, so it runs by the
+    same switch, consent, route and limits, and its activity rows are ``read_label`` rows."""
+    schema = schemas.read_front_schema()
+    body = _vision_body(cfg, "read_front", schema, "pack_front", image)
+    return Prepared(feature="read_label", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.FrontAnswer),
+                    judge=front_draft, purpose="photos", vision=True, images=[image])
 
 
 class LocalOnlyRequired(ValueError):

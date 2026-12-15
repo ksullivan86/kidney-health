@@ -1,0 +1,352 @@
+"""A household's Kitchen Wall: its tokens and the routes it calls (design note 44 §3 and §4; schema step 45).
+
+**Tokens** (session routes, Settings → Household):
+
+* ``GET /api/household/kitchen-tokens`` → ``{"enabled", "tokens": [...]}`` for anyone in the household.
+* ``POST /api/household/kitchen-tokens`` ``{"name", "can_change"}`` → ``{"token", "item"}`` (owner, 201). The token is shown once:
+  only its SHA-256 is kept. At most :data:`MAX_TOKENS` a household.
+* ``DELETE /api/household/kitchen-tokens/{id}`` → 204 (owner). The row is deleted, so the token stops working at once.
+
+**The wall's routes** (``Authorization: Bearer khk_…``, no cookie, under ``/push/v1/kitchen/``):
+
+* ``GET about`` → the household's name, whether the token may change things, and the units.
+* ``GET pantry``, ``POST pantry``, ``PUT pantry/{id}``, ``DELETE pantry/{id}``, ``POST pantry/use``: as ``/api/pantry``.
+* ``GET plan?start&end``, ``POST plan``, ``PUT plan/{id}``, ``DELETE plan/{id}``, ``POST plan/cooked``: as ``/api/household/plan``.
+
+A token belongs to the household, not to the owner who made it. Each request runs as one person in the household, with the role
+``user``: the owner who made the token while they are still in it, else the first owner, else the first member, who can use the
+app now. That person's rules apply (which foods they may name, which saved meals). Every route reads and writes only the household's
+pantry and plan. The wall never sees anyone's log, profile, labs or notes, and it writes to no one's log.
+
+**Checks**, in order: a bearer header; the instance switch ``kitchen.enabled`` (off by default); the address is not blocked; the
+token's shape; a known token of a household that still has someone who can use the app. Every failure is the same 401 with
+``WWW-Authenticate: Bearer``, and a refused token counts toward the address's sign-in limit, as the other tokens do. Then the
+token's own limit, :data:`RATE` requests an hour. A token without ``can_change`` gets 403 on every write. The security middleware
+refuses any ``Origin`` header on these paths (``app/security.py``). Each write adds one ``kitchen.changed`` row to the activity of
+the person it ran as, with what kind of change, never the values. ``last_used_at`` is written at most every 5 minutes.
+
+Every route answers 404 when the server has no accounts (``AUTH_MODE=none``), as the household routes do.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+import secrets
+import sqlite3
+from dataclasses import dataclass, replace
+from datetime import timedelta
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Query, Request, Response
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
+
+from . import brand, household_plan, pantry
+from .api_version import API_VERSION
+from .audit import audit
+from .auth import clock
+from .auth.api_tokens import CHALLENGE, _bearer, _owner
+from .auth.context import auth_context, request_ip
+from .auth.deps import CurrentUser, current_user
+from .auth.errors import ApiProblem, too_many
+from .auth.models import User
+from .auth.ratelimit import register_limit
+from .db import get_db, table_exists
+from .household import _available, _owner as _household_owner, household_of, membership
+
+SWITCH = "kitchen.enabled"
+PREFIX = brand.KITCHEN_TOKEN_PREFIX
+TOKEN_RE = re.compile(rf"^{re.escape(PREFIX)}[A-Za-z0-9_-]{{43}}$")
+DISPLAY_LENGTH = 12
+MAX_TOKENS = 5
+NAME_MAX = 60
+TOUCH_INTERVAL = timedelta(minutes=5)
+RATE = 600
+RATE_LIMIT = "kitchen_wall"
+register_limit(RATE_LIMIT, RATE, 3600, "Too many requests from this Kitchen Wall. Try again later.")
+register_limit("kitchen_token_create", 20, 3600, "Too many new Kitchen Wall tokens. Try again later.")
+
+DENIED = "A valid Kitchen Wall token is required (Settings → Household)."
+SWITCHED_OFF = "Kitchen Wall is turned off on this server. Ask your admin to turn it on."
+READ_ONLY = "This Kitchen Wall token can only read. Make one that can change things in Settings → Household."
+NOT_FOUND = "That Kitchen Wall token was not found."
+FULL = f"A household can have at most {MAX_TOKENS} Kitchen Wall tokens. Remove one first."
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def new_token() -> str:
+    return PREFIX + secrets.token_urlsafe(32)
+
+
+def enabled(conn: sqlite3.Connection, request: Request) -> bool:
+    return bool(auth_context(request).store.get(conn, SWITCH))
+
+
+# --------------------------------------------------------------------------- #
+# Who a wall request runs as
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class Wall:
+    """A checked wall request: the token, its household, and the person it runs as."""
+
+    token_id: int
+    household_id: int
+    name: str
+    can_change: bool
+    user: User
+
+
+def _acting_user(conn: sqlite3.Connection, request: Request, row: sqlite3.Row) -> User | None:
+    hid = int(row["household_id"])
+    members = conn.execute("""SELECT user_id FROM household_members WHERE household_id = ?
+                              ORDER BY user_id = ? DESC, role = 'owner' DESC, joined_at, user_id""",
+                           (hid, row["created_by"] if row["created_by"] is not None else -1)).fetchall()
+    ctx = auth_context(request)
+    for member in members:
+        user = _owner(ctx=ctx, conn=conn, user_id=int(member["user_id"]))
+        if user is not None:
+            return replace(user, role="user")
+    return None
+
+
+def _denied(presented: bool) -> ApiProblem:
+    challenge = f'{CHALLENGE}, error="invalid_token"' if presented else CHALLENGE
+    return ApiProblem(401, DENIED, headers={"WWW-Authenticate": challenge})
+
+
+def wall(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Wall:
+    """The checks of the module docstring. Raises the generic 401, or 429 for a blocked address or a busy token."""
+    ctx = auth_context(request)
+    presented = _bearer(request)
+    if presented is None or ctx.settings.auth_mode == "none" or not enabled(conn, request) \
+            or not table_exists(conn, "kitchen_tokens"):
+        raise _denied(presented is not None)
+    ip = request_ip(request)
+    wait = ctx.throttle.ip_wait(ip)
+    if wait:
+        raise too_many(wait)
+    row = None
+    if TOKEN_RE.fullmatch(presented):
+        row = conn.execute("SELECT * FROM kitchen_tokens WHERE token_hash = ?", (hash_token(presented),)).fetchone()
+    user = _acting_user(conn, request, row) if row is not None else None
+    if row is None or user is None:
+        ctx.throttle.ip_failure(ip)
+        raise _denied(True)
+    ctx.limits.take(RATE_LIMIT, f"kitchen:{int(row['id'])}")
+    now = clock.now()
+    last = clock.parse(row["last_used_at"])
+    if last is None or now - last >= TOUCH_INTERVAL:
+        conn.execute("UPDATE kitchen_tokens SET last_used_at = ? WHERE id = ?", (clock.iso(now), int(row["id"])))
+        conn.commit()
+    return Wall(int(row["id"]), int(row["household_id"]), row["name"], bool(row["can_change"]), user)
+
+
+def writer(caller: Annotated[Wall, Depends(wall)]) -> Wall:
+    if not caller.can_change:
+        raise ApiProblem(403, READ_ONLY)
+    return caller
+
+
+WallCaller = Annotated[Wall, Depends(wall)]
+WallWriter = Annotated[Wall, Depends(writer)]
+
+
+def _changed(conn: sqlite3.Connection, caller: Wall, request: Request, what: str) -> None:
+    audit(conn, caller.user.id, "kitchen.changed", "kitchen_token", caller.token_id, ip=request_ip(request), via=caller.name,
+          what=what)
+    conn.commit()
+
+
+# --------------------------------------------------------------------------- #
+# Tokens: Settings → Household
+# --------------------------------------------------------------------------- #
+
+tokens_router = APIRouter(prefix="/api/household/kitchen-tokens", tags=["household"], dependencies=[Depends(current_user)])
+
+
+class TokenIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    name: str = Field(min_length=1, max_length=NAME_MAX)
+    can_change: StrictBool = False
+
+
+class TokenItem(BaseModel):
+    id: int
+    name: str
+    prefix: str = Field(description="The first 12 characters, to tell tokens apart. Never the whole token.")
+    can_change: bool
+    made_by: str | None
+    created_at: str
+    last_used_at: str | None
+
+
+class TokenList(BaseModel):
+    enabled: bool = Field(description="The admin has turned Kitchen Wall on (`kitchen.enabled`).")
+    tokens: list[TokenItem]
+
+
+class NewToken(BaseModel):
+    token: str = Field(description="Shown once. Only its SHA-256 is kept.")
+    item: TokenItem
+
+
+_SELECT = """SELECT k.id, k.name, k.prefix, k.can_change, k.created_at, k.last_used_at,
+                    COALESCE(NULLIF(u.display_name, ''), u.username) AS made_by
+             FROM kitchen_tokens k LEFT JOIN users u ON u.id = k.created_by"""
+
+
+def _items(conn: sqlite3.Connection, household_id: int) -> list[dict[str, Any]]:
+    rows = conn.execute(f"{_SELECT} WHERE k.household_id = ? ORDER BY k.id", (household_id,)).fetchall()
+    return [{**dict(r), "can_change": bool(r["can_change"])} for r in rows]
+
+
+@tokens_router.get("", response_model=TokenList)
+def list_tokens(request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    hid = household_of(conn, user.id)
+    if hid is None:
+        raise ApiProblem(404, "You are not in a household.")
+    return {"enabled": enabled(conn, request), "tokens": _items(conn, hid)}
+
+
+@tokens_router.post("", response_model=NewToken, status_code=201)
+def create_token(body: TokenIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    hid = _household_owner(conn, user.id)
+    if not enabled(conn, request):
+        raise ApiProblem(403, SWITCHED_OFF)
+    auth_context(request).limits.take("kitchen_token_create", f"user:{user.id}")
+    if conn.execute("SELECT COUNT(*) FROM kitchen_tokens WHERE household_id = ?", (hid,)).fetchone()[0] >= MAX_TOKENS:
+        raise ApiProblem(409, FULL, reason="kitchen_tokens_full")
+    token = new_token()
+    token_id = int(conn.execute(
+        """INSERT INTO kitchen_tokens (household_id, created_by, name, prefix, token_hash, can_change, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (hid, user.id, body.name, token[:DISPLAY_LENGTH], hash_token(token), int(body.can_change), clock.now_iso())).lastrowid)
+    audit(conn, user.id, "kitchen_token.created", "kitchen_token", token_id, ip=request_ip(request), via=body.name,
+          can_change=body.can_change)
+    conn.commit()
+    item = next(i for i in _items(conn, hid) if i["id"] == token_id)
+    return {"token": token, "item": item}
+
+
+@tokens_router.delete("/{token_id}", status_code=204, response_class=Response)
+def remove_token(token_id: int, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
+    _available(request)
+    hid = _household_owner(conn, user.id)
+    try:
+        cur = conn.execute("DELETE FROM kitchen_tokens WHERE id = ? AND household_id = ?", (token_id, hid))
+    except OverflowError:
+        cur = None
+    if cur is None or not cur.rowcount:
+        raise ApiProblem(404, NOT_FOUND)
+    audit(conn, user.id, "kitchen_token.removed", "kitchen_token", token_id, ip=request_ip(request))
+    conn.commit()
+    return Response(status_code=204)
+
+
+# --------------------------------------------------------------------------- #
+# The wall's routes
+# --------------------------------------------------------------------------- #
+
+router = APIRouter(prefix="/push/v1/kitchen", tags=["kitchen"])
+
+
+class About(BaseModel):
+    household: str
+    can_change: bool
+    units: list[str] = Field(description="What a pantry item may be counted in. Only `g` items come out of stock by weight.")
+    api_version: int
+
+
+@router.get("/about", response_model=About, summary="The household this Kitchen Wall token is for")
+def about(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    house = membership(conn, caller.user.id)
+    return {"household": house["name"] if house is not None else "", "can_change": caller.can_change,
+            "units": list(pantry.UNITS), "api_version": API_VERSION}
+
+
+@router.get("/pantry", response_model=pantry.PantryList, summary="The household's pantry")
+def wall_pantry(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    return pantry.list_items(user=caller.user, conn=conn)
+
+
+@router.post("/pantry", response_model=pantry.PantryItem, status_code=201, summary="Add to the household's pantry")
+def wall_pantry_add(body: pantry.PantryItemIn, request: Request, caller: WallWriter,
+                    conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    item = pantry.create_item(body=body, user=caller.user, conn=conn)
+    _changed(conn, caller, request, "pantry_added")
+    return item
+
+
+@router.put("/pantry/{item_id}", response_model=pantry.PantryItem, summary="Change a pantry item")
+def wall_pantry_change(item_id: int, body: pantry.PantryItemIn, request: Request, caller: WallWriter,
+                       conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    item = pantry.replace_item(item_id=item_id, body=body, user=caller.user, conn=conn)
+    _changed(conn, caller, request, "pantry_changed")
+    return item
+
+
+@router.delete("/pantry/{item_id}", status_code=204, response_class=Response, summary="Remove a pantry item")
+def wall_pantry_remove(item_id: int, request: Request, caller: WallWriter, conn: sqlite3.Connection = Depends(get_db)) -> Response:
+    _available(request)
+    response = pantry.delete_item(item_id=item_id, user=caller.user, conn=conn)
+    _changed(conn, caller, request, "pantry_removed")
+    return response
+
+
+@router.post("/pantry/use", response_model=pantry.UseResult, summary="Take grams out of the household's pantry")
+def wall_pantry_use(body: pantry.UseIn, request: Request, caller: WallWriter,
+                    conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """As ``POST /api/pantry/use``, but never in a person's own Grocy: that link and its key are theirs."""
+    _available(request)
+    result = pantry.use_stock(conn, caller.user.id, [(line.food_id, line.grams) for line in body.items])
+    _changed(conn, caller, request, "pantry_used")
+    return result
+
+
+@router.get("/plan", response_model=household_plan.PlanList, summary="The household's meal plan for some days")
+def wall_plan(request: Request, caller: WallCaller, start: str = Query(), end: str = Query(),
+              conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    return household_plan.list_plan(request=request, user=caller.user, start=start, end=end, conn=conn)
+
+
+@router.post("/plan", response_model=household_plan.PlanRow, status_code=201, summary="Plan a food or saved meal for a day")
+def wall_plan_add(body: household_plan.PlanIn, request: Request, caller: WallWriter,
+                  conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    row = household_plan.add_to_plan(body=body, request=request, user=caller.user, conn=conn)
+    _changed(conn, caller, request, "plan_added")
+    return row
+
+
+@router.put("/plan/{row_id}", response_model=household_plan.PlanRow, summary="Move or change a planned meal")
+def wall_plan_change(row_id: int, body: household_plan.PlanChange, request: Request, caller: WallWriter,
+                     conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    row = household_plan.change_plan(row_id=row_id, body=body, request=request, user=caller.user, conn=conn)
+    _changed(conn, caller, request, "plan_changed")
+    return row
+
+
+@router.delete("/plan/{row_id}", status_code=204, response_class=Response, summary="Remove a planned meal")
+def wall_plan_remove(row_id: int, request: Request, caller: WallWriter, conn: sqlite3.Connection = Depends(get_db)) -> Response:
+    response = household_plan.remove_from_plan(row_id=row_id, request=request, user=caller.user, conn=conn)
+    _changed(conn, caller, request, "plan_removed")
+    return response
+
+
+@router.post("/plan/cooked", response_model=household_plan.CookResult, summary="Mark a planned meal cooked")
+def wall_plan_cooked(body: household_plan.CookIn, request: Request, caller: WallWriter,
+                     conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """Marks the meal's planned rows cooked and takes their grams out of the pantry, once. Never in a person's own Grocy."""
+    _available(request)
+    result = household_plan.cook(conn, caller.user.id, caller.household_id, body.date, body.meal)
+    _changed(conn, caller, request, "plan_cooked")
+    return result

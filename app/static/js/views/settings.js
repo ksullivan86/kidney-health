@@ -897,6 +897,11 @@
     'email.set': 'Email for password resets saved', 'email.confirmed': 'Email for password resets confirmed', 'email.removed': 'Email for password resets removed',
     'reminder.set': 'Reminder saved', 'reminder.removed': 'Reminder removed', 'reminder.device_added': 'Notifications turned on for a device',
     'reminder.device_removed': 'Notifications turned off for a device',
+    'household.created': 'Household made', 'household.joined': 'Joined a household', 'household.left': 'Left the household',
+    'household.member_removed': 'Took someone out of the household', 'household.role_changed': 'Changed who owns the household',
+    'household.invite_created': 'Household code made', 'household.invite_cancelled': 'Household code cancelled',
+    'kitchen_token.created': 'Kitchen Wall token made', 'kitchen_token.removed': 'Kitchen Wall token removed',
+    'kitchen.changed': 'Kitchen Wall changed the pantry or meal plan',
     'test_accounts.created': 'Test account made', 'test_accounts.enabled': 'Test account turned on', 'test_accounts.disabled': 'Test account turned off',
     'test_accounts.reset': 'Test accounts reset',
   };
@@ -1345,7 +1350,7 @@
       { label: 'Address to send to', copy: 'Copy address', copied: 'Address copied', group: 'Address to send to' });
     const box = linkBox(made.token, ['It is shown only now. Paste it into your shortcut.', 'It is not shown again. Revoke it here if it is lost.'],
       { label: `Token for “${made.name}” (shown only now)`, copy: 'Copy token', copied: 'Token copied', group: 'New token' }); // built last: it takes the focus
-    return [box, address, pushPairBox(made)];
+    return isAppKind(made.kind) ? [pushPairBox(made), box, address] : [box, address, pushPairBox(made)]; // for the app the QR code comes first
   }
   function pushTokenList(host, tokens) {
     pushFirstAction = null;
@@ -1429,6 +1434,28 @@
       h('div', { class: 'settings-actions' }, create),
       err);
   }
+  // One press for the iPhone app (the owner's rule, 2026-12-14): it makes the token (both ways when the server allows it) and
+  // shows the QR code, which holds this server's address and the token. No password prompt: the server asks for none here.
+  function pushConnectApp(host, res) {
+    const err = formError();
+    const both = !!res.app_sync_enabled;
+    const connect = action('Connect the iPhone app', 'primary', async () => {
+      clear(err);
+      const days = (res.expiry_days || []).includes('never') ? 'never' : res.default_expiry_days;
+      const name = `iPhone app, ${new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+      let made;
+      try { made = await A.createToken({ name, expires_in_days: days, family: 'device', kind: both ? 'app_sync' : 'app' }); } catch (e) {
+        if (!e.cancelled && !e.handled) showFormError(err, e);
+        return;
+      }
+      await renderPush(host, made);
+    }, { id: 'set-push-connect-app' });
+    return h('div', { class: 'settings-form', id: 'set-push-connect' },
+      h('p', { class: 'hint' }, both
+        ? 'One press makes a token for the iPhone app, both ways, and shows a QR code. Scan it with the iPhone Camera: it holds this server\'s address and the token, so there is nothing to type. Revoke the token here if the phone is lost.'
+        : 'One press makes a token for the iPhone app and shows a QR code. Scan it with the iPhone Camera: it holds this server\'s address and the token, so there is nothing to type. Revoke the token here if the phone is lost. Your profile and targets stay on the phone until your admin turns on both ways.'),
+      h('div', { class: 'settings-actions' }, connect), err);
+  }
   // made: the answer of POST /api/me/tokens (with `token`), shown once at the top of "New token" by whichever draw finishes next.
   async function renderPush(host, made = null) {
     if (made) unshownDevice = made;
@@ -1464,6 +1491,7 @@
     if (res.enabled || fresh) parts.push(subtitle('New token', 'set-push-new-h'));
     if (fresh) parts.push(...pushTokenBox(fresh));
     if (res.enabled) parts.push(pushTokenForm(host, res, active));
+    if (res.enabled && active < res.max_active) parts.splice(2, 0, pushConnectApp(host, res));
     host.replaceChildren(...parts);
   }
   function pushBlock() {
@@ -2432,6 +2460,7 @@
     ['Connected devices', ['devices.enabled', 'devices.sync_hours']],
     ['Shopping list app and recipe import', ['lists.sync_enabled', 'recipes.import_enabled']],
     ['Instacart', ['lists.instacart_enabled']],
+    ['Kitchen Wall', ['kitchen.enabled']],
     // Design note 26: not in the demo (it has no accounts of its own to make).
     ['Test accounts', ['test_accounts.enabled', 'test_accounts.ai']],
     ['Activity log', ['audit.retention_days']],
@@ -2871,6 +2900,17 @@
     sec.hidden = !show;
     renderNav();
   }
+  // Settings → Household (js/views/household.js, design note 44 §2.1): shown only on a server with accounts.
+  let householdDraw = 0;
+  async function renderHousehold() {
+    const sec = $('#set-household');
+    if (!sec || !KH.household) return;
+    const ticket = ++householdDraw;
+    const show = await KH.household.render($('#set-household-body'));
+    if (ticket !== householdDraw || sec.hidden === !show) return;
+    sec.hidden = !show;
+    renderNav();
+  }
   // Settings → Shopping list app (js/views/list_sync.js, design note 30): shown only while the server has it on.
   let listsDraw = 0;
   async function renderLists() {
@@ -2947,6 +2987,7 @@
     renderConnected().catch((err) => console.warn('Connected devices:', err));
     renderLists().catch((err) => console.warn('Shopping list app:', err));
     renderReminders().catch((err) => console.warn('Reminders:', err));
+    renderHousehold().catch((err) => console.warn('Household:', err));
     renderAbout();
     cache.myKeys = null;
     renderFood();

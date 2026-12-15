@@ -90,6 +90,8 @@ VERSION_HEADER = "X-KDL-Version"
 # Compatibility: tokens people already made, the check of their shape and the log redaction all depend on them.
 ASSISTANT_TOKEN_PREFIX = "kha_"
 DEVICE_TOKEN_PREFIX = "khd_"
+# A household's Kitchen Wall token (``khk_``; Settings → Household; design note 44 §3).
+KITCHEN_TOKEN_PREFIX = "khk_"
 
 # The link scheme of the iPhone app (``kidneyhealth://pair?…``): the QR code that Settings → Phone shortcuts shows with a new
 # device token opens the app with the address and the token (``app/pairing.py``, design note 15 §4.3).

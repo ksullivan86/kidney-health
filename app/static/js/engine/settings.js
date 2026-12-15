@@ -60,8 +60,8 @@
       help: 'Off by default. When on, an AI recipe may come with up to 8 cooking steps. The app removes any step that talks about medicines, a low, nutrients or amounts, and labels the rest as not checked for cooking times or food safety. '
         + 'Turn it on only after a live run with your model (docs/ai.md).' },
     // Which shared AI each feature uses (privacy tiers, tier 1; app/ai/routing.py). Set in Server administration → AI providers, through PUT /api/admin/ai-routing.
-    { key: 'ai.route.chat', type: 'choice', options: ['local', 'cloud', 'off', 'any'], default: 'local', scope: 'instance', env: 'AI_ROUTE_CHAT',
-      label: 'Which AI answers in Ask', help: 'local, cloud, off or any. Default local. Needs Ask (ai.chat_enabled) on as well.' },
+    { key: 'ai.route.chat', type: 'choice', options: ['local', 'cloud', 'off', 'any', 'local_then_cloud'], default: 'local', scope: 'instance', env: 'AI_ROUTE_CHAT',
+      label: 'Which AI answers in Ask', help: 'local, cloud, off, any or local_then_cloud (the cloud AI only when the local AI is down). Default local. Needs Ask (ai.chat_enabled) on as well.' },
     { key: 'ai.route.cloud_provider', type: 'int', min: 0, max: 1000000000, default: 0, scope: 'instance', env: null,
       label: 'The cloud AI (shared provider id)', help: 'The shared provider that runs outside your network (0: none). Set it in Server administration → AI providers, not here.' },
     { key: 'ai.route.describe', type: 'choice', options: ['local', 'cloud', 'off', 'any', 'local_then_cloud'], default: 'local', scope: 'instance', env: 'AI_ROUTE_DESCRIBE',
@@ -240,6 +240,12 @@
     { key: 'instance.name', type: 'str', minLength: 1, maxLength: 80, default: 'Kidney Health', scope: 'instance', env: 'INSTANCE_NAME',
       label: 'Server name', help: 'Shown on the sign-in, invite and password pages, and in Settings under About & privacy.' },
     // Instacart (design note 33; app/instacart.py). INSTACART_API_KEY_FILE and INSTACART_BASE_URL are env only.
+    // A household's Kitchen Wall (design note 44 §3; app/kitchen.py). The tokens are rows of kitchen_tokens, never settings.
+    { key: 'kitchen.enabled', type: 'bool', default: false, scope: 'instance', env: 'KITCHEN_ENABLED',
+      label: 'Let households connect a Kitchen Wall',
+      help: 'Off by default. When on, an owner of a household can make a token in Settings → Household for the household\'s Kitchen Wall. '
+        + 'With it, the wall can read the household\'s pantry and meal plan and, if the owner allows it, change them and mark a planned meal cooked. '
+        + 'It never sees anyone\'s log, profile, labs or notes. While off, no token can be made or used; turned on again, tokens that were not removed work again.' },
     { key: 'lists.instacart_enabled', type: 'bool', default: false, scope: 'instance', env: 'INSTACART_ENABLED',
       label: 'Let people open the shopping list at Instacart',
       help: 'Off by default. Needs this server\'s own Instacart key (INSTACART_API_KEY_FILE; see docs/instacart.md). When on, Plan → Shopping list has Open in Instacart: the person sees the exact lines first and confirms each time, then this server sends Instacart each food\'s name and amount, and nothing else, and opens the page Instacart makes. '

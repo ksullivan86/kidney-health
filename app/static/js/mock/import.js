@@ -303,11 +303,11 @@
   // A pantry item (schema step 41): checked exactly like POST /api/pantry; the id is never used, nor Grocy's product id (link_*).
   const pantryModel = T.model('ImportPantryItem', [
     ['id', ID, required], ['name', T.str(), required], ['food_id', idOrNull], ['food_name', short$(200, 0, true)], ['place', T.str(), required],
-    ['packs', T.int({}), required], ['pack_g', T.num({ nullable: true })], ['open_g', T.num({ nullable: true })], ['tare_g', T.num({ nullable: true })],
+    ['unit', T.str()], ['packs', T.int({}), required], ['pack_g', T.num({ nullable: true })], ['open_g', T.num({ nullable: true })], ['tare_g', T.num({ nullable: true })],
     ['best_before', T.str({ nullable: true })], ['barcode', T.str({ nullable: true })], ['link_app', short$(40, 0, true)], ['link_id', short$(200, 0, true)],
     ['link_unit', short$(10, 0, true)], ['created_at', TS, required], ['updated_at', TS, required]], {
     after: (r) => { viaRequestBody(() => M.instance._pantryBody(pantryRequest(r)), 'item'); return r; } });
-  const pantryRequest = (r) => ({ name: r.name, place: r.place, packs: r.packs, pack_g: r.pack_g === undefined ? null : r.pack_g,
+  const pantryRequest = (r) => ({ name: r.name, place: r.place, unit: r.unit === undefined ? 'g' : r.unit, packs: r.packs, pack_g: r.pack_g === undefined ? null : r.pack_g,
     open_g: r.open_g === undefined ? null : r.open_g, tare_g: r.tare_g === undefined ? null : r.tare_g, best_before: r.best_before === undefined ? null : r.best_before,
     barcode: r.barcode === undefined ? null : r.barcode });
   // A file from before schema step 17 holds only not_for_me rows without source and updated_at.
@@ -762,7 +762,7 @@
     // already here is left out; a full pantry skips the rest; Grocy's product ids are never kept.
     importPantry() {
       const api = this.api;
-      const identity = (f) => tupleKey(fold(f.name), f.food_id, f.place, f.packs, f.pack_g, f.open_g, f.tare_g, f.best_before, f.barcode);
+      const identity = (f) => tupleKey(fold(f.name), f.food_id, f.place, f.unit || 'g', f.packs, f.pack_g, f.open_g, f.tare_g, f.best_before, f.barcode);
       const mine = api._pantry ? api._pantryMine() : [];
       const have = countOf();
       for (const r of mine) bump(have, identity(r));

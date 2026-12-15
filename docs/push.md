@@ -53,7 +53,7 @@ off, nobody can make such a token, and the tokens made before answer `401`; toke
   **once**, when it is made; the server keeps only its SHA-256.
 * A person has at most **5 active device tokens** (5 assistant tokens besides), valid **30, 90 (default) or 365 days**, or until it is revoked when the admin allows tokens that never expire
   (`TOKENS_ALLOW_NEVER_EXPIRING`, on by default). Making one needs a
-  recent password (like saving a key) and is limited to 20 tokens an hour in all.
+  recent password (like saving a key), except a token for the iPhone app, and is limited to 20 tokens an hour in all.
 * A token has a name (for example "Morning weight"), shows when it was last used and how many weights and readings it sent that are still in
   the log, and is **revoked** at once in Settings. Every token
   also ends when its owner's password is changed or reset, when the account is disabled or deleted and when an admin presses **Revoke
@@ -249,6 +249,9 @@ This is [design note 39](dev/research/39-iphone-app-with-a-server.md), step 2. T
 server's routes as the person, so the phone can use the server's AI and food services. The phone's use of it, and the two-way sync of
 the log, come in later steps of the note.
 
+**Without it, the profile and targets stay on the phone.** Targets saved in the app do not reach the web app, and the other
+way round. Profile in the app says so, with a button to the phone settings.
+
 **The token.** Turn on both switches (above). In Settings → Account → Your data → Phone shortcuts, choose **What it is for: The
 iPhone app, both ways** and make the token. It holds `body:write app:add app:sync`, so it also works where an iPhone app token works.
 Pair it by QR code as before. A token made for the iPhone app before is **never widened**: to get the server's data and AI on the
@@ -410,7 +413,10 @@ and only these three paths besides the gateway's.
   makes no safety copy.
 * **The account.** The phone keeps `account` from `GET /push/v1/about` with its cursor. A new token for the same account goes on
   from the same cursor. Another account, or another server, stops everything until the person chooses: send this iPhone's data
-  there, replace this iPhone's data with the server's, or cancel. Two people's data are never mixed without that question.
+  there, replace this iPhone's data with the server's, or cancel. The account check requests an uncached identity before a run,
+  so a completed capability cache cannot hide a new pairing. Once a two-way account is established, sending pauses if its
+  identity cannot be confirmed, including offline or with an add-only token. A phone that has never synced both ways can
+  still use an add-only token.
 * **The first sync** of a phone that already has data calls `POST /push/v1/match`, then reads everything from `0`. A row that only
   one side changed since the phone sent it takes that side. A row changed on both, or one the phone cannot tell, goes to a review
   in Settings, **Your iPhone and your server differ**, with **Keep your server's** and **Keep this iPhone's**. A row deleted on the
@@ -441,6 +447,10 @@ and only these three paths besides the gateway's.
 * **"N to review"**: the sync badge in the header counts what waits for the person, and Today marks such an entry "needs review".
 
 ## Pairing the iPhone app by QR code
+
+The quick way is **Connect the iPhone app** at the top of Phone shortcuts. One press makes the token, both ways when the
+server allows it, and shows the QR code. A token for the iPhone app is made without asking for the password again. A Shortcut
+token still asks.
 
 When a device token is made, `POST /api/me/tokens` also answers `pair_url`, and Settings → Account → Your data → Phone shortcuts draws it as a QR code
 next to the token. It is shown once, like the token.

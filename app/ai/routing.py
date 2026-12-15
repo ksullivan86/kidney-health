@@ -25,12 +25,13 @@ least-trusting one, ``local``**: with no local provider the feature is off until
 A server that already had a provider when this was added starts every feature on ``any`` so nothing changes
 (:func:`initialise`); a new server starts on the defaults.
 
-**Tier 3, ``local_then_cloud``** (:data:`FALLBACK_ROUTE`): the structured features (``photos``, ``meal_ideas``, ``describe``,
-``recipes``) can
+**Tier 3, ``local_then_cloud``** (:data:`FALLBACK_ROUTE`): every feature but ``labs`` can
 also be ``local_then_cloud``: the call goes to the local AI first, exactly as with ``local``, and the cloud AI is asked a
-second time **only when the local AI's answer fails the schema or the app's rules** (the validator or the judge rejects it).
-It is not asked when the local AI cannot be reached, takes too long, is over its quota or declines the question: those answer
-as with ``local``. Ask (a conversation of several calls) and ``labs`` (local-only) never take it. Both roles must be held for
+second time **only when the local AI is down** (not reachable, too slow, a server error) **or its answer fails the schema or
+the app's rules** (the validator or the judge rejects it).
+It is not asked when the local AI is over its quota, is set up wrong or declines the question: those answer
+as with ``local``. Ask (a conversation of several calls) takes it for "down" only, and only at the first call of a message;
+``labs`` (local-only) never takes it. Both roles must be held for
 the fallback to exist: with no usable cloud AI the feature behaves as ``local``, with no local AI it is off (as ``local``
 is). The person must also have agreed to send that purpose to the cloud host; without it nothing is sent there
 (:func:`app.ai.routes.run_call`). A person's own provider is their own choice and is never a fallback and never given one.
@@ -87,10 +88,13 @@ FEATURES: tuple[str, ...] = ("photos", "meal_ideas", "describe", "chat", "labs",
 # person's own provider nor the pre-routing rule ``any`` ever serves them.
 LOCAL_ONLY: tuple[str, ...] = ("labs",)
 LOCAL_ONLY_ROUTES: tuple[str, ...] = ("local", "off")
-# Tier 3: "local first, cloud only when the local answer fails". Only the features whose answer is one structured reply that the
-# app checks in code (the validator, then the judge) can use it; Ask is a loop of calls and a lab report never leaves the network.
+# Tier 3: "local first, then cloud": the cloud AI is asked when the local AI is down or its answer fails the app's checks.
+# A lab report never leaves the network, so ``labs`` never takes it.
 FALLBACK_ROUTE = "local_then_cloud"
-FALLBACK_FEATURES: tuple[str, ...] = ("photos", "meal_ideas", "describe", "recipes")
+FALLBACK_FEATURES: tuple[str, ...] = ("photos", "meal_ideas", "describe", "recipes", "chat")
+# Ask is a conversation of several calls with no one answer to check, so for Ask the cloud AI is asked only when the local AI is
+# down at the very first call of a message (owner, 2026-12-14), never part-way through and never because of an answer's content.
+DOWN_ONLY_FALLBACK: tuple[str, ...] = ("chat",)
 HEADLINE: tuple[str, ...] = ("meal_ideas", "describe", "photos", "chat")  # the status endpoint's top-level provider: the first that resolves
 ROLES: tuple[str, ...] = ("local", "cloud")
 ROUTES: tuple[str, ...] = ("local", "cloud", "off", "any")
@@ -360,7 +364,7 @@ def runs_on_text(resolved: K.Resolved) -> str:
     if resolved.role == "local":
         fallback = resolved.fallback.cfg if resolved.fallback is not None else None
         if fallback is not None:  # local_then_cloud with a usable cloud AI (tier 3)
-            return f"Runs on your local AI ({cfg.host}); if its answer fails the app's checks, on the cloud AI ({fallback.host})."
+            return f"Runs on your local AI ({cfg.host}); if it is down or its answer fails the app's checks, on the cloud AI ({fallback.host})."
         return f"Runs on your local AI ({cfg.host}).{mine}"
     if resolved.role == "own":
         return f"Runs on your own AI provider, {cfg.label} ({cfg.host}), outside your network."
@@ -491,10 +495,6 @@ def plan(conn: sqlite3.Connection, store: SettingsStore, settings: Settings, pol
                 raise RoutingError(f"{LABEL[feature]} can only be local or off: a lab report can show your name, date of birth and record "
                                    "numbers, which cannot be removed from a photo, so it is never sent to a cloud AI.",
                                    field=feature, reason="local_only")
-            if route == FALLBACK_ROUTE:
-                raise RoutingError(f"{LABEL[feature]} cannot be local, then cloud: an Ask conversation is several AI calls in a row, so "
-                                   "the app cannot start it on the local AI and finish it on the cloud AI. Choose local or cloud.",
-                                   field=feature, reason="no_fallback")
             raise RoutingError(f"{LABEL[feature]} cannot be {route}.", field=feature, reason="route_not_allowed")
         if store.env_value(store.definition(key))[0]:
             raise RoutingError(f"{feature} is set by the server ({store.definition(key).env}) and cannot be changed here.", status=409, field=feature, locked=True)
