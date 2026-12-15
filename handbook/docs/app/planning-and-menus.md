@@ -271,6 +271,14 @@ already be there: choose **Review the plan** before making another plan.
 **Suggestions for you.** When someone on your Care team suggests a meal, it waits at the top of your own Plan tab with what it
 adds to that day. **Add to my plan** adds it as planned food of your own; **No thanks** says no. Nothing changes until you choose.
 
+## Pantry
+
+On **Add**, open **Pantry** to list what is in your cupboard, fridge and freezer. Choose **Add an item**, or open an item to
+change its name, packs and grams. Link it to a food so Make it can take what you use out of stock. **Back** returns to the list.
+
+If you open another item while an earlier Add, Save or Remove is still being answered, that reply leaves your new draft in
+place. If an earlier save fails, the app says so without putting its error on the new item.
+
 ## Using the handbook's sample menus
 
 The handbook has 7-day sample menus for each stage, built with the same targets and the same food list as
