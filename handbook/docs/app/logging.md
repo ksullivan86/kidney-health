@@ -123,10 +123,13 @@ the recipe, and the phone matches each ingredient to a food on your phone. With 
 
 **Pantry** on the **Add** tab lists what is in your cupboard, fridge and freezer.
 
-1. Tap **Add an item**. Give it a name and link it to a food, such as rolled oats. Only linked items are used by **Make it**.
-2. Enter how many unopened packs you have and the grams in a full pack, from the label. If a pack is open, enter the grams left
-   in it.
-   Under **Counted in**, choose millilitres or pieces for things you count that way, such as milk or eggs. **Make it** only
+1. Tap **Scan to add** and scan the pack's barcode. A product the app finds fills in its name and food, with one pack. A product
+   it does not find keeps the barcode, and you type the name. If the barcode is already in your pantry, that item opens with one
+   more pack. With no barcode, tap **Add by hand**, give it a name and link it to a food, such as rolled oats. Only linked items
+   are used by **Make it**.
+2. Say where it is kept and how many unopened packs you have, and the grams in a full pack, from the label. If a pack is open,
+   enter the grams left in it.
+   Under **More**, choose millilitres or pieces for things you count that way, such as milk or eggs. **Make it** only
    takes out what is counted in grams, so change the others by hand.
 3. With a kitchen scale, tap **Weigh it** and put the open pack on the scale. Enter the weight of the empty container once, and
    the app takes it off each time.
@@ -231,7 +234,7 @@ each line means.
 
 ## Scan a barcode
 
-**Add → Scan a barcode** reads a packaged food's barcode with the camera, from a photo, or from the
+**Add → Scan** reads a packaged food's barcode with the camera, from a photo, or from the
 digits you type. Your phone reads the code itself and sends only the number to your server. A food you
 saved with that barcode is always found; other products are looked up only if your admin turned on
 barcode lookups ([design note 03][NOTE03]). The details, and what to do when a product is not found,

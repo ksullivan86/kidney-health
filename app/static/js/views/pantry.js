@@ -10,7 +10,11 @@
       Then each ticked item opens in turn as a new item ("Item 2 of 5"), with the foods that match it, the count seen, and
       "Weigh it" for an open pack. Add and next, or Skip. Nothing is added without a tap. The photo is redrawn on the device
       without camera data (KH.ai.prepareJpeg) and is not kept.
-   4. "Read a barcode photo" on an item reads the digits on this device (KH.scan.decodeFile); the photo is never sent.
+   4. "Scan to add" (the first button) opens the Scan sheet in pick mode (KH.scan.open({ onPick })): a product it finds fills in the
+      name, the food and the barcode; one it does not find keeps the barcode. A barcode already in the pantry opens that item with
+      one more pack. "Scan" on an item fills in its barcode the same way. In the iPhone app the scan is Apple's own scanner.
+   5. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
+      the container's weight and the barcode are under "More".
 
    Text only, built with h(). The scale is let go when the sheet closes or the weighing ends. */
 (() => {
@@ -90,7 +94,9 @@
     body.append(h('p', { class: 'muted', role: 'status' }, 'Loading your pantry…'));
     st.walk = null;
     const photoBtn = btn('Add from a photo', 'secondary', () => showPhoto(), { hidden: true });
-    foot.append(btn('Close', 'secondary', () => dlg.close()), photoBtn, btn('Add an item', 'primary', () => showItem(null)));
+    const scanBtn = canScan() ? btn('Scan to add', 'primary', (e) => scanToAdd(e.currentTarget), { id: 'pantry-scan-add' }) : null;
+    foot.append(...[btn('Close', 'secondary', () => dlg.close()), photoBtn,
+      btn(scanBtn ? 'Add by hand' : 'Add an item', scanBtn ? 'secondary' : 'primary', () => showItem(null), { id: 'pantry-add-hand' }), scanBtn].filter(Boolean));
     photoOffered().then((yes) => { if (yes && turn === st.turn) photoBtn.hidden = false; });
     let items;
     let house = null;
@@ -124,6 +130,17 @@
     }
   }
 
+  // ---------------------------------------------------------------- scanning (KH.scan in pick mode)
+  const canScan = () => !!(KH.scan && typeof KH.scan.open === 'function');
+  function scanToAdd(trigger) {
+    KH.scan.open({ trigger, onPick: ({ food, code, name }) => {
+      const same = code ? st.items.find((it) => it.barcode && it.barcode.replace(/^0+/, '') === String(code).replace(/^0+/, '')) : null;
+      if (same) { showItem({ ...same, packs: Math.min(999, (same.packs || 0) + 1) }, null, 'You have this already. One more pack is counted: check it and tap Save.'); return; }
+      showItem(null, { item: { packs: 1, name: (food && food.name) || name || '', food_id: food ? food.id : null, food_name: food ? food.name : null, barcode: code || null } },
+        food ? 'Found it. Say where it is kept and how many packs, then tap Add.' : 'Not found, but the barcode is kept. Give it a name.');
+    } });
+  }
+
   // ---------------------------------------------------------------- 2. one item
   function field(id, label, input, hint) {
     return h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('span', { class: 'hint' }, hint) : null);
@@ -133,7 +150,7 @@
   }
   const numOrNull = (input) => (input.value.trim() === '' ? null : Number(input.value));
 
-  async function showItem(item, draft = null) {
+  async function showItem(item, draft = null, note = '') {
     ++st.turn;
     scaleStop();
     const isNew = !item;
@@ -141,7 +158,7 @@
     const it = item || { ...blank, ...(draft ? draft.item : {}) };
     const walking = !!(draft && st.walk);
     const sub = walking ? `Item ${st.walk.at + 1} of ${st.walk.items.length}, from your photo.${draft.opened ? ' One looked open: weigh it or type the grams left.' : ''}`
-      : (it.link_app === 'grocy' ? 'Brought in from Grocy.' : '');
+      : (note || (it.link_app === 'grocy' ? 'Brought in from Grocy.' : ''));
     const { body, foot } = fillSheet(isNew ? (walking ? it.name : 'Add to the pantry') : it.name, sub);
     let foodId = it.food_id;
 
@@ -186,18 +203,10 @@
     const best = h('input', { id: 'pantry-best', type: 'date', value: it.best_before || '' });
     const barcode = h('input', { id: 'pantry-barcode', type: 'text', inputmode: 'numeric', maxlength: '14', autocomplete: 'off', value: it.barcode || '' });
     const codeStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
-    const codeFile = h('input', { type: 'file', accept: 'image/*', hidden: true });
-    codeFile.addEventListener('change', async () => {
-      const file = codeFile.files && codeFile.files[0];
-      codeFile.value = '';
-      if (!file) return;
-      codeStatus.textContent = 'Reading the barcode…';
-      try {
-        const hit = await KH.scan.decodeFile(file);
-        if (hit) { barcode.value = hit.code; codeStatus.textContent = `Read ${hit.code}.`; } else codeStatus.textContent = 'No barcode was found in that photo. Type the digits instead.';
-      } catch (err) { codeStatus.textContent = (err && err.message) || 'The barcode could not be read. Type the digits instead.'; }
-    });
-    const codeBtn = KH.scan && KH.scan.decodeFile ? btn('Read a barcode photo', 'link-btn', () => codeFile.click()) : null;
+    const codeBtn = canScan() ? btn('Scan', 'secondary', (e) => KH.scan.open({ trigger: e.currentTarget, onPick: ({ food, code }) => {
+      if (code) { barcode.value = code; codeStatus.textContent = `Barcode ${code}.`; }
+      if (food && !foodId) { foodId = food.id; foodShown.textContent = food.name; if (!name.value.trim()) name.value = food.name; }
+    } }), { id: 'pantry-barcode-scan' }) : null;
     const weighStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     const weighBtn = btn('Weigh it', 'secondary', () => {
       weighStatus.textContent = 'Put the open pack on the scale.';
@@ -224,19 +233,22 @@
     };
     unitSeg.addEventListener('change', showUnit);
 
+    const more = h('details', { class: 'pantry-more', id: 'pantry-more' }, h('summary', {}, 'More: grams or pieces, the container, the barcode'),
+      h('fieldset', { class: 'field' }, h('legend', {}, 'Counted in'), unitSeg, unitHint),
+      tareField,
+      field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeStatus);
+    if ((it.unit && it.unit !== 'g') || it.tare_g) more.open = true;
     body.append(
       field('pantry-name', 'Name', name),
       h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', unlink), search, results,
         picks.childNodes.length ? h('p', { class: 'hint' }, 'Foods of yours that match:') : null, picks.childNodes.length ? picks : null,
         h('span', { class: 'hint' }, 'Link it to a food so Make it can take what you use.')),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Kept in'), placeSeg),
-      h('fieldset', { class: 'field' }, h('legend', {}, 'Counted in'), unitSeg, unitHint),
       field('pantry-packs', 'Unopened packs', packs),
       packField, openField,
       weighBtn, weighStatus,
-      tareField,
       field('pantry-best', 'Best before', best),
-      field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeFile, codeStatus,
+      more,
       error);
 
     const save = btn(walking ? 'Add and next' : (isNew ? 'Add' : 'Save'), 'primary', async (e) => {

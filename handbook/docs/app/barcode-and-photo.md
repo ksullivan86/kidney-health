@@ -20,7 +20,7 @@ numbers, and nothing is uploaded ([design note 03][NOTE03]).
 
 ## Three ways to enter a barcode
 
-On **Add**, tap **Scan a barcode** and choose one:
+On **Add**, tap **Scan** next to the search box and choose one:
 
 1. **Camera → Use the camera**: point it at the barcode. Hold still until it reads the same code twice;
    the camera then stops by itself. Live scanning needs HTTPS ([Install the app](install.md)). On HTTPS

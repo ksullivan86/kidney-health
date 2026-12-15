@@ -17,6 +17,16 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * Schema step 45 runs at the first start. It adds one table for Kitchen Wall tokens. Nothing that is there changes.
 * `KITCHEN_ENABLED` is new and off by default. A reverse proxy that lists the paths it passes on must also pass `/push/v1/kitchen/`.
 
+### Changed
+
+* **Adding food takes fewer steps.** On **Add**, **Scan** sits next to the search box, and **What fits now** comes after the search
+  and the buttons. A search with no match offers **Search USDA** for the same words, and the USDA sheet starts that search.
+* **The pantry starts from a scan.** **Scan to add** reads a pack's barcode and fills in its name and food. A barcode already in
+  the pantry adds one more pack. What is counted, the container's weight and the barcode are under **More**.
+* **The iPhone app explains USDA and Apple Health.** USDA search in the app says which step is missing: pairing, a token both
+  ways, or a USDA key on the server. The Health sheet in the app leads with the app's own Apple Health reading, and the export file
+  is for older readings.
+
 ### Added
 
 * **Connect a Kitchen Wall.** When the admin turns on `KITCHEN_ENABLED`, an owner of a household can make a token for the

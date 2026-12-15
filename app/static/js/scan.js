@@ -49,6 +49,9 @@
   const video = $('#scan-video');
   sheets.setup(dlg);
   let trigger = null;
+  // Pick mode (KH.scan.open({ onPick })): the Pantry asks for a product. A found food, or the digits alone when it is not found, go
+  // back to the caller instead of the entry sheet. null when the sheet was opened from Add.
+  let pick = null;
   let seq = 0;
   const uid = (p) => `${p}-${++seq}`;
 
@@ -390,6 +393,7 @@
     const food = res.food;
     say(`Found ${food.name}.`);
     state.dayLoadedFor = null; // a new linked food may now show in search
+    if (pick) { const done = pick; pick = null; dlg.close(); done({ food, code: lastCode ? lastCode.code : null, name: food.name }); return; }
     const back = trigger && document.contains(trigger) ? trigger : $('#btn-scan');
     dlg.close();
     KH.views.add.openEntrySheet('add', { food, trigger: back });
@@ -398,6 +402,11 @@
   // The scanned or typed digits, for "Enter from the label" (the server stores them as a GTIN-14).
   function enterFromLabel(gtin, name, cls = 'primary') {
     const digits = lastCode ? lastCode.code : gtin || '';
+    if (pick) { // the Pantry: keep the barcode and the name, and fill in the rest there
+      return h('button', { class: `btn ${cls}`, type: 'button', onclick: () => {
+        const done = pick; pick = null; dlg.close(); done({ food: null, code: digits || null, name: name || '' });
+      } }, 'Use this barcode');
+    }
     return h('button', { class: `btn ${cls}`, type: 'button', onclick: () => {
       dlg.close();
       KH.views.add.openQuick({ name: name || '', gtin: digits, trigger: $('#btn-scan'), photoFirst: true });
@@ -483,8 +492,10 @@
   // ---------------------------------------------------------------------------
   // Opening the sheet
   // ---------------------------------------------------------------------------
-  function open({ trigger: from = null } = {}) {
+  function open({ trigger: from = null, onPick = null } = {}) {
     trigger = from;
+    pick = typeof onPick === 'function' ? onPick : null;
+    $('#sheet-scan-title').textContent = pick ? 'Scan to add to the pantry' : 'Scan a barcode';
     lookupTurn += 1;
     stopCamera();
     clear(resultEl);

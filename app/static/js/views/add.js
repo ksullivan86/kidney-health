@@ -109,7 +109,10 @@
     showHeading();
     resultsCount.textContent = foods.length ? `${foods.length}${foods.length >= 25 ? '+' : ''} ${foods.length === 1 ? 'food' : 'foods'}` : '';
     if (!foods.length) {
-      resultsEl.append(h('li', { class: 'empty-state' }, 'No foods match. Try fewer words, use Quick add, or search USDA.'));
+      const q = ($('#food-search') ? $('#food-search').value : '').trim();
+      const usdaBtn = q && $('#btn-usda') && !$('#btn-usda').hidden
+        ? h('button', { class: 'btn secondary', type: 'button', id: 'results-usda', onclick: () => $('#btn-usda').click() }, `Search USDA for “${q}”`) : null;
+      resultsEl.append(h('li', { class: 'empty-state' }, 'No foods match. Try fewer words, use Quick add, or search USDA. ', usdaBtn));
       return;
     }
     for (const f of foods) resultsEl.append(h('li', {}, foodRow(f)));
@@ -605,9 +608,33 @@
   const usdaStatus = $('#usda-status');
   const usdaResults = $('#usda-results');
   sheets.setup(usdaDlg);
-  const USDA_DISABLED_MSG = MOCK
+  const DEVICE = !!KH.flags.DEVICE;
+  const USDA_DISABLED_MSG = DEVICE ? null : MOCK
     ? 'USDA search needs the installed app with a USDA API key (free at api.data.gov); the server looks foods up for you. This preview has no server, so use the built-in list or Quick add.'
     : 'USDA search is not set up on this server. Add your own key in Settings → Food data (free at api.data.gov), or ask your admin to share one.';
+  // The iPhone app (owner, 2026-12-14: "usda fooddata dosnt seems to be using the admin's api"): USDA goes through the paired server,
+  // with the key its admin shares, when the token works both ways (js/mock/foods.js viaServer); else the phone's own key. When neither
+  // works, say which step is missing, from what the app knows about the pairing (js/mock/server_api.js check()).
+  async function usdaDeviceHelp() {
+    const S = KH.mock && KH.mock.serverApi;
+    let k = null;
+    try { k = S ? await S.check({ force: true }) : null; } catch (e) { k = null; }
+    const state = k ? k.state : 'not_paired';
+    if (state === 'both' && k.about && k.about.usda === false) {
+      return 'Your server has no USDA key to share yet. Ask your admin to add one (USDA_API_KEY), or add your own key in the app\'s settings → Keys and services (free at api.data.gov).';
+    }
+    if (state === 'both') return 'USDA did not answer through your server. Try again in a minute.';
+    if (state === 'add_only') {
+      return 'This iPhone\'s token can only send what you log, so it cannot use your server\'s USDA key. In your server\'s web app, open Settings → Phone shortcuts, make a token "For the iPhone app, both ways" and pair again. If that choice is missing, ask your admin to turn on PUSH_APP_SYNC.';
+    }
+    if (state === 'offline') return 'Your server could not be reached. Try again when you are on your home network, or add your own USDA key in the app\'s settings → Keys and services.';
+    if (state === 'old_server') return 'Your server is too old to look up USDA foods for the app. Ask your admin to update it.';
+    return 'To use your server\'s USDA key, pair this iPhone with your server in the app\'s settings (Your server). Or add your own USDA key there under Keys and services (free at api.data.gov).';
+  }
+  async function usdaUnavailable(err) {
+    if (err && err.data && err.data.reason && err.detail) return err.detail;
+    return DEVICE ? usdaDeviceHelp() : USDA_DISABLED_MSG;
+  }
   // USDA answers can take seconds. Each search, and each opening or closing of the sheet, takes a new turn: an answer for an
   // older turn is dropped, so two searches never mix their lists and a sheet opened again starts empty.
   let usdaSheetTurn = 0;
@@ -616,8 +643,11 @@
   $('#btn-usda').addEventListener('click', (e) => {
     usdaSheetTurn += 1;
     clear(usdaResults);
-    usdaStatus.textContent = MOCK ? USDA_DISABLED_MSG : '';
+    usdaStatus.textContent = MOCK && !DEVICE ? USDA_DISABLED_MSG : '';
+    const typed = $('#food-search') ? $('#food-search').value.trim() : '';
+    if (typed && !$('#usda-q').value.trim()) $('#usda-q').value = typed; // carry on from the food search
     sheets.open(usdaDlg, e.currentTarget, $('#usda-q'));
+    if (typed && !(MOCK && !DEVICE)) usdaSearch();
   });
   async function usdaSearch() {
     const q = $('#usda-q').value.trim();
@@ -646,8 +676,7 @@
       if (!current()) return;
       // v0.3: a 503 with a reason ("not_configured", "quota_exhausted", ...) says what to do,
       // e.g. "Add your own key in Settings → Food data"; an older 503 gets the general text.
-      usdaStatus.textContent = err.status === 503 ? (err.data && err.data.reason && err.detail ? err.detail : USDA_DISABLED_MSG)
-        : `USDA search failed: ${err.detail || err.message}`;
+      usdaStatus.textContent = err.status === 503 ? await usdaUnavailable(err) : `USDA search failed: ${err.detail || err.message}`;
     }
   }
   async function usdaImport(f, btn) {
@@ -662,8 +691,7 @@
       openEntrySheet('add', { food, trigger: $('#btn-usda') });
     } catch (err) {
       if (sheetTurn !== usdaSheetTurn) { if (!err.handled) toastError(err); return; } // closed meanwhile: still say it failed
-      usdaStatus.textContent = err.status === 503 ? (err.data && err.data.reason && err.detail ? err.detail : USDA_DISABLED_MSG)
-        : `Import failed: ${err.detail || err.message}`;
+      usdaStatus.textContent = err.status === 503 ? await usdaUnavailable(err) : `Import failed: ${err.detail || err.message}`;
       btn.disabled = false;
     }
   }
