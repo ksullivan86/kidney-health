@@ -10,7 +10,7 @@ const end = source.indexOf('  // ---- the sheets:', start);
 assert.ok(start >= 0 && end > start);
 const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 function setup(profile = {}) {
-  const calls = { weights: [], bp: [], summary: [], profile: [] };
+  const calls = { weights: [], bp: [], summary: [], profile: [], pointer: [] };
   const read = (key) => new Promise((resolve, reject) => calls[key].push({ resolve, reject }));
   const todayBody = { children: ['old weight, old blood pressure, old alarm'], append(...items) { this.children.push(...items); } };
   const S = { req: 0, shownDate: '2026-10-29', summary: { old: true }, units: 'lb' };
@@ -19,6 +19,7 @@ function setup(profile = {}) {
   const renderToday = (weights, readings, summary) => clear(todayBody).append({ weights, readings, summary });
   const context = vm.createContext({
     S, state, todayBody, clear, renderToday, addWeightBtn: {}, addBpBtn: {},
+    renderPointer: (flagged, alarm) => { calls.pointer.push([flagged, alarm]); }, // the line at the top of Today about a reading or the alarm
     todayStr: () => '2026-10-29', NEEDS_CONNECTION: 'Connection needed', message: (t) => t,
     h: (tag, attrs, ...children) => ({ tag, attrs, children }),
     KH: { loadProfile: () => read('profile') },
@@ -37,6 +38,7 @@ test('switching dates clears old measurements and alarm before the read resolves
   assert.match(JSON.stringify(s.body.children), /Loading/);
   assert.doesNotMatch(JSON.stringify(s.body.children), /old weight|old alarm|old blood/);
   assert.equal(s.S.summary, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(s.calls.pointer)), [[[], null]]); // the old day's line at the top is cleared too
   s.resolve(0, 'yesterday'); await pending;
   assert.match(JSON.stringify(s.body.children), /yesterday/);
 });
