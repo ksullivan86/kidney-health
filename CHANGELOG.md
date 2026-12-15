@@ -5,7 +5,20 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.28.0 — 2026-12-15
+
+Households and Kitchen Wall: share a pantry and a meal plan with the people you live with, and connect a Kitchen Wall to
+them. Also Cook a batch, an Auto choice for the AI, one-press iPhone app setup, and adding foods from photos of the pack.
+
+### Upgrading from 0.27 (read this first)
+
+Back up `kidney.db`, change the image tag to `:0.28`, and start it. Schema steps 42 to 47 run at the first start. They only add
+tables and columns. Nothing new is turned on for you: Kitchen Wall stays off until you set `KITCHEN_ENABLED=true`.
+
+### Known limitations
+
+* The scale bridges for the Arboleaf and serial scales have not been tried on real hardware.
+* There is no screen in the app for the household meal plan yet. Kitchen Wall reads and writes it.
 
 ### Upgrading
 
