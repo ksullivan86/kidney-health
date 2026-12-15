@@ -133,11 +133,15 @@
   // ---------------------------------------------------------------- scanning (KH.scan in pick mode)
   const canScan = () => !!(KH.scan && typeof KH.scan.open === 'function');
   function scanToAdd(trigger) {
-    KH.scan.open({ trigger, onPick: ({ food, code, name }) => {
+    KH.scan.open({ trigger, onPick: ({ food, code, name, pack = null, added = false }) => {
       const same = code ? st.items.find((it) => it.barcode && it.barcode.replace(/^0+/, '') === String(code).replace(/^0+/, '')) : null;
       if (same) { showItem({ ...same, packs: Math.min(999, (same.packs || 0) + 1) }, null, 'You have this already. One more pack is counted: check it and tap Save.'); return; }
-      showItem(null, { item: { packs: 1, name: (food && food.name) || name || '', food_id: food ? food.id : null, food_name: food ? food.name : null, barcode: code || null } },
-        food ? 'Found it. Say where it is kept and how many packs, then tap Add.' : 'Not found, but the barcode is kept. Give it a name.');
+      // `added`: the food was not in any database and was just added from its pack (js/scan.js), with the pack size when given.
+      const size = pack ? { pack_g: pack.pack_g, unit: pack.unit } : {};
+      if (added && !dlg.open) sheets.open(dlg, trigger || openBtn);
+      showItem(null, { item: { packs: 1, name: (food && food.name) || name || '', food_id: food ? food.id : null, food_name: food ? food.name : null, barcode: code || null, ...size } },
+        added ? 'The food is saved. Say where it is kept and how many packs, then tap Add.'
+          : food ? 'Found it. Say where it is kept and how many packs, then tap Add.' : 'Not found, but the barcode is kept. Give it a name.');
     } });
   }
 

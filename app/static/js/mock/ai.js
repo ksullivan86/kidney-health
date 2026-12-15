@@ -396,7 +396,11 @@
     for (const k of Object.keys(out)) if (/(^|_)food_ids?$/.test(k)) delete out[k];
     return out;
   }
-  const query = (qp) => (qp('dry_run') === 'true' ? '?dry_run=true' : '');
+  // The query a photo or text route passes on to the server: the dry run, and which side of a pack a label photo shows.
+  const query = (qp) => {
+    const parts = [qp('side') === 'front' ? 'side=front' : '', qp('dry_run') === 'true' ? 'dry_run=true' : ''].filter(Boolean);
+    return parts.length ? `?${parts.join('&')}` : '';
+  };
   // Where each feature runs now, for Settings: 'server', 'own' (the person's own AI key), 'iphone' or null.
   function whereEach(ss, dev) {
     const out = {};
@@ -818,7 +822,8 @@
       return toBase64.then(async (jpeg) => {
         let got = await viaServer(this, featureRoute, 'POST', `${path}${query(qp)}`, { jpeg });
         if (got.value !== undefined) return got.value;
-        const own = OWN_PHOTO[path]; // never the lab report route
+        // The front of a pack is read by the server's AI only: the person's own key and the iPhone's model know the label prompt.
+        const own = qp('side') === 'front' ? null : OWN_PHOTO[path]; // never the lab report route
         if (own) {
           const dry = qp('dry_run') === 'true';
           const mine = await viaOwnKey(this, featureRoute, own[0], { jpeg }, dry, own[1](this));

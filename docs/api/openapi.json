@@ -34191,7 +34191,7 @@
     },
     "/api/vision/label": {
       "post": {
-        "description": "Read a nutrition label: printed values only, a Quick-add draft the person checks (never saved).",
+        "description": "Read a nutrition label: printed values only, a Quick-add draft the person checks (never saved).\n\n``?side=front`` reads the front of the pack instead (design note 45): the name, the brand and the pack size, for the person\nto check. Same switches, consent, limits and order of refusals; nothing saved.",
         "operationId": "vision_read_label",
         "parameters": [
           {
@@ -34202,6 +34202,20 @@
               "default": false,
               "title": "Dry Run",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "side",
+            "required": false,
+            "schema": {
+              "default": "back",
+              "enum": [
+                "back",
+                "front"
+              ],
+              "title": "Side",
+              "type": "string"
             }
           }
         ],

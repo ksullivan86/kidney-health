@@ -79,6 +79,8 @@
     const reqId = ++searchRequest;
     const q = searchInput.value.trim();
     state.query = q;
+    // While a search is typed, its results come right under the search box: the ideas and the saved meals step aside (css/add.css).
+    $('#view-add').classList.toggle('searching', !!q);
     try {
       const res = await api.foods({ q, category: state.category, limit: 25 });
       if (reqId !== searchRequest) return;
@@ -112,7 +114,11 @@
       const q = ($('#food-search') ? $('#food-search').value : '').trim();
       const usdaBtn = q && $('#btn-usda') && !$('#btn-usda').hidden
         ? h('button', { class: 'btn secondary', type: 'button', id: 'results-usda', onclick: () => $('#btn-usda').click() }, `Search USDA for “${q}”`) : null;
-      resultsEl.append(h('li', { class: 'empty-state' }, 'No foods match. Try fewer words, use Quick add, or search USDA. ', usdaBtn));
+      // A food that is in no database (a shop's own pack, for one): three steps from its pack (design note 45).
+      const newBtn = h('button', { class: 'btn secondary', type: 'button', id: 'results-new-food',
+        onclick: (e) => openQuick({ name: q, trigger: e.currentTarget, guide: true }) }, 'Add it from its pack');
+      resultsEl.append(h('li', { class: 'empty-state' }, 'No foods match. Try fewer words, search USDA, or add the food from its pack. ',
+        h('span', { class: 'empty-actions' }, usdaBtn, newBtn)));
       return;
     }
     for (const f of foods) resultsEl.append(h('li', {}, foodRow(f)));
@@ -531,8 +537,20 @@
     scanEl.textContent = marks.length ? `Saving marks this food: ${marks.join(', ')}. ${scan.notes.filter((n) => !/no warning/.test(n)).join(' ')}`.trim() : '';
   }
   // Quick add, fresh; from a barcode that was not found, prefilled with its name and number (note 03 R7).
-  function openQuick({ name = '', gtin = '', trigger = null, photoFirst = false } = {}) {
+  // `guide` turns it into the three steps for a food that is in no database (design note 45; js/scan.js). `onSaved` is the Pantry
+  // asking for the food: it is saved without a log entry and handed back with the pack size.
+  let quickSaved = null; // the Pantry's callback while Quick add is open for it
+  let quickOnly = false; // "Save, do not log" was pressed
+  function openQuick({ name = '', gtin = '', trigger = null, photoFirst = false, guide = false, onSaved = null } = {}) {
     quickTurn++;
+    quickSaved = typeof onSaved === 'function' ? onSaved : null;
+    quickOnly = false;
+    quickDlg.classList.toggle('for-pantry', !!quickSaved);
+    $('#sheet-quick-title').textContent = guide ? 'Add a new food' : 'Quick add';
+    $('#sheet-quick-sub').textContent = guide ? 'For a food that is in no database. Three short steps from its pack.'
+      : 'Type the numbers from a label. Saved as a custom food you can log again.';
+    $('#quick-save').textContent = quickSaved ? 'Save and add to the pantry' : 'Log it';
+    $('#quick-save-only').hidden = !guide || !!quickSaved;
     quickForm.reset();
     KH.forms.clearFieldErrors(quickForm);
     $('#q-name').value = name;
@@ -542,17 +560,22 @@
     $('#q-servings').value = '1';
     setMeal($('#quick-meal'), state.addMealHint || defaultMealForNow());
     setStatus($('#quick-status'), state.addStatusHint || defaultStatusFor(state.date));
-    if (KH.scan) KH.scan.quickOpened({ photoFirst });
+    if (KH.scan) KH.scan.quickOpened({ photoFirst, guide, name });
     updateQuickPreview();
     $('#quick-save').disabled = quickBusy;
-    sheets.open(quickDlg, trigger, photoFirst ? $('#q-photo') : $('#q-name'));
+    sheets.open(quickDlg, trigger, guide ? $('#q-front') : photoFirst ? $('#q-photo') : $('#q-name'));
   }
+  $('#quick-save-only').addEventListener('click', () => { quickOnly = true; quickForm.requestSubmit(); });
+  quickDlg.addEventListener('close', () => { quickSaved = null; quickOnly = false; });
   $('#btn-quick').addEventListener('click', (e) => openQuick({ trigger: e.currentTarget }));
   let quickBusy = false;
   sheets.onSubmit(quickForm, async (e) => {
     e.preventDefault();
     if (quickBusy || !quickDlg.open) return;
     KH.forms.clearFieldErrors(quickForm);
+    const only = quickOnly || !!quickSaved; // save the food, write no log entry
+    const hand = quickSaved;
+    quickOnly = false;
     const name = $('#q-name').value.trim();
     if (!name) { KH.forms.fieldError($('#q-name'), 'Give the food a name.'); toast('Give the food a name', 'error'); $('#q-name').focus(); return; }
     const nutrients = quickNutrients();
@@ -575,8 +598,21 @@
     if (ingredients) body.ingredients_text = ingredients;
     const turn = quickTurn;
     const current = () => quickDlg.open && quickTurn === turn;
-    quickBusy = true; $('#quick-save').disabled = true;
+    quickBusy = true; $('#quick-save').disabled = true; $('#quick-save-only').disabled = true;
     try {
+      if (only) {
+        // The food alone (POST /api/foods): for the Pantry, or to log another day.
+        const food = { name, serving_desc: body.serving_desc, serving_g: body.serving_g, nutrients, flags };
+        if (gtinRaw) food.gtin = gtinRaw;
+        if (ingredients) food.ingredients_text = ingredients;
+        const pack = KH.scan && KH.scan.guidePack ? KH.scan.guidePack() : null;
+        const saved = await KH.request('POST', '/api/foods', food);
+        if (!current()) return;
+        quickDlg.close();
+        toast(`Saved ${saved.name || name}. Find it by searching on Add.`, 'ok');
+        if (hand) hand({ food: saved, pack });
+        return;
+      }
       const created = await api.quick(body);
       state.dayLoadedFor = null;
       if (!current()) return;
@@ -597,7 +633,7 @@
       }
       if (!shown || err.status !== 400) toastError(err);
     }
-    finally { quickBusy = false; $('#quick-save').disabled = false; }
+    finally { quickBusy = false; $('#quick-save').disabled = false; $('#quick-save-only').disabled = false; }
   });
 
   // ---------------------------------------------------------------------------

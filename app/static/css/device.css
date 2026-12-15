@@ -58,6 +58,21 @@
 .quick-photo-tools .link-btn { min-height: var(--tap); }
 .zoom-seg { display: flex; gap: 6px; }
 .zoom-seg .chip { min-width: var(--tap); min-height: var(--tap); }
+/* A food that is in no database (design note 45): Quick add as three steps. The form and the save buttons wait for step 3. */
+.quick-guide { display: flex; flex-direction: column; gap: 6px; }
+.guide-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.guide-steps li { flex: 1; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); text-align: center; font-size: 0.82rem; font-weight: 700; color: var(--text-2); }
+.guide-steps li[aria-current] { background: var(--accent-tint); border-color: var(--accent); color: var(--text); }
+.guide-h { margin: 6px 0 0; font-size: 1.05rem; }
+.guide-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.quick-front, .quick-label { display: flex; flex-direction: column; gap: 10px; }
+.quick-front .quick-photo-frame { max-height: 220px; }
+.quick-guide-nav { justify-content: flex-end; }
+.sheet.guide-1 .quick-fields, .sheet.guide-2 .quick-fields,
+.sheet.guide-1 #quick-save, .sheet.guide-2 #quick-save,
+.sheet.guide-1 #quick-save-only, .sheet.guide-2 #quick-save-only { display: none; }
+.sheet.for-pantry .quick-log-part { display: none; }
+.empty-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .quick-photo-ai { display: flex; flex-direction: column; gap: 8px; }
 .quick-photo-ai p { margin: 0; }
 .quick-photo-ai .link-btn { min-height: var(--tap); }
@@ -67,6 +82,7 @@
 @media (min-width: 900px) {
   .sheet.with-photo { width: 900px; }
   .sheet.with-photo .quick-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .sheet.with-photo.guide-1 .quick-layout, .sheet.with-photo.guide-2 .quick-layout { display: block; }
   .sheet.with-photo .quick-photo { position: sticky; top: 0; }
   /* Tall enough to read a label, short enough that the whole photo column (picker, photo, zoom, AI) stays in
      view beside the fields while they scroll. */

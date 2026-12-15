@@ -89,3 +89,7 @@
 .pantry-link { border-top: 1px solid var(--border); padding-top: 4px; margin-top: 8px; }
 /* Cook a batch (design note 43): the person's batches above the saved meals in Make it. */
 .make-batches:empty { display: none; }
+
+/* While a search is typed, its results come right under the search box and the buttons. The ideas and the saved meals come
+   back when the search box is cleared. */
+#view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts { display: none; }

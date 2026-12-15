@@ -41,7 +41,7 @@ from __future__ import annotations
 
 import asyncio
 import sqlite3
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -164,14 +164,19 @@ async def _before_reading(request: Request, conn: sqlite3.Connection, user: User
 
 @router.post("/label")
 async def read_label(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
+                     side: Literal["back", "front"] = Query("back"),
                      conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    """Read a nutrition label: printed values only, a Quick-add draft the person checks (never saved)."""
+    """Read a nutrition label: printed values only, a Quick-add draft the person checks (never saved).
+
+    ``?side=front`` reads the front of the pack instead (design note 45): the name, the brand and the pack size, for the person
+    to check. Same switches, consent, limits and order of refusals; nothing saved."""
     cfg, fallback = await _before_reading(request, conn, user, plate=False, dry_run=dry_run)
+    prepare = F.prepare_read_front if side == "front" else F.prepare_read_label
     async with ai_slot(request, conn, user.id):
         image = await read_photo(request)
-        prep = F.prepare_read_label(cfg, image)
+        prep = prepare(cfg, image)
         if fallback is not None:  # local_then_cloud: the same photo, prepared for the cloud AI, sent only if the local answer fails the checks
-            prep.cloud = F.prepare_read_label(fallback, image)
+            prep.cloud = prepare(fallback, image)
         if dry_run:
             return await dry_run_of(conn, user, request, prep)
         result = await run_call(request, conn, user, prep, background, slot_held=True)

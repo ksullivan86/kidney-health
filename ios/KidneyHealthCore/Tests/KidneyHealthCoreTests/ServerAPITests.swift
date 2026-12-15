@@ -9,6 +9,9 @@ final class ServerAPITests: XCTestCase {
         XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/about"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/foods/barcode"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/ai/read-lab-report-text?dry_run=true"))
+        // the front of a pack is the label route with a side (design note 45); the plate route takes no side
+        XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/vision/label?side=front&dry_run=true"))
+        XCTAssertNil(ServerAPI.route(method: "POST", path: "/push/v1/api/vision/plate?side=front"))
         let search = ServerAPI.route(method: "GET", path: "/push/v1/api/foods/usda/search?q=white%20rice")
         XCTAssertEqual(search?.query.first?.value, "white%20rice") // kept as the page encoded it
         for (method, path) in [

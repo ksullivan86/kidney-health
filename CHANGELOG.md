@@ -33,6 +33,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Add a food that is in no database, from its pack.** A barcode that is not found, or a search with no match, now offers three
+  short steps: a photo of the front for the name and the pack size, a photo of the nutrition label for the numbers, then check
+  and save. With AI switched on, a button on each step reads the photo for you. You can save the food without logging it. From
+  the pantry's **Scan to add** the food comes back to the pantry with its pack size filled in. The iPhone app reads the front
+  photo through your server only.
+
 * **Connect a Kitchen Wall.** When the admin turns on `KITCHEN_ENABLED`, an owner of a household can make a token for the
   household's Kitchen Wall in **Settings → Household**. The wall can show the pantry and the meal plan and, if allowed, add to
   the pantry and mark a planned meal cooked, which takes its food out of the pantry. It never sees anyone's log, profile or lab
