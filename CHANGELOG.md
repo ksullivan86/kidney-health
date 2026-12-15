@@ -26,6 +26,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **The iPhone app explains USDA and Apple Health.** USDA search in the app says which step is missing: pairing, a token both
   ways, or a USDA key on the server. The Health sheet in the app leads with the app's own Apple Health reading, and the export file
   is for older readings.
+* **Long screens are easier to get around.** Today, Plan, Trends and Profile have a row of buttons under the header that jump to
+  each part of the screen. On a phone the Settings sections are one row that stays in view. On **Today** the meal ideas and the
+  day's meals now come right after the daily status, with symptoms and weight and blood pressure below them. A weight over your
+  alarm, or a blood pressure reading with a note, is still named at the top.
 
 ### Added
 

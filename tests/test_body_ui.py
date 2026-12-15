@@ -81,12 +81,12 @@ def test_no_inline_script_style_or_handler_in_the_new_markup():
 
 
 # --------------------------------------------------------------------------- Today
-def test_the_today_card_sits_under_symptoms_with_two_add_buttons_and_a_polite_status_line():
+def test_the_today_card_sits_under_the_meals_and_symptoms_with_two_add_buttons_and_a_polite_status_line():
     assert '<h2 id="body-today-h" class="card-title">Weight and blood pressure</h2>' in TODAY_CARD
     assert re.search(r'<button class="btn secondary" type="button" id="body-add-weight">.*?Add weight\s*</button>', TODAY_CARD, re.S)
     assert re.search(r'<button class="btn secondary" type="button" id="body-add-bp">.*?Add blood pressure\s*</button>', TODAY_CARD, re.S)
     assert 'id="body-live" role="status"' in TODAY_CARD and 'id="body-today-body"' in TODAY_CARD
-    assert INDEX.index('id="symptoms-today"') < INDEX.index('id="body-today"') < INDEX.index('id="guidance-today"')
+    assert INDEX.index('id="meals"') < INDEX.index('id="symptoms-today"') < INDEX.index('id="body-today"') < INDEX.index('id="week-strip"')
 
 
 def test_trends_has_the_section_between_the_symptoms_and_the_charts():

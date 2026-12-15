@@ -188,3 +188,21 @@
 .reminder-check { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .reminder-row { flex-wrap: wrap; }
 .reminder-row .device-main { flex: 1 1 10rem; }
+
+/* On a phone the section chips are one row that scrolls sideways and stays under the header, like "On this page" on the
+   other screens (base.css .jumpbar). Five wrapped rows pushed every setting down the page. */
+@media (max-width: 719px) {
+  .settings-nav {
+    position: sticky; top: calc(var(--topbar-h, 57px) + env(safe-area-inset-top, 0px)); z-index: 10;
+    margin: 0 -16px; padding: 6px 16px; background: var(--bg); border-bottom: 1px solid var(--border);
+  }
+  .settings-nav-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .settings-nav-list::-webkit-scrollbar { display: none; }
+  .settings-nav-list li { flex: none; }
+  .settings-section { scroll-margin-top: 120px; }
+}
+/* A row's buttons go under its words on a narrow screen, so the words are not squeezed into a thin column. */
+@media (max-width: 560px) {
+  .device, .invite { flex-wrap: wrap; }
+  .device-main { flex: 1 1 12rem; }
+}
