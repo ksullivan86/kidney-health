@@ -273,6 +273,7 @@
     $('#suggest-notes').hidden = true;
     $('#suggest-refusal').hidden = true;
     clearErrors();
+    setUnsaved(false);
     renderTargetsStale();
     renderTargetsReview();
     // A fresh database already has a profile row (with a creation timestamp); only call it
@@ -280,6 +281,18 @@
     const hasContent = p.weight_kg != null || p.height_cm != null || !!p.name || !!p.birth_month || Object.values(p.targets || {}).some((v) => v != null);
     $('#profile-saved').textContent = p.updated_at && hasContent ? `Last saved ${dateText(DATE_TIME, new Date(p.updated_at))}` : '';
   }
+
+  // Unsaved changes. Typing, a tick or a suggestion marks the form. While it is marked, the Save row stays in view and says so,
+  // and coming back to Profile keeps what was typed (the saved values are not filled in again over it).
+  let unsaved = false;
+  function setUnsaved(on) {
+    unsaved = !!on;
+    profileForm.classList.toggle('unsaved', unsaved);
+    $('#profile-unsaved').hidden = !unsaved;
+    if (unsaved) $('#profile-saved').textContent = '';
+  }
+  profileForm.addEventListener('input', () => setUnsaved(true));
+  profileForm.addEventListener('change', () => setUnsaved(true));
 
   // ---------------------------------------------------------------------------
   // Targets editor: single numbers, {min, max} ranges (protein, calcium) and the fibre goal ({min} only)
@@ -523,6 +536,7 @@
       renderTargetsStale();
       renderTargetsReview();
       $('#suggest-live').textContent = 'Suggested targets are filled in below. They are not saved yet.';
+      setUnsaved(true);
       if (from) $('#suggest-notes').focus();
       toast('Targets suggested; review and save', 'ok');
     } catch (err) {
@@ -729,7 +743,7 @@
     loadHeightUnit();
     loadWeightUnit();
     KH.loadProfile().then(() => {
-      renderProfile();
+      if (!unsaved) renderProfile(); // changes that are not saved yet stay in the form
       // "Review suggested targets" in the Labs view: suggest once the saved profile is in the form.
       if (state.profileAutoSuggest) { state.profileAutoSuggest = false; suggestTargetsIntoForm({ from: '#btn-suggest' }); }
     }).catch(toastError);

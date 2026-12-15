@@ -19,6 +19,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Changed
 
+* **Profile shows when changes are not saved.** After you type in Profile or press **Suggest targets**, the **Save profile**
+  button stays in view with the line "Your changes are not saved yet." Leaving Profile and coming back keeps what you typed.
+  Before, it was put back to the saved values without a word.
 * **Adding food takes fewer steps.** On **Add**, **Scan** sits next to the search box, and **What fits now** comes after the search
   and the buttons. A search with no match offers **Search USDA** for the same words, and the USDA sheet starts that search.
 * **The pantry starts from a scan.** **Scan to add** reads a pack's barcode and fills in its name and food. A barcode already in
