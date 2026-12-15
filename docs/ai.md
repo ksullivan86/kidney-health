@@ -1190,7 +1190,7 @@ server you choose**, under the same address rules as an AI provider.
   the box still works. **Read answers aloud** uses only voices built into the device (`localService`): if there is none, the switch
   is hidden.
 * **Troubleshooting.** `blocked_address`: list the host in `AI_PRIVATE_HOSTS` (the start-up log warns when the host would be refused).
-  `http_404`: the model name or the `/v1` path is wrong for that server. `http_401` / `http_403`: the key. `timeout`: a cold or
+  `http_404`: the model name or the `/v1` path is wrong for that server, or a proxy in front of it answers 404 because the server behind it is not running. `http_401` / `http_403`: the key. `timeout`: a cold or
   CPU-only model; raise `STT_TIMEOUT_S`. "No words were heard": the model heard nothing (move closer; check the browser's microphone).
 
 ### Addresses: the SSRF policy

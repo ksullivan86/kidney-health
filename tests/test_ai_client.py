@@ -393,3 +393,11 @@ def test_hermes_is_reachable_only_through_the_allowlist():
     client = C.ChatClient(N.NetPolicy(), app_version="1", transport_factory=provider.factory)
     check = anyio.run(lambda: C.hermes_tools_check(client, hermes_cfg()))
     assert not check.ok and "blocked_address" in check.reason and not provider.requests
+
+
+def test_a_404_says_the_server_may_be_down_too():
+    """A proxy answers 404 when the AI server behind it is not running: the message must not only blame the model name."""
+    from app.ai import stt
+    from app.ai.routes import ERROR_TEXT
+    for text in (ERROR_TEXT["http_404"], stt.ERROR_TEXT["http_404"]):
+        assert "not found" in text and "down" in text and "model name or address" in text

@@ -65,7 +65,7 @@ ERROR_TEXT = {
     "invalid_url": "This transcription server's address is not valid.",
     "http_401": "The transcription server refused the key.",
     "http_403": "The transcription server refused the request (key or model not allowed).",
-    "http_404": "The transcription server does not know this model or address.",
+    "http_404": "The transcription server answered \"not found\". The model name or address may be wrong, or the server may be down behind its proxy.",
     "http_429": "The transcription server is busy. Try again in a moment.",
     "http_4xx": "The transcription server refused the recording.",
     "http_5xx": "The transcription server had an error.",

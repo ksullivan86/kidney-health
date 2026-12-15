@@ -85,7 +85,7 @@ ERROR_TEXT = {
     "invalid_url": "This AI server's address is not valid.",
     "http_401": "The AI server refused the key.",
     "http_403": "The AI server refused the request (key or model not allowed).",
-    "http_404": "The AI server does not know this model or address.",
+    "http_404": "The AI server answered \"not found\". The model name or address may be wrong, or the AI server may be down behind its proxy.",
     "http_429": "The AI server is busy or out of credit. Try again later.",
     "http_4xx": "The AI server refused the request.",
     "http_5xx": "The AI server had an error.",

@@ -90,6 +90,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **A "not found" from the AI server is explained better.** It now says the model name or address may be wrong, or the AI
+  server may be down behind its proxy. Before, it only blamed the model or address, which hid an outage.
 * iPhone two-way sync checks the account again before sending instead of reusing a completed capability cache. After a
   two-way account is established, sending waits if the account cannot be confirmed or the replacement token can only add.
 * Pantry: a late Add, Save or Remove reply leaves a newly opened item draft in place. Failures of an earlier save are
