@@ -38,6 +38,7 @@ MAX_RERANK = 12
 MAX_SWAP_PICKS = 3
 MAX_PARSE_ITEMS = 8
 MAX_PLATE_ITEMS = 8
+MAX_PANTRY_ITEMS = 20  # a photo of one shelf (design note 41 §8)
 MAX_LAB_ROWS = 60  # result lines read from one report photo
 LAB_OTHER = "other"  # a result line that is not one of the app's lab tests (counted and dropped by the app)
 MAX_LAB_TEXT = 120  # a copied test name, unit or date (longer text fails the answer; a longer-but-wrong name is dropped by the app)
@@ -157,6 +158,20 @@ def read_label_schema() -> dict[str, Any]:
     })
 
 
+def read_front_schema() -> dict[str, Any]:
+    """The front of a pack (design note 45): what the product is called and how much is in the pack, as printed. No nutrients:
+    those come from the nutrition label, read by :func:`read_label_schema`."""
+    return _object({
+        "status": {"type": "string", "enum": ["ok", "not_a_pack", "unreadable"]},
+        "product_name": _nullable("string"),
+        "brand": _nullable("string"),
+        "net_text": _nullable("string"),
+        "net_amount": _nullable("number"),
+        "net_unit": {"type": "string", "enum": ["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "none"]},
+        "count": _nullable("integer"),
+    })
+
+
 def plate_schema() -> dict[str, Any]:
     """Note 03 R9 (names and a gram estimate; never nutrients) with note 04's ``search`` term."""
     item = _object({
@@ -166,6 +181,19 @@ def plate_schema() -> dict[str, Any]:
         "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
     })
     return _object({"status": {"type": "string", "enum": ["ok", "no_food", "unsure"]}, "items": _array(item, hi=MAX_PLATE_ITEMS)})
+
+
+def pantry_photo_schema() -> dict[str, Any]:
+    """A photo of a shelf, fridge or freezer (design note 41 §8): the foods and drinks seen, with a short search name, how many
+    packs are seen and whether one is open. Never nutrients, weights or anything about medicines."""
+    item = _object({
+        "name": _str(),
+        "search": _str(),
+        "count": {"type": "integer"},
+        "opened": {"type": "boolean"},
+        "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
+    })
+    return _object({"status": {"type": "string", "enum": ["ok", "no_food", "unsure"]}, "items": _array(item, hi=MAX_PANTRY_ITEMS)})
 
 
 def lab_report_schema() -> dict[str, Any]:
@@ -343,6 +371,17 @@ class LabelAnswer(BaseModel):
     label_style: Literal["us_nutrition_facts", "eu_nutrition_declaration", "other"]
 
 
+class FrontAnswer(BaseModel):
+    model_config = _FORBID
+    status: Literal["ok", "not_a_pack", "unreadable"]
+    product_name: Annotated[str, StringConstraints(max_length=400)] | None
+    brand: Annotated[str, StringConstraints(max_length=400)] | None
+    net_text: Annotated[str, StringConstraints(max_length=200)] | None
+    net_amount: Annotated[float, Field(gt=0, le=100_000, allow_inf_nan=False)] | None
+    net_unit: Literal["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "none"]
+    count: Annotated[int, Field(ge=1, le=1000)] | None
+
+
 class PlateItem(BaseModel):
     model_config = _FORBID
     name: ShortText
@@ -355,6 +394,21 @@ class PlateAnswer(BaseModel):
     model_config = _FORBID
     status: Literal["ok", "no_food", "unsure"]
     items: Annotated[list[PlateItem], Field(max_length=MAX_PLATE_ITEMS)]
+
+
+class PantryPhotoItem(BaseModel):
+    model_config = _FORBID
+    name: ShortText
+    search: ShortText
+    count: Annotated[int, Field(ge=0, le=99)]
+    opened: bool
+    confidence: Literal["low", "medium", "high"]
+
+
+class PantryPhotoAnswer(BaseModel):
+    model_config = _FORBID
+    status: Literal["ok", "no_food", "unsure"]
+    items: Annotated[list[PantryPhotoItem], Field(max_length=MAX_PANTRY_ITEMS)]
 
 
 class LabReportRow(BaseModel):

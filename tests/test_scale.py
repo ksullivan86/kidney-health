@@ -149,7 +149,7 @@ def test_a_ws_address_is_accepted(url: str) -> None:
     assert load_kitchen_scale_url({"KITCHEN_SCALE_URL": url}) == url
 
 
-@pytest.mark.parametrize("url", ["http://192.168.1.40/", "wss://hds.local/", "ws://user:pw@hds.local/", "ws:///x", "ws://a b/",
+@pytest.mark.parametrize("url", ["https://192.168.1.40/", "wss://hds.local/", "ws://user:pw@hds.local/", "ws:///x", "ws://a b/",
                                  "ws://hds.local/#x", "ws://hds.local:0/"])
 def test_a_bad_address_stops_the_start(url: str) -> None:
     with pytest.raises(ConfigError, match="KITCHEN_SCALE_URL"):

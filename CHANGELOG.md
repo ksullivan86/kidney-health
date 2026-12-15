@@ -7,13 +7,115 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Upgrading
+
+* Schema step 42 runs at the first start. It adds one table for batches. Nothing that is there changes.
+* Schema step 43 runs at the first start. It adds three tables for households and a column to the pantry and batches. Nothing
+  that is there changes.
+* Schema step 44 runs at the first start. It adds a unit to pantry items (every item you have is counted in grams) and a table for
+  a household's meal plan.
+* Schema step 45 runs at the first start. It adds one table for Kitchen Wall tokens. Nothing that is there changes.
+* `KITCHEN_ENABLED` is new and off by default. A reverse proxy that lists the paths it passes on must also pass `/push/v1/kitchen/`.
+
+### Changed
+
+* **Adding food takes fewer steps.** On **Add**, **Scan** sits next to the search box, and **What fits now** comes after the search
+  and the buttons. A search with no match offers **Search USDA** for the same words, and the USDA sheet starts that search.
+* **The pantry starts from a scan.** **Scan to add** reads a pack's barcode and fills in its name and food. A barcode already in
+  the pantry adds one more pack. What is counted, the container's weight and the barcode are under **More**.
+* **The iPhone app explains USDA and Apple Health.** USDA search in the app says which step is missing: pairing, a token both
+  ways, or a USDA key on the server. The Health sheet in the app leads with the app's own Apple Health reading, and the export file
+  is for older readings.
+* **Long screens are easier to get around.** Today, Plan, Trends and Profile have a row of buttons under the header that jump to
+  each part of the screen. On a phone the Settings sections are one row that stays in view. On **Today** the meal ideas and the
+  day's meals now come right after the daily status, with symptoms and weight and blood pressure below them. A weight over your
+  alarm, or a blood pressure reading with a note, is still named at the top.
+
+### Added
+
+* **Add a food that is in no database, from its pack.** A barcode that is not found, or a search with no match, now offers three
+  short steps: a photo of the front for the name and the pack size, a photo of the nutrition label for the numbers, then check
+  and save. With AI switched on, a button on each step reads the photo for you. You can save the food without logging it. From
+  the pantry's **Scan to add** the food comes back to the pantry with its pack size filled in. The iPhone app reads the front
+  photo through your server only.
+
+* **Connect a Kitchen Wall.** When the admin turns on `KITCHEN_ENABLED`, an owner of a household can make a token for the
+  household's Kitchen Wall in **Settings → Household**. The wall can show the pantry and the meal plan and, if allowed, add to
+  the pantry and mark a planned meal cooked, which takes its food out of the pantry. It never sees anyone's log, profile or lab
+  results ([docs/kitchen-wall.md](docs/kitchen-wall.md)). The app can mark a planned meal cooked too
+  (`POST /api/household/plan/cooked`).
+* **Cook a batch.** Make a pot of soup or stew with Make it, then tap **Save it as a batch**. The app keeps what went in the pot
+  and what it weighs. Later, weigh or type each bowl and tap **Log the bowl**. The app logs that bowl's share of every food, and
+  shows how much is left. A batch belongs to one person and stays where it was made: it is not synced to the iPhone app or put in
+  the export yet ([design note 43](docs/dev/research/43-cook-a-batch.md)).
+* **Pantry amounts in millilitres or pieces.** An item can be counted in grams, millilitres or pieces, such as a carton of milk
+  or a box of eggs. **Make it** takes out only what is counted in grams; change the others by hand.
+* **A meal plan for the household** (`/api/household/plan`). Everyone in a household can plan what the house is cooking, by day
+  and meal. Kitchen Wall will show and change it. There is no screen for it in the app yet.
+* **Share the pantry with your household.** In **Settings → Household**, make a household and give the people you live with a
+  code to join. Everyone in it sees and changes the same pantry and batches of soup. Each person keeps their own food log,
+  profile, lab results and foods ([design note 44](docs/dev/research/44-kitchen-wall-link.md)). This is the first part of the
+  link to Kitchen Wall.
+* **Use an Arboleaf CK10A Bluetooth kitchen scale.** A small ESP32-C3 board near the scale listens to it over Bluetooth
+  and passes the weight to the server, with no soldering and no Home Assistant. Flash the board with
+  `deploy/esphome/arboleaf-scale-bridge.yaml` and set `KITCHEN_SCALE_URL=http://<the board's address>`
+  ([docs/kitchen-scale.md](docs/kitchen-scale.md)). It also fits the Yolanda CK10A and other scales that show up as
+  "QN-KS". Not yet checked with a real scale.
+* **Use a lab scale with a data port.** A low-cost 5 kg lab scale that reads to 0.01 g (RUISHAN, U.S. Solid, Bonvoisin and
+  others like them) can feed the app through its RS-232 port and an ESP32-C3 board. Flash the board with
+  `deploy/esphome/serial-scale-bridge.yaml` and set `KITCHEN_SCALE_URL=http://<the board's address>`
+  ([docs/kitchen-scale.md](docs/kitchen-scale.md)). Not yet checked with a real scale.
+
+### Changed
+
+* **Less writing to disk.** The image no longer writes a log line for every request; set `UVICORN_ACCESS_LOG=true` to get
+  them back. The database syncs to disk at each checkpoint instead of at every save. It stays whole if the server stops, but a
+  power cut can lose the last few seconds of changes.
+
 ### Fixed
 
 * iPhone two-way sync checks the account again before sending instead of reusing a completed capability cache. After a
   two-way account is established, sending waits if the account cannot be confirmed or the replacement token can only add.
 
+## 0.27.0 — 2026-12-11
+
+Make it, a pantry, and a kitchen scale that fills in the grams.
+
+### Upgrading from 0.26 (read this first)
+
+* Back up first (`podman exec kidney-health python -m app.admin backup /data/before-0.27.0.db`). Schema steps 40 and 41 run at
+  the first start. They add tables for a saved meal's photo and order, and for the pantry. Nothing that is there changes.
+* New optional settings: `KITCHEN_SCALE_URL` for a Wi-Fi kitchen scale ([docs/kitchen-scale.md](docs/kitchen-scale.md)). The
+  Grocy, Tandoor and recipe app links use the shopping list switch and `LIST_SYNC_ALLOWED_HOSTS` you may already have.
+* Setting up the pantry from a photo needs a local AI on your own network that can read photos. It never uses a cloud AI.
+* Pull `:0.27`, or change a pinned tag to `0.27.0`, and restart.
+
+### Known limitations
+
+* The kitchen scale has not been tried with a real scale yet, nor the ESPHome build on real hardware.
+* The links to Grocy, Tandoor, Mealie and KitchenOwl were built from each project's source and checked against fakes, not
+  against running copies of those apps.
+
 ### Added
 
+* **Your pantry is in your data export.** **Export my data** now holds your pantry, and **Import from a file** brings it back
+  on another server. Grocy and Tandoor keys are never in the file; link those apps again after a move.
+* **Meals from your recipe app.** If your shopping list or pantry is linked to Mealie, Tandoor, KitchenOwl or Grocy, the **Make
+  it** menu shows **Bring in a recipe** from it. Pick a recipe, check the food the app chose for each ingredient, and save it as a
+  meal. Weights are turned into grams; an amount the app cannot read is left for you to type. Design note 42.
+* **Set up the pantry from a photo.** **Add from a photo** in the Pantry lists the foods on a shelf, in the fridge or in the
+  freezer. Tick what to add, then go through each one: tap the food it is, check the packs, weigh an open one. The photo goes
+  only to the AI on your own network, never to a cloud AI, and is not kept. Medicines are left out. **Read a barcode photo** on
+  an item reads the barcode on your device.
+* **The iPhone app reads pantry photos and recipe apps through your server.** Paired with a server, **Add from a photo** in the
+  Pantry sends the photo to your server's own AI on your network, and nowhere else. **Bring in a recipe** in **Make it** reads
+  your Mealie, Tandoor, KitchenOwl or Grocy through the server, and you pick the foods on your phone.
+* **The iPhone app uses your server's pantry.** Paired with a server, the phone and the web app share one pantry. Items added on
+  the phone before pairing move to the server. **Bring in from Grocy** and **Mark on hand in Tandoor** work from the phone too;
+  the links are set up in the web app.
+* **Build your own Wi-Fi kitchen scale.** Rebuild a cheap kitchen scale with an ESP32, an HX711 and a small screen, flash it
+  with ESPHome using `deploy/esphome/kitchen-scale.yaml`, and set `KITCHEN_SCALE_URL=http://<its address>`. It weighs as much as
+  the scale did, often 5 kg, and works like the Half Decent Scale in the app ([docs/kitchen-scale.md](docs/kitchen-scale.md)).
 * **Pantry.** **Pantry** on the Add tab lists what is in your cupboard, fridge and freezer: packs, grams in the open pack and
   best-before dates. With a kitchen scale, **Weigh it** fills in what is left in an open pack. When you finish **Make it**, the
   grams you used come out of stock. If your admin allows links to your own apps, the pantry can bring your stock in from
@@ -32,6 +134,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
   The server connects only while someone is weighing and keeps no readings. The demo has a pretend scale. Not yet checked
   with a real scale.
 * Grams now take a tenth of a gram, in the entry sheet and when you edit an entry.
+
+### Fixed
+
+* Some screens showed the word "null" where a line was missing: the recipe check screen, a label or plate photo with no
+  warnings, Weight and blood pressure, suggested targets, the AI provider form, the USDA settings and a chart's tooltip.
 
 ## 0.26.4 — 2026-12-07
 

@@ -11,7 +11,7 @@ import zipfile
 
 from conftest import ADMIN_PASSWORD, DAY, HTTPS_URL, USER_PASSWORD, TestClient, find_food
 
-FILES = {"export.json", "log.csv", "foods.csv", "meals.csv", "labs.csv", "symptoms.csv", "weights.csv", "blood_pressure.csv", "activity.csv", "workouts.csv",
+FILES = {"export.json", "log.csv", "foods.csv", "meals.csv", "labs.csv", "symptoms.csv", "weights.csv", "blood_pressure.csv", "activity.csv", "workouts.csv", "pantry.csv",
          "README.txt"}
 JSON_KEYS = {"format", "version", "exported_at", "app_version", "user", "profile", "settings", "log_entries",
              "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
@@ -21,7 +21,8 @@ JSON_KEYS = {"format", "version", "exported_at", "app_version", "user", "profile
              "activity_days", "activity_workouts", "activity_extra",  # Whoop (schema step 30)
              "care_suggestions",  # suggestions from the Care team (schema step 31)
              "reminders",  # reminders (schema step 35)
-             "care_notes"}  # notes from the Care team (schema step 36)
+             "care_notes",  # notes from the Care team (schema step 36)
+             "pantry", "pantry_links"}  # the pantry and its Grocy and Tandoor addresses (schema step 41)
 
 
 def fill(client: TestClient) -> dict:
@@ -134,4 +135,5 @@ def test_app_connections_use_secure_delete():
 
     conn = db.connect(":memory:")
     assert conn.execute("PRAGMA secure_delete").fetchone()[0] == 2  # FAST
+    assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1  # NORMAL: fewer disk syncs in WAL mode
     conn.close()

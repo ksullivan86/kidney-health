@@ -374,7 +374,7 @@
   function showTip(anchor, text, p) {
     clear(chartTip);
     const [datePart, rest] = text.split(': ');
-    chartTip.append(h('div', {}, h('b', {}, rest || datePart)), rest ? h('div', { class: 'small' }, datePart) : null);
+    chartTip.append(h('div', {}, h('b', {}, rest || datePart)), rest ? h('div', { class: 'small' }, datePart) : '');
     chartTip.hidden = false;
     const r = anchor.getBoundingClientRect();
     const tw = chartTip.offsetWidth, th = chartTip.offsetHeight;

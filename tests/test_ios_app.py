@@ -334,10 +334,22 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/ai/chat"),
         ("POST", "/push/v1/api/ai/read-lab-report-text"), ("POST", "/push/v1/api/ai/read-lab-report"),
         ("POST", "/push/v1/api/vision/label"), ("POST", "/push/v1/api/vision/plate"),
+        ("POST", "/push/v1/api/vision/pantry"),  # a photo of the pantry: the server's local AI only (note 41 §8)
         # step 9: the server's recipe pages, Instacart and list app (never the list app's set-up)
         ("GET", "/push/v1/api/recipe-import"), ("POST", "/push/v1/api/recipe-import/page"),
         ("GET", "/push/v1/api/instacart"), ("POST", "/push/v1/api/instacart/preview"), ("POST", "/push/v1/api/instacart/send"),
         ("GET", "/push/v1/api/list-sync"), ("POST", "/push/v1/api/list-sync/preview"), ("POST", "/push/v1/api/list-sync/send"),
+        # the pantry is the server's while paired; Grocy and Tandoor are used here but set up in the web app only
+        ("GET", "/push/v1/api/pantry"), ("POST", "/push/v1/api/pantry"), ("PUT", "/push/v1/api/pantry/{item_id}"),
+        ("DELETE", "/push/v1/api/pantry/{item_id}"), ("POST", "/push/v1/api/pantry/use"), ("GET", "/push/v1/api/pantry/links"),
+        ("POST", "/push/v1/api/pantry/links/grocy/test"), ("POST", "/push/v1/api/pantry/links/tandoor/test"),
+        ("POST", "/push/v1/api/pantry/links/grocy/import"), ("POST", "/push/v1/api/pantry/links/tandoor/on-hand"),
+        # recipes from the person's recipe app (note 42): each app by name; a recipe by its slug or number; never a link's set-up
+        ("GET", "/push/v1/api/recipe-apps"),
+        ("GET", "/push/v1/api/recipe-apps/mealie/recipes"), ("GET", "/push/v1/api/recipe-apps/tandoor/recipes"),
+        ("GET", "/push/v1/api/recipe-apps/kitchenowl/recipes"), ("GET", "/push/v1/api/recipe-apps/grocy/recipes"),
+        ("GET", "/push/v1/api/recipe-apps/mealie/recipes/{recipe_id}"), ("GET", "/push/v1/api/recipe-apps/tandoor/recipes/{recipe_id}"),
+        ("GET", "/push/v1/api/recipe-apps/kitchenowl/recipes/{recipe_id}"), ("GET", "/push/v1/api/recipe-apps/grocy/recipes/{recipe_id}"),
         # the household's kitchen scale on the server's home network
         ("GET", "/push/v1/api/scale"), ("POST", "/push/v1/api/scale/claim"), ("POST", "/push/v1/api/scale/release"),
         ("POST", "/push/v1/api/scale/tare"),
@@ -353,9 +365,17 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/me/suggestions/{suggestion_id}/decline"),
     ]
     # a path placeholder is a row's id: digits only, matched segment by segment
-    assert 'idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}"]' in core
+    assert 'idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}"]' in core
     assert 'if Route.idSegments.contains(w)' in core and '$0.matches(plain)' in core
-    assert set(re.findall(r"\{[a-z_]+\}", "".join(p for _, p in listed))) == {"{food_id}", "{note_id}", "{suggestion_id}"}
+    # a recipe's id in the person's recipe app is a Mealie slug or a number: letters, digits, - and _, at most 100
+    assert 'slugSegments: Set<Substring> = ["{recipe_id}"]' in core and "(1...100).contains(g.count)" in core
+    assert set(re.findall(r"\{[a-z_]+\}", "".join(p for _, p in listed))) == {"{food_id}", "{note_id}", "{suggestion_id}", "{item_id}",
+                                                                              "{recipe_id}"}
+    from app.recipe_apps import RECIPE_ID
+
+    assert RECIPE_ID == r"^[A-Za-z0-9_-]{1,100}$"  # the server's own rule for the same segment
+    for app_name in ("mealie", "tandoor", "kitchenowl", "grocy"):
+        assert f'Route("GET", "/push/v1/api/recipe-apps/{app_name}/recipes", query: ["q"])' in core
     # the notes take only their page; marking one read sends the version shown (If-Match), which the bridge carries as it is
     assert 'Route("GET", "/push/v1/api/me/notes", query: ["before", "limit"])' in core
     for _, path in listed:
@@ -369,6 +389,8 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         if path.startswith("/push/v1/api/"):
             api = "/api" + path.removeprefix("/push/v1/api")
             api = re.sub(r"^/api/devices/(withings|whoop)", "/api/devices/{provider_id}", api)  # the app names each company
+            api = re.sub(r"^/api/pantry/links/(grocy|tandoor)/test$", "/api/pantry/links/{app}/test", api)  # and each app
+            api = re.sub(r"^/api/recipe-apps/(mealie|tandoor|kitchenowl|grocy)/", "/api/recipe-apps/{app}/", api)
             assert (method, api) in ALLOWED, (method, path)
     for _, path in listed:
         for word in ("/admin", "/auth", "/tokens", "/sessions", "/provider", "/me/import", "/export", "/keys", "delete", "transcribe"):
@@ -381,6 +403,11 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
     assert BODY_KEYS[("PATCH", "/api/me/settings")] == {"food.off_consent", "user.units.labs", "user.units.weight", "user.units.height",
                                                        "body.weight_alarm", "body.bp_goal", "guidance"}  # the app and the server agree
     assert 'Route("PATCH", "/push/v1/api/me/ai", bodyKeys: ["opt_in"])' in core
+    # photos go only to the server's photo routes; the pantry's, like the lab report's, is read by its local AI only
+    # the label route also takes a side: the front of a pack (design note 45)
+    assert re.findall(r'Route\("POST", "([^"]+)", query: \["dry_run"(?:, "side")?\], photo: true\)', core) == [
+        "/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/pantry"]
+    assert core.count('"side"') == 1 and 'Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side"], photo: true)' in core
     sync = CODE["KidneyHealth/Services/ServerSync.swift"]
     assert 'case "serverApi":' in sync
     assert 'ServerAPI.route(method: method, path: path) else { return ["error": "refused"] }' in sync

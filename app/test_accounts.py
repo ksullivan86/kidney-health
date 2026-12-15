@@ -28,7 +28,7 @@ import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Iterable
 
-from . import brand
+from . import brand, household
 from .audit import audit, register_action
 from .config import ConfigError, Settings, read_secret
 from .db import table_exists, utcnow
@@ -254,6 +254,7 @@ def reset(conn: sqlite3.Connection, settings: Settings, store: SettingsStore, *,
     names = []
     for row in _rows(conn):  # as deleting an account does (app/account.py), with one activity row for the reset
         api_tokens.revoke_all(conn, int(row["id"]), reason="account_deleted", actor_id=actor_id, ip=ip)
+        household.release(conn, int(row["id"]))
         conn.execute("DELETE FROM users WHERE id = ?", (int(row["id"]),))
         names.append(row["username"])
     audit(conn, actor_id, "test_accounts.reset", "setting", SWITCH, ip=ip, accounts=names)

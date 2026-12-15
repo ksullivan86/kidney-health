@@ -22,7 +22,7 @@
 # ---------------------------------------------------------------------------------------------------
 # Stage 1: builder
 # ---------------------------------------------------------------------------------------------------
-FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS builder
+FROM docker.io/library/python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS builder
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_ROOT_USER_ACTION=ignore \
@@ -45,7 +45,7 @@ RUN /opt/venv/bin/python -m compileall -q -j 0 /opt/venv /opt/app/app \
 # Stage 2: handbook, exactly as in deploy/Containerfile (note 08 §4.7): a throw-away stage that
 # builds the handbook from the hash-locked toolchain; only /out/learn reaches the runtime image.
 # ---------------------------------------------------------------------------------------------------
-FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS handbook
+FROM docker.io/library/python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS handbook
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_ROOT_USER_ACTION=ignore \
@@ -68,7 +68,7 @@ RUN /opt/hb/bin/mkdocs build --strict -d /out/learn \
 # ---------------------------------------------------------------------------------------------------
 # Stage 3: runtime
 # ---------------------------------------------------------------------------------------------------
-FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+FROM docker.io/library/python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
 
 LABEL org.opencontainers.image.title="kidney-health" \
       org.opencontainers.image.description="Self-hosted food log with renal-diet and type 1 diabetes nutrient warnings (Debian fallback build)" \
@@ -107,6 +107,9 @@ VOLUME ["/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD ["python", "-m", "app.healthcheck"]
 
+# No line per request on stdout: the engine keeps container output on disk, and a page load is about 120 requests, with the
+# kitchen scale asking four times a second. That is many small writes for no use. Set UVICORN_ACCESS_LOG=true to see them.
+ENV UVICORN_ACCESS_LOG=false
 ENV UVICORN_LIMIT_CONCURRENCY=512
 ENTRYPOINT ["python", "-m", "uvicorn", "app.main:app"]
 CMD ["--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-server-header", \

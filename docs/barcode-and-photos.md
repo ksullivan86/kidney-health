@@ -62,7 +62,7 @@ ingredient list. Review the amount and log it.
 | Admin | USDA branded barcode lookups: `food.usda_branded_barcode` (on) | Server settings or `USDA_BRANDED_BARCODE` |
 
 If nothing is on for you, a scan answers "Barcode lookups are switched off on this server" (or asks you
-to agree in Settings) and offers **Enter from the label**. Your own foods with a barcode are always found.
+to agree in Settings) and offers **Add this food**. Your own foods with a barcode are always found.
 
 ### How a lookup works
 
@@ -143,7 +143,7 @@ Submitted entry controls stay fixed during a save or deletion, while Close remai
 
 ### When nothing is found
 
-The answer offers **Enter from the label**: Quick add opens with the barcode (and the product name, when
+The answer offers **Add this food** (three steps from the pack, [design note 45](dev/research/45-new-food-from-its-pack.md)): Quick add opens with the barcode (and the product name, when
 Open Food Facts knows the product without its nutrition facts). Type the numbers per serving and paste the
 **ingredients**: the server reads them on save, so "sodium phosphate" sets the phosphate flag. The new food
 keeps the barcode, so the next scan finds it at once.

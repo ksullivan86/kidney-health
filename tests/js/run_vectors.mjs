@@ -130,6 +130,7 @@ const MENU_LINK_VECTORS = join(ROOT, 'tests', 'data', 'menu_link_vectors.json');
 const SYMPTOMS_VECTORS = join(ROOT, 'tests', 'data', 'symptoms_vectors.json');
 const BODY_VECTORS = join(ROOT, 'tests', 'data', 'body_vectors.json');
 const PANTRY_VECTORS = join(ROOT, 'tests', 'data', 'pantry_vectors.json');
+const BATCH_VECTORS = join(ROOT, 'tests', 'data', 'batch_vectors.json');
 const ENTRY_VERSION_VECTORS = join(ROOT, 'tests', 'data', 'entry_version_vectors.json');
 const ROW_VERSION_ENGINE = 'app/static/js/engine/row_versions.js';
 const ROW_VERSION_VECTORS = join(ROOT, 'tests', 'data', 'row_version_vectors.json');
@@ -1058,6 +1059,81 @@ function pantryVectors() {
   return [checks, failures, `${doc.take_cases.length} take cases, ${doc.script.length} requests`];
 }
 
+// Cook a batch (design note 43): KH.batch.share and leftAfter, then one request script on a fresh demo account. The markers are the
+// pantry's; a log entry's client_id is <id>, because each side makes its own.
+function batchVectors() {
+  const KH = loadDemo();
+  const B = KH.batch;
+  const doc = JSON.parse(readFileSync(BATCH_VECTORS, 'utf8'));
+  const foodsData = JSON.parse(readFileSync(join(ROOT, 'data', 'foods.json'), 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  expect('limits', [B.MAX_GRAMS, B.MIN_GRAMS, B.NAME_MAX], [doc.limits.max_grams, doc.limits.min_grams, doc.limits.name_max]);
+  for (const c of doc.share_cases) expect(`share ${c.servings} × ${c.grams} / ${c.total_g}`, B.share(c.servings, c.grams, c.total_g), c.share);
+  for (const c of doc.left_cases) expect(`left ${c.left_g} - ${c.grams}`, B.leftAfter(c.left_g, c.grams), c.left);
+
+  const FOOD = /\{\{food:(\d+)\}\}/g;
+  const foods = {};
+  const withFoods = (v) => {
+    if (typeof v === 'string') {
+      const whole = /^\{\{food:(\d+)\}\}$/.exec(v);
+      if (whole) return foods[whole[1]];
+      return v.replace(FOOD, (m, k) => String(foods[k]));
+    }
+    if (Array.isArray(v)) return v.map(withFoods);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([key, x]) => [key, withFoods(x)]));
+    return v;
+  };
+  const asMarkers = (v, key = '') => {
+    if (typeof v === 'number' && Number.isInteger(v) && key === 'food_id') {
+      const hit = Object.entries(foods).find(([, id]) => id === v);
+      return hit ? `{{food:${hit[0]}}}` : v;
+    }
+    if (Array.isArray(v)) return v.map((x) => asMarkers(x, key));
+    if (v && typeof v === 'object') {
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, (k === 'created_at' || k === 'updated_at') && typeof x === 'string' ? '<ts>'
+        : k === 'client_id' && typeof x === 'string' ? '<id>' : asMarkers(x, k)]));
+    }
+    return v;
+  };
+  const api = new KH.mock.MockApi({ foodsData, seed: false }); // a fresh account, like the server's
+  KH.mock.instance = api;
+  doc.script.forEach((step, i) => {
+    let got;
+    try {
+      const body = step.body === undefined ? undefined : withFoods(step.body);
+      const res = api.handle(step.method, withFoods(step.path), body);
+      if (step.food !== undefined) { foods[step.food] = res.id; got = { ok: true }; } else got = { ok: true, body: res == null ? null : asMarkers(plain(res)) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, got, step.answer);
+  });
+
+  // Another person's batch is invisible and a 404 (the script above ran as the demo's own person), and nothing is logged from it.
+  const mine = api._currentUser().id;
+  const st = api._batchState();
+  st.rows.push({ id: st.nextId++, user_id: mine + 1000, name: 'Not yours', meal_id: null, items: [{ food_id: foods[1], servings: 1 }], total_g: 500,
+    left_g: 500, created_at: 'x', updated_at: 'x' });
+  const foreign = st.rows[st.rows.length - 1];
+  const entriesBefore = api._entries.length;
+  expect('a foreign batch is not listed', api.handle('GET', '/api/batches').batches.some((b) => b.id === foreign.id), false);
+  for (const [method, path, body] of [['PUT', `/api/batches/${foreign.id}`, { name: 'Mine', total_g: 1, left_g: 0 }], ['DELETE', `/api/batches/${foreign.id}`, undefined],
+    ['POST', `/api/batches/${foreign.id}/serve`, { grams: 100, date: '2026-12-13', meal: 'dinner' }]]) {
+    let got;
+    try { api.handle(method, path, body); got = 'allowed'; } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { status: e.status, detail: e.detail } : String(e);
+    }
+    expect(`${method} ${path} of a foreign batch`, got, { status: 404, detail: 'That batch was not found.' });
+  }
+  expect('the foreign batch is untouched', [foreign.name, foreign.left_g, api._entries.length], ['Not yours', 500, entriesBefore]);
+  return [checks, failures, `${doc.share_cases.length} share cases, ${doc.script.length} requests`];
+}
+
 // Weight and blood pressure: the pure functions of js/engine/body.js, then one request script on a fresh demo account (no sample
 // data, like the server's), with {{today:N}} markers as for the symptoms; created_at and updated_at are <ts>. A step marked quiet
 // is set-up: only whether it worked is compared.
@@ -1720,6 +1796,7 @@ function main() {
   status |= report('symptoms', 'tests/data/symptoms_vectors.json vs app/static/js/engine/symptoms.js + js/mock/symptoms.js', symptomsVectors());
   status |= report('body', 'tests/data/body_vectors.json vs app/static/js/engine/body.js + js/mock/body.js', bodyVectors());
   status |= report('pantry', 'tests/data/pantry_vectors.json vs app/static/js/engine/pantry.js + js/mock/pantry.js', pantryVectors());
+  status |= report('batch', 'tests/data/batch_vectors.json vs app/static/js/engine/batch.js + js/mock/batches.js', batchVectors());
   status |= report('entry version', 'tests/data/entry_version_vectors.json vs app/static/js/mock/log.js', entryVersionVectors());
   status |= report('row version', 'tests/data/row_version_vectors.json vs app/static/js/engine/row_versions.js', rowVersionVectors());
   status |= report('import', 'tests/data/import_vectors.json vs app/static/js/mock/import.js', importVectors());

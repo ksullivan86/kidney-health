@@ -258,6 +258,9 @@ A repository variable (Settings → Secrets and variables → Actions → Variab
 * **v0.16.0: not held.** The release runs schema step 29 at start without an automatic copy (it only adds two tables), adds
   the `tzdata` dependency and moves the shipped files from `:0.15` to `:0.16`. A host that tracks `:0.15` stays on 0.15.x.
   CHANGELOG.md, "Upgrading from 0.15", says to take a backup first.
+* **v0.27.0: not held.** Schema steps 40 and 41 run at start and only add tables (a saved meal's photo and order, the
+  pantry). One optional setting, `KITCHEN_SCALE_URL`. Make it, the pantry, a kitchen scale and recipe app links. The release
+  moves the shipped files from `:0.26` to `:0.27`. A host that tracks `:0.26` stays on 0.26.x.
 * **v0.26.4: not held.** A patch: schema step 39 runs at start without an automatic copy (it only adds an index), and no
   new settings. Faster with a large log, one person per page on a shared browser, safer file readers and iPhone fixes. The
   iPhone app needs TestFlight build 15 or later. `:0.26` and `:latest` move.

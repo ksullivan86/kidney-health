@@ -138,7 +138,9 @@
   // an AbortSignal) lets the caller stop the request: it rejects with the browser's AbortError, which is not turned into a message
   // (a PDF lab report is read page by page and has a Cancel button, js/views/lab_photo.js).
   async function uploadPhoto(kind, blob, dry, signal) {
-    const photoPath = `${kind === 'lab-report' ? '/api/ai/read-lab-report' : `/api/vision/${kind}`}${dry ? '?dry_run=true' : ''}`;
+    // `front` is the label route reading the front of a pack (POST /api/vision/label?side=front, design note 45).
+    const base = kind === 'lab-report' ? '/api/ai/read-lab-report' : kind === 'front' ? '/api/vision/label?side=front' : `/api/vision/${kind}`;
+    const photoPath = `${base}${dry ? `${base.includes('?') ? '&' : '?'}dry_run=true` : ''}`;
     // The iPhone app: the in-page API hands the photo to the person's server's AI through the app (design note 39, js/mock/ai.js).
     if (MOCK && DEVICE) return request('POST', photoPath, blob, { noQueue: true });
     if (MOCK) throw Object.assign(new Error('Photos are read by AI only in the installed app.'), { status: 0 });
@@ -322,7 +324,7 @@
         dry.privacy_filter ? h('div', { class: 'kv-row' }, h('dt', {}, 'Privacy filter'), h('dd', {}, dry.privacy_filter.text)) : null),
       h('details', { class: 'settings-details' }, h('summary', {}, 'Headers'), pre(dry.headers)),
       h('details', { class: 'settings-details', open: true }, h('summary', {}, 'Body (exactly as sent)'), pre(dry.body)),
-      dry.cloud_fallback ? fallbackDryRun(dry.cloud_fallback) : null);
+      dry.cloud_fallback ? fallbackDryRun(dry.cloud_fallback) : '');
   }
   // Privacy tier 3 (local first, cloud only when the local answer fails): a second request with the same content may go to the
   // cloud AI, but only if the local AI's answer fails the app's checks. Shown under the request that is sent first.
@@ -922,7 +924,7 @@
     const checks = (answer.checks || []).map((c) => h('li', {}, c.message));
     out.append(
       note('caution', h('p', {}, h('strong', {}, answer.notice || 'Check every number against the label before saving.'))),
-      checks.length ? h('ul', { class: 'ai-checks' }, checks) : null,
+      checks.length ? h('ul', { class: 'ai-checks' }, checks) : '',
       h('div', { class: 'form-grid' },
         h('div', { class: 'field span-2' }, h('label', { for: name.id }, 'Food name ', tag('name')), name),
         field('Serving', desc), field('Serving weight (g)', grams)),
@@ -1776,7 +1778,7 @@
     });
     form.append(field('Service', presetSel), help, field('Name shown to people', label), field('Server address', base),
       field('Model', model), field('Vision model (for photos)', vision), field(p ? 'New key' : 'Key', key, 'Stored encrypted and never shown again.'),
-      p && p.key.set ? check('Remove the stored key', removeKey) : null,
+      p && p.key.set ? check('Remove the stored key', removeKey) : '',
       h('details', { class: 'settings-details' }, h('summary', {}, 'Advanced'),
         h('div', { class: 'form-grid' }, field('Read timeout (s)', timeout), field('Max output tokens', maxTokens), field('Prompt budget (tokens)', ctx),
           field('JSON mode', structured), field('Reasoning effort', effort))),

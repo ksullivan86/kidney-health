@@ -219,6 +219,15 @@ svg { display: inline-block; vertical-align: middle; }
   padding: 12px 16px calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom, 0px));
 }
 .view { display: flex; flex-direction: column; gap: 12px; }
+/* "On this page" (js/views/jumpbar.js): chips that jump to each part of a long screen. One row that scrolls sideways and stays
+   under the header. The negative margin lets the row's background reach the screen's edges. */
+.jumpbar {
+  position: sticky; top: calc(var(--topbar-h, 57px) + env(safe-area-inset-top, 0px)); z-index: 10;
+  margin: -12px -16px 0; padding: 6px 16px; background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.jumpbar-list { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.jumpbar-list::-webkit-scrollbar { display: none; }
+.jumpbar-list li { flex: none; }
 
 /* ---------- the app did not start (index.html #boot-fail) ----------
    Shown with no script at all: invisible at first, visible after 8 seconds. It is a step, not a fade, so it stays on with reduced
@@ -297,6 +306,7 @@ svg { display: inline-block; vertical-align: middle; }
   .tab-icon { width: 20px; height: 20px; }
   .tab[aria-selected="true"] { background: var(--accent-tint); }
   .main { padding: 20px 24px 40px; }
+  .jumpbar { margin: -20px -24px 0; padding: 6px 24px; }
 }
 
 /* Six tabs and four icons need about 810 px beside the logo and the Preview pill. Below 880 px only the open tab keeps its word;

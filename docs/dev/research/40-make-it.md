@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Part 1 built 2026-12-09 (§3 to §6). Parts 2 to 4 (§7) are planned, not built. |
+| Status | Part 1 built 2026-12-09 (§3 to §6). Part 2 built ([note 41](41-pantry.md)); part 4 built ([note 42](42-recipe-apps.md)). Part 3 is planned. |
 | Owner's words | "choosing a saved meal or custom smoothy to have something like a menu to where you can select it and then the app directs you to add each ingredient in the best order for making the item." "I want it to be graphical so we can add our own images of the items and maybe you can make some default picture images. think an online ordering app that has photos of the items." (2026-12-09) |
 | Who it is for | Anyone who makes the same breakfast or smoothie most days and weighs it: overnight oats with a protein shake and berries, a blender smoothie. It saves building the meal and weighing each item by hand every night. |
 | Builds on | Saved meals and recipes ([note 16](16-recipes-that-fit.md)), the kitchen scale (ARCHITECTURE "The kitchen scale"), photo checks (`app/imagecheck.py`, note 04 §9). |

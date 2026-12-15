@@ -5,6 +5,17 @@
       the grams left in the open pack, the empty container's weight, a best-before date and a barcode. With a kitchen scale,
       "Weigh it" fills in the open grams once the weight holds still: the weight less the container.
 
+   3. Set up from a photo (design note 41 §8): offered only when the server says its own local AI can read one
+      (GET /api/ai/status → features.pantry_photo). The person says where the photo is of, takes it, and gets a list to tick.
+      Then each ticked item opens in turn as a new item ("Item 2 of 5"), with the foods that match it, the count seen, and
+      "Weigh it" for an open pack. Add and next, or Skip. Nothing is added without a tap. The photo is redrawn on the device
+      without camera data (KH.ai.prepareJpeg) and is not kept.
+   4. "Scan to add" (the first button) opens the Scan sheet in pick mode (KH.scan.open({ onPick })): a product it finds fills in the
+      name, the food and the barcode; one it does not find keeps the barcode. A barcode already in the pantry opens that item with
+      one more pack. "Scan" on an item fills in its barcode the same way. In the iPhone app the scan is Apple's own scanner.
+   5. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
+      the container's weight and the barcode are under "More".
+
    Text only, built with h(). The scale is let go when the sheet closes or the weighing ends. */
 (() => {
   'use strict';
@@ -18,8 +29,9 @@
 
   const P = KH.pantry;
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
+  const UNIT_LABEL = { g: 'Grams', ml: 'Millilitres', pcs: 'Pieces' };
   const POLL_MS = 250;
-  const st = { turn: 0, items: [] };
+  const st = { turn: 0, items: [], walk: null };
 
   function fillSheet(title, sub) {
     $('.sheet-title', dlg).textContent = title;
@@ -80,15 +92,23 @@
     scaleStop();
     const { body, foot } = fillSheet('Pantry', 'What is in your cupboard, fridge and freezer. Make it takes what you use out of here.');
     body.append(h('p', { class: 'muted', role: 'status' }, 'Loading your pantry…'));
-    foot.append(btn('Close', 'secondary', () => dlg.close()), btn('Add an item', 'primary', () => showItem(null)));
+    st.walk = null;
+    const photoBtn = btn('Add from a photo', 'secondary', () => showPhoto(), { hidden: true });
+    const scanBtn = canScan() ? btn('Scan to add', 'primary', (e) => scanToAdd(e.currentTarget), { id: 'pantry-scan-add' }) : null;
+    foot.append(...[btn('Close', 'secondary', () => dlg.close()), photoBtn,
+      btn(scanBtn ? 'Add by hand' : 'Add an item', scanBtn ? 'secondary' : 'primary', () => showItem(null), { id: 'pantry-add-hand' }), scanBtn].filter(Boolean));
+    photoOffered().then((yes) => { if (yes && turn === st.turn) photoBtn.hidden = false; });
     let items;
-    try { items = (await request('GET', '/api/pantry')).items; } catch (e) {
+    let house = null;
+    try { ({ items, household: house = null } = await request('GET', '/api/pantry')); } catch (e) {
       if (turn === st.turn) { clear(body); body.append(h('p', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.')); }
       return;
     }
     if (turn !== st.turn) return;
     st.items = items;
     clear(body);
+    // A household's pantry (design note 44 §2.1): everyone in it sees and changes the same items.
+    if (house) body.append(h('p', { class: 'hint', id: 'pantry-household' }, `Shared with everyone in ${house}.`));
     linksSection(turn).then((section) => { if (section && turn === st.turn) body.append(section); });
     if (!items.length) {
       body.append(h('p', { class: 'empty-state' }, 'Your pantry is empty. Add the things you use most, such as oats, milk or protein powder. Link each one to a food, and Make it takes what you use out of stock.'));
@@ -110,6 +130,21 @@
     }
   }
 
+  // ---------------------------------------------------------------- scanning (KH.scan in pick mode)
+  const canScan = () => !!(KH.scan && typeof KH.scan.open === 'function');
+  function scanToAdd(trigger) {
+    KH.scan.open({ trigger, onPick: ({ food, code, name, pack = null, added = false }) => {
+      const same = code ? st.items.find((it) => it.barcode && it.barcode.replace(/^0+/, '') === String(code).replace(/^0+/, '')) : null;
+      if (same) { showItem({ ...same, packs: Math.min(999, (same.packs || 0) + 1) }, null, 'You have this already. One more pack is counted: check it and tap Save.'); return; }
+      // `added`: the food was not in any database and was just added from its pack (js/scan.js), with the pack size when given.
+      const size = pack ? { pack_g: pack.pack_g, unit: pack.unit } : {};
+      if (added && !dlg.open) sheets.open(dlg, trigger || openBtn);
+      showItem(null, { item: { packs: 1, name: (food && food.name) || name || '', food_id: food ? food.id : null, food_name: food ? food.name : null, barcode: code || null, ...size } },
+        added ? 'The food is saved. Say where it is kept and how many packs, then tap Add.'
+          : food ? 'Found it. Say where it is kept and how many packs, then tap Add.' : 'Not found, but the barcode is kept. Give it a name.');
+    } });
+  }
+
   // ---------------------------------------------------------------- 2. one item
   function field(id, label, input, hint) {
     return h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('span', { class: 'hint' }, hint) : null);
@@ -119,12 +154,16 @@
   }
   const numOrNull = (input) => (input.value.trim() === '' ? null : Number(input.value));
 
-  async function showItem(item) {
+  async function showItem(item, draft = null, note = '') {
     ++st.turn;
     scaleStop();
     const isNew = !item;
-    const it = item || { name: '', food_id: null, food_name: null, place: 'cupboard', packs: 0, pack_g: null, open_g: null, tare_g: null, best_before: null, barcode: null };
-    const { body, foot } = fillSheet(isNew ? 'Add to the pantry' : it.name, it.link_app === 'grocy' ? 'Brought in from Grocy.' : '');
+    const blank = { name: '', food_id: null, food_name: null, place: 'cupboard', packs: 0, pack_g: null, open_g: null, tare_g: null, best_before: null, barcode: null };
+    const it = item || { ...blank, ...(draft ? draft.item : {}) };
+    const walking = !!(draft && st.walk);
+    const sub = walking ? `Item ${st.walk.at + 1} of ${st.walk.items.length}, from your photo.${draft.opened ? ' One looked open: weigh it or type the grams left.' : ''}`
+      : (note || (it.link_app === 'grocy' ? 'Brought in from Grocy.' : ''));
+    const { body, foot } = fillSheet(isNew ? (walking ? it.name : 'Add to the pantry') : it.name, sub);
     let foodId = it.food_id;
 
     const name = h('input', { id: 'pantry-name', type: 'text', maxlength: '120', autocomplete: 'off', value: it.name });
@@ -149,16 +188,29 @@
       if (!found.length) results.append(h('li', { class: 'muted' }, 'No food by that name.'));
     });
     const unlink = btn('Unlink', 'link-btn', () => { foodId = null; foodShown.textContent = 'None'; });
+    const picks = h('ul', { class: 'pantry-results', role: 'list' });
+    for (const f of (walking && draft.candidates) || []) {
+      picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { foodId = f.id; foodShown.textContent = f.name; })));
+    }
 
     const placeSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-place' },
       P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-place', id: `pantry-place-${p}`, value: p, checked: p === it.place }),
         h('label', { for: `pantry-place-${p}` }, PLACE_LABEL[p])]));
+    // What the amounts count (schema step 44): grams, millilitres or pieces. Only grams are taken out by Make it.
+    const unitSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-unit' },
+      P.UNITS.map((u) => [h('input', { type: 'radio', name: 'pantry-unit', id: `pantry-unit-${u}`, value: u, checked: u === (it.unit || 'g') }),
+        h('label', { for: `pantry-unit-${u}` }, UNIT_LABEL[u])]));
     const packs = h('input', { id: 'pantry-packs', type: 'number', inputmode: 'numeric', min: '0', max: '999', step: '1', value: String(it.packs || 0) });
     const packG = numberInput('pantry-pack-g', it.pack_g);
     const openG = numberInput('pantry-open-g', it.open_g);
     const tareG = numberInput('pantry-tare-g', it.tare_g);
     const best = h('input', { id: 'pantry-best', type: 'date', value: it.best_before || '' });
     const barcode = h('input', { id: 'pantry-barcode', type: 'text', inputmode: 'numeric', maxlength: '14', autocomplete: 'off', value: it.barcode || '' });
+    const codeStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
+    const codeBtn = canScan() ? btn('Scan', 'secondary', (e) => KH.scan.open({ trigger: e.currentTarget, onPick: ({ food, code }) => {
+      if (code) { barcode.value = code; codeStatus.textContent = `Barcode ${code}.`; }
+      if (food && !foodId) { foodId = food.id; foodShown.textContent = food.name; if (!name.value.trim()) name.value = food.name; }
+    } }), { id: 'pantry-barcode-scan' }) : null;
     const weighStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     const weighBtn = btn('Weigh it', 'secondary', () => {
       weighStatus.textContent = 'Put the open pack on the scale.';
@@ -169,27 +221,44 @@
         weighStatus.textContent = tare ? `${g.toFixed(1)} g on the scale, less ${tare} g for the container: ${net} g.` : `${g.toFixed(1)} g.`;
       });
     }, { hidden: true });
-    scaleAvailable().then((ok) => { weighBtn.hidden = !ok; });
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    const packField = field('pantry-pack-g', 'Grams in a full pack', packG, 'From the label. Leave it empty if you do not know.');
+    const openField = field('pantry-open-g', 'Grams left in the open pack', openG, 'Leave it empty if none is open.');
+    const tareField = field('pantry-tare-g', 'Weight of the empty container, in grams', tareG, 'Taken off when you weigh the open pack.');
+    const unitHint = h('span', { class: 'hint', id: 'pantry-unit-hint' });
+    const unitNow = () => ($('input[name="pantry-unit"]:checked', unitSeg) || {}).value || 'g';
+    const showUnit = () => {
+      const u = unitNow();
+      $('label', packField).textContent = `${UNIT_LABEL[u]} in a full pack`;
+      $('label', openField).textContent = `${UNIT_LABEL[u]} left in the open pack`;
+      tareField.hidden = u !== 'g';
+      unitHint.textContent = u === 'g' ? '' : 'Make it takes out only what is counted in grams. Change this one by hand.';
+      scaleAvailable().then((ok) => { weighBtn.hidden = !ok || unitNow() !== 'g'; });
+    };
+    unitSeg.addEventListener('change', showUnit);
 
+    const more = h('details', { class: 'pantry-more', id: 'pantry-more' }, h('summary', {}, 'More: grams or pieces, the container, the barcode'),
+      h('fieldset', { class: 'field' }, h('legend', {}, 'Counted in'), unitSeg, unitHint),
+      tareField,
+      field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeStatus);
+    if ((it.unit && it.unit !== 'g') || it.tare_g) more.open = true;
     body.append(
       field('pantry-name', 'Name', name),
       h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', unlink), search, results,
+        picks.childNodes.length ? h('p', { class: 'hint' }, 'Foods of yours that match:') : null, picks.childNodes.length ? picks : null,
         h('span', { class: 'hint' }, 'Link it to a food so Make it can take what you use.')),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Kept in'), placeSeg),
       field('pantry-packs', 'Unopened packs', packs),
-      field('pantry-pack-g', 'Grams in a full pack', packG, 'From the label. Leave it empty if you do not know.'),
-      field('pantry-open-g', 'Grams left in the open pack', openG, 'Leave it empty if none is open.'),
+      packField, openField,
       weighBtn, weighStatus,
-      field('pantry-tare-g', 'Weight of the empty container, in grams', tareG, 'Taken off when you weigh the open pack.'),
       field('pantry-best', 'Best before', best),
-      field('pantry-barcode', 'Barcode', barcode),
+      more,
       error);
 
-    const save = btn(isNew ? 'Add' : 'Save', 'primary', async (e) => {
+    const save = btn(walking ? 'Add and next' : (isNew ? 'Add' : 'Save'), 'primary', async (e) => {
       const button = e.currentTarget;
       const payload = {
-        name: name.value.trim(), food_id: foodId, place: $('input[name="pantry-place"]:checked', dlg).value,
+        name: name.value.trim(), food_id: foodId, place: $('input[name="pantry-place"]:checked', dlg).value, unit: unitNow(),
         packs: Number(packs.value || 0), pack_g: numOrNull(packG), open_g: numOrNull(openG), tare_g: numOrNull(tareG),
         best_before: best.value || null, barcode: barcode.value.trim() || null,
       };
@@ -197,6 +266,7 @@
       button.disabled = true;
       try {
         await request(isNew ? 'POST' : 'PUT', isNew ? '/api/pantry' : `/api/pantry/${it.id}`, payload);
+        if (walking) { st.walk.added += 1; nextInWalk(); return; }
         toast(isNew ? `Added ${payload.name}.` : `Saved ${payload.name}.`, 'ok');
         showList();
       } catch (err) {
@@ -208,8 +278,109 @@
     const remove = isNew ? null : btn('Remove', 'link-btn', async () => {
       try { await request('DELETE', `/api/pantry/${it.id}`); toast(`Removed ${it.name}.`, 'ok'); showList(); } catch (err) { toastError(err); }
     });
-    foot.append(btn('Back', 'secondary', showList), remove, save);
-    if (isNew) name.focus();
+    if (walking) foot.append(btn('Stop', 'secondary', () => endWalk()), btn('Skip', 'secondary', () => nextInWalk()), save);
+    else foot.append(...[btn('Back', 'secondary', showList), remove, save].filter(Boolean));
+    showUnit();
+    if (isNew && !walking) name.focus();
+  }
+
+  // ---------------------------------------------------------------- 3. set up from a photo (local AI only)
+  async function photoOffered() {
+    if (!KH.ai || !KH.ai.uploadPhoto) return false;
+    try { const s2 = await KH.ai.status(); return !!(s2 && s2.features && s2.features.pantry_photo); } catch (e) { return false; }
+  }
+
+  function showPhoto() {
+    const turn = ++st.turn;
+    scaleStop();
+    const { body, foot } = fillSheet('Add from a photo', 'Take a photo of one shelf, the fridge or the freezer. You check each thing before it is added.');
+    const placeSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-photo-place' },
+      P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-photo-place', id: `pantry-photo-place-${p}`, value: p, checked: p === 'cupboard' }),
+        h('label', { for: `pantry-photo-place-${p}` }, PLACE_LABEL[p])]));
+    const file = h('input', { id: 'pantry-photo-file', type: 'file', accept: 'image/*', capture: 'environment' });
+    const status = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
+    const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    body.append(
+      h('fieldset', { class: 'field' }, h('legend', {}, 'This photo is of'), placeSeg),
+      field('pantry-photo-file', 'Photo', file),
+      h('p', { class: 'hint' }, 'The photo goes only to the AI on your own network, never to a cloud AI. It is not kept. Medicines are left out.'),
+      status, error);
+    let jpeg = null;
+    file.addEventListener('change', () => { jpeg = null; error.hidden = true; });
+    async function picture() {
+      const f = file.files && file.files[0];
+      if (!f) throw Object.assign(new Error('Choose a photo first.'), { status: 0 });
+      if (!jpeg) jpeg = await KH.ai.prepareJpeg(f);
+      return jpeg;
+    }
+    const whatBtn = btn('What will be sent?', 'link-btn', async () => {
+      try { await KH.ai.showSent(await KH.ai.uploadPhoto('pantry', await picture(), true), { trigger: whatBtn }); } catch (err) { if (!err.handled) { error.textContent = err.message; error.hidden = false; } }
+    });
+    const readBtn = btn('Read the photo', 'primary', async () => {
+      error.hidden = true;
+      readBtn.disabled = true;
+      status.textContent = 'Reading the photo… this can take a minute on your own AI.';
+      let answer;
+      try {
+        const blob = await picture();
+        answer = await KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('pantry', blob, false), () => KH.ai.uploadPhoto('pantry', blob, true), readBtn, 'photos');
+      } catch (err) {
+        if (turn !== st.turn) return;
+        readBtn.disabled = false; status.textContent = '';
+        if (!err.handled) { error.textContent = (err && (err.detail || err.message)) || 'The photo could not be read.'; error.hidden = false; }
+        return;
+      }
+      if (turn !== st.turn) return;
+      readBtn.disabled = false; status.textContent = '';
+      if (!answer) return; // the person said no to the consent sheet or "What will be sent?"
+      showFound(answer, $('input[name="pantry-photo-place"]:checked', dlg).value);
+    });
+    body.append(whatBtn);
+    foot.append(btn('Back', 'secondary', showList), readBtn);
+  }
+
+  function showFound(answer, place) {
+    ++st.turn;
+    const { body, foot } = fillSheet('What the photo shows', answer.notice || 'Check each one before you add it.');
+    const items = (answer && answer.items) || [];
+    if (!items.length) {
+      body.append(h('p', { class: 'empty-state' }, answer.message || 'No food was found in this photo.'));
+      foot.append(btn('Back', 'secondary', showList), btn('Try another photo', 'primary', showPhoto));
+      return;
+    }
+    const boxes = items.map((it, i) => {
+      const box = h('input', { type: 'checkbox', id: `pantry-found-${i}`, checked: !!it.ticked });
+      const bits = [];
+      if (it.count) bits.push(it.count === 1 ? '1 seen' : `${it.count} seen`);
+      if (it.opened) bits.push('one open');
+      if (it.confidence === 'low') bits.push('the AI was not sure');
+      return [box, h('label', { class: 'check', for: box.id }, box, h('span', { class: 'check-text' }, it.name, bits.length ? h('span', { class: 'hint' }, bits.join(' · ')) : null))];
+    });
+    body.append(h('p', { class: 'hint' }, 'Tick what you want to add. Each one opens in turn so you can link it to a food and fill in the amounts.'),
+      h('div', { class: 'pantry-found' }, boxes.map(([, label]) => label)));
+    const go = btn('Go through them', 'primary', () => {
+      const chosen = items.filter((_, i) => boxes[i][0].checked);
+      if (!chosen.length) { toast('Tick at least one.', 'info'); return; }
+      st.walk = { at: -1, added: 0, items: chosen.map((it) => ({
+        item: { name: it.name, place, packs: Math.max(0, Math.min(999, Math.round(Number(it.count) || 0) - (it.opened ? 1 : 0))) },
+        candidates: it.candidates || [], opened: !!it.opened,
+      })) };
+      nextInWalk();
+    });
+    foot.append(btn('Back', 'secondary', showPhoto), go);
+  }
+
+  function nextInWalk() {
+    if (!st.walk) { showList(); return; }
+    st.walk.at += 1;
+    if (st.walk.at >= st.walk.items.length) { endWalk(); return; }
+    showItem(null, st.walk.items[st.walk.at]);
+  }
+  function endWalk() {
+    const added = st.walk ? st.walk.added : 0;
+    st.walk = null;
+    if (added) toast(added === 1 ? 'Added 1 item.' : `Added ${added} items.`, 'ok');
+    showList();
   }
 
   // ---------------------------------------------------------------- 3. links to Grocy and Tandoor (app/pantry_links.py)
@@ -227,7 +398,13 @@
     const row = h('div', { class: 'pantry-links' });
     if (grocy) row.append(btn('Bring in from Grocy', 'secondary', (e) => importGrocy(e.currentTarget, status)));
     if (tandoor) row.append(btn('Mark on hand in Tandoor', 'secondary', (e) => tandoorOnHand(e.currentTarget, status)));
-    row.append(btn(grocy || tandoor ? 'Grocy and Tandoor' : 'Link Grocy or Tandoor', 'link-btn', () => showLinks(info)));
+    // In the iPhone app the links are set up in the server's web app, so no key is typed on the phone (setup_here: false).
+    if (info.setup_here === false) {
+      if (!grocy && !tandoor) return h('div', {}, h('h3', { class: 'make-h' }, 'Your other apps'),
+        h('p', { class: 'muted' }, "To use Grocy or Tandoor here, link them in your server's web app first."));
+    } else {
+      row.append(btn(grocy || tandoor ? 'Grocy and Tandoor' : 'Link Grocy or Tandoor', 'link-btn', () => showLinks(info)));
+    }
     return h('div', {}, h('h3', { class: 'make-h' }, 'Your other apps'), row, status);
   }
 

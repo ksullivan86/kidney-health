@@ -1,0 +1,196 @@
+# A bridge from a Bluetooth kitchen scale to the app (docs/kitchen-scale.md, "Use a Bluetooth kitchen scale").
+#
+# For scales that show up over Bluetooth as "QN-KS": the Arboleaf CK10A, the Yolanda CK10A and the same scale under
+# other names. The scale itself is not opened or changed. An ESP32-C3 board sits near it, listens to it over
+# Bluetooth, and shows the weight on your Wi-Fi the same way the home-made scale does. No wiring: the board only
+# needs USB power.
+#
+# 1. Put your Wi-Fi name and password in secrets.yaml next to this file (see secrets.example.yaml).
+# 2. Flash the board over USB the first time: `esphome run arboleaf-scale-bridge.yaml`. Later updates go over Wi-Fi.
+# 3. Turn the scale on. The board picks the first "QN-KS" scale it hears and remembers it.
+#    Close the scale maker's phone app first: the scale talks to one thing at a time.
+# 4. In the app's server, set KITCHEN_SCALE_URL to http://<the board's address>, such as http://192.168.1.42.
+#
+# The board's own web page (http://<the board's address>) shows the weight, whether the scale is connected, and the
+# scale's Bluetooth address. To use a different scale later, press "Forget the scale" there.
+# To tie the board to one scale by hand, set scale_mac below to its address.
+#
+# "Tare" here is worked out on the board: the app shows zero, the scale's own screen does not change.
+# Pressing the scale's own tare key works too, and then both agree.
+#
+# The board's web page has no password, like the home-made scale's: keep it on a home network only you use.
+
+substitutions:
+  name: kitchen-scale-bridge
+  friendly_name: Kitchen scale
+  scale_name: "QN-KS"
+  scale_mac: ""  # leave empty to use the first scale heard; or an address such as "A1:B2:C3:D4:E5:F6"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  includes:
+    - qn_ks.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          std::string fixed = "${scale_mac}";
+          if (!fixed.empty()) {
+            uint64_t address = 0;
+            int digits = 0;
+            for (char c : fixed) {
+              int v = (c >= '0' && c <= '9') ? c - '0' : (c >= 'a' && c <= 'f') ? c - 'a' + 10
+                    : (c >= 'A' && c <= 'F') ? c - 'A' + 10 : -1;
+              if (v < 0) continue;
+              address = (address << 4) | static_cast<uint64_t>(v);
+              digits++;
+            }
+            if (digits == 12) id(scale_address) = address;
+          }
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: WARN
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Kitchen scale setup"
+
+captive_portal:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# The app's server reads GET /events and presses POST /button/Tare/press.
+web_server:
+  port: 80
+  version: 3
+
+globals:
+  - id: scale_address  # the scale this board listens to; 0 until one is heard
+    type: uint64_t
+    restore_value: true
+    initial_value: "0"
+  - id: scale_grams  # the last weight the scale sent; NAN while it is not connected
+    type: float
+    initial_value: "NAN"
+  - id: tare_grams  # what "Tare" in the app takes off
+    type: float
+    initial_value: "0"
+
+esp32_ble_tracker:
+  on_ble_advertise:
+    then:
+      - lambda: |-
+          if (id(scale_address) == 0) {
+            if (x.get_name() != "${scale_name}") return;
+            id(scale_address) = x.address_uint64();
+          }
+          if (x.address_uint64() != id(scale_address)) return;
+          // Name the scale to the Bluetooth client. From its next message on, the client connects by itself.
+          if (!id(scale_client).connected()) id(scale_client).set_address(id(scale_address));
+
+ble_client:
+  - id: scale_client
+    mac_address: "00:00:00:00:00:00"  # set when the scale is heard (see above)
+    auto_connect: true
+    on_disconnect:
+      then:
+        - lambda: |-
+            id(scale_grams) = NAN;
+            id(tare_grams) = 0.0f;  // the scale forgets its own tare when it turns off, so the board does too
+        - component.update: weight
+
+sensor:
+  - platform: ble_client
+    type: characteristic
+    ble_client_id: scale_client
+    id: scale_messages
+    internal: true
+    service_uuid: "FFF0"
+    characteristic_uuid: "FFF1"
+    notify: true
+    update_interval: never
+    lambda: |-
+      if (qn_ks::is_tare_key(x.data(), x.size())) {
+        id(tare_grams) = 0.0f;  // the scale set itself to zero, so nothing more to take off
+        return NAN;
+      }
+      float grams = qn_ks::grams(x.data(), x.size());
+      if (!std::isnan(grams)) id(scale_grams) = grams;
+      return grams;
+    filters:
+      - filter_out: nan
+    on_value:
+      then:
+        - component.update: weight
+
+  - platform: template
+    id: weight
+    name: Weight
+    unit_of_measurement: g
+    device_class: weight
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(scale_grams))) return NAN;
+      return roundf((id(scale_grams) - id(tare_grams)) * 10.0f) / 10.0f;
+
+# The app's server drops a scale it has not heard from for 5 seconds. A still weight is sent again each second.
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: 'return !std::isnan(id(scale_grams));'
+          then:
+            - component.update: weight
+
+button:
+  - platform: template
+    id: tare_button
+    name: Tare
+    on_press:
+      - lambda: |-
+          if (!std::isnan(id(scale_grams))) id(tare_grams) = id(scale_grams);
+      - component.update: weight
+
+  - platform: template
+    name: Forget the scale
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(scale_address) = 0;
+          id(scale_client).disconnect();
+      - component.update: scale_address_text
+
+binary_sensor:
+  - platform: template
+    id: scale_connected
+    name: Scale connected
+    entity_category: diagnostic
+    lambda: 'return !std::isnan(id(scale_grams));'
+
+text_sensor:
+  - platform: template
+    id: scale_address_text
+    name: Scale address
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (id(scale_address) == 0) return std::string("none yet");
+      char text[18];
+      uint64_t a = id(scale_address);
+      snprintf(text, sizeof(text), "%02X:%02X:%02X:%02X:%02X:%02X", (unsigned) ((a >> 40) & 0xFF),
+               (unsigned) ((a >> 32) & 0xFF), (unsigned) ((a >> 24) & 0xFF), (unsigned) ((a >> 16) & 0xFF),
+               (unsigned) ((a >> 8) & 0xFF), (unsigned) (a & 0xFF));
+      return std::string(text);

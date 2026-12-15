@@ -92,6 +92,11 @@ def reading(i: int, systolic: int, diastolic: int, day: str, context: str = "mor
             "source": "manual", "source_key": None, "created_at": T1, "updated_at": T1, **kw}
 
 
+def stock(i: int, name: str, place: str = "cupboard", **kw: Any) -> dict[str, Any]:
+    return {"id": i, "name": name, "food_id": None, "food_name": None, "place": place, "packs": 0, "pack_g": None, "open_g": None, "tare_g": None,
+            "best_before": None, "barcode": None, "link_app": None, "link_id": None, "link_unit": None, "created_at": T1, "updated_at": T1, **kw}
+
+
 def base_doc(ids: dict[str, int]) -> dict[str, Any]:
     """A whole, valid file. ``ids``: the built-in foods' ids on the server (the demo has the same list)."""
     banana, tablets, rice = ids["banana"], ids["tablets"], ids["rice"]
@@ -156,6 +161,14 @@ def base_doc(ids: dict[str, int]) -> dict[str, Any]:
                              {"food_id": 102, "name": "Home gel", "preference": "less", "created_at": T2, "source": "assistant"},
                              {"food_id": 777, "name": "A food nobody has", "preference": "not_for_me", "created_at": T1}],
         "ai_audit": [{"prompt": "x"}], "activity": [], "ai_usage": [], "ai_consents": [], "ai_provider": {"api_key": "secret"},
+        "pantry": [stock(1, "Soup jars", food_id=101, food_name="My soup", packs=2, pack_g=500, open_g=320.04, tare_g=35, best_before="2027-03-01",
+                         barcode="05000112637922", link_app="grocy", link_id="17", link_unit="g", updated_at=T2),
+                   stock(2, "Bananas", "fridge", food_id=banana, food_name="Banana, raw", packs=6),
+                   stock(3, "Ghost jar", food_id=777, food_name="A food nobody has", packs=1),
+                   stock(4, "  Old tin ", "freezer", open_g=0, barcode=" 12345678 "),
+                   stock(5, "  Old tin ", "freezer", open_g=0, barcode=" 12345678 "),
+                   stock(6, "Rice bag", food_id=rice, food_name="Rice, white, long-grain, cooked", open_g=12.345)],
+        "pantry_links": [{"app": "grocy", "base_url": "http://grocy.home", "key_enc": "never read"}],
     }
 
 
@@ -438,6 +451,42 @@ def refusals() -> list[tuple[str, list[dict[str, Any]]]]:
         ("a preference with an unknown field", s("food_preferences.0.colour", 1)),
         ("a preference with 1001 foods", s("food_preferences", [{"food_id": 101, "name": "My soup", "preference": "like", "created_at": T1}] * 1001)),
         ("a preference with 1020 foods", s("food_preferences", [{"food_id": 101, "name": "My soup", "preference": "less", "created_at": T1}] * 1020)),
+        ("pantry not a list", s("pantry", {})),
+        ("a pantry item that is not an object", s("pantry.0", "oats")),
+        ("a pantry item in the shed", s("pantry.0.place", "shed")),
+        ("a pantry item with a place of the wrong kind", s("pantry.0.place", 1)),
+        ("a pantry item with 1000 packs", s("pantry.0.packs", 1000)),
+        ("a pantry item with fewer than no packs", s("pantry.0.packs", -1)),
+        ("a pantry item with half a pack", s("pantry.0.packs", 2.5)),
+        ("a pantry item with packs as text", s("pantry.0.packs", "2")),
+        ("a pantry item with packs true", s("pantry.0.packs", True)),
+        ("a pantry item without packs", s("pantry.0.packs", DELETE)),
+        ("a pantry item with packs of 0 g", s("pantry.0.pack_g", 0)),
+        ("a pantry item with packs over the heaviest", s("pantry.0.pack_g", 100001)),
+        ("a pantry item with a pack size as text", s("pantry.0.pack_g", "500")),
+        ("a pantry item with less than nothing open", s("pantry.0.open_g", -1)),
+        ("a pantry item with a container over the heaviest", s("pantry.0.tare_g", 100000.5)),
+        ("a pantry item with a blank name", s("pantry.0.name", "   ")),
+        ("a pantry item with a name over 120", s("pantry.0.name", "n" * 121)),
+        ("a pantry item with a name of the wrong kind", s("pantry.0.name", 5)),
+        ("a pantry item without a name", s("pantry.0.name", DELETE)),
+        ("a pantry item without a place", s("pantry.0.place", DELETE)),
+        ("a pantry item best before a day that is not one", s("pantry.0.best_before", "2027-02-30")),
+        ("a pantry item best before a date written another way", s("pantry.0.best_before", "01/03/2027")),
+        ("a pantry item with a barcode of letters", s("pantry.0.barcode", "12ab5678")),
+        ("a pantry item with a short barcode", s("pantry.0.barcode", "1234567")),
+        ("a pantry item with a barcode as a number", s("pantry.0.barcode", 12345678)),
+        ("a pantry item with food 0", s("pantry.0.food_id", 0)),
+        ("a pantry item with a food id as text", s("pantry.0.food_id", "101")),
+        ("a pantry item with a food name over 200", s("pantry.0.food_name", LONG)),
+        ("a pantry item with a Grocy id over 200", s("pantry.0.link_id", LONG)),
+        ("a pantry item created at no time", s("pantry.0.created_at", "soon")),
+        ("a pantry item updated in the far future", s("pantry.0.updated_at", "2999-01-01T00:00:00Z")),
+        ("a pantry item with an id of 0", s("pantry.0.id", 0)),
+        ("a pantry item with an unknown field", s("pantry.0.user_id", 2)),
+        ("a pantry item with its grams on hand", s("pantry.0.on_hand_g", 1320)),
+        ("1001 pantry items", s("pantry", [stock(1, "Oats")] * 1001)),
+        ("pantry links of any shape are not read", s("pantry_links", "anything")),
         ("the profile is not an object", s("profile", [])),
         ("the profile has an unknown field", s("profile.colour", "red")),
         ("the profile weight is text", s("profile.weight_kg", "70")),
@@ -530,6 +579,7 @@ def script(ids: dict[str, int]) -> list[dict[str, Any]]:
                                                                               "body.bp_goal": {"systolic": 120, "diastolic": 70}}}, "dry_run=1&replace_profile=1")
     add("a file of weight settings only, not replacing", {**minimal, "settings": {"user.units.weight": "lb"}})
     add("a file with a weight only", {**minimal, "weights": [weight(1, 70, D1)]})
+    add("a file with a pantry only", {**minimal, "pantry": [stock(1, "Oats", packs=1, pack_g=500)]})
     # the account is empty: the import itself
     add("the whole file imported, with the profile", base, "replace_profile=1")
     add("the account is not empty any more", base, "dry_run=1")
@@ -549,6 +599,9 @@ def script(ids: dict[str, int]) -> list[dict[str, Any]]:
         **minimal, "log_entries": [entry(1, ids["banana"], "Banana, raw", date="2026-10-08"), entry(2, ids["rice"], "Not the name of this food", date="2026-10-08"),
                                    entry(3, 31, "Banana, raw", date="2026-10-08")],
         "food_preferences": [{"food_id": ids["rice"], "name": "RICE, WHITE, LONG-GRAIN, COOKED", "preference": "not_for_me", "created_at": T1}]}, "merge=1")
+    add("a file with a pantry item more and one changed, added", {**minimal, "custom_foods": base["custom_foods"], "builtin_foods": base["builtin_foods"],
+                                                                     "pantry": [*base["pantry"][:3], {**base["pantry"][3], "packs": 1},
+                                                                                stock(7, "Tea", packs=1, best_before="2028-01-31")]}, "merge=1")
     add("a built-in food listed without its FoodData Central number", {**minimal, "builtin_foods": [{"id": 5, "name": "Banana, raw", "fdc_id": None}],
                                                  "log_entries": [entry(1, 5, "Banana, raw", date="2026-10-09")]}, "merge=1&dry_run=1")
     # what the account holds now, ids and times left out
@@ -562,6 +615,7 @@ def script(ids: dict[str, int]) -> list[dict[str, Any]]:
     add("read back: Not for me", None, raw_path="/api/guidance/not-for-me", method="GET")
     add("read back: food preferences", None, raw_path="/api/guidance/preferences", method="GET")
     add("read back: the profile", None, raw_path="/api/profile", method="GET")
+    add("read back: the pantry", None, raw_path="/api/pantry", method="GET")
     return steps
 
 

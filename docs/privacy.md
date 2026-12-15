@@ -245,6 +245,11 @@ key. When the person presses Send, the server sends that app the lines they tick
 no dates, targets, readings or name. The key is never shown again, logged or exported; the address and key are deleted with the
 account or with Remove. The activity list records each send with the app's name and the number of items.
 
+A person's pantry (design note 41) is kept on the server in `pantry_items`: item names, the food each one is, where it is kept,
+packs, grams and best-before dates. It holds no clinical numbers. It is in their export (`export.json` and `pantry.csv`) and
+comes back with the import, and it is deleted with the account. The addresses of their Grocy and Tandoor are in the export too;
+the keys never are.
+
 If the admin turns on Instacart with the server's own key ([instacart.md](instacart.md)) and a person presses **Send to
 Instacart**, the server sends Instacart the title "Shopping list" and the lines the person ticked: each food's name, amount and
 weight in grams. Nothing else: no name, account, dates, targets or readings. Instacart answers with a link, which the person's

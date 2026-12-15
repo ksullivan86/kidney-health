@@ -129,7 +129,7 @@ phone and needs no server ([design note 38][NOTE38]):
   example after **Start over**, the copy with your data is first kept under a new name with the date, such as **Kidney Health
   safety copy before start over**. Delete those in the Files app when you no longer need them. If a copy cannot be saved,
   **Apple Health and server** says so.
-- **Add → Scan a barcode** opens the iPhone's own scanner. Point it at a food barcode and the app looks the code up.
+- **Add → Scan** opens the iPhone's own scanner. Point it at a food barcode and the app looks the code up.
   Tap **Cancel** to type the digits instead.
 - **Learn** links and **Settings → About & privacy → Open the handbook** open this handbook inside the app, with no internet. Tap **Done**
   to go back to where you were. A link to a source opens in Safari.

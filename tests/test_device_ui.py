@@ -95,9 +95,11 @@ def test_scan_sheet_controls_are_labelled_and_announced() -> None:
     # The camera view is muted and inline (iOS plays nothing full screen); the decoder never sees audio.
     video = PAGE.by_id["scan-video"]
     assert "muted" in video and "playsinline" in video
-    # "Scan" comes first among the Add view's actions (note 03 R9).
-    actions = INDEX[INDEX.index('class="add-actions"'):]
-    assert actions.index('id="btn-scan"') < actions.index('id="btn-quick"')
+    # "Scan" sits beside the search, above every other action and the suggestions (note 03 R9; owner, 2026-12-14).
+    add = INDEX[INDEX.index('id="view-add"'):INDEX.index('id="view-plan"')]
+    row = add[add.index('class="search-row"'):add.index('id="category-chips"')]
+    assert 'id="food-search"' in row and 'id="btn-scan"' in row
+    assert add.index('id="btn-scan"') < add.index('id="btn-quick"') < add.index('id="guidance-fits"')
 
 
 def test_quick_add_has_photo_gtin_and_ingredients() -> None:
@@ -350,7 +352,7 @@ def test_scan_starts_the_camera_when_the_person_prefers_it() -> None:
     the switch. device.py (live) checks both settings with Chromium's fake camera."""
     scan = (STATIC / "js" / "scan.js").read_text(encoding="utf-8")
     settings = (STATIC / "js" / "views" / "settings.js").read_text(encoding="utf-8")
-    opener = _function_body(scan, "function open({ trigger: from = null } = {})")
+    opener = _function_body(scan, "function open({ trigger: from = null, onPick = null } = {})")
     assert "if (canLive) {" in opener and "startCamera({ auto: mine })" in opener and "cameraPreferred()" in opener
     pref = _function_body(scan, "async function cameraPreferred()")
     assert "res.settings['food.scan_prefer_camera']" in pref and "return !item || item.value !== false;" in pref

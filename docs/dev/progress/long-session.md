@@ -1,6 +1,13 @@
 # long-session: work queue for the owner's long run (orchestrator note)
 
-Status: complete (2026-12-07, paused at the owner's request)
+Status: complete (2026-12-12). The 0.27.0 release is open as PR #217, not merged.
+
+Handoff, 2026-12-12: everything on branch claude/adoring-sagan-th5swr is pushed. Release 0.27.0 (Make it, the pantry and its
+photo set-up, recipe app links, the kitchen scale, the iPhone pantry) is PR #217 to main. Merging it tags v0.27.0 and
+publishes the image, so only the owner merges it. Still to do before merging: CI green on #217, and the hand checks on real
+iPhone and Android phones, keyboard only, VoiceOver and TalkBack (the Pantry and Make it screens most of all). After the
+merge: TestFlight (workflow 424874703 from main, inputs[remove_old_ci_certificates]=false). Open question for the owner:
+200 g rolled oats matches cooked oatmeal first in food search.
 
 Owner, 2026-12-07: "fix the 2 eggs search order too" and "start another token burn and stop only when all usage has been
 used, dont stop after the 5h usage limit, keep going ... after the 5hr timer resets". An hourly scheduled check-in brings the

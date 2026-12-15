@@ -12,7 +12,15 @@
    4. Done: what went in, for today or tomorrow and which meal. "Log it" sends POST /api/meals/{id}/apply with `amounts`, the
       servings actually used. Tomorrow is planned, today is eaten.
 
-   Nothing is logged before "Log it". The scale is let go when the sheet closes. */
+   Nothing is logged before "Log it". The scale is let go when the sheet closes.
+
+   Cook a batch (design note 43): for a pot that many bowls come from, the done screen has "Save it as a batch" instead of
+   logging it all to one meal. The batch keeps what went in and what the pot weighs (POST /api/batches). The menu then lists
+   "Your batches"; one opens a screen to weigh or type a bowl, see what it holds, and log it (POST /api/batches/{id}/serve).
+
+   Below the menu, "Bring in a recipe from <app>" for each recipe app the person has linked (design note 42; GET /api/recipe-apps):
+   their recipes with a search box, then the chosen one opens on recipe import's "check each ingredient" screen
+   (KH.recipeImportView.openDraft). Saving makes an ordinary saved meal, and the menu opens again with it. */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -143,8 +151,13 @@
     if (turn !== st.turn) return;
     st.meals = meals.filter((m) => (m.items || []).some((it) => !it.hidden));
     clear(body);
+    const fromApps = h('div', { class: 'make-apps' });
+    recipeApps(turn, fromApps);
+    const batchBox = h('div', { class: 'make-batches' });
+    body.append(batchBox);
+    batchList(turn, batchBox);
     if (!st.meals.length) {
-      body.append(h('p', { class: 'empty-state' }, 'You have no saved meals yet. Save one in Plan, under Saved meals, or from a meal on the Today screen. It then shows here.'));
+      body.append(h('p', { class: 'empty-state' }, 'You have no saved meals yet. Save one in Plan, under Saved meals, or from a meal on the Today screen. It then shows here.'), fromApps);
       return;
     }
     const grid = h('ul', { class: 'make-grid', role: 'list' });
@@ -155,7 +168,61 @@
         h('span', { class: 'make-card-name' }, m.name),
         h('span', { class: 'make-card-sub' }, nutrientLine(per) || `${m.items.length} ${m.items.length === 1 ? 'ingredient' : 'ingredients'}`))));
     }
-    body.append(grid);
+    body.append(grid, fromApps);
+  }
+
+  // ---------------------------------------------------------------- 1b. recipes from the person's recipe app (design note 42)
+  // GET /api/recipe-apps says which apps the person has linked. Nothing shows while the server's switch is off (the demo too).
+  async function recipeApps(turn, box) {
+    let info;
+    try { info = await request('GET', '/api/recipe-apps', undefined, { noQueue: true }); } catch (e) { return; }
+    if (turn !== st.turn || !info || !info.enabled) return;
+    if (!info.apps.length) { if (info.help) box.append(h('p', { class: 'muted make-hint' }, info.help)); return; }
+    for (const app of info.apps) box.append(btn(`Bring in a recipe from ${app.name}`, 'secondary', () => showRecipes(app)));
+  }
+
+  function showRecipes(app) {
+    const turn = ++st.turn;
+    const { body, foot } = fillSheet(`Recipes in ${app.name}`, 'Pick one. You then check each ingredient before it is saved.');
+    const input = h('input', { id: 'make-recipe-q', type: 'search', maxlength: 100, autocomplete: 'off', placeholder: 'Search your recipes' });
+    const find = btn('Search', 'secondary', () => load());
+    const list = h('ul', { class: 'list compact-list', 'aria-label': `Recipes in ${app.name}` });
+    const status = h('p', { class: 'muted', role: 'status' }, 'Loading your recipes…');
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); load(); } });
+    body.append(h('div', { class: 'field' }, h('label', { for: 'make-recipe-q' }, 'Search'), h('div', { class: 'search-row' }, input, find)), status, list);
+    foot.append(btn('Back', 'secondary', showMenu));
+    let req = 0;
+    async function load() {
+      const mine = ++req;
+      status.textContent = 'Loading your recipes…';
+      clear(list);
+      let res;
+      try {
+        res = await request('GET', `/api/recipe-apps/${encodeURIComponent(app.id)}/recipes?q=${encodeURIComponent(input.value.trim())}`, undefined, { noQueue: true });
+      } catch (err) { if (mine === req && turn === st.turn) { status.textContent = ''; toastError(err); } return; }
+      if (mine !== req || turn !== st.turn) return;
+      if (res.error) { status.textContent = res.message || 'Your recipe app could not be read.'; return; }
+      status.textContent = !res.recipes.length ? 'No recipes found.' : res.more ? `The first ${res.recipes.length} recipes. Search to find others.` : '';
+      for (const r of res.recipes) {
+        list.append(h('li', {}, h('button', { type: 'button', class: 'row-btn compact', onclick: (e) => pick(app, r, e.currentTarget, turn) },
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, r.name),
+            r.servings ? h('div', { class: 'row-sub' }, `Makes ${Math.round(r.servings * 100) / 100} ${r.servings === 1 ? 'serving' : 'servings'}`) : null))));
+      }
+    }
+    load();
+    setTimeout(() => { if (turn === st.turn) input.focus(); }, 0);
+  }
+
+  async function pick(app, recipe, button, turn) {
+    if (button.disabled) return;
+    button.disabled = true;
+    let draft;
+    try {
+      draft = await request('GET', `/api/recipe-apps/${encodeURIComponent(app.id)}/recipes/${encodeURIComponent(recipe.id)}`, undefined, { noQueue: true });
+    } catch (err) { button.disabled = false; if (!err.handled) toastError(err); return; }
+    if (turn !== st.turn || !dlg.open) return;
+    dlg.close();
+    KH.recipeImportView.openDraft({ trigger: openBtn, draft, onSaved: () => KH.views.make.open(openBtn) });
   }
 
   // ---------------------------------------------------------------- 2. a meal
@@ -366,7 +433,7 @@
       MEALS.map((m) => [h('input', { type: 'radio', name: 'make-meal', id: `make-meal-${m}`, value: m, checked: m === slot }),
         h('label', { for: `make-meal-${m}` }, MEAL_LABEL[m])]));
     body.append(list,
-      anyKcal ? h('p', { class: 'make-total' }, `About ${kcal(total)} in all.`) : null,
+      anyKcal ? h('p', { class: 'make-total' }, `About ${kcal(total)} in all.`) : '',
       h('fieldset', { class: 'field' }, h('legend', {}, 'For'), daySeg),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Meal'), mealSeg),
       h('p', { class: 'muted' }, 'Today is logged as eaten. Tomorrow is added to your plan.'));
@@ -398,7 +465,196 @@
       } catch (err) { button.disabled = false; toastError(err); }
     });
     if (!st.amounts.some((a) => a)) log.disabled = true;
+    const asBatch = btn('Save it as a batch', 'secondary', () => showBatchSave({ used, take: !takeRow.hidden && take.checked }));
+    if (!st.amounts.some((a) => a)) asBatch.disabled = true;
+    body.append(h('p', { class: 'muted make-hint' }, 'Cooking a pot that several meals will come from? Save it as a batch, then log each bowl by weight.'), asBatch);
     foot.append(btn('Back', 'secondary', () => { st.at = st.steps.length - 1; startAgainAt(st.at); }), log);
+  }
+
+  // ---------------------------------------------------------------- 5. cook a batch (design note 43)
+  const num1 = (n) => Math.round(Number(n) * 10) / 10;
+  function per100Line(batch) {
+    const line = nutrientLine(batch.per_100g);
+    return line ? `In 100 g: ${line}` : '';
+  }
+  function gramsField(id, label, value, hint) {
+    const input = h('input', { id, type: 'number', inputmode: 'decimal', min: '0', step: '0.1', value: value == null ? '' : String(num1(value)) });
+    return { input, field: h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('p', { class: 'muted make-hint' }, hint) : null) };
+  }
+
+  async function batchList(turn, box) {
+    let res;
+    try { res = await request('GET', '/api/batches', undefined, { noQueue: true }); } catch (e) { return; }
+    if (turn !== st.turn || !res || !res.batches || !res.batches.length) return;
+    const list = h('ul', { class: 'list compact-list', 'aria-label': 'Your batches' });
+    for (const b of res.batches) {
+      list.append(h('li', {}, h('button', { type: 'button', class: 'row-btn compact', onclick: () => showBatch(b) },
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, b.name),
+          h('div', { class: 'row-sub' }, [b.left_g > 0 ? `${grams(b.left_g)} left` : 'None left', per100Line(b)].filter(Boolean).join(' · '))))));
+    }
+    box.append(h('h3', { class: 'make-h' }, 'Your batches'), list, h('h3', { class: 'make-h' }, 'Saved meals'));
+  }
+
+  // What went in, and the weight of the whole pot: the ingredients the app weighed, plus water and anything else.
+  function showBatchSave({ used, take }) {
+    ++st.turn;
+    scaleStop();
+    const meal = st.meal;
+    const { body, foot } = fillSheet('Save it as a batch', 'The app keeps what went in the pot. You then log each bowl by weight.');
+    const items = [];
+    const noWeight = [];
+    let known = 0;
+    for (const s of st.steps) {
+      const servings = st.amounts[s.index];
+      if (!servings) continue;
+      items.push({ food_id: s.item.food_id, servings });
+      if (s.item.serving_g) known += servings * Number(s.item.serving_g); else noWeight.push(s.item.food_name);
+    }
+    const name = h('input', { id: 'make-batch-name', type: 'text', maxlength: String(KH.batch.NAME_MAX), value: meal.name });
+    const extra = gramsField('make-batch-extra', 'Water and anything else not in the list, in grams', 0,
+      noWeight.length ? `The app has no weight for: ${noWeight.join(', ')}. Add their weight here too.` : 'Water has weight but no calories, so the app needs it to work out a bowl.');
+    const totalEl = h('p', { class: 'make-total', role: 'status' });
+    const total = () => num1(known + (Number(extra.input.value) > 0 ? Number(extra.input.value) : 0));
+    const show = () => { totalEl.textContent = `In the pot: ${grams(total())}`; };
+    extra.input.addEventListener('input', show);
+    show();
+    body.append(h('div', { class: 'field' }, h('label', { for: 'make-batch-name' }, 'Name'), name),
+      h('p', {}, `The ingredients you added weigh ${grams(known)}.`), extra.field, totalEl,
+      h('p', { class: 'muted make-hint' }, 'If the pot cooks down a lot, you can weigh it later and change this number.'));
+    const save = btn('Save the batch', 'primary', async (e) => {
+      const button = e.currentTarget;
+      const total_g = total();
+      if (!name.value.trim()) { name.focus(); toast('Give the batch a name.', 'error'); return; }
+      if (!(total_g >= KH.batch.MIN_GRAMS) || total_g > KH.batch.MAX_GRAMS) { extra.input.focus(); toast('Enter the weight of what is in the pot.', 'error'); return; }
+      button.disabled = true;
+      try {
+        const batch = await request('POST', '/api/batches', { name: name.value.trim(), items, total_g, meal_id: meal.id }, { noQueue: true });
+        let pantryNote = '';
+        if (take) { try { pantryNote = await KH.views.pantry.use(used); } catch (err) { pantryNote = 'The pantry could not be updated.'; } }
+        toast(`Saved ${batch.name}. Nothing is logged yet.${pantryNote ? ` ${pantryNote}` : ''}`, 'ok');
+        showBatch(batch);
+      } catch (err) { button.disabled = false; toastError(err); }
+    });
+    foot.append(btn('Back', 'secondary', showDone), save);
+  }
+
+  // One batch: weigh or type a bowl, see what it holds, log it.
+  async function showBatch(batch) {
+    const turn = ++st.turn;
+    scaleStop();
+    const { body, foot } = fillSheet(batch.name, `${grams(batch.left_g)} left of ${grams(batch.total_g)}`);
+    const per = per100Line(batch);
+    if (per) body.append(h('p', { class: 'make-total' }, per));
+    const amount = gramsField('make-bowl-g', 'Grams in your bowl', null);
+    const holds = h('p', { class: 'make-plan', role: 'status' }, 'Weigh or type your bowl to see what it holds.');
+    const read = () => { const v = Number(amount.input.value); return Number.isFinite(v) && v > 0 ? v : null; };
+    const show = () => {
+      const g = read();
+      if (g == null) { holds.textContent = 'Weigh or type your bowl to see what it holds.'; return; }
+      if (g > batch.total_g) { holds.textContent = `That is more than the whole batch (${grams(batch.total_g)}).`; return; }
+      const line = nutrientLine(KH.batch.bowl(batch, g));
+      holds.textContent = line ? `This bowl: ${line}` : `This bowl: ${grams(g)}`;
+    };
+    amount.input.addEventListener('input', show);
+    const scaleBox = h('div', {});
+    body.append(scaleBox, amount.field, holds);
+    const today = util.todayStr();
+    const tomorrow = util.addDays(today, 1);
+    const daySeg = h('div', { class: 'segmented meal-seg' },
+      h('input', { type: 'radio', name: 'make-bowl-day', id: 'make-bowl-day-today', value: today, checked: true }), h('label', { for: 'make-bowl-day-today' }, 'Today'),
+      h('input', { type: 'radio', name: 'make-bowl-day', id: 'make-bowl-day-tomorrow', value: tomorrow }), h('label', { for: 'make-bowl-day-tomorrow' }, 'Tomorrow'));
+    const slot = util.defaultMealForNow();
+    const mealSeg = h('div', { class: 'segmented meal-seg' },
+      MEALS.map((m) => [h('input', { type: 'radio', name: 'make-bowl-meal', id: `make-bowl-meal-${m}`, value: m, checked: m === slot }),
+        h('label', { for: `make-bowl-meal-${m}` }, MEAL_LABEL[m])]));
+    const inside = h('ul', { class: 'make-list make-done' });
+    for (const it of batch.items) {
+      const g = it.serving_g ? Number(it.servings) * Number(it.serving_g) : null;
+      inside.append(h('li', { class: 'make-row' }, picture(`${PICS}${KH.make.picture(it.food_name)}.svg`, '', 'make-row-img'),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name),
+          h('span', { class: 'make-row-sub' }, g != null ? grams(g) : fmtServings(Number(it.servings))))));
+    }
+    body.append(h('fieldset', { class: 'field' }, h('legend', {}, 'For'), daySeg),
+      h('fieldset', { class: 'field' }, h('legend', {}, 'Meal'), mealSeg),
+      h('p', { class: 'muted' }, 'Today is logged as eaten. Tomorrow is added to your plan.'),
+      h('h3', { class: 'make-h' }, 'What went in the pot'), inside,
+      h('div', { class: 'make-photo-row' }, btn('Change the weights', 'secondary', () => showBatchEdit(batch)), btn('Remove this batch', 'link-btn', () => removeBatch(batch))));
+    const log = btn('Log the bowl', 'primary', async (e) => {
+      const g = read();
+      if (g == null) { amount.input.focus(); toast('Enter the grams in your bowl.', 'error'); return; }
+      const date = $('input[name="make-bowl-day"]:checked', dlg).value;
+      const which = $('input[name="make-bowl-meal"]:checked', dlg).value;
+      const status = date === today ? 'eaten' : 'planned';
+      const button = e.currentTarget;
+      button.disabled = true;
+      try {
+        const res = await request('POST', `/api/batches/${batch.id}/serve`, { grams: g, date, meal: which, status }, { noQueue: true });
+        dlg.close();
+        toast(`${status === 'eaten' ? 'Logged' : 'Planned'} ${grams(g)} of ${batch.name} for ${MEAL_LABEL[which].toLowerCase()}, ${status === 'eaten' ? 'today' : 'tomorrow'}. ${grams(res.batch.left_g)} left.`, 'ok');
+        state.dayLoadedFor = null; state.trends = null; state.summary = null;
+        if (state.view === 'today' && KH.views && KH.views.today) KH.views.today.loadDay();
+      } catch (err) { button.disabled = false; toastError(err); }
+    });
+    foot.append(btn('Back', 'secondary', showMenu), log);
+
+    // With a scale: put the empty bowl on, tap Zero, fill it. The steady weight fills the amount.
+    await scaleCheck();
+    if (turn !== st.turn || !scale.available) return;
+    const weightEl = h('div', { class: 'scale-weight', 'aria-hidden': 'true' }, '– g');
+    const statusEl = h('p', { class: 'scale-status', role: 'status', 'aria-live': 'polite' }, 'Connecting to the scale…');
+    const zero = btn('Zero', 'secondary', async () => { await scaleTare(); statusEl.textContent = 'Set to zero. Now fill your bowl.'; });
+    scaleBox.append(h('p', { class: 'muted make-hint' }, 'Put your empty bowl on the scale, tap Zero, then fill it.'),
+      h('div', { class: 'scale-panel make-scale' }, weightEl, statusEl, h('div', { class: 'scale-actions' }, zero)));
+    let last = null;
+    scale.onReading = (view) => {
+      if (turn !== st.turn) return;
+      if (!view || !view.available) { statusEl.textContent = 'The scale could not be reached. Type the amount instead.'; return; }
+      if (view.state !== 'ready') { weightEl.textContent = '– g'; statusEl.textContent = 'Connecting to the scale…'; return; }
+      if (!view.mine && view.holder) { statusEl.textContent = `${view.holder.name} is using the scale.`; return; }
+      const r = KH.scaleEngine.steady(view.recent);
+      weightEl.textContent = r.grams == null ? '– g' : `${r.grams.toFixed(1)} g`;
+      if (r.grams == null) { statusEl.textContent = 'Waiting for a reading…'; return; }
+      if (!r.steady) { statusEl.textContent = 'Hold still…'; return; }
+      if (!KH.scaleEngine.fillable(r.grams)) { statusEl.textContent = 'Fill your bowl.'; return; }
+      if (last == null || Math.abs(last - r.grams) >= 0.05) { last = r.grams; amount.input.value = String(r.grams); show(); }
+      statusEl.textContent = `${r.grams.toFixed(1)} g. Tap Log the bowl when it is full.`;
+    };
+    const mine = scale.onReading;
+    await scaleStart();
+    if (turn !== st.turn && scale.onReading === mine) scaleStop(); // the person left while the scale was being claimed
+  }
+
+  function showBatchEdit(batch) {
+    ++st.turn;
+    scaleStop();
+    const { body, foot } = fillSheet(`Change ${batch.name}`, '');
+    const name = h('input', { id: 'make-batch-name', type: 'text', maxlength: String(KH.batch.NAME_MAX), value: batch.name });
+    const total = gramsField('make-batch-total', 'Weight of everything in the pot, in grams', batch.total_g,
+      'If it cooked down, weigh what is in the pot and put that here. Bowls you log after that use the new weight. Bowls already logged stay as they are.');
+    const left = gramsField('make-batch-left', 'Grams left', batch.left_g);
+    // A new weight for the pot moves what is left by the same grams: what was served is still served.
+    const served = Math.max(batch.total_g - batch.left_g, 0);
+    total.input.addEventListener('input', () => { const t = Number(total.input.value); if (t > 0) left.input.value = String(num1(Math.max(t - served, 0))); });
+    body.append(h('div', { class: 'field' }, h('label', { for: 'make-batch-name' }, 'Name'), name), total.field, left.field);
+    const save = btn('Save', 'primary', async (e) => {
+      const t = Number(total.input.value);
+      const l = Number(left.input.value);
+      if (!name.value.trim()) { name.focus(); toast('Give the batch a name.', 'error'); return; }
+      if (!(t >= KH.batch.MIN_GRAMS) || t > KH.batch.MAX_GRAMS) { total.input.focus(); toast('Enter the weight of what is in the pot.', 'error'); return; }
+      if (!(l >= 0) || l > t) { left.input.focus(); toast('The grams left cannot be more than the whole pot.', 'error'); return; }
+      const button = e.currentTarget;
+      button.disabled = true;
+      try { showBatch(await request('PUT', `/api/batches/${batch.id}`, { name: name.value.trim(), total_g: t, left_g: l }, { noQueue: true })); } catch (err) { button.disabled = false; toastError(err); }
+    });
+    foot.append(btn('Back', 'secondary', () => showBatch(batch)), save);
+  }
+
+  async function removeBatch(batch) {
+    try {
+      await request('DELETE', `/api/batches/${batch.id}`, undefined, { noQueue: true });
+      toast(`Removed ${batch.name}. What you logged from it stays.`, 'ok');
+      showMenu();
+    } catch (e) { toastError(e); }
   }
 
   async function startAgainAt(i) {

@@ -20,7 +20,7 @@ numbers, and nothing is uploaded ([design note 03][NOTE03]).
 
 ## Three ways to enter a barcode
 
-On **Add**, tap **Scan a barcode** and choose one:
+On **Add**, tap **Scan** next to the search box and choose one:
 
 1. **Camera → Use the camera**: point it at the barcode. Hold still until it reads the same code twice;
    the camera then stops by itself. Live scanning needs HTTPS ([Install the app](install.md)). On HTTPS
@@ -93,7 +93,22 @@ If the scan finds no ingredient list, read it on the package. See
 
 ## When nothing is found
 
-The app offers **Enter from the label**: Quick add opens with the barcode filled in.
+The app offers **Add this food**. It also offers **Add it from its pack** when a food search finds nothing. Both open
+three short steps, with the barcode filled in:
+
+1. **The front of the pack.** Take a photo that shows the name and the size, then type the name and how much a full
+   pack holds. The pack size is for the pantry and can be left empty.
+2. **The nutrition label.** Take a photo of the Nutrition Facts panel.
+3. **Check and save.** Fill in the numbers and check them against the pack. **Log it** saves the food and logs it.
+   **Save, do not log** keeps it for another day.
+
+This is the way to add a shop's own pack that no database has. From the pantry's **Scan to add**, the last button is
+**Save and add to the pantry**, and the pantry form opens with the name, barcode and pack size filled in.
+
+If your admin has switched on AI, each photo step has a button that reads the photo for you: **Read the pack for me
+(AI)** for the name and the pack size, **Read the label for me (AI)** for the numbers. Check what it filled in.
+
+The plain **Quick add** button opens the same form without the steps:
 
 1. Tap **Use a photo of the label** and take a clear, flat picture.
 2. The photo stays on your phone and appears above the form (beside it on a wide screen). Use the
@@ -140,7 +155,7 @@ many or too few. Weigh or measure when it matters.
 - **"Try again in a minute."** Open Food Facts allows each server 15 product lookups a minute, so
   the server spaces them out ([Open Food Facts][OFF-API]).
 - **The product is wrong or the numbers look odd.** Compare with the package. If they differ, use
-  **Enter from the label**; your own copy wins next time.
+  **Add this food**; your own copy wins next time.
 
 ## Related pages
 

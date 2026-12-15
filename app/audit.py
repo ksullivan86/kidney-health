@@ -127,6 +127,16 @@ ACTIONS: set[str] = {
     "reminder.removed",
     "reminder.device_added",
     "reminder.device_removed",
+    "household.created",  # a household that shares a pantry (design note 44 §2.1; app/household.py); never the code
+    "household.joined",
+    "household.left",
+    "household.member_removed",
+    "household.role_changed",
+    "household.invite_created",
+    "household.invite_cancelled",
+    "kitchen_token.created",  # a household's Kitchen Wall token (design note 44 §3; app/kitchen.py); never the token
+    "kitchen_token.removed",
+    "kitchen.changed",  # a change the Kitchen Wall made to the pantry or the plan: what kind, never the values
 }
 USER_VISIBLE_ACTIONS = frozenset(
     {
@@ -200,6 +210,16 @@ USER_VISIBLE_ACTIONS = frozenset(
         "reminder.removed",
         "reminder.device_added",
         "reminder.device_removed",
+        "household.created",
+        "household.joined",
+        "household.left",
+        "household.member_removed",
+        "household.role_changed",
+        "household.invite_created",
+        "household.invite_cancelled",
+        "kitchen_token.created",
+        "kitchen_token.removed",
+        "kitchen.changed",
     }
 )
 _ACTION = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")

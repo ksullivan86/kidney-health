@@ -36,6 +36,14 @@ connection again if the app says it changed. An already issued send may still fi
 count is reported and recorded in your activity, but never shown as a send to the new list. Check the previous list before
 sending again. Choosing a different list, address or key clears the previous list's last-send notice.
 
+## Recipes from the same app
+
+With the same link, **Make it** on the Add tab offers **Bring in a recipe from Mealie** (or KitchenOwl, or Grocy). Tandoor, and
+Grocy when it is linked there, use the pantry link instead. The person picks one of their recipes; each ingredient is matched to
+a food and checked, as in recipe import, then saved as a meal. The server reads the recipe with the same key and rules as a send.
+Only a search word is sent. Nothing is changed in the list app. Design note
+[42](dev/research/42-recipe-apps.md) lists the requests.
+
 ## Turn it on (server owner)
 
 1. Set `LIST_SYNC_ENABLED=true` (or turn on **Server administration → Server settings → Shopping list app and recipe import**).

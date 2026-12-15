@@ -562,3 +562,55 @@ def test_a_truncated_upload_is_checked_as_received(vc):
     with attach(vc.app, FakeProvider()):
         status, data, pulled = raw_post(vc, "/api/vision/label", LABEL_JPG[:4000])
     assert (status, data["reason"], pulled) == (422, "truncated", 4000) and vc.app.state.ai.gate.active == 0
+
+
+# --------------------------------------------------------------------------- #
+# The front of a pack (design note 45): ``?side=front``
+# --------------------------------------------------------------------------- #
+FRONT_ANSWER = {"status": "ok", "product_name": "Organic Quinoa", "brand": "Kirkland Signature", "net_text": "NET WT 4.5 LB (2.04 kg)",
+                "net_amount": 2.04, "net_unit": "kg", "count": None}
+
+
+def test_the_front_of_a_pack_gives_the_name_the_brand_and_the_pack_size_and_saves_nothing(vc):
+    ready(vc)
+    before = len(vc.get("/api/foods", params={"q": "quinoa", "limit": 50}).json()["foods"])
+    with attach(vc.app, FakeProvider([chat(FRONT_ANSWER)])) as provider:
+        data = photo(vc, "/api/vision/label", side="front").json()
+    assert data["status"] == "ok" and data["notice"].startswith("Read by AI from your photo")
+    assert data["front"] == {"name": "Organic Quinoa", "brand": "Kirkland Signature", "pack_text": "NET WT 4.5 LB (2.04 kg)",
+                             "pack_amount": 2040.0, "pack_unit": "g", "count": None}
+    assert set(data["from_photo"]) == {"name", "brand", "pack_text", "pack_amount"} and data["needs"] == []
+    assert "draft" not in data  # no nutrients from the front of a pack
+    sent = provider.chat_requests[-1].content.decode("utf-8")
+    assert "TASK: read_front" in sent and "TASK: read_label" not in sent
+    assert len(vc.get("/api/foods", params={"q": "quinoa", "limit": 50}).json()["foods"]) == before
+
+
+@pytest.mark.parametrize(("amount", "unit", "want", "base"), [
+    (48, "oz", 1360.8, "g"), (3, "lb", 1360.8, "g"), (750, "ml", 750.0, "ml"), (1.5, "l", 1500.0, "ml"), (64, "fl_oz", 1892.7, "ml"),
+    (None, "none", None, None), (12, "none", None, None), (500, "kg", None, None),  # 500 kg is not one pack: left for the person
+])
+def test_the_pack_size_is_converted_by_the_server_not_the_model(vc, amount, unit, want, base):
+    ready(vc)
+    with attach(vc.app, FakeProvider([chat({**FRONT_ANSWER, "net_amount": amount, "net_unit": unit})])):
+        front = photo(vc, "/api/vision/label", side="front").json()["front"]
+    assert front["pack_amount"] == want and front["pack_unit"] == base
+
+
+def test_a_front_photo_with_no_name_asks_for_it_and_a_photo_of_something_else_is_a_plain_answer(vc):
+    ready(vc)
+    with attach(vc.app, FakeProvider([chat({**FRONT_ANSWER, "product_name": None}), chat({**FRONT_ANSWER, "status": "not_a_pack"})])):
+        first = photo(vc, "/api/vision/label", side="front").json()
+        second = photo(vc, "/api/vision/label", side="front").json()
+    assert first["needs"] == ["name"] and first["front"]["name"] == ""
+    assert second["status"] == "not_a_pack" and second["front"] is None
+
+
+def test_the_front_photo_keeps_the_label_photos_rules(vc):
+    assert photo(vc, "/api/vision/label", side="front").status_code in (409, 503)  # no consent yet: refused like a label photo
+    ready(vc)
+    assert photo(vc, "/api/vision/label", side="sideways").status_code == 400
+    assert photo(vc, "/api/vision/label", b"not a jpeg", side="front").status_code in (415, 422)
+    with attach(vc.app, FakeProvider([])) as provider:
+        dry = photo(vc, "/api/vision/label", side="front", dry_run="true")
+    assert dry.status_code == 200 and provider.calls == 0  # the dry run sends nothing

@@ -269,6 +269,7 @@ phone, the person makes a new token and pairs again.
    | `GET /api/ai/status`, `POST /api/ai/consent`, `DELETE /api/ai/consent/{provider_id}` | which AI runs each feature, and the person's consent |
    | `POST /api/ai/next-meal`, `/api/ai/parse-meal`, `/api/ai/recipes`, `/api/ai/chat`, `/api/ai/transcribe` | meal ideas, describe a meal, recipes, Ask and its microphone |
    | `POST /api/vision/label`, `/api/vision/plate` | label and plate photos |
+   | `POST /api/vision/pantry` | a photo of the pantry: on the local AI only. The phone never reads one itself |
    | `POST /api/ai/read-lab-report`, `/api/ai/read-lab-report-text` | lab report photos and text: on the local AI only |
    | `GET /api/foods/usda/search`, `POST /api/foods/usda/import`, `POST /api/foods/barcode` | the server's food services, with its keys |
    | `PATCH /api/me/settings` with only `food.off_consent`, `user.units.labs`, `user.units.weight`, `user.units.height`, `body.weight_alarm`, `body.bp_goal` and `guidance`; `PATCH /api/me/ai` with only `opt_in` | the person's Open Food Facts consent, AI opt-in and account settings. Any other key, such as the theme, is `403` and the route does not run |
@@ -277,6 +278,9 @@ phone, the person makes a new token and pairs again.
    | `GET /api/recipe-import`, `POST /api/recipe-import/page` | a recipe from a web page: the server reads the page through its checked connection, as for the web app |
    | `GET /api/instacart`, `POST /api/instacart/preview`, `/api/instacart/send` | the Plan's shopping list at Instacart, with the server's key |
    | `GET /api/list-sync`, `POST /api/list-sync/preview`, `/api/list-sync/send` | sending the shopping list to the person's own list app |
+   | `GET` and `POST /api/pantry`, `PUT` and `DELETE /api/pantry/{item_id}`, `POST /api/pantry/use` | the pantry: while paired both ways the phone's pantry is the server's, so the two never differ |
+   | `GET /api/pantry/links`, `POST /api/pantry/links/{app}/test`, `/api/pantry/links/grocy/import`, `/api/pantry/links/tandoor/on-hand` | using the person's own Grocy and Tandoor. Setting a link up (its address and key) is not on the list: it is done in the web app |
+   | `GET /api/recipe-apps`, `GET /api/recipe-apps/{app}/recipes`, `GET /api/recipe-apps/{app}/recipes/{recipe_id}` | recipes from the person's own Mealie, Tandoor, KitchenOwl or Grocy. The phone matches each line with its own foods and saves the meal itself |
    | `GET /api/devices`, `POST /api/devices/{provider_id}/sync`, `DELETE /api/devices/{provider_id}` | Withings and Whoop on the server: the person's status, Sync now and Disconnect. Connecting is not on the list (below) |
    | `GET /api/activity`, `PUT /api/activity/extra` | the Whoop days for Trends, and the active-day calorie setting |
    | `GET /api/me/notes`, `POST /api/me/notes/{note_id}/read`, `DELETE /api/me/notes/{note_id}` | notes from the person's Care team: read them, mark one read with the version shown (`If-Match`), delete one |
@@ -316,12 +320,13 @@ What this server offers this person, so the phone can choose without trying each
 
 ```json
 {"account": "5f1d0c1e9a8b7c6d5e4f3a2b1c0d9e8f",
- "api_version": 1, "app_version": "0.26.4",
+ "api_version": 1, "app_version": "0.27.0",
  "sync": {"gateway": true, "changes": true},
  "gateway": [{"method": "GET", "path": "/api/ai/status"}, …],
  "ai": {"enabled": true, "available": true, "routes": {"meal_ideas": {…}, "labs": {…}, …}},
  "services": {"usda_search": true, "barcode": true, "barcode_off": false, "barcode_usda": true,
-              "recipe_import": false, "instacart": false, "list_sync": false},
+              "recipe_import": false, "instacart": false, "list_sync": false, "pantry": true, "pantry_links": false,
+              "recipe_apps": false},
  "capabilities": {…},
  "features": {"usda_search": true, "barcode": true, "ai": true, "changes": true},
  "care_team": {"enabled": true, "notes": true, "team": [{"name": "Dee", "role": "clinician", "areas": ["labs"]}],

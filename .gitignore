@@ -23,3 +23,5 @@ deploy/k8s-overlays/*
 ios/**/.build/
 ios/**/.swiftpm/
 ios/WebApp/
+deploy/esphome/secrets.yaml
+deploy/esphome/.esphome/
