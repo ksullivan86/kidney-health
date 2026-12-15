@@ -76,6 +76,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * iPhone two-way sync checks the account again before sending instead of reusing a completed capability cache. After a
   two-way account is established, sending waits if the account cannot be confirmed or the replacement token can only add.
+* Pantry: a late Add, Save or Remove reply leaves a newly opened item draft in place. Failures of an earlier save are
+  announced instead of being hidden on an editor that is no longer shown.
 
 ## 0.27.0 — 2026-12-11
 
