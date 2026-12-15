@@ -6486,6 +6486,13 @@ People on one server who share one pantry and its batches. Each keeps their own 
   else an owner, else a member, who can use the app now). The token belongs to the household: it survives its maker leaving and
   goes with the household. Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
   changes never reach anyone's Grocy. `last_used_at` is written at most every 5 minutes.
+* **A token set by the server** (schema step 47, `kitchen_tokens.from_server`; `kitchen.sync_server_token`). The operator may give
+  a `khk_` token in `KITCHEN_WALL_TOKEN_FILE` (file only), with `KITCHEN_WALL_HOUSEHOLD` (by name, case ignored; may be left out
+  when there is one household) and `KITCHEN_WALL_CAN_CHANGE` [false], so one secret-store value sets up both apps. At each start
+  the server keeps exactly one `from_server = 1` row for it: added, moved, changed, or deleted when the setting is gone, names
+  another token or no household matches (a warning in the log says why). When that exact token is presented with no row yet
+  (compared in constant time), the same step runs once more, so a household made after the start needs no restart. The row shows
+  as "Set by the server", an owner's delete is `409`, and it does not count toward the 5. Tokens made in Settings are never touched.
 * **What changed** (schema step 46, `kitchen_changes` and `kitchen_purged`; `GET /push/v1/kitchen/changes?after&limit`). Triggers
   on `pantry_items` and `household_plan` keep one row per pantry item or planned meal of a household, its latest change, with an
   `AUTOINCREMENT` id as the wall's cursor. A person's own pantry (no household) is never in it. A deletion, or an item that leaves

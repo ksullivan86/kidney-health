@@ -7,6 +7,13 @@
   only its SHA-256 is kept. At most :data:`MAX_TOKENS` a household.
 * ``DELETE /api/household/kitchen-tokens/{id}`` → 204 (owner). The row is deleted, so the token stops working at once.
 
+**A token set by the server** (schema step 47): the operator may put a token they made in ``KITCHEN_WALL_TOKEN_FILE``, with
+``KITCHEN_WALL_HOUSEHOLD`` (the household's name; may be left out when there is only one) and ``KITCHEN_WALL_CAN_CHANGE``.
+:func:`sync_server_token` keeps one row with ``from_server = 1`` for it, at each start and again when that token is presented and
+has no row yet (the household was made after the start). It shows in the list as "Set by the server". An owner cannot remove it
+(409), and it does not count toward :data:`MAX_TOKENS`. Removing the setting or giving another token removes the old row at the
+next start. This way one value in a secret store sets up both apps, with no step in Settings.
+
 **The wall's routes** (``Authorization: Bearer khk_…``, no cookie, under ``/push/v1/kitchen/``):
 
 * ``GET about`` → the household's name, whether the token may change things, and the units.
@@ -35,6 +42,7 @@ Every route answers 404 when the server has no accounts (``AUTH_MODE=none``), as
 from __future__ import annotations
 
 import hashlib
+import hmac
 import re
 import secrets
 import sqlite3
@@ -75,6 +83,8 @@ SWITCHED_OFF = "Kitchen Wall is turned off on this server. Ask your admin to tur
 READ_ONLY = "This Kitchen Wall token can only read. Make one that can change things in Settings → Household."
 NOT_FOUND = "That Kitchen Wall token was not found."
 FULL = f"A household can have at most {MAX_TOKENS} Kitchen Wall tokens. Remove one first."
+FROM_SERVER = "This Kitchen Wall token is set by the server. Ask your admin to change or remove KITCHEN_WALL_TOKEN_FILE."
+SERVER_NAME = "Set by the server"
 
 
 def hash_token(token: str) -> str:
@@ -87,6 +97,63 @@ def new_token() -> str:
 
 def enabled(conn: sqlite3.Connection, request: Request) -> bool:
     return bool(auth_context(request).store.get(conn, SWITCH))
+
+
+# --------------------------------------------------------------------------- #
+# A token set by the server (schema step 47)
+# --------------------------------------------------------------------------- #
+
+
+def _server_household(conn: sqlite3.Connection, name: str | None) -> tuple[int | None, str | None]:
+    """The household the server's token is for, or None and why not."""
+    if name:
+        rows = conn.execute("SELECT id FROM households WHERE trim(name) = ? COLLATE NOCASE", (name.strip(),)).fetchall()
+        if len(rows) == 1:
+            return int(rows[0]["id"]), None
+        if not rows:
+            return None, f"no household is named {name!r} (KITCHEN_WALL_HOUSEHOLD). The token does not work until one is."
+        return None, f"more than one household is named {name!r} (KITCHEN_WALL_HOUSEHOLD). Rename one of them."
+    rows = conn.execute("SELECT id FROM households ORDER BY id LIMIT 2").fetchall()
+    if len(rows) == 1:
+        return int(rows[0]["id"]), None
+    if not rows:
+        return None, "there is no household yet. Make one in Settings → Household; the token works from then on."
+    return None, "there is more than one household. Set KITCHEN_WALL_HOUSEHOLD to the one the Kitchen Wall is for."
+
+
+def sync_server_token(conn: sqlite3.Connection, settings: Any) -> str | None:
+    """Bring the ``from_server`` row in line with ``settings.kitchen_wall``. Returns a problem to log, or None."""
+    if settings.auth_mode == "none" or not table_exists(conn, "kitchen_tokens"):
+        return None
+    env = settings.kitchen_wall
+    if env.token is None:
+        if conn.execute("DELETE FROM kitchen_tokens WHERE from_server = 1").rowcount:
+            conn.commit()
+        return None
+    digest = hash_token(env.token)
+    conn.execute("DELETE FROM kitchen_tokens WHERE from_server = 1 AND token_hash != ?", (digest,))
+    hid, problem = _server_household(conn, env.household)
+    if hid is None:
+        conn.execute("DELETE FROM kitchen_tokens WHERE token_hash = ?", (digest,))
+        conn.commit()
+        return problem
+    row = conn.execute("SELECT id, household_id, can_change, from_server FROM kitchen_tokens WHERE token_hash = ?",
+                       (digest,)).fetchone()
+    if row is None:
+        conn.execute("""INSERT INTO kitchen_tokens (household_id, created_by, name, prefix, token_hash, can_change, created_at,
+                                                    from_server)
+                        VALUES (?, NULL, ?, ?, ?, ?, ?, 1)""",
+                     (hid, SERVER_NAME, env.token[:DISPLAY_LENGTH], digest, int(env.can_change), clock.now_iso()))
+    elif (int(row["household_id"]), bool(row["can_change"]), int(row["from_server"])) != (hid, env.can_change, 1):
+        conn.execute("UPDATE kitchen_tokens SET household_id = ?, can_change = ?, from_server = 1, name = ? WHERE id = ?",
+                     (hid, int(env.can_change), SERVER_NAME, int(row["id"])))
+    conn.commit()
+    return None
+
+
+def _is_server_token(settings: Any, presented: str) -> bool:
+    token = settings.kitchen_wall.token
+    return bool(token) and hmac.compare_digest(token.encode("utf-8"), presented.encode("utf-8"))
 
 
 # --------------------------------------------------------------------------- #
@@ -137,6 +204,9 @@ def wall(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Wall:
     row = None
     if TOKEN_RE.fullmatch(presented):
         row = conn.execute("SELECT * FROM kitchen_tokens WHERE token_hash = ?", (hash_token(presented),)).fetchone()
+        if row is None and _is_server_token(ctx.settings, presented):  # the household was made after the start
+            sync_server_token(conn, ctx.settings)
+            row = conn.execute("SELECT * FROM kitchen_tokens WHERE token_hash = ?", (hash_token(presented),)).fetchone()
     user = _acting_user(conn, request, row) if row is not None else None
     if row is None or user is None:
         ctx.throttle.ip_failure(ip)
@@ -185,6 +255,7 @@ class TokenItem(BaseModel):
     prefix: str = Field(description="The first 12 characters, to tell tokens apart. Never the whole token.")
     can_change: bool
     made_by: str | None
+    from_server: bool = Field(description="Set by the server's operator (KITCHEN_WALL_TOKEN_FILE). It cannot be removed here.")
     created_at: str
     last_used_at: str | None
 
@@ -199,14 +270,14 @@ class NewToken(BaseModel):
     item: TokenItem
 
 
-_SELECT = """SELECT k.id, k.name, k.prefix, k.can_change, k.created_at, k.last_used_at,
+_SELECT = """SELECT k.id, k.name, k.prefix, k.can_change, k.from_server, k.created_at, k.last_used_at,
                     COALESCE(NULLIF(u.display_name, ''), u.username) AS made_by
              FROM kitchen_tokens k LEFT JOIN users u ON u.id = k.created_by"""
 
 
 def _items(conn: sqlite3.Connection, household_id: int) -> list[dict[str, Any]]:
     rows = conn.execute(f"{_SELECT} WHERE k.household_id = ? ORDER BY k.id", (household_id,)).fetchall()
-    return [{**dict(r), "can_change": bool(r["can_change"])} for r in rows]
+    return [{**dict(r), "can_change": bool(r["can_change"]), "from_server": bool(r["from_server"])} for r in rows]
 
 
 @tokens_router.get("", response_model=TokenList)
@@ -225,7 +296,8 @@ def create_token(body: TokenIn, request: Request, user: CurrentUser, conn: sqlit
     if not enabled(conn, request):
         raise ApiProblem(403, SWITCHED_OFF)
     auth_context(request).limits.take("kitchen_token_create", f"user:{user.id}")
-    if conn.execute("SELECT COUNT(*) FROM kitchen_tokens WHERE household_id = ?", (hid,)).fetchone()[0] >= MAX_TOKENS:
+    if conn.execute("SELECT COUNT(*) FROM kitchen_tokens WHERE household_id = ? AND from_server = 0",
+                    (hid,)).fetchone()[0] >= MAX_TOKENS:
         raise ApiProblem(409, FULL, reason="kitchen_tokens_full")
     token = new_token()
     token_id = int(conn.execute(
@@ -244,7 +316,13 @@ def remove_token(token_id: int, request: Request, user: CurrentUser, conn: sqlit
     _available(request)
     hid = _household_owner(conn, user.id)
     try:
-        cur = conn.execute("DELETE FROM kitchen_tokens WHERE id = ? AND household_id = ?", (token_id, hid))
+        found = conn.execute("SELECT from_server FROM kitchen_tokens WHERE id = ? AND household_id = ?", (token_id, hid)).fetchone()
+    except OverflowError:
+        found = None
+    if found is not None and found["from_server"]:
+        raise ApiProblem(409, FROM_SERVER, reason="kitchen_token_from_server")
+    try:
+        cur = conn.execute("DELETE FROM kitchen_tokens WHERE id = ? AND household_id = ? AND from_server = 0", (token_id, hid))
     except OverflowError:
         cur = None
     if cur is None or not cur.rowcount:

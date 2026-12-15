@@ -20,6 +20,30 @@ To stop a wall, an owner taps **Remove** next to its token. It stops at once. A 
 
 A token belongs to the household. It keeps working when the owner who made it leaves, and it ends when the household ends.
 
+## Set it up on the server instead
+
+If both apps get their settings from a secret store (such as Infisical), the operator can make the token once and give the same
+value to both. Nobody has to make a token in Settings.
+
+1. Make a token: `python3 -c "import secrets; print('khk_' + secrets.token_urlsafe(32))"`.
+2. Give kidney-health these settings:
+
+   | Setting | What it does |
+   |---|---|
+   | `KITCHEN_ENABLED=true` | Turns Kitchen Wall on. |
+   | `KITCHEN_WALL_TOKEN_FILE` | A file holding the token. Only a file: `KITCHEN_WALL_TOKEN` is refused. |
+   | `KITCHEN_WALL_HOUSEHOLD` | The household's name, as in Settings → Household. Leave it out if there is only one household. |
+   | `KITCHEN_WALL_CAN_CHANGE=true` | Lets the wall change the pantry and plan. Without it the wall can only read. |
+
+3. Give the same token to Kitchen Wall, under whatever name it reads it from.
+
+The household still has to exist: someone makes it in **Settings → Household**. The token works from then on, with no restart.
+Until then the server logs why it does not work yet.
+
+The token shows in **Settings → Household → Kitchen Wall** as "Set by the server". An owner cannot remove it there, and it does
+not count toward the 5. To change it, put a new token in the file and restart: the old one stops working. To end it, remove the
+setting and restart.
+
 ## For the wall's side
 
 Send every request with `Authorization: Bearer khk_…` and nothing else: no cookie, no `Origin` header. A request with an `Origin`

@@ -15347,6 +15347,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "from_server": {
+            "description": "Set by the server's operator (KITCHEN_WALL_TOKEN_FILE). It cannot be removed here.",
+            "title": "From Server",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -15389,6 +15394,7 @@
           "prefix",
           "can_change",
           "made_by",
+          "from_server",
           "created_at",
           "last_used_at"
         ],

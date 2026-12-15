@@ -17,6 +17,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * Schema step 45 runs at the first start. It adds one table for Kitchen Wall tokens. Nothing that is there changes.
 * Schema step 46 runs at the first start. It adds two tables that record what changed in a household's pantry and meal plan, for
   its Kitchen Wall. Nothing that is there changes.
+* Schema step 47 runs at the first start. It adds one column to Kitchen Wall tokens. Nothing that is there changes.
 * `KITCHEN_ENABLED` is new and off by default. A reverse proxy that lists the paths it passes on must also pass `/push/v1/kitchen/`.
 
 ### Changed
@@ -50,6 +51,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
   alarm, or a blood pressure reading with a note, is still named at the top.
 
 ### Added
+
+* **Set up Kitchen Wall from the server.** `KITCHEN_WALL_TOKEN_FILE`, `KITCHEN_WALL_HOUSEHOLD` and `KITCHEN_WALL_CAN_CHANGE` give
+  a household's Kitchen Wall token from a secret store, so the same value sets up both apps and nobody makes a token in Settings.
+  It shows there as "Set by the server" and cannot be removed in the app. See [docs/kitchen-wall.md](docs/kitchen-wall.md).
 
 * **Add a food that is in no database, from its pack.** A barcode that is not found, or a search with no match, now offers three
   short steps: a photo of the front for the name and the pack size, a photo of the nutrition label for the numbers, then check

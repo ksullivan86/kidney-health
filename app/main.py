@@ -129,6 +129,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             except Exception:
                 conn.rollback()
                 logger.exception("test accounts: could not be brought in line with TEST_ACCOUNT_ENABLED")
+            try:  # design note 44 §3: the Kitchen Wall token from KITCHEN_WALL_TOKEN_FILE; a problem is logged, never stops the start
+                problem = kitchen.sync_server_token(conn, settings)
+                if problem:
+                    logger.warning("Kitchen Wall: %s", problem)
+                if settings.kitchen_wall.token and not store.get(conn, kitchen.SWITCH):
+                    logger.warning("Kitchen Wall: KITCHEN_WALL_TOKEN_FILE is set but Kitchen Wall is off. Set KITCHEN_ENABLED=true.")
+            except Exception:
+                conn.rollback()
+                logger.exception("Kitchen Wall: the server's token could not be set up")
         finally:
             conn.close()
         logger.info("database %s ready; builtin foods: %s", settings.db_path, result.get("status"))

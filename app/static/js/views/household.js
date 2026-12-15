@@ -232,7 +232,7 @@
       const ul = h('ul', { class: 'list device-list', id: 'set-house-walls', 'aria-labelledby': 'set-house-kitchen-h' });
       for (const t of res.tokens) {
         const actions = h('div', { class: 'token-actions' });
-        if (owner) {
+        if (owner && !t.from_server) {
           const rm = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Remove the token ${t.name}` }, 'Remove');
           rm.addEventListener('click', () => confirm.inline(actions, rm, {
             message: `Remove ${t.name}? The wall that uses it stops working at once.`,
@@ -243,7 +243,8 @@
         }
         const used = t.last_used_at ? `last used ${fmtWhen(t.last_used_at)}` : 'not used yet';
         ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, t.name),
-          h('span', { class: 'row-sub' }, `${t.can_change ? 'Can change the pantry and plan' : 'Read only'}, ${used}. Starts ${t.prefix}…`)), actions));
+          h('span', { class: 'row-sub' }, `${t.can_change ? 'Can change the pantry and plan' : 'Read only'}, ${used}. Starts ${t.prefix}…`
+            + (t.from_server ? ' Your admin set this one up on the server, so it cannot be removed here.' : ''))), actions));
       }
       parts.push(ul);
     }

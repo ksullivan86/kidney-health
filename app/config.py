@@ -46,6 +46,10 @@ Keys (defaults in brackets):
   home network: ``ws://192.168.1.40/snapshot`` for a Half Decent Scale, or ``http://192.168.1.41`` for a home-made scale
   running ESPHome (``Settings.kitchen_scale_url``). Env only, like every outbound
   allowlist. It must be on the home network: a public address is refused at every connection (``egress.connect_home``).
+* Kitchen Wall from the server (design note 44 §3; :class:`KitchenWallEnv`, ``Settings.kitchen_wall``): ``KITCHEN_WALL_TOKEN_FILE``
+  (only as a file: ``KITCHEN_WALL_TOKEN`` is refused), a ``khk_`` token the operator made, ``KITCHEN_WALL_HOUSEHOLD`` [the only
+  household] and ``KITCHEN_WALL_CAN_CHANGE`` [false]. The server keeps one token row for it (``app/kitchen.py``,
+  :func:`app.kitchen.sync_server_token`), so the same value can sit in a secret store for both apps. Env only.
 * Instacart (design note 33; :class:`InstacartEnv`, ``Settings.instacart``): ``INSTACART_API_KEY_FILE`` (only as a file:
   ``INSTACART_API_KEY`` is refused), the server owner's own key, and ``INSTACART_BASE_URL`` [``https://connect.instacart.com``;
   the development host is ``https://connect.dev.instacart.tools``]. Env only. The switch ``INSTACART_ENABLED`` is a setting
@@ -479,6 +483,31 @@ def _validate_whoop(s: "Settings") -> list[str]:
     return []
 
 
+KITCHEN_WALL_TOKEN_RE = re.compile(r"^khk_[A-Za-z0-9_-]{43}$")  # app.kitchen.TOKEN_RE; brand.KITCHEN_TOKEN_PREFIX
+
+
+@dataclass(frozen=True)
+class KitchenWallEnv:
+    """A Kitchen Wall token set by the server's operator instead of in Settings → Household (design note 44 §3)."""
+
+    token: str | None = field(default=None, repr=False)
+    household: str | None = None
+    can_change: bool = False
+
+
+def load_kitchen_wall_env(env: Mapping[str, str]) -> KitchenWallEnv:
+    if env.get("KITCHEN_WALL_TOKEN"):
+        raise ConfigError("Give the Kitchen Wall token as a file: put it in a file and set KITCHEN_WALL_TOKEN_FILE to its path. "
+                          "Remove KITCHEN_WALL_TOKEN.")
+    value, _, _ = read_secret({k: v for k, v in env.items() if k == "KITCHEN_WALL_TOKEN_FILE"}, "KITCHEN_WALL_TOKEN")
+    token = (value or "").strip() or None
+    if token is not None and not KITCHEN_WALL_TOKEN_RE.fullmatch(token):
+        raise ConfigError("KITCHEN_WALL_TOKEN_FILE must hold khk_ and then 43 letters, digits, - or _. Make one with: "
+                          "python3 -c \"import secrets; print('khk_' + secrets.token_urlsafe(32))\"")
+    return KitchenWallEnv(token=token, household=_raw(env, "KITCHEN_WALL_HOUSEHOLD"),
+                          can_change=parse_bool(env, "KITCHEN_WALL_CAN_CHANGE", False))
+
+
 INSTACART_PRODUCTION = "https://connect.instacart.com"
 INSTACART_DEVELOPMENT = "https://connect.dev.instacart.tools"
 
@@ -841,6 +870,8 @@ class Settings:
     list_sync_allowed_hosts: tuple[str, ...] = ()
     # The kitchen scale on the home network (KITCHEN_SCALE_URL); none for Settings built in code.
     kitchen_scale_url: str = ""
+    # Kitchen Wall token set by the operator (design note 44 §3); none for Settings built in code.
+    kitchen_wall: KitchenWallEnv = field(default_factory=KitchenWallEnv, repr=False)
     # Instacart (design note 33): the server owner's key and host; no key for Settings built in code.
     instacart: InstacartEnv = field(default_factory=InstacartEnv, repr=False)
     # Email for password resets (design note 34): off for Settings built in code.
@@ -917,7 +948,7 @@ class Settings:
         values = [self.usda_api_key, self.app_password, self.admin_password, self.trusted_proxy_secret, self.ai.api_key,
                   self.ai.cloud.api_key, self.ai.stt_api_key, self.oidc.client_secret,
                   *(p.client_secret for p in self.oidc.providers), self.withings.client_secret, self.whoop.client_secret,
-                  self.instacart.api_key, self.email.password]
+                  self.instacart.api_key, self.email.password, self.kitchen_wall.token]
         return [v for v in values if v] + self.secret_key_lines()
 
     def validate(self) -> tuple[str, ...]:
@@ -1240,6 +1271,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         whoop=load_whoop_env(env),
         list_sync_allowed_hosts=tuple(h.lower() for h in _split_list(env.get("LIST_SYNC_ALLOWED_HOSTS"))),
         kitchen_scale_url=load_kitchen_scale_url(env),
+        kitchen_wall=load_kitchen_wall_env(env),
         instacart=load_instacart_env(env),
         email=load_email_env(env),
         reminders=load_reminders_env(env),
