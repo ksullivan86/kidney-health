@@ -21,6 +21,14 @@ Status: complete (2026-12-14). Branch claude/kitchen-wall-link.
 ## Reproduce
 `python -m pytest tests/test_household.py tests/test_household_ui.py tests/test_migration_m043.py tests/test_isolation_v03.py tests/test_pantry.py tests/test_batches.py`
 
+## Step 5 (2026-12-15, branch claude/kitchen-changes)
+* Schema step 46 (`m046_kitchen_changes.py`): `kitchen_changes` (one row per household pantry item or planned meal, its latest
+  change; tombstones), `kitchen_purged`, triggers on `pantry_items` and `household_plan`. A person's own pantry is never in it.
+* `GET /push/v1/kitchen/changes?after&limit` in `app/kitchen.py` (`changes_page`, `purge_tombstones`, daily housekeeping).
+* Tests: tests/test_kitchen_changes.py, tests/test_migration_m046.py; isolation matrix and OpenAPI counts updated.
+* Docs: docs/kitchen-wall.md "Keeping up with changes", ARCHITECTURE "What changed", note 44 status, CHANGELOG.
+* Next: step 6 is done (docs/kitchen-wall.md). Tell the Kitchen Wall thread the feed is there.
+
 ## Step 2 (2026-12-14, branch claude/kitchen-wall-plan)
 * Schema step 44 (`m044_kitchen_plan.py`): `pantry_items.unit` (g, ml, pcs) and `household_plan`.
 * `app/household_plan.py`: `/api/household/plan` GET (≤ 62 days), POST, PUT, DELETE; 404 outside a household.

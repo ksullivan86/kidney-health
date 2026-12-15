@@ -42,6 +42,7 @@ All paths are under `/push/v1/kitchen/`. The bodies and answers are the same as 
 | `PUT plan/{id}` | Move or change a planned meal. | `PUT /api/household/plan/{id}` |
 | `DELETE plan/{id}` | Remove a planned meal. | `DELETE /api/household/plan/{id}` |
 | `POST plan/cooked` | `{"date", "meal"}`: mark that meal cooked and take its grams out of the pantry. | `POST /api/household/plan/cooked` |
+| `GET changes?after=&limit=` | What changed in the pantry and the plan since the last read. | |
 
 Things to know:
 
@@ -59,7 +60,23 @@ Things to know:
   otherwise an owner, otherwise a member. A planned food must be one that person may use or one the household's pantry names.
   Each change is in that person's activity list as "Kitchen Wall changed the pantry or meal plan".
 
-Coming next: the change feed for the pantry and the plan, so the wall can ask what changed since it last looked.
+## Keeping up with changes
+
+Read the whole pantry and plan once, then ask `GET changes?after=<next>` about once a minute. People change the pantry in the app
+too, so this is how the wall stays current.
+
+```json
+{"changes": [{"kind": "pantry", "id": 12, "op": "put", "row": {"id": 12, "name": "Rice", "…": "…"}},
+             {"kind": "plan", "id": 7, "op": "delete"}],
+ "next": "42", "more": false}
+```
+
+* `after` is the `next` of your last answer. Leave it out, or send `0`, to read everything.
+* Each pantry item or planned meal comes once, as it is now, oldest change first. `put` has the row as `GET pantry` or `GET plan`
+  shows it. `delete` means it is gone from the household: removed, or taken out when someone left.
+* `limit` is 1 to 200 (default 200). When `more` is `true`, ask again with `next` right away.
+* If the wall has not asked for 180 days, the answer is `410` with `{"resync": true}`: read everything again from `0`.
+* Every read counts toward the 600 requests an hour.
 
 ## Reverse proxies
 

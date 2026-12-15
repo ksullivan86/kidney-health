@@ -12,6 +12,11 @@
 * ``GET about`` → the household's name, whether the token may change things, and the units.
 * ``GET pantry``, ``POST pantry``, ``PUT pantry/{id}``, ``DELETE pantry/{id}``, ``POST pantry/use``: as ``/api/pantry``.
 * ``GET plan?start&end``, ``POST plan``, ``PUT plan/{id}``, ``DELETE plan/{id}``, ``POST plan/cooked``: as ``/api/household/plan``.
+* ``GET changes?after&limit``: what changed in the pantry and the plan since the cursor ``after`` (schema step 46). Answers
+  ``{"changes": [{"kind": "pantry" | "plan", "id", "op": "put", "row": {…}} | {"kind", "id", "op": "delete"}], "next", "more"}``,
+  only the latest state of each row, oldest change first. ``row`` has the shape of ``GET pantry``'s items or ``GET plan``'s rows.
+  Missing or ``0`` reads everything. A cursor older than the tombstones kept (:data:`TOMBSTONE_DAYS` days) is ``410``
+  ``{"resync": true}``: read again from the start.
 
 A token belongs to the household, not to the owner who made it. Each request runs as one person in the household, with the role
 ``user``: the owner who made the token while they are still in it, else the first owner, else the first member, who can use the
@@ -43,7 +48,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from . import brand, household_plan, pantry
 from .api_version import API_VERSION
 from .audit import audit
-from .auth import clock
+from .auth import clock, housekeeping
 from .auth.api_tokens import CHALLENGE, _bearer, _owner
 from .auth.context import auth_context, request_ip
 from .auth.deps import CurrentUser, current_user
@@ -350,3 +355,109 @@ def wall_plan_cooked(body: household_plan.CookIn, request: Request, caller: Wall
     result = household_plan.cook(conn, caller.user.id, caller.household_id, body.date, body.meal)
     _changed(conn, caller, request, "plan_cooked")
     return result
+
+
+# --------------------------------------------------------------------------- #
+# What changed (schema step 46)
+# --------------------------------------------------------------------------- #
+
+MAX_PAGE = 200
+TOMBSTONE_DAYS = 180
+_CURSOR_RE = re.compile(r"^(0|[1-9][0-9]{0,18})$")
+RESYNC = "This Kitchen Wall has not asked for too long. Read everything again from the start."
+NO_STORE = {"Cache-Control": "no-store"}
+
+
+class Change(BaseModel):
+    kind: str = Field(description="`pantry` or `plan`.")
+    id: int
+    op: str = Field(description="`put`: the row as it is now. `delete`: it is gone from the household.")
+    row: dict[str, Any] | None = Field(default=None, description="For `put`: a pantry item as `GET pantry` shows it, or a planned meal as `GET plan` shows it.")
+
+
+class ChangeList(BaseModel):
+    changes: list[Change]
+    next: str = Field(description="Send it back as `after` to read what changed since.")
+    more: bool = Field(description="True when there is more to read now: ask again with `next`.")
+
+
+def changes_page(conn: sqlite3.Connection, household_id: int, after: int, limit: int) -> dict[str, Any]:
+    """One page of the household's changes after ``after``, read in one snapshot."""
+    if conn.in_transaction:
+        conn.commit()
+    conn.execute("BEGIN")
+    try:
+        purged = conn.execute("SELECT through_id FROM kitchen_purged WHERE household_id = ?", (household_id,)).fetchone()
+        if after > 0 and purged is not None and after < int(purged[0]):
+            raise ApiProblem(410, RESYNC, headers=dict(NO_STORE), resync=True)
+        rows = conn.execute("""SELECT id, kind, row_id, deleted FROM kitchen_changes WHERE household_id = ? AND id > ?
+                               ORDER BY id LIMIT ?""", (household_id, after, limit + 1)).fetchall()
+        more = len(rows) > limit
+        rows = rows[:limit]
+        wanted: dict[str, list[int]] = {"pantry": [], "plan": []}
+        for r in rows:
+            if not r["deleted"]:
+                wanted[r["kind"]].append(int(r["row_id"]))
+        found: dict[str, dict[int, dict[str, Any]]] = {"pantry": {}, "plan": {}}
+        for kind, ids in wanted.items():
+            for at in range(0, len(ids), MAX_PAGE):
+                chunk = ids[at:at + MAX_PAGE]
+                marks = ",".join("?" * len(chunk))
+                if kind == "pantry":
+                    got = conn.execute(f"SELECT * FROM pantry_items WHERE household_id = ? AND id IN ({marks})",
+                                       (household_id, *chunk)).fetchall()
+                    names = pantry._food_names(conn, 0, [g["food_id"] for g in got if g["food_id"] is not None], shared=True)
+                    found[kind].update({int(g["id"]): pantry._view(g, names) for g in got})
+                else:
+                    got = conn.execute(f"{household_plan._SELECT} WHERE p.household_id = ? AND p.id IN ({marks})",
+                                       (household_id, *chunk)).fetchall()
+                    found[kind].update({int(g["id"]): household_plan._view(g) for g in got})
+        changes: list[dict[str, Any]] = []
+        for r in rows:
+            kind, row_id = r["kind"], int(r["row_id"])
+            row = None if r["deleted"] else found[kind].get(row_id)
+            if row is None:  # gone, or no longer the household's
+                changes.append({"kind": kind, "id": row_id, "op": "delete"})
+            else:
+                changes.append({"kind": kind, "id": row_id, "op": "put", "row": row})
+        top = int(rows[-1]["id"]) if rows else after
+        return {"changes": changes, "next": str(top), "more": more}
+    finally:
+        conn.rollback()
+
+
+@router.get("/changes", response_model=ChangeList, response_model_exclude_none=True,
+            summary="What changed in the household's pantry and meal plan")
+def wall_changes(request: Request, response: Response, caller: WallCaller, after: str | None = Query(default=None, max_length=19),
+                 limit: int = Query(default=MAX_PAGE, ge=1, le=MAX_PAGE),
+                 conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """Ask every minute or so with the last ``next``. Each ask counts toward the token's hourly limit."""
+    _available(request)
+    if after is not None and after != "" and not _CURSOR_RE.match(after):
+        raise ApiProblem(400, "after must be the next value of an earlier answer, or 0.", field="after")
+    response.headers.update(NO_STORE)
+    if not table_exists(conn, "kitchen_changes"):
+        return {"changes": [], "next": "0", "more": False}
+    return changes_page(conn, caller.household_id, int(after) if after else 0, limit)
+
+
+def purge_tombstones(conn: sqlite3.Connection) -> int:
+    """Delete tombstones older than :data:`TOMBSTONE_DAYS`, remembering per household the highest id removed (a cursor below it
+    is ``410``). Commits. Returns how many were removed."""
+    if not table_exists(conn, "kitchen_changes"):
+        return 0
+    cutoff = clock.iso(clock.now() - timedelta(days=TOMBSTONE_DAYS))
+    rows = conn.execute("SELECT household_id, MAX(id) FROM kitchen_changes WHERE deleted = 1 AND at < ? GROUP BY household_id",
+                        (cutoff,)).fetchall()
+    removed = 0
+    for hid, top in rows:
+        conn.execute("""INSERT INTO kitchen_purged (household_id, through_id) VALUES (?, ?)
+                        ON CONFLICT(household_id) DO UPDATE SET through_id = MAX(through_id, excluded.through_id)""",
+                     (int(hid), int(top)))
+        removed += conn.execute("DELETE FROM kitchen_changes WHERE household_id = ? AND deleted = 1 AND id <= ? AND at < ?",
+                                (int(hid), int(top), cutoff)).rowcount or 0
+    conn.commit()
+    return removed
+
+
+housekeeping.register_daily("kitchen_tombstones", lambda conn, ctx: purge_tombstones(conn))

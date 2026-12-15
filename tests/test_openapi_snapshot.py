@@ -346,7 +346,7 @@ def test_the_bearer_paths_are_the_apps(committed):
 
 def test_the_kitchen_wall_routes_take_the_kitchen_token(committed):
     kitchen = {k: op for k, op in operations(committed).items() if k[1].startswith(security.KITCHEN_PREFIX)}
-    assert len(kitchen) == 11 and all(op["security"] == [{"kitchenToken": []}] for op in kitchen.values())
+    assert len(kitchen) == 12 and all(op["security"] == [{"kitchenToken": []}] for op in kitchen.values())
 
 
 # --------------------------------------------------------------------------- #

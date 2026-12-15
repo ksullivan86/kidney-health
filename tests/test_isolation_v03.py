@@ -208,6 +208,9 @@ SHARED_OR_SYSTEM = {
     "household_plan": "a household's meal plan, scoped by household_id; another household's row is 404 (tests/test_household_plan.py)",
     "kitchen_tokens": "a household's Kitchen Wall tokens, hashed; only its owners make or remove them, and a token reaches only its "
                       "household (tests/test_kitchen.py)",
+    "kitchen_changes": "which of a household's pantry items and planned meals changed; read only through a Kitchen Wall token, "
+                       "scoped by household_id (tests/test_kitchen_changes.py)",
+    "kitchen_purged": "per household, how far old tombstones of kitchen_changes were removed (tests/test_kitchen_changes.py)",
 }
 MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,

@@ -6486,6 +6486,13 @@ People on one server who share one pantry and its batches. Each keeps their own 
   else an owner, else a member, who can use the app now). The token belongs to the household: it survives its maker leaving and
   goes with the household. Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
   changes never reach anyone's Grocy. `last_used_at` is written at most every 5 minutes.
+* **What changed** (schema step 46, `kitchen_changes` and `kitchen_purged`; `GET /push/v1/kitchen/changes?after&limit`). Triggers
+  on `pantry_items` and `household_plan` keep one row per pantry item or planned meal of a household, its latest change, with an
+  `AUTOINCREMENT` id as the wall's cursor. A person's own pantry (no household) is never in it. A deletion, or an item that leaves
+  the household, is a tombstone. The answer is `{"changes": [{"kind", "id", "op": "put", "row"} | {"kind", "id", "op": "delete"}],
+  "next", "more"}`, at most 200 a page, read in one snapshot; `row` has the shape of `GET pantry` or `GET plan`. Tombstones older
+  than 180 days are removed daily (housekeeping `kitchen_tombstones`), and a cursor below what was removed is `410`
+  `{"resync": true}`. Each read counts toward the token's 600 an hour.
 
 ## The pantry (design note 41)
 

@@ -2285,6 +2285,72 @@
         "title": "Categories",
         "type": "object"
       },
+      "Change": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "`pantry` or `plan`.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "op": {
+            "description": "`put`: the row as it is now. `delete`: it is gone from the household.",
+            "title": "Op",
+            "type": "string"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For `put`: a pantry item as `GET pantry` shows it, or a planned meal as `GET plan` shows it.",
+            "title": "Row"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "op"
+        ],
+        "title": "Change",
+        "type": "object"
+      },
+      "ChangeList": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "more": {
+            "description": "True when there is more to read now: ask again with `next`.",
+            "title": "More",
+            "type": "boolean"
+          },
+          "next": {
+            "description": "Send it back as `after` to read what changed since.",
+            "title": "Next",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changes",
+          "next",
+          "more"
+        ],
+        "title": "ChangeList",
+        "type": "object"
+      },
       "ChatBody": {
         "additionalProperties": false,
         "description": "The conversation so far, kept in the page only: the server stores no transcript.\n\n``request_id`` is made by the page for each send (and kept when the same text is sent again after a failure): a save\nthe model makes in this request carries a key made from it, so a request sent twice saves once. ``trust:\n\"conversation\"`` is the page saying this conversation is trusted (it forgets that at New conversation and after 12\nhours); the server honours it only for a person who chose \"Trust it for this conversation\" and only while the admin\nswitch ``ai.allow_trusted_saves`` is on (:func:`app.ai.chat_save.effective_trust`). ``trust: \"ask\"`` asks before every\nsave whatever the person chose: the iPhone app sends it and saves the card on the phone (design note 39).",
@@ -34989,6 +35055,76 @@
           }
         ],
         "summary": "The household this Kitchen Wall token is for",
+        "tags": [
+          "kitchen"
+        ]
+      }
+    },
+    "/push/v1/kitchen/changes": {
+      "get": {
+        "description": "Ask every minute or so with the last ``next``. Each ask counts toward the token's hourly limit.",
+        "operationId": "kitchen_wall_changes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 19,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/BearerUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "kitchenToken": []
+          }
+        ],
+        "summary": "What changed in the household's pantry and meal plan",
         "tags": [
           "kitchen"
         ]
