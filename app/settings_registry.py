@@ -785,12 +785,13 @@ register(
     ),
     SettingDef(
         key="ai.route.chat",
-        model=AiRoute,
+        model=AiStructuredRoute,
         default="local",
         scope="instance",
         env="AI_ROUTE_CHAT",
         label="Which AI answers in Ask",
-        help="local, cloud, off or any. Default local. Needs Ask (ai.chat_enabled) on as well.",
+        help="local, cloud, off, any or local_then_cloud (the cloud AI only when the local AI is down). Default local. "
+        "Needs Ask (ai.chat_enabled) on as well.",
     ),
     SettingDef(
         key="ai.route.labs",

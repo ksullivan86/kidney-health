@@ -111,3 +111,5 @@
 .ai-quality-signal > b { font-size: 0.85rem; color: var(--text-2); }
 .ai-quality-row .settings-note { overflow-wrap: anywhere; }
 .ai-quality .settings-actions .btn { min-height: var(--tap); }
+.ai-route-all { margin: 0 0 8px; }
+.ai-route-all-h { margin: 0 0 4px; }

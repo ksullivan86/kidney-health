@@ -2712,7 +2712,7 @@ query takes `user.id`; another person's provider, consent or AI activity is neve
 | `DELETE /api/admin/ai-providers/{id}` *(re-auth)* | → 204; `409` for an env provider |
 | `POST /api/admin/ai-providers/{id}/probe` *(re-auth)* | → `{probe, provider}` (20 per hour; may show the first 300 characters of an error body, shared providers only) |
 | `GET /api/admin/ai-routing` | → `{features: [{feature, label, sends, route, source, locked_by_env, allowed}], roles: {local, cloud: {id, label, host, private} \| null}, providers: [{id, label, host, private, role, photos, usable, locked, env}], env_role, env_cloud, as_before, defaults, writable}` |
-| `PUT /api/admin/ai-routing` *(re-auth)* | any of `{photos, meal_ideas, describe: "local" \| "cloud" \| "off" \| "any" \| "local_then_cloud", chat: "local" \| "cloud" \| "off" \| "any", labs: "local" \| "off", local_provider, cloud_provider: shared provider id (0 clears)}` → the view above. `400 not_private` (a local AI must be a private host), `400 no_fallback` (`local_then_cloud` for `chat`), `400 local_only` (`cloud`, `any` or `local_then_cloud` for `labs`), `400 same_provider`, `404` (not a shared provider), `409 locked` (an env lock, or the env provider's role from `AI_PROVIDER_ROLE`), `403` with `AUTH_MODE=none`; each changed key is audited as `settings.changed` |
+| `PUT /api/admin/ai-routing` *(re-auth)* | any of `{photos, meal_ideas, describe, chat: "local" \| "cloud" \| "off" \| "any" \| "local_then_cloud", labs: "local" \| "off", local_provider, cloud_provider: shared provider id (0 clears)}` → the view above. `400 not_private` (a local AI must be a private host), `400 local_only` (`cloud`, `any` or `local_then_cloud` for `labs`), `400 same_provider`, `404` (not a shared provider), `409 locked` (an env lock, or the env provider's role from `AI_PROVIDER_ROLE`), `403` with `AUTH_MODE=none`; each changed key is audited as `settings.changed` |
 | `GET /api/admin/ai-quality` | → `{enabled, window_days: 14, last_calls: 20, min_calls: 8, warn_percent: 70, prompt_version, reports: {configured, readable, files, reports, ignored: {malformed, too_big, outside_folder, unreadable, over_limit}}, features: [{feature, label, route, provider: {id, label, preset, host, model}, live: {calls, window_days, counts: {usable, no_fit, unread, refused, dropped, invalid, error}, unusable, warn, summary, message}, evaluation: {state, warn, message, date, prompt_version, file, failed, role, upstream}}]}` (admins; read only; counts only, never content, a user or a path; a feature that is off or has no usable AI has no row) |
 | `GET /api/admin/ai-usage` | `days` 1–366 (30) → `{days, usage: [{user_id, username, provider_id, key_scope, requests, prompt_tokens, completion_tokens}]}` (counts only, never content) |
 
@@ -2777,7 +2777,7 @@ operators: `docs/ai.md` "Which AI does each feature use?"; what goes where: `doc
   provider and purpose, so moving a feature to another provider asks again for that provider.
 * **Settings** (instance scope; `app/settings_registry.py`, the twin `js/engine/settings.js` and
 `tests/data/settings_vectors.json`): `ai.route.photos|meal_ideas|describe|chat` (`local` \| `cloud` \| `off` \| `any`, and for
-  `photos`, `meal_ideas` and `describe` also `local_then_cloud` (tier 3, below),
+  `photos`, `meal_ideas`, `describe` and `chat` also `local_then_cloud` (tier 3, below),
   default `local`; env locks `AI_ROUTE_PHOTOS`, `AI_ROUTE_MEAL_IDEAS`, `AI_ROUTE_DESCRIBE`, `AI_ROUTE_CHAT`), `ai.route.labs`
   (`local` \| `off` only, default `local`, env lock `AI_ROUTE_LABS`) and
   `ai.route.local_provider`, `ai.route.cloud_provider` (a shared provider id, 0 = none; ids are never reused because
@@ -2855,10 +2855,10 @@ Code: `routing.FALLBACK_ROUTE` / `FALLBACK_FEATURES` / `allowed_routes`, `Resolv
 `dry_run_of`, `vision._vision_config`, `config.consent_request(fallback=...)` and `FALLBACK_RULE`. People and operators:
 `docs/ai.md` "Local first, cloud only when the local answer fails"; what goes where: `docs/privacy.md`.
 
-* **The route.** `ai.route.photos|meal_ideas|describe` also accept `local_then_cloud` (the type is `AiStructuredRoute` in
+* **The route.** `ai.route.photos|meal_ideas|describe|recipes|chat` also accept `local_then_cloud` (the type is `AiStructuredRoute` in
   `app/settings_registry.py`, mirrored in `js/engine/settings.js` and the vectors; `tests/data/gen_settings_vectors.py` adds
-  `local_then_cloud` as a bad value for `ai.route.chat` and `ai.route.labs`). **Not** `chat` (several calls in a row; `plan`
-  refuses it with `400 no_fallback`, the registry type, the settings route and the environment refuse it too) and **never** `labs`:
+  `local_then_cloud` as a bad value for `ai.route.labs`). `chat` takes it for a local AI that is down only
+  (`routing.DOWN_ONLY_FALLBACK`, see Ask below). **Never** `labs`:
   `LOCAL_ONLY` and `LOCAL_ONLY_ROUTES` are unchanged, `allowed_routes("labs")` is still `("local", "off")`. Defaults (`local`),
   `initialise` (`any` for an upgraded server, `local` for `labs`) and every existing route are unchanged: nothing changes until
   an admin picks it.
@@ -2867,22 +2867,30 @@ Code: `routing.FALLBACK_ROUTE` / `FALLBACK_FEATURES` / `allowed_routes`, `Resolv
   provider holding the role `cloud` as `Resolved.fallback` (None when there is none, it is switched off, its key cannot be read, or
   it is the local provider). A person's own provider (or `any`) takes the old branch: no local first, never a fallback. So both
   roles are needed for the fallback; with no cloud provider the feature behaves as `local`, with no local provider it is off.
-  `runs_on_text` reads "Runs on your local AI (host); if its answer fails the app's checks, on the cloud AI (host)."
+  `runs_on_text` reads "Runs on your local AI (host); if it is down or its answer fails the app's checks, on the cloud AI (host)."
 * **Preparing both requests.** The prepare step builds the request for the local provider and, when `Resolved.fallback` is set,
   `Prepared.cloud`: the same prepare function called with the cloud `ProviderConfig`, so the cloud request is exactly what route
   `cloud` sends (its model or vision model, structured mode and prompt budget; the same data and photo). A cloud prompt budget the
   request does not fit, or a cloud provider with no vision model (photos), means no fallback for that request.
-* **When the cloud is asked** (`run_call`, `Attempt.failed_checks`). After the local call: `result.status == "invalid"` (the
+* **When the cloud is asked** (`run_call`, `Attempt.falls_back` = `failed_checks` or `local_down`). After the local call: an
+  error in `routes.LOCAL_DOWN` (`dns_failed`, `connect_failed`, `timeout`, `http_5xx`), or `result.status == "invalid"` (the
   validator rejected the reply after the one repair turn: no JSON, wrong shape, empty, truncated) or `result.status == "ok"` and
   `features.judge_rejected(verdict)` (`dropped_all`, or a food list whose items were all dropped by the text policy). **Not** for
-  `error` (unreachable, timeout, `http_*`, `blocked_address`), a refusal (`refused`, or the model's own `no_fit`), a judge crash,
+  any other `error` (`http_401`, `http_403`, `http_404`, `http_429`, `blocked_address`: a wrong set-up is not hidden by the
+  cloud), a refusal (`refused`, or the model's own `no_fit`), a judge crash,
   nor when the local call never started (quota, busy, consent): those answer as with `local`. Then `_clear_fallback` requires the
   person's `ai_consents` row for the cloud provider, the **same purpose** and the current policy version (`no_consent` otherwise:
   nothing is sent), the Hermes tool check and one unit of quota (`quota_exhausted` or the tool-check reason otherwise). The second
   call runs inside the same concurrency slot.
+* **Ask** (`run_chat`). `_prepare_chat` builds `Prepared.cloud` with `_chat_for`. The cloud AI takes the whole message only
+  when the first model call failed with a `LOCAL_DOWN` error, before any tool ran or anything was saved, and the person agreed
+  to the cloud host for Ask. Failed checks never move Ask. Without consent the local error is returned with `cloud_fallback`
+  (`reason: no_consent`).
+* **Every cloud request is filtered.** The fallback request goes through `privacy_filter` like any request to a non-local
+  provider, and `labs` has no cloud request at all (`tests/test_ai_fallback.py`).
 * **Result.** `provider` names the AI that gave the shown answer. The cloud's answer is shown when it is usable (`ok` or
   `refused`, `Attempt.usable`); otherwise the local failure is shown. `cloud_fallback` is added to the answer only when the local
-  answer failed the checks: `used`, `answered`, `reason`, `message` (the plain line), `local` and `cloud` providers, `local_audit_id`,
+  AI was down or its answer failed the checks: `why` (`local_down` or `failed_checks`), `used`, `answered`, `reason`, `message` (the plain line), `local` and `cloud` providers, `local_audit_id`,
   `audit_id`, and for `no_consent` a `consent` request (with `as_fallback` and the rule) so the page can offer to agree. Photo
   routes answer a failure on both as `502` with the message appended to `detail` and `cloud_fallback` in the body. A usable cloud
   answer is kept for the 10-minute reuse under its own key (`_cache_key(..., fallback=True)`: the scope carries `:fallback`, so
@@ -2896,7 +2904,8 @@ Code: `routing.FALLBACK_ROUTE` / `FALLBACK_FEATURES` / `allowed_routes`, `Resolv
   provider's id for the feature's purpose. `?dry_run=true` returns the local request and `cloud_fallback` (host, model, the second
   request's exact body, `consent` true/false/null, and the message "a second request with the same content may go to <host>,
   but only if the local AI's answer fails the app's checks"); nothing is sent by looking.
-* **Frontend.** `js/views/ai_routing.js`: the column "Local, then cloud" (only where `allowed` has it), the one-line rule, the
+* **Frontend.** `js/views/ai_routing.js`: the "All features" buttons (Local, Cloud, Auto: they fill the table and skip `labs`
+  and rows locked by the environment), the column "Local, then cloud" (only where `allowed` has it), the one-line rule, the
   warning, the role hints; `personLines` adds, for a feature whose `route_view.fallback.given` is false, "Allow the cloud AI
   (host) as the fallback" (it opens the consent sheet with `fallback.request`, `as_fallback`). `route_view` always carries
   `fallback: {runs_on, rule, given, request}` for such a feature (and `consent` in the status endpoint). `js/views/ai.js`: `fallbackDryRun`, the consent sheet, `fallbackNotes` (shown by `droppedNotes`, so
