@@ -199,7 +199,7 @@ class Prepared:
         """R9 step 4: destination, headers without the key, the exact body, the image byte count.
 
         With a cloud fallback (route ``local_then_cloud``) the answer also says, under ``cloud_fallback``, that a second request
-        with the same content may go to the cloud host **only if the local AI's answer fails the app's checks**, and shows that
+        with the same content may go to the cloud host **only if the local AI is down or its answer fails the app's checks**, and shows that
         request too. ``cloud_consent`` is whether the person already agreed to send this purpose to that host (without it
         nothing is sent there).
 
@@ -237,8 +237,9 @@ class Prepared:
                 **{k: second[k] for k in ("destination", "host", "provider", "method", "headers", "body", "image_bytes", "images",
                                           "trimmed_candidates", "privacy_filter")},
                 "model": self.cloud.model, "consent": cloud_consent, "rule": FALLBACK_RULE,
-                "message": f"A second request with the same content may go to {host}, but only if the local AI's answer fails the "
-                           f"app's checks. If its answer passes, or the local AI cannot be reached, nothing is sent there.{refused}",
+                "message": f"A second request with the same content may go to {host}, but only if the local AI cannot be reached, "
+                           f"takes too long or has an error, or if its answer fails the app's checks. If its answer passes, nothing "
+                           f"is sent there.{refused}",
             }
         return out
 

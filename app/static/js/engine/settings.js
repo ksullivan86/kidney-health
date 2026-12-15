@@ -60,8 +60,8 @@
       help: 'Off by default. When on, an AI recipe may come with up to 8 cooking steps. The app removes any step that talks about medicines, a low, nutrients or amounts, and labels the rest as not checked for cooking times or food safety. '
         + 'Turn it on only after a live run with your model (docs/ai.md).' },
     // Which shared AI each feature uses (privacy tiers, tier 1; app/ai/routing.py). Set in Server administration → AI providers, through PUT /api/admin/ai-routing.
-    { key: 'ai.route.chat', type: 'choice', options: ['local', 'cloud', 'off', 'any'], default: 'local', scope: 'instance', env: 'AI_ROUTE_CHAT',
-      label: 'Which AI answers in Ask', help: 'local, cloud, off or any. Default local. Needs Ask (ai.chat_enabled) on as well.' },
+    { key: 'ai.route.chat', type: 'choice', options: ['local', 'cloud', 'off', 'any', 'local_then_cloud'], default: 'local', scope: 'instance', env: 'AI_ROUTE_CHAT',
+      label: 'Which AI answers in Ask', help: 'local, cloud, off, any or local_then_cloud (the cloud AI only when the local AI is down). Default local. Needs Ask (ai.chat_enabled) on as well.' },
     { key: 'ai.route.cloud_provider', type: 'int', min: 0, max: 1000000000, default: 0, scope: 'instance', env: null,
       label: 'The cloud AI (shared provider id)', help: 'The shared provider that runs outside your network (0: none). Set it in Server administration → AI providers, not here.' },
     { key: 'ai.route.describe', type: 'choice', options: ['local', 'cloud', 'off', 'any', 'local_then_cloud'], default: 'local', scope: 'instance', env: 'AI_ROUTE_DESCRIBE',
