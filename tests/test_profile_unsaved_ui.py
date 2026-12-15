@@ -27,3 +27,17 @@ def test_unsaved_changes_are_marked_and_kept_when_profile_opens_again():
     assert "if (!unsaved) renderProfile();" in js
     render = js[js.index("function renderProfile()"):js.index("let unsaved = false")]
     assert "setUnsaved(false)" in render
+
+
+def test_the_iphone_app_says_when_the_profile_stays_on_the_phone():
+    """Targets saved in the app reach the web app only with a token both ways. Profile says so when that is not the case."""
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    assert 'id="profile-phone-only"' in html and html.index('id="profile-phone-only"') < html.index('id="profile-form"')
+    js = (STATIC / "js" / "views" / "profile.js").read_text(encoding="utf-8")
+    block = js[js.index("const PHONE_ONLY"):js.index("router.register('profile'")]
+    for state in ("not_paired", "add_only", "old_server", "waiting"):
+        assert f"{state}:" in block
+    assert "kept on this iPhone only" in block and "The iPhone app, both ways" in block
+    assert "!KH.flags.DEVICE" in block  # never in the web app
+    assert "_sample === true" in block  # not for the sample data
+    assert "renderPhoneOnly()" in js[js.index("router.register('profile'"):]

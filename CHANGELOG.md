@@ -22,6 +22,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Profile shows when changes are not saved.** After you type in Profile or press **Suggest targets**, the **Save profile**
   button stays in view with the line "Your changes are not saved yet." Leaving Profile and coming back keeps what you typed.
   Before, it was put back to the saved values without a word.
+* **The iPhone app says when your targets stay on the phone.** Profile and targets saved in the app reach the web app only
+  when the phone is paired with a token for "The iPhone app, both ways". Without it, Profile in the app now says so and has
+  a button to the phone settings.
 * **Adding food takes fewer steps.** On **Add**, **Scan** sits next to the search box, and **What fits now** comes after the search
   and the buttons. A search with no match offers **Search USDA** for the same words, and the USDA sheet starts that search.
 * **The pantry starts from a scan.** **Scan to add** reads a pack's barcode and fills in its name and food. A barcode already in

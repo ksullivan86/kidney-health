@@ -249,6 +249,9 @@ This is [design note 39](dev/research/39-iphone-app-with-a-server.md), step 2. T
 server's routes as the person, so the phone can use the server's AI and food services. The phone's use of it, and the two-way sync of
 the log, come in later steps of the note.
 
+**Without it, the profile and targets stay on the phone.** Targets saved in the app do not reach the web app, and the other
+way round. Profile in the app says so, with a button to the phone settings.
+
 **The token.** Turn on both switches (above). In Settings → Account → Your data → Phone shortcuts, choose **What it is for: The
 iPhone app, both ways** and make the token. It holds `body:write app:add app:sync`, so it also works where an iPhone app token works.
 Pair it by QR code as before. A token made for the iPhone app before is **never widened**: to get the server's data and AI on the

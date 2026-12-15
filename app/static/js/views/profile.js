@@ -734,7 +734,39 @@
   // Settings → Care team (design note 25): shown wherever people sign in (without sign-in there is one person).
   $('#profile-open-care').addEventListener('click', () => KH.views.settings.openSection('set-care'));
 
+  // The iPhone app: say when the profile and targets are kept on this iPhone only. They reach the server, and so the web
+  // app, only with a token both ways (js/mock/server_account.js). Without this line a person saves targets in the app and
+  // looks for them in the web app.
+  const PHONE_ONLY = {
+    not_paired: 'Your profile and targets are kept on this iPhone only. They are not sent to the web app. To share them, connect your server with a token for "The iPhone app, both ways".',
+    add_only: 'This iPhone sends what you log to your server, but your profile and targets stay on this iPhone. To share them with the web app, make a token for "The iPhone app, both ways" in the web app (Settings, Account, Your data, Phone shortcuts) and scan it in the phone settings. If that choice is missing, ask whoever runs the server to turn it on.',
+    old_server: 'Your server is too old to share your profile and targets with this iPhone. They stay on this iPhone until the server is updated.',
+    waiting: 'Your profile and targets are not shared with your server yet. Open Settings, This device, and finish the sync there.',
+  };
+  async function renderPhoneOnly() {
+    const box = $('#profile-phone-only');
+    if (!box) return;
+    const M = KH.mock || {};
+    if (!KH.flags.DEVICE || !M.serverApi || (M.instance && M.instance._sample === true)) { box.hidden = true; return; }
+    let k = null;
+    try { k = await M.serverApi.check(); } catch (e) { k = null; }
+    const st = k ? k.state : null;
+    let text = null;
+    if (st === 'not_paired' || st === 'add_only' || st === 'old_server') text = PHONE_ONLY[st];
+    else if (st === 'both' && M.serverAccount && !M.serverAccount.active()) text = PHONE_ONLY.waiting;
+    clear(box);
+    box.hidden = !text;
+    if (!text) return;
+    box.append(h('p', {}, text));
+    let handler = null;
+    try { handler = window.webkit.messageHandlers.phone; } catch (e) { handler = null; }
+    if (handler && st !== 'old_server' && st !== 'both') {
+      box.append(h('button', { class: 'btn secondary', type: 'button', id: 'profile-phone-settings', onclick: () => handler.postMessage('settings') }, 'Open phone settings'));
+    }
+  }
+
   router.register('profile', () => {
+    renderPhoneOnly().catch(() => {});
     $('#profile-care').hidden = ((state.authStatus || {}).auth_mode || 'local') === 'none' || !!KH.flags.DEVICE;
     if (KH.flags.DEVICE) { // the iPhone app: only while it is paired with a server, where the Care team lives (js/mock/server_care.js)
       KH.request('GET', '/api/device/care-team').then((got) => { $('#profile-care').hidden = !(got && got.paired); }).catch(() => {});

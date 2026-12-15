@@ -91,3 +91,5 @@ input[type="month"] {
   position: sticky; bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom, 0px)); z-index: 5;
   padding: 10px 12px; background: var(--caution-tint); border: 1px solid var(--caution); border-radius: var(--radius-sm); box-shadow: var(--shadow);
 }
+.profile-phone-only { margin-bottom: 12px; }
+.profile-phone-only .btn { margin-top: 8px; }
