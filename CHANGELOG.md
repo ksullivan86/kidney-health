@@ -23,6 +23,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
   It makes the token and shows a QR code with this server's address and the token, so there is nothing to type. It is a token
   both ways when the server allows that. Making a token for the iPhone app no longer asks for your password again. A
   Shortcut token and an assistant token still do.
+* **Profile shows when changes are not saved.** After you type in Profile or press **Suggest targets**, the **Save profile**
+  button stays in view with the line "Your changes are not saved yet." Leaving Profile and coming back keeps what you typed.
+  Before, it was put back to the saved values without a word.
+* **The iPhone app says when your targets stay on the phone.** Profile and targets saved in the app reach the web app only
+  when the phone is paired with a token for "The iPhone app, both ways". Without it, Profile in the app now says so and has
+  a button to the phone settings.
 * **One switch for the AI: Local, Cloud or Auto.** In **Server administration → AI providers** the new **All features** buttons
   set every AI feature at once. **Auto** asks the local AI first. The cloud AI is asked when the local AI cannot be reached,
   takes too long or has an error, or when its answer fails the app's checks. Before this, Auto did not cover a local AI that
@@ -84,6 +90,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* iPhone two-way sync checks the account again before sending instead of reusing a completed capability cache. After a
+  two-way account is established, sending waits if the account cannot be confirmed or the replacement token can only add.
 * Pantry: a late Add, Save or Remove reply leaves a newly opened item draft in place. Failures of an earlier save are
   announced instead of being hidden on an editor that is no longer shown.
 

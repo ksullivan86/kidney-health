@@ -84,3 +84,12 @@ input[type="month"] {
   .why-meta a.src-link { display: inline-flex; align-items: center; min-height: var(--tap); }
 }
 .missing-btns { display: flex; flex-wrap: wrap; gap: 0 4px; margin-left: -8px; }
+
+/* Changes not saved yet: the Save row stays in view above the tab bar and says so. */
+.unsaved-note { font-weight: 600; color: var(--caution-text); }
+.profile-form.unsaved > .form-actions {
+  position: sticky; bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom, 0px)); z-index: 5;
+  padding: 10px 12px; background: var(--caution-tint); border: 1px solid var(--caution); border-radius: var(--radius-sm); box-shadow: var(--shadow);
+}
+.profile-phone-only { margin-bottom: 12px; }
+.profile-phone-only .btn { margin-top: 8px; }

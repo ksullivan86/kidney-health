@@ -157,7 +157,7 @@ file (C-CDA .xml)** can read its lab results in the same way ([steps below](#imp
 Which detail changes which target is listed in [First setup](first-setup.md#which-details-change-your-targets).
 Under each suggested number, **Why this number?** shows the rule, its source and grade, and an **Expert
 opinion** badge where part of the rule is the app's own choice; nothing is saved until you tap
-**Save profile**. The app shows what would change compared with your saved targets, and after a new lab
+**Save profile**. Until then the button stays in view with the line "Your changes are not saved yet." The app shows what would change compared with your saved targets, and after a new lab
 result it offers **Review suggested targets** without changing anything by itself.
 
 **Blood potassium** (a result from the last 90 days) moves the potassium review ceiling. "Default" is
