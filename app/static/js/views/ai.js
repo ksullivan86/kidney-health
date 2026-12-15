@@ -327,7 +327,7 @@
       dry.cloud_fallback ? fallbackDryRun(dry.cloud_fallback) : '');
   }
   // Privacy tier 3 (local first, cloud only when the local answer fails): a second request with the same content may go to the
-  // cloud AI, but only if the local AI's answer fails the app's checks. Shown under the request that is sent first.
+  // cloud AI, but only if the local AI is down or its answer fails the app's checks. Shown under the request that is sent first.
   function fallbackDryRun(f) {
     return h('section', { class: 'ai-dry-fallback' },
       h('h4', { class: 'settings-minor' }, 'Only if the local AI\'s answer fails the app\'s checks'),

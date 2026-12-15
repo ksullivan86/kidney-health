@@ -468,6 +468,11 @@ def _reuse(conn: sqlite3.Connection, user: User, prep: F.Prepared, hit: CachedAn
     return _answer(prep, verdict, audit_id, cached=True)
 
 
+# What "the local AI is down" means for the route ``local_then_cloud``: it could not be found or reached, it did not answer in
+# time, or it answered with a server error.
+LOCAL_DOWN = frozenset({"dns_failed", "connect_failed", "timeout", "http_5xx"})
+
+
 @dataclass
 class Attempt:
     """One call to one provider: what came back, what the app's rules made of it, and its AI activity row."""
@@ -480,8 +485,8 @@ class Attempt:
 
     @property
     def failed_checks(self) -> bool:
-        """Did the answer fail the schema or the app's rules? This, and nothing else, sends a ``local_then_cloud`` call on to the
-        cloud AI (privacy tiers, tier 3).
+        """Did the answer fail the schema or the app's rules? This is one of the two reasons a ``local_then_cloud`` call goes on to
+        the cloud AI (privacy tiers, tier 3); the other is :attr:`local_down`.
 
         True: the reply was not the expected JSON (``invalid``: no JSON, wrong shape, empty, cut short), or the judge threw all of
         it out (:func:`app.ai.features.judge_rejected`). False, so the cloud AI is **not** asked: the AI could not be reached,
@@ -490,6 +495,19 @@ class Attempt:
         if self.result.status == "invalid":
             return True
         return self.result.status == "ok" and F.judge_rejected(self.verdict)
+
+    @property
+    def local_down(self) -> bool:
+        """Was the AI itself not there to answer: not reachable, too slow, or failing with a server error (:data:`LOCAL_DOWN`)?
+        This also sends a ``local_then_cloud`` call on to the cloud AI (owner, 2026-12-14: "Auto also covers local being down").
+        A refused key, an unknown model or address and a busy server are set-up or load, not an outage, and answer as ``local``."""
+        return self.result.status == "error" and self.result.error in LOCAL_DOWN
+
+    @property
+    def falls_back(self) -> bool:
+        """Should a ``local_then_cloud`` call go on to the cloud AI: the answer failed the app's checks, or the local AI is down.
+        Never for a call that was over quota (it never started) or a question the model declined."""
+        return self.failed_checks or self.local_down
 
     @property
     def usable(self) -> bool:
@@ -541,20 +559,22 @@ FALLBACK_NOT_ASKED = {
 
 
 def _fallback_view(local: F.Prepared, cloud: F.Prepared, *, asked: bool, answered: bool, reason: str | None = None,
-                   local_audit_id: int | None = None, cloud_audit_id: int | None = None, cached: bool = False) -> dict[str, Any]:
-    """The answer's ``cloud_fallback``: present only when the local AI's answer failed the app's checks and the route is
-    ``local_then_cloud``. ``used``: the cloud AI was sent the request (or an answer kept from an earlier one is shown);
+                   local_audit_id: int | None = None, cloud_audit_id: int | None = None, cached: bool = False,
+                   down: bool = False) -> dict[str, Any]:
+    """The answer's ``cloud_fallback``: present only when the local AI's answer failed the app's checks, or the local AI was down
+    (``down``, ``why == "local_down"``), and the route is ``local_then_cloud``. ``used``: the cloud AI was sent the request (or an answer kept from an earlier one is shown);
     ``answered``: its answer is the one shown; ``reason``: why it was not asked (``no_consent``, ``quota_exhausted``, ...)."""
     host = cloud.cfg.host
+    what = "The local AI could not be reached or did not answer" if down else "The local AI's answer did not pass the app's checks"
     if answered:
-        message = f"The local AI's answer did not pass the app's checks, so the cloud AI ({host}) answered."
+        message = f"{what}, so the cloud AI ({host}) answered."
     elif asked:
-        message = (f"The local AI's answer did not pass the app's checks, so the cloud AI ({host}) was asked as well, "
-                   "but it gave no usable answer.")
+        message = f"{what}, so the cloud AI ({host}) was asked as well, but it gave no usable answer."
     else:
         why = FALLBACK_NOT_ASKED.get(reason or "", "right now")
-        message = f"The local AI's answer did not pass the app's checks. The cloud AI ({host}) was not asked {why}."
+        message = f"{what}. The cloud AI ({host}) was not asked {why}."
     out: dict[str, Any] = {"used": asked, "answered": answered, "reason": reason, "message": message, "cached": cached,
+                           "why": "local_down" if down else "failed_checks",
                            "local": _provider_view(local), "cloud": _provider_view(cloud),
                            "local_audit_id": local_audit_id, "audit_id": cloud_audit_id}
     if reason == "no_consent":  # the page can offer to agree to it (the same sheet as any consent)
@@ -613,11 +633,12 @@ async def run_call(request: Request, conn: sqlite3.Connection, user: User, prep:
     the photo routes take it before reading the upload). With ``background``, a shared provider that
     is due for its daily connection test gets one after the response is sent (:func:`maintenance_probe`).
 
-    **Local first, cloud only when the local answer fails** (route ``local_then_cloud``, ``prep.cloud`` set): the call above
-    goes to the local AI. Only if its answer fails the schema or the app's rules (:attr:`Attempt.failed_checks`), the same
+    **Local first, then cloud** (route ``local_then_cloud``, ``prep.cloud`` set): the call above
+    goes to the local AI. Only if it is down (:attr:`Attempt.local_down`: not reachable, too slow, a server error) or its answer
+    fails the schema or the app's rules (:attr:`Attempt.failed_checks`), the same
     request, prepared for the cloud AI exactly as the route ``cloud`` would send it, goes to the cloud AI, inside the same slot,
     and only if the person has agreed to send this purpose to that host (otherwise nothing is sent and the local failure is
-    returned, with ``cloud_fallback.reason == "no_consent"``). An unreachable or slow local AI, an HTTP error, an exhausted quota
+    returned, with ``cloud_fallback.reason == "no_consent"``). A refused key, an unknown model, an exhausted quota
     or a refusal never reach the cloud AI: they answer as with ``local``. Each call has its own quota unit and AI activity row.
     The answer names the AI that gave it (``provider``) and, after a fallback, says so in ``cloud_fallback.message``."""
     if prep.local_only and not prep.cfg.local_only:  # a local-only feature (a lab report photo) never leaves the private network
@@ -643,7 +664,7 @@ async def run_call(request: Request, conn: sqlite3.Connection, user: User, prep:
         await tool_gate(request, conn, prep, client)
         await run_in_threadpool(_take_quota, conn, state, user, prep.cfg)
         first = await _send(client, prep)
-        fall_back = cloud is not None and first.failed_checks
+        fall_back = cloud is not None and first.falls_back
         if fall_back:
             assert cloud is not None
             skipped = await _clear_fallback(request, conn, state, user, cloud, client)
@@ -668,10 +689,10 @@ async def run_call(request: Request, conn: sqlite3.Connection, user: User, prep:
             background.add_task(maintenance_probe, request.app, attempt.prep.cfg.id, _server_port(request))
         _log_attempt(attempt)
     answer = _answer(final.prep, final.verdict, final.audit_id, cached=False)
-    if cloud is not None and first.failed_checks:  # the route is local_then_cloud and the local answer did not pass
+    if cloud is not None and first.falls_back:  # the route is local_then_cloud and the local AI was down or its answer did not pass
         answer["cloud_fallback"] = _fallback_view(
             prep, cloud, asked=second is not None, answered=final is second, reason=skipped, local_audit_id=first.audit_id,
-            cloud_audit_id=None if second is None else second.audit_id)
+            cloud_audit_id=None if second is None else second.audit_id, down=first.local_down)
     return answer
 
 

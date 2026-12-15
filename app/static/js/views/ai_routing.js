@@ -3,7 +3,7 @@
 
    * Server administration → AI providers: the table "Which AI does each feature use?" (photos, meal ideas, describe a meal,
      Ask: local, cloud or off; photos, meal ideas and describe a meal can also be "Local, then cloud": the cloud AI is asked
-     only if the local AI's answer fails the app's checks; lab report photos: local or off only, because a report shows a name
+     only if the local AI is down or its answer fails the app's checks; lab report photos: local or off only, because a report shows a name
      and a date of birth that cannot be removed from an image), the shared provider that is the local AI and the one that is
      the cloud AI, and a warning for every feature that sends something to the cloud. Saved with PUT /api/admin/ai-routing
      (through KH.ai.api), which refuses a local AI that is not on a private address and "Local, then cloud" for Ask and lab
@@ -21,8 +21,8 @@
   const ROUTE_TEXT = { local: 'Local', cloud: 'Cloud', off: 'Off', any: 'As before', local_then_cloud: 'Local, then cloud' };
   const FALLBACK = 'local_then_cloud';
   // The one rule for "Local, then cloud" (the same words as the server's consent sheet and docs/ai.md).
-  const FALLBACK_RULE = 'The cloud AI is asked only if the local AI\'s answer fails the app\'s checks. '
-    + 'It is not asked when the local AI cannot be reached, takes too long, is over its limit or declines the question.';
+  const FALLBACK_RULE = 'The cloud AI is asked only if the local AI cannot be reached, takes too long or has an error, or if its answer '
+    + 'fails the app\'s checks. It is not asked when the local AI is over its limit or declines the question.';
   let seq = 0;
   const uid = (p) => `${p}-${++seq}`;
   const api = () => KH.ai.api;
