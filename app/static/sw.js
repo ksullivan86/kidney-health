@@ -166,6 +166,7 @@ const SHELL_URLS = [
   '/js/views/instacart.js',
   '/js/views/reminders.js',
   '/js/views/household.js',
+  '/js/views/jumpbar.js',
   '/js/views/recipe_import.js',
   '/js/views/feedback.js',
   '/js/views/server_review.js',

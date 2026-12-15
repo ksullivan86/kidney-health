@@ -375,6 +375,8 @@
 
     <div id="alerts" class="alerts" role="status" aria-live="polite" aria-atomic="false"></div>
     <div id="projected-alerts" class="alerts projected" role="status" aria-live="polite" aria-atomic="false"></div>
+    <!-- Points to the Weight and blood pressure card when it has a weight over the alarm or a reading with a handbook note. -->
+    <div id="body-pointer" class="alerts" role="status" aria-live="polite" hidden></div>
     <!-- New notes from your Care team (design note 37; js/views/notes.js): shown only when there are unread ones. -->
     <div id="today-notes" class="today-notes" hidden></div>
 
@@ -385,6 +387,20 @@
       </div>
       <div id="status-bars" class="status-bars"></div>
     </section>
+
+    <!-- The order (owner, 2026-12-14: easier to use): meal ideas and the day's meals come right after the status, then symptoms and
+         weight and blood pressure. Treating a low stays above the meals. A weight alarm or a flagged reading is also named at the top
+         (#body-pointer, js/views/body.js). -->
+    <!-- Meal guidance (js/views/guidance.js): what fits now, plan the day, treating a low -->
+    <section class="card guidance-today" id="guidance-today" aria-labelledby="guidance-today-h" hidden>
+      <div class="card-head">
+        <h2 id="guidance-today-h" class="card-title">Meal ideas</h2>
+        <span class="muted small" id="guidance-today-sub"></span>
+      </div>
+      <div class="guidance-actions" id="guidance-today-actions"></div>
+    </section>
+
+    <div id="meals" class="meals"></div>
 
     <!-- Symptoms (js/views/symptoms.js): what the person records for this day. The app records and shows it; it never says what a symptom means. -->
     <section class="card symptoms-card" id="symptoms-today" aria-labelledby="symptoms-today-h">
@@ -417,17 +433,6 @@
       <p class="sr-only" id="body-live" role="status"></p>
       <div id="body-today-body" class="body-body"></div>
     </section>
-
-    <!-- Meal guidance (js/views/guidance.js): what fits now, plan the day, treating a low -->
-    <section class="card guidance-today" id="guidance-today" aria-labelledby="guidance-today-h" hidden>
-      <div class="card-head">
-        <h2 id="guidance-today-h" class="card-title">Meal ideas</h2>
-        <span class="muted small" id="guidance-today-sub"></span>
-      </div>
-      <div class="guidance-actions" id="guidance-today-actions"></div>
-    </section>
-
-    <div id="meals" class="meals"></div>
 
     <!-- End-of-day insights (js/views/guidance.js): a past day, or today once the main meals are logged or after 19:00 -->
     <section class="card guidance-insights" id="guidance-day-insights" aria-labelledby="guidance-day-insights-h" hidden>
@@ -2764,6 +2769,7 @@
 <script src="js/views/instacart.js"></script>
 <script src="js/views/reminders.js" data-preview="omit" data-device="keep"></script>
 <script src="js/views/household.js"></script>
+<script src="js/views/jumpbar.js"></script>
 <script src="js/views/recipe_import.js"></script>
 <script src="js/views/ai.js"></script>
 <script src="js/views/ai_routing.js"></script>
