@@ -91,7 +91,9 @@ sold under other names. They read to 0.1 g below 1 kg and to 1 g above. Other Bl
 
 **Steps:**
 
-1. Copy `deploy/esphome/secrets.example.yaml` to `secrets.yaml` next to it and put your Wi-Fi name and password in it.
+1. Copy `deploy/esphome/secrets.example.yaml` to `secrets.yaml` next to it and fill in the three `kitchen_scale_` lines:
+   your Wi-Fi name and password, and a password for updates. They have their own names so they don't clash with other
+   ESPHome devices you may have.
 2. Flash the board over USB: `esphome run arboleaf-scale-bridge.yaml`. Later updates go over Wi-Fi.
 3. Close the scale maker's phone app, then turn the scale on. The board picks the first QN-KS scale it hears and remembers
    it. The scale talks to one thing at a time, so the maker's app cannot use it while the board does.

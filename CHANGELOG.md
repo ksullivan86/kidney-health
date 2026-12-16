@@ -5,6 +5,14 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+### Changed
+
+* **The Bluetooth scale bridge has its own secret names.** `arboleaf-scale-bridge.yaml` now reads
+  `kitchen_scale_wifi_ssid`, `kitchen_scale_wifi_password` and `kitchen_scale_ota_password`, so it can sit beside other
+  ESPHome devices, such as in Home Assistant's ESPHome Builder. Add these three to your ESPHome `secrets.yaml`.
+
 ## 0.28.0 — 2026-12-15
 
 Households and Kitchen Wall: share a pantry and a meal plan with the people you live with, and connect a Kitchen Wall to

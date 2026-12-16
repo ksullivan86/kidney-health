@@ -5,7 +5,8 @@
 # Bluetooth, and shows the weight on your Wi-Fi the same way the home-made scale does. No wiring: the board only
 # needs USB power.
 #
-# 1. Put your Wi-Fi name and password in secrets.yaml next to this file (see secrets.example.yaml).
+# 1. Put kitchen_scale_wifi_ssid, kitchen_scale_wifi_password and kitchen_scale_ota_password in secrets.yaml next to
+#    this file (see secrets.example.yaml). They have their own names so they don't clash with other ESPHome devices.
 # 2. Flash the board over USB the first time: `esphome run arboleaf-scale-bridge.yaml`. Later updates go over Wi-Fi.
 # 3. Turn the scale on. The board picks the first "QN-KS" scale it hears and remembers it.
 #    Close the scale maker's phone app first: the scale talks to one thing at a time.
@@ -58,8 +59,8 @@ logger:
   level: WARN
 
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
+  ssid: !secret kitchen_scale_wifi_ssid
+  password: !secret kitchen_scale_wifi_password
   ap:
     ssid: "Kitchen scale setup"
 
@@ -67,7 +68,7 @@ captive_portal:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    password: !secret kitchen_scale_ota_password
 
 # The app's server reads GET /events and presses POST /button/Tare/press.
 web_server:

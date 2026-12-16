@@ -119,4 +119,4 @@ def test_the_bridge_file_matches_what_the_server_reads() -> None:
     assert 'service_uuid: "FFF0"' in text and 'characteristic_uuid: "FFF1"' in text
     assert "    - qn_ks.h\n" in text
     assert "interval: 1s" in text  # a still weight is sent again, so the server does not drop the scale
-    assert "!secret wifi_password" in text  # no password in the file
+    assert "!secret kitchen_scale_wifi_password" in text  # no password in the file, and its own secret names
