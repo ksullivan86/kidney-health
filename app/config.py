@@ -483,7 +483,7 @@ def _validate_whoop(s: "Settings") -> list[str]:
     return []
 
 
-KITCHEN_WALL_TOKEN_RE = re.compile(r"^khk_[A-Za-z0-9_-]{43}$")  # app.kitchen.TOKEN_RE; brand.KITCHEN_TOKEN_PREFIX
+KITCHEN_WALL_TOKEN_RE = re.compile("^" + re.escape(brand.KITCHEN_TOKEN_PREFIX) + r"[A-Za-z0-9_-]{43}$")  # same as app.kitchen.TOKEN_RE
 
 
 @dataclass(frozen=True)

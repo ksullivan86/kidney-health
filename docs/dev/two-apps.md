@@ -1,8 +1,8 @@
-# Two apps, one base: Kidney Health and the general health app
+# Two apps, one base: Kidney Health and Feed Me
 
 | | |
 |---|---|
-| Status | Decided by the owner on 2026-12-08. The general app is not started yet. |
+| Status | Decided by the owner on 2026-12-08. Started on 2026-12-16 as Feed Me, in `ksullivan86/feed-me`. |
 | For | Every person or AI session that works on either app, and the session that builds the general app. |
 | Related | [Design note 14, the reuse map](research/14-reuse-map.md): what is kidney-only, what is shared and what to split. Read it before you start. |
 
@@ -12,10 +12,9 @@ There will be a second app: a food and health log for health-minded people in ge
 
 * **It gets its own repository.** It starts as a full copy of this one, with its history. Then the kidney parts are taken out.
   It is not a GitHub fork. It is a new private repository with this repository added as the remote `upstream`.
-* **Its name is not chosen yet.** Neither is its repository's name or its iPhone bundle ID. Ask the owner before you create
-  anything that carries a name. This page calls it "the general app".
-* **`ksullivan86/feed-me` is not this app.** feed-me is the family app: calendars, tasks, the fridge board, the wall display and
-  who is home. It is built on Yuvomi in Node.js and shares no code with this repository.
+* **It is called Feed Me.** The owner chose the name and the repository `ksullivan86/feed-me` on 2026-12-16. Its iPhone bundle
+  ID is `io.github.ksullivan86.feedme`. That repository held an older family-planner copy by mistake; it is kept on the branch
+  `yuvomi-archive`. The family app is Kitchen Wall. This page still says "the general app" for Feed Me.
 * **Both apps keep the same base.** They have the same structure, the same rules and the same fixes, so either is easy to build
   and maintain. The rules below keep them in step.
 
@@ -38,8 +37,7 @@ There will be a second app: a food and health log for health-minded people in ge
    here with it. Never leave a shared fix in one app only.
 6. **Audits cover both apps.** Every audit of Kidney Health also checks the general app for the same problem, and every audit of
    the general app also checks Kidney Health. The report names both and says what was found in each. A fix in shared code is made
-   here and merged down. A fix in general-only code stays there. Until the general app's repository exists, there is nothing more
-   to check.
+   here and merged down. A fix in general-only code stays there.
 7. **The rules are the same.** The general app's `CLAUDE.md` starts as a copy of this repository's. It keeps every rule on health
    data, safety, security, privacy, parity, tests, migrations and plain writing. It may add rules, but it never drops one.
 

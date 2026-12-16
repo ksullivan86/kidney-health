@@ -27,8 +27,7 @@ Rules that every change must keep:
 
 ## Two apps share this base
 
-A general health app will be built as a copy of this repository, with the kidney parts taken out. Its name is not chosen yet.
-`ksullivan86/feed-me` is the family app, not this one. [`docs/dev/two-apps.md`](docs/dev/two-apps.md) has the rules. In short:
+Feed Me (`ksullivan86/feed-me`) is the general health app: a copy of this repository with the kidney parts being taken out. [`docs/dev/two-apps.md`](docs/dev/two-apps.md) has the rules. In short:
 
 * **Shared work is done here first.** That covers security, the log, diabetes, sync, the iPhone app, plugins, the scale, disk
   writes, iPad and Mac. The general app then merges it in.

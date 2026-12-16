@@ -133,3 +133,9 @@ def test_the_setting_is_checked(tmp_path):
                        "KITCHEN_WALL_CAN_CHANGE": "true"})
     assert s.kitchen_wall == KitchenWallEnv(token=TOKEN, household="Home", can_change=True)
     assert TOKEN in s.secret_values() and TOKEN not in repr(s)
+
+
+def test_the_server_token_check_follows_the_brand_prefix():
+    # A copy that changes brand.KITCHEN_TOKEN_PREFIX must not be left with a check for the old prefix.
+    from app import config, kitchen
+    assert config.KITCHEN_WALL_TOKEN_RE.pattern == kitchen.TOKEN_RE.pattern
