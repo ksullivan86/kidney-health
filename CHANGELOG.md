@@ -7,6 +7,13 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Added
+
+* **Take the Arboleaf scale with you.** The iPhone app's own Bluetooth now works with the Arboleaf CK10A (and other QN-KS
+  scales), not only the Half Decent Scale. Paired with a server, the app still uses the server's scale at home, and uses the
+  scale directly when the server or its scale can't be reached, such as on a trip. Turn on **Use a Bluetooth kitchen scale**
+  in Keys and services.
+
 ### Changed
 
 * **The Bluetooth scale bridge has its own secret names.** `arboleaf-scale-bridge.yaml` now reads

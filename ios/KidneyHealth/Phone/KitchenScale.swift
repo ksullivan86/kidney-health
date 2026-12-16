@@ -1,4 +1,8 @@
-// The kitchen scale over Bluetooth (ROADMAP "A kitchen scale that fills in the grams"): the Half Decent Scale.
+// The kitchen scale over Bluetooth (ROADMAP "A kitchen scale that fills in the grams"): the Half Decent Scale, or a "QN-KS" scale
+// such as the Arboleaf CK10A. Both offer service FFF0; which one it is shows in its characteristics (FFF4 and 36F5 for the Half
+// Decent Scale, FFF1 for QN-KS). A QN-KS scale takes no commands: Zero is worked out here, as the Wi-Fi bridge does, and the
+// scale's own tare key clears it. With a Wi-Fi bridge on (deploy/esphome/arboleaf-scale-bridge.yaml) the bridge holds the scale,
+// so the phone only reaches it when the bridge is off or far away, for example when travelling.
 //
 // The page's scale panel (js/views/scale.js) asks through the bridge:
 // * { kind: "scaleStatus" }: whether this iPhone can use a Bluetooth scale. Asks for nothing, so no question pops up.
@@ -27,6 +31,11 @@ final class KitchenScale: NSObject {
     private var scale: CBPeripheral?
     private var writer: CBCharacteristic?
     private var readings = ScaleReadings()
+    private enum Kind { case halfDecent, qn }
+    private var kind: Kind?
+    /// QN-KS only: what the app's Zero takes off, and the scale's last own reading.
+    private var tareGrams = 0.0
+    private var lastRaw: Double?
     /// idle, connecting, ready, unreachable (not found or lost), bluetooth_off, not_allowed
     private var state = "idle"
     private var lastAsked = Date.distantPast
@@ -45,7 +54,16 @@ final class KitchenScale: NSObject {
             start()
             return view()
         case "scaleTare":
-            guard state == "ready", let scale, let writer else {
+            guard state == "ready" else {
+                return ["error": "not_ready", "message": "The scale is not connected yet."]
+            }
+            if kind == .qn {
+                guard let raw = lastRaw else { return ["error": "not_ready", "message": "The scale is not connected yet."] }
+                tareGrams = raw
+                readings.clear()
+                return ["ok": true]
+            }
+            guard let scale, let writer else {
                 return ["error": "not_ready", "message": "The scale is not connected yet."]
             }
             scale.writeValue(Data(HalfDecentScale.tare), for: writer, type: .withResponse)
@@ -99,7 +117,8 @@ final class KitchenScale: NSObject {
         guard let central, central.state == .poweredOn else { return }
         state = "connecting"
         lookingSince = Date()
-        central.scanForPeripherals(withServices: [CBUUID(string: HalfDecentScale.service)])
+        // No service filter: a QN-KS scale may name only itself in what it sends out. didDiscover picks the scale.
+        central.scanForPeripherals(withServices: nil)
     }
 
     /// Once a second while the panel may be open: let go when the page stopped asking, stop looking after a while.
@@ -125,7 +144,7 @@ final class KitchenScale: NSObject {
         scale = nil
         writer = nil
         lookingSince = nil
-        readings.clear()
+        forget()
         if state != "bluetooth_off" && state != "not_allowed" { state = "idle" }
     }
 
@@ -134,8 +153,15 @@ final class KitchenScale: NSObject {
         heartbeat = nil
         scale = nil
         writer = nil
-        readings.clear()
+        forget()
         state = "unreachable"
+    }
+
+    private func forget() {
+        readings.clear()
+        kind = nil
+        tareGrams = 0  // the scale forgets its own tare when it turns off, so the app does too
+        lastRaw = nil
     }
 
     private func beat() {
@@ -166,6 +192,9 @@ extension KitchenScale: CBCentralManagerDelegate, CBPeripheralDelegate {
                                     advertisementData: [String: Any], rssi RSSI: NSNumber) {
         MainActor.assumeIsolated {
             guard scale == nil else { return }
+            let services = advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? []
+            let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? peripheral.name ?? ""
+            guard services.contains(CBUUID(string: HalfDecentScale.service)) || name.hasPrefix(QnKitchenScale.name) else { return }
             central.stopScan()
             lookingSince = nil
             scale = peripheral
@@ -197,19 +226,27 @@ extension KitchenScale: CBCentralManagerDelegate, CBPeripheralDelegate {
                 lost()
                 return
             }
-            peripheral.discoverCharacteristics([CBUUID(string: HalfDecentScale.notify), CBUUID(string: HalfDecentScale.write)],
-                                               for: service)
+            peripheral.discoverCharacteristics([CBUUID(string: HalfDecentScale.notify), CBUUID(string: HalfDecentScale.write),
+                                                CBUUID(string: QnKitchenScale.notify)], for: service)
         }
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         MainActor.assumeIsolated {
             let found = service.characteristics ?? []
+            if !found.contains(where: { $0.uuid == CBUUID(string: HalfDecentScale.notify) }),
+               let qn = found.first(where: { $0.uuid == CBUUID(string: QnKitchenScale.notify) }) {
+                kind = .qn
+                peripheral.setNotifyValue(true, for: qn)
+                state = "ready"
+                return
+            }
             guard let notify = found.first(where: { $0.uuid == CBUUID(string: HalfDecentScale.notify) }),
                   let write = found.first(where: { $0.uuid == CBUUID(string: HalfDecentScale.write) }) else {
                 lost()
                 return
             }
+            kind = .halfDecent
             writer = write
             peripheral.setNotifyValue(true, for: notify)
             beat()
@@ -222,7 +259,20 @@ extension KitchenScale: CBCentralManagerDelegate, CBPeripheralDelegate {
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         MainActor.assumeIsolated {
-            guard let value = characteristic.value, let grams = HalfDecentScale.grams([UInt8](value)) else { return }
+            guard let value = characteristic.value else { return }
+            let bytes = [UInt8](value)
+            if kind == .qn {
+                if QnKitchenScale.isTareKey(bytes) {
+                    tareGrams = 0
+                    readings.clear()
+                    return
+                }
+                guard let raw = QnKitchenScale.grams(bytes) else { return }
+                lastRaw = raw
+                readings.add(((raw - tareGrams) * 10).rounded() / 10, at: now)
+                return
+            }
+            guard let grams = HalfDecentScale.grams(bytes) else { return }
             readings.add(grams, at: now)
         }
     }

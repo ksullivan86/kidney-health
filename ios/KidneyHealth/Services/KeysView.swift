@@ -75,7 +75,7 @@ struct KeysView: View {
             } header: {
                 Text("Kitchen scale")
             } footer: {
-                Text("For a Half Decent Scale. Use the kitchen scale then shows under Grams when you add a food. The app connects only while you weigh, and lets go when you finish, so another phone can use it. Nothing is kept or sent. A scale on your server's Wi-Fi works without this.")
+                Text("For a Half Decent Scale or an Arboleaf CK10A. Use the kitchen scale then shows under Grams when you add a food. The app connects only while you weigh, and lets go when you finish, so another phone can use it. Nothing is kept or sent. A scale on your server's Wi-Fi works without this. With this on, the app also uses the scale directly when your server or its scale can't be reached, such as when you travel.")
             }
             Section {
                 Text(own.ready

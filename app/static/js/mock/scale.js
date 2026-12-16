@@ -7,7 +7,8 @@
    * In the iPhone app (KH.flags.DEVICE) the scale is, in this order:
      1. the paired server's Wi-Fi scale, through the gateway (js/mock/server_api.js), when the server has one: the household's;
      2. else this iPhone's own Bluetooth (ios/KidneyHealth/Phone/KitchenScale.swift), through the bridge kinds scaleStatus,
-        scaleRead, scaleTare and scaleStop.
+        scaleRead, scaleTare and scaleStop: when there is no server, the server cannot be reached, or the server's scale says
+        it cannot reach the scale (for example away from home, with the scale in the bag). The phone's own scale must be on.
      Which one is chosen when the entry sheet asks GET /api/scale (without ?live), and kept while the panel is open.
    Nothing here is kept: js/mock/persist.js does not save after these routes, and the state is in this closure, not the account. */
 (() => {
@@ -71,6 +72,10 @@
     source = kind ? { kind, at: Date.now() } : null;
     return kind;
   }
+  async function phoneOn() {
+    const status = await bridge('scaleStatus');
+    return !!(status.ok && status.available !== false);
+  }
   async function viaServer(method, path, body) {
     const res = await M.serverApi.call(method, path, body === undefined ? {} : { body });
     if (res.offline || res.error) { source = null; M.fail(503, 'Your server could not be reached.'); }
@@ -91,7 +96,16 @@
     }
     const kind = live && source ? source.kind : await choose(false);
     if (!kind) return { available: false };
-    if (kind === 'server') return viaServer('GET', live ? '/api/scale?live=true' : '/api/scale');
+    if (kind === 'server') {
+      const view = await viaServer('GET', live ? '/api/scale?live=true' : '/api/scale');
+      if (live && view && view.state === 'unreachable' && await phoneOn()) {
+        // The server's scale is out of reach (away from home): let go of it there and use this phone's own Bluetooth.
+        Promise.resolve(M.serverApi.call('POST', '/api/scale/release', { body: {} })).catch(() => {});
+        source = { kind: 'phone', at: Date.now() };
+        return phoneView(await bridge('scaleRead'));
+      }
+      return view;
+    }
     if (!live) return { available: true, state: 'idle', grams: null, recent: [], holder: null, mine: true };
     return phoneView(await bridge('scaleRead'));
   });

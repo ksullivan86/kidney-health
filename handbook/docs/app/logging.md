@@ -62,7 +62,9 @@ small board beside it that passes the weight on, and with a lab scale that has a
 weigh, the others see your name and can tap **Take over** if you forgot to finish. Tap **Done** when you have finished, so the
 next person can use it. Weights are not kept anywhere: the app only reads the scale while the panel is open.
 
-For a Bluetooth scale in the iPhone app, first turn on **Use a Bluetooth kitchen scale** in **Keys and services**. The first
+For a Bluetooth scale in the iPhone app, first turn on **Use a Bluetooth kitchen scale** in **Keys and services**. It works
+with a Half Decent Scale or an Arboleaf CK10A. If your server has a scale, the app uses that at home and talks to the scale
+directly when the server or its scale can't be reached, for example when you take the scale on a trip. The first
 time you use the scale, the iPhone asks to use Bluetooth. If you said no, allow it in the Settings
 app under Kidney Health. The server owner's setup is in the repository's
 [kitchen scale guide](https://github.com/ksullivan86/kidney-health/blob/main/docs/kitchen-scale.md).

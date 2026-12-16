@@ -293,12 +293,17 @@ def test_the_iphones_own_ai_does_narrow_tasks_and_keeps_nothing():
 
 
 def test_the_kitchen_scale_reads_weights_only_and_keeps_them_in_memory():
-    """ROADMAP "A kitchen scale": Bluetooth only for the scale's service, asked for only when the person opens the scale panel, the
+    """ROADMAP "A kitchen scale": Bluetooth only for a scale (the scales' service or a QN-KS name), asked for only when the person opens the scale panel, the
     connection let go when the page stops asking, and nothing written or sent. The page decides when the weight is steady."""
     scale = CODE["KidneyHealth/Phone/KitchenScale.swift"]
     core = CODE["KidneyHealthCore/Sources/KidneyHealthCore/KitchenScale.swift"]
     assert 'public static let service = "FFF0"' in core
-    assert "scanForPeripherals(withServices: [CBUUID(string: HalfDecentScale.service)])" in scale
+    # The scan has no service filter, because a QN-KS scale may only send its name, but only a scale is taken: one that offers
+    # the scales' service or is named QN-KS. Nothing about any other device is kept.
+    assert "scanForPeripherals(withServices: nil)" in scale
+    assert ("guard services.contains(CBUUID(string: HalfDecentScale.service)) || name.hasPrefix(QnKitchenScale.name) else { return }"
+            in scale)
+    assert 'public static let name = "QN-KS"' in core
     assert scale.count("CBCentralManager(") == 1 and "CBManager.authorization" in scale  # status asks for nothing
     for word in ("UserDefaults", "FileManager", "URLSession", "Keychain", "write(to", "steady"):
         assert word not in scale.split("import KidneyHealthCore", 1)[1], word

@@ -77,7 +77,8 @@ The left button sets the scale to zero, the same as **Zero** in the app. The sca
 tenths of a gram to the app. The server reads the scale's `Weight` sensor from ESPHome's web server (`/events`) and presses
 its `Tare` button. It reads them by name, so keep those two names if you change the file.
 
-A home-made scale works only through the server. The iPhone app's own Bluetooth works with the Half Decent Scale only.
+A home-made scale works only through the server. The iPhone app's own Bluetooth works with the Half Decent Scale and the
+Arboleaf CK10A.
 
 ### Use a Bluetooth kitchen scale you bought (Arboleaf CK10A)
 
@@ -181,9 +182,15 @@ never changes the scale's settings or firmware.
 
 ## The iPhone app
 
-* With no server, or a server with no scale, the iPhone app can use its own Bluetooth. It is off until you turn on **Use a
+* With no server, or a server with no scale, the iPhone app can use its own Bluetooth: a Half Decent Scale or an Arboleaf CK10A
+  (any QN-KS scale). It is off until you turn on **Use a
   Bluetooth kitchen scale** in **Keys and services**, so people without a scale never see the button.
-* Paired with a server that has a scale, it uses the server's scale, so the family shares one.
+* Paired with a server that has a scale, it uses the server's scale, so the family shares one. When the server can't be
+  reached, or its scale can't (say you took the scale on a trip), the app uses its own Bluetooth instead, if it is turned on.
+  At home the Wi-Fi bridge holds an Arboleaf scale while it is on, so the phone connects directly only when the bridge is
+  off or out of range.
+* An Arboleaf scale takes no commands, so with the phone's own Bluetooth **Zero** is worked out in the app, as the bridge
+  does. The scale's own tare key works too.
 * The first time someone taps **Use the kitchen scale**, iOS asks to use Bluetooth. Nothing asks before that.
 * Bluetooth readings stay in the app's memory for 2 seconds. Nothing is written or sent.
 * Whether the weight is steady is worked out on the page, the same way for every kind of scale.
