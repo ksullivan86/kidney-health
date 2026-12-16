@@ -57,7 +57,7 @@ final class KitchenScale: NSObject {
             guard state == "ready" else {
                 return ["error": "not_ready", "message": "The scale is not connected yet."]
             }
-            if kind == .qn {
+            if self.kind == .qn {  // self: "kind" here is the request
                 guard let raw = lastRaw else { return ["error": "not_ready", "message": "The scale is not connected yet."] }
                 tareGrams = raw
                 readings.clear()
