@@ -139,6 +139,8 @@ using the app; the pages below are for the people who run, maintain and check it
 * [42 Meals from recipe apps](dev/research/42-recipe-apps.md)
 * [43 Cook a batch: a pot that bowls are logged from by weight](dev/research/43-cook-a-batch.md)
 * [44 The Kitchen Wall link (planned)](dev/research/44-kitchen-wall-link.md)
+* [45 A new food from its pack](dev/research/45-new-food-from-its-pack.md)
+* [46 A person with no kidney disease, and the general edition](dev/research/46-no-kidney-disease.md)
 
 ## Research behind the numbers
 
