@@ -141,6 +141,8 @@ using the app; the pages below are for the people who run, maintain and check it
 * [44 The Kitchen Wall link (planned)](dev/research/44-kitchen-wall-link.md)
 * [45 A new food from its pack](dev/research/45-new-food-from-its-pack.md)
 * [46 A person with no kidney disease, and the general edition](dev/research/46-no-kidney-disease.md)
+* [47 Homes: a pantry in each, one meal plan](dev/research/47-homes.md)
+* [48 Food warnings for everyone in the general edition](dev/research/48-general-warnings.md)
 
 ## Research behind the numbers
 

@@ -140,7 +140,12 @@ def round_vectors() -> list[dict]:
 def edition_vectors(boundary: list[dict]) -> list[dict]:
     """Every boundary case again with ``kidney`` set both ways (design note 46: the general edition has no kidney warnings)."""
     cases = []
-    for c in boundary:
+    # The general edition's highs at 20 % of the Daily Value (design note 48 §2), on both sides of the rounding.
+    general = [{"nutrients": {"sodium_mg": na, "sat_fat_g": sat, "carbs_g": carbs}, "flags": flags, "kidney_notes": "",
+                "scope": scope} for na, sat, carbs, flags, scope in (
+        (459.4, 3.94, 10, [], "per serving"), (459.5, 3.95, 16, [], "per serving"), (460, 4, 31, ["hypo_treatment"], "in this entry"),
+        (2300, 12.5, None, ["phosphate_additive", "avoid_ckd"], "per serving"), (None, None, 45, ["high_gi"], "in this meal"))]
+    for c in [*boundary, *general]:
         for kidney in (True, False):
             warnings = food_warnings(c["nutrients"], c["flags"], c["kidney_notes"], scope=c["scope"], kidney=kidney)
             cases.append({"nutrients": c["nutrients"], "flags": c["flags"], "kidney_notes": c["kidney_notes"], "scope": c["scope"],

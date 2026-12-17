@@ -2337,3 +2337,11 @@ IOM05W:
   checked: 2026-12-17
   kind: guideline
   note: "Adequate Intake of water from drinks: about 3.0 L/day for men and 2.2 L/day for women from 19, 2.6 and 1.8 L/day at 14 to 18. No upper limit."
+FDA20:
+  cite: "U.S. Food and Drug Administration. Lows and Highs: Percent Daily Value on the Nutrition Facts Label. Content current as of 2024-03-05; and Daily Value on the Nutrition and Supplement Facts Labels."
+  short: "FDA: the 5% and 20% Daily Value rule"
+  url: https://www.fda.gov/food/nutrition-facts-label/lows-and-highs-percent-daily-value-nutrition-facts-label
+  licence: "US government work: public domain"
+  checked: 2026-12-17
+  kind: guideline
+  note: "5% DV or less a serving is low; 20% DV or more is high. Daily Values: sodium 2300 mg, saturated fat 20 g, added sugars 50 g. Feed Me's high warnings: sodium 460 mg, saturated fat 4 g a serving (design note 48)."

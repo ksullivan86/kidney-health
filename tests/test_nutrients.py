@@ -459,9 +459,25 @@ def test_the_general_edition_leaves_out_the_kidney_warnings():
     general = rules_kidney.food_warnings(nutrients, flags, "Star fruit.", kidney=False)
     assert {w["nutrient"] for w in kidney} == {"avoid_ckd", "potassium_mg", "phosphorus_mg", "protein_g", "sodium_mg", "carbs_g"}
     assert {w["nutrient"] for w in general} == {"sodium_mg", "carbs_g"}
-    assert general == [w for w in kidney if w["nutrient"] in ("sodium_mg", "carbs_g")]
-    # The default follows brand.EDITION, which is "kidney" in this app.
-    assert rules_kidney.food_warnings(nutrients, flags, "Star fruit.") == kidney
+    assert [w for w in general if w["nutrient"] == "carbs_g"] == [w for w in kidney if w["nutrient"] == "carbs_g"]
+    # The default follows brand.EDITION.
+    if rules_kidney.brand.EDITION == "kidney":
+        assert rules_kidney.food_warnings(nutrients, flags, "Star fruit.") == kidney
+
+
+def test_the_general_edition_uses_the_fda_20_percent_rule():
+    """Design note 48 §2: high at 20 % of the Daily Value a serving (sodium 460 mg, saturated fat 4 g), on the shown value;
+    nothing in between, and no kidney threshold."""
+    from app import rules_kidney
+
+    def general(**n):
+        return [(w["nutrient"], w["level"]) for w in rules_kidney.food_warnings(n, [], None, kidney=False)]
+
+    assert general(sodium_mg=459.4, sat_fat_g=3.94) == []
+    assert general(sodium_mg=459.5, sat_fat_g=3.95) == [("sodium_mg", "high"), ("sat_fat_g", "high")]
+    assert general(sodium_mg=300, potassium_mg=900, phosphorus_mg=500, protein_g=60) == []
+    msg = rules_kidney.food_warnings({"sodium_mg": 500}, [], None, kidney=False)[0]["message"]
+    assert msg == "High sodium: 500 mg per serving (20% or more of the Daily Value)"
 
 
 @pytest.mark.safety

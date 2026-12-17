@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import tempfile
 import traceback
@@ -46,6 +47,10 @@ from playwright.sync_api import Page, sync_playwright
 
 import khserver
 from khserver import DEFAULT_PASSWORD, REPO, chromium_executable
+
+# The app's edition (app/brand.py EDITION; design note 46), read as text so this script needs none of the app's packages.
+EDITION = re.search(r'^EDITION = "(\w+)"$', (REPO / "app" / "brand.py").read_text(encoding="utf-8"), re.M).group(1)  # type: ignore[union-attr]
+WARNING_LINK = {"kidney": ("eat/potassium/", "Learn: Potassium"), "general": ("eat/carb-counting/", "Learn: Carb")}
 
 OUT = Path(tempfile.gettempdir()) / "kidney-health-e2e" / "learn"
 PORT = 8064
@@ -320,10 +325,12 @@ def run_viewport(browser: Any, server: khserver.Server, shots: Path, name: str, 
         page.wait_for_selector(banana)
         page.click(banana)
         more = page.wait_for_selector("#entry-warnings a.learn-more", state="visible")
-        check(area, "a potassium warning links to the potassium page",
-              more.get_attribute("href") == "/learn/eat/potassium/" and more.get_attribute("target") == "_blank"
+        # Kidney Health warns about a banana's potassium; the general edition (design note 48) only about its carbohydrate.
+        page_path, link_text = WARNING_LINK[EDITION]
+        check(area, f"a banana's first warning links to {page_path}",
+              more.get_attribute("href") == f"/learn/{page_path}" and more.get_attribute("target") == "_blank"
               and "noopener" in (more.get_attribute("rel") or ""), more.get_attribute("href") or "")
-        check(area, "the warning link says where it goes", (more.text_content() or "").startswith("Learn: Potassium"))
+        check(area, "the warning link says where it goes", (more.text_content() or "").startswith(link_text), more.text_content() or "")
         page.screenshot(path=str(shots / f"{name}-8-warning.png"))
         page.keyboard.press("Escape")
         page.click("#settings-open")
