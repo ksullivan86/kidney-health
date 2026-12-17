@@ -371,3 +371,10 @@ def test_javascript_spells_no_brand_literal_outside_brand_js() -> None:
     stray = {path: lines for path, lines in hits.items() if path not in JS_ALLOWED}
     assert not stray, "use KH.brand (or add the file to JS_ALLOWED with a reason):\n" + _describe(stray)
     assert set(JS_ALLOWED) <= set(hits), f"stale JS_ALLOWED entries: {sorted(set(JS_ALLOWED) - set(hits))}"
+
+
+def test_the_rules_twin_knows_the_edition() -> None:
+    """js/engine/rules.js keeps its own copy of brand.EDITION so the food warnings work without brand.js (design note 46)."""
+    rules = (STATIC / "js" / "engine" / "rules.js").read_text(encoding="utf-8")
+    assert f"  const EDITION = '{brand.EDITION}';" in rules
+    assert _js_brand()["edition"] == brand.EDITION

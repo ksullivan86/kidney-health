@@ -315,10 +315,12 @@
   }
   // The warnings that exist only because of kidney disease (design note 46); the general edition leaves them out.
   const KIDNEY_ONLY_WARNINGS = new Set(['avoid_ckd', 'potassium_mg', 'phosphorus_mg', 'protein_g']);
+  // The twin of brand.EDITION, here so the rules work without js/engine/brand.js (tests/test_brand.py keeps them equal).
+  const EDITION = 'kidney';
   function evaluateWarnings(nutrients, flags = [], kidneyNotes = '', scope = 'per serving', kidney = null) {
     if (scope === true) scope = 'per serving';
     else if (scope === false) scope = 'in this entry';
-    if (kidney == null) kidney = !(root.KH && root.KH.brand) || root.KH.brand.edition === 'kidney';
+    if (kidney == null) kidney = EDITION === 'kidney';
     if (!kidney) return evaluateWarnings(nutrients, flags, kidneyNotes, scope, true).filter((w) => !KIDNEY_ONLY_WARNINGS.has(w.nutrient));
     const fl = new Set(flags || []);
     const hypo = fl.has('hypo_treatment'); // fast carbohydrate is the point of treating a low
@@ -490,7 +492,7 @@
   KH.rules = {
     // registry
     NUTRIENTS, NUT, NUTRIENT_KEYS, TARGET_KEYS, MEALS, MEAL_KEYS, MEAL_LABEL, CKD_STAGES, DIALYSIS_MODES, DIABETES_TYPES,
-    FLAGS, FLAG, ASSESSMENT, ROLE_WORD, THRESHOLDS, WARNING_ORDER, HIGH_GI_MIN_CARBS_G, POTASSIUM_ADDITIVE_MESSAGE,
+    FLAGS, FLAG, ASSESSMENT, ROLE_WORD, THRESHOLDS, WARNING_ORDER, HIGH_GI_MIN_CARBS_G, POTASSIUM_ADDITIVE_MESSAGE, EDITION, KIDNEY_ONLY_WARNINGS,
     // display formatting
     isInt, roundVal, fmtNum, fmtWithUnit, fmtServings, pct,
     // Python-compatible numbers
