@@ -944,6 +944,9 @@ app/static/
   css/base.css, css/<view>.css
   js/core.js            KH.h/s/$, KH.api (fetch wrapper: X-Requested-With, 401 → sign-in, toasts), state, router, sheets, confirm,
                         KH.forms (server "<field>: <message>" errors under their field, aria-describedby + aria-invalid)
+  js/layout.js          KH.layout: Arrange this page. Moves and hides a page's cards (Today first), saved per person in the
+                        browser's storage (key kdl-layout:<user id>:<page>, order and hidden ids only), memory when blocked.
+                        A card marked keep moves but never hides (Today's Meal ideas, which holds Treating a low)
   js/engine/rules.js    warnings, ratings, rounding, number formatting (twin of app/nutrients.py, app/nutrient_core.py and app/rules_kidney.py)
   js/engine/settings.js settings registry + precedence (twin of app/settings_registry.py / settings_store.py)
   js/engine/targets.js, js/engine/kidney_function.js        (M2 targets: KH.targets twin of app/targets.py + target_rules.py;

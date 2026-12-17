@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-10
+last_checked: 2026-12-17
 fact_checked: 2026-10-05
 sources: [ARCH, FDC, FDC-API, FDA-label, DG38, NOTE02, NOTE03, NOTE06, A26-6]
 ---
@@ -16,6 +16,13 @@ sources: [ARCH, FDC, FDC-API, FDA-label, DG38, NOTE02, NOTE03, NOTE06, A26-6]
 
 Logging means telling the app what you ate, how much, and at which meal. It then adds up your day and
 shows warnings **before** you save, so you can change the portion first ([architecture contract][ARCH]).
+
+## Arrange the Today page
+
+Tap **Arrange** at the top of Today. Use **Up** and **Down** to move a card, and untick **Show** to hide one. **Reset** puts
+everything back, and **Done** closes the list. The layout is saved on this device, for you only.
+
+Meal ideas can move but can't be hidden, because it holds **Treating a low**.
 
 ## The quick way: search
 
@@ -248,7 +255,7 @@ Use **Add → Quick add** for a packaged food that is not in the list.
 6. Enter how many servings you ate, then tap **Log it**. The food is kept as **your own food** for next
    time.
 
-**Use a photo of the label** shows a picture of the label beside the form (above it on a phone), with
+**Take a photo of the label** (or **Or choose a saved photo**) shows a picture of the label beside the form (above it on a phone), with
 1×, 2× and 3× zoom, so you can copy the numbers without holding the package. The photo stays on your
 phone. If your admin turned on AI and you opted in, **Read the label for me (AI)** fills in the boxes
 from the photo; fields filled this way are marked "from photo" until you check and change them

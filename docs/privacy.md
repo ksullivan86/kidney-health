@@ -270,6 +270,9 @@ server opens that one page, reads its recipe data and forgets the page; only the
 request from the server, not from the person's phone, with no cookie and nothing about the person. Pasted ingredients never
 leave the server.
 
+**Kept in the browser, not on the server:** the light or dark theme, the shopping list's ticks, and the Today page's layout
+from **Arrange** (which cards come first and which are hidden, nothing else). They stay on that device.
+
 ## Who can see it
 
 * **You** see everything of yours, and can download it all (Settings → Account → Export) as a

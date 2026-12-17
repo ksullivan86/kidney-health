@@ -507,6 +507,20 @@
     return wrap;
   }
 
-  router.register('today', () => loadDay());
-  KH.views.today = { setDate, loadDay, renderToday, markAllEaten, interdialyticBlock };
+  // Arrange this page (js/layout.js). Meal ideas holds Treating a low, so it can move but never be hidden.
+  const TODAY_CARDS = [
+    { id: 'status-card', label: 'Daily status' },
+    { id: 'guidance-today', label: 'Meal ideas', keep: true },
+    { id: 'meals', label: 'Meals' },
+    { id: 'symptoms-today', label: 'Symptoms' },
+    { id: 'body-today', label: 'Weight and blood pressure' },
+    { id: 'guidance-day-insights', label: 'How today went' },
+    { id: 'totals-details', label: 'All nutrient totals' },
+    { id: 'week-strip', label: 'Last 7 days' },
+  ];
+  if (KH.layout) {
+    KH.layout.setup({ page: 'today', container: $('#today-cards'), cards: TODAY_CARDS, button: $('#today-arrange'), panel: $('#today-layout') });
+  }
+  router.register('today', () => { if (KH.layout) KH.layout.apply('today'); return loadDay(); });
+  KH.views.today = { TODAY_CARDS, setDate, loadDay, renderToday, markAllEaten, interdialyticBlock };
 })();

@@ -110,7 +110,7 @@ If your admin has switched on AI, each photo step has a button that reads the ph
 
 The plain **Quick add** button opens the same form without the steps:
 
-1. Tap **Use a photo of the label** and take a clear, flat picture.
+1. Tap **Take a photo of the label**. The camera opens: take a clear, flat picture. To use a picture you already have, tap **Or choose a saved photo**.
 2. The photo stays on your phone and appears above the form (beside it on a wide screen). Use the
    **1×, 2×, 3×** buttons, or pinch, to zoom.
 3. Copy each number per serving. Leave a box empty if it is not on the label.
