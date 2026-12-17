@@ -360,7 +360,7 @@ final class SyncModel: ObservableObject {
     }
 
     /// Apple shows its Health sheet once; after that a tap only reads again. Apple never tells an app whether reading was allowed.
-    static func healthNoteText(askedBefore: Bool, phone: String) -> String {
+    nonisolated static func healthNoteText(askedBefore: Bool, phone: String) -> String {
         let change = "To change what the app may read: open the Health app, tap your picture at the top right, tap Apps, then Kidney Health."
         let done = phone.isEmpty ? "Done." : phone
         return askedBefore ? "\(done) Apple asks only once, so no sheet showed this time. \(change)" : "\(done) \(change)"
