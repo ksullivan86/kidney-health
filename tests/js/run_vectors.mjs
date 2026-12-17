@@ -1765,6 +1765,12 @@ function main() {
     expect(`${label}: warnings`, warnings, c.warnings);
     expect(`${label}: kidney_rating`, rules.ratingFromWarnings(warnings), c.kidney_rating);
   });
+  doc.edition_cases.forEach((c, i) => {
+    const label = `edition ${i} kidney=${c.kidney} ${JSON.stringify(c.nutrients)} ${JSON.stringify(c.flags)} (${c.scope})`;
+    const warnings = rules.evaluateWarnings(c.nutrients, c.flags, c.kidney_notes, c.scope, c.kidney);
+    expect(`${label}: warnings`, warnings, c.warnings);
+    expect(`${label}: kidney_rating`, rules.ratingFromWarnings(warnings), c.kidney_rating);
+  });
   for (const c of doc.round_cases) expect(`round_value(${c.key}, ${c.value})`, rules.roundValue(c.key, c.value), c.expected);
 
   const [sChecks, sFailures, sDoc] = settingsVectors();

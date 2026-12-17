@@ -447,3 +447,26 @@ def test_non_finite_totals_and_targets_do_not_break_status_or_alerts():
     nan_status = {"potassium_mg": {"value": None, "target": 2500, "fraction": float("nan"), "level": "over"}}
     assert n.build_alerts(nan_status) == []
     assert n.status_level(float("nan"), 0.8) == "ok" and n.status_level(inf, 0.8) == "over"
+
+
+# The general edition (design note 46): no kidney warnings, sodium and carbohydrate stay.
+def test_the_general_edition_leaves_out_the_kidney_warnings():
+    from app import rules_kidney
+
+    nutrients = {"potassium_mg": 500, "phosphorus_mg": 300, "protein_g": 40, "sodium_mg": 500, "carbs_g": 40}
+    flags = ["avoid_ckd", "phosphate_additive", "potassium_additive"]
+    kidney = rules_kidney.food_warnings(nutrients, flags, "Star fruit.", kidney=True)
+    general = rules_kidney.food_warnings(nutrients, flags, "Star fruit.", kidney=False)
+    assert {w["nutrient"] for w in kidney} == {"avoid_ckd", "potassium_mg", "phosphorus_mg", "protein_g", "sodium_mg", "carbs_g"}
+    assert {w["nutrient"] for w in general} == {"sodium_mg", "carbs_g"}
+    assert general == [w for w in kidney if w["nutrient"] in ("sodium_mg", "carbs_g")]
+    # The default follows brand.EDITION, which is "kidney" in this app.
+    assert rules_kidney.food_warnings(nutrients, flags, "Star fruit.") == kidney
+
+
+@pytest.mark.safety
+def test_the_general_edition_never_warns_against_a_hypo_treatment():
+    from app import rules_kidney
+
+    warnings = rules_kidney.food_warnings({"carbs_g": 60, "sodium_mg": 10}, ["hypo_treatment", "high_gi"], kidney=False)
+    assert warnings == []

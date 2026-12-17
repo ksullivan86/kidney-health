@@ -16,7 +16,7 @@
    copy ("kdl-demo-local"), because sw.js and theme-init.js run outside KH and cannot read this file, and those names are in each person's
    browser already. js/engine/settings.js and js/engine/off.js keep their literals as vector-checked twins of the server's settings.
 
-   Loaded last of the engine files, right before js/core.js and so before every script that reads it. Exposes KH.brand = { name, screenName, slug, logCsvPrefix,
+   Loaded last of the engine files, right before js/core.js and so before every script that reads it. Exposes KH.brand = { name, edition, screenName, slug, logCsvPrefix,
    csrfHeaderValue, versionHeader, exportFormat, idbName }. */
 (() => {
   'use strict';
@@ -25,6 +25,7 @@
 
   KH.brand = Object.freeze({
     name: 'Kidney Health', // the product's name in the server's words; the server name shown when the server has not told the page one
+    edition: 'kidney', // "kidney" or "general" (Feed Me): the general edition leaves out the kidney food warnings (design note 46)
     screenName: 'Kidney Diet Log', // the name on the screen: the page title and the Visit prep footer
     slug: 'kidney-health', // the start of the export's file name
     logCsvPrefix: 'kidney-log_', // the start of the food log download's file name

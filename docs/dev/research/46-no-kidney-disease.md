@@ -46,7 +46,10 @@ Feed Me changes only that constant and deletes the kidney-only content. All logi
 ## 4. Steps
 
 1. `CkdStage` takes `"none"`. No migration: the column has no check. Twins and vectors learn it.
-2. Food warnings and rating: kidney warnings and the rating are empty for "none". API fields stay; `rating` is `null`.
+2. Food warnings: `brand.EDITION` and a `kidney` switch on `food_warnings` and its twin. Without kidney rules there are no
+   potassium, phosphorus, protein or "avoid" warnings; sodium and carbohydrate warnings stay, and so does the colour they
+   give. A hypo treatment still never gets a carbohydrate warning. The general edition uses this by default. Passing the
+   switch from each person's profile in Kidney Health comes next.
 3. Targets: a "none" branch in `app/targets.py` and its twin, with the cited numbers above, and vectors.
 4. Screens: the profile choice, labs lists, the dialysis and transplant fields.
 5. AI: condition text and guard rules follow the choice.

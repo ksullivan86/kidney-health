@@ -18,6 +18,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
 
+from . import brand
 from .nutrient_core import MEALS, NUTRIENT_BY_KEY, _fmt, round_value, target_bounds
 
 # Returned with every potassium suggestion (contract requirement); the note texts live in
@@ -124,12 +125,18 @@ def _warning_message(key: str, level: str, value: float | None, flag: str | None
     return f"{_LEVEL_WORD[level]} {label}: {amount} {scope}"
 
 
+# The warnings that exist only because of kidney disease (design note 46). The general edition leaves them out; sodium and
+# carbohydrate warnings stay in both.
+KIDNEY_ONLY_WARNINGS = frozenset({"avoid_ckd", "potassium_mg", "phosphorus_mg", "protein_g"})
+
+
 def food_warnings(
     nutrients: Mapping[str, float | None],
     flags: Iterable[str] | None = None,
     kidney_notes: str | None = None,
     *,
     scope: str = "per serving",
+    kidney: bool | None = None,
 ) -> list[dict[str, Any]]:
     """Warnings for one food (per serving) or one log entry (``scope="in this entry"``).
 
@@ -145,7 +152,14 @@ def food_warnings(
     ``potassium_additive`` (v0.3 item 9): when the potassium value is unknown (``None``) the food
     gets a ``medium`` potassium warning, "Contains a potassium additive; potassium not listed", with
     ``value`` ``None``; when potassium is listed the normal thresholds apply unchanged.
+
+    ``kidney=False`` leaves out ``KIDNEY_ONLY_WARNINGS``. The default follows ``brand.EDITION``.
     """
+    if kidney is None:
+        kidney = brand.EDITION == "kidney"
+    if not kidney:
+        return [w for w in food_warnings(nutrients, flags, kidney_notes, scope=scope, kidney=True)
+                if w["nutrient"] not in KIDNEY_ONLY_WARNINGS]
     flag_set = set(flags or ())
     hypo = "hypo_treatment" in flag_set
     warnings: list[dict[str, Any]] = []

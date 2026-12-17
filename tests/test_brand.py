@@ -36,6 +36,7 @@ BRAND_JS = STATIC / "js" / "engine" / "brand.js"
 # kept unreadable to the import. A new product picks its values before its first start; an install in use keeps these.
 PINNED = {
     "NAME": "Kidney Health",
+    "EDITION": "kidney",
     "SCREEN_NAME": "Kidney Diet Log",
     "SLUG": "kidney-health",
     "PROJECT_URL": "https://github.com/ksullivan86/kidney-health",

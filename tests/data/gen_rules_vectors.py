@@ -137,9 +137,21 @@ def round_vectors() -> list[dict]:
     return [{"key": k, "value": v, "expected": round_value(k, v)} for k in keys for v in ROUND_VALUES]
 
 
+def edition_vectors(boundary: list[dict]) -> list[dict]:
+    """Every boundary case again with ``kidney`` set both ways (design note 46: the general edition has no kidney warnings)."""
+    cases = []
+    for c in boundary:
+        for kidney in (True, False):
+            warnings = food_warnings(c["nutrients"], c["flags"], c["kidney_notes"], scope=c["scope"], kidney=kidney)
+            cases.append({"nutrients": c["nutrients"], "flags": c["flags"], "kidney_notes": c["kidney_notes"], "scope": c["scope"],
+                          "kidney": kidney, "warnings": warnings, "kidney_rating": kidney_rating(warnings)})
+    return cases
+
+
 def build() -> dict:
     data = json.loads(FOODS_JSON.read_text(encoding="utf-8"))
     foods, food_cases = food_vectors(data["foods"])
+    boundary = boundary_vectors()
     return {
         "about": "Parity vectors for app/static/js/engine/rules.js, generated from app/nutrients.py by "
                  "tests/data/gen_rules_vectors.py. Do not edit by hand: change the rules, then regenerate.",
@@ -148,7 +160,8 @@ def build() -> dict:
         "nutrient_keys": list(NUTRIENT_KEYS),  # the order of every "rounded" array
         "foods": foods,
         "food_cases": food_cases,
-        "boundary_cases": boundary_vectors(),
+        "boundary_cases": boundary,
+        "edition_cases": edition_vectors(boundary),
         "round_cases": round_vectors(),
     }
 

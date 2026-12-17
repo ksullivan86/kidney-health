@@ -23,6 +23,10 @@ from __future__ import annotations
 # import refusals. The browser's twin is ``name``.
 NAME = "Kidney Health"
 
+# Which app this is (design note 46): "kidney" here, "general" in Feed Me. The general edition leaves out the kidney rules: food
+# warnings for potassium, phosphorus and protein, and the "avoid with kidney disease" flag. The browser's twin is ``edition``.
+EDITION = "kidney"
+
 # The name on the screen: the page title, the install name and the Visit prep footer. The static files (``index.html``,
 # ``manifest.webmanifest``, the style sheets) cannot import this file and repeat it. The browser's twin is ``screenName``.
 SCREEN_NAME = "Kidney Diet Log"

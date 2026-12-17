@@ -313,9 +313,13 @@
     if (key === 'protein_g' && level === 'high') return `Large protein portion: ${amount} ${scope}`;
     return `${level === 'high' ? 'High' : 'Moderate'} ${label}: ${amount} ${scope}`;
   }
-  function evaluateWarnings(nutrients, flags = [], kidneyNotes = '', scope = 'per serving') {
+  // The warnings that exist only because of kidney disease (design note 46); the general edition leaves them out.
+  const KIDNEY_ONLY_WARNINGS = new Set(['avoid_ckd', 'potassium_mg', 'phosphorus_mg', 'protein_g']);
+  function evaluateWarnings(nutrients, flags = [], kidneyNotes = '', scope = 'per serving', kidney = null) {
     if (scope === true) scope = 'per serving';
     else if (scope === false) scope = 'in this entry';
+    if (kidney == null) kidney = !(root.KH && root.KH.brand) || root.KH.brand.edition === 'kidney';
+    if (!kidney) return evaluateWarnings(nutrients, flags, kidneyNotes, scope, true).filter((w) => !KIDNEY_ONLY_WARNINGS.has(w.nutrient));
     const fl = new Set(flags || []);
     const hypo = fl.has('hypo_treatment'); // fast carbohydrate is the point of treating a low
     const out = [];
