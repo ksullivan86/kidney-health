@@ -1275,6 +1275,13 @@
       <ul class="settings-nav-list" id="settings-nav"></ul>
     </nav>
 
+    <!-- The iPhone app, first so nobody scrolls for it (owner, 2026-12-17; js/views/settings.js renderIphone): one button makes
+         the token and shows the QR code here. Shown on the website while the server allows phone tokens. -->
+    <section class="card settings-section" id="set-iphone" data-title="iPhone app" aria-labelledby="set-iphone-h" hidden>
+      <h2 class="card-title" id="set-iphone-h">iPhone app</h2>
+      <div id="set-iphone-body" class="settings-body"></div>
+    </section>
+
     <section class="card settings-section" id="set-account" data-title="Account" aria-labelledby="set-account-h">
       <h2 class="card-title" id="set-account-h">Account</h2>
       <div id="set-account-body" class="settings-body"></div>
@@ -1349,9 +1356,9 @@
       <div id="set-body-body" class="settings-body"></div>
     </section>
 
-    <!-- Connected devices (design note 27; js/views/devices.js): shown only while the server has it on (GET /api/devices answers). -->
-    <section class="card settings-section" id="set-connected" data-title="Connected devices" aria-labelledby="set-connected-h" hidden>
-      <h2 class="card-title" id="set-connected-h">Connected devices</h2>
+    <!-- Withings and Whoop (design note 27; js/views/devices.js): shown only while the server has it on (GET /api/devices answers). -->
+    <section class="card settings-section" id="set-connected" data-title="Withings and Whoop" aria-labelledby="set-connected-h" hidden>
+      <h2 class="card-title" id="set-connected-h">Withings and Whoop</h2>
       <div id="set-devices-body" class="settings-body"></div>
     </section>
 

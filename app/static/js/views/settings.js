@@ -927,7 +927,7 @@
   const AI_CHOICE_NAME = { default: 'Server default', local: 'the server\'s local AI', cloud: 'the server\'s cloud AI' };
   const TOKEN_REVOKED_WHY = { password_changed: 'password changed', password_reset: 'password reset', account_disabled: 'account disabled',
     account_deleted: 'account deleted', admin: 'revoked by an admin', auth_mode_changed: 'sign-in mode changed' };
-  // Connected devices (design note 27): the provider's name and the short error code in words.
+  // Withings and Whoop (design note 27): the provider's name and the short error code in words.
   const DEVICE_NAME = { withings: 'Withings', whoop: 'Whoop' };
   const DEVICE_ERROR = { auth: 'it needs you to connect again', rate_limited: 'too many requests, paused for an hour',
     unreachable: 'it could not be reached', provider_error: 'it did not answer as expected', scope: 'it was not allowed to read what it needs',
@@ -1503,6 +1503,47 @@
     return wrap;
   }
   // push block (end)
+
+  // Settings → iPhone app, the first card on the website (owner, 2026-12-17: "to connect the phone to the server I shouldn't
+  // need to scroll"). The same one press as in Phone shortcuts; the QR code shows right here. The token list stays in Account.
+  let iphoneDraw = 0;
+  async function renderIphone() {
+    const sec = $('#set-iphone');
+    if (!sec) return;
+    const ticket = ++iphoneDraw;
+    let res = null;
+    if (!MOCK) { try { res = await A.deviceTokens(); } catch (e) { res = null; } }
+    if (ticket !== iphoneDraw) return;
+    const show = !!(res && res.enabled);
+    if (sec.hidden === show) { sec.hidden = !show; renderNav(); }
+    if (!show) return;
+    const body = $('#set-iphone-body');
+    const err = formError();
+    const out = h('div', { id: 'set-iphone-made' });
+    const active = (res.tokens || []).filter((t) => t.state === 'active').length;
+    const full = active >= res.max_active;
+    const connect = action('Connect the iPhone app', 'primary', async () => {
+      clear(err);
+      const days = (res.expiry_days || []).includes('never') ? 'never' : res.default_expiry_days;
+      const name = `iPhone app, ${new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+      let made;
+      try { made = await A.createToken({ name, expires_in_days: days, family: 'device', kind: res.app_sync_enabled ? 'app_sync' : 'app' }); } catch (e) {
+        if (!e.cancelled && !e.handled) showFormError(err, e);
+        return;
+      }
+      out.replaceChildren(...pushTokenBox(made));
+      if (pushHost) renderPush(pushHost).catch((e) => console.warn('Phone shortcuts:', e)); // the list in Account shows the new token
+    }, { id: 'set-iphone-connect' });
+    connect.disabled = full;
+    body.replaceChildren(
+      h('p', {}, 'Tap the button, then point the iPhone\'s Camera at the QR code. That is all: nothing to type.'),
+      h('div', { class: 'settings-actions' }, connect), err, out,
+      h('p', { class: 'hint', id: 'set-iphone-hint' }, full
+        ? 'You have the most tokens allowed. Revoke one in Account → Phone shortcuts first.'
+        : (res.app_sync_enabled
+          ? 'The app then uses this server\'s kitchen scale, food search and AI, and keeps your log in step. To disconnect a phone, revoke its token in Account → Phone shortcuts.'
+          : 'The app then sends what you add to this server. Your admin has not turned on both ways, so the scale, food search and AI of this server are not shared with the app yet.')));
+  }
 
   // ---------------------------------------------------------------------------
   // Section: Assistant access (docs/assistant.md; app/auth/api_tokens.py)
@@ -2461,7 +2502,7 @@
     ['Phone shortcuts', ['push.enabled', 'push.app_sync']],
     ['Tokens for outside apps and phone shortcuts', ['tokens.allow_never_expiring']],
     ['Care team', ['sharing.enabled', 'care_notes.enabled']],
-    ['Connected devices', ['devices.enabled', 'devices.sync_hours']],
+    ['Withings and Whoop', ['devices.enabled', 'devices.sync_hours']],
     ['Shopping list app and recipe import', ['lists.sync_enabled', 'recipes.import_enabled']],
     ['Instacart', ['lists.instacart_enabled']],
     ['Kitchen Wall', ['kitchen.enabled']],
@@ -2701,7 +2742,7 @@
   // ---- About this server
   function deviceRows(dev) {
     if (!dev) return [];
-    const rows = [['Connected devices', dev.enabled ? 'On' : 'Off (DEVICES_ENABLED)']];
+    const rows = [['Withings and Whoop', dev.enabled ? 'On' : 'Off (DEVICES_ENABLED)']];
     for (const p of dev.providers || []) {
       const people = Object.values(p.connected || {}).reduce((n, x) => n + x, 0);
       const waiting = (p.connected || {}).needs_reconnect || 0;
@@ -2742,7 +2783,7 @@
       // Sign-in with a provider (design note 24 §10): the connection, never the client secret.
       ['Single sign-on', oidc.enabled ? `On, ${oidcProviders.length === 1 ? 'one provider' : `${oidcProviders.length} providers`}${oidc.only ? ', the only way in (OIDC_ONLY)' : ''}` : 'Off (OIDC_ENABLED)'],
       ...oidcRows,
-      // Connected devices (design note 27): each provider's app, never its client secret.
+      // Withings and Whoop (design note 27): each provider's app, never its client secret.
       ...deviceRows(a.devices),
       // Password reset by email (design note 34): where the mail goes, never the password.
       ['Email for password resets', emailAboutText(a.email)],
@@ -2882,7 +2923,7 @@
     sec.hidden = authMode() === 'none' || !KH.sharing;
     if (!sec.hidden) clear($('#set-care-section')).append(KH.sharing.block());
   }
-  // Settings → Connected devices (js/views/devices.js, design note 27): shown only while the server has it on.
+  // Settings → Withings and Whoop (js/views/devices.js, design note 27): shown only while the server has it on.
   let devicesDraw = 0;
   async function renderConnected() {
     const sec = $('#set-connected'); // not #set-devices: that is Account → Signed-in devices
@@ -2989,7 +3030,10 @@
       keys.addEventListener('click', () => phone.postMessage('keys'));
       const health = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-health' }, 'Apple Health');
       health.addEventListener('click', () => phone.postMessage('settings'));
-      nav.append(h('li', {}, keys), h('li', {}, health));
+      // "Your server" is where the phone is paired: first, so nobody hunts for it (owner, 2026-12-17).
+      const server = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-server' }, 'Your server');
+      server.addEventListener('click', () => phone.postMessage('settings'));
+      nav.append(h('li', {}, server), h('li', {}, keys), h('li', {}, health));
     }
     for (const sec of $$('#view-settings .settings-section')) {
       if (sec.hidden || DEVICE_LEFT_OUT.has(sec.id)) continue;
@@ -3045,11 +3089,12 @@
     if (KH.guidance) KH.guidance.renderSettings().catch((err) => console.warn('Meal guidance settings:', err)); // js/views/guidance.js
     renderAi();
     renderAssistant().catch((err) => console.warn('Assistant access:', err));
-    renderConnected().catch((err) => console.warn('Connected devices:', err));
+    renderConnected().catch((err) => console.warn('Withings and Whoop:', err));
     renderLists().catch((err) => console.warn('Shopping list app:', err));
     renderReminders().catch((err) => console.warn('Reminders:', err));
     renderHousehold().catch((err) => console.warn('Household:', err));
     renderScales().catch((err) => console.warn('Kitchen scales:', err));
+    renderIphone().catch((err) => console.warn('iPhone app:', err));
     renderAbout();
     cache.myKeys = null;
     renderFood();

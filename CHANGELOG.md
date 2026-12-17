@@ -42,6 +42,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Changed
 
+* **Connecting the iPhone app is the first thing in Settings.** On the website, **iPhone app** is now the top card: tap
+  **Connect the iPhone app** and scan the QR code. In the iPhone app, **Your server** is the first button in Settings.
+* **"Connected devices" is now "Withings and Whoop"**, which is what it holds.
 * **Quick add opens the camera.** The photo of the pack front and the label now open the camera straight away on a phone.
   **Or choose a saved photo** picks one from your photos instead.
 

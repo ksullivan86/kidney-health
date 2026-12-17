@@ -49,7 +49,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [The assistant](assistant.md): a chat assistant that reads your own food log and targets: personal access tokens,
   the MCP server at `/mcp` and its tools, connecting Open WebUI or a Hermes Agent profile, the system prompt template,
   the **Ask** screen inside the app with saving and a trust setting, voice, and the honest limits.
-* [Connected devices](devices.md): a Withings scale or blood pressure monitor, or a Whoop strap, sends each person's data to their own log and Trends; the active-day calorie extra; how the server owner sets up each company's app
+* [Withings and Whoop](devices.md): a Withings scale or blood pressure monitor, or a Whoop strap, sends each person's data to their own log and Trends; the active-day calorie extra; how the server owner sets up each company's app
 * [Your own list app](list-sync.md): send the Plan's shopping list to your own Grocy, KitchenOwl or Mealie; the address rules and `LIST_SYNC_ALLOWED_HOSTS`
 * [A kitchen scale](kitchen-scale.md): the grams from a Half Decent Scale, over your home Wi-Fi through the server (shared by the household) or over Bluetooth from the iPhone app; `KITCHEN_SCALE_URL` and the rules the server follows
 * [Open the list at Instacart](instacart.md): send the Plan's shopping list to Instacart and open the page it makes; the server's own key, the development host and what is sent
@@ -121,7 +121,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [24 Sign in with another account (OpenID Connect)](dev/research/24-oidc-sign-in.md)
 * [25 Care team: invites by user name and a Care helper](dev/research/25-care-team.md)
 * [26 Test accounts and Send feedback](dev/research/26-test-accounts.md)
-* [27 Connected devices and Withings](dev/research/27-connected-devices.md)
+* [27 Withings and Whoop and Withings](dev/research/27-connected-devices.md)
 * [28 Whoop, activity and recovery](dev/research/28-whoop-activity.md)
 * [29 The full Care team](dev/research/29-full-care-team.md)
 * [30 Your own list app, and recipes from a web page](dev/research/30-list-sync-and-recipe-import.md)

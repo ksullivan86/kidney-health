@@ -1054,7 +1054,7 @@ register(
         "or the account, and it is never an admin. While off, such tokens do not work; tokens that only add still do.",
     ),
 )
-# Connected devices (design notes 27 and 28; read by app/devices/). The provider apps (WITHINGS_*, WHOOP_*) are env only (app/config.py), never
+# Withings and Whoop (design notes 27 and 28; read by app/devices/). The provider apps (WITHINGS_*, WHOOP_*) are env only (app/config.py), never
 # settings: what the server connects to is never changed at run time, and the client secret is a file.
 register(
     SettingDef(
@@ -1064,8 +1064,8 @@ register(
         scope="instance",
         env="DEVICES_ENABLED",
         label="Let people connect a Withings scale, a blood pressure monitor or a Whoop strap",
-        help="Off by default. When on, each person can connect their own Withings or Whoop account in Settings → Connected "
-        "devices. The server then fetches that person's weight, blood pressure and pulse from Withings, and their calories burned, "
+        help="Off by default. When on, each person can connect their own Withings or Whoop account in Settings → Withings and "
+        "Whoop. The server then fetches that person's weight, blood pressure and pulse from Withings, and their calories burned, "
         "strain, recovery, heart rate variability, sleep and workouts from Whoop, every few hours. Nothing about the person is "
         "sent to either company. The server owner sets up a developer app with each company first (WITHINGS_ENABLED, "
         "WHOOP_ENABLED; see docs/devices.md). While off, nothing is fetched and the section is hidden; turned on again, "

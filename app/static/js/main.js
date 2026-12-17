@@ -69,8 +69,8 @@
           if (state.view === 'today' && KH.views.today && typeof KH.views.today.loadDay === 'function') KH.views.today.loadDay();
         });
       }
-      // Back from a device company (#/devices/<word>/<provider>, js/views/devices.js): Settings → Connected devices says how it went.
-      if (KH.devices) KH.devices.openPending().catch((e) => console.warn('Connected devices:', e));
+      // Back from a device company (#/devices/<word>/<provider>, js/views/devices.js): Settings → Withings and Whoop says how it went.
+      if (KH.devices) KH.devices.openPending().catch((e) => console.warn('Withings and Whoop:', e));
       // A signed-in visit: on an iPhone or iPad the third one offers the Home Screen tip (js/pwa.js, note 02 R10).
       if (KH.pwa && KH.pwa.countVisit) KH.pwa.countVisit();
       startedNow();

@@ -32,7 +32,7 @@ Two tables, because the readings validate differently (`weights`, `blood_pressur
 index each on `(user_id, source_key)` where the key is not null, so a second import adds nothing). There is **no `CHECK` on a context or
 a source** (a later value must not need a table rebuild); a row with a value this version does not know is kept, left out of the lists and
 included in the export. `source` is `manual` (typed), `apple_health`, `import`, `shortcut` (a phone shortcut's device token, see
-[Phone shortcuts](push.md)) or `withings` (fetched from a connected Withings account, see [Connected devices](devices.md)); editing an imported row makes it `manual` and keeps its key, so importing again does not bring the old value back.
+[Phone shortcuts](push.md)) or `withings` (fetched from a connected Withings account, see [Withings and Whoop](devices.md)); editing an imported row makes it `manual` and keeps its key, so importing again does not bring the old value back.
 Ids are never reused (`AUTOINCREMENT`). A row from a shortcut also carries `api_token_id` (schema step 19), and the list routes answer `via`: the
 token's name, or `null` for every other row and once the token is purged.
 

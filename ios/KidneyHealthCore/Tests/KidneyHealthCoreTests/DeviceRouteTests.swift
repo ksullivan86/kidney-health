@@ -1,4 +1,4 @@
-// Connected devices on the paired server (owner, 2026-11-26): the app carries the person's status, Sync now and Disconnect for
+// Withings and Whoop on the paired server (owner, 2026-11-26): the app carries the person's status, Sync now and Disconnect for
 // each company by name, and the Whoop days, and never the start of a connection or its way back (the server's own page does that).
 import Foundation
 import XCTest

@@ -1,4 +1,4 @@
-"""Connected devices (design note 27; ARCHITECTURE "Connected devices"): the server signs in to a device company with the person's
+"""Withings and Whoop (design note 27; ARCHITECTURE "Withings and Whoop"): the server signs in to a device company with the person's
 consent and fetches only that person's own readings into their log. Nothing about the person is sent out.
 
 * :mod:`app.devices.base`: what every provider offers (:class:`Provider`), the readings it hands back and :class:`ProviderError`.

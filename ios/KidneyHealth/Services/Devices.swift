@@ -2,7 +2,7 @@
 //
 // Two ways, the server's first (the page decides, js/mock/devices.js):
 // * Paired with a server that has the company set up: { kind: "serverPage", page: "devices", provider } opens the server's own web
-//   app at Settings → Connected devices in Safari's sheet (SFSafariViewController), where the person signs in to their server and
+//   app at Settings → Withings and Whoop in Safari's sheet (SFSafariViewController), where the person signs in to their server and
 //   connects. The answer comes when they press Done. No token of the app's goes to that page.
 // * On this iPhone, with the person's own developer app (its client ID and secret typed in Keys and services, kept in the
 //   Keychain on this device only, never shown again and never sent to the page):

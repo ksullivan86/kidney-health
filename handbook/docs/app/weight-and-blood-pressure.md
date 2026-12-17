@@ -286,7 +286,7 @@ time you open it. If you feel unwell, or a number worries you, do not wait for t
 ## From a Withings scale or monitor {#from-withings}
 
 If you have a **Withings** scale or blood pressure monitor, the server can fetch your readings from Withings for you. It
-is off until your admin sets it up ([design note 27][NOTE27]). If your admin has, **Settings → Connected devices** shows
+is off until your admin sets it up ([design note 27][NOTE27]). If your admin has, **Settings → Withings and Whoop** shows
 **Connect Withings**.
 
 1. Press **Connect Withings**. A short box says what the server will fetch: your weight, blood pressure and pulse.
@@ -315,8 +315,8 @@ Test accounts cannot connect a device. The demo shows a sample Withings connecti
 
 ### Withings and Whoop in the iPhone app {#devices-iphone}
 
-The iPhone app has **Settings → Connected devices** too. It works one of two ways for each company
-([architecture contract][ARCH], Connected devices).
+The iPhone app has **Settings → Withings and Whoop** too. It works one of two ways for each company
+([architecture contract][ARCH], Withings and Whoop).
 
 **With your server.** When the app is paired with your server by a token **both ways**
 ([The iPhone app](install.md#with-a-token-both-ways); [design note 39][NOTE39]) and your server has the company set up:
@@ -337,7 +337,7 @@ straight to your iPhone ([design note 27][NOTE27]; [WHOOP developer documentatio
 2. In the app, open **Settings → Keys and services** (the first button at the top of Settings). Under **Your own Withings app**,
    paste the client ID and the client secret, and press **Save**. They stay on this iPhone, in its Keychain. The secret
    is never shown again.
-3. Open **Settings → Connected devices**, press **Connect Withings**, then **Continue to Withings**. Sign in at Withings and say
+3. Open **Settings → Withings and Whoop**, press **Connect Withings**, then **Continue to Withings**. Sign in at Withings and say
    yes.
 
 The iPhone then fetches new readings when you open the app, at most every 10 minutes, and when you press **Sync now**. The rules

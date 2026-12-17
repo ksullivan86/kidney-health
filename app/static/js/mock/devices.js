@@ -1,4 +1,4 @@
-/* Kidney Diet Log — demo API: Connected devices (app/devices/api.py, design notes 27 and 28).
+/* Kidney Diet Log — demo API: Withings and Whoop (app/devices/api.py, design notes 27 and 28).
 
    THE DEMO has no server and never leaves the page, so it shows a sample Withings connection and a sample Whoop connection, kept
    in memory only: connected a month ago, synced this morning. The sample person's morning blood pressure readings are marked "from

@@ -1,4 +1,4 @@
-"""Connected devices from the iPhone app, paired with a server (owner, 2026-11-26: "Should Withings and Whoop be set up from the
+"""Withings and Whoop from the iPhone app, paired with a server (owner, 2026-11-26: "Should Withings and Whoop be set up from the
 phone?" "yes"; ``app/app_gateway.py``, design notes 27, 28 and 39).
 
 Covered: through the gateway the person's own status, Sync now and Disconnect work as in the web app; connecting (start and the way

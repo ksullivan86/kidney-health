@@ -47,7 +47,7 @@ public enum DeviceLinks {
     public static let whoopMaxPages = 40
     public static let maxTokenChars = 4096
 
-    /// The paired server's own web app at Settings → Connected devices, ready to connect `company` (js/views/devices.js reads
+    /// The paired server's own web app at Settings → Withings and Whoop, ready to connect `company` (js/views/devices.js reads
     /// `#/devices/open/<provider>`). Nil when the address is not https.
     public static func serverPage(_ address: String, company: DeviceCompany) -> URL? {
         guard let app = Settings.appURL(address), var parts = URLComponents(url: app, resolvingAgainstBaseURL: false) else { return nil }

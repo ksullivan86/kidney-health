@@ -1,4 +1,4 @@
-# Connected devices: Withings and Whoop
+# Withings and Whoop: Withings and Whoop
 
 Each person can connect their own **Withings** account, their own **Whoop** account, or both. The server then fetches that
 person's data every few hours:
@@ -11,14 +11,14 @@ person's data every few hours:
 Nothing about the person is sent to either company: the server only signs in and reads.
 
 This page is for the person who runs the server and for people who change the code. The contract is in
-[`ARCHITECTURE.md`](../ARCHITECTURE.md) ("Connected devices") and the design note, with what we checked in Withings' own
+[`ARCHITECTURE.md`](../ARCHITECTURE.md) ("Withings and Whoop") and the design note, with what we checked in Withings' own
 documents, is [`dev/research/27-connected-devices.md`](dev/research/27-connected-devices.md). Whoop and the active-day extra
-are in [`dev/research/28-whoop-activity.md`](dev/research/28-whoop-activity.md). The person's side is **Settings → Connected
-devices**; the handbook's Weight and blood pressure page and its Targets page explain it in plain words.
+are in [`dev/research/28-whoop-activity.md`](dev/research/28-whoop-activity.md). The person's side is **Settings → Withings and
+Whoop**; the handbook's Weight and blood pressure page and its Targets page explain it in plain words.
 
 ## What a person sees
 
-* **Settings → Connected devices → Connect Withings.** A short box says what is fetched and that nothing is sent. **Continue to
+* **Settings → Withings and Whoop → Connect Withings.** A short box says what is fetched and that nothing is sent. **Continue to
   Withings** opens Withings' own sign-in page; the person signs in there and says yes. Withings sends them back to the app,
   which says "Withings is connected" and fetches the last year of readings at once.
 * After that the server fetches new readings every 4 hours (`DEVICES_SYNC_HOURS`). **Sync now** fetches at once, at most once
@@ -52,7 +52,7 @@ record; a failed save leaves the whole batch unsaved.
 
 ## What a person sees with Whoop
 
-* **Settings → Connected devices → Connect Whoop**: the same "before you connect" box, then Whoop's own sign-in page. Back in
+* **Settings → Withings and Whoop → Connect Whoop**: the same "before you connect" box, then Whoop's own sign-in page. Back in
   the app, the server fetches the last 90 days at once.
 * Trends shows an **Activity and recovery** card once there is data: the average calories burned, strain, recovery, resting
   heart rate, HRV and sleep for the period, a chart of calories burned with a table of every day under it, and the workouts.
@@ -65,7 +65,7 @@ record; a failed save leaves the whole batch unsaved.
 
 ## The active-day calorie extra
 
-Off unless the person turns it on: Settings → Connected devices → Whoop → **Add active-day calories to my target**.
+Off unless the person turns it on: Settings → Withings and Whoop → Whoop → **Add active-day calories to my target**.
 
 * On a day Whoop counts more calories burned than the person's **usual quiet day**, the difference is added to that day's
   calorie target. It counts all of it unless the person picks a smaller share (for example 50 %), and never more than an
@@ -111,7 +111,7 @@ The client ID is a plain setting. The client secret is **only a file**: `WITHING
 
 | Variable | What |
 |---|---|
-| `DEVICES_ENABLED` | `true` turns Connected devices on. Also in Server administration → Server settings → Connected devices. Off by default. |
+| `DEVICES_ENABLED` | `true` turns Withings and Whoop on. Also in Server administration → Server settings → Withings and Whoop. Off by default. |
 | `DEVICES_SYNC_HOURS` | How often the server fetches, 1 to 24 hours. Default 4. Also in Server settings. |
 | `WITHINGS_ENABLED` | `true` turns Withings on. Needs the two below and `PUBLIC_URL`. |
 | `WITHINGS_CLIENT_ID` | The Client ID from the dashboard. |
@@ -134,7 +134,7 @@ and uncomment `WITHINGS_CLIENT_SECRET_FILE`, `- withings_client_secret` and the 
 printf '%s' 'the-client-secret' | podman secret create kidney-withings-secret -
 ```
 
-then uncomment the Connected devices lines:
+then uncomment the Withings and Whoop lines:
 
 ```
 Environment=DEVICES_ENABLED=true
@@ -253,8 +253,8 @@ the same host to say yes.
 
 ## The iPhone app
 
-The owner asked on 2026-11-26 for Withings and Whoop to be set up from the phone. The iPhone app shows **Settings → Connected
-devices** too, and uses each company one of two ways. The server's way comes first.
+The owner asked on 2026-11-26 for Withings and Whoop to be set up from the phone. The iPhone app shows **Settings → Withings and
+Whoop** too, and uses each company one of two ways. The server's way comes first.
 
 **Through your server.** When the phone is paired with a token "For the iPhone app, both ways" and this server has the company set
 up, the phone reads `GET /api/devices` and runs Sync now and Disconnect through the token gateway

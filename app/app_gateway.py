@@ -92,7 +92,7 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/foods/usda/search"),
     ("POST", "/api/foods/usda/import"),
     ("POST", "/api/foods/barcode"),
-    # Connected devices (notes 27 and 28; owner, 2026-11-26: "Should Withings and Whoop be set up from the phone?" "yes"): the
+    # Withings and Whoop (notes 27 and 28; owner, 2026-11-26: "Should Withings and Whoop be set up from the phone?" "yes"): the
     # person's own connections, Sync now and Disconnect, and the Whoop days and the active-day setting they bring. Connecting
     # itself (start and the way back) needs the browser's session, so the phone opens this server's own page for it: never here.
     ("GET", "/api/devices"),
