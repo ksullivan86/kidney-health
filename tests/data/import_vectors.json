@@ -49834,7 +49834,7 @@
    "answer": {
     "status": 400,
     "body": {
-     "detail": "The file was not imported. profile.ckd_stage: Input should be '1', '2', '3a', '3b', '4' or '5'",
+     "detail": "The file was not imported. profile.ckd_stage: Input should be 'none', '1', '2', '3a', '3b', '4' or '5'",
      "kind": "profile",
      "index": null
     }
@@ -49857,7 +49857,7 @@
    "answer": {
     "status": 400,
     "body": {
-     "detail": "The file was not imported. profile.ckd_stage: Input should be '1', '2', '3a', '3b', '4' or '5'",
+     "detail": "The file was not imported. profile.ckd_stage: Input should be 'none', '1', '2', '3a', '3b', '4' or '5'",
      "kind": "profile",
      "index": null
     }

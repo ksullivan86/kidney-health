@@ -319,7 +319,7 @@
   const orNull = (check) => (v, loc) => (v == null ? null : check(v, loc));
   const PROFILE_TYPES = [
     ['name', T.str({ strip: true, max: 100, nullable: true })], ['weight_kg', T.num({ nullable: true })], ['height_cm', T.num({ nullable: true })],
-    ['ckd_stage', T.lit(['1', '2', '3a', '3b', '4', '5'], { nullable: true })], ['dialysis', T.lit(['none', 'hemodialysis', 'peritoneal'], { nullable: true })],
+    ['ckd_stage', T.lit(['none', '1', '2', '3a', '3b', '4', '5'], { nullable: true })], ['dialysis', T.lit(['none', 'hemodialysis', 'peritoneal'], { nullable: true })],
     ['diabetes', T.lit(['none', 'type1', 'type2'], { nullable: true })], ['warn_fraction', T.num({ nullable: true })], ['about_tolerance_pct', orNull(T.int({}))],
     ['targets', orNull(T.dict())], ['dialysis_days', (v, loc) => { if (v != null && !Array.isArray(v)) throw new Bad(loc, 'Input should be a valid list'); return v; }],
     ['week_start', T.lit(['monday', 'sunday'], { nullable: true })], ['birth_month', T.str({ strip: true, nullable: true })],
