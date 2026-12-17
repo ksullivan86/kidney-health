@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -312,7 +313,8 @@ def test_the_describe_a_meal_and_photo_prompt_carries_no_profile_data():
     text = prompts.TASK_SYSTEM_PROMPT
     assert "a person who lives with\nchronic kidney disease (CKD), and sometimes diabetes." in text
     assert "[[" not in text and not re.search(r"stage|type 1|type 2|hemodialysis|peritoneal|chosen yet", text, re.I)
-    assert not hasattr(prompts, "task_system_prompt")  # one fixed text for everyone: nothing to fill in from a profile
+    # One fixed text per app for everyone: task_system_prompt() takes no profile (it only follows the edition).
+    assert not inspect.signature(prompts.task_system_prompt).parameters
 
 
 @pytest.mark.parametrize("person, words", [
