@@ -65,6 +65,12 @@
     $('#pf-uf-field').hidden = dialysis !== 'peritoneal';
     $('#pf-pdkcal-field').hidden = dialysis !== 'peritoneal';
     $('#pf-transplant-field').hidden = dialysis !== 'none';
+    // Feed Me (design note 46): no kidney choices; the server reads every profile as "No kidney disease".
+    if (KH.brand.edition === 'general') {
+      for (const id of ['#pf-stage', '#pf-dialysis']) $(id).closest('.field').hidden = true;
+      $('#pf-transplant-field').hidden = true;
+      $('#pf-kidney-h').textContent = 'Diabetes';
+    }
     const onDialysis = dialysis !== 'none';
     $('#pf-weight-label').textContent = weightLabel(onDialysis);
     $('#pf-weight-hint').textContent = onDialysis
