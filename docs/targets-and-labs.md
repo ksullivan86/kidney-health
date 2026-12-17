@@ -177,6 +177,11 @@ A household member without kidney disease can choose **No kidney disease** as th
 These are goals for the meal planner, not limits. Change or clear any of them in the profile. Dialysis and
 transplant fields are ignored. A very high blood potassium still shows its alert.
 
+**Food warnings in the general edition** (Feed Me; [design note 48](dev/research/48-general-warnings.md)) do not use kidney
+limits. A food is "high" in sodium from 460 mg a serving and in saturated fat from 4 g: 20% or more of the FDA Daily Value,
+the rule on the Nutrition Facts label. Carbohydrate notes for diabetes stay. Potassium, phosphorus and protein get no warning.
+Kidney Health's warnings do not change.
+
 ## What labs change, and what they never change
 
 | Result | Effect |
