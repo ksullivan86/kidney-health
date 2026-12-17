@@ -277,8 +277,8 @@ def _stage_label(mode: str, stage: str) -> str:
 def suggest(inputs: Inputs, today: date) -> Suggestion:
     """Apply note 05 §4.3/§4.4 to ``inputs`` on ``today``; raises :class:`OutOfScope` or ``ValueError``."""
     validate_inputs(inputs, today)
-    mode = mode_of(inputs.dialysis, inputs.transplant_date)
     stage = inputs.ckd_stage
+    mode = "general" if stage == "none" else mode_of(inputs.dialysis, inputs.transplant_date)
     on_dialysis = mode in ("hemodialysis", "peritoneal")
     ladder_key = mode if on_dialysis else stage
     has_diabetes = inputs.diabetes != "none"
@@ -293,6 +293,9 @@ def suggest(inputs: Inputs, today: date) -> Suggestion:
         assert inputs.transplant_date is not None
         if (today - date.fromisoformat(inputs.transplant_date)).days < R.EARLY_TRANSPLANT_DAYS:
             raise OutOfScope("out_of_scope_early_transplant")
+
+    if mode == "general":
+        return _suggest_general(inputs, age)
 
     b = _Builder()
     labs_on = inputs.lab_rules_enabled
@@ -610,6 +613,87 @@ def suggest(inputs: Inputs, today: date) -> Suggestion:
         "lab_rules_enabled": labs_on,
     }
     return Suggestion(targets, b.notes, b.rules, derived, missing_inputs(inputs, mode), alerts)
+
+
+def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
+    """No kidney disease (note 46): general rules from the Dietary Reference Intakes and the US Dietary Guidelines.
+
+    Dialysis and transplant fields are ignored. Potassium, phosphorus and fluid get no limit. The potassium safety
+    alert still shows for a very high blood result.
+    """
+    b = _Builder()
+    weight = _half_up(float(inputs.weight_kg), 1)
+    h = None if inputs.height_cm is None else float(inputs.height_cm)
+    bmi = None if h is None else _half_up(weight / ((h / 100.0) ** 2), 1)
+    b.apply("W-G", R.NOTES["W-G"].format(w=weight))
+
+    activity = inputs.activity or inputs.default_activity
+    eer: float | None = None
+    if age is not None and h is not None:
+        eer = eer_kcal(inputs.sex, activity, age, h, weight)
+        calories = _calories(eer)
+        b.apply("E-G1", R.NOTES["E-G1"].format(kcal=calories))
+    else:
+        calories = R.GENERAL_KCAL
+        b.apply("E-G2", R.NOTES["E-G2"].format(kcal=calories))
+
+    protein = {"min": _int(R.PROTEIN_GENERAL_G_PER_KG * weight)}
+    b.apply("P-G", R.NOTES["P-G"].format(min=protein["min"]))
+    b.apply("K-G", R.NOTES["K-G"])
+    b.apply("PH-G", R.NOTES["PH-G"])
+    b.apply("NA-G", R.NOTES["NA-G"])
+    calcium: int | dict[str, int]
+    if age is None:
+        calcium = R.CALCIUM_MG
+        b.apply("CA-0", R.NOTES["CA-0"])
+    else:
+        rda, ul = calcium_dri(age, inputs.sex)
+        calcium = {"min": rda, "max": ul}
+        b.apply("CA-3", R.NOTES["CA-3"].format(rda=rda, ul=ul))
+    b.apply("F-G", R.NOTES["F-G"])
+
+    carbs = _int(calories * R.CARB_FRACTION / 4.0)
+    per_meal = max(R.CARBS_PER_MEAL_MIN_G, _round_step(carbs / 4.0, R.CARBS_PER_MEAL_STEP_G))
+    if inputs.diabetes != "none":
+        b.apply("C-1", R.NOTES["C-1.diabetes"].format(carbs=carbs, per_meal=per_meal))
+    else:
+        b.apply("C-1", R.NOTES["C-1"].format(carbs=carbs))
+    fiber = _int(R.FIBER_G_PER_1000_KCAL * calories / 1000.0)
+    b.apply("FB-G", R.NOTES["FB-G"].format(fib=fiber))
+    b.notes.append(R.NOTES["END-G"])
+
+    alerts: list[dict[str, Any]] = []
+    alert = potassium_alert(inputs.labs.get("potassium"))
+    if alert is not None:
+        alerts.append(alert)
+    targets: dict[str, Any] = {
+        "calories_kcal": calories,
+        "protein_g": protein,
+        "carbs_g": carbs,
+        "carbs_per_meal_g": per_meal,
+        "fiber_g": {"min": fiber},
+        "sodium_mg": R.SODIUM_GENERAL_MG,
+        "potassium_mg": None,
+        "phosphorus_mg": None,
+        "calcium_mg": calcium,
+        "fluid_ml": None,
+    }
+    derived = {
+        "mode": "general",
+        "age": age,
+        "sex": inputs.sex,
+        "activity": activity,
+        "bmi": bmi,
+        "reference_weight_kg": weight,
+        "weight_basis": "actual" if h is not None else "actual_no_height",
+        "eer_kcal": None if eer is None else _int(eer),
+        "eer_kcal_per_kg": None if eer is None else _half_up(eer / weight, 1),
+        "kcal_per_kg": _half_up(calories / weight, 1),
+        "nutrition_risk": [],
+        "labs_used": {a: None for a in TARGET_LABS},
+        "lab_rules_enabled": inputs.lab_rules_enabled,
+    }
+    return Suggestion(targets, b.notes, b.rules, derived, missing_inputs(inputs, "general"), alerts)
 
 
 def calcium_dri(age: int, sex: str) -> tuple[int, int]:

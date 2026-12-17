@@ -42,7 +42,7 @@
   ];
   const MEAL_KEYS = MEALS.map((m) => m.key);
   const MEAL_LABEL = Object.fromEntries(MEALS.map((m) => [m.key, m.label]));
-  const CKD_STAGES = ['1', '2', '3a', '3b', '4', '5'];
+  const CKD_STAGES = ['none', '1', '2', '3a', '3b', '4', '5']; // none: no kidney disease (note 46)
   const DIALYSIS_MODES = ['none', 'hemodialysis', 'peritoneal'];
   const DIABETES_TYPES = ['none', 'type1', 'type2'];
   const FLAGS = [

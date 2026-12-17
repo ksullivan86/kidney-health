@@ -158,6 +158,20 @@ R61; not at stages 4–5, fact-check M1). Hemodialysis: 1000 mL plus the 24-hour
 urine volume is not entered). Peritoneal dialysis: urine plus ultrafiltration (2000 mL when either is
 missing).
 
+### No kidney disease
+
+A household member without kidney disease can choose **No kidney disease** as their stage
+([design note 46](dev/research/46-no-kidney-disease.md)). They get general targets instead:
+
+* **Calories:** the 2023 Dietary Reference Intakes estimate from age, sex, height, weight and activity.
+  Without age and height, 2000 kcal, the amount food labels use (FDA Daily Values).
+* **Protein:** at least 0.8 g per kg of weight (the RDA), with no upper limit.
+* **Sodium:** less than 2300 mg a day (Dietary Guidelines for Americans 2020–2025).
+* **Potassium, phosphorus and fluid:** no limit.
+* **Calcium, carbohydrate and fiber:** worked out as above.
+
+Dialysis and transplant fields are ignored. A very high blood potassium still shows its alert.
+
 ## What labs change, and what they never change
 
 | Result | Effect |

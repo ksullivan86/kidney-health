@@ -29,6 +29,8 @@ RowId = Annotated[int, Path(ge=1, le=MAX_SQLITE_INT)]
 
 Meal = Literal["breakfast", "lunch", "dinner", "snack"]
 CkdStage = Literal["1", "2", "3a", "3b", "4", "5"]
+# The profile can also say "none": no kidney disease (note 46).
+ProfileStage = Literal["none", "1", "2", "3a", "3b", "4", "5"]
 Dialysis = Literal["none", "hemodialysis", "peritoneal"]
 Diabetes = Literal["none", "type1", "type2"]
 Level = Literal["medium", "high"]
@@ -927,7 +929,7 @@ class ProfileUpdate(BaseModel):
     name: str | None = Field(default=None, max_length=100)
     weight_kg: float | None = Field(default=None, gt=0, le=500, allow_inf_nan=False)
     height_cm: float | None = Field(default=None, gt=0, le=300, allow_inf_nan=False)
-    ckd_stage: CkdStage | None = None
+    ckd_stage: ProfileStage | None = None
     dialysis: Dialysis | None = None
     diabetes: Diabetes | None = None
     warn_fraction: float | None = Field(default=None, gt=0, le=1, allow_inf_nan=False)
@@ -982,7 +984,7 @@ class Profile(BaseModel):
     name: str
     weight_kg: Number | None
     height_cm: Number | None
-    ckd_stage: CkdStage
+    ckd_stage: ProfileStage
     dialysis: Dialysis
     diabetes: Diabetes
     warn_fraction: float
@@ -1483,7 +1485,7 @@ class AlbuminuriaResult(BaseModel):
 class KidneyFunction(BaseModel):
     egfr: EgfrResult | None
     albuminuria: AlbuminuriaResult | None
-    profile_stage: CkdStage
+    profile_stage: ProfileStage
     mode: Literal["ckd", "transplant", "hemodialysis", "peritoneal"]
     message: str
 

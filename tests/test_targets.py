@@ -713,7 +713,9 @@ def test_the_catalogue_covers_every_rule_of_section_4_4():
     ids = {"S-1", "S-2", "S-3", "W-1", "W-2", "W-3", "W-4", "N-1", "E-1", "E-2", "E-3", "E-4", "P-1", "P-2d", "P-2n", "P-3", "P-5",
            "P-6", "P-7", "K-0", "K-1", "K-2", "K-2h", "K-3", "K-4", "K-5", "PH-0", "PH-T", "PH-1", "PH-2", "PH-3", "NA-1", "CA-0",
            "CA-1", "CA-2", "CA-3", "F-0", "F-0o", "F-1", "F-2", "F-3", "F-4", "C-1", "FB-1", "L-ALB", "L-BIC22", "L-BIC18",
-           "L-UACR-A1", "L-UACR-A2", "L-UACR-A3", "L-A1C", "G-1"}
+           "L-UACR-A1", "L-UACR-A2", "L-UACR-A3", "L-A1C", "G-1",
+           # no kidney disease (note 46)
+           "W-G", "E-G1", "E-G2", "P-G", "K-G", "PH-G", "NA-G", "F-G", "FB-G"}
     assert set(R.RULES) == ids
     for rule_id, rule in R.RULES.items():
         assert rule["opinion"] == (rule["opinion_note"] is not None), rule_id
@@ -774,3 +776,45 @@ def test_v0_2_wrapper_keeps_its_signature_and_shape():
     assert nutrients.suggest_targets(70, "3b", "none", "type1", height_cm=170)["targets"]["calories_kcal"] == 2100
     with pytest.raises(ValueError):
         nutrients.suggest_targets(70, "3b", "none", "type1", height_cm=0)
+
+
+# --------------------------------------------------------------------------- #
+# No kidney disease (note 46)
+# --------------------------------------------------------------------------- #
+
+
+def test_no_kidney_disease_gets_no_kidney_limits():
+    result = run({"ckd_stage": "none"}, {"potassium": 5.4, "phosphate": 5.5})
+    t = result["targets"]
+    assert t["potassium_mg"] is None and t["phosphorus_mg"] is None and t["fluid_ml"] is None
+    assert t["sodium_mg"] == 2300
+    assert t["protein_g"] == {"min": 56}  # 0.8 g/kg x 70 kg, no upper bound
+    assert t["calories_kcal"] == 2000  # no age or height: the label amount
+    assert rule_ids(result) == ["W-G", "E-G2", "P-G", "K-G", "PH-G", "NA-G", "CA-0", "F-G", "C-1", "FB-G"]
+    assert result["derived"]["mode"] == "general"
+    assert not any("nephrologist" in n or "renal" in n for n in result["notes"])
+    assert result["notes"][-1] == R.NOTES["END-G"]
+
+
+def test_no_kidney_disease_uses_the_energy_estimate_without_the_kidney_range():
+    result = run({"ckd_stage": "none", "height_cm": 175, "birth_month": "1980-05", "sex": "male", "activity": "active"})
+    eer = T.eer_kcal("male", "active", 46, 175.0, 70.0)
+    assert result["targets"]["calories_kcal"] == int(nutrients._half_up(eer, -1))
+    assert "E-G1" in rule_ids(result) and "E-3" not in rule_ids(result)
+
+
+def test_no_kidney_disease_ignores_dialysis_and_transplant():
+    result = run({"ckd_stage": "none", "dialysis": "hemodialysis", "transplant_date": (TODAY - timedelta(days=10)).isoformat()})
+    assert result["derived"]["mode"] == "general" and result["targets"]["fluid_ml"] is None
+
+
+def test_no_kidney_disease_keeps_the_refusals_and_the_potassium_alert():
+    with pytest.raises(T.OutOfScope):
+        run({"ckd_stage": "none", "pregnant_or_breastfeeding": True})
+    alerts = run({"ckd_stage": "none"}, {"potassium": 6.6})["alerts"]
+    assert alerts and alerts[0]["analyte"] == "potassium"
+
+
+def test_no_kidney_disease_keeps_the_carb_counting_note_for_diabetes():
+    assert "carb counting" in note(run({"ckd_stage": "none", "diabetes": "type1"}), "Carbohydrate")
+    assert "carb counting" not in note(run({"ckd_stage": "none", "diabetes": "none"}), "Carbohydrate")

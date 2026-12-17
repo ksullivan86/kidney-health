@@ -443,6 +443,7 @@
   // ---------------------------------------------------------------------------
   function settingText(p) {
     const mode = { hemodialysis: 'on hemodialysis', peritoneal: 'on peritoneal dialysis' }[p.dialysis] || 'without dialysis';
+    if (p.ckd_stage === 'none') return 'no kidney disease';
     return `CKD stage ${p.ckd_stage} ${mode}`;
   }
   function renderTargetsStale() {

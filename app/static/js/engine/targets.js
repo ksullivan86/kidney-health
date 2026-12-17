@@ -33,6 +33,13 @@
   const URL_FANTUZZI_2022 = 'https://doi.org/10.33393/gcnd.2022.2365';
   const URL_GLIM_2019 = 'https://doi.org/10.1016/j.clnu.2018.08.002';
   const URL_INKER_2021 = 'https://doi.org/10.1056/NEJMoa2102953';
+  // No kidney disease (note 46): the general rules.
+  const URL_DRI_2005_MACRO = 'https://doi.org/10.17226/10490';
+  const URL_DGA_2020 = 'https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf';
+  const URL_FDA_DV = 'https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels';
+  const URL_NASEM_2019_K_NA = 'https://doi.org/10.17226/25353';
+  const URL_IOM_1997_P = 'https://doi.org/10.17226/5776';
+  const URL_IOM_2005_WATER = 'https://doi.org/10.17226/10925';
   const URL_IOM_2011_CALCIUM = 'https://www.nationalacademies.org/read/13050/chapter/2';
   const URL_KDIGO_2022 = 'https://kdigo.org/wp-content/uploads/2023/12/KDIGO-2022-Diabetes-Guideline.pdf';
   const URL_KDIGO_2024 = 'https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf';
@@ -92,6 +99,15 @@
     'L-UACR-A2': rule('KDIGO 2024 Table 3; KDOQI 2020 6.5.2', 'definition', URL_KDIGO_2024),
     'L-UACR-A3': rule('KDIGO 2024 Table 3; KDOQI 2020 6.5.2', 'definition', URL_KDIGO_2024),
     'L-A1C': rule('KDIGO 2022 PP 2.1.2', 'PP', URL_KDIGO_2022),
+    'W-G': rule('IOM 2005 Dietary Reference Intakes (protein per kg of body weight)', 'DRI', URL_DRI_2005_MACRO),
+    'E-G1': rule('NASEM 2023 DRI Energy Table S-1', 'DRI', URL_NASEM_2023_ENERGY),
+    'E-G2': rule('FDA Daily Values (2,000 calories a day for general nutrition advice)', '–', URL_FDA_DV, 'using it until age and height are known'),
+    'P-G': rule('IOM 2005 Dietary Reference Intakes, RDA 0.8 g/kg for adults', 'DRI', URL_DRI_2005_MACRO),
+    'K-G': rule('NASEM 2019 Dietary Reference Intakes for Sodium and Potassium (no upper limit for potassium)', 'DRI', URL_NASEM_2019_K_NA),
+    'PH-G': rule('IOM 1997 Dietary Reference Intakes (upper limit 4000 mg/day for adults to 70)', 'DRI', URL_IOM_1997_P),
+    'NA-G': rule('Dietary Guidelines for Americans 2020–2025 (less than 2,300 mg/day from age 14)', '–', URL_DGA_2020),
+    'F-G': rule('IOM 2005 Dietary Reference Intakes for Water (no upper limit)', 'DRI', URL_IOM_2005_WATER),
+    'FB-G': rule('IOM 2005 Dietary Reference Intakes (14 g per 1000 kcal)', 'DRI', URL_DRI_2005_MACRO),
     'G-1': rule('KDIGO 2024 Rec 1.2.4.1, Rec 1.2.2.1, PP 1.2.4.2, PP 1.1.3.2; CKD-EPI 2021 (Inker 2021)', '1D / 1C / PP', URL_INKER_2021),
   };
   const NOTES = {
@@ -168,6 +184,16 @@
     'L-UACR': 'Urine albumin {uacr:.1f} {unit} (as entered) is category {cat} ({cat_label}). It does not change food targets but is a reason to keep sodium low (KDOQI 2020 6.5.2).',
     'L-UACR.a3_low_albumin': ' With low blood albumin this can mean protein is lost in urine; your team may set protein differently.',
     'L-A1C': 'A1c and CGM readings do not change these food targets; in advanced CKD A1c is less reliable (KDIGO 2022 PP 2.1.2).',
+    'W-G': 'Weight basis: your weight, {w:g} kg.',
+    'E-G1': 'Calories: {kcal} kcal/day, the energy estimate for your age, sex, height, weight and activity.',
+    'E-G2': 'Calories: {kcal} kcal/day, the amount food labels use. Add your age and height for an estimate made for you.',
+    'P-G': 'Protein: at least {min} g/day (0.8 g per kg of your weight).',
+    'K-G': 'Potassium: no limit. Limits are for kidney disease.',
+    'PH-G': 'Phosphorus: no limit. Limits are for kidney disease.',
+    'NA-G': 'Sodium: less than 2300 mg/day.',
+    'F-G': 'Fluid: no limit. Drink when you are thirsty.',
+    'FB-G': 'Fiber: at least {fib} g/day (14 g per 1000 kcal).',
+    'END-G': 'These are starting points only. Check them with your doctor or dietitian.',
     END: 'These are starting points only — confirm every target with your nephrologist and renal dietitian.',
   };
   const REFUSALS = {
@@ -181,7 +207,7 @@
   // -------------------------------------------------------------------------
   // Numbers (note 05 §4.3; app/target_rules.py)
   // -------------------------------------------------------------------------
-  const MODES = ['ckd', 'transplant', 'hemodialysis', 'peritoneal'];
+  const MODES = ['ckd', 'transplant', 'hemodialysis', 'peritoneal', 'general']; // general: no kidney disease (note 46)
   const EARLY_STAGES = ['1', '2']; // G1–G2
   const STAGES_TO_3B = ['1', '2', '3a', '3b']; // G1–G3b (F-0o, PH-T)
   const STAGES_1_TO_4 = ['1', '2', '3a', '3b', '4']; // KDOQI 6.1.1 scope (L-BIC22 fruit sentence)
@@ -229,6 +255,9 @@
   const PHOSPHORUS_NORMAL_MG = 1000;
   const PHOSPHORUS_HIGH_MG = 800;
   const SODIUM_MG = 2000;
+  const SODIUM_GENERAL_MG = 2300; // NA-G (note 46)
+  const GENERAL_KCAL = 2000; // E-G2 (note 46)
+  const PROTEIN_GENERAL_G_PER_KG = 0.8; // P-G (note 46)
   const CALCIUM_MG = 1000;
   const CALCIUM_DRI = [
     { min_age: 14, max_age: 18, female: 1300, male: 1300, ul: 3000 },
@@ -347,6 +376,55 @@
     }
     return out;
   }
+  // No kidney disease (note 46): targets.py _suggest_general, word for word.
+  function suggestGeneral(inputs, age) {
+    const rules = [];
+    const notes = [];
+    const apply = (ruleId, note = null) => { rules.push({ id: ruleId, ...RULES[ruleId] }); if (note) notes.push(note); };
+    const weight = halfUp(Number(inputs.weight_kg), 1);
+    const h = inputs.height_cm == null ? null : Number(inputs.height_cm);
+    const bmi = h === null ? null : halfUp(weight / ((h / 100.0) ** 2), 1);
+    apply('W-G', pyFormat(NOTES['W-G'], { w: weight }));
+    const activity = inputs.activity || inputs.default_activity;
+    let eer = null, kcal;
+    if (age !== null && h !== null) {
+      eer = eerKcal(inputs.sex, activity, age, h, weight);
+      kcal = calories(eer);
+      apply('E-G1', pyFormat(NOTES['E-G1'], { kcal }));
+    } else {
+      kcal = GENERAL_KCAL;
+      apply('E-G2', pyFormat(NOTES['E-G2'], { kcal }));
+    }
+    const protein = { min: toInt(PROTEIN_GENERAL_G_PER_KG * weight) };
+    apply('P-G', pyFormat(NOTES['P-G'], { min: protein.min }));
+    apply('K-G', NOTES['K-G']);
+    apply('PH-G', NOTES['PH-G']);
+    apply('NA-G', NOTES['NA-G']);
+    let calcium;
+    if (age === null) { calcium = CALCIUM_MG; apply('CA-0', NOTES['CA-0']); }
+    else { const [rda, ul] = calciumDri(age, inputs.sex); calcium = { min: rda, max: ul }; apply('CA-3', pyFormat(NOTES['CA-3'], { rda, ul })); }
+    apply('F-G', NOTES['F-G']);
+    const carbs = toInt(kcal * CARB_FRACTION / 4.0);
+    const perMeal = Math.max(CARBS_PER_MEAL_MIN_G, roundStep(carbs / 4.0, CARBS_PER_MEAL_STEP_G));
+    if (inputs.diabetes !== 'none') apply('C-1', pyFormat(NOTES['C-1.diabetes'], { carbs, per_meal: perMeal }));
+    else apply('C-1', pyFormat(NOTES['C-1'], { carbs }));
+    const fiber = toInt(FIBER_G_PER_1000_KCAL * kcal / 1000.0);
+    apply('FB-G', pyFormat(NOTES['FB-G'], { fib: fiber }));
+    notes.push(NOTES['END-G']);
+    const alerts = [];
+    const alert = potassiumAlert(has(inputs.labs, 'potassium') ? inputs.labs.potassium : null);
+    if (alert !== null) alerts.push(alert);
+    const targets = { calories_kcal: kcal, protein_g: protein, carbs_g: carbs, carbs_per_meal_g: perMeal, fiber_g: { min: fiber },
+      sodium_mg: SODIUM_GENERAL_MG, potassium_mg: null, phosphorus_mg: null, calcium_mg: calcium, fluid_ml: null };
+    const labsUsed = {};
+    for (const a of TARGET_LABS) labsUsed[a] = null;
+    const derived = {
+      mode: 'general', age, sex: inputs.sex, activity, bmi, reference_weight_kg: weight, weight_basis: h !== null ? 'actual' : 'actual_no_height',
+      eer_kcal: eer === null ? null : toInt(eer), eer_kcal_per_kg: eer === null ? null : halfUp(eer / weight, 1),
+      kcal_per_kg: halfUp(kcal / weight, 1), nutrition_risk: [], labs_used: labsUsed, lab_rules_enabled: !!inputs.lab_rules_enabled,
+    };
+    return { targets, notes, rules, derived, missing_inputs: missingInputs(inputs, 'general'), alerts };
+  }
   function calciumDri(age, sex) {
     for (const row of CALCIUM_DRI) {
       if (row.min_age <= age && age <= row.max_age) return [sex === 'unspecified' ? Math.max(row.female, row.male) : row[sex], row.ul];
@@ -427,8 +505,8 @@
   // throws OutOfScope (the 422 refusals) or InvalidInput (the 400 for an unusable profile).
   function suggest(inputs, today) {
     validateInputs(inputs, today);
-    const mode = modeOf(inputs.dialysis, inputs.transplant_date);
     const stage = inputs.ckd_stage;
+    const mode = stage === 'none' ? 'general' : modeOf(inputs.dialysis, inputs.transplant_date);
     const onDialysis = mode === 'hemodialysis' || mode === 'peritoneal';
     const ladderKey = onDialysis ? mode : stage;
     const hasDiabetes = inputs.diabetes !== 'none';
@@ -438,6 +516,8 @@
     if (inputs.pregnant_or_breastfeeding) throw new OutOfScope('out_of_scope_pregnancy');
     if (inputs.birth_month != null && (K.ageOn(inputs.birth_month, today, { lastDay: true }) || 0) < ADULT_AGE) throw new OutOfScope('out_of_scope_under_18');
     if (mode === 'transplant' && K.dayNumber(today) - K.dayNumber(inputs.transplant_date) < EARLY_TRANSPLANT_DAYS) throw new OutOfScope('out_of_scope_early_transplant');
+
+    if (mode === 'general') return suggestGeneral(inputs, age);
 
     const rules = [];
     const notes = [];

@@ -24,7 +24,8 @@ from .nutrient_core import MEALS, NUTRIENT_BY_KEY, _fmt, round_value, target_bou
 # app/target_rules.py, a data-only module (no import cycle).
 from .target_rules import POTASSIUM_NOTE  # noqa: F401  (re-exported: nutrients.POTASSIUM_NOTE)
 
-CKD_STAGES: tuple[str, ...] = ("1", "2", "3a", "3b", "4", "5")
+# "none" = no kidney disease (note 46): the general rules, no kidney warnings or targets.
+CKD_STAGES: tuple[str, ...] = ("none", "1", "2", "3a", "3b", "4", "5")
 DIALYSIS_MODES: tuple[str, ...] = ("none", "hemodialysis", "peritoneal")
 DIABETES_TYPES: tuple[str, ...] = ("none", "type1", "type2")
 

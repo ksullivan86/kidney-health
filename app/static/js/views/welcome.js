@@ -23,7 +23,7 @@
 
   const dlg = $('#sheet-welcome');
   const body = $('#welcome-body');
-  const STAGES = [['', 'Not sure yet'], ['1', 'Stage 1'], ['2', 'Stage 2'], ['3a', 'Stage 3a'], ['3b', 'Stage 3b'], ['4', 'Stage 4'], ['5', 'Stage 5']];
+  const STAGES = [['', 'Not sure yet'], ['none', 'No kidney disease'], ['1', 'Stage 1'], ['2', 'Stage 2'], ['3a', 'Stage 3a'], ['3b', 'Stage 3b'], ['4', 'Stage 4'], ['5', 'Stage 5']];
   const DIALYSIS = [['none', 'No dialysis'], ['hemodialysis', 'Hemodialysis'], ['peritoneal', 'Peritoneal dialysis']];
   const DIABETES = [['', 'Not sure yet'], ['none', 'No diabetes'], ['type1', 'Type 1'], ['type2', 'Type 2']];
   let ready = false;

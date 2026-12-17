@@ -196,6 +196,16 @@ def edge_cases() -> list[dict[str, Any]]:
     add("K window 30 days", G3B, labs_from({"potassium": 4.5}, "2026-09-01"), fresh_days={"potassium": 30})
     add("albumin window 30 days", G3B, labs_from({"albumin": 3.0}, "2026-08-01"), fresh_days={"albumin": 30})
     add("labs from other analytes ignored", G3B, labs_from({"creatinine": 1.4, "egfr": 41, "cystatin_c": 1.5}))
+    # no kidney disease (note 46): the general rules
+    NONE = {"weight_kg": 70, "ckd_stage": "none"}
+    add("none no age or height", NONE)
+    add("none full profile type 1", {**NONE, "height_cm": 175, "birth_month": "1980-05", "sex": "male", "activity": "low_active"})
+    add("none no diabetes female", {**NONE, "diabetes": "none", "height_cm": 162, "birth_month": "1960-03", "sex": "female"})
+    add("none unspecified sex", {**NONE, "height_cm": 170, "birth_month": "1990-01"})
+    add("none ignores dialysis and transplant", {**NONE, "dialysis": "hemodialysis", "transplant_date": "2026-09-01"})
+    add("none very high potassium alert", NONE, labs_from({"potassium": 6.6, "phosphate": 6.0}))
+    add("none refuses pregnancy", {**NONE, "pregnant_or_breastfeeding": True})
+    add("none refuses under 18", {**NONE, "birth_month": "2010-01"})
     # refusals and their order
     add("refuse pregnancy first", {**G3B, "pregnant_or_breastfeeding": True, "birth_month": "2010-01", "transplant_date": "2026-10-01"})
     add("refuse under 18 last day", {**G3B, "birth_month": "2008-10"}, today="2026-10-30")
