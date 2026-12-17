@@ -443,3 +443,15 @@ def test_allowing_health_shows_what_happened_under_the_button():
     assert "if let note = model.healthNote" in button
     model = CODE["KidneyHealth/SyncModel.swift"]
     assert "healthNote = Self.healthNoteText(askedBefore: askedBefore, phone: phoneStatus)" in model
+
+
+def test_every_query_the_page_sends_to_the_servers_scale_is_on_the_iphones_list():
+    """Owner, 2026-12-17: the paired iPhone said "The scale could not be reached". The page asked `/api/scale?live=true` (and
+    `?scale=` with several scales) but the app's list carried the scale routes with no query, so it refused every read."""
+    api = (IOS / "KidneyHealthCore/Sources/KidneyHealthCore/ServerAPI.swift").read_text(encoding="utf-8")
+    assert 'Route("GET", "/push/v1/api/scale", query: ["live", "scale"]),' in api
+    for action in ("claim", "release", "tare"):
+        assert f'Route("POST", "/push/v1/api/scale/{action}", query: ["scale"]),' in api
+    mock = (ROOT / "app/static/js/mock/scale.js").read_text(encoding="utf-8")
+    sent = set(re.findall(r"[?&](\w+)=", "".join(re.findall(r"'/api/scale[^']*'|`[^`]*scale=[^`]*`", mock))))
+    assert sent == {"live", "scale"}, sent

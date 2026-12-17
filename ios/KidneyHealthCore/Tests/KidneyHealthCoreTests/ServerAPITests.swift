@@ -12,6 +12,14 @@ final class ServerAPITests: XCTestCase {
         // the front of a pack is the label route with a side (design note 45); the plate route takes no side
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/vision/label?side=front&dry_run=true"))
         XCTAssertNil(ServerAPI.route(method: "POST", path: "/push/v1/api/vision/plate?side=front"))
+        // the open scale panel asks for the live weight, and names the scale when there are several (owner, 2026-12-17:
+        // "now my phone says scale could not be reached": these were refused here, so the server's scale never answered)
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/scale?live=true"))
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/scale?live=true&scale=2"))
+        for action in ["claim", "release", "tare"] {
+            XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/scale/\(action)?scale=2"))
+        }
+        XCTAssertNil(ServerAPI.route(method: "GET", path: "/push/v1/api/scale?url=http://x"))
         let search = ServerAPI.route(method: "GET", path: "/push/v1/api/foods/usda/search?q=white%20rice")
         XCTAssertEqual(search?.query.first?.value, "white%20rice") // kept as the page encoded it
         for (method, path) in [

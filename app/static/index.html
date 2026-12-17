@@ -380,7 +380,12 @@
     <!-- New notes from your Care team (design note 37; js/views/notes.js): shown only when there are unread ones. -->
     <div id="today-notes" class="today-notes" hidden></div>
 
-    <section class="card" aria-labelledby="status-heading">
+    <!-- Arrange this page (js/layout.js): the cards below #today-cards can be moved and hidden, kept on this device. -->
+    <div class="layout-bar"><button class="link-btn" type="button" id="today-arrange">Arrange</button></div>
+    <section class="card layout-panel" id="today-layout" hidden></section>
+
+    <div id="today-cards" class="layout-cards">
+    <section class="card" id="status-card" aria-labelledby="status-heading">
       <div class="card-head">
         <h2 id="status-heading" class="card-title">Daily status</h2>
         <span class="muted small">running total / target</span>
@@ -458,6 +463,7 @@
         <button class="link-btn" type="button" id="week-strip-trends">See Trends</button>
       </div>
     </section>
+    </div>
   </section>
 
   <!-- ===================== ADD ===================== -->
@@ -1571,8 +1577,10 @@
         </div>
         <div class="quick-front" id="q-front-part" hidden>
           <div class="field">
-            <label for="q-front">Photo of the front of the pack</label>
-            <input id="q-front" class="ai-file" type="file" accept="image/*" aria-describedby="q-front-hint">
+            <label for="q-front">Take a photo of the front of the pack</label>
+            <input id="q-front" class="ai-file" type="file" accept="image/*" capture="environment" aria-describedby="q-front-hint">
+            <label class="quick-pick" for="q-front-pick">Or choose a saved photo
+              <input id="q-front-pick" class="ai-file" type="file" accept="image/*"></label>
             <span class="hint" id="q-front-hint">Shown here so you can copy the name and the size. It stays on this device.</span>
           </div>
           <figure class="quick-photo-view" id="q-front-view" hidden>
@@ -1601,8 +1609,10 @@
         </div>
         <div class="quick-label" id="q-label-part">
         <div class="field">
-          <label for="q-photo">Use a photo of the label</label>
-          <input id="q-photo" class="ai-file" type="file" accept="image/*" aria-describedby="q-photo-hint">
+          <label for="q-photo">Take a photo of the label</label>
+          <input id="q-photo" class="ai-file" type="file" accept="image/*" capture="environment" aria-describedby="q-photo-hint">
+          <label class="quick-pick" for="q-photo-pick">Or choose a saved photo
+            <input id="q-photo-pick" class="ai-file" type="file" accept="image/*"></label>
           <span class="hint" id="q-photo-hint">Shown here so you can copy the numbers. It stays on this device.</span>
         </div>
         <figure class="quick-photo-view" id="q-photo-view" hidden>
@@ -2807,6 +2817,7 @@
 <script src="js/mock/server_account.js"></script>
 <script src="js/mock/server_care.js"></script>
 <script src="js/mock/seed.js"></script>
+<script src="js/layout.js"></script>
 <script src="js/views/today.js"></script>
 <script src="js/views/add.js"></script>
 <script src="js/views/scale.js"></script>

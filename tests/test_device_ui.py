@@ -87,8 +87,10 @@ def test_scan_sheet_controls_are_labelled_and_announced() -> None:
         assert control in PAGE.label_for, f"#{control} has no <label for>"
         assert PAGE.by_id[control].get("aria-describedby") in PAGE.by_id, f"#{control} hint missing"
     assert PAGE.by_id["scan-file"]["type"] == "file" and PAGE.by_id["scan-file"]["accept"].startswith("image/")
-    # No `capture`: iOS then offers the camera and the photo library (note 02 R7 step 4).
-    assert "capture" not in PAGE.by_id["scan-file"] and "capture" not in PAGE.by_id["q-photo"]
+    # No `capture` on the barcode photo: iOS then offers the camera and the photo library (note 02 R7 step 4). Quick add's
+    # label photo opens the camera (owner, 2026-12-17), with "Or choose a saved photo" (#q-photo-pick) for the library.
+    assert "capture" not in PAGE.by_id["scan-file"] and PAGE.by_id["q-photo"]["capture"] == "environment"
+    assert "capture" not in PAGE.by_id["q-photo-pick"]
     code = PAGE.by_id["scan-code"]
     assert code["inputmode"] == "numeric" and code.get("autocomplete") == "off"
     assert PAGE.by_id["scan-status"].get("role") == "status" and PAGE.by_id["scan-status"].get("aria-live") == "polite"

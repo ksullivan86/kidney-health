@@ -98,3 +98,4 @@
 /* While a search is typed, its results come right under the search box and the buttons. The ideas and the saved meals come
    back when the search box is cleared. */
 #view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts { display: none; }
+.quick-pick { display: block; margin-top: 6px; font-size: 0.9rem; color: var(--text-2); }

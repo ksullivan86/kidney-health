@@ -130,10 +130,11 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/recipe-apps/kitchenowl/recipes/{recipe_id}"),
         Route("GET", "/push/v1/api/recipe-apps/grocy/recipes/{recipe_id}"),
         // The household's kitchen scale on the server's home network: its live weight and taking turns
-        Route("GET", "/push/v1/api/scale"),
-        Route("POST", "/push/v1/api/scale/claim"),
-        Route("POST", "/push/v1/api/scale/release"),
-        Route("POST", "/push/v1/api/scale/tare"),
+        // (`live` connects to the scale while the panel is open; `scale` names one of several scales)
+        Route("GET", "/push/v1/api/scale", query: ["live", "scale"]),
+        Route("POST", "/push/v1/api/scale/claim", query: ["scale"]),
+        Route("POST", "/push/v1/api/scale/release", query: ["scale"]),
+        Route("POST", "/push/v1/api/scale/tare", query: ["scale"]),
         // Sync both ways (note 39 §8.4 to §8.7, steps 6 and 7): read the changes since a cursor, send edits and deletes with the
         // version they were made on (the server answers each one: done, conflict, gone or refused), and the server's ID for each
         // of the phone's rows at the first sync. The page owns every rule; the server checks each change as its own route does.
