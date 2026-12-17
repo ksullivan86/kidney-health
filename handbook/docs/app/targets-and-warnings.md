@@ -9,7 +9,7 @@ reviewed_by: ""
 reviewed_on: null
 last_checked: 2026-10-07
 fact_checked: 2026-10-05
-sources: [NASEM19, IOM97, IOM05W, ARCH, DG5, DG20, DG12, DG15, DG34, Q20, DG28a, DG53, NOTE05, K24, A26-5, A26-11, FDC, MEDLINE-K, NOTE28, ODRISCOLL20, GERMINI22]
+sources: [NASEM19, IOM97, IOM05W, FDA20, ARCH, DG5, DG20, DG12, DG15, DG34, Q20, DG28a, DG53, NOTE05, K24, A26-5, A26-11, FDC, MEDLINE-K, NOTE28, ODRISCOLL20, GERMINI22]
 ---
 
 # Targets and warnings
@@ -145,6 +145,10 @@ and you can change or clear any of them.
 - **Sodium** under 2,300 mg, and **protein** at least 0.8 g/kg.
 
 At 18 the teen values are used. Without a sex, the higher number is used.
+
+In Feed Me, the general version of this app, food warnings do not use kidney limits. A food is marked high in sodium from
+460 mg a serving and in saturated fat from 4 g. That is 20% or more of the Daily Value, the rule on the Nutrition Facts label
+([FDA][FDA20]). Potassium, phosphorus and protein get no warning there.
 
 ## Personalized targets
 

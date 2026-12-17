@@ -129,6 +129,12 @@ def _warning_message(key: str, level: str, value: float | None, flag: str | None
 # carbohydrate warnings stay in both.
 KIDNEY_ONLY_WARNINGS = frozenset({"avoid_ckd", "potassium_mg", "phosphorus_mg", "protein_g"})
 
+# The general edition's per-serving warnings (design note 48 §2): FDA's "20% DV or more of a nutrient per serving is considered
+# high" (Lows and Highs: Percent Daily Value, 2024), with the Daily Values sodium 2,300 mg and saturated fat 20 g. Only "high":
+# the FDA rule names no middle level. Carbohydrate notes stay as in Kidney Health.
+GENERAL_HIGH_MIN: dict[str, float] = {"sodium_mg": 460, "sat_fat_g": 4}
+GENERAL_WARNING_ORDER: tuple[str, ...] = ("sodium_mg", "sat_fat_g")
+
 
 def food_warnings(
     nutrients: Mapping[str, float | None],
@@ -158,8 +164,7 @@ def food_warnings(
     if kidney is None:
         kidney = brand.EDITION == "kidney"
     if not kidney:
-        return [w for w in food_warnings(nutrients, flags, kidney_notes, scope=scope, kidney=True)
-                if w["nutrient"] not in KIDNEY_ONLY_WARNINGS]
+        return _general_warnings(nutrients, flags, scope)
     flag_set = set(flags or ())
     hypo = "hypo_treatment" in flag_set
     warnings: list[dict[str, Any]] = []
@@ -204,6 +209,23 @@ def food_warnings(
         )
 
     # High warnings first; stable sort keeps avoid_ckd at the very top.
+    warnings.sort(key=lambda w: 0 if w["level"] == "high" else 1)
+    return warnings
+
+
+def _general_warnings(nutrients: Mapping[str, float | None], flags: Iterable[str] | None, scope: str) -> list[dict[str, Any]]:
+    """The general edition (design note 48): sodium and saturated fat at 20 % of the Daily Value or more a serving, then the
+    carbohydrate notes exactly as Kidney Health gives them (none for a hypo treatment)."""
+    warnings: list[dict[str, Any]] = []
+    for key in GENERAL_WARNING_ORDER:
+        raw = nutrients.get(key)
+        shown = round_value(key, None if raw is None else float(raw))
+        if shown is None or shown < GENERAL_HIGH_MIN[key]:
+            continue
+        warnings.append({"nutrient": key, "level": "high", "value": shown, "flag": None,
+                         "message": f"High {NUTRIENT_BY_KEY[key].label.lower()}: {_fmt(key, float(raw))} {NUTRIENT_BY_KEY[key].unit} {scope}"
+                                    " (20% or more of the Daily Value)"})
+    warnings += [w for w in food_warnings(nutrients, flags, None, scope=scope, kidney=True) if w["nutrient"] == "carbs_g"]
     warnings.sort(key=lambda w: 0 if w["level"] == "high" else 1)
     return warnings
 

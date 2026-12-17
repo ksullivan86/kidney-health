@@ -269,7 +269,7 @@
     if (!unknown.includes(k)) return `${fmtNum(n[k], k)} ${NUT[k].unit} ${word}`;
     return n[k] > 0 ? `≥ ${fmtNum(n[k], k)} ${NUT[k].unit} ${word}` : `${word} not listed`;
   }
-  const KEY_NUMBERS = ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
+  const KEY_NUMBERS = (KH.ui && KH.ui.GENERAL) ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg'] : ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
   function keyNumbers(n, unknown = []) {
     if (!n) return '';
     return KEY_NUMBERS.filter((k) => n[k] != null || unknown.includes(k)).map((k) => keyNumber(n, k, unknown)).join(' · ');

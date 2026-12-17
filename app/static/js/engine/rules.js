@@ -315,13 +315,28 @@
   }
   // The warnings that exist only because of kidney disease (design note 46); the general edition leaves them out.
   const KIDNEY_ONLY_WARNINGS = new Set(['avoid_ckd', 'potassium_mg', 'phosphorus_mg', 'protein_g']);
+  // The general edition's per-serving highs (rules_kidney.GENERAL_HIGH_MIN): 20 % of the FDA Daily Value (design note 48 §2).
+  const GENERAL_HIGH_MIN = { sodium_mg: 460, sat_fat_g: 4 };
+  const GENERAL_WARNING_ORDER = ['sodium_mg', 'sat_fat_g'];
   // The twin of brand.EDITION, here so the rules work without js/engine/brand.js (tests/test_brand.py keeps them equal).
   const EDITION = 'kidney';
   function evaluateWarnings(nutrients, flags = [], kidneyNotes = '', scope = 'per serving', kidney = null) {
     if (scope === true) scope = 'per serving';
     else if (scope === false) scope = 'in this entry';
     if (kidney == null) kidney = EDITION === 'kidney';
-    if (!kidney) return evaluateWarnings(nutrients, flags, kidneyNotes, scope, true).filter((w) => !KIDNEY_ONLY_WARNINGS.has(w.nutrient));
+    if (!kidney) { // the general edition (design note 48): FDA's 20 % rule for sodium and saturated fat, then the carb notes
+      const out = [];
+      for (const key of GENERAL_WARNING_ORDER) {
+        const raw = nutrients ? nutrients[key] : null;
+        const shown = roundValue(key, raw == null ? null : Number(raw));
+        if (shown == null || shown < GENERAL_HIGH_MIN[key]) continue;
+        out.push({ nutrient: key, level: 'high', value: shown, flag: null,
+          message: `High ${NUT[key].label.toLowerCase()}: ${pyFmt(key, Number(raw))} ${NUT[key].unit} ${scope} (20% or more of the Daily Value)` });
+      }
+      out.push(...evaluateWarnings(nutrients, flags, '', scope, true).filter((w) => w.nutrient === 'carbs_g'));
+      out.sort((a, b) => (a.level === 'high' ? 0 : 1) - (b.level === 'high' ? 0 : 1));
+      return out;
+    }
     const fl = new Set(flags || []);
     const hypo = fl.has('hypo_treatment'); // fast carbohydrate is the point of treating a low
     const out = [];
@@ -492,7 +507,7 @@
   KH.rules = {
     // registry
     NUTRIENTS, NUT, NUTRIENT_KEYS, TARGET_KEYS, MEALS, MEAL_KEYS, MEAL_LABEL, CKD_STAGES, DIALYSIS_MODES, DIABETES_TYPES,
-    FLAGS, FLAG, ASSESSMENT, ROLE_WORD, THRESHOLDS, WARNING_ORDER, HIGH_GI_MIN_CARBS_G, POTASSIUM_ADDITIVE_MESSAGE, EDITION, KIDNEY_ONLY_WARNINGS,
+    FLAGS, FLAG, ASSESSMENT, ROLE_WORD, THRESHOLDS, WARNING_ORDER, HIGH_GI_MIN_CARBS_G, POTASSIUM_ADDITIVE_MESSAGE, EDITION, KIDNEY_ONLY_WARNINGS, GENERAL_HIGH_MIN, GENERAL_WARNING_ORDER,
     // display formatting
     isInt, roundVal, fmtNum, fmtWithUnit, fmtServings, pct,
     // Python-compatible numbers

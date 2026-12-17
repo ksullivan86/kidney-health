@@ -73,6 +73,8 @@ Pages cite these by id, for example `[KDIGO 2024 CKD guideline][K24]`. The list 
   Licence: Publisher copyright: cite and paraphrase only. Checked 2026-12-17. *Phosphorus RDA 700 mg/day from 19, 1250 mg/day at 14 to 18. Upper limit 4000 mg/day to age 70, 3000 mg/day after.*
 - **IOM05W**: Institute of Medicine. Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate. Washington, DC: The National Academies Press; 2005. doi:10.17226/10925 <https://doi.org/10.17226/10925>  
   Licence: Publisher copyright: cite and paraphrase only. Checked 2026-12-17. *Adequate Intake of water from drinks: about 3.0 L/day for men and 2.2 L/day for women from 19, 2.6 and 1.8 L/day at 14 to 18. No upper limit.*
+- **FDA20**: U.S. Food and Drug Administration. Lows and Highs: Percent Daily Value on the Nutrition Facts Label. Content current as of 2024-03-05; and Daily Value on the Nutrition and Supplement Facts Labels. <https://www.fda.gov/food/nutrition-facts-label/lows-and-highs-percent-daily-value-nutrition-facts-label>  
+  Licence: US government work: public domain. Checked 2026-12-17. *5% DV or less a serving is low; 20% DV or more is high. Daily Values: sodium 2300 mg, saturated fat 20 g, added sugars 50 g. Feed Me's high warnings: sodium 460 mg, saturated fat 4 g a serving (design note 48).*
 
 ## Consensus statements
 

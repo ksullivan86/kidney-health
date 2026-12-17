@@ -19,6 +19,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
   if one answers, it is used with no question. **Settings → Kitchen scales** lists them, and in the iPhone app has the switch
   for its own Bluetooth.
 * **Keys and services and Apple Health are at the top of Settings** in the iPhone app.
+* **Food warnings for everyone.** In the general version of the app (Feed Me), food warnings no longer use kidney limits. A
+  food is marked high in sodium from 460 mg a serving and in saturated fat from 4 g, the FDA's 20% Daily Value rule.
+  Kidney Health's warnings do not change.
 * **Homes.** A household can have more than one home, such as a house and a lake cabin, and each home has its own pantry.
   Say which home the household is at on each day; cooking a planned meal and taking food out of the pantry then use that
   home's food. Set it up in **Settings → Household**; the pantry then has a button for each home.

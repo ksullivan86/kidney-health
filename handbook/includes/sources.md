@@ -288,3 +288,4 @@
 [NASEM19]: https://doi.org/10.17226/25353 "NASEM 2019: DRIs for sodium and potassium"
 [IOM97]: https://doi.org/10.17226/5776 "IOM 1997: DRIs for calcium, phosphorus and more"
 [IOM05W]: https://doi.org/10.17226/10925 "IOM 2005: DRIs for water"
+[FDA20]: https://www.fda.gov/food/nutrition-facts-label/lows-and-highs-percent-daily-value-nutrition-facts-label "FDA: the 5% and 20% Daily Value rule"
