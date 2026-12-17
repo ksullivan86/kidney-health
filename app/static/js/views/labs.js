@@ -34,7 +34,16 @@
   const T = KH.targets;
 
   // The picker's order: the tests that change targets first, then kidney function, then the rest.
-  const ANALYTE_ORDER = ['potassium', 'phosphate', 'albumin', 'bicarbonate', 'creatinine', 'cystatin_c', 'egfr', 'uacr', 'a1c'];
+  // Feed Me (design note 46): no kidney tests and no kidney function card; HbA1c stays for people with diabetes.
+  const GENERAL = !!(KH.brand && KH.brand.edition === 'general');
+  const ANALYTE_ORDER = GENERAL ? ['a1c']
+    : ['potassium', 'phosphate', 'albumin', 'bicarbonate', 'creatinine', 'cystatin_c', 'egfr', 'uacr', 'a1c'];
+  if (GENERAL) {
+    $('#kf-h').closest('section').hidden = true;
+    $('#labs-intro').textContent = 'Type your HbA1c results.';
+    $('#pf-labs-h').textContent = 'Blood tests';
+    $('#pf-labs-intro').textContent = 'Add your latest HbA1c results.';
+  }
   // What each test does in this app (shown under the picker).
   const ROLE = {
     potassium: 'Can change the suggested potassium limit. 6.0 mmol/L or more shows an urgent warning.',
@@ -113,7 +122,8 @@
     const frag = document.createDocumentFragment();
     const latest = ANALYTE_ORDER.map((a) => newestOf(data.labs, a)).filter(Boolean);
     if (!latest.length) {
-      frag.append(h('p', { class: 'muted small' }, 'No results yet. Add your latest blood test results: potassium and phosphate can change the suggested limits, and creatinine or eGFR shows which stage your kidney function suggests.'));
+      frag.append(h('p', { class: 'muted small' }, GENERAL ? 'No results yet. Add your latest HbA1c results.'
+        : 'No results yet. Add your latest blood test results: potassium and phosphate can change the suggested limits, and creatinine or eGFR shows which stage your kidney function suggests.'));
       return frag;
     }
     frag.append(h('ul', { class: 'labs-latest' }, latest.map((r) => h('li', {}, h('span', { class: 'labs-latest-name' }, r.label),
@@ -505,7 +515,7 @@
   }
   function renderKidneyFunction(kf) {
     const box = clear($('#kf-body'));
-    if (!kf) return;
+    if (!kf || GENERAL) return;
     const tiles = h('div', { class: 'kf-tiles' });
     const eg = kf.egfr;
     if (eg) {

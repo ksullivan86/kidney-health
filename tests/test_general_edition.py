@@ -65,7 +65,18 @@ console.log(JSON.stringify({ profile: KH.mock.GENERAL_EDITION_PROFILE, fields: K
 
 def test_the_profile_screen_hides_the_kidney_choices_in_the_general_edition():
     js = (ROOT / "app" / "static" / "js" / "views" / "profile.js").read_text(encoding="utf-8")
-    block = js[js.index("if (KH.brand.edition === 'general') {"):]
+    block = js[js.index("if (KH.brand && KH.brand.edition === 'general') {"):]
     block = block[:block.index("}\n")]
     for needle in ("'#pf-stage', '#pf-dialysis'", "#pf-transplant-field", "'Diabetes'"):
         assert needle in block
+
+
+def test_the_labs_screen_offers_only_hba1c_in_the_general_edition():
+    js = (ROOT / "app" / "static" / "js" / "views" / "labs.js").read_text(encoding="utf-8")
+    assert "const GENERAL = !!(KH.brand && KH.brand.edition === 'general');" in js
+    assert "const ANALYTE_ORDER = GENERAL ? ['a1c']" in js
+    assert "$('#kf-h').closest('section').hidden = true;" in js
+    assert "if (!kf || GENERAL) return;" in js
+    html = (ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    for element_id in ("labs-intro", "pf-labs-intro", "pf-labs-h", "kf-h"):
+        assert f'id="{element_id}"' in html

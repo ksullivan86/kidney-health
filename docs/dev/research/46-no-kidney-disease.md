@@ -57,5 +57,6 @@ Feed Me changes only that constant and deletes the kidney-only content. All logi
    Done so far: food warnings (step 2), and the profile. In the general edition every profile reads as "No kidney disease"
    with no dialysis or transplant, kidney fields sent to `PUT /api/profile` are not saved, and the profile screen hides the
    kidney choices (`app/profile.py` `GENERAL_EDITION_PROFILE`, its twin in `js/mock/profile.js`).
+   Lab results offer only HbA1c, and the kidney function card is hidden (`js/views/labs.js`).
 
 Each step is its own pull request, with tests and vectors.

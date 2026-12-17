@@ -112,7 +112,7 @@ def test_targets_editor_has_ranges_and_the_fiber_goal() -> None:
 
 def test_labs_view_offers_every_analyte_and_unit() -> None:
     view = JS["js/views/labs.js"]
-    order = re.search(r"const ANALYTE_ORDER = \[([^\]]+)\]", view).group(1)
+    order = re.search(r"const ANALYTE_ORDER = GENERAL \? \['a1c'\]\s*: \[([^\]]+)\]", view).group(1)  # the kidney edition's list
     assert sorted(re.findall(r"'([a-z0-9_]+)'", order)) == sorted(units.ANALYTE_KEYS)
     for analyte in units.ANALYTE_KEYS:
         assert re.search(rf"\b{analyte}: '/learn/labs/[a-z0-9-]+/'", view), f"no handbook page for {analyte}"
