@@ -8,6 +8,9 @@
      through the same batch routes as the Health export import, so a reading already in the log is skipped; the log is saved before
      the answer, and only then does the iPhone app move its Health anchor on. Answers a JSON text: { added, skipped } per kind, or
      { error, status } when the page refused the rows.
+   * window.KHDevice.eatenEntries(days): what was eaten on the last `days` days, today included, for the iPhone app to send to
+     Apple Health when the person turned that on (each nutrient its own switch, off at first). Planned food is left out. Answers a
+     JSON text: a list of { id, version, date, meal, food_name, nutrients }, or { error, status } when the log is not ready.
    * KH.mock.device.lookup(request): asks the iPhone app to fetch from a food service the person turned on (USDA FoodData Central,
      Open Food Facts). The page itself never reaches the network (its CSP allows none); the app answers the service's raw JSON.
 
@@ -57,6 +60,26 @@
     return JSON.stringify({ added, skipped });
   }
 
+  // Eaten food of the last `days` days (1 to 14), oldest first, read through the same day route the Today screen uses.
+  async function eatenEntries(days) {
+    const n = Math.max(1, Math.min(14, Math.floor(Number(days)) || 7));
+    if (!(await booted())) return JSON.stringify({ error: 'The log is not ready yet.', status: 503 });
+    const out = [];
+    const today = KH.util.todayStr();
+    try {
+      for (let back = n - 1; back >= 0; back--) {
+        const day = await KH.request('GET', `/api/log?date=${KH.util.addDays(today, -back)}`);
+        for (const e of day.entries || []) {
+          if (e.status !== 'eaten') continue;
+          out.push({ id: e.id, version: e.version, date: e.date, meal: e.meal, food_name: e.food_name, nutrients: e.nutrients || {} });
+        }
+      }
+    } catch (e) {
+      return JSON.stringify({ error: String((e && (e.detail || e.message)) || 'The log could not be read.'), status: (e && e.status) || 400 });
+    }
+    return JSON.stringify(out);
+  }
+
   // The iPhone app's food services (step 2). Resolves the app's answer: { ok: true, json } or { error, message }.
   async function lookup(request) {
     let handler = null;
@@ -82,6 +105,6 @@
     return { done: body.done, sample: this._sample === true };
   });
 
-  window.KHDevice = { addBody };
+  window.KHDevice = { addBody, eatenEntries };
   M.device = { lookup, addBody };
 })();

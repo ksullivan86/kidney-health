@@ -21,7 +21,7 @@ public enum Body {
     public static let diastolicType = "HKQuantityTypeIdentifierBloodPressureDiastolic"
 
     /// Everything the app may ask Apple Health to read: weight and the two blood pressure numbers. Never glucose, insulin or a
-    /// medicine (CLAUDE.md: no dosing data), and nothing is ever written to Health.
+    /// medicine (CLAUDE.md: no dosing data). What may be written is HealthWrite.kinds: eaten food only.
     public static let readTypes = [weightType, systolicType, diastolicType]
 
     /// Half-up rounding on the number's shortest decimal form, as the server's `_half_up` (so 70.125 gives 70.13, not 70.12).

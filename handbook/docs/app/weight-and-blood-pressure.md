@@ -247,6 +247,18 @@ not place. **Sync now** tries at once. The sample data is never sent. With a tok
 and deletions are sent too, and what is added on your server comes to the phone
 ([Install the app](install.md#with-a-token-both-ways)). With an older token, make changes on the server too.
 
+### Send what you ate to Apple Health
+
+The iPhone app can also save the food you ate to the Health app. Nothing is sent until you turn it on.
+
+1. In the app, tap the gear, then the **Apple Health** button at the top.
+2. Under **Send to Apple Health**, turn on each nutrient you want in Health: for example **Calories** and **Protein**.
+3. Allow them in the Health screen that opens.
+
+The app sends what you ate in the last 7 days, with only the nutrients you turned on. When you change or delete food in the app,
+Health follows the next time the app is open. Planned meals are not sent. A food you delete in Health is not sent again unless you
+change it in the app. Carbs are never sent: a diabetes app that reads carbs from Health could dose insulin for them.
+
 ### The QR code next to the token
 
 When the server has an `https://` address, the page also shows a **QR code** with the new token. It is for the project's

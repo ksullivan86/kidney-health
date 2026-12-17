@@ -1,8 +1,9 @@
 """The iOS app reads weight and blood pressure, and nothing else (design note 15 §4.2 and §5; CLAUDE.md: no insulin or medicine data).
+It writes eaten food to Health only for the nutrients the person turned on, and never carbohydrates (owner, 2026-12-17).
 
 The app is built and tested on a macOS runner (the ios-app job in .github/workflows/ci.yml). These checks read its files as text, so
-they run with every pytest, on any machine: what it may read from Health, that it never asks to write, its entitlements, that it has
-no third-party packages, and that it talks only HTTPS to the person's own server.
+they run with every pytest, on any machine: what it may read from and write to Health, its entitlements, that it has no third-party
+packages, and that it talks only HTTPS to the person's own server.
 """
 from __future__ import annotations
 
@@ -32,17 +33,34 @@ def test_the_entitlements_are_health_reading_and_background_delivery_only():
     }
 
 
-def test_the_app_explains_reading_and_never_asks_to_write():
+def test_the_app_explains_reading_and_asks_to_write_only_the_food_switches():
     assert "INFOPLIST_KEY_NSHealthShareUsageDescription" in PROJECT
-    # App Store Connect refuses a HealthKit app without the writing sentence, even one that never writes (the first TestFlight
-    # upload, 2026-11-20), so the sentence is there and says the app never writes. What the app asks for is checked below.
     updates = re.findall(r'INFOPLIST_KEY_NSHealthUpdateUsageDescription = "([^"]*)";', PROJECT)
-    assert len(updates) == 2 and all(u.startswith("The app never writes to Health.") for u in updates)
+    assert len(updates) == 2 and all(u.startswith("Only if you turn it on:") and "never saves carbs" in u for u in updates)
     for key in ("NSHealthClinicalHealthRecordsShareUsageDescription", "NSAllowsArbitraryLoads",
                 "NSAppTransportSecurity", "UIBackgroundModes"):
         assert key not in PROJECT, key
     asks = re.findall(r"requestAuthorization\(toShare:\s*([^,]*),\s*read:\s*([^)]*)\)", "\n".join(APP.values()))
-    assert asks == [("[]", "Self.readTypes")]
+    # Reading asks for the three read types and shares nothing; writing asks only for the switches that are on, and reads nothing.
+    assert sorted(asks) == [("Self.shareTypes(on)", "[]"), ("[]", "Self.readTypes")]
+
+
+def test_the_write_list_is_food_only_and_never_carbohydrates():
+    core = SWIFT["KidneyHealthCore/Sources/KidneyHealthCore/HealthWrite.swift"]
+    types = re.findall(r'type: "(HKQuantityTypeIdentifier\w+)"', core)
+    assert types == [f"HKQuantityTypeIdentifierDietary{t}" for t in (
+        "EnergyConsumed", "Protein", "FatTotal", "FatSaturated", "Fiber", "Sugar", "Sodium", "Potassium", "Phosphorus", "Calcium", "Water")]
+    assert "carbs_g" not in re.sub(r"//[^\n]*", "", core)
+    writer = APP["KidneyHealth/HealthWriter.swift"]
+    assert "HealthWrite.kinds.filter { keys.contains($0.key) }" in writer  # the share list comes from the package's list only
+    assert "predicateForObjects(from: HKSource.default())" in writer  # only the app's own food is read back or deleted
+    assert 'UserDefaults' in writer and "allowed(Set(defaults.stringArray(forKey: Key.on) ?? []))" in writer  # off until turned on
+
+
+def test_the_page_hands_over_only_eaten_food():
+    device = (ROOT / "app/static/js/mock/device.js").read_text(encoding="utf-8")
+    assert "if (e.status !== 'eaten') continue;" in device
+    assert "window.KHDevice = { addBody, eatenEntries };" in device
 
 
 def test_the_read_types_come_from_the_package_list_of_three():
@@ -55,8 +73,10 @@ def test_the_read_types_come_from_the_package_list_of_three():
                                   "HKCategoryType", "toShare: [HK", "HKClinicalType"])
 def test_no_code_names_another_health_type(word):
     for name, text in CODE.items():
-        if name.endswith("SafetyTests.swift"):
-            continue  # the package's own guard lists the words it refuses
+        if name.endswith(("SafetyTests.swift", "HealthWriteTests.swift")):
+            continue  # the package's own guards list the words they refuse
+        if word == "dietary" and name.endswith("KidneyHealthCore/HealthWrite.swift"):
+            continue  # the food list, checked type by type above
         assert word.lower() not in text.lower(), (name, word)
 
 

@@ -68,6 +68,7 @@ struct RootView: View {
                     Task {
                         if lock.locked { await lock.unlock() }
                         await model.syncToPhone()
+                        await HealthWriter.shared.send()
                     }
                 @unknown default: break
                 }
