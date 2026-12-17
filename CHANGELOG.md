@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Homes.** A household can have more than one home, such as a house and a lake cabin, and each home has its own pantry.
+  Say which home the household is at on each day; cooking a planned meal and taking food out of the pantry then use that
+  home's food. The screens for this come in a later release; the server and Kitchen Wall have it now.
 * **No kidney disease.** Family members without kidney disease can pick **No kidney disease** in their profile. Their
   suggested targets follow the general guidelines: sodium under 2300 mg, protein of at least 0.8 g per kg, and goals
   for potassium, phosphorus and fluid so the meal planner can aim for every nutrient. Food warnings and other screens follow in later releases.

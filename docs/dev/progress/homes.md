@@ -1,7 +1,12 @@
 # Progress: homes (design note 47)
 
-Status: in progress. Design note written; nothing built yet.
+Status: in progress. Step 1 (server) built and tested; PR open.
 
-* Branch `claude/multi-home` from main 99507db2.
-* Next: build step 1 of note 47 §7 (schema step 48 `homes`, `household_days`, `pantry_items.home_id`; homes routes; pantry by home;
-  `/api/pantry/use` by date). Then plan screen, Kitchen Wall routes, iPhone.
+* Branch `claude/multi-home` from main.
+* Step 1 done: schema step 48 (`app/migrations/m048_homes.py`), `app/homes.py` (/api/household/homes, /days), pantry `home_id`
+  and `?home_id=`, `POST /api/pantry/use` `date`, cooked uses the day's home, change feed rows carry home. Demo twin
+  (`js/mock/pantry.js`) answers home_id/home null and 404 for a home. Tests: tests/test_homes.py, tests/test_migration_m048.py,
+  vectors regenerated (pantry, import). Checked: `pytest tests/test_homes.py tests/test_household*.py tests/test_kitchen*.py
+  tests/test_pantry*.py tests/test_migration*.py tests/test_auth_coverage.py tests/test_isolation.py` and `node tests/js/run_vectors.mjs`.
+* Next: step 2 (Settings → Household homes list, pantry home picker, plan day homes, shopping by home), step 3 (wall
+  routes /push/v1/kitchen/homes, days; change feed kinds home/day), step 4 iPhone, step 5 Feed Me merge.

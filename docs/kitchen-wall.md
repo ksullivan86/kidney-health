@@ -70,6 +70,10 @@ All paths are under `/push/v1/kitchen/`. The bodies and answers are the same as 
 
 Things to know:
 
+* **Homes.** A household may cook in more than one home, such as a house and a lake cabin. Each pantry item has `home_id` and
+  `home`; `GET pantry?home_id=` lists one home. `POST pantry/use` takes an optional `date` and, like `plan/cooked`, takes food only
+  from the home the household is at on that date. Homes and days are set in the app (`/api/household/homes` and `/days`). The wall's
+  own routes for them come later (design note 47 §5).
 * **Units.** A pantry item has `unit`: `g`, `ml` or `pcs`. `pack_g` and `open_g` count that unit. Only `g` items come out of stock
   by weight; change the others with `PUT pantry/{id}`.
 * **Cooked.** A planned food takes its servings times the food's serving in grams. A planned saved meal takes each of its foods,

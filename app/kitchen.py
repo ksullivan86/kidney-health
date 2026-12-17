@@ -357,7 +357,7 @@ def about(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depen
 @router.get("/pantry", response_model=pantry.PantryList, summary="The household's pantry")
 def wall_pantry(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    return pantry.list_items(user=caller.user, conn=conn)
+    return pantry.list_items(user=caller.user, conn=conn, home_id=None)
 
 
 @router.post("/pantry", response_model=pantry.PantryItem, status_code=201, summary="Add to the household's pantry")
@@ -391,7 +391,7 @@ def wall_pantry_use(body: pantry.UseIn, request: Request, caller: WallWriter,
                     conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """As ``POST /api/pantry/use``, but never in a person's own Grocy: that link and its key are theirs."""
     _available(request)
-    result = pantry.use_stock(conn, caller.user.id, [(line.food_id, line.grams) for line in body.items])
+    result = pantry.use_stock(conn, caller.user.id, [(line.food_id, line.grams) for line in body.items], body.date)
     _changed(conn, caller, request, "pantry_used")
     return result
 
@@ -485,7 +485,8 @@ def changes_page(conn: sqlite3.Connection, household_id: int, after: int, limit:
                     got = conn.execute(f"SELECT * FROM pantry_items WHERE household_id = ? AND id IN ({marks})",
                                        (household_id, *chunk)).fetchall()
                     names = pantry._food_names(conn, 0, [g["food_id"] for g in got if g["food_id"] is not None], shared=True)
-                    found[kind].update({int(g["id"]): pantry._view(g, names) for g in got})
+                    places = pantry._homes_of(conn, got)
+                    found[kind].update({int(g["id"]): pantry._view(g, names, places) for g in got})
                 else:
                     got = conn.execute(f"{household_plan._SELECT} WHERE p.household_id = ? AND p.id IN ({marks})",
                                        (household_id, *chunk)).fetchall()

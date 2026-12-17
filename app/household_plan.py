@@ -248,7 +248,7 @@ def cook(conn: sqlite3.Connection, user_id: int, household_id: int, day: str, me
     conn.executemany("UPDATE household_plan SET cooked_at = ?, updated_at = ? WHERE id = ? AND household_id = ?",
                      [(now, now, i, household_id) for i in ids])
     lines = grams_of_rows(conn, todo)
-    result = use_stock(conn, user_id, lines) if lines else {"used": [], "missing": [], "unknown": [], "short": [], "grocy": None}
+    result = use_stock(conn, user_id, lines, day) if lines else {"used": [], "missing": [], "unknown": [], "short": [], "grocy": None}
     return {"cooked": ids, "pantry": result}
 
 

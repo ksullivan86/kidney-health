@@ -33,7 +33,7 @@ def test_a_step_45_database_gains_the_feed(tmp_path):
     conn.execute("""INSERT INTO household_plan (id, household_id, date, meal, name, servings, created_at, updated_at)
                     VALUES (7, 5, '2026-12-15', 'dinner', 'Soup', 2, ?, ?)""", (NOW, NOW))
     conn.commit()
-    assert db.migrate(conn) == list(range(46, db.SCHEMA_VERSION + 1))
+    assert db.migrate(conn, migrations.steps()[:46]) == [46]  # step 48 puts each item in a home, which is a change too
     m046.migrate(conn)  # again: nothing changes
     assert feed(conn) == [(5, "pantry", 1, 0), (5, "plan", 7, 0)]
     conn.execute("UPDATE pantry_items SET packs = 2 WHERE id = 1")

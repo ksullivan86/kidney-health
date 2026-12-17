@@ -11,7 +11,9 @@
   const P = KH.pantry;
 
   const MAX_ITEMS = 1000, MAX_GRAMS = 100000, MAX_PACKS = 999, MAX_USE = 200, NAME_MAX = 120;
-  const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode'];
+  const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'home_id'];
+  // The demo has no household, so no homes (design note 47): a home_id is checked like the server's, then not found.
+  const noHome = (body) => { if (body && body.home_id != null) fail(404, 'That home was not found.'); };
   const BARCODE = /^\d{8,14}$/;
   const PLACE_RANK = { cupboard: 0, fridge: 1, freezer: 2 };
   const round1 = (g) => (g == null ? null : P.tenths(g) / 10);
@@ -27,6 +29,7 @@
     c.num('open_g', { ge: 0, le: MAX_GRAMS });
     c.num('tare_g', { ge: 0, le: MAX_GRAMS });
     c.date('best_before', { required: false });
+    c.num('home_id', { int: true, ge: 1, maxId: true });
     if (c.has('barcode')) {
       const v = c.body.barcode;
       if (v == null) c.out.barcode = null;
@@ -56,7 +59,7 @@
       if (it.food_id != null) { const f = this._food(it.food_id); if (f && this._foodVisible(f)) foodName = f.name; }
       return { id: it.id, name: it.name, food_id: it.food_id, food_name: foodName, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
         open_g: it.open_g, tare_g: it.tare_g, on_hand_g: P.onHand(it.packs, it.pack_g, it.open_g), best_before: it.best_before,
-        barcode: it.barcode, link_app: it.link_app || null, link_id: it.link_id || null, created_at: it.created_at, updated_at: it.updated_at };
+        barcode: it.barcode, link_app: it.link_app || null, link_id: it.link_id || null, home_id: null, home: null, created_at: it.created_at, updated_at: it.updated_at };
     },
     _pantrySorted() {
       return this._pantryMine().sort((a, b) => (PLACE_RANK[a.place] - PLACE_RANK[b.place]) || nocaseCompare(a.name, b.name) || (a.id - b.id));
@@ -106,6 +109,7 @@
     add({ body }) {
       const fields = itemBody(body);
       if (fields.food_id != null) this._foodOr404(fields.food_id);
+      noHome(body);
       return this._pantryView(this._pantryAdd(fields));
     },
     use({ body }) {
@@ -124,6 +128,7 @@
         const fields = itemBody(body); // the body is checked before the item is looked up, as FastAPI does
         const it = this._pantryItem(id);
         if (fields.food_id != null) this._foodOr404(fields.food_id);
+        noHome(body);
         Object.assign(it, fields, { updated_at: this._stamp() });
         return this._pantryView(it);
       }
@@ -143,7 +148,8 @@
       ic.num('grams', { gt: 0, le: MAX_GRAMS, required: true, nullable: false });
       for (const k of Object.keys(ic.body)) if (k !== 'food_id' && k !== 'grams') ic.err(k, 'Extra inputs are not permitted');
     }, { minLength: 1 });
-    for (const k of Object.keys(c.body)) if (k !== 'items') c.err(k, 'Extra inputs are not permitted');
+    c.date('date', { required: false }); // which day's home to take from, in a household (the demo has none)
+    for (const k of Object.keys(c.body)) if (k !== 'items' && k !== 'date') c.err(k, 'Extra inputs are not permitted');
     const b = c.done();
     if (b.items.length > MAX_USE) fail(400, `items: List should have at most ${MAX_USE} items after validation, not ${b.items.length}`);
     return b;

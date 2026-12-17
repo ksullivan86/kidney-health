@@ -208,7 +208,8 @@ def release(conn: sqlite3.Connection, user_id: int, *, to_user: int | None = Non
     others = conn.execute("""SELECT user_id, role FROM household_members WHERE household_id = ? AND user_id != ?
                              ORDER BY role = 'owner' DESC, joined_at, user_id""", (hid, uid)).fetchall()
     if not others:
-        conn.execute("UPDATE pantry_items SET household_id = NULL WHERE household_id = ?", (hid,))
+        conn.execute("UPDATE pantry_items SET household_id = NULL, home_id = NULL WHERE household_id = ?"
+                     if table_exists(conn, "homes") else "UPDATE pantry_items SET household_id = NULL WHERE household_id = ?", (hid,))
         if table_exists(conn, "batches"):
             conn.execute("UPDATE batches SET household_id = NULL WHERE household_id = ?", (hid,))
         conn.execute("DELETE FROM households WHERE id = ?", (hid,))

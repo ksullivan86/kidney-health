@@ -6500,6 +6500,16 @@ People on one server who share one pantry and its batches. Each keeps their own 
   "next", "more"}`, at most 200 a page, read in one snapshot; `row` has the shape of `GET pantry` or `GET plan`. Tombstones older
   than 180 days are removed daily (housekeeping `kitchen_tombstones`), and a cursor below what was removed is `410`
   `{"resync": true}`. Each read counts toward the token's 600 an hour.
+* **Homes** (schema step 48, `homes`, `household_days`, `pantry_items.home_id`; `app/homes.py`; design note 47). A household
+  cooks in one or more homes, such as a house and a lake cabin, each with its own pantry. The first home is the main one; a
+  household always has one (`homes.main_home` makes "Home"). An item in a household always names its home; one with none counts
+  as the main home's. `household_days` says where the household is on a date; a date with no row is at the main home. Routes:
+  `GET/POST /api/household/homes`, `PUT/DELETE /api/household/homes/{id}` (owners; the main home, or one with items or future
+  days, cannot be removed: `409`), `GET/PUT /api/household/days` (any member; up to 62 days). `GET /api/pantry?home_id=` lists one
+  home; items carry `home_id` and `home`; a create or change may name `home_id` (another household's is 404). `POST
+  /api/pantry/use` takes an optional `date`, and it and `POST /api/household/plan/cooked` take food only from the home of that
+  date, never from another. A pantry in no household has no homes. Not yet: the plan screen, shopping by home, the wall's
+  homes and the iPhone screens (note 47 §7).
 
 ## The pantry (design note 41)
 
