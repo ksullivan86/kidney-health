@@ -28,7 +28,7 @@ PUBLIC_URL="${PUBLIC_URL:-}"
 TRUSTED_PROXIES="${TRUSTED_PROXIES:-127.0.0.1,::1}"
 
 # Refuse a rootful daemon: there, a container escape is root on the host.
-if ! docker info --format '{{json .SecurityOptions}}' | grep -q 'name=rootless'; then
+if ! grep -q 'name=rootless' <<<"$(docker info --format '{{json .SecurityOptions}}')"; then
   echo "This Docker daemon is not rootless (docker info shows no name=rootless)." >&2
   echo "Set it up first: dockerd-rootless-setuptool.sh install; docker context use rootless" >&2
   exit 1
