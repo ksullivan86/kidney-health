@@ -26,6 +26,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
   `kitchen_scale_wifi_ssid`, `kitchen_scale_wifi_password` and `kitchen_scale_ota_password`, so it can sit beside other
   ESPHome devices, such as in Home Assistant's ESPHome Builder. Add these three to your ESPHome `secrets.yaml`.
 
+### Fixed
+
+* **The iPhone app no longer waits forever on "Connecting to the scale".** When the phone picked its own Bluetooth but the
+  Wi-Fi bridge holds the scale, the app now moves to the server's scale after 8 seconds.
+
 ## 0.28.0 — 2026-12-15
 
 Households and Kitchen Wall: share a pantry and a meal plan with the people you live with, and connect a Kitchen Wall to

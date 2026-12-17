@@ -188,7 +188,8 @@ never changes the scale's settings or firmware.
 * Paired with a server that has a scale, it uses the server's scale, so the family shares one. When the server can't be
   reached, or its scale can't (say you took the scale on a trip), the app uses its own Bluetooth instead, if it is turned on.
   At home the Wi-Fi bridge holds an Arboleaf scale while it is on, so the phone connects directly only when the bridge is
-  off or out of range.
+  off or out of range. If the phone has picked its own Bluetooth and still can't connect after 8 seconds, it checks the
+  server again and moves to the server's scale when that works.
 * An Arboleaf scale takes no commands, so with the phone's own Bluetooth **Zero** is worked out in the app, as the bridge
   does. The scale's own tare key works too.
 * The first time someone taps **Use the kitchen scale**, iOS asks to use Bluetooth. Nothing asks before that.

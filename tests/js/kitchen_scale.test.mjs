@@ -81,8 +81,8 @@ test('the demo has a pretend scale: empty, then a bowl that settles, and Zero', 
   assert.equal(released.mine, false);
 });
 
-function deviceDemo(answer) {
-  const KH = loadDemo({ navigator: { userAgent: 'node', onLine: true, storage: {} }, globals: { KDL_PREVIEW: true, KDL_DEVICE: true } });
+function deviceDemo(answer, globals = {}) {
+  const KH = loadDemo({ navigator: { userAgent: 'node', onLine: true, storage: {} }, globals: { KDL_PREVIEW: true, KDL_DEVICE: true, ...globals } });
   const api = KH.mock.start({ seed: false });
   const asked = [];
   const global = new KH.constructor.constructor('return globalThis')();
@@ -179,6 +179,62 @@ test('the iPhone app stays on the server\'s scale when it is out of reach and th
   await api.request('GET', '/api/scale');
   assert.equal((await api.request('GET', '/api/scale?live=true')).state, 'unreachable');
   assert.ok(!asked.some((r) => r.kind === 'scaleRead'));
+});
+
+test('the iPhone app moves to the server\'s scale when its own Bluetooth stays stuck connecting', async () => {
+  // The bridge holds the scale's one Bluetooth link, so the phone never gets it. The server's scale came back after the phone
+  // chose its own Bluetooth.
+  let now = 1_000_000;
+  class FakeDate extends Date { static now() { return now; } }
+  let serverScale = false;
+  const sent = [];
+  const { api, asked } = deviceDemo((req) => {
+    if (req.kind === 'serverInfo') return { ok: true, paired: true, server: 'https://food.home.example' };
+    if (req.kind === 'serverApi') {
+      sent.push(`${req.method} ${req.path}`);
+      if (req.path === '/push/v1/about') return { ok: true, status: 200, json: JSON.stringify({ account: { id: 1 }, api_version: 1 }) };
+      if (req.path.startsWith('/push/v1/api/scale')) {
+        if (!serverScale) return { ok: true, status: 200, json: JSON.stringify({ available: false }) };
+        return { ok: true, status: 200, json: JSON.stringify({ available: true, state: 'ready', grams: 75, recent: [[0, 75]], holder: null, mine: true }) };
+      }
+    }
+    if (req.kind === 'scaleStatus') return { ok: true, available: true, reason: null };
+    if (req.kind === 'scaleRead') return { ok: true, available: true, state: 'connecting', grams: null, recent: [], holder: null, mine: true };
+    if (req.kind === 'scaleStop') return { ok: true };
+    return { error: 'bad_request' };
+  }, { Date: FakeDate });
+  assert.equal((await api.request('GET', '/api/scale')).available, true);
+  assert.equal((await api.request('GET', '/api/scale?live=true')).state, 'connecting');
+  serverScale = true;
+  now += 3000;
+  assert.equal((await api.request('GET', '/api/scale?live=true')).state, 'connecting', 'not before 8 seconds');
+  assert.ok(!sent.includes('GET /push/v1/api/scale?live=true'));
+  now += 6000;
+  const view = await api.request('GET', '/api/scale?live=true');
+  assert.equal(view.state, 'ready');
+  assert.equal(view.grams, 75);
+  assert.equal(asked[asked.length - 1].kind, 'scaleStop', 'the phone lets go of its own Bluetooth');
+  await api.request('GET', '/api/scale?live=true');
+  assert.equal(sent[sent.length - 1], 'GET /push/v1/api/scale?live=true', 'the server\'s scale is used from now on');
+});
+
+test('the iPhone app asks the server again each time the panel opens after it chose its own Bluetooth', async () => {
+  let serverScale = false;
+  const { api } = deviceDemo((req) => {
+    if (req.kind === 'serverInfo') return { ok: true, paired: true, server: 'https://food.home.example' };
+    if (req.kind === 'serverApi') {
+      if (req.path === '/push/v1/about') return { ok: true, status: 200, json: JSON.stringify({ account: { id: 1 }, api_version: 1 }) };
+      if (req.path.startsWith('/push/v1/api/scale')) {
+        if (!serverScale) return { ok: true, status: 200, json: JSON.stringify({ available: false }) };
+        return { ok: true, status: 200, json: JSON.stringify({ available: true, state: 'idle', grams: null, recent: [], holder: null, mine: false }) };
+      }
+    }
+    if (req.kind === 'scaleStatus') return { ok: true, available: true, reason: null };
+    return { error: 'bad_request' };
+  });
+  assert.equal((await api.request('GET', '/api/scale')).mine, true, 'the phone\'s own scale');
+  serverScale = true;
+  assert.equal((await api.request('GET', '/api/scale')).mine, false, 'the server\'s scale, right away');
 });
 
 test('the iPhone app\'s own scale stays hidden until it is turned on in Keys and services', async () => {
