@@ -55,8 +55,10 @@
   // ---- the iPhone app ----
   let source = null; // { kind: 'server' | 'phone', at }
   let serverScales = []; // the server's [{id, name}] as it last said
-  let wanted = null; // the scale the page asked for: a server id, 'phone', or null for the first that works
-  const withScale = (path) => (wanted && wanted !== 'phone' ? `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(wanted)}` : path);
+  // A request names its scale (?scale=: a server id or 'phone') or none, and then the app picks: the server's first scale,
+  // else this iPhone's own. A named scale is used as named, with no switching, so the panel can try several at once.
+  const withScale = (path, id) => (id && id !== 'phone' ? `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(id)}` : path);
+  const named_ = (qp) => { const v = qp('scale'); return v ? String(v).slice(0, 8) : null; };
   let phoneAsked = 0; // when a stuck phone scale last asked the server again
   async function bridge(kind) {
     let handler = null;
@@ -71,7 +73,7 @@
   }
   async function serverHasScale() {
     if (!M.serverApi || !(await M.serverApi.offers('scale'))) return false;
-    const res = await M.serverApi.call('GET', withScale('/api/scale'));
+    const res = await M.serverApi.call('GET', '/api/scale');
     const ok = !res.error && !res.offline && res.status === 200 && !!(res.json && res.json.available);
     if (ok) serverScales = Array.isArray(res.json.scales) ? res.json.scales.filter((s) => s && typeof s.id === 'string').slice(0, 9) : [];
     return ok;
@@ -79,14 +81,14 @@
   // The server's live scale when it answers and can reach the scale; else null.
   async function serverScaleAnswers() {
     if (!(await serverHasScale())) return null;
-    const res = await M.serverApi.call('GET', withScale('/api/scale?live=true'));
+    const res = await M.serverApi.call('GET', '/api/scale?live=true');
     if (res.error || res.offline || res.status !== 200 || !res.json || res.json.state === 'unreachable') return null;
     return res.json;
   }
   async function choose(force) {
     if (!force && source && source.kind === 'server' && Date.now() - source.at < SERVER_TTL_MS) return source.kind;
     let kind = null;
-    if (wanted !== 'phone' && await serverHasScale()) kind = 'server';
+    if (await serverHasScale()) kind = 'server';
     else {
       // The phone's own scale, also when Bluetooth is not allowed, so the panel can say how to allow it. (An older app answers
       // reason 'off' until its switch is turned on.)
@@ -100,8 +102,8 @@
     const status = await bridge('scaleStatus');
     return !!(status.ok && status.available !== false);
   }
-  async function viaServer(method, path, body) {
-    const res = await M.serverApi.call(method, withScale(path), body === undefined ? {} : { body });
+  async function viaServer(method, path, body, id = null) {
+    const res = await M.serverApi.call(method, withScale(path, id), body === undefined ? {} : { body });
     if (res.offline || res.error) { source = null; M.fail(503, 'Your server could not be reached.'); }
     if (res.status !== 200) M.serverApi.failWith(res);
     return res.json;
@@ -128,8 +130,15 @@
       if (!live) return demoView({ available: true, state: 'idle', grams: null, recent: [], holder: null, mine: pretend.held });
       return demoView(pretendView());
     }
-    const asked = qp('scale') ? String(qp('scale')).slice(0, 8) : null;
-    if (asked !== wanted) { wanted = asked; source = null; }
+    const asked = named_(qp);
+    if (asked === 'phone') {
+      if (!(await phoneOn())) M.fail(404, 'That scale was not found.');
+      return named(live ? phoneView(await bridge('scaleRead')) : { available: true, state: 'idle', grams: null, recent: [], holder: null, mine: true }, 'phone');
+    }
+    if (asked) { // a server scale by its id: no switching to the phone
+      if (!(await serverHasScale())) M.fail(404, 'That scale was not found.');
+      return named(await viaServer('GET', live ? '/api/scale?live=true' : '/api/scale', undefined, asked), 'server');
+    }
     const kind = live && source ? source.kind : await choose(false);
     if (!kind) return { available: false };
     return named(await readScale(kind, live), source ? source.kind : kind);
@@ -137,9 +146,9 @@
   async function readScale(kind, live) {
     if (kind === 'server') {
       const view = await viaServer('GET', live ? '/api/scale?live=true' : '/api/scale');
-      if (live && view && view.state === 'unreachable' && wanted !== String(view.scale || '') && await phoneOn()) {
+      if (live && view && view.state === 'unreachable' && await phoneOn()) {
         // The server's scale is out of reach (away from home): let go of it there and use this phone's own Bluetooth.
-        Promise.resolve(M.serverApi.call('POST', withScale('/api/scale/release'), { body: {} })).catch(() => {});
+        Promise.resolve(M.serverApi.call('POST', '/api/scale/release', { body: {} })).catch(() => {});
         source = { kind: 'phone', at: Date.now() };
         return phoneView(await bridge('scaleRead'));
       }
@@ -148,7 +157,7 @@
     if (!live) return { available: true, state: 'idle', grams: null, recent: [], holder: null, mine: true };
     const view = phoneView(await bridge('scaleRead'));
     const now = Date.now();
-    if (wanted !== 'phone' && view.state !== 'ready' && now - source.at >= PHONE_STUCK_MS && now - phoneAsked >= PHONE_STUCK_MS) {
+    if (view.state !== 'ready' && now - source.at >= PHONE_STUCK_MS && now - phoneAsked >= PHONE_STUCK_MS) {
       phoneAsked = now;
       const server = await serverScaleAnswers();
       if (server) {
@@ -159,24 +168,29 @@
     }
     return view;
   }
-  M.route('POST', '/api/scale/claim', async function ({ body }) {
+  // Which scale a claim, release or Zero is for: the one named, else the one the app picked.
+  const target = (qp) => { const id = named_(qp); return id === 'phone' ? { kind: 'phone' } : id ? { kind: 'server', id } : { kind: source ? source.kind : 'phone', id: null }; };
+  M.route('POST', '/api/scale/claim', async function ({ body, qp }) {
     if (!DEVICE) { pretend.held = true; return demoView(pretendView()); }
-    if (source && source.kind === 'server') return viaServer('POST', '/api/scale/claim', { take_over: !!(body && body.take_over) });
+    const t = target(qp);
+    if (t.kind === 'server') return viaServer('POST', '/api/scale/claim', { take_over: !!(body && body.take_over) }, t.id);
     return phoneView(await bridge('scaleRead'));
   });
-  M.route('POST', '/api/scale/release', async function () {
+  M.route('POST', '/api/scale/release', async function ({ qp }) {
     if (!DEVICE) { pretend.held = false; pretend.since = null; pretend.offset = 0; return demoView({ ...pretendView(), mine: false, holder: null }); }
-    if (source && source.kind === 'server') return viaServer('POST', '/api/scale/release');
+    const t = target(qp);
+    if (t.kind === 'server') return viaServer('POST', '/api/scale/release', undefined, t.id);
     await bridge('scaleStop');
     return { available: true, state: 'idle', grams: null, recent: [], holder: null, mine: false };
   });
-  M.route('POST', '/api/scale/tare', async function () {
+  M.route('POST', '/api/scale/tare', async function ({ qp }) {
     if (!DEVICE) {
       const view = pretendView();
       if (view.recent.length) pretend.offset += view.recent[view.recent.length - 1][1];
       return demoView(pretendView());
     }
-    if (source && source.kind === 'server') return viaServer('POST', '/api/scale/tare');
+    const t = target(qp);
+    if (t.kind === 'server') return viaServer('POST', '/api/scale/tare', undefined, t.id);
     const answer = await bridge('scaleTare');
     if (answer.error) M.fail(503, answer.message || 'The scale is not connected yet.');
     return phoneView(await bridge('scaleRead'));

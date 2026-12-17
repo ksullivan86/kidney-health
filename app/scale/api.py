@@ -20,6 +20,7 @@ lists them all (``scales``, ``[{id, name}]``), and each scale is held and releas
 """
 from __future__ import annotations
 
+import threading
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -46,6 +47,9 @@ def scales_of(request: Request) -> list[tuple[str, str, str]]:
     return [(str(i + 1), name, url) for i, (name, url) in enumerate(pairs)]
 
 
+_MAKING = threading.Lock()  # two first requests at once must not make two hubs (and two connections) for one scale
+
+
 def hub_of(request: Request, scale: str | None = None) -> Hub | None:
     """The scale's hub, made on first use; None when the server has no scale. An unknown id is 404."""
     scales = scales_of(request)
@@ -55,6 +59,11 @@ def hub_of(request: Request, scale: str | None = None) -> Hub | None:
     if found is None:
         raise HTTPException(404, "That scale was not found.")
     sid, _name_, url = found
+    with _MAKING:
+        return _hub(request, sid, url)
+
+
+def _hub(request: Request, sid: str, url: str) -> Hub:
     if sid == "1":  # the first stays where it always was, so a restart and the shutdown find it
         hub = getattr(request.app.state, "kitchen_scale", None)
     else:

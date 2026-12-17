@@ -276,6 +276,25 @@ test('the iPhone app lists the server\'s scales and its own, and passes the choi
   assert.equal(phone.grams, 3);
 });
 
+test('the iPhone app answers named scales asked at the same time each from its own scale', async () => {
+  const { api } = deviceDemo((req) => {
+    if (req.kind === 'serverInfo') return { ok: true, paired: true, server: 'https://food.home.example' };
+    if (req.kind === 'serverApi') {
+      if (req.path === '/push/v1/about') return { ok: true, status: 200, json: JSON.stringify({ account: { id: 1 }, api_version: 1 }) };
+      if (req.path.startsWith('/push/v1/api/scale')) {
+        const id = (/scale=(\d)/.exec(req.path) || [])[1] || '1';
+        return { ok: true, status: 200, json: JSON.stringify({ available: true, state: 'ready', grams: Number(id) * 100, recent: [[0, Number(id) * 100]],
+          holder: null, mine: true, scale: id, scales: [{ id: '1', name: 'Plate scale' }, { id: '2', name: 'Soup scale' }] }) };
+      }
+    }
+    if (req.kind === 'scaleStatus') return { ok: true, available: true, reason: null };
+    if (req.kind === 'scaleRead') return { ok: true, available: true, state: 'connecting', grams: null, recent: [], holder: null, mine: true };
+    return { ok: true };
+  });
+  const [one, two, phone] = await Promise.all(['1', '2', 'phone'].map((id) => api.request('GET', `/api/scale?live=true&scale=${id}`)));
+  assert.deepEqual([one.scale, one.grams, two.scale, two.grams, phone.scale, phone.state], ['1', 100, '2', 200, 'phone', 'connecting']);
+});
+
 test('the demo has one scale and refuses another id', async () => {
   const KH = loadDemo({ globals: { KDL_PREVIEW: true } });
   const api = newDemo(KH);

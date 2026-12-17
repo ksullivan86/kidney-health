@@ -174,8 +174,18 @@
     for (const m of st.meals) grid.append(card(m, null));
     body.append(grid, fromApps);
     // With a pantry, split the menu: what can be made now first, then what needs shopping, each meal saying what it needs.
+    // The pantry of the home the household is at today (design note 47), else every item.
     let pantry = null;
-    try { pantry = (await request('GET', '/api/pantry', undefined, { noQueue: true })).items; } catch (e) { pantry = null; }
+    let home = null;
+    const day = util.todayStr();
+    try {
+      const days = await request('GET', `/api/household/days?start=${day}&end=${day}`, undefined, { noQueue: true });
+      home = days && days.days && days.days[0] ? days.days[0].home_id : null;
+    } catch (e) { home = null; }
+    if (turn !== st.turn) return;
+    try {
+      pantry = (await request('GET', home != null ? `/api/pantry?home_id=${encodeURIComponent(home)}` : '/api/pantry', undefined, { noQueue: true })).items;
+    } catch (e) { pantry = null; }
     if (turn !== st.turn || !pantry || !pantry.length) return;
     const ready = [];
     const short = [];
