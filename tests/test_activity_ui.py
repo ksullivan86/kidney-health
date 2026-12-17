@@ -1,5 +1,5 @@
 """The screens of Activity and recovery and the active-day calorie extra (design note 28): the Trends card, Today's lines, the
-Whoop setting in Settings → Connected devices (``js/views/activity.js``), the Care team area's name, and the demo's sample Whoop
+Whoop setting in Settings → Withings and Whoop (``js/views/activity.js``), the Care team area's name, and the demo's sample Whoop
 days (``js/mock/activity.js``) run in Node.
 """
 from __future__ import annotations

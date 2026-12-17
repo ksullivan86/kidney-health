@@ -1,4 +1,4 @@
-/* Kidney Diet Log — Settings → Connected devices (design notes 27 and 28; app/devices/api.py).
+/* Kidney Diet Log — Settings → Withings and Whoop (design notes 27 and 28; app/devices/api.py).
 
    * KH.devices.render(body) fills the section and answers whether it should show: false while the server has the feature off
      (GET /api/devices answers enabled: false then), so Settings hides the section.

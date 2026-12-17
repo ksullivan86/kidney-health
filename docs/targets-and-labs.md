@@ -90,7 +90,7 @@ for ages 19 and over; at 18 the app uses them too, and the 25–35 kcal/kg range
 (E-2). With nutrition risk, at least 30 kcal/kg (E-3; ESPEN 2022 R1). On peritoneal dialysis the
 calories absorbed from the dialysis fluid are subtracted, never below 20 kcal/kg (E-4).
 
-**Active-day extra (Whoop, 0.17; design note 28).** Off unless the person turns it on (Settings → Connected devices → Whoop →
+**Active-day extra (Whoop, 0.17; design note 28).** Off unless the person turns it on (Settings → Withings and Whoop → Whoop →
 Add active-day calories to my target). The suggested and saved targets do not change; on a day with a Whoop figure, Today and
 meal guidance use **base calorie target + extra**, where
 

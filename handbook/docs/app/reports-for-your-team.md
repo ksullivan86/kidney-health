@@ -94,7 +94,7 @@ Symptoms are never sent to an AI provider or an assistant ([Privacy and your dat
 
 ## Activity and recovery from Whoop {#activity-and-recovery}
 
-If you connected a **Whoop** strap (Settings → Connected devices), **Trends** has an **Activity and recovery** card for the days
+If you connected a **Whoop** strap (Settings → Withings and Whoop), **Trends** has an **Activity and recovery** card for the days
 on screen: the average calories burned, strain, recovery, resting heart rate, heart rate variability (HRV) and sleep, a chart of
 calories burned with a table of every day under it, and your workouts. Today's numbers say "so far": they grow until your Whoop
 day ends. A Whoop day starts when you fall asleep, so a night that starts on Monday evening counts for Tuesday.

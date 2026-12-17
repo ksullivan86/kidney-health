@@ -1,4 +1,4 @@
-"""Connected devices and Withings (design note 27; app/devices/). A fake Withings (tests/devices_support.py) answers behind the
+"""Withings and Whoop and Withings (design note 27; app/devices/). A fake Withings (tests/devices_support.py) answers behind the
 app's real SSRF-checked transport; nothing touches the network.
 
 Covered: the switch (404 while off) and an unset provider; the way out and back (state bound to the person and the session, used

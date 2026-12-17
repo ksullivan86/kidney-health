@@ -227,7 +227,7 @@ Other details that change the suggestion:
 
 ## More calories on active days (Whoop) {#active-day-calories}
 
-If you connected a **Whoop** strap (Settings → Connected devices), you can let the app raise your **calorie** target on days you
+If you connected a **Whoop** strap (Settings → Withings and Whoop), you can let the app raise your **calorie** target on days you
 burn more than usual. It is off until you turn on **Add active-day calories to my target** under Whoop.
 
 - **Your usual quiet day** is a typical rest day of yours as Whoop counts it: the lower quarter of your finished Whoop days in

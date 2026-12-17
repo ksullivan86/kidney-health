@@ -138,7 +138,7 @@ struct KeysView: View {
     private func deviceSection(_ company: DeviceCompany) -> some View {
         Section {
             Text(devices.apps.contains(company)
-                 ? "Your \(company.name) developer app is saved. Connect \(company.name) in the app's Settings → Connected devices."
+                 ? "Your \(company.name) developer app is saved. Connect \(company.name) in the app's Settings → Withings and Whoop."
                  : "To connect \(company.name) without a server, make a free developer app at \(company == .withings ? "developer.withings.com" : "developer.whoop.com") and paste its client ID and secret here.")
             TextField("Client ID", text: Binding(get: { deviceIDs[company] ?? "" }, set: { deviceIDs[company] = $0 }))
                 .textInputAutocapitalization(.never)

@@ -6,7 +6,7 @@
      `source` is a Care team share (js/views/sharing.js reads()); without the "activity and recovery" area the card stays hidden.
    * KH.activityViews.todayBlock(calorieExtra): the lines under Today's daily status: the base target and the active-day extra as
      separate lines, why the number is what it is, and on an active day one plain line about carbs and the care team.
-   * KH.activityViews.extraBlock(): Settings → Connected devices → Whoop → "Add active-day calories to my target", with the share
+   * KH.activityViews.extraBlock(): Settings → Withings and Whoop → Whoop → "Add active-day calories to my target", with the share
      counted and an optional daily ceiling.
 
    HRV, recovery, sleep and strain are shown, never acted on: nothing here suggests, warns or changes a target from them. No
@@ -58,7 +58,7 @@
     return box;
   }
 
-  // ---- Settings → Connected devices → Whoop -------------------------------------------------------------------------------
+  // ---- Settings → Withings and Whoop → Whoop -------------------------------------------------------------------------------
   function extraBlock() {
     const box = h('div', { class: 'activity-extra-setting', id: 'set-whoop-extra' }, h('p', { class: 'hint' }, 'Loading…'));
     api.activity().then((res) => fillExtra(box, res.extra || { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null }))

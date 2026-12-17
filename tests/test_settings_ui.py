@@ -438,3 +438,17 @@ def test_the_activity_list_names_a_change_of_the_assistant_trust_choice() -> Non
     assert "'ai.trust_changed': 'Trust in the assistant changed'" in SETTINGS_JS
     assert "const TRUST_NAME = { ask: 'Ask me before every save', conversation: 'Trust it for this conversation', always: 'Trust it always' };" in SETTINGS_JS
     assert "if (ev.action === 'ai.trust_changed') return `${TRUST_NAME[d.old] || d.old} → ${TRUST_NAME[d.new] || d.new}`;" in SETTINGS_JS
+
+
+def test_the_iphone_app_is_the_first_settings_card_and_connects_in_one_press():
+    """Owner, 2026-12-17: "to connect the phone to the server I shouldn't need to scroll", and "Connected devices" was unclear."""
+    index = (STATIC / "index.html").read_text(encoding="utf-8")
+    assert index.index('id="set-iphone"') < index.index('id="set-account"')
+    assert 'data-title="iPhone app"' in index and 'data-title="Withings and Whoop"' in index and "Connected devices" not in index
+    js = (STATIC / "js" / "views" / "settings.js").read_text(encoding="utf-8")
+    fn = js[js.index("async function renderIphone"):js.index("// Section: Assistant access")]
+    assert "action('Connect the iPhone app', 'primary'" in fn and "kind: res.app_sync_enabled ? 'app_sync' : 'app'" in fn
+    assert "out.replaceChildren(...pushTokenBox(made));" in fn  # the QR code shows in the same card
+    assert "const show = !!(res && res.enabled);" in fn  # hidden while the server has phone tokens off, and in the demo
+    nav = js[js.index("function renderNav()"):js.index("function syncAdminEntry()")]
+    assert "nav.append(h('li', {}, server), h('li', {}, keys), h('li', {}, health));" in nav  # in the iPhone app, Your server comes first

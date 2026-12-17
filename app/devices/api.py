@@ -1,4 +1,4 @@
-"""``/api/devices``: Settings → Connected devices (design note 27 §4).
+"""``/api/devices``: Settings → Withings and Whoop (design note 27 §4).
 
 Every route needs a signed-in person and only ever reaches that person's own connection (there is no id to guess: the provider
 name and the session decide). While ``devices.enabled`` is off, ``GET /api/devices`` answers ``enabled: false`` and every other route is ``404``, and a provider the server has not set up

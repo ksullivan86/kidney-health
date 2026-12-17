@@ -67,7 +67,7 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/foods/usda/search", query: ["q"]),
         Route("POST", "/push/v1/api/foods/usda/import"),
         Route("POST", "/push/v1/api/foods/barcode"),
-        // Connected devices on the server (owner, 2026-11-26): the person's status, Sync now and Disconnect for each company by
+        // Withings and Whoop on the server (owner, 2026-11-26): the person's status, Sync now and Disconnect for each company by
         // name, and the Whoop days and the active-day setting. Connecting is done on the server's own page, in a browser sheet the
         // app opens (Phone/DeviceLinks.swift): never through here.
         Route("GET", "/push/v1/api/devices"),

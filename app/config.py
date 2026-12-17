@@ -33,7 +33,7 @@ Keys (defaults in brackets):
   ``OIDC_SCOPES`` [``openid email profile``], ``OIDC_ALLOW_PRIVATE_ISSUER`` [false]; ``OIDC_PROVIDERS`` (named providers, each with
   ``OIDC_<NAME>_*``, at most four in all) and ``OIDC_ONLY`` [false] (note 24 §13). Env only: what the server connects to is never
   changed at run time. Who may sign in is in the settings registry (``auth.oidc.*``). On needs ``AUTH_MODE=local`` and ``PUBLIC_URL``.
-* Connected devices (design note 27; :class:`WithingsEnv`, ``Settings.withings``): ``WITHINGS_ENABLED`` [false],
+* Withings and Whoop (design note 27; :class:`WithingsEnv`, ``Settings.withings``): ``WITHINGS_ENABLED`` [false],
   ``WITHINGS_CLIENT_ID``, ``WITHINGS_CLIENT_SECRET_FILE`` (only as a file: ``WITHINGS_CLIENT_SECRET`` is refused). Env only, like
   OIDC. On needs ``PUBLIC_URL`` (Withings sends people back to ``<PUBLIC_URL>/api/devices/withings/callback``). The switches
   ``DEVICES_ENABLED`` and ``DEVICES_SYNC_HOURS`` are settings (``devices.*``). Whoop (design note 28; :class:`WhoopEnv`,
@@ -899,7 +899,7 @@ class Settings:
 
     # Sign-in with an OpenID Connect provider (design note 24); off for Settings built in code.
     oidc: OidcEnv = field(default_factory=OidcEnv, repr=False)
-    # Connected devices (design note 27): the server's Withings developer app; off for Settings built in code.
+    # Withings and Whoop (design note 27): the server's Withings developer app; off for Settings built in code.
     withings: WithingsEnv = field(default_factory=WithingsEnv, repr=False)
     # Whoop (design note 28): the server's Whoop developer app; off for Settings built in code.
     whoop: WhoopEnv = field(default_factory=WhoopEnv, repr=False)
