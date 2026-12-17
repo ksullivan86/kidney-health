@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Ounces, pounds and cups.** When you add a food you can type the amount in oz or lb. Foods whose serving size gives a
+  volume, such as drinks, also take mL, fl oz, cups, tablespoons and teaspoons. The amount fills in the grams, which is still
+  what is saved.
 * **More than one kitchen scale.** A server can have up to 5 scales, each with a name, such as a plate scale and a soup scale
   (`KITCHEN_SCALE_NAME`, `KITCHEN_SCALES`). When you open the scale, the app tries each one and lists only those that answer;
   if one answers, it is used with no question. **Settings → Kitchen scales** lists them, and in the iPhone app has the switch

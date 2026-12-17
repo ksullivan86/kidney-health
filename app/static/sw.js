@@ -68,6 +68,7 @@ const SHELL_URLS = [
   '/js/engine/symptoms.js',
   '/js/engine/body.js',
   '/js/engine/scale.js',
+  '/js/engine/amount.js',
   '/js/engine/make.js',
   '/js/engine/pantry.js',
   '/js/engine/batch.js',

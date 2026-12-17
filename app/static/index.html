@@ -1479,6 +1479,15 @@
           <span class="hint" id="entry-grams-hint"></span>
           <button type="button" class="link-btn scale-open" id="entry-scale-open" hidden>Use the kitchen scale</button>
         </div>
+        <!-- Another unit (js/engine/amount.js): fills in the grams; volume only when the food's serving gives one. -->
+        <div class="field" id="entry-amount-field">
+          <label for="entry-amount">Or in</label>
+          <div class="amount-row">
+            <input id="entry-amount" type="number" inputmode="decimal" min="0" max="100000" step="any" placeholder="amount">
+            <select id="entry-amount-unit" aria-label="Unit"></select>
+          </div>
+          <span class="hint" id="entry-amount-hint"></span>
+        </div>
         <div class="field span-2 scale-panel" id="entry-scale" hidden>
           <div class="scale-weight" id="entry-scale-weight" aria-hidden="true">– g</div>
           <p class="scale-status" id="entry-scale-status" role="status" aria-live="polite"></p>
@@ -2729,6 +2738,7 @@
 <script src="js/engine/symptoms.js"></script>
 <script src="js/engine/body.js"></script>
 <script src="js/engine/scale.js"></script>
+<script src="js/engine/amount.js"></script>
 <script src="js/engine/make.js"></script>
 <script src="js/engine/pantry.js"></script>
 <script src="js/engine/batch.js"></script>

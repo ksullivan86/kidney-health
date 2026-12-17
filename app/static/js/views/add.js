@@ -231,6 +231,7 @@
     applyWeightRule(food);
     $('#entry-delete-food').hidden = !(mode === 'add' && food && food.source !== 'builtin');
     if (food && !entryGrams.value) syncGramsFromServings();
+    showAmount();
     if (KH.guidance) KH.guidance.entry.open({ mode, food, entry, onChange: updatePreview });
     updatePreview();
     entryButtons();
@@ -262,6 +263,7 @@
     $('#entry-grams-hint').textContent = `1 serving = ${fmtNum(f.serving_g, 'fluid_ml')} g`;
     applyWeightRule(f);
     if (!entryGrams.value) syncGramsFromServings();
+    showAmount();
     renderSheetFood();
     if (KH.guidance) KH.guidance.entry.open({ mode, food: f, entry, onChange: updatePreview, refresh: true });
     updatePreview();
@@ -294,6 +296,40 @@
     sheet.servingsOnly = !known;
     entryGrams.closest('.field').hidden = !known;
     if (!known) { entryGrams.value = ''; sheet.lastEdited = 'servings'; }
+    setAmountUnits(food);
+  }
+  // Another unit (js/engine/amount.js): oz and lb for every food, volume only when the food's serving gives one. It fills in
+  // the grams, which stay what is saved. The unit last picked is kept while the app is open.
+  const entryAmount = $('#entry-amount');
+  const entryAmountUnit = $('#entry-amount-unit');
+  const amountField = $('#entry-amount-field');
+  let amountUnit = 'oz';
+  function setAmountUnits(food) {
+    if (!entryAmount || !entryAmountUnit || !KH.amount) return;
+    const units = KH.amount.units(food);
+    amountField.hidden = !food || sheet.servingsOnly;
+    if (amountField.hidden) return;
+    entryAmountUnit.replaceChildren(...units.filter((u) => u.id !== 'g').map((u) => h('option', { value: u.id }, u.label)));
+    entryAmountUnit.value = units.some((u) => u.id === amountUnit) ? amountUnit : 'oz';
+    const volume = units.find((u) => u.id === 'cup');
+    $('#entry-amount-hint').textContent = volume ? `1 cup = ${fmtNum(Math.round(volume.grams), 'fluid_ml')} g, from the serving size` : '';
+    showAmount();
+  }
+  function showAmount() {
+    if (!entryAmount || !KH.amount || amountField.hidden) return;
+    const g = entryGrams.value === '' ? null : KH.amount.fromGrams(entryGrams.value, entryAmountUnit.value, sheet.food);
+    entryAmount.value = g == null ? '' : String(g);
+  }
+  function amountTyped() {
+    const g = entryAmount.value === '' ? null : KH.amount.toGrams(entryAmount.value, entryAmountUnit.value, sheet.food);
+    if (g == null) return;
+    entryGrams.value = String(g);
+    sheet.lastEdited = 'grams'; sheet.amountTouched = true;
+    syncServingsFromGrams(); updatePreview();
+  }
+  if (entryAmount && entryAmountUnit) {
+    entryAmount.addEventListener('input', amountTyped);
+    entryAmountUnit.addEventListener('change', () => { amountUnit = entryAmountUnit.value; showAmount(); });
   }
   function servingsValue() { const v = Number(entryServings.value); return Number.isFinite(v) && v >= 0 ? v : 0; }
   function syncGramsFromServings() {
@@ -304,13 +340,13 @@
     const g = Number(entryGrams.value);
     if (sheet.food && sheet.food.serving_g && Number.isFinite(g) && g >= 0) entryServings.value = String(Math.round((g / sheet.food.serving_g) * 100) / 100);
   }
-  entryServings.addEventListener('input', () => { sheet.lastEdited = 'servings'; sheet.amountTouched = true; syncGramsFromServings(); updatePreview(); });
-  entryGrams.addEventListener('input', () => { sheet.lastEdited = 'grams'; sheet.amountTouched = true; syncServingsFromGrams(); updatePreview(); });
+  entryServings.addEventListener('input', () => { sheet.lastEdited = 'servings'; sheet.amountTouched = true; syncGramsFromServings(); showAmount(); updatePreview(); });
+  entryGrams.addEventListener('input', () => { sheet.lastEdited = 'grams'; sheet.amountTouched = true; syncServingsFromGrams(); showAmount(); updatePreview(); });
   $$('.step-btn', entryDlg).forEach((b) => b.addEventListener('click', () => {
     const next = Math.max(0, Math.round((servingsValue() + Number(b.dataset.step)) * 100) / 100);
     entryServings.value = String(next);
     sheet.lastEdited = 'servings'; sheet.amountTouched = true;
-    syncGramsFromServings(); updatePreview();
+    syncGramsFromServings(); showAmount(); updatePreview();
   }));
   $('#entry-meal').addEventListener('change', updatePreview);
 

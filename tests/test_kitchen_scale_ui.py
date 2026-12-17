@@ -21,7 +21,7 @@ INDEX = (STATIC / "index.html").read_text(encoding="utf-8")
 SW = (STATIC / "sw.js").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("name", ["kitchen_scale.test.mjs", "kitchen_scale_panel.test.mjs"])
+@pytest.mark.parametrize("name", ["kitchen_scale.test.mjs", "kitchen_scale_panel.test.mjs", "amount.test.mjs"])
 def test_the_page_side(name: str) -> None:
     if shutil.which("node") is None:
         pytest.skip("node is not installed")
@@ -33,6 +33,7 @@ def test_the_page_side(name: str) -> None:
 def test_the_scripts_are_loaded_in_order_and_cached_for_offline() -> None:
     scripts = re.findall(r'<script[^>]*\ssrc="([^"]+)"', INDEX)
     assert scripts.index("js/engine/body.js") < scripts.index("js/engine/scale.js") < scripts.index("js/core.js")
+    assert scripts.index("js/engine/amount.js") < scripts.index("js/views/add.js") and "'/js/engine/amount.js'," in SW
     assert scripts.index("js/mock/lists.js") < scripts.index("js/mock/scale.js") < scripts.index("js/mock/persist.js")
     assert scripts.index("js/views/add.js") < scripts.index("js/views/scale.js")
     for path in ("/js/engine/scale.js", "/js/mock/scale.js", "/js/views/scale.js"):

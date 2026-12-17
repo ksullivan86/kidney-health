@@ -62,6 +62,11 @@ small board beside it that passes the weight on, and with a lab scale that has a
 weigh, the others see your name and can tap **Take over** if you forgot to finish. Tap **Done** when you have finished, so the
 next person can use it. Weights are not kept anywhere: the app only reads the scale while the panel is open.
 
+You can also type the amount in ounces or pounds under **Or in**. For a drink or anything else whose serving size gives a
+volume, such as milk at "1 cup (244 g)", you can also use mL, fl oz, cups, tablespoons and teaspoons. The app never guesses
+how much a cup of something weighs, so a food whose serving gives no volume only has ounces and pounds. Whatever you type
+fills in the grams, which is what is saved.
+
 If your household has more than one scale, the app tries each one when you open the scale and lists only the ones that
 answer. If only one answers, it goes straight to it. **Settings → Kitchen scales** shows your scales.
 

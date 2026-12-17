@@ -6390,6 +6390,9 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
   and visible, claims on open, releases on Done or when the sheet closes, and fills the grams field with a steady, fillable
   weight by setting its value and firing `input`, so add.js treats it as typed. The grams field takes 0.1 g (`step="0.1"`),
   and an edited entry shows its grams to 0.1 g.
+* **Other units** (`js/engine/amount.js`, the entry sheet's "Or in"): oz and lb for every food; mL, fl oz, cup, tbsp and tsp
+  only when the food's `serving_desc` gives a volume ("(500 mL)" at 1 g/mL as `app/foods.py` counts it, or "1 cup (245 g)").
+  It only fills in grams; nothing about units reaches the server.
 * **Several scales** (`KITCHEN_SCALE_NAME`, `KITCHEN_SCALES`, at most 5 in all). Every `/api/scale` route takes `?scale=<id>`
   (`1` = `KITCHEN_SCALE_URL`, then in order); answers name the scale (`scale`) and list them (`scales: [{id, name}]`); each
   has its own hub and its own hold. The page keeps the choice in memory only (`KH.scaleEngine.choose`/`at`), like everything
