@@ -7,7 +7,7 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-10
+last_checked: 2026-12-17
 fact_checked: 2026-10-05
 sources: [ARCH, FDC, FDC-API, FDA-label, DG38, NOTE02, NOTE03, NOTE06, A26-6]
 ---
@@ -16,6 +16,13 @@ sources: [ARCH, FDC, FDC-API, FDA-label, DG38, NOTE02, NOTE03, NOTE06, A26-6]
 
 Logging means telling the app what you ate, how much, and at which meal. It then adds up your day and
 shows warnings **before** you save, so you can change the portion first ([architecture contract][ARCH]).
+
+## Arrange the Today page
+
+Tap **Arrange** at the top of Today. Use **Up** and **Down** to move a card, and untick **Show** to hide one. **Reset** puts
+everything back, and **Done** closes the list. The layout is saved on this device, for you only.
+
+Meal ideas can move but can't be hidden, because it holds **Treating a low**.
 
 ## The quick way: search
 

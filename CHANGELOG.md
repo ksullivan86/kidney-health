@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Arrange the Today page.** Tap **Arrange** at the top of Today to move cards up or down, or hide the ones you don't use.
+  For example, Meal ideas can go first. **Reset** puts it back. The layout is saved on this device for each person. Meal ideas
+  holds Treating a low, so it can move but can't be hidden.
 * **Make it shows what you can make now.** With a pantry, the menu of saved meals starts with the ones you have everything
   for, then the ones that need shopping, each saying what it needs.
 * **Ounces, pounds and cups.** When you add a food you can type the amount in oz or lb. Foods whose serving size gives a

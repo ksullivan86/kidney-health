@@ -380,7 +380,12 @@
     <!-- New notes from your Care team (design note 37; js/views/notes.js): shown only when there are unread ones. -->
     <div id="today-notes" class="today-notes" hidden></div>
 
-    <section class="card" aria-labelledby="status-heading">
+    <!-- Arrange this page (js/layout.js): the cards below #today-cards can be moved and hidden, kept on this device. -->
+    <div class="layout-bar"><button class="link-btn" type="button" id="today-arrange">Arrange</button></div>
+    <section class="card layout-panel" id="today-layout" hidden></section>
+
+    <div id="today-cards" class="layout-cards">
+    <section class="card" id="status-card" aria-labelledby="status-heading">
       <div class="card-head">
         <h2 id="status-heading" class="card-title">Daily status</h2>
         <span class="muted small">running total / target</span>
@@ -458,6 +463,7 @@
         <button class="link-btn" type="button" id="week-strip-trends">See Trends</button>
       </div>
     </section>
+    </div>
   </section>
 
   <!-- ===================== ADD ===================== -->
@@ -2807,6 +2813,7 @@
 <script src="js/mock/server_account.js"></script>
 <script src="js/mock/server_care.js"></script>
 <script src="js/mock/seed.js"></script>
+<script src="js/layout.js"></script>
 <script src="js/views/today.js"></script>
 <script src="js/views/add.js"></script>
 <script src="js/views/scale.js"></script>
