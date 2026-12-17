@@ -13,7 +13,9 @@
    4. "Scan to add" (the first button) opens the Scan sheet in pick mode (KH.scan.open({ onPick })): a product it finds fills in the
       name, the food and the barcode; one it does not find keeps the barcode. A barcode already in the pantry opens that item with
       one more pack. "Scan" on an item fills in its barcode the same way. In the iPhone app the scan is Apple's own scanner.
-   5. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
+   5. Homes (design note 47): in a household with more than one home, a row of buttons picks the home shown. It opens on the home
+      the household is at today. A new item goes in the home shown; an item can be moved to another home.
+   6. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
       the container's weight and the barcode are under "More".
 
    Text only, built with h(). The scale is let go when the sheet closes or the weighing ends. */
@@ -31,7 +33,18 @@
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
   const UNIT_LABEL = { g: 'Grams', ml: 'Millilitres', pcs: 'Pieces' };
   const POLL_MS = 250;
-  const st = { turn: 0, items: [], walk: null };
+  const st = { turn: 0, items: [], walk: null, homes: [], home: null };
+
+  // A household's homes (design note 47): with two or more, the list shows one home at a time and a new item goes in it.
+  async function loadHomes(house) {
+    if (!house) { st.homes = []; st.home = null; return; }
+    try {
+      const res = await request('GET', '/api/household/homes', undefined, { noQueue: true });
+      st.homes = res.homes;
+      if (!st.homes.some((x) => x.id === st.home)) st.home = res.today;
+    } catch (e) { st.homes = []; st.home = null; }
+  }
+  const manyHomes = () => st.homes.length > 1;
 
   function fillSheet(title, sub) {
     $('.sheet-title', dlg).textContent = title;
@@ -104,11 +117,18 @@
       if (turn === st.turn) { clear(body); body.append(h('p', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.')); }
       return;
     }
+    await loadHomes(house);
     if (turn !== st.turn) return;
+    if (manyHomes()) items = items.filter((it) => it.home_id === st.home);
     st.items = items;
     clear(body);
     // A household's pantry (design note 44 §2.1): everyone in it sees and changes the same items.
     if (house) body.append(h('p', { class: 'hint', id: 'pantry-household' }, `Shared with everyone in ${house}.`));
+    if (manyHomes()) {
+      body.append(h('div', { class: 'segmented meal-seg', id: 'pantry-home', role: 'radiogroup', 'aria-label': 'Home' },
+        st.homes.map((x) => [h('input', { type: 'radio', name: 'pantry-home', id: `pantry-home-${x.id}`, value: String(x.id), checked: x.id === st.home,
+          onchange: () => { st.home = x.id; showList(); } }), h('label', { for: `pantry-home-${x.id}` }, x.name)])));
+    }
     linksSection(turn).then((section) => { if (section && turn === st.turn) body.append(section); });
     if (!items.length) {
       body.append(h('p', { class: 'empty-state' }, 'Your pantry is empty. Add the things you use most, such as oats, milk or protein powder. Link each one to a food, and Make it takes what you use out of stock.'));
@@ -193,6 +213,9 @@
       picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { foodId = f.id; foodShown.textContent = f.name; })));
     }
 
+    const homeSel = manyHomes() ? h('select', { id: 'pantry-item-home' },
+      st.homes.map((x) => h('option', { value: String(x.id), selected: x.id === (isNew ? st.home : it.home_id) }, x.name))) : null;
+    const homeField = homeSel ? field('pantry-item-home', 'Home', homeSel) : null;
     const placeSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-place' },
       P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-place', id: `pantry-place-${p}`, value: p, checked: p === it.place }),
         h('label', { for: `pantry-place-${p}` }, PLACE_LABEL[p])]));
@@ -252,6 +275,7 @@
       packField, openField,
       weighBtn, weighStatus,
       field('pantry-best', 'Best before', best),
+      homeField || '',
       more,
       error);
 
@@ -262,6 +286,8 @@
         packs: Number(packs.value || 0), pack_g: numOrNull(packG), open_g: numOrNull(openG), tare_g: numOrNull(tareG),
         best_before: best.value || null, barcode: barcode.value.trim() || null,
       };
+      if (homeSel) payload.home_id = Number(homeSel.value);
+      else if (isNew && st.home != null) payload.home_id = st.home;
       if (!payload.name) { error.textContent = 'Give it a name.'; error.hidden = false; name.focus(); return; }
       button.disabled = true;
       try {

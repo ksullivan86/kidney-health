@@ -6,6 +6,8 @@
    * Not in one: make a household, or join one with a code from an owner. Both can move your own pantry and batches in.
    * In one: who is in it, a code to invite someone (shown once), codes still waiting, and Leave. An owner can rename it, make
      someone an owner and take someone out.
+   * Homes (design note 47; app/homes.py): the places the household cooks in, each with its own pantry, and which home the
+     household is at on which days. An owner adds, renames, moves and removes homes; anyone in it sets the days.
    * Kitchen Wall (design note 44 §3; app/kitchen.py): the household's wall tokens. An owner makes one (shown once) or removes one,
      while the admin has kitchen.enabled on. Everyone in the household sees the list.
    * Each person's food log, profile, labs and own foods are never shared. The words say so where it matters.
@@ -30,6 +32,12 @@
     walls: () => request('GET', '/api/household/kitchen-tokens', undefined, { noQueue: true }),
     makeWall: (body) => request('POST', '/api/household/kitchen-tokens', body, { noQueue: true }),
     removeWall: (id) => request('DELETE', `/api/household/kitchen-tokens/${encodeURIComponent(id)}`, undefined, { noQueue: true }),
+    homes: () => request('GET', '/api/household/homes', undefined, { noQueue: true }),
+    addHome: (body) => request('POST', '/api/household/homes', body, { noQueue: true }),
+    changeHome: (id, body) => request('PUT', `/api/household/homes/${encodeURIComponent(id)}`, body, { noQueue: true }),
+    removeHome: (id) => request('DELETE', `/api/household/homes/${encodeURIComponent(id)}`, undefined, { noQueue: true }),
+    days: (start, end) => request('GET', `/api/household/days?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`, undefined, { noQueue: true }),
+    setDays: (body) => request('PUT', '/api/household/days', body, { noQueue: true }),
   };
 
   const INTRO = 'Share one pantry and your batches of soup with the people you live with. Each person keeps their own food log, profile and lab results.';
@@ -66,6 +74,8 @@
     }
     if (ticket !== drawSeq) return true;
     clear(body).append(h('p', {}, INTRO), ...(res.household ? inOne(body, res) : notInOne(body, res)));
+    const homeBox = $('#set-house-homes', body);
+    if (homeBox) await drawHomes(body, homeBox, res.household.role === 'owner', ticket);
     const wallBox = $('#set-house-kitchen', body);
     if (wallBox) await drawWalls(body, wallBox, res.household.role === 'owner', ticket);
     if (focusSel) { const el = $(focusSel, body); if (el) el.focus(); }
@@ -196,7 +206,7 @@
       }
     }
 
-    parts.push(h('div', { id: 'set-house-kitchen' }));
+    parts.push(h('div', { id: 'set-house-homes' }), h('div', { id: 'set-house-kitchen' }));
 
     const actions = h('div', { class: 'settings-actions' });
     const leave = h('button', { class: 'btn secondary', type: 'button', id: 'set-house-leave' }, 'Leave the household');
@@ -271,6 +281,100 @@
       parts.push(h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-wall-name' }, 'Name for the new token'), name)),
         h('label', { class: 'check', for: 'set-house-wall-change' }, change, h('span', { class: 'check-text' }, 'Let it change the pantry and plan')),
         h('div', { class: 'settings-actions' }, make), shown);
+    }
+    clear(box).append(...parts);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Homes: a pantry in each, and where the household is each day
+  // ---------------------------------------------------------------------------
+  const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const fmtDay = (iso) => { const d = new Date(`${iso}T12:00:00`); return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }); };
+
+  // The next 14 days as runs at one home: "Lake: Thu 17 Dec to Sat 19 Dec".
+  function runs(days, names) {
+    const out = [];
+    for (const d of days) {
+      const last = out[out.length - 1];
+      if (last && last.home_id === d.home_id) last.end = d.date; else out.push({ home_id: d.home_id, start: d.date, end: d.date });
+    }
+    return out.map((r) => `${names.get(r.home_id) || 'Home'}: ${fmtDay(r.start)}${r.end !== r.start ? ` to ${fmtDay(r.end)}` : ''}`);
+  }
+
+  async function drawHomes(body, box, owner, ticket) {
+    const today = new Date();
+    let res, days;
+    try { [res, days] = await Promise.all([A.homes(), A.days(isoDay(today), isoDay(addDays(today, 13)))]); } catch (err) { if (ticket === drawSeq) clear(box); return; }
+    if (ticket !== drawSeq) return;
+    const names = new Map(res.homes.map((x) => [x.id, x.name]));
+    const parts = [h('h4', { class: 'settings-minor', id: 'set-house-homes-h' }, 'Homes'),
+      h('p', {}, 'Cook in more than one place, such as a house and a lake cabin? Each home has its own pantry. Say where you are on which days, and cooking a planned meal takes food from that home.')];
+    const ul = h('ul', { class: 'list device-list', id: 'set-house-home-list', 'aria-labelledby': 'set-house-homes-h' });
+    res.homes.forEach((home, i) => {
+      const actions = h('div', { class: 'token-actions' });
+      if (owner) {
+        const rename = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Rename ${home.name}` }, 'Rename');
+        rename.addEventListener('click', () => {
+          const input = h('input', { type: 'text', maxlength: 40, autocomplete: 'off', value: home.name, 'aria-label': `New name for ${home.name}` });
+          const save = h('button', { class: 'btn primary', type: 'button' }, 'Save');
+          save.addEventListener('click', async () => {
+            save.disabled = true;
+            try { await A.changeHome(home.id, { name: input.value.trim() }); await render(body, '#set-house-home-list'); } catch (err) { save.disabled = false; if (!err.handled) toastError(err); }
+          });
+          clear(actions).append(input, save);
+          input.focus();
+        });
+        actions.append(rename);
+        if (i > 0) {
+          const top = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Make ${home.name} the main home` }, 'Make main');
+          top.addEventListener('click', async () => {
+            top.disabled = true;
+            try { await A.changeHome(home.id, { name: home.name, position: 0 }); await render(body, '#set-house-home-list'); } catch (err) { top.disabled = false; if (!err.handled) toastError(err); }
+          });
+          const rm = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Remove ${home.name}` }, 'Remove');
+          rm.addEventListener('click', () => confirm.inline(actions, rm, {
+            message: `Remove ${home.name}? Move its pantry items and planned days to another home first.`,
+            confirmText: 'Remove',
+            onConfirm: async () => { await A.removeHome(home.id); toast(`${home.name} removed`, 'ok'); await render(body, '#set-house-home-list'); return true; },
+          }));
+          actions.append(top, rm);
+        }
+      }
+      const sub = `${home.main ? 'Main home. ' : ''}${countText(home.pantry, 'pantry item', 'pantry items')}${home.id === res.today ? '. You are here today.' : '.'}`;
+      ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, home.name), h('span', { class: 'row-sub' }, sub)), actions));
+    });
+    parts.push(ul);
+    if (owner && res.homes.length < 10) {
+      const name = h('input', { id: 'set-house-home-name', type: 'text', maxlength: 40, autocomplete: 'off', placeholder: 'Lake' });
+      const add = h('button', { class: 'btn secondary', type: 'button', id: 'set-house-home-add' }, 'Add a home');
+      add.addEventListener('click', async () => {
+        add.disabled = true;
+        try { await A.addHome({ name: name.value.trim() }); toast('Home added', 'ok'); await render(body, '#set-house-home-name'); } catch (err) { add.disabled = false; if (!err.handled) toastError(err); }
+      });
+      parts.push(h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-home-name' }, 'Name of a new home'), name)),
+        h('div', { class: 'settings-actions' }, add));
+    }
+    if (res.homes.length > 1) {
+      parts.push(h('h4', { class: 'settings-minor', id: 'set-house-where-h' }, 'Where you are'),
+        h('ul', { class: 'list', id: 'set-house-where', 'aria-labelledby': 'set-house-where-h' }, ...runs(days.days, names).map((t) => h('li', {}, t))));
+      const pick = h('select', { id: 'set-house-where-home' }, ...res.homes.map((x) => h('option', { value: String(x.id) }, x.name)));
+      const from = h('input', { id: 'set-house-where-from', type: 'date', value: isoDay(today) });
+      const to = h('input', { id: 'set-house-where-to', type: 'date', value: isoDay(today) });
+      const save = h('button', { class: 'btn primary', type: 'button', id: 'set-house-where-save' }, 'Save');
+      save.addEventListener('click', async () => {
+        save.disabled = true;
+        try {
+          await A.setDays({ start: from.value, end: to.value || from.value, home_id: Number(pick.value) });
+          toast('Saved', 'ok'); await render(body, '#set-house-where');
+        } catch (err) { save.disabled = false; if (!err.handled) toastError(err); }
+      });
+      parts.push(h('div', { class: 'form-grid' },
+        h('div', { class: 'field' }, h('label', { for: 'set-house-where-home' }, 'At'), pick),
+        h('div', { class: 'field' }, h('label', { for: 'set-house-where-from' }, 'From'), from),
+        h('div', { class: 'field' }, h('label', { for: 'set-house-where-to' }, 'To'), to)),
+      h('p', { class: 'hint' }, 'Days you have not set are at the main home. Up to 62 days at a time.'),
+      h('div', { class: 'settings-actions' }, save));
     }
     clear(box).append(...parts);
   }

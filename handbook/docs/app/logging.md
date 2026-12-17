@@ -195,6 +195,18 @@ If your household has a Kitchen Wall screen, an owner can connect it in **Settin
 leave **Let it change the pantry and plan** ticked, it can also add to the pantry and mark a planned meal cooked, which takes its
 food out of the pantry. The wall never sees anyone's food log, profile or lab results. The admin has to turn Kitchen Wall on first.
 
+### More than one home
+
+If your household cooks in more than one place, such as a house and a lake cabin, each place can have its own pantry.
+
+1. An owner opens **Settings → Household**, types a name under **Name of a new home** and taps **Add a home**.
+2. Under **Where you are**, pick the home and the days you will be there, then tap **Save**. Days you have not set are at the main
+   home.
+3. The pantry now has a button for each home. It opens on the home you are at today. A new item goes in the home shown; to move an
+   item, open it and change **Home**.
+
+Cooking a planned meal, and **Make it**, take food only from the home you are at that day.
+
 ## Change or delete an entry
 
 On **Today**, tap the entry. Change the amount, meal, day or note, then **Save changes**, or tap

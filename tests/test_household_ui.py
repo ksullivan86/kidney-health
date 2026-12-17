@@ -64,3 +64,20 @@ def test_the_pantry_says_when_it_is_shared() -> None:
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_the_view_parses() -> None:
     subprocess.run(["node", "--check", str(STATIC / "js" / "views" / "household.js")], check=True)
+
+
+def test_homes_in_settings_and_the_pantry() -> None:
+    """Homes (design note 47): owners add, rename, reorder and remove homes; anyone sets where the household is; the pantry shows
+    one home at a time when there are two or more, and a new item goes in the home shown."""
+    assert "request('GET', '/api/household/homes'" in VIEW and "request('PUT', '/api/household/days', body" in VIEW
+    assert "Each home has its own pantry." in VIEW
+    assert "Days you have not set are at the main home." in VIEW
+    assert "if (res.homes.length > 1) {" in VIEW and "if (owner && res.homes.length < 10) {" in VIEW
+    assert "request('GET', '/api/household/homes', undefined, { noQueue: true })" in PANTRY
+    assert "if (manyHomes()) items = items.filter((it) => it.home_id === st.home);" in PANTRY
+    assert "else if (isNew && st.home != null) payload.home_id = st.home;" in PANTRY
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_the_pantry_view_parses() -> None:
+    subprocess.run(["node", "--check", str(STATIC / "js" / "views" / "pantry.js")], check=True)

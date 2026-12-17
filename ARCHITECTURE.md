@@ -6508,8 +6508,9 @@ People on one server who share one pantry and its batches. Each keeps their own 
   days, cannot be removed: `409`), `GET/PUT /api/household/days` (any member; up to 62 days). `GET /api/pantry?home_id=` lists one
   home; items carry `home_id` and `home`; a create or change may name `home_id` (another household's is 404). `POST
   /api/pantry/use` takes an optional `date`, and it and `POST /api/household/plan/cooked` take food only from the home of that
-  date, never from another. A pantry in no household has no homes. Not yet: the plan screen, shopping by home, the wall's
-  homes and the iPhone screens (note 47 §7).
+  date, never from another. A pantry in no household has no homes. Screens: Settings → Household lists the homes and sets
+  where the household is (`js/views/household.js`); the Pantry sheet shows one home at a time when there are two or more
+  (`js/views/pantry.js`). Not yet: shopping by home, the wall's own routes for homes and the iPhone screens (note 47 §7).
 
 ## The pantry (design note 41)
 

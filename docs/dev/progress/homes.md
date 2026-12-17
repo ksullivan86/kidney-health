@@ -1,6 +1,6 @@
 # Progress: homes (design note 47)
 
-Status: in progress. Step 1 (server) built and tested; PR open.
+Status: in progress. Step 1 (server) and step 2 screens (Settings homes, pantry picker) built; PR #253.
 
 * Branch `claude/multi-home` from main.
 * Step 1 done: schema step 48 (`app/migrations/m048_homes.py`), `app/homes.py` (/api/household/homes, /days), pantry `home_id`
