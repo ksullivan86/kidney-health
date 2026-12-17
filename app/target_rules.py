@@ -119,11 +119,13 @@ RULES: dict[str, dict[str, Any]] = {
     "E-G2": _rule("FDA Daily Values (2,000 calories a day for general nutrition advice)", "–", URL_FDA_DV,
                   "using it until age and height are known"),
     "P-G": _rule("IOM 2005 Dietary Reference Intakes, RDA 0.8 g/kg for adults", "DRI", URL_DRI_2005_MACRO),
-    "K-G": _rule("NASEM 2019 Dietary Reference Intakes for Sodium and Potassium (no upper limit for potassium)", "DRI",
+    "K-G": _rule("NASEM 2019 Dietary Reference Intakes for Sodium and Potassium (Adequate Intake; no upper limit)", "DRI",
                  URL_NASEM_2019_K_NA),
-    "PH-G": _rule("IOM 1997 Dietary Reference Intakes (upper limit 4000 mg/day for adults to 70)", "DRI", URL_IOM_1997_P),
+    "PH-G": _rule("IOM 1997 Dietary Reference Intakes (RDA; upper limit 4000 mg/day to age 70, 3000 after)", "DRI",
+                  URL_IOM_1997_P),
     "NA-G": _rule("Dietary Guidelines for Americans 2020–2025 (less than 2,300 mg/day from age 14)", "–", URL_DGA_2020),
-    "F-G": _rule("IOM 2005 Dietary Reference Intakes for Water (no upper limit)", "DRI", URL_IOM_2005_WATER),
+    "F-G": _rule("IOM 2005 Dietary Reference Intakes for Water (Adequate Intake from drinks; no upper limit)", "DRI",
+                 URL_IOM_2005_WATER),
     "FB-G": _rule("IOM 2005 Dietary Reference Intakes (14 g per 1000 kcal)", "DRI", URL_DRI_2005_MACRO),
     "G-1": _rule("KDIGO 2024 Rec 1.2.4.1, Rec 1.2.2.1, PP 1.2.4.2, PP 1.1.3.2; CKD-EPI 2021 (Inker 2021)", "1D / 1C / PP", URL_INKER_2021),
 }
@@ -220,6 +222,21 @@ SODIUM_MG = 2000  # NA-1
 SODIUM_GENERAL_MG = 2300  # NA-G (note 46)
 GENERAL_KCAL = 2000  # E-G2 (note 46)
 PROTEIN_GENERAL_G_PER_KG = 0.8  # P-G (note 46)
+# Goals for people without kidney disease (note 46), by age band. "unspecified" sex takes the higher value.
+POTASSIUM_AI: tuple[dict[str, int], ...] = (  # K-G: NASEM 2019 Adequate Intake, mg/day
+    {"min_age": 14, "max_age": 18, "female": 2300, "male": 3000},
+    {"min_age": 19, "max_age": 200, "female": 2600, "male": 3400},
+)
+PHOSPHORUS_DRI: tuple[dict[str, int], ...] = (  # PH-G: IOM 1997 RDA and upper limit, mg/day
+    {"min_age": 14, "max_age": 18, "rda": 1250, "ul": 4000},
+    {"min_age": 19, "max_age": 70, "rda": 700, "ul": 4000},
+    {"min_age": 71, "max_age": 200, "rda": 700, "ul": 3000},
+)
+FLUID_AI: tuple[dict[str, int], ...] = (  # F-G: IOM 2005 Adequate Intake of water from drinks, mL/day
+    {"min_age": 14, "max_age": 18, "female": 1800, "male": 2600},
+    {"min_age": 19, "max_age": 200, "female": 2200, "male": 3000},
+)
+GENERAL_ADULT_AGE = 19  # the age band used when the birth month is not known
 CALCIUM_MG = 1000  # CA-0, CA-1, CA-2
 # IOM 2011 Table S-1 (RDA by sex) and the tolerable upper intake level (UL), by age group. The 14–18
 # group only matters at age 18 (younger people are refused); "unspecified" uses the higher RDA.
@@ -413,10 +430,10 @@ NOTES: dict[str, str] = {
     "E-G1": "Calories: {kcal} kcal/day, the energy estimate for your age, sex, height, weight and activity.",
     "E-G2": "Calories: {kcal} kcal/day, the amount food labels use. Add your age and height for an estimate made for you.",
     "P-G": "Protein: at least {min} g/day (0.8 g per kg of your weight).",
-    "K-G": "Potassium: no limit. Limits are for kidney disease.",
-    "PH-G": "Phosphorus: no limit. Limits are for kidney disease.",
+    "K-G": "Potassium: a goal of {min} mg/day. There is no upper limit.",
+    "PH-G": "Phosphorus: {min} to {max} mg/day.",
     "NA-G": "Sodium: less than 2300 mg/day.",
-    "F-G": "Fluid: no limit. Drink when you are thirsty.",
+    "F-G": "Fluid: a goal of {min} mL/day from drinks. Drink more when it is hot or you are active.",
     "FB-G": "Fiber: at least {fib} g/day (14 g per 1000 kcal).",
     "END-G": "These are starting points only. Check them with your doctor or dietitian.",
     "END": "These are starting points only — confirm every target with your nephrologist and renal dietitian.",

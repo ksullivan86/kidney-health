@@ -167,10 +167,15 @@ A household member without kidney disease can choose **No kidney disease** as th
   Without age and height, 2000 kcal, the amount food labels use (FDA Daily Values).
 * **Protein:** at least 0.8 g per kg of weight (the RDA), with no upper limit.
 * **Sodium:** less than 2300 mg a day (Dietary Guidelines for Americans 2020–2025).
-* **Potassium, phosphorus and fluid:** no limit.
+* **Potassium:** a goal of 3400 mg a day for men and 2600 mg for women (2019 Adequate Intake), with no upper limit.
+* **Phosphorus:** 700 to 4000 mg a day (RDA and upper limit; 3000 mg after age 70).
+* **Fluid:** a goal of 3000 mL a day from drinks for men and 2200 mL for women (2005 Adequate Intake).
+* At 18, potassium, phosphorus and fluid use the teen values: 3000 or 2300 mg, 1250 mg and 2600 or 1800 mL.
+  Without a sex, the higher value is used.
 * **Calcium, carbohydrate and fiber:** worked out as above.
 
-Dialysis and transplant fields are ignored. A very high blood potassium still shows its alert.
+These are goals for the meal planner, not limits. Change or clear any of them in the profile. Dialysis and
+transplant fields are ignored. A very high blood potassium still shows its alert.
 
 ## What labs change, and what they never change
 

@@ -10,8 +10,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 ### Added
 
 * **No kidney disease.** Family members without kidney disease can pick **No kidney disease** in their profile. Their
-  suggested targets follow the general guidelines: no potassium, phosphorus or fluid limit, sodium under 2300 mg and protein
-  of at least 0.8 g per kg. Food warnings and other screens follow in later releases.
+  suggested targets follow the general guidelines: sodium under 2300 mg, protein of at least 0.8 g per kg, and goals
+  for potassium, phosphorus and fluid so the meal planner can aim for every nutrient. Food warnings and other screens follow in later releases.
 * **Take the Arboleaf scale with you.** The iPhone app's own Bluetooth now works with the Arboleaf CK10A (and other QN-KS
   scales), not only the Half Decent Scale. Paired with a server, the app still uses the server's scale at home, and uses the
   scale directly when the server or its scale can't be reached, such as on a trip. Turn on **Use a Bluetooth kitchen scale**

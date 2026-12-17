@@ -786,7 +786,8 @@ def test_v0_2_wrapper_keeps_its_signature_and_shape():
 def test_no_kidney_disease_gets_no_kidney_limits():
     result = run({"ckd_stage": "none"}, {"potassium": 5.4, "phosphate": 5.5})
     t = result["targets"]
-    assert t["potassium_mg"] is None and t["phosphorus_mg"] is None and t["fluid_ml"] is None
+    # Goals the meal planner can aim for, not kidney limits; labs do not change them. Unspecified sex takes the higher value.
+    assert t["potassium_mg"] == {"min": 3400} and t["phosphorus_mg"] == {"min": 700, "max": 4000} and t["fluid_ml"] == {"min": 3000}
     assert t["sodium_mg"] == 2300
     assert t["protein_g"] == {"min": 56}  # 0.8 g/kg x 70 kg, no upper bound
     assert t["calories_kcal"] == 2000  # no age or height: the label amount
@@ -805,7 +806,25 @@ def test_no_kidney_disease_uses_the_energy_estimate_without_the_kidney_range():
 
 def test_no_kidney_disease_ignores_dialysis_and_transplant():
     result = run({"ckd_stage": "none", "dialysis": "hemodialysis", "transplant_date": (TODAY - timedelta(days=10)).isoformat()})
-    assert result["derived"]["mode"] == "general" and result["targets"]["fluid_ml"] is None
+    assert result["derived"]["mode"] == "general" and result["targets"]["fluid_ml"] == {"min": 3000}
+
+
+@pytest.mark.parametrize(("sex", "birth_month", "k", "p", "fluid"), [
+    ("female", "1980-05", 2600, {"min": 700, "max": 4000}, 2200),
+    ("male", "1980-05", 3400, {"min": 700, "max": 4000}, 3000),
+    ("female", "1950-05", 2600, {"min": 700, "max": 3000}, 2200),
+    ("male", "age 18", 3000, {"min": 1250, "max": 4000}, 2600),
+    ("female", "age 18", 2300, {"min": 1250, "max": 4000}, 1800),
+])
+def test_no_kidney_disease_sets_goals_for_every_nutrient(sex, birth_month, k, p, fluid):
+    if birth_month == "age 18":  # six months past an 18th birthday: the 14 to 18 band
+        months = TODAY.year * 12 + TODAY.month - 1 - 18 * 12 - 6
+        birth_month = f"{months // 12}-{months % 12 + 1:02d}"
+    result = run({"ckd_stage": "none", "sex": sex, "birth_month": birth_month})
+    t = result["targets"]
+    assert t["potassium_mg"] == {"min": k} and t["phosphorus_mg"] == p and t["fluid_ml"] == {"min": fluid}
+    assert note(result, "Potassium") == f"Potassium: a goal of {k} mg/day. There is no upper limit."
+    assert note(result, "Phosphorus") == f"Phosphorus: {p['min']} to {p['max']} mg/day."
 
 
 def test_no_kidney_disease_keeps_the_refusals_and_the_potassium_alert():

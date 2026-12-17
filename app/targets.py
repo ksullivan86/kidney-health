@@ -618,8 +618,8 @@ def suggest(inputs: Inputs, today: date) -> Suggestion:
 def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
     """No kidney disease (note 46): general rules from the Dietary Reference Intakes and the US Dietary Guidelines.
 
-    Dialysis and transplant fields are ignored. Potassium, phosphorus and fluid get no limit. The potassium safety
-    alert still shows for a very high blood result.
+    Dialysis and transplant fields are ignored. Potassium, phosphorus and fluid get goals, not kidney limits, so the
+    meal planner can aim for them. The potassium safety alert still shows for a very high blood result.
     """
     b = _Builder()
     weight = _half_up(float(inputs.weight_kg), 1)
@@ -639,8 +639,12 @@ def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
 
     protein = {"min": _int(R.PROTEIN_GENERAL_G_PER_KG * weight)}
     b.apply("P-G", R.NOTES["P-G"].format(min=protein["min"]))
-    b.apply("K-G", R.NOTES["K-G"])
-    b.apply("PH-G", R.NOTES["PH-G"])
+    band_age = R.GENERAL_ADULT_AGE if age is None else age
+    potassium = {"min": _by_sex(_band(R.POTASSIUM_AI, band_age), inputs.sex)}
+    b.apply("K-G", R.NOTES["K-G"].format(min=potassium["min"]))
+    p_row = _band(R.PHOSPHORUS_DRI, band_age)
+    phosphorus = {"min": p_row["rda"], "max": p_row["ul"]}
+    b.apply("PH-G", R.NOTES["PH-G"].format(min=phosphorus["min"], max=phosphorus["max"]))
     b.apply("NA-G", R.NOTES["NA-G"])
     calcium: int | dict[str, int]
     if age is None:
@@ -650,7 +654,8 @@ def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
         rda, ul = calcium_dri(age, inputs.sex)
         calcium = {"min": rda, "max": ul}
         b.apply("CA-3", R.NOTES["CA-3"].format(rda=rda, ul=ul))
-    b.apply("F-G", R.NOTES["F-G"])
+    fluid = {"min": _by_sex(_band(R.FLUID_AI, band_age), inputs.sex)}
+    b.apply("F-G", R.NOTES["F-G"].format(min=fluid["min"]))
 
     carbs = _int(calories * R.CARB_FRACTION / 4.0)
     per_meal = max(R.CARBS_PER_MEAL_MIN_G, _round_step(carbs / 4.0, R.CARBS_PER_MEAL_STEP_G))
@@ -673,10 +678,10 @@ def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
         "carbs_per_meal_g": per_meal,
         "fiber_g": {"min": fiber},
         "sodium_mg": R.SODIUM_GENERAL_MG,
-        "potassium_mg": None,
-        "phosphorus_mg": None,
+        "potassium_mg": potassium,
+        "phosphorus_mg": phosphorus,
         "calcium_mg": calcium,
-        "fluid_ml": None,
+        "fluid_ml": fluid,
     }
     derived = {
         "mode": "general",
@@ -694,6 +699,19 @@ def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
         "lab_rules_enabled": inputs.lab_rules_enabled,
     }
     return Suggestion(targets, b.notes, b.rules, derived, missing_inputs(inputs, "general"), alerts)
+
+
+def _band(table: tuple[dict[str, int], ...], age: int) -> dict[str, int]:
+    """The row of an age-banded reference table that holds ``age``."""
+    for row in table:
+        if row["min_age"] <= age <= row["max_age"]:
+            return row
+    raise ValueError(f"no reference value for age {age}")
+
+
+def _by_sex(row: dict[str, int], sex: str) -> int:
+    """The value for ``sex``; ``unspecified`` takes the higher one."""
+    return max(row["female"], row["male"]) if sex == "unspecified" else row[sex]
 
 
 def calcium_dri(age: int, sex: str) -> tuple[int, int]:

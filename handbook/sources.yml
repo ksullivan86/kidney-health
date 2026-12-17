@@ -2313,3 +2313,27 @@ SULLIVAN07:
   checked: 2026-10-06
   kind: study
   note: "35 of 38 chicken products had phosphate additives; measured phosphorus was higher than the ESHA database value in every additive category (breaded breast strips by an average of 84 mg/100 g); \"Available nutrient databases do not reflect this higher phosphorus content\"."
+NASEM19:
+  cite: "National Academies of Sciences, Engineering, and Medicine. Dietary Reference Intakes for Sodium and Potassium. Washington, DC: The National Academies Press; 2019. doi:10.17226/25353"
+  short: "NASEM 2019: DRIs for sodium and potassium"
+  url: https://doi.org/10.17226/25353
+  licence: "Publisher copyright: cite and paraphrase only"
+  checked: 2026-12-17
+  kind: guideline
+  note: "Potassium Adequate Intake: 3400 mg/day for men and 2600 mg/day for women from 19, 3000 and 2300 mg/day at 14 to 18. No upper limit for potassium."
+IOM97:
+  cite: "Institute of Medicine. Dietary Reference Intakes for Calcium, Phosphorus, Magnesium, Vitamin D, and Fluoride. Washington, DC: The National Academies Press; 1997. doi:10.17226/5776"
+  short: "IOM 1997: DRIs for calcium, phosphorus and more"
+  url: https://doi.org/10.17226/5776
+  licence: "Publisher copyright: cite and paraphrase only"
+  checked: 2026-12-17
+  kind: guideline
+  note: "Phosphorus RDA 700 mg/day from 19, 1250 mg/day at 14 to 18. Upper limit 4000 mg/day to age 70, 3000 mg/day after."
+IOM05W:
+  cite: "Institute of Medicine. Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate. Washington, DC: The National Academies Press; 2005. doi:10.17226/10925"
+  short: "IOM 2005: DRIs for water"
+  url: https://doi.org/10.17226/10925
+  licence: "Publisher copyright: cite and paraphrase only"
+  checked: 2026-12-17
+  kind: guideline
+  note: "Adequate Intake of water from drinks: about 3.0 L/day for men and 2.2 L/day for women from 19, 2.6 and 1.8 L/day at 14 to 18. No upper limit."

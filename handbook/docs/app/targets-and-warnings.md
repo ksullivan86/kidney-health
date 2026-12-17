@@ -9,7 +9,7 @@ reviewed_by: ""
 reviewed_on: null
 last_checked: 2026-10-07
 fact_checked: 2026-10-05
-sources: [ARCH, DG5, DG20, DG12, DG15, DG34, Q20, DG28a, DG53, NOTE05, K24, A26-5, A26-11, FDC, MEDLINE-K, NOTE28, ODRISCOLL20, GERMINI22]
+sources: [NASEM19, IOM97, IOM05W, ARCH, DG5, DG20, DG12, DG15, DG34, Q20, DG28a, DG53, NOTE05, K24, A26-5, A26-11, FDC, MEDLINE-K, NOTE28, ODRISCOLL20, GERMINI22]
 ---
 
 # Targets and warnings
@@ -132,6 +132,19 @@ Save any changed details, then suggest again when you are ready.
   default: there is no ideal share for everyone, so your diabetes team sets yours ([ADA 2026][A26-5], Rec 5.13).
 - **Fluid** not tracked before dialysis; 1,500 mL on hemodialysis (1,000 mL plus an assumed 500 mL of
   urine) and 2,000 mL on peritoneal dialysis.
+
+### No kidney disease
+
+A family member without kidney disease can pick **No kidney disease** in their profile. "Suggest targets"
+then fills in goals for every nutrient, so the meal planner can aim for them. They are goals, not limits,
+and you can change or clear any of them.
+
+- **Potassium** at least 3,400 mg for men and 2,600 mg for women, with no upper limit ([NASEM 2019][NASEM19]).
+- **Phosphorus** 700 to 4,000 mg, or 700 to 3,000 mg after age 70 ([IOM 1997][IOM97]).
+- **Fluid** about 3,000 mL from drinks for men and 2,200 mL for women ([IOM 2005][IOM05W]).
+- **Sodium** under 2,300 mg, and **protein** at least 0.8 g/kg.
+
+At 18 the teen values are used. Without a sex, the higher number is used.
 
 ## Personalized targets
 

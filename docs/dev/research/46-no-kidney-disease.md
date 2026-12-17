@@ -14,8 +14,9 @@ and kidney warnings, because every profile has a CKD stage (default 3b).
   * Foods show no kidney warnings and no kidney colour (green, yellow, red). The warnings for carbs and lows stay, if the
     person has diabetes.
   * Suggested targets cover calories, protein, sodium and fluid only for people with kidney disease. For this person they
-    cover calories and protein, and sodium from the US Dietary Guidelines. Potassium and phosphorus have no target unless the
-    person types one.
+    cover calories and protein, and sodium from the US Dietary Guidelines. Potassium, phosphorus and fluid get goals from
+    the Dietary Reference Intakes, not kidney limits, so the meal planner can aim for every nutrient. The person can change
+    or clear any of them.
   * Lab results offer HbA1c and the blood tests a person with diabetes uses. Kidney tests stay reachable from "More tests".
   * AI helpers are told "no kidney disease". The kidney-only rules in the AI guard are not used for this person. The dose ban
     and the low-treatment rules stay, always.
