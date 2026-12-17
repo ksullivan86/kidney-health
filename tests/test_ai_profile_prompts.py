@@ -180,10 +180,11 @@ def test_the_general_edition_names_the_app_and_drops_the_kidney_audience(monkeyp
     from app import brand
     from app.ai import prompts
 
+    shipped_name = brand.NAME
     monkeypatch.setattr(brand, "NAME", "Feed Me")
     monkeypatch.setattr(brand, "EDITION", "general")
     task = prompts._for_app("You are a small helper inside Kidney Health, a self-hosted food log used by "
                             + prompts._KIDNEY_AUDIENCE + " You do one narrow task.")
     assert task == "You are a small helper inside Feed Me, a self-hosted food log used by a person who may\nhave diabetes. You do one narrow task."
-    # In this app the texts are unchanged.
-    assert "inside Kidney Health," in prompts.TASK_SYSTEM_PROMPT and prompts._KIDNEY_AUDIENCE in prompts.TASK_SYSTEM_PROMPT
+    # The shipped texts carry this app's own name (Feed Me runs this test too).
+    assert f"inside {shipped_name}," in prompts.TASK_SYSTEM_PROMPT

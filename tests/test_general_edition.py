@@ -34,8 +34,8 @@ def test_a_general_profile_has_no_kidney_disease(client, general):
     assert s["derived"]["mode"] == "general"
 
 
-def test_the_kidney_edition_is_unchanged(client):
-    assert brand.EDITION == "kidney"
+def test_the_kidney_edition_is_unchanged(client, monkeypatch):
+    monkeypatch.setattr(brand, "EDITION", "kidney")  # Feed Me runs this test too
     client.put("/api/profile", json={"ckd_stage": "4"})
     assert client.get("/api/profile").json()["ckd_stage"] == "4"
 
