@@ -35,6 +35,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Changed
 
+* **Quick add opens the camera.** The photo of the pack front and the label now open the camera straight away on a phone.
+  **Or choose a saved photo** picks one from your photos instead.
+
 * **The Bluetooth scale bridge has its own secret names.** `arboleaf-scale-bridge.yaml` now reads
   `kitchen_scale_wifi_ssid`, `kitchen_scale_wifi_password` and `kitchen_scale_ota_password`, so it can sit beside other
   ESPHome devices, such as in Home Assistant's ESPHome Builder. Add these three to your ESPHome `secrets.yaml`.

@@ -248,7 +248,7 @@ Use **Add → Quick add** for a packaged food that is not in the list.
 6. Enter how many servings you ate, then tap **Log it**. The food is kept as **your own food** for next
    time.
 
-**Use a photo of the label** shows a picture of the label beside the form (above it on a phone), with
+**Take a photo of the label** (or **Or choose a saved photo**) shows a picture of the label beside the form (above it on a phone), with
 1×, 2× and 3× zoom, so you can copy the numbers without holding the package. The photo stays on your
 phone. If your admin turned on AI and you opted in, **Read the label for me (AI)** fills in the boxes
 from the photo; fields filled this way are marked "from photo" until you check and change them

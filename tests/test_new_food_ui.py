@@ -74,3 +74,13 @@ def test_a_search_puts_its_results_under_the_search_box():
     assert "$('#view-add').classList.toggle('searching', !!q);" in ADD
     css = (STATIC / "css" / "add.css").read_text(encoding="utf-8")
     assert "#view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts { display: none; }" in css
+
+
+def test_the_photo_buttons_open_the_camera_with_a_saved_photo_as_the_other_way():
+    """Owner, 2026-12-17: uploading a photo is friction; it should just be the camera."""
+    for side in ("q-front", "q-photo"):
+        assert f'id="{side}" class="ai-file" type="file" accept="image/*" capture="environment"' in INDEX
+        assert f'<label class="quick-pick" for="{side}-pick">Or choose a saved photo' in INDEX
+        assert f'id="{side}-pick" class="ai-file" type="file" accept="image/*">' in INDEX
+    assert "photoPick.addEventListener('change', () => { usePhoto(photoPick.files && photoPick.files[0]); photoPick.value = ''; });" in SCAN
+    assert "frontPick.addEventListener('change', () => { useFront(frontPick.files && frontPick.files[0]); frontPick.value = ''; });" in SCAN

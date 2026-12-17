@@ -615,8 +615,11 @@
     clear(aiBox);
     aiBox.hidden = true;
   }
-  photoInput.addEventListener('change', () => {
-    const file = photoInput.files && photoInput.files[0];
+  // The camera opens straight away on a phone (capture); "Or choose a saved photo" is the same, from the photo library.
+  const photoPick = $('#q-photo-pick');
+  photoInput.addEventListener('change', () => usePhoto(photoInput.files && photoInput.files[0]));
+  if (photoPick) photoPick.addEventListener('change', () => { usePhoto(photoPick.files && photoPick.files[0]); photoPick.value = ''; });
+  function usePhoto(file) {
     if (photo.url) URL.revokeObjectURL(photo.url);
     photo.jpeg = null; photo.turn += 1;
     if (!file) { dropPhoto(); return; }
@@ -627,7 +630,7 @@
     quickDlg.classList.add('with-photo');
     setZoom(1);
     renderAi().catch((e) => console.warn('AI label reading unavailable:', e));
-  });
+  }
   $('#q-photo-remove').addEventListener('click', () => { dropPhoto(); photoInput.value = ''; photoInput.focus(); });
   quickDlg.addEventListener('close', () => { dropPhoto(); photoInput.value = ''; });
 
@@ -799,8 +802,10 @@
     clear(frontAi);
     frontAi.hidden = true;
   }
-  frontInput.addEventListener('change', () => {
-    const file = frontInput.files && frontInput.files[0];
+  const frontPick = $('#q-front-pick');
+  frontInput.addEventListener('change', () => useFront(frontInput.files && frontInput.files[0]));
+  if (frontPick) frontPick.addEventListener('change', () => { useFront(frontPick.files && frontPick.files[0]); frontPick.value = ''; });
+  function useFront(file) {
     dropFront();
     if (!file) return;
     front.file = file;
@@ -808,7 +813,7 @@
     frontImg.src = front.url;
     frontView.hidden = false;
     renderFrontAi().catch((e) => console.warn('AI pack reading unavailable:', e));
-  });
+  }
   $('#q-front-remove').addEventListener('click', () => { dropFront(); frontInput.value = ''; frontInput.focus(); });
   quickDlg.addEventListener('close', () => { dropFront(); frontInput.value = ''; });
 
