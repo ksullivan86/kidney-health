@@ -33,7 +33,8 @@ and it can send new weights and blood pressure readings from Apple Health to you
 * Keychain items outlive the app. The first launch of a fresh install (nothing in the app's UserDefaults) deletes what an earlier
   install left. An update keeps them.
 * Export in Settings opens the share sheet, so the person chooses where the file goes.
-* Settings → This device → **Apple Health and server** opens the app's own settings, described below. There:
+* Settings → This device → **Apple Health and server** opens the app's own settings, described below. **Keys and services**,
+  the first chip in Settings, opens them straight at Keys and services (the page's `keys` message). There:
   * **Keys and services** (`Services/`): USDA FoodData Central with the person's own key and Open Food Facts, each off until turned
     on. The page asks the app through its `bridge` handler; the app fetches from fixed hosts and the page maps the answer with the
     server's rules.

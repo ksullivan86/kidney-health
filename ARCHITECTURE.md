@@ -6392,9 +6392,9 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
   and an edited entry shows its grams to 0.1 g.
 * **Demo and iPhone app** (`js/mock/scale.js`). The demo answers with a pretend scale (empty for 2 s, then 152.4 g that
   settles; Zero subtracts). The iPhone app uses the paired server's scale when `GET /api/scale` there says `available`, else its
-  own Bluetooth through the bridge kinds `scaleStatus` (asks nothing), `scaleRead`, `scaleTare` and `scaleStop`. Its own
-  Bluetooth is off until the person turns on **Use a Bluetooth kitchen scale** in Keys and services (`service.kitchenScale`,
-  default off); until then every kind but `scaleStop` answers `available: false, reason: "off"`. A server choice is kept
+  own Bluetooth through the bridge kinds `scaleStatus` (asks nothing), `scaleRead`, `scaleTare` and `scaleStop`. There is no
+  switch for it (the old `service.kitchenScale` default is removed at start); iOS asks for Bluetooth at the first `scaleRead`.
+  An older app answers `available: false, reason: "off"`, and the page then shows no scale. A server choice is kept
   5 minutes; a phone choice is checked again when the panel opens, and while the phone's scale is not `ready` after 8 s the
   server's live scale is asked every 8 s and used, after `scaleStop`, when it answers and is not `unreachable`. The scale's
   routes never make `js/mock/persist.js` save.

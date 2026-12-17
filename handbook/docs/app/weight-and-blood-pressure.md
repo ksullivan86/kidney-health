@@ -322,7 +322,7 @@ straight to your iPhone ([design note 27][NOTE27]; [WHOOP developer documentatio
 1. Make a developer app at developer.withings.com (or developer.whoop.com). As its callback address, also called the redirect
    address, enter `https://ksullivan86.github.io/kidney-health/oauth/`. That page only sends the sign-in back to the app. It keeps
    nothing.
-2. In the app, open **Settings → This device → Apple Health and server → Keys and services**. Under **Your own Withings app**,
+2. In the app, open **Settings → Keys and services** (the first button at the top of Settings). Under **Your own Withings app**,
    paste the client ID and the client secret, and press **Save**. They stay on this iPhone, in its Keychain. The secret
    is never shown again.
 3. Open **Settings → Connected devices**, press **Connect Withings**, then **Continue to Withings**. Sign in at Withings and say

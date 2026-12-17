@@ -236,7 +236,7 @@ phone and needs no server ([design note 38][NOTE38]):
 
 You can use AI features with a key of your own from an AI company, with no server at all.
 
-1. Open **Settings → This device → Apple Health and server → Keys and services**.
+1. Open **Settings → Keys and services** (the first button at the top of Settings).
 2. Under **Your own AI key**, choose **OpenAI**, **OpenRouter** or **Nous Portal**.
 3. Enter the model's name as the company writes it, and paste your key. Tap **Save the key**. The key is kept on this iPhone only
    and is not shown again. **Test the key** sends one short fixed question to check it.

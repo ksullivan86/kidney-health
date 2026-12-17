@@ -237,7 +237,7 @@ test('the iPhone app asks the server again each time the panel opens after it ch
   assert.equal((await api.request('GET', '/api/scale')).mine, false, 'the server\'s scale, right away');
 });
 
-test('the iPhone app\'s own scale stays hidden until it is turned on in Keys and services', async () => {
+test('the iPhone app\'s own scale stays hidden when an older app says it is off', async () => {
   const { api } = deviceDemo((req) => {
     if (req.kind === 'serverInfo') return { ok: true, paired: false };
     if (req.kind === 'scaleStatus') return { ok: true, available: false, reason: 'off' };

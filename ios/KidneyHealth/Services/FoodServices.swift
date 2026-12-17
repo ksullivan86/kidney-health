@@ -32,8 +32,6 @@ final class FoodServices: ObservableObject {
 
     @Published private(set) var usdaOn: Bool
     @Published private(set) var offOn: Bool
-    /// A Bluetooth kitchen scale (Phone/KitchenScale.swift): off until the person turns it on in Keys and services.
-    @Published private(set) var scaleOn: Bool
     @Published private(set) var hasUsdaKey: Bool
 
     private let defaults: UserDefaults
@@ -44,7 +42,7 @@ final class FoodServices: ObservableObject {
         self.defaults = defaults
         usdaOn = defaults.bool(forKey: "service.usda")
         offOn = defaults.bool(forKey: "service.off")
-        scaleOn = defaults.bool(forKey: "service.kitchenScale")
+        defaults.removeObject(forKey: "service.kitchenScale") // the scale's old on/off switch: the scale needs no switch now
         hasUsdaKey = Keychain.read(.usdaKey) != nil
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
@@ -55,11 +53,6 @@ final class FoodServices: ObservableObject {
         session = URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
     }
 
-    func setScaleOn(_ on: Bool) {
-        defaults.set(on, forKey: "service.kitchenScale")
-        scaleOn = on
-        if !on { KitchenScale.shared.stop() }
-    }
 
     func setOn(_ service: FoodService, _ on: Bool) {
         defaults.set(on, forKey: service == .usda ? "service.usda" : "service.off")
@@ -122,7 +115,7 @@ final class FoodServices: ObservableObject {
         case "fetchRecipePage": // a recipe page the person typed, read with no server (RecipePageFetcher.swift)
             return await RecipePageFetcher.shared.answer(request)
         case "scaleStatus", "scaleRead", "scaleTare", "scaleStop": // the kitchen scale over Bluetooth (Phone/KitchenScale.swift)
-            guard scaleOn || kind == "scaleStop" else { return ["ok": true, "available": false, "reason": "off"] }
+            // No switch: the page asks for scaleRead only when the person taps Use the kitchen scale, and iOS asks for Bluetooth then.
             return KitchenScale.shared.answer(kind)
         case "startOver": // the page replaced its log (Settings → This device → Start over); also the "phone" message 'startOver'
             SafetyCopy.startingOver()

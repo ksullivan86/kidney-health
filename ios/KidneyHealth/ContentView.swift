@@ -2,9 +2,14 @@
 import KidneyHealthCore
 import SwiftUI
 
+/// A page under the settings sheet that the web app can open straight away.
+enum SettingsPage: Hashable { case keys }
+
 struct ContentView: View {
     /// A pairing link the Camera opened the app with while this sheet was closed: asked about as the sheet opens.
     var openedURL: URL? = nil
+    /// Where the sheet opens: [.keys] from the web app's Keys and services, so it is one tap, not a sheet and a list.
+    @State var path: [SettingsPage] = []
     @EnvironmentObject private var model: SyncModel
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var lock = AppLock.shared
@@ -18,7 +23,7 @@ struct ContentView: View {
     @State private var removingKeys = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Form {
                 Section {
                     if QRScanner.available {
@@ -108,7 +113,7 @@ struct ContentView: View {
                 }
 
                 Section {
-                    NavigationLink("Keys and services") { KeysView() }
+                    NavigationLink("Keys and services", value: SettingsPage.keys)
                     Toggle("Lock with Face ID or passcode", isOn: Binding(get: { lock.enabled },
                                                                          set: { on in Task { await lock.setEnabled(on) } }))
                     if let problem = lock.problem {
@@ -136,6 +141,11 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Kidney Health")
+            .navigationDestination(for: SettingsPage.self) { page in
+                switch page {
+                case .keys: KeysView()
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

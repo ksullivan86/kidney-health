@@ -8,13 +8,14 @@
 // * "startOver" from the page (Settings → This device → Start over) sets the safety copy aside and tells the app (WebShellConfig).
 // * A file the page downloads (Export) is offered with the share sheet, so the person chooses where it goes.
 // * A link to the packed help pages (the handbook) opens them in a sheet of their own (HelpPages.swift).
-// * "Phone settings" in the page asks the app to show its own settings (Apple Health and the server).
+// * "Phone settings" in the page asks the app to show its own settings (Apple Health and the server); "keys" opens them straight
+//   at Keys and services.
 import SwiftUI
 import UIKit
 import WebKit
 
 struct WebAppView: UIViewRepresentable {
-    let openPhoneSettings: () -> Void
+    let openPhoneSettings: (_ keys: Bool) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(openPhoneSettings: openPhoneSettings) }
 
@@ -48,11 +49,11 @@ struct WebAppView: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKDownloadDelegate {
-        let openPhoneSettings: () -> Void
+        let openPhoneSettings: (_ keys: Bool) -> Void
         let bridge: WKScriptMessageHandlerWithReply? = WebShellConfig.bridge()
         private var downloads: [ObjectIdentifier: URL] = [:]
 
-        init(openPhoneSettings: @escaping () -> Void) { self.openPhoneSettings = openPhoneSettings }
+        init(openPhoneSettings: @escaping (_ keys: Bool) -> Void) { self.openPhoneSettings = openPhoneSettings }
 
         // MARK: messages from the page
 
@@ -61,9 +62,9 @@ struct WebAppView: UIViewRepresentable {
             guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.protocol == WebShellConfig.scheme,
                   message.frameInfo.securityOrigin.host == WebShellConfig.host else { return }
             guard message.name == "phone" else { return }
-            // 'settings', or 'startOver' ({kind: 'startOver'} too) after the page replaced its log with a new one
+            // 'settings', 'keys' (straight to Keys and services), or 'startOver' ({kind: 'startOver'} too) after the page replaced its log with a new one
             let name = (message.body as? String) ?? ((message.body as? [String: Any])?["kind"] as? String)
-            if name == "settings" { openPhoneSettings() }
+            if name == "settings" || name == "keys" { openPhoneSettings(name == "keys") }
             if name == "startOver" { MainActor.assumeIsolated { SafetyCopy.startingOver() } } // WebKit calls on the main thread
         }
 

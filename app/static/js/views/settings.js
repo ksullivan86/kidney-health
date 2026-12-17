@@ -1156,7 +1156,7 @@
       }
       body.append(subtitle('USDA FoodData Central and Open Food Facts', 'set-usda-h'), using,
         h('p', { class: 'hint' }, 'To look up more foods, add your own USDA key or turn on Open Food Facts in the phone settings: Keys and services. Each is off until you turn it on.'),
-        phone ? h('div', { class: 'settings-actions' }, action('Keys and services', 'secondary', async () => { phone.postMessage('settings'); }, { id: 'set-device-keys' })) : '');
+        phone ? h('div', { class: 'settings-actions' }, action('Keys and services', 'secondary', async () => { phone.postMessage('keys'); }, { id: 'set-device-keys' })) : '');
     } else body.append(subtitle('USDA FoodData Central', 'set-usda-h'),
       h('p', { class: 'hint' }, 'Search hundreds of thousands of foods, including branded products, from the U.S. Department of Agriculture. The server looks them up for you.'));
     // In the iPhone app the USDA key is in Keys and services (the Keychain), never in the page: no key widget here.
@@ -1923,18 +1923,22 @@
       // "This app" follows the pairing the app reports (js/mock/server_api.js), not a fixed text.
       const appWhere = h('span', { id: 'set-device-where' });
       const A = (KH.mock && KH.mock.serverApi) || null;
+      const appLink = h('p', { class: 'setting-status', id: 'set-phone-link' });
       const drawWhere = () => {
         const host = A ? A.pairedHost() : null;
         appWhere.textContent = host ? `On this iPhone, paired with ${host}` : 'On this iPhone, with no server';
+        appLink.textContent = host ? pairingText(A.status()) : '';
+        appLink.hidden = !appLink.textContent;
       };
       drawWhere();
       if (A) { stops.push(A.subscribe(drawWhere)); A.check().then(drawWhere, () => null); }
-      out.append(kv([['This app', appWhere], ['App version', APP_VERSION]]),
+      out.append(kv([['This app', appWhere], ['App version', APP_VERSION]]), appLink,
         h('p', {}, 'Your data is kept on this iPhone. After each change the app also saves a copy you can find in the Files app, under On My iPhone. Export your data now and then, and keep the file somewhere safe.'));
       const phone = (() => { try { return window.webkit.messageHandlers.phone; } catch (e) { return null; } })();
       if (phone) {
         out.append(h('div', { class: 'settings-actions' }, action('Apple Health and server', 'secondary', async () => { phone.postMessage('settings'); },
-          { id: 'set-phone-settings' })));
+          { id: 'set-phone-settings' }), action('Keys and services', 'secondary', async () => { phone.postMessage('keys'); },
+          { id: 'set-phone-keys' })));
       }
       if (KH.mock && KH.mock.serverSync) out.append(...serverSyncBlock(stops));
       // The first-start setup again, and starting over (owner, 2026-11-21: the sample data only as a choice).
@@ -2922,6 +2926,15 @@
     sec.hidden = !show;
     renderNav();
   }
+  // How the iPhone app is paired, in Settings → This device: the server's scale, AI and food services need a token both ways.
+  function pairingText(known) {
+    const state = known ? known.state : null;
+    if (state === 'both') return 'Paired both ways: the app uses your server\'s kitchen scale, AI and food services.';
+    if (state === 'add_only') return 'Paired to add only: the app sends what you add, but can\'t use your server\'s kitchen scale, AI or food services. To fix it, open the web app on your computer, go to Settings, then Account, and tap Connect the iPhone app under Phone shortcuts. Scan the QR code with this iPhone\'s Camera.';
+    if (state === 'offline') return 'Your server can\'t be reached right now.';
+    if (state === 'old_server') return 'Your server is too old to share its kitchen scale, AI or food services with the app.';
+    return '';
+  }
   // The iPhone app with no server (design note 38; owner, 2026-11-21: Settings was "all messy"): the sections that need a server
   // are left out there. CSS hides them (base.css, .device-mode), and the menu does not list them. Care team shows only while paired.
   const DEVICE_LEFT_OUT = KH.flags && KH.flags.DEVICE
@@ -2930,6 +2943,14 @@
   function renderNav() {
     const nav = $('#settings-nav');
     clear(nav);
+    // In the iPhone app, the app's own Keys and services is one tap from the top of Settings (owner, 2026-12-17: it was
+    // hard to find).
+    const phone = KH.flags && KH.flags.DEVICE ? (() => { try { return window.webkit.messageHandlers.phone; } catch (e) { return null; } })() : null;
+    if (phone) {
+      const keys = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-keys' }, 'Keys and services');
+      keys.addEventListener('click', () => phone.postMessage('keys'));
+      nav.append(h('li', {}, keys));
+    }
     for (const sec of $$('#view-settings .settings-section')) {
       if (sec.hidden || DEVICE_LEFT_OUT.has(sec.id)) continue;
       const btn = h('button', { class: 'chip nav-chip', type: 'button' }, sec.dataset.title);

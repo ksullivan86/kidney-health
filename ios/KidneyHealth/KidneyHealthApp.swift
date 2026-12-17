@@ -50,9 +50,10 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
     @State private var openedURL: URL?
+    @State private var openAtKeys = false
 
     var body: some View {
-        WebAppView(openPhoneSettings: { showSettings = true })
+        WebAppView(openPhoneSettings: { keys in openAtKeys = keys; showSettings = true })
             .ignoresSafeArea()
             .task {
                 lock.showCover() // locked at the start: the cover is up before anything shows
@@ -84,10 +85,11 @@ struct RootView: View {
             }
             .onOpenURL { url in
                 openedURL = url
+                openAtKeys = false
                 showSettings = true
             }
             .sheet(isPresented: $showSettings, onDismiss: { openedURL = nil }) {
-                ContentView(openedURL: openedURL)
+                ContentView(openedURL: openedURL, path: openAtKeys ? [.keys] : [])
                     .environmentObject(model)
             }
     }

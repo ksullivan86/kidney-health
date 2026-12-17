@@ -17,14 +17,18 @@ the API. Security fixes are released as patch versions of the newest minor versi
   for potassium, phosphorus and fluid so the meal planner can aim for every nutrient. Food warnings and other screens follow in later releases.
 * **Take the Arboleaf scale with you.** The iPhone app's own Bluetooth now works with the Arboleaf CK10A (and other QN-KS
   scales), not only the Half Decent Scale. Paired with a server, the app still uses the server's scale at home, and uses the
-  scale directly when the server or its scale can't be reached, such as on a trip. Turn on **Use a Bluetooth kitchen scale**
-  in Keys and services.
+  scale directly when the server or its scale can't be reached, such as on a trip. There is nothing to turn on: the iPhone
+  asks to use Bluetooth the first time you tap **Use the kitchen scale**.
 
 ### Changed
 
 * **The Bluetooth scale bridge has its own secret names.** `arboleaf-scale-bridge.yaml` now reads
   `kitchen_scale_wifi_ssid`, `kitchen_scale_wifi_password` and `kitchen_scale_ota_password`, so it can sit beside other
   ESPHome devices, such as in Home Assistant's ESPHome Builder. Add these three to your ESPHome `secrets.yaml`.
+* **Keys and services is one tap away.** In the iPhone app it is the first button at the top of Settings, and it opens the
+  page straight away.
+* **Settings → This device says how the iPhone is paired.** A phone paired to add only can't use the server's kitchen
+  scale, AI or food services, and the page says how to pair it both ways.
 
 ### Fixed
 

@@ -183,13 +183,14 @@ never changes the scale's settings or firmware.
 ## The iPhone app
 
 * With no server, or a server with no scale, the iPhone app can use its own Bluetooth: a Half Decent Scale or an Arboleaf CK10A
-  (any QN-KS scale). It is off until you turn on **Use a
-  Bluetooth kitchen scale** in **Keys and services**, so people without a scale never see the button.
+  (any QN-KS scale). There is nothing to turn on.
 * Paired with a server that has a scale, it uses the server's scale, so the family shares one. When the server can't be
-  reached, or its scale can't (say you took the scale on a trip), the app uses its own Bluetooth instead, if it is turned on.
+  reached, or its scale can't (say you took the scale on a trip), the app uses its own Bluetooth instead.
   At home the Wi-Fi bridge holds an Arboleaf scale while it is on, so the phone connects directly only when the bridge is
   off or out of range. If the phone has picked its own Bluetooth and still can't connect after 8 seconds, it checks the
   server again and moves to the server's scale when that works.
+* The server's scale needs the iPhone paired both ways. **Settings → This device** says how it is paired; a phone paired to
+  add only can't use the server's scale, AI or food services.
 * An Arboleaf scale takes no commands, so with the phone's own Bluetooth **Zero** is worked out in the app, as the bridge
   does. The scale's own tare key works too.
 * The first time someone taps **Use the kitchen scale**, iOS asks to use Bluetooth. Nothing asks before that.

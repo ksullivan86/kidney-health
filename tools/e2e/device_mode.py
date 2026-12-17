@@ -198,6 +198,8 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     check(f"[{tag}] This device says the data is on this iPhone", "kept on this iPhone" in body, body[:120])
     page.click("#set-phone-settings")
     check(f"[{tag}] Apple Health and server asks the app", page.evaluate("window.__kh.phone") == ["settings"])
+    page.click("#settings-nav-keys")
+    check(f"[{tag}] the Keys and services chip opens it in the app", page.evaluate("window.__kh.phone") == ["settings", "keys"])
     food = page.evaluate("KH.request('GET', '/api/foods?q=banana&limit=1')")["foods"][0]
     page.evaluate(f"KH.request('POST', '/api/log', {{ date: KH.state.date, meal: 'lunch', food_id: {food['id']}, servings: 1 }})")
     for _ in range(100):  # the page's CSP forbids the string evaluation wait_for_function uses
