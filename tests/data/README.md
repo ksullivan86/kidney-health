@@ -833,6 +833,7 @@ Top-level keys:
 * `foods`: `{i: int, fdc_id: int, name: string, nutrients: {key: number | null}, flags: [string], kidney_notes: string | null}`, every built-in food. `kidney_notes` is kept only when the food has the `avoid_ckd` flag.
 * `food_cases`: `{food: int, servings: number, scope: string, warnings: [warning], kidney_rating: string, rounded: [number | null]}`. `food` is the `i` of a row in `foods`.
 * `boundary_cases`: `{nutrients: object, flags: [string], kidney_notes: string | null, scope: string, warnings: [warning], kidney_rating: string}`, edge values around every threshold, every flag that changes a rule, unknown values and a seeded random sample.
+* `edition_cases`: `{nutrients: object, flags: [string], kidney_notes: string | null, scope: string, kidney: boolean, warnings: [warning], kidney_rating: string}`, every boundary case with the kidney rules on and off (design note 46). With them off there are no potassium, phosphorus, protein or "avoid" warnings.
 * `round_cases`: `{key: string, value: number, expected: number}`.
 
 A warning is `{nutrient: string, level: string, value: number | null, flag: string | null, message: string}`.
