@@ -452,6 +452,8 @@ def load_kitchen_scales(env: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
             raise ConfigError(f"KITCHEN_SCALES ({name}): {exc}") from None
         if any(n.casefold() == name.casefold() for n, _ in scales):
             raise ConfigError(f"KITCHEN_SCALES: two scales are named {name!r}.")
+        if any(u.rstrip("/") == url.rstrip("/") for _, u in scales):  # one device, two names: two connections to it
+            raise ConfigError(f"KITCHEN_SCALES ({name}): that address is already another scale's.")
         scales.append((name, url))
     if len(scales) - (1 if first else 0) > MAX_MORE_SCALES:
         raise ConfigError(f"KITCHEN_SCALES: at most {MAX_MORE_SCALES} more scales.")

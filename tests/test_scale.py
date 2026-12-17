@@ -443,7 +443,7 @@ def test_several_scales_are_named_and_checked() -> None:
                                         ("Fine scale", "ws://fine.home.arpa/snapshot"))
     assert load_kitchen_scales({"KITCHEN_SCALE_URL": "http://plate.home.arpa"}) == (("Kitchen scale", "http://plate.home.arpa"),)
     assert load_kitchen_scales({}) == ()
-    for bad in ("Soup scale", "=http://soup.home.arpa", "Soup=https://soup.home.arpa", "A=http://a.arpa;a=http://b.arpa",
+    for bad in ("Soup scale", "=http://soup.home.arpa", "A=http://a.home.arpa;B=http://a.home.arpa/", "Soup=https://soup.home.arpa", "A=http://a.arpa;a=http://b.arpa",
                 ";".join(f"S{i}=http://s{i}.home.arpa" for i in range(5))):
         with pytest.raises(ConfigError, match="KITCHEN_SCALES"):
             load_kitchen_scales({"KITCHEN_SCALES": bad})
