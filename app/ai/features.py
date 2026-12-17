@@ -401,7 +401,7 @@ def servings_for(amount: float | None, unit: str, food: Mapping[str, Any]) -> fl
 def prepare_parse_meal(cfg: ProviderConfig, text: str, *, search: Callable[[str], list[dict[str, Any]]]) -> Prepared:
     data = prompts.parse_meal_data(text)
     schema = schemas.parse_meal_schema()
-    body = build_body(cfg, system=prompts.TASK_SYSTEM_PROMPT, user_text=prompts.user_message("parse_meal", data, mode=cfg.structured, schema=schema),
+    body = build_body(cfg, system=prompts.task_system_prompt(), user_text=prompts.user_message("parse_meal", data, mode=cfg.structured, schema=schema),
                       schema=schema, schema_name="kidney_parse_meal", mode=cfg.structured)
 
     def judge(answer: schemas.ParseMealAnswer) -> dict[str, Any]:
@@ -446,7 +446,7 @@ def image_part(image: CheckedImage) -> str:
 
 
 def _vision_body(cfg: ProviderConfig, task: str, schema: Mapping[str, Any], name: str, image: CheckedImage) -> dict[str, Any]:
-    return build_body(cfg, system=prompts.TASK_SYSTEM_PROMPT, user_text=prompts.user_message(task, None, mode=cfg.structured, schema=schema),
+    return build_body(cfg, system=prompts.task_system_prompt(), user_text=prompts.user_message(task, None, mode=cfg.structured, schema=schema),
                       images=[image_part(image)], schema=schema, schema_name=name, mode=cfg.structured, vision=True)
 
 
@@ -642,7 +642,7 @@ def prepare_read_lab_report_text(cfg: ProviderConfig, text: str, *, page: int | 
     lines = lab_text_lines(text)
     sent = "\n".join(lines)
     schema = schemas.lab_report_schema()
-    body = build_body(cfg, system=prompts.TASK_SYSTEM_PROMPT,
+    body = build_body(cfg, system=prompts.task_system_prompt(),
                       user_text=prompts.user_message("lab_report_text", {"lines": lines}, mode=cfg.structured, schema=schema),
                       schema=schema, schema_name="lab_report", mode=cfg.structured)
     if cfg.preset_def.temperature is not None:

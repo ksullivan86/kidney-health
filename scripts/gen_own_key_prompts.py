@@ -95,7 +95,7 @@ def own_key_prompts() -> dict:
                 raise SystemExit(f"app/ai/prompts.py: the {key} message is not a task line and one data block")
             entry[mode] = message[: -len(block)] + "<data>\n" + AI_PROMPT_PLACEHOLDER + "\n</data>"
         tasks[task] = entry
-    return {"prompt_version": prompts.PROMPT_VERSION, "system": prompts.TASK_SYSTEM_PROMPT, "max_tokens": config.DEFAULT_MAX_TOKENS,
+    return {"prompt_version": prompts.PROMPT_VERSION, "system": prompts.task_system_prompt(), "max_tokens": config.DEFAULT_MAX_TOKENS,
             "tasks": tasks}
 
 
