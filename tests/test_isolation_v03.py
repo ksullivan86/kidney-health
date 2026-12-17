@@ -211,6 +211,8 @@ SHARED_OR_SYSTEM = {
     "kitchen_changes": "which of a household's pantry items and planned meals changed; read only through a Kitchen Wall token, "
                        "scoped by household_id (tests/test_kitchen_changes.py)",
     "kitchen_purged": "per household, how far old tombstones of kitchen_changes were removed (tests/test_kitchen_changes.py)",
+    "homes": "a household's homes, scoped by household_id; another household's home is 404 (tests/test_homes.py)",
+    "household_days": "which home a household is at on each date, scoped by household_id (tests/test_homes.py)",
 }
 MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
