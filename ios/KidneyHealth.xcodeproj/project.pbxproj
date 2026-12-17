@@ -271,7 +271,7 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone hears the question you speak to Ask. The words are worked out on this iPhone and the sound is not kept.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is turned into words on this iPhone, so you can speak your question to Ask. Nothing is sent.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "The app reads your weight and blood pressure from Health and sends them to your own Kidney Health server. It reads nothing else.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Only if you turn it on: the app saves the food you ate to Health, with only the nutrients you choose. It never saves carbs.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Only if you turn it on: the app saves the food you ate to Health, with only the nutrients you choose.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -308,7 +308,7 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone hears the question you speak to Ask. The words are worked out on this iPhone and the sound is not kept.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is turned into words on this iPhone, so you can speak your question to Ask. Nothing is sent.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "The app reads your weight and blood pressure from Health and sends them to your own Kidney Health server. It reads nothing else.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Only if you turn it on: the app saves the food you ate to Health, with only the nutrients you choose. It never saves carbs.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Only if you turn it on: the app saves the food you ate to Health, with only the nutrients you choose.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;

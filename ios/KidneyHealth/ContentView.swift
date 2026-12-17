@@ -99,7 +99,7 @@ struct ContentView: View {
                 } footer: {
                     Text("Each switch is off until you turn it on. What you ate in the last \(HealthWrite.days) days is sent with only the "
                          + "nutrients you turned on, and kept up to date when you change or delete it here. Planned meals are not sent. "
-                         + "Carbs are never sent, so a diabetes app that reads carbs from Health can never dose for them.")
+                         + "If an app that doses for you reads carbs from Health, it may count the carbs sent here.")
                 }
 
                 Section {

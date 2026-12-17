@@ -2,8 +2,8 @@
 // and all off at first (owner, 2026-12-17). The app (HealthWriter.swift) does the HealthKit part; the rules are here, so they are
 // tested on Linux.
 //
-// Carbohydrates are never sent: an insulin app that reads carbs from Health would dose for them (LoopDocs, Apple Health FAQs:
-// "if another app stores carbs in Health and Loop read them, Loop would dose for those carbs"). CLAUDE.md: no dosing.
+// Carbs are a switch like the others (owner, 2026-12-17). The screen says that an insulin app reading carbs from Health may count
+// them (LoopDocs, Apple Health FAQs: "if another app stores carbs in Health and Loop read them, Loop would dose for those carbs").
 import Foundation
 
 public enum HealthWrite {
@@ -19,6 +19,7 @@ public enum HealthWrite {
     public static let kinds: [Kind] = [
         Kind(key: "calories_kcal", type: "HKQuantityTypeIdentifierDietaryEnergyConsumed", unit: "kcal", label: "Calories"),
         Kind(key: "protein_g", type: "HKQuantityTypeIdentifierDietaryProtein", unit: "g", label: "Protein"),
+        Kind(key: "carbs_g", type: "HKQuantityTypeIdentifierDietaryCarbohydrates", unit: "g", label: "Carbs"),
         Kind(key: "fat_g", type: "HKQuantityTypeIdentifierDietaryFatTotal", unit: "g", label: "Fat"),
         Kind(key: "sat_fat_g", type: "HKQuantityTypeIdentifierDietaryFatSaturated", unit: "g", label: "Saturated fat"),
         Kind(key: "fiber_g", type: "HKQuantityTypeIdentifierDietaryFiber", unit: "g", label: "Fiber"),
@@ -74,7 +75,7 @@ public enum HealthWrite {
         public let values: [Value]
     }
 
-    /// The keys that may be sent, from what the person turned on: unknown keys (and so carbohydrates) are dropped.
+    /// The keys that may be sent, from what the person turned on: unknown keys are dropped.
     public static func allowed(_ on: Set<String>) -> Set<String> {
         on.intersection(kinds.map(\.key))
     }

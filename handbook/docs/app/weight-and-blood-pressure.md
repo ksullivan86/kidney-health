@@ -257,7 +257,7 @@ The iPhone app can also save the food you ate to the Health app. Nothing is sent
 
 The app sends what you ate in the last 7 days, with only the nutrients you turned on. When you change or delete food in the app,
 Health follows the next time the app is open. Planned meals are not sent. A food you delete in Health is not sent again unless you
-change it in the app. Carbs are never sent: a diabetes app that reads carbs from Health could dose insulin for them.
+change it in the app. If you use an app that doses insulin and reads carbs from Health, it may count the carbs sent here.
 
 ### The QR code next to the token
 

@@ -11,7 +11,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **The iPhone app can send what you ate to Apple Health.** In the app's settings, **Send to Apple Health** has one switch per
   nutrient, all off at first. Food eaten in the last 7 days is sent with only the nutrients you turned on, and changes and
-  deletions follow. Carbs are never sent, so a diabetes app that reads carbs from Health cannot dose for them.
+  deletions follow.
 
 * **Arrange the Today page.** Tap **Arrange** at the top of Today to move cards up or down, or hide the ones you don't use.
   For example, Meal ideas can go first. **Reset** puts it back. The layout is saved on this device for each person. Meal ideas

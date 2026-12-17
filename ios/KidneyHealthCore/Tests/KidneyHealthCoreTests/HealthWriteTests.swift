@@ -1,4 +1,4 @@
-// Sending eaten food to Apple Health (HealthWrite): only the chosen nutrients, never carbohydrates, and only real changes.
+// Sending eaten food to Apple Health (HealthWrite): only the chosen nutrients, food types only, and only real changes.
 import XCTest
 @testable import KidneyHealthCore
 
@@ -10,15 +10,16 @@ final class HealthWriteTests: XCTestCase {
                           nutrients: ["calories_kcal": 160, "protein_g": 6, "carbs_g": 30, "sodium_mg": nil, "fat_g": 0])
     }
 
-    func testCarbohydratesAndInsulinTypesCanNeverBeSent() {
+    func testOnlyFoodTypesCanBeSent() {
         for kind in HealthWrite.kinds {
-            for word in ["Carbohydrate", "Glucose", "Insulin", "Medication"] {
+            XCTAssertTrue(kind.type.hasPrefix("HKQuantityTypeIdentifierDietary"), kind.type)
+            for word in ["Glucose", "Insulin", "Medication"] {
                 XCTAssertFalse(kind.type.localizedCaseInsensitiveContains(word), kind.type)
             }
         }
-        XCTAssertFalse(HealthWrite.kinds.contains { $0.key == "carbs_g" })
-        XCTAssertEqual(HealthWrite.allowed(["carbs_g", "protein_g", "nonsense"]), ["protein_g"])
-        XCTAssertEqual(HealthWrite.foods([toast()], on: ["carbs_g"], zone: zone), [])
+        XCTAssertEqual(HealthWrite.allowed(["carbs_g", "protein_g", "nonsense"]), ["carbs_g", "protein_g"])
+        let carbs = HealthWrite.foods([toast()], on: ["carbs_g"], zone: zone)
+        XCTAssertEqual(carbs.first?.values, [HealthWrite.Value(type: "HKQuantityTypeIdentifierDietaryCarbohydrates", unit: "g", amount: 30)])
     }
 
     func testNothingIsSentUntilASwitchIsOn() {
