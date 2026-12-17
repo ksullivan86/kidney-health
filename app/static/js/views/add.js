@@ -60,7 +60,7 @@
         'aria-label': `Add saved meal ${t.name}: ${t.items.length} ${t.items.length === 1 ? 'food' : 'foods'}, carbs ${value('carbs_g', true)}${value('carbs_g') === 'not listed' ? '' : ' g'}` },
         ratingIcon(t.kidney_rating, { decorative: true }),
         h('span', { class: 'meal-chip-main' }, h('span', { class: 'meal-chip-name' }, t.name),
-          h('span', { class: 'meal-chip-sub' }, `${t.items.length} ${t.items.length === 1 ? 'food' : 'foods'} · carbs ${value('carbs_g')}${value('carbs_g') === 'not listed' ? '' : ' g'} · ${KH.ui.GENERAL ? `kcal ${value('calories_kcal')}` : `K ${value('potassium_mg')}`}`)));
+          h('span', { class: 'meal-chip-sub' }, `${t.items.length} ${t.items.length === 1 ? 'food' : 'foods'} · carbs ${value('carbs_g')}${value('carbs_g') === 'not listed' ? '' : ' g'} · ${(KH.ui && KH.ui.GENERAL) ? `kcal ${value('calories_kcal')}` : `K ${value('potassium_mg')}`}`)));
       b.addEventListener('click', () => KH.views.plan.openApplySheet({ mealId: t.id, date: state.date, meal: state.addMealHint || defaultMealForNow(), status: state.addStatusHint, trigger: b }));
       list.append(h('div', { class: 'meal-chip-item', role: 'listitem' }, b));
     }
@@ -278,12 +278,12 @@
       ? `1 serving = ${f.serving_desc}. Log it in servings: the values are for the product as prepared.` : `1 serving = ${f.serving_desc}`;
     const chips = clear($('#sheet-entry-flags'));
     for (const fl of (f && f.flags) || []) {
-      if (KH.ui.GENERAL && KH.ui.KIDNEY_FLAGS.has(fl)) continue; // general edition: no kidney flags
+      if ((KH.ui && KH.ui.GENERAL) && KH.ui.KIDNEY_FLAGS.has(fl)) continue; // general edition: no kidney flags
       const def = FLAG[fl];
       chips.append(h('span', { class: `flag-chip ${def ? def.kind : ''}` }, def ? def.label : fl));
     }
     const notes = $('#sheet-entry-notes');
-    const kidneyNotes = !KH.ui.GENERAL && f && f.kidney_notes ? f.kidney_notes : ''; // general edition: no kidney notes
+    const kidneyNotes = !(KH.ui && KH.ui.GENERAL) && f && f.kidney_notes ? f.kidney_notes : ''; // general edition: no kidney notes
     notes.hidden = !kidneyNotes;
     notes.textContent = kidneyNotes;
     if (KH.scan) KH.scan.renderProvenance($('#sheet-entry-provenance'), f); else $('#sheet-entry-provenance').hidden = true;

@@ -21,14 +21,14 @@ def test_the_orders_follow_the_edition() -> None:
     assert "const KEY_NUMBERS = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg', 'potassium_mg']" in CORE
     assert "green: 'Green: nothing to watch'," in CORE and "green: 'Green: generally kidney-friendly'," in CORE
     assert "GENERAL, KIDNEY_FLAGS, KEY_NUMBERS" in CORE
-    assert "const KEY_NUMBERS = KH.ui.GENERAL ?" in GUIDANCE
+    assert "const KEY_NUMBERS = (KH.ui && KH.ui.GENERAL) ?" in GUIDANCE
 
 
 def test_no_kidney_words_on_a_food_in_the_general_edition() -> None:
     assert "const KIDNEY_FLAGS = new Set(['avoid_ckd']);" in CORE
-    assert "if (KH.ui.GENERAL && KH.ui.KIDNEY_FLAGS.has(fl)) continue;" in ADD
-    assert "const kidneyNotes = !KH.ui.GENERAL && f && f.kidney_notes ? f.kidney_notes : '';" in ADD
-    assert "KH.ui.GENERAL ? [part('calories_kcal', 'kcal', ''), protein, part('carbs_g', 'Carbs', ' g'), part('sodium_mg', 'Na', ' mg')]" in TODAY
+    assert "if ((KH.ui && KH.ui.GENERAL) && KH.ui.KIDNEY_FLAGS.has(fl)) continue;" in ADD
+    assert "const kidneyNotes = !(KH.ui && KH.ui.GENERAL) && f && f.kidney_notes ? f.kidney_notes : '';" in ADD
+    assert "(KH.ui && KH.ui.GENERAL) ? [part('calories_kcal', 'kcal', ''), protein, part('carbs_g', 'Carbs', ' g'), part('sodium_mg', 'Na', ' mg')]" in TODAY
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")

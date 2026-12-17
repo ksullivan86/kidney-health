@@ -338,9 +338,9 @@
     const protein = !planned ? part('protein_g', 'Protein', ' g')
       : proteinUnknown && proteinUnknown >= entryCount ? 'protein not listed'
         : `${proteinUnknown ? '≥ ' : ''}+${fmtNum(totals.protein_g, 'protein_g')} g protein${proteinUnknown ? ` (${notListed(proteinUnknown)})` : ''}`;
-    const text = (KH.ui.GENERAL ? [part('calories_kcal', 'kcal', ''), protein, part('carbs_g', 'Carbs', ' g'), part('sodium_mg', 'Na', ' mg')]
+    const text = ((KH.ui && KH.ui.GENERAL) ? [part('calories_kcal', 'kcal', ''), protein, part('carbs_g', 'Carbs', ' g'), part('sodium_mg', 'Na', ' mg')]
       : [protein, part('potassium_mg', 'K', ''), part('phosphorus_mg', 'P', ''), part('sodium_mg', 'Na', ' mg')]).join(' · ');
-    const missing = (KH.ui.GENERAL ? ['calories_kcal', 'carbs_g', 'sodium_mg', 'protein_g'] : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'])
+    const missing = ((KH.ui && KH.ui.GENERAL) ? ['calories_kcal', 'carbs_g', 'sodium_mg', 'protein_g'] : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'])
       .filter((k) => unknownOf(unknown, k));
     return h('span', { class: `tabular meal-sum${planned ? ' planned' : ''}${missing.length ? ' incomplete' : ''}` }, planned ? `Planned: ${text}` : text);
   }
