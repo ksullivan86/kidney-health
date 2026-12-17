@@ -46,7 +46,9 @@ def test_rules_vectors_cover_every_food_at_three_amounts() -> None:
     assert {(c["food"], c["servings"]) for c in doc["food_cases"]} == {(i, s) for i in range(len(foods)) for s in (0.5, 1, 2.5)}
     assert {c["scope"] for c in doc["food_cases"]} == {"per serving", "in this entry", "in this meal"}
     # Every rule that changes a warning is exercised: each level, each flag-driven warning.
-    levels = {(w["nutrient"], w["level"], w["flag"]) for c in doc["food_cases"] + doc["boundary_cases"] for w in c["warnings"]}
+    # edition_cases hold every boundary case with the kidney rules on, so this holds in Feed Me too.
+    levels = {(w["nutrient"], w["level"], w["flag"])
+              for c in doc["food_cases"] + doc["boundary_cases"] + doc["edition_cases"] for w in c["warnings"]}
     for expected in [("avoid_ckd", "high", "avoid_ckd"), ("phosphorus_mg", "high", "phosphate_additive"), ("carbs_g", "high", "high_gi"),
                      ("carbs_g", "medium", "high_gi"), ("potassium_mg", "medium", None), ("potassium_mg", "high", None),
                      ("sodium_mg", "medium", None), ("sodium_mg", "high", None), ("protein_g", "medium", None), ("protein_g", "high", None),

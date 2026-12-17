@@ -106,7 +106,7 @@ def test_the_own_key_prompts_are_the_servers(tmp_path) -> None:
     spec.loader.exec_module(builder)
     builder.build_device(tmp_path)
     own = json.loads((tmp_path / "ai-prompts.json").read_text(encoding="utf-8"))["own_key"]
-    assert own["system"] == prompts.TASK_SYSTEM_PROMPT and own["prompt_version"] == prompts.PROMPT_VERSION
+    assert own["system"] == prompts.task_system_prompt() and own["prompt_version"] == prompts.PROMPT_VERSION
     assert own["max_tokens"] == config.DEFAULT_MAX_TOKENS
     assert set(own["tasks"]) == {"parse_meal", "read_label", "plate", "next_meal", "recipes", "rerank", "swap", "plan"}  # never a lab report task
     data = prompts.parse_meal_data("2 eggs & <toast>")

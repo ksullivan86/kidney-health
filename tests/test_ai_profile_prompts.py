@@ -182,9 +182,14 @@ def test_the_general_edition_names_the_app_and_drops_the_kidney_audience(monkeyp
 
     shipped_name = brand.NAME
     monkeypatch.setattr(brand, "NAME", "Feed Me")
+    assert prompts._for_app("You are a small helper inside Kidney Health, a self-hosted food log") == \
+        "You are a small helper inside Feed Me, a self-hosted food log"
+    monkeypatch.setattr(brand, "EDITION", "kidney")
+    assert prompts.task_system_prompt() == prompts.TASK_SYSTEM_PROMPT
+    assert prompts._KIDNEY_AUDIENCE in prompts.task_system_prompt()
     monkeypatch.setattr(brand, "EDITION", "general")
-    task = prompts._for_app("You are a small helper inside Kidney Health, a self-hosted food log used by "
-                            + prompts._KIDNEY_AUDIENCE + " You do one narrow task.")
-    assert task == "You are a small helper inside Feed Me, a self-hosted food log used by a person who may\nhave diabetes. You do one narrow task."
+    general = prompts.task_system_prompt()
+    assert prompts._KIDNEY_AUDIENCE not in general and "used by a person who may\nhave diabetes." in general
+    assert "chronic kidney disease" not in general.split("RULES.")[0]
     # The shipped texts carry this app's own name (Feed Me runs this test too).
     assert f"inside {shipped_name}," in prompts.TASK_SYSTEM_PROMPT

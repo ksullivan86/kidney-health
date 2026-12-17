@@ -301,7 +301,7 @@ def ai_prompts() -> dict:
     conditions = sorted({prompts.condition_text({"ckd_stage": stage, "dialysis": dialysis, "diabetes": diabetes})
                          for stage in (None, *prompts.CKD_STAGES) for dialysis in (None, "none", *prompts.DIALYSIS_TEXT)
                          for diabetes in (None, "none", "other", *prompts.DIABETES_TEXT)})
-    return {"system": prompts.TASK_SYSTEM_PROMPT, "systems": systems, "conditions": conditions, "tasks": tasks,
+    return {"system": prompts.task_system_prompt(), "systems": systems, "conditions": conditions, "tasks": tasks,
             "own_key": own_key_prompts()}
 
 

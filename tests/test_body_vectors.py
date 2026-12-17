@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from app import brand
 from app import body as B
 from app import models
 
@@ -82,7 +83,8 @@ def test_the_vectors_cover_every_route_and_refusal(committed):
     assert any("{{today:2}}" in json.dumps(s.get("body")) and not s["answer"]["ok"] for s in script)  # the clock-dependent boundary
     alarms = [s["answer"]["body"]["weight"]["alarm"] for s in script if s["path"].startswith("/api/body/summary") and s["answer"]["ok"]
               and s["answer"]["body"]["weight"]["alarm"]]
-    assert {a["status"] for a in alarms} == {"compared", "no_reference"} and {a["reference_kind"] for a in alarms} >= {"same_context", "dry_weight", "after_dialysis"}
+    assert {a["status"] for a in alarms} == {"compared", "no_reference"} and {a["reference_kind"] for a in alarms} >= (
+        {"same_context", "dry_weight", "after_dialysis"} if brand.EDITION == "kidney" else {"same_context", "after_dialysis"})  # no dialysis in Feed Me
     assert any(a["over_alarm"] for a in alarms) and any(a["over_alarm"] is False for a in alarms)
 
 

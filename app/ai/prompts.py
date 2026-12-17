@@ -714,10 +714,15 @@ _GENERAL_AUDIENCE = "a person who may\nhave diabetes."
 
 
 def _for_app(text: str) -> str:
-    text = text.replace("inside Kidney Health,", f"inside {brand.NAME},")
+    return text.replace("inside Kidney Health,", f"inside {brand.NAME},")
+
+
+def task_system_prompt() -> str:
+    """The describe-a-meal and photo system message. The general edition says "a person who may have diabetes" in place of
+    kidney disease; it follows ``brand.EDITION`` when called, so tests can switch it."""
     if brand.EDITION == "general":
-        text = text.replace(_KIDNEY_AUDIENCE, _GENERAL_AUDIENCE)
-    return text
+        return TASK_SYSTEM_PROMPT.replace(_KIDNEY_AUDIENCE, _GENERAL_AUDIENCE)
+    return TASK_SYSTEM_PROMPT
 
 
 SYSTEM_PROMPT = _for_app(SYSTEM_PROMPT)
