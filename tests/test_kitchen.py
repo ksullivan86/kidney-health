@@ -214,3 +214,22 @@ def test_the_token_is_the_households_and_ends_with_it(house):
     assert got.status_code == 200 and [i["name"] for i in got.json()["items"]] == ["Rice"]
     assert sam.post("/api/household/leave").status_code == 204  # the last one out: the household is gone
     assert call(owner.app, token, "GET", "/pantry").status_code == 401
+
+
+def test_the_wall_sees_the_homes_and_sets_the_days(house):
+    """Homes (design note 47): the wall lists the homes, one home's pantry and the days; a token that may change sets the days."""
+    owner, _ = house
+    lake = owner.post("/api/household/homes", json={"name": "Lake"}).json()["id"]
+    rice = food(owner, "Rice", 100)
+    owner.post("/api/pantry", json={"name": "Rice", "food_id": rice, "open_g": 300, "home_id": lake})
+    reader = make_token(owner, can_change=False, name="Reader")["token"]
+    got = call(owner.app, reader, "GET", "/homes")
+    assert got.status_code == 200 and [h["name"] for h in got.json()["homes"]] == ["Home", "Lake"]
+    assert [i["home"] for i in call(owner.app, reader, "GET", "/pantry", params={"home_id": lake}).json()["items"]] == ["Lake"]
+    body = {"start": DAY, "end": DAY2, "home_id": lake}
+    assert call(owner.app, reader, "PUT", "/days", json=body).status_code == 403
+    writer = make_token(owner)["token"]
+    assert call(owner.app, writer, "PUT", "/days", json=body).status_code == 200
+    days = call(owner.app, reader, "GET", "/days", params={"start": DAY, "end": DAY2}).json()["days"]
+    assert {d["home_id"] for d in days} == {lake}
+    assert call(owner.app, writer, "POST", "/pantry/use", json={"items": [{"food_id": rice, "grams": 100}], "date": DAY}).json()["used"][0]["grams"] == 100.0

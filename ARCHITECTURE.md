@@ -6510,7 +6510,8 @@ People on one server who share one pantry and its batches. Each keeps their own 
   /api/pantry/use` takes an optional `date`, and it and `POST /api/household/plan/cooked` take food only from the home of that
   date, never from another. A pantry in no household has no homes. Screens: Settings → Household lists the homes and sets
   where the household is (`js/views/household.js`); the Pantry sheet shows one home at a time when there are two or more
-  (`js/views/pantry.js`). Not yet: shopping by home, the wall's own routes for homes and the iPhone screens (note 47 §7).
+  (`js/views/pantry.js`). The wall has `GET homes`, `GET days` and `PUT days` (a token that may change). Not yet: shopping by home and the iPhone screens
+  (note 47 §7).
 
 ## The pantry (design note 41)
 

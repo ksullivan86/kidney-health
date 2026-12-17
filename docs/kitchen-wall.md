@@ -66,14 +66,17 @@ All paths are under `/push/v1/kitchen/`. The bodies and answers are the same as 
 | `PUT plan/{id}` | Move or change a planned meal. | `PUT /api/household/plan/{id}` |
 | `DELETE plan/{id}` | Remove a planned meal. | `DELETE /api/household/plan/{id}` |
 | `POST plan/cooked` | `{"date", "meal"}`: mark that meal cooked and take its grams out of the pantry. | `POST /api/household/plan/cooked` |
+| `GET homes` | The household's homes, in order, and the one it is at today. | `GET /api/household/homes` |
+| `GET days?start=&end=` | Which home the household is at on each day, up to 62 days. | `GET /api/household/days` |
+| `PUT days` | `{"start", "end", "home_id"}`: say where the household is on those days. | `PUT /api/household/days` |
 | `GET changes?after=&limit=` | What changed in the pantry and the plan since the last read. | |
 
 Things to know:
 
 * **Homes.** A household may cook in more than one home, such as a house and a lake cabin. Each pantry item has `home_id` and
   `home`; `GET pantry?home_id=` lists one home. `POST pantry/use` takes an optional `date` and, like `plan/cooked`, takes food only
-  from the home the household is at on that date. Homes and days are set in the app (`/api/household/homes` and `/days`). The wall's
-  own routes for them come later (design note 47 §5).
+  from the home the household is at on that date. Homes are added in the app; the wall reads them with `GET homes` and reads or sets
+  the days with `days`. Homes and days are not in `changes`: read them again when you refresh.
 * **Units.** A pantry item has `unit`: `g`, `ml` or `pcs`. `pack_g` and `open_g` count that unit. Only `g` items come out of stock
   by weight; change the others with `PUT pantry/{id}`.
 * **Cooked.** A planned food takes its servings times the food's serving in grams. A planned saved meal takes each of its foods,

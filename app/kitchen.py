@@ -53,7 +53,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
-from . import brand, household_plan, pantry
+from . import brand, homes, household_plan, pantry
 from .api_version import API_VERSION
 from .audit import audit
 from .auth import clock, housekeeping
@@ -355,9 +355,10 @@ def about(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depen
 
 
 @router.get("/pantry", response_model=pantry.PantryList, summary="The household's pantry")
-def wall_pantry(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+def wall_pantry(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db),
+                home_id: int | None = Query(default=None, ge=1, le=2**63 - 1, description="Only this home's items (design note 47)")) -> dict[str, Any]:
     _available(request)
-    return pantry.list_items(user=caller.user, conn=conn, home_id=None)
+    return pantry.list_items(user=caller.user, conn=conn, home_id=home_id)
 
 
 @router.post("/pantry", response_model=pantry.PantryItem, status_code=201, summary="Add to the household's pantry")
@@ -394,6 +395,24 @@ def wall_pantry_use(body: pantry.UseIn, request: Request, caller: WallWriter,
     result = pantry.use_stock(conn, caller.user.id, [(line.food_id, line.grams) for line in body.items], body.date)
     _changed(conn, caller, request, "pantry_used")
     return result
+
+
+@router.get("/homes", response_model=homes.HomeList, summary="The household's homes and the one it is at today")
+def wall_homes(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    return homes.list_homes(request=request, user=caller.user, conn=conn)
+
+
+@router.get("/days", response_model=homes.DayList, summary="Which home the household is at on each day")
+def wall_days(request: Request, caller: WallCaller, start: str = Query(), end: str = Query(),
+              conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    return homes.list_days(request=request, user=caller.user, start=start, end=end, conn=conn)
+
+
+@router.put("/days", response_model=homes.DayList, summary="Say which home the household is at on some days")
+def wall_set_days(body: homes.DaysIn, request: Request, caller: WallWriter, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    out = homes.set_days(body=body, request=request, user=caller.user, conn=conn)
+    _changed(conn, caller, request, "days_changed")
+    return out
 
 
 @router.get("/plan", response_model=household_plan.PlanList, summary="The household's meal plan for some days")
