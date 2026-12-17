@@ -66,23 +66,23 @@
   const scale = { open: false, timer: null, mine: false };
   const scaleReq = (method, path, body) => request(method, path, body, { noQueue: true, quiet401: false });
   async function scaleAvailable() {
-    try { const v = await scaleReq('GET', '/api/scale'); return !!(v && v.available); } catch (e) { return false; }
+    try { const v = await scaleReq('GET', KH.scaleEngine.at('/api/scale')); return !!(v && v.available); } catch (e) { return false; }
   }
   function scaleStop() {
     scale.open = false;
     if (scale.timer) { clearTimeout(scale.timer); scale.timer = null; }
-    if (scale.mine) scaleReq('POST', '/api/scale/release').catch(() => {});
+    if (scale.mine) scaleReq('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
     scale.mine = false;
   }
   async function weigh(statusEl, onSteady) {
     scaleStop();
     scale.open = true;
-    try { await scaleReq('POST', '/api/scale/claim', { take_over: false }); scale.mine = true; } catch (e) { scale.mine = false; }
+    try { await scaleReq('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: false }); scale.mine = true; } catch (e) { scale.mine = false; }
     const poll = async () => {
       scale.timer = null;
       if (!scale.open) return;
       let view = null;
-      try { view = await scaleReq('GET', '/api/scale?live=true'); } catch (e) { view = null; }
+      try { view = await scaleReq('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
       if (!scale.open) return;
       if (!view || view.state === 'unreachable') statusEl.textContent = 'The scale cannot be reached. Type the grams instead.';
       else if (view.state !== 'ready') statusEl.textContent = 'Connecting to the scale…';

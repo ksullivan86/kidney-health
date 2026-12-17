@@ -149,9 +149,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
-            hub = getattr(app.state, "kitchen_scale", None)
-            if hub is not None:
-                hub.stop()
+            for hub in [getattr(app.state, "kitchen_scale", None), *getattr(app.state, "kitchen_scale_more", {}).values()]:
+                if hub is not None:
+                    hub.stop()
             for task in (devices_task, reminders_task):
                 if task is None:
                     continue

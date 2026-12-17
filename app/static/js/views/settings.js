@@ -2904,6 +2904,44 @@
     sec.hidden = !show;
     renderNav();
   }
+  // Settings → Kitchen scales: the scales this app can weigh on, and in the iPhone app the switch for its own Bluetooth
+  // (owner, 2026-12-17: "its ok to have a easy to find enable and disable for those without a scale").
+  let scalesDraw = 0;
+  async function renderScales() {
+    const sec = $('#set-scales');
+    if (!sec) return;
+    const ticket = ++scalesDraw;
+    const body = $('#set-scales-body');
+    const bridge = KH.flags && KH.flags.DEVICE ? (() => { try { return window.webkit.messageHandlers.bridge; } catch (e) { return null; } })() : null;
+    let view = null;
+    try { view = await KH.request('GET', '/api/scale', undefined, { noQueue: true }); } catch (e) { view = null; }
+    let phone = null;
+    if (bridge) { try { phone = await bridge.postMessage({ kind: 'scaleStatus' }); } catch (e) { phone = null; } }
+    if (ticket !== scalesDraw) return;
+    const scales = (view && view.available && Array.isArray(view.scales) ? view.scales : []).filter((x) => x.id !== 'phone');
+    clear(body);
+    if (scales.length) {
+      body.append(h('p', {}, scales.length === 1 ? 'Your scale:' : 'Your scales. Pick one when you weigh:'),
+        h('ul', { class: 'about-list', id: 'set-scales-list' }, scales.map((x) => h('li', {}, x.name))));
+      if (!bridge) body.append(h('p', { class: 'hint' }, 'Whoever runs your server adds scales with KITCHEN_SCALE_URL and KITCHEN_SCALES.'));
+    }
+    if (bridge && phone && phone.ok) {
+      const id = 'set-scales-phone';
+      const box = h('input', { type: 'checkbox', id, 'aria-describedby': `${id}-help` });
+      box.checked = phone.reason !== 'off';
+      box.addEventListener('change', async () => {
+        box.disabled = true;
+        try { await bridge.postMessage({ kind: 'scaleSetOn', on: box.checked }); } catch (e) { box.checked = !box.checked; }
+        box.disabled = false;
+      });
+      body.append(h('label', { class: 'check', for: id }, box, h('span', { class: 'check-text' }, 'Use a Bluetooth scale with this iPhone',
+        h('span', { class: 'hint', id: `${id}-help` }, 'For a Half Decent Scale or an Arboleaf CK10A. Turn it off if you have no scale, and the scale button goes away. Your server\'s scales work either way.'))));
+    }
+    const show = !!(scales.length || (bridge && phone && phone.ok));
+    if (sec.hidden === !show) return;
+    sec.hidden = !show;
+    renderNav();
+  }
   // Settings → Household (js/views/household.js, design note 44 §2.1): shown only on a server with accounts.
   let householdDraw = 0;
   async function renderHousehold() {
@@ -2949,7 +2987,9 @@
     if (phone) {
       const keys = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-keys' }, 'Keys and services');
       keys.addEventListener('click', () => phone.postMessage('keys'));
-      nav.append(h('li', {}, keys));
+      const health = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-health' }, 'Apple Health');
+      health.addEventListener('click', () => phone.postMessage('settings'));
+      nav.append(h('li', {}, keys), h('li', {}, health));
     }
     for (const sec of $$('#view-settings .settings-section')) {
       if (sec.hidden || DEVICE_LEFT_OUT.has(sec.id)) continue;
@@ -3009,6 +3049,7 @@
     renderLists().catch((err) => console.warn('Shopping list app:', err));
     renderReminders().catch((err) => console.warn('Reminders:', err));
     renderHousehold().catch((err) => console.warn('Household:', err));
+    renderScales().catch((err) => console.warn('Kitchen scales:', err));
     renderAbout();
     cache.myKeys = null;
     renderFood();

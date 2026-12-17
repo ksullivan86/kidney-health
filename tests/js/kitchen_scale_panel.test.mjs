@@ -14,7 +14,7 @@ const steady = (g) => [[1000, g], [800, g], [600, g], [400, g], [200, g], [0, g]
 const opened = [];
 test.afterEach(() => { for (const dlg of opened.splice(0)) { dlg.open = false; dlg.fire('close'); } }); // a failed test stops polling too
 
-function setup(answer) {
+function setup(answer, win = {}) {
   const page = makePage();
   const calls = [];
   const KH = {
@@ -26,7 +26,7 @@ function setup(answer) {
   const grams = page.$('#entry-grams'); grams.tag = 'input';
   const inputs = [];
   grams.addEventListener('input', () => inputs.push(grams.value));
-  const context = vm.createContext({ window: { KH }, document: page.document, Event: page.Event, setTimeout, clearTimeout, console });
+  const context = vm.createContext({ window: { KH, ...win }, document: page.document, Event: page.Event, setTimeout, clearTimeout, console });
   vm.runInContext(read('js/engine/scale.js'), context);
   vm.runInContext(read('js/views/scale.js'), context);
   return { page, KH, calls, dlg, grams, inputs };
@@ -130,4 +130,24 @@ test('Bluetooth off or not allowed is said plainly', async () => {
     assert.ok(page.$('#entry-scale-status').textContent.includes(words), state);
     dlg.open = false; dlg.fire('close');
   }
+});
+
+test('several scales: only those that answer are offered, and one that answers alone is used with no picker', async () => {
+  const scales = [{ id: '1', name: 'Plate scale' }, { id: '2', name: 'Soup scale' }];
+  const { page, KH, calls } = setup((method, path) => {
+    const id = (/scale=(\d)/.exec(path) || [])[1] || '1';
+    if (path === '/api/scale') return { available: true, state: 'idle', grams: null, recent: [], holder: null, mine: false, scale: '1', scales };
+    const state = id === '2' ? 'ready' : 'unreachable'; // the plate scale is off
+    return { available: true, state, grams: 0, recent: state === 'ready' ? steady(0) : [], holder: null, mine: true, scale: id, scales };
+  });
+  KH.scale.sheetOpened();
+  await settle();
+  page.$('#entry-scale-open').fire('click');
+  await wait(900);
+  assert.equal(KH.scaleEngine.chosen(), '2', 'the one scale that answered is used');
+  assert.ok(calls.some(([m, p]) => m === 'POST' && p === '/api/scale/claim?scale=2'));
+  assert.equal(page.$('#entry-scale-pick').hidden, true, 'one scale answered: no picker');
+  assert.equal(page.$('#entry-scale-status').textContent, 'Put the food on the scale.');
+  page.$('#entry-scale-done').fire('click');
+  await settle();
 });

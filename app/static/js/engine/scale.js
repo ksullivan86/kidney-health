@@ -50,5 +50,15 @@
 
   const fillable = (grams) => Number.isFinite(grams) && grams >= MIN_FILL_G && grams <= 100000;
 
-  KH.scaleEngine = { steady, fillable, WINDOW_MS, SPAN_MS, MIN_READINGS, FRESH_MS, BAND_G, BAND_SHARE, MIN_FILL_G };
+  // Which scale this page weighs on, when the server has several (GET /api/scale lists them as `scales`). Kept in memory only,
+  // like everything about the scale; none means the first. The panel picks again each time it opens. `at(path)` adds it.
+  let picked = null;
+  function chosen() { return picked; }
+  function choose(id) { picked = id ? String(id).slice(0, 8) : null; }
+  function at(path) {
+    const id = chosen();
+    return id ? `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(id)}` : path;
+  }
+
+  KH.scaleEngine = { chosen, choose, at, steady, fillable, WINDOW_MS, SPAN_MS, MIN_READINGS, FRESH_MS, BAND_G, BAND_SHARE, MIN_FILL_G };
 })();

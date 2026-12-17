@@ -135,7 +135,7 @@ test('the iPhone app paired with a server that has a scale uses the household\'s
     (e) => e.status === 409 && e.detail === 'Ana is using the scale.' && e.extra.holder.name === 'Ana');
   await api.request('POST', '/api/scale/claim', { take_over: true });
   assert.ok(sent.includes('GET /push/v1/api/scale?live=true'));
-  assert.ok(!asked.some((r) => /^scale/.test(r.kind)), 'the phone\'s own Bluetooth is not used');
+  assert.ok(!asked.some((r) => /^scale(Read|Tare)$/.test(r.kind)), 'the phone\'s own Bluetooth is not used');
 });
 
 test('the iPhone app uses its own Bluetooth when the server\'s scale is out of reach, as when travelling', async () => {
@@ -213,7 +213,7 @@ test('the iPhone app moves to the server\'s scale when its own Bluetooth stays s
   const view = await api.request('GET', '/api/scale?live=true');
   assert.equal(view.state, 'ready');
   assert.equal(view.grams, 75);
-  assert.equal(asked[asked.length - 1].kind, 'scaleStop', 'the phone lets go of its own Bluetooth');
+  assert.ok(asked.some((r) => r.kind === 'scaleStop'), 'the phone lets go of its own Bluetooth');
   await api.request('GET', '/api/scale?live=true');
   assert.equal(sent[sent.length - 1], 'GET /push/v1/api/scale?live=true', 'the server\'s scale is used from now on');
 });
@@ -244,6 +244,43 @@ test('the iPhone app\'s own scale stays hidden when an older app says it is off'
     return { error: 'bad_request' };
   });
   assert.equal((await api.request('GET', '/api/scale')).available, false);
+});
+
+test('the iPhone app lists the server\'s scales and its own, and passes the choice to the server', async () => {
+  const sent = [];
+  const { api } = deviceDemo((req) => {
+    if (req.kind === 'serverInfo') return { ok: true, paired: true, server: 'https://food.home.example' };
+    if (req.kind === 'serverApi') {
+      sent.push(`${req.method} ${req.path}`);
+      if (req.path === '/push/v1/about') return { ok: true, status: 200, json: JSON.stringify({ account: { id: 1 }, api_version: 1 }) };
+      if (req.path.startsWith('/push/v1/api/scale')) {
+        const id = /scale=(\d)/.exec(req.path);
+        return { ok: true, status: 200, json: JSON.stringify({ available: true, state: 'ready', grams: 10, recent: [[0, 10]], holder: null,
+          mine: true, scale: id ? id[1] : '1', scales: [{ id: '1', name: 'Plate scale' }, { id: '2', name: 'Soup scale' }] }) };
+      }
+    }
+    if (req.kind === 'scaleStatus') return { ok: true, available: true, reason: null };
+    if (req.kind === 'scaleRead') return { ok: true, available: true, state: 'ready', grams: 3, recent: [[0, 3]], holder: null, mine: true };
+    if (req.kind === 'scaleStop') return { ok: true };
+    return { error: 'bad_request' };
+  });
+  const first = await api.request('GET', '/api/scale');
+  assert.deepEqual(plain(first.scales.map((s) => s.id)), ['1', '2', 'phone']);
+  assert.equal(first.scale, '1');
+  const soup = await api.request('GET', '/api/scale?scale=2&live=true');
+  assert.equal(soup.scale, '2');
+  assert.ok(sent.includes('GET /push/v1/api/scale?live=true&scale=2') || sent.some((p) => /api\/scale\?.*scale=2/.test(p)));
+  await api.request('GET', '/api/scale?scale=phone');
+  const phone = await api.request('GET', '/api/scale?scale=phone&live=true');
+  assert.equal(phone.scale, 'phone');
+  assert.equal(phone.grams, 3);
+});
+
+test('the demo has one scale and refuses another id', async () => {
+  const KH = loadDemo({ globals: { KDL_PREVIEW: true } });
+  const api = newDemo(KH);
+  assert.deepEqual(plain((await api.request('GET', '/api/scale')).scales), [{ id: '1', name: 'Kitchen scale' }]);
+  await assert.rejects(api.request('GET', '/api/scale?scale=2'), (e) => e.status === 404);
 });
 
 test('the iPhone app with no app bridge has no scale', async () => {

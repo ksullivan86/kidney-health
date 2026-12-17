@@ -310,9 +310,10 @@ def test_the_kitchen_scale_reads_weights_only_and_keeps_them_in_memory():
     assert "static let letGoAfter: TimeInterval = 10" in scale
     services = APP["KidneyHealth/Services/FoodServices.swift"]
     assert 'case "scaleStatus", "scaleRead", "scaleTare", "scaleStop":' in services
-    # No switch (owner, 2026-12-17: "I dont get the point of having the toggle"): iOS asks for Bluetooth the first time the
-    # person taps Use the kitchen scale, and that is the only question.
-    assert "scaleOn" not in services and "kitchen scale" not in APP["KidneyHealth/Services/KeysView.swift"].lower()
+    # On by default, with an easy switch in the page's Settings → Kitchen scales (owner, 2026-12-17), not in Keys and services.
+    assert 'scaleOn = !defaults.bool(forKey: "service.kitchenScaleOff")' in services
+    assert 'guard scaleOn || kind == "scaleStop" else' in services and 'case "scaleSetOn":' in services
+    assert "kitchen scale" not in APP["KidneyHealth/Services/KeysView.swift"].lower()
     usage = re.findall(r'INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "([^"]*)";', PROJECT)
     assert len(usage) == 2 and len(set(usage)) == 1 and "kitchen scale" in usage[0]
     page = (ROOT / "app" / "static" / "js" / "mock" / "scale.js").read_text(encoding="utf-8")

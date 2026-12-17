@@ -62,7 +62,11 @@ small board beside it that passes the weight on, and with a lab scale that has a
 weigh, the others see your name and can tap **Take over** if you forgot to finish. Tap **Done** when you have finished, so the
 next person can use it. Weights are not kept anywhere: the app only reads the scale while the panel is open.
 
-The iPhone app also talks to a Bluetooth scale itself, with nothing to turn on. It works
+If your household has more than one scale, the app tries each one when you open the scale and lists only the ones that
+answer. If only one answers, it goes straight to it. **Settings → Kitchen scales** shows your scales.
+
+The iPhone app also talks to a Bluetooth scale itself. If you have no scale, turn off **Use a Bluetooth scale with this
+iPhone** in **Settings → Kitchen scales**, and the scale button goes away. It works
 with a Half Decent Scale or an Arboleaf CK10A. If your server has a scale, the app uses that at home and talks to the scale
 directly when the server or its scale can't be reached, for example when you take the scale on a trip. The first
 time you use the scale, the iPhone asks to use Bluetooth. If you said no, allow it in the Settings

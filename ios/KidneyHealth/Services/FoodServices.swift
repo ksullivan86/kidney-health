@@ -32,6 +32,9 @@ final class FoodServices: ObservableObject {
 
     @Published private(set) var usdaOn: Bool
     @Published private(set) var offOn: Bool
+    /// A Bluetooth kitchen scale (Phone/KitchenScale.swift): on unless the person turned it off in the page's Settings → Kitchen
+    /// scales. iOS asks for Bluetooth only the first time someone weighs.
+    @Published private(set) var scaleOn: Bool
     @Published private(set) var hasUsdaKey: Bool
 
     private let defaults: UserDefaults
@@ -42,7 +45,7 @@ final class FoodServices: ObservableObject {
         self.defaults = defaults
         usdaOn = defaults.bool(forKey: "service.usda")
         offOn = defaults.bool(forKey: "service.off")
-        defaults.removeObject(forKey: "service.kitchenScale") // the scale's old on/off switch: the scale needs no switch now
+        scaleOn = !defaults.bool(forKey: "service.kitchenScaleOff") // on unless turned off in Settings → Kitchen scales
         hasUsdaKey = Keychain.read(.usdaKey) != nil
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
@@ -90,6 +93,12 @@ final class FoodServices: ObservableObject {
     /// Answers one request from the page: { kind: "usdaSearch", q } | { kind: "usdaFood", fdcId } | { kind: "offProduct", code } |
     /// { kind: "services" } | { kind: "enableOff" } | { kind: "fetchRecipePage", url }, and the server kinds of ServerSync.swift
     /// (serverApi: design note 39).
+    func setScaleOn(_ on: Bool) {
+        defaults.set(!on, forKey: "service.kitchenScaleOff")
+        scaleOn = on
+        if !on { KitchenScale.shared.stop() }
+    }
+
     func answer(_ body: Any) async -> [String: Any] {
         guard let request = body as? [String: Any], let kind = request["kind"] as? String else { return Self.problem("bad_request") }
         switch kind {
@@ -115,8 +124,13 @@ final class FoodServices: ObservableObject {
         case "fetchRecipePage": // a recipe page the person typed, read with no server (RecipePageFetcher.swift)
             return await RecipePageFetcher.shared.answer(request)
         case "scaleStatus", "scaleRead", "scaleTare", "scaleStop": // the kitchen scale over Bluetooth (Phone/KitchenScale.swift)
-            // No switch: the page asks for scaleRead only when the person taps Use the kitchen scale, and iOS asks for Bluetooth then.
+            // The page asks for scaleRead only when the person taps Use the kitchen scale, and iOS asks for Bluetooth then.
+            guard scaleOn || kind == "scaleStop" else { return ["ok": true, "available": false, "reason": "off"] }
             return KitchenScale.shared.answer(kind)
+        case "scaleSetOn": // Settings → Kitchen scales in the page
+            guard let on = request["on"] as? Bool else { return Self.problem("bad_request") }
+            setScaleOn(on)
+            return ["ok": true, "on": on]
         case "startOver": // the page replaced its log (Settings → This device → Start over); also the "phone" message 'startOver'
             SafetyCopy.startingOver()
             return ["ok": true]

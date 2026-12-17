@@ -42,6 +42,21 @@ See the handbook: [Servings or grams → With a kitchen scale](../handbook/docs/
 `KITCHEN_SCALE_URL` is read only from the environment, never from the app. A typo stops the server at start with a plain
 sentence.
 
+### More than one scale
+
+A plate scale, a finer scale and one big enough for a pot of soup can all be used. Name the first with `KITCHEN_SCALE_NAME`
+and add up to 4 more with `KITCHEN_SCALES`, each as `Name=address`, separated by `;`:
+
+```
+KITCHEN_SCALE_URL=http://kitchen-scale-bridge.home.arpa
+KITCHEN_SCALE_NAME=Plate scale
+KITCHEN_SCALES=Soup scale=http://soup-scale.home.arpa; Fine scale=http://fine-scale.home.arpa
+```
+
+When you open the scale, the app tries each one and lists only the ones that answer. If only one answers, it is used with no
+question. Each scale is held on its own, so two people can weigh on two scales at once. **Settings → Kitchen scales** lists
+them.
+
 ### Build your own scale (ESPHome)
 
 A cheap kitchen scale can be rebuilt as a Wi-Fi scale. You keep its case, platform, load cell and two buttons, and swap its
@@ -183,7 +198,8 @@ never changes the scale's settings or firmware.
 ## The iPhone app
 
 * With no server, or a server with no scale, the iPhone app can use its own Bluetooth: a Half Decent Scale or an Arboleaf CK10A
-  (any QN-KS scale). There is nothing to turn on.
+  (any QN-KS scale). It is on until you turn off **Use a Bluetooth scale with this iPhone** in **Settings → Kitchen scales**.
+  It then shows in the list of scales as **This iPhone (Bluetooth)**.
 * Paired with a server that has a scale, it uses the server's scale, so the family shares one. When the server can't be
   reached, or its scale can't (say you took the scale on a trip), the app uses its own Bluetooth instead.
   At home the Wi-Fi bridge holds an Arboleaf scale while it is on, so the phone connects directly only when the bridge is

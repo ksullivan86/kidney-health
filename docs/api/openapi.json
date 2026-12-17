@@ -31947,6 +31947,26 @@
               "title": "Live",
               "type": "boolean"
             }
+          },
+          {
+            "description": "Which scale: an `id` from `scales`; `1` when left out.",
+            "in": "query",
+            "name": "scale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4,
+                  "pattern": "^[1-9]$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Which scale: an `id` from `scales`; `1` when left out.",
+              "title": "Scale"
+            }
           }
         ],
         "responses": {
@@ -31989,6 +32009,28 @@
     "/api/scale/claim": {
       "post": {
         "operationId": "scale_claim",
+        "parameters": [
+          {
+            "description": "Which scale: an `id` from `scales`; `1` when left out.",
+            "in": "query",
+            "name": "scale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4,
+                  "pattern": "^[1-9]$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Which scale: an `id` from `scales`; `1` when left out.",
+              "title": "Scale"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -32049,6 +32091,28 @@
     "/api/scale/release": {
       "post": {
         "operationId": "scale_release",
+        "parameters": [
+          {
+            "description": "Which scale: an `id` from `scales`; `1` when left out.",
+            "in": "query",
+            "name": "scale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4,
+                  "pattern": "^[1-9]$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Which scale: an `id` from `scales`; `1` when left out.",
+              "title": "Scale"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -32061,6 +32125,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -32089,6 +32156,28 @@
     "/api/scale/tare": {
       "post": {
         "operationId": "scale_tare",
+        "parameters": [
+          {
+            "description": "Which scale: an `id` from `scales`; `1` when left out.",
+            "in": "query",
+            "name": "scale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4,
+                  "pattern": "^[1-9]$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Which scale: an `id` from `scales`; `1` when left out.",
+              "title": "Scale"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -32101,6 +32190,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"

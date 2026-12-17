@@ -46,6 +46,9 @@ Keys (defaults in brackets):
   home network: ``ws://192.168.1.40/snapshot`` for a Half Decent Scale, or ``http://192.168.1.41`` for a home-made scale
   running ESPHome (``Settings.kitchen_scale_url``). Env only, like every outbound
   allowlist. It must be on the home network: a public address is refused at every connection (``egress.connect_home``).
+  ``KITCHEN_SCALE_NAME`` [Kitchen scale] names it. More scales: ``KITCHEN_SCALES``, ``Name=address`` pairs separated by ``;``
+  (at most 4, names up to 40 characters, each address checked the same way), for example
+  ``Soup scale=http://soup-scale.home.arpa; Fine scale=http://fine-scale.home.arpa`` (``Settings.kitchen_scales``).
 * Kitchen Wall from the server (design note 44 §3; :class:`KitchenWallEnv`, ``Settings.kitchen_wall``): ``KITCHEN_WALL_TOKEN_FILE``
   (only as a file: ``KITCHEN_WALL_TOKEN`` is refused), a ``khk_`` token the operator made, ``KITCHEN_WALL_HOUSEHOLD`` [the only
   household] and ``KITCHEN_WALL_CAN_CHANGE`` [false]. The server keeps one token row for it (``app/kitchen.py``,
@@ -421,6 +424,38 @@ def load_kitchen_scale_url(env: Mapping[str, str]) -> str:
     except ValueError as exc:
         raise ConfigError(f"KITCHEN_SCALE_URL: {exc}") from None
     return raw
+
+
+MAX_MORE_SCALES = 4
+_SCALE_NAME = re.compile(r"^[^\x00-\x1f=;<>]{1,40}$")
+
+
+def load_kitchen_scales(env: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
+    """``KITCHEN_SCALE_NAME`` and ``KITCHEN_SCALES``: ``(name, address)`` of every scale, the ``KITCHEN_SCALE_URL`` one first."""
+    from .scale import esphome, ws
+
+    first = load_kitchen_scale_url(env)
+    first_name = (env.get("KITCHEN_SCALE_NAME") or "").strip() or "Kitchen scale"
+    if not _SCALE_NAME.match(first_name):
+        raise ConfigError("KITCHEN_SCALE_NAME: use up to 40 characters, without = ; < or >.")
+    scales: list[tuple[str, str]] = [(first_name, first)] if first else []
+    for part in (env.get("KITCHEN_SCALES") or "").replace("\n", ";").split(";"):
+        if not part.strip():
+            continue
+        name, sep, url = part.partition("=")
+        name, url = name.strip(), url.strip()
+        if not sep or not _SCALE_NAME.match(name) or not url:
+            raise ConfigError(f"KITCHEN_SCALES: write each scale as Name=address, separated by ; (not {part.strip()[:60]!r}).")
+        try:
+            (esphome.check_url if esphome.is_esphome(url) else ws.check_url)(url)
+        except ValueError as exc:
+            raise ConfigError(f"KITCHEN_SCALES ({name}): {exc}") from None
+        if any(n.casefold() == name.casefold() for n, _ in scales):
+            raise ConfigError(f"KITCHEN_SCALES: two scales are named {name!r}.")
+        scales.append((name, url))
+    if len(scales) - (1 if first else 0) > MAX_MORE_SCALES:
+        raise ConfigError(f"KITCHEN_SCALES: at most {MAX_MORE_SCALES} more scales.")
+    return tuple(scales)
 
 
 def load_withings_env(env: Mapping[str, str]) -> WithingsEnv:
@@ -870,6 +905,8 @@ class Settings:
     list_sync_allowed_hosts: tuple[str, ...] = ()
     # The kitchen scale on the home network (KITCHEN_SCALE_URL); none for Settings built in code.
     kitchen_scale_url: str = ""
+    # Every scale, (name, address), the KITCHEN_SCALE_URL one first (KITCHEN_SCALE_NAME, KITCHEN_SCALES); empty in code.
+    kitchen_scales: tuple[tuple[str, str], ...] = ()
     # Kitchen Wall token set by the operator (design note 44 §3); none for Settings built in code.
     kitchen_wall: KitchenWallEnv = field(default_factory=KitchenWallEnv, repr=False)
     # Instacart (design note 33): the server owner's key and host; no key for Settings built in code.
@@ -1271,6 +1308,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         whoop=load_whoop_env(env),
         list_sync_allowed_hosts=tuple(h.lower() for h in _split_list(env.get("LIST_SYNC_ALLOWED_HOSTS"))),
         kitchen_scale_url=load_kitchen_scale_url(env),
+        kitchen_scales=load_kitchen_scales(env),
         kitchen_wall=load_kitchen_wall_env(env),
         instacart=load_instacart_env(env),
         email=load_email_env(env),

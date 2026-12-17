@@ -100,22 +100,22 @@
   const scaleReq = (method, path, body) => request(method, path, body, { noQueue: true, quiet401: false });
 
   async function scaleCheck() {
-    try { const v = await scaleReq('GET', '/api/scale'); scale.available = !!(v && v.available); } catch (e) { scale.available = false; }
+    try { const v = await scaleReq('GET', KH.scaleEngine.at('/api/scale')); scale.available = !!(v && v.available); } catch (e) { scale.available = false; }
     return scale.available;
   }
   async function scaleClaim(takeOver = false) {
-    try { await scaleReq('POST', '/api/scale/claim', { take_over: !!takeOver }); scale.mine = true; } catch (e) { scale.mine = false; }
+    try { await scaleReq('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: !!takeOver }); scale.mine = true; } catch (e) { scale.mine = false; }
   }
   async function scaleTare() {
     if (!scale.mine) return;
-    try { await scaleReq('POST', '/api/scale/tare'); } catch (e) { /* the next reading says what is wrong */ }
+    try { await scaleReq('POST', KH.scaleEngine.at('/api/scale/tare')); } catch (e) { /* the next reading says what is wrong */ }
   }
   async function scalePoll() {
     scale.timer = null;
     if (!scale.open || scale.inFlight) return;
     scale.inFlight = true;
     let view = null;
-    try { view = await scaleReq('GET', '/api/scale?live=true'); } catch (e) { view = null; }
+    try { view = await scaleReq('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
     scale.inFlight = false;
     if (!scale.open) return;
     scale.view = view;
@@ -132,7 +132,7 @@
   function scaleStop() {
     scale.open = false; scale.onReading = null;
     if (scale.timer) { clearTimeout(scale.timer); scale.timer = null; }
-    if (scale.mine) scaleReq('POST', '/api/scale/release').catch(() => {});
+    if (scale.mine) scaleReq('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
     scale.mine = false;
   }
   document.addEventListener('visibilitychange', () => {

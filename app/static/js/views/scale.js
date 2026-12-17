@@ -10,12 +10,20 @@
    go of the scale when it closes, so the next person can use it.
 
    Taking turns: the panel holds the scale (POST /api/scale/claim). If someone else holds it, it says who and offers Take over.
-   The iPhone app's own Bluetooth asks the person nothing until they open the panel. */
+   The iPhone app's own Bluetooth asks the person nothing until they open the panel.
+
+   Several scales: when GET /api/scale lists more than one (`scales`), opening the panel tries each for up to PROBE_MS and
+   keeps only those that answer (owner, 2026-12-17: "only list the connected scales and if there is only 1 scale then just go
+   that scale"). One answers: it is used, with no picker. More: a picker above the weight lists them. The choice is
+   kept on this device (KH.scaleEngine.choose) and every scale request names it (KH.scaleEngine.at), here, in Make it and in
+   the pantry. Changing it lets go of the old scale first. */
 (() => {
   'use strict';
   const KH = window.KH;
   const $ = (sel) => document.querySelector(sel);
   const POLL_MS = 250;
+  const PROBE_MS = 4000;
+  const withId = (path, id) => `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(id)}`;
 
   const dlg = $('#sheet-entry');
   const field = $('#entry-grams');
@@ -28,7 +36,27 @@
   const takeBtn = $('#entry-scale-take');
   const doneBtn = $('#entry-scale-done');
 
-  const st = { open: false, turn: 0, timer: null, inFlight: false, mine: false, claiming: false, lastFilled: null, available: false };
+  // The picker, made here so index.html stays as it is: shown only when there is more than one scale.
+  const pick = document.createElement('select');
+  pick.setAttribute('id', 'entry-scale-pick');
+  pick.classList.add('scale-pick');
+  pick.setAttribute('aria-label', 'Which scale');
+  pick.hidden = true;
+  if (panel.prepend) panel.prepend(pick); else panel.append(pick);
+  function drawPick(view) {
+    const all = view && Array.isArray(view.scales) ? view.scales : [];
+    const scales = st.answering ? all.filter((x) => st.answering.has(String(x.id))) : all;
+    pick.hidden = scales.length < 2;
+    if (pick.hidden) return;
+    const key = scales.map((x) => `${x.id}:${x.name}`).join('|');
+    if (pick.dataset.key !== key) {
+      pick.replaceChildren(...scales.map((x) => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; return o; }));
+      pick.dataset.key = key;
+    }
+    if (view.scale != null && pick.value !== String(view.scale)) pick.value = String(view.scale);
+  }
+
+  const st = { answering: null, scales: [], open: false, turn: 0, timer: null, inFlight: false, mine: false, claiming: false, lastFilled: null, available: false };
 
   const request = (method, path, body) => KH.request(method, path, body, { noQueue: true, quiet401: false });
 
@@ -41,9 +69,16 @@
     const turn = st.turn;
     openBtn.hidden = true;
     let view = null;
-    try { view = await request('GET', '/api/scale'); } catch (e) { view = null; }
+    try { view = await request('GET', KH.scaleEngine.at('/api/scale')); } catch (e) {
+      view = null;
+      if (e && e.status === 404 && KH.scaleEngine.chosen()) { // the remembered scale is gone: use the first
+        KH.scaleEngine.choose(null);
+        try { view = await request('GET', '/api/scale'); } catch (e2) { view = null; }
+      }
+    }
     if (turn !== st.turn || !dlg.open) return;
     st.available = !!(view && view.available);
+    st.scales = view && Array.isArray(view.scales) ? view.scales.map((x) => String(x.id)) : [];
     openBtn.hidden = !st.available || !gramsShown();
   }
 
@@ -51,7 +86,7 @@
     if (st.claiming) return null;
     st.claiming = true;
     try {
-      const view = await request('POST', '/api/scale/claim', { take_over: !!takeOver });
+      const view = await request('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: !!takeOver });
       st.mine = true;
       return view;
     } catch (e) {
@@ -82,6 +117,7 @@
   function render(view) {
     if (!view || !view.available) { close(); openBtn.hidden = true; return; }
     if (!gramsShown()) { close(); return; }
+    drawPick(view);
     const reading = KH.scaleEngine.steady(view.recent);
     const live = view.state === 'ready';
     show(live ? reading.grams : null);
@@ -103,7 +139,7 @@
     const turn = st.turn;
     st.inFlight = true;
     let view = null;
-    try { view = await request('GET', '/api/scale?live=true'); } catch (e) { view = null; }
+    try { view = await request('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
     st.inFlight = false;
     if (!st.open || turn !== st.turn) return;
     if (view) render(view); else say('The scale could not be reached. Trying again…');
@@ -116,8 +152,39 @@
     const turn = ++st.turn;
     panel.hidden = false; openBtn.hidden = true;
     show(null); say(STATES.connecting); takeBtn.hidden = true; tareBtn.disabled = true;
+    st.answering = null; pick.hidden = true;
+    if (st.scales.length > 1) {
+      say('Looking for your scales…');
+      const found = await probe(turn);
+      if (turn !== st.turn || !st.open) return;
+      if (found.length) {
+        st.answering = new Set(found);
+        if (!found.includes(String(KH.scaleEngine.chosen() || st.scales[0]))) KH.scaleEngine.choose(found[0]);
+      }
+      // none answered: stay on the chosen one, and the poll says it is not answering
+    }
     try { await claim(false); } catch (e) { /* the poll says what is wrong */ }
     if (turn === st.turn && st.open) poll();
+  }
+
+  // Asks every scale live until each is ready or PROBE_MS has passed; the ids that answered, in the server's order.
+  async function probe(turn) {
+    const ready = new Set();
+    const gone = new Set(); // said it can't reach its scale, or could not be asked
+    const until = Date.now() + PROBE_MS;
+    while (Date.now() < until && ready.size + gone.size < st.scales.length) {
+      await Promise.all(st.scales.filter((id) => !ready.has(id) && !gone.has(id)).map(async (id) => {
+        try {
+          const v = await request('GET', withId('/api/scale?live=true', id));
+          if (v && v.state === 'ready') ready.add(id);
+          else if (!v || v.available === false || v.state === 'unreachable' || v.state === 'not_allowed') gone.add(id);
+        } catch (e) { gone.add(id); }
+      }));
+      if (turn !== st.turn || !st.open) return [];
+      if (ready.size + gone.size === st.scales.length) break;
+      await new Promise((done) => setTimeout(done, 400));
+    }
+    return st.scales.filter((id) => ready.has(id));
   }
 
   function close({ keepButton = true } = {}) {
@@ -126,10 +193,18 @@
     if (st.timer) { clearTimeout(st.timer); st.timer = null; }
     panel.hidden = true;
     openBtn.hidden = !(keepButton && st.available && gramsShown() && dlg.open);
-    if (st.mine) request('POST', '/api/scale/release').catch(() => {});
+    if (st.mine) request('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
     st.mine = false;
   }
 
+  pick.addEventListener('change', async () => {
+    const next = pick.value;
+    if (st.mine) await request('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
+    st.mine = false; st.lastFilled = null;
+    KH.scaleEngine.choose(next);
+    show(null); say(STATES.connecting);
+    try { await claim(false); } catch (e) { /* the poll says what is wrong */ }
+  });
   openBtn.addEventListener('click', open);
   doneBtn.addEventListener('click', () => { close(); openBtn.focus(); });
   takeBtn.addEventListener('click', async () => {
@@ -140,7 +215,7 @@
     tareBtn.disabled = true;
     st.lastFilled = null;
     try {
-      await request('POST', '/api/scale/tare');
+      await request('POST', KH.scaleEngine.at('/api/scale/tare'));
       say('Set to zero.');
     } catch (e) {
       say(e && e.status === 409 ? (e.detail || 'Someone else is using the scale.') : 'The scale could not be set to zero. Try again.');

@@ -48,19 +48,27 @@ final class PhoneTests: XCTestCase {
         XCTAssertTrue(services.offOn)
     }
 
-    /// The kitchen scale needs no switch, and its bridge answers without turning Bluetooth on: only scaleRead does that (and
-    /// iOS then asks). Not used here, so the test asks iOS for nothing.
+    /// The kitchen scale is on until turned off in the page's Settings, and its bridge answers without turning Bluetooth on:
+    /// only scaleRead does that (and iOS then asks). Not used here, so the test asks iOS for nothing.
     @MainActor
     func testTheKitchenScaleAsksForNothingUntilItIsUsed() async {
         let services = FoodServices(defaults: UserDefaults(suiteName: "PhoneTests-\(UUID().uuidString)")!)
+        XCTAssertTrue(services.scaleOn, "on by default")
         let status = await services.answer(["kind": "scaleStatus"])
         XCTAssertEqual(status["ok"] as? Bool, true)
-        XCTAssertNotEqual(status["reason"] as? String, "off", "there is no switch to turn on")
         XCTAssertNotNil(status["available"] as? Bool)
         let tare = await services.answer(["kind": "scaleTare"])
         XCTAssertEqual(tare["error"] as? String, "not_ready")
+        let off = await services.answer(["kind": "scaleSetOn", "on": false])
+        XCTAssertEqual(off["on"] as? Bool, false)
+        let status2 = await services.answer(["kind": "scaleStatus"])
+        XCTAssertEqual(status2["reason"] as? String, "off")
+        let read = await services.answer(["kind": "scaleRead"])
+        XCTAssertEqual(read["available"] as? Bool, false, "while off, nothing turns Bluetooth on")
         let stop = await services.answer(["kind": "scaleStop"])
         XCTAssertEqual(stop["ok"] as? Bool, true)
+        let bad = await services.answer(["kind": "scaleSetOn"])
+        XCTAssertNotNil(bad["error"])
     }
 
     @MainActor

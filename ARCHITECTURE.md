@@ -6390,6 +6390,12 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
   and visible, claims on open, releases on Done or when the sheet closes, and fills the grams field with a steady, fillable
   weight by setting its value and firing `input`, so add.js treats it as typed. The grams field takes 0.1 g (`step="0.1"`),
   and an edited entry shows its grams to 0.1 g.
+* **Several scales** (`KITCHEN_SCALE_NAME`, `KITCHEN_SCALES`, at most 5 in all). Every `/api/scale` route takes `?scale=<id>`
+  (`1` = `KITCHEN_SCALE_URL`, then in order); answers name the scale (`scale`) and list them (`scales: [{id, name}]`); each
+  has its own hub and its own hold. The page keeps the choice in memory only (`KH.scaleEngine.choose`/`at`), like everything
+  about the scale. Opening the panel with more than one scale asks each `?live=true` for up to 4 s and offers only those
+  `ready`; one alone is used with no picker. In the iPhone app the phone's own Bluetooth is the scale `phone`, and its switch
+  (`service.kitchenScaleOff`, default on) is in Settings → Kitchen scales (bridge kind `scaleSetOn`).
 * **Demo and iPhone app** (`js/mock/scale.js`). The demo answers with a pretend scale (empty for 2 s, then 152.4 g that
   settles; Zero subtracts). The iPhone app uses the paired server's scale when `GET /api/scale` there says `available`, else its
   own Bluetooth through the bridge kinds `scaleStatus` (asks nothing), `scaleRead`, `scaleTare` and `scaleStop`. There is no

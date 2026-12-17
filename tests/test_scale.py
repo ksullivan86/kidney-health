@@ -404,7 +404,8 @@ def test_two_people_share_one_scale(tmp_path: Path, foods_json: Path, pretend: P
         sam = add_user(admin, "sam")
         try:
             view = admin.get("/api/scale").json()
-            assert view["available"] is True and set(view) == {"available", "state", "grams", "recent", "holder", "mine"}
+            assert view["available"] is True and set(view) == {"available", "state", "grams", "recent", "holder", "mine", "scale", "scales"}
+            assert view["scale"] == "1" and view["scales"] == [{"id": "1", "name": "Kitchen scale"}]
             assert view["state"] == "idle"  # only asking whether there is a scale does not connect to it
             assert admin.get("/api/scale?live=true").json()["state"] in ("connecting", "ready")
             assert admin.post("/api/scale/claim", json={"take_over": False}).json()["mine"] is True
@@ -430,3 +431,40 @@ def test_nothing_about_the_scale_is_written_to_disk() -> None:
         for word in ("sqlite", "get_db", "conn.", "write_text", "write_bytes", "settings_store", "audit"):
             assert word not in text, (path.name, word)
         assert not re.search(r"(?<![.\w])(?<!def )open\(", text), path.name  # the built-in open(), not WebSocket.open
+
+
+# ---- several scales (KITCHEN_SCALE_NAME, KITCHEN_SCALES) ----
+
+def test_several_scales_are_named_and_checked() -> None:
+    from app.config import load_kitchen_scales
+    env = {"KITCHEN_SCALE_URL": "http://plate.home.arpa", "KITCHEN_SCALE_NAME": "Plate scale",
+           "KITCHEN_SCALES": "Soup scale=http://soup.home.arpa; Fine scale = ws://fine.home.arpa/snapshot ;"}
+    assert load_kitchen_scales(env) == (("Plate scale", "http://plate.home.arpa"), ("Soup scale", "http://soup.home.arpa"),
+                                        ("Fine scale", "ws://fine.home.arpa/snapshot"))
+    assert load_kitchen_scales({"KITCHEN_SCALE_URL": "http://plate.home.arpa"}) == (("Kitchen scale", "http://plate.home.arpa"),)
+    assert load_kitchen_scales({}) == ()
+    for bad in ("Soup scale", "=http://soup.home.arpa", "Soup=https://soup.home.arpa", "A=http://a.arpa;a=http://b.arpa",
+                ";".join(f"S{i}=http://s{i}.home.arpa" for i in range(5))):
+        with pytest.raises(ConfigError, match="KITCHEN_SCALES"):
+            load_kitchen_scales({"KITCHEN_SCALES": bad})
+
+
+def test_each_scale_is_held_on_its_own(tmp_path: Path, foods_json: Path, pretend: PretendScale) -> None:
+    settings = make_settings(tmp_path, foods_json, kitchen_scale_url=pretend.url,
+                             kitchen_scales=(("Plate scale", pretend.url), ("Soup scale", "ws://127.0.0.1:9/snapshot")))
+    with TestClient(create_app(settings), base_url=HTTPS_URL) as admin:
+        sign_in(admin)
+        sam = add_user(admin, "sam")
+        try:
+            view = admin.get("/api/scale").json()
+            assert view["scale"] == "1" and view["scales"] == [{"id": "1", "name": "Plate scale"}, {"id": "2", "name": "Soup scale"}]
+            assert admin.post("/api/scale/claim?scale=1", json={"take_over": False}).json()["mine"] is True
+            soup = sam.post("/api/scale/claim?scale=2", json={"take_over": False})
+            assert soup.status_code == 200 and soup.json()["mine"] is True and soup.json()["scale"] == "2"
+            assert sam.post("/api/scale/claim?scale=1", json={"take_over": False}).status_code == 409
+            assert admin.get("/api/scale?scale=3").status_code == 404
+            assert admin.get("/api/scale?scale=x").status_code in (400, 422)
+        finally:
+            admin.app.state.kitchen_scale.stop()
+            for hub in admin.app.state.kitchen_scale_more.values():
+                hub.stop()
