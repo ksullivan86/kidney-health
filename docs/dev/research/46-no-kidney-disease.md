@@ -53,6 +53,9 @@ Feed Me changes only that constant and deletes the kidney-only content. All logi
 3. Targets: a "none" branch in `app/targets.py` and its twin, with the cited numbers above, and vectors.
 4. Screens: the profile choice, labs lists, the dialysis and transplant fields.
 5. AI: condition text and guard rules follow the choice.
+   Done: "No kidney disease" is worded without kidney words ("type 1 diabetes and no kidney disease"). The prompts take
+   the app's name from `brand.NAME`, and in the general edition the describe-a-meal prompt no longer says the person has
+   kidney disease. Kidney Health's texts are unchanged, so its prompt version stays. Feed Me records its own pins.
 6. `brand.EDITION` and what it switches off. Feed Me then sets it and deletes the kidney content.
 
 Each step is its own pull request, with tests and vectors.

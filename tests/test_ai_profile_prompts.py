@@ -162,3 +162,28 @@ def test_a_low_and_an_emergency_are_answered_by_the_app_for_every_profile(person
     assert (low["kind"], low["ai_called"]) == ("treat_low", False) and low["cards"][0]["title"] == "Treating a low"
     assert (emergency["kind"], emergency["ai_called"]) == ("get_help_now", False)
     assert parse["cards"][0]["title"] == "Treating a low"
+
+
+# Design note 46: a person with no kidney disease, and the general edition (Feed Me).
+def test_no_kidney_disease_is_worded_without_kidney_words():
+    from app.ai import prompts
+
+    assert prompts.condition_text({"ckd_stage": "none", "diabetes": "type1"}) == "type 1 diabetes and no kidney disease"
+    assert prompts.condition_text({"ckd_stage": "none", "diabetes": "none"}) == "no kidney disease and no diabetes"
+    unknown = prompts.condition_text({"ckd_stage": "none", "diabetes": None})
+    assert unknown.startswith("no kidney disease; whether they have diabetes is not chosen yet")
+    for d in ("type1", "type2", "none", None):
+        assert "CKD" not in prompts.condition_text({"ckd_stage": "none", "diabetes": d})
+
+
+def test_the_general_edition_names_the_app_and_drops_the_kidney_audience(monkeypatch):
+    from app import brand
+    from app.ai import prompts
+
+    monkeypatch.setattr(brand, "NAME", "Feed Me")
+    monkeypatch.setattr(brand, "EDITION", "general")
+    task = prompts._for_app("You are a small helper inside Kidney Health, a self-hosted food log used by "
+                            + prompts._KIDNEY_AUDIENCE + " You do one narrow task.")
+    assert task == "You are a small helper inside Feed Me, a self-hosted food log used by a person who may\nhave diabetes. You do one narrow task."
+    # In this app the texts are unchanged.
+    assert "inside Kidney Health," in prompts.TASK_SYSTEM_PROMPT and prompts._KIDNEY_AUDIENCE in prompts.TASK_SYSTEM_PROMPT

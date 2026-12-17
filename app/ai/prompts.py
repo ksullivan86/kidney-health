@@ -39,6 +39,7 @@ import math
 from datetime import date as _date
 from typing import Any, Iterable, Mapping, Sequence
 
+from .. import brand
 from ..textclean import clean_text
 
 PROMPT_VERSION = "2026-12-15.1"  # 2026-12-15.1: the front of a pack (design note 45: TASK_LINES["read_front"], schemas.read_front_schema; the label photo's second side, server AI only); 2026-12-10.1: a photo of the pantry (design note 41 §8: TASK_LINES["pantry_photo"], schemas.pantry_photo_schema; local AI only); 2026-11-12.1: the text of a lab report PDF page (design note 36: TASK_LINES["lab_report_text"], the same schema as lab report photos); 2026-10-30.1: "repeat_ok" (design note 23 §12.2): the meals the person said may be the same on following days and the candidates and saved meals they marked OK to repeat, as meal names, ids and refs only; rule 10 of the meal prompt says these are tastes and need not be left out for variety; 2026-10-29.1: each meal candidate carries "max_quarters" (the most of it the meal check accepts) and rule 5 says never to use more; the guard keeps an idea whose portion the app made smaller ("portions_lowered", PORTION_LOWERED_TEXT); 2026-10-27.2: AI recipes (note 16 §8: RECIPE_SYSTEM_PROMPT, TASK_LINES["recipes_*"], schemas.recipes_schema, app/ai/recipes.py and app/ai/recipe_steps.py); 2026-10-27.1: the meal ideas, re-order, swap, plan and describe-a-meal schemas list the answer before "status" and "refusal", so a model writes its ideas before it decides that nothing fits; 2026-10-21.1: food preferences (the person block of meal ideas and Ask lists the foods and groups the person marked Like, Less often and Not for me; a "liked" bit on candidates and the "you_like" reason code, checked by the guard; Ask's set_food_preference tool, which is always a card; rule 10 of the Ask prompt); 2026-10-15.4: lab report photos (TASK_LINES["lab_report"], schemas.lab_report_schema); .3: the meal ideas and Ask prompts describe the person from the profile (no "type 1 diabetes" for everyone; the low rules are unchanged); .2: the Ask chat may save (log_food, save_recipe); .1: the Ask chat's prompt, step protocol and answer checks (app/ai/chat.py)
@@ -337,12 +338,19 @@ def condition_text(person: Mapping[str, Any] | None) -> str:
     kidney disease only; "not chosen yet" says not to assume either way."""
     person = person or {}
     stage = person.get("ckd_stage")
+    status = diabetes_status(person)
+    if stage == "none":  # design note 46: no kidney disease, so the kidney words go
+        if status == "yes":
+            return DIABETES_TEXT.get(str(person.get("diabetes")), "diabetes") + " and no kidney disease"
+        if status == "none":
+            return "no kidney disease and no diabetes"
+        return ("no kidney disease; whether they have diabetes is " + NOT_CHOSEN
+                + ", so do not assume that they do or that they do not")
     parts = [f"stage {stage}" if stage in CKD_STAGES else f"stage {NOT_CHOSEN}"]
     dialysis = DIALYSIS_TEXT.get(person.get("dialysis") or "")
     if dialysis:
         parts.append(dialysis)
     detail = ", ".join(parts)
-    status = diabetes_status(person)
     if status == "none":
         return f"chronic kidney disease only (CKD, {detail})"
     kidney = f"chronic kidney disease (CKD, {detail})"
@@ -695,3 +703,24 @@ def recipe_context(bridge: Mapping[str, Any], ctx: Any, *, meal: str, meals_left
     if recipe is not None:
         data["recipe"] = dict(recipe)
     return data
+
+
+# --------------------------------------------------------------------------- #
+# The app's name and, in the general edition, the audience (design note 46). In Kidney Health every text above stays
+# exactly as written, so PROMPT_VERSION and the pinned fingerprint do not change. Feed Me says its own name, and its
+# describe-a-meal prompt does not tell the model that the person has kidney disease.
+_KIDNEY_AUDIENCE = "a person who lives with\nchronic kidney disease (CKD), and sometimes diabetes."
+_GENERAL_AUDIENCE = "a person who may\nhave diabetes."
+
+
+def _for_app(text: str) -> str:
+    text = text.replace("inside Kidney Health,", f"inside {brand.NAME},")
+    if brand.EDITION == "general":
+        text = text.replace(_KIDNEY_AUDIENCE, _GENERAL_AUDIENCE)
+    return text
+
+
+SYSTEM_PROMPT = _for_app(SYSTEM_PROMPT)
+RECIPE_SYSTEM_PROMPT = _for_app(RECIPE_SYSTEM_PROMPT)
+TASK_SYSTEM_PROMPT = _for_app(TASK_SYSTEM_PROMPT)
+CHAT_SYSTEM_PROMPT = _for_app(CHAT_SYSTEM_PROMPT)
