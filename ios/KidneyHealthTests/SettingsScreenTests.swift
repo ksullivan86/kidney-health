@@ -308,4 +308,15 @@ private actor HeldCheck: PushTransport {
         reply?.resume(returning: value)
         reply = nil
     }
+
+    // Owner, 2026-12-17: "tapping allow weight and blood pressure seems to do nothing". Apple shows its sheet only once, so the
+    // second tap says so and says where to change it.
+    func testAllowingHealthAgainSaysWhyNoSheetShowedAndWhereToChangeIt() {
+        let first = SyncModel.healthNoteText(askedBefore: false, phone: "Added 3 weights from Health.")
+        XCTAssertTrue(first.hasPrefix("Added 3 weights from Health."))
+        XCTAssertFalse(first.contains("asks only once"))
+        let again = SyncModel.healthNoteText(askedBefore: true, phone: "")
+        XCTAssertTrue(again.contains("Apple asks only once, so no sheet showed this time."))
+        XCTAssertTrue(again.contains("open the Health app, tap your picture at the top right, tap Apps, then Kidney Health"))
+    }
 }

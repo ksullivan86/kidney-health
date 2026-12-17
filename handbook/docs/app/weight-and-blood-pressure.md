@@ -236,7 +236,7 @@ The iPhone app sends new weights and blood pressure readings from Apple Health t
    symptoms you log in the app. Like every phone token, it cannot see, change or delete anything.
 3. The page shows the token once, with a QR code. In the app, open **Settings → This device → Apple Health and server**, tap
    **Scan the QR code**, point it at the code and tap **Pair**. Or type your server's address, paste the token and tap **Save**.
-4. In the app, tap **Test connection**. Then tap **Allow weight and blood pressure** and allow both in the Health screen.
+4. In the app, tap **Test connection**. Then tap **Allow weight and blood pressure** and allow both in the Health screen. Apple shows that screen only the first time. To change it later, open the Health app, tap your picture at the top right, tap **Apps**, then **Kidney Health**.
 
 Each person connects with a token from their own account, so their readings go to their own log.
 

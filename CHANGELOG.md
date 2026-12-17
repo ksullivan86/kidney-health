@@ -43,6 +43,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **"Allow weight and blood pressure" says what it did.** Apple shows its Health sheet only once, so a later tap seemed to do
+  nothing. The iPhone app now says what it read, and where to change Health access.
+
 * **The iPhone app no longer waits forever on "Connecting to the scale".** When the phone picked its own Bluetooth but the
   Wi-Fi bridge holds the scale, the app now moves to the server's scale after 8 seconds.
 

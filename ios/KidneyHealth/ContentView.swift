@@ -76,6 +76,9 @@ struct ContentView: View {
                     Button("Allow weight and blood pressure") {
                         Task { await model.requestHealthAccess() }
                     }
+                    if let note = model.healthNote {
+                        Text(note).foregroundStyle(.secondary)
+                    }
                 } header: {
                     Text("Apple Health")
                 } footer: {

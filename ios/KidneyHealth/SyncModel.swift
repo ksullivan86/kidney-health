@@ -21,6 +21,9 @@ final class SyncModel: ObservableObject {
     /// What the last sync into the log on this phone did (design note 38, step 3).
     @Published private(set) var phoneStatus: String
     @Published private(set) var phoneSyncing = false
+    /// What happened after "Allow weight and blood pressure", shown under the button (owner, 2026-12-17: tapping it "seems to do
+    /// nothing": Apple shows its Health sheet only the first time, so a later tap needs words).
+    @Published private(set) var healthNote: String?
     /// After Start over with an empty log: ask whether the server's token and the keys should go too (RootView shows the question).
     @Published var askToRemoveKeys = false
     /// What the saved token can do on its server (design note 39 §5.1): both ways, add only, or not known yet.
@@ -170,16 +173,21 @@ final class SyncModel: ObservableObject {
             setStatus("Health is not available on this device.")
             return
         }
+        let askedBefore = defaults.bool(forKey: Key.healthAsked)
+        healthNote = "Asking Health…"
         do {
             try await health.requestAccess()
         } catch {
             setStatus("Health access could not be asked for.")
+            healthNote = "Health access could not be asked for."
             return
         }
         defaults.set(true, forKey: Key.healthAsked)
         startObserving()
+        healthNote = "Reading Health…"
         await syncToPhone()
         await syncNow()
+        healthNote = Self.healthNoteText(askedBefore: askedBefore, phone: phoneStatus)
     }
 
     /// Starts the Health observers once there is somewhere to send: the log on this phone, after the person allowed Health, or a
@@ -349,6 +357,13 @@ final class SyncModel: ObservableObject {
     static func day(_ date: Date) -> String {
         let parts = Calendar(identifier: .gregorian).dateComponents(in: .current, from: date)
         return String(format: "%04ld-%02ld-%02ld", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// Apple shows its Health sheet once; after that a tap only reads again. Apple never tells an app whether reading was allowed.
+    static func healthNoteText(askedBefore: Bool, phone: String) -> String {
+        let change = "To change what the app may read: open the Health app, tap your picture at the top right, tap Apps, then Kidney Health."
+        let done = phone.isEmpty ? "Done." : phone
+        return askedBefore ? "\(done) Apple asks only once, so no sheet showed this time. \(change)" : "\(done) \(change)"
     }
 
     private func setStatus(_ text: String) {
