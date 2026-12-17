@@ -19,7 +19,7 @@ def test_renal_level_equals_the_apps_rating_for_every_builtin_food_and_portion()
             continue  # never eligible, never rated by guidance
         for q in PORTIONS:
             scaled = {k: (None if v is None else float(v) * q) for k, v in item["nutrients"].items()}
-            warnings = [w for w in food_warnings(scaled, flags) if w["nutrient"] in (R.K, R.P, R.NA)]
+            warnings = [w for w in food_warnings(scaled, flags, kidney=True) if w["nutrient"] in (R.K, R.P, R.NA)]
             expected = kidney_rating(warnings)
             got = renal_level(scaled[R.K], scaled[R.P], scaled[R.NA], "phosphate_additive" in flags)
             assert got == expected, (item["name"], q, scaled[R.K], scaled[R.P], scaled[R.NA])

@@ -815,6 +815,12 @@
   function conditionText(person) {
     person = person || {};
     const stage = person.ckd_stage;
+    if (stage === 'none') { // design note 46: no kidney disease, so the kidney words go
+      const st = diabetesStatus(person);
+      if (st === 'yes') return `${DIABETES_TEXT[String(person.diabetes)] || 'diabetes'} and no kidney disease`;
+      if (st === 'none') return 'no kidney disease and no diabetes';
+      return `no kidney disease; whether they have diabetes is ${NOT_CHOSEN}, so do not assume that they do or that they do not`;
+    }
     const parts = [CKD_STAGES.includes(stage) ? `stage ${stage}` : `stage ${NOT_CHOSEN}`];
     const dialysis = DIALYSIS_TEXT[person.dialysis || ''];
     if (dialysis) parts.push(dialysis);

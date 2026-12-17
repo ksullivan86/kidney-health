@@ -36,7 +36,11 @@ export function loadDemo({ extra = [], navigator = { userAgent: 'node', onLine: 
   vm.runInContext('globalThis.window = globalThis; window.matchMedia = () => ({ matches: false, addEventListener() {} }); '
     + 'window.addEventListener = () => {};', context);
   for (const rel of [...scripts(), ...extra]) vm.runInContext(readFileSync(join(STATIC, rel), 'utf8'), context, { filename: rel });
-  return vm.runInContext('globalThis.KH', context);
+  const KH = vm.runInContext('globalThis.KH', context);
+  // Feed Me runs Kidney Health's tests with the edition switched to "kidney" (its tests/conftest.py sets KH_TEST_EDITION).
+  const edition = process.env.KH_TEST_EDITION;
+  if (edition && KH.brand && KH.brand.edition !== edition) KH.brand = Object.freeze({ ...KH.brand, edition });
+  return KH;
 }
 
 // A fresh demo API (the builtin foods of data/foods.json and its sample data), registered as the page's instance.
