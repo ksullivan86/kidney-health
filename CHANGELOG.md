@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Make it shows what you can make now.** With a pantry, the menu of saved meals starts with the ones you have everything
+  for, then the ones that need shopping, each saying what it needs.
 * **Ounces, pounds and cups.** When you add a food you can type the amount in oz or lb. Foods whose serving size gives a
   volume, such as drinks, also take mL, fl oz, cups, tablespoons and teaspoons. The amount fills in the grams, which is still
   what is saved.

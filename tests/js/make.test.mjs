@@ -109,3 +109,26 @@ test('the demo keeps the making order and logs what was put in', async () => {
   assert.equal(call('POST', `/api/meals/${meal.id}/apply`, { date: '2026-12-10', meal: 'breakfast', amounts: [1] }).status, 422);
   assert.equal(call('POST', `/api/meals/${meal.id}/apply`, { date: '2026-12-10', meal: 'breakfast', amounts: [0, null, 0] }).status, 422);
 });
+
+test('stock: a meal is ready when the pantry has every ingredient, else it names what is missing', () => {
+  const KH = loadDemo();
+  const meal = { items: [
+    { food_id: 1, food_name: 'Oats', servings: 1, serving_g: 40 },
+    { food_id: 2, food_name: 'Milk', servings: 1, serving_g: 240 },
+    { food_id: 3, food_name: 'Banana', servings: 1, serving_g: 118 },
+    { food_id: 4, food_name: 'Salt', servings: 1, serving_g: 1, hidden: true },
+  ] };
+  const pantry = [
+    { food_id: 1, unit: 'g', on_hand_g: 30, packs: 0, open_g: 30 },
+    { food_id: 1, unit: 'g', on_hand_g: 500, packs: 1, open_g: null }, // two items of one food add up
+    { food_id: 2, unit: 'ml', on_hand_g: null, packs: 1, open_g: null }, // millilitres: having some is enough
+    { food_id: null, unit: 'g', on_hand_g: 999 },
+  ];
+  const s = JSON.parse(JSON.stringify(KH.make.stock(meal, pantry)));
+  assert.deepEqual(s, { ready: false, missing: [{ food_id: 3, name: 'Banana' }] });
+  pantry.push({ food_id: 3, unit: 'g', on_hand_g: 118, packs: 1 });
+  assert.equal(KH.make.stock(meal, pantry).ready, true);
+  pantry[pantry.length - 1].on_hand_g = 100;
+  assert.equal(KH.make.stock(meal, pantry).ready, false, 'not enough banana');
+  assert.equal(KH.make.stock(meal, []).missing.length, 3);
+});

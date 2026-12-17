@@ -2,6 +2,8 @@
 
    The Add tab's "Make it" button opens one sheet with four screens:
    1. The menu: every saved meal as a card with the person's photo or a drawing (img/make/), and its calories and protein.
+      With a pantry (GET /api/pantry) it is split: "You can make these now", then "Need some shopping", closest first, each
+      card saying what it needs (KH.make.stock).
    2. A meal: its picture, what the whole meal holds, and the ingredients in the order to add them (KH.make.steps). ↑ and ↓
       change the order, which is kept (PUT /api/meals/{id}/make-order). The person can add, change or remove a photo
       (PUT and DELETE /api/meals/{id}/photo): it is redrawn here as a JPEG of at most 1024 px, so no location or camera data
@@ -160,15 +162,29 @@
       body.append(h('p', { class: 'empty-state' }, 'You have no saved meals yet. Save one in Plan, under Saved meals, or from a meal on the Today screen. It then shows here.'), fromApps);
       return;
     }
-    const grid = h('ul', { class: 'make-grid', role: 'list' });
-    for (const m of st.meals) {
+    const card = (m, missing) => {
       const per = m.servings_made ? m.per_serving : m.totals;
-      grid.append(h('li', {}, h('button', { type: 'button', class: 'make-card', onclick: () => showMeal(m) },
+      return h('li', {}, h('button', { type: 'button', class: 'make-card', onclick: () => showMeal(m) },
         mealImage(m, 'make-card-img'),
         h('span', { class: 'make-card-name' }, m.name),
-        h('span', { class: 'make-card-sub' }, nutrientLine(per) || `${m.items.length} ${m.items.length === 1 ? 'ingredient' : 'ingredients'}`))));
-    }
+        h('span', { class: 'make-card-sub' }, nutrientLine(per) || `${m.items.length} ${m.items.length === 1 ? 'ingredient' : 'ingredients'}`),
+        missing && missing.length ? h('span', { class: 'make-card-need' }, `Need ${missing.map((x) => x.name).slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}`) : null));
+    };
+    const grid = h('ul', { class: 'make-grid', role: 'list' });
+    for (const m of st.meals) grid.append(card(m, null));
     body.append(grid, fromApps);
+    // With a pantry, split the menu: what can be made now first, then what needs shopping, each meal saying what it needs.
+    let pantry = null;
+    try { pantry = (await request('GET', '/api/pantry', undefined, { noQueue: true })).items; } catch (e) { pantry = null; }
+    if (turn !== st.turn || !pantry || !pantry.length) return;
+    const ready = [];
+    const short = [];
+    for (const m of st.meals) { const s = KH.make.stock(m, pantry); (s.ready ? ready : short).push([m, s.missing]); }
+    short.sort((a, b) => a[1].length - b[1].length); // closest to ready first
+    const section = (title, rows) => (rows.length ? [h('h3', { class: 'make-h' }, title),
+      h('ul', { class: 'make-grid', role: 'list' }, rows.map(([m, missing]) => card(m, missing)))] : []);
+    grid.remove(); fromApps.remove();
+    body.append(...section('You can make these now', ready), ...section('Need some shopping', short), fromApps);
   }
 
   // ---------------------------------------------------------------- 1b. recipes from the person's recipe app (design note 42)

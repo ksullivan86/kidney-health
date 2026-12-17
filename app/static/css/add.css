@@ -56,6 +56,7 @@
 .make-card-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--surface-2); }
 .make-card-name { padding: 4px 10px 0; font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
 .make-card-sub { padding: 0 10px; font-size: 0.8rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.make-card-need { padding: 0 10px 8px; font-size: 0.8rem; color: var(--warn-text, var(--text-2)); }
 .make-hero-img { width: 100%; max-height: 14rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); display: block; background: var(--surface-2); }
 .make-hero-img.is-drawing { object-fit: contain; background: none; }
 .make-photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }

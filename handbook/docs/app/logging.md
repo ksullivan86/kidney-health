@@ -82,6 +82,9 @@ app under Kidney Health. The server owner's setup is in the repository's
 
 If you make the same breakfast or smoothie most days, save it once as a meal, then use **Make it** on the **Add** tab.
 
+If you keep a pantry in the app, the Make it menu starts with **You can make these now**: the meals you have every ingredient
+for. **Need some shopping** comes next, with the meals that need the fewest things first, and each says what it needs.
+
 1. Tap **Make it**. Your saved meals show as cards with pictures.
 2. Tap a meal. You see its ingredients in the order to add them: for a smoothie the liquid first and the ice last, for
    overnight oats the oats first. Use ↑ and ↓ to change the order. The app keeps your order.

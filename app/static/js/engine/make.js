@@ -129,5 +129,28 @@
     return round3(w / g);
   }
 
-  KH.make = { kindOf, groupOf, steps, picture, mealPicture, targetGrams, servingsFor };
+  // What the pantry has for a saved meal (owner, 2026-12-17: a menu "sorted by what can be made with ingredients and what needs
+  // items added to a shopping list"). pantry: GET /api/pantry's items. An ingredient is on hand when a pantry item is the same
+  // food and has at least the grams the meal uses; an item counted in mL or pieces only has to have some, since its grams are
+  // not known. → { ready, missing: [{ food_id, name }] }. Hidden ingredients are left out.
+  function stock(meal, pantry) {
+    const have = new Map();
+    for (const it of pantry || []) {
+      if (it == null || it.food_id == null) continue;
+      const known = it.unit === 'g' && it.on_hand_g != null ? Number(it.on_hand_g) : null;
+      const prev = have.get(it.food_id) || { grams: 0, some: false };
+      have.set(it.food_id, { grams: prev.grams + (known || 0), some: prev.some || (known == null ? Number(it.packs) > 0 || Number(it.open_g) > 0 : known > 0) });
+    }
+    const missing = [];
+    for (const item of (meal && meal.items) || []) {
+      if (item.hidden || item.food_id == null) continue;
+      const need = item.serving_g ? Number(item.servings || 0) * Number(item.serving_g) : null;
+      const h = have.get(item.food_id);
+      const ok = h && (need == null || h.grams >= need - 0.05 || (h.grams === 0 && h.some));
+      if (!ok) missing.push({ food_id: item.food_id, name: item.food_name || 'An ingredient' });
+    }
+    return { ready: missing.length === 0, missing };
+  }
+
+  KH.make = { kindOf, groupOf, steps, picture, mealPicture, targetGrams, servingsFor, stock };
 })();
