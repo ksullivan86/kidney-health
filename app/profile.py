@@ -111,7 +111,25 @@ def _about_tolerance(value: Any) -> int:
     return value if isinstance(value, int) and 0 <= value <= ABOUT_TOLERANCE_MAX_PCT else 0
 
 
+# What the general edition (Feed Me, design note 46) shows for every profile, whatever is stored: no kidney disease, no
+# dialysis and no transplant. The demo's twin is generalEdition() in js/mock/profile.js.
+GENERAL_EDITION_PROFILE: dict[str, Any] = {
+    "ckd_stage": "none", "ckd_stage_chosen": True, "dialysis": "none", "dialysis_days": [], "transplant_date": None,
+    "urine_output_ml": None, "pd_uf_ml": None, "pd_dialysate_kcal": None,
+}
+# The fields a general-edition profile update leaves out.
+KIDNEY_PROFILE_FIELDS = ("ckd_stage", "dialysis", "dialysis_days", "transplant_date", "urine_output_ml", "pd_uf_ml",
+                         "pd_dialysate_kcal")
+
+
 def row_to_profile(row: sqlite3.Row) -> dict[str, Any]:
+    profile = _row_to_profile(row)
+    if brand.EDITION == "general":
+        profile.update({**GENERAL_EDITION_PROFILE, "dialysis_days": []})
+    return profile
+
+
+def _row_to_profile(row: sqlite3.Row) -> dict[str, Any]:
     week_start = row["week_start"] if row["week_start"] in WEEK_STARTS else "monday"
     return {
         "id": row["user_id"],
@@ -148,6 +166,8 @@ def apply_profile_changes(conn: sqlite3.Connection, user_id: int, data: dict[str
     """Write the fields of ``data`` (a validated :class:`ProfileUpdate` dump, set fields only) into the person's
     profile row; the caller commits. ``current`` is :func:`get_profile` from before. ``replace_targets`` replaces the
     stored targets instead of merging them key by key (an import of the person's own export, ``app/data_import.py``)."""
+    if brand.EDITION == "general":
+        data = {k: v for k, v in data.items() if k not in KIDNEY_PROFILE_FIELDS}
     sets: list[str] = []
     params: list[Any] = []
     for col in _NULLABLE_COLUMNS:

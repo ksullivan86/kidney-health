@@ -54,5 +54,8 @@ Feed Me changes only that constant and deletes the kidney-only content. All logi
 4. Screens: the profile choice, labs lists, the dialysis and transplant fields.
 5. AI: condition text and guard rules follow the choice.
 6. `brand.EDITION` and what it switches off. Feed Me then sets it and deletes the kidney content.
+   Done so far: food warnings (step 2), and the profile. In the general edition every profile reads as "No kidney disease"
+   with no dialysis or transplant, kidney fields sent to `PUT /api/profile` are not saved, and the profile screen hides the
+   kidney choices (`app/profile.py` `GENERAL_EDITION_PROFILE`, its twin in `js/mock/profile.js`).
 
 Each step is its own pull request, with tests and vectors.

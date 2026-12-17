@@ -80,6 +80,13 @@
   // profile._about_tolerance: anything outside 0..10 reads as 0.
   function aboutTolerancePct(v) { return Number.isInteger(v) && v >= 0 && v <= KH.rules.ABOUT_TOLERANCE_MAX_PCT ? v : 0; }
 
+  // profile.GENERAL_EDITION_PROFILE and KIDNEY_PROFILE_FIELDS (design note 46): Feed Me shows every profile without kidney disease.
+  function generalEdition() {
+    return { ckd_stage: 'none', ckd_stage_chosen: true, dialysis: 'none', dialysis_days: [], transplant_date: null,
+      urine_output_ml: null, pd_uf_ml: null, pd_dialysate_kcal: null };
+  }
+  const KIDNEY_PROFILE_FIELDS = ['ckd_stage', 'dialysis', 'dialysis_days', 'transplant_date', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal'];
+
   Object.assign(MockApi.prototype, {
     _profileView() {
       const p = this._profile;
@@ -90,7 +97,8 @@
       return { id: 1, name: p.name, weight_kg: p.weight_kg, height_cm: p.height_cm, ckd_stage: p.ckd_stage, dialysis: p.dialysis, diabetes: p.diabetes,
         warn_fraction: p.warn_fraction, about_tolerance_pct: aboutTolerancePct(p.about_tolerance_pct),
         dialysis_days: [...p.dialysis_days], week_start: p.week_start === 'sunday' ? 'sunday' : 'monday', targets,
-        ...v03, ckd_stage_chosen: p.ckd_stage_chosen !== false, diabetes_chosen: p.diabetes_chosen !== false, updated_at: p.updated_at };
+        ...v03, ckd_stage_chosen: p.ckd_stage_chosen !== false, diabetes_chosen: p.diabetes_chosen !== false, updated_at: p.updated_at,
+        ...(KH.brand && KH.brand.edition === 'general' ? generalEdition() : {}) };
     },
     _updateProfile(body) {
       // ProfileUpdate._empty_is_null: a blank string clears a v0.3 field (before any other check).
@@ -123,6 +131,7 @@
       c.num('pd_uf_ml', { ge: 0, le: 4000 });
       c.num('pd_dialysate_kcal', { ge: 0, le: 1000 });
       const data = c.done();
+      if (KH.brand && KH.brand.edition === 'general') for (const k of KIDNEY_PROFILE_FIELDS) delete data[k];
       const p = this._profile;
       for (const col of ['weight_kg', 'height_cm', 'birth_month', 'activity', 'transplant_date', 'weight_6_months_ago_kg', 'urine_output_ml', 'pd_uf_ml',
         'pd_dialysate_kcal']) if (col in data) p[col] = data[col];
@@ -164,5 +173,6 @@
   route('PUT', '/api/profile', function ({ body }) { return this._updateProfile(body); });
   route('GET', '/api/profile/suggested-targets', function () { return this._suggested(); });
 
-  Object.assign(M, { pastDateError, birthMonthError, PROFILE_V03_FIELDS: V03_FIELDS, PROFILE_V03_DEFAULTS: V03_DEFAULTS });
+  Object.assign(M, { pastDateError, birthMonthError, PROFILE_V03_FIELDS: V03_FIELDS, PROFILE_V03_DEFAULTS: V03_DEFAULTS,
+    GENERAL_EDITION_PROFILE: generalEdition(), KIDNEY_PROFILE_FIELDS });
 })();
