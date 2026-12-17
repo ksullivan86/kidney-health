@@ -28,16 +28,32 @@
   // ---------------------------------------------------------------------------
   // UI orderings and labels
   // ---------------------------------------------------------------------------
-  const KEY_NUMBERS = ['carbs_g', 'protein_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
-  const ROW_NUMBERS = ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
-  const STATUS_ORDER = ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'fluid_ml', 'calories_kcal', 'calcium_mg', 'fiber_g'];
-  const TREND_ORDER = ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'carbs_g', 'fluid_ml', 'calories_kcal', 'calcium_mg'];
-  const PLAN_CHIPS = ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'carbs_g', 'fluid_ml'];
-  const STRIP_KEYS = ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'];
+  // The general edition (design note 46; Feed Me) leads with calories, carbs, protein and sodium. Potassium and phosphorus stay
+  // as optional goals further down, so the meal planner can still aim for them.
+  const GENERAL = !!(KH.brand && KH.brand.edition === 'general');
+  const KEY_NUMBERS = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg', 'potassium_mg']
+    : ['carbs_g', 'protein_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
+  const ROW_NUMBERS = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg'] : ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
+  const STATUS_ORDER = GENERAL
+    ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg', 'fiber_g', 'fluid_ml', 'potassium_mg', 'phosphorus_mg', 'calcium_mg']
+    : ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'fluid_ml', 'calories_kcal', 'calcium_mg', 'fiber_g'];
+  const TREND_ORDER = GENERAL
+    ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg', 'fluid_ml', 'potassium_mg', 'phosphorus_mg', 'calcium_mg']
+    : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'carbs_g', 'fluid_ml', 'calories_kcal', 'calcium_mg'];
+  const PLAN_CHIPS = GENERAL ? ['calories_kcal', 'protein_g', 'carbs_g', 'sodium_mg', 'fluid_ml', 'potassium_mg']
+    : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'carbs_g', 'fluid_ml'];
+  const STRIP_KEYS = GENERAL ? ['calories_kcal', 'protein_g', 'carbs_g', 'sodium_mg'] : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'];
   const INTERDIALYTIC_KEYS = ['potassium_mg', 'sodium_mg', 'fluid_ml'];
+  // Food flags about kidney disease: the general edition does not show them. Additives and low-potassium fruit stay as plain facts.
+  const KIDNEY_FLAGS = new Set(['avoid_ckd']);
   const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // 0 = Monday, as in the contract
   const WEEKDAYS_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const RATING_LABEL = {
+  const RATING_LABEL = GENERAL ? {
+    green: 'Green: nothing to watch',
+    yellow: 'Yellow: some sodium or carbs, watch the portion',
+    red: 'Red: high in sodium or carbs',
+    unknown: 'Not complete: some foods do not list this value',
+  } : {
     green: 'Green: generally kidney-friendly',
     yellow: 'Yellow: moderate, watch the portion',
     red: 'Red: high, needs careful consideration',
@@ -901,7 +917,7 @@
     flags: { PREVIEW, MOCK, MOCK_HD, DEVICE },
     keys: { THEME_KEY, SHOP_KEY },
     ui: {
-      KEY_NUMBERS, ROW_NUMBERS, STATUS_ORDER, TREND_ORDER, PLAN_CHIPS, STRIP_KEYS, INTERDIALYTIC_KEYS, WEEKDAYS, WEEKDAYS_LONG,
+      GENERAL, KIDNEY_FLAGS, KEY_NUMBERS, ROW_NUMBERS, STATUS_ORDER, TREND_ORDER, PLAN_CHIPS, STRIP_KEYS, INTERDIALYTIC_KEYS, WEEKDAYS, WEEKDAYS_LONG,
       RATING_LABEL, LEVEL_TEXT, ABOUT_LEVEL_TEXT, LEVEL_RATING, isAboutTarget, levelTextFor,
       ratingIcon, levelPill, plusIcon, dashedIcon, checkIcon, closeIcon, unknownOf, notListed, foodsNotListing, atLeast, atLeastWords,
       renderWarnings, selectedMeal, setMeal, selectedStatus, setStatus, isPlanned, scaledNutrients, impactOn,
