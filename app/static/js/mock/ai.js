@@ -909,6 +909,7 @@
   }
   // A card to confirm, with this phone's food ids; { missing } with the names this phone does not have.
   function cardHere(api, card) {
+    if (card.tool === 'file_feedback') return { card }; // names no row: the words go to the server as typed (design note 51)
     if (card.tool === 'set_food_preference') {
       const t = card.target;
       if (!isDict(t) || t.kind !== 'food') return { card }; // a food group names no row

@@ -329,6 +329,10 @@ for example "How much potassium do I have left today?" or "Can I have a banana a
   not an allergy filter: the app cannot tell whether a food contains an allergen, so check labels. Ask is told which
   foods and groups you marked (not what the app learned from your log), and only offers this when you say a taste in
   the conversation.
+- **Telling the person who runs your server.** Say "the scale keeps losing its link" or "I wish I could plan by aisle"
+  and Ask may offer to pass it on. If you say yes, a card shows a title and the text in boxes you can change. Nothing
+  is sent until you press **Send**, even if you chose to trust Ask. You see it, and any reply, under
+  [Report a problem or suggest something](settings-and-keys.md#feedback).
 - The conversation stays on the page. **New conversation**, reloading or signing out clears it, and the server
   keeps no copy of what you wrote. Your AI activity shows that a call happened, not what was said.
 - The first time, a sheet asks you to agree to send your messages and the numbers it looks up. **What will be

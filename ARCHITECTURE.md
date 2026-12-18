@@ -6693,8 +6693,13 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   20 s). Body: the title, the text from `issue_text()`, "Problem/Idea sent from the app, version …", label `from-app`. The
   answer's `html_url` must be a `https://github.com/…/issues/N` link. Failures are `503` with a plain reason; the rest of the
   change is saved first.
-* **Screens.** The header button shows for every signed-in person (not in device mode until the gateway passes these routes).
+* **Screens.** The header button shows for every signed-in person. In the iPhone app it goes to the paired server through the
+  gateway (`app/app_gateway.py` ALLOWED, `ServerAPI.swift`, `js/mock/lists.js`): the person's own routes only, never the
+  admin's; without a both-ways pairing it says how to pair.
   Settings' chip row starts with **Report a problem or suggest something**. The sheet has the kind choice, the form, **What
   you sent** and **Coming up** with +1 buttons. "Was this screen useful" stays for test accounts. Server administration →
   Feedback: filters, **Answer or change** (status, title, text, reply), **Open a GitHub issue** under the exact preview.
-* **Not yet.** Ask's `file_feedback` card (design note 51 step 2) and the iPhone app's gateway routes (step 4).
+* **Ask's `file_feedback`** (`app/ai/chat_feedback.py`, prompt rule 14, prompt version 2026-12-18.4): a card-only save tool
+  like `set_food_preference` (`chat.CARD_ONLY_TOOLS`), in every trust mode; `save_now` refuses it. The card holds `kind`,
+  `title`, `details` and `screen` "Ask AI" in editable boxes; on **Send** the page posts them to `POST /api/feedback`. Not an
+  MCP tool.

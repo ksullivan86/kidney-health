@@ -13,6 +13,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
   top of Settings. You see what you sent, its status and the reply. **Coming up** lists what the admin said yes to, and you can
   +1 it. Admins can turn an accepted item into a GitHub issue after reading the exact text (`GITHUB_ISSUES_TOKEN_FILE`,
   `GITHUB_ISSUES_REPO`).
+* **Ask can pass on a problem or an idea.** Tell Ask something is wrong or what you wish the app did, and it can offer a
+  card with the words to send. Change them if you like; nothing goes until you press **Send**. The iPhone app can send them
+  too when it is paired with your server both ways.
 * **Ask helps you decide what to eat.** Say "I feel like something savory" or "what's for lunch?" and Ask offers a few ideas
   that fit your day, with what you have in the pantry first. Pick one and Ask adds it to your plan, after you press Save.
   Outside AI apps get the same tools: `find_meals`, `get_pantry` and `add_idea`.

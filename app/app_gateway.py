@@ -132,6 +132,13 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/recipe-apps"),
     ("GET", "/api/recipe-apps/{app}/recipes"),
     ("GET", "/api/recipe-apps/{app}/recipes/{recipe_id}"),
+    # Report a problem or suggest something (note 51): what the person typed, their own list and the roadmap. The admin's side
+    # stays in the web app.
+    ("GET", "/api/feedback"),
+    ("POST", "/api/feedback"),
+    ("GET", "/api/feedback/roadmap"),
+    ("POST", "/api/feedback/{feedback_id}/vote"),
+    ("DELETE", "/api/feedback/{feedback_id}/vote"),
     # The household's kitchen scale on the home network (KITCHEN_SCALE_URL): its live weight and taking turns. Nothing is stored.
     ("GET", "/api/scale"),
     ("POST", "/api/scale/claim"),

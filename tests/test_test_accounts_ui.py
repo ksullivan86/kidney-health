@@ -19,7 +19,7 @@ AUTH = (STATIC / "js" / "views" / "auth.js").read_text(encoding="utf-8")
 def test_the_script_is_loaded_kept_offline_and_left_out_of_the_preview():
     scripts = re.findall(r'<script src="([^"]+)"', INDEX)
     assert scripts.index("js/views/settings.js") < scripts.index("js/views/feedback.js") < scripts.index("js/main.js")
-    assert '<script src="js/views/feedback.js" data-preview="omit"></script>' in INDEX
+    assert '<script src="js/views/feedback.js" data-preview="omit" data-device="keep"></script>' in INDEX  # the iPhone app sends to its server
     assert "'/js/views/feedback.js'," in SW
 
 

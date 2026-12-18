@@ -12,8 +12,13 @@ Feed Me gets it on the next upstream merge.
 * Step 3: GitHub issues (app/github_issues.py, GITHUB_ISSUES_TOKEN[_FILE], GITHUB_ISSUES_REPO), admin sees issue_preview first.
 * Docs: ARCHITECTURE.md section, docs/accounts.md, deployment, network-allowlist, security, handbook pages; openapi regenerated.
 
+## Done on branch ask-feedback (local, then pushed after #275 merges)
+* Ask file_feedback (app/ai/chat_feedback.py, rule 14, PROMPT_VERSION 2026-12-18.4, fixtures, device vectors, own-key
+  prompts, aijudge.js), card in ask.js; iPhone gateway routes (app_gateway ALLOWED, ServerAPI.swift, mock/lists.js);
+  feedback.js kept in the device build. tests/test_ai_chat_feedback.py; test_ai_chat budget 7500 -> 7800 (the prompt grew).
+
 ## Next
-1. Ask's file_feedback card (like set_food_preference: chat.py SAVE_TOOLS, chat_save.py, prompts.py, ask.js, fixtures).
+1. (done above) Ask's file_feedback card (like set_food_preference: chat.py SAVE_TOOLS, chat_save.py, prompts.py, ask.js, fixtures).
    Asked the kidney-health thread first because it is editing Ask.
 2. iPhone gateway allow-list (ios ServerAPI.swift Route list), then show the button in device mode when paired.
 3. Feed Me: merge upstream main after the PR merges.

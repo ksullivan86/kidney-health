@@ -37,7 +37,7 @@
 (() => {
   'use strict';
   const KH = window.KH;
-  const { $, h, clear, toastError, router, state } = KH;
+  const { $, h, clear, toastError, router, state, request } = KH;
   const { MOCK } = KH.flags;
   const DEVICE = !!KH.flags.DEVICE; // the iPhone app: Ask through the paired server (js/mock/ai.js)
 
@@ -370,7 +370,10 @@
 
   function savingNodes(answer, entry) {
     const nodes = [];
-    if (answer.pending_save) nodes.push(answer.pending_save.tool === TASTE_TOOL ? tastePendingCard(answer.pending_save, entry) : pendingCard(answer.pending_save, entry));
+    if (answer.pending_save) {
+      const ps = answer.pending_save;
+      nodes.push(ps.tool === TASTE_TOOL ? tastePendingCard(ps, entry) : ps.tool === FEEDBACK_TOOL ? feedbackPendingCard(ps, entry) : pendingCard(ps, entry));
+    }
     if ((answer.saved || []).length) dayChanged(); // a trusted save already happened on the server
     for (const card of answer.saved || []) nodes.push(savedCard(card, entry));
     if ((answer.questions || []).length) nodes.push(questionsBlock(answer.questions));
@@ -741,6 +744,51 @@
     box.append(h('div', { class: 'ask-save-actions' }, undo), status);
     return box;
   }
+
+  // ---- a problem or an idea for the server's admin (design note 51) ---------
+  // Always a card, whatever the person trusts. The words are in boxes the person can change; nothing is sent until Send, and
+  // then this page (not the model) posts exactly what the boxes hold to POST /api/feedback, the same route as the sheet.
+  const FEEDBACK_TOOL = 'file_feedback';
+  const FEEDBACK_KIND = { bug: 'Something is wrong', idea: 'An idea' };
+
+  function feedbackPendingCard(card, entry) {
+    const box = h('section', { class: 'ask-save ask-pending ask-feedback', 'aria-label': 'Send this?' });
+    const n = ++feedbackCards;
+    box.append(h('h3', {}, 'Send this to the person who runs this server?'));
+    box.append(h('p', { class: 'hint ask-save-meta' }, `${FEEDBACK_KIND[card.kind] || FEEDBACK_KIND.bug}. Change the words if you like. Only this text is sent, with the app version.`));
+    const title = h('input', { type: 'text', id: `ask-fb-title-${n}`, maxlength: '120', value: card.title || '' });
+    const details = h('textarea', { id: `ask-fb-details-${n}`, rows: '3', maxlength: '2000' });
+    details.value = card.details || '';
+    box.append(h('div', { class: 'field' }, h('label', { for: title.id }, 'Title'), title),
+      h('div', { class: 'field' }, h('label', { for: details.id }, card.kind === 'idea' ? 'More about it' : 'What happened'), details));
+    const message = h('p', { class: 'form-error ask-save-error', role: 'alert' });
+    const all = [];
+    const send = button('Send', 'primary', async () => {
+      clear(message);
+      const t = title.value.trim();
+      const d = details.value.trim();
+      if (!t && card.kind === 'idea') { message.textContent = 'Give it a short title.'; title.focus(); return; }
+      if (!d && card.kind !== 'idea') { message.textContent = 'Say what happened.'; details.focus(); return; }
+      for (const b of all) b.disabled = true;
+      try {
+        await request('POST', '/api/feedback', { screen: card.screen || 'Ask AI', kind: card.kind === 'idea' ? 'idea' : 'bug', title: t, details: d });
+        entry.text = 'Sent to the person who runs this server.';
+        swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Sent. You can see it, and any reply, under Report a problem or suggest something in Settings.'));
+      } catch (err) {
+        if (err && err.handled) return;
+        message.textContent = errorText(err);
+        for (const b of all) b.disabled = false;
+      }
+    });
+    const cancel = button('Cancel', 'secondary', () => {
+      entry.text = 'Not sent: the person cancelled.';
+      swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Not sent.'));
+    });
+    all.push(send, cancel);
+    box.append(message, h('div', { class: 'ask-save-actions' }, ...all));
+    return box;
+  }
+  let feedbackCards = 0;
 
   // ---------------------------------------------------------------------------
   // Wiring

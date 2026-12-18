@@ -291,6 +291,9 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/me/notes"), ("POST", "/api/me/notes/{note_id}/read"), ("DELETE", "/api/me/notes/{note_id}"),
         ("GET", "/api/me/suggestions"), ("POST", "/api/me/suggestions/{suggestion_id}/accept"),
         ("POST", "/api/me/suggestions/{suggestion_id}/decline"),
+        # report a problem or suggest something (note 51): the person's own side only, never the admin's
+        ("GET", "/api/feedback"), ("POST", "/api/feedback"), ("GET", "/api/feedback/roadmap"),
+        ("POST", "/api/feedback/{feedback_id}/vote"), ("DELETE", "/api/feedback/{feedback_id}/vote"),
     }
     # never a food's edit or delete, a saved meal's (those go through the change feed), the suggested targets or the AI's trust
     for method, path in (("PUT", "/api/foods/{food_id}"), ("DELETE", "/api/foods/{food_id}"), ("POST", "/api/foods"), ("PUT", "/api/meals/{meal_id}"),

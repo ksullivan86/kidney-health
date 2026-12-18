@@ -3024,9 +3024,9 @@
       server.addEventListener('click', () => phone.postMessage('settings'));
       nav.append(h('li', {}, server), h('li', {}, keys), h('li', {}, health));
     }
-    // Report a problem or suggest something (design note 51): the same sheet as the header button. Not in the demo, and not in
-    // the iPhone app until its server routes pass through the app.
-    if (KH.feedback && !MOCK && !(KH.flags && KH.flags.DEVICE)) {
+    // Report a problem or suggest something (design note 51): the same sheet as the header button. Not in the demo; in the
+    // iPhone app it goes to the paired server (js/mock/lists.js).
+    if (KH.feedback && (!MOCK || (KH.flags && KH.flags.DEVICE))) {
       const report = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-feedback' }, 'Report a problem or suggest something');
       report.addEventListener('click', () => KH.feedback.open(report));
       nav.append(h('li', {}, report));

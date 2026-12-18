@@ -48,7 +48,9 @@ MAX_TOOL_CALLS = 6
 MAX_ANSWER_CHARS = 1200
 CHAT_TOOLS: tuple[str, ...] = ("get_today", "search_foods", "check_meal", "find_meals", "get_pantry", "plan_days", "find_recipes")  # read-only (note 50)
 PREFERENCE_TOOL = "set_food_preference"  # a taste (note 09 §4.8): always a card, whatever the trust setting
-SAVE_TOOLS: tuple[str, ...] = ("log_food", "save_recipe", "add_idea", "add_plan", PREFERENCE_TOOL)  # saving: run only through ``run_save``
+FEEDBACK_TOOL = "file_feedback"  # a problem or an idea for the server's admin (note 51): always a card, whatever the trust setting
+CARD_ONLY_TOOLS: tuple[str, ...] = (PREFERENCE_TOOL, FEEDBACK_TOOL)
+SAVE_TOOLS: tuple[str, ...] = ("log_food", "save_recipe", "add_idea", "add_plan", PREFERENCE_TOOL, FEEDBACK_TOOL)  # saving: run only through ``run_save``
 OFFERED_TOOLS: tuple[str, ...] = CHAT_TOOLS + SAVE_TOOLS
 MAX_SAVES = 2  # save calls the model may make for one message
 MAX_NUMBER_GROUPS = 4
@@ -65,6 +67,7 @@ UNFINISHED_TEXT = "The assistant could not finish; here are the app's numbers."
 CONFIRM_TEXT = "Nothing has been saved yet. Check this, then press a Save button, or Cancel."
 CONFIRM_MORE_TEXT = "Earlier saves are complete. Check this next save, then press a Save button, or Cancel."
 CONFIRM_PREFERENCE_TEXT = "Nothing has been remembered yet. Check this, then press Remember, or Cancel."
+CONFIRM_FEEDBACK_TEXT = "Nothing has been sent yet. Check the words, change them if you like, then press Send, or Cancel."
 SAVE_LIMIT_ERROR = (f"At most {MAX_SAVES} saves can be made for one message. Tell the person what was saved and answer.")
 SAVES_CLOSED_ERROR = "This message's save was already made once. Tell the person what was saved and answer; do not save again."
 EMPTY_TEXT = "The assistant's answer could not be used."
@@ -702,7 +705,8 @@ async def converse(base_body: dict[str, Any], *, person_texts: Sequence[str], ne
                     out.pending = taken.pending
                     out.audit_id = await record(result, {"step": index, "tool": name, "outcome": "confirm_save"})
                     out.kind, out.reason = "confirm_save", None
-                    out.text = CONFIRM_PREFERENCE_TEXT if name == PREFERENCE_TOOL else CONFIRM_MORE_TEXT if out.saves else CONFIRM_TEXT
+                    out.text = CONFIRM_PREFERENCE_TEXT if name == PREFERENCE_TOOL else CONFIRM_FEEDBACK_TEXT if name == FEEDBACK_TOOL \
+                        else CONFIRM_MORE_TEXT if out.saves else CONFIRM_TEXT
                     out.notes = [LAB_NOTE] if lab_words(newest) else []
                     return out
         else:
