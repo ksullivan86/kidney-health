@@ -54,6 +54,16 @@
     if (!CLIENT_ID_RE.test(t)) { c.err('client_id', 'must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e'); return; }
     c.out.client_id = t.toLowerCase();
   }
+  // models.LogCreate's group (design note 49): a UUID and a name of 1 to 80 characters, both or neither.
+  function checkGroup(c) {
+    const id = c.body.group_id, name = c.body.group_name;
+    c.out.group_id = null; c.out.group_name = null;
+    if (id == null && name == null) return;
+    if (id != null && (typeof id !== 'string' || !CLIENT_ID_RE.test(id.trim()))) { c.err('group_id', 'must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e'); return; }
+    if (name != null && (typeof name !== 'string' || !name.trim() || name.trim().length > 80)) { c.err('group_name', 'String should have 1 to 80 characters'); return; }
+    if ((id == null) !== (name == null)) { c.err('group_id', 'group_id and group_name go together: give both or neither'); return; }
+    c.out.group_id = id.trim().toLowerCase(); c.out.group_name = name.trim();
+  }
 
   // log.entry_version: FNV-1a (64 bit) over the canonical text of what a person sees and edits of an entry. Written
   // without TextEncoder so it also runs where the page has none; the same text and the same hash as the server's.
@@ -196,12 +206,14 @@
   }
 
   Object.assign(MockApi.prototype, {
-    _insertEntry({ date, meal, food, servings, grams = null, note = null, status = 'eaten', createdAt = null, purpose = null, clientId = null }) {
+    _insertEntry({ date, meal, food, servings, grams = null, note = null, status = 'eaten', createdAt = null, purpose = null, clientId = null,
+      groupId = null, groupName = null }) {
       const now = createdAt || this._stamp();
       const row = { id: this._nextEntryId++, date, meal, food_id: food.id, food_name: food.name, servings: Number(servings),
         grams: grams == null ? null : Number(grams), note: note == null ? null : note, status,
         nutrients: scaleNutrients(food.nutrients, Number(servings)), purpose: purpose === HYPO_PURPOSE ? HYPO_PURPOSE : null,
-        client_id: clientId || M.newClientId(), created_at: now, updated_at: now }; // schema step 38: every entry has one (note 39 §8.2)
+        client_id: clientId || M.newClientId(), created_at: now, updated_at: now, // schema step 38: every entry has one (note 39 §8.2)
+        group_id: groupId && groupName ? groupId : null, group_name: groupId && groupName ? groupName : null }; // step 50, note 49
       this._entries.push(row);
       return row;
     },
@@ -214,6 +226,7 @@
       return { id: row.id, date: row.date, meal: row.meal, food_id: row.food_id, food_name: row.food_name, servings: pyRound(row.servings, 3),
         grams: row.grams == null ? null : pyRound(row.grams, 1), note: row.note, status: row.status, nutrients: roundNutrients(row.nutrients),
         warnings, kidney_rating: ratingFromWarnings(warnings), purpose: row.purpose || null, client_id: row.client_id || null,
+        group_id: row.group_id || null, group_name: row.group_name || null,
         created_at: row.created_at, updated_at: row.updated_at };
     },
     _entryView(row) {
@@ -450,7 +463,7 @@
       c.str('note', { max: 500 });
       if (update) c.choice('status', ['eaten', 'planned'], { nullable: true }); else c.choice('status', ['eaten', 'planned'], { def: 'eaten' });
       c.choice('purpose', ['hypo', 'none'], { nullable: true });
-      if (!update) checkClientId(c);
+      if (!update) { checkClientId(c); checkGroup(c); }
       return c.done();
     },
     // POST /api/log body after validation: the entry it creates (or the one its client_id already made).
@@ -463,7 +476,7 @@
       if (b.grams != null && !KH.off.weightKnown(food)) fail(400, KH.off.WEIGHT_UNKNOWN_DETAIL);
       const [servings, grams] = b.grams != null ? [b.grams / food.serving_g, b.grams] : [b.servings != null ? b.servings : 1, null];
       return [this._insertEntry({ date: b.date, meal: b.meal, food, servings, grams, note: b.note ?? null, status: b.status,
-        purpose: resolvePurpose(food, b.purpose), clientId: b.client_id }), 'created'];
+        purpose: resolvePurpose(food, b.purpose), clientId: b.client_id, groupId: b.group_id, groupName: b.group_name }), 'created'];
     },
   });
 
@@ -608,13 +621,16 @@
     if (meals) rows = rows.filter((r) => meals.includes(r.meal));
     if (!rows.length) fail(400, `no ${b.include === 'all' ? 'entries' : `${b.include} entries`} on ${b.from_date} to copy`);
     const created = [];
+    const groups = new Map(); // a copied group gets its own id (design note 49)
     for (const row of rows) {
       const food = this._food(row.food_id);
       if (!food) continue;
+      if (row.group_id && !groups.has(row.group_id)) groups.set(row.group_id, M.newClientId());
       // An old by-weight entry of a food whose weight is no longer usable is copied by servings.
       const byWeight = row.grams != null && KH.off.weightKnown(food);
       const [servings, grams] = byWeight ? [row.grams / food.serving_g, row.grams] : [row.servings, null];
-      created.push(this._insertEntry({ date: b.to_date, meal: row.meal, food, servings, grams, note: row.note, status: b.status, purpose: row.purpose }));
+      created.push(this._insertEntry({ date: b.to_date, meal: row.meal, food, servings, grams, note: row.note, status: b.status, purpose: row.purpose,
+        groupId: row.group_id ? groups.get(row.group_id) : null, groupName: row.group_name || null }));
     }
     const entries = created.map((r) => this._entryView(r));
     return { created: entries.length, entries };

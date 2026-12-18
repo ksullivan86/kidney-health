@@ -71,7 +71,8 @@
         const day = await KH.request('GET', `/api/log?date=${KH.util.addDays(today, -back)}`);
         for (const e of day.entries || []) {
           if (e.status !== 'eaten') continue;
-          out.push({ id: e.id, version: e.version, date: e.date, meal: e.meal, food_name: e.food_name, nutrients: e.nutrients || {} });
+          out.push({ id: e.id, version: e.version, date: e.date, meal: e.meal, food_name: e.food_name, nutrients: e.nutrients || {},
+            group_id: e.group_id || null, group_name: e.group_name || null }); // design note 49: Health gets one food per item
         }
       }
     } catch (e) {

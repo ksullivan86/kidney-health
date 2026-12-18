@@ -46,6 +46,7 @@ import json
 import math
 import re
 import sqlite3
+import uuid
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Iterable, Literal, Mapping
@@ -406,6 +407,9 @@ class ImportEntry(_Strict):
     kidney_rating: Rating
     purpose: Literal["hypo"] | None = None
     client_id: str | None = None
+    # Schema step 50 (design note 49): the item the entry is part of. An export from before it has neither.
+    group_id: str | None = None
+    group_name: _short(80, min_length=1) | None = None
     created_at: Timestamp
     updated_at: Timestamp
     # The export leaves it out (it is worked out from the content); an entry copied from GET /api/log carries it. Never used.
@@ -421,7 +425,7 @@ class ImportEntry(_Strict):
     def _nutrients(cls, v: dict[str, Any]) -> dict[str, float | None]:
         return checked_nutrients(v)
 
-    @field_validator("client_id")
+    @field_validator("client_id", "group_id")
     @classmethod
     def _client_id(cls, v: str | None) -> str | None:
         return validate_client_id(v)
@@ -1098,6 +1102,7 @@ class Importer:
              None if r["grams"] is None else round(float(r["grams"]), 1), r["status"], r["created_at"])
             for r in rows
         )
+        groups: dict[str, str] = {}
         for index, e in enumerate(self.doc.log_entries):
             target = self.food_map.get(e.food_id)
             if target is None:
@@ -1110,9 +1115,12 @@ class Importer:
                 have[key] -= 1
                 self.already["log_entries"] += 1
                 continue
+            # A group keeps its entries together under a new id, so it never joins a group already in the log.
+            group_id = groups.setdefault(e.group_id, str(uuid.uuid4())) if e.group_id and e.group_name else None
             insert_entry(self.conn, user_id=self.uid, date=e.date, meal=e.meal, food=food, servings=e.servings, grams=grams,
                          note=e.note or None, status=e.status, purpose=e.purpose, client_id=self.free_id("log_entries", e.client_id),
-                         created_at=e.created_at, updated_at=e.updated_at)
+                         created_at=e.created_at, updated_at=e.updated_at, group_id=group_id,
+                         group_name=e.group_name if group_id else None)
             self.counts["log_entries"] += 1
 
     # -- saved meals ----------------------------------------------------------------------------------------------

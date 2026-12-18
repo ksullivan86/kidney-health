@@ -6462,6 +6462,20 @@ Saved meals as a menu with pictures, made one ingredient at a time.
 * **Drawings** (`app/static/img/make/*.svg`): made for this app, nothing loaded from outside, listed in `sw.js` and copied by
   `scripts/build_preview.py` into the demo and the iPhone app.
 
+## One item made of several foods (design note 49, schema step 50)
+
+A shake or a burger logged from a saved meal is one item. Each ingredient stays its own `log_entries` row, so totals, warnings,
+targets, exports and the low-treatment rules are unchanged. The rows share `group_id` (a UUID) and `group_name` (1 to 80
+characters); both are set or both are null. `Entry`, `LogCreate` (both or neither, else 400) and the export carry them.
+
+* `POST /api/meals/{id}/apply` groups the rows it makes when it makes two or more, named after the saved meal. Make it uses it.
+* `POST /api/log/copy-day` and an import give each copied group a new id, so a copy never joins the first.
+* Today (`js/views/today.js` `groupItem`) shows a group as one row: name, the sums of the row numbers ("at least" when some rows do
+  not list a value), and a `<details>` with each ingredient as its own row. **Eaten** marks each planned part eaten.
+* Apple Health (`HealthWrite.items`): the rows of a group become one food named after it, with the chosen nutrients added up. Its
+  tag holds a hash of every row id and version, so changing any part replaces the food in Health.
+* The demo and device mode do the same (`js/mock/log.js`, `meals.js`, `import.js`, `device.js` `eatenEntries`).
+
 ## Cook a batch (design note 43)
 
 A pot of soup or stew that bowls are logged from by weight.

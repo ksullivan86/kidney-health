@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import uuid
 from typing import Any, Iterable, Mapping
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -20,6 +21,7 @@ from .foods import fetch_food, fetch_user_food, get_food_or_404, parse_flags, ra
 from .making import making_of
 from .log import fetch_entries, fetch_entry, insert_entry, parse_range, resolve_purpose, row_to_entry
 from .models import (
+    GROUP_NAME_MAX,
     MealApply,
     MealApplyResult,
     MealFromLog,
@@ -361,6 +363,12 @@ def apply_template(conn: sqlite3.Connection, user_id: int, meal_id: int, body: M
         if not any(a for a in amounts):
             raise HTTPException(status_code=422, detail="amounts leave out every item")
     created: list[int] = []
+    # Design note 49: two or more foods logged from one saved meal are one item, named after the meal.
+    used = sum(1 for i in range(len(items)) if amounts is None or amounts[i])
+    group_id = str(uuid.uuid4()) if used > 1 else None
+    group_name = ((row["name"] or "").strip()[:GROUP_NAME_MAX] or None) if group_id else None
+    if group_name is None:
+        group_id = None
     for index, item in enumerate(items):
         servings = item["servings"] * body.scale
         if amounts is not None:
@@ -378,7 +386,7 @@ def apply_template(conn: sqlite3.Connection, user_id: int, meal_id: int, body: M
                 conn, user_id=user_id, date=body.date, meal=body.meal, food=food, servings=servings,
                 grams=None, note=None, status=body.status, added_by=added_by,
                 # A food for treating a low stays marked as one, so nobody else can change it (note 29 §3).
-                purpose=resolve_purpose(food, None),
+                purpose=resolve_purpose(food, None), group_id=group_id, group_name=group_name,
             )
         )
     conn.commit()

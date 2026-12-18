@@ -66,4 +66,23 @@ final class HealthWriteTests: XCTestCase {
         XCTAssertEqual(rows[0].nutrients["calories_kcal"], 210.5)
         XCTAssertEqual(rows[0].nutrients["protein_g"], .some(nil))
     }
+
+    func testAShakeGoesToHealthAsOneFood() {
+        let gid = "0f8fad5b-d9cb-469f-a165-70867728950e"
+        func part(_ id: Int, _ name: String, _ kcal: Double?, _ version: String = "v1") -> HealthWrite.Entry {
+            HealthWrite.Entry(id: id, version: version, date: "2026-12-18", meal: "breakfast", food_name: name,
+                              nutrients: ["calories_kcal": kcal, "protein_g": nil], group_id: gid, group_name: "Protein shake")
+        }
+        let rows = [part(1, "Milk", 150), part(2, "Oats", 152), toast(id: 3), part(4, "Banana", nil)]
+        let foods = HealthWrite.foods(rows, on: ["calories_kcal", "protein_g"], zone: zone)
+        XCTAssertEqual(foods.map(\.name), ["Toast", "Protein shake"])
+        XCTAssertEqual(foods[1].values, [HealthWrite.Value(type: "HKQuantityTypeIdentifierDietaryEnergyConsumed", unit: "kcal", amount: 302)])
+        // A change to any part gives the item a new tag, so Health gets the new one.
+        let changed = HealthWrite.foods([part(1, "Milk", 150), part(2, "Oats", 152, "v2")], on: ["calories_kcal"], zone: zone)
+        let before = HealthWrite.foods([part(1, "Milk", 150), part(2, "Oats", 152)], on: ["calories_kcal"], zone: zone)
+        XCTAssertNotEqual(changed[0].tag, before[0].tag)
+        XCTAssertEqual(before[0].tag, HealthWrite.foods([part(1, "Milk", 150), part(2, "Oats", 152)], on: ["calories_kcal"], zone: zone)[0].tag)
+        // One part alone is sent under its own name.
+        XCTAssertEqual(HealthWrite.foods([part(1, "Milk", 150)], on: ["calories_kcal"], zone: zone).map(\.name), ["Milk"])
+    }
 }

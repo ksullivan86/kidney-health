@@ -56906,7 +56906,9 @@
        ],
        "kidney_rating": "red",
        "purpose": null,
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "date": "2026-10-05",
@@ -56955,7 +56957,9 @@
        ],
        "kidney_rating": "red",
        "purpose": null,
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "date": "2026-10-05",
@@ -56990,7 +56994,9 @@
        ],
        "kidney_rating": "yellow",
        "purpose": null,
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "date": "2026-10-05",
@@ -57017,7 +57023,9 @@
        "warnings": [],
        "kidney_rating": "green",
        "purpose": "hypo",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "date": "2026-10-05",
@@ -57044,7 +57052,9 @@
        "warnings": [],
        "kidney_rating": "green",
        "purpose": "hypo",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       }
      ],
      "totals": {
@@ -57367,7 +57377,9 @@
        ],
        "kidney_rating": "red",
        "purpose": null,
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "date": "2026-10-06",
@@ -57402,7 +57414,9 @@
        ],
        "kidney_rating": "red",
        "purpose": null,
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       }
      ],
      "totals": {

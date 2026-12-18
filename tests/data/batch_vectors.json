@@ -683,7 +683,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "18f29ad2fff4aae7",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 2,
@@ -716,7 +718,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "99fcff7775298091",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 3,
@@ -757,7 +761,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "aefebd5acfe00b8e",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       }
      ],
      "batch": {
@@ -943,7 +949,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "4369221858c4a6ed",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 5,
@@ -976,7 +984,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "cf9721fb3cb442a1",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 6,
@@ -1017,7 +1027,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "067b403171d37e12",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       }
      ],
      "batch": {
@@ -1198,7 +1210,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "4369221858c4a6ed",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 5,
@@ -1231,7 +1245,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "cf9721fb3cb442a1",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 6,
@@ -1272,7 +1288,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "067b403171d37e12",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 1,
@@ -1320,7 +1338,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "18f29ad2fff4aae7",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 2,
@@ -1353,7 +1373,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "99fcff7775298091",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 3,
@@ -1394,7 +1416,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "aefebd5acfe00b8e",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       }
      ],
      "totals": {
@@ -1834,7 +1858,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "667aaad974d2568b",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 8,
@@ -1867,7 +1893,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "a425e109c46f80bf",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 9,
@@ -1915,7 +1943,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "1ad3ff01d5ecc794",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       }
      ],
      "batch": {
@@ -2100,7 +2130,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "d8360977199d3b03",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 11,
@@ -2133,7 +2165,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "e52b3fdbb56061ed",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       },
       {
        "id": 12,
@@ -2174,7 +2208,9 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "version": "ecdb6ec76853a0d7",
-       "added_by": null
+       "added_by": null,
+       "group_id": null,
+       "group_name": null
       }
      ],
      "batch": {

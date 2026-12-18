@@ -151,3 +151,9 @@
 .layout-name { flex: 1; min-width: 0; font-weight: 600; }
 .layout-show { white-space: nowrap; }
 .layout-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+/* One item made of several foods (design note 49, js/views/today.js groupItem): a shake or a burger, ingredients inside. */
+.entry-group > summary { list-style: none; cursor: pointer; }
+.entry-group > summary::-webkit-details-marker { display: none; }
+.entry-group > summary .row-sub::after { content: " · show"; }
+.entry-group[open] > summary .row-sub::after { content: " · hide"; }
+.entry-group-parts { margin-left: 28px; border-left: 2px solid var(--border); padding-left: 8px; }

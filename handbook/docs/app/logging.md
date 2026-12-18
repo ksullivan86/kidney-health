@@ -101,6 +101,11 @@ for. **Need some shopping** comes next, with the meals that need the fewest thin
 4. At the end, check what went in, choose **Today** or **Tomorrow** and the meal, and tap **Log it**. Today is logged as eaten;
    tomorrow goes in your plan. Nothing is logged before you tap **Log it**.
 
+The meal goes in your log as one item with its name, such as **Protein shake** or **Burger**. Tap it on **Today** to see each
+ingredient; tap an ingredient to change or delete it. Your totals and warnings still count every ingredient. **Add saved meal**
+logs a meal as one item the same way. If the iPhone app sends food to Apple Health, Health gets one food with the meal's name and
+the ingredients added up.
+
 To use your own picture, open the meal and tap **Add a photo**. The app makes the photo smaller and removes the location and
 camera details before it is saved.
 
