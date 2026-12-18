@@ -1113,6 +1113,15 @@
       h('div', { class: 'settings-actions' }, add));
   }
 
+  // What the Scan button offers besides the barcode: the same answer that drew the AI buttons, never a guess.
+  async function photoOptions() {
+    let st;
+    try { st = await status(); } catch (e) { return {}; }
+    if (!st || !st.enabled || !st.available) return {};
+    const f = st.features || {};
+    return { label: !!f.label, plate: !!f.plate };
+  }
+
   // ---------------------------------------------------------------------------
   // The Add view's AI buttons (#ai-add-slot)
   // ---------------------------------------------------------------------------
@@ -1143,8 +1152,7 @@
     const btns = [];
     if (f.next_meal) btns.push(h('button', { class: 'btn secondary', type: 'button', onclick: (e) => openIdeas({ trigger: e.currentTarget }) }, 'AI meal ideas'));
     if (f.parse_meal) btns.push(h('button', { class: 'btn secondary', type: 'button', onclick: (e) => openDescribe({ trigger: e.currentTarget }) }, 'Describe a meal (AI)'));
-    if (f.label) btns.push(h('button', { class: 'btn secondary', type: 'button', onclick: (e) => openLabel({ trigger: e.currentTarget }) }, 'Read a label (AI)'));
-    if (f.plate) btns.push(h('button', { class: 'btn secondary', type: 'button', onclick: (e) => openPlate({ trigger: e.currentTarget }) }, 'Plate photo (AI)'));
+    // A label or plate photo is under the Scan button (js/scan.js, photoOptions below), with the barcode.
     slot.append(...btns);
     if (st.remaining_today != null) slot.append(h('span', { class: 'muted small ai-left' }, `${st.remaining_today} shared AI calls left today`));
     const line = photoLine();
@@ -1906,6 +1914,6 @@
   whenShown('view-admin', () => { renderAdmin().catch(toastError); });
   whenShown('view-add', () => { renderAddSlot().catch((e) => console.warn(e)); });
 
-  KH.ai = { status, forget, cardEl, confirmTrust, refreshDayCaches, mountSwitch, aiSwitch, askConsent, openIdeas, openRecipes, mountIdeas, openDescribe, openLabel, openPlate, renderSettings, renderAdmin, renderAddSlot, withConsent, showSent, api, prepareJpeg, preferencesField,
+  KH.ai = { status, forget, cardEl, confirmTrust, refreshDayCaches, mountSwitch, aiSwitch, photoOptions, askConsent, openIdeas, openRecipes, mountIdeas, openDescribe, openLabel, openPlate, renderSettings, renderAdmin, renderAddSlot, withConsent, showSent, api, prepareJpeg, preferencesField,
     uploadPhoto, readLabText, fallbackNotes, droppedNotes }; // uploadPhoto, fallbackNotes: js/scan.js reads a label photo into Quick add; readLabText: js/views/lab_photo.js
 })();

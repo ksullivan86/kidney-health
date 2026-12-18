@@ -49,3 +49,20 @@ def test_a_food_not_in_the_list_offers_a_search_instead_of_a_tick():
     assert "searchButton(item.text)" in parsed
     helper = AI[AI.index("function searchButton(name)"):AI.index("function renderPlate(")]
     assert "q.value = name;" in helper and "new Event('input'" in helper and "KH.router.show('add')" in helper
+
+
+def test_scan_is_the_one_button_for_the_camera():
+    """Owner, 2026-12-18: barcode, label and plate photos all start from Scan; the AI row no longer repeats them."""
+    html = (ROOT / "app/static/index.html").read_text()
+    for slot in ("scan-menu", "scan-menu-barcode", "scan-menu-label", "scan-menu-plate"):
+        assert f'id="{slot}"' in html
+    menu = html[html.index('id="scan-menu"'):]
+    menu = menu[: menu.index('id="category-chips"')]
+    assert "Barcode" in menu and "Nutrition label" in menu and "Plate photo" in menu
+    scan = (ROOT / "app/static/js/scan.js").read_text()
+    assert "KH.ai.photoOptions" in scan and "KH.ai.openLabel" in scan and "KH.ai.openPlate" in scan
+    # With no AI photo on offer, Scan opens the barcode sheet straight away.
+    assert "if (!menu || (!opts.label && !opts.plate)) { open({ trigger }); return; }" in scan
+    ai = (ROOT / "app/static/js/views/ai.js").read_text()
+    assert "'Plate photo (AI)'" not in ai and "'Read a label (AI)'" not in ai
+    assert "async function photoOptions()" in ai and "photoOptions," in ai

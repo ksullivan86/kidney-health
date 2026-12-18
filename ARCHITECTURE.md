@@ -2171,6 +2171,10 @@ note 06 §4.12's 200 ms p95 in Chromium with 4× CPU throttling (numbers in `doc
   `fit_text`, the first reason, the renal dot, **Add** / **Plan** (the entry sheet, prefilled) and a "⋯"
   disclosure with **More like this**, **Less often** and **Not for me** (below); saved/usual meals that fit as chips (a sheet: add or plan them, saved
   ones through `/apply`, usual ones through `/api/log/batch`); tips; `KH.ai.mountIdeas` when `ai.available`.
+  Each food row has a tick (`.g-pick`); ticked foods go together through `/api/log/batch` with **Add chosen** or
+  **Plan chosen** (`pickBar`, one `client_id` each). The bar says each fits alone and together they may go over.
+  **Scan** (`#btn-scan`, `js/scan.js`) is the one camera button on Add: with a label or plate photo offered
+  (`KH.ai.photoOptions`) it opens `#scan-menu` (Barcode, Nutrition label, Plate photo), otherwise the barcode sheet.
 * **Entry sheet** (`js/views/add.js` calls `KH.guidance.entry`): **Used to treat a low** (`#entry-hypo`) shows
   for low-treatment foods, entries stored as one and people with diabetes; pre-ticked for low-treatment
   foods; sent as `purpose` `hypo`/`none` (on edit only when changed). Ticked: the warnings become a plain
@@ -6173,7 +6177,7 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     cards lose Undo (`undo: null, on_server: true`) and a sync follows. Voice is the phone's own (below). `GET /api/me/ai` → `phone.ask` and
     `phone.photos` give why the server's AI cannot run Ask or photos now (`not_paired`, `not_both_ways`, `offline`, `device_only`,
     `not_synced`, `not_opted_in`, `server_off`); the Ask tab is always shown on the phone and words the reason (`js/views/ask.js`),
-    and the Add screen says where a meal photo comes from when "Plate photo (AI)" is not offered (`js/views/ai.js`). The phone never
+    and the Add screen says where a meal photo comes from when Scan offers no plate photo (`js/views/ai.js`). The phone never
     shows the web demo's Ask text.
 * **The person's own AI key (design note 39 §6.5, the owner's decision of 2026-11-25)**, with or without a server. The order per
   feature is: the server's AI (D2, unchanged) → the own key → the iPhone's model → no AI; "Use only this iPhone's AI" skips the

@@ -99,3 +99,10 @@
    back when the search box is cleared. */
 #view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts { display: none; }
 .quick-pick { display: block; margin-top: 6px; font-size: 0.9rem; color: var(--text-2); }
+/* Scan menu: barcode, label or plate (js/scan.js). */
+.scan-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 8px; margin: 8px 0; }
+.scan-menu[hidden] { display: none; }
+.scan-choice { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; min-height: 44px;
+  border: 1px solid var(--border, #ccc); border-radius: 12px; background: var(--surface, transparent); color: inherit; font: inherit; cursor: pointer; }
+.scan-choice svg { width: 28px; height: 28px; }
+.scan-choice[hidden] { display: none; }
