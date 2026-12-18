@@ -131,3 +131,69 @@ def test_the_ask_card_names_the_one_item():
 
     text = (Path(__file__).resolve().parents[1] / "app/static/js/views/ask.js").read_text(encoding="utf-8")
     assert "card.group_name" in text and "One item: ${card.group_name}" in text
+
+
+# --------------------------------------------------------------------------- #
+# Step 2: a plan for several days
+# --------------------------------------------------------------------------- #
+
+DAY2 = "2026-10-06"
+
+
+def test_plan_days_plans_up_to_seven_days_and_saves_nothing(admin, reader):
+    got = call(admin.app, reader, "plan_days", start=DAY, days=2)
+    assert got["plan"] == f"plan:{DAY}:2:0:all" and (got["start"], got["end"]) == (DAY, DAY2)
+    assert [d["date"] for d in got["days"]] == [DAY, DAY2]
+    meal = got["days"][0]["meals"][0]
+    assert meal["meal"] in ("breakfast", "lunch", "dinner", "snack") and meal["foods"] and set(meal["tastes"]) <= set(PLAN.TASTE.TASTES)
+    assert entries(admin) == []
+    assert tool_error(admin.app, reader, "plan_days", {"days": 8})
+    other = call(admin.app, reader, "plan_days", start=DAY, days=1, variant=2, meals=["dinner", "lunch"])
+    assert other["plan"] == f"plan:{DAY}:1:2:lunch,dinner"
+
+
+def test_add_plan_saves_the_plan_as_planned_once(admin, saver, reader):
+    plan = call(admin.app, saver, "plan_days", start=DAY, days=2)["plan"]
+    got = call(admin.app, saver, "add_plan", plan=plan, request_key="plan-key-0001")
+    assert got["saved"] is True and {e["status"] for e in got["entries"]} == {"planned"}
+    stored = entries(admin) + admin.get("/api/log", params={"date": DAY2}).json()["entries"]
+    assert len(stored) == len(got["entries"]) and {e["status"] for e in stored} == {"planned"}
+    again = call(admin.app, saver, "add_plan", plan=plan, request_key="plan-key-0001")
+    assert again.get("duplicate") is True and len(entries(admin)) == len([e for e in stored if e["date"] == DAY])
+    assert tool_error(admin.app, saver, "add_plan", {"plan": "plan:2026-10-05:9:0:all"})
+    assert "only read" in tool_error(admin.app, reader, "add_plan", {"plan": plan})
+
+
+def test_a_saved_meal_in_a_plan_is_one_item(admin, saver):
+    saved_meal(admin, "Apple and egg", "apple", "egg white")
+    plan = call(admin.app, saver, "plan_days", start=DAY, days=1, meals=["snack"])
+    names = [m["name"] for d in plan["days"] for m in d["meals"]]
+    call(admin.app, saver, "add_plan", plan=plan["plan"])
+    groups = {e["group_name"] for e in entries(admin) if e["group_id"]}
+    assert groups <= set(names)
+
+
+def test_ask_mode_a_plan_is_one_card_the_log_accepts_in_pieces(plain_client):  # noqa: F811
+    c = plain_client
+    c.put("/api/profile", json={"targets": {"potassium_mg": 2500}})
+    plan = f"plan:{DAY}:2:0:all"
+    with attach(c.app, FakeProvider([step_call("add_plan", plan=plan)])):
+        body = send(c, "yes, add that plan", request_id=RID).json()
+    assert body["kind"] == "confirm_save" and entries(c) == []
+    card = body["pending_save"]
+    assert card["tool"] == "add_plan" and (card["start"], card["end"]) == (DAY, DAY2)
+    assert [d["date"] for d in card["days"]] == [DAY, DAY2] and card["numbers"][0]["rows"]
+    payload = card["payload"]["entries"]
+    assert payload and {e["status"] for e in payload} == {"planned"} and len({e["client_id"] for e in payload}) == len(payload)
+    for i in range(0, len(payload), 40):
+        assert c.post("/api/log/batch", json={"entries": payload[i:i + 40]}).status_code == 201
+    again = c.post("/api/log/batch", json={"entries": payload[:40]})
+    assert again.status_code == 200  # a second press adds nothing
+    assert len(entries(c)) == len([e for e in payload if e["date"] == DAY])
+
+
+def test_the_ask_page_shows_a_plan_card_and_posts_it_in_pieces():
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "app/static/js/views/ask.js").read_text(encoding="utf-8")
+    assert "planPendingCard" in text and "i += 40" in text and "const PLAN_TOOL = 'add_plan'" in text

@@ -42,7 +42,7 @@ from ..auth.accounts import begin_immediate
 from ..auth.models import User
 from ..mcp import planner_tools as PLAN
 from ..mcp import tools as T
-from ..nutrients import scale_nutrients
+from ..nutrients import MEALS, scale_nutrients
 from ..settings_registry import TRUST_CHOICES
 from ..textclean import clean_label
 from . import chat as CH
@@ -157,7 +157,42 @@ def propose(call: T.Call, name: str, arguments: Mapping[str, Any], request_id: s
         raise T.ToolError(T.describe(exc)) from None
     if name == "log_food":
         return _propose_log(call, args, request_id)
+    if name == PLAN.PLAN_TOOL:
+        return _propose_plan(call, args, request_id)
     return _propose_recipe(call, args, request_id)
+
+
+def _plan_days_view(call: T.Call, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A plan's entries by day and meal, as the card shows them: the item's name (a saved meal) and its foods."""
+    days: dict[str, dict[str, dict[str, Any]]] = {}
+    for entry in entries:
+        row = foods.fetch_user_food(call.conn, call.user.id, int(entry["food_id"]))
+        meal = days.setdefault(entry["date"], {}).setdefault(entry["meal"], {"meal": entry["meal"], "name": entry.get("group_name"),
+                                                                             "items": []})
+        meal["items"].append({"name": row["name"] if row is not None else "", "servings": round(float(entry["servings"]), 3),
+                              "grams": None})
+    order = {m: i for i, m in enumerate(MEALS)}
+    return [{"date": day, "meals": sorted(meals.values(), key=lambda m: order.get(m["meal"], 9))}
+            for day, meals in sorted(days.items())]
+
+
+def _propose_plan(call: T.Call, args: PLAN.AddPlanArgs, request_id: str) -> CH.SaveStep:
+    """A plan from ``plan_days``: one card for every day, the entries ``/api/log/batch`` takes (the page sends at most 40 a
+    request), each with a ``client_id`` that is stable for this request so a second press adds nothing."""
+    entries = PLAN.plan_entries(call, args.plan, lambda i: str(uuid.uuid5(_NAMESPACE, f"{int(call.user.id)}:{request_id}:plan:{i}")))
+    for index, entry in enumerate(entries):
+        entry["client_id"] = client_id(call.user.id, f"{request_id}:plan", index)
+    rows = [foods.fetch_user_food(call.conn, call.user.id, int(e["food_id"])) for e in entries]
+    scaled = [scale_nutrients(foods.raw_nutrients(row), float(e["servings"])) for row, e in zip(rows, entries) if row is not None]
+    days = _plan_days_view(call, entries)
+    pending = {
+        "tool": PLAN.PLAN_TOOL, "start": days[0]["date"], "end": days[-1]["date"], "status": "planned", "days": days,
+        "items": [i for d in days for m in d["meals"] for i in m["items"]], "imports": [],
+        "numbers": [{"title": f"These {len(days)} days add" if len(days) > 1 else "This day adds",
+                     "rows": CH.totals_rows(T.saved_totals(scaled))}],
+        "payload": {"entries": entries},
+    }
+    return CH.SaveStep(pending=pending, questions=[])
 
 
 def _propose_log(call: T.Call, args: T.LogArgs, request_id: str) -> CH.SaveStep:
@@ -224,6 +259,18 @@ def saved_card(name: str, result: Mapping[str, Any]) -> dict[str, Any]:
     """What a finished save shows the person, built from the tool's own answer (read back from the database): the
     foods and amounts, the totals and the ids Undo deletes."""
     added = [str(a.get("name") or "") for a in result.get("added_to_foods") or []]
+    if name == PLAN.PLAN_TOOL:
+        entries = result.get("entries") or []
+        dates = sorted({str(e["date"]) for e in entries})
+        return {
+            "tool": PLAN.PLAN_TOOL, "start": dates[0] if dates else None, "end": dates[-1] if dates else None,
+            "status": "planned",
+            "items": [{"name": e["food_name"], "servings": e["servings"], "grams": e["grams"],
+                       "counted_as_treating_a_low": False} for e in entries],
+            "undo": {"entry_ids": [int(e["entry_id"]) for e in entries]},
+            "numbers": [{"title": "Saved", "rows": CH.totals_rows(result.get("totals") or {})}],
+            "added_to_foods": [], "duplicate": bool(result.get("duplicate")),
+        }
     if name == "log_food":
         entries = result.get("entries") or []
         return {

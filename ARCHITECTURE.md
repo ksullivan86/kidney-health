@@ -3367,7 +3367,12 @@ setting: `set_food_preference` is always a card** (the last bullet, "Tastes").
   that `run_save` turns into `log_food` (`PLAN.log_args_for`), so its card, trust, request key, audit and Undo are
   `log_food`'s; two or more foods get one `group_id` and `group_name` (note 49). The model never sends a food or amount of its
   own here: only an idea id the tool gave. `tests/test_ask_planner.py`.
-* **What the model may call.** `log_food`, `save_recipe` and `add_idea` with the MCP tools' own arguments (`CH.OFFERED_TOOLS`); the system
+* **Plans (design note 50, step 2).** `plan_days(start?, days≤7, meals?, variant?)` runs `guidance.api.plan_days_for` (the
+  Plan screen's planner) and answers with a `plan` id (`plan:<start>:<days>:<variant>:<meals|all>`). `add_plan(plan)` runs
+  the planner again for that id and saves its `apply.entries` as planned, all or nothing (`PLAN.add_plan`); a named meal of
+  two or more foods gets one group. In ask mode the card (`tool: "add_plan"`) lists the days and the page posts the entries
+  to `/api/log/batch` 40 at a time, each with a stable `client_id`.
+* **What the model may call.** `log_food`, `save_recipe`, `add_idea` and `add_plan` with the MCP tools' own arguments (`CH.OFFERED_TOOLS`); the system
   prompt shows their schemas without `request_key`, and a `request_key` the model sends anyway is dropped: the app makes the
   key. And `set_food_preference` (below). At most `MAX_SAVES` (2) save calls per message, a taste included, each also a tool
   call of the 6. `run_save` refuses outright when the newest message matches a safety rule (it never gets that far: the rules

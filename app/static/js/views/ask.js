@@ -411,7 +411,51 @@
   function errorText(err) { return (err && (err.detail || err.message)) || 'Something went wrong. Nothing was changed.'; }
 
   // What the assistant asked to save, nothing written yet.
+  // A plan from plan_days (design note 50): one card for every day, each meal with its name and foods.
+  function planDays(days) {
+    const list = h('div', { class: 'ask-plan-days' });
+    for (const day of days || []) {
+      list.append(h('h4', {}, day.date));
+      for (const meal of day.meals) {
+        list.append(h('p', { class: 'ask-save-group' }, meal.name ? `${MEAL_NAME[meal.meal] || meal.meal}: ${meal.name}` : (MEAL_NAME[meal.meal] || meal.meal)));
+        list.append(itemList(meal.items));
+      }
+    }
+    return list;
+  }
+  function planPendingCard(card, entry) {
+    const box = h('section', { class: 'ask-save ask-pending', 'aria-label': 'Add this plan?' });
+    box.append(h('h3', {}, card.start === card.end ? `Add this plan for ${card.start}?` : `Add this plan, ${card.start} to ${card.end}?`));
+    box.append(planDays(card.days));
+    const totals = numbersBlock(card.numbers, 'From the app');
+    if (totals) box.append(totals);
+    const message = h('p', { class: 'form-error ask-save-error', role: 'alert' });
+    const all = [];
+    all.push(button('Add to plan', 'primary', async () => {
+      for (const b of all) b.disabled = true;
+      clear(message);
+      try {
+        const done = await postCard(card, 'planned');
+        dayChanged();
+        const saved = savedFromPost(card, 'planned', done);
+        entry.text = `Added to the plan: ${card.start} to ${card.end}.`;
+        swap(box, savedCard(saved, entry));
+      } catch (err) {
+        if (err && err.handled) return;
+        message.textContent = errorText(err);
+        for (const b of all) b.disabled = false;
+      }
+    }));
+    all.push(button('Cancel', 'secondary', () => {
+      entry.text = 'Not saved: the person cancelled.';
+      swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Not saved.'));
+    }));
+    box.append(message, h('div', { class: 'ask-save-actions' }, ...all));
+    return box;
+  }
+
   function pendingCard(card, entry) {
+    if (card.tool === PLAN_TOOL) return planPendingCard(card, entry);
     const isLog = card.tool === 'log_food';
     const box = h('section', { class: 'ask-save ask-pending', 'aria-label': isLog ? 'Add to your log?' : 'Save this recipe?' });
     box.append(h('h3', {}, isLog ? 'Add to your log?' : `Save the recipe “${card.name}”?`));
@@ -468,10 +512,23 @@
       const res = await api.logBatch(card.payload.entries.map((e) => ({ ...withFood(e), status })));
       return { entries: (res && res.entries) || [] };
     }
+    if (card.tool === PLAN_TOOL) { // the log takes at most 40 a request; each entry's client_id makes a second press add nothing
+      const entries = [];
+      for (let i = 0; i < card.payload.entries.length; i += 40) {
+        const res = await api.logBatch(card.payload.entries.slice(i, i + 40));
+        entries.push(...((res && res.entries) || []));
+      }
+      return { entries };
+    }
     return { meal: await api.createMeal({ ...card.payload, items: card.payload.items.map(withFood) }) };
   }
   // The "Saved" card for a save the person pressed, in the shape the server uses for trusted saves.
   function savedFromPost(card, status, done) {
+    if (card.tool === PLAN_TOOL) {
+      return { tool: PLAN_TOOL, start: card.start, end: card.end, status: 'planned', duplicate: false, added_to_foods: [],
+        items: done.entries.map((e) => ({ name: e.food_name, servings: e.servings, grams: e.grams })),
+        undo: { entry_ids: done.entries.map((e) => e.id) }, numbers: (card.numbers || []).map((g) => ({ ...g, title: 'Saved' })) };
+    }
     if (card.tool === 'log_food') {
       return { tool: 'log_food', date: card.date, meal: card.meal, status, duplicate: false, added_to_foods: [],
         items: done.entries.map((e) => ({ name: e.food_name, servings: e.servings, grams: e.grams, counted_as_treating_a_low: e.purpose === 'hypo' })),
@@ -483,12 +540,14 @@
 
   // What was saved, with Undo (deletes exactly these rows through the normal DELETE routes; anyone else's id is a 404).
   function savedCard(card, entry) {
-    const isLog = card.tool === 'log_food';
+    const isPlan = card.tool === PLAN_TOOL;
+    const isLog = card.tool === 'log_food' || isPlan;
     const box = h('section', { class: 'ask-save ask-saved', 'aria-label': 'Saved' });
-    box.append(h('h3', {}, isLog ? `Saved to your log: ${MEAL_NAME[card.meal] || card.meal}, ${card.status}` : `Saved the recipe “${card.name}”`));
+    box.append(h('h3', {}, isPlan ? `Added to your plan: ${card.start === card.end ? card.start : `${card.start} to ${card.end}`}`
+      : isLog ? `Saved to your log: ${MEAL_NAME[card.meal] || card.meal}, ${card.status}` : `Saved the recipe “${card.name}”`));
     if (card.duplicate) box.append(h('p', { class: 'hint' }, 'This request had already been saved, so nothing was saved again.'));
     box.append(itemList(card.items));
-    box.append(h('p', { class: 'hint ask-save-meta' }, isLog ? card.date : `Makes ${num(card.servings_made)} ${card.servings_made === 1 ? 'serving' : 'servings'}`));
+    box.append(h('p', { class: 'hint ask-save-meta' }, isPlan ? null : isLog ? card.date : `Makes ${num(card.servings_made)} ${card.servings_made === 1 ? 'serving' : 'servings'}`));
     if ((card.added_to_foods || []).length) box.append(h('p', { class: 'hint' }, `Added to your foods: ${card.added_to_foods.join('; ')}. Undo keeps these foods.`));
     const totals = numbersBlock(card.numbers, 'From the app');
     if (totals) box.append(totals);
@@ -546,6 +605,7 @@
   // (PATCH /api/me/settings). Undo puts back the state that was there when Remember was pressed. The words are the app's own,
   // built here from the card's fixed fields; the model's text is never an action label.
   const TASTE_TOOL = 'set_food_preference';
+  const PLAN_TOOL = 'add_plan';
   const TASTE_WORDS = { like: 'liked', less: 'less often', not_for_me: 'not for me', clear: 'no preference', none: 'not set' };
   const GROUP_WORDS = { ...TASTE_WORDS, not_for_me: 'never suggest' };
   const GROUP_LIST = { like: 'like_categories', less: 'less_categories', not_for_me: 'exclude_categories' };

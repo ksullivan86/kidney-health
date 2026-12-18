@@ -15,8 +15,11 @@ Branch `claude/ask-plans-meals`. Shared work: Feed Me gets it on the next upstre
   `KH_UPDATE_SNAPSHOTS=1 python -m pytest tests/test_ai_prompts.py`), ask.js card line "One item: <name>",
   `tests/test_ask_planner.py` (pass), docs (ai.md, assistant.md, handbook app/ai.md, ARCHITECTURE, CHANGELOG).
 
-## Next (after step 1's PR)
-* Step 2: `plan_days` / `add_plan` (≤7 days). Step 3: `make_recipe` from the pantry, `find_recipes` / `import_recipe`.
+## Done: step 2 (branch claude/ask-plans-week, stacked on step 1)
+* `plan_days` / `add_plan` in planner_tools.py, Ask card `tool: add_plan` (ask.js planPendingCard, posts 40 at a time), PROMPT_VERSION 2026-12-18.2 rule 12, tests in test_ask_planner.py.
+
+## Next
+* Step 3: `make_recipe` from the pantry, `find_recipes` / `import_recipe`.
 * Live eval with the lab model (`scripts/ai_eval.py --chat`): this container can't reach it.
 
 ## Old plan notes

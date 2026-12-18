@@ -12,6 +12,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Ask helps you decide what to eat.** Say "I feel like something savory" or "what's for lunch?" and Ask offers a few ideas
   that fit your day, with what you have in the pantry first. Pick one and Ask adds it to your plan, after you press Save.
   Outside AI apps get the same tools: `find_meals`, `get_pantry` and `add_idea`.
+* **Ask plans your week.** Say "plan my week" and Ask makes a plan for up to 7 days with the app's planner. One card shows
+  every day, and **Add to plan** puts it in your plan. Outside AI apps get `plan_days` and `add_plan`.
 * **Apple Health knows what was in a shake or burger.** The item is still one food named after the meal, and inside it each
   ingredient is listed with its own name and values.
 * **A meal's photo shows beside it on Today.** When a saved meal has your photo, the item it logs shows it.

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import uuid
+from collections.abc import Callable, Mapping
 from typing import Any, Literal
 
 from pydantic import Field, field_validator
@@ -214,6 +216,150 @@ def add_idea(call: Call, args: IdeaArgs) -> dict[str, Any]:
     return T.run(T.TOOLS_BY_NAME["log_food"], call, log_args_for(call, args))
 
 
+# --------------------------------------------------------------------------- #
+# A plan for several days (step 2): the Plan screen's planner, at most 7 days through Ask
+# --------------------------------------------------------------------------- #
+
+PLAN_TOOL = "add_plan"
+PLAN_DAYS_MAX = 7
+PLAN_PATTERN = r"^plan:\d{4}-\d{2}-\d{2}:[1-7]:[0-4]:(all|(breakfast|lunch|dinner|snack)(,(breakfast|lunch|dinner|snack)){0,3})$"
+_PLAN = re.compile(PLAN_PATTERN)
+Meal = Literal["breakfast", "lunch", "dinner", "snack"]
+
+
+class PlanArgs(_Args):
+    start: str | None = None
+    days: int = Field(default=PLAN_DAYS_MAX, ge=1, le=PLAN_DAYS_MAX)
+    meals: list[Meal] | None = Field(default=None, min_length=1, max_length=4)
+    variant: int = Field(default=0, ge=0, le=4)
+
+    check_start = field_validator("start")(_check_date)
+
+
+class AddPlanArgs(_Args):
+    plan: str = Field(min_length=10, max_length=80, pattern=PLAN_PATTERN)
+    request_key: str | None = Field(default=None, min_length=request_keys.KEY_MIN, max_length=request_keys.KEY_MAX,
+                                    pattern=request_keys.KEY_PATTERN)
+
+
+def plan_id(start: str, days: int, variant: int, meals: list[str] | None) -> str:
+    chosen = [m for m in MEALS if m in set(meals)] if meals else []
+    return f"plan:{start}:{days}:{variant}:{','.join(chosen) or 'all'}"
+
+
+def _parse_plan(text: str) -> tuple[str, int, int, list[str] | None]:
+    if not _PLAN.match(text):
+        raise ToolError("Use a plan id exactly as plan_days gave it.")
+    _, start, days, variant, meals = text.split(":")
+    _check_date(start)
+    return start, int(days), int(variant), None if meals == "all" else meals.split(",")
+
+
+def run_planner(call: Call, start: str, days: int, variant: int, meals: list[str] | None) -> dict[str, Any]:
+    """The Plan screen's several-days planner (``POST /api/guidance/plan-days``) for these choices; an error when it cannot
+    plan (switched off, no targets)."""
+    from ..guidance.models import PlanDaysRequest
+
+    body = PlanDaysRequest(start=start, days=days, variant=variant, meals=meals)  # type: ignore[arg-type]
+    result = guidance_api.plan_days_for(body, call.request, call.user, call.conn)
+    if result.get("status") != "ok":
+        raise ToolError(f"The app could not plan: {result.get('message') or 'meal planning is off'}")
+    return result
+
+
+def _meal_view(conn: sqlite3.Connection, user_id: int, meal: Mapping[str, Any]) -> dict[str, Any]:
+    items = meal.get("items") or []
+    rows = [(_food(conn, user_id, int(i["food_id"])), float(i["servings"])) for i in items]
+    tastes = TASTE.meal_tastes(
+        (TASTE.food_tastes(row["name"], row["category"], foods_module.raw_nutrients(dict(row))),
+         (row["calories_kcal"] or 0) * servings) for row, servings in rows if row is not None)
+    return {"meal": meal["meal"], "name": meal.get("name") or ", ".join(str(i["name"]) for i in items[:3]) or None,
+            "tastes": sorted(tastes), "foods": [f"{i['name']} ({i['portion_text']})" for i in items],
+            "fits": meal.get("status")}
+
+
+def plan_days(call: Call, args: PlanArgs) -> dict[str, Any]:
+    start = args.start or guidance_api.parse_day(None)
+    result = run_planner(call, start, args.days, args.variant, args.meals)
+    out_days = []
+    for day in result["days"]:
+        meals = [_meal_view(call.conn, call.user.id, m) for m in day["meals"] if m.get("items")]
+        out_days.append({"date": day["date"], "meals": meals})
+    notes = ["Every meal fits its day; the numbers are the app's. Show the person the plan in short words; if they want it, "
+             "call add_plan with the plan id. variant 1 to 4 gives another plan for the same days."]
+    empty = [m["meal"] for d in result["days"] for m in d["meals"] if not m.get("items")]
+    if empty:
+        notes.append("Some meals had nothing that fits; they are left out.")
+    return finish({"plan": plan_id(start, args.days, args.variant, args.meals), "start": result["start"], "end": result["end"],
+                   "days": out_days, "shopping_items": len((result.get("shopping") or {}).get("items") or []),
+                   "notes": notes})
+
+
+def plan_entries(call: Call, plan: str, group_ids: Callable[[int], str]) -> list[dict[str, Any]]:
+    """The ``/api/log/batch`` entries that put this plan in the log, all planned. A meal of two or more foods is one item
+    named after the meal (``group_ids(i)`` gives the i-th meal's group id)."""
+    start, days, variant, meals = _parse_plan(plan)
+    result = run_planner(call, start, days, variant, meals)
+    entries: list[dict[str, Any]] = []
+    index = 0
+    for day in result["days"]:
+        for meal in day["meals"]:
+            items = meal.get("items") or []
+            if not items:
+                continue
+            name = str(meal.get("name") or "")[:GROUP_NAME_MAX]
+            group = group_ids(index) if len(items) > 1 and name else None  # a meal the app built has no name: its foods
+            index += 1
+            for item in items:
+                entry: dict[str, Any] = {"date": day["date"], "meal": meal["meal"], "food_id": int(item["food_id"]),
+                                         "servings": float(item["servings"]), "status": "planned"}
+                if group is not None:
+                    entry["group_id"], entry["group_name"] = group, name
+                entries.append(entry)
+    if not entries:
+        raise ToolError("Nothing in that plan fits. Call plan_days again with other choices.")
+    if len(entries) > MAX_PLAN_ENTRIES:
+        raise ToolError(f"That plan has more than {MAX_PLAN_ENTRIES} foods. Plan fewer days or meals.")
+    return entries
+
+
+MAX_PLAN_ENTRIES = 120
+
+
+def add_plan(call: Call, args: AddPlanArgs) -> dict[str, Any]:
+    """Save a plan from ``plan_days`` as planned entries, all or nothing, with the same duplicate guard and audit as
+    ``log_food``."""
+    from .. import log as food_log
+    from ..audit import audit
+    from ..models import LogCreate
+    from . import tools as T
+
+    key = args.request_key
+    seen = T.earlier_save(call, PLAN_TOOL, key)
+    if seen is not None:
+        return T.logged_again(call, seen)
+    entries = plan_entries(call, args.plan, lambda _i: str(uuid.uuid4()))
+    token = T.token_info(call)
+
+    def save(added: list[dict[str, Any]]) -> list[sqlite3.Row]:
+        again = T.earlier_save(call, PLAN_TOOL, key)
+        if again is not None:
+            raise T.AlreadySaved(again)
+        ids = [food_log.insert_logged(call.conn, call.user.id, LogCreate(**e)) for e in entries]
+        target_type, target_id = T.audit_target(token)
+        audit(call.conn, call.user.id, "assistant.food_logged", target_type, target_id, ip=T.request_ip(call.request),
+              via=token.name, entries=len(ids), status="planned", meal="plan", date=entries[0]["date"], foods_added=0)
+        if key is not None:
+            request_keys.remember(call.conn, call.user.id, token.id, PLAN_TOOL, key, {"entry_ids": ids, "added_to_foods": []})
+        return [food_log.fetch_entry(call.conn, call.user.id, i) for i in ids]
+
+    try:
+        rows = T.write_once(call, [], save)
+    except T.AlreadySaved as again:
+        return T.logged_again(call, again.seen)
+    return T.logged_answer(call, rows, [])
+
+
 PLANNER_TOOLS: tuple[Tool, ...] = (
     Tool(
         "find_meals", "Meal ideas",
@@ -253,5 +399,30 @@ PLANNER_TOOLS: tuple[Tool, ...] = (
                       "description": "The idea's name, as find_meals gave it."},
              "request_key": _REQUEST_KEY}},
         IdeaArgs, add_idea, True, hints=WRITE_ANNOTATIONS,
+    ),
+    Tool(
+        "plan_days", "Plan several days",
+        "A meal plan for up to 7 days from the app's own planner (the Plan screen's), each meal fitting its day: saved "
+        "meals, meals the person often eats, and meals the app builds. Each meal has its name, foods and tastes. The answer "
+        "has a plan id for add_plan. variant 1 to 4 gives another plan for the same days. Nothing is saved.",
+        {"type": "object", "additionalProperties": False,
+         "properties": {
+             "start": _DATE,
+             "days": {"type": "integer", "minimum": 1, "maximum": PLAN_DAYS_MAX, "default": PLAN_DAYS_MAX},
+             "meals": {"type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": True,
+                       "items": {"type": "string", "enum": list(MEALS)}},
+             "variant": {"type": "integer", "minimum": 0, "maximum": 4, "default": 0}}},
+        PlanArgs, plan_days, hints=ANNOTATIONS,
+    ),
+    Tool(
+        "add_plan", "Add a plan",
+        "Put a plan from plan_days in the person's plan, every meal as planned, only after they said they want it. plan is "
+        "the id plan_days gave. A meal of two or more foods is saved as one item named after the meal. " + RETRY_ADVICE
+        + " Say what was added.",
+        {"type": "object", "additionalProperties": False, "required": ["plan"],
+         "properties": {
+             "plan": {"type": "string", "minLength": 10, "maxLength": 80, "pattern": PLAN_PATTERN},
+             "request_key": _REQUEST_KEY}},
+        AddPlanArgs, add_plan, True, hints=WRITE_ANNOTATIONS,
     ),
 )
