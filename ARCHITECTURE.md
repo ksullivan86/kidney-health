@@ -3372,6 +3372,10 @@ setting: `set_food_preference` is always a card** (the last bullet, "Tastes").
   the planner again for that id and saves its `apply.entries` as planned, all or nothing (`PLAN.add_plan`); a named meal of
   two or more foods gets one group. In ask mode the card (`tool: "add_plan"`) lists the days and the page posts the entries
   to `/api/log/batch` 40 at a time, each with a stable `client_id`.
+* **Recipes (design note 50, step 3).** `get_pantry` gives each item's `food_id`, so rule 13 has Ask pick pantry foods,
+  `check_meal` one serving and `save_recipe` only when asked: every number is the app's. `find_recipes(query?)` lists
+  titles from the person's recipe apps (`recipe_apps.sources` and `_run`, Make it's code, rate limited) and imports
+  nothing; it is the one tool with `openWorldHint: true`.
 * **What the model may call.** `log_food`, `save_recipe`, `add_idea` and `add_plan` with the MCP tools' own arguments (`CH.OFFERED_TOOLS`); the system
   prompt shows their schemas without `request_key`, and a `request_key` the model sends anyway is dropped: the app makes the
   key. And `set_food_preference` (below). At most `MAX_SAVES` (2) save calls per message, a taste included, each also a tool

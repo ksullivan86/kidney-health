@@ -197,3 +197,36 @@ def test_the_ask_page_shows_a_plan_card_and_posts_it_in_pieces():
 
     text = (Path(__file__).resolve().parents[1] / "app/static/js/views/ask.js").read_text(encoding="utf-8")
     assert "planPendingCard" in text and "i += 40" in text and "const PLAN_TOOL = 'add_plan'" in text
+
+
+# --------------------------------------------------------------------------- #
+# Step 3: recipes from the pantry and from recipe apps
+# --------------------------------------------------------------------------- #
+
+
+def test_get_pantry_gives_food_ids_for_check_meal_and_save_recipe(admin, reader):
+    make_household(admin)
+    chicken = food_id(admin, "chicken")
+    stock(admin, "Chicken", chicken, 500)
+    [item] = call(admin.app, reader, "get_pantry")["items"]
+    assert item["food_id"] == chicken
+
+
+def test_find_recipes_names_recipes_from_the_linked_apps_and_saves_nothing(tmp_path, foods_json):
+    from conftest import HTTPS_URL, make_settings, signed_in_client
+    from test_recipe_apps import FakeApps, attach as attach_apps, list_link
+
+    with signed_in_client(make_settings(tmp_path, foods_json), base_url=HTTPS_URL) as c:
+        switch(c, True)
+        token = make(c, "reader")["token"]
+        off = call(c.app, token, "find_recipes")
+        assert off["recipes"] == [] and "off" in off["notes"][0]
+        assert c.patch("/api/admin/settings", json={"lists.sync_enabled": True}).status_code == 200
+        none = call(c.app, token, "find_recipes")
+        assert none["recipes"] == [] and "not linked" in none["notes"][0]
+        attach_apps(c.app, FakeApps())
+        list_link(c, "mealie")
+        got = call(c.app, token, "find_recipes", query="chicken")
+        assert got["recipes"] == [{"app": "Mealie", "name": "Chicken and rice", "servings": 4.0}]
+        assert "Make it" in got["notes"][-1]
+        assert c.get("/api/meals").json()["meals"] == []
