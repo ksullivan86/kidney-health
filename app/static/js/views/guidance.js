@@ -386,7 +386,7 @@
 
   // One suggested food (FoodPortion + fit_text + reasons): name, portion, fit text, one reason, the
   // renal dot, Add / Plan and the row menu.
-  function foodRow(item, { meal, date, onChange, ai = null }) {
+  function foodRow(item, { meal, date, onChange, ai = null, pick = null }) {
     const status = defaultStatusFor(date);
     const reason = item.reasons && item.reasons.length ? item.reasons[0].text : null;
     const nameId = uid('g-food');
@@ -396,7 +396,10 @@
       { 'aria-describedby': nameId, 'aria-label': `Add ${item.name}, ${item.portion_text}, to ${MEAL_LABEL[meal].toLowerCase()}` });
     const plan = btn('Plan', 'secondary g-act', (e) => openEntryFor(item, { meal, status: 'planned', trigger: e.currentTarget }),
       { 'aria-label': `Plan ${item.name}, ${item.portion_text}, for ${MEAL_LABEL[meal].toLowerCase()}` });
-    const actions = h('div', { class: 'g-actions' }, status === 'planned' ? [plan, add] : [add, plan], more);
+    // pick (What fits now, owner 2026-12-18): a tick to add several foods at once with the bar under the list.
+    const tick = pick ? h('input', { type: 'checkbox', class: 'g-pick', 'aria-label': `Choose ${item.name}, ${item.portion_text}` }) : null;
+    if (tick) tick.addEventListener('change', () => pick(item, tick.checked));
+    const actions = h('div', { class: 'g-actions' }, tick, status === 'planned' ? [plan, add] : [add, plan], more);
     return h('li', { class: 'g-food', 'data-food-id': item.food_id },
       h('div', { class: 'g-food-main' }, ratingOf(item),
         h('div', { class: 'g-food-text' },
@@ -488,11 +491,12 @@
     if (used) fitsBody.append(used);
     const onChange = () => loadFits();
     const foods = res.foods || [];
+    const bar = pickBar(meal, date);
     for (const [group, label] of GROUPS) {
       const items = foods.filter((f) => f.group === group);
       if (!items.length) continue;
       const hid = uid('g-grp');
-      const rows = aiOrdered(items).map((item) => foodRow(item, { meal, date, onChange, ai: fits.ai ? fits.ai.ranks.get(item.food_id) : null }));
+      const rows = aiOrdered(items).map((item) => foodRow(item, { meal, date, onChange, pick: bar.pick, ai: fits.ai ? fits.ai.ranks.get(item.food_id) : null }));
       const ul = list('g-foods', rows);
       ul.id = uid('g-list');
       const sec = h('section', { class: 'g-group', 'aria-labelledby': hid }, h('h3', { class: 'g-group-title', id: hid }, label), ul);
@@ -512,6 +516,7 @@
       }
       fitsBody.append(sec);
     }
+    if (foods.length) fitsBody.append(bar.el);
     if (!foods.length && fits.exclude.length) fitsBody.append(h('p', { class: 'empty-state' }, `No other foods in your list fit ${mealWord} within what is left today.`));
     else if (!foods.length) fitsBody.append(h('p', { class: 'empty-state' }, `No foods in your list fit ${mealWord} within what is left today. Try a smaller portion of something you like, or plan the rest of the day.`));
     const other = otherFoods(foods);
@@ -534,6 +539,47 @@
     if (n) fitsBody.append(n);
     fitsStatus.textContent = `${foods.length} ${foods.length === 1 ? 'food fits' : 'foods fit'} ${mealWord}${saved.length ? `, and ${saved.length} ${saved.length === 1 ? 'meal' : 'meals'}` : ''}.`; // the room left is in the box above, said once
   }
+  // Several foods at once (owner, 2026-12-18): tick foods in the list, then add or plan them together. Each food fits
+  // on its own; the bar says that together they may not, and the day's warnings show after saving as for any entry.
+  function pickBar(meal, date) {
+    const chosen = new Map();
+    const count = h('p', { class: 'g-pick-count', 'aria-live': 'polite' });
+    const err = h('div', { class: 'form-error', role: 'alert' });
+    const status = defaultStatusFor(date);
+    const mealWord = MEAL_LABEL[meal].toLowerCase();
+    const run = async (st, b) => {
+      clear(err);
+      const items = [...chosen.values()];
+      if (!items.length) return;
+      for (const x of buttons) x.disabled = true;
+      try {
+        const res = await api.logBatch(items.map((it) => ({ date, meal, food_id: it.food_id, servings: it.servings, status: st, purpose: 'none', client_id: uuid() })));
+        const n = res && res.entries ? res.entries.length : items.length;
+        forgetAnswers();
+        toast(`${st === 'planned' ? 'Planned' : 'Added'} ${n} ${n === 1 ? 'food' : 'foods'} for ${mealWord}`, 'ok');
+        KH.views.plan.afterLogChange(date, { goToDay: false });
+        loadFits();
+      } catch (e) {
+        if (!e.handled) clear(err).append(h('p', {}, e.detail || e.message));
+        for (const x of buttons) x.disabled = false;
+        if (document.contains(b)) b.focus();
+      }
+    };
+    const add = btn('Add chosen', 'primary', (e) => run('eaten', e.currentTarget), { id: 'g-pick-add' });
+    const plan = btn('Plan chosen', 'secondary', (e) => run('planned', e.currentTarget), { id: 'g-pick-plan' });
+    const buttons = status === 'planned' ? [plan, add] : [add, plan];
+    const el = h('div', { class: 'g-pick-bar', id: 'g-pick-bar', hidden: true },
+      count, h('div', { class: 'settings-actions' }, buttons), err);
+    const pick = (item, on) => {
+      if (on) chosen.set(item.food_id, item); else chosen.delete(item.food_id);
+      const n = chosen.size;
+      el.hidden = n === 0;
+      count.textContent = n < 2 ? `${n} food chosen.`
+        : `${n} foods chosen. Each fits on its own, but together they may go over what is left for ${mealWord}.`;
+    };
+    return { el, pick };
+  }
+
   // "Show other foods": ask again without the foods on the list now, and keep going until none are left.
   function otherFoods(foods) {
     const row = h('p', { class: 'settings-actions g-other' });

@@ -474,9 +474,25 @@
       <label class="sr-only" for="food-search">Search foods</label>
       <input id="food-search" class="search-input" type="search" placeholder="Search foods, e.g. banana" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
       <!-- Barcode scanning (js/scan.js): camera, photo of a barcode, or typed digits; only the digits leave the device -->
-      <button class="btn secondary" type="button" id="btn-scan" aria-label="Scan a barcode">
+      <button class="btn secondary" type="button" id="btn-scan" aria-label="Scan" aria-haspopup="menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
         Scan
+      </button>
+    </div>
+    <!-- Scan (owner, 2026-12-18): one button for everything that uses the camera. With AI photos on, a small menu picks
+         barcode, label or plate (js/scan.js, KH.ai.photoOptions); without them Scan opens the barcode sheet straight away. -->
+    <div class="scan-menu" id="scan-menu" role="menu" aria-label="Scan" hidden>
+      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-barcode">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span>Barcode</span>
+      </button>
+      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-label" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Nutrition label</span>
+      </button>
+      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-plate" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span>Plate photo</span>
       </button>
     </div>
     <div id="category-chips" class="chips" role="group" aria-label="Filter by category"></div>
@@ -701,6 +717,7 @@
     </div>
     <p class="muted small" id="ask-intro">This is an AI language model, a computer program that writes text. It can be wrong and it is not medical advice. It is not allowed to give insulin or medicine doses. Ask about today's numbers, a food, or what fits in the rest of your day, or ask it to log or plan a food or save a recipe. It looks up your own targets and food log, and the app checks its answer before you see it.</p>
     <p class="hint ask-where" id="ask-where" hidden></p>
+    <div id="ask-ai-switch" hidden></div>
     <div class="settings-note caution" id="ask-demo" role="note" hidden></div>
     <!-- Saving from the chat (js/views/ask.js): what the person chose, and the way to change it. -->
     <div class="ask-trust" id="ask-trust" hidden>

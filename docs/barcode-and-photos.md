@@ -300,7 +300,7 @@ show a name, a date of birth and record numbers, so it is read **only by the loc
 
 ### Read a label
 
-1. In **Add**, choose **Read a label (AI)** and take or pick a photo of the Nutrition Facts panel (and
+1. In **Add**, tap **Scan**, then **Nutrition label**, and take or pick a photo of the Nutrition Facts panel (and
    the ingredient list, if it fits).
 2. The AI copies the printed values only (`null` for anything not printed). The server then:
    * scales a per-100 g or per-100 ml label to one serving when the serving weight is printed (or keeps

@@ -546,7 +546,34 @@
       return !item || item.value !== false;
     } catch (e) { return false; }
   }
-  $('#btn-scan').addEventListener('click', (e) => open({ trigger: e.currentTarget }));
+  // One Scan button for everything that uses the camera (owner, 2026-12-18). With a label or plate photo on offer, a small menu
+  // picks barcode, label or plate; with neither, Scan opens the barcode sheet as before.
+  const scanBtn = $('#btn-scan');
+  const menu = $('#scan-menu');
+  function closeMenu(focusBack) {
+    if (!menu || menu.hidden) return;
+    menu.hidden = true;
+    scanBtn.setAttribute('aria-expanded', 'false');
+    if (focusBack) scanBtn.focus();
+  }
+  scanBtn.addEventListener('click', async (e) => {
+    const trigger = e.currentTarget;
+    if (menu && !menu.hidden) { closeMenu(false); return; }
+    const opts = KH.ai && typeof KH.ai.photoOptions === 'function' ? await KH.ai.photoOptions() : {};
+    if (!menu || (!opts.label && !opts.plate)) { open({ trigger }); return; }
+    $('#scan-menu-label').hidden = !opts.label;
+    $('#scan-menu-plate').hidden = !opts.plate;
+    menu.hidden = false;
+    scanBtn.setAttribute('aria-expanded', 'true');
+    $('#scan-menu-barcode').focus();
+  });
+  if (menu) {
+    $('#scan-menu-barcode').addEventListener('click', () => { closeMenu(false); open({ trigger: scanBtn }); });
+    $('#scan-menu-label').addEventListener('click', () => { closeMenu(false); KH.ai.openLabel({ trigger: scanBtn }); });
+    $('#scan-menu-plate').addEventListener('click', () => { closeMenu(false); KH.ai.openPlate({ trigger: scanBtn }); });
+    menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); } });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !scanBtn.contains(e.target)) closeMenu(false); });
+  }
 
   // ---------------------------------------------------------------------------
   // Where a food's data came from (the entry sheet; note 03 R11, §9 B4)

@@ -2172,6 +2172,10 @@ note 06 §4.12's 200 ms p95 in Chromium with 4× CPU throttling (numbers in `doc
   `fit_text`, the first reason, the renal dot, **Add** / **Plan** (the entry sheet, prefilled) and a "⋯"
   disclosure with **More like this**, **Less often** and **Not for me** (below); saved/usual meals that fit as chips (a sheet: add or plan them, saved
   ones through `/apply`, usual ones through `/api/log/batch`); tips; `KH.ai.mountIdeas` when `ai.available`.
+  Each food row has a tick (`.g-pick`); ticked foods go together through `/api/log/batch` with **Add chosen** or
+  **Plan chosen** (`pickBar`, one `client_id` each). The bar says each fits alone and together they may go over.
+  **Scan** (`#btn-scan`, `js/scan.js`) is the one camera button on Add: with a label or plate photo offered
+  (`KH.ai.photoOptions`) it opens `#scan-menu` (Barcode, Nutrition label, Plate photo), otherwise the barcode sheet.
 * **Entry sheet** (`js/views/add.js` calls `KH.guidance.entry`): **Used to treat a low** (`#entry-hypo`) shows
   for low-treatment foods, entries stored as one and people with diabetes; pre-ticked for low-treatment
   foods; sent as `purpose` `hypo`/`none` (on edit only when changed). Ticked: the warnings become a plain
@@ -2821,7 +2825,7 @@ operators: `docs/ai.md` "Which AI does each feature use?"; what goes where: `doc
 
 Code: `app/ai/route_choice.py`, the step in `routing._resolve_feature`, `Resolved.chosen` (`app/ai/config.py`),
 `routes.set_my_route_choice` / `_route_choice_view` / `_offered_roles`, `admin_api.update_account` (`can_choose_ai`), schema step 33;
-screens `js/views/ai.js` (`routeChoicePart`) and `js/views/settings.js` (the tick box). People and operators: `docs/ai.md`
+screens `js/views/ai.js` (`routeChoicePart`, the one switch) and `js/views/settings.js` (the tick box). People and operators: `docs/ai.md`
 "Choosing the server's local or cloud AI yourself".
 
 * **Three conditions, read on every resolution.** The instance setting `ai.person_route_choice` (env `AI_PERSON_ROUTE_CHOICE_ENABLED`,
@@ -2829,6 +2833,11 @@ screens `js/views/ai.js` (`routeChoicePart`) and `js/views/settings.js` (the tic
   from the session's `User`), and the personal setting `ai.route_choice` (object `AiRouteChoice`: `photos`, `meal_ideas`, `describe`,
   `chat`, `recipes`, each `default` \| `local` \| `cloud`; no `labs` field, `extra="forbid"`). `route_choice.choice_for` returns
   `local` or `cloud` only when all three hold.
+* **Admins always may choose** (owner, 2026-12-18; `route_choice.is_admin`, read from the database): an active admin needs neither
+  the switch nor the tick, because they already set every feature's route for everyone.
+* **One switch** (`KH.ai.mountSwitch` / `aiSwitch` in `js/views/ai.js`): **AI: Auto | Local | Cloud** at the top of Settings → AI
+  features, on the photo and Describe a meal sheets and on Ask (`#ask-ai-switch`). Shown when `route_choice` has both roles; it
+  PUTs every feature that is not `admin_off` with `default`, `local` or `cloud`. Mixed choices show no button on.
 * **Resolution order** (`_resolve_feature`): AI off / test account / not opted in as before → route `off` is `feature_off` for
   everyone → `labs` local or off as before, the choice never read → a person's own provider (`provider = own`) as before, the choice
   never read → **the person's choice**: the shared provider holding that role, with the usual checks (`can_use_shared`, `usable`, the
@@ -6182,7 +6191,7 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     cards lose Undo (`undo: null, on_server: true`) and a sync follows. Voice is the phone's own (below). `GET /api/me/ai` → `phone.ask` and
     `phone.photos` give why the server's AI cannot run Ask or photos now (`not_paired`, `not_both_ways`, `offline`, `device_only`,
     `not_synced`, `not_opted_in`, `server_off`); the Ask tab is always shown on the phone and words the reason (`js/views/ask.js`),
-    and the Add screen says where a meal photo comes from when "Plate photo (AI)" is not offered (`js/views/ai.js`). The phone never
+    and the Add screen says where a meal photo comes from when Scan offers no plate photo (`js/views/ai.js`). The phone never
     shows the web demo's Ask text.
 * **The person's own AI key (design note 39 §6.5, the owner's decision of 2026-11-25)**, with or without a server. The order per
   feature is: the server's AI (D2, unchanged) → the own key → the iPhone's model → no AI; "Use only this iPhone's AI" skips the

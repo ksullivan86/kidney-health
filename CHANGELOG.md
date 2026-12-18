@@ -11,6 +11,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Assistant tokens from the server.** For a family assistant, the admin can put one token per person in a folder
   (`ASSISTANT_TOKENS_DIR`). Nobody has to make one in Settings. [How](docs/assistant.md#tokens-from-the-server-for-a-family-assistant).
+* **Add several foods from What fits now.** Tick the foods you want, then tap **Add chosen** or **Plan chosen**.
+* **One switch for the AI: Auto, Local or Cloud.** When your server has both an AI at home and a cloud AI, the switch is at the
+  top of Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once. Lab
+  report photos always stay local. Admins always have it; anyone else needs the admin's OK.
 * **The iPhone app can send what you ate to Apple Health.** In the app's settings, **Send to Apple Health** has one switch per
   nutrient, all off at first. Food eaten in the last 7 days is sent with only the nutrients you turned on, and changes and
   deletions follow.
@@ -44,6 +48,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Changed
 
+* **Scan** on the Add screen is now the one button for the camera. When AI photos are on, it asks: barcode,
+  nutrition label or plate photo. The separate label and plate buttons are gone.
 * **Connecting the iPhone app is the first thing in Settings.** On the website, **iPhone app** is now the top card: tap
   **Connect the iPhone app** and scan the QR code. In the iPhone app, **Your server** is the first button in Settings.
 * **"Connected devices" is now "Withings and Whoop"**, which is what it holds.
@@ -57,6 +63,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
   scale, AI or food services, and the page says how to pair it both ways.
 
 ### Fixed
+
+* **A plate photo or described meal with a food that isn't in your list** no longer lets you tick it and then says "Tick at
+  least one food". The food has a **Search for** button that opens Add with its name already typed.
 
 * **"Allow weight and blood pressure" says what it did.** Apple shows its Health sheet only once, so a later tap seemed to do
   nothing. The iPhone app now says what it read, and where to change Health access.

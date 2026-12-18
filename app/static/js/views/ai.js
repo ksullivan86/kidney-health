@@ -723,6 +723,69 @@
     return b;
   }
 
+
+  // ---------------------------------------------------------------------------
+  // One switch for the AI: Auto | Local | Cloud (owner, 2026-12-18: "a similar option as Kitchen Wall")
+  // ---------------------------------------------------------------------------
+  // It sets the person's choice (design note 32, PUT /api/me/ai/route-choice) for every feature at once: Auto is "default" (the
+  // admin's route, which can be "local, then cloud"), Local and Cloud pin the server's local or cloud AI. Shown only when the server
+  // offers the choice (an admin always may; anyone else needs the admin's switch and tick) and both AIs exist. Lab report photos
+  // are never part of it: they stay on the local AI. Every switch on the page shows the same value after a change.
+  const SWITCH_TEXT = {
+    default: ['Auto', 'Your server\'s choice for each feature, usually your local AI first and the cloud only if it can\'t answer.'],
+    local: ['Local', 'Only your server\'s own AI. Nothing leaves your network.'],
+    cloud: ['Cloud', 'The cloud AI. Names, places and dates are taken out first. Lab report photos stay local.'],
+  };
+  const switches = new Set();
+  function switchValue(rc) {
+    const open = rc.features.filter((f) => !f.admin_off).map((f) => f.choice);
+    if (!open.length) return null;
+    return open.every((c) => c === open[0]) ? open[0] : null; // set one by one in Settings: no button is on
+  }
+  function drawSwitch(box, me) {
+    clear(box);
+    const rc = me && me.enabled ? me.route_choice : null;
+    box.hidden = !(rc && rc.local && rc.cloud);
+    if (box.hidden) return;
+    const value = switchValue(rc);
+    const name = uid('ai-switch');
+    const group = h('div', { class: 'segmented meal-seg ai-switch-seg', role: 'radiogroup', 'aria-label': 'Which AI' });
+    const hint = h('p', { class: 'hint ai-switch-hint' }, value ? SWITCH_TEXT[value][1] : 'You chose a different AI for some features in Settings → AI.');
+    for (const key of ['default', 'local', 'cloud']) {
+      const id = uid(`${name}-${key}`);
+      const input = h('input', { type: 'radio', name, id, value: key, checked: key === value });
+      input.addEventListener('change', async () => {
+        if (!input.checked) return;
+        const body = {};
+        for (const f of rc.features) if (!f.admin_off) body[f.feature] = key;
+        for (const el of group.querySelectorAll('input')) el.disabled = true;
+        try {
+          const next = await api.routeChoice(body);
+          forget();
+          toast(`AI: ${SWITCH_TEXT[key][0]}.`, 'ok');
+          for (const other of switches) if (other.isConnected) drawSwitch(other, next); else switches.delete(other);
+          renderAddSlot();
+          if ($('#set-ai-slot')) renderSettings(); // the per-feature list in Settings → AI
+        } catch (e) {
+          if (!e.handled) toastError(e);
+          drawSwitch(box, me);
+        }
+      });
+      group.append(input, h('label', { for: id }, SWITCH_TEXT[key][0]));
+    }
+    box.append(h('div', { class: 'ai-switch-row' }, h('span', { class: 'ai-switch-label' }, 'AI'), group), hint);
+  }
+  // A box that fills itself: KH.ai.aiSwitch() for a sheet, or KH.ai.mountSwitch(el) for a box already on the page.
+  function mountSwitch(box) {
+    if (!box || MOCK) { if (box) box.hidden = true; return box; }
+    box.classList.add('ai-switch');
+    box.hidden = true;
+    switches.add(box);
+    api.me().then((me) => drawSwitch(box, me), () => { box.hidden = true; });
+    return box;
+  }
+  function aiSwitch() { return mountSwitch(h('div', {})); }
+
   // ---------------------------------------------------------------------------
   // Describe a meal
   // ---------------------------------------------------------------------------
@@ -755,7 +818,7 @@
         await showSent(dry, { trigger: btn });
       } catch (e) { showError(err, e); }
     });
-    body.append(field('What did you eat, or plan to eat?', text), counter, mealPicker(mealName, meal),
+    body.append(aiSwitch(), field('What did you eat, or plan to eat?', text), counter, mealPicker(mealName, meal),
       statusPicker(statusName, util.defaultStatusFor(date)), h('div', { class: 'settings-actions' }, find, what), err, out);
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
     sheets.open(sheetEl, trigger, text);
@@ -781,7 +844,8 @@
       });
       const noneId = uid('ai-m');
       choices.append(h('label', { class: 'check', for: noneId }, h('input', { type: 'radio', name, id: noneId, value: '', checked: !item.matches.length }),
-        h('span', { class: 'check-text' }, item.matches.length ? 'None of these' : 'No match in your foods: search for it in Add')));
+        h('span', { class: 'check-text' }, item.matches.length ? 'None of these' : 'Not in your foods yet')));
+      if (!item.matches.length) choices.append(searchButton(item.text));
       if (item.matches[0] && item.matches[0].servings) servings.value = String(item.matches[0].servings);
       const words = UNIT_TEXT[item.unit];
       const unit = item.amount != null ? ` (${item.amount}${words ? ` ${item.amount === 1 ? words[0] : words[1]}` : ''})` : '';
@@ -884,7 +948,7 @@
       clear(err);
       try { const blob = await ready(); if (blob) await showSent(await uploadPhoto(kind, blob, true), { trigger: btn }); } catch (e) { showError(err, e); }
     });
-    body.append(h('div', { class: 'ai-photo-layout' },
+    body.append(aiSwitch(), h('div', { class: 'ai-photo-layout' },
       h('div', { class: 'ai-photo-side' }, picker.preview),
       h('div', { class: 'ai-photo-main' }, intro, picker.el, h('div', { class: 'settings-actions' }, go, what), err, out)));
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
@@ -986,6 +1050,21 @@
       render: renderPlate,
     });
   }
+  // A food the AI named that is not in the person's food list: one tap closes the sheet and searches for it in Add
+  // (owner, 2026-12-18: the plate photo said "Tick at least one food" for a ticked food with no match).
+  function searchButton(name) {
+    const b = h('button', { class: 'btn secondary small', type: 'button' }, `Search for "${name}"`);
+    b.addEventListener('click', () => {
+      sheetEl.close();
+      KH.router.show('add');
+      const q = $('#food-search');
+      if (!q) return;
+      q.value = name;
+      q.dispatchEvent(new Event('input', { bubbles: true }));
+      q.focus({ preventScroll: true });
+    });
+    return b;
+  }
   function renderPlate(out, answer) {
     clear(out);
     out.append(...answerHead(answer));
@@ -994,14 +1073,14 @@
     if (answer.banner && banner) banner.textContent = answer.banner; // the server's wording, shown once
     const rows = [];
     for (const item of answer.items || []) {
-      const tick = h('input', { type: 'checkbox', id: uid('ai-p-tick'), checked: item.ticked && item.candidates.length > 0 });
+      const tick = h('input', { type: 'checkbox', id: uid('ai-p-tick'), checked: item.ticked && item.candidates.length > 0, disabled: !item.candidates.length });
       const select = h('select', { id: uid('ai-p-food') }, item.candidates.map((c) => h('option', { value: String(c.food.id) }, `${c.food.name} (${c.food.serving_desc})`)));
       const servings = h('input', { id: uid('ai-p-serv'), type: 'number', inputmode: 'decimal', min: '0.25', max: '20', step: '0.25', value: String((item.candidates[0] && item.candidates[0].servings) || 1) });
       select.addEventListener('change', () => { const c = item.candidates[select.selectedIndex]; if (c && c.servings) servings.value = String(c.servings); });
       const head = check(`${item.name}${item.portion_text ? ` · ${item.portion_text}` : ''}`, tick, `AI was ${CONFIDENCE_TEXT[item.confidence] || item.confidence}`);
       const box = h('div', { class: 'ai-parse-item' }, head,
         item.candidates.length ? h('div', { class: 'form-grid' }, field('Food', select), field('Servings', servings))
-          : h('p', { class: 'muted small' }, 'No match in your foods: search for it in Add.'));
+          : h('div', {}, h('p', { class: 'muted small' }, 'Not in your foods yet, so it can\'t be added from here.'), searchButton(item.name)));
       rows.push({ tick, select, servings, item });
       out.append(box);
     }
@@ -1019,7 +1098,12 @@
         if (!(s > 0 && s <= 20)) { showError(err, 'Servings must be between 0.25 and 20.'); r.servings.focus(); return; }
         entries.push({ date: state.date, meal, food_id: Number(r.select.value), servings: s, status: st });
       }
-      if (!entries.length) { showError(err, 'Tick at least one food.'); return; }
+      if (!entries.length) {
+        showError(err, rows.some((r) => r.item.candidates.length)
+          ? 'Tick at least one food.'
+          : 'None of these foods is in your list yet. Tap Search for each one to add it.');
+        return;
+      }
       await api.logBatch(entries);
       refreshDayCaches();
       btn.textContent = `Added ${entries.length}`;
@@ -1027,6 +1111,15 @@
     });
     out.append(mealPicker(mealName, state.addMealHint || util.defaultMealForNow()), statusPicker(statusName, 'planned'), err,
       h('div', { class: 'settings-actions' }, add));
+  }
+
+  // What the Scan button offers besides the barcode: the same answer that drew the AI buttons, never a guess.
+  async function photoOptions() {
+    let st;
+    try { st = await status(); } catch (e) { return {}; }
+    if (!st || !st.enabled || !st.available) return {};
+    const f = st.features || {};
+    return { label: !!f.label, plate: !!f.plate };
   }
 
   // ---------------------------------------------------------------------------
@@ -1059,8 +1152,7 @@
     const btns = [];
     if (f.next_meal) btns.push(h('button', { class: 'btn secondary', type: 'button', onclick: (e) => openIdeas({ trigger: e.currentTarget }) }, 'AI meal ideas'));
     if (f.parse_meal) btns.push(h('button', { class: 'btn secondary', type: 'button', onclick: (e) => openDescribe({ trigger: e.currentTarget }) }, 'Describe a meal (AI)'));
-    if (f.label) btns.push(h('button', { class: 'btn secondary', type: 'button', onclick: (e) => openLabel({ trigger: e.currentTarget }) }, 'Read a label (AI)'));
-    if (f.plate) btns.push(h('button', { class: 'btn secondary', type: 'button', onclick: (e) => openPlate({ trigger: e.currentTarget }) }, 'Plate photo (AI)'));
+    // A label or plate photo is under the Scan button (js/scan.js, photoOptions below), with the barcode.
     slot.append(...btns);
     if (st.remaining_today != null) slot.append(h('span', { class: 'muted small ai-left' }, `${st.remaining_today} shared AI calls left today`));
     const line = photoLine();
@@ -1355,6 +1447,10 @@
       clear(err);
       try { await api.updateMe(patch); forget(); msg.textContent = text; renderAddSlot(); } catch (e) { if (!e.handled) showError(err, e); throw e; }
     };
+    if (me.route_choice && me.route_choice.local && me.route_choice.cloud) {
+      const box = h('div', { id: 'set-ai-switch' });
+      wrap.append(mountSwitch(box));
+    }
     const optId = uid('ai-opt');
     const opt = h('input', { type: 'checkbox', id: optId, checked: s.opt_in });
     opt.addEventListener('change', () => save({ opt_in: opt.checked }, opt.checked ? 'AI features are on for you.' : 'AI features are off for you. Nothing is sent.').catch(() => { opt.checked = !opt.checked; }));
@@ -1818,6 +1914,6 @@
   whenShown('view-admin', () => { renderAdmin().catch(toastError); });
   whenShown('view-add', () => { renderAddSlot().catch((e) => console.warn(e)); });
 
-  KH.ai = { status, forget, cardEl, confirmTrust, refreshDayCaches, askConsent, openIdeas, openRecipes, mountIdeas, openDescribe, openLabel, openPlate, renderSettings, renderAdmin, renderAddSlot, withConsent, showSent, api, prepareJpeg, preferencesField,
+  KH.ai = { status, forget, cardEl, confirmTrust, refreshDayCaches, mountSwitch, aiSwitch, photoOptions, askConsent, openIdeas, openRecipes, mountIdeas, openDescribe, openLabel, openPlate, renderSettings, renderAdmin, renderAddSlot, withConsent, showSent, api, prepareJpeg, preferencesField,
     uploadPhoto, readLabText, fallbackNotes, droppedNotes }; // uploadPhoto, fallbackNotes: js/scan.js reads a label photo into Quick add; readLabText: js/views/lab_photo.js
 })();
