@@ -327,6 +327,11 @@ def test_the_kitchen_scale_reads_weights_only_and_keeps_them_in_memory():
     for word in ("UserDefaults", "FileManager", "URLSession", "Keychain", "write(to", "steady"):
         assert word not in scale.split("import KidneyHealthCore", 1)[1], word
     assert "static let letGoAfter: TimeInterval = 10" in scale
+    # Owner, 2026-12-18: a shared scale with no Wi-Fi bridge. iOS pauses a backgrounded app and its timers, so the app lets go
+    # of the scale as it goes to the background, not 10 seconds later.
+    app = APP["KidneyHealth/KidneyHealthApp.swift"]
+    background = app[app.index("case .background:"):app.index("case .inactive:")]
+    assert "KitchenScale.shared.stop()" in background
     services = APP["KidneyHealth/Services/FoodServices.swift"]
     assert 'case "scaleStatus", "scaleRead", "scaleTare", "scaleStop":' in services
     # On by default, with an easy switch in the page's Settings → Kitchen scales (owner, 2026-12-17), not in Keys and services.
