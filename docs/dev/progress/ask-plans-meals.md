@@ -18,6 +18,23 @@ Branch `claude/ask-plans-meals`. Shared work: Feed Me gets it on the next upstre
    `PROMPT_VERSION`, golden fixtures (`tests/test_ai_golden.py`), the save card text.
 4. Live evaluation needs the lab model (`scripts/ai_eval.py`): this container can't reach it. Ask homelab or Sully to run it.
 
+## Plan for step 1 (decided)
+* New module `app/mcp/planner_tools.py` imports `Call, Tool, _Args, ToolError, ANNOTATIONS` from `app/mcp/tools.py`; tools.py
+  appends `PLANNER_TOOLS` at its bottom (late import) so `T.TOOLS` / `T.TOOLS_BY_NAME` include them (MCP server too).
+* `find_meals(date, meal, taste[], limit≤5)`: `guidance.api.gate` + `load_ctx` + `fits.what_fits(ctx, meal, limit=R.MAX_LIMIT)`;
+  ideas = saved/usual/starter options (`saved_meals`) + single foods (`foods`); taste per food via `taste.food_tastes` on the
+  food row (`foods.fetch_food`), per meal via `taste.meal_tastes` (kcal of each item); pantry flag from `pantry.items_of`
+  (food_id set). Rank: taste match required when asked, then in pantry, then the engine's score. Each idea has an `idea` id:
+  `meal:<template_id>:<scale>` or `foods:<food_id>x<servings>+...`, its name, kind, tastes, in_pantry, totals (app's).
+* `get_pantry`: `pantry.items_of(conn, uid)` names, amounts, best-before, home. Read only.
+* `add_idea(idea, meal, date, status, name?)`: a save tool that `chat_save.run_save` turns into a `log_food` call:
+  items `{food_id, amount: servings, unit: "serving"}` and `group_name` (meal's name, or `name`) when more than one item.
+  Needs `LogArgs.group_name` (new, optional, 1..80): `log_food` and `_propose_log` put a group id (uuid) + name on every
+  entry when there are 2+ items. This also covers note 49 step 4 ("save these as one item").
+* Ask: `CHAT_TOOLS += ("find_meals", "get_pantry")`, `SAVE_TOOLS += ("add_idea",)`, notes in `prompts.CHAT_TOOL_NOTES`,
+  bump `PROMPT_VERSION`, golden fixtures. ask.js card: payload is a normal `/api/log/batch` body, so no page change needed
+  except showing the group name.
+
 ## Notes
 * Ask limits: `MAX_TOOL_CALLS = 6`, `MAX_SAVES = 2` (app/ai/chat.py).
 * The assistant MCP server lists the same tools (`app/mcp/server.py all_tools`); decide per tool whether the MCP server offers it.
