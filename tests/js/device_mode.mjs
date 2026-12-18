@@ -125,6 +125,27 @@ const ok = (fn, label) => { checks += 1; try { fn(); } catch (e) { e.message = `
   ok(() => assert.equal(api._entries.length, 0), 'no food entries were touched');
 }
 
+// 5b. Eaten food for Apple Health (window.KHDevice.eatenEntries): only eaten rows of the days asked, with the fields the app needs.
+{
+  const fresh = createFakeIndexedDB();
+  const KH = loadDemo({ navigator: { userAgent: 'node', onLine: true, storage: {} }, globals: { KDL_PREVIEW: true, KDL_DEVICE: true } });
+  KH.mock.start({ seed: false });
+  KH.mock.local._useIndexedDB(fresh.page(new KH.constructor.constructor(`return ${CLONE_SRC}`)()));
+  await KH.mock.local.boot();
+  const global = new KH.constructor.constructor('return globalThis')();
+  const today = KH.util.todayStr();
+  const food = await KH.request('POST', '/api/foods', { name: 'Test toast', serving_desc: '1 slice', serving_g: 30, nutrients: { calories_kcal: 80, protein_g: 3, sodium_mg: 150 } });
+  await KH.request('POST', '/api/log', { date: today, meal: 'breakfast', food_id: food.id, servings: 2, status: 'eaten' });
+  await KH.request('POST', '/api/log', { date: today, meal: 'dinner', food_id: food.id, servings: 1, status: 'planned' });
+  await KH.request('POST', '/api/log', { date: KH.util.addDays(today, -9), meal: 'lunch', food_id: food.id, servings: 1, status: 'eaten' });
+  const rows = JSON.parse(await global.KHDevice.eatenEntries(7));
+  ok(() => assert.equal(rows.length, 1), 'only the eaten row of the last 7 days');
+  ok(() => assert.deepEqual(Object.keys(rows[0]).sort(), ['date', 'food_name', 'id', 'meal', 'nutrients', 'version']), 'only what the app needs');
+  ok(() => assert.equal(rows[0].nutrients.calories_kcal, 160), 'nutrients are for the servings eaten');
+  const longer = JSON.parse(await global.KHDevice.eatenEntries(10));
+  ok(() => assert.equal(longer.length, 2), 'a longer window reaches the older row');
+}
+
 // 6. Outside device mode there is no bridge.
 {
   const KH = loadDemo({ navigator: { userAgent: 'node', onLine: true, storage: {} }, globals: { KDL_PREVIEW: true } });

@@ -141,7 +141,9 @@ final class SafetyCopyHandler: NSObject, WKScriptMessageHandlerWithReply {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) async -> (Any?, String?) {
         guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.protocol == WebShellConfig.scheme,
               message.frameInfo.securityOrigin.host == WebShellConfig.host else { return (nil, "refused") }
-        return (await SafetyCopy.save(message.body), nil)
+        let answer = await SafetyCopy.save(message.body)
+        HealthWriter.shared.soon() // the log changed: Apple Health follows, when the person turned that on
+        return (answer, nil)
     }
 }
 

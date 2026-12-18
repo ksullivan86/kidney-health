@@ -37,6 +37,17 @@ final class PageBridge {
         }
         return parsed
     }
+
+    /// The eaten rows of the last `days` days, for Apple Health (`window.KHDevice.eatenEntries`, HealthWriter).
+    func eatenEntries(days: Int) async throws -> [HealthWrite.Entry] {
+        guard ready, let webView else { throw Unavailable() }
+        let answer = try await webView.callAsyncJavaScript("return await window.KHDevice.eatenEntries(days);", arguments: ["days": days],
+                                                           in: nil, contentWorld: .page)
+        guard let text = answer as? String, let rows = try? JSONDecoder().decode([HealthWrite.Entry].self, from: Data(text.utf8)) else {
+            throw Unavailable() // { error } while the log is not ready
+        }
+        return rows
+    }
 }
 
 /// A PushTransport that delivers to the log on this phone. Its answers have the server's shape, so Sync works unchanged.

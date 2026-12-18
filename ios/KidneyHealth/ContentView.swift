@@ -13,6 +13,7 @@ struct ContentView: View {
     @EnvironmentObject private var model: SyncModel
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var lock = AppLock.shared
+    @ObservedObject private var writer = HealthWriter.shared
     @State private var address = ""
     @State private var token = ""
     @State private var problem: String?
@@ -82,7 +83,23 @@ struct ContentView: View {
                 } header: {
                     Text("Apple Health")
                 } footer: {
-                    Text("The app reads your weight and blood pressure, and nothing else. It never writes to Health.")
+                    Text("Reads your weight and blood pressure from Health into your log.")
+                }
+
+                Section {
+                    ForEach(HealthWrite.kinds, id: \.key) { kind in
+                        Toggle(kind.label, isOn: Binding(get: { writer.on.contains(kind.key) },
+                                                         set: { value in Task { await writer.set(kind, value) } }))
+                    }
+                    if let note = writer.note {
+                        Text(note).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Send to Apple Health")
+                } footer: {
+                    Text("Each switch is off until you turn it on. What you ate in the last \(HealthWrite.days) days is sent with only the "
+                         + "nutrients you turned on, and kept up to date when you change or delete it here. Planned meals are not sent. "
+                         + "If an app that doses for you reads carbs from Health, it may count the carbs sent here.")
                 }
 
                 Section {

@@ -1,0 +1,129 @@
+// What the iPhone app may send to Apple Health: food that was eaten, with only the nutrients the person turned on, one switch each
+// and all off at first (owner, 2026-12-17). The app (HealthWriter.swift) does the HealthKit part; the rules are here, so they are
+// tested on Linux.
+//
+// Carbs are a switch like the others (owner, 2026-12-17). The screen says that an insulin app reading carbs from Health may count
+// them (LoopDocs, Apple Health FAQs: "if another app stores carbs in Health and Loop read them, Loop would dose for those carbs").
+import Foundation
+
+public enum HealthWrite {
+    /// One nutrient the app can send: the log's key, the HealthKit type, the unit as HealthKit spells it, and its name on screen.
+    public struct Kind: Equatable, Sendable {
+        public let key: String
+        public let type: String
+        public let unit: String
+        public let label: String
+    }
+
+    /// Every nutrient that can be sent, in the order the switches show.
+    public static let kinds: [Kind] = [
+        Kind(key: "calories_kcal", type: "HKQuantityTypeIdentifierDietaryEnergyConsumed", unit: "kcal", label: "Calories"),
+        Kind(key: "protein_g", type: "HKQuantityTypeIdentifierDietaryProtein", unit: "g", label: "Protein"),
+        Kind(key: "carbs_g", type: "HKQuantityTypeIdentifierDietaryCarbohydrates", unit: "g", label: "Carbs"),
+        Kind(key: "fat_g", type: "HKQuantityTypeIdentifierDietaryFatTotal", unit: "g", label: "Fat"),
+        Kind(key: "sat_fat_g", type: "HKQuantityTypeIdentifierDietaryFatSaturated", unit: "g", label: "Saturated fat"),
+        Kind(key: "fiber_g", type: "HKQuantityTypeIdentifierDietaryFiber", unit: "g", label: "Fiber"),
+        Kind(key: "sugar_g", type: "HKQuantityTypeIdentifierDietarySugar", unit: "g", label: "Sugar"),
+        Kind(key: "sodium_mg", type: "HKQuantityTypeIdentifierDietarySodium", unit: "mg", label: "Sodium"),
+        Kind(key: "potassium_mg", type: "HKQuantityTypeIdentifierDietaryPotassium", unit: "mg", label: "Potassium"),
+        Kind(key: "phosphorus_mg", type: "HKQuantityTypeIdentifierDietaryPhosphorus", unit: "mg", label: "Phosphorus"),
+        Kind(key: "calcium_mg", type: "HKQuantityTypeIdentifierDietaryCalcium", unit: "mg", label: "Calcium"),
+        Kind(key: "fluid_ml", type: "HKQuantityTypeIdentifierDietaryWater", unit: "mL", label: "Water from drinks"),
+    ]
+
+    /// The app keeps Health in step with the log for this many days, today included. Older food in Health is left as it is.
+    public static let days = 7
+
+    /// Where a meal sits on its day in Health: the log keeps a meal, not a clock time.
+    public static let mealTimes: [String: (hour: Int, minute: Int)] = [
+        "breakfast": (8, 0), "lunch": (12, 30), "snack": (15, 30), "dinner": (18, 30),
+    ]
+
+    /// The metadata key that holds a food's tag in Health. Apple's own keys start with "HK"; this one must not.
+    public static let tagKey = "KidneyHealthEntry"
+
+    /// An eaten row as the page's `KHDevice.eatenEntries` gives it.
+    public struct Entry: Decodable, Equatable, Sendable {
+        public let id: Int
+        public let version: String
+        public let date: String
+        public let meal: String
+        public let food_name: String
+        public let nutrients: [String: Double?]
+
+        public init(id: Int, version: String, date: String, meal: String, food_name: String, nutrients: [String: Double?]) {
+            self.id = id
+            self.version = version
+            self.date = date
+            self.meal = meal
+            self.food_name = food_name
+            self.nutrients = nutrients
+        }
+    }
+
+    public struct Value: Equatable, Sendable {
+        public let type: String
+        public let unit: String
+        public let amount: Double
+    }
+
+    /// One food to save in Health: a food correlation of the values, named, at the meal's time.
+    public struct Food: Equatable, Sendable {
+        public let tag: String
+        public let name: String
+        public let start: Date
+        public let values: [Value]
+    }
+
+    /// The keys that may be sent, from what the person turned on: unknown keys are dropped.
+    public static func allowed(_ on: Set<String>) -> Set<String> {
+        on.intersection(kinds.map(\.key))
+    }
+
+    /// The foods Health should hold for these rows. A row with none of the chosen nutrients above zero is not sent. The tag names
+    /// the row, its version and the chosen nutrients, so a changed row or a changed choice replaces the food in Health.
+    public static func foods(_ entries: [Entry], on: Set<String>, zone: TimeZone) -> [Food] {
+        let keys = allowed(on)
+        guard !keys.isEmpty else { return [] }
+        let choice = keys.sorted().joined(separator: ",")
+        return entries.compactMap { entry in
+            guard let start = time(of: entry, zone: zone) else { return nil }
+            let values = kinds.filter { keys.contains($0.key) }.compactMap { kind -> Value? in
+                guard let amount = entry.nutrients[kind.key] ?? nil, amount.isFinite, amount > 0 else { return nil }
+                return Value(type: kind.type, unit: kind.unit, amount: amount)
+            }
+            guard !values.isEmpty else { return nil }
+            let name = entry.food_name.trimmingCharacters(in: .whitespacesAndNewlines)
+            return Food(tag: "\(entry.id).\(entry.version).\(choice)", name: name.isEmpty ? "Food" : name, start: start, values: values)
+        }
+    }
+
+    /// The meal's time on the row's day, in the phone's time zone; nil for a date that cannot be read.
+    public static func time(of entry: Entry, zone: TimeZone) -> Date? {
+        let parts = entry.date.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        let at = mealTimes[entry.meal] ?? (12, 0)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let wanted = DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: at.hour, minute: at.minute)
+        guard let date = calendar.date(from: wanted) else { return nil }
+        let back = calendar.dateComponents([.year, .month, .day], from: date)
+        guard back.year == parts[0], back.month == parts[1], back.day == parts[2] else { return nil } // not "2026-02-30"
+        return date
+    }
+
+    /// What to change in Health. `written` are the tags of the app's own foods in Health over the same days; `sent` are the tags
+    /// the app saved before. A food the person deleted in Health is not saved again (its tag was sent), until the row changes.
+    public static func changes(wanted: [Food], written: [String], sent: Set<String>) -> (save: [Food], remove: Set<String>) {
+        let wantedTags = Set(wanted.map(\.tag))
+        let there = Set(written)
+        let remove = there.subtracting(wantedTags)
+        var seen = Set<String>()
+        let save = wanted.filter { food in
+            guard !there.contains(food.tag), !sent.contains(food.tag), !seen.contains(food.tag) else { return false }
+            seen.insert(food.tag)
+            return true
+        }
+        return (save, remove)
+    }
+}
