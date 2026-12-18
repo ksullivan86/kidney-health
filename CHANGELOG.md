@@ -64,6 +64,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **Feed Me's iPhone setup no longer asks about kidney disease.** It asked for CKD stage and dialysis, then threw the answers
+  away. It now asks only your name and diabetes, and names Feed Me's server, not Kidney Health's.
 * **A plate photo or described meal with a food that isn't in your list** no longer lets you tick it and then says "Tick at
   least one food". The food has a **Search for** button that opens Add with its name already typed.
 

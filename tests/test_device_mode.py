@@ -102,3 +102,15 @@ def test_the_first_start_setup_and_the_tidy_settings_are_device_only():
     settings = (static / "js" / "views" / "settings.js").read_text(encoding="utf-8")
     assert "if (sec.hidden || DEVICE_LEFT_OUT.has(sec.id)) continue;" in settings
     assert "id: 'set-start-empty'" in settings and "id: 'set-start-sample'" in settings and "id: 'set-run-setup'" in settings
+
+
+def test_the_general_edition_setup_does_not_ask_kidney_questions():
+    """Owner, 2026-12-18, about Feed Me: the iPhone setup asked CKD stage and dialysis, which the general edition throws away
+    (app/profile.py GENERAL_EDITION_PROFILE). It asks only name and diabetes there, and names the app's own server."""
+    welcome = (Path(__file__).resolve().parents[1] / "app/static/js/views/welcome.js").read_text(encoding="utf-8")
+    about = welcome[welcome.index("function stepAbout()"):welcome.index("function stepServer()")]
+    assert "const general = !!(KH.brand && KH.brand.edition === 'general');" in about
+    assert "general ? null : field('CKD stage', stage), general ? null : field('Dialysis', dialysis)" in about
+    assert "if (!general) update.dialysis = dialysis.value;" in about
+    assert "if (!general && stage.value) update.ckd_stage = stage.value;" in about
+    assert "If you run a ${KH.brand ? KH.brand.name : 'Kidney Health'} server" in welcome

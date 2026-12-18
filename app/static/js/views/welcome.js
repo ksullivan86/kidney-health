@@ -4,7 +4,9 @@
    Four short steps in one sheet (#sheet-welcome):
    1. Welcome: where the data lives, and the one choice of how to start: an empty log of your own (the default), or the sample
       data to try the app first. The sample data can be swapped for an empty log later (Settings → This device → Start over).
-   2. About you: your name, CKD stage, dialysis and diabetes type, saved to the profile (the same choices as Profile).
+   2. About you: your name, CKD stage, dialysis and diabetes type, saved to the profile (the same choices as Profile). The general
+      edition (Feed Me, design note 46) asks only name and diabetes: it reads every profile as "No kidney disease", so it never
+      asks what it would throw away.
    3. Your server, optional: what connecting one adds (the log both ways, the server's AI and keys, the care team; owner,
       2026-11-21 and note 39), how to pair, a button that opens the app's own settings, and Not now.
    4. Done.
@@ -80,12 +82,14 @@
     const stage = select('welcome-stage', STAGES, p.ckd_stage_chosen ? p.ckd_stage : '');
     const dialysis = select('welcome-dialysis', DIALYSIS, p.dialysis || 'none');
     const diabetes = select('welcome-diabetes', DIABETES, p.diabetes_chosen ? p.diabetes : '');
+    const general = !!(KH.brand && KH.brand.edition === 'general');
     show(step(2, 'About you', [
       h('p', {}, 'The app uses these to suggest your daily targets. Check targets with your care team. You can change all of this later in Profile.'),
-      field('Your name', name), field('CKD stage', stage), field('Dialysis', dialysis), field('Diabetes', diabetes)],
+      field('Your name', name), general ? null : field('CKD stage', stage), general ? null : field('Dialysis', dialysis), field('Diabetes', diabetes)],
     actions(button('Back', 'secondary', stepWelcome), button('Next', 'primary', async () => {
-        const update = { name: name.value.trim(), dialysis: dialysis.value };
-        if (stage.value) update.ckd_stage = stage.value;
+        const update = { name: name.value.trim() };
+        if (!general) update.dialysis = dialysis.value;
+        if (!general && stage.value) update.ckd_stage = stage.value;
         if (diabetes.value) update.diabetes = diabetes.value;
         try {
           state.profile = await KH.api.saveProfile(update);
@@ -97,7 +101,7 @@
   function stepServer() {
     const handler = phone();
     show(step(3, 'Your own server (optional)', [
-      h('p', {}, 'You do not need a server: the app works fully on this iPhone. If you run a Kidney Health server, connecting it adds:'),
+      h('p', {}, `You do not need a server: the app works fully on this iPhone. If you run a ${KH.brand ? KH.brand.name : 'Kidney Health'} server, connecting it adds:`),
       h('ul', {},
         h('li', {}, 'Your log on all your devices. What you add or change here reaches your server, and what you change in the web app comes back to this iPhone.'),
         h('li', {}, 'Your server\'s AI, and the keys and food services set up there. When the server cannot be reached, the app uses this iPhone\'s own.'),
