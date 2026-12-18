@@ -111,8 +111,12 @@
     connecting: 'Connecting to the scale…',
     unreachable: 'The scale is not answering. Check that it is on and nearby.',
     bluetooth_off: 'Bluetooth is off. Turn it on to use the scale.',
-    not_allowed: 'This app may not use Bluetooth. Allow it in the iPhone Settings app, under Kidney Health.',
+    not_allowed: `This app may not use Bluetooth. Allow it in the iPhone Settings app, under ${KH.brand ? KH.brand.name : 'Kidney Health'}.`,
+    // Still connecting after a while (owner, 2026-12-18: Feed Me sat on "Connecting" while its server had no scale set up and
+    // the bridge held the scale's only Bluetooth link).
+    slow: 'Still connecting. If a scale bridge holds this scale, the server you connected must have the bridge set up too.',
   };
+  const SLOW_MS = 15000;
 
   function render(view) {
     if (!view || !view.available) { close(); openBtn.hidden = true; return; }
@@ -124,7 +128,13 @@
     const someoneElse = live && !view.mine && view.holder;
     takeBtn.hidden = !someoneElse;
     tareBtn.disabled = !live || !!someoneElse;
-    if (!live) { say(STATES[view.state] || STATES.connecting); return; }
+    if (!live) {
+      const waiting = view.state === 'idle' || view.state === 'connecting';
+      if (!waiting) st.waitSince = null; else if (!st.waitSince) st.waitSince = Date.now();
+      say(waiting && Date.now() - st.waitSince >= SLOW_MS ? STATES.slow : (STATES[view.state] || STATES.connecting));
+      return;
+    }
+    st.waitSince = null;
     if (someoneElse) { say(`${view.holder.name} is using the scale. You can take over.`); return; }
     if (!view.mine && !view.holder) { claim(false).catch(() => {}); }
     if (reading.grams == null) { say('Waiting for a reading…'); return; }
@@ -195,6 +205,7 @@
     openBtn.hidden = !(keepButton && st.available && gramsShown() && dlg.open);
     if (st.mine) request('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
     st.mine = false;
+    st.waitSince = null;
   }
 
   pick.addEventListener('change', async () => {

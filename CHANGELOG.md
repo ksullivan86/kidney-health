@@ -85,6 +85,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **iPhone setup moves on once you connect.** The "Your own server" step now notices when the phone is connected and says so,
+  instead of asking again.
+* **The scale says why it keeps connecting.** After 15 seconds it says that a scale held by a bridge needs that bridge set up on
+  your server too. The Bluetooth message names the right app.
+* **"Or in" box.** The amount box next to the unit is wide enough to type in again.
+* **Feed Me** no longer calls a food "Kidney-friendly". It says "Nothing to watch".
 * **A shared Bluetooth scale is freed when you leave the app.** The iPhone app now lets go of the scale as soon as you switch
   apps or lock the phone, so someone else can use it without you closing the app.
 * **Feed Me's iPhone setup no longer asks about kidney disease.** It asked for CKD stage and dialysis, then threw the answers

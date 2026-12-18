@@ -110,9 +110,42 @@
     actions(
       handler ? button('Open phone settings', 'secondary', () => handler.postMessage('settings'), 'welcome-server') : null,
       button(handler ? 'Not now' : 'Next', 'primary', stepDone, 'welcome-server-next'))));
+    watchPairing();
+  }
+
+  // Step 3 moves on by itself once the phone is paired (owner, 2026-12-18: it "continued to ask me to connect the app to the
+  // server after i had just connected it"). The app's own settings sheet covers the page, so it is checked every few seconds
+  // while step 3 is open, not on a page event.
+  let watching = null;
+  function watchPairing() {
+    stopWatching();
+    const S = KH.mock && KH.mock.serverApi;
+    if (!S) return;
+    const tick = async () => {
+      if (!document.getElementById('welcome-server-next')) { stopWatching(); return; } // left step 3
+      let k = null;
+      try { k = await S.check({ force: true }); } catch (e) { k = null; }
+      if (k && (k.state === 'both' || k.state === 'add_only') && document.getElementById('welcome-server-next')) {
+        stopWatching();
+        stepConnected(k);
+      }
+    };
+    watching = setInterval(tick, 3000);
+    tick();
+  }
+  function stopWatching() { if (watching) { clearInterval(watching); watching = null; } }
+
+  function stepConnected(k) {
+    const where = k.server ? k.server.replace(/^https?:\/\//, '') : 'your server';
+    show(step(3, 'Your own server (optional)', [
+      h('p', {}, k.state === 'both'
+        ? `Connected to ${where}. What you add here also reaches your server, and the app uses your server's AI and food services.`
+        : `Connected to ${where}, add only. What you add here reaches your server. For the server's AI and food services, make a token for "The iPhone app, both ways" instead.`)],
+    actions(button('Next', 'primary', stepDone, 'welcome-connected-next'))));
   }
 
   function stepDone() {
+    stopWatching();
     show(step(4, 'You are set', [
       h('p', {}, 'Add what you eat from the Add tab. After each change the app saves a copy in the Files app, under On My iPhone. Export your data now and then and keep the file somewhere safe.')],
     actions(button('Start', 'primary', async () => {

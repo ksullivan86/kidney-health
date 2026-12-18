@@ -43,8 +43,8 @@
 .scale-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .scale-pick { display: block; width: 100%; min-height: var(--tap, 44px); margin-bottom: 8px; }
 .amount-row { display: flex; gap: 8px; }
-.amount-row input { flex: 1 1 auto; min-width: 0; }
-.amount-row select { flex: 0 0 auto; min-height: var(--tap, 44px); }
+.amount-row input { flex: 1 1 6em; min-width: 5em; }
+.amount-row select { flex: 1 1 auto; min-width: 0; max-width: 60%; min-height: var(--tap, 44px); }
 
 /* ---------- Make it (js/views/make.js, design note 40) ---------- */
 .make-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 12px; }
