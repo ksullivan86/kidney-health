@@ -297,6 +297,10 @@ for example "How much potassium do I have left today?" or "Can I have a banana a
 - The app **checks every answer** before you see it. If an answer touched on insulin or medicine doses, or had a
   number the app did not work out, you see a short notice instead, with the app's own numbers. Ask your care
   team about doses and about lab results.
+- **Help deciding what to eat.** Say "I feel like something sweet" or "what can I have for lunch?" and Ask offers two
+  or three ideas. They come from the app's own meal ideas, so each one already fits your day, and the ones you have in the
+  pantry come first. Ask never makes up a meal. Pick one and Ask adds it to your plan. A saved meal of several foods goes in
+  as one item with the meal's name.
 - **Saving from Ask.** If you ask it to log, plan or save something ("log a banana for breakfast"), it does not
   save it by itself. By default it shows a **card**: the foods the app found, the amounts and the app's totals,
   with the words "Nothing has been saved yet". Press **Save as eaten**, **Save as planned** or **Cancel**; only your

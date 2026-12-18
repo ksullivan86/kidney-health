@@ -10,7 +10,16 @@ Branch `claude/ask-plans-meals`. Shared work: Feed Me gets it on the next upstre
   legumes/dairy/sauces unless named after a fruit), fruity = sweet + fruit group or fruit word, savory = the rest with kcal and not
   a drink; SAVORY_WORDS override. No JS twin: Ask runs only on the server (design note says twin; drop that line).
 
-## Next
+* Step 1 built: `app/mcp/planner_tools.py` (find_meals, get_pantry, add_idea → log_food via `log_args_for`), `LogArgs.group_name`,
+  Ask wiring (`CHAT_TOOLS`, `SAVE_TOOLS`, rule 11, `PROMPT_VERSION` 2026-12-18.1, fixtures re-pinned with
+  `KH_UPDATE_SNAPSHOTS=1 python -m pytest tests/test_ai_prompts.py`), ask.js card line "One item: <name>",
+  `tests/test_ask_planner.py` (pass), docs (ai.md, assistant.md, handbook app/ai.md, ARCHITECTURE, CHANGELOG).
+
+## Next (after step 1's PR)
+* Step 2: `plan_days` / `add_plan` (≤7 days). Step 3: `make_recipe` from the pantry, `find_recipes` / `import_recipe`.
+* Live eval with the lab model (`scripts/ai_eval.py --chat`): this container can't reach it.
+
+## Old plan notes
 2. Tools in `app/mcp/tools.py` (or a new `app/mcp/planner_tools.py`): `find_meals` (wraps `guidance.api.what_fits` /
    `fits.saved_meals_for` / `usual_meals_for`, filtered by taste and pantry), `get_pantry`, `add_idea` (save tool through
    `run_save`, a saved meal via `meals.apply_template`).

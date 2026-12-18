@@ -415,6 +415,8 @@
     const isLog = card.tool === 'log_food';
     const box = h('section', { class: 'ask-save ask-pending', 'aria-label': isLog ? 'Add to your log?' : 'Save this recipe?' });
     box.append(h('h3', {}, isLog ? 'Add to your log?' : `Save the recipe “${card.name}”?`));
+    // An idea of several foods goes in as one item (design note 50): say so above its foods.
+    if (isLog && card.group_name) box.append(h('p', { class: 'ask-save-group' }, `One item: ${card.group_name}`));
     box.append(itemList(card.items));
     box.append(h('p', { class: 'hint ask-save-meta' }, isLog
       ? `${MEAL_NAME[card.meal] || card.meal} · ${card.date}`

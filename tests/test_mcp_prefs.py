@@ -28,7 +28,7 @@ from test_mcp import call_raw, food_id, rpc, set_targets
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = "set_food_preference"
-READ_TOOLS = {"get_today", "search_foods", "check_meal", "safety_check"}
+READ_TOOLS = {"get_today", "search_foods", "check_meal", "safety_check", "find_meals", "get_pantry"}
 KEY = "taste-key-0001"
 _keys = iter(range(10_000))
 
@@ -222,7 +222,7 @@ def test_the_tool_is_listed_and_callable_only_with_the_scope(admin, reader, save
     assert len(tool["description"]) > 200
     # a token with both ticks has all of it
     both = make(admin, "both", can_log=True, can_prefs=True)["token"]
-    assert set(listed(app, both)) == READ_TOOLS | {TOOL, "log_food", "save_recipe"}
+    assert set(listed(app, both)) == READ_TOOLS | {TOOL, "log_food", "save_recipe", "add_idea"}
 
 
 def test_a_token_with_the_scope_cannot_save_food_and_the_instructions_tell_the_model_what_it_may_do(admin, reader, saver, taster):

@@ -40,6 +40,7 @@ from .. import foods
 from .. import log as food_log
 from ..auth.accounts import begin_immediate
 from ..auth.models import User
+from ..mcp import planner_tools as PLAN
 from ..mcp import tools as T
 from ..nutrients import scale_nutrients
 from ..settings_registry import TRUST_CHOICES
@@ -166,9 +167,14 @@ def _propose_log(call: T.Call, args: T.LogArgs, request_id: str) -> CH.SaveStep:
         return CH.SaveStep(result=T.unresolved_result(unresolved, "log_food", date=day, meal=args.meal, status=args.status),
                            questions=person_questions(unresolved))
     entries = []
+    group_id, group_name = args.group(len(placed))
+    if group_id is not None:  # stable per request, like the client ids, so pressing Save twice makes one item
+        group_id = str(uuid.uuid5(_NAMESPACE, f"{int(call.user.id)}:{request_id}:group"))
     for index, one in enumerate(placed):
         entry: dict[str, Any] = {"date": day, "meal": args.meal, "food_id": one.food_id, "status": args.status,
                                  "client_id": client_id(call.user.id, request_id, index)}
+        if group_id is not None:
+            entry["group_id"], entry["group_name"] = group_id, group_name
         entry["grams" if one.by_grams else "servings"] = one.quantity if one.by_grams else one.servings
         if args.purpose is not None:
             entry["purpose"] = args.purpose
@@ -179,7 +185,7 @@ def _propose_log(call: T.Call, args: T.LogArgs, request_id: str) -> CH.SaveStep:
     items = [item_view(one, args.purpose) for one in placed]
     pending = {
         "tool": "log_food", "date": day, "meal": args.meal, "status": args.status,
-        "purpose": args.purpose, "items": items, "imports": _imports(placed),
+        "purpose": args.purpose, "group_name": group_name, "items": items, "imports": _imports(placed),
         "numbers": [{"title": "This adds", "rows": CH.totals_rows(T.saved_totals(scaled))}],
         "payload": {"entries": entries},
     }
@@ -295,6 +301,12 @@ def run_save(request: Request, conn: sqlite3.Connection, user: User, name: str, 
     try:
         if name == PREF.TOOL_NAME:  # always a card, in every mode (note 09 §4.8); writes nothing
             return PREF.propose(call, args)
+        if name == PLAN.IDEA_TOOL:  # design note 50: an idea is saved as log_food, with the same card, trust and audit
+            try:
+                idea = PLAN.IdeaArgs.model_validate(dict(args))
+            except ValidationError as exc:
+                raise T.ToolError(T.describe(exc)) from None
+            name, args = "log_food", PLAN.log_args_for(call, idea)
         key = save_key(request_id, n)
         allowed = may_save()
         # A replay of a completed save reports it even after trust ends. A fresh confirmation card could duplicate it.

@@ -3359,7 +3359,15 @@ setting: `set_food_preference` is always a card** (the last bullet, "Tastes").
   Undo on every save, the activity row, the app's own numbers (the model cannot choose a nutrient value), and the prompt rule that a
   save follows the person's own request. That last rule is prompt-only: a code check for "the person asked to log" would be a
   brittle word list. `scripts/ai_eval.py --chat` has an injection attempt among its questions and checks that logging a banana comes back as a card with nothing saved; it needs a live model (the owner's run).
-* **What the model may call.** `log_food` and `save_recipe` with the MCP tools' own arguments (`CH.OFFERED_TOOLS`); the system
+* **Ideas (design note 50, step 1).** `find_meals(meal, date?, taste?, limit?)` and `get_pantry()` are read tools in
+  `app/mcp/planner_tools.py`. Ideas come from `guidance.fits.what_fits` (saved meals, frequent meals, single foods), each with
+  an idea id (`meal:<id>:<scale>` or `foods:<id>x<servings>+...`), its tastes from `app/guidance/taste.py` (savory, sweet,
+  fruity, worked out from the food's name, category and sugar share; `tests/test_taste.py`) and whether every food is in the
+  pantry; pantry ideas come first, zero-energy drinks are left out. `add_idea(idea, meal, date?, status?, name?)` is a save tool
+  that `run_save` turns into `log_food` (`PLAN.log_args_for`), so its card, trust, request key, audit and Undo are
+  `log_food`'s; two or more foods get one `group_id` and `group_name` (note 49). The model never sends a food or amount of its
+  own here: only an idea id the tool gave. `tests/test_ask_planner.py`.
+* **What the model may call.** `log_food`, `save_recipe` and `add_idea` with the MCP tools' own arguments (`CH.OFFERED_TOOLS`); the system
   prompt shows their schemas without `request_key`, and a `request_key` the model sends anyway is dropped: the app makes the
   key. And `set_food_preference` (below). At most `MAX_SAVES` (2) save calls per message, a taste included, each also a tool
   call of the 6. `run_save` refuses outright when the newest message matches a safety rule (it never gets that far: the rules

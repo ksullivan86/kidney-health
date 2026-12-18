@@ -36,6 +36,7 @@ from __future__ import annotations
 import logging
 import math
 import sqlite3
+import uuid
 from dataclasses import dataclass
 from datetime import date as _date
 from typing import Any, Callable, Literal, Mapping
@@ -55,7 +56,7 @@ from ..auth.errors import ApiProblem
 from ..auth.models import User
 from ..guidance import context as guidance_context
 from ..guidance import hypo
-from ..models import MAX_GRAMS, MAX_RECIPE_SERVINGS, MAX_SERVINGS, SOURCE_URL_MAX, LogCreate, check_source_url, validate_date
+from ..models import GROUP_NAME_MAX, MAX_GRAMS, MAX_RECIPE_SERVINGS, MAX_SERVINGS, SOURCE_URL_MAX, LogCreate, check_source_url, validate_date
 from ..nutrients import (MEALS, NUTRIENT_BY_KEY, NUTRIENT_KEYS, _carb_goals, _status_word, add_totals,
                          count_unknown, empty_totals, food_warnings, is_about, kidney_rating, round_nutrients,
                          round_value, scale_nutrients)
@@ -862,10 +863,17 @@ class LogArgs(_Args):
     date: str | None = None
     status: Literal["planned", "eaten"] = "eaten"
     purpose: Literal["hypo", "none"] | None = None  # the log API's purposes: "hypo" = eaten to treat a low
+    # Design notes 49 and 50: two or more items saved as one item with this name, such as "Protein shake".
+    group_name: str | None = Field(default=None, min_length=1, max_length=GROUP_NAME_MAX)
     request_key: str | None = Field(default=None, min_length=request_keys.KEY_MIN, max_length=request_keys.KEY_MAX,
                                     pattern=request_keys.KEY_PATTERN)
 
     check_date = field_validator("date")(_check_date)
+
+    def group(self, count: int) -> tuple[str | None, str | None]:
+        """A new group id and the cleaned name when ``count`` items are saved together under a name, else ``(None, None)``."""
+        name = clean_label(self.group_name, max_len=GROUP_NAME_MAX) if self.group_name else None
+        return (str(uuid.uuid4()), name) if name and count > 1 else (None, None)
 
 
 class RecipeArgs(_Args):
@@ -990,10 +998,12 @@ def log_food(call: Call, args: LogArgs) -> dict[str, Any]:
             raise AlreadySaved(again)
         added_foods.extend(added)
         ids = []
+        group_id, group_name = args.group(len(placed))
         for one in placed:
             create = LogCreate(
                 date=day, meal=args.meal, food_id=one.food_id, status=args.status, purpose=args.purpose,
-                servings=None if one.by_grams else one.servings, grams=one.quantity if one.by_grams else None)
+                servings=None if one.by_grams else one.servings, grams=one.quantity if one.by_grams else None,
+                group_id=group_id, group_name=group_name)
             ids.append(food_log.insert_logged(call.conn, call.user.id, create))
         target_type, target_id = audit_target(token)
         audit(call.conn, call.user.id, "assistant.food_logged", target_type, target_id, ip=request_ip(call.request),
@@ -1283,6 +1293,9 @@ TOOLS: tuple[Tool, ...] = (
              "purpose": {"type": "string", "enum": ["hypo", "none"],
                          "description": "\"hypo\" when the food is eaten to treat a low; \"none\" to leave it "
                                         "out for a food the app would otherwise count that way."},
+             "group_name": {"type": "string", "minLength": 1, "maxLength": GROUP_NAME_MAX,
+                            "description": "Save two or more items as one item with this name, such as \"Protein "
+                                           "shake\" or \"Turkey sandwich\". Each item still counts on its own."},
              "request_key": _REQUEST_KEY}},
         LogArgs, log_food, True,
     ),
@@ -1316,3 +1329,9 @@ def run(tool: Tool, call: Call, arguments: Mapping[str, Any]) -> dict[str, Any]:
     except ValidationError as exc:
         raise ToolError(describe(exc)) from None
     return tool.run(call, args)
+
+# Design note 50: the tools that help decide what to eat live in their own module, which imports this one.
+from .planner_tools import PLANNER_TOOLS  # noqa: E402
+
+TOOLS = (*TOOLS, *PLANNER_TOOLS)
+TOOLS_BY_NAME = {tool.name: tool for tool in TOOLS}
