@@ -519,6 +519,8 @@ class Entry(BaseModel):
     # Schema step 50 (design note 49): the item it is part of, such as "Protein shake", else null.
     group_id: str | None = None
     group_name: str | None = None
+    # Schema step 51: the person's saved meal the item was logged from (its photo is the item's picture), else null.
+    group_meal_id: int | None = None
 
 
 class LogBatchResult(BaseModel):

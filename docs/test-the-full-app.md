@@ -90,7 +90,7 @@ Go to **Plan** and find **Plan several days…**. Plan a week.
 * Open the **Shopping list**. Could you take it to the store? Try **Copy list** or **Share list**.
 * If you plan days by mistake, can you clear them again?
 
-**Import a recipe.** Under **Saved meals**, press **Import a recipe**. Paste a few ingredient lines from a recipe you like, one on
+**Import a recipe.** Under **Meals & combos**, press **Import a recipe**. Paste a few ingredient lines from a recipe you like, one on
 each line (for example `1 lb chicken breast`, `2 cups cooked white rice`, `1 tsp dried thyme`), give it a name and how many
 servings it makes, and press **Read ingredients**. If the server can read recipe pages, try a recipe page's link instead.
 

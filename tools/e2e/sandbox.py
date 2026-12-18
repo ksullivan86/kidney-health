@@ -671,7 +671,7 @@ class Run:
             # tomorrow might be in next week (Sunday) — then it is not on the grid
             self.note(f"copy day: tomorrow planned {tomorrow_planned} -> {tomorrow_after}")
         # saved meal create
-        self.press("#btn-new-meal", "New saved meal", wait=self.wait_fn("() => document.querySelector('#sheet-meal').open"))
+        self.press("#btn-new-meal", "New meal or combo", wait=self.wait_fn("() => document.querySelector('#sheet-meal').open"))
         F.locator("#meal-name").fill("Sandbox test meal")
         F.locator("#meal-search").fill("rice")
         F.wait_for_function("() => document.querySelectorAll('#meal-search-results .row-btn').length > 0", timeout=4000)
@@ -682,7 +682,7 @@ class Run:
             "() => !document.querySelector('#sheet-meal').open && /Sandbox test meal/.test(document.querySelector('#saved-meals').textContent)"))
         # apply
         li = "#saved-meals li.saved-meal:has-text('Sandbox test meal')"
-        self.press(f"{li} .saved-meal-actions .btn", "Add saved meal to a day", wait=self.wait_fn("() => document.querySelector('#sheet-apply').open"))
+        self.press(f"{li} .saved-meal-actions .btn", "Add meal or combo to a day", wait=self.wait_fn("() => document.querySelector('#sheet-apply').open"))
         self.shot("apply-sheet")
         self.checks("Apply sheet")
         self.press("#apply-save", "Apply saved meal", wait=self.wait_fn("() => !document.querySelector('#sheet-apply').open && /(Planned|Added) Sandbox test meal/.test(document.querySelector('#toast').textContent)"))

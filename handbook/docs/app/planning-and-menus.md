@@ -61,10 +61,10 @@ A saved meal is a list of foods and amounts you eat often, such as "Usual breakf
 | To… | Do this |
 |---|---|
 | Save a meal you just logged | **Today** → the meal's **Save as meal** |
-| Build one from scratch | **Plan** → **Saved meals** → **New saved meal**, then search and add foods |
+| Build one from scratch | **Plan** → **Meals & combos** → **New meal or combo**, then search and add foods |
 | Put it on a day | **Plan** → the meal → **Add to a day**: pick the date, the meal, Planned or Eaten, and how much to add; the sheet shows what it does to that day first |
-| Add it while logging | **Today** → **Add saved meal**, or tap it in the shortcuts on **Add** |
-| Change or delete it | **Plan** → **Saved meals** → **Edit** or **Delete** |
+| Add it while logging | **Today** → **Add meal or combo**, or tap it in the shortcuts on **Add** |
+| Change or delete it | **Plan** → **Meals & combos** → **Edit** or **Delete** |
 
 Each saved meal shows its total carbohydrate and potassium, and the worst rating of its foods.
 If a save fails, your open draft is kept so you can try again. Closing a sheet does not undo a save you already sent.
@@ -130,7 +130,7 @@ See [Optional AI](ai.md) for what is sent and where.
 
 ### Import a recipe
 
-**Plan** → **Saved meals** → **Import a recipe** turns a recipe you found into a saved recipe the app can count
+**Plan** → **Meals & combos** → **Import a recipe** turns a recipe you found into a saved recipe the app can count
 ([design note 30][NOTE30]).
 
 1. **Paste the ingredients**, one on each line, with how many servings the recipe makes. This always works, and nothing leaves

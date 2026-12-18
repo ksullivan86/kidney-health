@@ -387,6 +387,7 @@ def apply_template(conn: sqlite3.Connection, user_id: int, meal_id: int, body: M
                 grams=None, note=None, status=body.status, added_by=added_by,
                 # A food for treating a low stays marked as one, so nobody else can change it (note 29 §3).
                 purpose=resolve_purpose(food, None), group_id=group_id, group_name=group_name,
+                group_meal_id=int(row["id"]) if group_id else None,
             )
         )
     conn.commit()

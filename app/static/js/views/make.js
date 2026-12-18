@@ -159,7 +159,7 @@
     body.append(batchBox);
     batchList(turn, batchBox);
     if (!st.meals.length) {
-      body.append(h('p', { class: 'empty-state' }, 'You have no saved meals yet. Save one in Plan, under Saved meals, or from a meal on the Today screen. It then shows here.'), fromApps);
+      body.append(h('p', { class: 'empty-state' }, 'You have no saved meals yet. Save one in Plan, under Meals & combos, or from a meal on the Today screen. It then shows here.'), fromApps);
       return;
     }
     const card = (m, missing) => {
@@ -694,5 +694,15 @@
   dlg.addEventListener('close', () => { ++st.turn; scaleStop(); });
 
   KH.views = KH.views || {};
-  KH.views.make = { open: (trigger) => { showMenu(); sheets.open(dlg, trigger || openBtn); } };
+  // The picture of a one-item meal on Today (design note 49, schema step 51; owner, 2026-12-18: "show a thumbnail if the saved
+  // meal has a photo"): an image that stays hidden unless the person's saved meal `mealId` still exists and has their photo.
+  function thumb(mealId, name) {
+    const img = h('img', { class: 'entry-group-thumb', alt: '', hidden: true, decoding: 'async' });
+    KH.loadMeals().then((meals) => {
+      const meal = (meals || []).find((m) => m.id === Number(mealId));
+      return meal && meal.photo ? photoUrl(meal) : null;
+    }).then((url) => { if (url) { img.src = url; img.alt = `Your photo of ${name}`; img.hidden = false; } }, () => {});
+    return img;
+  }
+  KH.views.make = { open: (trigger) => { showMenu(); sheets.open(dlg, trigger || openBtn); }, thumb };
 })();

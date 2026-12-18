@@ -173,7 +173,7 @@
       const food = this._food(it.food_id);
       if (!food) fail(404, `food ${it.food_id} used by this saved meal no longer exists; edit the meal first`);
       created.push(this._insertEntry({ date: b.date, meal: b.meal, food, servings, grams: null, note: null, status: b.status, purpose: KH.mock.resolvePurpose(food, null),
-        groupId, groupName: groupId ? groupName : null }));
+        groupId, groupName: groupId ? groupName : null, groupMealId: groupId ? t.id : null }));
     }
     return { entries: created.map((r) => this._entryView(r)) };
   });

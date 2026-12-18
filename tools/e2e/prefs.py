@@ -453,7 +453,7 @@ def part_settings(page: Any, api: Any, out: Path, tag: str, mock: bool, phone: b
     meal_row.get_by_role("button", name=f"Save {meal_name} as a meal").click()
     page.wait_for_selector("#sheet-meal[open]", timeout=15000)
     foods = page.locator("#meal-items li.meal-item .row-title").all_inner_texts()
-    check(f"[{tag}] Save as a meal opens a new saved meal with the usual meal's foods", page.inner_text("#sheet-meal-title") == "New saved meal"
+    check(f"[{tag}] Save as a meal opens a new saved meal with the usual meal's foods", page.inner_text("#sheet-meal-title") == "New meal or combo"
           and page.input_value("#meal-name") == meal_name[:80] and len(foods) >= 2 and page.is_hidden("#meal-delete"), f"{foods} {page.input_value('#meal-name')}")
     check(f"[{tag}] its 'Meant for' is the meal it was eaten at", page.input_value("#meal-hint") in ("breakfast", "lunch", "dinner", "snack"), page.input_value("#meal-hint"))
     shot(page, out, f"settings-save-meal-{tag}")

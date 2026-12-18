@@ -44,3 +44,12 @@ breaks warnings that depend on a food's flags (for example phosphate additives) 
    does the same.
 3. iPhone: the phone's own log keeps the group fields, and Apple Health sends one food per group.
 4. Later: "Save these as one item" for foods added one by one, and the AI plate photo logging as a group.
+
+## Changes after the first build (owner, 2026-12-18)
+
+* **Health knows the ingredients.** The item stays one food in Health, and its samples are now each ingredient's own values
+  named after the ingredient, instead of one summed sample per nutrient. The totals Health adds up are the same.
+* **The meal's photo.** Schema step 51 adds `log_entries.group_meal_id`, the saved meal a group came from. Today shows that
+  meal's photo beside the item when it has one.
+* **"Meals & combos".** The screens call saved meals "Meals & combos" (headings) and "meal or combo" (buttons), so a shake or a
+  burger built from foods reads as something you can save. The API and the export keep their names.
