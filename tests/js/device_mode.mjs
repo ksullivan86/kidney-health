@@ -140,7 +140,7 @@ const ok = (fn, label) => { checks += 1; try { fn(); } catch (e) { e.message = `
   await KH.request('POST', '/api/log', { date: KH.util.addDays(today, -9), meal: 'lunch', food_id: food.id, servings: 1, status: 'eaten' });
   const rows = JSON.parse(await global.KHDevice.eatenEntries(7));
   ok(() => assert.equal(rows.length, 1), 'only the eaten row of the last 7 days');
-  ok(() => assert.deepEqual(Object.keys(rows[0]).sort(), ['date', 'food_name', 'id', 'meal', 'nutrients', 'version']), 'only what the app needs');
+  ok(() => assert.deepEqual(Object.keys(rows[0]).sort(), ['date', 'food_name', 'group_id', 'group_name', 'id', 'meal', 'nutrients', 'version']), 'only what the app needs');
   ok(() => assert.equal(rows[0].nutrients.calories_kcal, 160), 'nutrients are for the servings eaten');
   const longer = JSON.parse(await global.KHDevice.eatenEntries(10));
   ok(() => assert.equal(longer.length, 2), 'a longer window reaches the older row');
