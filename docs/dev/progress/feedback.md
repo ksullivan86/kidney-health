@@ -7,6 +7,9 @@ Branch `claude/feedback`. Shared with Kitchen Wall (same names under /api/v1); F
 ## Done
 * Design note `docs/dev/research/51-feedback.md`.
 
+## Found
+* Send feedback already exists for test accounts (app/feedback.py, js/views/feedback.js, step 28 table `feedback`). Note 51 now extends it. DO NOT overwrite app/feedback.py.
+
 ## Next
 1. m052 feedback + feedback_votes; app/feedback.py routes; Settings chip + view; admin screen; tests.
 2. Ask file_feedback card (like set_food_preference, app/ai/chat_preference.py).
