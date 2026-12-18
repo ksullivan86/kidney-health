@@ -50,6 +50,7 @@ Analyte = Literal["potassium", "phosphate", "albumin", "bicarbonate", "uacr", "c
 # "hypo". ``Entry.purpose`` is "hypo" or null.
 PurposeIn = Literal["hypo", "none"]
 EntryPurpose = Literal["hypo"]
+GROUP_NAME_MAX = 80  # log_entries.group_name (schema step 50, design note 49)
 MAX_LOG_BATCH = 40  # POST /api/log/batch items (note 06 §4.10)
 _CLIENT_ID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
@@ -393,16 +394,25 @@ class LogCreate(BaseModel):
     status: EntryStatus = "eaten"
     purpose: PurposeIn | None = None  # v0.3: left out → "hypo" for a hypo_treatment food
     client_id: str | None = None  # v0.3 offline outbox: a repeat answers 200 with the existing entry
+    # Design note 49: entries made together as one item (a shake, a burger) share a group id and name. Both or neither.
+    group_id: str | None = None
+    group_name: str | None = Field(default=None, min_length=1, max_length=GROUP_NAME_MAX)
 
     @field_validator("date")
     @classmethod
     def _date(cls, v: str) -> str:
         return validate_date(v)
 
-    @field_validator("client_id")
+    @field_validator("client_id", "group_id")
     @classmethod
     def _client_id(cls, v: str | None) -> str | None:
         return validate_client_id(v)
+
+    @model_validator(mode="after")
+    def _group_both_or_neither(self) -> "LogCreate":
+        if (self.group_id is None) != (self.group_name is None):
+            raise ValueError("group_id and group_name go together: give both or neither")
+        return self
 
 
 class LogBatch(BaseModel):
@@ -506,6 +516,9 @@ class Entry(BaseModel):
     version: str
     # Schema step 27 (design note 25): the name of the Care helper who planned it for the person, else null.
     added_by: str | None = None
+    # Schema step 50 (design note 49): the item it is part of, such as "Protein shake", else null.
+    group_id: str | None = None
+    group_name: str | None = None
 
 
 class LogBatchResult(BaseModel):

@@ -28,6 +28,7 @@ import csv
 import io
 import math
 import sqlite3
+import uuid
 from collections.abc import Mapping
 from datetime import date as _date, datetime, timedelta
 from typing import Annotated, Any
@@ -268,6 +269,8 @@ def entry_fields(row: sqlite3.Row, warnings_cache: WarningsCache | None = None) 
         "kidney_rating": rating,
         "purpose": _column(row, "purpose"),
         "client_id": _column(row, "client_id"),
+        "group_id": _column(row, "group_id"),
+        "group_name": _column(row, "group_name"),
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -392,6 +395,8 @@ def insert_entry(
     created_at: str | None = None,
     updated_at: str | None = None,
     added_by: int | None = None,
+    group_id: str | None = None,
+    group_name: str | None = None,
 ) -> int:
     """Insert one entry with its nutrient snapshot; the caller commits. A ``client_id`` the person
     already used raises ``sqlite3.IntegrityError`` (index ``log_client_id``). ``created_at`` and ``updated_at``
@@ -401,15 +406,18 @@ def insert_entry(
         raise ValueError(f"status must be one of {', '.join(ENTRY_STATUSES)}")
     if purpose not in (None, HYPO_PURPOSE):
         raise ValueError("purpose must be 'hypo' or None")
+    if (group_id is None) != (group_name is None):
+        raise ValueError("group_id and group_name go together")
     snapshot = scale_nutrients(raw_nutrients(food), servings)
     now = utcnow()
     created = created_at or now
     cur = conn.execute(
         f"""INSERT INTO log_entries (user_id, date, meal, food_id, food_name, servings, grams, note, status,
-                {_NUTRIENT_COLS}, purpose, client_id, created_at, updated_at, added_by_user_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, {_NUTRIENT_PLACEHOLDERS}, ?, ?, ?, ?, ?)""",
+                {_NUTRIENT_COLS}, purpose, client_id, created_at, updated_at, added_by_user_id, group_id, group_name)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, {_NUTRIENT_PLACEHOLDERS}, ?, ?, ?, ?, ?, ?, ?)""",
         (int(user_id), date, meal, food["id"], food["name"], servings, grams, note, status,
-         *[snapshot[k] for k in NUTRIENT_KEYS], purpose, client_id, created, updated_at or created, added_by),
+         *[snapshot[k] for k in NUTRIENT_KEYS], purpose, client_id, created, updated_at or created, added_by, group_id,
+         group_name),
     )
     return int(cur.lastrowid)
 
@@ -850,10 +858,13 @@ def copy_day(body: CopyDay, user: CurrentUser, conn: sqlite3.Connection = Depend
         raise HTTPException(status_code=400, detail=f"no {what} on {body.from_date} to copy")
 
     created: list[int] = []
+    new_groups: dict[str, str] = {}  # a copied group gets its own id (design note 49)
     for row in rows:
         food = fetch_food(conn, row["food_id"])
         if food is None:  # cannot happen with foreign keys on
             continue
+        old_group = _column(row, "group_id")
+        group_id = new_groups.setdefault(old_group, str(uuid.uuid4())) if old_group else None
         if row["grams"] is not None and weight_known(food):
             servings, grams = resolve_servings(food, None, row["grams"])
         else:  # by servings (also an old by-weight entry of a food whose weight is no longer usable)
@@ -862,6 +873,7 @@ def copy_day(body: CopyDay, user: CurrentUser, conn: sqlite3.Connection = Depend
             insert_entry(
                 conn, user_id=user.id, date=body.to_date, meal=row["meal"], food=food, servings=servings, grams=grams,
                 note=row["note"], status=body.status, purpose=_column(row, "purpose"),
+                group_id=group_id, group_name=_column(row, "group_name") if group_id else None,
             )
         )
     conn.commit()
@@ -890,7 +902,7 @@ def insert_logged(conn: sqlite3.Connection, user_id: int, body: LogCreate, where
     return insert_entry(
         conn, user_id=user_id, date=body.date, meal=body.meal, food=food, servings=servings, grams=grams,
         note=body.note, status=body.status, purpose=resolve_purpose(food, body.purpose), client_id=body.client_id,
-        added_by=added_by,
+        added_by=added_by, group_id=body.group_id, group_name=body.group_name,
     )
 
 
