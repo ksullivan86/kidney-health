@@ -28,7 +28,7 @@ from conftest import DAY, TestClient, log_food, make_settings, signed_in_client
 from test_api_tokens import make, switch
 
 REMINDER = "Numbers come from the app; fetch them again after any change."
-TOOL_NAMES = {"get_today", "search_foods", "check_meal", "safety_check", "find_meals", "get_pantry", "plan_days"}  # note 50: ideas, pantry
+TOOL_NAMES = {"get_today", "search_foods", "check_meal", "safety_check", "find_meals", "get_pantry", "plan_days", "find_recipes"}  # note 50: ideas, pantry
 TARGETS = {"potassium_mg": 2000, "phosphorus_mg": 800, "sodium_mg": 2000, "fluid_ml": 1500,
            "protein_g": {"min": 50, "max": 50}, "carbs_g": 200, "carbs_per_meal_g": 45}
 
@@ -162,7 +162,8 @@ def test_tools_list_shape(admin, token):
         assert tool["title"] and len(tool["description"]) > 40
         schema = tool["inputSchema"]
         assert schema["type"] == "object" and schema["additionalProperties"] is False
-        assert tool["annotations"]["readOnlyHint"] is True and tool["annotations"]["openWorldHint"] is False
+        # find_recipes asks the person's recipe apps (note 50), so it says it reaches outside the app
+        assert tool["annotations"]["readOnlyHint"] is True and tool["annotations"]["openWorldHint"] is (tool["name"] == "find_recipes")
         assert "outputSchema" not in tool
     by_name = {t["name"]: t for t in tools}
     items = by_name["check_meal"]["inputSchema"]["properties"]["items"]

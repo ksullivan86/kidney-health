@@ -301,6 +301,9 @@ for example "How much potassium do I have left today?" or "Can I have a banana a
   or three ideas. They come from the app's own meal ideas, so each one already fits your day, and the ones you have in the
   pantry come first. Ask never makes up a meal. Pick one and Ask adds it to your plan. A saved meal of several foods goes in
   as one item with the meal's name.
+- **Cooking from your pantry.** Say "make something with what I have" and Ask picks foods from your pantry and checks a
+  serving with the app. If you like it, it saves it as a meal. It can also find a recipe in your linked recipe app; open
+  it in **Make it** to check and save it.
 - **Planning the week.** Say "plan my week" and Ask makes a plan for up to 7 days with the same planner as the Plan
   screen. It tells you the plan in a few words, and can try another. When you want it, a card shows every day, and
   **Add to plan** puts it in your plan.

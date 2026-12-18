@@ -157,7 +157,7 @@ def find_meals(call: Call, args: IdeasArgs) -> dict[str, Any]:
 
 def get_pantry(call: Call, args: PantryArgs) -> dict[str, Any]:
     items = pantry.items_of(call.conn, call.user.id)
-    out = [{"name": i.get("name") or i.get("food_name"), "place": i.get("place"), "home": i.get("home"),
+    out = [{"name": i.get("name") or i.get("food_name"), "food_id": i.get("food_id"), "place": i.get("place"), "home": i.get("home"),
             "on_hand_g": i.get("on_hand_g"), "packs": i.get("packs"), "best_before": i.get("best_before")}
            for i in items[:MAX_PANTRY]]
     notes = [] if len(items) <= MAX_PANTRY else [f"Only the first {MAX_PANTRY} of {len(items)} items are listed."]
@@ -360,6 +360,45 @@ def add_plan(call: Call, args: AddPlanArgs) -> dict[str, Any]:
     return T.logged_answer(call, rows, [])
 
 
+# --------------------------------------------------------------------------- #
+# Recipes in the person's recipe apps (step 3): names only; the person opens one in Make it to check and save it
+# --------------------------------------------------------------------------- #
+
+MAX_APP_RECIPES = 10
+
+
+class RecipesArgs(_Args):
+    query: str = Field(default="", max_length=100)
+
+
+def find_recipes(call: Call, args: RecipesArgs) -> dict[str, Any]:
+    """Search the recipe apps the person linked (Mealie, Tandoor, KitchenOwl, Grocy) through the same code as Make it's
+    recipe-app list. Names and servings only: nothing is imported or saved."""
+    from .. import recipe_apps as RA
+    from ..list_sync import api as lists
+
+    if not lists.enabled(call.request, call.conn):
+        return finish({"recipes": [], "notes": ["Recipe apps are off on this server."]})
+    found = RA.sources(call.conn, call.user.id)
+    if not found:
+        return finish({"recipes": [], "notes": ["The person has not linked a recipe app. " + RA.HELP_TEXT]})
+    if call.conn.in_transaction:
+        call.conn.commit()  # nothing is held open while the apps answer
+    query = " ".join(args.query.split())
+    out: list[dict[str, Any]] = []
+    notes: list[str] = []
+    for app, src in sorted(found.items()):
+        refs, code = RA._run(call.request, call.user.id, src, lambda client: client.recipes(query))
+        if code is not None:
+            notes.append(f"{RA.APP_NAMES[app]}: {RA.ERROR_TEXT.get(code, RA.ERROR_TEXT['app_error'])}")
+            continue
+        for ref in RA._sorted(refs or [], query)[:MAX_APP_RECIPES]:
+            out.append({"app": RA.APP_NAMES[app], "name": ref.name, "servings": ref.servings})
+    notes.append("To use one, the person opens it in Make it, then From a recipe app, checks the foods and saves it. "
+                 "You cannot import it for them.")
+    return finish({"recipes": out[:MAX_APP_RECIPES * 2], "notes": notes})
+
+
 PLANNER_TOOLS: tuple[Tool, ...] = (
     Tool(
         "find_meals", "Meal ideas",
@@ -424,5 +463,13 @@ PLANNER_TOOLS: tuple[Tool, ...] = (
              "plan": {"type": "string", "minLength": 10, "maxLength": 80, "pattern": PLAN_PATTERN},
              "request_key": _REQUEST_KEY}},
         AddPlanArgs, add_plan, True, hints=WRITE_ANNOTATIONS,
+    ),
+    Tool(
+        "find_recipes", "Recipes in the person's recipe apps",
+        "Searches the recipe apps the person linked (Mealie, Tandoor, KitchenOwl or Grocy) by name. Names and servings "
+        "only; nothing is imported or saved. Leave out query to list some.",
+        {"type": "object", "additionalProperties": False,
+         "properties": {"query": {"type": "string", "maxLength": 100}}},
+        RecipesArgs, find_recipes, hints={"readOnlyHint": True, "openWorldHint": True},  # it asks the recipe apps
     ),
 )
