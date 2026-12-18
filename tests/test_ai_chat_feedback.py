@@ -82,7 +82,9 @@ def test_trusted_saving_never_sends_it(client):
 def test_the_page_shows_a_card_with_boxes_and_posts_only_on_send():
     ask_js = (STATIC / "js" / "views" / "ask.js").read_text(encoding="utf-8")
     assert "ps.tool === FEEDBACK_TOOL ? feedbackPendingCard(ps, entry)" in ask_js
-    assert "await request('POST', '/api/feedback', { screen: card.screen || 'Ask AI'" in ask_js
+    assert "await KH.api.sendFeedback({ screen: card.screen || 'Ask AI'" in ask_js
+    core = (STATIC / "js" / "core.js").read_text(encoding="utf-8")
+    assert "sendFeedback: (b) => request('POST', '/api/feedback', b)" in core
     assert "'Send this to the person who runs this server?'" in ask_js and "innerHTML" not in ask_js
     mock = (STATIC / "js" / "mock" / "ai.js").read_text(encoding="utf-8")
     assert "if (card.tool === 'file_feedback') return { card };" in mock

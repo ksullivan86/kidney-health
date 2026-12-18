@@ -153,5 +153,5 @@ def test_the_calls_go_through_the_apps_shared_api_and_the_card_uses_no_model_wor
         assert banned not in code, banned
     # the buttons are fixed words, never the card's or the model's text
     assert "button('Remember', 'primary'" in code and "button('Cancel', 'secondary'" in code and "button('Undo', 'secondary'" in code
-    assert "answer.pending_save.tool === TASTE_TOOL" in ASK_JS and "const TASTE_TOOL = 'set_food_preference';" in ASK_JS
+    assert "ps.tool === TASTE_TOOL ? tastePendingCard(ps, entry)" in ASK_JS and "const TASTE_TOOL = 'set_food_preference';" in ASK_JS
     assert ".ask-taste-line {" in ASK_CSS

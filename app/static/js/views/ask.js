@@ -37,7 +37,7 @@
 (() => {
   'use strict';
   const KH = window.KH;
-  const { $, h, clear, toastError, router, state, request } = KH;
+  const { $, h, clear, toastError, router, state } = KH;
   const { MOCK } = KH.flags;
   const DEVICE = !!KH.flags.DEVICE; // the iPhone app: Ask through the paired server (js/mock/ai.js)
 
@@ -771,7 +771,7 @@
       if (!d && card.kind !== 'idea') { message.textContent = 'Say what happened.'; details.focus(); return; }
       for (const b of all) b.disabled = true;
       try {
-        await request('POST', '/api/feedback', { screen: card.screen || 'Ask AI', kind: card.kind === 'idea' ? 'idea' : 'bug', title: t, details: d });
+        await KH.api.sendFeedback({ screen: card.screen || 'Ask AI', kind: card.kind === 'idea' ? 'idea' : 'bug', title: t, details: d });
         entry.text = 'Sent to the person who runs this server.';
         swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Sent. You can see it, and any reply, under Report a problem or suggest something in Settings.'));
       } catch (err) {

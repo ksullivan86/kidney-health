@@ -136,7 +136,8 @@ def test_the_iphone_build_packs_the_reminders_screen_and_the_web_demo_does_not(t
     assert '<script src="js/views/reminders.js">' in device and "js/views/reminders.js" not in pages
     assert '<script src="js/mock/phone_reminders.js">' in device
     index = (STATIC / "index.html").read_text(encoding="utf-8")
-    assert len(re.findall(r'data-device="keep"', index)) == 1  # Settings → Reminders only
+    # Settings → Reminders, and Report a problem or suggest something (design note 51), which goes to the paired server
+    assert re.findall(r'<script src="([^"]+)" data-preview="omit" data-device="keep">', index) == ["js/views/reminders.js", "js/views/feedback.js"]
 
 
 def test_the_reminder_dates_are_read_as_gregorian() -> None:

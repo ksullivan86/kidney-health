@@ -526,6 +526,7 @@
     // food preferences (ARCHITECTURE.md "Food preferences"): the Ask screen's Remember and Undo for a taste use these, with the
     // person's own session like any other save; a preference of a food group is the "guidance" setting above
     foodPreferences: () => request('GET', '/api/guidance/preferences'),
+    sendFeedback: (b) => request('POST', '/api/feedback', b), // a problem or an idea (design note 51; Ask's card, js/views/ask.js)
     setFoodPreference: (foodId, b) => request('PUT', `/api/guidance/preferences/${encodeURIComponent(foodId)}`, b),
     clearFoodPreference: (foodId) => request('DELETE', `/api/guidance/preferences/${encodeURIComponent(foodId)}`),
     myKeys: () => request('GET', '/api/me/keys'),
