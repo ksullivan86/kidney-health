@@ -352,7 +352,7 @@ def test_reset_from_the_command_line(on, monkeypatch):
 # --------------------------------------------------------------------------- Send feedback
 
 
-def test_feedback_is_for_test_accounts_and_admins_only(on):
+def test_feedback_is_for_everyone_and_admins_read_it(on):
     tester = as_user(on, "tester")
     helper = as_user(on, "tester-helper")
     sam = add_user(on, "sam")
@@ -361,20 +361,22 @@ def test_feedback_is_for_test_accounts_and_admins_only(on):
     assert sent.status_code == 201, sent.text
     item = sent.json()
     assert item["screen"] == "Plan" and item["unsafe"] is True and item["done"] is False and item["app_version"] == on.app.version
-    assert set(item) == {"id", "screen", "trying", "happened", "useful", "unsafe", "app_version", "created_at", "done"}
+    assert set(item) == {"id", "kind", "title", "screen", "trying", "happened", "details", "useful", "unsafe", "app_version", "created_at",
+                         "updated_at", "status", "done", "admin_note", "issue_url", "votes"}
+    assert item["kind"] == "bug" and item["status"] == "new" and item["votes"] == 0
     helper.post("/api/feedback", json={"screen": "Today", "happened": "fine"})
     assert [f["id"] for f in tester.get("/api/feedback").json()["feedback"]] == [item["id"]]
     assert len(helper.get("/api/feedback").json()["feedback"]) == 1
-    for client in (sam, on):  # a real account, even an admin, has no Send feedback
-        assert client.get("/api/feedback").status_code == 404
-        assert client.post("/api/feedback", json={"screen": "Today", "happened": "x"}).status_code == 404
+    for client in (sam, on):  # everyone can send now (design note 51) and sees only their own
+        assert client.get("/api/feedback").json()["feedback"] == []
     for client in (sam, tester):  # and only admins read everyone's
         assert client.get("/api/admin/feedback").status_code == 403
         assert client.patch(f"/api/admin/feedback/{item['id']}", json={"done": True}).status_code == 403
         assert client.get("/api/admin/test-accounts").status_code == 403
         assert client.post("/api/admin/test-accounts/reset").status_code == 403
     listed = on.get("/api/admin/feedback").json()
-    assert listed["counts"] == {"open": 2, "done": 0, "unsafe_open": 1}
+    assert listed["counts"] == {"open": 2, "done": 0, "unsafe_open": 1, "new": 2, "accepted": 0, "declined": 0, "done_only": 0}
+    assert listed["github_issues"] is False and "issue_preview" not in listed["feedback"][0]
     assert [f["username"] for f in on.get("/api/admin/feedback", params={"unsafe": True}).json()["feedback"]] == ["tester"]
     done = on.patch(f"/api/admin/feedback/{item['id']}", json={"done": True})
     assert done.status_code == 200 and done.json()["done"] is True
@@ -382,7 +384,7 @@ def test_feedback_is_for_test_accounts_and_admins_only(on):
     assert [f["id"] for f in on.get("/api/admin/feedback", params={"state": "done"}).json()["feedback"]] == [item["id"]]
     assert on.patch("/api/admin/feedback/999999", json={"done": True}).status_code == 404
     assert on.request("DELETE", "/api/admin/feedback/done").json() == {"deleted": 1}
-    assert on.get("/api/admin/feedback", params={"state": "all"}).json()["counts"] == {"open": 1, "done": 0, "unsafe_open": 0}
+    assert on.get("/api/admin/feedback", params={"state": "all"}).json()["counts"]["open"] == 1
 
 
 def test_feedback_csv_escapes_formulas(on):
@@ -391,7 +393,8 @@ def test_feedback_csv_escapes_formulas(on):
     r = on.get("/api/admin/feedback.csv")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
     lines = r.text.splitlines()
-    assert lines[0] == "id,created_at,username,screen,trying,happened,useful,unsafe,app_version,done_at"
+    assert lines[0] == ("id,created_at,username,kind,status,title,screen,trying,happened,useful,unsafe,app_version,admin_note,"
+                        "issue_url,done_at")
     assert "'=HYPERLINK" in lines[1] and ",no," in lines[1]
 
 

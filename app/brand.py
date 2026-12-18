@@ -143,6 +143,7 @@ USER_AGENT_RECIPES = "kidney-health (recipe import)"  # reading a recipe page a 
 USER_AGENT_LISTS = "kidney-health"  # a person's own list app: Grocy, KitchenOwl, Mealie (``app/list_sync/apps.py``)
 # Instacart (``app/instacart.py``, design note 33): plain on purpose, like the list's title. The product's name would tell Instacart
 # something about the health of the person who opens the page.
+USER_AGENT_GITHUB = "kidney-health (feedback)"  # an accepted report opened as a GitHub issue (``app/github_issues.py``)
 USER_AGENT_INSTACART = "shopping-list"
 # Push services for reminders (``app/webpush.py``, design note 35): plain on purpose, for the same reason.
 USER_AGENT_PUSH = "reminders"

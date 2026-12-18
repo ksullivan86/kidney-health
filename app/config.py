@@ -58,6 +58,9 @@ Keys (defaults in brackets):
   holds a ``kha_`` token the operator made. ``ASSISTANT_TOKENS_CAN_SAVE`` [false] lets every such token save food and recipes,
   ``ASSISTANT_TOKENS_CAN_REMEMBER`` [false] lets it remember tastes. The server keeps one token row for each
   (:func:`app.auth.api_tokens.sync_server_tokens`), so a family assistant can get each person's token from a secret store. Env only.
+* GitHub issues for accepted reports (design note 51; :class:`GithubIssuesEnv`, ``Settings.github_issues``):
+  ``GITHUB_ISSUES_TOKEN[_FILE]`` (a fine-grained token with Issues read and write on one repository) and ``GITHUB_ISSUES_REPO``
+  (``owner/name``). Off unless both are set. Env only.
 * Instacart (design note 33; :class:`InstacartEnv`, ``Settings.instacart``): ``INSTACART_API_KEY_FILE`` (only as a file:
   ``INSTACART_API_KEY`` is refused), the server owner's own key, and ``INSTACART_BASE_URL`` [``https://connect.instacart.com``;
   the development host is ``https://connect.dev.instacart.tools``]. Env only. The switch ``INSTACART_ENABLED`` is a setting
@@ -594,6 +597,33 @@ def load_assistant_tokens_env(env: Mapping[str, str]) -> AssistantTokensEnv:
     return AssistantTokensEnv(tokens=tuple(found), can_save=can_save, can_remember=can_remember)
 
 
+GITHUB_REPO_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}$")
+
+
+@dataclass(frozen=True)
+class GithubIssuesEnv:
+    """Where an accepted report goes (design note 51): a fine-grained token with Issues read and write on one repository, and
+    that repository. Off unless both are set. The token is never returned by any API."""
+
+    token: str | None = field(default=None, repr=False)
+    repo: str | None = None
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.token and self.repo)
+
+
+def load_github_issues_env(env: Mapping[str, str]) -> GithubIssuesEnv:
+    value, _, _ = read_secret(env, "GITHUB_ISSUES_TOKEN")
+    token = (value or "").strip() or None
+    if token is not None and (len(token) > 255 or any(ch.isspace() or not ch.isprintable() for ch in token)):
+        raise ConfigError("GITHUB_ISSUES_TOKEN must be one line with no spaces: a GitHub fine-grained token.")
+    repo = _raw(env, "GITHUB_ISSUES_REPO")
+    if repo is not None and (not GITHUB_REPO_RE.fullmatch(repo) or repo.split("/")[1] in (".", "..")):
+        raise ConfigError("GITHUB_ISSUES_REPO must be owner/name, such as ksullivan86/kidney-health.")
+    return GithubIssuesEnv(token=token, repo=repo)
+
+
 INSTACART_PRODUCTION = "https://connect.instacart.com"
 INSTACART_DEVELOPMENT = "https://connect.dev.instacart.tools"
 
@@ -964,6 +994,8 @@ class Settings:
     assistant_tokens: AssistantTokensEnv = field(default_factory=AssistantTokensEnv, repr=False)
     # Instacart (design note 33): the server owner's key and host; no key for Settings built in code.
     instacart: InstacartEnv = field(default_factory=InstacartEnv, repr=False)
+    # GitHub issues for accepted reports (design note 51): off for Settings built in code.
+    github_issues: GithubIssuesEnv = field(default_factory=GithubIssuesEnv, repr=False)
     # Email for password resets (design note 34): off for Settings built in code.
     email: EmailEnv = field(default_factory=EmailEnv, repr=False)
     # Reminders by phone notification (design note 35): off for Settings built in code.
@@ -1038,7 +1070,7 @@ class Settings:
         values = [self.usda_api_key, self.app_password, self.admin_password, self.trusted_proxy_secret, self.ai.api_key,
                   self.ai.cloud.api_key, self.ai.stt_api_key, self.oidc.client_secret,
                   *(p.client_secret for p in self.oidc.providers), self.withings.client_secret, self.whoop.client_secret,
-                  self.instacart.api_key, self.email.password, self.kitchen_wall.token,
+                  self.instacart.api_key, self.github_issues.token, self.email.password, self.kitchen_wall.token,
                   *(token for _, token in self.assistant_tokens.tokens)]
         return [v for v in values if v] + self.secret_key_lines()
 
@@ -1366,6 +1398,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         kitchen_wall=load_kitchen_wall_env(env),
         assistant_tokens=load_assistant_tokens_env(env),
         instacart=load_instacart_env(env),
+        github_issues=load_github_issues_env(env),
         email=load_email_env(env),
         reminders=load_reminders_env(env),
     )
