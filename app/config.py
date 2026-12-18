@@ -53,6 +53,11 @@ Keys (defaults in brackets):
   (only as a file: ``KITCHEN_WALL_TOKEN`` is refused), a ``khk_`` token the operator made, ``KITCHEN_WALL_HOUSEHOLD`` [the only
   household] and ``KITCHEN_WALL_CAN_CHANGE`` [false]. The server keeps one token row for it (``app/kitchen.py``,
   :func:`app.kitchen.sync_server_token`), so the same value can sit in a secret store for both apps. Env only.
+* Assistant tokens from the server (owner, 2026-12-18; :class:`AssistantTokensEnv`, ``Settings.assistant_tokens``):
+  ``ASSISTANT_TOKENS_DIR``, a folder with one file per person. The file's name is the person's username in this app and it
+  holds a ``kha_`` token the operator made. ``ASSISTANT_TOKENS_CAN_SAVE`` [false] lets every such token save food and recipes,
+  ``ASSISTANT_TOKENS_CAN_REMEMBER`` [false] lets it remember tastes. The server keeps one token row for each
+  (:func:`app.auth.api_tokens.sync_server_tokens`), so a family assistant can get each person's token from a secret store. Env only.
 * Instacart (design note 33; :class:`InstacartEnv`, ``Settings.instacart``): ``INSTACART_API_KEY_FILE`` (only as a file:
   ``INSTACART_API_KEY`` is refused), the server owner's own key, and ``INSTACART_BASE_URL`` [``https://connect.instacart.com``;
   the development host is ``https://connect.dev.instacart.tools``]. Env only. The switch ``INSTACART_ENABLED`` is a setting
@@ -545,6 +550,50 @@ def load_kitchen_wall_env(env: Mapping[str, str]) -> KitchenWallEnv:
                           can_change=parse_bool(env, "KITCHEN_WALL_CAN_CHANGE", False))
 
 
+ASSISTANT_TOKEN_RE = re.compile("^" + re.escape(brand.ASSISTANT_TOKEN_PREFIX) + r"[A-Za-z0-9_-]{43}$")  # app.auth.api_tokens.TOKEN_RE
+ASSISTANT_TOKENS_MAX = 50  # files in ASSISTANT_TOKENS_DIR
+
+
+@dataclass(frozen=True)
+class AssistantTokensEnv:
+    """Assistant tokens set by the server's operator, one per person (owner, 2026-12-18): ``((username, token), …)``."""
+
+    tokens: tuple[tuple[str, str], ...] = field(default=(), repr=False)
+    can_save: bool = False
+    can_remember: bool = False
+
+
+def load_assistant_tokens_env(env: Mapping[str, str]) -> AssistantTokensEnv:
+    folder = (env.get("ASSISTANT_TOKENS_DIR") or "").strip()
+    can_save = parse_bool(env, "ASSISTANT_TOKENS_CAN_SAVE", False)
+    can_remember = parse_bool(env, "ASSISTANT_TOKENS_CAN_REMEMBER", False)
+    if not folder:
+        return AssistantTokensEnv(can_save=can_save, can_remember=can_remember)
+    path = Path(folder)
+    if not path.is_dir():
+        raise ConfigError(f"ASSISTANT_TOKENS_DIR points to {path}, which is not a folder.")
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    # Names starting with a dot are skipped: Kubernetes keeps its own links (..data) in a mounted secret folder.
+    for item in sorted(p for p in path.iterdir() if not p.name.startswith(".")):
+        if not item.is_file():
+            continue
+        try:
+            token = item.read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeDecodeError):
+            raise ConfigError(f"ASSISTANT_TOKENS_DIR: cannot read {item.name}.") from None
+        if not ASSISTANT_TOKEN_RE.fullmatch(token):
+            raise ConfigError(f"ASSISTANT_TOKENS_DIR: {item.name} must hold kha_ and then 43 letters, digits, - or _. Make one "
+                              "with: python3 -c \"import secrets; print('kha_' + secrets.token_urlsafe(32))\"")
+        if token in seen:
+            raise ConfigError(f"ASSISTANT_TOKENS_DIR: {item.name} holds the same token as another file. Each person needs their own.")
+        seen.add(token)
+        found.append((item.name, token))
+    if len(found) > ASSISTANT_TOKENS_MAX:
+        raise ConfigError(f"ASSISTANT_TOKENS_DIR holds more than {ASSISTANT_TOKENS_MAX} tokens.")
+    return AssistantTokensEnv(tokens=tuple(found), can_save=can_save, can_remember=can_remember)
+
+
 INSTACART_PRODUCTION = "https://connect.instacart.com"
 INSTACART_DEVELOPMENT = "https://connect.dev.instacart.tools"
 
@@ -911,6 +960,8 @@ class Settings:
     kitchen_scales: tuple[tuple[str, str], ...] = ()
     # Kitchen Wall token set by the operator (design note 44 §3); none for Settings built in code.
     kitchen_wall: KitchenWallEnv = field(default_factory=KitchenWallEnv, repr=False)
+    # Assistant tokens set by the operator, one per person (ASSISTANT_TOKENS_DIR); none for Settings built in code.
+    assistant_tokens: AssistantTokensEnv = field(default_factory=AssistantTokensEnv, repr=False)
     # Instacart (design note 33): the server owner's key and host; no key for Settings built in code.
     instacart: InstacartEnv = field(default_factory=InstacartEnv, repr=False)
     # Email for password resets (design note 34): off for Settings built in code.
@@ -987,7 +1038,8 @@ class Settings:
         values = [self.usda_api_key, self.app_password, self.admin_password, self.trusted_proxy_secret, self.ai.api_key,
                   self.ai.cloud.api_key, self.ai.stt_api_key, self.oidc.client_secret,
                   *(p.client_secret for p in self.oidc.providers), self.withings.client_secret, self.whoop.client_secret,
-                  self.instacart.api_key, self.email.password, self.kitchen_wall.token]
+                  self.instacart.api_key, self.email.password, self.kitchen_wall.token,
+                  *(token for _, token in self.assistant_tokens.tokens)]
         return [v for v in values if v] + self.secret_key_lines()
 
     def validate(self) -> tuple[str, ...]:
@@ -1312,6 +1364,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         kitchen_scale_url=load_kitchen_scale_url(env),
         kitchen_scales=load_kitchen_scales(env),
         kitchen_wall=load_kitchen_wall_env(env),
+        assistant_tokens=load_assistant_tokens_env(env),
         instacart=load_instacart_env(env),
         email=load_email_env(env),
         reminders=load_reminders_env(env),

@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Assistant tokens from the server.** For a family assistant, the admin can put one token per person in a folder
+  (`ASSISTANT_TOKENS_DIR`). Nobody has to make one in Settings. [How](docs/assistant.md#tokens-from-the-server-for-a-family-assistant).
 * **The iPhone app can send what you ate to Apple Health.** In the app's settings, **Send to Apple Health** has one switch per
   nutrient, all off at first. Food eaten in the last 7 days is sent with only the nutrients you turned on, and changes and
   deletions follow.

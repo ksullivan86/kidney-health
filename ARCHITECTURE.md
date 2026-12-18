@@ -4247,6 +4247,19 @@ neither expired nor been revoked work again. Settings → **Assistant access** s
 is off only to admins (where to turn it on) and to a person who still has active tokens (list and Revoke). The demo
 shows one line saying the feature is in the installed app (no mock tokens).
 
+### Tokens set by the server (schema step 49, `api_tokens.from_server`)
+
+The owner, 2026-12-18: a family assistant gets each person's token from a secret store, with no step in Settings.
+`ASSISTANT_TOKENS_DIR` names a folder with one file per person: the file's name is the person's username, its content a
+`kha_` token (`kha_` + 43 of `A-Z a-z 0-9 - _`). Names starting with a dot are skipped. A bad token, the same token in two
+files or more than 50 files stop the start. `ASSISTANT_TOKENS_CAN_SAVE` [false] adds `assistant:log` and
+`ASSISTANT_TOKENS_CAN_REMEMBER` [false] adds `assistant:prefs` to every such token. At each start
+`api_tokens.sync_server_tokens` keeps one `from_server = 1` row per file: added, moved to another person, its scopes changed,
+revoked rows made active again, and deleted when the file is gone. A file whose name is no one's username is logged and skipped.
+When that exact token is presented with no row (compared in constant time), the step runs once more, so a person who signs in
+for the first time after the start needs no restart. The row never expires, shows as "Set by the server", a delete is `409`
+(`api_token_from_server`) and it does not count toward the 5. The switch `assistant.enabled` still rules.
+
 ### Table `api_tokens` (schema step 10, `m010_api_tokens.py`)
 
 `id INTEGER PRIMARY KEY AUTOINCREMENT`, `user_id → users(id) ON DELETE CASCADE`, `name` (1–60 characters after

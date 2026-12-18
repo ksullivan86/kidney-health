@@ -59,6 +59,7 @@ from . import instacart as instacart_api  # design note 33: open the shopping li
 from . import reminders, webpush  # schema step 35: reminders by phone notification (/api/reminders, design note 35)
 from . import openapi_doc  # design note 14 change 2: stable operation ids, honest errors and security schemes in the OpenAPI document
 from .auth import bootstrap as auth_bootstrap
+from .auth import api_tokens  # ASSISTANT_TOKENS_DIR: assistant tokens set by the server, synced at start
 from .config import DEFAULT_STATIC_DIR, ConfigError, Settings, load_settings
 from .db import connect, get_db, init_db, table_exists
 from .settings_store import SettingsStore, default_store
@@ -139,6 +140,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             except Exception:
                 conn.rollback()
                 logger.exception("Kitchen Wall: the server's token could not be set up")
+            try:  # assistant tokens from ASSISTANT_TOKENS_DIR (owner, 2026-12-18); a problem is logged, never stops the start
+                for problem in api_tokens.sync_server_tokens(conn, settings):
+                    logger.warning("Assistant: %s", problem)
+                if settings.assistant_tokens.tokens and not store.get(conn, api_tokens.SWITCH):
+                    logger.warning("Assistant: ASSISTANT_TOKENS_DIR is set but outside AI apps are off. Set ASSISTANT_ENABLED=true.")
+            except Exception:
+                conn.rollback()
+                logger.exception("Assistant: the server's tokens could not be set up")
         finally:
             conn.close()
         logger.info("database %s ready; builtin foods: %s", settings.db_path, result.get("status"))

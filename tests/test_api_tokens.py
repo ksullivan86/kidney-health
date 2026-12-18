@@ -163,7 +163,7 @@ def test_lifecycle_create_list_use_and_revoke(admin):
     assert doc["default_expiry_days"] == 90 and doc["never_allowed"] is True
     (item,) = doc["tokens"]
     assert set(item) == {"id", "name", "prefix", "scopes", "created_at", "last_used_at", "expires_at", "never_expires", "revoked_at",
-                         "state"}
+                         "state", "from_server"}
     assert item["never_expires"] is False
     # write-only: the list never carries the token, nor its hash
     assert token not in listed.text and hashlib.sha256(token.encode()).hexdigest() not in listed.text

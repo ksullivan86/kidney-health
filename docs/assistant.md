@@ -30,6 +30,7 @@ text). Not built: recipe pages read by `check_meal` ([ROADMAP](ROADMAP.md), "An 
   * [The tool that remembers a taste](#the-tool-that-remembers-a-taste)
 * [Connect Open WebUI](#connect-open-webui)
 * [Connect a Hermes Agent profile](#connect-a-hermes-agent-profile)
+  * [Tokens from the server, for a family assistant](#tokens-from-the-server-for-a-family-assistant)
 * [System prompt template](#system-prompt-template)
 * [Check that it works](#check-that-it-works)
 * [The Ask screen (the chat inside the app)](#the-ask-screen-the-chat-inside-the-app)
@@ -292,6 +293,23 @@ mcp_servers:
 * Put the [system prompt](#system-prompt-template) in the profile's personality or system prompt.
 * Hermes's own memory follows the memory rule in the prompt: preferences, routines and recipes that worked, never
   targets, lab values or totals.
+
+### Tokens from the server, for a family assistant
+
+A family assistant, such as one Hermes Agent with a profile for each person, can get each person's token from your secret
+store instead of each person making one in Settings.
+
+1. Make one token per person: `python3 -c "import secrets; print('kha_' + secrets.token_urlsafe(32))"`. The shape is `kha_`
+   and then 43 letters, digits, `-` or `_`.
+2. Put each in a file named after that person's username in this app, in one folder, for example
+   `/run/secrets/assistant-tokens/sam`. Set `ASSISTANT_TOKENS_DIR` to the folder.
+3. To let the tokens save food and recipes, set `ASSISTANT_TOKENS_CAN_SAVE=true`. To let them remember tastes, set
+   `ASSISTANT_TOKENS_CAN_REMEMBER=true`. Both are off by default, so the tokens only read.
+4. Restart the app. Each token reads only its own person's data, like any other token.
+
+A person whose account does not exist yet is named in the log; their token starts to work after they first sign in. The person
+sees the token in Settings as "Set by the server" and cannot revoke it there. To end one, delete its file and restart.
+Give each person's profile only that person's token: the assistant cannot tell who is talking.
 
 ## System prompt template
 

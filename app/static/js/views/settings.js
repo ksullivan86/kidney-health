@@ -1605,7 +1605,9 @@
     for (const t of tokens) {
       const li = h('li', { class: `device token-row${t.state === 'active' ? '' : ' token-ended'}` },
         h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, t.name), h('span', { class: 'row-sub' }, tokenSub(t))));
-      if (t.state === 'active') {
+      // A token from ASSISTANT_TOKENS_DIR: the admin set it up on the server, so it has no Revoke here.
+      if (t.from_server) li.append(h('p', { class: 'hint' }, 'Your admin set this one up on the server, so it cannot be revoked here.'));
+      if (t.state === 'active' && !t.from_server) {
         const actions = h('div', { class: 'token-actions' });
         const btn = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Revoke ${t.name}` }, 'Revoke');
         btn.addEventListener('click', () => confirm.inline(actions, btn, {
@@ -1688,7 +1690,7 @@
     }
     if (ticket !== assistantRender) return;
     const tokens = res.tokens || [];
-    const active = tokens.filter((t) => t.state === 'active').length;
+    const active = tokens.filter((t) => t.state === 'active' && !t.from_server).length;
     if (!res.enabled && !isAdmin() && !active) { takeUnshownToken(); body.replaceChildren(); show(false); return; }
     const parts = [h('p', {}, ASSISTANT_INTRO)];
     if (!res.enabled) {

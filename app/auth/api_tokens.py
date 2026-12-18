@@ -39,6 +39,11 @@ with its first 12 characters for display. The plain token is in the answer to ``
   default; such a row stores :data:`NEVER_EXPIRES_AT` and the API shows ``expires_at: null``); at most :data:`MAX_ACTIVE` active
   tokens a person **in each family**;
   ``last_used_at`` is written at most once a minute per token.
+* **Set by the server** (schema step 49, owner 2026-12-18): the operator may give one assistant token per person in
+  ``ASSISTANT_TOKENS_DIR``, for a family assistant that gets each person's token from a secret store. :func:`sync_server_tokens`
+  keeps one row with ``from_server = 1`` for each, at each start and again when such a token is presented and its person signed
+  in for the first time since. The row never expires, does not count toward :data:`MAX_ACTIVE`, and cannot be revoked in
+  Settings: removing its file ends it at the next start. Revoking all of a person's tokens ends it until the next start too.
 * **Revocation.** The person revokes one in Settings (``DELETE /api/me/tokens/{id}``); :func:`revoke_all` ends every token
   of a person, of both families, when their password is changed or reset, when the account is disabled or deleted and when
   an admin uses ``POST /api/admin/users/{id}/revoke-tokens``. Revoked and expired tokens stay in the list for
@@ -49,6 +54,7 @@ Functions never commit unless they say so; the routes commit.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import re
 import secrets
 import sqlite3
@@ -66,7 +72,7 @@ from .accounts import begin_immediate
 from .context import AuthContext, auth_context, public_base, request_ip
 from .deps import CurrentUser, _none_mode_user, current_user, gateway_caller, require_recent_auth
 from .errors import ApiProblem, reauth_required, too_many
-from .models import User, clean_display, load_user
+from .models import User, clean_display, load_user, normalize_username
 from .ratelimit import register_limit
 from .schemas import TOKEN_NAME_MAX, ExpiryDays, Never, TokenCreate
 
@@ -129,6 +135,9 @@ REASONS = ("self", "password_changed", "password_reset", "account_disabled", "ac
 register_limit("api_tokens", 20, 3600, "Too many new tokens. Try again later.")
 
 MAX_ROW_ID = 2**63 - 1
+
+SERVER_NAME = "Set by the server"  # the name a token from ASSISTANT_TOKENS_DIR shows in Settings
+FROM_SERVER = "This token is set by the server. Ask your admin to remove its file from ASSISTANT_TOKENS_DIR."
 
 # SQL for "this row is a device token": the scopes text holds the word body:write, app:add or app:sync. A row that mixes the
 # families is counted as a device row here and grants nothing (:func:`parse_scopes`), so it can never be used at either surface.
@@ -265,10 +274,18 @@ def token_item(row: sqlite3.Row | dict[str, Any], now: str | None = None) -> dic
         "never_expires": row["expires_at"] == NEVER_EXPIRES_AT,
         "revoked_at": row["revoked_at"],
         "state": _state(row, now or clock.now_iso()),
+        "from_server": bool(_get(row, "from_server", 0)),
     }
 
 
-_ITEM_COLUMNS = "id, name, prefix, scopes, created_at, last_used_at, expires_at, revoked_at"
+def _get(row: sqlite3.Row | dict[str, Any], key: str, default: Any) -> Any:
+    try:
+        return row[key]
+    except (KeyError, IndexError):
+        return default
+
+
+_ITEM_COLUMNS = "id, name, prefix, scopes, created_at, last_used_at, expires_at, revoked_at, from_server"
 
 
 def _family_sql(family: str | None) -> str:
@@ -338,7 +355,8 @@ def list_tokens(conn: sqlite3.Connection, user_id: int, family: str | None = Non
 def active_count(conn: sqlite3.Connection, user_id: int, family: str | None = None) -> int:
     """How many active tokens the person has, in one family or (``None``) in both."""
     row = conn.execute(
-        f"SELECT COUNT(*) FROM api_tokens WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?{_family_sql(family)}",
+        f"""SELECT COUNT(*) FROM api_tokens WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ? AND from_server = 0
+            {_family_sql(family)}""",
         (int(user_id), clock.now_iso()),
     ).fetchone()
     return int(row[0])
@@ -451,6 +469,48 @@ def purge_ended(conn: sqlite3.Connection) -> int:
 housekeeping.register_daily("api_tokens", lambda conn, ctx: purge_ended(conn))
 
 
+def _server_scopes(env: Any) -> str:
+    return " ".join(scopes_for(bool(env.can_save), bool(env.can_remember)))
+
+
+def sync_server_tokens(conn: sqlite3.Connection, settings: Any) -> list[str]:
+    """Bring the ``from_server`` rows in line with ``settings.assistant_tokens`` (commits). Returns problems to log: a file
+    whose name is no one's username yet. Such a token starts to work once that person has signed in and the token is used."""
+    if settings.auth_mode == "none" or not table_exists(conn, "api_tokens"):
+        return []
+    env = settings.assistant_tokens
+    wanted = {hash_token(token): (name, token) for name, token in env.tokens}
+    for row in conn.execute("SELECT id, token_hash FROM api_tokens WHERE from_server = 1").fetchall():
+        if row["token_hash"] not in wanted:
+            conn.execute("DELETE FROM api_tokens WHERE id = ?", (int(row["id"]),))
+    problems: list[str] = []
+    scopes = _server_scopes(env)
+    for digest, (name, token) in wanted.items():
+        user = conn.execute("SELECT id FROM users WHERE username_norm = ?", (normalize_username(name),)).fetchone()
+        row = conn.execute("SELECT id, user_id, scopes, from_server, revoked_at FROM api_tokens WHERE token_hash = ?",
+                           (digest,)).fetchone()
+        if user is None:
+            if row is not None:
+                conn.execute("DELETE FROM api_tokens WHERE id = ?", (int(row["id"]),))
+            problems.append(f"ASSISTANT_TOKENS_DIR: no one has the username {name!r} yet. Their token works once they have signed in.")
+            continue
+        if row is None:
+            conn.execute("""INSERT INTO api_tokens (user_id, name, token_hash, prefix, scopes, created_at, expires_at, from_server)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, 1)""",
+                         (int(user["id"]), SERVER_NAME, digest, token[:DISPLAY_LENGTH], scopes, clock.now_iso(), NEVER_EXPIRES_AT))
+        elif (int(row["user_id"]), row["scopes"], int(row["from_server"]), row["revoked_at"]) != (int(user["id"]), scopes, 1, None):
+            conn.execute("""UPDATE api_tokens SET user_id = ?, name = ?, scopes = ?, from_server = 1, revoked_at = NULL,
+                            expires_at = ? WHERE id = ?""",
+                         (int(user["id"]), SERVER_NAME, scopes, NEVER_EXPIRES_AT, int(row["id"])))
+    conn.commit()
+    return problems
+
+
+def _is_server_token(settings: Any, presented: str) -> bool:
+    return any(hmac.compare_digest(token.encode("utf-8"), presented.encode("utf-8"))
+               for _, token in settings.assistant_tokens.tokens)
+
+
 # --------------------------------------------------------------------------- #
 # The bearer dependency (the only place a token is accepted)
 # --------------------------------------------------------------------------- #
@@ -507,6 +567,12 @@ def authenticate(request: Request, conn: sqlite3.Connection, scope: str = READ) 
             "SELECT id, user_id, name, scopes, last_used_at, expires_at, revoked_at FROM api_tokens WHERE token_hash = ?",
             (hash_token(presented),),
         ).fetchone()
+        if row is None and family == ASSISTANT and _is_server_token(ctx.settings, presented):  # its person signed in since the start
+            sync_server_tokens(conn, ctx.settings)
+            row = conn.execute(
+                "SELECT id, user_id, name, scopes, last_used_at, expires_at, revoked_at FROM api_tokens WHERE token_hash = ?",
+                (hash_token(presented),),
+            ).fetchone()
     now = clock.now()
     user = None
     if row is not None and row["revoked_at"] is None and row["expires_at"] > clock.iso(now) \
@@ -671,7 +737,9 @@ def create_my_token(body: TokenCreate, request: Request, user: CurrentUser,
 def revoke_my_token(token_id: Annotated[int, Path(ge=1, le=MAX_ROW_ID)], request: Request, user: CurrentUser,
                     conn: sqlite3.Connection = Depends(get_db)) -> Response:
     """Revoke at once (also while the switch is off). Another person's id is 404; an ended token is a no-op."""
-    row = conn.execute("SELECT scopes FROM api_tokens WHERE id = ? AND user_id = ?", (token_id, user.id)).fetchone()
+    row = conn.execute("SELECT scopes, from_server FROM api_tokens WHERE id = ? AND user_id = ?", (token_id, user.id)).fetchone()
+    if row is not None and row["from_server"]:
+        raise ApiProblem(409, FROM_SERVER, reason="api_token_from_server")
     revoked = revoke(conn, user.id, token_id)
     if revoked is None or row is None:
         raise HTTPException(status_code=404, detail="token not found")
