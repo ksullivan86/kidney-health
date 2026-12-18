@@ -6,9 +6,11 @@ Branch `claude/ask-plans-meals`. Shared work: Feed Me gets it on the next upstre
 
 ## Done
 * Design note `docs/dev/research/50-ask-plans-meals.md`.
+* `app/guidance/taste.py` + `tests/test_taste.py` (pass): sweet by sweet words or sugar ≥ 30% of kcal (not in veg/meat/fish/
+  legumes/dairy/sauces unless named after a fruit), fruity = sweet + fruit group or fruit word, savory = the rest with kcal and not
+  a drink; SAVORY_WORDS override. No JS twin: Ask runs only on the server (design note says twin; drop that line).
 
 ## Next
-1. `app/guidance/taste.py`: food group → tastes table, saved meal taste by calories, tests, JS twin + vectors.
 2. Tools in `app/mcp/tools.py` (or a new `app/mcp/planner_tools.py`): `find_meals` (wraps `guidance.api.what_fits` /
    `fits.saved_meals_for` / `usual_meals_for`, filtered by taste and pantry), `get_pantry`, `add_idea` (save tool through
    `run_save`, a saved meal via `meals.apply_template`).

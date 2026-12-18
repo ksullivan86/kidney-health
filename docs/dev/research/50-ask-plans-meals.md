@@ -41,7 +41,7 @@ request. The model chooses and words; the app finds, checks, counts and saves.
 
 | Tool | What it does |
 |---|---|
-| `find_meals` | Ideas for one meal: `date`, `meal`, `taste` (any of `savory`, `sweet`, `fruity`, `fresh`, `warm`, `light`, `filling`), `from` (any of `saved`, `usual`, `pantry`, `new`). Runs the next-meal engine, then ranks by taste and by what is in the pantry. Returns at most 5, each with an id the save tool takes. |
+| `find_meals` | Ideas for one meal: `date`, `meal`, `taste` (any of `savory`, `sweet`, `fruity`), `from` (any of `saved`, `usual`, `pantry`, `new`). Runs the next-meal engine, then ranks by taste and by what is in the pantry. Returns at most 5, each with an id the save tool takes. |
 | `get_pantry` | What is in the pantry, by home, with amounts and best-before dates. Names only, no numbers the model must copy. |
 | `find_recipes` | Searches the person's recipe apps by words and returns titles with ids. |
 | `plan_days` | Runs the several-days planner for `start` and `days` (at most 7 through Ask) with the same choices as the Plan screen, plus `taste`. Returns a short plan with an id per day. |
@@ -61,9 +61,9 @@ request. The model chooses and words; the app finds, checks, counts and saves.
 
 Taste is worked out by the app, never guessed per answer by the model:
 
-* A food group maps to tastes (fruit: fruity and sweet; desserts, sweets and baked goods: sweet; meat, fish, eggs, soups,
-  vegetables, grains and savory snacks: savory; salads and raw vegetables: fresh; soups and hot dishes: warm). The table lives in
-  `app/guidance/taste.py` with tests, and the demo gets a JavaScript twin.
+* A food's taste comes from its name, food group and sugar (`app/guidance/taste.py`): sweet words or sugar giving at least 30%
+  of the calories make it sweet (not plain milk, vegetables or tomato juice); a sweet fruit, or a sweet food named after one, is
+  fruity; anything else with calories that is not a drink is savory. Ask runs only on the server, so there is no JavaScript twin.
 * A saved meal's taste is the main tastes of its foods, by calories.
 * The person's Like, Less often and Not for me choices still apply. "Not for me" is never offered.
 
