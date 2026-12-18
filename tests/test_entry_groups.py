@@ -104,3 +104,15 @@ def test_step_50_follows_step_49_and_keeps_old_entries(tmp_path):
     assert db.migrate(conn) == list(range(50, db.SCHEMA_VERSION + 1))
     m050.migrate(conn)  # again: nothing changes
     assert [tuple(r) for r in conn.execute("SELECT food_name, group_id, group_name FROM log_entries")] == [("Milk", None, None)]
+
+
+def test_today_shows_a_group_as_one_row_with_its_ingredients_inside():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    today = (root / "app/static/js/views/today.js").read_text(encoding="utf-8")
+    assert "function groupItem(parts, one)" in today and "h('details', { class: 'entry-group' }" in today
+    assert "parts.length > 1 ? groupItem(parts, one) : one(e)" in today
+    for twin in ("log.js", "meals.js", "import.js"):
+        assert "group" in (root / "app/static/js/mock" / twin).read_text(encoding="utf-8"), twin
+    device = (root / "app/static/js/mock/device.js").read_text(encoding="utf-8")
+    assert "group_id: e.group_id || null, group_name: e.group_name || null" in device

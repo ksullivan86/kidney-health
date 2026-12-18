@@ -205,9 +205,18 @@
         card.append(h('p', { class: 'empty-state' }, 'Nothing logged.'));
       } else {
         const ul = h('ul', { class: 'list' });
-        for (const e of entries) {
+        const one = (e) => {
           const waiting = e.pending ? ' entry-waiting' : '';
-          ul.append(isPlanned(e) ? h('li', { class: `entry-planned${waiting}` }, entryRow(e), needsReview(e) ? null : eatenButton(e)) : h('li', { class: waiting.trim() || null }, entryRow(e)));
+          return isPlanned(e) ? h('li', { class: `entry-planned${waiting}` }, entryRow(e), needsReview(e) ? null : eatenButton(e)) : h('li', { class: waiting.trim() || null }, entryRow(e));
+        };
+        // Design note 49: foods logged together as one item (a shake, a burger) show as that item, its ingredients inside.
+        const seen = new Set();
+        for (const e of entries) {
+          if (!e.group_id) { ul.append(one(e)); continue; }
+          if (seen.has(e.group_id)) continue;
+          seen.add(e.group_id);
+          const parts = entries.filter((x) => x.group_id === e.group_id);
+          ul.append(parts.length > 1 ? groupItem(parts, one) : one(e));
         }
         card.append(ul);
       }
@@ -388,6 +397,48 @@
       $('#sync-badge').click();
     });
     return btn;
+  }
+  // One item made of several foods (design note 49): its name, its total and, when opened, each ingredient as its own row.
+  function groupItem(parts, one) {
+    const planned = parts.filter((p) => isPlanned(p) && !needsReview(p));
+    const nums = h('div', { class: 'row-nums' });
+    for (const k of ROW_NUMBERS) {
+      const unknown = parts.filter((p) => p.nutrients[k] == null).length;
+      const sum = parts.reduce((s, p) => s + (p.nutrients[k] || 0), 0);
+      nums.append(unknown === parts.length
+        ? h('span', { class: 'n not-listed', 'aria-label': `${NUT[k].label} not listed` }, `${NUT[k].short} `, h('b', {}, 'not listed'))
+        : h('span', { class: 'n' }, `${NUT[k].short} `, h('b', {}, `${unknown ? 'at least ' : ''}${fmtNum(sum, k)}`), ` ${NUT[k].unit}`));
+    }
+    const name = parts[0].group_name;
+    const rating = ['over', 'caution'].find((r) => parts.some((p) => p.kidney_rating === r)) || parts[0].kidney_rating;
+    const summary = h('summary', { class: 'row-btn entry-group-head' }, ratingIcon(rating),
+      h('div', { class: 'row-main' },
+        h('div', { class: 'row-title' }, name, planned.length === parts.length ? h('span', { class: 'badge planned' }, 'planned') : null),
+        h('div', { class: 'row-sub' }, `${parts.length} ingredients`)),
+      nums);
+    const inner = h('ul', { class: 'list entry-group-parts', 'aria-label': `${name}: ingredients` }, parts.map(one));
+    const box = h('details', { class: 'entry-group' }, summary, inner);
+    const li = h('li', { class: planned.length ? 'entry-planned' : null }, box);
+    if (planned.length) {
+      const b = h('button', { class: 'btn secondary eaten-btn', type: 'button', 'aria-label': `Mark ${name} as eaten` }, checkIcon(), 'Eaten');
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        try {
+          let waiting = false;
+          for (const p of planned) {
+            const res = await api.updateEntry(p.id, { status: 'eaten' }, p);
+            waiting = waiting || !!(res && res.pending);
+          }
+          toast(waiting ? `Saved on this device: ${name} is marked as eaten when your server can be reached` : `${name} marked as eaten`, 'ok');
+          await loadDay();
+        } catch (err) {
+          toastError(err); b.disabled = false;
+          if (err && err.conflict) { await loadDay(); $('#sync-badge').click(); }
+        }
+      });
+      li.append(b);
+    }
+    return li;
   }
   function eatenButton(e) {
     const b = h('button', { class: 'btn secondary eaten-btn', type: 'button', 'aria-label': `Mark ${e.food_name} as eaten` }, checkIcon(), 'Eaten');

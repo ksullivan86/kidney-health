@@ -163,12 +163,17 @@
       if (!amounts.some((a) => a)) fail(422, 'amounts leave out every item');
     }
     const created = [];
+    // Design note 49: two or more foods logged from one saved meal are one item, named after the meal.
+    const used = t.items.filter((_, i) => !amounts || amounts[i]).length;
+    const groupName = (t.name || '').trim().slice(0, 80) || null;
+    const groupId = used > 1 && groupName ? M.newClientId() : null;
     for (const [index, it] of t.items.entries()) {
       let servings = it.servings * b.scale;
       if (amounts) { if (!amounts[index]) continue; servings = Number(amounts[index]); }
       const food = this._food(it.food_id);
       if (!food) fail(404, `food ${it.food_id} used by this saved meal no longer exists; edit the meal first`);
-      created.push(this._insertEntry({ date: b.date, meal: b.meal, food, servings, grams: null, note: null, status: b.status, purpose: KH.mock.resolvePurpose(food, null) }));
+      created.push(this._insertEntry({ date: b.date, meal: b.meal, food, servings, grams: null, note: null, status: b.status, purpose: KH.mock.resolvePurpose(food, null),
+        groupId, groupName: groupId ? groupName : null }));
     }
     return { entries: created.map((r) => this._entryView(r)) };
   });

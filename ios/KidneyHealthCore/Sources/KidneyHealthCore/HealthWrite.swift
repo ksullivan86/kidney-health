@@ -50,15 +50,64 @@ public enum HealthWrite {
         public let meal: String
         public let food_name: String
         public let nutrients: [String: Double?]
+        /// The item the row is part of, such as a shake or a burger (design note 49), or nil.
+        public let group_id: String?
+        public let group_name: String?
 
-        public init(id: Int, version: String, date: String, meal: String, food_name: String, nutrients: [String: Double?]) {
+        public init(id: Int, version: String, date: String, meal: String, food_name: String, nutrients: [String: Double?],
+                    group_id: String? = nil, group_name: String? = nil) {
             self.id = id
             self.version = version
             self.date = date
             self.meal = meal
             self.food_name = food_name
             self.nutrients = nutrients
+            self.group_id = group_id
+            self.group_name = group_name
         }
+    }
+
+    /// Rows as Health should see them: the rows of one item (design note 49) become one row named after the item, with the
+    /// nutrients added up, so Health shows "Protein shake" and not milk, oats and fruit. Its id is its first row's, and its
+    /// version names every row and version in it, so a change to any part replaces the item in Health. A nutrient that no row
+    /// lists stays unlisted; one that some rows list is the sum of those.
+    public static func items(_ entries: [Entry]) -> [Entry] {
+        var out: [Entry] = []
+        var groups: [String: [Entry]] = [:]
+        var order: [String] = []
+        for entry in entries {
+            guard let gid = entry.group_id, let name = entry.group_name, !gid.isEmpty, !name.isEmpty else {
+                out.append(entry)
+                continue
+            }
+            let key = "\(gid)|\(entry.date)|\(entry.meal)"
+            if groups[key] == nil { order.append(key) }
+            groups[key, default: []].append(entry)
+        }
+        for key in order {
+            guard let parts = groups[key], let first = parts.first else { continue }
+            if parts.count == 1 { out.append(first); continue }
+            var sums: [String: Double?] = [:]
+            for kind in kinds {
+                let listed = parts.compactMap { $0.nutrients[kind.key] ?? nil }
+                sums[kind.key] = listed.isEmpty ? nil : listed.reduce(0, +)
+            }
+            let version = parts.map { "\($0.id)-\($0.version)" }.joined(separator: "+")
+            out.append(Entry(id: first.id, version: "g\(stableHash(version))", date: first.date, meal: first.meal,
+                             food_name: first.group_name ?? first.food_name, nutrients: sums, group_id: first.group_id,
+                             group_name: first.group_name))
+        }
+        return out
+    }
+
+    /// FNV-1a, 64 bit, as 16 hex digits: the same text gives the same tag on every start (Swift's own hash changes each run).
+    static func stableHash(_ text: String) -> String {
+        var digest: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in text.utf8 {
+            digest = (digest ^ UInt64(byte)) &* 0x0000_0100_0000_01b3
+        }
+        let hex = String(digest, radix: 16)
+        return String(repeating: "0", count: 16 - hex.count) + hex
     }
 
     public struct Value: Equatable, Sendable {
@@ -86,7 +135,7 @@ public enum HealthWrite {
         let keys = allowed(on)
         guard !keys.isEmpty else { return [] }
         let choice = keys.sorted().joined(separator: ",")
-        return entries.compactMap { entry in
+        return items(entries).compactMap { entry in
             guard let start = time(of: entry, zone: zone) else { return nil }
             let values = kinds.filter { keys.contains($0.key) }.compactMap { kind -> Value? in
                 guard let amount = entry.nutrients[kind.key] ?? nil, amount.isFinite, amount > 0 else { return nil }

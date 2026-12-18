@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **A shake or a burger is one item.** Logging a saved meal, with **Make it** or **Add saved meal**, adds one item
+  with the meal's name. Tap it on Today to see its ingredients. Apple Health gets one food with the meal's name.
 * **Assistant tokens from the server.** For a family assistant, the admin can put one token per person in a folder
   (`ASSISTANT_TOKENS_DIR`). Nobody has to make one in Settings. [How](docs/assistant.md#tokens-from-the-server-for-a-family-assistant).
 * **The iPhone app can send what you ate to Apple Health.** In the app's settings, **Send to Apple Health** has one switch per

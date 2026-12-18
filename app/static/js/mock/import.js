@@ -250,6 +250,7 @@
     ['servings', T.num({ gt: 0, le: MAX_SERVINGS }), required], ['grams', T.num({ gt: 0, le: MAX_GRAMS, nullable: true })], ['note', short$(500, 0, true)],
     ['status', STATUS, required], ['nutrients', T.dict(checkedNutrients), required], ['warnings', T.list(warningModel, { max: 40 }), required],
     ['kidney_rating', RATING, required], ['purpose', T.lit(['hypo'], { nullable: true })], ['client_id', T.str({ nullable: true, after: validateClientId })],
+    ['group_id', T.str({ nullable: true, after: validateClientId })], ['group_name', short$(80, 1, true)], // schema step 50 (note 49)
     ['created_at', TS, required], ['updated_at', TS, required], ['version', short$(64, 0, true)],
   ]);
   const mealItemModel = T.model('ImportMealItem', [['food_id', ID, required], ['food_name', short$(200), required], ['servings', T.num({ gt: 0, le: MAX_SERVINGS }), required],
@@ -598,6 +599,7 @@
       const api = this.api;
       const have = countOf();
       for (const r of api._entries) bump(have, tupleKey(r.date, r.meal, r.food_id, pyRound(Number(r.servings), 3), r.grams == null ? null : pyRound(Number(r.grams), 1), r.status, r.created_at));
+      const groups = new Map(); // a group keeps its entries together under a new id (data_import.Importer.import_entries)
       this.doc.log_entries.forEach((e, index) => {
         const target = this.foodMap.get(e.food_id);
         if (target === undefined) { this.skip('log_entries', index, `${e.date} ${e.meal}: ${e.food_name}`, this.reasonFor(e.food_id)); return; }
@@ -606,7 +608,9 @@
         const key = tupleKey(e.date, e.meal, target, pyRound(e.servings, 3), grams == null ? null : pyRound(grams, 1), e.status, e.created_at);
         if ((have.get(key) || 0) > 0) { have.set(key, have.get(key) - 1); bump(this.already, 'log_entries'); return; }
         const row = api._insertEntry({ date: e.date, meal: e.meal, food, servings: e.servings, grams, note: e.note || null, status: e.status, purpose: e.purpose,
-          createdAt: e.created_at, clientId: this.freeId(api._entries, e.client_id) });
+          createdAt: e.created_at, clientId: this.freeId(api._entries, e.client_id),
+          groupId: e.group_id && e.group_name ? (groups.get(e.group_id) || groups.set(e.group_id, KH.mock.newClientId()).get(e.group_id)) : null,
+          groupName: e.group_id && e.group_name ? e.group_name : null });
         row.updated_at = e.updated_at;
         bump(this.counts, 'log_entries');
       });
