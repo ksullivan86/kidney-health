@@ -844,13 +844,13 @@ register(
     SettingDef(
         key="ai.person_route_choice",
         model=bool,
-        default=False,
+        default=True,
         scope="instance",
         env="AI_PERSON_ROUTE_CHOICE_ENABLED",
-        label="Let chosen people pick the server's local or cloud AI",
-        help="Off by default. When on, a person you tick in Server administration → Users (May choose the server's local or cloud "
-        "AI) can choose, for each AI feature, the server's local AI or its cloud AI in Settings → AI features. A feature you "
-        "switched off stays off, and lab report photos always stay on the local AI. Off: everyone uses your routing.",
+        label="Let people pick the server's local or cloud AI",
+        help="On by default. Everyone can choose Auto, Local or Cloud for their own AI features, and the app tells them what each "
+        "feature sends to the cloud. A feature you switched off stays off, and lab report photos always stay on the local AI. "
+        "Off: everyone but admins uses your routing.",
     ),
     SettingDef(
         key="ai.route_choice",

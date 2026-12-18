@@ -14,7 +14,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Add several foods from What fits now.** Tick the foods you want, then tap **Add chosen** or **Plan chosen**.
 * **One switch for the AI: Auto, Local or Cloud.** When your server has both an AI at home and a cloud AI, the switch is at the
   top of Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once. Lab
-  report photos always stay local. Admins always have it; anyone else needs the admin's OK.
+  report photos always stay local. Everyone has it now, not only the people an admin ticked. When Cloud is on, each screen
+  says what its feature sends to the cloud: a photo goes as it is, Ask can look up your food log, and so on.
 * **The iPhone app can send what you ate to Apple Health.** In the app's settings, **Send to Apple Health** has one switch per
   nutrient, all off at first. Food eaten in the last 7 days is sent with only the nutrients you turned on, and changes and
   deletions follow.

@@ -2196,20 +2196,6 @@
       await patch({ can_use_shared: shared.checked }, shared.checked ? `${name} can use the shared keys` : `${name} no longer uses the shared keys`);
     });
     panel.append(h('label', { class: 'check', for: sharedId }, shared, h('span', { class: 'check-text' }, 'Can use the shared keys (USDA)')));
-    // Design note 32: the person may choose, per AI feature, the server's local AI or its cloud AI (Settings → AI features). Counts only
-    // while the server switch ai.person_route_choice (AI_PERSON_ROUTE_CHOICE_ENABLED) is on.
-    const chooseId = uid('choose-ai');
-    const chooseHint = `${chooseId}-hint`;
-    const chooseAi = h('input', { type: 'checkbox', id: chooseId, 'aria-describedby': chooseHint });
-    chooseAi.checked = !!u.can_choose_ai;
-    chooseAi.addEventListener('change', async () => {
-      chooseAi.disabled = true;
-      await patch({ can_choose_ai: chooseAi.checked }, chooseAi.checked ? `${name} may choose the server's local or cloud AI` : `${name} uses your AI routing again`);
-    });
-    panel.append(h('label', { class: 'check', for: chooseId }, chooseAi, h('span', { class: 'check-text' }, 'May choose the server\'s local or cloud AI')),
-      h('span', { class: 'hint', id: chooseHint }, adminSwitchOn('ai.person_route_choice')
-        ? 'They pick, for each AI feature, the server\'s local AI or its cloud AI in Settings → AI features. A feature you switched off stays off, and lab report photos always stay local.'
-        : 'This has no effect until "Let chosen people pick the server\'s local or cloud AI" is on in Server settings (AI_PERSON_ROUTE_CHOICE_ENABLED).'));
     // Actions
     const actions = h('div', { class: 'settings-actions wrap' });
     const authLocal = authMode() === 'local' && u.auth_source === 'local';
@@ -2582,7 +2568,6 @@
           if (typeof KH.ai.renderAdmin === 'function') KH.ai.renderAdmin().catch((e2) => console.warn('AI providers:', e2));
           if (typeof KH.ai.renderAddSlot === 'function') KH.ai.renderAddSlot().catch((e2) => console.warn('AI buttons:', e2));
         }
-        if (key === 'ai.person_route_choice') loadPeople(); // the hint under "May choose the server's local or cloud AI"
         if (key === 'assistant.enabled') {
           renderAssistant().catch((e2) => console.warn('Assistant access:', e2));
           loadPeople(); // "Revoke tokens" shows only while a token switch is on

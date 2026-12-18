@@ -2825,16 +2825,20 @@ operators: `docs/ai.md` "Which AI does each feature use?"; what goes where: `doc
 
 Code: `app/ai/route_choice.py`, the step in `routing._resolve_feature`, `Resolved.chosen` (`app/ai/config.py`),
 `routes.set_my_route_choice` / `_route_choice_view` / `_offered_roles`, `admin_api.update_account` (`can_choose_ai`), schema step 33;
-screens `js/views/ai.js` (`routeChoicePart`, the one switch) and `js/views/settings.js` (the tick box). People and operators: `docs/ai.md`
+screens `js/views/ai.js` (`routeChoicePart`, the one switch, `CLOUD_SENDS`). People and operators: `docs/ai.md`
 "Choosing the server's local or cloud AI yourself".
 
-* **Three conditions, read on every resolution.** The instance setting `ai.person_route_choice` (env `AI_PERSON_ROUTE_CHOICE_ENABLED`,
-  default off, in `NO_SIGNIN_ENV_ONLY`), the column `users.can_choose_ai` (read from the database by `route_choice.has_privilege`, never
-  from the session's `User`), and the personal setting `ai.route_choice` (object `AiRouteChoice`: `photos`, `meal_ideas`, `describe`,
-  `chat`, `recipes`, each `default` \| `local` \| `cloud`; no `labs` field, `extra="forbid"`). `route_choice.choice_for` returns
-  `local` or `cloud` only when all three hold.
-* **Admins always may choose** (owner, 2026-12-18; `route_choice.is_admin`, read from the database): an active admin needs neither
-  the switch nor the tick, because they already set every feature's route for everyone.
+* **Two conditions, read on every resolution.** The instance setting `ai.person_route_choice` (env `AI_PERSON_ROUTE_CHOICE_ENABLED`,
+  default **on** since owner, 2026-12-18: "any user should be able to pick what AI they use"; in `NO_SIGNIN_ENV_ONLY`) and the personal
+  setting `ai.route_choice` (object `AiRouteChoice`: `photos`, `meal_ideas`, `describe`, `chat`, `recipes`, each `default` \| `local`
+  \| `cloud`; no `labs` field, `extra="forbid"`). The column `users.can_choose_ai` (schema step 33) is no longer read; the admin API
+  still shows and takes it so older pages keep working, and the People screen no longer has the tick.
+* **Admins always may choose** (`route_choice.is_admin`, read from the database): an active admin needs no switch, because they
+  already set every feature's route for everyone.
+* **What Cloud sends** (owner, 2026-12-18: "different warnings for the different things that would be sent"): `CLOUD_SENDS` in
+  `js/views/ai.js` has one line per feature, true to the R9 table in `app/ai/prompts.py`, `app/ai/recipes.py` and the privacy filter
+  (text only, so a photo goes as it is). With Cloud on, a screen's switch shows its own feature's line (`mountSwitch(box, feature)`:
+  `photos`, `describe`, `chat`); Settings shows every open feature's; a feature set to `cloud` in the per-feature list shows its line.
 * **One switch** (`KH.ai.mountSwitch` / `aiSwitch` in `js/views/ai.js`): **AI: Auto | Local | Cloud** at the top of Settings → AI
   features, on the photo and Describe a meal sheets and on Ask (`#ask-ai-switch`). Shown when `route_choice` has both roles; it
   PUTs every feature that is not `admin_off` with `default`, `local` or `cloud`. Mixed choices show no button on.
@@ -2847,17 +2851,16 @@ screens `js/views/ai.js` (`routeChoicePart`, the one switch) and `js/views/setti
 * **Consent, quota, cache, activity, filter.** Unchanged: they follow the `cfg` the feature resolves to, so a feature a person moves to
   the cloud AI asks for consent for that provider first (`409 consent_required`), and the privacy filter runs because that provider is
   not `local_only`.
-* **API.** `GET /api/me/ai` adds `route_choice` (null unless AI is on, the switch is on and the person has the tick; else `choices`,
+* **API.** `GET /api/me/ai` adds `route_choice` (null unless AI is on and the person is an admin or the switch is on; else `choices`,
   `features` (`feature`, `label`, `choice`, `admin_off`), `local` and `cloud` (`{label, host}` of a role whose provider exists, is switched
   on and, for local, is private; null otherwise; both null without `can_use_shared`) and `own_wins`). `PUT /api/me/ai/route-choice`
-  (`current_user`; any subset of the five features) answers `403` without AI, the switch or the tick, `409 feature_off` for a feature
+  (`current_user`; any subset of the five features) answers `403` without AI or the switch (admins excepted), `409 feature_off` for a feature
   the admin switched off, `400 no_local_provider` / `no_cloud_provider` for a role it does not offer, and the `GET /api/me/ai` view
   otherwise; `default` is always allowed. `PATCH /api/me/settings` refuses the key `ai.route_choice` with `403`; the import never
   carries it (`IMPORTED_SETTINGS`). `GET /api/admin/users` adds `can_choose_ai`; `PATCH /api/admin/users/{id}` (admins, recent
   password) takes it and writes `user.updated` with `can_choose_ai`.
 * **Audit.** `ai.route_choice_changed` (person-visible: `feature`, `old`, `new`), one row per feature that changed.
-* **When the tick or the switch goes**, the stored choices are kept and ignored from the next request; with the tick back they apply
-  again. A test account may have the tick; a reset of the test accounts makes new accounts without it.
+* **When the switch goes**, the stored choices are kept and ignored from the next request; with the switch back they apply again.
 * **Demo.** AI is off in the demo: `GET /api/me/ai` has `route_choice: null` and `PUT /api/me/ai/route-choice` is `403`;
   `js/mock/auth.js` keeps and audits `can_choose_ai` like `can_use_shared`. The settings twin and vectors carry both new keys.
 

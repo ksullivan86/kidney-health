@@ -251,11 +251,11 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   to that, and only when the local AI's answer did not pass the app's checks; the answer says which AI gave it, and when
   the cloud AI was asked it adds: *The local AI's answer did not pass the app's checks, so the cloud AI (api.openai.com)
   answered.*
-* **Choosing the server's local or cloud AI.** If your admin allows it for you, Settings → AI features has **Choose which AI
+* **Choosing the server's local or cloud AI.** Unless your admin turned it off, Settings → AI features has **Choose which AI
   each feature uses**: for photos, meal ideas, describing a meal, Ask and recipes you pick **Server default** (your admin's
   choice), **The server's local AI** or **The server's cloud AI**. Only an AI the server has is offered. A feature your admin
   switched off stays off, and lab report photos always stay on the local AI. The first time a feature sends something to the
-  cloud AI, the consent sheet asks you first, and names, places and dates are taken out before it goes. If you use your own
+  cloud AI, the consent sheet asks you first. Each feature set to the cloud says what it sends there. If you use your own
   provider, that still wins. The line for the feature then ends *You chose this.*
   ([Choosing the server's local or cloud AI yourself](#choosing-the-servers-local-or-cloud-ai-yourself)).
 * **Consent.** The first time a feature sends something to a provider, a sheet names the provider, the
@@ -456,7 +456,7 @@ Instance settings (Server administration → Server settings; each can be locked
 | `ai.route.recipes` (`AI_ROUTE_RECIPES`) | `local` | AI recipes: `local`, `cloud`, `off`, `any` or `local_then_cloud`, like meal ideas |
 | `ai.recipe_steps` (`AI_RECIPE_STEPS`) | `false` | Cooking steps written by AI in AI recipes. Turn it on only after a live run of `scripts/ai_eval.py` on your model with `steps_unsafe_shown` 0 ([Recipes that fit](#recipes-that-fit)) |
 | `ai.route.labs` (`AI_ROUTE_LABS`) | `local` | Reading a photo of a lab report: `local` or `off` **only**. `cloud` and `any` are refused by the setting, the admin screen, the API and the environment (a report shows a name and a date of birth), and a person's own provider is never used for it. With no local AI the feature is off |
-| `ai.person_route_choice` (`AI_PERSON_ROUTE_CHOICE_ENABLED`) | `false` | Lets the people you tick in Server administration → People choose, per feature, the server's local AI or its cloud AI ([below](#choosing-the-servers-local-or-cloud-ai-yourself)). Off: everyone uses your routing, and stored choices are ignored |
+| `ai.person_route_choice` (`AI_PERSON_ROUTE_CHOICE_ENABLED`) | `true` | Lets everyone choose, per feature, the server's local AI or its cloud AI ([below](#choosing-the-servers-local-or-cloud-ai-yourself)). Off: everyone but admins uses your routing, and stored choices are ignored |
 | `ai.route.local_provider`, `ai.route.cloud_provider` | `0` | The id of the shared provider that is the local AI and the one that is the cloud AI (0: none). Set through the same table, never by hand: a local AI must be on a private host |
 
 **Sign-in off (`AUTH_MODE=none`)**: everyone on the network is an admin, so AI providers and the
@@ -719,21 +719,25 @@ whether the person agreed); an answer adds `cloud_fallback` only after a fallbac
 
 #### Choosing the server's local or cloud AI yourself
 
-*Design note 32.* You can let chosen people decide, feature by feature, whether their requests go to the server's local AI or
-to its cloud AI. Everyone else keeps your routing. **Admins always have this choice** (owner, 2026-12-18), without the switch
-or the tick, because they already set every feature's route.
+*Design note 32.* Everyone decides, feature by feature, whether their requests go to the server's local AI or to its cloud AI
+(owner, 2026-12-18: "any user should be able to pick what AI they use"). To keep everyone on your routing, turn off **Let people
+pick the server's local or cloud AI** in Server settings, or set `AI_PERSON_ROUTE_CHOICE_ENABLED=false`. Admins keep the choice
+either way, because they already set every feature's route. The per-person tick of earlier versions is no longer needed.
 
-**One switch:** when the server has both a local and a cloud AI, everyone who may choose sees **AI: Auto | Local | Cloud** at the
-top of Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once: Auto is
-**Server default**, Local and Cloud pin that AI. Lab report photos are never part of it.
+**One switch:** when the server has both a local and a cloud AI, everyone sees **AI: Auto | Local | Cloud** at the top of
+Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once: Auto is
+**Server default**, Local and Cloud pin that AI. Lab report photos are never part of it. Settings → AI features also has
+**Choose which AI each feature uses**, one choice per feature.
 
-1. Turn on **Let chosen people pick the server's local or cloud AI** in Server settings, or set
-   `AI_PERSON_ROUTE_CHOICE_ENABLED=true`. It is off by default. While it is off nothing changes for anyone.
-2. In Server administration → People, open a person and tick **May choose the server's local or cloud AI**. It is off for
-   everyone at first. Only admins can change it, and each change is in the activity log. Test accounts may have it, which is a
-   good way to try it.
-3. That person now sees **Choose which AI each feature uses** in Settings → AI features: for photos, meal ideas, describing a
-   meal, Ask and recipes, **Server default**, **The server's local AI (host)** or **The server's cloud AI (host)**.
+**What Cloud sends.** When Cloud is on, each screen says what its feature sends, and Settings lists them all:
+
+| Feature | What goes to the cloud AI |
+|---|---|
+| Photos (label and plate) | The whole photo as it is, with anything else in the picture. The privacy filter works on text only. |
+| Describe a meal | The words you type, with names, places and dates taken out. |
+| Meal ideas | Health conditions from the profile, targets, today's eaten and planned totals, the foods you like or avoid, and an age band and sex only if you share them. |
+| Ask | Your questions, and the AI can look up your targets and food log for any day. This sends the most. |
+| Recipes | Health conditions, targets and today's totals, and the foods of a recipe you ask it to rework. Never its name, notes or link. |
 
 What stays the same:
 

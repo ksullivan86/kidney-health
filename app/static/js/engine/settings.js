@@ -51,10 +51,10 @@
     { key: 'ai.max_concurrency', type: 'int', min: 1, max: 32, default: 2, scope: 'instance', env: 'AI_MAX_CONCURRENCY',
       label: 'AI calls at the same time (whole server)', help: 'Each person has at most one call running. Extra calls are told to try again in a few seconds.' },
     // Design note 32: the server switch for a person's own choice of the server's local or cloud AI (users.can_choose_ai is the per-person tick).
-    { key: 'ai.person_route_choice', type: 'bool', default: false, scope: 'instance', env: 'AI_PERSON_ROUTE_CHOICE_ENABLED',
-      label: 'Let chosen people pick the server\'s local or cloud AI',
-      help: 'Off by default. When on, a person you tick in Server administration → Users (May choose the server\'s local or cloud AI) can choose, for each AI feature, the server\'s local AI or its cloud AI in Settings → AI features. '
-        + 'A feature you switched off stays off, and lab report photos always stay on the local AI. Off: everyone uses your routing.' },
+    { key: 'ai.person_route_choice', type: 'bool', default: true, scope: 'instance', env: 'AI_PERSON_ROUTE_CHOICE_ENABLED',
+      label: 'Let people pick the server\'s local or cloud AI',
+      help: 'On by default. Everyone can choose Auto, Local or Cloud for their own AI features, and the app tells them what each feature sends to the cloud. '
+        + 'A feature you switched off stays off, and lab report photos always stay on the local AI. Off: everyone but admins uses your routing.' },
     { key: 'ai.recipe_steps', type: 'bool', default: false, scope: 'instance', env: 'AI_RECIPE_STEPS',
       label: 'Cooking steps written by AI in AI recipes',
       help: 'Off by default. When on, an AI recipe may come with up to 8 cooking steps. The app removes any step that talks about medicines, a low, nutrients or amounts, and labels the rest as not checked for cooking times or food safety. '

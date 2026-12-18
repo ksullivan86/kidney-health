@@ -120,3 +120,7 @@
 .ai-switch-seg { max-width: 20rem; }
 .ai-switch-label { font-weight: 600; }
 .ai-switch-hint { margin: .3rem 0 0; }
+.ai-switch .settings-note { margin-top: .5rem; }
+.ai-cloud-sends { margin: .3rem 0 0; padding-left: 1.2rem; }
+.ai-cloud-sends li { margin: .2rem 0; }
+.ai-cloud-warn { margin: -.3rem 0 .6rem; }

@@ -4,11 +4,12 @@ or cloud AI yourself").
 A choice counts when the person may choose and has chosen. Both are read from the database on every request, never from the page:
 
 1. an admin may always choose: they already set every feature's route for everyone (owner, 2026-12-18: one Auto | Local | Cloud
-   switch, as in Kitchen Wall). Anyone else needs the server switch ``ai.person_route_choice`` (``AI_PERSON_ROUTE_CHOICE_ENABLED``),
-   default off, and the privilege ``users.can_choose_ai`` (schema step 33), which only an admin sets in Server administration → Users;
+   switch, as in Kitchen Wall). Anyone else may choose while the server switch ``ai.person_route_choice``
+   (``AI_PERSON_ROUTE_CHOICE_ENABLED``) is on, which it is by default (owner, 2026-12-18: "any user should be able to pick what AI
+   they use"). The old per-person tick ``users.can_choose_ai`` (schema step 33) is no longer read;
 2. the person's setting ``ai.route_choice``: ``default``, ``local`` or ``cloud`` for each of :data:`FEATURES`.
 
-When the switch or the privilege goes, the stored choices are kept and ignored (decision 5 of the note): from the next request the
+When the switch goes, the stored choices are kept and ignored (decision 5 of the note): from the next request the
 person is back on the admin's routes. :func:`app.ai.routing.resolve_feature` reads :func:`choice_for`; everything else it does
 (``off`` for everyone, lab report photos local-only, a person's own provider first, consent, the privacy filter) is unchanged.
 """
@@ -28,11 +29,11 @@ FEATURES: tuple[str, ...] = ("photos", "meal_ideas", "describe", "chat", "recipe
 CHOICES: tuple[str, ...] = ("default", "local", "cloud")
 ROLES: tuple[str, ...] = ("local", "cloud")
 
-NOT_ALLOWED = "Your admin has not let you choose which of the server's AIs you use."
+NOT_ALLOWED = "Your admin has turned off choosing which of the server's AIs you use."
 
 
 def has_privilege(conn: sqlite3.Connection, user_id: int) -> bool:
-    """The admin's tick for this person (``users.can_choose_ai``). False on a database without the column."""
+    """The old per-person tick (``users.can_choose_ai``), kept for the admin API. :func:`allowed` no longer reads it."""
     try:
         row = conn.execute("SELECT can_choose_ai FROM users WHERE id = ?", (int(user_id),)).fetchone()
     except sqlite3.OperationalError:  # below schema step 33
@@ -47,8 +48,8 @@ def is_admin(conn: sqlite3.Connection, user_id: int) -> bool:
 
 
 def allowed(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> bool:
-    """An admin, or the server switch is on and the admin ticked this person."""
-    return is_admin(conn, user_id) or (bool(store.get(conn, SWITCH)) and has_privilege(conn, user_id))
+    """An admin, or anyone while the server switch is on (the default)."""
+    return is_admin(conn, user_id) or bool(store.get(conn, SWITCH))
 
 
 def stored(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> dict[str, str]:

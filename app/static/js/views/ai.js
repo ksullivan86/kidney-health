@@ -729,13 +729,33 @@
   // ---------------------------------------------------------------------------
   // It sets the person's choice (design note 32, PUT /api/me/ai/route-choice) for every feature at once: Auto is "default" (the
   // admin's route, which can be "local, then cloud"), Local and Cloud pin the server's local or cloud AI. Shown only when the server
-  // offers the choice (an admin always may; anyone else needs the admin's switch and tick) and both AIs exist. Lab report photos
-  // are never part of it: they stay on the local AI. Every switch on the page shows the same value after a change.
+  // offers the choice (everyone may, unless an admin turned the choice off) and both AIs exist. Lab report photos are never part of
+  // it: they stay on the local AI. Every switch on the page shows the same value after a change.
   const SWITCH_TEXT = {
     default: ['Auto', 'Your server\'s choice for each feature, usually your local AI first and the cloud only if it can\'t answer.'],
     local: ['Local', 'Only your server\'s own AI. Nothing leaves your network.'],
     cloud: ['Cloud', 'The cloud AI. Names, places and dates are taken out first. Lab report photos stay local.'],
   };
+  // What each feature sends when it runs on the cloud AI (owner, 2026-12-18: "different warnings for the different things that
+  // would be sent"). Kept true to app/ai/prompts.py (the R9 table), app/ai/recipes.py and the privacy filter, which works on text
+  // only: a photo goes as it is.
+  const CLOUD_SENDS = {
+    photos: 'The whole photo goes as it is. Anything else in the picture goes too, like a face, a letter or a pill bottle. Lab report photos never go.',
+    describe: 'The words you type go. Names, places and dates are taken out first.',
+    meal_ideas: 'Your health conditions, your targets, what you ate and planned today, and the foods you like or avoid go. '
+      + 'Your age band and sex go only if you chose to share them.',
+    chat: 'Your questions go, and the AI can look up your targets and your food log for any day. This sends the most about you.',
+    recipes: 'Your health conditions, your targets and today\'s totals go, and the foods of a recipe you ask it to rework. Never its name, notes or link.',
+  };
+  // A warning box for `features` (feature ids) on the cloud AI: one line for each, saying what goes.
+  function cloudWarning(rc, features) {
+    const by = new Map(rc.features.map((f) => [f.feature, f]));
+    const shown = features.filter((f) => CLOUD_SENDS[f] && by.has(f) && !by.get(f).admin_off);
+    if (!shown.length) return null;
+    const where = rc.cloud ? `${rc.cloud.label} (${rc.cloud.host})` : 'the cloud AI';
+    return note('caution', h('p', {}, h('b', {}, `Cloud sends this to ${where}, outside your network:`)),
+      h('ul', { class: 'ai-cloud-sends' }, shown.map((f) => h('li', {}, h('b', {}, `${by.get(f).label}: `), CLOUD_SENDS[f]))));
+  }
   const switches = new Set();
   function switchValue(rc) {
     const open = rc.features.filter((f) => !f.admin_off).map((f) => f.choice);
@@ -751,6 +771,9 @@
     const name = uid('ai-switch');
     const group = h('div', { class: 'segmented meal-seg ai-switch-seg', role: 'radiogroup', 'aria-label': 'Which AI' });
     const hint = h('p', { class: 'hint ai-switch-hint' }, value ? SWITCH_TEXT[value][1] : 'You chose a different AI for some features in Settings → AI.');
+    // One feature's warning on its own screen (Ask, a photo, Describe a meal); every feature's in Settings, where the switch sets them all.
+    const only = box.dataset.feature ? [box.dataset.feature] : rc.features.map((f) => f.feature);
+    const warn = value === 'cloud' ? cloudWarning(rc, only) : null;
     for (const key of ['default', 'local', 'cloud']) {
       const id = uid(`${name}-${key}`);
       const input = h('input', { type: 'radio', name, id, value: key, checked: key === value });
@@ -774,17 +797,20 @@
       group.append(input, h('label', { for: id }, SWITCH_TEXT[key][0]));
     }
     box.append(h('div', { class: 'ai-switch-row' }, h('span', { class: 'ai-switch-label' }, 'AI'), group), hint);
+    if (warn) box.append(warn);
   }
   // A box that fills itself: KH.ai.aiSwitch() for a sheet, or KH.ai.mountSwitch(el) for a box already on the page.
-  function mountSwitch(box) {
+  // `feature` (photos, describe, chat): the screen's own feature, whose cloud warning it shows.
+  function mountSwitch(box, feature = null) {
     if (!box || MOCK) { if (box) box.hidden = true; return box; }
     box.classList.add('ai-switch');
+    if (feature) box.dataset.feature = feature;
     box.hidden = true;
     switches.add(box);
     api.me().then((me) => drawSwitch(box, me), () => { box.hidden = true; });
     return box;
   }
-  function aiSwitch() { return mountSwitch(h('div', {})); }
+  function aiSwitch(feature = null) { return mountSwitch(h('div', {}), feature); }
 
   // ---------------------------------------------------------------------------
   // Describe a meal
@@ -818,7 +844,7 @@
         await showSent(dry, { trigger: btn });
       } catch (e) { showError(err, e); }
     });
-    body.append(aiSwitch(), field('What did you eat, or plan to eat?', text), counter, mealPicker(mealName, meal),
+    body.append(aiSwitch('describe'), field('What did you eat, or plan to eat?', text), counter, mealPicker(mealName, meal),
       statusPicker(statusName, util.defaultStatusFor(date)), h('div', { class: 'settings-actions' }, find, what), err, out);
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
     sheets.open(sheetEl, trigger, text);
@@ -948,7 +974,7 @@
       clear(err);
       try { const blob = await ready(); if (blob) await showSent(await uploadPhoto(kind, blob, true), { trigger: btn }); } catch (e) { showError(err, e); }
     });
-    body.append(aiSwitch(), h('div', { class: 'ai-photo-layout' },
+    body.append(aiSwitch('photos'), h('div', { class: 'ai-photo-layout' },
       h('div', { class: 'ai-photo-side' }, picker.preview),
       h('div', { class: 'ai-photo-main' }, intro, picker.el, h('div', { class: 'settings-actions' }, go, what), err, out)));
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
@@ -1501,18 +1527,18 @@
     return wrap;
   }
 
-  // Design note 32: a person the admin ticked picks, per feature, the server's local AI or its cloud AI. GET /api/me/ai sends
-  // `route_choice` only while the server switch is on and the person has the tick; the server checks both again on every request
-  // and on PUT /api/me/ai/route-choice, so this only shows what the server says. Lab report photos are never listed.
+  // Design note 32: a person picks, per feature, the server's local AI or its cloud AI. GET /api/me/ai sends `route_choice` only
+  // while the admin lets people choose (on unless turned off); the server checks again on every request and on
+  // PUT /api/me/ai/route-choice, so this only shows what the server says. Lab report photos are never listed.
   const ROUTE_CHOICE_TEXT = { default: 'Server default', local: 'The server\'s local AI', cloud: 'The server\'s cloud AI' };
   function routeChoicePart(me) {
     const rc = me.route_choice;
     if (!rc) return null;
     const box = h('div', { class: 'ai-route-choice', id: 'set-ai-route-choice' });
     box.append(h('h3', { class: 'settings-subtitle' }, 'Choose which AI each feature uses'),
-      h('p', { class: 'hint' }, 'Your admin lets you choose. The local AI runs on your server\'s own network. The cloud AI is a company\'s '
-        + 'service outside it: the first time a feature sends something there, the app asks you first, and names, places and dates are '
-        + 'taken out before it goes. Server default is what your admin chose. Lab report photos always stay on the local AI.'));
+      h('p', { class: 'hint' }, 'The local AI runs on your server\'s own network. The cloud AI is a company\'s service outside it: the '
+        + 'first time a feature sends something there, the app asks you first. Each feature sends different things, and each one set '
+        + 'to the cloud says what goes. Server default is what your admin chose. Lab report photos always stay on the local AI.'));
     if (rc.own_wins) box.append(note('caution', h('p', {}, 'You use your own AI provider, so these choices count only after you switch back to the server\'s AI above.')));
     if (!rc.local) box.append(h('p', { class: 'hint' }, 'This server has no local AI you can use, so you cannot choose it.'));
     if (!rc.cloud) box.append(h('p', { class: 'hint' }, 'This server has no cloud AI you can use, so you cannot choose it.'));
@@ -1542,6 +1568,7 @@
         }
       });
       box.append(h('div', { class: 'field' }, h('label', { for: id }, f.label), sel));
+      if (f.choice === 'cloud') box.append(h('p', { class: 'hint ai-cloud-warn' }, `On the cloud: ${CLOUD_SENDS[f.feature]}`));
     }
     box.append(err);
     return box;

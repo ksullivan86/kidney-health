@@ -117,9 +117,9 @@ from other machines ([HTTPS for phones](https.md)).
 - A USDA key is free and allows 1,000 requests an hour; the server stays under that
   ([USDA API guide][FDC-API]).
 - Per person you can switch shared use off ("can use shared keys").
-- Per person you can also tick **May choose the server's local or cloud AI**. With `AI_PERSON_ROUTE_CHOICE_ENABLED` on, that
-  person picks, for each AI feature, your local AI or your cloud AI. A feature you switched off stays off, and lab report photos
-  stay local. Untick it and their next request uses your routing again ([design note 32][NOTE32]).
+- Everyone can pick your local AI or your cloud AI for their own AI features, and each feature says what it sends to the
+  cloud. A feature you switched off stays off, and lab report photos stay local. To keep everyone on your routing, set
+  `AI_PERSON_ROUTE_CHOICE_ENABLED=false` ([design note 32][NOTE32]).
 - People may add **their own** keys (on by default). Their own key is always used first, has no app
   quota, and is never swapped for the shared one when it fails.
 - Keys are **write-only**: the app shows "set, ends in 9xQz", never the key. A key set by environment

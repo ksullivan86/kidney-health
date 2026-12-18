@@ -12,7 +12,7 @@ INDEX = (ROOT / "app/static/index.html").read_text(encoding="utf-8")
 
 
 def _switch_code() -> str:
-    return AI[AI.index("// One switch for the AI: Auto | Local | Cloud"):AI.index("function aiSwitch()")]
+    return AI[AI.index("// One switch for the AI: Auto | Local | Cloud"):AI.index("function aiSwitch(")]
 
 
 def test_the_switch_has_three_choices_and_sets_every_open_feature_at_once():
@@ -22,7 +22,7 @@ def test_the_switch_has_three_choices_and_sets_every_open_feature_at_once():
     assert "for (const key of ['default', 'local', 'cloud'])" in code
     assert "for (const f of rc.features) if (!f.admin_off) body[f.feature] = key;" in code
     assert "api.routeChoice(body)" in code
-    assert "labs" not in code.replace("Lab report photos stay local", "")  # never part of the switch
+    assert "labs" not in code  # never part of the switch
 
 
 def test_the_switch_shows_only_when_both_ais_exist_and_never_in_the_demo():
@@ -32,10 +32,10 @@ def test_the_switch_shows_only_when_both_ais_exist_and_never_in_the_demo():
 
 
 def test_the_switch_is_on_settings_the_photo_and_describe_sheets_and_ask():
-    assert AI.count("aiSwitch(),") == 2  # Describe a meal and the photo sheets (label, plate)
+    assert "aiSwitch('describe')," in AI and "aiSwitch('photos')," in AI  # Describe a meal and the photo sheets (label, plate)
     assert "wrap.append(mountSwitch(box));" in AI  # Settings → AI features, at the top
     assert '<div id="ask-ai-switch" hidden></div>' in INDEX
-    assert "KH.ai.mountSwitch($('#ask-ai-switch'))" in ASK
+    assert "KH.ai.mountSwitch($('#ask-ai-switch'), 'chat')" in ASK
     assert "refreshDayCaches, mountSwitch, aiSwitch," in AI
 
 
@@ -66,3 +66,19 @@ def test_scan_is_the_one_button_for_the_camera():
     ai = (ROOT / "app/static/js/views/ai.js").read_text()
     assert "'Plate photo (AI)'" not in ai and "'Read a label (AI)'" not in ai
     assert "async function photoOptions()" in ai and "photoOptions," in ai
+
+
+def test_cloud_says_what_each_feature_sends():
+    """Owner, 2026-12-18: "for things that give away more privacy give a warning", and "different warnings for the different
+    things that would be sent". Each screen warns about its own feature; Settings, where the switch sets them all, lists each."""
+    code = _switch_code()
+    sends = code[code.index("const CLOUD_SENDS = {"):code.index("function cloudWarning(")]
+    for feature in ("photos:", "describe:", "meal_ideas:", "chat:", "recipes:"):
+        assert feature in sends
+    assert "The whole photo goes as it is." in sends  # the privacy filter works on text only
+    assert "Names, places and dates are taken out first." in sends
+    assert "This sends the most about you." in sends
+    assert "const warn = value === 'cloud' ? cloudWarning(rc, only) : null;" in code
+    assert "box.dataset.feature ? [box.dataset.feature]" in code
+    choice = AI[AI.index("function routeChoicePart(me)"):AI.index("async function preferencesField()")]
+    assert "if (f.choice === 'cloud')" in choice and "CLOUD_SENDS[f.feature]" in choice
