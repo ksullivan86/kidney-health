@@ -18,7 +18,7 @@
   const PARTS = {
     today: [['Status', '#status-heading'], ['Meal ideas', '#guidance-today'], ['Meals', '#meals'], ['Symptoms', '#symptoms-today'],
       ['Weight & BP', '#body-today'], ['Last 7 days', '#week-strip']],
-    plan: [['Suggestions', '#plan-suggestions'], ['This week', '#week-label'], ['Saved meals', '#saved-meals-heading'], ['Shopping list', '#shopping-heading']],
+    plan: [['Suggestions', '#plan-suggestions'], ['This week', '#week-label'], ['Meals & combos', '#saved-meals-heading'], ['Shopping list', '#shopping-heading']],
     trends: [['Insights', '#guidance-period'], ['Summary', '#period-summary'], ['Symptoms', '#symptoms-trends'], ['Weight & BP', '#body-trends'],
       ['Activity', '#activity-trends'], ['Charts', '#view-trends [id^="chart-h-"]']],
     profile: [['About you', '#pf-about-h'], ['Kidneys', '#pf-kidney-h'], ['Tests', '#pf-labs-h'], ['Targets', '#pf-targets-h'],

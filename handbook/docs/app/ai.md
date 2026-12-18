@@ -363,7 +363,7 @@ the app with a personal token from **Settings → Outside AI apps**
 - A token **reads only** unless you tick **Can also save food and recipes** when you make it. With that box
   ticked the assistant can also add food to your log and save a recipe as a saved meal. It is told to read back
   what it will save and wait for your yes, and to say what it saved. A model can still get an amount wrong, so
-  look at **Today** or **Saved meals** afterwards; you can edit or delete anything it saved, and each save is
+  look at **Today** or **Meals & combos** afterwards; you can edit or delete anything it saved, and each save is
   listed in your activity. It can never change a setting or delete anything. A token that only reads leaves
   logging to you, in the app.
 - A second box, **Also let it remember tastes (likes and dislikes)**, is separate from the first and also off by

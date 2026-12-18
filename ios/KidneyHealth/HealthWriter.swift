@@ -161,11 +161,15 @@ final class HealthWriter: ObservableObject {
     }
 
     static func correlation(_ food: HealthWrite.Food) -> HKCorrelation {
-        let objects = Set(food.values.map { value -> HKSample in
+        func sample(_ value: HealthWrite.Value, named name: String?) -> HKSample {
             HKQuantitySample(type: HKQuantityType(HKQuantityTypeIdentifier(rawValue: value.type)),
                              quantity: HKQuantity(unit: HKUnit(from: value.unit), doubleValue: value.amount),
-                             start: food.start, end: food.start)
-        })
+                             start: food.start, end: food.start, metadata: name.map { [HKMetadataKeyFoodType: $0] })
+        }
+        // An item made of several foods (design note 49): each ingredient's own samples, named, so Health knows what was in it.
+        let objects: Set<HKSample> = food.parts.isEmpty
+            ? Set(food.values.map { sample($0, named: nil) })
+            : Set(food.parts.flatMap { part in part.values.map { sample($0, named: part.name) } })
         return HKCorrelation(type: HKCorrelationType(.food), start: food.start, end: food.start, objects: objects,
                              metadata: [HKMetadataKeyFoodType: food.name, HealthWrite.tagKey: food.tag])
     }

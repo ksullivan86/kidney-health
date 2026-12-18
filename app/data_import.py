@@ -410,6 +410,8 @@ class ImportEntry(_Strict):
     # Schema step 50 (design note 49): the item the entry is part of. An export from before it has neither.
     group_id: str | None = None
     group_name: _short(80, min_length=1) | None = None
+    # Schema step 51. Read but not kept: saved meals get new ids on import, so the picture link would point at the wrong meal.
+    group_meal_id: Id | None = None
     created_at: Timestamp
     updated_at: Timestamp
     # The export leaves it out (it is worked out from the content); an entry copied from GET /api/log carries it. Never used.

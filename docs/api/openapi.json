@@ -3734,6 +3734,17 @@
             ],
             "title": "Group Id"
           },
+          "group_meal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Meal Id"
+          },
           "group_name": {
             "anyOf": [
               {

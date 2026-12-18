@@ -157,3 +157,6 @@
 .entry-group > summary .row-sub::after { content: " · show"; }
 .entry-group[open] > summary .row-sub::after { content: " · hide"; }
 .entry-group-parts { margin-left: 28px; border-left: 2px solid var(--border); padding-left: 8px; }
+/* The saved meal's photo beside a one-item meal (schema step 51) */
+.entry-group-thumb { width: 40px; height: 40px; flex: none; border-radius: 8px; object-fit: cover; }
+.entry-group-thumb[hidden] { display: none; }

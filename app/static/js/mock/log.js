@@ -207,13 +207,14 @@
 
   Object.assign(MockApi.prototype, {
     _insertEntry({ date, meal, food, servings, grams = null, note = null, status = 'eaten', createdAt = null, purpose = null, clientId = null,
-      groupId = null, groupName = null }) {
+      groupId = null, groupName = null, groupMealId = null }) {
       const now = createdAt || this._stamp();
       const row = { id: this._nextEntryId++, date, meal, food_id: food.id, food_name: food.name, servings: Number(servings),
         grams: grams == null ? null : Number(grams), note: note == null ? null : note, status,
         nutrients: scaleNutrients(food.nutrients, Number(servings)), purpose: purpose === HYPO_PURPOSE ? HYPO_PURPOSE : null,
         client_id: clientId || M.newClientId(), created_at: now, updated_at: now, // schema step 38: every entry has one (note 39 §8.2)
-        group_id: groupId && groupName ? groupId : null, group_name: groupId && groupName ? groupName : null }; // step 50, note 49
+        group_id: groupId && groupName ? groupId : null, group_name: groupId && groupName ? groupName : null, // step 50, note 49
+        group_meal_id: groupId && groupName && groupMealId ? Number(groupMealId) : null }; // step 51: the saved meal it came from
       this._entries.push(row);
       return row;
     },
@@ -226,7 +227,7 @@
       return { id: row.id, date: row.date, meal: row.meal, food_id: row.food_id, food_name: row.food_name, servings: pyRound(row.servings, 3),
         grams: row.grams == null ? null : pyRound(row.grams, 1), note: row.note, status: row.status, nutrients: roundNutrients(row.nutrients),
         warnings, kidney_rating: ratingFromWarnings(warnings), purpose: row.purpose || null, client_id: row.client_id || null,
-        group_id: row.group_id || null, group_name: row.group_name || null,
+        group_id: row.group_id || null, group_name: row.group_name || null, group_meal_id: row.group_meal_id || null,
         created_at: row.created_at, updated_at: row.updated_at };
     },
     _entryView(row) {
@@ -630,7 +631,7 @@
       const byWeight = row.grams != null && KH.off.weightKnown(food);
       const [servings, grams] = byWeight ? [row.grams / food.serving_g, row.grams] : [row.servings, null];
       created.push(this._insertEntry({ date: b.to_date, meal: row.meal, food, servings, grams, note: row.note, status: b.status, purpose: row.purpose,
-        groupId: row.group_id ? groups.get(row.group_id) : null, groupName: row.group_name || null }));
+        groupId: row.group_id ? groups.get(row.group_id) : null, groupName: row.group_name || null, groupMealId: row.group_meal_id || null }));
     }
     const entries = created.map((r) => this._entryView(r));
     return { created: entries.length, entries };

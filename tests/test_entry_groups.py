@@ -116,3 +116,57 @@ def test_today_shows_a_group_as_one_row_with_its_ingredients_inside():
         assert "group" in (root / "app/static/js/mock" / twin).read_text(encoding="utf-8"), twin
     device = (root / "app/static/js/mock/device.js").read_text(encoding="utf-8")
     assert "group_id: e.group_id || null, group_name: e.group_name || null" in device
+
+
+def test_the_item_remembers_its_saved_meal_for_the_picture(client):
+    """Schema step 51 (owner, 2026-12-18: "show a thumbnail if the saved meal has a photo"): every entry of the item names the
+    saved meal, a single entry names none, a copied day keeps it, and an import drops it (saved meals get new ids there)."""
+    meal = shake(client)
+    entries = client.post(f"/api/meals/{meal['id']}/apply", json={"date": DAY, "meal": "breakfast"}).json()["entries"]
+    assert {e["group_meal_id"] for e in entries} == {meal["id"]}
+    one = client.post(f"/api/meals/{meal['id']}/apply", json={"date": DAY, "meal": "snack", "amounts": [2, 0, 0]}).json()["entries"]
+    assert one[0]["group_meal_id"] is None
+    copied = client.post("/api/log/copy-day", json={"from_date": DAY, "to_date": "2026-12-19", "include": "all"})
+    assert copied.status_code in (200, 201), copied.text
+    breakfast = [e for e in copied.json()["entries"] if e["meal"] == "breakfast"]
+    assert {e["group_meal_id"] for e in breakfast} == {meal["id"]}
+
+
+def test_step_51_follows_step_50_and_keeps_old_entries(tmp_path):
+    from app.migrations import m051_entry_group_meal as m051
+    step = migrations.steps()[50]
+    assert step.version == 51 and step.name == "m051_entry_group_meal" and step.atomic
+    conn = db.connect(tmp_path / "kidney.db")
+    assert db.migrate(conn, migrations.steps()[:50]) == list(range(1, 51))
+    insert_users(conn, [(1, "admin")])
+    conn.execute("""INSERT INTO foods (id, source, name, serving_desc, serving_g, created_at, updated_at)
+                    VALUES (900, 'user', 'Milk', '1 cup', 240, ?, ?)""", (NOW, NOW))
+    conn.execute("""INSERT INTO log_entries (user_id, date, meal, food_id, food_name, servings, created_at, updated_at)
+                    VALUES (1, ?, 'breakfast', 900, 'Milk', 1, ?, ?)""", (DAY, NOW, NOW))
+    conn.commit()
+    assert db.migrate(conn) == list(range(51, db.SCHEMA_VERSION + 1))
+    m051.migrate(conn)  # again: nothing changes
+    assert [tuple(r) for r in conn.execute("SELECT food_name, group_meal_id FROM log_entries")] == [("Milk", None)]
+
+
+def test_today_shows_the_saved_meals_photo_beside_the_item():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    today = (root / "app/static/js/views/today.js").read_text(encoding="utf-8")
+    assert "KH.views.make.thumb(mealId, name)" in today
+    make = (root / "app/static/js/views/make.js").read_text(encoding="utf-8")
+    thumb = make[make.index("function thumb(mealId, name)"):]
+    assert "hidden: true" in thumb and "meal && meal.photo ? photoUrl(meal) : null" in thumb
+    meals = (root / "app/static/js/mock/meals.js").read_text(encoding="utf-8")
+    assert "groupMealId: groupId ? t.id : null" in meals
+
+
+def test_saved_meals_are_called_meals_and_combos_on_screen():
+    """Owner, 2026-12-18: "saved meals button might not give enough info, maybe saved meals / combos"."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    index = (root / "app/static/index.html").read_text(encoding="utf-8")
+    assert index.count('class="card-title">Meals &amp; combos</h2>') == 2
+    assert "Add a meal or combo</h2>" in index and "New meal or combo</h2>" in index
+    assert "'Add meal or combo'" in (root / "app/static/js/views/today.js").read_text(encoding="utf-8")
+    assert "'Meal or combo'" in (root / "app/static/js/views/plan.js").read_text(encoding="utf-8")

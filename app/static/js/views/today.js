@@ -229,7 +229,7 @@
         plusIcon(), `Add to ${meal.label.toLowerCase()}`));
       const fits = KH.guidance && day.date >= todayStr() ? KH.guidance.whatFitsButton(meal.key) : null;
       if (fits) actions.append(fits);
-      actions.append(h('button', { class: 'link-btn', type: 'button', onclick: (ev) => views().plan.openApplySheet({ date: day.date, meal: meal.key, trigger: ev.currentTarget }) }, 'Add saved meal'));
+      actions.append(h('button', { class: 'link-btn', type: 'button', onclick: (ev) => views().plan.openApplySheet({ date: day.date, meal: meal.key, trigger: ev.currentTarget }) }, 'Add meal or combo'));
       if (plannedEntries.length) {
         actions.append(h('button', { class: 'link-btn', type: 'button', onclick: (ev) => markAllEaten(day.date, meal.key, ev.currentTarget) },
           checkIcon(), plannedEntries.length === 1 ? 'Mark eaten' : 'Mark all eaten'));
@@ -411,7 +411,9 @@
     }
     const name = parts[0].group_name;
     const rating = ['over', 'caution'].find((r) => parts.some((p) => p.kidney_rating === r)) || parts[0].kidney_rating;
-    const summary = h('summary', { class: 'row-btn entry-group-head' }, ratingIcon(rating),
+    const mealId = parts[0].group_meal_id;
+    const pic = mealId && KH.views && KH.views.make && KH.views.make.thumb ? KH.views.make.thumb(mealId, name) : null;
+    const summary = h('summary', { class: 'row-btn entry-group-head' }, ratingIcon(rating), pic,
       h('div', { class: 'row-main' },
         h('div', { class: 'row-title' }, name, planned.length === parts.length ? h('span', { class: 'badge planned' }, 'planned') : null),
         h('div', { class: 'row-sub' }, `${parts.length} ingredients`)),

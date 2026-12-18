@@ -271,6 +271,7 @@ def entry_fields(row: sqlite3.Row, warnings_cache: WarningsCache | None = None) 
         "client_id": _column(row, "client_id"),
         "group_id": _column(row, "group_id"),
         "group_name": _column(row, "group_name"),
+        "group_meal_id": _column(row, "group_meal_id"),
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -397,6 +398,7 @@ def insert_entry(
     added_by: int | None = None,
     group_id: str | None = None,
     group_name: str | None = None,
+    group_meal_id: int | None = None,
 ) -> int:
     """Insert one entry with its nutrient snapshot; the caller commits. A ``client_id`` the person
     already used raises ``sqlite3.IntegrityError`` (index ``log_client_id``). ``created_at`` and ``updated_at``
@@ -408,16 +410,19 @@ def insert_entry(
         raise ValueError("purpose must be 'hypo' or None")
     if (group_id is None) != (group_name is None):
         raise ValueError("group_id and group_name go together")
+    if group_id is None:
+        group_meal_id = None  # the saved meal belongs to a group, never to a single entry
     snapshot = scale_nutrients(raw_nutrients(food), servings)
     now = utcnow()
     created = created_at or now
     cur = conn.execute(
         f"""INSERT INTO log_entries (user_id, date, meal, food_id, food_name, servings, grams, note, status,
-                {_NUTRIENT_COLS}, purpose, client_id, created_at, updated_at, added_by_user_id, group_id, group_name)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, {_NUTRIENT_PLACEHOLDERS}, ?, ?, ?, ?, ?, ?, ?)""",
+                {_NUTRIENT_COLS}, purpose, client_id, created_at, updated_at, added_by_user_id, group_id, group_name,
+                group_meal_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, {_NUTRIENT_PLACEHOLDERS}, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (int(user_id), date, meal, food["id"], food["name"], servings, grams, note, status,
          *[snapshot[k] for k in NUTRIENT_KEYS], purpose, client_id, created, updated_at or created, added_by, group_id,
-         group_name),
+         group_name, group_meal_id),
     )
     return int(cur.lastrowid)
 
@@ -874,6 +879,7 @@ def copy_day(body: CopyDay, user: CurrentUser, conn: sqlite3.Connection = Depend
                 conn, user_id=user.id, date=body.to_date, meal=row["meal"], food=food, servings=servings, grams=grams,
                 note=row["note"], status=body.status, purpose=_column(row, "purpose"),
                 group_id=group_id, group_name=_column(row, "group_name") if group_id else None,
+                group_meal_id=_column(row, "group_meal_id") if group_id else None,
             )
         )
     conn.commit()

@@ -83,6 +83,13 @@ final class HealthWriteTests: XCTestCase {
         XCTAssertNotEqual(changed[0].tag, before[0].tag)
         XCTAssertEqual(before[0].tag, HealthWrite.foods([part(1, "Milk", 150), part(2, "Oats", 152)], on: ["calories_kcal"], zone: zone)[0].tag)
         // One part alone is sent under its own name.
-        XCTAssertEqual(HealthWrite.foods([part(1, "Milk", 150)], on: ["calories_kcal"], zone: zone).map(\.name), ["Milk"])
+        XCTAssertEqual(HealthWrite.foods([part(1, "Milk", 150)], on: ["calories_kcal"], zone: zone).map(\.name), ["Milk"])        // Health also gets each ingredient, named, with its own values (a part with none of the chosen values is left out).
+        let kcal = "HKQuantityTypeIdentifierDietaryEnergyConsumed"
+        XCTAssertEqual(foods[1].parts, [
+            HealthWrite.Part(name: "Milk", values: [HealthWrite.Value(type: kcal, unit: "kcal", amount: 150)]),
+            HealthWrite.Part(name: "Oats", values: [HealthWrite.Value(type: kcal, unit: "kcal", amount: 152)]),
+        ])
+        XCTAssertEqual(foods[0].parts, [])  // a single food has no parts
+        XCTAssertTrue(foods[1].tag.contains(".i"))  // sent with its ingredients: replaces an item sent before as one sum
     }
 }

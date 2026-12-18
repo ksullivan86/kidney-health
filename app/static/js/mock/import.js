@@ -251,6 +251,7 @@
     ['status', STATUS, required], ['nutrients', T.dict(checkedNutrients), required], ['warnings', T.list(warningModel, { max: 40 }), required],
     ['kidney_rating', RATING, required], ['purpose', T.lit(['hypo'], { nullable: true })], ['client_id', T.str({ nullable: true, after: validateClientId })],
     ['group_id', T.str({ nullable: true, after: validateClientId })], ['group_name', short$(80, 1, true)], // schema step 50 (note 49)
+    ['group_meal_id', idOrNull], // schema step 51: read, not kept (saved meals get new ids on import)
     ['created_at', TS, required], ['updated_at', TS, required], ['version', short$(64, 0, true)],
   ]);
   const mealItemModel = T.model('ImportMealItem', [['food_id', ID, required], ['food_name', short$(200), required], ['servings', T.num({ gt: 0, le: MAX_SERVINGS }), required],

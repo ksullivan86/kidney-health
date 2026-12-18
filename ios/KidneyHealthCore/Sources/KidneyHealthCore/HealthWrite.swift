@@ -72,12 +72,19 @@ public enum HealthWrite {
     /// version names every row and version in it, so a change to any part replaces the item in Health. A nutrient that no row
     /// lists stays unlisted; one that some rows list is the sum of those.
     public static func items(_ entries: [Entry]) -> [Entry] {
-        var out: [Entry] = []
+        grouped(entries).map(\.item)
+    }
+
+    /// ``items`` with, for each item made of several rows, the rows it was made of (empty for a single row). Health gets each
+    /// ingredient as its own samples inside the item's food, so it knows a burger's bun, patty and cheese (owner, 2026-12-18:
+    /// "I'd like Apple Health to know the ingredients of the burger or shake so it's more complete").
+    public static func grouped(_ entries: [Entry]) -> [(item: Entry, parts: [Entry])] {
+        var out: [(item: Entry, parts: [Entry])] = []
         var groups: [String: [Entry]] = [:]
         var order: [String] = []
         for entry in entries {
             guard let gid = entry.group_id, let name = entry.group_name, !gid.isEmpty, !name.isEmpty else {
-                out.append(entry)
+                out.append((entry, []))
                 continue
             }
             let key = "\(gid)|\(entry.date)|\(entry.meal)"
@@ -86,16 +93,17 @@ public enum HealthWrite {
         }
         for key in order {
             guard let parts = groups[key], let first = parts.first else { continue }
-            if parts.count == 1 { out.append(first); continue }
+            if parts.count == 1 { out.append((first, [])); continue }
             var sums: [String: Double?] = [:]
             for kind in kinds {
                 let listed = parts.compactMap { $0.nutrients[kind.key] ?? nil }
                 sums[kind.key] = listed.isEmpty ? nil : listed.reduce(0, +)
             }
             let version = parts.map { "\($0.id)-\($0.version)" }.joined(separator: "+")
-            out.append(Entry(id: first.id, version: "g\(stableHash(version))", date: first.date, meal: first.meal,
-                             food_name: first.group_name ?? first.food_name, nutrients: sums, group_id: first.group_id,
-                             group_name: first.group_name))
+            // "i": an item sent with its ingredients, so an item sent before as one sum is replaced once.
+            out.append((Entry(id: first.id, version: "i\(stableHash(version))", date: first.date, meal: first.meal,
+                              food_name: first.group_name ?? first.food_name, nutrients: sums, group_id: first.group_id,
+                              group_name: first.group_name), parts))
         }
         return out
     }
@@ -116,12 +124,29 @@ public enum HealthWrite {
         public let amount: Double
     }
 
-    /// One food to save in Health: a food correlation of the values, named, at the meal's time.
+    /// One ingredient of an item: its name and its own values.
+    public struct Part: Equatable, Sendable {
+        public let name: String
+        public let values: [Value]
+    }
+
+    /// One food to save in Health: a food correlation, named, at the meal's time. `values` are the totals. `parts` are the
+    /// ingredients of an item made of several foods, each with its own values that add up to the totals; empty for one food.
+    /// Health then holds the ingredients' samples (each named) instead of one sample per nutrient.
     public struct Food: Equatable, Sendable {
         public let tag: String
         public let name: String
         public let start: Date
         public let values: [Value]
+        public let parts: [Part]
+
+        public init(tag: String, name: String, start: Date, values: [Value], parts: [Part] = []) {
+            self.tag = tag
+            self.name = name
+            self.start = start
+            self.values = values
+            self.parts = parts
+        }
     }
 
     /// The keys that may be sent, from what the person turned on: unknown keys are dropped.
@@ -135,15 +160,26 @@ public enum HealthWrite {
         let keys = allowed(on)
         guard !keys.isEmpty else { return [] }
         let choice = keys.sorted().joined(separator: ",")
-        return items(entries).compactMap { entry in
-            guard let start = time(of: entry, zone: zone) else { return nil }
-            let values = kinds.filter { keys.contains($0.key) }.compactMap { kind -> Value? in
+        func values(_ entry: Entry) -> [Value] {
+            kinds.filter { keys.contains($0.key) }.compactMap { kind -> Value? in
                 guard let amount = entry.nutrients[kind.key] ?? nil, amount.isFinite, amount > 0 else { return nil }
                 return Value(type: kind.type, unit: kind.unit, amount: amount)
             }
-            guard !values.isEmpty else { return nil }
-            let name = entry.food_name.trimmingCharacters(in: .whitespacesAndNewlines)
-            return Food(tag: "\(entry.id).\(entry.version).\(choice)", name: name.isEmpty ? "Food" : name, start: start, values: values)
+        }
+        func named(_ text: String) -> String {
+            let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            return name.isEmpty ? "Food" : name
+        }
+        return grouped(entries).compactMap { entry, rows in
+            guard let start = time(of: entry, zone: zone) else { return nil }
+            let totals = values(entry)
+            guard !totals.isEmpty else { return nil }
+            let parts = rows.compactMap { row -> Part? in
+                let own = values(row)
+                return own.isEmpty ? nil : Part(name: named(row.food_name), values: own)
+            }
+            return Food(tag: "\(entry.id).\(entry.version).\(choice)", name: named(entry.food_name), start: start, values: totals,
+                        parts: parts)
         }
     }
 

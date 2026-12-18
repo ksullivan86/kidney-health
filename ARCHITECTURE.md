@@ -6473,7 +6473,7 @@ Saved meals as a menu with pictures, made one ingredient at a time.
 * **Drawings** (`app/static/img/make/*.svg`): made for this app, nothing loaded from outside, listed in `sw.js` and copied by
   `scripts/build_preview.py` into the demo and the iPhone app.
 
-## One item made of several foods (design note 49, schema step 50)
+## One item made of several foods (design note 49, schema steps 50 and 51)
 
 A shake or a burger logged from a saved meal is one item. Each ingredient stays its own `log_entries` row, so totals, warnings,
 targets, exports and the low-treatment rules are unchanged. The rows share `group_id` (a UUID) and `group_name` (1 to 80
@@ -6483,8 +6483,14 @@ characters); both are set or both are null. `Entry`, `LogCreate` (both or neithe
 * `POST /api/log/copy-day` and an import give each copied group a new id, so a copy never joins the first.
 * Today (`js/views/today.js` `groupItem`) shows a group as one row: name, the sums of the row numbers ("at least" when some rows do
   not list a value), and a `<details>` with each ingredient as its own row. **Eaten** marks each planned part eaten.
-* Apple Health (`HealthWrite.items`): the rows of a group become one food named after it, with the chosen nutrients added up. Its
-  tag holds a hash of every row id and version, so changing any part replaces the food in Health.
+* Apple Health (`HealthWrite.grouped`): the rows of a group become one food correlation named after it (`HKMetadataKeyFoodType`).
+  Inside it, each ingredient's own samples carry the ingredient's name as `HKMetadataKeyFoodType` (owner, 2026-12-18: "I'd like
+  Apple Health to know the ingredients"), so Health has both the item and what was in it; `Food.values` are the totals. The tag
+  holds "i" and a hash of every row id and version, so changing any part replaces the food in Health, and an item sent before
+  as one sum is replaced once.
+* `log_entries.group_meal_id` (schema step 51) names the person's saved meal the group came from, set by `apply` and kept by
+  copy-day; an import drops it (saved meals get new ids). Today shows the meal's photo beside the item (`KH.views.make.thumb`,
+  hidden when the meal is gone or has no photo; the photo route is scoped by `user.id`, so another person's id is a 404).
 * The demo and device mode do the same (`js/mock/log.js`, `meals.js`, `import.js`, `device.js` `eatenEntries`).
 
 ## Cook a batch (design note 43)
