@@ -904,6 +904,8 @@
     'kitchen.changed': 'Kitchen Wall changed the pantry or meal plan',
     'test_accounts.created': 'Test account made', 'test_accounts.enabled': 'Test account turned on', 'test_accounts.disabled': 'Test account turned off',
     'test_accounts.reset': 'Test accounts reset',
+    'feedback.changed': 'Feedback answered or changed',
+    'feedback.issue_opened': 'Feedback sent to GitHub as an issue',
   };
   // The row's label. Tokens come in two families and the details say which one made or lost a token (phone shortcut tokens: family
   // "device"); a revoke of everything a person had at once (an admin, a password change) names no family and says how many.
@@ -3021,6 +3023,13 @@
       const server = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-server' }, 'Your server');
       server.addEventListener('click', () => phone.postMessage('settings'));
       nav.append(h('li', {}, server), h('li', {}, keys), h('li', {}, health));
+    }
+    // Report a problem or suggest something (design note 51): the same sheet as the header button. Not in the demo, and not in
+    // the iPhone app until its server routes pass through the app.
+    if (KH.feedback && !MOCK && !(KH.flags && KH.flags.DEVICE)) {
+      const report = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-feedback' }, 'Report a problem or suggest something');
+      report.addEventListener('click', () => KH.feedback.open(report));
+      nav.append(h('li', {}, report));
     }
     for (const sec of $$('#view-settings .settings-section')) {
       if (sec.hidden || DEVICE_LEFT_OUT.has(sec.id)) continue;

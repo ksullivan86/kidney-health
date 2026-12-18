@@ -414,15 +414,35 @@ Test accounts need `AUTH_MODE=local`, and HTTPS like any server with more than o
   as if the name did not exist, and a link between them does not work. They never show in a real person's lists.
 * The server's AI is off for them, unless you also set `TEST_ACCOUNT_AI=true` (or the switch next to it).
 * Their password stays the one in the file: testers cannot change it, turn on two-step sign-in or delete the account.
-* They see a **Send feedback** button at the top of every screen.
+* Their **Report a problem or suggest something** sheet also asks whether the screen was useful.
 * With `OIDC_ONLY` on, they still sign in with their password: the sign-in page shows **Sign in to a test account with its
   password** for them. Nobody else can use a password then.
 
-**Feedback.** The sheet asks what the tester was trying to do, what happened, whether the screen was useful, and whether
-something looked wrong or unsafe. Only what they type is kept, with the screen's name, the app version and the time: no
-screenshot and nothing from the log. Read it in **Server administration → Feedback**: show open, done or all, or only "wrong or
-unsafe"; **Mark done**; **Export CSV**; **Delete done**. Testers see what they sent themselves. Limits: 2,000 characters a box,
-20 an hour and 50 a day for each account, 5,000 kept on the server.
+**Feedback.** Testers use the same sheet as everyone else (below). Read what they sent in **Server administration → Feedback**.
+
+## Report a problem or suggest something
+
+Everyone who is signed in has a speech-bubble button at the top of every screen, and **Report a problem or suggest something**
+at the top of Settings. The sheet asks first: **Something is wrong** (what you were trying to do, what happened, and whether
+something looked wrong or unsafe) or **I have an idea** (a short title and more about it). Only what the person types is kept,
+with the screen's name, the app version and the time: no screenshot and nothing from the log.
+
+Below the form, people see what they sent, its status (new, accepted, not planned, done) and the admin's reply. **Coming up**
+lists what the admin accepted and what is done, by title only, with no names. People can **+1** an accepted item that is not
+their own.
+
+**For the admin.** **Server administration → Feedback** shows open items (new and accepted), one status, or all, problems or
+ideas, or only "wrong or unsafe". **Answer or change** sets the status, writes a reply the person sees, and edits the title and
+text. An item needs a title before you accept it, because everyone sees the title. **Mark done**, **Export CSV** and **Delete
+done** (done and not planned) are there too. Changes are in the activity log, without the text.
+
+**GitHub issues.** Set `GITHUB_ISSUES_TOKEN_FILE` (a fine-grained token with Issues read and write on one repository) and
+`GITHUB_ISSUES_REPO` (`owner/name`). Each item without an issue then shows the exact title and text an issue would carry, and
+**Open a GitHub issue** sends it with the label `from-app` and the app version. Nothing about the person is sent. A public
+repository means anyone can read it, so edit the text first if it says something personal.
+
+**When an account is deleted**, its new and not-planned items go with it. Accepted and done items stay on the list as "deleted
+account". Limits: 2,000 characters a box, 20 an hour and 50 a day for each account, 5,000 kept on the server.
 
 **Between testers.** **Server administration → Test accounts → Reset test accounts** deletes everything both accounts did and
 starts them again from Sam's sample data, with the Care team link. Both are signed out. The feedback stays. From the command

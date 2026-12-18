@@ -4021,14 +4021,106 @@
         "title": "FamiliarMeal",
         "type": "object"
       },
+      "FeedbackChange": {
+        "additionalProperties": false,
+        "description": "An admin's change. ``done`` is the older form of ``status`` (true = done, false = new). ``open_issue`` opens a GitHub\nissue with the item's title and text as they are after this change.",
+        "properties": {
+          "admin_note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Note"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "open_issue": {
+            "default": false,
+            "title": "Open Issue",
+            "type": "boolean"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "accepted",
+                  "declined",
+                  "done"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "FeedbackChange",
+        "type": "object"
+      },
       "FeedbackCreate": {
         "additionalProperties": false,
-        "description": "What a tester typed. ``screen`` is the name of the screen the app was on (the app fills it in).",
+        "description": "What a person typed. ``screen`` is the name of the screen the app was on (the app fills it in). A problem (``bug``) needs\n``trying`` or ``happened``; an idea needs a ``title``. ``details`` is another name for ``happened`` (Kitchen Wall's).",
         "properties": {
+          "details": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Details",
+            "type": "string"
+          },
           "happened": {
             "default": "",
             "maxLength": 2000,
             "title": "Happened",
+            "type": "string"
+          },
+          "kind": {
+            "default": "bug",
+            "enum": [
+              "bug",
+              "idea"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "screen": {
@@ -4036,6 +4128,12 @@
             "minLength": 1,
             "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
             "title": "Screen",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Title",
             "type": "string"
           },
           "trying": {
@@ -4070,20 +4168,6 @@
           "screen"
         ],
         "title": "FeedbackCreate",
-        "type": "object"
-      },
-      "FeedbackDone": {
-        "additionalProperties": false,
-        "properties": {
-          "done": {
-            "title": "Done",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "done"
-        ],
-        "title": "FeedbackDone",
         "type": "object"
       },
       "FitRecipeItem": {
@@ -18062,7 +18146,7 @@
     },
     "/api/admin/feedback": {
       "get": {
-        "description": "``{feedback, counts}``: what testers sent, newest first, filtered by ``state`` (``open``, ``done``, ``all``) and\n``unsafe`` (only \"looked wrong or unsafe\"); ``before`` pages back. ``counts``: ``open``, ``done``, ``unsafe_open``.",
+        "description": "``{feedback, counts, github_issues}``: what people sent, newest first, filtered by ``state`` (``open`` = new or accepted,\n``done`` = done or declined, ``all``), or by one ``status``, by ``kind`` and by ``unsafe`` (only \"looked wrong or unsafe\");\n``before`` pages back. ``counts``: ``open``, ``done``, ``unsafe_open`` and each status. ``github_issues``: whether this\nserver can open issues; then each item without one carries ``issue_preview``, the exact title and text it would send.",
         "operationId": "admin_list_feedback",
         "parameters": [
           {
@@ -18088,6 +18172,48 @@
               "default": false,
               "title": "Unsafe",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "accepted",
+                    "declined",
+                    "done"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "bug",
+                    "idea"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
             }
           },
           {
@@ -18187,6 +18313,48 @@
               "title": "Unsafe",
               "type": "boolean"
             }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "accepted",
+                    "declined",
+                    "done"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "bug",
+                    "idea"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
           }
         ],
         "responses": {
@@ -18224,7 +18392,7 @@
     },
     "/api/admin/feedback/done": {
       "delete": {
-        "description": "Delete every item marked done (export it first if you want to keep it). ``{deleted}``.",
+        "description": "Delete every item that is done or declined (export it first if you want to keep it). ``{deleted}``.",
         "operationId": "admin_delete_done_feedback",
         "responses": {
           "200": {
@@ -18262,8 +18430,8 @@
     },
     "/api/admin/feedback/{feedback_id}": {
       "patch": {
-        "description": "Mark one item done (or open again). Unknown is ``404``.",
-        "operationId": "admin_mark_feedback",
+        "description": "Change one item: ``status`` (or the older ``done``), ``admin_note`` (the person sees it), ``title`` and ``details``\n(the text, for a problem \"what happened\"). An item needs a title to be accepted, because everyone sees it on the roadmap\n(a done item with no title stays off it). ``open_issue`` then opens a GitHub issue with the title and text as they are after the change (``409`` when it\nalready has one, ``503`` when GitHub issues are off or GitHub fails; the change is saved anyway). Audited without the\ntext. Unknown is ``404``.",
+        "operationId": "admin_change_feedback",
         "parameters": [
           {
             "in": "path",
@@ -18281,7 +18449,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FeedbackDone"
+                "$ref": "#/components/schemas/FeedbackChange"
               }
             }
           },
@@ -18293,7 +18461,7 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
-                  "title": "Response Admin Mark Feedback",
+                  "title": "Response Admin Change Feedback",
                   "type": "object"
                 }
               }
@@ -18324,7 +18492,7 @@
             "session": []
           }
         ],
-        "summary": "Mark Feedback",
+        "summary": "Change Feedback",
         "tags": [
           "admin"
         ]
@@ -22603,7 +22771,7 @@
     },
     "/api/feedback": {
       "get": {
-        "description": "``{feedback, max_length}``: what you sent, newest first, and whether the admin marked each one done. Test accounts\nonly (``404`` for everyone else).",
+        "description": "``{feedback, max_length, max_title}``: what you sent, newest first, with its status, the admin's note and its +1s.",
         "operationId": "feedback_my_feedback",
         "responses": {
           "200": {
@@ -22639,7 +22807,7 @@
         ]
       },
       "post": {
-        "description": "Send feedback about the screen you are on. Only what you typed is kept, with the screen name, the app version and the\ntime. At least one of ``trying`` and ``happened``. 50 a day; ``409`` when the server already keeps 5,000. Test accounts\nonly (``404`` for everyone else).",
+        "description": "Report a problem or suggest something about the screen you are on. Only what you typed is kept, with the screen name,\nthe app version and the time. A problem needs ``trying`` or ``happened``; an idea needs a ``title``. 50 a day; ``409`` when\nthe server already keeps 5,000.",
         "operationId": "feedback_send_feedback",
         "requestBody": {
           "content": {
@@ -22686,6 +22854,159 @@
           }
         ],
         "summary": "Send Feedback",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
+    "/api/feedback/roadmap": {
+      "get": {
+        "description": "``{items}``: what the admin accepted (most +1s first) and what is done (newest first), by title only, with no names.\nEach: ``id, kind, title, status, votes, voted, mine``.",
+        "operationId": "feedback_roadmap",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Feedback Roadmap",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Roadmap",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
+    "/api/feedback/{feedback_id}/vote": {
+      "delete": {
+        "description": "Take your +1 back. ``{votes, voted}``.",
+        "operationId": "feedback_unvote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Feedback Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Feedback Unvote",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Unvote",
+        "tags": [
+          "feedback"
+        ]
+      },
+      "post": {
+        "description": "+1 an accepted roadmap item. Once each; not your own (``409``). ``404`` when it is not on the roadmap. ``{votes, voted}``.",
+        "operationId": "feedback_vote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Feedback Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Feedback Vote",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Vote",
         "tags": [
           "feedback"
         ]

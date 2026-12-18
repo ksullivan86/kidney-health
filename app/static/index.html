@@ -70,8 +70,8 @@
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
     </button>
-    <!-- Design note 26: test accounts only (js/views/auth.js shows it for a test account; js/views/feedback.js opens the sheet). -->
-    <button id="feedback-open" class="icon-btn feedback-open" type="button" aria-label="Send feedback" title="Send feedback about this screen" data-signed-in data-test-only hidden>
+    <!-- Design notes 26 and 51: everyone who is signed in (js/views/feedback.js opens the sheet). -->
+    <button id="feedback-open" class="icon-btn feedback-open" type="button" aria-label="Report a problem or suggest something" title="Report a problem or suggest something" data-signed-in hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5h-1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 9.5h7M8.5 12.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <span class="feedback-text">Feedback</span>
     </button>
@@ -1888,13 +1888,13 @@
   </form>
 </dialog>
 
-<!-- ===================== SEND FEEDBACK (test accounts only; js/views/feedback.js, design note 26) =====================
-     Only what the tester types is sent, with the screen name; the server adds the app version and the time. -->
+<!-- ===================== REPORT A PROBLEM OR SUGGEST SOMETHING (js/views/feedback.js, design notes 26 and 51) =====================
+     Only what the person types is sent, with the screen name; the server adds the app version and the time. -->
 <dialog id="sheet-feedback" class="sheet" aria-labelledby="sheet-feedback-title" aria-describedby="sheet-feedback-sub">
   <form method="dialog" class="sheet-form" id="feedback-form" novalidate>
     <div class="sheet-head">
       <div>
-        <h2 id="sheet-feedback-title" class="sheet-title">Send feedback</h2>
+        <h2 id="sheet-feedback-title" class="sheet-title">Report a problem or suggest something</h2>
         <div class="sheet-sub" id="sheet-feedback-sub">Only what you type here is sent, with the name of this screen, the app version and the time. No screenshot, and nothing from the log.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
@@ -1902,31 +1902,54 @@
       </button>
     </div>
     <div class="sheet-body">
-      <p class="hint" id="feedback-screen"></p>
-      <div class="field">
-        <label for="feedback-trying">What were you trying to do?</label>
-        <textarea id="feedback-trying" rows="3" maxlength="2000"></textarea>
-      </div>
-      <div class="field">
-        <label for="feedback-happened">What happened?</label>
-        <textarea id="feedback-happened" rows="4" maxlength="2000" aria-describedby="feedback-happened-hint"></textarea>
-        <span class="hint" id="feedback-happened-hint">Say what you expected and what you saw instead.</span>
-      </div>
       <fieldset class="field">
-        <legend>Was this screen useful?</legend>
-        <div class="segmented meal-seg" id="feedback-useful">
-          <input type="radio" name="fuseful" id="fuseful-yes" value="yes"><label for="fuseful-yes">Useful</label>
-          <input type="radio" name="fuseful" id="fuseful-somewhat" value="somewhat"><label for="fuseful-somewhat">A little</label>
-          <input type="radio" name="fuseful" id="fuseful-no" value="no"><label for="fuseful-no">Not useful</label>
+        <legend class="sr-only">What is it?</legend>
+        <div class="segmented" id="feedback-kind">
+          <input type="radio" name="fkind" id="fkind-bug" value="bug" checked><label for="fkind-bug">Something is wrong</label>
+          <input type="radio" name="fkind" id="fkind-idea" value="idea"><label for="fkind-idea">I have an idea</label>
         </div>
       </fieldset>
-      <div class="field">
-        <label class="check" for="feedback-unsafe"><input type="checkbox" id="feedback-unsafe" aria-describedby="feedback-unsafe-hint"><span class="check-text">This looked wrong or unsafe</span></label>
-        <span class="hint" id="feedback-unsafe-hint">Tick it if anything blocked or warned against treating a low, or if the AI gave an insulin or medicine dose.</span>
+      <p class="hint" id="feedback-screen"></p>
+      <div id="feedback-bug">
+        <div class="field">
+          <label for="feedback-trying">What were you trying to do?</label>
+          <textarea id="feedback-trying" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="field">
+          <label for="feedback-happened">What happened?</label>
+          <textarea id="feedback-happened" rows="4" maxlength="2000" aria-describedby="feedback-happened-hint"></textarea>
+          <span class="hint" id="feedback-happened-hint">Say what you expected and what you saw instead.</span>
+        </div>
+        <fieldset class="field" id="feedback-useful-field" hidden>
+          <legend>Was this screen useful?</legend>
+          <div class="segmented meal-seg" id="feedback-useful">
+            <input type="radio" name="fuseful" id="fuseful-yes" value="yes"><label for="fuseful-yes">Useful</label>
+            <input type="radio" name="fuseful" id="fuseful-somewhat" value="somewhat"><label for="fuseful-somewhat">A little</label>
+            <input type="radio" name="fuseful" id="fuseful-no" value="no"><label for="fuseful-no">Not useful</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="check" for="feedback-unsafe"><input type="checkbox" id="feedback-unsafe" aria-describedby="feedback-unsafe-hint"><span class="check-text">This looked wrong or unsafe</span></label>
+          <span class="hint" id="feedback-unsafe-hint">Tick it if anything blocked or warned against treating a low, or if the AI gave an insulin or medicine dose.</span>
+        </div>
+      </div>
+      <div id="feedback-idea" hidden>
+        <div class="field">
+          <label for="feedback-title">Your idea in a few words</label>
+          <input id="feedback-title" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="feedback-details">More about it</label>
+          <textarea id="feedback-details" rows="4" maxlength="2000" aria-describedby="feedback-details-hint"></textarea>
+          <span class="hint" id="feedback-details-hint">What would it help you do?</span>
+        </div>
       </div>
       <div class="form-error" id="feedback-error" role="alert"></div>
       <h3 class="settings-subtitle" id="feedback-mine-h">What you sent</h3>
       <div id="feedback-mine" aria-labelledby="feedback-mine-h"></div>
+      <h3 class="settings-subtitle" id="feedback-roadmap-h">Coming up</h3>
+      <p class="hint">Ideas and fixes the person who runs this server said yes to. Tap +1 on the ones you want too.</p>
+      <div id="feedback-roadmap" aria-labelledby="feedback-roadmap-h"></div>
     </div>
     <div class="sheet-foot">
       <span class="spacer"></span>

@@ -2,21 +2,23 @@ Status: in progress
 
 # Report a problem / suggest something (design note 51)
 
-Branch `claude/feedback`. Shared with Kitchen Wall (same names under /api/v1); Feed Me gets it on the next upstream port.
+Branch `claude/project-thread-2yfqzh` (continues `claude/feedback`). Shared with Kitchen Wall (same fields under /api/v1);
+Feed Me gets it on the next upstream merge.
 
-## Done
-* Design note `docs/dev/research/51-feedback.md`.
-
-## Found
-* Send feedback already exists for test accounts (app/feedback.py, js/views/feedback.js, step 28 table `feedback`). Note 51 now extends it. DO NOT overwrite app/feedback.py.
+## Done (verified with the tests named)
+* Step 1: schema step 52 (kind, title, status, admin_note, issue_url, updated_at, feedback_votes, owner-deleted trigger);
+  everyone may send; ideas; roadmap + votes; admin status/note/title/details; sheet with kind choice, What you sent, Coming up;
+  Settings chip; admin editor. Tests: tests/test_feedback_roadmap.py, tests/test_test_accounts.py, tests/test_test_accounts_ui.py.
+* Step 3: GitHub issues (app/github_issues.py, GITHUB_ISSUES_TOKEN[_FILE], GITHUB_ISSUES_REPO), admin sees issue_preview first.
+* Docs: ARCHITECTURE.md section, docs/accounts.md, deployment, network-allowlist, security, handbook pages; openapi regenerated.
 
 ## Next
-1. m052 feedback + feedback_votes; app/feedback.py routes; Settings chip + view; admin screen; tests.
-2. Ask file_feedback card (like set_food_preference, app/ai/chat_preference.py).
-3. GitHub issue on accept (egress transport, GITHUB_ISSUES_TOKEN[_FILE], GITHUB_ISSUES_REPO).
-4. iPhone gateway allow-list (ios ServerAPI.swift Route list).
+1. Ask's file_feedback card (like set_food_preference: chat.py SAVE_TOOLS, chat_save.py, prompts.py, ask.js, fixtures).
+   Asked the kidney-health thread first because it is editing Ask.
+2. iPhone gateway allow-list (ios ServerAPI.swift Route list), then show the button in device mode when paired.
+3. Feed Me: merge upstream main after the PR merges.
 
-## Handoff (2026-12-18 07:15Z)
-* m052_feedback_roadmap.py written (adds kind, title, status, admin_note, issue_url, updated_at; feedback_votes). Not yet run in tests.
-* Next: edit app/feedback.py (everyone may send; kind/title/details; items add status etc.; roadmap + votes; admin PATCH status/note/title/details; list status filter), update tests for the "test accounts only" 404 rule, js/views/feedback.js (button for everyone, kind choice, roadmap, admin status), auth.js header button, Settings chip, docs. A draft of route tests for the first (wrong) design is in /tmp only; write new ones.
-* Kitchen Wall thread uses the same fields under /api/v1 (told via thread message).
+## Checks
+* `python -m pytest -q tests/test_feedback_roadmap.py tests/test_test_accounts*.py`
+* `python scripts/gen_openapi.py --check`
+* Full suite is slow here (~90 min); rely on CI.

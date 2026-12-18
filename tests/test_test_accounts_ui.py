@@ -23,27 +23,31 @@ def test_the_script_is_loaded_kept_offline_and_left_out_of_the_preview():
     assert "'/js/views/feedback.js'," in SW
 
 
-def test_the_button_is_for_test_accounts_only():
+def test_the_button_is_for_everyone_who_is_signed_in():
     button = re.search(r'<button id="feedback-open"[^>]*>', INDEX).group(0)
-    assert 'aria-label="Send feedback"' in button and "data-signed-in" in button and "data-test-only" in button and " hidden" in button
-    assert "el.hasAttribute('data-test-only') && !tester" in AUTH
-    assert "const tester = !!(state.me && state.me.test_account);" in AUTH
-    assert "if (!dlg || !(state.me && state.me.test_account)) return;" in FEEDBACK
+    assert 'aria-label="Report a problem or suggest something"' in button and "data-signed-in" in button and " hidden" in button
+    assert "data-test-only" not in INDEX and "data-test-only" not in AUTH
+    assert "if (!dlg || !state.me) return;" in FEEDBACK
+    assert "$('#feedback-useful-field').hidden = !tester();" in FEEDBACK  # "was this screen useful" stays for testers
+    assert "'Report a problem or suggest something'" in SETTINGS and "KH.feedback.open(report)" in SETTINGS
 
 
 def test_the_sheet_asks_the_four_things_and_says_what_is_sent():
     sheet = INDEX[INDEX.index('<dialog id="sheet-feedback"'):INDEX.index("</dialog>", INDEX.index('<dialog id="sheet-feedback"'))]
-    for text in ("What were you trying to do?", "What happened?", "Was this screen useful?", "This looked wrong or unsafe",
+    for text in ("Something is wrong", "I have an idea", "Your idea in a few words", "More about it", "Coming up",
+                 "What were you trying to do?", "What happened?", "Was this screen useful?", "This looked wrong or unsafe",
                  "Only what you type here is sent, with the name of this screen, the app version and the time. No screenshot, and nothing from the log.",
                  "treating a low", "insulin or medicine dose", "What you sent"):
         assert text in sheet, text
-    assert sheet.count('maxlength="2000"') == 2
+    assert sheet.count('maxlength="2000"') == 3 and 'maxlength="120"' in sheet
     assert "<script" not in sheet and "onclick" not in sheet
 
 
 def test_only_what_was_typed_is_sent():
-    body = re.search(r"await A\.send\((\{[^}]*\})\)", FEEDBACK).group(1)
-    assert body == "{ screen, trying, happened, useful, unsafe: $('#feedback-unsafe').checked }"
+    bodies = re.findall(r"body = (\{[^}]*\});", FEEDBACK)
+    assert bodies == ["{ screen, kind: 'idea', title, details: $('#feedback-details').value.trim() }",
+                      "{ screen, kind: 'bug', trying, happened, useful, unsafe: $('#feedback-unsafe').checked }"]
+    assert "await A.send(body);" in FEEDBACK
     assert "innerHTML" not in FEEDBACK and "insertAdjacentHTML" not in FEEDBACK
     assert "trying.value = `${screen}: `;" in FEEDBACK  # started with the screen's name
     assert "if (trying === `${screen}:`) trying = '';" in FEEDBACK  # only the screen's name counts as nothing typed
@@ -63,7 +67,8 @@ def test_server_administration_has_test_accounts_and_feedback_but_not_in_the_dem
     assert "subtitle('Test accounts', 'set-testers-h')" in SETTINGS and "subtitle('Feedback', 'set-feedback-h')" in SETTINGS
     assert "['Test accounts', ['test_accounts.enabled', 'test_accounts.ai']]," in SETTINGS
     assert "const shown = (k) => all[k] && !(MOCK && k.startsWith('test_accounts.'));" in SETTINGS
-    for text in ("'Reset test accounts'", "'Mark done'", "'Export CSV'", "'Delete done'", "docs/test-the-full-app.md"):
+    for text in ("'Reset test accounts'", "'Mark done'", "'Export CSV'", "'Delete done'", "docs/test-the-full-app.md",
+                 "'Open a GitHub issue'", "This exact text goes to GitHub, where anyone can read it."):
         assert text in FEEDBACK, text
     assert "request('POST', '/api/admin/test-accounts/reset')" in FEEDBACK
     assert "confirm.inline(actions, reset," in FEEDBACK  # Reset asks first
@@ -76,5 +81,6 @@ def test_people_marks_test_accounts_and_never_offers_admin():
 
 
 def test_the_activity_log_names_the_test_account_rows():
-    for action in ("test_accounts.created", "test_accounts.enabled", "test_accounts.disabled", "test_accounts.reset"):
+    for action in ("test_accounts.created", "test_accounts.enabled", "test_accounts.disabled", "test_accounts.reset",
+                   "feedback.changed", "feedback.issue_opened"):
         assert f"'{action}':" in SETTINGS, action

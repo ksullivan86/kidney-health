@@ -69,6 +69,7 @@ PINNED = {
     "USER_AGENT_DEVICES": "kidney-health",
     "USER_AGENT_RECIPES": "kidney-health (recipe import)",
     "USER_AGENT_LISTS": "kidney-health",
+    "USER_AGENT_GITHUB": "kidney-health (feedback)",
     "USER_AGENT_INSTACART": "shopping-list",
     "USER_AGENT_PUSH": "reminders",
     "HKDF_SECRETS_INFO": b"kidney-health/v1/secrets",

@@ -208,7 +208,7 @@ The server makes two accounts with that password:
 - **tester-helper**, a family member who is already a Care helper on Sam's Care team.
 
 They are never admins, they can be on a Care team only with each other, and the server's AI is off for them unless you also
-set `TEST_ACCOUNT_AI=true`. They see a **Send feedback** button on every screen; you read what they send in **Server
+set `TEST_ACCOUNT_AI=true`. Their feedback sheet also asks whether the screen was useful; you read what they send in **Server
 administration → Feedback**. Only what they type is kept, with the screen's name. **Reset test accounts** puts both back to the
 start between testers, and keeps the feedback. If the password file is missing or too weak, nothing is made, and **Server
 administration → Test accounts** says why.

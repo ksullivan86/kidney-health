@@ -206,3 +206,10 @@
   .device, .invite { flex-wrap: wrap; }
   .device-main { flex: 1 1 12rem; }
 }
+/* Report a problem or suggest something (design note 51): the person's reply from the admin, the roadmap, the admin's editor. */
+.feedback-note { background: var(--surface-2, transparent); border-left: 3px solid var(--border); padding-left: 8px; }
+.feedback-item .settings-actions { margin-top: 6px; }
+.feedback-edit { margin-top: 6px; }
+.feedback-edit > summary { cursor: pointer; min-height: 24px; }
+.feedback-issue { border-top: 1px dashed var(--border); margin-top: 8px; padding-top: 6px; }
+.feedback-issue p { white-space: pre-wrap; overflow-wrap: anywhere; }

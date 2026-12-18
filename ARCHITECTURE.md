@@ -6667,3 +6667,30 @@ Saved recipes from the person's own Mealie, Tandoor, KitchenOwl or Grocy, brough
   saving is the phone's own `POST /api/meals`, which then syncs, and a line with no food on the phone is left for the person to
   search. The links are set up in the web app only, so no key moves.
 
+## Report a problem, suggest something, and the roadmap (design note 51, schema step 52)
+
+Send feedback (design note 26) is open to everyone who is signed in. `app/feedback.py`, `js/views/feedback.js`,
+`app/github_issues.py`.
+
+* **Storage.** Step 52 adds to `feedback`: `kind` (`bug`, `idea`), `title` (≤ 120), `status` (`new`, `accepted`,
+  `declined`, `done`; rows marked done before become `done`), `admin_note` (≤ 1000), `issue_url`, `updated_at`; and
+  `feedback_votes` (one per person per item, cascades). A trigger deletes a person's `new` and `declined` items when their
+  account is deleted and renames the rest "deleted account"; test accounts are left alone (a reset keeps their feedback).
+* **API.** `POST /api/feedback` takes `kind`, `title`, `details` (= `happened`) besides the old fields; an idea needs a title,
+  a problem `trying` or `happened`. `GET /api/feedback` returns the person's own with status, note, issue link and +1s.
+  `GET /api/feedback/roadmap` lists accepted (most +1s first) and done items that have a title: `id, kind, title, status,
+  votes, voted, mine`, no names. `POST`/`DELETE /api/feedback/{id}/vote`: accepted items only, not your own (`409`).
+  `GET /api/admin/feedback` adds `status` and `kind` filters, counts per status, `github_issues`, and per item
+  `issue_preview` (the exact title and text an issue would carry). `PATCH /api/admin/feedback/{id}` takes `status`,
+  `admin_note`, `title`, `details`, `open_issue` (and the older `done`); accepting needs a title; audited as
+  `feedback.changed` / `feedback.issue_opened` with field names only.
+* **GitHub issues.** Off unless `GITHUB_ISSUES_TOKEN[_FILE]` and `GITHUB_ISSUES_REPO` are set. `POST
+  /repos/{repo}/issues` on `api.github.com` through `egress.CheckedTransport` (private addresses refused, no redirects, 64 KiB,
+  20 s). Body: the title, the text from `issue_text()`, "Problem/Idea sent from the app, version …", label `from-app`. The
+  answer's `html_url` must be a `https://github.com/…/issues/N` link. Failures are `503` with a plain reason; the rest of the
+  change is saved first.
+* **Screens.** The header button shows for every signed-in person (not in device mode until the gateway passes these routes).
+  Settings' chip row starts with **Report a problem or suggest something**. The sheet has the kind choice, the form, **What
+  you sent** and **Coming up** with +1 buttons. "Was this screen useful" stays for test accounts. Server administration →
+  Feedback: filters, **Answer or change** (status, title, text, reply), **Open a GitHub issue** under the exact preview.
+* **Not yet.** Ask's `file_feedback` card (design note 51 step 2) and the iPhone app's gateway routes (step 4).

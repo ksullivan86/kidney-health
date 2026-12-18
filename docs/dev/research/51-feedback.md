@@ -1,6 +1,6 @@
 # 51. Report a problem, suggest something, and the roadmap
 
-Status: design, 2026-12-18. Asked for by Sully for both food apps and Kitchen Wall. Kitchen Wall uses the same fields under
+Status: steps 1 and 3 built, 2026-12-18. Asked for by Sully for both food apps and Kitchen Wall. Kitchen Wall uses the same fields under
 `/api/v1`.
 
 ## Start from what exists

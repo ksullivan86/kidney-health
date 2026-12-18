@@ -42,6 +42,19 @@ can be shared by your admin or added by you ([design note 07][NOTE07]).
 and zoom works too. At twice the normal size, the screens still fit without scrolling sideways. When the words under the
 tabs at the bottom do not fit, the tabs show only their icons, and a screen reader still reads each tab's name.
 
+## Report a problem or suggest something {#feedback}
+
+Press the speech-bubble button at the top of any screen, or **Report a problem or suggest something** at the top of Settings.
+
+* **Something is wrong**: say what you were trying to do and what happened. Tick **This looked wrong or unsafe** if anything
+  blocked or warned against treating a low, or if the AI gave an insulin or medicine dose.
+* **I have an idea**: give it a short title and say what it would help you do.
+
+Only what you type is sent, with the name of the screen, the app version and the time. No screenshot, and nothing from your log.
+
+Below the form you see what you sent and the reply from the person who runs your server. **Coming up** lists the ideas and fixes
+they said yes to, by title only. Tap **+1** on the ones you want too.
+
 ## Server administration (admins only)
 
 Admins see a **shield button** next to the gear. It opens **Server administration**, a page of its own
