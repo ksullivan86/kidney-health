@@ -201,3 +201,9 @@
 /* The "⋯" menu inside a plan item (the sheet's compact list): the menu takes a line of its own. */
 .g-portions li { flex-wrap: wrap; }
 .g-portions li .g-menu { flex: 1 1 100%; }
+/* What fits now: tick several foods, then add or plan them together (pickBar in js/views/guidance.js). */
+.g-pick { width: 24px; height: 24px; margin: 0 4px 0 0; flex: none; accent-color: var(--accent, currentColor); }
+.g-pick-bar { position: sticky; bottom: 0; z-index: 1; margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+  background: var(--surface-2, var(--surface, Canvas)); border: 1px solid var(--border, #ccc); }
+.g-pick-bar[hidden] { display: none; }
+.g-pick-count { margin: 0 0 8px; }

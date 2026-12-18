@@ -212,7 +212,7 @@ phone and needs no server ([design note 38][NOTE38]):
   a connection and a phone that syncs both ways. On the phone it always asks before it saves: tap **Save** on the card and the
   entry is saved on the phone, then sent to your server. You can also talk to Ask: the iPhone turns your words into text
   itself and sends no sound ([Talking to Ask](ai.md#talking-to-ask-optional)). When Ask cannot be used, the Ask tab says why and what to do.
-- **Plate photo (AI)** on the Add screen names the foods in a photo of your meal. It uses your server's AI, then your own AI key
+- **Plate photo**, under **Scan** on the Add screen, names the foods in a photo of your meal. It uses your server's AI, then your own AI key
   if you turned on photos for it, then the iPhone's own AI on iOS 27. Your server decides which of its AIs may see photos. When
   no AI can read a photo, the Add screen says so under the AI buttons. You tick each food, then choose **Eaten** or **Planned**:
   Planned puts the foods in the plan for the day you are looking at.

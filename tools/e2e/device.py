@@ -1582,8 +1582,9 @@ def section_ai(hx: Harness, state: dict[str, Any], fake: FakeAi) -> None:
         # "planned" by default, nothing logged until "Add selected".
         before = len(hx.entries())
         open_add(page, hx.base)
-        page.wait_for_selector("#ai-add-slot >> text=Plate photo (AI)")
-        page.click("#ai-add-slot >> text=Plate photo (AI)")
+        page.click("#btn-scan")
+        page.wait_for_selector("#scan-menu-plate:not([hidden])")
+        page.click("#scan-menu-plate")
         page.wait_for_selector("#sheet-ai[open] .ai-plate-banner")
         check(area, "plate photo: the banner says portions are rough and not to dose insulin from it",
               "do not dose insulin" in page.inner_text("#sheet-ai .ai-plate-banner"))

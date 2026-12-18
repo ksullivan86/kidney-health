@@ -65,8 +65,15 @@ in your AI activity and count in your daily limit. Ask and lab report photos nev
 
 ### Choosing the AI yourself
 
-Your admin can let you choose, feature by feature, which of the server's two AIs you use. If they did, **Settings → AI features**
-has **Choose which AI each feature uses**. For photos, meal ideas, describing a meal, Ask and AI recipes you pick:
+When the server has both an AI at home and a cloud AI, one switch picks for every feature at once: **AI: Auto | Local | Cloud**.
+It is at the top of **Settings → AI features**, on the photo and Describe a meal screens, and on the Ask screen.
+
+- **Auto**: what your admin chose for each feature. Usually that is the AI at home first, and the cloud AI only if it can't answer.
+- **Local**: only the AI at home. Nothing leaves the home network.
+- **Cloud**: only the cloud AI.
+
+An admin always has the switch. Anyone else has it if the admin allows it. You can also choose feature by feature in
+**Settings → AI features** under **Choose which AI each feature uses**. For photos, meal ideas, describing a meal, Ask and AI recipes you pick:
 
 - **Server default**: what your admin chose.
 - **The server's local AI**: the AI at home. What the feature sends stays on the home network.
@@ -179,9 +186,9 @@ own provider fails, the app never sends your data to the shared one instead
 
 ## Where to find it
 
-When AI is on for you, the **Add** screen shows **AI meal ideas**, **Describe a meal (AI)**, **Read a
-label (AI)** and, if your admin allows it, **Plate photo (AI)**, with the number of shared AI calls left
-today. Each AI idea shows its foods with their warnings, the totals, what is left of your day after it,
+When AI is on for you, the **Add** screen shows **AI meal ideas** and **Describe a meal (AI)**, with the number of shared AI calls left
+today. **Scan** on the same screen offers **Nutrition label** and, if your admin allows it, **Plate photo**
+next to **Barcode**. Each AI idea shows its foods with their warnings, the totals, what is left of your day after it,
 and **Add to plan**. If no AI idea fits your targets, the app shows its own ideas instead. **Other ideas** asks again
 without the foods it has already suggested, so you get different ones. Each ask counts as one AI call. If your admin
 has switched on **Ask**, a tab called **Ask** is there too.

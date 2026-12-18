@@ -33,7 +33,7 @@ stands in for the iPhone app's message handlers. At 375x812 light and 1280x800 d
 * Ask on the phone (design note 39; 375x812 light), with a stand-in for the change feed and the server's chat: an open Ask screen
   turns on by itself once the first both-ways sync is done; the Ask tab offers the
   conversation and says it always asks before saving; the question goes to the server with trust "ask"; the server's card names
-  the phone's own food; Save as eaten adds the entry on the phone with the card's ID; Add offers Plate photo (AI).
+  the phone's own food; Save as eaten adds the entry on the phone with the card's ID; Scan offers a plate photo.
 * the Care team on the phone (owner, 2026-11-26; 375x812 light), with a stand-in for the server's gateway: Today shows the new note,
   the note is plain text and marked read with the version shown, Delete reaches the server and no note text is kept; Settings →
   Care team lists who is on it, read-only, and says to change it in the server's web app; No thanks on Plan; offline says so; with
@@ -363,7 +363,7 @@ ASK = ("window.__kh = { copies: [], phone: [], api: [], chats: [] };"
 
 
 def ask_walk(browser, base: str) -> None:
-    """Design note 39: Ask on the phone through the server, a card saved on the phone, and Plate photo (AI) on Add."""
+    """Design note 39: Ask on the phone through the server, a card saved on the phone, and a plate photo under Scan on Add."""
     tag = "ask"
     ctx = browser.new_context(viewport={"width": 375, "height": 812}, color_scheme="light")
     ctx.add_init_script(ASK)
@@ -429,9 +429,10 @@ def ask_walk(browser, base: str) -> None:
     check(f"[{tag}] and not through the server's log route", not any("/api/log" in x for x in saved_at), json.dumps(saved_at)[:200])
     page.goto(f"{base}/index.html#add")
     page.wait_for_selector("#view-add:not([hidden])", timeout=30000)
-    button = page.get_by_role("button", name="Plate photo (AI)")
-    button.wait_for(timeout=30000)
-    check(f"[{tag}] Add offers Plate photo (AI) from the server", button.is_visible() and page.locator("#ai-photo-where").count() == 0)
+    page.click("#btn-scan")
+    button = page.locator("#scan-menu-plate")
+    button.wait_for(state="visible", timeout=30000)
+    check(f"[{tag}] Scan offers a plate photo from the server", button.is_visible() and page.locator("#ai-photo-where").count() == 0)
     over = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
     check(f"[{tag}] no sideways scroll", not over)
     check(f"[{tag}] no request to another host", not others, "; ".join(others[:3]))
@@ -557,7 +558,9 @@ def phone_ai_walk(browser, base: str) -> None:
         check(f"[{tag}] Settings says {feature} runs on this iPhone", f"{feature}: this iPhone's AI" in text, text[:400])
     page.goto(f"{base}/index.html#add")
     page.wait_for_selector("#view-add:not([hidden])", timeout=30000)
-    page.get_by_role("button", name="Plate photo (AI)").wait_for(timeout=30000)
+    page.click("#btn-scan")
+    page.locator("#scan-menu-plate").wait_for(state="visible", timeout=30000)
+    page.keyboard.press("Escape")
     check(f"[{tag}] Add offers a plate photo with no line about where photos go", page.locator("#ai-photo-where").count() == 0)
     page.get_by_role("button", name="AI meal ideas").click()
     page.get_by_role("button", name="Ask AI for ideas").click()

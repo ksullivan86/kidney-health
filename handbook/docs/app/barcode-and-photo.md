@@ -117,8 +117,8 @@ The plain **Quick add** button opens the same form without the steps:
 4. Type or paste the **ingredients** so the app can set the additive flags.
 5. Save. The new food keeps the barcode, so the next scan finds it at once.
 
-**Optional: Read a label (AI).** If your admin switched on AI with photos and you opted in, **Add →
-Read a label (AI)**, or **Read the label for me (AI)** under the photo in Quick add, sends the photo to
+**Optional: Read a label (AI).** If your admin switched on AI with photos and you opted in, tap **Scan** on
+**Add**, then **Nutrition label**, or **Read the label for me (AI)** under the photo in Quick add, sends the photo to
 the AI ([Optional AI](ai.md)). Your phone first redraws it, which
 removes the location and camera data, and the server removes any that remain. The AI only copies printed
 numbers and leaves missing ones empty; the app works out sodium from salt and marks values it estimated
@@ -130,7 +130,7 @@ answers, its answer is dropped, so it cannot overwrite numbers you typed.
 
 ## Photo of a plate (optional, AI only)
 
-If your admin enables it, **Add → Plate photo (AI)** can suggest **which foods** are on your plate and a
+If your admin enables it, tap **Scan** on **Add**, then **Plate photo**. It can suggest **which foods** are on your plate and a
 rough weight. The app matches each one to foods in your own list and works out servings from the weight;
 the AI never supplies nutrient numbers. Foods the AI was unsure about start unticked, and nothing is added
 until you tap **Add selected** (as planned, unless you choose eaten). Portions from photos are

@@ -458,3 +458,15 @@ def test_the_preference_css_is_there() -> None:
     for rule in (".g-prefs {", ".g-pref-list {", ".g-kind-list {", ".g-kind-seg { position: relative; }", ".g-portions li .g-menu"):
         assert rule in GUIDANCE_CSS, rule
     assert 'content: "✓" / "";' in GUIDANCE_CSS  # the check mark is decoration: the name stays "More like this" (aria-pressed says the rest)
+
+
+def test_what_fits_now_adds_several_foods_at_once():
+    """Owner, 2026-12-18: tick several foods in What fits now, then add or plan them together in one batch."""
+    js = (Path(__file__).resolve().parents[1] / "app/static/js/views/guidance.js").read_text(encoding="utf-8")
+    assert "function pickBar(meal, date)" in js
+    assert "pick: bar.pick" in js and "class: 'g-pick'" in js
+    assert "'Add chosen'" in js and "'Plan chosen'" in js
+    # One batch request, each entry with its own client id, so a retry never doubles an entry.
+    assert "api.logBatch(items.map((it) => ({ date, meal, food_id: it.food_id, servings: it.servings, status: st, purpose: 'none', client_id: uuid() })))" in js
+    # Honest about the sum: each food fits alone, together they may not.
+    assert "together they may go over what is left" in js

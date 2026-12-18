@@ -226,9 +226,9 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
 * **The AI is told what your profile says, not that you have type 1 diabetes.** For meal ideas and Ask, *Diabetes: None*
   says kidney disease only; until you choose, the instructions say not to assume either way. The rules about lows are the
   same for everyone ([The instructions follow your profile](#the-instructions-follow-your-profile)).
-* **Where it is.** When the server offers AI to you, the **Add** view shows **AI meal ideas**, **Describe a
-  meal (AI)**, **Read a label (AI)** and (if your admin turned it on) **Plate photo (AI)**, with the
-  shared calls left today. Meal guidance can show AI ideas next to its own suggestions too. Each idea
+* **Where it is.** When the server offers AI to you, the **Add** view shows **AI meal ideas** and **Describe a
+  meal (AI)**, with the shared calls left today. **Scan** offers **Nutrition label** and, if your admin turned
+  it on, **Plate photo** next to **Barcode**. With neither on, Scan opens the barcode reader straight away. Meal guidance can show AI ideas next to its own suggestions too. Each idea
   card lists the foods with their warnings, the totals, what is left today after it, up to two
   handbook links, the label "AI idea · provider · model · checked against your targets · not medical
   advice", how many AI ideas the rules left out and why, and **Add to plan** (planned entries through
@@ -720,7 +720,12 @@ whether the person agreed); an answer adds `cloud_fallback` only after a fallbac
 #### Choosing the server's local or cloud AI yourself
 
 *Design note 32.* You can let chosen people decide, feature by feature, whether their requests go to the server's local AI or
-to its cloud AI. Everyone else keeps your routing.
+to its cloud AI. Everyone else keeps your routing. **Admins always have this choice** (owner, 2026-12-18), without the switch
+or the tick, because they already set every feature's route.
+
+**One switch:** when the server has both a local and a cloud AI, everyone who may choose sees **AI: Auto | Local | Cloud** at the
+top of Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once: Auto is
+**Server default**, Local and Cloud pin that AI. Lab report photos are never part of it.
 
 1. Turn on **Let chosen people pick the server's local or cloud AI** in Server settings, or set
    `AI_PERSON_ROUTE_CHOICE_ENABLED=true`. It is off by default. While it is off nothing changes for anyone.
