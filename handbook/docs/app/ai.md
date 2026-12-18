@@ -65,8 +65,15 @@ in your AI activity and count in your daily limit. Ask and lab report photos nev
 
 ### Choosing the AI yourself
 
-Your admin can let you choose, feature by feature, which of the server's two AIs you use. If they did, **Settings → AI features**
-has **Choose which AI each feature uses**. For photos, meal ideas, describing a meal, Ask and AI recipes you pick:
+When the server has both an AI at home and a cloud AI, one switch picks for every feature at once: **AI: Auto | Local | Cloud**.
+It is at the top of **Settings → AI features**, on the photo and Describe a meal screens, and on the Ask screen.
+
+- **Auto**: what your admin chose for each feature. Usually that is the AI at home first, and the cloud AI only if it can't answer.
+- **Local**: only the AI at home. Nothing leaves the home network.
+- **Cloud**: only the cloud AI.
+
+An admin always has the switch. Anyone else has it if the admin allows it. You can also choose feature by feature in
+**Settings → AI features** under **Choose which AI each feature uses**. For photos, meal ideas, describing a meal, Ask and AI recipes you pick:
 
 - **Server default**: what your admin chose.
 - **The server's local AI**: the AI at home. What the feature sends stays on the home network.

@@ -113,3 +113,10 @@
 .ai-quality .settings-actions .btn { min-height: var(--tap); }
 .ai-route-all { margin: 0 0 8px; }
 .ai-route-all-h { margin: 0 0 4px; }
+
+/* One switch for the AI: Auto | Local | Cloud (KH.ai.mountSwitch) */
+.ai-switch { margin: 0 0 .75rem; }
+.ai-switch-row { display: flex; align-items: center; gap: .6rem; }
+.ai-switch-seg { max-width: 20rem; }
+.ai-switch-label { font-weight: 600; }
+.ai-switch-hint { margin: .3rem 0 0; }

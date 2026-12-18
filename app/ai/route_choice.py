@@ -1,11 +1,12 @@
 """A person's own choice of the server's local or cloud AI, per feature (design note 32; docs/ai.md "Choosing the server's local
 or cloud AI yourself").
 
-Three things must all hold for a choice to count, and they are read from the database on every request, never from the page:
+A choice counts when the person may choose and has chosen. Both are read from the database on every request, never from the page:
 
-1. the server switch ``ai.person_route_choice`` (``AI_PERSON_ROUTE_CHOICE_ENABLED``), default off;
-2. the person's privilege ``users.can_choose_ai`` (schema step 33), which only an admin sets in Server administration → Users;
-3. the person's setting ``ai.route_choice``: ``default``, ``local`` or ``cloud`` for each of :data:`FEATURES`.
+1. an admin may always choose: they already set every feature's route for everyone (owner, 2026-12-18: one Auto | Local | Cloud
+   switch, as in Kitchen Wall). Anyone else needs the server switch ``ai.person_route_choice`` (``AI_PERSON_ROUTE_CHOICE_ENABLED``),
+   default off, and the privilege ``users.can_choose_ai`` (schema step 33), which only an admin sets in Server administration → Users;
+2. the person's setting ``ai.route_choice``: ``default``, ``local`` or ``cloud`` for each of :data:`FEATURES`.
 
 When the switch or the privilege goes, the stored choices are kept and ignored (decision 5 of the note): from the next request the
 person is back on the admin's routes. :func:`app.ai.routing.resolve_feature` reads :func:`choice_for`; everything else it does
@@ -39,9 +40,15 @@ def has_privilege(conn: sqlite3.Connection, user_id: int) -> bool:
     return bool(row is not None and row["can_choose_ai"])
 
 
+def is_admin(conn: sqlite3.Connection, user_id: int) -> bool:
+    """The person is an active admin now (read from the database, so a demotion counts from the next request)."""
+    row = conn.execute("SELECT role, status FROM users WHERE id = ?", (int(user_id),)).fetchone()
+    return bool(row is not None and row["role"] == "admin" and row["status"] == "active")
+
+
 def allowed(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> bool:
-    """The server switch is on and the admin ticked this person."""
-    return bool(store.get(conn, SWITCH)) and has_privilege(conn, user_id)
+    """An admin, or the server switch is on and the admin ticked this person."""
+    return is_admin(conn, user_id) or (bool(store.get(conn, SWITCH)) and has_privilege(conn, user_id))
 
 
 def stored(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> dict[str, str]:

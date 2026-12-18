@@ -720,7 +720,12 @@ whether the person agreed); an answer adds `cloud_fallback` only after a fallbac
 #### Choosing the server's local or cloud AI yourself
 
 *Design note 32.* You can let chosen people decide, feature by feature, whether their requests go to the server's local AI or
-to its cloud AI. Everyone else keeps your routing.
+to its cloud AI. Everyone else keeps your routing. **Admins always have this choice** (owner, 2026-12-18), without the switch
+or the tick, because they already set every feature's route.
+
+**One switch:** when the server has both a local and a cloud AI, everyone who may choose sees **AI: Auto | Local | Cloud** at the
+top of Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once: Auto is
+**Server default**, Local and Cloud pin that AI. Lab report photos are never part of it.
 
 1. Turn on **Let chosen people pick the server's local or cloud AI** in Server settings, or set
    `AI_PERSON_ROUTE_CHOICE_ENABLED=true`. It is off by default. While it is off nothing changes for anyone.

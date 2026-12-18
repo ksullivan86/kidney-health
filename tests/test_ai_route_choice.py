@@ -3,8 +3,8 @@
 
 The rig is the owner's: the home GPU as the local AI (``gpu.lan``) and a LiteLLM key for cloud models as the cloud AI
 (``litellm.lan``), both from the environment. A fake transport records every connection by host, so "never contacted" means no
-connection was opened. What is pinned down: the switch off changes nothing; without the admin's tick the choice is refused and a
-stored one ignored; local and cloud resolve per feature; the admin's ``off`` wins; lab report photos are never offered, never
+connection was opened. What is pinned down: for a person who is not an admin, the switch off changes nothing and without the admin's
+tick the choice is refused and a stored one ignored; an admin may always choose; local and cloud resolve per feature; the admin's ``off`` wins; lab report photos are never offered, never
 stored, never cloud; a newly chosen cloud AI asks for consent first; the privacy filter runs when a person picks the cloud; a
 person's own provider still wins; only admins give the tick, and both kinds of change are in the audit log; one person's choice
 never changes another's. No network."""
@@ -92,53 +92,75 @@ def where(client: TestClient, feature: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 
 
-def test_with_the_switch_off_nothing_changes(two):
+def test_with_the_switch_off_nothing_changes_for_a_person(two):
     c = two.client
-    agree_now(c)
-    assert tick(c, "admin").status_code == 200  # the tick alone does nothing
-    assert c.get("/api/me/ai").json()["route_choice"] is None
-    refused = choose(c, describe="local")
+    sam = add_user(c)
+    sam_id = user_id(c, "sam")
+    agree_now(sam)
+    assert tick(c, "sam").status_code == 200  # the tick alone does nothing
+    assert sam.get("/api/me/ai").json()["route_choice"] is None
+    refused = choose(sam, describe="local")
     assert refused.status_code == 403 and refused.json()["detail"] == RC.NOT_ALLOWED
-    store_directly(c, 1, describe="local", meal_ideas="local")
+    store_directly(c, sam_id, describe="local", meal_ideas="local")
     hosts = servers(cloud=[chat(PARSE), chat(IDEAS)])
     with attached(c.app, hosts):
-        assert describe(c).json()["provider"]["id"] == two.cloud  # the admin's route, as before
-        assert next_meal(c).json()["provider"]["id"] == two.cloud
+        assert describe(sam).json()["provider"]["id"] == two.cloud  # the admin's route, as before
+        assert next_meal(sam).json()["provider"]["id"] == two.cloud
     assert hosts.requests("gpu.lan") == []
-    assert where(c, "describe")["chosen"] is None
+    assert where(sam, "describe")["chosen"] is None
 
 
 def test_without_the_tick_the_choice_is_refused_and_a_stored_one_ignored(two):
     c = two.client
-    agree_now(c)
+    sam = add_user(c)
+    sam_id = user_id(c, "sam")
+    agree_now(sam)
     switch(c)
-    assert c.get("/api/me/ai").json()["route_choice"] is None
-    assert choose(c, describe="local").status_code == 403
-    store_directly(c, 1, describe="local")
+    assert sam.get("/api/me/ai").json()["route_choice"] is None
+    assert choose(sam, describe="local").status_code == 403
+    store_directly(c, sam_id, describe="local")
     hosts = servers(cloud=[chat(PARSE)])
     with attached(c.app, hosts):
-        assert describe(c).json()["provider"]["id"] == two.cloud
+        assert describe(sam).json()["provider"]["id"] == two.cloud
     assert hosts.requests("gpu.lan") == []
 
 
 def test_taking_the_tick_or_the_switch_away_counts_from_the_next_request_and_keeps_the_choice(two):
     c = two.client
-    agree_now(c)
+    sam = add_user(c)
+    sam_id = user_id(c, "sam")
+    agree_now(sam)
     switch(c)
-    assert tick(c, "admin").status_code == 200
-    assert choose(c, describe="local").status_code == 200
-    agree_now(c)
+    assert tick(c, "sam").status_code == 200
+    assert choose(sam, describe="local").status_code == 200
+    agree_now(sam)
     hosts = servers(gpu=[chat(PARSE), chat(PARSE)], cloud=[chat(PARSE), chat(PARSE)])
     with attached(c.app, hosts):
-        assert describe(c).json()["provider"]["id"] == two.local
-        assert tick(c, "admin", False).status_code == 200
-        assert describe(c).json()["provider"]["id"] == two.cloud  # at once: back on the admin's route
-        assert c.get("/api/me/ai").json()["route_choice"] is None
-        assert tick(c, "admin").status_code == 200
-        assert describe(c).json()["provider"]["id"] == two.local  # kept: the choice applies again
+        assert describe(sam).json()["provider"]["id"] == two.local
+        assert tick(c, "sam", False).status_code == 200
+        assert describe(sam).json()["provider"]["id"] == two.cloud  # at once: back on the admin's route
+        assert sam.get("/api/me/ai").json()["route_choice"] is None
+        assert tick(c, "sam").status_code == 200
+        assert describe(sam).json()["provider"]["id"] == two.local  # kept: the choice applies again
         switch(c, False)
-        assert describe(c).json()["provider"]["id"] == two.cloud
-    assert stored_choice(c, 1)["describe"] == "local"
+        assert describe(sam).json()["provider"]["id"] == two.cloud
+    assert stored_choice(c, sam_id)["describe"] == "local"
+
+
+def test_an_admin_may_always_choose(two):
+    """Owner, 2026-12-18: one Auto | Local | Cloud switch, as in Kitchen Wall. An admin already sets every feature's route for
+    everyone, so choosing for themselves needs neither the server switch nor the tick."""
+    c = two.client
+    agree_now(c)
+    me = c.get("/api/me/ai").json()["route_choice"]
+    assert me is not None and me["local"] and me["cloud"]
+    assert choose(c, **{f: "local" for f in RC.FEATURES}).status_code == 200
+    agree_now(c)
+    hosts = servers(gpu=[chat(PARSE)])
+    with attached(c.app, hosts):
+        assert describe(c).json()["provider"]["id"] == two.local
+    assert hosts.requests("litellm.lan") == []
+    assert stored_choice(c, 1) == {f: "local" for f in RC.FEATURES}
 
 
 def sqlite_row_conn(client: TestClient) -> sqlite3.Connection:

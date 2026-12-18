@@ -9,6 +9,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **One switch for the AI: Auto, Local or Cloud.** When your server has both an AI at home and a cloud AI, the switch is at the
+  top of Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once. Lab
+  report photos always stay local. Admins always have it; anyone else needs the admin's OK.
+
 * **Arrange the Today page.** Tap **Arrange** at the top of Today to move cards up or down, or hide the ones you don't use.
   For example, Meal ideas can go first. **Reset** puts it back. The layout is saved on this device for each person. Meal ideas
   holds Treating a low, so it can move but can't be hidden.
@@ -51,6 +55,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
   scale, AI or food services, and the page says how to pair it both ways.
 
 ### Fixed
+
+* **A plate photo or described meal with a food that isn't in your list** no longer lets you tick it and then says "Tick at
+  least one food". The food has a **Search for** button that opens Add with its name already typed.
 
 * **"Allow weight and blood pressure" says what it did.** Apple shows its Health sheet only once, so a later tap seemed to do
   nothing. The iPhone app now says what it read, and where to change Health access.

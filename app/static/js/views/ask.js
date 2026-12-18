@@ -92,6 +92,7 @@
     } catch (err) { /* the tab stays out of the way when the status cannot be read */ }
     const whereEl = $('#ask-where');
     if (whereEl) { whereEl.textContent = available && where ? where : ''; whereEl.hidden = !(available && where); }
+    if (!DEVICE && available) KH.ai.mountSwitch($('#ask-ai-switch')); // Auto | Local | Cloud, as in Settings → AI
     if (KH.askVoice) KH.askVoice.sync(available); // js/views/ask-voice.js: the microphone and read aloud follow the same answer
     if (DEVICE) {
       if (state.view === 'ask') { notice(available ? null : PHONE_TEXT[phoneWhy] || PHONE_TEXT.not_paired); if (available) syncControls(); }
