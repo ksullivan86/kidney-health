@@ -36,14 +36,18 @@ def test_a_step_38_database_with_a_log_gains_the_index(tmp_path):
         conn.execute(add, (f"2026-11-{day:02d}", stamp, stamp, 2))
     conn.execute(add, ("2026-11-03", NOW, NOW, 1))
     conn.commit()
-    before = conn.execute("SELECT * FROM log_entries ORDER BY id").fetchall()
+    cur = conn.execute("SELECT * FROM log_entries ORDER BY id")
+    old_columns = ", ".join(d[0] for d in cur.description)
+    before = cur.fetchall()
     changes = conn.execute("SELECT COUNT(*) FROM sync_changes").fetchone()[0]
     assert _index_columns(conn) == []
 
     assert db.migrate(conn) == list(range(39, db.SCHEMA_VERSION + 1))
     m039.migrate(conn)  # again: nothing changes
     assert _index_columns(conn) == ["user_id", "food_id", "created_at"]
-    assert [tuple(r) for r in conn.execute("SELECT * FROM log_entries ORDER BY id")] == [tuple(r) for r in before]
+    # Later steps add columns, so compare the columns the rows had before.
+    after = conn.execute(f"SELECT {old_columns} FROM log_entries ORDER BY id")
+    assert [tuple(r) for r in after] == [tuple(r) for r in before]
     assert conn.execute("SELECT COUNT(*) FROM sync_changes").fetchone()[0] == changes
     plan = " ".join(r[3] for r in conn.execute("EXPLAIN QUERY PLAN " + LAST_LOGGED, (2,)))
     assert "COVERING INDEX log_user_food_created" in plan
