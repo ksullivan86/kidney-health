@@ -46,6 +46,7 @@ import test_care_team
 import test_care_team_full
 import test_symptoms
 import test_test_accounts
+import test_feedback_roadmap
 import test_connected_devices
 import test_activity
 import test_migration_m030
@@ -155,8 +156,11 @@ MATRIX: dict[str, tuple[str, ...]] = {
                    "test_care_notes.test_every_note_route_is_the_same_404_when_it_is_not_yours_now",
                    "test_care_notes.test_deleting_the_authors_account_keeps_the_note_for_the_person",
                    "test_care_notes.test_step_36_runs_on_a_database_at_step_34_or_35"),
-    "feedback": ("test_test_accounts.test_feedback_is_for_test_accounts_and_admins_only",  # test accounts, step 28 (note 26)
-                 "test_test_accounts.test_reset_deletes_what_they_made_and_starts_again"),
+    "feedback": ("test_test_accounts.test_feedback_is_for_everyone_and_admins_read_it",  # step 28 (note 26), everyone step 52 (note 51)
+                 "test_test_accounts.test_reset_deletes_what_they_made_and_starts_again",
+                 "test_feedback_roadmap.test_anyone_sends_a_problem_or_an_idea_and_sees_only_their_own"),
+    "feedback_votes": ("test_feedback_roadmap.test_votes_once_each_not_your_own_and_only_accepted",  # +1s on the roadmap (note 51)
+                       "test_feedback_roadmap.test_deleting_an_account_takes_new_items_and_keeps_the_roadmap_without_a_name"),
     "oidc_links": ("test_oidc.test_another_persons_link_is_404",  # sign-in with a provider, step 26 (note 24)
                    "test_oidc.test_a_provider_account_linked_to_someone_else_is_refused",
                    "test_oidc.test_deleting_the_account_deletes_its_links"),
@@ -214,7 +218,7 @@ SHARED_OR_SYSTEM = {
     "homes": "a household's homes, scoped by household_id; another household's home is 404 (tests/test_homes.py)",
     "household_days": "which home a household is at on each date, scoped by household_id (tests/test_homes.py)",
 }
-MODULES = {"test_reset_email": test_reset_email, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
+MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_feedback_roadmap, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
            "test_mcp_write": test_mcp_write, "test_data_import": test_data_import,
            "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_body": test_body, "test_lab_photo": test_lab_photo,
