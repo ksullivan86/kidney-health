@@ -62,7 +62,7 @@ def test_populated_v9_database_upgrades_keeps_every_row_and_is_idempotent(tmp_pa
     assert conn.execute("SELECT COUNT(*) FROM log_entries WHERE user_id = 2").fetchone()[0] == 1
     assert conn.execute("SELECT about_tolerance_pct FROM user_profiles WHERE user_id = 2").fetchone()[0] == 5
     assert db.table_columns(conn, "api_tokens") == {"id", "user_id", "name", "token_hash", "prefix", "scopes", "created_at",
-                                                     "last_used_at", "expires_at", "revoked_at"}
+                                                     "last_used_at", "expires_at", "revoked_at", "from_server"}
     m010.migrate(conn)  # a re-run changes nothing
     assert db.migrate(conn, migrations.steps()[:10]) == []
     conn.close()
