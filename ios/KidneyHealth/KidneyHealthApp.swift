@@ -61,7 +61,11 @@ struct RootView: View {
             }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
-                case .background: lock.lockIfEnabled()
+                case .background:
+                    lock.lockIfEnabled()
+                    // iOS pauses the app here, so its timers stop and it could hold the scale's only Bluetooth link. Let go
+                    // now, so someone else in the family can use the scale; the open scale panel reconnects on return.
+                    KitchenScale.shared.stop()
                 case .inactive: lock.coverIfEnabled() // before iOS takes the app switcher's picture
                 case .active:
                     lock.uncover()

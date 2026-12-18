@@ -13,7 +13,8 @@
 // * { kind: "scaleStop" }: lets go of the scale now.
 //
 // The page asks scaleRead about 5 times a second while the panel is open. The app lets go of the scale 10 seconds after the
-// page stops asking, so another phone in the family can connect. Readings are kept in memory only, for 2 seconds; nothing is
+// page stops asking, and at once when the app goes to the background (KidneyHealthApp's scenePhase), so another phone in the
+// family can connect. Readings are kept in memory only, for 2 seconds; nothing is
 // written to disk and nothing is sent anywhere. Whether the weight is steady is the page's call (js/engine/scale.js).
 import CoreBluetooth
 import Foundation

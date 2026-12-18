@@ -82,7 +82,9 @@ iPhone** in **Settings → Kitchen scales**, and the scale button goes away. It 
 with a Half Decent Scale or an Arboleaf CK10A. If your server has a scale, the app uses that at home and talks to the scale
 directly when the server or its scale can't be reached, for example when you take the scale on a trip. The first
 time you use the scale, the iPhone asks to use Bluetooth. If you said no, allow it in the Settings
-app under Kidney Health. The server owner's setup is in the repository's
+app under Kidney Health. A Bluetooth scale talks to one phone at a time, so the app lets go of it when you close the scale
+panel, when you switch to another app or lock the phone, and 10 seconds after the panel stops reading. Someone else can then
+use it. The server owner's setup is in the repository's
 [kitchen scale guide](https://github.com/ksullivan86/kidney-health/blob/main/docs/kitchen-scale.md).
 
 ## Make a saved meal step by step
