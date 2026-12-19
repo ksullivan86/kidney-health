@@ -104,8 +104,8 @@ This archive holds everything this server stores about your account, in two form
                  pulse, date, time and when they were taken (empty if none).
 * activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
 * workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
-* pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
 * blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).
+* pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
 
 export.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,
 and the foods where you switched off what the app learned from your log; the food groups you chose are in
@@ -330,9 +330,9 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "care_suggestions": care_suggestions.export_rows(conn, uid),  # schema step 31 (note 29 §9); the import skips it
         "reminders": _reminders(conn, uid),  # schema step 35 (note 35): never the devices or their keys; the import skips it
         "care_notes": care_notes.export_rows(conn, uid),  # schema step 36 (note 37 §10); the person's notes only; the import skips it
+        "glucose_readings": _glucose(conn, uid),  # schema step 54 (design note 54)
         "pantry": pantry.export_rows(conn, uid),  # schema step 41 (note 41 §4)
         "pantry_links": pantry.export_links(conn, uid),  # the addresses only, never a key; the import skips it
-        "glucose_readings": _glucose(conn, uid),  # schema step 54 (design note 54)
     }
 
 
@@ -407,8 +407,8 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
             ("blood_pressure.csv", blood_pressure_csv),
             ("activity.csv", activity_csv),
             ("workouts.csv", workouts_csv),
-            ("pantry.csv", pantry_csv),
             ("blood_sugar.csv", blood_sugar_csv),
+            ("pantry.csv", pantry_csv),
             ("README.txt", README),
         ):
             info = zipfile.ZipInfo(name, date_time=stamp)
