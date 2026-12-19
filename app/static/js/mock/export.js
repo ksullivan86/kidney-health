@@ -120,6 +120,11 @@
         glucose_readings: (this._glucoseOf ? this._glucoseOf(uid) : []).slice().sort(BR.compareRows).map((r) => ({ id: r.id, date: r.date, time: r.time,
           mg_dl: r.mg_dl, context: r.context, note: r.note || '', source: r.source, created_at: r.created_at,
           source_key: r.source_key == null ? null : r.source_key, client_id: r.client_id || null })),
+        // the lists the person made (schema step 55, app/shopping_lists.py export_rows); the import skips them
+        shopping_lists: this._shopListsOf ? this._shopListsOf(uid).slice().sort((a, b) => a.id - b.id).map((l) => ({ id: l.id, name: l.name,
+          shared: false, created_at: l.created_at, updated_at: l.updated_at,
+          items: this._shopState().items.filter((i) => i.list_id === l.id).sort((a, b) => a.id - b.id).map((i) => ({ name: i.name,
+            amount: i.amount, note: i.note, aisle: i.aisle, ticked: !!i.ticked, created_at: i.created_at, updated_at: i.updated_at })) })) : [],
         pantry,
         pantry_links: [], // the demo has no Grocy or Tandoor; a server writes [{app, base_url}], never a key
       };
@@ -193,6 +198,7 @@ and the foods where you switched off what the app learned from your log; the foo
 "settings"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as
 the server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.
 If you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.
+It also holds the shopping lists you made.
 
 What is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any
 API keys you stored (not even part of them). The person who runs the server keeps backups of the

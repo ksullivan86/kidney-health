@@ -23,7 +23,8 @@ JSON_KEYS = {"format", "version", "exported_at", "app_version", "user", "profile
              "reminders",  # reminders (schema step 35)
              "care_notes",  # notes from the Care team (schema step 36)
              "pantry", "pantry_links",  # the pantry and its Grocy and Tandoor addresses (schema step 41)
-             "glucose_readings"}  # the blood sugar log (schema step 54)
+             "glucose_readings",  # the blood sugar log (schema step 54)
+             "shopping_lists"}  # shopping lists (schema step 55)
 
 
 def fill(client: TestClient) -> dict:

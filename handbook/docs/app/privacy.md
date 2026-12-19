@@ -119,6 +119,7 @@ every key, your AI history and the AI providers you agreed to, and your Open Foo
 to those again on the new server. Your links to Grocy and Tandoor do not come across either: link them again on the new
 server. Pantry items you brought in from Grocy lose their tie to it, so a later **Bring in from Grocy** adds them again
 rather than updating them.
+Shopping lists are in the export but do not come across: make them again on the new server.
 
 Two boxes, both off at first:
 

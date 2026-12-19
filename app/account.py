@@ -17,7 +17,7 @@
      "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
      "activity", "food_preferences", "ai_usage", "ai_consents", "ai_provider", "builtin_foods", "activity_days",
      "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links",
-     "glucose_readings"}
+     "glucose_readings", "shopping_lists"}
 
 ``activity_days``, ``activity_workouts`` and ``activity_extra`` (schema step 30; design note 28) are the person's Whoop days
 ``[{date, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes, sleep_performance_pct, finished, source}]``, workouts
@@ -60,6 +60,10 @@ created_at, updated_at}]`` (grams to 0.1 g; ``link_*`` name the Grocy product an
 ``custom_foods``, ``linked_foods`` or ``builtin_foods``, like a log entry's; ``food_name`` is that food's name. ``pantry_links`` lists
 the person's Grocy and Tandoor as ``[{app, base_url}]`` only: never the key, its id or anything from a test. Optional additions to
 version 1. The import brings the items back and never reads ``pantry_links``.
+
+``shopping_lists`` (schema step 55; design note 53) holds the lists the person made, Just me and Household, oldest first:
+``[{id, name, shared, created_at, updated_at, items: [{name, amount, note, aisle, ticked, created_at, updated_at}]}]``. The
+import skips it.
 
 AI (v0.3, schema step 6; note 04 §9 A8): ``ai_audit`` is the person's AI activity (what was sent and
 received while kept, never images), ``ai_usage`` the daily call and token counts, ``ai_consents`` the
@@ -112,6 +116,7 @@ and the foods where you switched off what the app learned from your log; the foo
 "settings"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as
 the server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.
 If you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.
+It also holds the shopping lists you made.
 
 What is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any
 API keys you stored (not even part of them). The person who runs the server keeps backups of the
@@ -285,7 +290,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
     caller has read them already (``fetch_entries(conn, user_id)``)."""
     from . import care_suggestions
     from . import care_notes
-    from . import pantry
+    from . import pantry, shopping_lists
     from .foods import row_to_food
     from .log import entry_fields, fetch_entries
     from .meals import templates_of
@@ -331,6 +336,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "reminders": _reminders(conn, uid),  # schema step 35 (note 35): never the devices or their keys; the import skips it
         "care_notes": care_notes.export_rows(conn, uid),  # schema step 36 (note 37 §10); the person's notes only; the import skips it
         "glucose_readings": _glucose(conn, uid),  # schema step 54 (design note 54)
+        "shopping_lists": shopping_lists.export_rows(conn, uid),  # schema step 55 (note 53): the lists the person made; the import skips it
         "pantry": pantry.export_rows(conn, uid),  # schema step 41 (note 41 §4)
         "pantry_links": pantry.export_links(conn, uid),  # the addresses only, never a key; the import skips it
     }
