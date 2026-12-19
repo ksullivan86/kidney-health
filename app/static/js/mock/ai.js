@@ -910,6 +910,10 @@
   // A card to confirm, with this phone's food ids; { missing } with the names this phone does not have.
   function cardHere(api, card) {
     if (card.tool === 'file_feedback') return { card }; // names no row: the words go to the server as typed (design note 51)
+    if (card.tool === 'add_to_list') { // the phone keeps its own lists: the card finds the list again by its name (js/views/ask.js)
+      const chosen = (Array.isArray(card.lists) ? card.lists : []).find((l) => isDict(l) && l.id === card.list_id);
+      return { card: { ...card, list_id: null, lists: [], list_name: chosen ? String(chosen.name) : null } };
+    }
     if (card.tool === 'set_food_preference') {
       const t = card.target;
       if (!isDict(t) || t.kind !== 'food') return { card }; // a food group names no row

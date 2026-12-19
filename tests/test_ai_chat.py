@@ -569,7 +569,7 @@ def test_the_activity_log_and_the_database_keep_no_message_text(ask_client):
 
 
 def test_a_small_prompt_budget_drops_the_oldest_messages_and_then_refuses(tmp_path, foods_json):
-    with TestClient(create_app(ai_settings(tmp_path, foods_json, context_tokens=7800)), base_url=HTTPS_URL) as c:
+    with TestClient(create_app(ai_settings(tmp_path, foods_json, context_tokens=8000)), base_url=HTTPS_URL) as c:
         sign_in(c)
         enable(c, **{"ai.chat_enabled": True})
         become_ready(c)

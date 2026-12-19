@@ -333,6 +333,10 @@ for example "How much potassium do I have left today?" or "Can I have a banana a
   and Ask may offer to pass it on. If you say yes, a card shows a title and the text in boxes you can change. Nothing
   is sent until you press **Send**, even if you chose to trust Ask. You see it, and any reply, under
   [Report a problem or suggest something](settings-and-keys.md#feedback).
+- **Putting things on a shopping list.** Say "put milk and eggs on the Costco list" and Ask shows a card: the list it
+  heard, or **New list** with that name, and each item with its amount. Untick or change anything, then press **Add**.
+  Nothing goes on a list until you do, even if you chose to trust Ask. **Undo** takes off what was added and puts back
+  any amount that was joined to a row already there. A list Ask made is removed again if it is empty.
 - **Undo AI work.** Once Ask has saved something in a conversation, **Undo AI work** shows at the top. It asks first,
   then undoes everything Ask saved in that conversation, newest first, so things are as they were before Ask started.
   Ask never deletes anything on its own.

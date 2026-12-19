@@ -374,7 +374,8 @@
     const nodes = [];
     if (answer.pending_save) {
       const ps = answer.pending_save;
-      nodes.push(ps.tool === TASTE_TOOL ? tastePendingCard(ps, entry) : ps.tool === FEEDBACK_TOOL ? feedbackPendingCard(ps, entry) : pendingCard(ps, entry));
+      nodes.push(ps.tool === TASTE_TOOL ? tastePendingCard(ps, entry) : ps.tool === FEEDBACK_TOOL ? feedbackPendingCard(ps, entry)
+        : ps.tool === LIST_TOOL ? listPendingCard(ps, entry) : pendingCard(ps, entry));
     }
     if ((answer.saved || []).length) dayChanged(); // a trusted save already happened on the server
     for (const card of answer.saved || []) nodes.push(savedCard(card, entry));
@@ -817,6 +818,134 @@
     return box;
   }
   let feedbackCards = 0;
+
+  // ---- things for a shopping list (design note 53 §10) -------------------------
+  // Always a card, whatever the person trusts. The person picks the list, changes or unticks items, then presses Add: this page
+  // (not the model) posts exactly what the boxes hold to the Kitchen screen's own routes. Undo takes back exactly what Add did:
+  // it removes the rows it made, puts a merged row's amount back as it was, and removes a list it made if that list is empty.
+  const LIST_TOOL = 'add_to_list';
+  const NEW_LIST = 'new';
+  let listCards = 0;
+  const listKey = (s) => String(s || '').trim().toLowerCase();
+
+  function listPendingCard(card, entry) {
+    const api = KH.ai.api;
+    const box = h('section', { class: 'ask-save ask-pending ask-list', 'aria-label': 'Add to a list?' });
+    const n = ++listCards;
+    box.append(h('h3', {}, 'Add these to a shopping list?'));
+    box.append(h('p', { class: 'hint ask-save-meta' }, 'Nothing is on the list yet. Change or untick anything you do not want, then press Add.'));
+    const select = h('select', { id: `ask-list-pick-${n}` });
+    box.append(h('div', { class: 'field' }, h('label', { for: select.id }, 'List'), select));
+    const rows = [];
+    const list = h('ul', { class: 'ask-save-items ask-list-items' });
+    (card.items || []).forEach((item, i) => {
+      const keep = h('input', { type: 'checkbox', id: `ask-list-${n}-keep-${i}`, checked: '' });
+      const name = h('input', { type: 'text', id: `ask-list-${n}-name-${i}`, maxlength: '80', value: item.name || '', 'aria-label': 'Item' });
+      const amount = h('input', { type: 'text', id: `ask-list-${n}-amount-${i}`, maxlength: '40', value: item.amount || '',
+        'aria-label': 'Amount', placeholder: 'Amount' });
+      keep.setAttribute('aria-label', `Add ${item.name || 'this item'}`);
+      rows.push({ keep, name, amount });
+      list.append(h('li', { class: 'ask-list-row' }, keep, name, amount));
+    });
+    box.append(list);
+    const message = h('p', { class: 'form-error ask-save-error', role: 'alert' });
+    const all = [];
+    // The phone keeps its own lists, so the list is found again by name there (js/mock/ai.js cardHere drops the server's id).
+    const wanted = card.list_name || (card.lists || []).filter((l) => l.id === card.list_id).map((l) => l.name)[0] || card.new_list || '';
+    let lists = [];
+    let newName = null;
+    async function fillLists() {
+      try { lists = (await api.shoppingLists()).lists || []; } catch (err) { lists = []; }
+      clear(select);
+      for (const l of lists) select.append(h('option', { value: String(l.id) }, `${l.name} (${l.shared ? 'Household' : 'Just me'})`));
+      const match = lists.find((l) => l.id === card.list_id) || lists.find((l) => listKey(l.name) === listKey(wanted));
+      newName = match ? null : (card.new_list || wanted || 'My list');
+      if (newName) select.append(h('option', { value: NEW_LIST }, `New list: ${newName}`));
+      select.value = match ? String(match.id) : NEW_LIST;
+    }
+    const add = button('Add', 'primary', async () => {
+      clear(message);
+      const picked = rows.filter((r) => r.keep.checked).map((r) => ({ name: r.name.value.trim(), amount: r.amount.value.trim() }));
+      if (!picked.length) { message.textContent = 'Tick at least one item, or press Cancel.'; return; }
+      if (picked.some((p) => !p.name)) { message.textContent = 'Give each ticked item a name.'; return; }
+      if (!select.value) { message.textContent = 'Pick a list.'; return; }
+      for (const b of all) b.disabled = true;
+      const done = { listId: null, listName: '', madeList: false, rows: [] };
+      try {
+        if (select.value === NEW_LIST) {
+          const made = await api.createShoppingList({ name: newName || 'My list', shared: false });
+          Object.assign(done, { listId: made.id, listName: made.name, madeList: true });
+        } else {
+          done.listId = Number(select.value);
+          done.listName = (lists.find((l) => String(l.id) === select.value) || {}).name || '';
+        }
+        const before = new Map();
+        if (!done.madeList) {
+          for (const it of (await api.shoppingList(done.listId)).items || []) if (!it.ticked) before.set(listKey(it.name), it.amount || '');
+        }
+        for (const p of picked) {
+          const res = await api.addShoppingItem(done.listId, p);
+          done.rows.push({ id: res.item.id, name: res.item.name, amount: res.item.amount, merged: !!res.merged,
+            before: res.merged ? (before.has(listKey(res.item.name)) ? before.get(listKey(res.item.name)) : null) : null });
+        }
+      } catch (err) {
+        if (!done.rows.length && !done.madeList) {
+          if (!(err && err.handled)) message.textContent = errorText(err);
+          for (const b of all) b.disabled = false;
+          return;
+        }
+        done.error = err && err.handled ? 'Some items were not added.' : errorText(err);
+      }
+      listsChanged();
+      entry.text = `Added to the list ${done.listName}: ${done.rows.map((r) => r.name).join(', ') || 'nothing'}.`;
+      swap(box, listSavedCard(done, entry));
+    });
+    const cancel = button('Cancel', 'secondary', () => {
+      entry.text = 'Nothing added to a list: the person cancelled.';
+      swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Nothing was added.'));
+    });
+    all.push(add, cancel);
+    box.append(message, h('div', { class: 'ask-save-actions' }, ...all));
+    fillLists();
+    return box;
+  }
+
+  function listSavedCard(done, entry) {
+    const box = h('section', { class: 'ask-save ask-saved ask-list', 'aria-label': 'Added to the list' });
+    box.append(h('h3', {}, `Added to ${done.listName}`));
+    box.append(itemList(done.rows.map((r) => ({ name: r.name, as_asked: r.amount || null }))));
+    if (done.rows.some((r) => r.merged)) box.append(h('p', { class: 'hint' }, 'Items already on the list were joined with the new amount.'));
+    if (done.error) box.append(h('p', { class: 'form-error' }, done.error));
+    const status = h('p', { class: 'hint ask-save-status', role: 'status' });
+    const item = addWork(async () => {
+      await undoList(done);
+      listsChanged();
+      entry.text = 'The items added to the list were taken off again.';
+      swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Undone. The list is back as it was.'));
+    }, status);
+    item.button = button('Undo', 'secondary', () => runWork(item));
+    box.append(h('div', { class: 'ask-save-actions' }, item.button), status);
+    return box;
+  }
+
+  async function undoList(done) {
+    const api = KH.ai.api;
+    const gone = (err) => !(err && err.status === 404); // already gone counts as undone
+    let failure = null;
+    for (const r of [...done.rows].reverse()) {
+      try {
+        if (!r.merged) await api.deleteShoppingItem(done.listId, r.id);
+        else if (r.before != null) await api.changeShoppingItem(done.listId, r.id, { amount: r.before });
+      } catch (err) { if (gone(err)) failure = failure || err; }
+    }
+    if (failure) throw failure;
+    if (!done.madeList) return;
+    try {
+      const now = await api.shoppingList(done.listId);
+      if (!(now.items || []).length) await api.deleteShoppingList(done.listId); // someone else may have added to it since
+    } catch (err) { if (gone(err)) throw err; }
+  }
+  function listsChanged() { if (KH.views.shopping && KH.views.shopping.load) KH.views.shopping.load(); }
 
   // ---------------------------------------------------------------------------
   // Wiring

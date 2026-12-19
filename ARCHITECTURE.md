@@ -6793,4 +6793,9 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
 * **Households.** When someone leaves, their Household lists pass to the person who takes their rows; the last person out
   keeps the lists as Just me. Deleting an account deletes the lists it made that are Just me.
 * **Export.** `shopping_lists` in `export.json`; the import skips it.
-* **Not yet.** The Kitchen Wall, the change feed for live updates, Ask tools, and two-way sync with list apps.
+* **Ask's `add_to_list`** (`app/ai/chat_shopping.py`, prompt rule 15, prompt version 2026-12-19.1): card-only in every trust
+  mode, like `file_feedback`. The server finds the named list among the ones the person can see and writes nothing. The card
+  (`js/views/ask.js` listPendingCard) offers the lists, or "New list: <name>" (made Just me), and editable items; **Add** uses
+  the routes above. Undo removes the rows it made, puts a merged row's old amount back, and removes a list it made if empty.
+  On the iPhone the card finds the list again by name (`js/mock/ai.js` cardHere).
+* **Not yet.** The Kitchen Wall, the change feed for live updates, and two-way sync with list apps.

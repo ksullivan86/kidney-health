@@ -131,6 +131,14 @@
     createMeal: (b) => request('POST', '/api/meals', b),
     deleteEntry: (id) => request('DELETE', `/api/log/${id}`),
     deleteMeal: (id) => request('DELETE', `/api/meals/${id}`),
+    // Ask's list card (design note 53 §10): the same routes as the Kitchen screen's lists (app/shopping_lists.py).
+    shoppingLists: () => request('GET', '/api/shopping-lists', undefined, { noQueue: true }),
+    shoppingList: (id) => request('GET', `/api/shopping-lists/${id}`, undefined, { noQueue: true }),
+    createShoppingList: (b) => request('POST', '/api/shopping-lists', b),
+    addShoppingItem: (id, b) => request('POST', `/api/shopping-lists/${id}/items`, b),
+    changeShoppingItem: (id, itemId, b) => request('PATCH', `/api/shopping-lists/${id}/items/${itemId}`, b),
+    deleteShoppingItem: (id, itemId) => request('DELETE', `/api/shopping-lists/${id}/items/${itemId}`),
+    deleteShoppingList: (id) => request('DELETE', `/api/shopping-lists/${id}`),
   };
 
   // A photo goes as the raw JPEG body (no multipart, note 03 R8): the shared JSON client cannot send it. `kind` is label or
