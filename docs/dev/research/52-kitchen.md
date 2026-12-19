@@ -1,0 +1,91 @@
+# 52 · Kitchen: pantry, recipes and shopping lists in one place, with prices
+
+| | |
+|---|---|
+| Status | Planned 2026-12-19. Not built. Screen pictures to show the owner before step 2. |
+| Owner's words | "i would like to have the recipe apps and or grocery apps to log the pantry and be able to use receipts to add items to the pantry and keep track of what things cost and then we can track how much meals cost." "for the shopping list part id want it to share some features with anylist, i like the reminder to check the list if gps hits while you are at the store. also anyone adding to the household shopping list." "there should also be private shopping lists." "id also want to have the ability to sync with the other shopping list and recipe apps that are already in the home lab." |
+| Decided | One app (2026-12-19: "we can try a single app and if its a bit much we can break it apart"). Shared work, so it is built here first and merged into Feed Me. |
+| Builds on | Pantry ([note 41](41-pantry.md)), homes ([note 47](47-homes.md)), list sync and recipe import ([note 30](30-list-sync-and-recipe-import.md)), the shopping list outside the app ([note 22](22-shopping-lists-and-ordering.md)), the Kitchen Wall link ([note 44](44-kitchen-wall-link.md)). |
+
+## 1. Finding it: one Kitchen tab
+
+The owner worried that a recipe book and shopping lists make the app hard to find your way in. So:
+
+* A new top tab, **Kitchen**, with three flat buttons at the top: **Pantry**, **Recipes**, **Shopping**. No menus inside menus.
+* The pantry moves here from Add. Add keeps **From pantry**, which opens the same list to pick from.
+* The shopping list moves here from the bottom of Plan. Plan keeps a **Shopping list** link.
+* To keep six tabs, **Trends** becomes a button on Today ("See trends").
+* Saved meals stay in Add and Plan. Recipes are dishes with steps; a saved meal is what you log.
+
+## 2. Shopping lists
+
+* A person can have several lists. Each list is **Household** (everyone in the household sees and adds) or **Just me**.
+  A new list starts as Just me and can be shared later. A person with no household only has Just me lists.
+* Each row: name, optional amount, optional food from the food list, who added it, ticked or not. Ticked rows go to the bottom and
+  are cleared with **Clear ticked**.
+* **Add from plan** adds what the plan needs for some days, less what the pantry already has in that day's home.
+* The Kitchen Wall sees Household lists only, through the existing `/push/v1/kitchen/` routes.
+* Lists change for everyone at once through the change feed the iPhone app and the wall already use.
+
+### Store reminder (iPhone only, off by default)
+
+* **Shopping → Remind me at the store** asks for the person's saved stores (pick on a map or search a name).
+* The iPhone app watches those places with iOS region monitoring and shows a notification "You're at Safeway. 6 things on
+  Groceries." when it enters one and a list has unticked rows.
+* The location never leaves the phone. The server only stores the store's name and its centre and radius, which the person typed.
+* At most 20 stores (the iOS limit for one app). Turning it off stops every region.
+
+## 3. Prices and receipts
+
+* A pantry item gets an optional **price** and **where bought**. Prices are kept as a history per food (`food_prices`: food,
+  price, amount, store, date, source), so the app can show the last price and a typical one.
+* **Add a receipt** in Pantry takes a photo, a PDF or pasted email text (Amazon order invoices, Whole Foods receipts). The AI
+  reads the lines; the app matches each line to a food and to a pantry item. Nothing is saved until the person checks each line,
+  as with lab reports. Lines it cannot match are shown to place or skip.
+* Receipts follow the AI switch: Local by default. Cloud only after the person picks it, with the same warning as photos.
+* A lab mailbox that forwards receipts to the app is a later step and needs homelab.
+
+### Shopping photos
+
+* While shopping, the person snaps a few photos (the pack and its shelf tag). **Add photos** reads them as a batch.
+* Each photo is matched to a row on the open list: matched rows are ticked and go to the pantry with the price from the tag.
+* Unmatched photos are shown to place, add to the pantry, or skip. Nothing is saved until **Save**.
+
+## 4. Meal cost
+
+* A saved meal, a recipe and a planned day show an estimated cost from the last price of each food, scaled by grams.
+* A food with no price is listed as "no price yet", so a total reads "at least $X", never a guess.
+* Cost is a number only. It does not change any nutrition advice.
+
+## 5. Recipes
+
+* **Recipes** lists the person's own recipes, ones Ask made, and ones imported from a web page or a linked recipe app.
+* A recipe can be cooked (takes food from the pantry), planned, or turned into a saved meal for logging.
+* **Missing** on a recipe lists what the pantry lacks, with **Add to list**.
+
+## 6. Sync with the lab's apps
+
+* Each list can link two ways to one list in Grocy, KitchenOwl or Mealie (and Tandoor's shopping list). Changes go both ways on a
+  short timer and when the screen opens. If both sides changed a row, the newer change wins and the row says so.
+* Recipes can be sent to Mealie or Tandoor, and imported from them (exists: `app/recipe_apps.py`).
+* Grocy stock can feed the pantry (exists: `app/pantry_apps.py`).
+* All outbound calls go through the SSRF-checked transport and `LIST_SYNC_ALLOWED_HOSTS`. Keys are sealed and write-only.
+* Homelab is asked which of these apps run and where (lab-messages 2026-12-19-0636).
+
+## 7. Steps
+
+1. Kitchen tab and moves (Pantry, Shopping from Plan, Trends to Today). No new data.
+2. Stored shopping lists: `shopping_lists`, `shopping_items`, Household or Just me, the wall, the change feed.
+3. Prices: `food_prices`, price on pantry items, meal and day cost.
+4. Receipts by photo, PDF or pasted text, with the check step.
+5. Shopping photos matched to the list.
+6. Store reminder in the iPhone app.
+7. Two-way list sync per list; recipes to and from Mealie and Tandoor.
+8. Recipes screen with Missing and Add to list.
+
+Each step: routes need `current_user`, rows are scoped by `user.id` or the household, not yours is 404; JS twins and vectors for
+the demo; tests; docs and handbook.
+
+## 8. Open questions for the owner
+
+* Which shops and apps they use most (asked 2026-12-19, not answered yet). This decides which receipt formats are tested first.
