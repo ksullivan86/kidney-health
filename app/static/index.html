@@ -642,28 +642,55 @@
   <!-- ===================== KITCHEN (js/views/kitchen.js, design note 53) ===================== -->
   <section id="view-kitchen" class="view kitchen-view" role="tabpanel" aria-labelledby="tab-kitchen" hidden>
     <h1 class="sr-only">Kitchen</h1>
-    <section class="card" aria-labelledby="kitchen-pantry-h">
-      <div class="card-head">
-        <h2 id="kitchen-pantry-h" class="card-title">Pantry</h2>
-        <span class="muted small" id="kitchen-pantry-sub"></span>
+    <!-- The Kitchen has its own menu (js/views/kitchen.js, design note 55): a sidebar on a wide screen; on a phone the switch
+         and the place picker. Each place has its own address, #kitchen/<place>. -->
+    <div class="kx-top">
+      <div class="segmented kx-switch" role="group" aria-label="Kitchen">
+        <button type="button" class="seg" data-kx="recipes" aria-pressed="true">Recipes</button>
+        <button type="button" class="seg" data-kx="lists">Shopping</button>
+        <button type="button" class="seg" data-kx="pantry">Pantry</button>
       </div>
-      <p class="hint">What is in your cupboard, fridge and freezer. Make it takes what you use out of here.</p>
-      <ul id="kitchen-pantry-sum" class="kitchen-sum" role="list"></ul>
-      <p class="settings-actions"><button class="btn primary" type="button" id="kitchen-open-pantry">Open the pantry</button></p>
-    </section>
-    <section class="card" aria-labelledby="kitchen-recipes-h">
-      <div class="card-head">
-        <h2 id="kitchen-recipes-h" class="card-title">Recipes</h2>
-        <span class="muted small" id="kitchen-recipes-sub"></span>
-      </div>
-      <p class="hint">Dishes that make several servings or have steps. Open one to cook it, change the servings or put what you need on a list. Your other meals and combos are in Plan.</p>
-      <p class="settings-actions" id="ai-recipes-row" hidden><button class="btn secondary" type="button" id="btn-ai-recipes">Suggest recipes with AI</button></p>
-      <p class="settings-actions" id="recipe-import-row"><button class="btn secondary" type="button" id="btn-import-recipe">Import a recipe</button></p>
-      <label class="sr-only" for="recipes-q">Search recipes</label>
-      <input id="recipes-q" class="recipes-q" type="search" maxlength="80" placeholder="Search by name, food or tag" autocomplete="off" enterkeyhint="search">
-      <div class="lists-chips recipes-chips" id="recipes-chips" role="group" aria-label="Show"></div>
-      <ul id="kitchen-recipes" class="list saved-meals" aria-labelledby="kitchen-recipes-h"></ul>
-    </section>
+    </div>
+    <div class="kx-layout">
+      <nav class="kx-rail" id="kx-rail" aria-label="Kitchen menu"></nav>
+      <div class="kx-page">
+        <!-- Recipes: the library (js/views/recipes.js) -->
+        <section class="kx-place" id="kx-library" aria-labelledby="kx-library-h">
+          <div class="kx-head">
+            <div class="kx-title">
+              <label class="sr-only" for="kx-pick">Show</label>
+              <select id="kx-pick" class="kx-pick" aria-label="Show"></select>
+              <h2 id="kx-library-h" class="kx-h">All recipes</h2>
+              <p class="muted small" id="kitchen-recipes-sub"></p>
+            </div>
+            <div class="kx-head-actions">
+              <label class="sr-only" for="recipes-sort">Sort</label>
+              <select id="recipes-sort" class="recipes-sort">
+                <option value="cooked">Recently cooked</option>
+                <option value="new">Newest</option>
+                <option value="name">A to Z</option>
+                <option value="rating">Best rated</option>
+                <option value="quick">Quickest</option>
+              </select>
+              <button class="btn primary" type="button" id="recipes-new">New recipe</button>
+            </div>
+          </div>
+          <label class="sr-only" for="recipes-q">Search recipes</label>
+          <input id="recipes-q" class="recipes-q" type="search" maxlength="80" placeholder="Search recipes, foods or tags" autocomplete="off" enterkeyhint="search">
+          <div class="lists-chips recipes-chips" id="recipes-chips" role="group" aria-label="Show only"></div>
+          <ul id="kitchen-recipes" class="recipe-grid" aria-labelledby="kx-library-h"></ul>
+          <div class="kx-bring" id="recipe-import-row">
+            <h3 class="recipe-h">Bring in a recipe</h3>
+            <p class="settings-actions">
+              <button class="btn secondary" type="button" id="btn-import-recipe">From a web page or text</button>
+              <span id="ai-recipes-row" hidden><button class="btn secondary" type="button" id="btn-ai-recipes">Suggest recipes with AI</button></span>
+            </p>
+          </div>
+        </section>
+        <!-- One recipe, as a page (js/views/recipes.js); cook mode opens full screen in #sheet-recipe -->
+        <section class="kx-place recipe-page" id="kx-recipe" aria-labelledby="kx-recipe-h" hidden></section>
+        <!-- Shopping -->
+        <div class="kx-place" id="kx-shop" hidden>
     <!-- Stored shopping lists (js/views/shopping.js, design note 53 step 2): Household or Just me, a title that is the name only. -->
     <section class="card" id="kitchen-lists" aria-labelledby="lists-h">
       <div class="card-head">
@@ -721,6 +748,21 @@
       </div>
       <textarea id="shopping-text" class="shopping-text" rows="6" readonly hidden aria-label="Shopping list as text"></textarea>
     </section>
+        </div>
+        <!-- Pantry -->
+        <div class="kx-place" id="kx-pantry" hidden>
+    <section class="card" aria-labelledby="kitchen-pantry-h">
+      <div class="card-head">
+        <h2 id="kitchen-pantry-h" class="card-title">Pantry</h2>
+        <span class="muted small" id="kitchen-pantry-sub"></span>
+      </div>
+      <p class="hint">What is in your cupboard, fridge and freezer. Make it takes what you use out of here.</p>
+      <ul id="kitchen-pantry-sum" class="kitchen-sum" role="list"></ul>
+      <p class="settings-actions"><button class="btn primary" type="button" id="kitchen-open-pantry">Open the pantry</button></p>
+    </section>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ===================== TRENDS ===================== -->

@@ -26,7 +26,7 @@ def test_scripts_load_in_order_and_are_cached() -> None:
     assert order == sorted(order)
     for p in ("/js/engine/shopping.js", "/js/mock/shopping_lists.js", "/js/views/shopping.js"):
         assert f"'{p}'," in SW, p
-    assert "KH.views.shopping.load()" in KITCHEN
+    assert "KH.views.shopping.load(id)" in KITCHEN
 
 
 def test_titles_are_the_name_and_the_tag_is_household_or_just_me() -> None:

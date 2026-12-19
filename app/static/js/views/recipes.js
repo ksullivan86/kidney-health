@@ -1,19 +1,22 @@
-/* Kidney Diet Log — the recipe book (design note 53 step 8, app/recipes.py).
+/* Kidney Diet Log — the recipe book (design note 53 step 8, rebuilt by design note 55; app/recipes.py).
 
-   1. The Recipes card on Kitchen: a search box, flat chips (All, Favourites, I can make, then the tags) and one row per recipe
-      with its servings, time, rating, how often it was cooked and how much of it the pantry holds. Open, Add to a day, Edit.
-   2. The recipe sheet: favourite and stars, servings with − and + (every amount follows), each food marked Have, Some or Need,
-      the steps with a timer button for each time they name, Put what I need on a list, Cooked it, and the details (times, tags).
-   3. Cook mode, in the same sheet: one step at a time in big text with the foods it uses and its timers, Back and Next, swipe or
-      the arrow keys, and the screen kept on. On an iPad or computer it fills the screen with every step beside it, and the sheet
-      shows foods and steps side by side. Foods and steps can be ticked off. Timers keep running when you move between steps; each says when it is done.
+   1. The library, in the Kitchen's own menu (js/views/kitchen.js): a grid of cards with the person's photo (else a drawing, as in
+      Make it), the time, stars, how often it was cooked and how much of it the pantry holds. A search box, a sort, and chips
+      (under 30 minutes, tags, 4 stars and up). The menu picks All, Favourites, Cooked lately or I can make now.
+   2. A recipe page (#kitchen/recipe/<id>): photo, name, favourite, stars, description, prep, cook and servings; Start cooking,
+      Plan it, Cooked it and Edit; servings − and +, grams or ounces; the ingredients with Have and Need marks, ticked off with a
+      tap; put what is missing on a list; the steps, each with a tick box, its timers and the foods it uses; what one serving holds;
+      times and tags; when it was cooked.
+   3. Cook mode, full screen in #sheet-recipe: one step at a time in big text with the foods it uses and its timers, Back and Next,
+      swipe or the arrow keys, and the screen kept on. On an iPad or computer every step is beside it. Timers keep running when
+      you move between steps; each says when it is done.
    4. Weighing, in cook mode, when a kitchen scale is set up. It walks through the foods the way Make it does for a smoothie
       (js/views/make.js): "Weigh them one by one" takes each food of the step that has a weight, with its picture and amount; Weigh
       beside one food takes just that one. The scale is zeroed, the live weight shows how much more to add, and when it holds still
       close to the amount (KH.recipeRules.weighed) the food is ticked off, the scale is zeroed again and the next food is up, so
       it can all go in one bowl or pan. Added moves on at any weight, Skip leaves a food out, Zero is for a new bowl. Nothing is saved.
 
-   Recipes themselves are saved meals (Edit and Add to a day are the Plan sheets). Text only, built with h(). */
+   Recipes themselves are saved meals (Edit and Plan it are the Plan sheets). Text only, built with h(). */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -29,81 +32,167 @@
     lists: () => request('GET', '/api/shopping-lists', undefined, { noQueue: true }),
   };
 
-  const els = { list: $('#kitchen-recipes'), sub: $('#kitchen-recipes-sub'), q: $('#recipes-q'), chips: $('#recipes-chips') };
+  const els = { list: $('#kitchen-recipes'), sub: $('#kitchen-recipes-sub'), q: $('#recipes-q'), chips: $('#recipes-chips'), sort: $('#recipes-sort'),
+    title: $('#kx-library-h'), page: $('#kx-recipe'), newBtn: $('#recipes-new') };
   const dlg = $('#sheet-recipe');
   if (dlg) sheets.setup(dlg);
-  const my = { filter: 'all', tag: '', q: '', turn: 0, open: null, servings: null, cook: null, ticks: new Set(), done: new Set() };
+  const my = { place: 'all', chip: '', tag: '', q: '', turn: 0, all: [], found: null, open: null, servings: null, cook: null,
+    ticks: new Set(), done: new Set(), ounces: false };
   const STATUS = { have: 'Have', some: 'Some', missing: 'Need' };
+  const PLACE_TITLE = { all: 'All recipes', fav: 'Favourites', cooked: 'Cooked lately', can: 'I can make now' };
+  const PICS = 'img/make/';
+  const G_PER_OZ = 28.349523125; // the international avoirdupois ounce (exactly 28.349523125 g)
 
   const plan = () => (KH.views && KH.views.plan) || null;
+  const kitchen = () => (KH.views && KH.views.kitchen) || null;
   const num = (x) => String(Math.round(x * 100) / 100);
   const minutes = (m) => (m == null ? '' : m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
   const stars = (n) => (n ? `${'★'.repeat(n)}${'☆'.repeat(5 - n)}` : '');
   const grams = (g) => (g == null ? '' : g >= 1000 ? `${num(g / 1000)} kg` : `${Math.round(g)} g`);
+  const weight = (g) => (g == null ? '' : my.ounces ? (g >= 453.6 ? `${num(g / 453.59237)} lb` : `${num(g / G_PER_OZ)} oz`) : grams(g));
+  const total = (r) => (r.prep_min || 0) + (r.cook_min || 0);
 
-  function subLine(r) {
-    const bits = [];
-    if (r.servings_made != null) bits.push(`Makes ${num(r.servings_made)}`);
-    const total = (r.prep_min || 0) + (r.cook_min || 0);
-    if (total) bits.push(minutes(total));
-    if (r.rating) bits.push(stars(r.rating));
-    if (r.cooked_count) bits.push(r.cooked_count === 1 ? 'Cooked once' : `Cooked ${r.cooked_count} times`);
-    return bits.join(' · ');
+  // ---- photos -------------------------------------------------------------------------------------------------------------
+  const photos = new Map(); // meal id → { sha, url }
+  async function photoUrl(r) {
+    if (!r.photo) return null;
+    const known = photos.get(r.id);
+    if (known && known.sha === r.photo) return known.url;
+    try {
+      const got = await request('GET', `/api/meals/${r.id}/photo`, undefined, { noQueue: true });
+      const bytes = Uint8Array.from(atob(got.jpeg), (c) => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+      if (known) URL.revokeObjectURL(known.url);
+      photos.set(r.id, { sha: r.photo, url });
+      return url;
+    } catch (e) { return null; }
   }
+  function picture(r, cls) {
+    const drawing = KH.make && KH.make.mealPicture ? KH.make.mealPicture({ name: r.name, items: [] }) : 'plate';
+    const img = h('img', { class: `${cls} is-drawing`, src: `${PICS}${drawing}.svg`, alt: '', loading: 'lazy', decoding: 'async' });
+    if (r.photo) photoUrl(r).then((url) => { if (url) { img.src = url; img.alt = `Your photo of ${r.name}`; img.classList.remove('is-drawing'); } });
+    return img;
+  }
+  const tone = (id) => `tone-${(Number(id) || 0) % 6}`;
+
   function pantryLine(r) {
     if (!r.items) return '';
     if (r.have === r.items) return 'You have everything';
-    return `You have ${r.have} of ${r.items}${r.some ? `, some of ${r.some} more` : ''}`;
+    const need = r.items - r.have;
+    return `Need ${need}${r.some ? `, some of ${r.some}` : ''}`;
+  }
+  function subLine(r) {
+    const bits = [];
+    if (r.rating) bits.push(stars(r.rating));
+    if (r.cooked_count) bits.push(r.cooked_count === 1 ? 'Cooked once' : `Cooked ${r.cooked_count} times`);
+    else if (r.servings_made != null) bits.push(`Makes ${num(r.servings_made)}`);
+    return bits.join(' · ');
   }
 
-  // ---- the card ---------------------------------------------------------------------------------------------------------
-  function renderChips(tags) {
-    if (!els.chips) return;
-    clear(els.chips);
-    const chip = (label, on, fn) => h('button', { class: `chip${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: fn }, label);
-    els.chips.append(
-      chip('All', my.filter === 'all' && !my.tag, () => { my.filter = 'all'; my.tag = ''; load(); }),
-      chip('Favourites', my.filter === 'favourite', () => { my.filter = my.filter === 'favourite' ? 'all' : 'favourite'; load(); }),
-      chip('I can make', my.filter === 'can_make', () => { my.filter = my.filter === 'can_make' ? 'all' : 'can_make'; load(); }));
-    for (const t of tags) els.chips.append(chip(t, my.tag === t, () => { my.tag = my.tag === t ? '' : t; load(); }));
-  }
+  // ---- the library --------------------------------------------------------------------------------------------------------
+  const inPlace = {
+    all: () => true,
+    fav: (r) => !!r.favourite,
+    cooked: (r) => !!r.last_cooked,
+    can: (r) => !!r.items && r.have === r.items,
+  };
+  const CHIPS = [['quick', 'Under 30 min', (r) => total(r) > 0 && total(r) <= 30], ['top', '4 stars and up', (r) => (r.rating || 0) >= 4]];
+  const SORTS = {
+    cooked: (a, b) => String(b.last_cooked || '').localeCompare(String(a.last_cooked || '')) || b.id - a.id,
+    new: (a, b) => b.id - a.id,
+    name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+    rating: (a, b) => (b.rating || 0) - (a.rating || 0) || (b.cooked_count || 0) - (a.cooked_count || 0),
+    quick: (a, b) => (total(a) || 1e9) - (total(b) || 1e9),
+  };
 
   async function load() {
     if (!els.list) return;
     const turn = ++my.turn;
-    const q = {};
-    if (my.q) q.q = my.q;
-    if (my.tag) q.tag = my.tag;
-    if (my.filter === 'favourite') q.favourite = 'true';
-    if (my.filter === 'can_make') q.can_make = 'true';
     let out;
-    try { out = await api.list(q); } catch (e) { if (turn === my.turn) toastError(e); return; }
+    try { out = await api.list({}); } catch (e) { if (turn === my.turn) toastError(e); return; }
     if (turn !== my.turn) return;
-    renderChips(out.tags || []);
-    render(out.recipes || []);
+    my.all = out.recipes || [];
+    my.tags = out.tags || [];
+    if (kitchen()) {
+      kitchen().setCounts({ recipes: my.all.length, 'recipes/fav': my.all.filter(inPlace.fav).length,
+        'recipes/cooked': my.all.filter(inPlace.cooked).length, 'recipes/can': my.all.filter(inPlace.can).length });
+    }
+    await search();
   }
 
-  function render(recipes) {
+  // The search box asks the server (it matches food names too); everything else is sorted and filtered here.
+  async function search() {
+    if (!my.q) { my.found = null; render(); return; }
+    const turn = ++my.turn;
+    let out;
+    try { out = await api.list({ q: my.q }); } catch (e) { if (turn === my.turn) toastError(e); return; }
+    if (turn !== my.turn) return;
+    my.found = new Set((out.recipes || []).map((r) => r.id));
+    render();
+  }
+
+  function showLibrary(place) {
+    my.place = PLACE_TITLE[place] ? place : 'all';
+    if (els.title) els.title.textContent = PLACE_TITLE[my.place];
+    render();
+  }
+
+  function renderChips() {
+    if (!els.chips) return;
+    clear(els.chips);
+    const chip = (label, on, fn) => h('button', { class: `chip${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: fn }, label);
+    els.chips.append(chip('All', !my.chip && !my.tag, () => { my.chip = ''; my.tag = ''; render(); }));
+    for (const [key, label] of CHIPS) els.chips.append(chip(label, my.chip === key, () => { my.chip = my.chip === key ? '' : key; render(); }));
+    for (const t of my.tags || []) els.chips.append(chip(t, my.tag === t, () => { my.tag = my.tag === t ? '' : t; render(); }));
+  }
+
+  function render() {
+    if (!els.list) return;
+    renderChips();
+    const chipFn = (CHIPS.find(([k]) => k === my.chip) || [])[2];
+    const shown = my.all
+      .filter(inPlace[my.place])
+      .filter((r) => !my.found || my.found.has(r.id))
+      .filter((r) => !my.tag || (r.tags || []).includes(my.tag))
+      .filter((r) => !chipFn || chipFn(r))
+      .sort(SORTS[(els.sort && els.sort.value) || 'cooked']);
     const el = clear(els.list);
-    const filtered = my.q || my.tag || my.filter !== 'all';
-    els.sub.textContent = recipes.length ? `${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}` : '';
-    if (!recipes.length) {
-      el.append(h('li', { class: 'empty-state' }, filtered ? 'No recipe matches. Try All.' : 'No recipes yet. Import one from a recipe page, or paste its ingredients.'));
+    const canMake = my.all.filter(inPlace.can).length;
+    els.sub.textContent = my.all.length
+      ? `${my.all.length} ${my.all.length === 1 ? 'recipe' : 'recipes'}${canMake ? ` · ${canMake} you can make with what you have` : ''}`
+      : '';
+    if (!shown.length) {
+      const filtered = my.q || my.tag || my.chip || my.place !== 'all';
+      el.append(h('li', { class: 'empty-state recipe-empty' }, filtered ? 'No recipe matches. Try All.'
+        : 'No recipes yet. Press New recipe, or bring one in from a web page below.'));
       return;
     }
-    for (const r of recipes) {
-      el.append(h('li', { class: 'saved-meal recipe-row' },
-        h('div', { class: 'saved-meal-main' }, h('div', { class: 'row-main' },
-          h('div', { class: 'row-title' }, r.favourite ? h('span', { class: 'recipe-fav', 'aria-label': 'Favourite. ' }, '★ ') : null, r.name),
-          h('div', { class: 'row-sub' }, subLine(r)),
-          r.items ? h('div', { class: `row-sub recipe-stock${r.have === r.items ? ' all' : ''}` }, pantryLine(r)) : null)),
-        h('div', { class: 'saved-meal-actions' },
-          h('button', { class: 'btn primary', type: 'button', onclick: (ev) => open(r.id, ev.currentTarget) }, 'Open'),
-          h('button', { class: 'btn secondary', type: 'button', onclick: (ev) => plan() && plan().openApplySheet({ mealId: r.id, trigger: ev.currentTarget }) }, 'Add to a day'),
-          h('button', { class: 'link-btn', type: 'button', 'aria-label': `Edit ${r.name}`, onclick: (ev) => edit(r.id, ev.currentTarget) }, 'Edit'))));
+    for (const r of shown) {
+      const time = total(r);
+      const open = h('a', { class: 'recipe-card', href: `#kitchen/recipe/${r.id}`, onclick: (e) => { e.preventDefault(); openPage(r.id); } },
+        h('div', { class: `recipe-card-pic ${tone(r.id)}` }, picture(r, 'recipe-card-img'),
+          r.favourite ? h('span', { class: 'recipe-card-fav', 'aria-label': 'Favourite' }, '★') : null,
+          time ? h('span', { class: 'recipe-card-time' }, minutes(time)) : null),
+        h('div', { class: 'recipe-card-body' },
+          h('span', { class: 'recipe-card-name' }, r.name),
+          subLine(r) ? h('span', { class: 'recipe-card-sub' }, subLine(r)) : null,
+          r.items ? h('span', { class: `recipe-card-stock${r.have === r.items ? ' all' : ''}` }, pantryLine(r)) : null));
+      el.append(h('li', {}, open));
     }
   }
 
+  let searchTimer = null;
+  if (els.q) {
+    els.q.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { my.q = els.q.value.trim(); search(); }, 250);
+    });
+  }
+  if (els.sort) els.sort.addEventListener('change', render);
+  if (els.newBtn) els.newBtn.addEventListener('click', (e) => create(e.currentTarget));
+
+  // New recipe and Edit use the saved-meal editor (js/views/plan.js) for now: name, foods, servings it makes, steps, link.
+  function create(trigger) { const P = plan(); if (P) P.openMealEditor(null, trigger || null); }
   async function edit(id, trigger) {
     const P = plan();
     if (!P) return;
@@ -112,79 +201,85 @@
     if (t) P.openMealEditor(t, trigger);
   }
 
-  let searchTimer = null;
-  if (els.q) {
-    els.q.addEventListener('input', () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { my.q = els.q.value.trim(); load(); }, 250);
-    });
-  }
+  // ---- the recipe page ----------------------------------------------------------------------------------------------------
+  function openPage(id) { if (kitchen()) kitchen().go(`recipe/${id}`); else showPage(id); }
 
-  // ---- the sheet --------------------------------------------------------------------------------------------------------
-  function frame(title) {
-    $('.sheet-title', dlg).textContent = title;
-    clear($('.sheet-sub', dlg));
-    return { body: clear($('.sheet-body', dlg)), foot: clear($('.sheet-foot', dlg)) };
-  }
-
-  async function open(id, trigger, servings = null) {
-    if (!dlg) return;
+  async function showPage(id, servings = null) {
+    if (!els.page || !(id > 0)) return;
     let d;
-    try { d = await api.get(id, servings); } catch (e) { toastError(e); return; }
+    try { d = await api.get(id, servings); } catch (e) {
+      clear(els.page).append(h('p', { class: 'form-error', role: 'alert' }, e && e.status === 404 ? 'This recipe is not here any more.' : 'The recipe could not be loaded. Try again.'),
+        h('button', { class: 'btn secondary', type: 'button', onclick: () => kitchen() && kitchen().go('recipes') }, 'All recipes'));
+      return;
+    }
     if (!my.open || my.open.recipe.id !== d.recipe.id) { my.ticks = new Set(); my.done = new Set(); }
     my.open = d;
     my.servings = d.servings;
-    stopCook();
-    show(d);
-    if (!dlg.open) sheets.open(dlg, trigger);
+    drawPage(d);
   }
 
-  function show(d) {
+  function drawPage(d) {
     const r = d.recipe;
-    const { body, foot } = frame(r.name);
-    dlg.classList.remove('cooking');
-    const sub = $('.sheet-sub', dlg);
-    sub.textContent = [subLine(r), r.last_cooked ? `Last made ${KH.util.fmtDateShort(r.last_cooked)}` : ''].filter(Boolean).join(' · ');
-    // Two columns on a wide screen (an iPad, a computer): the foods stay on the left while the steps scroll on the right, like an
-    // open cookbook. On a phone they stack.
+    const page = clear(els.page);
+    const back = h('a', { class: 'recipe-back', href: '#kitchen/recipes', onclick: (e) => { e.preventDefault(); history.length > 1 ? history.back() : kitchen().go('recipes'); } }, '‹ Recipes');
     const side = h('div', { class: 'recipe-side' });
     const main = h('div', { class: 'recipe-main' });
-    body.append(h('div', { class: 'recipe-layout' }, side, main));
+    page.append(back, h('div', { class: 'recipe-layout' }, side, main));
 
-    // favourite and rating
-    const fav = h('button', { class: 'btn secondary recipe-fav-btn', type: 'button', 'aria-pressed': r.favourite ? 'true' : 'false' },
-      r.favourite ? '★ Favourite' : '☆ Favourite');
-    fav.addEventListener('click', () => change({ favourite: !r.favourite }));
-    const rate = h('div', { class: 'recipe-stars', role: 'group', 'aria-label': 'Rating' });
-    for (let n = 1; n <= 5; n += 1) {
-      const on = (r.rating || 0) >= n;
-      rate.append(h('button', { class: 'recipe-star', type: 'button', 'aria-pressed': r.rating === n ? 'true' : 'false',
-        'aria-label': `${n} ${n === 1 ? 'star' : 'stars'}`, onclick: () => change({ rating: r.rating === n ? 0 : n }) }, on ? '★' : '☆'));
-    }
-    side.append(h('div', { class: 'recipe-top' }, fav, rate));
-    const times = [r.prep_min ? `Prep ${minutes(r.prep_min)}` : '', r.cook_min ? `Cook ${minutes(r.cook_min)}` : ''].filter(Boolean);
-    if (times.length || (r.tags || []).length) {
-      side.append(h('p', { class: 'recipe-facts' }, times.join(' · '), ...(r.tags || []).map((t) => h('span', { class: 'recipe-tag' }, t))));
-    }
+    // photo and the main buttons
+    side.append(h('div', { class: `recipe-hero ${tone(r.id)}` }, picture(r, 'recipe-hero-img')));
+    const cookBtn = h('button', { class: 'btn primary recipe-cook-btn', type: 'button', disabled: !d.steps.length }, '▶ Start cooking');
+    cookBtn.addEventListener('click', (e) => startCook(0, e.currentTarget));
+    const planBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Plan it');
+    planBtn.addEventListener('click', (e) => plan() && plan().openApplySheet({ mealId: r.id, trigger: e.currentTarget }));
+    const editBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Edit');
+    editBtn.addEventListener('click', (e) => edit(r.id, e.currentTarget));
+    const actions = h('div', { class: 'recipe-actions' }, cookBtn, planBtn, editBtn);
+    side.append(actions);
 
-    // servings
+    // servings and units
     const minus = h('button', { class: 'btn secondary recipe-step-btn', type: 'button', 'aria-label': 'Fewer servings' }, '−');
     const plus = h('button', { class: 'btn secondary recipe-step-btn', type: 'button', 'aria-label': 'More servings' }, '+');
     const count = h('output', { class: 'recipe-servings', 'aria-live': 'polite' }, num(d.servings));
     const step = (by) => {
       const next = Math.min(R.LIMITS.servings, Math.max(0.5, (my.servings || 1) + by));
-      if (next !== my.servings) rescale(next);
+      if (next !== my.servings) showPage(r.id, next);
     };
     minus.addEventListener('click', () => step(my.servings > 1 ? -1 : -0.5));
     plus.addEventListener('click', () => step(my.servings < 1 ? 0.5 : 1));
-    side.append(h('div', { class: 'recipe-servings-row' }, h('span', {}, 'Servings'), minus, count, plus));
+    const unit = h('div', { class: 'segmented small-seg recipe-units', role: 'group', 'aria-label': 'Weights in' },
+      h('button', { type: 'button', class: 'seg', 'aria-pressed': my.ounces ? 'false' : 'true', onclick: () => { my.ounces = false; drawPage(d); } }, 'g'),
+      h('button', { type: 'button', class: 'seg', 'aria-pressed': my.ounces ? 'true' : 'false', onclick: () => { my.ounces = true; drawPage(d); } }, 'oz'));
+    side.append(h('div', { class: 'recipe-servings-row' }, h('span', {}, 'Servings'), minus, count, plus, unit));
 
-    // ingredients: tap one to tick it off while you gather them
-    side.append(h('h3', { class: 'recipe-h' }, 'Ingredients'));
+    // ingredients
+    const have = d.ingredients.filter((i) => i.status === 'have').length;
+    side.append(h('h3', { class: 'recipe-h' }, 'Ingredients', d.ingredients.length ? h('span', { class: 'recipe-h-sub' }, ` · ${have} of ${d.ingredients.length} in the pantry`) : null));
     side.append(ingredientList(d, d.ingredients.map((_, i) => i)));
-    const need = d.ingredients.filter((i) => i.status !== 'have');
-    if (need.length) side.append(listPicker(d));
-    side.append(details(r));
+    if (d.ingredients.some((i) => i.status !== 'have')) side.append(listPicker(d));
+
+    // title and facts
+    const fav = h('button', { class: 'recipe-fav-btn', type: 'button', 'aria-pressed': r.favourite ? 'true' : 'false',
+      'aria-label': r.favourite ? 'Favourite. Press to remove.' : 'Make it a favourite' }, r.favourite ? '★' : '☆');
+    fav.addEventListener('click', () => change({ favourite: !r.favourite }));
+    main.append(h('div', { class: 'recipe-title-row' }, h('h2', { class: 'recipe-title', id: 'kx-recipe-h', tabindex: '-1' }, r.name), fav));
+    const rate = h('div', { class: 'recipe-stars', role: 'group', 'aria-label': 'Rating' });
+    for (let n = 1; n <= 5; n += 1) {
+      rate.append(h('button', { class: 'recipe-star', type: 'button', 'aria-pressed': r.rating === n ? 'true' : 'false',
+        'aria-label': `${n} ${n === 1 ? 'star' : 'stars'}`, onclick: () => change({ rating: r.rating === n ? 0 : n }) }, (r.rating || 0) >= n ? '★' : '☆'));
+    }
+    const meta = [r.cooked_count ? (r.cooked_count === 1 ? 'Cooked once' : `Cooked ${r.cooked_count} times`) : 'Not cooked yet',
+      r.last_cooked ? `last on ${KH.util.fmtDateShort(r.last_cooked)}` : ''].filter(Boolean).join(', ');
+    main.append(h('div', { class: 'recipe-meta' }, rate, h('span', { class: 'muted' }, meta),
+      d.source_url ? h('a', { href: d.source_url, rel: 'noopener noreferrer', target: '_blank', class: 'recipe-source' }, `From ${new URL(d.source_url).hostname}`) : null));
+    if (d.note) main.append(h('p', { class: 'recipe-desc' }, d.note));
+    const facts = h('div', { class: 'recipe-facts' });
+    const fact = (label, value) => facts.append(h('div', { class: 'recipe-fact' }, h('span', { class: 'muted small' }, label), h('b', {}, value)));
+    if (r.prep_min) fact('Prep', minutes(r.prep_min));
+    if (r.cook_min) fact('Cook', minutes(r.cook_min));
+    if (r.servings_made != null) fact('Makes', `${num(r.servings_made)} ${r.servings_made === 1 ? 'serving' : 'servings'}`);
+    if ((r.tags || []).length) facts.append(h('div', { class: 'recipe-fact recipe-tags' }, ...(r.tags || []).map((t) => h('span', { class: 'recipe-tag' }, t))));
+    if (facts.childNodes.length) main.append(facts);
 
     // steps
     if (d.steps.length) {
@@ -193,38 +288,68 @@
       d.steps.forEach((s, i) => {
         const uses = R.stepFoods(s.text, d.ingredients.map((x) => x.name)).map((k) => d.ingredients[k]);
         const tick = h('button', { class: 'recipe-step-tick', type: 'button', 'aria-pressed': my.done.has(i) ? 'true' : 'false',
-          'aria-label': `Step ${i + 1} done` }, my.done.has(i) ? '✓' : '');
+          'aria-label': `Step ${i + 1} done` }, my.done.has(i) ? '✓' : String(i + 1));
         const li = h('li', { class: my.done.has(i) ? 'done' : '' }, tick,
-          h('p', {}, s.text),
-          uses.length ? h('p', { class: 'recipe-step-uses' }, uses.map((x) => `${x.name.split(',')[0]} ${amountOf(x)}`).join(' · ')) : null,
-          timerButtons(s.timers));
+          h('div', { class: 'recipe-step-body' },
+            h('p', {}, s.text),
+            uses.length ? h('p', { class: 'recipe-step-uses' }, uses.map((x) => `${x.name.split(',')[0]} ${amountOf(x)}`).join(' · ')) : null,
+            timerButtons(s.timers)));
         tick.addEventListener('click', () => {
           if (my.done.has(i)) my.done.delete(i); else my.done.add(i);
           const on = my.done.has(i);
           li.classList.toggle('done', on);
           tick.setAttribute('aria-pressed', on ? 'true' : 'false');
-          tick.textContent = on ? '✓' : '';
+          tick.textContent = on ? '✓' : String(i + 1);
         });
         ol.append(li);
       });
       main.append(ol);
+    } else {
+      main.append(h('p', { class: 'hint' }, 'No steps yet. Press Edit to add them, then Start cooking walks you through.'));
     }
-    if (d.note) main.append(h('p', { class: 'hint' }, d.note));
-    if (d.source_url) main.append(h('p', { class: 'hint' }, 'From ', h('a', { href: d.source_url, rel: 'noopener noreferrer', target: '_blank' }, new URL(d.source_url).hostname)));
     main.append(timerBar());
 
-    const cookBtn = h('button', { class: 'btn primary', type: 'button' }, 'Cook');
-    cookBtn.addEventListener('click', () => startCook(0));
-    if (!d.steps.length) cookBtn.hidden = true;
+    // what one serving holds, and the history
+    const lower = h('div', { class: 'recipe-lower' });
+    const nut = nutritionPanel(r.id);
+    if (nut) lower.append(nut);
+    const hist = h('div', { class: 'card recipe-history' }, h('h3', { class: 'recipe-h' }, 'Cooked'));
+    if ((d.history || []).length) {
+      hist.append(h('ul', { class: 'recipe-history-list' }, ...d.history.map((x) => h('li', {}, `${KH.util.fmtDateShort(x.cooked_on)} · ${num(x.servings)} ${x.servings === 1 ? 'serving' : 'servings'}`))));
+    } else hist.append(h('p', { class: 'muted small' }, 'Not cooked yet.'));
     const cookedBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Cooked it');
-    cookedBtn.addEventListener('click', () => askCooked(foot, cookedBtn));
-    foot.append(h('div', { class: 'sheet-actions' }, cookBtn, cookedBtn));
+    const cookedHost = h('div', { class: 'recipe-cooked-host' }, cookedBtn);
+    cookedBtn.addEventListener('click', () => askCooked(cookedHost, cookedBtn));
+    hist.append(cookedHost, details(r));
+    lower.append(hist);
+    main.append(lower);
     drawTimers();
   }
 
-  const amountOf = (i) => (i.grams != null ? grams(i.grams) : `${num(i.servings)} × ${i.serving_desc}`);
+  // One serving, from the saved meal's own totals (the same numbers Plan shows).
+  function nutritionPanel(id) {
+    const box = h('div', { class: 'card recipe-nutrition' }, h('h3', { class: 'recipe-h' }, 'One serving holds'));
+    const grid = h('div', { class: 'recipe-nut-grid' });
+    box.append(grid);
+    const fill = () => {
+      const t = (state.meals || []).find((m) => m.id === id);
+      const per = t && (t.per_serving && Object.keys(t.per_serving).length ? t.per_serving : t.totals);
+      clear(grid);
+      if (!per) { grid.append(h('p', { class: 'muted small' }, 'Not known yet.')); return; }
+      for (const key of ['calories_kcal', 'protein_g', 'carbs_g', 'fiber_g', 'sodium_mg', 'potassium_mg', 'phosphorus_mg', 'fluid_ml']) {
+        if (per[key] == null || (key === 'fluid_ml' && !per[key])) continue;
+        const n = KH.rules.NUT[key];
+        grid.append(h('div', { class: 'recipe-nut' }, h('span', { class: 'muted small' }, n.label), h('b', {}, KH.rules.fmtWithUnit(per[key], key))));
+      }
+      if (!grid.childNodes.length) grid.append(h('p', { class: 'muted small' }, 'Not known yet.'));
+    };
+    if ((state.meals || []).some((m) => m.id === id)) fill(); else KH.loadMeals(true).then(fill).catch(() => fill());
+    return box;
+  }
 
-  // The foods, each a button that ticks it off (kept while the sheet is open for this recipe, also in cook mode).
+  const amountOf = (i) => (i.grams != null ? weight(i.grams) : `${num(i.servings)} × ${i.serving_desc}`);
+
+  // The foods, each a button that ticks it off (kept for this recipe, in cook mode too).
   function ingredientList(d, which, { weighs = false } = {}) {
     const ul = h('ul', { class: 'recipe-ingredients' });
     for (const k of which) {
@@ -251,20 +376,10 @@
     return ul;
   }
 
-  async function rescale(servings) {
-    const d = my.open;
-    if (!d) return;
-    let next;
-    try { next = await api.get(d.recipe.id, servings); } catch (e) { toastError(e); return; }
-    my.open = next;
-    my.servings = servings;
-    show(next);
-  }
-
   async function change(patch) {
     const d = my.open;
     try { d.recipe = await api.change(d.recipe.id, patch); } catch (e) { toastError(e); return; }
-    show(d);
+    drawPage(d);
     load();
   }
 
@@ -287,6 +402,7 @@
         const n = res.added + res.merged;
         toast(n ? `${n} ${n === 1 ? 'thing' : 'things'} put on the list.` : 'The pantry has it all already.', 'ok');
         if (KH.views.shopping) KH.views.shopping.load();
+        if (kitchen()) kitchen().loadLists();
       } catch (e) { toastError(e); } finally { add.disabled = false; }
     });
     return wrap;
@@ -312,10 +428,10 @@
   }
 
   // Cooked it: asks first, with the choice to take what it uses out of the pantry.
-  function askCooked(foot, trigger) {
+  function askCooked(host, trigger) {
     const d = my.open;
     const take = h('input', { type: 'checkbox', id: 'recipe-take' });
-    KH.confirm.inline(foot, trigger, {
+    KH.confirm.inline(host, trigger, {
       message: `Mark ${num(my.servings)} ${my.servings === 1 ? 'serving' : 'servings'} of ${d.recipe.name} as cooked today?`,
       extra: h('label', { class: 'check', for: take.id }, take, ' Take what it uses out of the pantry'),
       confirmText: 'Cooked it',
@@ -325,9 +441,8 @@
         d.recipe = res.recipe;
         const used = (res.used || []).length;
         toast(take.checked ? `Saved. ${used} ${used === 1 ? 'thing' : 'things'} taken from the pantry.` : 'Saved.', 'ok');
-        await open(d.recipe.id, null, my.servings);
+        await showPage(d.recipe.id, my.servings);
         load();
-        if (take.checked && KH.views.kitchen && KH.views.kitchen.loadPantry) KH.views.kitchen.loadPantry();
         return true;
       },
     });
@@ -398,10 +513,17 @@
   function letSleep() { if (wake) { wake.release().catch(() => {}); wake = null; } }
   document.addEventListener('visibilitychange', () => { if (my.cook != null && document.visibilityState === 'visible') { wake = null; keepAwake(); } });
 
-  function startCook(i) {
+  function frame(title) {
+    $('.sheet-title', dlg).textContent = title;
+    clear($('.sheet-sub', dlg));
+    return { body: clear($('.sheet-body', dlg)), foot: clear($('.sheet-foot', dlg)) };
+  }
+  function startCook(i, trigger = null) {
+    if (!dlg || !my.open || !my.open.steps.length) return;
     my.cook = i;
     keepAwake();
     drawCook();
+    if (!dlg.open) sheets.open(dlg, trigger);
     // Is there a kitchen scale? Asked without holding it; the Weigh buttons appear when there is.
     if (scale.there == null && KH.scaleLive) {
       KH.scaleLive.there().then((yes) => { scale.there = yes; if (yes && my.cook != null) drawCook(); });
@@ -461,11 +583,11 @@
     const last = i === d.steps.length - 1;
     const next = h('button', { class: 'btn primary', type: 'button' }, last ? 'Done' : 'Next');
     next.addEventListener('click', () => {
-      if (last) { my.done.add(i); stopCook(); show(my.open); return; }
+      if (last) { my.done.add(i); leaveCook(); return; }
       goTo(my.cook + 1);
     });
     const leave = h('button', { class: 'link-btn', type: 'button' }, 'See the whole recipe');
-    leave.addEventListener('click', () => { stopCook(); show(my.open); });
+    leave.addEventListener('click', () => leaveCook());
     foot.append(h('div', { class: 'sheet-actions cook-actions' }, back, next), leave);
     drawTimers();
     paintWeigh();
@@ -611,8 +733,13 @@
     });
   }
 
-  if (dlg) dlg.addEventListener('close', () => { stopCook(); });
+  // Leaving cook mode closes the full-screen sheet; the page shows what was ticked off.
+  function leaveCook() { if (dlg && dlg.open) dlg.close(); else stopCook(); }
+  if (dlg) dlg.addEventListener('close', () => { const was = my.cook != null; stopCook(); if (was && my.open && els.page && !els.page.hidden) drawPage(my.open); });
+
+  // open(id): what other screens call (Plan, Ask). It shows the recipe page in the Kitchen.
+  function open(id) { if (KH.router && state.view !== 'kitchen') KH.router.show('kitchen'); openPage(id); }
 
   KH.views = KH.views || {};
-  KH.views.recipes = { load, open, timersRunning: () => timers.filter((t) => !t.done).length };
+  KH.views.recipes = { load, open, showLibrary, showPage, create, timersRunning: () => timers.filter((t) => !t.done).length };
 })();

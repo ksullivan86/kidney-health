@@ -682,7 +682,8 @@
     const shield = $('#admin-open');
     if (shield) { if (name === 'admin') shield.setAttribute('aria-current', 'page'); else shield.removeAttribute('aria-current'); }
     if (focusTab && $(`#tab-${name}`)) $(`#tab-${name}`).focus();
-    try { if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed frame: the view still switches */ }
+    // A view may keep a place of its own after a slash (#kitchen/recipe/12, js/views/kitchen.js): it stays while that view shows.
+    try { if (location.hash.replace('#', '').split('/')[0] !== name) history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed frame: the view still switches */ }
     window.scrollTo({ top: 0 });
     const load = viewLoaders[name];
     if (load) load();
@@ -706,7 +707,7 @@
     });
   });
   window.addEventListener('hashchange', () => {
-    const name = location.hash.replace('#', '');
+    const name = location.hash.replace('#', '').split('/')[0];
     // Only while the app is showing (not on a sign-in screen): #/... routes belong to js/views/auth.js.
     if (VIEWS.includes(name) && name !== state.view && state.me && state.view !== 'auth') showView(name);
   });

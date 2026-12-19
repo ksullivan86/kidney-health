@@ -19,7 +19,7 @@ def test_the_jump_bar_script_is_loaded_and_cached_for_offline_use():
 
 def test_every_part_the_jump_bar_names_is_on_the_page():
     ids = re.findall(r"\['[^']+', '#([a-z0-9-]+)'\]", JUMP)
-    assert len(ids) >= 20
+    assert len(ids) >= 19  # the Kitchen has its own menu instead (design note 55)
     for part in ids:
         assert f'id="{part}"' in INDEX, part
     for view in ("today", "plan", "trends", "profile"):

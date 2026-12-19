@@ -17,9 +17,10 @@ KITCHEN = (STATIC / "js" / "views" / "kitchen.js").read_text(encoding="utf-8")
 def test_the_card_has_search_and_chips_and_the_sheet_exists() -> None:
     for wanted in ('id="recipes-q"', 'id="recipes-chips"', 'id="kitchen-recipes"', 'id="sheet-recipe"', 'aria-labelledby="sheet-recipe-title"'):
         assert wanted in INDEX, wanted
-    for label in ("'All'", "'Favourites'", "'I can make'"):
-        assert label in VIEW
-    assert "KH.views.recipes.load()" in KITCHEN  # the Kitchen tab draws the card through the recipe book
+    assert "'All'" in VIEW
+    for label in ("'Favourites'", "'I can make now'", "'Cooked lately'"):
+        assert label in KITCHEN  # the Kitchen's own menu (design note 55)
+    assert "KH.views.recipes.load()" in KITCHEN  # the Kitchen tab draws the library through the recipe book
 
 
 def test_the_scripts_load_in_order_and_work_offline() -> None:
@@ -42,7 +43,7 @@ def test_timers_and_cook_mode() -> None:
     assert "navigator.wakeLock" in VIEW and "release()" in VIEW  # the screen stays on in cook mode only
     assert "Step ${i + 1} of ${d.steps.length}" in VIEW
     assert "role: 'timer'" in VIEW and "'aria-live': 'polite'" in VIEW
-    assert "dlg.addEventListener('close', () => { stopCook(); })" in VIEW
+    assert "dlg.addEventListener('close', () => { const was = my.cook != null; stopCook();" in VIEW
 
 
 def test_no_markup_from_strings_and_safe_links() -> None:
@@ -92,3 +93,16 @@ def test_cook_mode_weighs_on_the_scale_and_lets_it_go() -> None:
     assert "Weigh them one by one" in js and "SETTLE_MS" in js
     # stopping cook mode (and closing the sheet, which stops it) lets go of the scale
     assert "function stopCook() { my.cook = null; stopWeigh();" in js
+
+
+def test_the_kitchen_has_its_own_menu_and_addresses() -> None:
+    # design note 55: a sidebar on a wide screen, the switch and picker on a phone, and #kitchen/<place> addresses.
+    for wanted in ('id="kx-rail"', 'class="segmented kx-switch"', 'id="kx-pick"', 'id="kx-library"', 'id="kx-recipe"', 'id="kx-shop"', 'id="kx-pantry"'):
+        assert wanted in INDEX, wanted
+    assert "history.pushState(null, '', url)" in KITCHEN and "window.addEventListener('popstate'" in KITCHEN
+    core = (STATIC / "js" / "core.js").read_text()
+    assert "location.hash.replace('#', '').split('/')[0] !== name" in core  # a view keeps its place after the slash
+    assert "function showPage(" in VIEW and "function showLibrary(" in VIEW
+    css = (STATIC / "css" / "plan.css").read_text()
+    assert ".main:has(#view-kitchen:not([hidden])) { max-width: 1440px; }" in css
+    assert ".recipe-grid {" in css

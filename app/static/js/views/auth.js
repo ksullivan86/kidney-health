@@ -500,7 +500,7 @@
   async function boot() {
     setupPwToggles();
     const oidcResult = takeOidcResult();
-    const initial = (() => { try { return location.hash.replace('#', ''); } catch (e) { return ''; } })();
+    const initial = (() => { try { return location.hash.replace('#', '').split('/')[0]; } catch (e) { return ''; } })();
     if (router.VIEWS.includes(initial)) resumeView = initial;
     const route = parseHash();
     takeLinkToken(route);

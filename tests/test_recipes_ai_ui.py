@@ -15,7 +15,7 @@ HANDBOOK = (ROOT / "handbook" / "docs" / "app" / "planning-and-menus.md").read_t
 
 
 def test_the_buttons_start_hidden_and_follow_the_servers_answer():
-    assert '<p class="settings-actions" id="ai-recipes-row" hidden>' in INDEX and 'id="btn-ai-recipes"' in INDEX
+    assert '<span id="ai-recipes-row" hidden>' in INDEX and 'id="btn-ai-recipes"' in INDEX
     assert 'id="fit-rework" hidden' in INDEX
     assert "st.features && st.features.recipes" in PLAN
     assert "$('#ai-recipes-row').hidden = !on" in KITCHEN and "$('#fit-rework').hidden = !on" in PLAN
