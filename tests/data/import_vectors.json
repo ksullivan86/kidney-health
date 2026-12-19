@@ -14865,7 +14865,7 @@
    "answer": {
     "status": 400,
     "body": {
-     "detail": "The file was not imported. symptoms[0].symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'",
+     "detail": "The file was not imported. symptoms[0].symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'",
      "kind": "symptoms",
      "index": 0
     }

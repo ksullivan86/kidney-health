@@ -366,8 +366,8 @@
     }
     if (kind === 'lab') return [['Test', nameOf('lab', row).replace(/ on .*$/, '')], ['Value', `${row.entered_value} ${row.entered_unit || ''}`.trim()], ['Day', row.taken_on], ['Note', note(row.note)]];
     if (kind === 'symptom') {
-      const sev = KH.symptomRules && KH.symptomRules.SEVERITY_LABELS ? KH.symptomRules.SEVERITY_LABELS[row.severity] || String(row.severity) : String(row.severity);
-      return [['Symptom', nameOf('symptom', row).replace(/ on .*$/, '')], ['How bad', sev], ['Day', row.date], ['Note', note(row.note)]];
+      const sev = KH.symptomRules && KH.symptomRules.levelLabel ? KH.symptomRules.levelLabel(row.symptom, row.severity) || 'None' : String(row.severity);
+      return [['Journal', nameOf('symptom', row).replace(/ on .*$/, '')], ['Level', sev], ['Day', row.date], ['Note', note(row.note)]];
     }
     if (kind === 'weight') return [['Day', row.date], ['Time', row.time || 'None'], ['Weight', `${row.kg} kg`], ['Note', note(row.note)]];
     return [['Day', row.date], ['Time', row.time || 'None'], ['Reading', `${row.systolic}/${row.diastolic}`], ['Pulse', row.pulse == null ? 'None' : String(row.pulse)],

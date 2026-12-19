@@ -68,6 +68,8 @@
       const data = c.done();
       if (data.symptom === 'other' && !data.label) fail(400, 'label is required when the symptom is other');
       if (data.symptom !== 'other' && data.label) fail(400, 'label is only for the symptom other');
+      if (data.symptom === 'note' && !data.note) fail(400, 'a note needs some text');
+      if (data.symptom === 'note') data.severity = 1; // a note has no level
       return data;
     },
     // symptoms._fetch: the person's own symptom, or a 404 (the same for somebody else's and one that does not exist).

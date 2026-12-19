@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Symptoms is now the Journal.** On Today you can write a note about your day, or say how your mood, energy and sleep
+  were (Low or Poor, OK, Good). Symptoms are still there as one kind of entry. The visit summary lists symptoms only.
 * **Report a problem or suggest something.** Everyone can now send a problem or an idea from the speech-bubble button or the
   top of Settings. You see what you sent, its status and the reply. **Coming up** lists what the admin said yes to, and you can
   +1 it. Admins can turn an accepted item into a GitHub issue after reading the exact text (`GITHUB_ISSUES_TOKEN_FILE`,

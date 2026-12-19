@@ -3804,6 +3804,15 @@ holds it. **The app records and shows. It never suggests a cause, a treatment or
 pointer to the handbook for the symptoms that page lists as warning signs. Code: `app/symptoms.py` (router, tables, row
 shape), the `Symptom*` models in `app/models.py`, `app/migrations/m015_symptoms.py`.
 
+### The Journal (2026-12-19)
+
+The Today card is called **Journal**. It keeps the same rows: a symptom is one kind of entry, next to `note` (text only;
+a note needs text and its severity is stored as 1 with an empty `severity_label`), `mood`, `energy` and `sleep` (three
+levels, 3 the best, words from `app.symptoms.level_label`). No table change: the key has no CHECK. Journal kinds never
+carry a red flag, and `KH.symptomRules.summarise` leaves them out, so the Trends list and the visit summary show
+symptoms only. The JS twin (`engine/symptoms.js`: `JOURNAL_KINDS`, `isJournal`, `levelLabel`) is checked by
+`tests/data/symptoms_vectors.json`.
+
 ### Table `symptoms` (schema step 15, `m015_symptoms.py`)
 
 `symptoms (id, user_id → users ON DELETE CASCADE, date TEXT 'YYYY-MM-DD', symptom TEXT, label TEXT '' (≤ 60), severity
@@ -3823,7 +3832,8 @@ never changes (severity 1 to 3, the lengths, a 10-character date). Deleting an a
 
 `SymptomCreate` (`extra="forbid"`, strings stripped): `date` (not in the future with a day of time-zone slack, 1900 or
 later: `validate_past_date`), `symptom` (`swelling`, `itching`, `tiredness`, `cramps`, `nausea`, `breathlessness`,
-`poor_appetite`, `other`), `severity` (1 mild, 2 moderate, 3 severe), `label` (≤ 60 characters, one line of plain text;
+`poor_appetite`, `other`, and the Journal kinds `note`, `mood`, `energy`, `sleep`), `severity` (1 mild, 2 moderate, 3 severe;
+for mood and energy 1 Low, 2 OK, 3 Good, for sleep 1 Poor, 2 OK, 3 Good: `LEVEL_LABELS`), `label` (≤ 60 characters, one line of plain text;
 **required for `other`, refused for every other symptom**) and `note` (≤ 300 characters, plain text: control characters
 refused, tab, newline and carriage return allowed). A `null` label or note is empty. One person holds at most 30
 symptoms per date (`MAX_SYMPTOMS_PER_DAY`, a bound on storage, not a clinical number; a 31st, or a move into a full day,

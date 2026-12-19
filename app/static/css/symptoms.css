@@ -56,3 +56,6 @@
 .sym-strip i[data-sev="3"] { height: 24px; background: var(--accent); }
 .sym-dates { margin: 2px 0 0; color: var(--text-2); font-size: 0.85rem; overflow-wrap: anywhere; }
 .sym-axis { display: flex; justify-content: space-between; gap: 8px; color: var(--text-3); font-size: 0.75rem; margin: 0; }
+
+/* Journal levels (mood, energy, sleep): 3 is the best, so no warning colours. */
+.sym-sev.lvl-1, .sym-sev.lvl-2, .sym-sev.lvl-3 { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }

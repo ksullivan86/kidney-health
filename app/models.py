@@ -1159,7 +1159,8 @@ class LabList(BaseModel):
 # Symptoms log (schema step 15; app/symptoms.py)
 # --------------------------------------------------------------------------- #
 
-SymptomKey = Literal["swelling", "itching", "tiredness", "cramps", "nausea", "breathlessness", "poor_appetite", "other"]
+SymptomKey = Literal["swelling", "itching", "tiredness", "cramps", "nausea", "breathlessness", "poor_appetite", "other",
+                     "note", "mood", "energy", "sleep"]  # the last four: the Journal's own kinds (owner, 2026-12-19)
 MAX_SYMPTOM_LABEL = 60  # the free-text name of an "other" symptom
 MAX_SYMPTOM_NOTE = 300
 MAX_SYMPTOMS_PER_DAY = 30  # per person and date: a bound on what one person can store, not a clinical number
@@ -1210,6 +1211,10 @@ class SymptomCreate(BaseModel):
             raise ValueError("label is required when the symptom is other")
         if self.symptom != "other" and self.label:
             raise ValueError("label is only for the symptom other")
+        if self.symptom == "note" and not self.note:
+            raise ValueError("a note needs some text")
+        if self.symptom == "note":
+            self.severity = 1  # a note has no level
         return self
 
 
@@ -1230,7 +1235,7 @@ class SymptomOut(BaseModel):
     label: str
     name: str  # "Swelling", or the label of an "other"
     severity: Literal[1, 2, 3]
-    severity_label: Literal["Mild", "Moderate", "Severe"]
+    severity_label: Literal["Mild", "Moderate", "Severe", "Low", "OK", "Good", "Poor", ""]  # app.symptoms.level_label
     note: str
     created_at: str
     red_flag: SymptomRedFlag | None
