@@ -686,7 +686,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 2,
@@ -722,7 +726,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 3,
@@ -766,7 +774,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       }
      ],
      "batch": {
@@ -955,7 +967,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 5,
@@ -991,7 +1007,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 6,
@@ -1035,7 +1055,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       }
      ],
      "batch": {
@@ -1219,7 +1243,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 5,
@@ -1255,7 +1283,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 6,
@@ -1299,7 +1331,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 1,
@@ -1350,7 +1386,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 2,
@@ -1386,7 +1426,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 3,
@@ -1430,7 +1474,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       }
      ],
      "totals": {
@@ -1873,7 +1921,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 8,
@@ -1909,7 +1961,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 9,
@@ -1960,7 +2016,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       }
      ],
      "batch": {
@@ -2148,7 +2208,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 11,
@@ -2184,7 +2248,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "id": 12,
@@ -2228,7 +2296,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       }
      ],
      "batch": {

@@ -110,6 +110,19 @@
   const DAILY_PATTERN_KEYS = ['potassium_mg', 'sodium_mg', 'fluid_ml'];
   const WEEKLY_PATTERN_KEYS = ['phosphorus_mg', 'protein_g'];
   const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  // Left some (design note 52): the twin of app/left.py. `food` and `leftFood` are per serving; no leftFood means the same food.
+  function afterLeftover(food, foodServingG, weighedG, leftG, leftFood = null, leftServingG = null) {
+    if (!(weighedG > 0 && leftG > 0)) throw new RangeError('weights must be more than 0');
+    if (leftG >= weighedG) throw new RangeError('the leftover must weigh less than what was logged');
+    if (leftFood == null) return scaleNutrients(food, (weighedG - leftG) / foodServingG);
+    if (!(leftServingG > 0)) throw new RangeError('the leftover food needs a serving weight');
+    const whole = scaleNutrients(food, weighedG / foodServingG);
+    const off = scaleNutrients(leftFood, leftG / leftServingG);
+    return Object.fromEntries(NUTRIENT_KEYS.map((k) => [k, whole[k] == null || off[k] == null ? whole[k] : Math.max(0, whole[k] - off[k])]));
+  }
+  const LEFT_NEEDS_WEIGHT = 'This food has no usable weight, so a leftover cannot be taken off. Change the servings instead.';
+  const LEFT_TOO_MUCH = 'The leftover must weigh less than what was logged.';
+
   function dayValue(dayValues, d, key) { const v = Number((dayValues[d] || {})[key] || 0); return Number.isFinite(v) ? v : 0; }
   function sourcesText(key, sources) {
     const byName = new Map();
@@ -214,7 +227,8 @@
         nutrients: scaleNutrients(food.nutrients, Number(servings)), purpose: purpose === HYPO_PURPOSE ? HYPO_PURPOSE : null,
         client_id: clientId || M.newClientId(), created_at: now, updated_at: now, // schema step 38: every entry has one (note 39 §8.2)
         group_id: groupId && groupName ? groupId : null, group_name: groupId && groupName ? groupName : null, // step 50, note 49
-        group_meal_id: groupId && groupName && groupMealId ? Number(groupMealId) : null }; // step 51: the saved meal it came from
+        group_meal_id: groupId && groupName && groupMealId ? Number(groupMealId) : null, // step 51: the saved meal it came from
+        weighed_g: null, left_g: null, left_food_id: null, left_food_name: null }; // step 53: Left some (note 52)
       this._entries.push(row);
       return row;
     },
@@ -228,6 +242,8 @@
         grams: row.grams == null ? null : pyRound(row.grams, 1), note: row.note, status: row.status, nutrients: roundNutrients(row.nutrients),
         warnings, kidney_rating: ratingFromWarnings(warnings), purpose: row.purpose || null, client_id: row.client_id || null,
         group_id: row.group_id || null, group_name: row.group_name || null, group_meal_id: row.group_meal_id || null,
+        weighed_g: row.weighed_g == null ? null : pyRound(row.weighed_g, 1), left_g: row.left_g == null ? null : pyRound(row.left_g, 1),
+        left_food_id: row.left_food_id == null ? null : row.left_food_id, left_food_name: row.left_food_name == null ? null : row.left_food_name,
         created_at: row.created_at, updated_at: row.updated_at };
     },
     _entryView(row) {
@@ -636,6 +652,47 @@
     const entries = created.map((r) => this._entryView(r));
     return { created: entries.length, entries };
   });
+  // log.left_some / log.undo_left (design note 52): what was not eaten comes off a logged food; DELETE puts it back.
+  route('*', '/api/log/{id}/left', function ({ method, id, body, header }) {
+    if (method !== 'POST' && method !== 'DELETE') return fail(405, 'Method Not Allowed');
+    let data = null;
+    if (method === 'POST') {
+      const c = new Check(body);
+      c.num('grams', { required: true, nullable: false, gt: 0, le: 100000 });
+      c.num('food_id', { ge: 1, int: true, maxId: true });
+      data = c.done();
+    }
+    const row = this._entry(id);
+    if (!row) fail(404, `log entry ${id} not found`);
+    const current = this._entryView(row);
+    if (!versionMatches(header('If-Match'), current.version)) fail(412, 'This entry was changed on another device', { current });
+    const food = this._food(row.food_id);
+    if (method === 'DELETE') {
+      if (row.weighed_g == null) return current;
+      if (!food || !KH.off.weightKnown(food)) fail(400, LEFT_NEEDS_WEIGHT);
+      const servings = row.weighed_g / food.serving_g;
+      Object.assign(row, { servings, grams: row.weighed_g, nutrients: scaleNutrients(food.nutrients, servings),
+        weighed_g: null, left_g: null, left_food_id: null, left_food_name: null, updated_at: this._stamp() });
+      return this._entryView(row);
+    }
+    if (!food) fail(404, "the entry's food no longer exists");
+    if (!KH.off.weightKnown(food)) fail(400, LEFT_NEEDS_WEIGHT);
+    const weighed = row.weighed_g != null ? row.weighed_g : row.grams != null ? row.grams : row.servings * food.serving_g;
+    let leftFood = null;
+    if (data.food_id != null && Number(data.food_id) !== Number(row.food_id)) {
+      leftFood = this._food(data.food_id);
+      if (!leftFood || !this._foodVisible(leftFood)) fail(404, 'food not found');
+      if (!KH.off.weightKnown(leftFood)) fail(400, LEFT_NEEDS_WEIGHT);
+    }
+    let nutrients;
+    try {
+      nutrients = afterLeftover(food.nutrients, food.serving_g, weighed, data.grams, leftFood ? leftFood.nutrients : null, leftFood ? leftFood.serving_g : null);
+    } catch (e) { if (e instanceof RangeError) fail(422, LEFT_TOO_MUCH); throw e; }
+    const eaten = weighed - data.grams;
+    Object.assign(row, { servings: eaten / food.serving_g, grams: eaten, nutrients, weighed_g: weighed, left_g: data.grams,
+      left_food_id: leftFood ? leftFood.id : null, left_food_name: leftFood ? leftFood.name : null, updated_at: this._stamp() });
+    return this._entryView(row);
+  });
   route('*', '/api/log/{id}', function ({ method, id, body, header }) {
     const data = method === 'PUT' ? this._logBody(body, { update: true }) : null;
     const row = this._entry(id);
@@ -656,14 +713,20 @@
       const purpose = data.purpose == null ? row.purpose || null : data.purpose === HYPO_PURPOSE ? HYPO_PURPOSE : null;
       let servings = row.servings, grams = row.grams;
       const weightKnown = KH.off.weightKnown(food);
+      // Left some: a new amount means the person weighed again, so the leftover is cleared; otherwise it stays as it is.
+      const amountChanged = data.grams != null || data.servings != null || 'grams' in data;
+      const keepLeft = row.left_g != null && !amountChanged;
       if (data.grams != null) {
         if (!weightKnown) fail(400, KH.off.WEIGHT_UNKNOWN_DETAIL);
         [servings, grams] = [data.grams / food.serving_g, data.grams];
       } else if (data.servings != null) [servings, grams] = [data.servings, null];
       else if ('grams' in data) grams = null;
+      else if (keepLeft) { /* the leftover stays, and the values with it */ }
       else if (grams != null && weightKnown) servings = grams / food.serving_g; // weight-based entry follows the food's serving size
       else if (grams != null) grams = null; // the food's weight is no longer usable: keep the servings, drop the grams
-      Object.assign(row, { date, meal, status, food_name: food.name, servings, grams, note, purpose, nutrients: scaleNutrients(food.nutrients, servings), updated_at: this._stamp() });
+      Object.assign(row, { date, meal, status, food_name: food.name, servings, grams, note, purpose,
+        nutrients: keepLeft ? row.nutrients : scaleNutrients(food.nutrients, servings), updated_at: this._stamp() });
+      if (amountChanged) Object.assign(row, { weighed_g: null, left_g: null, left_food_id: null, left_food_name: null });
       return this._entryView(row);
     }
     return fail(404, 'Not Found');
@@ -673,5 +736,5 @@
   // day with the entries still waiting to sync with the same twin of app/log.py the demo uses.
   function dayFigures(profile, rows, carbToleranceG = 0) { return MockApi.prototype._dayFigures.call({ _profile: profile }, rows, carbToleranceG); }
 
-  Object.assign(M, { csvCell, CSV_COLUMNS, resolvePurpose, dayFigures, patternAlerts, patternInputs, dayPatternAlerts, entryVersion, versionMatches, VERSION_FIELDS });
+  Object.assign(M, { afterLeftover, LEFT_NEEDS_WEIGHT, LEFT_TOO_MUCH, csvCell, CSV_COLUMNS, resolvePurpose, dayFigures, patternAlerts, patternInputs, dayPatternAlerts, entryVersion, versionMatches, VERSION_FIELDS });
 })();
