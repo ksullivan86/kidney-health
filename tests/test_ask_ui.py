@@ -25,10 +25,10 @@ def ask_section() -> str:
 
 
 def test_the_tab_the_view_and_the_files_are_in_the_shell():
-    # a sixth tab, hidden until js/views/ask.js sees that the chat is available; between Trends and Profile
+    # a sixth tab, hidden until js/views/ask.js sees that the chat is available; between Kitchen and Profile
     tab = re.search(r'<button role="tab" class="tab" id="tab-ask"[^>]*>', INDEX)
     assert tab and 'aria-controls="view-ask"' in tab.group(0) and 'data-view="ask"' in tab.group(0) and tab.group(0).endswith(" hidden>")
-    assert INDEX.index('id="tab-trends"') < INDEX.index('id="tab-ask"') < INDEX.index('id="tab-profile"')
+    assert INDEX.index('id="tab-kitchen"') < INDEX.index('id="tab-ask"') < INDEX.index('id="tab-profile"')
     section = ask_section()
     assert 'role="tabpanel"' in section and 'aria-labelledby="tab-ask"' in section and section.startswith('<section id="view-ask" class="view ask-view"')
     for element in ('id="ask-thread" role="log"', 'id="ask-input"', 'id="ask-send"', 'id="ask-new"', 'id="ask-intro"', 'id="ask-demo"', 'id="ask-note"'):
@@ -37,7 +37,7 @@ def test_the_tab_the_view_and_the_files_are_in_the_shell():
     scripts = re.findall(r'<script src="([^"]+)"', INDEX)
     assert scripts.index("js/views/ask.js") > scripts.index("js/views/ai.js") > scripts.index("js/core.js")
     assert scripts.index("js/views/ask.js") < scripts.index("js/main.js")
-    assert "const TAB_VIEWS = ['today', 'add', 'plan', 'trends', 'ask', 'profile'];" in CORE_JS
+    assert "const TAB_VIEWS = ['today', 'add', 'plan', 'kitchen', 'ask', 'profile'];" in CORE_JS
     assert "KH.views.ask.refreshTab()" in MAIN_JS  # the tab follows the server's answer after sign-in
 
 

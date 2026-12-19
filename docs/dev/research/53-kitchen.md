@@ -21,6 +21,10 @@ The owner worried that a recipe book and shopping lists make the app hard to fin
 
 * A person can have several lists. Each list is **Household** (everyone in the household sees and adds) or **Just me**.
   A new list starts as Just me and can be shared later. A person with no household only has Just me lists.
+* Naming (owner, 2026-12-19: the mix of "Groceries - Household" and "Lake - Household" was "not correct and uniform"): a list's
+  title is its name only, such as **Home**, **Lake** or **Costco run**. One small tag under every title says who sees it:
+  **Household** or **Just me**. A household starts with one list per home, named after the home; a person's first own list is
+  **My list**.
 * Each row: name, optional amount, optional food from the food list, who added it, ticked or not. Ticked rows go to the bottom and
   are cleared with **Clear ticked**.
 * **Add from plan** adds what the plan needs for some days, less what the pantry already has in that day's home.

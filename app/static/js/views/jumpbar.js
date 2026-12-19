@@ -1,5 +1,5 @@
 /* Kidney Diet Log — "On this page": a row of chips under the header that jumps to each part of a long screen (owner, 2026-12-14:
-   "examine the navigation and UI and make any changes that would improve the user experience"). Today, Plan, Trends and Profile are
+   "examine the navigation and UI and make any changes that would improve the user experience"). Today, Plan, Kitchen, Trends and Profile are
    several screens long on a phone; the row stays in reach while the page scrolls.
 
    * One <nav class="jumpbar"> per view, built here as the view's first child after its <h1>. PARTS lists each view's chips: a
@@ -18,7 +18,8 @@
   const PARTS = {
     today: [['Status', '#status-heading'], ['Meal ideas', '#guidance-today'], ['Meals', '#meals'], ['Symptoms', '#symptoms-today'],
       ['Weight & BP', '#body-today'], ['Last 7 days', '#week-strip']],
-    plan: [['Suggestions', '#plan-suggestions'], ['This week', '#week-label'], ['Meals & combos', '#saved-meals-heading'], ['Shopping list', '#shopping-heading']],
+    plan: [['Suggestions', '#plan-suggestions'], ['This week', '#week-label'], ['Meals & combos', '#saved-meals-heading']],
+    kitchen: [['Pantry', '#kitchen-pantry-h'], ['Recipes', '#kitchen-recipes-h'], ['Shopping', '#shopping-heading']],
     trends: [['Insights', '#guidance-period'], ['Summary', '#period-summary'], ['Symptoms', '#symptoms-trends'], ['Weight & BP', '#body-trends'],
       ['Activity', '#activity-trends'], ['Charts', '#view-trends [id^="chart-h-"]']],
     profile: [['About you', '#pf-about-h'], [KH.brand && KH.brand.edition === 'general' ? 'Diabetes' : 'Kidneys', '#pf-kidney-h'], ['Tests', '#pf-labs-h'], ['Targets', '#pf-targets-h'],

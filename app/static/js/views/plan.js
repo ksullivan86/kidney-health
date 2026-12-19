@@ -37,6 +37,7 @@
     if (state.view === 'plan') loadPlan();
     else if (state.view === 'today') { if (date && date !== state.date) KH.views.today.setDate(date); else KH.views.today.loadDay(); }
     else if (state.view === 'trends') KH.views.trends.loadTrends();
+    else if (state.view === 'kitchen') loadShopping();
   }
 
   $('#week-prev').addEventListener('click', () => { state.planStart = addDays(ensurePlanStart(), -7); loadPlan(); });
@@ -49,7 +50,7 @@
     if (!KH.ai || typeof KH.ai.status !== 'function') return false;
     try { const st = await KH.ai.status(); return !!(st && st.features && st.features.recipes); } catch (e) { return false; }
   }
-  async function afterAiSave() { await KH.loadMeals(true); renderSavedMeals(); }
+  async function afterAiSave() { await KH.loadMeals(true); renderSavedMeals(); if (KH.views.kitchen) KH.views.kitchen.renderRecipes(); }
   $('#btn-ai-recipes').addEventListener('click', (e) => KH.ai.openRecipes({ trigger: e.currentTarget, onSaved: afterAiSave }));
   // Import a recipe from a page or pasted ingredients (design note 30; js/views/recipe_import.js).
   $('#btn-import-recipe').addEventListener('click', (e) => KH.recipeImportView.open({ trigger: e.currentTarget, onSaved: afterAiSave }));
@@ -66,16 +67,29 @@
     $('#week-range').textContent = fmtRange(start, end);
     $('#week-this').hidden = start === thisWeek;
     planGridEl.style.opacity = state.plan ? '0.6' : '';
-    const [rangeRes, mealsRes, shopRes] = await Promise.allSettled([api.range(start, end), KH.loadMeals(true), api.shopping(start, end)]);
+    const [rangeRes, mealsRes] = await Promise.allSettled([api.range(start, end), KH.loadMeals(true)]);
     if (reqId !== planRequest) return;
     planGridEl.style.opacity = '';
     if (rangeRes.status === 'fulfilled') { state.plan = { start, end, days: rangeRes.value.days || [] }; renderPlanGrid(); }
     else { toastError(rangeRes.reason); clear(planGridEl); planGridEl.append(h('p', { class: 'card empty-state' }, 'Could not load this week.')); }
     if (mealsRes.status === 'fulfilled') renderSavedMeals(); else toastError(mealsRes.reason);
-    aiRecipesOn().then((on) => { $('#ai-recipes-row').hidden = !on; });
-    if (shopRes.status === 'fulfilled') { state.shopping = { start, end, items: shopRes.value.items || [] }; renderShopping(); }
-    else toastError(shopRes.reason);
   }
+
+  // The week's shopping list, shown in Kitchen (design note 53 §1): the week Plan shows, this week until Plan moves.
+  let shopRequest = 0;
+  async function loadShopping() {
+    const reqId = ++shopRequest;
+    try { await KH.loadProfile(); } catch (e) { toastError(e); }
+    const start = ensurePlanStart();
+    const end = addDays(start, 6);
+    try {
+      const res = await api.shopping(start, end);
+      if (reqId !== shopRequest) return;
+      state.shopping = { start, end, items: res.items || [] };
+      renderShopping();
+    } catch (e) { if (reqId === shopRequest) toastError(e); }
+  }
+  $('#plan-open-shopping').addEventListener('click', () => { router.show('kitchen'); if (KH.views.kitchen) KH.views.kitchen.focusShopping(); });
 
   function renderPlanGrid() {
     const plan = state.plan;
@@ -839,5 +853,5 @@
   // Suggestions from your Care team (js/views/suggestions.js) show above your own plan.
   router.register('plan', () => { if (KH.carePlan && KH.carePlan.onShow()) return; loadPlan(); if (KH.suggestions) KH.suggestions.load(); });
   KH.views.plan = { loadPlan, afterLogChange, openCopySheet, openApplySheet, openSaveMealSheet, openMealEditor, openFitSheet,
-    shoppingText, copyShopping, weekStartPref };
+    shoppingText, copyShopping, weekStartPref, loadShopping, aiRecipesOn, afterAiSave, isRecipe };
 })();

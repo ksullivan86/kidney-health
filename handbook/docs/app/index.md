@@ -35,7 +35,7 @@ that server is called the **admin** in these pages. There is also an iPhone app 
 | See why a food is red, yellow or green | the warnings on every food | [Targets and warnings](targets-and-warnings.md) |
 | Log a meal, a snack or a drink | **Add** | [Logging food](logging.md) |
 | Scan a barcode or use a photo of a label | **Add** → **Scan** or **New food** | [Barcodes and label photos](barcode-and-photo.md) |
-| Plan the week, reuse meals, make a shopping list | **Plan** | [Planning meals and using the menus](planning-and-menus.md) |
+| Plan the week, reuse meals, make a shopping list | **Plan**, **Kitchen** | [Planning meals and using the menus](planning-and-menus.md) |
 | Ask "what fits in my dinner?" | **What fits now** on **Add**, **What fits** on **Today** | [Meal guidance](guidance.md) |
 | Get optional AI ideas | **Settings** → **AI features** | [Optional AI](ai.md) |
 | Ask a question in plain words, by typing or speaking, when your admin has turned it on | **Ask** | [Optional AI](ai.md#ask-a-chat-inside-the-app-optional) |
@@ -48,8 +48,8 @@ that server is called the **admin** in these pages. There is also an iPhone app 
 | Take numbers to your dietitian | **Trends** → **Export CSV** | [Reports for your care team](reports-for-your-team.md) |
 | See, export or delete your data | **Settings** → **Account** | [Privacy and your data](privacy.md) |
 
-The screens at the bottom of the app are **Today**, **Add**, **Plan**, **Trends** and **Profile**, and **Ask AI**
-when your admin has turned it on ([architecture contract][ARCH]). This handbook opens from the **Learn** entry (the book icon) at the top of
+The screens at the bottom of the app are **Today**, **Add**, **Plan**, **Kitchen** and **Profile**, and **Ask AI**
+when your admin has turned it on. **Trends** opens from **See Trends** on **Today** ([architecture contract][ARCH]). This handbook opens from the **Learn** entry (the book icon) at the top of
 the app and from **Settings → About & privacy**, at `/learn/` on the same server; warnings and notes in the
 app link to the page that explains them.
 

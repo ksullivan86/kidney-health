@@ -142,3 +142,8 @@
 .ri-estimate { margin-top: 8px; }
 #ri-steps summary { cursor: pointer; }
 #ri-source { overflow-wrap: anywhere; }
+
+/* Kitchen (js/views/kitchen.js, design note 53): the pantry in a few lines */
+.kitchen-sum { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.kitchen-sum .empty-state { flex-basis: 100%; }
+.kitchen-past { color: var(--caution-text); }

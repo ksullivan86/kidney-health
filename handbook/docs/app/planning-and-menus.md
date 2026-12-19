@@ -108,7 +108,7 @@ so under every result.
 
 ### Recipes from AI (optional)
 
-If your server has the optional AI and you turned it on, **Plan** shows **Suggest recipes with AI**, and the Fit to my targets
+If your server has the optional AI and you turned it on, **Kitchen** → **Recipes** shows **Suggest recipes with AI**, and the Fit to my targets
 sheet shows **Rework with AI**. Pick the meal, the kind of dish and how many servings, and tap **Ask AI for recipes**.
 
 * The AI may use only foods the app's rules chose, and gives the amount of each for the whole pot. The app works out every
@@ -130,7 +130,7 @@ See [Optional AI](ai.md) for what is sent and where.
 
 ### Import a recipe
 
-**Plan** → **Meals & combos** → **Import a recipe** turns a recipe you found into a saved recipe the app can count
+**Kitchen** → **Recipes** → **Import a recipe** turns a recipe you found into a saved recipe the app can count
 ([design note 30][NOTE30]).
 
 1. **Paste the ingredients**, one on each line, with how many servings the recipe makes. This always works, and nothing leaves
@@ -217,7 +217,8 @@ Targets can change after a blood test or a clinic visit. Plan again after that, 
 
 ## Shopping list
 
-**Plan** → **Shopping list** adds up every **planned** food in the week you are looking at: how many
+The shopping list is in the **Kitchen** tab, with your pantry and recipes. **Plan** has an **Open in Kitchen** button for it.
+It adds up every **planned** food in the week **Plan** shows: how many
 servings, how many grams, and on how many days. Tick items as you shop. The ticks stay on this device
 only; **Clear checks** removes them.
 
@@ -271,9 +272,15 @@ already be there: choose **Review the plan** before making another plan.
 **Suggestions for you.** When someone on your Care team suggests a meal, it waits at the top of your own Plan tab with what it
 adds to that day. **Add to my plan** adds it as planned food of your own; **No thanks** says no. Nothing changes until you choose.
 
+## Kitchen
+
+The **Kitchen** tab keeps the food in your house in one place: **Pantry**, **Recipes** and the **Shopping list**. The
+buttons at the top jump to each part. **Recipes** lists your saved meals that make more than one serving, with **Add to a day**
+and **Edit**. Your other meals and combos stay in **Plan**.
+
 ## Pantry
 
-On **Add**, open **Pantry** to list what is in your cupboard, fridge and freezer. Choose **Add an item**, or open an item to
+Open **Kitchen** → **Open the pantry**, or **Pantry** on **Add**, to list what is in your cupboard, fridge and freezer. Choose **Add an item**, or open an item to
 change its name, packs and grams. Link it to a food so Make it can take what you use out of stock. **Back** returns to the list.
 
 If you open another item while an earlier Add, Save or Remove is still being answered, that reply leaves your new draft in
