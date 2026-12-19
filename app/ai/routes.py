@@ -1103,7 +1103,8 @@ def _chat_for(request: Request, conn: sqlite3.Connection, user: User, body: Chat
     if not history or history[-1]["role"] != "user":
         raise HTTPException(status_code=400, detail="The last message is empty")
     schema = schemas.chat_step_schema(CH.OFFERED_TOOLS)
-    system = prompts.chat_system(CH.tools_text(CS.tool_schemas()), schema, _person(conn, state, user.id))
+    system = prompts.chat_system(CH.tools_text(CS.tool_schemas()), schema, _person(conn, state, user.id),
+                                 today=datetime.now().date())  # the server clock, as get_today (app/log.py today_local)
     mode = "json_object" if cfg.structured == "json_schema" else cfg.structured  # free-form arguments: see chat_step_schema
 
     def make(messages: list[dict[str, str]]) -> dict[str, Any]:

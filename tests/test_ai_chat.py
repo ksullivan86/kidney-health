@@ -18,6 +18,7 @@ from ai_support import FakeProvider, attach, chat
 from conftest import DAY, HTTPS_URL, TestClient, add_user, log_food, sign_in
 from test_ai_routes import TARGETS, ai_settings, enable
 from app.main import create_app
+from app.ai import prompts
 
 WITHHELD_DOSE = "This answer was not shown because it touched on medicine or insulin doses. Ask your care team about doses."
 WITHHELD_NUMBER = "The assistant's answer had a number the app did not work out, so it is not shown. Here are the app's own numbers."
@@ -283,8 +284,8 @@ def test_the_model_calls_get_today_and_the_answer_is_checked_and_shown(ask_clien
         assert [m["role"] for m in first["messages"]] == ["system", "user"]
         # the second request carries the model's own call and the app's result for this person
         assert [m["role"] for m in second["messages"]] == ["system", "user", "assistant", "user"]
-        # The provider is a cloud AI, so the privacy filter (note 31) sent the date as a label; the tool ran on the real date.
-        assert json.loads(second["messages"][2]["content"]) == {"call": {"tool": "get_today", "arguments": {"date": "[DATE_1]"}}}
+        # The provider is a cloud AI, so the privacy filter (note 31) sent the date as a label; the tool ran on the real date. Labels 1 and 2 are today and yesterday (TODAY in the system message).
+        assert json.loads(second["messages"][2]["content"]) == {"call": {"tool": "get_today", "arguments": {"date": "[DATE_3]"}}}
         assert DAY not in json.dumps(second)
         assert "RESULT of get_today" in second["messages"][3]["content"] and f'"value":{total}' in second["messages"][3]["content"].replace(".0,", ",")
     [group] = [g for g in body["numbers"] if g["title"].startswith("The day")]
@@ -544,6 +545,21 @@ def test_age_band_and_sex_are_sent_only_with_the_persons_own_choice(ask_client):
     assert c.patch("/api/me/ai", json={"share_age_sex": True}).status_code == 200
     system = ask(c, dry_run="true").json()["body"]["messages"][0]["content"]
     assert '"age_band":"60-69"' in system and '"sex":"female"' in system and "1961" not in system
+
+
+def test_ask_is_told_which_day_it_is(ask_client):
+    """A model does not know the date: without it, "what did I eat yesterday?" was asked for a made-up day (2026-12-19)."""
+    from datetime import date, datetime, timedelta
+
+    system = ask(ask_client, dry_run="true").json()["body"]["messages"][0]["content"]
+    # This client's Ask goes to a cloud AI, so the privacy filter sends the two dates as labels and puts them back in the reply.
+    today = datetime.now().date()
+    assert f"TODAY: [DATE_1] ({today.strftime('%A')})" in system and "yesterday is [DATE_2]." in system
+    full = prompts.chat_system("", {}, {}, today=today)
+    assert f"TODAY: {today.isoformat()}" in full and f"yesterday is {(today - timedelta(days=1)).isoformat()}" in full
+    assert "TODAY:" not in prompts.chat_system("", {}, {})
+    line = prompts.today_line(date(2026, 3, 1))
+    assert "2026-03-01 (Sunday)" in line and "yesterday is 2026-02-28" in line
 
 
 def test_the_activity_log_and_the_database_keep_no_message_text(ask_client):
