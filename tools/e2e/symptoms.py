@@ -265,7 +265,8 @@ def today_pass(browser: Any, admin: Any, base: str, out: Path, width: int, heigh
     page.click(".confirm-row .btn.danger-solid")
     page.wait_for_function("() => document.querySelectorAll('#symptoms-today-body .sym-item').length === 1", timeout=10000)
     # Trends
-    page.click("#tab-trends")
+    page.click("#tab-today")
+    page.click("#week-strip-trends")  # Trends has no tab (design note 53)
     page.wait_for_selector("#symptoms-trends-body .sym-group", timeout=20000)
     trends = page.inner_text("#symptoms-trends-body")
     check(f"[{tag}] Trends lists the symptom with its days and worst severity", "Breathlessness" in trends and "1 day, worst: severe" in trends and "Itching" not in trends, trends)

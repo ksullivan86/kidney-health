@@ -721,7 +721,7 @@ class Run:
         self.press(".plan-day.today .plan-day-open", "Open today from the Plan grid", wait=self.wait_fn("() => !document.querySelector('#view-today').hidden"))
 
         # ---- Trends ----
-        self.press("#tab-trends", "Trends tab", wait=self.wait_fn("() => document.querySelectorAll('#charts .chart-card').length > 0 && document.querySelector('#period-body .period-row')"))
+        self.press("#week-strip-trends", "See Trends on Today", wait=self.wait_fn("() => document.querySelectorAll('#charts .chart-card').length > 0 && document.querySelector('#period-body .period-row')"))
         self.shot("trends", full=True)
         self.shot("trends-viewport")
         self.checks("Trends 14 d", contrast=True)
@@ -1214,7 +1214,7 @@ def probes(port):
                 out["notes"].append(f"[{vp}] suggest after saving hemodialysis: fluid {fl[0]}, potassium {fl[1]}")
                 F.locator("#tab-today").click()
                 # trends interdialytic block too
-                F.locator("#tab-trends").click()
+                F.locator("#week-strip-trends").click()  # Trends has no tab (design note 53)
                 F.wait_for_function("() => !document.querySelector('#period-interdialytic').hidden", timeout=5000)
                 pth = SHOTS / f"probe-{vp}-period-hd.png"
                 F.locator("#period-summary").screenshot(path=str(pth), scale="css")
