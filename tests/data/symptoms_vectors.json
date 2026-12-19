@@ -31,6 +31,22 @@
   [
    "other",
    "Other"
+  ],
+  [
+   "note",
+   "Note"
+  ],
+  [
+   "mood",
+   "Mood"
+  ],
+  [
+   "energy",
+   "Energy"
+  ],
+  [
+   "sleep",
+   "Sleep"
   ]
  ],
  "severity_labels": {
@@ -38,6 +54,32 @@
   "2": "Moderate",
   "3": "Severe"
  },
+ "level_labels": {
+  "mood": {
+   "1": "Low",
+   "2": "OK",
+   "3": "Good"
+  },
+  "energy": {
+   "1": "Low",
+   "2": "OK",
+   "3": "Good"
+  },
+  "sleep": {
+   "1": "Poor",
+   "2": "OK",
+   "3": "Good"
+  },
+  "note": {
+   "1": ""
+  }
+ },
+ "journal_kinds": [
+  "note",
+  "mood",
+  "energy",
+  "sleep"
+ ],
  "limits": {
   "max_label": 60,
   "max_note": 300,
@@ -646,6 +688,282 @@
   },
   {
    "row": {
+    "id": 25,
+    "date": "2025-03-03",
+    "symptom": "note",
+    "label": "",
+    "severity": 1,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 25,
+    "date": "2025-03-03",
+    "symptom": "note",
+    "label": "",
+    "name": "Note",
+    "severity": 1,
+    "severity_label": "",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 26,
+    "date": "2025-03-03",
+    "symptom": "note",
+    "label": "",
+    "severity": 2,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 26,
+    "date": "2025-03-03",
+    "symptom": "note",
+    "label": "",
+    "name": "Note",
+    "severity": 2,
+    "severity_label": "",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 27,
+    "date": "2025-03-03",
+    "symptom": "note",
+    "label": "",
+    "severity": 3,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 27,
+    "date": "2025-03-03",
+    "symptom": "note",
+    "label": "",
+    "name": "Note",
+    "severity": 3,
+    "severity_label": "",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 28,
+    "date": "2025-03-03",
+    "symptom": "mood",
+    "label": "",
+    "severity": 1,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 28,
+    "date": "2025-03-03",
+    "symptom": "mood",
+    "label": "",
+    "name": "Mood",
+    "severity": 1,
+    "severity_label": "Low",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 29,
+    "date": "2025-03-03",
+    "symptom": "mood",
+    "label": "",
+    "severity": 2,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 29,
+    "date": "2025-03-03",
+    "symptom": "mood",
+    "label": "",
+    "name": "Mood",
+    "severity": 2,
+    "severity_label": "OK",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 30,
+    "date": "2025-03-03",
+    "symptom": "mood",
+    "label": "",
+    "severity": 3,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 30,
+    "date": "2025-03-03",
+    "symptom": "mood",
+    "label": "",
+    "name": "Mood",
+    "severity": 3,
+    "severity_label": "Good",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 31,
+    "date": "2025-03-03",
+    "symptom": "energy",
+    "label": "",
+    "severity": 1,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 31,
+    "date": "2025-03-03",
+    "symptom": "energy",
+    "label": "",
+    "name": "Energy",
+    "severity": 1,
+    "severity_label": "Low",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 32,
+    "date": "2025-03-03",
+    "symptom": "energy",
+    "label": "",
+    "severity": 2,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 32,
+    "date": "2025-03-03",
+    "symptom": "energy",
+    "label": "",
+    "name": "Energy",
+    "severity": 2,
+    "severity_label": "OK",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 33,
+    "date": "2025-03-03",
+    "symptom": "energy",
+    "label": "",
+    "severity": 3,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 33,
+    "date": "2025-03-03",
+    "symptom": "energy",
+    "label": "",
+    "name": "Energy",
+    "severity": 3,
+    "severity_label": "Good",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 34,
+    "date": "2025-03-03",
+    "symptom": "sleep",
+    "label": "",
+    "severity": 1,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 34,
+    "date": "2025-03-03",
+    "symptom": "sleep",
+    "label": "",
+    "name": "Sleep",
+    "severity": 1,
+    "severity_label": "Poor",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 35,
+    "date": "2025-03-03",
+    "symptom": "sleep",
+    "label": "",
+    "severity": 2,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 35,
+    "date": "2025-03-03",
+    "symptom": "sleep",
+    "label": "",
+    "name": "Sleep",
+    "severity": 2,
+    "severity_label": "OK",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
+    "id": 36,
+    "date": "2025-03-03",
+    "symptom": "sleep",
+    "label": "",
+    "severity": 3,
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z"
+   },
+   "symptom": {
+    "id": 36,
+    "date": "2025-03-03",
+    "symptom": "sleep",
+    "label": "",
+    "name": "Sleep",
+    "severity": 3,
+    "severity_label": "Good",
+    "note": "",
+    "created_at": "2026-10-05T12:30:00.000000Z",
+    "red_flag": null
+   }
+  },
+  {
+   "row": {
     "id": 99,
     "date": "2025-03-04",
     "symptom": "tiredness",
@@ -1046,6 +1364,181 @@
    }
   },
   {
+   "name": "a journal note",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "note",
+    "severity": 1,
+    "note": "Felt fine after the walk"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 15,
+     "date": "2025-03-04",
+     "symptom": "note",
+     "label": "",
+     "name": "Note",
+     "severity": 1,
+     "severity_label": "",
+     "note": "Felt fine after the walk",
+     "created_at": "<ts>",
+     "red_flag": null
+    }
+   }
+  },
+  {
+   "name": "a journal note's level is always 1",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "note",
+    "severity": 3,
+    "note": "Ate out"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 16,
+     "date": "2025-03-04",
+     "symptom": "note",
+     "label": "",
+     "name": "Note",
+     "severity": 1,
+     "severity_label": "",
+     "note": "Ate out",
+     "created_at": "<ts>",
+     "red_flag": null
+    }
+   }
+  },
+  {
+   "name": "a journal note without text",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "note",
+    "severity": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "a note needs some text"
+   }
+  },
+  {
+   "name": "a journal note with only spaces",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "note",
+    "severity": 1,
+    "note": "   "
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "a note needs some text"
+   }
+  },
+  {
+   "name": "mood, good",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "mood",
+    "severity": 3
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 17,
+     "date": "2025-03-04",
+     "symptom": "mood",
+     "label": "",
+     "name": "Mood",
+     "severity": 3,
+     "severity_label": "Good",
+     "note": "",
+     "created_at": "<ts>",
+     "red_flag": null
+    }
+   }
+  },
+  {
+   "name": "energy, low",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "energy",
+    "severity": 1
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 18,
+     "date": "2025-03-04",
+     "symptom": "energy",
+     "label": "",
+     "name": "Energy",
+     "severity": 1,
+     "severity_label": "Low",
+     "note": "",
+     "created_at": "<ts>",
+     "red_flag": null
+    }
+   }
+  },
+  {
+   "name": "sleep, poor",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "sleep",
+    "severity": 1,
+    "note": "woke at 3"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 19,
+     "date": "2025-03-04",
+     "symptom": "sleep",
+     "label": "",
+     "name": "Sleep",
+     "severity": 1,
+     "severity_label": "Poor",
+     "note": "woke at 3",
+     "created_at": "<ts>",
+     "red_flag": null
+    }
+   }
+  },
+  {
+   "name": "a label is only for other, also in the journal",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "mood",
+    "severity": 2,
+    "label": "happy"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "label is only for the symptom other"
+   }
+  },
+  {
    "name": "list the first three days",
    "method": "GET",
    "path": "/api/symptoms?start=2025-03-03&end=2025-03-05",
@@ -1118,6 +1611,66 @@
         "link_text": "Get help now",
         "prominent": false
        }
+      },
+      {
+       "id": 15,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Felt fine after the walk",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 16,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Ate out",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 17,
+       "date": "2025-03-04",
+       "symptom": "mood",
+       "label": "",
+       "name": "Mood",
+       "severity": 3,
+       "severity_label": "Good",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 18,
+       "date": "2025-03-04",
+       "symptom": "energy",
+       "label": "",
+       "name": "Energy",
+       "severity": 1,
+       "severity_label": "Low",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 19,
+       "date": "2025-03-04",
+       "symptom": "sleep",
+       "label": "",
+       "name": "Sleep",
+       "severity": 1,
+       "severity_label": "Poor",
+       "note": "woke at 3",
+       "created_at": "<ts>",
+       "red_flag": null
       },
       {
        "id": 5,
@@ -1286,6 +1839,66 @@
         "link_text": "Get help now",
         "prominent": false
        }
+      },
+      {
+       "id": 15,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Felt fine after the walk",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 16,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Ate out",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 17,
+       "date": "2025-03-04",
+       "symptom": "mood",
+       "label": "",
+       "name": "Mood",
+       "severity": 3,
+       "severity_label": "Good",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 18,
+       "date": "2025-03-04",
+       "symptom": "energy",
+       "label": "",
+       "name": "Energy",
+       "severity": 1,
+       "severity_label": "Low",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 19,
+       "date": "2025-03-04",
+       "symptom": "sleep",
+       "label": "",
+       "name": "Sleep",
+       "severity": 1,
+       "severity_label": "Poor",
+       "note": "woke at 3",
+       "created_at": "<ts>",
+       "red_flag": null
       }
      ]
     }
@@ -1477,6 +2090,66 @@
         "link_text": "Get help now",
         "prominent": false
        }
+      },
+      {
+       "id": 15,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Felt fine after the walk",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 16,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Ate out",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 17,
+       "date": "2025-03-04",
+       "symptom": "mood",
+       "label": "",
+       "name": "Mood",
+       "severity": 3,
+       "severity_label": "Good",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 18,
+       "date": "2025-03-04",
+       "symptom": "energy",
+       "label": "",
+       "name": "Energy",
+       "severity": 1,
+       "severity_label": "Low",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 19,
+       "date": "2025-03-04",
+       "symptom": "sleep",
+       "label": "",
+       "name": "Sleep",
+       "severity": 1,
+       "severity_label": "Poor",
+       "note": "woke at 3",
+       "created_at": "<ts>",
+       "red_flag": null
       },
       {
        "id": 5,
@@ -1722,7 +2395,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -1786,6 +2459,66 @@
         "link_text": "Get help now",
         "prominent": false
        }
+      },
+      {
+       "id": 15,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Felt fine after the walk",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 16,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Ate out",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 17,
+       "date": "2025-03-04",
+       "symptom": "mood",
+       "label": "",
+       "name": "Mood",
+       "severity": 3,
+       "severity_label": "Good",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 18,
+       "date": "2025-03-04",
+       "symptom": "energy",
+       "label": "",
+       "name": "Energy",
+       "severity": 1,
+       "severity_label": "Low",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 19,
+       "date": "2025-03-04",
+       "symptom": "sleep",
+       "label": "",
+       "name": "Sleep",
+       "severity": 1,
+       "severity_label": "Poor",
+       "note": "woke at 3",
+       "created_at": "<ts>",
+       "red_flag": null
       },
       {
        "id": 1,
@@ -2000,6 +2733,66 @@
         "link_text": "Get help now",
         "prominent": false
        }
+      },
+      {
+       "id": 15,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Felt fine after the walk",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 16,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Ate out",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 17,
+       "date": "2025-03-04",
+       "symptom": "mood",
+       "label": "",
+       "name": "Mood",
+       "severity": 3,
+       "severity_label": "Good",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 18,
+       "date": "2025-03-04",
+       "symptom": "energy",
+       "label": "",
+       "name": "Energy",
+       "severity": 1,
+       "severity_label": "Low",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 19,
+       "date": "2025-03-04",
+       "symptom": "sleep",
+       "label": "",
+       "name": "Sleep",
+       "severity": 1,
+       "severity_label": "Poor",
+       "note": "woke at 3",
+       "created_at": "<ts>",
+       "red_flag": null
       },
       {
        "id": 1,
@@ -2334,7 +3127,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom_id: Input should be a valid integer, unable to parse string as an integer; symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'; severity: Input should be less than or equal to 3"
+    "detail": "symptom_id: Input should be a valid integer, unable to parse string as an integer; symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'; severity: Input should be less than or equal to 3"
    }
   },
   {
@@ -2349,7 +3142,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -2365,7 +3158,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -2380,7 +3173,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -2395,7 +3188,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -2485,7 +3278,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 15,
+     "id": 20,
      "date": "2025-03-03",
      "symptom": "tiredness",
      "label": "",
@@ -2527,7 +3320,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 16,
+     "id": 21,
      "date": "2025-03-03",
      "symptom": "tiredness",
      "label": "",
@@ -2552,7 +3345,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 17,
+     "id": 22,
      "date": "2025-03-03",
      "symptom": "tiredness",
      "label": "",
@@ -2958,7 +3751,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "date: date must be formatted YYYY-MM-DD; symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'; severity: Input should be less than or equal to 3; label: Input should be a valid string; note: Input should be a valid string; extra: Extra inputs are not permitted; more: Extra inputs are not permitted"
+    "detail": "date: date must be formatted YYYY-MM-DD; symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'; severity: Input should be less than or equal to 3; label: Input should be a valid string; note: Input should be a valid string; extra: Extra inputs are not permitted; more: Extra inputs are not permitted"
    }
   },
   {
@@ -3033,7 +3826,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -3049,7 +3842,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -3064,7 +3857,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -3079,7 +3872,7 @@
    "answer": {
     "ok": false,
     "status": 400,
-    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite' or 'other'"
+    "detail": "symptom: Input should be 'swelling', 'itching', 'tiredness', 'cramps', 'nausea', 'breathlessness', 'poor_appetite', 'other', 'note', 'mood', 'energy' or 'sleep'"
    }
   },
   {
@@ -3227,7 +4020,7 @@
        }
       },
       {
-       "id": 15,
+       "id": 20,
        "date": "2025-03-03",
        "symptom": "tiredness",
        "label": "",
@@ -3239,7 +4032,7 @@
        "red_flag": null
       },
       {
-       "id": 16,
+       "id": 21,
        "date": "2025-03-03",
        "symptom": "tiredness",
        "label": "",
@@ -3251,7 +4044,7 @@
        "red_flag": null
       },
       {
-       "id": 17,
+       "id": 22,
        "date": "2025-03-03",
        "symptom": "tiredness",
        "label": "",
@@ -3279,6 +4072,66 @@
         "link_text": "Get help now",
         "prominent": false
        }
+      },
+      {
+       "id": 15,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Felt fine after the walk",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 16,
+       "date": "2025-03-04",
+       "symptom": "note",
+       "label": "",
+       "name": "Note",
+       "severity": 1,
+       "severity_label": "",
+       "note": "Ate out",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 17,
+       "date": "2025-03-04",
+       "symptom": "mood",
+       "label": "",
+       "name": "Mood",
+       "severity": 3,
+       "severity_label": "Good",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 18,
+       "date": "2025-03-04",
+       "symptom": "energy",
+       "label": "",
+       "name": "Energy",
+       "severity": 1,
+       "severity_label": "Low",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 19,
+       "date": "2025-03-04",
+       "symptom": "sleep",
+       "label": "",
+       "name": "Sleep",
+       "severity": 1,
+       "severity_label": "Poor",
+       "note": "woke at 3",
+       "created_at": "<ts>",
+       "red_flag": null
       },
       {
        "id": 1,
@@ -3428,7 +4281,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 18,
+     "id": 23,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3453,7 +4306,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 19,
+     "id": 24,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3478,7 +4331,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 20,
+     "id": 25,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3503,7 +4356,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 21,
+     "id": 26,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3528,7 +4381,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 22,
+     "id": 27,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3553,7 +4406,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 23,
+     "id": 28,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3578,7 +4431,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 24,
+     "id": 29,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3603,7 +4456,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 25,
+     "id": 30,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3628,7 +4481,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 26,
+     "id": 31,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3653,7 +4506,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 27,
+     "id": 32,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3678,7 +4531,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 28,
+     "id": 33,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3703,7 +4556,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 29,
+     "id": 34,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3728,7 +4581,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 30,
+     "id": 35,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3753,7 +4606,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 31,
+     "id": 36,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3778,7 +4631,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 32,
+     "id": 37,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3803,7 +4656,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 33,
+     "id": 38,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3828,7 +4681,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 34,
+     "id": 39,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3853,7 +4706,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 35,
+     "id": 40,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3878,7 +4731,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 36,
+     "id": 41,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3903,7 +4756,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 37,
+     "id": 42,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3928,7 +4781,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 38,
+     "id": 43,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3953,7 +4806,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 39,
+     "id": 44,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -3978,7 +4831,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 40,
+     "id": 45,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -4003,7 +4856,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 41,
+     "id": 46,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -4028,7 +4881,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 42,
+     "id": 47,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -4053,7 +4906,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 43,
+     "id": 48,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -4078,7 +4931,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 44,
+     "id": 49,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -4103,7 +4956,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 45,
+     "id": 50,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -4128,7 +4981,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 46,
+     "id": 51,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -4153,7 +5006,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 47,
+     "id": 52,
      "date": "2025-03-10",
      "symptom": "tiredness",
      "label": "",
@@ -4193,7 +5046,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 48,
+     "id": 53,
      "date": "2025-03-11",
      "symptom": "cramps",
      "label": "",
@@ -4216,9 +5069,19 @@
     "severity": 1
    },
    "answer": {
-    "ok": false,
-    "status": 400,
-    "detail": "too many symptoms for one day (max 30)"
+    "ok": true,
+    "body": {
+     "id": 48,
+     "date": "2025-03-10",
+     "symptom": "cramps",
+     "label": "",
+     "name": "Cramps",
+     "severity": 1,
+     "severity_label": "Mild",
+     "note": "",
+     "created_at": "<ts>",
+     "red_flag": null
+    }
    }
   },
   {
@@ -4231,19 +5094,9 @@
     "severity": 3
    },
    "answer": {
-    "ok": true,
-    "body": {
-     "id": 19,
-     "date": "2025-03-10",
-     "symptom": "tiredness",
-     "label": "",
-     "name": "Tiredness",
-     "severity": 3,
-     "severity_label": "Severe",
-     "note": "",
-     "created_at": "<ts>",
-     "red_flag": null
-    }
+    "ok": false,
+    "status": 400,
+    "detail": "too many symptoms for one day (max 30)"
    }
   },
   {
@@ -4255,73 +5108,13 @@
     "body": {
      "symptoms": [
       {
-       "id": 18,
-       "date": "2025-03-10",
-       "symptom": "tiredness",
-       "label": "",
-       "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
-       "note": "",
-       "created_at": "<ts>",
-       "red_flag": null
-      },
-      {
-       "id": 19,
-       "date": "2025-03-10",
-       "symptom": "tiredness",
-       "label": "",
-       "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
-       "note": "",
-       "created_at": "<ts>",
-       "red_flag": null
-      },
-      {
-       "id": 20,
-       "date": "2025-03-10",
-       "symptom": "tiredness",
-       "label": "",
-       "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
-       "note": "",
-       "created_at": "<ts>",
-       "red_flag": null
-      },
-      {
-       "id": 21,
-       "date": "2025-03-10",
-       "symptom": "tiredness",
-       "label": "",
-       "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
-       "note": "",
-       "created_at": "<ts>",
-       "red_flag": null
-      },
-      {
-       "id": 22,
-       "date": "2025-03-10",
-       "symptom": "tiredness",
-       "label": "",
-       "name": "Tiredness",
-       "severity": 2,
-       "severity_label": "Moderate",
-       "note": "",
-       "created_at": "<ts>",
-       "red_flag": null
-      },
-      {
        "id": 23,
        "date": "2025-03-10",
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
+       "severity": 1,
+       "severity_label": "Mild",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4332,8 +5125,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
+       "severity": 2,
+       "severity_label": "Moderate",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4344,8 +5137,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 2,
-       "severity_label": "Moderate",
+       "severity": 3,
+       "severity_label": "Severe",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4356,8 +5149,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
+       "severity": 1,
+       "severity_label": "Mild",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4368,8 +5161,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
+       "severity": 2,
+       "severity_label": "Moderate",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4380,8 +5173,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 2,
-       "severity_label": "Moderate",
+       "severity": 3,
+       "severity_label": "Severe",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4392,8 +5185,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
+       "severity": 1,
+       "severity_label": "Mild",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4404,8 +5197,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
+       "severity": 2,
+       "severity_label": "Moderate",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4416,8 +5209,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 2,
-       "severity_label": "Moderate",
+       "severity": 3,
+       "severity_label": "Severe",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4428,8 +5221,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
+       "severity": 1,
+       "severity_label": "Mild",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4440,8 +5233,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
+       "severity": 2,
+       "severity_label": "Moderate",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4452,8 +5245,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 2,
-       "severity_label": "Moderate",
+       "severity": 3,
+       "severity_label": "Severe",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4464,8 +5257,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
+       "severity": 1,
+       "severity_label": "Mild",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4476,8 +5269,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
+       "severity": 2,
+       "severity_label": "Moderate",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4488,8 +5281,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 2,
-       "severity_label": "Moderate",
+       "severity": 3,
+       "severity_label": "Severe",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4500,8 +5293,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
+       "severity": 1,
+       "severity_label": "Mild",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4512,8 +5305,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
+       "severity": 2,
+       "severity_label": "Moderate",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4524,8 +5317,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 2,
-       "severity_label": "Moderate",
+       "severity": 3,
+       "severity_label": "Severe",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4536,8 +5329,8 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 3,
-       "severity_label": "Severe",
+       "severity": 1,
+       "severity_label": "Mild",
        "note": "",
        "created_at": "<ts>",
        "red_flag": null
@@ -4548,18 +5341,6 @@
        "symptom": "tiredness",
        "label": "",
        "name": "Tiredness",
-       "severity": 1,
-       "severity_label": "Mild",
-       "note": "",
-       "created_at": "<ts>",
-       "red_flag": null
-      },
-      {
-       "id": 43,
-       "date": "2025-03-10",
-       "symptom": "tiredness",
-       "label": "",
-       "name": "Tiredness",
        "severity": 2,
        "severity_label": "Moderate",
        "note": "",
@@ -4567,7 +5348,7 @@
        "red_flag": null
       },
       {
-       "id": 44,
+       "id": 43,
        "date": "2025-03-10",
        "symptom": "tiredness",
        "label": "",
@@ -4579,7 +5360,7 @@
        "red_flag": null
       },
       {
-       "id": 45,
+       "id": 44,
        "date": "2025-03-10",
        "symptom": "tiredness",
        "label": "",
@@ -4591,7 +5372,7 @@
        "red_flag": null
       },
       {
-       "id": 46,
+       "id": 45,
        "date": "2025-03-10",
        "symptom": "tiredness",
        "label": "",
@@ -4603,7 +5384,79 @@
        "red_flag": null
       },
       {
+       "id": 46,
+       "date": "2025-03-10",
+       "symptom": "tiredness",
+       "label": "",
+       "name": "Tiredness",
+       "severity": 3,
+       "severity_label": "Severe",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
        "id": 47,
+       "date": "2025-03-10",
+       "symptom": "tiredness",
+       "label": "",
+       "name": "Tiredness",
+       "severity": 1,
+       "severity_label": "Mild",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 48,
+       "date": "2025-03-10",
+       "symptom": "cramps",
+       "label": "",
+       "name": "Cramps",
+       "severity": 1,
+       "severity_label": "Mild",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 49,
+       "date": "2025-03-10",
+       "symptom": "tiredness",
+       "label": "",
+       "name": "Tiredness",
+       "severity": 3,
+       "severity_label": "Severe",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 50,
+       "date": "2025-03-10",
+       "symptom": "tiredness",
+       "label": "",
+       "name": "Tiredness",
+       "severity": 1,
+       "severity_label": "Mild",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 51,
+       "date": "2025-03-10",
+       "symptom": "tiredness",
+       "label": "",
+       "name": "Tiredness",
+       "severity": 2,
+       "severity_label": "Moderate",
+       "note": "",
+       "created_at": "<ts>",
+       "red_flag": null
+      },
+      {
+       "id": 52,
        "date": "2025-03-10",
        "symptom": "tiredness",
        "label": "",
@@ -4630,7 +5483,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 49,
+     "id": 54,
      "date": "{{today:0}}",
      "symptom": "swelling",
      "label": "",
@@ -4661,7 +5514,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 50,
+     "id": 55,
      "date": "{{today:-1}}",
      "symptom": "swelling",
      "label": "",
@@ -4692,7 +5545,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 51,
+     "id": 56,
      "date": "{{today:1}}",
      "symptom": "tiredness",
      "label": "",
@@ -4729,7 +5582,7 @@
     "body": {
      "symptoms": [
       {
-       "id": 50,
+       "id": 55,
        "date": "{{today:-1}}",
        "symptom": "swelling",
        "label": "",
@@ -4747,7 +5600,7 @@
        }
       },
       {
-       "id": 49,
+       "id": 54,
        "date": "{{today:0}}",
        "symptom": "swelling",
        "label": "",
@@ -4777,7 +5630,7 @@
     "body": {
      "symptoms": [
       {
-       "id": 50,
+       "id": 55,
        "date": "{{today:-1}}",
        "symptom": "swelling",
        "label": "",
@@ -4795,7 +5648,7 @@
        }
       },
       {
-       "id": 49,
+       "id": 54,
        "date": "{{today:0}}",
        "symptom": "swelling",
        "label": "",
@@ -4813,7 +5666,7 @@
        }
       },
       {
-       "id": 51,
+       "id": 56,
        "date": "{{today:1}}",
        "symptom": "tiredness",
        "label": "",

@@ -936,6 +936,8 @@ function symptomsVectors() {
   };
   expect('symptoms', R.SYMPTOMS, doc.symptoms);
   expect('severity labels', R.SEVERITY_LABELS, doc.severity_labels);
+  expect('journal levels', R.LEVEL_LABELS, doc.level_labels);
+  expect('journal kinds', R.JOURNAL_KINDS, doc.journal_kinds);
   expect('limits', { max_label: R.MAX_LABEL, max_note: R.MAX_NOTE, max_per_day: R.MAX_PER_DAY }, doc.limits);
   expect('help link', { href: R.HREF, link_text: R.LINK_TEXT }, { href: doc.href, link_text: doc.link_text });
   expect('red flags', Object.fromEntries(Object.entries(R.RED_FLAGS).map(([k, v]) => [k, { level: v.level, text: v.text }])), doc.red_flags);

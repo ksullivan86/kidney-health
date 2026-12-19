@@ -61,7 +61,7 @@ def test_no_inline_script_style_or_handler_anywhere_in_the_page():
 
 def test_the_today_card_has_an_add_button_and_a_polite_status_line():
     card = section('<section class="card symptoms-card" id="symptoms-today"', "</section>")
-    assert '<h2 id="symptoms-today-h" class="card-title">Symptoms</h2>' in card
+    assert '<h2 id="symptoms-today-h" class="card-title">Journal</h2>' in card
     assert re.search(r'<button class="btn secondary" type="button" id="symptoms-add">.*?Add\s*</button>', card, re.S)
     assert 'id="symptoms-live" role="status"' in card and 'id="symptoms-today-body"' in card
     assert INDEX.index('id="status-bars"') < INDEX.index('id="meals"') < INDEX.index('id="symptoms-today"')  # below the day's meals
@@ -79,7 +79,7 @@ def test_the_sheet_is_a_bottom_sheet_with_symptom_severity_date_and_note():
     assert [label for label in re.findall(r'<label for="symptom-sev-\d">([^<]*)</label>', sheet)] == ["Mild", "Moderate", "Severe"]
     for label in re.findall(r'<label for="([^"]+)"', sheet):
         assert f'id="{label}"' in sheet, label
-    assert "does not say what a symptom means" in sheet
+    assert "does not say what any of it means" in sheet
 
 
 def test_the_trends_card_is_between_the_period_summary_and_the_charts():
@@ -150,7 +150,8 @@ def test_a_save_writes_only_from_the_submit_handler_and_needs_a_choice_first():
     assert "api.deleteSymptom(s.id)" in VIEW and VIEW.index("api.deleteSymptom(s.id)") < submit  # inside the confirm handler of the list
     assert "KH.confirm.inline(actions" in VIEW  # a delete asks in the page, never with window.confirm
     assert "confirm(" not in strip_comments(VIEW).replace("KH.confirm.inline(", "")
-    for message in ("Choose which symptom it is.", "Name the symptom, for example dry mouth.", "Choose how bad it is: mild, moderate or severe."):
+    for message in ("Choose what it is: a note, mood, energy, sleep or a symptom.", "Name the symptom, for example dry mouth.",
+                    "Choose how bad it is: mild, moderate or severe.", "Choose how it was.", "Write the note."):
         assert message in VIEW, message
     assert "if (S.busy) return;" in VIEW  # a second press does not save twice
     assert "addBtn.disabled = future" in VIEW and "date > todayStr()" in VIEW  # days after today cannot be added to

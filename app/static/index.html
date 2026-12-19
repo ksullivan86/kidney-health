@@ -408,10 +408,10 @@
 
     <div id="meals" class="meals"></div>
 
-    <!-- Symptoms (js/views/symptoms.js): what the person records for this day. The app records and shows it; it never says what a symptom means. -->
+    <!-- Journal (js/views/symptoms.js; owner, 2026-12-19): notes, mood, energy, sleep and symptoms for this day. The app records and shows them; it never says what a symptom means. -->
     <section class="card symptoms-card" id="symptoms-today" aria-labelledby="symptoms-today-h">
       <div class="card-head">
-        <h2 id="symptoms-today-h" class="card-title">Symptoms</h2>
+        <h2 id="symptoms-today-h" class="card-title">Journal</h2>
         <button class="btn secondary" type="button" id="symptoms-add">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           Add
@@ -2597,8 +2597,8 @@
   <form method="dialog" class="sheet-form" id="symptom-form" novalidate>
     <div class="sheet-head">
       <div>
-        <h2 id="sheet-symptom-title" class="sheet-title">Add a symptom</h2>
-        <div class="sheet-sub" id="sheet-symptom-sub">A record for you and your care team. The app does not say what a symptom means.</div>
+        <h2 id="sheet-symptom-title" class="sheet-title">Add to the journal</h2>
+        <div class="sheet-sub" id="sheet-symptom-sub">A record for you and your care team. The app does not say what any of it means.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -2607,7 +2607,7 @@
     <div class="sheet-body">
       <div class="form-error" id="symptom-error" role="alert" hidden></div>
       <div class="field">
-        <label for="symptom-kind">Symptom</label>
+        <label for="symptom-kind">What is it?</label>
         <select id="symptom-kind"></select>
       </div>
       <div class="field" id="symptom-label-field" hidden>
@@ -2615,8 +2615,8 @@
         <input id="symptom-label" type="text" maxlength="60" autocomplete="off" placeholder="for example dry mouth" aria-describedby="symptom-label-hint">
         <span class="hint" id="symptom-label-hint">Up to 60 characters.</span>
       </div>
-      <fieldset class="field">
-        <legend>Severity</legend>
+      <fieldset class="field" id="symptom-severity-field">
+        <legend id="symptom-severity-legend">Severity</legend>
         <div class="segmented meal-seg sev-seg" id="symptom-severity">
           <input type="radio" name="symptom-severity" id="symptom-sev-1" value="1"><label for="symptom-sev-1">Mild</label>
           <input type="radio" name="symptom-severity" id="symptom-sev-2" value="2"><label for="symptom-sev-2">Moderate</label>
@@ -2628,7 +2628,7 @@
         <input id="symptom-date" type="date" required>
       </div>
       <div class="field">
-        <label for="symptom-note">Note (optional)</label>
+        <label for="symptom-note" id="symptom-note-label">Note (optional)</label>
         <textarea id="symptom-note" rows="2" maxlength="300" aria-describedby="symptom-note-hint"></textarea>
         <span class="hint" id="symptom-note-hint">Up to 300 characters, for example when it started.</span>
       </div>

@@ -15508,7 +15508,11 @@
               "nausea",
               "breathlessness",
               "poor_appetite",
-              "other"
+              "other",
+              "note",
+              "mood",
+              "energy",
+              "sleep"
             ],
             "title": "Symptom",
             "type": "string"
@@ -15587,7 +15591,12 @@
             "enum": [
               "Mild",
               "Moderate",
-              "Severe"
+              "Severe",
+              "Low",
+              "OK",
+              "Good",
+              "Poor",
+              ""
             ],
             "title": "Severity Label",
             "type": "string"
@@ -15601,7 +15610,11 @@
               "nausea",
               "breathlessness",
               "poor_appetite",
-              "other"
+              "other",
+              "note",
+              "mood",
+              "energy",
+              "sleep"
             ],
             "title": "Symptom",
             "type": "string"

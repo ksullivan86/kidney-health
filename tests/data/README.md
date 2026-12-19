@@ -941,6 +941,8 @@ Top-level keys:
 
 * `symptoms`: `[[key, name]]`, the fixed list.
 * `severity_labels`: `{"1": string, "2": string, "3": string}`.
+* `level_labels`: `{kind: {"1": string, ...}}`, the Journal's words for mood, energy and sleep (a note has "").
+* `journal_kinds`: the keys that are Journal entries, not symptoms.
 * `limits`: `max_label`, `max_note` and `max_per_day`.
 * `href`: the path of the Get help now page.
 * `link_text`: the words of the link to it.

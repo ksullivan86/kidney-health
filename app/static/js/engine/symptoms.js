@@ -26,11 +26,20 @@
     ['breathlessness', 'Breathlessness'],
     ['poor_appetite', 'Poor appetite'],
     ['other', 'Other'],
+    // The Journal's own kinds (app/symptoms.py JOURNAL_KINDS): a note is text only; mood, energy and sleep have 3 as the best.
+    ['note', 'Note'],
+    ['mood', 'Mood'],
+    ['energy', 'Energy'],
+    ['sleep', 'Sleep'],
   ];
+  const JOURNAL_KINDS = ['note', 'mood', 'energy', 'sleep'];
+  const isJournal = (key) => JOURNAL_KINDS.includes(key);
   const KEYS = SYMPTOMS.map((s) => s[0]);
   const NAMES = Object.fromEntries(SYMPTOMS);
   const SEVERITIES = [1, 2, 3];
   const SEVERITY_LABELS = { 1: 'Mild', 2: 'Moderate', 3: 'Severe' };
+  const LEVEL_LABELS = { mood: { 1: 'Low', 2: 'OK', 3: 'Good' }, energy: { 1: 'Low', 2: 'OK', 3: 'Good' }, sleep: { 1: 'Poor', 2: 'OK', 3: 'Good' }, note: { 1: '' } };
+  const levelLabel = (key, severity) => (LEVEL_LABELS[key] || SEVERITY_LABELS)[severity] || '';
   const MAX_LABEL = 60; // app/models.py MAX_SYMPTOM_LABEL
   const MAX_NOTE = 300; // app/models.py MAX_SYMPTOM_NOTE
   const MAX_PER_DAY = 30; // app/models.py MAX_SYMPTOMS_PER_DAY
@@ -69,7 +78,7 @@
       label,
       name: row.symptom === 'other' ? label : NAMES[row.symptom],
       severity,
-      severity_label: SEVERITY_LABELS[severity],
+      severity_label: levelLabel(row.symptom, severity),
       note: row.note || '',
       created_at: row.created_at,
       red_flag: redFlag(row.symptom, severity),
@@ -79,9 +88,11 @@
   // The Trends list: the API's symptoms (any order) → one group per symptom (an "other" per label, ignoring case), most
   // days first, then by name. Each group has `days` (oldest first, one { date, severity } per day, the highest severity
   // recorded that day), `dayCount`, `worst`, `worst_label` and the symptom's `red_flag` (as recorded at its worst).
+  // Symptoms only: a Journal note, mood, energy or sleep is not a symptom, and its levels run the other way.
   function summarise(symptoms) {
     const groups = new Map();
     for (const s of symptoms) {
+      if (isJournal(s.symptom)) continue;
       const key = s.symptom === 'other' ? `other:${s.label.toLowerCase()}` : s.symptom;
       let g = groups.get(key);
       if (!g) {
@@ -101,6 +112,6 @@
     return out;
   }
 
-  KH.symptomRules = { SYMPTOMS, KEYS, NAMES, SEVERITIES, SEVERITY_LABELS, MAX_LABEL, MAX_NOTE, MAX_PER_DAY, HREF, LINK_TEXT, RED_FLAGS,
-    redFlag, rowToSymptom, summarise };
+  KH.symptomRules = { SYMPTOMS, KEYS, NAMES, SEVERITIES, SEVERITY_LABELS, LEVEL_LABELS, JOURNAL_KINDS, isJournal, levelLabel, MAX_LABEL, MAX_NOTE,
+    MAX_PER_DAY, HREF, LINK_TEXT, RED_FLAGS, redFlag, rowToSymptom, summarise };
 })();
