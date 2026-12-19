@@ -17,7 +17,7 @@
      "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
      "activity", "food_preferences", "ai_usage", "ai_consents", "ai_provider", "builtin_foods", "activity_days",
      "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links",
-     "glucose_readings", "shopping_lists", "recipe_book"}
+     "glucose_readings", "shopping_lists", "recipe_book", "food_prices"}
 
 ``activity_days``, ``activity_workouts`` and ``activity_extra`` (schema step 30; design note 28) are the person's Whoop days
 ``[{date, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes, sleep_performance_pct, finished, source}]``, workouts
@@ -68,6 +68,9 @@ import skips it.
 ``recipe_book`` (schema step 56; design note 53 step 8) holds the recipe details and cooked days, by saved meal id (the
 ``meal_templates`` ids above): ``{details: [{meal_id, prep_min, cook_min, tags, rating, favourite}], cooked: [{meal_id,
 cooked_on, servings}]}``. The import skips it.
+
+``food_prices`` (schema step 59; design note 53 step 3) holds what the person paid, oldest day first: ``[{food_id, name,
+price_cents, amount, unit, store, bought_on, source}]``. The import skips it.
 
 AI (v0.3, schema step 6; note 04 §9 A8): ``ai_audit`` is the person's AI activity (what was sent and
 received while kept, never images), ``ai_usage`` the daily call and token counts, ``ai_consents`` the
@@ -294,7 +297,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
     caller has read them already (``fetch_entries(conn, user_id)``)."""
     from . import care_suggestions
     from . import care_notes
-    from . import pantry, recipes, shopping_lists
+    from . import pantry, prices, recipes, shopping_lists
     from .foods import row_to_food
     from .log import entry_fields, fetch_entries
     from .meals import templates_of
@@ -342,6 +345,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "glucose_readings": _glucose(conn, uid),  # schema step 54 (design note 54)
         "shopping_lists": shopping_lists.export_rows(conn, uid),  # schema step 55 (note 53): the lists the person made; the import skips it
         "recipe_book": recipes.export_rows(conn, uid),  # schema step 56 (note 53 step 8): details and cooked days; the import skips it
+        "food_prices": prices.export_rows(conn, uid),  # schema step 59 (note 53 step 3): what the person paid; the import skips it
         "pantry": pantry.export_rows(conn, uid),  # schema step 41 (note 41 §4)
         "pantry_links": pantry.export_links(conn, uid),  # the addresses only, never a key; the import skips it
     }

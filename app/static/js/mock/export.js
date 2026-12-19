@@ -136,6 +136,10 @@
               .map((c) => ({ meal_id: c.meal_id, cooked_on: c.cooked_on, servings: c.servings })),
           };
         })() : { details: [], cooked: [] },
+        // what the person paid (schema step 59, app/prices.py export_rows); the import skips it
+        food_prices: (this._pricesOf ? this._pricesOf(uid) : []).slice().sort((a, b) => (a.bought_on < b.bought_on ? -1 : a.bought_on > b.bought_on ? 1 : a.id - b.id))
+          .map((r) => ({ food_id: r.food_id, name: r.name, price_cents: r.price_cents, amount: r.amount, unit: r.unit, store: r.store,
+            bought_on: r.bought_on, source: r.source })),
         pantry,
         pantry_links: [], // the demo has no Grocy or Tandoor; a server writes [{app, base_url}], never a key
       };

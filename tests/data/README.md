@@ -63,6 +63,7 @@ Run the commands from the repository root.
 | `search_rank_vectors.json` | `python3 tests/data/gen_search_rank_vectors.py` |
 | `settings_vectors.json` | `python3 tests/data/gen_settings_vectors.py` |
 | `shopping_vectors.json` | `python3 tests/data/gen_shopping_vectors.py` |
+| `prices_vectors.json` | `python3 tests/data/gen_prices_vectors.py` |
 | `recipe_vectors.json` | `python3 tests/data/gen_recipe_vectors.py` |
 | `symptoms_vectors.json` | `python3 tests/data/gen_symptoms_vectors.py` |
 | `targets_vectors.json` | `python3 tests/data/gen_targets_vectors.py` |
@@ -562,6 +563,26 @@ Top-level keys:
 What a replayer must get right:
 
 * The first `GET /api/shopping-lists` makes **My list**. The demo has no household, so sharing a list is a 409.
+
+## prices_vectors.json
+
+Food prices (design note 53 step 3): cleaning a name, a printed price in cents, an amount and its unit, a day, the price of 100 g
+or one piece, the last price of each food, and every route.
+
+* Server: `app/prices.py`.
+* Browser twin: `app/static/js/engine/prices.js` and the demo routes `app/static/js/mock/prices.js`.
+* Made by `tests/data/gen_prices_vectors.py`.
+
+Top-level keys:
+
+* `texts`: `[value, limit, cleaned]`.
+* `cents`: `[price, cents]`.
+* `amounts`: `[amount, unit, [amount, unit]]`. Pounds, ounces and kilograms become grams; litres become millilitres.
+* `days`: `[value, today, day]`.
+* `per_unit`: `[cents, amount, unit, answer]`.
+* `latest`: `{rows, expect}`, the id of the last price of each food.
+* `tables`: the limits and the oldest day.
+* `script`: one request script.
 
 ## recipe_vectors.json
 

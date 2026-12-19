@@ -130,6 +130,7 @@ const MENU_LINK_VECTORS = join(ROOT, 'tests', 'data', 'menu_link_vectors.json');
 const SYMPTOMS_VECTORS = join(ROOT, 'tests', 'data', 'symptoms_vectors.json');
 const GLUCOSE_VECTORS = join(ROOT, 'tests', 'data', 'glucose_vectors.json');
 const SHOPPING_VECTORS = join(ROOT, 'tests', 'data', 'shopping_vectors.json');
+const PRICES_VECTORS = join(ROOT, 'tests', 'data', 'prices_vectors.json');
 const RECIPE_VECTORS = join(ROOT, 'tests', 'data', 'recipe_vectors.json');
 const BODY_VECTORS = join(ROOT, 'tests', 'data', 'body_vectors.json');
 const PANTRY_VECTORS = join(ROOT, 'tests', 'data', 'pantry_vectors.json');
@@ -1107,6 +1108,48 @@ function shoppingVectors() {
   return [checks, failures, `${doc.script.length} requests, ${doc.aisles.length} names`];
 }
 
+// Food prices (design note 53 step 3): KH.priceRules and the demo's /api/prices routes against the server.
+function pricesVectors() {
+  const KH = loadDemo();
+  const P = KH.priceRules;
+  const doc = JSON.parse(readFileSync(PRICES_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  for (const [v, n, want] of doc.texts) expect(`text ${JSON.stringify([v, n])}`, P.cleanText(v, n), want);
+  for (const [v, want] of doc.cents) expect(`cents ${JSON.stringify(v)}`, P.toCents(v), want);
+  for (const [a, u, want] of doc.amounts) expect(`amount ${JSON.stringify([a, u])}`, P.toAmount(a, u), want);
+  for (const [d, today, want] of doc.days) expect(`day ${JSON.stringify(d)}`, P.cleanDay(d, today), want);
+  for (const [c, a, u, want] of doc.per_unit) expect(`per unit ${JSON.stringify([c, a, u])}`, P.perUnit(c, a, u), want);
+  expect('latest', Object.fromEntries(Object.entries(P.latest(doc.latest.rows.map((r) => ({ ...r })))).map(([k, v]) => [k, v.id])), doc.latest.expect);
+  expect('limits', P.LIMITS, doc.tables.limits);
+  expect('oldest', P.OLDEST, doc.tables.oldest);
+  const api = newDemo(KH);
+  doc.script.forEach((step, i) => {
+    let got;
+    try {
+      const res = api.handle(step.method, step.path, step.body);
+      got = { ok: true, body: res == null ? null : plain(res) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, got, step.answer);
+  });
+  // Another person's price is invisible and a 404.
+  const st = api._priceState();
+  const foreign = { id: st.next++, user_id: api._currentUser().id + 1000, food_id: null, name: 'Not yours', price_cents: 1, amount: null,
+    unit: null, store: null, bought_on: '2026-12-01', source: 'manual' };
+  st.rows.push(foreign);
+  expect('a foreign price is not listed', api.handle('GET', '/api/prices').prices.some((r) => r.id === foreign.id), false);
+  let got;
+  try { api.handle('DELETE', `/api/prices/${foreign.id}`); got = 'allowed'; } catch (e) { got = e instanceof KH.mock.ApiError ? { status: e.status, detail: e.detail } : String(e); }
+  expect('delete a foreign price', got, { status: 404, detail: 'This price was not found.' });
+  return [checks, failures, `${doc.script.length} requests`];
+}
+
 // The recipe book (design note 53 step 8): KH.recipeRules, then one request script on a fresh demo. "{{k}}" is the id step k
 // answered here; ids, times and the cooked day are markers (tests/data/gen_recipe_vectors.py).
 function recipeVectors() {
@@ -2034,6 +2077,7 @@ function main() {
   status |= report('symptoms', 'tests/data/symptoms_vectors.json vs app/static/js/engine/symptoms.js + js/mock/symptoms.js', symptomsVectors());
   status |= report('glucose', 'tests/data/glucose_vectors.json vs app/static/js/engine/glucose.js + js/mock/glucose.js', glucoseVectors());
   status |= report('shopping', 'tests/data/shopping_vectors.json vs app/static/js/engine/shopping.js + js/mock/shopping_lists.js', shoppingVectors());
+  status |= report('prices', 'tests/data/prices_vectors.json vs app/static/js/engine/prices.js + js/mock/prices.js', pricesVectors());
   status |= report('recipes', 'tests/data/recipe_vectors.json vs app/static/js/engine/recipes.js + js/mock/recipes.js', recipeVectors());
   status |= report('body', 'tests/data/body_vectors.json vs app/static/js/engine/body.js + js/mock/body.js', bodyVectors());
   status |= report('pantry', 'tests/data/pantry_vectors.json vs app/static/js/engine/pantry.js + js/mock/pantry.js', pantryVectors());

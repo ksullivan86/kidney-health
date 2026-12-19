@@ -47,6 +47,7 @@ import test_care_team_full
 import test_glucose
 import test_recipes
 import test_recipe_more
+import test_prices
 import test_shopping_lists
 import test_symptoms
 import test_test_accounts
@@ -137,6 +138,8 @@ MATRIX: dict[str, tuple[str, ...]] = {
                            "test_recipe_more.test_deleting_an_account_deletes_its_collections_and_only_its_own"),
     "recipe_collection_meals": ("test_recipe_more.test_another_persons_collection_is_404",
                                 "test_recipe_more.test_deleting_an_account_deletes_its_collections_and_only_its_own"),
+    "food_prices": ("test_prices.test_another_persons_prices_are_404_and_never_show",  # step 59 (note 53 step 3)
+                    "test_prices.test_deleting_an_account_deletes_its_prices_and_only_its_own"),
     "recipe_cooks": ("test_recipes.test_another_persons_recipe_and_list_are_404",
                      "test_recipes.test_deleting_an_account_deletes_its_recipe_rows_and_only_its_own"),
     "food_preferences": ("test_isolation_v03.test_guidance_preferences_are_per_person",
@@ -240,7 +243,7 @@ SHARED_OR_SYSTEM = {
 MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_feedback_roadmap, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
            "test_mcp_write": test_mcp_write, "test_data_import": test_data_import,
-           "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_shopping_lists": test_shopping_lists, "test_recipes": test_recipes, "test_recipe_more": test_recipe_more, "test_body": test_body, "test_lab_photo": test_lab_photo,
+           "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_shopping_lists": test_shopping_lists, "test_recipes": test_recipes, "test_prices": test_prices, "test_recipe_more": test_recipe_more, "test_body": test_body, "test_lab_photo": test_lab_photo,
            "test_log_if_match": test_log_if_match, "test_totp": test_totp,
            "test_passkeys": test_passkeys, "test_sharing": test_sharing, "test_oidc": test_oidc, "test_care_team": test_care_team,
            "test_test_accounts": test_test_accounts, "test_connected_devices": test_connected_devices,

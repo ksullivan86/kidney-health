@@ -1,0 +1,848 @@
+{
+ "texts": [
+  [
+   "Bananas",
+   120,
+   "Bananas"
+  ],
+  [
+   "  Whole   Foods\tMarket ",
+   60,
+   "Whole FoodsMarket"
+  ],
+  [
+   "",
+   60,
+   null
+  ],
+  [
+   "   ",
+   60,
+   null
+  ],
+  [
+   "a\u0007b",
+   60,
+   "ab"
+  ],
+  [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   60,
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  [
+   "Café crème",
+   120,
+   "Café crème"
+  ],
+  [
+   null,
+   60,
+   null
+  ],
+  [
+   5,
+   60,
+   null
+  ]
+ ],
+ "cents": [
+  [
+   0,
+   0
+  ],
+  [
+   0.01,
+   1
+  ],
+  [
+   1,
+   100
+  ],
+  [
+   3.49,
+   349
+  ],
+  [
+   3.495,
+   350
+  ],
+  [
+   2.675,
+   268
+  ],
+  [
+   10.1,
+   1010
+  ],
+  [
+   99999.99,
+   9999999
+  ],
+  [
+   100000,
+   10000000
+  ],
+  [
+   100000.01,
+   null
+  ],
+  [
+   -1,
+   null
+  ],
+  [
+   true,
+   null
+  ],
+  [
+   "3",
+   null
+  ],
+  [
+   null,
+   null
+  ]
+ ],
+ "amounts": [
+  [
+   500,
+   "g",
+   [
+    500.0,
+    "g"
+   ]
+  ],
+  [
+   1,
+   "kg",
+   [
+    1000.0,
+    "g"
+   ]
+  ],
+  [
+   1.5,
+   "lb",
+   [
+    680.39,
+    "g"
+   ]
+  ],
+  [
+   12,
+   "oz",
+   [
+    340.19,
+    "g"
+   ]
+  ],
+  [
+   2,
+   "l",
+   [
+    2000.0,
+    "ml"
+   ]
+  ],
+  [
+   330,
+   "ml",
+   [
+    330.0,
+    "ml"
+   ]
+  ],
+  [
+   6,
+   "pcs",
+   [
+    6.0,
+    "pcs"
+   ]
+  ],
+  [
+   6,
+   "PCS",
+   [
+    6.0,
+    "pcs"
+   ]
+  ],
+  [
+   0,
+   "g",
+   [
+    null,
+    null
+   ]
+  ],
+  [
+   -1,
+   "g",
+   [
+    null,
+    null
+   ]
+  ],
+  [
+   1,
+   "cup",
+   [
+    null,
+    null
+   ]
+  ],
+  [
+   null,
+   "g",
+   [
+    null,
+    null
+   ]
+  ],
+  [
+   500,
+   null,
+   [
+    null,
+    null
+   ]
+  ],
+  [
+   200,
+   "kg",
+   [
+    null,
+    null
+   ]
+  ],
+  [
+   0.001,
+   "g",
+   [
+    null,
+    null
+   ]
+  ]
+ ],
+ "days": [
+  [
+   "2026-12-19",
+   "2026-12-19",
+   "2026-12-19"
+  ],
+  [
+   "2026-12-20",
+   "2026-12-19",
+   "2026-12-20"
+  ],
+  [
+   "2026-12-21",
+   "2026-12-19",
+   null
+  ],
+  [
+   "2000-01-01",
+   "2026-12-19",
+   "2000-01-01"
+  ],
+  [
+   "1999-12-31",
+   "2026-12-19",
+   null
+  ],
+  [
+   "2026-02-30",
+   "2026-12-19",
+   null
+  ],
+  [
+   "2026-2-3",
+   "2026-12-19",
+   null
+  ],
+  [
+   "",
+   "2026-12-19",
+   null
+  ],
+  [
+   null,
+   "2026-12-19",
+   null
+  ],
+  [
+   "2024-02-29",
+   "2026-12-19",
+   "2024-02-29"
+  ]
+ ],
+ "per_unit": [
+  [
+   349,
+   500,
+   "g",
+   {
+    "cents": 70,
+    "per": "100",
+    "unit": "g"
+   }
+  ],
+  [
+   499,
+   6,
+   "pcs",
+   {
+    "cents": 83,
+    "per": "1",
+    "unit": "pcs"
+   }
+  ],
+  [
+   250,
+   1000,
+   "ml",
+   {
+    "cents": 25,
+    "per": "100",
+    "unit": "ml"
+   }
+  ],
+  [
+   100,
+   null,
+   null,
+   null
+  ],
+  [
+   1,
+   3,
+   "g",
+   {
+    "cents": 33,
+    "per": "100",
+    "unit": "g"
+   }
+  ]
+ ],
+ "latest": {
+  "rows": [
+   {
+    "id": 1,
+    "food_id": 7,
+    "bought_on": "2026-12-01"
+   },
+   {
+    "id": 2,
+    "food_id": 7,
+    "bought_on": "2026-12-08"
+   },
+   {
+    "id": 3,
+    "food_id": 7,
+    "bought_on": "2026-12-08"
+   },
+   {
+    "id": 4,
+    "food_id": 9,
+    "bought_on": "2026-11-01"
+   },
+   {
+    "id": 5,
+    "food_id": null,
+    "bought_on": "2026-12-19"
+   },
+   {
+    "id": 6,
+    "food_id": 9,
+    "bought_on": "2026-10-01"
+   }
+  ],
+  "expect": {
+   "7": 3,
+   "9": 4
+  }
+ },
+ "tables": {
+  "limits": {
+   "name": 120,
+   "store": 60,
+   "items": 100,
+   "price": 100000,
+   "amount": 100000,
+   "keep": 5000
+  },
+  "oldest": "2000-01-01"
+ },
+ "script": [
+  {
+   "name": "nothing yet",
+   "method": "GET",
+   "path": "/api/prices",
+   "answer": {
+    "ok": true,
+    "body": {
+     "prices": []
+    }
+   }
+  },
+  {
+   "name": "one receipt",
+   "method": "POST",
+   "path": "/api/prices",
+   "body": {
+    "store": "  Whole  Foods ",
+    "bought_on": "2026-12-01",
+    "source": "receipt",
+    "items": [
+     {
+      "name": "Organic bananas",
+      "price": 1.99,
+      "amount": 2.1,
+      "unit": "lb"
+     },
+     {
+      "name": " Oat  milk ",
+      "price": 4.49,
+      "amount": 1.89,
+      "unit": "l"
+     },
+     {
+      "name": "Eggs",
+      "price": 5,
+      "amount": 12,
+      "unit": "pcs"
+     },
+     {
+      "name": "Bag",
+      "price": 0.1
+     }
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "prices": [
+      {
+       "id": 1,
+       "food_id": null,
+       "name": "Organic bananas",
+       "price_cents": 199,
+       "amount": 952.54,
+       "unit": "g",
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": {
+        "cents": 21,
+        "per": "100",
+        "unit": "g"
+       }
+      },
+      {
+       "id": 2,
+       "food_id": null,
+       "name": "Oat milk",
+       "price_cents": 449,
+       "amount": 1890.0,
+       "unit": "ml",
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": {
+        "cents": 24,
+        "per": "100",
+        "unit": "ml"
+       }
+      },
+      {
+       "id": 3,
+       "food_id": null,
+       "name": "Eggs",
+       "price_cents": 500,
+       "amount": 12.0,
+       "unit": "pcs",
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": {
+        "cents": 42,
+        "per": "1",
+        "unit": "pcs"
+       }
+      },
+      {
+       "id": 4,
+       "food_id": null,
+       "name": "Bag",
+       "price_cents": 10,
+       "amount": null,
+       "unit": null,
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "typed in",
+   "method": "POST",
+   "path": "/api/prices",
+   "body": {
+    "bought_on": "2026-12-05",
+    "items": [
+     {
+      "name": "Coffee",
+      "price": 12.99,
+      "amount": 12,
+      "unit": "oz"
+     }
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "prices": [
+      {
+       "id": 5,
+       "food_id": null,
+       "name": "Coffee",
+       "price_cents": 1299,
+       "amount": 340.19,
+       "unit": "g",
+       "store": null,
+       "bought_on": "2026-12-05",
+       "source": "manual",
+       "per_unit": {
+        "cents": 382,
+        "per": "100",
+        "unit": "g"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a day in the future",
+   "method": "POST",
+   "path": "/api/prices",
+   "body": {
+    "bought_on": "2999-01-01",
+    "items": [
+     {
+      "name": "x",
+      "price": 1
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "The day must be a date from 2000 to today, written YYYY-MM-DD."
+   }
+  },
+  {
+   "name": "a bad day",
+   "method": "POST",
+   "path": "/api/prices",
+   "body": {
+    "bought_on": "2026-02-30",
+    "items": [
+     {
+      "name": "x",
+      "price": 1
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "The day must be a date from 2000 to today, written YYYY-MM-DD."
+   }
+  },
+  {
+   "name": "no name",
+   "method": "POST",
+   "path": "/api/prices",
+   "body": {
+    "bought_on": "2026-12-05",
+    "items": [
+     {
+      "name": "   ",
+      "price": 1
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "Each price needs a name."
+   }
+  },
+  {
+   "name": "an unknown food",
+   "method": "POST",
+   "path": "/api/prices",
+   "body": {
+    "bought_on": "2026-12-05",
+    "items": [
+     {
+      "name": "x",
+      "price": 1,
+      "food_id": 999999
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "food 999999 not found"
+   }
+  },
+  {
+   "name": "the list",
+   "method": "GET",
+   "path": "/api/prices",
+   "answer": {
+    "ok": true,
+    "body": {
+     "prices": [
+      {
+       "id": 5,
+       "food_id": null,
+       "name": "Coffee",
+       "price_cents": 1299,
+       "amount": 340.19,
+       "unit": "g",
+       "store": null,
+       "bought_on": "2026-12-05",
+       "source": "manual",
+       "per_unit": {
+        "cents": 382,
+        "per": "100",
+        "unit": "g"
+       }
+      },
+      {
+       "id": 4,
+       "food_id": null,
+       "name": "Bag",
+       "price_cents": 10,
+       "amount": null,
+       "unit": null,
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": null
+      },
+      {
+       "id": 3,
+       "food_id": null,
+       "name": "Eggs",
+       "price_cents": 500,
+       "amount": 12.0,
+       "unit": "pcs",
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": {
+        "cents": 42,
+        "per": "1",
+        "unit": "pcs"
+       }
+      },
+      {
+       "id": 2,
+       "food_id": null,
+       "name": "Oat milk",
+       "price_cents": 449,
+       "amount": 1890.0,
+       "unit": "ml",
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": {
+        "cents": 24,
+        "per": "100",
+        "unit": "ml"
+       }
+      },
+      {
+       "id": 1,
+       "food_id": null,
+       "name": "Organic bananas",
+       "price_cents": 199,
+       "amount": 952.54,
+       "unit": "g",
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": {
+        "cents": 21,
+        "per": "100",
+        "unit": "g"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "the newest two",
+   "method": "GET",
+   "path": "/api/prices?limit=2",
+   "answer": {
+    "ok": true,
+    "body": {
+     "prices": [
+      {
+       "id": 5,
+       "food_id": null,
+       "name": "Coffee",
+       "price_cents": 1299,
+       "amount": 340.19,
+       "unit": "g",
+       "store": null,
+       "bought_on": "2026-12-05",
+       "source": "manual",
+       "per_unit": {
+        "cents": 382,
+        "per": "100",
+        "unit": "g"
+       }
+      },
+      {
+       "id": 4,
+       "food_id": null,
+       "name": "Bag",
+       "price_cents": 10,
+       "amount": null,
+       "unit": null,
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "latest has no foods",
+   "method": "GET",
+   "path": "/api/prices/latest",
+   "answer": {
+    "ok": true,
+    "body": {
+     "foods": {}
+    }
+   }
+  },
+  {
+   "name": "remove one",
+   "method": "DELETE",
+   "path": "/api/prices/2",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "remove it again",
+   "method": "DELETE",
+   "path": "/api/prices/2",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "This price was not found."
+   }
+  },
+  {
+   "name": "an unknown price",
+   "method": "DELETE",
+   "path": "/api/prices/999",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "This price was not found."
+   }
+  },
+  {
+   "name": "after removing",
+   "method": "GET",
+   "path": "/api/prices",
+   "answer": {
+    "ok": true,
+    "body": {
+     "prices": [
+      {
+       "id": 5,
+       "food_id": null,
+       "name": "Coffee",
+       "price_cents": 1299,
+       "amount": 340.19,
+       "unit": "g",
+       "store": null,
+       "bought_on": "2026-12-05",
+       "source": "manual",
+       "per_unit": {
+        "cents": 382,
+        "per": "100",
+        "unit": "g"
+       }
+      },
+      {
+       "id": 4,
+       "food_id": null,
+       "name": "Bag",
+       "price_cents": 10,
+       "amount": null,
+       "unit": null,
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": null
+      },
+      {
+       "id": 3,
+       "food_id": null,
+       "name": "Eggs",
+       "price_cents": 500,
+       "amount": 12.0,
+       "unit": "pcs",
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": {
+        "cents": 42,
+        "per": "1",
+        "unit": "pcs"
+       }
+      },
+      {
+       "id": 1,
+       "food_id": null,
+       "name": "Organic bananas",
+       "price_cents": 199,
+       "amount": 952.54,
+       "unit": "g",
+       "store": "Whole Foods",
+       "bought_on": "2026-12-01",
+       "source": "receipt",
+       "per_unit": {
+        "cents": 21,
+        "per": "100",
+        "unit": "g"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

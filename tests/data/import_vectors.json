@@ -40,7 +40,8 @@
    "care_notes",
    "pantry_links",
    "shopping_lists",
-   "recipe_book"
+   "recipe_book",
+   "food_prices"
   ],
   "max_depth": 32
  },
