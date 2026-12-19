@@ -499,7 +499,7 @@
     <div class="add-actions">
       <button class="btn secondary" type="button" id="btn-quick">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        Quick add
+        New food
       </button>
       <!-- Make it (js/views/make.js, design note 40): saved meals as a menu with pictures, made one ingredient at a time -->
       <button class="btn secondary" type="button" id="btn-make">
@@ -1577,8 +1577,8 @@
   <form method="dialog" class="sheet-form" id="quick-form" novalidate>
     <div class="sheet-head">
       <div>
-        <h2 id="sheet-quick-title" class="sheet-title">Quick add</h2>
-        <div class="sheet-sub" id="sheet-quick-sub">Type the numbers from a label. Saved as a custom food you can log again.</div>
+        <h2 id="sheet-quick-title" class="sheet-title">New food</h2>
+        <div class="sheet-sub" id="sheet-quick-sub">Not in the list? Add it from its label. It is saved as your own food, so you can log it again.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -1694,6 +1694,7 @@
         <div class="field">
           <label for="q-servings">Servings</label>
           <input id="q-servings" type="number" inputmode="decimal" min="0" max="1000" step="0.25" value="1">
+          <button type="button" class="link-btn scale-open" id="q-scale-open" hidden>Use the kitchen scale</button>
         </div>
         <fieldset class="field">
           <legend>Status</legend>
@@ -1702,6 +1703,15 @@
             <input type="radio" name="qstatus" id="qstatus-planned" value="planned"><label for="qstatus-planned">Planned</label>
           </div>
         </fieldset>
+        <div class="field span-2 scale-panel" id="q-scale" hidden>
+          <div class="scale-weight" id="q-scale-weight" aria-hidden="true">– g</div>
+          <p class="scale-status" id="q-scale-status" role="status" aria-live="polite"></p>
+          <div class="scale-actions">
+            <button type="button" class="btn secondary" id="q-scale-tare">Zero</button>
+            <button type="button" class="btn secondary" id="q-scale-take" hidden>Take over</button>
+            <button type="button" class="btn secondary" id="q-scale-done">Done</button>
+          </div>
+        </div>
       </div>
 
       <fieldset class="field">
@@ -1738,7 +1748,7 @@
   <form method="dialog" class="sheet-form" id="scan-form" novalidate>
     <div class="sheet-head">
       <div>
-        <h2 id="sheet-scan-title" class="sheet-title">Scan a barcode</h2>
+        <h2 id="sheet-scan-title" class="sheet-title">Scan a barcode or QR code</h2>
         <div class="sheet-sub" id="sheet-scan-sub" data-device-text="The barcode is read on this iPhone; only its number is sent to look it up.">The barcode is read on this device; only its number goes to your server.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
@@ -1749,8 +1759,12 @@
       <section class="scan-part" aria-labelledby="scan-live-h">
         <h3 class="scan-h" id="scan-live-h">Camera</h3>
         <div class="scan-viewfinder" id="scan-viewfinder" hidden>
-          <video id="scan-video" playsinline muted autoplay aria-label="Camera view: hold the barcode inside the frame"></video>
-          <div class="scan-aim" aria-hidden="true"></div>
+          <video id="scan-video" playsinline muted autoplay aria-label="Camera view: hold the barcode or QR code inside the frame"></video>
+          <div class="scan-aim" aria-hidden="true"><span class="scan-line"></span></div>
+          <p class="scan-aim-text" aria-hidden="true">Hold the barcode or QR code inside the frame</p>
+          <button class="scan-x" type="button" id="scan-camera-x" aria-label="Close the camera">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
         </div>
         <div class="scan-row" id="scan-camera-row">
           <button class="btn primary" type="button" id="scan-camera">Use the camera</button>
@@ -1759,9 +1773,9 @@
         <p class="hint" id="scan-live-note" hidden></p>
       </section>
       <section class="scan-part" aria-labelledby="scan-photo-h">
-        <h3 class="scan-h" id="scan-photo-h">Photo of a barcode</h3>
+        <h3 class="scan-h" id="scan-photo-h">Use a saved photo</h3>
         <div class="field">
-          <label for="scan-file">Take or choose a photo</label>
+          <label for="scan-file">Choose a photo of the barcode, or take one</label>
           <input id="scan-file" class="ai-file" type="file" accept="image/*" aria-describedby="scan-file-hint">
           <span class="hint" id="scan-file-hint">The photo is read on this device and never uploaded. This works over plain HTTP too.</span>
         </div>

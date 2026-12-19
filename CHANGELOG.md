@@ -11,6 +11,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Symptoms is now the Journal.** On Today you can write a note about your day, or say how your mood, energy and sleep
   were (Low or Poor, OK, Good). Symptoms are still there as one kind of entry. The visit summary lists symptoms only.
+* **Scan QR codes on packs.** The scanner now also reads the QR and Data Matrix codes that carry a product number. It looks
+  the number up like a barcode and never opens the link.
+* **A clearer scanner.** The camera view has a frame, a moving line and an **X** to close it, with **Use a saved photo**
+  right below. In the iPhone app a scanned code is looked up at once and the sheet says so.
+* **"Quick add" is now "New food".** It is how you add a food the list does not have, from its label. It can use the kitchen
+  scale: put the food on and the servings fill in from the serving weight.
 * **Report a problem or suggest something.** Everyone can now send a problem or an idea from the speech-bubble button or the
   top of Settings. You see what you sent, its status and the reply. **Coming up** lists what the admin said yes to, and you can
   +1 it. Admins can turn an accepted item into a GitHub issue after reading the exact text (`GITHUB_ISSUES_TOKEN_FILE`,

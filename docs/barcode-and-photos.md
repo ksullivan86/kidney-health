@@ -42,7 +42,12 @@ In the app: **Add → Scan** opens the three ways in one sheet.
   (camera access needs HTTPS) and the photo route. On HTTPS the camera starts as the sheet opens, unless
   you switch off **Start the camera when I open Scan** (Settings → Food data, `food.scan_prefer_camera`,
   personal, on by default) or pick a photo or type first; the browser asks for the camera the first time.
-* **Photo of a barcode**: the phone's own decoder reads it when the browser has one (Chrome on Android,
+  An **X** on the camera picture closes the camera. The app looks the code up as soon as it is read.
+* **QR and Data Matrix codes**: packs are starting to carry a QR code in place of the barcode (a GS1 Digital Link, a web
+  address with `/01/<product number>` in it). The camera and the iPhone scanner read these too. `KH.gtin.fromScan` takes
+  the product number out and looks it up like a barcode. The link is never opened, and a code with no product number is
+  refused with a plain sentence.
+* **Use a saved photo**: the phone's own decoder reads it when the browser has one (Chrome on Android,
   for example); otherwise the app's built-in reader (about 1 MB, part of the app, downloaded from your
   server the first time it is needed and kept for offline use). Either way the photo stays on the device.
 * **Type the barcode**: the check digit is checked as you submit; a wrong digit or an in-store code is
@@ -70,7 +75,7 @@ to agree in Settings) and offers **Add this food**. Your own foods with a barcod
    weighed deli, meat and produce (prefixes 020–029, 040–049, 200–299) are refused, because they are only
    unique inside one shop and a lookup would return a stranger's product. Books (ISBN), magazines (ISSN),
    coupons and receipts are refused too. Nothing is sent anywhere for a refused code.
-2. **Your own data**: a food you created with this barcode (Quick add, a new food, or a copy of a scanned
+2. **Your own data**: a food you created with this barcode (New food, or a copy of a scanned
    one), then a shared product you scanned before. Your own copy always wins.
 3. **Open Food Facts** (if on and agreed): the server's shared cache first. Found products are kept until
    someone taps refresh (at most once a day per product); "not found" is remembered for 24 hours.
@@ -106,7 +111,7 @@ The product is stored once on the server, read-only, and appears in your food se
 To change it, make an editable copy of it; the copy keeps the barcode (and the attribution) and is what
 you get next time.
 
-Closing the food-entry or Quick add sheet does not cancel a save you already sent. If you reopen it, the new draft keeps its
+Closing the food-entry or New food sheet does not cancel a save you already sent. If you reopen it, the new draft keeps its
 own values and errors; an old reply cannot close it or take you to another view. Save waits for the earlier request to finish.
 Submitted entry controls stay fixed during a save or deletion, while Close remains available.
 
@@ -143,7 +148,7 @@ Submitted entry controls stay fixed during a save or deletion, while Close remai
 
 ### When nothing is found
 
-The answer offers **Add this food** (three steps from the pack, [design note 45](dev/research/45-new-food-from-its-pack.md)): Quick add opens with the barcode (and the product name, when
+The answer offers **Add this food** (three steps from the pack, [design note 45](dev/research/45-new-food-from-its-pack.md)): New food opens with the barcode (and the product name, when
 Open Food Facts knows the product without its nutrition facts). Type the numbers per serving and paste the
 **ingredients**: the server reads them on save, so "sodium phosphate" sets the phosphate flag. The new food
 keeps the barcode, so the next scan finds it at once.
@@ -151,12 +156,12 @@ keeps the barcode, so the next scan finds it at once.
 You can also add the product to Open Food Facts for everyone: the answer carries the link
 `https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&action=display&code=<barcode>`.
 
-**Quick add with a photo of the label.** Quick add has *Use a photo of the label*: the photo is shown
+**New food with a photo of the label.** New food has *Use a photo of the label*: the photo is shown
 beside the form on a wide screen (above it on a phone) with 1×, 2× and 3× zoom, so you can copy the
-numbers. It stays on your device (the page shows it from memory and forgets it when you close Quick add).
+numbers. It stays on your device (the page shows it from memory and forgets it when you close New food).
 Only if your admin set up AI with a vision model is there also **Read the label for me (AI)**, which sends
 a resized copy (see [Photos](#photos)) and fills the fields, each marked "from photo" until you change it.
-An answer that comes after you removed or changed the photo, or closed Quick add, is dropped.
+An answer that comes after you removed or changed the photo, or closed New food, is dropped.
 Under the **Ingredients** box the app says what saving will mark, as you type ("Saving marks this food:
 Phosphate additives", "Potassium additives", or "Avoid with CKD" for a salt substitute): the same rules
 the server applies when you save.
@@ -250,7 +255,7 @@ assistant's wider save; if that save fails, its food additions and links roll ba
 * Fixtures are real recorded answers (`scripts/record_barcode_fixtures.py off|usda`); tests replay them
   and never touch the network (`tests/test_off_mapping.py`, `test_usda_branded.py`, `test_barcode_api.py`).
 * Browser: `app/static/js/scan.js` (`KH.scan`: decoder choice, camera, photo, typed digits, the answers'
-  panels, provenance, Quick add's label photo), `css/device.css`, and the twins `js/engine/gtin.js`,
+  panels, provenance, New food's label photo), `css/device.css`, and the twins `js/engine/gtin.js`,
   `textclean.js`, `additives.js`, `off.js` (parity: `tests/data/barcode_vectors.json`, generator
   `tests/data/gen_barcode_vectors.py`, run by `node tests/js/run_vectors.mjs`). The demo route is
   `js/mock/barcode.js`; `tools/e2e/parity.py` section 13 compares it with the server.

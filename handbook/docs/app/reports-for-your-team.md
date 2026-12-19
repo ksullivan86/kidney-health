@@ -179,7 +179,7 @@ More: [Questions to ask](../reference/questions-to-ask.md) and [Appointments](..
 ## If something goes wrong
 
 - **The averages look too low.** Check that you logged every meal on the days shown. Unknown values in
-  Quick add foods also make totals low.
+  New food foods also make totals low.
 - **The file opens as one long column.** Open it with your spreadsheet's import, and choose "comma" as the
   separator.
 - **Nothing downloads in the preview or demo version.** The demo shows the CSV text to copy instead; the

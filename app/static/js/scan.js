@@ -34,6 +34,8 @@
   const { NUT } = rules;
 
   const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+  // Codes that carry the product number inside a link or a GS1 string (KH.gtin.fromScan); looked up as "unknown".
+  const CARRIER_FORMATS = ['qr_code', 'data_matrix'];
   const WASM_DIR = '/vendor/zxing-wasm-3.1.3/';
   const DETECT_EVERY_MS = 125; // about 8 detections a second
   const NO_FRAME_MS = 4000; // WebKit 282327: the camera starts and shows nothing
@@ -90,7 +92,7 @@
     let supported = [];
     try { supported = await BD.getSupportedFormats(); } catch (e) { return null; }
     if (!Array.isArray(supported) || !supported.includes('ean_13')) return null;
-    return new BD({ formats: FORMATS.filter((f) => supported.includes(f)) });
+    return new BD({ formats: [...FORMATS, ...CARRIER_FORMATS].filter((f) => supported.includes(f)) });
   }
   // The deferred ponyfill script runs after the page is parsed: wait for it briefly when asked very early.
   function ponyfill() {
@@ -114,7 +116,7 @@
       err.cause = e;
       throw err;
     }
-    return new API.BarcodeDetector({ formats: FORMATS });
+    return new API.BarcodeDetector({ formats: [...FORMATS, ...CARRIER_FORMATS] });
   }
   function getDetector() {
     if (!detectorPromise) {
@@ -132,8 +134,8 @@
   // The first usable code of a detect() answer: {code, format}.
   function pickCode(found) {
     for (const b of found || []) {
-      const raw = String((b && b.rawValue) || '').trim();
-      if (!/^\d{8,14}$/.test(raw)) continue;
+      const raw = KH.gtin.fromScan(b && b.rawValue);
+      if (!raw) continue;
       return { code: raw, format: FORMATS.includes(b.format) ? b.format : 'unknown' };
     }
     return null;
@@ -304,7 +306,14 @@
     const mine = lookupTurn;
     const answer = await KH.mock.device.lookup({ kind: 'scanBarcode' });
     if (mine !== lookupTurn || !dlg.open) return; // the sheet was closed or reopened meanwhile
-    if (answer && answer.ok && answer.code) { codeInput.value = answer.code; await lookup(answer.code, answer.format || 'unknown'); return; }
+    const code = answer && answer.ok ? KH.gtin.fromScan(answer.code) : null;
+    if (code) { // looked up at once: no second tap (owner, 2026-12-19)
+      codeInput.value = code;
+      say(`Read ${code}. Looking it up…`);
+      await lookup(code, FORMATS.includes(answer.format) ? answer.format : 'unknown');
+      return;
+    }
+    if (answer && answer.ok) { say('That code has no product number in it. Scan the barcode, or type its digits.'); return; }
     if (answer && answer.error && answer.error !== 'cancelled') say(answer.message || 'The scanner could not read a barcode. Type the digits instead.');
   }
   $('#scan-camera').addEventListener('click', () => {
@@ -312,6 +321,7 @@
     chose = true; startCamera().catch((e) => { stopCamera(); toastError(e); });
   });
   $('#scan-camera-stop').addEventListener('click', () => { stopCamera('Camera stopped.'); $('#scan-camera').focus(); });
+  $('#scan-camera-x').addEventListener('click', () => { chose = true; stopCamera('Camera closed. Choose a saved photo or type the digits below.'); $('#scan-file').focus(); });
   dlg.addEventListener('close', () => { lookupTurn += 1; stopCamera(); }); // a lookup still on its way answers nothing now
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && live) stopCamera('The camera stopped while the app was in the background. Tap “Use the camera” to start it again.'); });
   window.addEventListener('pagehide', () => stopCamera());
@@ -501,7 +511,7 @@
   function open({ trigger: from = null, onPick = null } = {}) {
     trigger = from;
     pick = typeof onPick === 'function' ? onPick : null;
-    $('#sheet-scan-title').textContent = pick ? 'Scan to add to the pantry' : 'Scan a barcode';
+    $('#sheet-scan-title').textContent = pick ? 'Scan to add to the pantry' : 'Scan a barcode or QR code';
     lookupTurn += 1;
     stopCamera();
     clear(resultEl);
