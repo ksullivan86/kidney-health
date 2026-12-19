@@ -245,13 +245,19 @@
     const list = clear($('#visit-q-list'));
     S.questions.forEach((q, i) => {
       const remove = h('button', { class: 'link-btn danger-link screen-only', type: 'button', 'aria-label': `Remove question ${i + 1}: ${q}` }, 'Remove');
-      remove.addEventListener('click', () => {
-        S.questions = S.questions.filter((_, j) => j !== i);
-        renderQuestions();
-        live('Question removed.');
-        qInput.focus();
-      });
-      list.append(h('li', { class: 'visit-q' }, h('span', { class: 'visit-q-text' }, q), remove));
+      const actions = h('span', { class: 'visit-q-actions screen-only' }, remove);
+      remove.addEventListener('click', () => KH.confirm.inline(actions, remove, { // every remove asks first (owner, 2026-12-19)
+        message: 'Remove this question?',
+        confirmText: 'Remove',
+        onConfirm: () => {
+          S.questions = S.questions.filter((_, j) => j !== i);
+          renderQuestions();
+          live('Question removed.');
+          qInput.focus();
+          return true;
+        },
+      }));
+      list.append(h('li', { class: 'visit-q' }, h('span', { class: 'visit-q-text' }, q), actions));
     });
     $('#visit-blank-lines').hidden = S.questions.length > 0; // printed lines to write on when the list is empty
   }

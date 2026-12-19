@@ -174,6 +174,15 @@
     });
     return btn;
   }
+  // A button that asks first (owner, 2026-12-19: confirm before deleting anything). The question takes the place of the
+  // button's row; `fn` runs only on the confirm button.
+  function askAction(label, cls, message, confirmText, fn, attrs = {}) {
+    const btn = h('button', { class: `btn ${cls}`, type: 'button', ...attrs }, label);
+    btn.addEventListener('click', () => confirm.inline(btn.parentElement, btn, {
+      message, confirmText, onConfirm: async () => { await fn(btn); return true; },
+    }));
+    return btn;
+  }
   function pwField(id, label, autocomplete, hint) {
     const hintId = hint ? `${id}-hint` : null;
     return h('div', { class: 'field' },
@@ -520,7 +529,7 @@
     for (const sn of list) {
       const btn = sn.current
         ? action('Sign out', 'secondary', async () => { await KH.auth.signOut(); }, { 'aria-label': 'Sign out of this device' })
-        : action('Sign out', 'secondary', async () => {
+        : askAction('Sign out', 'secondary', `Sign out ${deviceName(sn.user_agent)}?`, 'Sign out', async () => {
           await A.revokeSession(sn.id);
           toast(`Signed out ${deviceName(sn.user_agent)}`, 'ok');
           await loadDevices();
@@ -530,7 +539,7 @@
         h('div', { class: 'device-main' },
           h('span', { class: 'row-title' }, deviceName(sn.user_agent), sn.current ? h('span', { class: 'badge this-device' }, 'This device') : null),
           h('span', { class: 'row-sub' }, [`Last active ${relTime(sn.last_seen_at)}`, `signed in ${fmtDate(sn.created_at)}`, sn.ip_prefix ? `network ${sn.ip_prefix}` : null].filter(Boolean).join(' · '))),
-        btn));
+        h('div', { class: 'token-actions' }, btn)));
     }
     box.append(ul);
     if (list.some((x) => !x.current)) {
@@ -2210,7 +2219,8 @@
       }));
     }
     if (u.reset_link) {
-      actions.append(action(u.status === 'pending_setup' ? 'Revoke the setup link' : 'Revoke the reset link', 'secondary', async () => {
+      actions.append(askAction(u.status === 'pending_setup' ? 'Revoke the setup link' : 'Revoke the reset link', 'secondary',
+        `Revoke ${name}'s link? It stops working at once.`, 'Revoke', async () => {
         await A.revokeResetLink(u.id);
         await done('Link revoked: it no longer works');
       }));
@@ -2451,14 +2461,14 @@
       const li = h('li', { class: `invite inv-${inv.state}${paused && inv.state === 'open' ? ' inv-paused' : ''}` },
         h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, what), h('span', { class: 'row-sub' }, `${stateText} · created ${fmtDate(inv.created_at)} · ${when}`)));
       if (inv.state === 'open') {
-        li.append(action('Revoke', 'secondary', async () => {
+        li.append(h('div', { class: 'token-actions' }, askAction('Revoke', 'secondary', 'Revoke this invite? The link stops working at once.', 'Revoke', async () => {
           await A.deleteInvite(inv.id);
           toast('Invite revoked: the link no longer works', 'ok');
           await refreshInviteList(paused);
           // The button is gone: keep the keyboard in the list.
           const next = $('#set-invite-list button') || $('#set-invites-h');
           if (next) next.focus();
-        }, { 'aria-label': `Revoke ${what}` }));
+        }, { 'aria-label': `Revoke ${what}` })));
       }
       list.append(li);
     }

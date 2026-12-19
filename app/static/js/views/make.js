@@ -263,7 +263,7 @@
     file.addEventListener('change', () => { const f = file.files && file.files[0]; if (f) savePhoto(meal, f); });
     const photoRow = h('div', { class: 'make-photo-row' },
       h('label', { for: fileId, class: 'btn secondary' }, meal.photo ? 'Change photo' : 'Add a photo'), file,
-      meal.photo ? btn('Remove photo', 'link-btn', () => removePhoto(meal)) : null);
+      meal.photo ? btn('Remove photo', 'link-btn', (e) => askFirst(e.currentTarget, `Remove the photo of ${meal.name}?`, 'Remove photo', () => removePhoto(meal))) : null);
     const list = h('ol', { class: 'make-list' });
     st.steps.forEach((s, i) => {
       const up = h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Move ${s.item.food_name} earlier`, disabled: i === 0, onclick: () => move(i, -1) }, '↑');
@@ -337,6 +337,11 @@
       toast('Photo saved.', 'ok');
       showMeal(saved);
     } catch (e) { toastError(e); }
+  }
+
+  // Every remove asks first (owner, 2026-12-19): the question takes the place of the button's row until it is answered.
+  function askFirst(trigger, message, confirmText, run) {
+    KH.confirm.inline(trigger.parentElement, trigger, { message, confirmText, onConfirm: async () => { await run(); return true; } });
   }
 
   async function removePhoto(meal) {
@@ -604,7 +609,7 @@
       h('fieldset', { class: 'field' }, h('legend', {}, 'Meal'), mealSeg),
       h('p', { class: 'muted' }, 'Today is logged as eaten. Tomorrow is added to your plan.'),
       h('h3', { class: 'make-h' }, 'What went in the pot'), inside,
-      h('div', { class: 'make-photo-row' }, btn('Change the weights', 'secondary', () => showBatchEdit(batch)), btn('Remove this batch', 'link-btn', () => removeBatch(batch))));
+      h('div', { class: 'make-photo-row' }, btn('Change the weights', 'secondary', () => showBatchEdit(batch)), btn('Remove this batch', 'link-btn', (e) => askFirst(e.currentTarget, `Remove ${batch.name}? What you logged from it stays.`, 'Remove batch', () => removeBatch(batch)))));
     const log = btn('Log the bowl', 'primary', async (e) => {
       const g = read();
       if (g == null) { amount.input.focus(); toast('Enter the grams in your bowl.', 'error'); return; }

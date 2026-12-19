@@ -303,10 +303,11 @@
           h('span', { class: 'row-sub' }, `${timeText(r.time)} · ${daysText(r.days)}`)),
         h('div', { class: 'settings-actions' }, edit, rm));
       edit.addEventListener('click', () => { li.after(form(body, res, r)); edit.disabled = true; const f = $('#set-reminder-what'); if (f) f.focus(); });
-      rm.addEventListener('click', async () => {
-        rm.disabled = true;
-        try { await A.remove(r.id); toast('Reminder removed.', 'ok'); await render(body, '#set-reminders-add'); } catch (err) { rm.disabled = false; if (!err.handled) toastError(err); }
-      });
+      rm.addEventListener('click', () => KH.confirm.inline(rm.parentElement, rm, { // every remove asks first (owner, 2026-12-19)
+        message: `Remove the reminder ${what} at ${timeText(r.time)}?`,
+        confirmText: 'Remove',
+        onConfirm: async () => { await A.remove(r.id); toast('Reminder removed.', 'ok'); await render(body, '#set-reminders-add'); return true; },
+      }));
       ul.append(li);
     }
     if (list.length) box.append(ul);
@@ -373,18 +374,21 @@
       const mine = here.device && here.device.id === d.id;
       const name = deviceName(d.user_agent);
       const rm = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Remove ${name}` }, 'Remove');
-      rm.addEventListener('click', async () => {
-        if (mine) { await turnOff(body, here, rm, h('p', {})); return; }
-        rm.disabled = true;
-        try { await A.removeDevice(d.id); toast(`${name} gets no more reminders.`, 'ok'); await render(body); } catch (err) { rm.disabled = false; if (!err.handled) toastError(err); }
-      });
+      rm.addEventListener('click', () => KH.confirm.inline(rm.parentElement, rm, {
+        message: `Stop sending reminders to ${name}?`,
+        confirmText: 'Remove',
+        onConfirm: async () => {
+          if (mine) { await turnOff(body, here, rm, h('p', {})); return true; }
+          await A.removeDevice(d.id); toast(`${name} gets no more reminders.`, 'ok'); await render(body); return true;
+        },
+      }));
       const sub = [`Added ${dateText(d.created_at)}`, d.last_ok_at ? `last sent ${dateText(d.last_ok_at)}` : null].filter(Boolean).join(' · ');
       ul.append(h('li', { class: 'device' },
         h('div', { class: 'device-main' },
           h('span', { class: 'row-title' }, name, mine ? h('span', { class: 'badge this-device' }, 'This device') : null),
           h('span', { class: 'row-sub' }, sub),
           d.last_error ? h('span', { class: 'row-sub form-error' }, ERRORS[d.last_error] || 'The last send did not work.') : null),
-        rm));
+        h('div', { class: 'settings-actions' }, rm)));
     }
     box.append(ul);
     return box;

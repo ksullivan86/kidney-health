@@ -305,13 +305,17 @@
         error.hidden = false;
       }
     });
-    const remove = isNew ? null : btn('Remove', 'link-btn', async () => {
-      try {
+    // Every remove asks first (owner, 2026-12-19).
+    const remove = isNew ? null : btn('Remove', 'link-btn', (e) => KH.confirm.inline(foot, e.currentTarget, {
+      message: `Remove ${it.name} from the pantry?`,
+      confirmText: 'Remove',
+      onConfirm: async () => {
         await request('DELETE', `/api/pantry/${it.id}`);
         toast(`Removed ${it.name}.`, 'ok');
         if (turn === st.turn) showList();
-      } catch (err) { toastError(err); }
-    });
+        return true;
+      },
+    }));
     if (walking) foot.append(btn('Stop', 'secondary', () => endWalk()), btn('Skip', 'secondary', () => nextInWalk()), save);
     else foot.append(...[btn('Back', 'secondary', showList), remove, save].filter(Boolean));
     showUnit();
@@ -491,9 +495,11 @@
         } catch (err) { status.textContent = String((err && (err.detail || err.message)) || 'This could not be saved.'); }
         button.disabled = false;
       });
-      const remove = current ? btn('Remove', 'link-btn', async () => {
-        try { await request('DELETE', `/api/pantry/links/${app.id}`); const fresh = await loadLinks(); if (fresh) showLinks(fresh); } catch (err) { toastError(err); }
-      }) : null;
+      const remove = current ? btn('Remove', 'link-btn', (e) => KH.confirm.inline(e.currentTarget.parentElement, e.currentTarget, {
+        message: `Remove the link to ${app.name}? Its address and key are deleted here. Nothing changes in ${app.name}.`,
+        confirmText: 'Remove',
+        onConfirm: async () => { await request('DELETE', `/api/pantry/links/${app.id}`); const fresh = await loadLinks(); if (fresh) showLinks(fresh); return true; },
+      })) : null;
       body.append(h('section', { class: 'pantry-link' },
         h('h3', { class: 'make-h' }, app.name),
         field(urlId, 'Address', url, info.private_hosts ? 'A home address works when your admin allowed it.' : 'Use the https address of your app.'),

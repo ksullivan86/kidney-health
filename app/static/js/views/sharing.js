@@ -282,11 +282,11 @@
       body.append(h('h4', { class: 'settings-minor', id: 'set-care-waiting-h' }, 'Waiting for an answer'));
       const ul = h('ul', { class: 'list device-list', id: 'set-care-invites', 'aria-labelledby': 'set-care-waiting-h' });
       for (const inv of mine.invites) {
-        const cancel = button('Cancel', 'secondary', async () => {
-          await A.cancelInvite(inv.id);
-          toast('Invite cancelled', 'ok');
-          await load(body, null, '#set-care-invite-name');
-        }, { 'aria-label': `Cancel the invite to ${inv.username}` });
+        const cancel = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Cancel the invite to ${inv.username}` }, 'Cancel');
+        cancel.addEventListener('click', () => confirm.inline(cancel.parentElement, cancel, { // every remove asks first (owner, 2026-12-19)
+          message: `Cancel the invite to ${inv.username}?`, confirmText: 'Cancel invite', cancelText: 'Keep it',
+          onConfirm: async () => { await A.cancelInvite(inv.id); toast('Invite cancelled', 'ok'); await load(body, null, '#set-care-invite-name'); return true; },
+        }));
         ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, inv.username),
           h('span', { class: 'row-sub' }, `${roleText(inv.role)} · ${areasText(inv.areas)} · ${lastsText(inv.days)} · the invite lapses ${fmtDay(inv.expires_at)}`)),
         h('div', { class: 'token-actions' }, cancel)));
@@ -298,11 +298,11 @@
       body.append(h('h4', { class: 'settings-minor' }, 'Links nobody has used yet'));
       const ul = h('ul', { class: 'list device-list', id: 'set-sharing-codes', 'aria-label': 'Links nobody has used yet' });
       for (const c of mine.codes) {
-        const cancel = button('Cancel', 'secondary', async () => {
-          await A.end(c.id);
-          toast('Link cancelled', 'ok');
-          await load(body, null, '#set-sharing-make');
-        }, { 'aria-label': `Cancel the link for your ${areasText(c.areas)}` });
+        const cancel = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Cancel the link for your ${areasText(c.areas)}` }, 'Cancel');
+        cancel.addEventListener('click', () => confirm.inline(cancel.parentElement, cancel, {
+          message: 'Cancel this link? It stops working at once.', confirmText: 'Cancel link', cancelText: 'Keep it',
+          onConfirm: async () => { await A.end(c.id); toast('Link cancelled', 'ok'); await load(body, null, '#set-sharing-make'); return true; },
+        }));
         ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, areasText(c.areas)),
           h('span', { class: 'row-sub' }, `${roleText(c.role)} · shares ${lastsText(c.days)} · the link works until ${fmtDay(c.expires_at)}`)), h('div', { class: 'token-actions' }, cancel)));
       }

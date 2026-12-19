@@ -195,10 +195,11 @@
         const codes = h('ul', { class: 'list device-list', id: 'set-house-codes', 'aria-labelledby': 'set-house-codes-h' });
         for (const inv of hh.invites) {
           const cancel = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Cancel the code made ${fmtWhen(inv.created_at)}` }, 'Cancel');
-          cancel.addEventListener('click', async () => {
-            cancel.disabled = true;
-            try { await A.cancel(inv.id); toast('Code cancelled', 'ok'); await render(body, '#set-house-invite'); } catch (err) { cancel.disabled = false; if (!err.handled) toastError(err); }
-          });
+          cancel.addEventListener('click', () => confirm.inline(cancel.parentElement, cancel, { // every remove asks first (owner, 2026-12-19)
+            message: 'Cancel this code? Nobody can join with it after that.',
+            confirmText: 'Cancel the code', cancelText: 'Keep it',
+            onConfirm: async () => { await A.cancel(inv.id); toast('Code cancelled', 'ok'); await render(body, '#set-house-invite'); return true; },
+          }));
           codes.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, `Made ${fmtWhen(inv.created_at)}`),
             h('span', { class: 'row-sub' }, `Works until ${fmtWhen(inv.expires_at)}`)), h('div', { class: 'token-actions' }, cancel)));
         }

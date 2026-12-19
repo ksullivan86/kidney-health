@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Every delete asks first.** Removing a pantry item, a meal photo, a batch, a reminder, a code, an invite, a link or a
+  visit question now asks before it happens, like the other deletes already did.
 * **Left some.** On a logged food, tap **Left some** and weigh what you did not eat. It comes off the entry. If it is
   something else, like the fat off a steak, pick it from the food list and its own numbers come off. **Undo** puts it back.
 * **All nutrient totals shows bars.** Every nutrient with a target or goal now gets the same bar as Daily status. The rest
