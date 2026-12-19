@@ -147,3 +147,20 @@
 .kitchen-sum { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .kitchen-sum .empty-state { flex-basis: 100%; }
 .kitchen-past { color: var(--caution-text); }
+
+/* Kitchen → Shopping lists (js/views/shopping.js, design note 53 step 2) */
+.lists-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+.lists-chip { display: inline-flex; align-items: center; gap: 6px; }
+.lists-chip-n { font-size: .8em; min-width: 1.5em; padding: 0 6px; border-radius: 999px; background: var(--surface-2); text-align: center; }
+.lists-tag { margin: 0 0 8px; }
+.lists-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.lists-add input[name="name"] { flex: 1 1 12em; min-width: 0; }
+.lists-amount { flex: 0 1 7em; min-width: 0; }
+.lists-items .lists-aisle { list-style: none; margin: 10px 0 2px; font-size: .8em; font-weight: 600; letter-spacing: .02em; color: var(--text-2); text-transform: uppercase; }
+.lists-items .shop-item { display: flex; align-items: center; gap: 8px; }
+.lists-items .shop-check { flex: 1 1 auto; min-width: 0; }
+.lists-row-actions { flex: 0 0 auto; }
+.lists-row-edit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; padding: 6px 0; }
+.lists-row-edit input[type="text"]:first-child { flex: 1 1 10em; min-width: 0; }
+.lists-row-edit .settings-actions { flex-basis: 100%; margin: 0; }
+.lists-editor { margin-top: 8px; }

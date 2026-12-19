@@ -19,7 +19,7 @@
     today: [['Status', '#status-heading'], ['Meal ideas', '#guidance-today'], ['Meals', '#meals'], ['Symptoms', '#symptoms-today'],
       ['Weight & BP', '#body-today'], ['Last 7 days', '#week-strip']],
     plan: [['Suggestions', '#plan-suggestions'], ['This week', '#week-label'], ['Meals & combos', '#saved-meals-heading']],
-    kitchen: [['Pantry', '#kitchen-pantry-h'], ['Recipes', '#kitchen-recipes-h'], ['Shopping', '#shopping-heading']],
+    kitchen: [['Pantry', '#kitchen-pantry-h'], ['Recipes', '#kitchen-recipes-h'], ['Shopping', '#lists-h'], ['From the plan', '#shopping-heading']],
     trends: [['Insights', '#guidance-period'], ['Summary', '#period-summary'], ['Symptoms', '#symptoms-trends'], ['Weight & BP', '#body-trends'],
       ['Activity', '#activity-trends'], ['Charts', '#view-trends [id^="chart-h-"]']],
     profile: [['About you', '#pf-about-h'], [KH.brand && KH.brand.edition === 'general' ? 'Diabetes' : 'Kidneys', '#pf-kidney-h'], ['Tests', '#pf-labs-h'], ['Targets', '#pf-targets-h'],

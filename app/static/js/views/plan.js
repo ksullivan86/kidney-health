@@ -288,6 +288,7 @@
     $('#shopping-sub').textContent = items.length ? `${items.length} ${items.length === 1 ? 'food' : 'foods'} · ${fmtRange(sh.start, sh.end)}` : fmtRange(sh.start, sh.end);
     $('#shopping-clear').hidden = !items.length || !checks.size;
     $('#shopping-copy').hidden = !items.length;
+    if ($('#shopping-to-list')) $('#shopping-to-list').hidden = !items.length;
     $('#shopping-share').hidden = !items.length || typeof navigator.share !== 'function';
     $('#shopping-text').hidden = true;
     if (KH.listSync) KH.listSync.planButton($('#shopping-send'), items.length > 0); // design note 30: "Send to <app>" when one is set up

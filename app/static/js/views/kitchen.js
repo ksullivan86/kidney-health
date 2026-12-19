@@ -7,9 +7,10 @@
       sheet (js/views/pantry.js). Add keeps its own Pantry button.
    2. Recipes: saved meals that make more than one serving, with "Add to a day" and "Edit" (the sheets of js/views/plan.js).
       "Import a recipe" and "Suggest recipes with AI" moved here from Plan; Plan keeps Meals & combos.
-   3. Shopping list: the card that was at the bottom of Plan, for the week Plan shows (js/views/plan.js loadShopping).
+   3. Shopping lists: the stored lists (js/views/shopping.js, design note 53 step 2), then "What the plan needs": the card that was
+      at the bottom of Plan, for the week Plan shows (js/views/plan.js loadShopping), with "Add to my list".
 
-   Nothing new is stored. Text only, built with h(). */
+   The pantry and recipes store nothing new here. Text only, built with h(). */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -79,7 +80,7 @@
   }
 
   function focusShopping() {
-    const head = $('#shopping-heading');
+    const head = $('#lists-h');
     if (!head) return;
     if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1');
     head.scrollIntoView({ block: 'start' });
@@ -95,6 +96,7 @@
     loadPantry();
     loadRecipes();
     if (plan()) plan().loadShopping();
+    if (KH.views.shopping) KH.views.shopping.load();
   });
   KH.views = KH.views || {};
   KH.views.kitchen = { renderRecipes, focusShopping, loadPantry };

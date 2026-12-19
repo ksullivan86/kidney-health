@@ -52,7 +52,7 @@ AISLE_WORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("produce", ("apple", "banana", "berry", "berries", "lettuce", "spinach", "kale", "onion", "garlic", "potato", "tomato",
                  "carrot", "pepper", "cucumber", "zucchini", "broccoli", "cauliflower", "celery", "lemon", "lime", "orange",
                  "grape", "melon", "avocado", "mushroom", "herb", "cilantro", "parsley", "basil", "ginger", "salad", "fruit",
-                 "vegetable", "cabbage", "pear", "peach", "plum", "squash")),
+                 "vegetable", "cabbage", "pear", "peach", "plum", "squash", "green bean", "pea ", "peas")),
     ("bakery", ("bread", "bagel", "bun", "roll", "tortilla", "pita", "muffin", "croissant", "baguette")),
     ("meat", ("chicken", "beef", "pork", "steak", "turkey", "lamb", "sausage", "bacon", "ham", "fish", "salmon", "tuna",
               "shrimp", "mince", "ground ")),

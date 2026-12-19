@@ -661,14 +661,55 @@
       <p class="settings-actions" id="recipe-import-row"><button class="btn secondary" type="button" id="btn-import-recipe">Import a recipe</button></p>
       <ul id="kitchen-recipes" class="list saved-meals" aria-labelledby="kitchen-recipes-h"></ul>
     </section>
+    <!-- Stored shopping lists (js/views/shopping.js, design note 53 step 2): Household or Just me, a title that is the name only. -->
+    <section class="card" id="kitchen-lists" aria-labelledby="lists-h">
+      <div class="card-head">
+        <h2 id="lists-h" class="card-title">Shopping lists</h2>
+        <span class="muted small" id="lists-sub"></span>
+      </div>
+      <div class="lists-chips" id="lists-chips" role="group" aria-label="Your lists"></div>
+      <p class="lists-tag muted small" id="lists-tag"></p>
+      <form class="lists-add" id="lists-add" autocomplete="off">
+        <label class="sr-only" for="lists-add-name">Add an item</label>
+        <input id="lists-add-name" name="name" type="text" maxlength="80" placeholder="Add an item" list="lists-suggest" enterkeyhint="done">
+        <label class="sr-only" for="lists-add-amount">Amount</label>
+        <input id="lists-add-amount" name="amount" type="text" maxlength="40" placeholder="Amount" class="lists-amount">
+        <button class="btn primary" type="submit">Add</button>
+        <datalist id="lists-suggest"></datalist>
+      </form>
+      <ul id="lists-items" class="list shopping-list lists-items" aria-labelledby="lists-h" aria-live="polite"></ul>
+      <div class="shopping-foot" id="lists-foot">
+        <button class="btn secondary" type="button" id="lists-to-pantry" hidden>Put ticked in the pantry</button>
+        <button class="link-btn" type="button" id="lists-clear" hidden>Clear ticked</button>
+      </div>
+      <div class="shopping-foot" id="lists-manage">
+        <button class="btn secondary" type="button" id="lists-new">New list</button>
+        <button class="link-btn" type="button" id="lists-edit">Rename or share</button>
+      </div>
+      <form class="lists-editor" id="lists-editor" hidden>
+        <div class="field">
+          <label for="lists-edit-name">List name</label>
+          <input id="lists-edit-name" type="text" maxlength="40" required>
+          <span class="hint">Just the name, such as Home, Lake or Costco run.</span>
+        </div>
+        <label class="check" id="lists-edit-shared-row"><input type="checkbox" id="lists-edit-shared"> <span>Household: everyone in your household sees it</span></label>
+        <p class="form-error" id="lists-edit-error" role="alert" hidden></p>
+        <div class="settings-actions" id="lists-edit-actions">
+          <button class="btn primary" type="submit">Save</button>
+          <button class="btn secondary" type="button" id="lists-edit-cancel">Cancel</button>
+          <button class="link-btn danger" type="button" id="lists-delete">Delete this list</button>
+        </div>
+      </form>
+    </section>
     <section class="card" aria-labelledby="shopping-heading">
       <div class="card-head">
-        <h2 id="shopping-heading" class="card-title">Shopping list</h2>
+        <h2 id="shopping-heading" class="card-title">What the plan needs</h2>
         <span class="muted small" id="shopping-sub"></span>
       </div>
-      <p class="hint">Everything planned for the week shown in Plan, grouped by food. Checks are kept only on this device. <b>Share list</b> or <b>Copy list</b> sends what is not ticked yet to any list app.</p>
+      <p class="hint">Everything planned for the week shown in Plan, grouped by food. <b>Add to my list</b> puts what the pantry does not have on the list above. <b>Share list</b> or <b>Copy list</b> sends it to any list app.</p>
       <ul id="shopping-list" class="list shopping-list" aria-labelledby="shopping-heading"></ul>
       <div class="shopping-foot">
+        <button class="btn primary" type="button" id="shopping-to-list" hidden>Add to my list</button>
         <button class="btn secondary" type="button" id="shopping-share" hidden>Share list</button>
         <button class="btn secondary" type="button" id="shopping-copy" hidden>Copy list</button>
         <button class="btn secondary" type="button" id="shopping-send" hidden>Send to list app</button>
@@ -3052,6 +3093,7 @@
 <script src="js/views/pantry.js"></script>
 <script src="js/views/plan.js"></script>
 <script src="js/views/kitchen.js"></script>
+<script src="js/views/shopping.js"></script>
 <script src="js/views/menuplan.js"></script>
 <script src="js/views/trends.js"></script>
 <script src="js/views/symptoms.js"></script>
