@@ -49,6 +49,8 @@
 .entry-servings { color: var(--text-2); font-size: 0.85rem; }
 .entry-note { color: var(--text-3); font-size: 0.82rem; font-style: italic; }
 
+.totals-all { display: flex; flex-direction: column; gap: 12px; }
+.totals-no-target { grid-column: 1 / -1; margin: 0; }
 .nutrient-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px 12px; font-size: 0.9rem; }
 .nutrient-grid .ng { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
 .nutrient-grid .ng span:first-child { color: var(--text-2); }

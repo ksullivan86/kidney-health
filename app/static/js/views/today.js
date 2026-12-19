@@ -241,15 +241,25 @@
       card.append(actions);
       mealsEl.append(card);
     }
-    // All totals
+    // All totals (owner, 2026-12-19: "when the proper info is filled in it should show something like the daily status area").
+    // A nutrient with a target or goal gets the same bar as Daily status; the rest stay a line, with their total only.
     clear(totalsAllEl);
+    const barKeys = NUTRIENTS.map((n) => n.key).filter((k) => day.status && day.status[k]);
+    if (barKeys.length) {
+      totalsAllEl.append(h('div', { class: 'status-bars totals-bars' },
+        ...barKeys.map((k) => statusBar(k, day.status[k], counts.planned > 0 && day.projected_status ? day.projected_status[k] : null))));
+    }
+    const lines = h('div', { class: 'nutrient-grid' });
+    if (barKeys.length && barKeys.length < NUTRIENTS.length) lines.append(h('p', { class: 'muted small totals-no-target' }, 'No target set:'));
+    totalsAllEl.append(lines);
     for (const n of NUTRIENTS) {
+      if (barKeys.includes(n.key)) continue;
       const eatenV = day.totals ? day.totals[n.key] : null;
       const projV = day.projected_totals ? day.projected_totals[n.key] : null;
       const unk = unknownOf(day.unknown, n.key);
       const projUnk = unknownOf(day.projected_unknown, n.key);
       const showProj = counts.planned > 0 && projV != null && (projV !== eatenV || projUnk !== unk);
-      totalsAllEl.append(h('div', { class: 'ng' }, h('span', {}, n.label), h('b', {}, atLeast(fmtWithUnit(eatenV, n.key), unk),
+      lines.append(h('div', { class: 'ng' }, h('span', {}, n.label), h('b', {}, atLeast(fmtWithUnit(eatenV, n.key), unk),
         showProj ? h('span', { class: 'ng-proj' }, ` → ${atLeast(fmtNum(projV, n.key), projUnk)}`) : null,
         unk || (showProj && projUnk) ? h('span', { class: 'not-listed' }, ` ${notListed(showProj ? projUnk : unk)}`) : null)));
     }
