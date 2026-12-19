@@ -302,7 +302,7 @@ svg { display: inline-block; vertical-align: middle; }
   .tabs { position: static; border: 0; background: none; padding: 0; order: -1; } /* after the name; in the page, after the header buttons */
   .brand { order: -2; }
   .tablist { gap: 4px; }
-  .tab { flex: 0 1 auto; flex-direction: row; gap: 8px; min-height: var(--tap); padding: 0 8px; font-size: 0.95rem; }
+  .tab { flex: 0 1 auto; flex-direction: row; gap: 8px; min-height: var(--tap); padding: 0 8px; font-size: 0.95rem; white-space: nowrap; }
   .tab-icon { width: 20px; height: 20px; }
   .tab[aria-selected="true"] { background: var(--accent-tint); }
   .main { padding: 20px 24px 40px; }

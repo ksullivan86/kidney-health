@@ -150,7 +150,7 @@ struct ContentView: View {
                     } header: {
                         Text("Safety copy")
                     } footer: {
-                        Text("The safety copy is in the Files app, under On My iPhone. It is saved again after your next change.")
+                        Text("The safety copy is in the Files app, under \(DeviceName.filesPlace). It is saved again after your next change.")
                     }
                 }
 

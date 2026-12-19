@@ -159,6 +159,17 @@ jobs:
             xcrun xcresulttool get test-results tests --path "$results" | head -c 20000 || true
             exit 1
           fi
+          # The same tests on an iPad (the app runs on iPhone and iPad; docs/dev/two-apps.md "iPad and Mac")
+          ipad=$(xcrun simctl list devices available -j | python3 ios/pick_simulator.py iPad)
+          echo "iPad simulator: $ipad"
+          results="$RUNNER_TEMP/tests-ipad.xcresult"
+          if ! xcodebuild test -quiet \
+            -project ios/KidneyHealth.xcodeproj -scheme KidneyHealth \
+            -destination "id=$ipad" -derivedDataPath "$RUNNER_TEMP/derived" -resultBundlePath "$results"; then
+            xcrun xcresulttool get test-results summary --path "$results" || true
+            xcrun xcresulttool get test-results tests --path "$results" | head -c 20000 || true
+            exit 1
+          fi
 
   lint:
     name: lint (workflows, Containerfiles, manifests, scripts)

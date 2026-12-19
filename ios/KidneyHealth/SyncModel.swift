@@ -105,10 +105,10 @@ final class SyncModel: ObservableObject {
 
     /// What the app asks before it saves the address and token of a QR code, so a code made by someone else is not taken quietly.
     func pairingQuestion(_ link: Pairing.Link) -> String {
-        var text = "This phone will send your weight and blood pressure, and with a token for the iPhone app what you add in the app, to \(link.server). "
+        var text = "This \(DeviceName.word) will send your weight and blood pressure, and with a token for the iPhone app what you add in the app, to \(link.server). "
             + "With a token for the iPhone app, both ways, the app also uses that server's AI and food services. "
             + "Pair only with a QR code from your own server, under Settings → Account → Your data → Phone shortcuts."
-        if hasToken { text += " The token saved on this phone now is replaced." }
+        if hasToken { text += " The token saved on this \(DeviceName.word) now is replaced." }
         return text
     }
 
@@ -218,10 +218,10 @@ final class SyncModel: ObservableObject {
     }
 
     /// Asked after Start over with an empty log (RootView), so "delete everything on this iPhone" can be true for the keys too.
-    static let removeKeysQuestion = "Your log on this iPhone is new, but the token for your server, your USDA and AI keys, and your "
-        + "Withings and Whoop sign-ins are still saved on this iPhone. Remove them too? What was sent to your server stays there."
+    static let removeKeysQuestion = "Your log on this \(DeviceName.word) is new, but the token for your server, your USDA and AI keys, and your "
+        + "Withings and Whoop sign-ins are still saved on this \(DeviceName.word). Remove them too? What was sent to your server stays there."
     static let removeKeysText = "This removes the token for your server, your USDA and AI keys, and your Withings and Whoop sign-ins "
-        + "from this iPhone. Your log stays. What was sent to your server stays there."
+        + "from this \(DeviceName.word). Your log stays. What was sent to your server stays there."
 
     /// Removes the server's token and every key this app keeps: USDA, the person's own AI, and Withings and Whoop (each company is
     /// asked to end the access first, as Remove does in Keys and services). What was sent to a server stays there.

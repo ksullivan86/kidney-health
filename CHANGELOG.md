@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **The app runs on iPad.** The iPhone app now also installs on iPad, turns any way and works in split view. It also runs
+  on a Mac with Apple silicon, without Apple Health.
 * **Shopping lists.** **Kitchen** → **Shopping lists** keeps as many lists as you like. Each one is **Household**, which
   everyone in your household sees and adds to, or **Just me**. A household starts with one list per home, named after it.
   Adding the same thing twice joins the amounts. Rows sort by aisle, show who added them, and tick off as you shop. Ticked

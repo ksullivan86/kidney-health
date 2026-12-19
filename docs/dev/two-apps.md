@@ -162,6 +162,9 @@ This matters on small machines and SD cards, and it saves battery on the phone.
 * **The Mac:** offer the iPad app on Apple-silicon Macs. There is no Apple Health on the Mac, so Health sync is off there. The
   on-device AI, the Keychain and the app lock still work.
 * Do it in the base, so both apps get it.
+* **Built (2026-12-19):** both device families, every iPad orientation, the app's words name the device (`DeviceName.swift`),
+  and CI runs the simulator tests on an iPad too. The one universal 1024 px icon covers iPad. The web screens already use the
+  wide layout at iPad sizes. Still to do: words on the web pages that say "this iPhone" when the app runs on an iPad.
 
 ## Starting the general app
 
