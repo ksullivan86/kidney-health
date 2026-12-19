@@ -1,4 +1,4 @@
-Status: in progress
+Status: complete (PR open). Ask tools follow on their own branch.
 
 # Stored shopping lists (design note 53 step 2), branch claude/shopping-lists
 

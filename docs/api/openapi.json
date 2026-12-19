@@ -537,6 +537,23 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "AddResult": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/ShoppingItemView"
+          },
+          "merged": {
+            "title": "Merged",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "item",
+          "merged"
+        ],
+        "title": "AddResult",
+        "type": "object"
+      },
       "AdminProviderBody": {
         "additionalProperties": false,
         "properties": {
@@ -2437,6 +2454,18 @@
         "title": "ClaimBody",
         "type": "object"
       },
+      "ClearIn": {
+        "additionalProperties": false,
+        "properties": {
+          "to_pantry": {
+            "default": false,
+            "title": "To Pantry",
+            "type": "boolean"
+          }
+        },
+        "title": "ClearIn",
+        "type": "object"
+      },
       "ClearPlanned": {
         "additionalProperties": false,
         "description": "``POST /api/log/clear-planned`` (design note 23 §5): take the planned food off ``start``…``end`` (at most the server's\n``PLAN_DAYS_MAX`` days, default 60).\nWith ``ids``, only those entries. Eaten food and planned low treatments always stay.",
@@ -2486,6 +2515,24 @@
           "deleted"
         ],
         "title": "ClearPlannedResult",
+        "type": "object"
+      },
+      "ClearResult": {
+        "properties": {
+          "removed": {
+            "title": "Removed",
+            "type": "integer"
+          },
+          "to_pantry": {
+            "title": "To Pantry",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "removed",
+          "to_pantry"
+        ],
+        "title": "ClearResult",
         "type": "object"
       },
       "Closest": {
@@ -4950,6 +4997,48 @@
         "title": "ForgotBody",
         "type": "object"
       },
+      "FromPlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "FromPlanIn",
+        "type": "object"
+      },
+      "FromPlanResult": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "merged": {
+            "title": "Merged",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "merged",
+          "skipped"
+        ],
+        "title": "FromPlanResult",
+        "type": "object"
+      },
       "GlucoseCreate": {
         "additionalProperties": false,
         "description": "``POST /api/glucose`` and ``PUT /api/glucose/{id}``: one blood sugar reading, in mg/dL (mmol/L is display and entry\nonly). A record, never advice: no dose, no insulin, nothing about what to do.",
@@ -6419,6 +6508,114 @@
         "title": "InviteCreate",
         "type": "object"
       },
+      "ItemChange": {
+        "additionalProperties": false,
+        "properties": {
+          "aisle": {
+            "anyOf": [
+              {
+                "pattern": "^(produce|bakery|meat|dairy|frozen|pantry|drinks|household|other)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aisle"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "ticked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticked"
+          }
+        },
+        "title": "ItemChange",
+        "type": "object"
+      },
+      "ItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Amount",
+            "type": "string"
+          },
+          "food_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ItemIn",
+        "type": "object"
+      },
       "ItemRef": {
         "properties": {
           "id": {
@@ -7317,6 +7514,58 @@
           "links"
         ],
         "title": "LinksOut",
+        "type": "object"
+      },
+      "ListChange": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "shared": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared"
+          }
+        },
+        "title": "ListChange",
+        "type": "object"
+      },
+      "ListIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "shared": {
+            "default": false,
+            "title": "Shared",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ListIn",
         "type": "object"
       },
       "ListRefOut": {
@@ -14639,6 +14888,95 @@
         "title": "ShoppingItem",
         "type": "object"
       },
+      "ShoppingItemView": {
+        "properties": {
+          "added_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By"
+          },
+          "added_by_you": {
+            "title": "Added By You",
+            "type": "boolean"
+          },
+          "aisle": {
+            "title": "Aisle",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "food_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "ticked": {
+            "title": "Ticked",
+            "type": "boolean"
+          },
+          "ticked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticked At"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "note",
+          "food_id",
+          "aisle",
+          "ticked",
+          "ticked_at",
+          "added_by",
+          "added_by_you",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ShoppingItemView",
+        "type": "object"
+      },
       "ShoppingList": {
         "properties": {
           "items": {
@@ -14653,6 +14991,97 @@
           "items"
         ],
         "title": "ShoppingList",
+        "type": "object"
+      },
+      "ShoppingListDetail": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShoppingItemView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "list": {
+            "$ref": "#/components/schemas/ShoppingListView"
+          }
+        },
+        "required": [
+          "list",
+          "items"
+        ],
+        "title": "ShoppingListDetail",
+        "type": "object"
+      },
+      "ShoppingListView": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "ticked": {
+            "title": "Ticked",
+            "type": "integer"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "shared",
+          "mine",
+          "open",
+          "ticked",
+          "updated_at"
+        ],
+        "title": "ShoppingListView",
+        "type": "object"
+      },
+      "ShoppingLists": {
+        "properties": {
+          "household": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Household"
+          },
+          "lists": {
+            "items": {
+              "$ref": "#/components/schemas/ShoppingListView"
+            },
+            "title": "Lists",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lists",
+          "household"
+        ],
+        "title": "ShoppingLists",
         "type": "object"
       },
       "ShortFood": {
@@ -14996,6 +15425,22 @@
           "servings"
         ],
         "title": "SuggestionItemIn",
+        "type": "object"
+      },
+      "Suggestions": {
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          }
+        },
+        "required": [
+          "names"
+        ],
+        "title": "Suggestions",
         "type": "object"
       },
       "SuggestionsForMe": {
@@ -35648,6 +36093,623 @@
         "summary": "Shared Symptoms",
         "tags": [
           "shared"
+        ]
+      }
+    },
+    "/api/shopping-lists": {
+      "get": {
+        "operationId": "shopping_lists_get_lists",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingLists"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Lists",
+        "tags": [
+          "shopping lists"
+        ]
+      },
+      "post": {
+        "operationId": "shopping_lists_new_list",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "New List",
+        "tags": [
+          "shopping lists"
+        ]
+      }
+    },
+    "/api/shopping-lists/suggest": {
+      "get": {
+        "description": "Up to 8 names the person or their household added before that start with (or contain) ``q``, most used first.",
+        "operationId": "shopping_lists_suggest",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 80,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Suggestions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Suggest",
+        "tags": [
+          "shopping lists"
+        ]
+      }
+    },
+    "/api/shopping-lists/{list_id}": {
+      "delete": {
+        "operationId": "shopping_lists_delete_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete List",
+        "tags": [
+          "shopping lists"
+        ]
+      },
+      "get": {
+        "operationId": "shopping_lists_get_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get List",
+        "tags": [
+          "shopping lists"
+        ]
+      },
+      "patch": {
+        "operationId": "shopping_lists_change_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change List",
+        "tags": [
+          "shopping lists"
+        ]
+      }
+    },
+    "/api/shopping-lists/{list_id}/clear-ticked": {
+      "post": {
+        "description": "Remove the ticked rows. With ``to_pantry`` each one is first added to the pantry as one pack (the person or their\nhousehold's, in the main home).",
+        "operationId": "shopping_lists_clear_ticked",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClearIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Clear Ticked",
+        "tags": [
+          "shopping lists"
+        ]
+      }
+    },
+    "/api/shopping-lists/{list_id}/from-plan": {
+      "post": {
+        "description": "Add what the person's plan needs from ``start`` to ``end``, less what the pantry already has (by grams).",
+        "operationId": "shopping_lists_from_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FromPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FromPlanResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "From Plan",
+        "tags": [
+          "shopping lists"
+        ]
+      }
+    },
+    "/api/shopping-lists/{list_id}/items": {
+      "post": {
+        "operationId": "shopping_lists_new_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "New Item",
+        "tags": [
+          "shopping lists"
+        ]
+      }
+    },
+    "/api/shopping-lists/{list_id}/items/{item_id}": {
+      "delete": {
+        "operationId": "shopping_lists_delete_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Item",
+        "tags": [
+          "shopping lists"
+        ]
+      },
+      "patch": {
+        "operationId": "shopping_lists_change_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingItemView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change Item",
+        "tags": [
+          "shopping lists"
         ]
       }
     },

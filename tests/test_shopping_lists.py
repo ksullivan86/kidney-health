@@ -149,7 +149,7 @@ def test_a_household_list_stays_when_its_maker_leaves(two_clients) -> None:
     owner, sam = two_clients
     make(owner)
     join(sam, code(owner))
-    made = sam.post("/api/shopping-lists", json={"name": "Party", "shared": True}).json()["id"]
+    assert sam.post("/api/shopping-lists", json={"name": "Party", "shared": True}).status_code == 201
     own = sam.post("/api/shopping-lists", json={"name": "Sam's"}).json()["id"]
     assert sam.post("/api/household/leave").status_code == 204
     assert "Party" in [x["name"] for x in lists(owner)]
