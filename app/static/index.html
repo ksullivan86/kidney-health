@@ -352,7 +352,7 @@
         <button class="btn secondary auth-submit" type="button" id="signedin-signout">Sign out and use the link</button>
       </div>
     </div>
-    <p class="auth-foot">Not medical advice. Targets and limits come from your nephrologist or renal dietitian.</p>
+    <p class="auth-foot" data-general-text="Not medical advice. Check targets and limits with your doctor or dietitian.">Not medical advice. Targets and limits come from your nephrologist or renal dietitian.</p>
   </section>
 
   <!-- ===================== TODAY ===================== -->
@@ -797,7 +797,7 @@
               <option value="female">Female</option>
               <option value="male">Male</option>
             </select>
-            <span class="hint" id="pf-sex-help">Used only for formulas (kidney function, energy, calcium). Choose the sex your lab uses for your eGFR. If you take gender-affirming hormones, ask your clinician which to use. "Prefer not to say" uses an average and shows ranges.</span>
+            <span class="hint" id="pf-sex-help" data-general-text="Used only for formulas (energy, calcium). &quot;Prefer not to say&quot; uses an average and shows ranges.">Used only for formulas (kidney function, energy, calcium). Choose the sex your lab uses for your eGFR. If you take gender-affirming hormones, ask your clinician which to use. "Prefer not to say" uses an average and shows ranges.</span>
           </div>
           <fieldset class="field span-2 choice-list" id="pf-activity-field" aria-describedby="pf-activity-hint">
             <legend>Activity on a usual day</legend>
@@ -811,7 +811,7 @@
           <fieldset class="field span-2" id="pf-health-field">
             <legend>Your health</legend>
             <label class="check" for="pf-frail"><input type="checkbox" id="pf-frail" name="frail_or_sarcopenic"><span class="check-text">Frailty or low muscle mass (as told by your care team)<span class="hint">Moves protein and calories to the higher end.</span></span></label>
-            <label class="check" for="pf-pregnant"><input type="checkbox" id="pf-pregnant" name="pregnant_or_breastfeeding"><span class="check-text">Pregnant or breastfeeding<span class="hint">The app does not suggest targets then: your kidney and maternity teams set them.</span></span></label>
+            <label class="check" for="pf-pregnant"><input type="checkbox" id="pf-pregnant" name="pregnant_or_breastfeeding"><span class="check-text">Pregnant or breastfeeding<span class="hint" data-general-text="The app does not suggest targets then: your care team sets them.">The app does not suggest targets then: your kidney and maternity teams set them.</span></span></label>
             <label class="check" for="pf-hyperk"><input type="checkbox" id="pf-hyperk" name="hyperkalemia_history"><span class="check-text">I have had high potassium, or I take a potassium binder<span class="hint">Keeps the potassium limit from being relaxed when a result is normal.</span></span></label>
           </fieldset>
         </div>
@@ -1019,7 +1019,7 @@
     </section>
 
     <footer class="disclaimer">
-      <strong>Not medical advice.</strong> Targets and limits in this app must come from your nephrologist or renal dietitian<span id="pf-disclaimer-diabetes">, and insulin decisions from your diabetes care team</span>. The food database is reference data; check labels and portions. Food warnings are general renal-diet conventions, not a prescription.
+      <strong>Not medical advice.</strong> Targets and limits in this app must come from your <span data-general-text="doctor or dietitian">nephrologist or renal dietitian</span><span id="pf-disclaimer-diabetes">, and insulin decisions from your diabetes care team</span>. The food database is reference data; check labels and portions. <span data-general-text="Food warnings are general guidance, not a prescription.">Food warnings are general renal-diet conventions, not a prescription.</span>
     </footer>
   </section>
 

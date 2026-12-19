@@ -31,3 +31,15 @@ def test_the_scale_says_why_it_keeps_connecting_and_names_the_app() -> None:
     assert "under ${KH.brand ? KH.brand.name : 'Kidney Health'}." in SCALE
     assert "slow: 'Still connecting." in SCALE and "const SLOW_MS = 15000;" in SCALE
     assert "st.waitSince = null;" in SCALE
+
+
+def test_feed_me_shows_no_kidney_words_on_fixed_screen_text() -> None:
+    index = (JS / "index.html").read_text(encoding="utf-8")
+    main = (JS / "js" / "main.js").read_text(encoding="utf-8")
+    assert 'data-general-text="Not medical advice. Check targets and limits with your doctor or dietitian."' in index
+    assert '<span data-general-text="doctor or dietitian">nephrologist or renal dietitian</span>' in index
+    assert 'data-general-text="The app does not suggest targets then: your care team sets them."' in index
+    assert "for (const el of document.querySelectorAll('[data-general-text]')) el.textContent = el.dataset.generalText;" in main
+    for name in ("ai.js", "ask.js", "ask-voice.js", "reminders.js", "settings.js"):
+        view = (JS / "js" / "views" / name).read_text(encoding="utf-8")
+        assert "tap Kidney Health" not in view and "your Kidney Health server" not in view, name

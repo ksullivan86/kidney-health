@@ -116,7 +116,7 @@ def test_settings_shows_reminders_on_the_iphone_with_the_safety_line():
     assert "Reminders are a convenience. Do not rely on them for low blood sugar; use your CGM's alerts." in VIEW
     assert "Reminders set here stay on this iPhone. Open the app at least once a week to keep them coming." in VIEW
     assert "'Turn on notifications on this iPhone'" in VIEW and "'Open iPhone Settings'" in VIEW
-    assert "tap Notifications, then Kidney Health, and turn on Allow Notifications." in VIEW
+    assert "tap Notifications, then ${(KH.brand && KH.brand.name) || 'Kidney Health'}, and turn on Allow Notifications." in VIEW
     index = (STATIC / "index.html").read_text(encoding="utf-8")
     assert index.index('src="js/mock/persist.js"') < index.index('src="js/mock/phone_reminders.js"') < index.index('src="js/mock/seed.js"')
     assert "'/js/mock/phone_reminders.js'," in (STATIC / "sw.js").read_text(encoding="utf-8")
