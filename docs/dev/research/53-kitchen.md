@@ -96,6 +96,42 @@ DoorDash and similar services offer no API to read a person's orders. The receip
 **From a receipt** path: the AI reads the restaurant and the items. A chain's own posted nutrition is used when the food list has
 it; anything else is an estimate, marked as one, and a photo of the food can improve it. It logs as one meal with its price.
 
+## 10. Full-featured recipes and lists (owner, 2026-12-19)
+
+Owner's words: "id want the recipes to be a full featured with all the best features of all the other apps", "same with the
+shopping list", "also needs to be connected with the ask so it should be fully able to create". Compared with Paprika, Mela,
+Crouton, Mealie, Tandoor, Samsung Food (recipes) and AnyList, OurGroceries, Bring! (lists).
+
+### Recipes
+
+* **Save from anywhere:** a web page link (exists), pasted text (exists), a photo of a cookbook page or a handwritten card (AI reads
+  it, check step), a screenshot, Mealie or Tandoor (exists), and the iPhone share sheet.
+* **A full recipe:** photo, servings, prep and cook time, ingredient groups ("For the sauce"), steps with their own photos, notes,
+  source link, tags (cuisine, course, diet), rating, favourite.
+* **Cook mode:** big text, screen stays on, one step at a time with its ingredients, tap to tick ingredients, timers found in the
+  steps ("bake 20 minutes" becomes a button), several timers at once, the kitchen scale for each ingredient (Make it exists).
+* **Scale and convert:** any number of servings, cups and grams both ways.
+* **Numbers per serving** from the food list, with the app's own warnings (exists), and cost per serving (step 3).
+* **Find:** search by name, ingredient or tag; filters; "What can I make" from the pantry; collections.
+* **Use it:** add to a day or the plan (exists), **Missing** to the shopping list, take from the pantry when cooked (exists),
+  "Cooked it" keeps a history and last-made date.
+* **Share:** with the household, print a clean card, export as a standard recipe file, send to Mealie or Tandoor.
+
+### Shopping lists
+
+* Several lists, Household or Just me (§2). Rows sort by store aisle (produce, dairy, frozen…), learned from where you tick them.
+* Type fast: suggestions from what you bought before, amounts and notes, the same item added twice is merged.
+* Add from a recipe, from the plan (less what the pantry has), from Ask, from a barcode, and by voice (Siri on iPhone).
+* Ticked rows go to the bottom; **Clear ticked**; ticked items can go straight into the pantry.
+* Who added what, live for everyone; favourites and staples; store reminder (§2); prices and a running total (step 3).
+* Two-way sync with Grocy, KitchenOwl, Mealie (§6), Instacart (exists), Share and Copy (exist).
+
+### Ask can do all of it
+
+* New Ask tools: create, change and find recipes (save_recipe exists, extended with steps, groups, tags, photo from a URL never
+  fetched without a check step); make shopping lists, add and tick items; "add what this recipe needs"; plan with recipes (exists).
+* Saves follow the trust setting: a card to approve unless the person trusts Ask to save.
+
 ## 9. Owner's answers
 
 * 2026-12-19: test receipts first from Whole Foods, Safeway, Trader Joe's, Costco, Amazon and Target. Online supplement orders
