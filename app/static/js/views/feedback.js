@@ -19,7 +19,7 @@
   const { h, $, clear, request, download, toast, toastError, confirm, sheets, state } = KH;
 
   // The name of each screen, as its tab or title says it.
-  const SCREEN = { today: 'Today', add: 'Add', plan: 'Plan', trends: 'Trends', ask: 'Ask AI', profile: 'Profile', labs: 'Lab results',
+  const SCREEN = { today: 'Today', add: 'Add', plan: 'Plan', kitchen: 'Kitchen', trends: 'Trends', ask: 'Ask AI', profile: 'Profile', labs: 'Lab results',
     visit: 'Visit prep', settings: 'Settings', admin: 'Server administration' };
   const USEFUL = { yes: 'Useful', somewhat: 'A little', no: 'Not useful' };
   const STATUS = { active: 'On', disabled: 'Off', locked: 'Locked', pending_setup: 'Not set up' };

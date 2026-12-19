@@ -656,8 +656,9 @@
   // Tabbed views, then views without a tab (Settings: the header gear and Profile open it; Visit prep: Trends opens it; Labs:
   // Profile's "Lab results" button).
   // Ask is a tab too, but js/views/ask.js hides it unless the server's chat is available (arrow keys skip a hidden tab).
-  const TAB_VIEWS = ['today', 'add', 'plan', 'trends', 'ask', 'profile'];
-  const VIEWS = [...TAB_VIEWS, 'settings', 'labs', 'visit', 'notes', 'admin']; // notes: design note 37 (js/views/notes.js)
+  // Trends has no tab since design note 53: Today's "See trends" opens it.
+  const TAB_VIEWS = ['today', 'add', 'plan', 'kitchen', 'ask', 'profile'];
+  const VIEWS = [...TAB_VIEWS, 'settings', 'trends', 'labs', 'visit', 'notes', 'admin']; // notes: design note 37 (js/views/notes.js)
   const viewLoaders = {};
   function registerView(name, onShow) { viewLoaders[name] = onShow; }
   function showView(name, { focusTab = false } = {}) {

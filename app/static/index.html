@@ -99,9 +99,10 @@
           <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M9 4v17M15 4v17" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 14.5l1.5 1.5 2.5-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Plan</span>
         </button>
-        <button role="tab" class="tab" id="tab-trends" aria-controls="view-trends" aria-selected="false" tabindex="-1" data-view="trends">
-          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5" y="11" width="3.5" height="7" rx="1" fill="currentColor"/><rect x="10.25" y="6" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="15.5" y="13" width="3.5" height="5" rx="1" fill="currentColor"/></svg>
-          <span>Trends</span>
+        <!-- Kitchen (js/views/kitchen.js, design note 53): the pantry, recipes and the shopping list. Trends opens from Today. -->
+        <button role="tab" class="tab" id="tab-kitchen" aria-controls="view-kitchen" aria-selected="false" tabindex="-1" data-view="kitchen">
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 10h20M9 6.5c0-1 .8-1.5.8-2.5M14 6.5c0-1 .8-1.5.8-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Kitchen</span>
         </button>
         <!-- Ask (js/views/ask.js): hidden until the server says the chat is available; always shown in the demo. -->
         <button role="tab" class="tab" id="tab-ask" aria-controls="view-ask" aria-selected="false" tabindex="-1" data-view="ask" hidden>
@@ -625,17 +626,47 @@
         </button>
       </div>
       <p class="hint">Combinations you eat often. Add one to any day as planned or eaten, scaled if needed.</p>
-      <p class="settings-actions" id="ai-recipes-row" hidden><button class="btn secondary" type="button" id="btn-ai-recipes">Suggest recipes with AI</button></p>
-      <p class="settings-actions" id="recipe-import-row"><button class="btn secondary" type="button" id="btn-import-recipe">Import a recipe</button></p>
       <ul id="saved-meals" class="list saved-meals" aria-labelledby="saved-meals-heading"></ul>
     </section>
 
+    <!-- The shopping list lives in Kitchen now (design note 53 §1); Plan keeps a way there. -->
+    <section class="card plan-shopping-link" aria-labelledby="plan-shopping-h">
+      <div class="card-head">
+        <h2 id="plan-shopping-h" class="card-title">Shopping list</h2>
+        <button class="btn secondary" type="button" id="plan-open-shopping">Open in Kitchen</button>
+      </div>
+      <p class="hint">What this week's plan needs, in the Kitchen tab.</p>
+    </section>
+  </section>
+
+  <!-- ===================== KITCHEN (js/views/kitchen.js, design note 53) ===================== -->
+  <section id="view-kitchen" class="view kitchen-view" role="tabpanel" aria-labelledby="tab-kitchen" hidden>
+    <h1 class="sr-only">Kitchen</h1>
+    <section class="card" aria-labelledby="kitchen-pantry-h">
+      <div class="card-head">
+        <h2 id="kitchen-pantry-h" class="card-title">Pantry</h2>
+        <span class="muted small" id="kitchen-pantry-sub"></span>
+      </div>
+      <p class="hint">What is in your cupboard, fridge and freezer. Make it takes what you use out of here.</p>
+      <ul id="kitchen-pantry-sum" class="kitchen-sum" role="list"></ul>
+      <p class="settings-actions"><button class="btn primary" type="button" id="kitchen-open-pantry">Open the pantry</button></p>
+    </section>
+    <section class="card" aria-labelledby="kitchen-recipes-h">
+      <div class="card-head">
+        <h2 id="kitchen-recipes-h" class="card-title">Recipes</h2>
+        <span class="muted small" id="kitchen-recipes-sub"></span>
+      </div>
+      <p class="hint">Dishes that make several servings. Add one to a day, or edit it. Your other meals and combos are in Plan.</p>
+      <p class="settings-actions" id="ai-recipes-row" hidden><button class="btn secondary" type="button" id="btn-ai-recipes">Suggest recipes with AI</button></p>
+      <p class="settings-actions" id="recipe-import-row"><button class="btn secondary" type="button" id="btn-import-recipe">Import a recipe</button></p>
+      <ul id="kitchen-recipes" class="list saved-meals" aria-labelledby="kitchen-recipes-h"></ul>
+    </section>
     <section class="card" aria-labelledby="shopping-heading">
       <div class="card-head">
         <h2 id="shopping-heading" class="card-title">Shopping list</h2>
         <span class="muted small" id="shopping-sub"></span>
       </div>
-      <p class="hint">Everything planned for the visible week, grouped by food. Checks are kept only on this device. <b>Share list</b> or <b>Copy list</b> sends what is not ticked yet to any list app.</p>
+      <p class="hint">Everything planned for the week shown in Plan, grouped by food. Checks are kept only on this device. <b>Share list</b> or <b>Copy list</b> sends what is not ticked yet to any list app.</p>
       <ul id="shopping-list" class="list shopping-list" aria-labelledby="shopping-heading"></ul>
       <div class="shopping-foot">
         <button class="btn secondary" type="button" id="shopping-share" hidden>Share list</button>
@@ -649,8 +680,8 @@
   </section>
 
   <!-- ===================== TRENDS ===================== -->
-  <section id="view-trends" class="view" role="tabpanel" aria-labelledby="tab-trends" hidden>
-    <h1 class="sr-only">Trends</h1>
+  <section id="view-trends" class="view" aria-labelledby="trends-h1" hidden>
+    <h1 class="sr-only" id="trends-h1">Trends</h1>
     <!-- Someone else's trends, read-only (design note 19 §11; js/views/trends.js shared mode) -->
     <p id="trends-shared" class="visit-shared" role="note" hidden></p>
     <div class="note-actions" id="trends-note-actions" hidden>
@@ -3015,6 +3046,7 @@
 <script src="js/views/make.js"></script>
 <script src="js/views/pantry.js"></script>
 <script src="js/views/plan.js"></script>
+<script src="js/views/kitchen.js"></script>
 <script src="js/views/menuplan.js"></script>
 <script src="js/views/trends.js"></script>
 <script src="js/views/symptoms.js"></script>

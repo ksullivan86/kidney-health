@@ -217,7 +217,8 @@ def trends_cells(page: Any, block: str) -> tuple[list[str], list[str]]:
 
 
 def open_trends(page: Any) -> None:
-    page.click("#tab-trends")
+    page.click("#tab-today")
+    page.click("#week-strip-trends")  # Trends has no tab (design note 53)
     page.click("button.seg[data-days='14']")
     page.wait_for_function("() => document.querySelector('#body-trends-sub').innerText.includes('14')", timeout=10000)
     page.wait_for_selector("#body-trends-body svg.body-chart-svg", timeout=20000)

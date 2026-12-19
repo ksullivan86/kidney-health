@@ -1,4 +1,4 @@
-"""The AI recipes screens (note 16 §10, phase 3): "Suggest recipes with AI" in Plan and "Rework with AI" in the fit sheet, shown
+"""The AI recipes screens (note 16 §10, phase 3): "Suggest recipes with AI" in Kitchen and "Rework with AI" in the fit sheet, shown
 only when the server offers the feature; the sheet asks through the consent flow with the feature "recipes"; a card saves only
 on a tap, through the ordinary saved-meal route, and never twice; the consent wording names recipes (static checks)."""
 from __future__ import annotations
@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "app" / "static"
 INDEX = (STATIC / "index.html").read_text(encoding="utf-8")
 PLAN = (STATIC / "js" / "views" / "plan.js").read_text(encoding="utf-8")
+KITCHEN = (STATIC / "js" / "views" / "kitchen.js").read_text(encoding="utf-8")  # the button sits in Kitchen's Recipes card (note 53)
 AI = (STATIC / "js" / "views" / "ai.js").read_text(encoding="utf-8")
 HANDBOOK = (ROOT / "handbook" / "docs" / "app" / "planning-and-menus.md").read_text(encoding="utf-8")
 
@@ -17,7 +18,7 @@ def test_the_buttons_start_hidden_and_follow_the_servers_answer():
     assert '<p class="settings-actions" id="ai-recipes-row" hidden>' in INDEX and 'id="btn-ai-recipes"' in INDEX
     assert 'id="fit-rework" hidden' in INDEX
     assert "st.features && st.features.recipes" in PLAN
-    assert "$('#ai-recipes-row').hidden = !on" in PLAN and "$('#fit-rework').hidden = !on" in PLAN
+    assert "$('#ai-recipes-row').hidden = !on" in KITCHEN and "$('#fit-rework').hidden = !on" in PLAN
 
 
 def test_the_request_goes_through_the_consent_flow_of_its_own_feature():

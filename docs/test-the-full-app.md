@@ -117,7 +117,7 @@ Go to **Profile**.
 
 ### 8. Trends and Visit prep (5 minutes)
 
-Go to **Trends**.
+On **Today**, tap **See Trends**.
 
 * Can you see how Sam did over the past week? Which days were over?
 * Open **Get ready for a visit** (the **Visit prep** page). Would you bring it to a nephrologist or a dietitian?

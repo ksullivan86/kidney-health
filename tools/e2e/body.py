@@ -505,7 +505,8 @@ def open_table(page: Any, block: str) -> int:
 
 def walk_trends(p: Pass, person: Any | None, mock: bool, hd: bool) -> None:
     page, tag = p.page, p.tag
-    page.click("#tab-trends")
+    page.click("#tab-today")
+    page.click("#week-strip-trends")  # Trends has no tab (design note 53)
     page.click("button.seg[data-days='14']")
     page.wait_for_function("() => document.querySelector('#body-trends-sub').innerText.includes('14')", timeout=10000)
     page.wait_for_selector("#body-trends-body svg.body-chart-svg", timeout=20000)
@@ -616,7 +617,8 @@ def walk_profile(p: Pass, person: Any | None, mock: bool, hd: bool) -> None:
 
 def walk_visit(p: Pass, person: Any | None, mock: bool, hd: bool, flagged: bool) -> None:
     page, tag = p.page, p.tag
-    page.click("#tab-trends")
+    page.click("#tab-today")
+    page.click("#week-strip-trends")  # Trends has no tab (design note 53)
     page.click("#visit-open")
     page.wait_for_selector("#visit-body-body .visit-body-list", timeout=20000)
     text = page.inner_text("#visit-body-body")
@@ -867,7 +869,8 @@ def short_pass(browser: Any, server: Server, admin: Any, base: str, out: Path, w
         p.shot("bp-sheet")
         page.click("#sheet-bp [data-close].btn")
         page.wait_for_selector("#sheet-bp", state="hidden", timeout=10000)
-        page.click("#tab-trends")
+        page.click("#tab-today")
+        page.click("#week-strip-trends")  # Trends has no tab (design note 53)
         page.wait_for_selector("#body-trends-body svg.body-chart-svg", timeout=20000)
         check(f"[{tag}] Trends: two charts, no sideways scroll", page.locator("#body-trends-body svg.body-chart-svg").count() == 2 and not overflow(page))
         p.shot("trends")
