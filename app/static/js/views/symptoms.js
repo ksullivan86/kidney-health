@@ -132,14 +132,14 @@
   const showError = (text) => { errorBox.textContent = text || ''; errorBox.hidden = !text; };
 
   // What the handbook says about the chosen symptom, before it is saved (the same line the list shows afterwards).
-  const sevLabels = [...sevGroup.querySelectorAll('label')];
+  const sevLabels = () => [...sevGroup.querySelectorAll('label')];  // read when the kind changes, not at load
   function syncForm() {
     labelField.hidden = kind.value !== 'other';
     // A note has no level; mood, energy and sleep say Low / OK / Good (3 the best); a symptom says Mild / Moderate / Severe.
     const key = kind.value;
     $('#symptom-severity-field').hidden = key === 'note';
     $('#symptom-severity-legend').textContent = R.isJournal(key) ? 'How was it?' : 'Severity';
-    sevLabels.forEach((l, i) => { l.textContent = R.levelLabel(R.isJournal(key) ? key : '', i + 1); });
+    sevLabels().forEach((l, i) => { l.textContent = R.levelLabel(R.isJournal(key) ? key : '', i + 1); });
     $('#symptom-note-label').textContent = key === 'note' ? 'Note' : 'Note (optional)';
     clear(flagBox);
     const rf = R.redFlag(kind.value, severity());
