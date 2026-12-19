@@ -223,22 +223,24 @@ await buttonNamed(card(bubble), 'Remember').click();
 out.unreadable = { calls: take(), lines: lines(card(bubble)) };
 
 // 11. Undo AI work (owner, 2026-12-19): asks first, then undoes every save of the conversation still standing, newest first
-Ask.newConversation();
+Ask.newConversation(); // a new conversation keeps the day's saves in Undo AI work: clear what the steps above left first
+server.fail = null;
+if (!elements['ask-undo-all'].disabled) { await elements['ask-undo-all'].click(); await server.asked[server.asked.length - 1].onConfirm(); }
 resetServer({ guidance: { like_categories: ['Fruits'] } });
 server.asked = []; server.toasts = [];
-out.undo_all_hidden_at_start = elements['ask-undo-all'].hidden;
+out.undo_all_off_at_start = !elements['ask-undo-all'].hidden && !!elements['ask-undo-all'].disabled;
 bubble = await say('less salmon', foodCard('less'));
 await buttonNamed(card(bubble), 'Remember').click();
 const second = await say('and less fish', groupCard('less'));
 await buttonNamed(card(second), 'Remember').click();
-out.undo_all_shown = !elements['ask-undo-all'].hidden;
+out.undo_all_shown = !elements['ask-undo-all'].hidden && !elements['ask-undo-all'].disabled;
 take();
 await elements['ask-undo-all'].click();
 out.undo_all_question = { asked: server.asked.length, message: server.asked[0] && server.asked[0].message, calls: take(), prefs: JSON.parse(JSON.stringify(server.foods)) };
 await server.asked[0].onConfirm();
 out.undo_all_done = { calls: take().map((c) => c[0]), prefs: JSON.parse(JSON.stringify(server.foods)), guidance: JSON.parse(JSON.stringify(server.guidance)),
-  hidden: elements['ask-undo-all'].hidden, toasts: server.toasts, undo_left: [bubble, second].map((b) => !!buttonNamed(b, 'Undo')) };
+  off: !!elements['ask-undo-all'].disabled, toasts: server.toasts, undo_left: [bubble, second].map((b) => !!buttonNamed(b, 'Undo')) };
 Ask.newConversation();
-out.undo_all_after_new = elements['ask-undo-all'].hidden;
+out.undo_all_after_new = !!elements['ask-undo-all'].disabled;
 
 console.log(JSON.stringify(out));

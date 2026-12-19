@@ -50,8 +50,10 @@ CHAT_TOOLS: tuple[str, ...] = ("get_today", "search_foods", "check_meal", "find_
 PREFERENCE_TOOL = "set_food_preference"  # a taste (note 09 §4.8): always a card, whatever the trust setting
 FEEDBACK_TOOL = "file_feedback"  # a problem or an idea for the server's admin (note 51): always a card, whatever the trust setting
 LIST_TOOL = "add_to_list"  # things for a shopping list (note 53 §10): always a card, whatever the trust setting
-CARD_ONLY_TOOLS: tuple[str, ...] = (PREFERENCE_TOOL, FEEDBACK_TOOL, LIST_TOOL)
-SAVE_TOOLS: tuple[str, ...] = ("log_food", "save_recipe", "add_idea", "add_plan", PREFERENCE_TOOL, FEEDBACK_TOOL, LIST_TOOL)  # saving: run only through ``run_save``
+ENTRY_TOOL = "change_entry"  # another food or amount on a logged food (app/ai/chat_entry.py): always a card
+CARD_ONLY_TOOLS: tuple[str, ...] = (PREFERENCE_TOOL, FEEDBACK_TOOL, LIST_TOOL, ENTRY_TOOL)
+SAVE_TOOLS: tuple[str, ...] = ("log_food", "save_recipe", "add_idea", "add_plan", PREFERENCE_TOOL, FEEDBACK_TOOL, LIST_TOOL,
+                               ENTRY_TOOL)  # saving: run only through ``run_save``
 OFFERED_TOOLS: tuple[str, ...] = CHAT_TOOLS + SAVE_TOOLS
 MAX_SAVES = 2  # save calls the model may make for one message
 MAX_NUMBER_GROUPS = 4
@@ -70,6 +72,7 @@ CONFIRM_MORE_TEXT = "Earlier saves are complete. Check this next save, then pres
 CONFIRM_PREFERENCE_TEXT = "Nothing has been remembered yet. Check this, then press Remember, or Cancel."
 CONFIRM_FEEDBACK_TEXT = "Nothing has been sent yet. Check the words, change them if you like, then press Send, or Cancel."
 CONFIRM_LIST_TEXT = "Nothing is on the list yet. Check the items, change them if you like, then press Add, or Cancel."
+CONFIRM_ENTRY_TEXT = "Nothing is changed yet. Check the entry before and after, then press Change, or Cancel."
 SAVE_LIMIT_ERROR = (f"At most {MAX_SAVES} saves can be made for one message. Tell the person what was saved and answer.")
 SAVES_CLOSED_ERROR = "This message's save was already made once. Tell the person what was saved and answer; do not save again."
 EMPTY_TEXT = "The assistant's answer could not be used."
@@ -708,7 +711,8 @@ async def converse(base_body: dict[str, Any], *, person_texts: Sequence[str], ne
                     out.audit_id = await record(result, {"step": index, "tool": name, "outcome": "confirm_save"})
                     out.kind, out.reason = "confirm_save", None
                     out.text = CONFIRM_PREFERENCE_TEXT if name == PREFERENCE_TOOL else CONFIRM_FEEDBACK_TEXT if name == FEEDBACK_TOOL \
-                        else CONFIRM_LIST_TEXT if name == LIST_TOOL else CONFIRM_MORE_TEXT if out.saves else CONFIRM_TEXT
+                        else CONFIRM_LIST_TEXT if name == LIST_TOOL else CONFIRM_ENTRY_TEXT if name == ENTRY_TOOL \
+                        else CONFIRM_MORE_TEXT if out.saves else CONFIRM_TEXT
                     out.notes = [LAB_NOTE] if lab_words(newest) else []
                     return out
         else:

@@ -185,9 +185,15 @@
   }
 
   function syncControls() {
+    loadWork(); // once someone is signed in: today's saves kept from an earlier visit
     els.send.disabled = busy;
     els.fresh.hidden = thread.length === 0 || busy;
-    if (els.undoAll) els.undoAll.hidden = busy || !work.some((x) => !x.done);
+    if (els.undoAll) { // always there, so the person can find it; greyed out while there is nothing of Ask's to undo today
+      const open = work.some((x) => !x.done);
+      els.undoAll.hidden = false;
+      els.undoAll.disabled = busy || !open;
+      els.undoAll.title = open ? 'Undo everything Ask saved today' : 'Nothing Ask saved today is left to undo';
+    }
     els.intro.hidden = thread.length > 0;
   }
 
@@ -248,8 +254,8 @@
   function newConversation() {
     if (busy) return;
     resetSaving();
-    work.length = 0;
-    thread.length = 0;
+    thread.length = 0; // today's saves stay in "Undo AI work"
+
     clear(els.list);
     syncControls();
     els.input.focus();
@@ -375,7 +381,8 @@
     if (answer.pending_save) {
       const ps = answer.pending_save;
       nodes.push(ps.tool === TASTE_TOOL ? tastePendingCard(ps, entry) : ps.tool === FEEDBACK_TOOL ? feedbackPendingCard(ps, entry)
-        : ps.tool === LIST_TOOL ? listPendingCard(ps, entry) : pendingCard(ps, entry));
+        : ps.tool === LIST_TOOL ? listPendingCard(ps, entry) : ps.tool === ENTRY_TOOL ? entryPendingCard(ps, entry)
+        : pendingCard(ps, entry));
     }
     if ((answer.saved || []).length) dayChanged(); // a trusted save already happened on the server
     for (const card of answer.saved || []) nodes.push(savedCard(card, entry));
@@ -567,19 +574,56 @@
       dayChanged();
       entry.text = 'The save was undone.';
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Undone. Nothing from this save is left.'));
-    }, status);
+    }, status, { kind: 'save', data: { card: { undo: card.undo } } });
     item.button = button('Undo', 'secondary', () => runWork(item));
     box.append(h('div', { class: 'ask-save-actions' }, item.button), status);
     return box;
   }
 
   // ---- Undo AI work (owner, 2026-12-19: "undo Ai work so it restores before the Ai started its recent work") ----
-  // Every save in this conversation that has Undo is kept here. "Undo AI work" asks first, then undoes the ones still standing,
-  // newest first, through the same Undo each card has. A new conversation starts an empty list. Kept in this page only.
+  // Every save Ask made today that has Undo is kept here. "Undo AI work" asks first, then undoes the ones still standing,
+  // newest first, through the same Undo each card has. What each Undo needs (ids and the old values, never the conversation)
+  // is kept in this browser for the day, per person, so it still works after leaving Ask or a reload.
+  // Signing out removes it (js/views/auth.js).
   const work = [];
-  function addWork(run, status) {
-    const item = { run, status, done: false, button: null };
+  const WORK_PREFIX = 'kh.ask.work.';
+  const workKey = () => { const me = KH.state && KH.state.me; return me && Number.isInteger(me.id) ? `${WORK_PREFIX}${me.id}` : null; };
+  const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function storeWork() {
+    const key = workKey();
+    if (!key) return;
+    const records = work.filter((x) => !x.done && x.record).map((x) => x.record);
+    try {
+      if (records.length) localStorage.setItem(key, JSON.stringify({ day: localDay(), records }));
+      else localStorage.removeItem(key);
+    } catch (e) { /* storage unavailable: Undo AI work covers this page only */ }
+  }
+  // How each kind of save is undone again from what was kept.
+  const UNDO_KINDS = {
+    save: (d) => async () => { await undoSave(d.card); dayChanged(); },
+    taste: (d) => async () => { await undoTaste(d.card, d.before); tasteChanged(); },
+    list: (d) => async () => { await undoList(d.done); listsChanged(); },
+    entry: (d) => async () => { await undoEntry(d); dayChanged(); },
+  };
+  let workLoaded = false;
+  function loadWork() {
+    if (workLoaded) return;
+    const key = workKey();
+    if (!key) return;
+    workLoaded = true;
+    let kept = null;
+    try { kept = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { kept = null; }
+    if (!kept || kept.day !== localDay() || !Array.isArray(kept.records)) { storeWork(); return; }
+    for (const record of kept.records) {
+      if (!record || !UNDO_KINDS[record.kind]) continue;
+      work.push({ run: UNDO_KINDS[record.kind](record.data), status: h('p', { class: 'hint' }), done: false, button: null, record });
+    }
+    syncControls();
+  }
+  function addWork(run, status, record) {
+    const item = { run, status, done: false, button: null, record: record || null };
     work.push(item);
+    storeWork();
     syncControls();
     return item;
   }
@@ -590,6 +634,7 @@
     try {
       await item.run();
       item.done = true;
+      storeWork();
       return true;
     } catch (err) {
       if (!(err && err.handled)) item.status.textContent = errorText(err);
@@ -602,12 +647,12 @@
     const left = openWork();
     if (!left.length || busy) return;
     KH.confirm.inline(els.undoAll.parentElement, els.undoAll, {
-      message: `Undo everything Ask saved in this conversation? ${left.length === 1 ? 'One save is' : `${left.length} saves are`} undone, newest first.`,
+      message: `Undo everything Ask saved today? ${left.length === 1 ? 'One save is' : `${left.length} saves are`} undone, newest first.`,
       confirmText: 'Undo AI work',
       onConfirm: async () => {
         let failed = 0;
         for (const item of left.reverse()) if (!(await runWork(item))) failed += 1;
-        toast(failed ? `${failed} could not be undone. See the message under each.` : 'Everything Ask saved here is undone.', failed ? 'error' : 'ok');
+        toast(failed ? `${failed} could not be undone. Change them in your log.` : 'Everything Ask saved today is undone.', failed ? 'error' : 'ok');
         return true;
       },
     });
@@ -768,7 +813,7 @@
       tasteChanged();
       entry.text = `The change to ${tasteSubject(card)} was undone.`;
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, `Undone. ${tasteSubject(card)} is back to: ${tasteWords(card, before.state)}.`));
-    }, status);
+    }, status, { kind: 'taste', data: { card, before } });
     item.button = button('Undo', 'secondary', () => runWork(item));
     box.append(h('div', { class: 'ask-save-actions' }, item.button), status);
     return box;
@@ -823,6 +868,65 @@
   // Always a card, whatever the person trusts. The person picks the list, changes or unticks items, then presses Add: this page
   // (not the model) posts exactly what the boxes hold to the Kitchen screen's own routes. Undo takes back exactly what Add did:
   // it removes the rows it made, puts a merged row's amount back as it was, and removes a list it made if that list is empty.
+  // ---- change a logged food (app/ai/chat_entry.py) ----------------------------
+  // Always a card, whatever the person trusts: before and after, with the app's numbers. Nothing changes until Change; then
+  // this page (not the model) sends PUT /api/log/{id}, and Undo sends the old food and amount back the same way.
+  const ENTRY_TOOL = 'change_entry';
+  function entryPendingCard(card, entry) {
+    const box = h('section', { class: 'ask-save ask-pending ask-entry', 'aria-label': 'Change this entry?' });
+    box.append(h('h3', {}, `Change this entry? ${MEAL_NAME[card.meal] || card.meal}, ${card.date}`));
+    box.append(h('p', { class: 'hint ask-save-meta' }, 'Before'), itemList([card.before]));
+    box.append(h('p', { class: 'hint ask-save-meta' }, 'After'), itemList([card.after]));
+    const totals = numbersBlock(card.numbers, 'From the app');
+    if (totals) box.append(totals);
+    const message = h('p', { class: 'form-error ask-save-error', role: 'alert' });
+    const all = [];
+    const change = button('Change', 'primary', async () => {
+      clear(message);
+      for (const b of all) b.disabled = true;
+      const api = KH.ai.api;
+      try {
+        const body = { ...card.payload };
+        for (const fdcId of card.imports || []) body.food_id = (await api.importUsda(fdcId)).id; // a USDA food: added first
+        await api.changeEntry(card.entry_id, body);
+      } catch (err) {
+        if (!(err && err.handled)) message.textContent = errorText(err);
+        for (const b of all) b.disabled = false;
+        return;
+      }
+      dayChanged();
+      entry.text = `Changed the ${card.date} entry from ${card.before.name} to ${card.after.name}.`;
+      swap(box, entrySavedCard(card, entry));
+    });
+    const cancel = button('Cancel', 'secondary', () => {
+      entry.text = 'Nothing changed: the person cancelled.';
+      swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Nothing was changed.'));
+    });
+    all.push(change, cancel);
+    box.append(message, h('div', { class: 'ask-save-actions' }, ...all));
+    return box;
+  }
+  function entrySavedCard(card, entry) {
+    const box = h('section', { class: 'ask-save ask-saved ask-entry', 'aria-label': 'Changed' });
+    box.append(h('h3', {}, `Changed: ${MEAL_NAME[card.meal] || card.meal}, ${card.date}`));
+    box.append(itemList([{ ...card.after, new_food: false }]));
+    box.append(h('p', { class: 'hint ask-save-meta' }, `It was: ${card.before.name}, ${amountLine(card.before)}.`));
+    const status = h('p', { class: 'hint ask-save-status', role: 'status' });
+    const undo = { entry_id: card.entry_id, body: card.undo_payload };
+    const item = addWork(async () => {
+      await undoEntry(undo);
+      dayChanged();
+      entry.text = `The change was undone: the entry is ${card.before.name} again.`;
+      swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, `Undone. The entry is ${card.before.name} again.`));
+    }, status, { kind: 'entry', data: undo });
+    item.button = button('Undo', 'secondary', () => runWork(item));
+    box.append(h('div', { class: 'ask-save-actions' }, item.button), status);
+    return box;
+  }
+  async function undoEntry(undo) {
+    try { await KH.ai.api.changeEntry(undo.entry_id, undo.body); } catch (err) { if (!(err && err.status === 404)) throw err; } // deleted since: nothing to put back
+  }
+
   const LIST_TOOL = 'add_to_list';
   const NEW_LIST = 'new';
   let listCards = 0;
@@ -922,7 +1026,7 @@
       listsChanged();
       entry.text = 'The items added to the list were taken off again.';
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Undone. The list is back as it was.'));
-    }, status);
+    }, status, { kind: 'list', data: { done } });
     item.button = button('Undo', 'secondary', () => runWork(item));
     box.append(h('div', { class: 'ask-save-actions' }, item.button), status);
     return box;

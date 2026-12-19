@@ -764,6 +764,7 @@
       if (err.status !== 401) { toastError(err); return false; } // 401: the session had already ended
     }
     const who = state.me && Number.isInteger(state.me.id) ? state.me.id : null;
+    try { if (who != null) localStorage.removeItem(`kh.ask.work.${who}`); } catch (e) { /* storage unavailable */ } // Ask's Undo AI work
     try { if (KH.offline && typeof KH.offline.purge === 'function') await KH.offline.purge(); } catch (e) { /* best effort */ }
     // The other tabs of this browser start again at the sign-in screen.
     if (KH.offline && typeof KH.offline.signedOut === 'function') KH.offline.signedOut(who);

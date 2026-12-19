@@ -130,6 +130,7 @@
     importUsda: (fdcId) => request('POST', '/api/foods/usda/import', { fdc_id: fdcId }),
     createMeal: (b) => request('POST', '/api/meals', b),
     deleteEntry: (id) => request('DELETE', `/api/log/${id}`),
+    changeEntry: (id, b) => request('PUT', `/api/log/${id}`, b), // Ask's "change this entry" card, and its Undo
     deleteMeal: (id) => request('DELETE', `/api/meals/${id}`),
     // Ask's list card (design note 53 §10): the same routes as the Kitchen screen's lists (app/shopping_lists.py).
     shoppingLists: () => request('GET', '/api/shopping-lists', undefined, { noQueue: true }),

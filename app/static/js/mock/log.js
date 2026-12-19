@@ -480,6 +480,7 @@
       c.str('note', { max: 500 });
       if (update) c.choice('status', ['eaten', 'planned'], { nullable: true }); else c.choice('status', ['eaten', 'planned'], { def: 'eaten' });
       c.choice('purpose', ['hypo', 'none'], { nullable: true });
+      if (update) c.num('food_id', { ge: 1, int: true, maxId: true }); // another food in its place (Ask's "change this entry")
       if (!update) { checkClientId(c); checkGroup(c); }
       return c.done();
     },
@@ -704,8 +705,13 @@
     }
     if (method === 'DELETE') { this._entries.splice(this._entries.indexOf(row), 1); return null; }
     if (method === 'PUT') {
-      const food = this._food(row.food_id);
+      let food = this._food(row.food_id);
       if (!food) fail(404, "the entry's food no longer exists");
+      const newFood = data.food_id != null && Number(data.food_id) !== Number(row.food_id);
+      if (newFood) { // log.update_entry: a food the person may use, or not found
+        food = this._food(data.food_id);
+        if (!food || !this._foodVisible(food)) fail(404, `food ${data.food_id} not found`);
+      }
       const date = data.date || row.date;
       const meal = data.meal || row.meal;
       const status = data.status || row.status;
@@ -714,9 +720,13 @@
       let servings = row.servings, grams = row.grams;
       const weightKnown = KH.off.weightKnown(food);
       // Left some: a new amount means the person weighed again, so the leftover is cleared; otherwise it stays as it is.
-      const amountChanged = data.grams != null || data.servings != null || 'grams' in data;
+      const amountChanged = newFood || data.grams != null || data.servings != null || 'grams' in data;
       const keepLeft = row.left_g != null && !amountChanged;
-      if (data.grams != null) {
+      if (newFood && data.grams == null && data.servings == null) {
+        // Keep the amount eaten: the weight when the new food has one, else the servings.
+        if (grams != null && weightKnown) servings = grams / food.serving_g;
+        else grams = null;
+      } else if (data.grams != null) {
         if (!weightKnown) fail(400, KH.off.WEIGHT_UNKNOWN_DETAIL);
         [servings, grams] = [data.grams / food.serving_g, data.grams];
       } else if (data.servings != null) [servings, grams] = [data.servings, null];
@@ -724,7 +734,7 @@
       else if (keepLeft) { /* the leftover stays, and the values with it */ }
       else if (grams != null && weightKnown) servings = grams / food.serving_g; // weight-based entry follows the food's serving size
       else if (grams != null) grams = null; // the food's weight is no longer usable: keep the servings, drop the grams
-      Object.assign(row, { date, meal, status, food_name: food.name, servings, grams, note, purpose,
+      Object.assign(row, { date, meal, status, food_id: food.id, food_name: food.name, servings, grams, note, purpose,
         nutrients: keepLeft ? row.nutrients : scaleNutrients(food.nutrients, servings), updated_at: this._stamp() });
       if (amountChanged) Object.assign(row, { weighed_g: null, left_g: null, left_food_id: null, left_food_name: null });
       return this._entryView(row);
