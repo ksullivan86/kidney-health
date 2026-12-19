@@ -56909,7 +56909,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "date": "2026-10-05",
@@ -56961,7 +56965,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "date": "2026-10-05",
@@ -56999,7 +57007,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "date": "2026-10-05",
@@ -57029,7 +57041,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "date": "2026-10-05",
@@ -57059,7 +57075,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       }
      ],
      "totals": {
@@ -57385,7 +57405,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       },
       {
        "date": "2026-10-06",
@@ -57423,7 +57447,11 @@
        "added_by": null,
        "group_id": null,
        "group_name": null,
-       "group_meal_id": null
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
       }
      ],
      "totals": {

@@ -503,6 +503,9 @@
     // (typically one that waited in the outbox) is refused with a 412 instead of overwriting what another device saved.
     updateEntry: (id, b, base) => request('PUT', `/api/log/${id}`, b, conditionOn(base)),
     deleteEntry: (id, base) => request('DELETE', `/api/log/${id}`, undefined, conditionOn(base)),
+    // Left some (design note 52). Not queued offline: it needs the entry as the server has it. A 412 is shown, not made a card.
+    leftSome: (id, b, base) => request('POST', `/api/log/${id}/left`, b, { ...conditionOn(base), base: undefined, noQueue: true }),
+    undoLeft: (id, base) => request('DELETE', `/api/log/${id}/left`, undefined, { ...conditionOn(base), base: undefined, noQueue: true }),
     quick: (b) => request('POST', '/api/log/quick', b),
     range: (start, end) => request('GET', '/api/log/range?' + qs({ start, end })),
     summary: (start, end) => request('GET', '/api/log/summary?' + qs({ start, end })),

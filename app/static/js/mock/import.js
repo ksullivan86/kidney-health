@@ -252,6 +252,8 @@
     ['kidney_rating', RATING, required], ['purpose', T.lit(['hypo'], { nullable: true })], ['client_id', T.str({ nullable: true, after: validateClientId })],
     ['group_id', T.str({ nullable: true, after: validateClientId })], ['group_name', short$(80, 1, true)], // schema step 50 (note 49)
     ['group_meal_id', idOrNull], // schema step 51: read, not kept (saved meals get new ids on import)
+    ['weighed_g', T.num({ gt: 0, le: MAX_GRAMS, nullable: true })], ['left_g', T.num({ gt: 0, le: MAX_GRAMS, nullable: true })], // step 53 (note 52)
+    ['left_food_id', idOrNull], ['left_food_name', short$(200, 1, true)],
     ['created_at', TS, required], ['updated_at', TS, required], ['version', short$(64, 0, true)],
   ]);
   const mealItemModel = T.model('ImportMealItem', [['food_id', ID, required], ['food_name', short$(200), required], ['servings', T.num({ gt: 0, le: MAX_SERVINGS }), required],
@@ -612,9 +614,24 @@
           createdAt: e.created_at, clientId: this.freeId(api._entries, e.client_id),
           groupId: e.group_id && e.group_name ? (groups.get(e.group_id) || groups.set(e.group_id, KH.mock.newClientId()).get(e.group_id)) : null,
           groupName: e.group_id && e.group_name ? e.group_name : null });
+        this.keepLeftover(row, e, food, grams);
         row.updated_at = e.updated_at;
         bump(this.counts, 'log_entries');
       });
+    }
+    // data_import.Importer.keep_leftover (design note 52): what was weighed and what was left, taken off again here. Without
+    // the leftover food on this side the entry stays as the eaten weight of its own food.
+    keepLeftover(row, e, food, grams) {
+      if (grams == null || e.weighed_g == null || e.left_g == null || e.left_g >= e.weighed_g) return;
+      let leftFood = null;
+      if (e.left_food_id != null) {
+        const target = this.foodMap.get(e.left_food_id);
+        if (target === undefined) return;
+        leftFood = this.api._food(target);
+        if (!KH.off.weightKnown(leftFood)) return;
+      }
+      Object.assign(row, { weighed_g: e.weighed_g, left_g: e.left_g, left_food_id: leftFood ? leftFood.id : null, left_food_name: leftFood ? leftFood.name : null,
+        nutrients: KH.mock.afterLeftover(food.nutrients, food.serving_g, e.weighed_g, e.left_g, leftFood ? leftFood.nutrients : null, leftFood ? leftFood.serving_g : null) });
     }
     // -- saved meals
     importMeals() {

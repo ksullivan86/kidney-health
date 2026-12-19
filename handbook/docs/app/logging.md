@@ -240,6 +240,19 @@ On **Today**, tap the entry. Change the amount, meal, day or note, then **Save c
 eaten food ([Planning meals](planning-and-menus.md)).
 Closing a sheet does not undo a save you already sent.
 
+### Take off what you did not eat
+
+Weighed a steak and left the fat? Tap the entry, then **Left some**.
+
+1. Put what is left on the kitchen scale, or type its weight in grams.
+2. Choose **Some of the same food** (half the portion, a bone) or **Something else, like fat or skin**. For something else,
+   find it in the food list. Its own numbers come off, so trimmed fat takes off more fat than the same weight of steak.
+3. Tap **Take it off**.
+
+Today then shows what was left next to the entry. Tap the entry and **Undo leftover** to put it back. Changing the amount
+later clears the leftover. A number the leftover food does not list is not taken off, so a total can read a little high,
+never low.
+
 ## New food: type in a label
 
 Use **Add → New food** for a packaged food that is not in the list.

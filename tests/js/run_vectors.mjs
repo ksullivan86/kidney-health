@@ -132,6 +132,7 @@ const BODY_VECTORS = join(ROOT, 'tests', 'data', 'body_vectors.json');
 const PANTRY_VECTORS = join(ROOT, 'tests', 'data', 'pantry_vectors.json');
 const BATCH_VECTORS = join(ROOT, 'tests', 'data', 'batch_vectors.json');
 const ENTRY_VERSION_VECTORS = join(ROOT, 'tests', 'data', 'entry_version_vectors.json');
+const LEFT_SOME_VECTORS = join(ROOT, 'tests', 'data', 'left_some_vectors.json');
 const ROW_VERSION_ENGINE = 'app/static/js/engine/row_versions.js';
 const ROW_VERSION_VECTORS = join(ROOT, 'tests', 'data', 'row_version_vectors.json');
 const IMPORT_VECTORS = join(ROOT, 'tests', 'data', 'import_vectors.json');
@@ -1303,6 +1304,50 @@ function entryVersionVectors() {
   return [checks, failures, `${doc.cases.length} entries, ${doc.match_cases.length} headers, ${doc.script.length} requests`];
 }
 
+// Left some (design note 52): the demo's afterLeftover and its /api/log/{id}/left routes (js/mock/log.js) against the server's
+// (app/left.py, app/log.py; tests/data/gen_left_some_vectors.py). {{food:N}} in a body is the food_id of step N's answer.
+const LEFT_SHOWN = ['id', 'date', 'meal', 'food_name', 'servings', 'grams', 'note', 'status', 'purpose', 'version', 'nutrients', 'weighed_g', 'left_g', 'left_food_name'];
+function leftSomeVectors() {
+  const KH = loadDemo();
+  const doc = JSON.parse(readFileSync(LEFT_SOME_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  expect('the fixed sentences', { needs_weight: KH.mock.LEFT_NEEDS_WEIGHT, too_much: KH.mock.LEFT_TOO_MUCH }, doc.texts);
+  for (const c of doc.cases) {
+    let got;
+    try { got = { answer: KH.mock.afterLeftover(...c.args) }; } catch (e) { got = { error: true }; }
+    expect(`after_leftover: ${c.name}`, got, c.error ? { error: true } : { answer: c.answer });
+  }
+  const shown = (v) => (v && typeof v === 'object' && 'version' in v && 'nutrients' in v ? Object.fromEntries(LEFT_SHOWN.filter((k) => k in v).map((k) => [k, v[k]])) : v);
+  const api = newDemo(KH);
+  api._entries = []; api._nextEntryId = 1;
+  const raw = [];
+  doc.script.forEach((step, i) => {
+    let got;
+    let body = null;
+    try {
+      const headers = step.if_match === undefined ? undefined : { 'If-Match': step.if_match.replace(VERSION_MARK, (m, n) => raw[Number(n)].version) };
+      const sent = step.body === undefined ? undefined : Object.fromEntries(Object.entries(step.body).map(([k, v]) => {
+        const m = typeof v === 'string' ? /^\{\{food:(\d+)\}\}$/.exec(v) : null;
+        return [k, m ? raw[Number(m[1])].food_id : v];
+      }));
+      const res = api.handle(step.method, step.path, sent, headers);
+      body = res == null ? null : plain(res);
+      got = { ok: true, body: body && body.entries ? { date: body.date, entries: body.entries.map(shown) } : shown(body) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+      if (got.ok === false && e.extra && e.extra.current) got.current = shown(plain(e.extra.current));
+    }
+    raw.push(body);
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, got, step.answer);
+  });
+  return [checks, failures, `${doc.cases.length} cases, ${doc.script.length} requests`];
+}
+
 // Versions for every synced kind (design note 39 §8.3): js/engine/row_versions.js against app/row_versions.py.
 function rowVersionVectors() {
   const context = vm.createContext({ console });
@@ -1806,6 +1851,7 @@ function main() {
   status |= report('pantry', 'tests/data/pantry_vectors.json vs app/static/js/engine/pantry.js + js/mock/pantry.js', pantryVectors());
   status |= report('batch', 'tests/data/batch_vectors.json vs app/static/js/engine/batch.js + js/mock/batches.js', batchVectors());
   status |= report('entry version', 'tests/data/entry_version_vectors.json vs app/static/js/mock/log.js', entryVersionVectors());
+  status |= report('left some', 'tests/data/left_some_vectors.json vs app/static/js/mock/log.js', leftSomeVectors());
   status |= report('row version', 'tests/data/row_version_vectors.json vs app/static/js/engine/row_versions.js', rowVersionVectors());
   status |= report('import', 'tests/data/import_vectors.json vs app/static/js/mock/import.js', importVectors());
   status |= report('meta', 'tests/data/meta_vectors.json vs app/static/js/mock/meta.js', metaVectors());

@@ -78,6 +78,7 @@
         });
       // The built-in foods the entries, saved meals, food preferences and pantry point at, so another server can find them by FoodData Central id.
       const used = new Set(entries.map((e) => e.food_id));
+      for (const e of entries) if (e.left_food_id != null) used.add(e.left_food_id); // the food that was left (note 52)
       for (const t of this._templates) for (const it of t.items) used.add(it.food_id);
       for (const p of prefs) used.add(p.food_id);
       for (const it of pantry) if (it.food_id != null) used.add(it.food_id);

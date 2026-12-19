@@ -11,6 +11,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Symptoms is now the Journal.** On Today you can write a note about your day, or say how your mood, energy and sleep
   were (Low or Poor, OK, Good). Symptoms are still there as one kind of entry. The visit summary lists symptoms only.
+* **Left some.** On a logged food, tap **Left some** and weigh what you did not eat. It comes off the entry. If it is
+  something else, like the fat off a steak, pick it from the food list and its own numbers come off. **Undo** puts it back.
 * **All nutrient totals shows bars.** Every nutrient with a target or goal now gets the same bar as Daily status. The rest
   are listed under "No target set".
 * **Fill in your profile from Apple Health.** In the iPhone app, Profile and the setup have **Fill in from Apple Health**. It

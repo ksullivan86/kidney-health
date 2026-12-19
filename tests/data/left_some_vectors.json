@@ -1,0 +1,1399 @@
+{
+ "texts": {
+  "needs_weight": "This food has no usable weight, so a leftover cannot be taken off. Change the servings instead.",
+  "too_much": "The leftover must weigh less than what was logged."
+ },
+ "cases": [
+  {
+   "name": "the same food, a third left",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    300,
+    100,
+    null,
+    null
+   ],
+   "answer": {
+    "calories_kcal": 500.0,
+    "protein_g": 52.0,
+    "fat_g": 32.0,
+    "sat_fat_g": null,
+    "carbs_g": null,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": 120.0,
+    "potassium_mg": 660.0,
+    "phosphorus_mg": 420.0,
+    "calcium_mg": null,
+    "fluid_ml": null
+   }
+  },
+  {
+   "name": "the same food, a crumb left",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    85,
+    212.5,
+    0.1,
+    null,
+    null
+   ],
+   "answer": {
+    "calories_kcal": 624.7058823529412,
+    "protein_g": 64.96941176470588,
+    "fat_g": 39.98117647058824,
+    "sat_fat_g": null,
+    "carbs_g": null,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": 149.9294117647059,
+    "potassium_mg": 824.6117647058824,
+    "phosphorus_mg": 524.7529411764706,
+    "calcium_mg": null,
+    "fluid_ml": null
+   }
+  },
+  {
+   "name": "another food: trimmed fat",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    300,
+    40,
+    {
+     "calories_kcal": 680,
+     "protein_g": 8,
+     "fat_g": 72,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 25,
+     "potassium_mg": null,
+     "phosphorus_mg": null,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100
+   ],
+   "answer": {
+    "calories_kcal": 478.0,
+    "protein_g": 74.8,
+    "fat_g": 19.2,
+    "sat_fat_g": null,
+    "carbs_g": null,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": 170.0,
+    "potassium_mg": 990.0,
+    "phosphorus_mg": 630.0,
+    "calcium_mg": null,
+    "fluid_ml": null
+   }
+  },
+  {
+   "name": "another food with a different serving weight",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    250,
+    30,
+    {
+     "calories_kcal": 680,
+     "protein_g": 8,
+     "fat_g": 72,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 25,
+     "potassium_mg": null,
+     "phosphorus_mg": null,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    28
+   ],
+   "answer": {
+    "calories_kcal": 0.0,
+    "protein_g": 56.42857142857143,
+    "fat_g": 0.0,
+    "sat_fat_g": null,
+    "carbs_g": null,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": 123.21428571428572,
+    "potassium_mg": 825.0,
+    "phosphorus_mg": 525.0,
+    "calcium_mg": null,
+    "fluid_ml": null
+   }
+  },
+  {
+   "name": "another food takes off more than there is: zero, not below",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    100,
+    99,
+    {
+     "calories_kcal": 680,
+     "protein_g": 8,
+     "fat_g": 72,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 25,
+     "potassium_mg": null,
+     "phosphorus_mg": null,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100
+   ],
+   "answer": {
+    "calories_kcal": 0.0,
+    "protein_g": 18.08,
+    "fat_g": 0.0,
+    "sat_fat_g": null,
+    "carbs_g": null,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": 35.25,
+    "potassium_mg": 330.0,
+    "phosphorus_mg": 210.0,
+    "calcium_mg": null,
+    "fluid_ml": null
+   }
+  },
+  {
+   "name": "a value the leftover food does not list is not taken off",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    200,
+    50,
+    {
+     "calories_kcal": null,
+     "protein_g": null,
+     "fat_g": 70,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": null,
+     "potassium_mg": null,
+     "phosphorus_mg": null,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100
+   ],
+   "answer": {
+    "calories_kcal": 500.0,
+    "protein_g": 52.0,
+    "fat_g": 0.0,
+    "sat_fat_g": null,
+    "carbs_g": null,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": 120.0,
+    "potassium_mg": 660.0,
+    "phosphorus_mg": 420.0,
+    "calcium_mg": null,
+    "fluid_ml": null
+   }
+  },
+  {
+   "name": "a value the food does not list stays unknown",
+   "args": [
+    {
+     "calories_kcal": 100,
+     "protein_g": null,
+     "fat_g": null,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": null,
+     "potassium_mg": null,
+     "phosphorus_mg": null,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    200,
+    50,
+    {
+     "calories_kcal": 680,
+     "protein_g": 8,
+     "fat_g": 72,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 25,
+     "potassium_mg": null,
+     "phosphorus_mg": null,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100
+   ],
+   "answer": {
+    "calories_kcal": 0.0,
+    "protein_g": null,
+    "fat_g": null,
+    "sat_fat_g": null,
+    "carbs_g": null,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": null,
+    "potassium_mg": null,
+    "phosphorus_mg": null,
+    "calcium_mg": null,
+    "fluid_ml": null
+   }
+  },
+  {
+   "name": "everything left is refused",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    300,
+    300,
+    null,
+    null
+   ],
+   "error": true
+  },
+  {
+   "name": "more left than weighed is refused",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    300,
+    301,
+    null,
+    null
+   ],
+   "error": true
+  },
+  {
+   "name": "nothing left is refused",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    300,
+    0,
+    null,
+    null
+   ],
+   "error": true
+  },
+  {
+   "name": "a leftover food without a serving weight is refused",
+   "args": [
+    {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    100,
+    300,
+    40,
+    {
+     "calories_kcal": 680,
+     "protein_g": 8,
+     "fat_g": 72,
+     "sat_fat_g": null,
+     "carbs_g": null,
+     "fiber_g": null,
+     "sugar_g": null,
+     "sodium_mg": 25,
+     "potassium_mg": null,
+     "phosphorus_mg": null,
+     "calcium_mg": null,
+     "fluid_ml": null
+    },
+    0
+   ],
+   "error": true
+  }
+ ],
+ "script": [
+  {
+   "name": "log a steak",
+   "method": "POST",
+   "path": "/api/log/quick",
+   "body": {
+    "date": "2026-12-19",
+    "meal": "dinner",
+    "name": "New York steak",
+    "serving_desc": "100 g",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 250,
+     "protein_g": 26,
+     "fat_g": 16,
+     "sodium_mg": 60,
+     "potassium_mg": 330,
+     "phosphorus_mg": 210
+    },
+    "servings": 1
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 1.0,
+     "grams": null,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "59e63552d25f3195",
+     "nutrients": {
+      "calories_kcal": 250.0,
+      "protein_g": 26.0,
+      "fat_g": 16.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 60,
+      "potassium_mg": 330,
+      "phosphorus_mg": 210,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": null,
+     "left_g": null,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "log the fat as a food",
+   "method": "POST",
+   "path": "/api/log/quick",
+   "body": {
+    "date": "2026-12-19",
+    "meal": "snack",
+    "name": "Beef fat, trimmed",
+    "serving_desc": "100 g",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 680,
+     "protein_g": 8,
+     "fat_g": 72,
+     "sodium_mg": 25
+    },
+    "servings": 1
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "date": "2026-12-19",
+     "meal": "snack",
+     "food_name": "Beef fat, trimmed",
+     "servings": 1.0,
+     "grams": null,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "7a21a798d5f8864a",
+     "nutrients": {
+      "calories_kcal": 680.0,
+      "protein_g": 8.0,
+      "fat_g": 72.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 25,
+      "potassium_mg": null,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": null,
+     "left_g": null,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "weigh the steak: 300 g",
+   "method": "PUT",
+   "path": "/api/log/1",
+   "body": {
+    "grams": 300
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 3.0,
+     "grams": 300.0,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "66d0675ca945e4d3",
+     "nutrients": {
+      "calories_kcal": 750.0,
+      "protein_g": 78.0,
+      "fat_g": 48.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 180,
+      "potassium_mg": 990,
+      "phosphorus_mg": 630,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": null,
+     "left_g": null,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "left 100 g of the same food",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 100
+   },
+   "if_match": "\"{{version:2}}\"",
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 2.0,
+     "grams": 200.0,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "e52e58f0ca04d362",
+     "nutrients": {
+      "calories_kcal": 500.0,
+      "protein_g": 52.0,
+      "fat_g": 32.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 120,
+      "potassium_mg": 660,
+      "phosphorus_mg": 420,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": 300.0,
+     "left_g": 100.0,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "with the old version (412)",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 50
+   },
+   "if_match": "\"{{version:2}}\"",
+   "answer": {
+    "ok": false,
+    "status": 412,
+    "detail": "This entry was changed on another device",
+    "current": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 2.0,
+     "grams": 200.0,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "e52e58f0ca04d362",
+     "nutrients": {
+      "calories_kcal": 500.0,
+      "protein_g": 52.0,
+      "fat_g": 32.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 120,
+      "potassium_mg": 660,
+      "phosphorus_mg": 420,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": 300.0,
+     "left_g": 100.0,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "again: it replaces the first leftover",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 60
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 2.4,
+     "grams": 240.0,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "db9082d24e4166cf",
+     "nutrients": {
+      "calories_kcal": 600.0,
+      "protein_g": 62.4,
+      "fat_g": 38.4,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 144,
+      "potassium_mg": 792,
+      "phosphorus_mg": 504,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": 300.0,
+     "left_g": 60.0,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "the leftover is fat: its values come off",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 40,
+    "food_id": "{{food:1}}"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 2.6,
+     "grams": 260.0,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "d00762adab5530d1",
+     "nutrients": {
+      "calories_kcal": 478.0,
+      "protein_g": 74.8,
+      "fat_g": 19.2,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 170,
+      "potassium_mg": 990,
+      "phosphorus_mg": 630,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": 300.0,
+     "left_g": 40.0,
+     "left_food_name": "Beef fat, trimmed"
+    }
+   }
+  },
+  {
+   "name": "a note keeps the leftover",
+   "method": "PUT",
+   "path": "/api/log/1",
+   "body": {
+    "note": "left the fat"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 2.6,
+     "grams": 260.0,
+     "note": "left the fat",
+     "status": "eaten",
+     "purpose": null,
+     "version": "2dd42e0a2ef25fb0",
+     "nutrients": {
+      "calories_kcal": 478.0,
+      "protein_g": 74.8,
+      "fat_g": 19.2,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 170,
+      "potassium_mg": 990,
+      "phosphorus_mg": 630,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": 300.0,
+     "left_g": 40.0,
+     "left_food_name": "Beef fat, trimmed"
+    }
+   }
+  },
+  {
+   "name": "the day shows it",
+   "method": "GET",
+   "path": "/api/log?date=2026-12-19",
+   "answer": {
+    "ok": true,
+    "body": {
+     "date": "2026-12-19",
+     "entries": [
+      {
+       "id": 1,
+       "date": "2026-12-19",
+       "meal": "dinner",
+       "food_name": "New York steak",
+       "servings": 2.6,
+       "grams": 260.0,
+       "note": "left the fat",
+       "status": "eaten",
+       "purpose": null,
+       "version": "2dd42e0a2ef25fb0",
+       "nutrients": {
+        "calories_kcal": 478.0,
+        "protein_g": 74.8,
+        "fat_g": 19.2,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 170,
+        "potassium_mg": 990,
+        "phosphorus_mg": 630,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "weighed_g": 300.0,
+       "left_g": 40.0,
+       "left_food_name": "Beef fat, trimmed"
+      },
+      {
+       "id": 2,
+       "date": "2026-12-19",
+       "meal": "snack",
+       "food_name": "Beef fat, trimmed",
+       "servings": 1.0,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "purpose": null,
+       "version": "7a21a798d5f8864a",
+       "nutrients": {
+        "calories_kcal": 680.0,
+        "protein_g": 8.0,
+        "fat_g": 72.0,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 25,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_name": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "everything left (422)",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 300
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "The leftover must weigh less than what was logged."
+   }
+  },
+  {
+   "name": "more than weighed (422)",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 500
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "The leftover must weigh less than what was logged."
+   }
+  },
+  {
+   "name": "no grams (400)",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {},
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "grams: Field required"
+   }
+  },
+  {
+   "name": "grams of zero (400)",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "grams: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "grams as text (400)",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": "some"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "grams: Input should be a valid number, unable to parse string as a number"
+   }
+  },
+  {
+   "name": "a food that is not there (404)",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 10,
+    "food_id": 987654
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "food not found"
+   }
+  },
+  {
+   "name": "an entry that is not there (404)",
+   "method": "POST",
+   "path": "/api/log/99/left",
+   "body": {
+    "grams": 10
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "log entry 99 not found"
+   }
+  },
+  {
+   "name": "undo: as first weighed",
+   "method": "DELETE",
+   "path": "/api/log/1/left",
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 3.0,
+     "grams": 300.0,
+     "note": "left the fat",
+     "status": "eaten",
+     "purpose": null,
+     "version": "62a1ab20ad75cb62",
+     "nutrients": {
+      "calories_kcal": 750.0,
+      "protein_g": 78.0,
+      "fat_g": 48.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 180,
+      "potassium_mg": 990,
+      "phosphorus_mg": 630,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": null,
+     "left_g": null,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "undo again changes nothing",
+   "method": "DELETE",
+   "path": "/api/log/1/left",
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 3.0,
+     "grams": 300.0,
+     "note": "left the fat",
+     "status": "eaten",
+     "purpose": null,
+     "version": "62a1ab20ad75cb62",
+     "nutrients": {
+      "calories_kcal": 750.0,
+      "protein_g": 78.0,
+      "fat_g": 48.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 180,
+      "potassium_mg": 990,
+      "phosphorus_mg": 630,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": null,
+     "left_g": null,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "undo of an entry that is not there (404)",
+   "method": "DELETE",
+   "path": "/api/log/99/left",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "log entry 99 not found"
+   }
+  },
+  {
+   "name": "left some again",
+   "method": "POST",
+   "path": "/api/log/1/left",
+   "body": {
+    "grams": 75.5
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 2.245,
+     "grams": 224.5,
+     "note": "left the fat",
+     "status": "eaten",
+     "purpose": null,
+     "version": "2fac250b0d57416d",
+     "nutrients": {
+      "calories_kcal": 561.3,
+      "protein_g": 58.4,
+      "fat_g": 35.9,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 135,
+      "potassium_mg": 741,
+      "phosphorus_mg": 471,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": 300.0,
+     "left_g": 75.5,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "a new weight clears the leftover",
+   "method": "PUT",
+   "path": "/api/log/1",
+   "body": {
+    "grams": 280
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "New York steak",
+     "servings": 2.8,
+     "grams": 280.0,
+     "note": "left the fat",
+     "status": "eaten",
+     "purpose": null,
+     "version": "4e92bd920fd374ca",
+     "nutrients": {
+      "calories_kcal": 700.0,
+      "protein_g": 72.8,
+      "fat_g": 44.8,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 168,
+      "potassium_mg": 924,
+      "phosphorus_mg": 588,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": null,
+     "left_g": null,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "an entry logged by servings: 1 serving is 100 g",
+   "method": "POST",
+   "path": "/api/log/2/left",
+   "body": {
+    "grams": 25
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "date": "2026-12-19",
+     "meal": "snack",
+     "food_name": "Beef fat, trimmed",
+     "servings": 0.75,
+     "grams": 75.0,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "3bafd6da561b4523",
+     "nutrients": {
+      "calories_kcal": 510.0,
+      "protein_g": 6.0,
+      "fat_g": 54.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 19,
+      "potassium_mg": null,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": 100.0,
+     "left_g": 25.0,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "new servings clear the leftover",
+   "method": "PUT",
+   "path": "/api/log/2",
+   "body": {
+    "servings": 2
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "date": "2026-12-19",
+     "meal": "snack",
+     "food_name": "Beef fat, trimmed",
+     "servings": 2.0,
+     "grams": null,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "76a2f65b41928cd0",
+     "nutrients": {
+      "calories_kcal": 1360.0,
+      "protein_g": 16.0,
+      "fat_g": 144.0,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 50,
+      "potassium_mg": null,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": null,
+     "left_g": null,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "a food with no usable weight",
+   "method": "POST",
+   "path": "/api/log/quick",
+   "body": {
+    "date": "2026-12-19",
+    "meal": "dinner",
+    "name": "Soup, home made",
+    "serving_desc": "100 g",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 90
+    },
+    "servings": 1,
+    "flags": [
+     "weight_unknown"
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 3,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "Soup, home made",
+     "servings": 1.0,
+     "grams": null,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "cbcd3f82e8dbda91",
+     "nutrients": {
+      "calories_kcal": 90.0,
+      "protein_g": null,
+      "fat_g": null,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": null,
+      "potassium_mg": null,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": null,
+     "left_g": null,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "a leftover of it is refused (400)",
+   "method": "POST",
+   "path": "/api/log/3/left",
+   "body": {
+    "grams": 10
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 3,
+     "date": "2026-12-19",
+     "meal": "dinner",
+     "food_name": "Soup, home made",
+     "servings": 0.9,
+     "grams": 90.0,
+     "note": null,
+     "status": "eaten",
+     "purpose": null,
+     "version": "47d29e071e1415dd",
+     "nutrients": {
+      "calories_kcal": 81.0,
+      "protein_g": null,
+      "fat_g": null,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": null,
+      "potassium_mg": null,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "weighed_g": 100.0,
+     "left_g": 10.0,
+     "left_food_name": null
+    }
+   }
+  },
+  {
+   "name": "the day at the end",
+   "method": "GET",
+   "path": "/api/log?date=2026-12-19",
+   "answer": {
+    "ok": true,
+    "body": {
+     "date": "2026-12-19",
+     "entries": [
+      {
+       "id": 1,
+       "date": "2026-12-19",
+       "meal": "dinner",
+       "food_name": "New York steak",
+       "servings": 2.8,
+       "grams": 280.0,
+       "note": "left the fat",
+       "status": "eaten",
+       "purpose": null,
+       "version": "4e92bd920fd374ca",
+       "nutrients": {
+        "calories_kcal": 700.0,
+        "protein_g": 72.8,
+        "fat_g": 44.8,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 168,
+        "potassium_mg": 924,
+        "phosphorus_mg": 588,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_name": null
+      },
+      {
+       "id": 3,
+       "date": "2026-12-19",
+       "meal": "dinner",
+       "food_name": "Soup, home made",
+       "servings": 0.9,
+       "grams": 90.0,
+       "note": null,
+       "status": "eaten",
+       "purpose": null,
+       "version": "47d29e071e1415dd",
+       "nutrients": {
+        "calories_kcal": 81.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "weighed_g": 100.0,
+       "left_g": 10.0,
+       "left_food_name": null
+      },
+      {
+       "id": 2,
+       "date": "2026-12-19",
+       "meal": "snack",
+       "food_name": "Beef fat, trimmed",
+       "servings": 2.0,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "purpose": null,
+       "version": "76a2f65b41928cd0",
+       "nutrients": {
+        "calories_kcal": 1360.0,
+        "protein_g": 16.0,
+        "fat_g": 144.0,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 50,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_name": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

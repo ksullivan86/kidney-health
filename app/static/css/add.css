@@ -107,6 +107,18 @@
 .scan-choice svg { width: 28px; height: 28px; }
 .scan-choice[hidden] { display: none; }
 
+/* Left some (js/views/left.js, design note 52) */
+.left-some { gap: 6px; }
+.left-summary { margin: 0; font-size: 0.92rem; }
+.left-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.left-buttons .link-btn { padding-left: 0; min-height: var(--tap, 44px); }
+.left-panel { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-2); }
+.left-kind { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.left-results { display: flex; flex-direction: column; gap: 4px; }
+.left-results .btn { justify-content: flex-start; text-align: left; white-space: normal; height: auto; min-height: var(--tap, 44px); }
+.left-results:empty { display: none; }
+.left-chosen { margin: 0; font-weight: 600; }
+.left-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 /* Fill in from Apple Health (js/views/health_profile.js) */
 .health-fill { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .health-fill > .btn { align-self: flex-start; }

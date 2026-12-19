@@ -1537,6 +1537,48 @@
           <label for="entry-date">Date</label>
           <input id="entry-date" type="date">
         </div>
+        <!-- Left some (design note 52; js/views/left.js): what was not eaten comes off this entry. Edit only. -->
+        <div class="field span-2 edit-only left-some" id="entry-left-part" hidden>
+          <p class="left-summary" id="entry-left-summary" hidden></p>
+          <div class="left-buttons">
+            <button type="button" class="link-btn" id="entry-left-open">Left some</button>
+            <button type="button" class="link-btn" id="entry-left-undo" hidden>Undo leftover</button>
+          </div>
+          <div class="left-panel" id="entry-left" hidden>
+            <label for="entry-left-g">Weight of what is left (g)</label>
+            <input id="entry-left-g" type="number" inputmode="decimal" min="0.1" max="100000" step="0.1" aria-describedby="entry-left-g-hint">
+            <span class="hint" id="entry-left-g-hint">Put it on the scale, or type it.</span>
+            <button type="button" class="link-btn scale-open" id="left-scale-open" hidden>Use the kitchen scale</button>
+            <div class="scale-panel" id="left-scale" hidden>
+              <div class="scale-weight" id="left-scale-weight" aria-hidden="true">– g</div>
+              <p class="scale-status" id="left-scale-status" role="status" aria-live="polite"></p>
+              <div class="scale-actions">
+                <button type="button" class="btn secondary" id="left-scale-tare">Zero</button>
+                <button type="button" class="btn secondary" id="left-scale-take" hidden>Take over</button>
+                <button type="button" class="btn secondary" id="left-scale-done">Done</button>
+              </div>
+            </div>
+            <fieldset class="left-kind">
+              <legend>What is left?</legend>
+              <label class="check" for="entry-left-same"><input type="radio" name="entry-left-kind" id="entry-left-same" value="same" checked>
+                <span class="check-text">Some of the same food</span></label>
+              <label class="check" for="entry-left-other"><input type="radio" name="entry-left-kind" id="entry-left-other" value="other">
+                <span class="check-text">Something else, like fat or skin</span></label>
+            </fieldset>
+            <div class="left-food" id="entry-left-food" hidden>
+              <label for="entry-left-q">Find what it is</label>
+              <input id="entry-left-q" type="search" autocomplete="off" maxlength="100" placeholder="e.g. beef fat" aria-describedby="entry-left-q-hint">
+              <span class="hint" id="entry-left-q-hint">Its own numbers come off, from the food list.</span>
+              <div class="left-results" id="entry-left-results" role="group" aria-label="Foods found"></div>
+              <p class="left-chosen" id="entry-left-chosen" hidden></p>
+            </div>
+            <p class="status-msg" id="entry-left-status" role="status" aria-live="polite"></p>
+            <div class="left-actions">
+              <button type="button" class="btn secondary" id="entry-left-cancel">Cancel</button>
+              <button type="button" class="btn primary" id="entry-left-save">Take it off</button>
+            </div>
+          </div>
+        </div>
         <div class="field span-2">
           <label for="entry-note">Note</label>
           <input id="entry-note" type="text" maxlength="200" placeholder="Optional, e.g. half a plate">
@@ -2888,6 +2930,7 @@
 <script src="js/views/today.js"></script>
 <script src="js/views/add.js"></script>
 <script src="js/views/scale.js"></script>
+<script src="js/views/left.js"></script>
 <script src="js/views/make.js"></script>
 <script src="js/views/pantry.js"></script>
 <script src="js/views/plan.js"></script>
