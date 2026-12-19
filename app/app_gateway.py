@@ -88,6 +88,9 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/ai/read-lab-report-text"),
     # A photo of the pantry (note 41 §8): like the lab routes it runs only on the local AI, never a fallback or the person's own key.
     ("POST", "/api/vision/pantry"),
+    # A receipt (note 53 step 4): the pantry photo's local AI only.
+    ("POST", "/api/vision/receipt"),
+    ("POST", "/api/ai/read-receipt-text"),
     # The server's food services (§7): USDA with the key the server would use for this person, and barcodes.
     ("GET", "/api/foods/usda/search"),
     ("POST", "/api/foods/usda/import"),

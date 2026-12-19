@@ -825,6 +825,8 @@ def status_view(request: Request, conn: sqlite3.Connection, user: User) -> dict[
     pantry_cfg = R.resolve_local_photo(conn, state.store, _keyring(request), state.settings, state.policy, user_id=user.id,
                                        can_use_shared=user.can_use_shared, require_opt_in=False).cfg
     pantry_photo = opted_in and bool(pantry_cfg and pantry_cfg.vision_model and pantry_cfg.local_only and _photos_allowed(conn, state, pantry_cfg))
+    # A receipt (design note 53 step 4): the pantry photo's local AI and switch; its text needs no vision model.
+    receipt_text = opted_in and bool(pantry_cfg and pantry_cfg.local_only)
     chat_on = on("chat") and bool(state.store.get(conn, "ai.chat_enabled"))
     voice_cfg = voice_config(request, conn) if chat_on else None  # voice is part of Ask: it follows the chat route
     voice = None
@@ -851,7 +853,8 @@ def status_view(request: Request, conn: sqlite3.Connection, user: User) -> dict[
         "features": {"next_meal": on("meal_ideas"), "parse_meal": on("describe"), "label": on("photos") and photos,
                      "plate": on("photos") and photos and bool(state.store.get(conn, "ai.vision_plate_enabled")),
                      "chat": chat_on, "voice": voice is not None, "lab_report": lab_report,
-                     "lab_report_text": lab_report_text, "pantry_photo": pantry_photo, "recipes": on("recipes"),
+                     "lab_report_text": lab_report_text, "pantry_photo": pantry_photo, "receipt_photo": pantry_photo,
+                     "receipt_text": receipt_text, "recipes": on("recipes"),
                      "recipe_steps": on("recipes") and bool(state.store.get(conn, "ai.recipe_steps"))},
         "voice": voice,
         "trust": _trust_view(conn, state, prefs),

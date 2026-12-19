@@ -42,7 +42,7 @@ from ..guidance.ai_bridge import candidates_for_ai
 from ..guidance.budget import open_slots
 from ..guidance.state import GuidanceContext
 from ..textclean import clean_text
-from . import guard, lab_report, privacy_filter, prompts, schemas
+from . import guard, lab_report, privacy_filter, prompts, receipt, schemas
 from .client import ProviderConfig, build_body, shown_headers
 from .config import FALLBACK_RULE
 from ..imagecheck import CheckedImage
@@ -724,6 +724,43 @@ def prepare_pantry_photo(cfg: ProviderConfig, image: CheckedImage, *, search: Ca
 
     return Prepared(feature="pantry_photo", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.PantryPhotoAnswer),
                     judge=judge, purpose="photos", vision=True, images=[image], keep_response=False, local_only=True)
+
+
+def prepare_receipt_photo(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[[str], list[dict[str, Any]]]) -> Prepared:
+    """A photo of a receipt (design note 53 step 4): the food lines with their prices, each with up to three of the person's own
+    foods that match (:func:`app.ai.receipt.judge`). Nothing is saved. A receipt can show a card number or a name, so ``cfg`` must
+    be the local AI pinned to the private network, and nothing the model says is kept in the AI activity row."""
+    if not cfg.local_only:
+        raise LocalOnlyRequired("a receipt is read only by the local AI")
+    schema = schemas.receipt_schema()
+    body = _vision_body(cfg, "receipt", schema, "receipt", image)
+    if cfg.preset_def.temperature is not None:
+        body["temperature"] = 0.0  # copying
+    return Prepared(feature="receipt", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.ReceiptAnswer),
+                    judge=lambda answer: receipt.judge(answer, search), purpose="photos", vision=True, images=[image],
+                    keep_response=False, local_only=True)
+
+
+def prepare_receipt_text(cfg: ProviderConfig, text: str, *, search: Callable[[str], list[dict[str, Any]]]) -> Prepared:
+    """The text of a receipt, an order email or one page of an invoice PDF (design note 53 step 4), read like a photo, and checked
+    against the text first: a price that is not written in it is dropped. Local AI only; neither the text nor the answer is kept
+    (its length and SHA-256 only). Raises :class:`ContextTooSmall` when the text does not fit the local AI's prompt budget."""
+    if not cfg.local_only:
+        raise LocalOnlyRequired("a receipt is read only by the local AI")
+    lines = lab_text_lines(text)
+    sent = "\n".join(lines)
+    schema = schemas.receipt_schema()
+    body = build_body(cfg, system=prompts.task_system_prompt(),
+                      user_text=prompts.user_message("receipt_text", {"lines": lines}, mode=cfg.structured, schema=schema),
+                      schema=schema, schema_name="receipt", mode=cfg.structured)
+    if cfg.preset_def.temperature is not None:
+        body["temperature"] = 0.0
+    if not _fits(cfg, body):
+        raise ContextTooSmall("the receipt's text does not fit AI_CONTEXT_TOKENS")
+    digest = hashlib.sha256(sent.encode("utf-8")).hexdigest()
+    return Prepared(feature="receipt_text", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.ReceiptAnswer),
+                    judge=lambda answer: receipt.judge(answer, search, text=sent), purpose="photos", keep_response=False,
+                    local_only=True, hidden_text={"lines": len(lines), "characters": len(sent), "text_sha256": digest})
 
 
 def person_for(profile: Mapping[str, Any], prefs: Mapping[str, Any], today: _date,

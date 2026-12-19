@@ -266,6 +266,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("POST", "/api/ai/transcribe"), ("POST", "/api/vision/label"), ("POST", "/api/vision/plate"),
         ("POST", "/api/ai/read-lab-report"), ("POST", "/api/ai/read-lab-report-text"),
         ("POST", "/api/vision/pantry"),  # a photo of the pantry: the local AI only, as for the lab routes (note 41 §8)
+        ("POST", "/api/vision/receipt"), ("POST", "/api/ai/read-receipt-text"),  # a receipt: the local AI only (note 53 step 4)
         ("GET", "/api/foods/usda/search"), ("POST", "/api/foods/usda/import"), ("POST", "/api/foods/barcode"),
         ("PATCH", "/api/me/settings"), ("PATCH", "/api/me/ai"),
         # connected devices (owner, 2026-11-26): status, Sync now, Disconnect, the Whoop days; never start or the way back

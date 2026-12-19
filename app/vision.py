@@ -247,6 +247,77 @@ async def pantry_photo(request: Request, user: CurrentUser, background: Backgrou
 
 
 # --------------------------------------------------------------------------- #
+# A receipt (design note 53 step 4; local AI only)
+# --------------------------------------------------------------------------- #
+
+MAX_RECEIPT_TEXT = 20_000  # one receipt, order email or invoice page, as pasted or read from a PDF
+
+
+class ReceiptTextBody(BaseModel):
+    """The text of a receipt: pasted from an order email, or one page of an invoice PDF as the browser rebuilt it."""
+
+    model_config = ConfigDict(extra="forbid")
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_RECEIPT_TEXT)]
+
+
+@router.post("/receipt")
+async def receipt_photo(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
+                        conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """The food lines of a receipt photo: ``{status, store, date, lines, dropped, notice, provider, ...}``, each line with up to
+    three of the person's own foods that match. Nothing is saved. The same AI, switch and consent as a photo of the pantry: the
+    local AI only, never a fallback, because a receipt can show a card number or a name."""
+    cfg = await run_in_threadpool(_pantry_config, request, conn, user)
+    photo_headers(request)
+    if not dry_run:
+        await run_in_threadpool(check_consent, conn, user, cfg, "photos")
+    async with ai_slot(request, conn, user.id):
+        image = await read_photo(request)
+        prep = F.prepare_receipt_photo(cfg, image, search=F.search_function(conn, user.id))
+        if dry_run:
+            return prep.dry_run(request.app.version)
+        result = await run_call(request, conn, user, prep, background, slot_held=True)
+    _upstream_error(result)
+    result.setdefault("lines", [])
+    return result
+
+
+def _receipt_text_config(request: Request, conn: sqlite3.Connection, user: User):  # noqa: ANN202 - ProviderConfig
+    """The local AI for the text of a receipt, or the reason there is none (503). The photo's route and consent, without a vision
+    model."""
+    state = ai_state(request)
+    resolved = R.resolve_local_photo(conn, state.store, _keyring(request), state.settings, state.policy, user_id=user.id,
+                                     can_use_shared=user.can_use_shared)
+    if not resolved.ok:
+        raise unavailable(resolved.reason or "not_configured")
+    cfg = resolved.cfg
+    assert cfg is not None
+    if resolved.role != "local" or not cfg.local_only:
+        raise unavailable("local_not_private")
+    return cfg
+
+
+@lab_router.post("/read-receipt-text")
+async def read_receipt_text(body: ReceiptTextBody, request: Request, user: CurrentUser, background: BackgroundTasks,
+                            dry_run: bool = Query(False), conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """The food lines of a receipt's text (a pasted order email, or one page of an invoice PDF), as for a photo. A line whose
+    price is not written in the text is dropped. Text that does not fit the local AI's prompt is 413 ``too_long_for_ai``."""
+    cfg = await run_in_threadpool(_receipt_text_config, request, conn, user)
+    if not dry_run:
+        await run_in_threadpool(check_consent, conn, user, cfg, "photos")
+    try:
+        prep = F.prepare_receipt_text(cfg, body.text, search=F.search_function(conn, user.id))
+    except F.ContextTooSmall:
+        raise ApiProblem(413, "This text is longer than the local AI can take at once. Paste one part at a time.",
+                         reason="too_long_for_ai") from None
+    if dry_run:
+        return prep.dry_run(request.app.version)
+    result = await run_call(request, conn, user, prep, background)
+    _upstream_error(result)
+    result.setdefault("lines", [])
+    return result
+
+
+# --------------------------------------------------------------------------- #
 # A photo of a lab report (local AI only)
 # --------------------------------------------------------------------------- #
 

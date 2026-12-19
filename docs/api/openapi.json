@@ -13625,6 +13625,23 @@
         "title": "ReauthBody",
         "type": "object"
       },
+      "ReceiptTextBody": {
+        "additionalProperties": false,
+        "description": "The text of a receipt: pasted from an order email, or one page of an invoice PDF as the browser rebuilt it.",
+        "properties": {
+          "text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ReceiptTextBody",
+        "type": "object"
+      },
       "RecipeAppOut": {
         "properties": {
           "id": {
@@ -21840,6 +21857,75 @@
           }
         ],
         "summary": "Read Lab Report Text",
+        "tags": [
+          "vision"
+        ]
+      }
+    },
+    "/api/ai/read-receipt-text": {
+      "post": {
+        "description": "The food lines of a receipt's text (a pasted order email, or one page of an invoice PDF), as for a photo. A line whose\nprice is not written in the text is dropped. Text that does not fit the local AI's prompt is 413 ``too_long_for_ai``.",
+        "operationId": "vision_read_receipt_text",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dry Run",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptTextBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Vision Read Receipt Text",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read Receipt Text",
         "tags": [
           "vision"
         ]
@@ -38899,6 +38985,65 @@
           }
         ],
         "summary": "Plate",
+        "tags": [
+          "vision"
+        ]
+      }
+    },
+    "/api/vision/receipt": {
+      "post": {
+        "description": "The food lines of a receipt photo: ``{status, store, date, lines, dropped, notice, provider, ...}``, each line with up to\nthree of the person's own foods that match. Nothing is saved. The same AI, switch and consent as a photo of the pantry: the\nlocal AI only, never a fallback, because a receipt can show a card number or a name.",
+        "operationId": "vision_receipt_photo",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dry Run",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Vision Receipt Photo",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Receipt Photo",
         "tags": [
           "vision"
         ]

@@ -39,6 +39,7 @@ MAX_SWAP_PICKS = 3
 MAX_PARSE_ITEMS = 8
 MAX_PLATE_ITEMS = 8
 MAX_PANTRY_ITEMS = 20  # a photo of one shelf (design note 41 §8)
+MAX_RECEIPT_LINES = 60  # the food lines of one receipt or order (design note 53 step 4)
 MAX_LAB_ROWS = 60  # result lines read from one report photo
 LAB_OTHER = "other"  # a result line that is not one of the app's lab tests (counted and dropped by the app)
 MAX_LAB_TEXT = 120  # a copied test name, unit or date (longer text fails the answer; a longer-but-wrong name is dropped by the app)
@@ -194,6 +195,20 @@ def pantry_photo_schema() -> dict[str, Any]:
         "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
     })
     return _object({"status": {"type": "string", "enum": ["ok", "no_food", "unsure"]}, "items": _array(item, hi=MAX_PANTRY_ITEMS)})
+
+
+def receipt_schema() -> dict[str, Any]:
+    """A shop receipt, an order email or an invoice (design note 53 step 4): the store, the day, and each food line as printed,
+    with a short search name, the amount when it is printed and the line's price. Never a card number, a name or an address."""
+    line = _object({
+        "name": _str(),
+        "search": _str(),
+        "amount": _nullable("number"),
+        "unit": {"type": ["string", "null"], "enum": ["g", "kg", "lb", "oz", "ml", "l", "pcs", None]},
+        "price": {"type": "number"},
+    })
+    return _object({"status": {"type": "string", "enum": ["ok", "not_receipt", "unsure"]}, "store": _nullable("string"),
+                    "date": _nullable("string"), "lines": _array(line, hi=MAX_RECEIPT_LINES)})
 
 
 def lab_report_schema() -> dict[str, Any]:
@@ -409,6 +424,23 @@ class PantryPhotoAnswer(BaseModel):
     model_config = _FORBID
     status: Literal["ok", "no_food", "unsure"]
     items: Annotated[list[PantryPhotoItem], Field(max_length=MAX_PANTRY_ITEMS)]
+
+
+class ReceiptLine(BaseModel):
+    model_config = _FORBID
+    name: ShortText
+    search: ShortText
+    amount: Annotated[float, Field(gt=0, le=1_000_000, allow_inf_nan=False)] | None = None
+    unit: Literal["g", "kg", "lb", "oz", "ml", "l", "pcs"] | None = None
+    price: Annotated[float, Field(ge=-1_000_000, le=1_000_000, allow_inf_nan=False)]
+
+
+class ReceiptAnswer(BaseModel):
+    model_config = _FORBID
+    status: Literal["ok", "not_receipt", "unsure"]
+    store: ShortText | None = None
+    date: ShortText | None = None
+    lines: Annotated[list[ReceiptLine], Field(max_length=MAX_RECEIPT_LINES)]
 
 
 class LabReportRow(BaseModel):
