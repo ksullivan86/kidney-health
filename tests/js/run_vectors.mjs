@@ -130,6 +130,7 @@ const MENU_LINK_VECTORS = join(ROOT, 'tests', 'data', 'menu_link_vectors.json');
 const SYMPTOMS_VECTORS = join(ROOT, 'tests', 'data', 'symptoms_vectors.json');
 const GLUCOSE_VECTORS = join(ROOT, 'tests', 'data', 'glucose_vectors.json');
 const SHOPPING_VECTORS = join(ROOT, 'tests', 'data', 'shopping_vectors.json');
+const RECIPE_VECTORS = join(ROOT, 'tests', 'data', 'recipe_vectors.json');
 const BODY_VECTORS = join(ROOT, 'tests', 'data', 'body_vectors.json');
 const PANTRY_VECTORS = join(ROOT, 'tests', 'data', 'pantry_vectors.json');
 const BATCH_VECTORS = join(ROOT, 'tests', 'data', 'batch_vectors.json');
@@ -1104,6 +1105,71 @@ function shoppingVectors() {
   return [checks, failures, `${doc.script.length} requests, ${doc.aisles.length} names`];
 }
 
+// The recipe book (design note 53 step 8): KH.recipeRules, then one request script on a fresh demo. "{{k}}" is the id step k
+// answered here; ids, times and the cooked day are markers (tests/data/gen_recipe_vectors.py).
+function recipeVectors() {
+  const KH = loadDemo();
+  const R = KH.recipeRules;
+  const doc = JSON.parse(readFileSync(RECIPE_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  for (const [step, timers] of doc.timers) expect(`timers in ${JSON.stringify(step)}`, R.timersIn(step), timers);
+  for (const [tags, clean] of doc.tags) expect(`tags ${JSON.stringify(tags)}`, R.cleanTags(tags), clean);
+  for (const [text, n] of doc.numbers) expect(`number ${JSON.stringify(text)}`, R.numberOf(text), n);
+  for (const [g, m, s, out] of doc.scaled) expect(`scaled ${g} ${m} ${s}`, R.scaled(g, m, s), out);
+  for (const [n, h, p, status, buy] of doc.status) expect(`status ${n} ${h} ${p}`, [R.pantryStatus(n, h, p), R.toBuy(n, h)], [status, buy]);
+  for (const [m, st, yes] of doc.recipes) expect(`is recipe ${m} ${JSON.stringify(st)}`, R.isRecipe(m, st), yes);
+  expect('limits', R.LIMITS, doc.limits);
+  const ID_KEYS = ['id', 'food_id', 'meal_id', 'list_id'];
+  const marked = (v, key = '') => {
+    if (Array.isArray(v)) return v.map((x) => marked(x, key === 'missing' ? key : ''));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, marked(x, k)]));
+    if ((ID_KEYS.includes(key) || key === 'missing') && Number.isInteger(v)) return '<id>';
+    if (['created_at', 'updated_at', 'ticked_at'].includes(key) && typeof v === 'string') return '<ts>';
+    if (['cooked_on', 'last_cooked'].includes(key) && typeof v === 'string') return '<day>';
+    if (key === 'added_by' && typeof v === 'string') return '<who>';
+    return v;
+  };
+  const PLACE = /\{\{(\d+)(\.list)?\}\}/g;
+  const bodies = [];
+  const fill = (v) => {
+    const one = (k, list) => (list ? bodies[Number(k)].lists[0].id : bodies[Number(k)].id);
+    if (typeof v === 'string') {
+      const whole = /^\{\{(\d+)(\.list)?\}\}$/.exec(v);
+      if (whole) return one(whole[1], whole[2]);
+      return v.replace(PLACE, (m, k, list) => String(one(k, list)));
+    }
+    if (Array.isArray(v)) return v.map(fill);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)]));
+    return v;
+  };
+  const api = newDemo(KH);
+  doc.script.forEach((step, i) => {
+    let got;
+    let body = null;
+    try {
+      const res = api.handle(step.method, fill(step.path), step.body === undefined ? undefined : fill(step.body));
+      body = res == null ? null : plain(res);
+      got = { ok: true, body: marked(body) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    bodies.push(body);
+    if (step.check === false) expect(`setup ${i} ${step.name}`, got.ok === true, true);
+    else expect(`step ${i} ${step.name} (${step.method} ${step.path})`, got, step.answer);
+  });
+  // Another person's recipe is a 404, and so is a saved meal that is not a recipe.
+  const plainMeal = bodies[4];
+  let got;
+  try { api.handle('GET', `/api/recipes/${plainMeal.id}`); got = 'allowed'; } catch (e) { got = e instanceof KH.mock.ApiError ? e.status : String(e); }
+  expect('a plain saved meal is not a recipe', got, 404);
+  return [checks, failures, `${doc.script.length} requests, ${doc.timers.length} steps`];
+}
+
 // The pantry (design note 41): KH.pantry.onHand and take, then one request script on a fresh demo account. "{{food:k}}" is the
 // k-th food the script made (the server and the demo number foods differently); created_at and updated_at are <ts>.
 function pantryVectors() {
@@ -1963,6 +2029,7 @@ function main() {
   status |= report('symptoms', 'tests/data/symptoms_vectors.json vs app/static/js/engine/symptoms.js + js/mock/symptoms.js', symptomsVectors());
   status |= report('glucose', 'tests/data/glucose_vectors.json vs app/static/js/engine/glucose.js + js/mock/glucose.js', glucoseVectors());
   status |= report('shopping', 'tests/data/shopping_vectors.json vs app/static/js/engine/shopping.js + js/mock/shopping_lists.js', shoppingVectors());
+  status |= report('recipes', 'tests/data/recipe_vectors.json vs app/static/js/engine/recipes.js + js/mock/recipes.js', recipeVectors());
   status |= report('body', 'tests/data/body_vectors.json vs app/static/js/engine/body.js + js/mock/body.js', bodyVectors());
   status |= report('pantry', 'tests/data/pantry_vectors.json vs app/static/js/engine/pantry.js + js/mock/pantry.js', pantryVectors());
   status |= report('batch', 'tests/data/batch_vectors.json vs app/static/js/engine/batch.js + js/mock/batches.js', batchVectors());

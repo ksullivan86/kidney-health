@@ -773,14 +773,14 @@
   }
   // `tone: 'primary'` for a confirm that deletes nothing (Add to plan); the default is the red Delete button.
   // `cancelText` and `onCancel` (a choice of two, such as "Plan it" or "Skip"): onCancel runs when the person picks the
-  // other button or presses Escape.
-  function inlineConfirm(host, trigger, { message, confirmText = 'Delete', onConfirm, tone = 'danger', cancelText = 'Cancel', onCancel = null }) {
+  // other button or presses Escape. `extra` (a node, optional) goes under the message, such as a tick box that changes what happens.
+  function inlineConfirm(host, trigger, { message, confirmText = 'Delete', onConfirm, tone = 'danger', cancelText = 'Cancel', onCancel = null, extra = null }) {
     dismissConfirm(host);
     const msgId = `confirm-msg-${++confirmSeq}`;
     const cancel = h('button', { class: 'btn secondary', type: 'button' }, cancelText);
     const ok = h('button', { class: `btn ${tone === 'primary' ? 'primary' : 'danger-solid'}`, type: 'button' }, confirmText);
     const row = h('div', { class: `confirm-row${host.classList.contains('sheet-foot') ? ' sheet-foot' : ''}`, role: 'group', 'aria-labelledby': msgId },
-      h('p', { class: 'confirm-msg', id: msgId }, message),
+      h('p', { class: 'confirm-msg', id: msgId }, message), extra,
       h('div', { class: 'confirm-actions' }, cancel, ok));
     const close = (refocus) => {
       if (host._confirmRow !== row) return;

@@ -45,6 +45,7 @@ import test_body
 import test_care_team
 import test_care_team_full
 import test_glucose
+import test_recipes
 import test_shopping_lists
 import test_symptoms
 import test_test_accounts
@@ -129,6 +130,10 @@ MATRIX: dict[str, tuple[str, ...]] = {
     "shopping_lists": ("test_shopping_lists.test_another_persons_list_is_404",  # step 55 (note 53): Just me or Household
                        "test_shopping_lists.test_household_lists_are_shared_and_just_me_lists_are_not",
                        "test_shopping_lists.test_deleting_an_account_deletes_its_own_lists_and_keeps_the_households"),
+    "recipe_details": ("test_recipes.test_another_persons_recipe_and_list_are_404",  # step 56 (note 53 step 8)
+                       "test_recipes.test_deleting_an_account_deletes_its_recipe_rows_and_only_its_own"),
+    "recipe_cooks": ("test_recipes.test_another_persons_recipe_and_list_are_404",
+                     "test_recipes.test_deleting_an_account_deletes_its_recipe_rows_and_only_its_own"),
     "food_preferences": ("test_isolation_v03.test_guidance_preferences_are_per_person",
                          "test_isolation_v03.test_food_preferences_the_learned_list_and_the_group_choices_never_cross_between_people",  # note 09: /preferences, /learned
                          "test_data_import.test_a_crafted_food_id_never_reaches_another_persons_food"),
@@ -230,7 +235,7 @@ SHARED_OR_SYSTEM = {
 MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_feedback_roadmap, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
            "test_mcp_write": test_mcp_write, "test_data_import": test_data_import,
-           "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_shopping_lists": test_shopping_lists, "test_body": test_body, "test_lab_photo": test_lab_photo,
+           "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_shopping_lists": test_shopping_lists, "test_recipes": test_recipes, "test_body": test_body, "test_lab_photo": test_lab_photo,
            "test_log_if_match": test_log_if_match, "test_totp": test_totp,
            "test_passkeys": test_passkeys, "test_sharing": test_sharing, "test_oidc": test_oidc, "test_care_team": test_care_team,
            "test_test_accounts": test_test_accounts, "test_connected_devices": test_connected_devices,

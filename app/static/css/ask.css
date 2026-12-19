@@ -57,6 +57,11 @@
 .ask-save-amount { font-variant-numeric: tabular-nums; }
 .ask-save-meta, .ask-save-status, .ask-save-error, .ask-save-note { margin: 0; }
 .ask-taste-line { font-weight: 600; overflow-wrap: anywhere; }
+/* Ask's list card: tick, item, amount on one row; the amount box stays narrow. */
+.ask-save-items li.ask-list-row { flex-direction: row; align-items: center; gap: 8px; }
+.ask-list-row input[type="checkbox"] { width: 22px; height: 22px; flex: 0 0 auto; }
+.ask-list-row input[type="text"] { min-width: 0; flex: 2 1 0; min-height: var(--tap); }
+.ask-list-row input[type="text"] + input[type="text"] { flex: 1 1 0; }
 .ask-save-error:empty, .ask-save-status:empty { display: none; }
 .ask-save-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ask-save-actions .btn { min-height: var(--tap); flex: 1 1 auto; }

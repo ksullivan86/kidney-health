@@ -2680,6 +2680,83 @@
         "title": "CookResult",
         "type": "object"
       },
+      "Cooked": {
+        "properties": {
+          "cooked_on": {
+            "title": "Cooked On",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "cooked_on",
+          "servings"
+        ],
+        "title": "Cooked",
+        "type": "object"
+      },
+      "CookedIn": {
+        "additionalProperties": false,
+        "properties": {
+          "servings": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Servings",
+            "type": "number"
+          },
+          "use_pantry": {
+            "default": false,
+            "title": "Use Pantry",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "servings"
+        ],
+        "title": "CookedIn",
+        "type": "object"
+      },
+      "CookedResult": {
+        "properties": {
+          "cooked": {
+            "$ref": "#/components/schemas/Cooked"
+          },
+          "missing": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/RecipeSummary"
+          },
+          "used": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Used",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recipe",
+          "cooked",
+          "used",
+          "missing"
+        ],
+        "title": "CookedResult",
+        "type": "object"
+      },
       "CopyDay": {
         "description": "``POST /api/log/copy-day``.",
         "properties": {
@@ -6260,6 +6337,63 @@
           "readings"
         ],
         "title": "ImportedCounts",
+        "type": "object"
+      },
+      "Ingredient": {
+        "properties": {
+          "food_id": {
+            "title": "Food Id",
+            "type": "integer"
+          },
+          "grams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grams"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "serving_desc": {
+            "title": "Serving Desc",
+            "type": "string"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "to_buy_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Buy G"
+          }
+        },
+        "required": [
+          "food_id",
+          "name",
+          "servings",
+          "serving_desc",
+          "grams",
+          "status",
+          "to_buy_g"
+        ],
+        "title": "Ingredient",
         "type": "object"
       },
       "Insight": {
@@ -13258,6 +13392,321 @@
         "title": "RecipeAppsOut",
         "type": "object"
       },
+      "RecipeChange": {
+        "additionalProperties": false,
+        "properties": {
+          "cook_min": {
+            "anyOf": [
+              {
+                "maximum": 4320.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cook Min"
+          },
+          "favourite": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favourite"
+          },
+          "prep_min": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prep Min"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 40,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          }
+        },
+        "title": "RecipeChange",
+        "type": "object"
+      },
+      "RecipeDetail": {
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Cooked"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/Ingredient"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/RecipeSummary"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "number"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recipe",
+          "servings",
+          "ingredients",
+          "steps",
+          "source_url",
+          "note",
+          "history"
+        ],
+        "title": "RecipeDetail",
+        "type": "object"
+      },
+      "RecipeList": {
+        "properties": {
+          "recipes": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeSummary"
+            },
+            "title": "Recipes",
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recipes",
+          "tags"
+        ],
+        "title": "RecipeList",
+        "type": "object"
+      },
+      "RecipeStep": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "timers": {
+            "items": {
+              "$ref": "#/components/schemas/Timer"
+            },
+            "title": "Timers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "timers"
+        ],
+        "title": "RecipeStep",
+        "type": "object"
+      },
+      "RecipeSummary": {
+        "properties": {
+          "cook_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cook Min"
+          },
+          "cooked_count": {
+            "title": "Cooked Count",
+            "type": "integer"
+          },
+          "favourite": {
+            "title": "Favourite",
+            "type": "boolean"
+          },
+          "have": {
+            "title": "Have",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "last_cooked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Cooked"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "prep_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prep Min"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "servings_made": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings Made"
+          },
+          "some": {
+            "title": "Some",
+            "type": "integer"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "servings_made",
+          "photo",
+          "steps",
+          "prep_min",
+          "cook_min",
+          "tags",
+          "rating",
+          "favourite",
+          "cooked_count",
+          "last_cooked",
+          "items",
+          "have",
+          "some",
+          "missing"
+        ],
+        "title": "RecipeSummary",
+        "type": "object"
+      },
       "RecipesBody": {
         "additionalProperties": false,
         "description": "``POST /api/ai/recipes`` (note 16 §7): ``suggest`` a recipe of a kind of dish that makes ``makes`` servings, or ``change`` (rework)\nthe saved recipe ``meal_id``. The target is a meal (``meal``, default the next open one) or one serving against what is left\ntoday (``target: \"day\"``).",
@@ -16274,6 +16723,24 @@
         "title": "TextIn",
         "type": "object"
       },
+      "Timer": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seconds",
+          "label"
+        ],
+        "title": "Timer",
+        "type": "object"
+      },
       "Tip": {
         "additionalProperties": false,
         "properties": {
@@ -16301,6 +16768,50 @@
           "url"
         ],
         "title": "Tip",
+        "type": "object"
+      },
+      "ToListIn": {
+        "additionalProperties": false,
+        "properties": {
+          "list_id": {
+            "title": "List Id",
+            "type": "integer"
+          },
+          "servings": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "required": [
+          "list_id",
+          "servings"
+        ],
+        "title": "ToListIn",
+        "type": "object"
+      },
+      "ToListResult": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "merged": {
+            "title": "Merged",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "merged",
+          "skipped"
+        ],
+        "title": "ToListResult",
         "type": "object"
       },
       "TokenCreate": {
@@ -33100,6 +33611,354 @@
           }
         ],
         "summary": "From Text",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipes": {
+      "get": {
+        "description": "The person's recipes, by name. ``can_make`` keeps the ones whose every food the pantry holds enough of.",
+        "operationId": "recipes_list_book",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 80,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 24,
+              "title": "Tag",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "favourite",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Favourite",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "can_make",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Can Make",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Book",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipes/{meal_id}": {
+      "get": {
+        "operationId": "recipes_get_recipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "servings",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 100,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Servings"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Recipe",
+        "tags": [
+          "recipes"
+        ]
+      },
+      "patch": {
+        "operationId": "recipes_change_recipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipes/{meal_id}/cooked": {
+      "post": {
+        "description": "Cooked it: keep today's date and the servings made; with ``use_pantry`` take the foods out of the pantry by grams.",
+        "operationId": "recipes_cooked",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookedResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Cooked",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipes/{meal_id}/to-list": {
+      "post": {
+        "description": "Put what the pantry lacks for ``servings`` on a shopping list the person can see, in grams.",
+        "operationId": "recipes_to_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToListIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToListResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "To List",
         "tags": [
           "recipes"
         ]

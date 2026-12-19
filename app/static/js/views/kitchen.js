@@ -5,7 +5,7 @@
 
    1. Pantry: how many items are kept where, and how many are past their best-before date. "Open the pantry" opens the Pantry
       sheet (js/views/pantry.js). Add keeps its own Pantry button.
-   2. Recipes: saved meals that make more than one serving, with "Add to a day" and "Edit" (the sheets of js/views/plan.js).
+   2. Recipes: the recipe book (js/views/recipes.js): search, chips, Open, Add to a day and Edit.
       "Import a recipe" and "Suggest recipes with AI" moved here from Plan; Plan keeps Meals & combos.
    3. Shopping lists: the stored lists (js/views/shopping.js, design note 53 step 2), then "What the plan needs": the card that was
       at the bottom of Plan, for the week Plan shows (js/views/plan.js loadShopping), with "Add to my list".
@@ -49,33 +49,12 @@
     if (past) sum.append(h('li', { class: 'kitchen-past' }, h('b', {}, String(past)), ` past ${past === 1 ? 'its' : 'their'} best-before date`));
   }
 
-  function renderRecipes() {
-    const P = plan();
-    const el = clear($('#kitchen-recipes'));
-    if (!P) return;
-    const recipes = (state.meals || []).filter(P.isRecipe);
-    $('#kitchen-recipes-sub').textContent = recipes.length ? `${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}` : '';
-    if (!recipes.length) {
-      el.append(h('li', { class: 'empty-state' }, 'No recipes yet. Import one from a recipe page, or paste its ingredients.'));
-      return;
-    }
-    for (const t of recipes) {
-      const servings = Math.round(t.servings_made * 100) / 100;
-      el.append(h('li', { class: 'saved-meal' },
-        h('div', { class: 'saved-meal-main' }, h('div', { class: 'row-main' },
-          h('div', { class: 'row-title' }, t.name),
-          h('div', { class: 'row-sub' }, `Makes ${servings} ${servings === 1 ? 'serving' : 'servings'} · ${t.items.length} ${t.items.length === 1 ? 'food' : 'foods'}`))),
-        h('div', { class: 'saved-meal-actions' },
-          h('button', { class: 'btn secondary', type: 'button', onclick: (ev) => P.openApplySheet({ mealId: t.id, trigger: ev.currentTarget }) }, 'Add to a day'),
-          h('button', { class: 'link-btn', type: 'button', 'aria-label': `Edit ${t.name}`, onclick: (ev) => P.openMealEditor(t, ev.currentTarget) }, 'Edit'))));
-    }
-  }
+  // The recipe book (js/views/recipes.js) draws the card; Import and Suggest stay here.
+  function renderRecipes() { if (KH.views.recipes) KH.views.recipes.load(); }
 
-  async function loadRecipes() {
+  function loadRecipes() {
     const P = plan();
-    if (!P) return;
-    P.aiRecipesOn().then((on) => { $('#ai-recipes-row').hidden = !on; });
-    try { await KH.loadMeals(true); } catch (e) { KH.toastError(e); return; }
+    if (P) P.aiRecipesOn().then((on) => { $('#ai-recipes-row').hidden = !on; });
     renderRecipes();
   }
 

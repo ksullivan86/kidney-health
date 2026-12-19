@@ -125,6 +125,17 @@
           shared: false, created_at: l.created_at, updated_at: l.updated_at,
           items: this._shopState().items.filter((i) => i.list_id === l.id).sort((a, b) => a.id - b.id).map((i) => ({ name: i.name,
             amount: i.amount, note: i.note, aisle: i.aisle, ticked: !!i.ticked, created_at: i.created_at, updated_at: i.updated_at })) })) : [],
+        // recipe details and cooked days (schema step 56, app/recipes.py export_rows); the import skips them
+        recipe_book: this._recipeState ? (() => {
+          const st = this._recipeState();
+          const mine = new Set(this._templates.map((t) => t.id));
+          return {
+            details: Object.entries(st.details).map(([id, d]) => ({ meal_id: Number(id), prep_min: d.prep_min ?? null, cook_min: d.cook_min ?? null,
+              tags: [...(d.tags || [])], rating: d.rating ?? null, favourite: !!d.favourite })).filter((d) => mine.has(d.meal_id)).sort((a, b) => a.meal_id - b.meal_id),
+            cooked: st.cooks.filter((c) => mine.has(c.meal_id)).slice().sort((a, b) => a.meal_id - b.meal_id || (a.cooked_on < b.cooked_on ? -1 : a.cooked_on > b.cooked_on ? 1 : a.id - b.id))
+              .map((c) => ({ meal_id: c.meal_id, cooked_on: c.cooked_on, servings: c.servings })),
+          };
+        })() : { details: [], cooked: [] },
         pantry,
         pantry_links: [], // the demo has no Grocy or Tandoor; a server writes [{app, base_url}], never a key
       };
@@ -198,7 +209,7 @@ and the foods where you switched off what the app learned from your log; the foo
 "settings"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as
 the server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.
 If you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.
-It also holds the shopping lists you made.
+It also holds the shopping lists you made, and your recipes' tags, ratings, favourites and the days you cooked them.
 
 What is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any
 API keys you stored (not even part of them). The person who runs the server keeps backups of the

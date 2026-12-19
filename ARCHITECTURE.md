@@ -6793,4 +6793,28 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
 * **Households.** When someone leaves, their Household lists pass to the person who takes their rows; the last person out
   keeps the lists as Just me. Deleting an account deletes the lists it made that are Just me.
 * **Export.** `shopping_lists` in `export.json`; the import skips it.
-* **Not yet.** The Kitchen Wall, the change feed for live updates, Ask tools, and two-way sync with list apps.
+* **Ask's `add_to_list`** (`app/ai/chat_shopping.py`, prompt rule 15, prompt version 2026-12-19.1): card-only in every trust
+  mode, like `file_feedback`. The server finds the named list among the ones the person can see and writes nothing. The card
+  (`js/views/ask.js` listPendingCard) offers the lists, or "New list: <name>" (made Just me), and editable items; **Add** uses
+  the routes above. Undo removes the rows it made, puts a merged row's old amount back, and removes a list it made if empty.
+  On the iPhone the card finds the list again by name (`js/mock/ai.js` cardHere).
+* **Not yet.** The Kitchen Wall, the change feed for live updates, and two-way sync with list apps.
+
+## Recipe book (design note 53 step 8, schema step 56)
+
+* **What a recipe is.** A saved meal that makes other than one serving, or has steps (`recipes.is_recipe`; step 21 columns).
+  `/api/meals` still saves and changes the meal itself.
+* **Data.** `recipe_details (meal_id PK, user_id, prep_min, cook_min, tags_json, rating 1..5, favourite)` and
+  `recipe_cooks (id, meal_id, user_id, cooked_on, servings)`. Both cascade with the saved meal and the account.
+* **Routes** (`app/recipes.py`): `GET /api/recipes?q=&tag=&favourite=&can_make=`, `GET /api/recipes/{id}?servings=`,
+  `PATCH /api/recipes/{id}`, `POST /api/recipes/{id}/cooked {servings, use_pantry}`, `POST /api/recipes/{id}/to-list {list_id,
+  servings}`. All need `current_user`; another person's recipe, a plain saved meal, or a list the person cannot see is 404.
+* **Rules.** Timers are read from each step ("20 to 25 minutes" takes the larger end, "1 hour 30 minutes" is one timer, at most 6
+  per step). Each food is `have` (the pantry holds the grams), `some` (it holds the food, but less or in pieces) or `missing`.
+  Cooked it with `use_pantry` uses `pantry.use_stock`, the same as Make it. Twin: `js/engine/recipes.js`, demo routes
+  `js/mock/recipes.js`, vectors `tests/data/recipe_vectors.json`.
+* **Screen** (`js/views/recipes.js`): the Kitchen card (search, chips, rows), `#sheet-recipe` (servings, pantry marks, list
+  picker, steps with timer buttons, details), cook mode with the Screen Wake Lock where the browser has it. At 900 px and wider
+  the sheet is two columns (foods, steps) and cook mode fills the screen with every step beside it. `recipeRules.stepFoods` picks
+  the foods a step names (screen only). Swipe or the arrow keys move between steps.
+* **Export.** `recipe_book {details, cooked}` by saved meal id; the import skips it.
