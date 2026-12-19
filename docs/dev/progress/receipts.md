@@ -18,3 +18,11 @@ both apps.
 * Step 1-2: schema 59, app/prices.py, engine/prices.js + mock/prices.js, prices_vectors (gen + run_vectors + README),
   export food_prices (server, demo, import skips), tests/test_prices.py, isolation matrix. Verified: run_vectors, test_prices,
   test_isolation_v03, test_export_delete, test_demo_local_*.
+
+## Step 3 done: the screens (2026-12-19 22:20Z)
+- js/views/receipt.js (#sheet-receipt): Photo / PDF / Text, the lines to check, Save prices, "Then add them to the pantry"
+  (KH.views.pantry.receipt walk). Pantry page: Add a receipt button, last price per card (GET /api/prices/latest).
+- mock/ai.js: features.receipt_photo/receipt_text and the two gateway proxies for the iPhone app.
+- Checked in the demo with a stubbed KH.ai.status/withConsent (/tmp/pw/receipt.cjs): phone and iPad, no console errors.
+- tests/test_receipts_ui.py; docs: ARCHITECTURE "Prices and receipts", handbook planning-and-menus, CHANGELOG, note 53 status.
+- Next: open the PR, merge when green, TestFlight + digest, port to Feed Me. Then the "This device" AI choice, recipe from a photo.

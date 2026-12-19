@@ -7,6 +7,13 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Added
+
+* **Receipts and prices.** **Kitchen** → **Pantry** → **Add a receipt** reads a receipt photo, an invoice PDF or a pasted
+  order email with your server's own AI. You check each line, then save the prices and, if you like, add the food to the
+  pantry. Each pantry card shows the last price you paid. Only the local AI reads receipts, never a cloud AI. Schema step 59
+  adds the prices table.
+
 ### Fixed
 
 * **Ask knows what day it is.** It used to guess, so "what did I eat yesterday?" could look at a day months away. Ask is

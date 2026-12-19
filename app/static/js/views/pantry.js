@@ -13,6 +13,8 @@
    4. "Scan to add" (the first button) opens the Scan sheet in pick mode (KH.scan.open({ onPick })): a product it finds fills in the
       name, the food and the barcode; one it does not find keeps the barcode. A barcode already in the pantry opens that item with
       one more pack. "Scan" on an item fills in its barcode the same way. In the iPhone app the scan is Apple's own scanner.
+   4b. After a receipt is read (js/views/receipt.js), the lines the person ticked open in turn the same way ("Item 2 of 5, from
+      your receipt"), with the food each line was linked to.
    5. Homes (design note 47): in a household with more than one home, a row of buttons picks the home shown. It opens on the home
       the household is at today. A new item goes in the home shown; an item can be moved to another home.
    6. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
@@ -184,7 +186,7 @@
     const blank = { name: '', food_id: null, food_name: null, place: 'cupboard', packs: 0, pack_g: null, open_g: null, tare_g: null, best_before: null, barcode: null };
     const it = item || { ...blank, ...(draft ? draft.item : {}) };
     const walking = !!(draft && st.walk);
-    const sub = walking ? `Item ${st.walk.at + 1} of ${st.walk.items.length}, from your photo.${draft.opened ? ' One looked open: weigh it or type the grams left.' : ''}`
+    const sub = walking ? `Item ${st.walk.at + 1} of ${st.walk.items.length}, from your ${st.walk.from || 'photo'}.${draft.opened ? ' One looked open: weigh it or type the grams left.' : ''}`
       : (note || (it.link_app === 'grocy' ? 'Brought in from Grocy.' : ''));
     const { body, foot } = fillSheet(isNew ? (walking ? it.name : 'Add to the pantry') : it.name, sub);
     let foodId = it.food_id;
@@ -550,6 +552,11 @@
     edit: (item, trigger, home, items) => fromPage(trigger, home, items, () => showItem(item)),
     add: (trigger, home, items) => fromPage(trigger, home, items, () => showItem(null)),
     photo: (trigger, home, items) => fromPage(trigger, home, items, () => showPhoto()),
+    // From a receipt (js/views/receipt.js): each ticked line opens in turn as a new item, as after a photo.
+    receipt: (trigger, home, items, drafts) => fromPage(trigger, home, items, () => {
+      st.walk = { at: -1, added: 0, from: 'receipt', items: drafts.map((d) => ({ item: d.item, candidates: d.candidates || [], opened: false })) };
+      nextInWalk();
+    }),
     scan: (trigger, home, items) => { st.fromPage = true; st.items = items || st.items; if (home !== undefined) st.home = home; scanToAdd(trigger); },
   };
 })();

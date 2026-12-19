@@ -463,3 +463,14 @@
   .kx-shop-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 20px; align-items: start; }
   .kx-shop .lists-chips { display: none; } /* the menu at the side lists them */
 }
+
+/* Add a receipt (js/views/receipt.js, design note 53 step 4) */
+.receipt-lines { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.receipt-line { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.receipt-line > input[type="checkbox"] { margin-top: 10px; flex: none; }
+.receipt-line-main { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.receipt-line-row { display: flex; align-items: center; gap: 6px; }
+.receipt-line-row input[type="number"] { width: 7em; flex: none; }
+.receipt-line-row select { flex: 1 1 auto; min-width: 0; }
+.receipt-total { font-weight: 600; }
+.kp-price { font-variant-numeric: tabular-nums; }

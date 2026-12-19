@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Planned 2026-12-19. Not built. Screen pictures to show the owner before step 2. |
+| Status | Planned 2026-12-19. Built: steps 1, 2 and 8 (0.29.0), steps 3 and 4 (prices and receipts, schema step 59). |
 | Owner's words | "i would like to have the recipe apps and or grocery apps to log the pantry and be able to use receipts to add items to the pantry and keep track of what things cost and then we can track how much meals cost." "for the shopping list part id want it to share some features with anylist, i like the reminder to check the list if gps hits while you are at the store. also anyone adding to the household shopping list." "there should also be private shopping lists." "id also want to have the ability to sync with the other shopping list and recipe apps that are already in the home lab." |
 | Decided | One app (2026-12-19: "we can try a single app and if its a bit much we can break it apart"). Shared work, so it is built here first and merged into Feed Me. |
 | Builds on | Pantry ([note 41](41-pantry.md)), homes ([note 47](47-homes.md)), list sync and recipe import ([note 30](30-list-sync-and-recipe-import.md)), the shopping list outside the app ([note 22](22-shopping-lists-and-ordering.md)), the Kitchen Wall link ([note 44](44-kitchen-wall-link.md)). |

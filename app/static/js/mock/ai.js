@@ -431,7 +431,7 @@
     const mine = dev && isDict(dev.routes.meal_ideas) && dev.routes.meal_ideas.available ? dev.routes.meal_ideas : null;
     const swapPlan = { available: !!mine, label: mine && isDict(mine.runs_on) ? mine.runs_on.label : null,
       stays: !!mine && mine.runs_on_phone !== 'own' }; // stays: Apple's on-device model, so nothing leaves the phone
-    if (!ss || !(Object.keys(ROUTES).some(runs) || pantryOnServer(ss))) {
+    if (!ss || !(Object.keys(ROUTES).some(runs) || pantryOnServer(ss) || receiptOnServer(ss, 'receipt_text'))) {
       if (!dev) fail(404, 'Not Found'); // no AI anywhere: as a server with AI off
       return { ...dev, swap_plan: swapPlan };
     }
@@ -445,6 +445,9 @@
     }
     features.voice = false; // the phone does not send recordings
     features.pantry_photo = pantryOnServer(ss); // only the server's local AI reads a photo of the pantry (below)
+    // A receipt (design note 53 step 4): the same, only the server's local AI (below).
+    features.receipt_photo = receiptOnServer(ss, 'receipt_photo');
+    features.receipt_text = receiptOnServer(ss, 'receipt_text');
     const consent = {};
     for (const purpose of ['text', 'photos', 'chat', 'labs', 'voice']) {
       const served = Object.keys(ROUTES).some((f) => PURPOSE[f] === purpose && runs(f));
@@ -863,6 +866,41 @@
       const res = await S.call('POST', `/api/vision/pantry${query(qp)}`, { jpeg: await S.base64(body) });
       if (res.offline || res.error) { forgetServer(); fail(503, SERVER_GONE, { reason: 'server_unreachable' }); }
       if (res.status >= 200 && res.status < 300) return pantryHere(this, res.json);
+      if (res.status === 404 || res.status === 503) forgetServer();
+      return S.failWith(res);
+    });
+  });
+  // A receipt (design note 53 step 4): like a photo of the pantry, only the server's route, which runs only on its local AI. A
+  // receipt can show a card number or a name, so it never goes to the person's own key or to Apple's model. The foods each line
+  // matches are named by the food of the same name on this phone (pantryHere does the same for a shelf).
+  const receiptOnServer = (ss, key) => !!ss && ss.opted_in !== false && isDict(ss.features) && ss.features[key] === true;
+  function receiptHere(api, answer) {
+    if (!isDict(answer) || answer.dry_run || !Array.isArray(answer.lines)) return answer;
+    return { ...answer, lines: pantryHere(api, { items: answer.lines }).items };
+  }
+  route('POST', '/api/vision/receipt', function ({ body, qp }) {
+    if (!device()) fail(404, 'Not Found');
+    if (!body || typeof body.arrayBuffer !== 'function') fail(415, 'Send the photo as a JPEG (Content-Type: image/jpeg).', { reason: 'not_jpeg' });
+    const S = KH.mock.serverApi;
+    if (!S) fail(404, 'Not Found');
+    return serverStatus(this).then(async (ss) => {
+      if (!receiptOnServer(ss, 'receipt_photo')) fail(404, 'Not Found');
+      const res = await S.call('POST', `/api/vision/receipt${query(qp)}`, { jpeg: await S.base64(body) });
+      if (res.offline || res.error) { forgetServer(); fail(503, SERVER_GONE, { reason: 'server_unreachable' }); }
+      if (res.status >= 200 && res.status < 300) return receiptHere(this, res.json);
+      if (res.status === 404 || res.status === 503) forgetServer();
+      return S.failWith(res);
+    });
+  });
+  route('POST', '/api/ai/read-receipt-text', function ({ body, qp }) {
+    if (!device()) fail(404, 'Not Found');
+    const S = KH.mock.serverApi;
+    if (!S) fail(404, 'Not Found');
+    return serverStatus(this).then(async (ss) => {
+      if (!receiptOnServer(ss, 'receipt_text')) fail(404, 'Not Found');
+      const res = await S.call('POST', `/api/ai/read-receipt-text${query(qp)}`, { body });
+      if (res.offline || res.error) { forgetServer(); fail(503, SERVER_GONE, { reason: 'server_unreachable' }); }
+      if (res.status >= 200 && res.status < 300) return receiptHere(this, res.json);
       if (res.status === 404 || res.status === 503) forgetServer();
       return S.failWith(res);
     });

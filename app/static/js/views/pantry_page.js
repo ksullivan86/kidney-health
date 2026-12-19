@@ -7,6 +7,8 @@
    * a card for each item with its amount, best-before date, the food it is linked to, and buttons: one pack fewer or more,
      Put it on a shopping list, and Edit (the pantry sheet opens at the item; Remove there asks first);
    * Scan to add, Add by hand and Add from a photo, which open the pantry sheet at that step and close it when done;
+   * Add a receipt (js/views/receipt.js), when the server's own AI can read one, and the last price paid on each linked item's card
+     (GET /api/prices/latest, design note 53 steps 3 and 4);
    * in a household with several homes, buttons to pick the home shown.
    Text only, built with h(). Nothing is stored here. */
 (() => {
@@ -22,7 +24,7 @@
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
   const els = { sub: $('#kitchen-pantry-sub'), actions: $('#kp-actions'), homes: $('#kp-homes'), q: $('#kp-q'), sort: $('#kp-sort'),
     chips: $('#kp-chips'), body: $('#kp-body') };
-  const my = { turn: 0, items: [], house: null, homes: [], home: null, chip: '', q: '', lists: [] };
+  const my = { turn: 0, items: [], house: null, homes: [], home: null, chip: '', q: '', lists: [], prices: {} };
   const sheet = () => (KH.views && KH.views.pantry) || null;
 
   // ---- rules for this page ----------------------------------------------------------------------------------------------
@@ -74,6 +76,8 @@
     } else { my.homes = []; my.home = null; }
     if (turn !== my.turn) return;
     request('GET', '/api/shopping-lists', undefined, { noQueue: true }).then((l) => { my.lists = l.lists || []; }).catch(() => { my.lists = []; });
+    try { my.prices = (await request('GET', '/api/prices/latest', undefined, { noQueue: true })).foods || {}; } catch (e) { my.prices = {}; }
+    if (turn !== my.turn) return;
     draw();
   }
   const many = () => my.homes.length > 1;
@@ -88,6 +92,12 @@
     box.append(photo, h('button', { class: 'btn secondary', type: 'button', id: 'kp-add', onclick: (e) => S.add(e.currentTarget, homeArg(), here()) }, 'Add by hand'));
     if (S.canScan()) box.append(h('button', { class: 'btn primary', type: 'button', id: 'kp-scan', onclick: (e) => S.scan(e.currentTarget, homeArg(), here()) }, 'Scan to add'));
     S.photoOffered().then((yes) => { photo.hidden = !yes; }).catch(() => {});
+    const RC = KH.views && KH.views.receipt;
+    if (RC) {
+      const receipt = h('button', { class: 'btn secondary', type: 'button', id: 'kp-receipt', hidden: true, onclick: (e) => RC.open(e.currentTarget, homeArg(), here()) }, 'Add a receipt');
+      box.prepend(receipt);
+      RC.offered().then((w) => { receipt.hidden = !(w.photo || w.text); }).catch(() => {});
+    }
   }
   const homeArg = () => (many() ? my.home : undefined);
 
@@ -149,6 +159,13 @@
     return h('ul', { class: 'kp-grid' }, ...list.map((it) => h('li', {}, card(it))));
   }
 
+  // The last price paid for the item's food, with the store and the day: "$3.49 at Safeway, Dec 18".
+  function priceText(it) {
+    const row = it.food_id != null ? my.prices[String(it.food_id)] : null;
+    if (!row || !KH.priceRules) return '';
+    return `Last paid ${KH.priceRules.money(row.price_cents)}${row.store ? ` at ${row.store}` : ''}, ${dateText(row.bought_on)}`;
+  }
+
   function card(it) {
     const past = isPast(it), soon = !past && isSoon(it), low = isLow(it);
     const badges = [];
@@ -168,6 +185,7 @@
     return h('article', { class: `card kp-card place-${it.place}${past ? ' past' : ''}` },
       h('div', { class: 'kp-card-top' }, h('h4', { class: 'kp-name' }, it.name), ...badges),
       h('p', { class: 'kp-amount' }, P.amountText(it)),
+      priceText(it) ? h('p', { class: 'muted small kp-price' }, priceText(it)) : null,
       h('p', { class: 'muted small' }, [it.food_name ? `Food: ${it.food_name}` : 'Not linked to a food', it.best_before && !past && !soon ? `best before ${dateText(it.best_before)}` : '']
         .filter(Boolean).join(' · ')),
       foot);
@@ -209,6 +227,8 @@
   els.sort.addEventListener('change', draw);
   const pantrySheet = $('#sheet-pantry');
   if (pantrySheet) pantrySheet.addEventListener('close', () => { if (!page.hidden) load(); });
+  const receiptSheet = $('#sheet-receipt');
+  if (receiptSheet) receiptSheet.addEventListener('close', () => { if (!page.hidden) load(); });
 
   KH.views = KH.views || {};
   KH.views.pantryPage = { load, isLow, isSoon };

@@ -6843,3 +6843,32 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   (no packs and a quarter or less open; screen only), pack buttons (`PUT /api/pantry/{id}` with the whole item), To the list.
   Edit, add, scan and photo open the pantry sheet (`KH.views.pantry.edit/add/scan/photo`), which closes when done.
 * **Export.** Collections and the new recipe fields go in `recipe_book`; cleared shopping rows are not exported.
+
+## Prices and receipts (design note 53 steps 3 and 4, schema step 59)
+
+What the person paid for food, typed in or read from a receipt by the server's own local AI.
+
+* **Data.** Schema step 59 (`app/migrations/m059_food_prices.py`) adds `food_prices (id, user_id, food_id, name ≤ 120,
+  price_cents 0..10 000 000, amount > 0 and ≤ 100 000 or null, unit g|ml|pcs, store ≤ 60, bought_on, source receipt|manual,
+  created_at)`. `user_id` cascades with the account; `food_id` is `ON DELETE SET NULL`, so a deleted food keeps its prices by
+  name. Indexes `(user_id, food_id, bought_on)` and `(user_id, bought_on)`. The newest 5000 rows per person are kept.
+* **Routes** (`app/prices.py`). `GET /api/prices` (`food_id`, `limit` ≤ 500), `GET /api/prices/latest` → `{foods: {id: row}}`,
+  the last price of each food; `POST /api/prices` (201) takes `{store, bought_on, source, items[≤ 100]: {name, price, food_id?,
+  amount?, unit?}}`; pounds, ounces and kilograms become grams and litres millilitres. A food must be one the person can see
+  (their own or the household's); not yours is 404. `DELETE /api/prices/{id}` (204, 404). Each row carries `per_unit`, the price of
+  100 g, 100 ml or one piece. Twins: `js/engine/prices.js` (`KH.priceRules`, `tests/data/prices_vectors.json`) and
+  `js/mock/prices.js` for the demo and the iPhone app on its own.
+* **Reading a receipt** (`app/ai/receipt.py`). `POST /api/vision/receipt` (a JPEG) and `POST /api/ai/read-receipt-text` (`{text ≤
+  20 000}`, a pasted order email or the text of an invoice PDF read on the device). Local AI only, like a photo of the pantry
+  (`routing.resolve_local_photo`, never a fallback), because a receipt can show a card number or a name. Both follow the photos
+  switch and the `photos` consent and take `dry_run`. `GET /api/ai/status` says `features.receipt_photo` and `receipt_text`. The
+  answer is `{status, store, date, lines, dropped, notice}`; each line has a name, a price, an amount and up to three of the
+  person's own foods. The checks drop a line whose price is not in the text, fold a discount into the line above, and drop a line
+  read twice from a photo. Nothing is saved. Text too long for the local AI's prompt is 413 `too_long_for_ai`.
+* **Screens.** `js/views/receipt.js` (`#sheet-receipt`): Photo, PDF or Text, then every line to check (tick, name, price, food),
+  the store and the day. **Save prices** sends `POST /api/prices` with `source: receipt`. **Then add them to the pantry** walks the
+  ticked lines through the pantry sheet (`KH.views.pantry.receipt`). The pantry page shows **Add a receipt** when either feature is
+  on, and the last price paid on each linked item's card.
+* **iPhone app.** Paired both ways, both routes go through the gateway to the server (`js/mock/ai.js`), never to the person's own
+  key or Apple's model. The foods each line matches are named by the phone's food of the same name.
+* **Export.** `export.json` → `food_prices` (every row, without `user_id`); the import skips it for now (`SKIPPED_SECTIONS`).

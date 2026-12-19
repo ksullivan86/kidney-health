@@ -347,6 +347,19 @@ stay in **Plan**.
 * **Edit** opens the item to change its name, packs and grams, or to remove it, which asks first.
 * **Scan to add**, **Add by hand** and **Add from a photo** add new items.
 * In a household with more than one home, the buttons at the top pick the home.
+* A card shows the last price you paid for that food, the store and the day.
+
+### Add a receipt
+
+**Add a receipt** shows when your server's own AI can read one. Your server's admin turns it on with photos.
+
+1. Pick **Photo** for a paper receipt, **PDF** for an invoice, or **Text** to paste an order email.
+2. Tap **Read it**. Your own AI lists the food lines and their prices. It never goes to a cloud AI, because a receipt can show
+   your card number or your name.
+3. Check each line. Fix the name or the price, pick the food it is, or untick it. Paper towels and bags can stay unticked.
+4. Tap **Save prices**. Tick **Then add them to the pantry** first if you want each one to open as a new pantry item.
+
+A line whose price the AI could not find in the text is left out, and the screen says how many were.
 
 **Pantry** on **Add** still opens the quick pantry list. Link each item to a food so Make it can take what you use out of
 stock.

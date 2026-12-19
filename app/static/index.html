@@ -3032,6 +3032,22 @@
     <div class="sheet-foot"></div>
   </form>
 </dialog>
+<!-- Add a receipt (js/views/receipt.js, design note 53 step 4) -->
+<dialog id="sheet-receipt" class="sheet make-sheet" aria-labelledby="sheet-receipt-title">
+  <form method="dialog" class="sheet-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-receipt-title" class="sheet-title">Add a receipt</h2>
+        <div class="sheet-sub"></div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body"></div>
+    <div class="sheet-foot"></div>
+  </form>
+</dialog>
 <dialog id="sheet-ai" class="sheet" aria-labelledby="sheet-ai-title">
   <form method="dialog" class="sheet-form" novalidate>
     <div class="sheet-head">
@@ -3203,6 +3219,7 @@
 <script src="js/views/left.js"></script>
 <script src="js/views/make.js"></script>
 <script src="js/views/pantry.js"></script>
+<script src="js/views/receipt.js"></script>
 <script src="js/views/plan.js"></script>
 <script src="js/views/recipes.js"></script>
 <script src="js/views/recipe_edit.js"></script>
