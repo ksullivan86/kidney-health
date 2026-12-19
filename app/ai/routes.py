@@ -854,6 +854,7 @@ def status_view(request: Request, conn: sqlite3.Connection, user: User) -> dict[
                      "plate": on("photos") and photos and bool(state.store.get(conn, "ai.vision_plate_enabled")),
                      "chat": chat_on, "voice": voice is not None, "lab_report": lab_report,
                      "lab_report_text": lab_report_text, "pantry_photo": pantry_photo, "receipt_photo": pantry_photo,
+                     "recipe_photo": on("photos") and photos,
                      "receipt_text": receipt_text, "recipes": on("recipes"),
                      "recipe_steps": on("recipes") and bool(state.store.get(conn, "ai.recipe_steps"))},
         "voice": voice,

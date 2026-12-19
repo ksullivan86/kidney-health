@@ -39049,6 +39049,65 @@
         ]
       }
     },
+    "/api/vision/recipe": {
+      "post": {
+        "description": "A recipe copied from a photo of a cookbook page or a card: ``{status, recipe: {name, servings_made, lines, steps, ...}}``.\nNothing is saved; the page reads the lines like pasted ingredients and the person checks each one. Same switch, consent,\nroute and limits as a label photo.",
+        "operationId": "vision_recipe_photo",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dry Run",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Vision Recipe Photo",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Recipe Photo",
+        "tags": [
+          "vision"
+        ]
+      }
+    },
     "/healthz": {
       "get": {
         "operationId": "healthz",

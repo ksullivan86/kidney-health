@@ -84,6 +84,7 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/ai/transcribe"),
     ("POST", "/api/vision/label"),
     ("POST", "/api/vision/plate"),
+    ("POST", "/api/vision/recipe"),  # a recipe copied from a photo: the photos route, like a label (2026-12-19)
     ("POST", "/api/ai/read-lab-report"),
     ("POST", "/api/ai/read-lab-report-text"),
     # A photo of the pantry (note 41 §8): like the lab routes it runs only on the local AI, never a fallback or the person's own key.

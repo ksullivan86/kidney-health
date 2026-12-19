@@ -9,6 +9,10 @@
    left out go into the recipe's note. Saving is the ordinary POST /api/meals with the page's link, so every rule runs again.
    A food marked as a low treatment stays one, as in any saved meal; nothing here warns against it.
 
+   A photo of a recipe (owner, 2026-12-19): offered when GET /api/ai/status says features.recipe_photo. The AI copies the
+   ingredient lines and steps (POST /api/vision/recipe, nothing saved); the lines are then read like pasted ingredients
+   (POST /api/recipe-import/text), so every amount and food match is the app's own, and step 2 checks each one.
+
    KH.recipeImportView.openDraft({ trigger, draft, onSaved }) starts at step 2 with a recipe read from the person's recipe app
    (Make it, design note 42; GET /api/recipe-apps/{app}/recipes/{id}).
 
@@ -90,6 +94,16 @@
         ? 'Update the app to read recipe pages, or paste the ingredients.'
         : 'Reading recipe pages is off on this server. Paste the ingredients instead.'));
     }
+    // A photo of a recipe, when the AI can read one: shown once the AI's status says so.
+    const photo = h('input', { id: 'ri-photo', type: 'file', accept: 'image/*', capture: 'environment', 'aria-describedby': 'ri-photo-hint' });
+    const readPhotoBtn = h('button', { class: 'btn secondary', type: 'button', id: 'ri-read-photo' }, 'Read the photo');
+    readPhotoBtn.addEventListener('click', () => readPhoto(photo, readPhotoBtn));
+    const photoBox = h('div', { class: 'field', id: 'ri-photo-box', hidden: true }, h('label', { for: 'ri-photo' }, 'Photo of a recipe'),
+      h('div', { class: 'search-row' }, photo, readPhotoBtn),
+      h('span', { class: 'hint', id: 'ri-photo-hint' }, 'A cookbook page or a recipe card. AI copies the ingredients and steps, and you check each line before it is saved.'));
+    body.prepend(photoBox);
+    const turn = st.turn;
+    if (KH.ai && KH.ai.photoOptions) KH.ai.photoOptions().then((o) => { if (o.recipe && st.turn === turn && st.step === 'source') photoBox.hidden = false; }).catch(() => {});
     body.append(
       h('div', { class: 'field' }, h('label', { for: 'ri-text' }, 'Ingredients'),
         h('textarea', { id: 'ri-text', rows: 6, maxlength: 20000, placeholder: '1 lb chicken breast\n2 cups cooked rice\n1 tbsp olive oil', 'aria-describedby': 'ri-text-hint' }),
@@ -111,6 +125,29 @@
       if (current(session, turn)) showReview(draft);
     } catch (err) { if (current(session, turn) && !err.handled) toastError(err); } finally {
       session.busy = false; btn.disabled = false; btn.textContent = 'Read the page';
+      if (current(session) && st.step === 'review') update();
+    }
+  }
+  async function readPhoto(input, btn) {
+    const f = input.files && input.files[0];
+    if (!f) { toast('Choose a photo of the recipe first', 'error'); input.focus(); return; }
+    if (st.busy) return;
+    const session = st, turn = st.turn;
+    st.busy = true; btn.disabled = true; btn.textContent = 'Reading…';
+    try {
+      const blob = await KH.ai.prepareJpeg(f);
+      const answer = await KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('recipe', blob, false), () => KH.ai.uploadPhoto('recipe', blob, true), btn, 'photos');
+      if (!answer || !current(session, turn)) return; // the person said no to the consent sheet
+      const recipe = answer.recipe;
+      if (answer.status !== 'ok' || !recipe || !recipe.lines.length) { toast(answer.message || 'No recipe was found in this photo.', 'error'); return; }
+      const body = { text: recipe.lines.join('\n'), name: recipe.name || null };
+      if (recipe.servings_made > 0 && recipe.servings_made <= 100) body.servings = recipe.servings_made;
+      const draft = await A.text(body);
+      if (!current(session, turn)) return;
+      showReview({ ...draft, steps: recipe.steps || [], steps_cut: !!recipe.steps_cut, lines_cut: draft.lines_cut || !!recipe.lines_cut,
+        from_photo: true, notice: answer.notice || draft.notice });
+    } catch (err) { if (current(session, turn) && !err.handled) toastError(err); } finally {
+      session.busy = false; btn.disabled = false; btn.textContent = 'Read the photo';
       if (current(session) && st.step === 'review') update();
     }
   }
@@ -149,7 +186,9 @@
         servings: first && first.servings != null ? first.servings : null, checked: false };
     });
     $('#recipe-import-back').hidden = !!st.fromApp;
-    $('#sheet-recipe-import-sub').textContent = draft.app_name ? `From your ${draft.app_name}` : draft.source_url ? 'From a recipe page' : 'From your pasted ingredients';
+    $('#sheet-recipe-import-sub').textContent = draft.app_name ? `From your ${draft.app_name}` : draft.source_url ? 'From a recipe page'
+      : draft.from_photo ? 'From your photo' : 'From your pasted ingredients';
+    const from = draft.app_name ? 'recipe' : draft.from_photo ? 'photo' : 'page';
     const body = clear($('#recipe-import-body'));
     body.append(...[ // Element.append writes null as the text "null": leave the missing parts out
       h('div', { class: 'form-grid' },
@@ -165,9 +204,9 @@
       h('div', { class: 'preview' }, h('div', { class: 'preview-head' }, h('h3', { class: 'preview-title' }, 'One serving'), h('span', { class: 'muted small', id: 'ri-count' })),
         h('div', { id: 'ri-key', class: 'key-numbers' }), h('p', { class: 'hint', id: 'ri-left-out' }), h('div', { id: 'ri-warnings', class: 'warnings' })),
       h('p', { class: 'hint ri-estimate', id: 'ri-estimate' }, draft.estimate),
-      draft.steps.length ? h('details', { id: 'ri-steps' }, h('summary', {}, `${draft.steps.length} cooking ${draft.steps.length === 1 ? 'step' : 'steps'} from the ${draft.app_name ? 'recipe' : 'page'}`),
+      draft.steps.length ? h('details', { id: 'ri-steps' }, h('summary', {}, `${draft.steps.length} cooking ${draft.steps.length === 1 ? 'step' : 'steps'} from the ${from}`),
         h('ol', {}, ...draft.steps.map((s) => h('li', {}, s))),
-        draft.steps_cut ? h('p', { class: 'hint' }, `The ${draft.app_name ? 'recipe' : 'page'} had more than 20 steps; the rest were left out.`) : null) : null].filter((part) => part != null));
+        draft.steps_cut ? h('p', { class: 'hint' }, `The ${from} had more than 20 steps; the rest were left out.`) : null) : null].filter((part) => part != null));
     $('#ri-review-name').addEventListener('input', update);
     $('#ri-review-makes').addEventListener('input', update);
     st.rows.forEach((row, i) => $('#ri-lines').append(lineItem(row, i)));

@@ -6878,3 +6878,17 @@ What the person paid for food, typed in or read from a receipt by the server's o
 * **iPhone app.** Paired both ways, both routes go through the gateway to the server (`js/mock/ai.js`), never to the person's own
   key or Apple's model. The foods each line matches are named by the phone's food of the same name.
 * **Export.** `export.json` → `food_prices` (every row, without `user_id`); the import skips it for now (`SKIPPED_SECTIONS`).
+
+## A recipe from a photo (2026-12-19)
+
+* **Route.** `POST /api/vision/recipe` (a JPEG, `dry_run`): the photos route, switch, consent and limits of a label photo
+  (`_before_reading`, `local_then_cloud` fallback included). `features.prepare_recipe_photo` asks for `schemas.RecipePhotoAnswer`
+  (`status ok|not_recipe|unsure`, `name`, `servings`, up to 60 ingredient lines and 30 steps as printed;
+  `TASK_LINES["recipe_photo"]`, `PROMPT_VERSION` 2026-12-19.4). `recipe_photo_judge` cuts it to the recipe import's limits with
+  `app/recipe_import/parse.py` (headings out, 60 lines, 20 steps of 500 characters, a name of 200, servings only up to 100).
+  The answer is `{status, recipe: {name, servings_made, lines, lines_cut, steps, steps_cut}, notice}`; nothing is saved.
+  `GET /api/ai/status` says `features.recipe_photo`.
+* **Screen.** Import a recipe (`js/views/recipe_import.js`) shows **Photo of a recipe** when that feature is on. The copied lines
+  go to `POST /api/recipe-import/text`, so every amount and food match is the app's own, and step 2 checks each line; the steps
+  ride along. The iPhone app sends the photo to the server only (`js/mock/ai.js`, the gateway and `ServerAPI.swift`) and reads the
+  lines against its own foods.

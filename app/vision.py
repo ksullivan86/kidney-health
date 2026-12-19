@@ -202,6 +202,26 @@ async def plate(request: Request, user: CurrentUser, background: BackgroundTasks
     return result
 
 
+@router.post("/recipe")
+async def recipe_photo(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
+                       conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """A recipe copied from a photo of a cookbook page or a card: ``{status, recipe: {name, servings_made, lines, steps, ...}}``.
+    Nothing is saved; the page reads the lines like pasted ingredients and the person checks each one. Same switch, consent,
+    route and limits as a label photo."""
+    cfg, fallback = await _before_reading(request, conn, user, plate=False, dry_run=dry_run)
+    async with ai_slot(request, conn, user.id):
+        image = await read_photo(request)
+        prep = F.prepare_recipe_photo(cfg, image)
+        if fallback is not None:
+            prep.cloud = F.prepare_recipe_photo(fallback, image)
+        if dry_run:
+            return await dry_run_of(conn, user, request, prep)
+        result = await run_call(request, conn, user, prep, background, slot_held=True)
+    _upstream_error(result)
+    result.setdefault("recipe", None)
+    return result
+
+
 # --------------------------------------------------------------------------- #
 # A photo of the pantry (design note 41 §8; local AI only)
 # --------------------------------------------------------------------------- #

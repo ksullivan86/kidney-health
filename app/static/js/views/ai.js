@@ -1181,7 +1181,7 @@
     try { st = await status(); } catch (e) { return {}; }
     if (!st || !st.enabled || !st.available) return {};
     const f = st.features || {};
-    return { label: !!f.label, plate: !!f.plate };
+    return { label: !!f.label, plate: !!f.plate, recipe: !!f.recipe_photo };
   }
 
   // ---------------------------------------------------------------------------

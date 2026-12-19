@@ -459,6 +459,7 @@
     // A receipt (design note 53 step 4): the same, only the server's local AI (below).
     features.receipt_photo = receiptOnServer(ss, 'receipt_photo');
     features.receipt_text = receiptOnServer(ss, 'receipt_text');
+    features.recipe_photo = runs('photos') && !!(ss.features && ss.features.recipe_photo); // a recipe photo: the server's AI only
     const consent = {};
     for (const purpose of ['text', 'photos', 'chat', 'labs', 'voice']) {
       const served = Object.keys(ROUTES).some((f) => PURPOSE[f] === purpose && runs(f));
@@ -828,7 +829,9 @@
       return checked.ok ? J().judgePlate(checked.answer, searchFor(api), checked.malformed) : { status: 'error', reason: 'schema', message: ERROR_TEXT.schema };
     }],
   };
-  for (const [path, featureRoute] of [['/api/vision/label', 'photos'], ['/api/vision/plate', 'photos'], ['/api/ai/read-lab-report', 'labs']]) {
+  // A recipe photo (2026-12-19) goes to the server's AI only; the page reads its lines here like pasted ingredients.
+  for (const [path, featureRoute] of [['/api/vision/label', 'photos'], ['/api/vision/plate', 'photos'], ['/api/vision/recipe', 'photos'],
+    ['/api/ai/read-lab-report', 'labs']]) {
     route('POST', path, function ({ body, qp }) {
       if (!device()) fail(404, 'Not Found');
       if (!body || typeof body.arrayBuffer !== 'function') fail(415, 'Send the photo as a JPEG (Content-Type: image/jpeg).', { reason: 'not_jpeg' });

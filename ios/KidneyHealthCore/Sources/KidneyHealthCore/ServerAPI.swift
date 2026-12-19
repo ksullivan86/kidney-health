@@ -97,6 +97,7 @@ public enum ServerAPI {
         Route("POST", "/push/v1/api/ai/read-lab-report", query: ["dry_run"], photo: true),
         Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side"], photo: true),
         Route("POST", "/push/v1/api/vision/plate", query: ["dry_run"], photo: true),
+        Route("POST", "/push/v1/api/vision/recipe", query: ["dry_run"], photo: true),
         // A photo of the pantry (note 41 §8): only the server's route, which runs on its local AI only, like the lab routes
         Route("POST", "/push/v1/api/vision/pantry", query: ["dry_run"], photo: true),
         // A receipt (note 53 step 4): a photo or its text, only the server's routes, which run on its local AI only

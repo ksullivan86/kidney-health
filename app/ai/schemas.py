@@ -40,6 +40,9 @@ MAX_PARSE_ITEMS = 8
 MAX_PLATE_ITEMS = 8
 MAX_PANTRY_ITEMS = 20  # a photo of one shelf (design note 41 §8)
 MAX_RECEIPT_LINES = 60  # the food lines of one receipt or order (design note 53 step 4)
+MAX_PHOTO_RECIPE_LINES = 60  # the ingredient lines copied from one recipe photo (app/recipe_import/parse.py MAX_LINES)
+MAX_PHOTO_RECIPE_STEPS = 30  # its steps, before the app splits and cuts them to the saved-meal limit
+MAX_PHOTO_RECIPE_STEP_CHARS = 1500
 MAX_LAB_ROWS = 60  # result lines read from one report photo
 LAB_OTHER = "other"  # a result line that is not one of the app's lab tests (counted and dropped by the app)
 MAX_LAB_TEXT = 120  # a copied test name, unit or date (longer text fails the answer; a longer-but-wrong name is dropped by the app)
@@ -195,6 +198,13 @@ def pantry_photo_schema() -> dict[str, Any]:
         "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
     })
     return _object({"status": {"type": "string", "enum": ["ok", "no_food", "unsure"]}, "items": _array(item, hi=MAX_PANTRY_ITEMS)})
+
+
+def recipe_photo_schema() -> dict[str, Any]:
+    """A photo of a recipe: its name, how many servings it makes, and each ingredient line and step as printed."""
+    return _object({"status": {"type": "string", "enum": ["ok", "not_recipe", "unsure"]}, "name": _nullable("string"),
+                    "servings": _nullable("number"), "ingredients": _array(_str(), hi=MAX_PHOTO_RECIPE_LINES),
+                    "steps": _array(_str(), hi=MAX_PHOTO_RECIPE_STEPS)})
 
 
 def receipt_schema() -> dict[str, Any]:
@@ -441,6 +451,18 @@ class ReceiptAnswer(BaseModel):
     store: ShortText | None = None
     date: ShortText | None = None
     lines: Annotated[list[ReceiptLine], Field(max_length=MAX_RECEIPT_LINES)]
+
+
+class RecipePhotoAnswer(BaseModel):
+    """A recipe copied from a photo of a cookbook page or a recipe card (2026-12-19): the words as printed, which the app then
+    reads like pasted ingredients (app/recipe_import)."""
+
+    model_config = _FORBID
+    status: Literal["ok", "not_recipe", "unsure"]
+    name: ShortText | None = None
+    servings: Annotated[float, Field(gt=0, le=1000, allow_inf_nan=False)] | None = None
+    ingredients: Annotated[list[ShortText], Field(max_length=MAX_PHOTO_RECIPE_LINES)]
+    steps: Annotated[list[Annotated[str, StringConstraints(max_length=MAX_PHOTO_RECIPE_STEP_CHARS)]], Field(max_length=MAX_PHOTO_RECIPE_STEPS)]
 
 
 class LabReportRow(BaseModel):

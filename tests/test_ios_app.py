@@ -367,7 +367,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/ai/next-meal"), ("POST", "/push/v1/api/ai/parse-meal"), ("POST", "/push/v1/api/ai/recipes"),
         ("POST", "/push/v1/api/ai/chat"),
         ("POST", "/push/v1/api/ai/read-lab-report-text"), ("POST", "/push/v1/api/ai/read-lab-report"),
-        ("POST", "/push/v1/api/vision/label"), ("POST", "/push/v1/api/vision/plate"),
+        ("POST", "/push/v1/api/vision/label"), ("POST", "/push/v1/api/vision/plate"), ("POST", "/push/v1/api/vision/recipe"),
         ("POST", "/push/v1/api/vision/pantry"),  # a photo of the pantry: the server's local AI only (note 41 §8)
         ("POST", "/push/v1/api/vision/receipt"), ("POST", "/push/v1/api/ai/read-receipt-text"),  # a receipt: the same (note 53 step 4)
         # step 9: the server's recipe pages, Instacart and list app (never the list app's set-up)
@@ -444,8 +444,8 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
     # photos go only to the server's photo routes; the pantry's, like the lab report's, is read by its local AI only
     # the label route also takes a side: the front of a pack (design note 45)
     assert re.findall(r'Route\("POST", "([^"]+)", query: \["dry_run"(?:, "side")?\], photo: true\)', core) == [
-        "/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/pantry",
-        "/push/v1/api/vision/receipt"]
+        "/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/recipe",
+        "/push/v1/api/vision/pantry", "/push/v1/api/vision/receipt"]
     assert core.count('"side"') == 1 and 'Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side"], photo: true)' in core
     sync = CODE["KidneyHealth/Services/ServerSync.swift"]
     assert 'case "serverApi":' in sync

@@ -685,6 +685,41 @@ def prepare_plate(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[
                     judge=judge, purpose="photos", vision=True, images=[image])
 
 
+RECIPE_PHOTO_NOTICE = "Copied by AI from a photo. Check each line and step before you save it."
+NOT_RECIPE = "This photo does not look like a recipe. Take a photo of the page with the ingredients."
+RECIPE_UNSURE = "The AI could not read this recipe. Try a sharper photo in good light, or paste the ingredients."
+
+
+def recipe_photo_judge(answer: schemas.RecipePhotoAnswer) -> dict[str, Any]:
+    """The copied recipe, cut to what the recipe import keeps (``app.recipe_import.parse``): a name, the servings it makes, at
+    most 60 ingredient lines and 20 steps. The lines are then read like pasted ingredients (``POST /api/recipe-import/text``),
+    so every amount and food match is the app's own, never the model's."""
+    from ..recipe_import import parse as RP  # the recipe import imports nothing of the AI
+
+    lines, lines_cut = RP.ingredient_lines([RP.normalise_line(x) for x in answer.ingredients])
+    lines = [line for line in lines if not RP.is_heading(line)]
+    if answer.status != "ok" or not lines:
+        status = answer.status if answer.status != "ok" else "unsure"
+        return {"status": status, "message": NOT_RECIPE if status == "not_recipe" else RECIPE_UNSURE, "recipe": None,
+                "notice": RECIPE_PHOTO_NOTICE}
+    steps, steps_cut = RP.steps_of(list(answer.steps))
+    name = RP.text_of(answer.name or "")[:RP.MAX_NAME_CHARS] or None
+    servings = answer.servings if answer.servings is not None and answer.servings <= RP.MAX_SERVINGS_MADE else None
+    return {"status": "ok", "recipe": {"name": name, "servings_made": servings, "lines": lines, "lines_cut": lines_cut,
+                                       "steps": steps, "steps_cut": steps_cut}, "notice": RECIPE_PHOTO_NOTICE}
+
+
+def prepare_recipe_photo(cfg: ProviderConfig, image: CheckedImage) -> Prepared:
+    """A photo of a recipe (owner, 2026-12-19): its words copied, then read by the app like pasted ingredients. A cookbook page
+    is not private, so it follows the photos route and the person's choice like a label photo."""
+    schema = schemas.recipe_photo_schema()
+    body = _vision_body(cfg, "recipe_photo", schema, "recipe_photo", image)
+    if cfg.preset_def.temperature is not None:
+        body["temperature"] = 0.0  # copying
+    return Prepared(feature="recipe_photo", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.RecipePhotoAnswer),
+                    judge=recipe_photo_judge, purpose="photos", vision=True, images=[image])
+
+
 PANTRY_PHOTO_NOTICE = "Read by your own AI from a photo. Check each one before you add it."
 
 
