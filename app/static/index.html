@@ -748,6 +748,12 @@
       <section class="card" aria-labelledby="pf-about-h">
         <h2 class="card-title" id="pf-about-h">About you</h2>
         <p class="hint">All optional. These details make the suggested targets fit you better; <span data-device-text="they stay on this iPhone, and on your own server if one is paired.">they stay on this server.</span></p>
+        <!-- The iPhone app only (js/views/health_profile.js): read once on a tap, shown, then filled in when the person says so. -->
+        <div class="health-fill" id="pf-health-fill" hidden>
+          <button class="btn secondary" type="button" id="pf-health-read">Fill in from Apple Health</button>
+          <div class="health-found" id="pf-health-found" hidden></div>
+          <p class="status-msg" id="pf-health-status" role="status" aria-live="polite"></p>
+        </div>
         <div class="form-grid">
           <div class="field span-2">
             <label for="pf-name">Name</label>
@@ -2883,6 +2889,7 @@
 <script src="js/views/lab_ccda.js"></script>
 <script src="js/views/body_import.js"></script>
 <script src="js/views/visit.js"></script>
+<script src="js/views/health_profile.js"></script>
 <script src="js/views/profile.js"></script>
 <script src="js/views/auth.js"></script>
 <script src="js/views/settings.js"></script>

@@ -64,6 +64,10 @@ Open **Profile** and enter:
 
 Then tap **Save profile**.
 
+**In the iPhone app**, tap **Fill in from Apple Health** at the top of About you. The app reads your birth month, sex, height
+and latest weight from Health once. It shows what it found. Tap **Fill these in**, check them, then **Save profile**. On
+dialysis the weight is not filled in, because the profile needs your dry weight. The iPhone setup has the same button.
+
 ## 3. Set your targets
 
 **If your care team gave you numbers**, type them into **Daily targets** and save. Those are your

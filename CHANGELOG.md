@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Fill in your profile from Apple Health.** In the iPhone app, Profile and the setup have **Fill in from Apple Health**. It
+  reads your birth month, sex, height and latest weight once, shows them, and fills them in when you say so.
 * **Report a problem or suggest something.** Everyone can now send a problem or an idea from the speech-bubble button or the
   top of Settings. You see what you sent, its status and the reply. **Coming up** lists what the admin said yes to, and you can
   +1 it. Admins can turn an accepted item into a GitHub issue after reading the exact text (`GITHUB_ISSUES_TOKEN_FILE`,

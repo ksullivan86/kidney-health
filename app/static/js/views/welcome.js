@@ -83,14 +83,45 @@
     const dialysis = select('welcome-dialysis', DIALYSIS, p.dialysis || 'none');
     const diabetes = select('welcome-diabetes', DIABETES, p.diabetes_chosen ? p.diabetes : '');
     const general = !!(KH.brand && KH.brand.edition === 'general');
+    // Fill in from Apple Health (js/views/health_profile.js): shown when this iPhone has Health; what it read is saved with Next
+    // only while "Save these to my profile" is ticked.
+    let fromHealth = null;
+    const healthStatus = h('p', { class: 'status-msg', id: 'welcome-health-status', role: 'status', 'aria-live': 'polite' });
+    const healthFound = h('div', { class: 'health-found', id: 'welcome-health-found', hidden: true });
+    const healthBtn = button('Fill in from Apple Health', 'secondary', async () => {
+      healthStatus.textContent = 'Reading Apple Health…';
+      const got = await KH.healthProfile.read();
+      healthFound.replaceChildren(); healthFound.hidden = true; fromHealth = null;
+      if (got.error) { healthStatus.textContent = got.error; return; }
+      const withWeight = general || dialysis.value === 'none';
+      const lines = KH.healthProfile.lines(got.found, { heightUnit: state.heightUnit === 'cm' ? 'cm' : 'ft_in', weightUnit: state.weightUnit === 'kg' ? 'kg' : 'lb', withWeight });
+      if (!lines.length) { healthStatus.textContent = KH.healthProfile.NOTHING; return; }
+      healthStatus.textContent = '';
+      fromHealth = { ...got.found };
+      if (!withWeight) delete fromHealth.weight_kg;
+      delete fromHealth.weight_date;
+      const keep = h('input', { type: 'checkbox', id: 'welcome-health-keep', checked: true });
+      keep.addEventListener('change', () => { healthFound.dataset.keep = keep.checked ? '1' : '0'; });
+      healthFound.dataset.keep = '1';
+      healthFound.append(h('p', {}, 'Apple Health has:'), h('ul', {}, ...lines.map((t) => h('li', {}, t))),
+        h('label', { class: 'check', for: 'welcome-health-keep' }, keep, h('span', { class: 'check-text' }, 'Save these to my profile')));
+      healthFound.hidden = false;
+    }, 'welcome-health-read');
+    const healthPart = h('div', { class: 'health-fill', hidden: true }, healthBtn, healthFound, healthStatus);
+    if (KH.healthProfile) KH.healthProfile.available().then((yes) => { healthPart.hidden = !yes; }).catch(() => {});
     show(step(2, 'About you', [
       h('p', {}, 'The app uses these to suggest your daily targets. Check targets with your care team. You can change all of this later in Profile.'),
+      healthPart,
       field('Your name', name), general ? null : field('CKD stage', stage), general ? null : field('Dialysis', dialysis), field('Diabetes', diabetes)],
     actions(button('Back', 'secondary', stepWelcome), button('Next', 'primary', async () => {
         const update = { name: name.value.trim() };
         if (!general) update.dialysis = dialysis.value;
         if (!general && stage.value) update.ckd_stage = stage.value;
         if (diabetes.value) update.diabetes = diabetes.value;
+        if (fromHealth && healthFound.dataset.keep === '1') {
+          Object.assign(update, fromHealth);
+          if (!general && dialysis.value !== 'none') delete update.weight_kg; // on dialysis the profile's weight is the dry weight
+        }
         try {
           state.profile = await KH.api.saveProfile(update);
           stepServer();

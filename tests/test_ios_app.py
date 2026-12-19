@@ -42,7 +42,8 @@ def test_the_app_explains_reading_and_asks_to_write_only_the_food_switches():
         assert key not in PROJECT, key
     asks = re.findall(r"requestAuthorization\(toShare:\s*([^,]*),\s*read:\s*([^)]*)\)", "\n".join(APP.values()))
     # Reading asks for the three read types and shares nothing; writing asks only for the switches that are on, and reads nothing.
-    assert sorted(asks) == [("Self.shareTypes(on)", "[]"), ("[]", "Self.readTypes")]
+    # "Fill in from Apple Health" asks once, on a tap, to read the four profile types (HealthProfile.readTypes).
+    assert sorted(asks) == [("Self.shareTypes(on)", "[]"), ("[]", "Self.readTypes"), ("[]", "Self.readTypes")]
 
 
 def test_the_write_list_is_food_only():

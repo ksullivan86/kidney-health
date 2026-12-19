@@ -106,3 +106,10 @@
   border: 1px solid var(--border, #ccc); border-radius: 12px; background: var(--surface, transparent); color: inherit; font: inherit; cursor: pointer; }
 .scan-choice svg { width: 28px; height: 28px; }
 .scan-choice[hidden] { display: none; }
+
+/* Fill in from Apple Health (js/views/health_profile.js) */
+.health-fill { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.health-fill > .btn { align-self: flex-start; }
+.health-found { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-2); }
+.health-found ul { margin: 0; padding-left: 1.2em; }
+.health-found .row { display: flex; gap: 8px; flex-wrap: wrap; }
