@@ -10,6 +10,7 @@ Produced by the server's own code, ``app/recipes.py``, and replayed by ``node te
 * ``timers``: ``[step, timers]``; ``tags``: ``[tags, cleaned]``; ``numbers``: ``[text, number]``;
 * ``scaled``: ``[grams, servings_made, servings, result]``; ``status``: ``[need_g, have_g, present, status, to_buy_g]``;
 * ``recipes``: ``[servings_made, steps, is_recipe]``; ``limits``: the limits the twin must equal;
+* ``lines``: ``[value, limit, cleaned]``; ``notes``: ``[value, cleaned]``; ``line_lists``: ``[lines, count, cleaned]`` (step 57);
 * ``script``: requests run in order on a fresh server (here) and a fresh demo (there). ``{{k}}`` in a path is the ``id`` that
   step ``k`` answered on that side, ``{{k.list}}`` the first list's id. Ids are written as ``<id>``, times as ``<ts>``, the
   cooked day as ``<day>`` and who added a row as ``<who>``. A step with ``"check": false`` only sets things up.
@@ -45,6 +46,11 @@ SCALED = [[400.0, 4.0, 2.0], [100.0, None, 3.0], [None, 4.0, 2.0], [33.3, 3.0, 1
 STATUS = [[200.0, 400.0, True], [200.0, 199.97, True], [200.0, 60.0, True], [200.0, None, True], [200.0, None, False],
           [None, None, True], [None, 50.0, False], [100.4, 0.0, False]]
 RECIPES = [[None, None], [1.0, None], [4.0, None], [1.0, ["Mix."]], [None, []], [0.5, None]]
+LINES = [["  a\tb\x00 c ", 40], [5, 40], ["x" * 50, 40], ["For   the sauce\n", 40], ["\u00a0nbsp\u2003em\ufeffbom ", 80], ["", 40],
+         ["é" * 45, 40]]
+NOTES = ["a\r\nb\n\n\n\nc", "  Use the cast iron pan.\r\n\r\n\r\n\r\nKids like   extra lemon.\x07 ", None, "\n\n", "x" * 2100,
+         "tab\there\n  indent"]
+LINE_LISTS = [[[{"section": "S"}, "junk"], 3], [[{"section": " A ", "note": "n"}, {"section": 5}], 1], [[], 2], ["no", 1]]
 
 POST, PATCH, GET = "POST", "PATCH", "GET"
 
@@ -95,6 +101,23 @@ def script() -> list[dict[str, Any]]:
     add("again: merged", POST, "/api/recipes/{{3}}/to-list", {"list_id": "{{21.list}}", "servings": 1})
     add("the chili after", GET, "/api/recipes/{{3}}")
     add("can make the soup now?", GET, "/api/recipes?can_make=true")
+    # schema step 57 (design note 55): notes, want to try, a section and a note per food, collections
+    add("notes and lines", PATCH, "/api/recipes/{{3}}", {"notes": " Use the big pot.\r\n\r\n\r\nKids like it mild. ", "want_to_try": True,
+                                                         "lines": [{"section": " Chili ", "note": "drained"}, {"section": "Chili", "note": "long\tgrain"}]})
+    add("the chili with lines", GET, "/api/recipes/{{3}}")
+    add("want to try", GET, "/api/recipes?want_to_try=true")
+    add("a collection", POST, "/api/recipes/collections", {"name": "  Weeknight  "})  # 30
+    add("another", POST, "/api/recipes/collections", {"name": "Lake house"})  # 31
+    add("same name", POST, "/api/recipes/collections", {"name": "weeknight"})
+    add("no name", POST, "/api/recipes/collections", {"name": "   "})
+    add("in both", PATCH, "/api/recipes/{{3}}", {"collections": ["{{30}}", "{{31}}", "{{30}}"]})
+    add("the collections", GET, "/api/recipes/collections")
+    add("one collection", GET, "/api/recipes?collection={{31}}")
+    add("rename", PATCH, "/api/recipes/collections/{{30}}", {"name": "Quick dinners", "position": 5})
+    add("delete one", "DELETE", "/api/recipes/collections/{{31}}")
+    add("a gone collection", PATCH, "/api/recipes/collections/{{31}}", {"name": "Back"})
+    add("not mine to add", PATCH, "/api/recipes/{{3}}", {"collections": [999999]})
+    add("the book at the end", GET, "/api/recipes")
     return steps
 
 
@@ -104,10 +127,10 @@ PLACE = re.compile(r"\{\{(\d+)(\.list)?\}\}")
 
 def as_markers(value: Any, key: str = "") -> Any:
     if isinstance(value, list):
-        return [as_markers(v, key if key == "missing" else "") for v in value]
+        return [as_markers(v, key if key in ("missing", "collections") else "") for v in value]
     if isinstance(value, dict):
         return {k: as_markers(v, k) for k, v in value.items()}
-    if (key in ID_KEYS or key == "missing") and isinstance(value, int) and not isinstance(value, bool):
+    if (key in ID_KEYS or key in ("missing", "collections")) and isinstance(value, int) and not isinstance(value, bool):
         return "<id>"
     if key in ("created_at", "updated_at", "ticked_at") and isinstance(value, str):
         return "<ts>"
@@ -176,6 +199,9 @@ def build() -> dict[str, Any]:
         "recipes": [[m, s, R.is_recipe(m, s)] for m, s in RECIPES],
         "limits": {"tags": R.MAX_TAGS, "tag": R.TAG_MAX, "timers": R.MAX_TIMERS, "timerS": R.MAX_TIMER_S, "servings": R.MAX_SERVINGS,
                    "history": R.HISTORY},
+        "lines": [[v, n, R.clean_line(v, n)] for v, n in LINES],
+        "notes": [[v, R.clean_notes(v)] for v in NOTES],
+        "line_lists": [[v, n, R.clean_lines(v if isinstance(v, list) else [], n)] for v, n in LINE_LISTS],
         "script": [{**step, "answer": answer} for step, answer in zip(steps, answers)],
     }
     return json.loads(json.dumps(doc))

@@ -460,6 +460,136 @@
   "servings": 100,
   "history": 10
  },
+ "lines": [
+  [
+   "  a\tb\u0000 c ",
+   40,
+   "a b c"
+  ],
+  [
+   5,
+   40,
+   ""
+  ],
+  [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   40,
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  [
+   "For   the sauce\n",
+   40,
+   "For the sauce"
+  ],
+  [
+   " nbsp em﻿bom ",
+   80,
+   "nbsp em﻿bom"
+  ],
+  [
+   "",
+   40,
+   ""
+  ],
+  [
+   "ééééééééééééééééééééééééééééééééééééééééééééé",
+   40,
+   "éééééééééééééééééééééééééééééééééééééééé"
+  ]
+ ],
+ "notes": [
+  [
+   "a\r\nb\n\n\n\nc",
+   "a\nb\n\nc"
+  ],
+  [
+   "  Use the cast iron pan.\r\n\r\n\r\n\r\nKids like   extra lemon.\u0007 ",
+   "Use the cast iron pan.\n\nKids like extra lemon."
+  ],
+  [
+   null,
+   ""
+  ],
+  [
+   "\n\n",
+   ""
+  ],
+  [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  [
+   "tab\there\n  indent",
+   "tabhere\nindent"
+  ]
+ ],
+ "line_lists": [
+  [
+   [
+    {
+     "section": "S"
+    },
+    "junk"
+   ],
+   3,
+   [
+    {
+     "section": "S",
+     "note": ""
+    },
+    {
+     "section": "",
+     "note": ""
+    },
+    {
+     "section": "",
+     "note": ""
+    }
+   ]
+  ],
+  [
+   [
+    {
+     "section": " A ",
+     "note": "n"
+    },
+    {
+     "section": 5
+    }
+   ],
+   1,
+   [
+    {
+     "section": "A",
+     "note": "n"
+    }
+   ]
+  ],
+  [
+   [],
+   2,
+   [
+    {
+     "section": "",
+     "note": ""
+    },
+    {
+     "section": "",
+     "note": ""
+    }
+   ]
+  ],
+  [
+   "no",
+   1,
+   [
+    {
+     "section": "",
+     "note": ""
+    }
+   ]
+  ]
+ ],
  "script": [
   {
    "name": "beans",
@@ -596,6 +726,8 @@
        "favourite": false,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 1,
        "have": 0,
        "some": 0,
@@ -614,6 +746,8 @@
        "favourite": false,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 3,
        "have": 0,
        "some": 0,
@@ -657,6 +791,8 @@
      "favourite": true,
      "cooked_count": 0,
      "last_cooked": null,
+     "want_to_try": false,
+     "collections": [],
      "items": 3,
      "have": 0,
      "some": 0,
@@ -689,6 +825,8 @@
      "favourite": true,
      "cooked_count": 0,
      "last_cooked": null,
+     "want_to_try": false,
+     "collections": [],
      "items": 3,
      "have": 0,
      "some": 0,
@@ -720,6 +858,8 @@
        "favourite": true,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 3,
        "have": 0,
        "some": 0,
@@ -757,6 +897,8 @@
        "favourite": true,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 3,
        "have": 0,
        "some": 0,
@@ -794,6 +936,8 @@
        "favourite": true,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 3,
        "have": 0,
        "some": 0,
@@ -869,6 +1013,8 @@
        "favourite": false,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 1,
        "have": 1,
        "some": 0,
@@ -890,6 +1036,8 @@
        "favourite": true,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 3,
        "have": 1,
        "some": 1,
@@ -924,6 +1072,8 @@
        "favourite": false,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 1,
        "have": 1,
        "some": 0,
@@ -960,6 +1110,8 @@
       "favourite": true,
       "cooked_count": 0,
       "last_cooked": null,
+      "want_to_try": false,
+      "collections": [],
       "items": 3,
       "have": 2,
       "some": 0,
@@ -974,7 +1126,9 @@
        "serving_desc": "1 serving (100 g)",
        "grams": 200.0,
        "status": "have",
-       "to_buy_g": null
+       "to_buy_g": null,
+       "section": "",
+       "note": ""
       },
       {
        "food_id": "<id>",
@@ -983,7 +1137,9 @@
        "serving_desc": "1 serving (50 g)",
        "grams": 50.0,
        "status": "have",
-       "to_buy_g": null
+       "to_buy_g": null,
+       "section": "",
+       "note": ""
       },
       {
        "food_id": "<id>",
@@ -992,7 +1148,9 @@
        "serving_desc": "1 serving (110 g)",
        "grams": 55.0,
        "status": "missing",
-       "to_buy_g": 55
+       "to_buy_g": 55,
+       "section": "",
+       "note": ""
       }
      ],
      "steps": [
@@ -1021,6 +1179,7 @@
      ],
      "source_url": null,
      "note": null,
+     "notes": "",
      "history": []
     }
    }
@@ -1045,6 +1204,8 @@
       "favourite": false,
       "cooked_count": 0,
       "last_cooked": null,
+      "want_to_try": false,
+      "collections": [],
       "items": 1,
       "have": 1,
       "some": 0,
@@ -1059,7 +1220,9 @@
        "serving_desc": "1 serving (100 g)",
        "grams": 100.0,
        "status": "have",
-       "to_buy_g": null
+       "to_buy_g": null,
+       "section": "",
+       "note": ""
       }
      ],
      "steps": [
@@ -1075,6 +1238,7 @@
      ],
      "source_url": null,
      "note": null,
+     "notes": "",
      "history": []
     }
    }
@@ -1105,6 +1269,8 @@
       "favourite": true,
       "cooked_count": 1,
       "last_cooked": "<day>",
+      "want_to_try": false,
+      "collections": [],
       "items": 3,
       "have": 1,
       "some": 1,
@@ -1147,6 +1313,8 @@
       "favourite": true,
       "cooked_count": 2,
       "last_cooked": "<day>",
+      "want_to_try": false,
+      "collections": [],
       "items": 3,
       "have": 0,
       "some": 2,
@@ -1306,6 +1474,8 @@
       "favourite": true,
       "cooked_count": 2,
       "last_cooked": "<day>",
+      "want_to_try": false,
+      "collections": [],
       "items": 3,
       "have": 0,
       "some": 2,
@@ -1320,7 +1490,9 @@
        "serving_desc": "1 serving (100 g)",
        "grams": 400.0,
        "status": "some",
-       "to_buy_g": 200
+       "to_buy_g": 200,
+       "section": "",
+       "note": ""
       },
       {
        "food_id": "<id>",
@@ -1329,7 +1501,9 @@
        "serving_desc": "1 serving (50 g)",
        "grams": 100.0,
        "status": "some",
-       "to_buy_g": 90
+       "to_buy_g": 90,
+       "section": "",
+       "note": ""
       },
       {
        "food_id": "<id>",
@@ -1338,7 +1512,9 @@
        "serving_desc": "1 serving (110 g)",
        "grams": 110.0,
        "status": "missing",
-       "to_buy_g": 110
+       "to_buy_g": 110,
+       "section": "",
+       "note": ""
       }
      ],
      "steps": [
@@ -1367,6 +1543,7 @@
      ],
      "source_url": null,
      "note": null,
+     "notes": "",
      "history": [
       {
        "id": "<id>",
@@ -1403,9 +1580,486 @@
        "favourite": false,
        "cooked_count": 0,
        "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
        "items": 1,
        "have": 1,
        "some": 0,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "notes and lines",
+   "method": "PATCH",
+   "path": "/api/recipes/{{3}}",
+   "body": {
+    "notes": " Use the big pot.\r\n\r\n\r\nKids like it mild. ",
+    "want_to_try": true,
+    "lines": [
+     {
+      "section": " Chili ",
+      "note": "drained"
+     },
+     {
+      "section": "Chili",
+      "note": "long\tgrain"
+     }
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": "<id>",
+     "name": "Chili",
+     "servings_made": 4.0,
+     "photo": null,
+     "steps": 3,
+     "prep_min": 10,
+     "cook_min": 35,
+     "tags": [
+      "dinner",
+      "soup pot"
+     ],
+     "rating": null,
+     "favourite": true,
+     "cooked_count": 2,
+     "last_cooked": "<day>",
+     "want_to_try": true,
+     "collections": [],
+     "items": 3,
+     "have": 0,
+     "some": 2,
+     "missing": "<id>"
+    }
+   }
+  },
+  {
+   "name": "the chili with lines",
+   "method": "GET",
+   "path": "/api/recipes/{{3}}",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipe": {
+      "id": "<id>",
+      "name": "Chili",
+      "servings_made": 4.0,
+      "photo": null,
+      "steps": 3,
+      "prep_min": 10,
+      "cook_min": 35,
+      "tags": [
+       "dinner",
+       "soup pot"
+      ],
+      "rating": null,
+      "favourite": true,
+      "cooked_count": 2,
+      "last_cooked": "<day>",
+      "want_to_try": true,
+      "collections": [],
+      "items": 3,
+      "have": 0,
+      "some": 2,
+      "missing": "<id>"
+     },
+     "servings": 4.0,
+     "ingredients": [
+      {
+       "food_id": "<id>",
+       "name": "Black beans",
+       "servings": 4.0,
+       "serving_desc": "1 serving (100 g)",
+       "grams": 400.0,
+       "status": "some",
+       "to_buy_g": 200,
+       "section": "Chili",
+       "note": "drained"
+      },
+      {
+       "food_id": "<id>",
+       "name": "Rice",
+       "servings": 2.0,
+       "serving_desc": "1 serving (50 g)",
+       "grams": 100.0,
+       "status": "some",
+       "to_buy_g": 90,
+       "section": "Chili",
+       "note": "long grain"
+      },
+      {
+       "food_id": "<id>",
+       "name": "Onion",
+       "servings": 1.0,
+       "serving_desc": "1 serving (110 g)",
+       "grams": 110.0,
+       "status": "missing",
+       "to_buy_g": 110,
+       "section": "",
+       "note": ""
+      }
+     ],
+     "steps": [
+      {
+       "text": "Brown the onion 5 minutes.",
+       "timers": [
+        {
+         "seconds": 300,
+         "label": "5 minutes"
+        }
+       ]
+      },
+      {
+       "text": "Simmer 20 to 25 minutes.",
+       "timers": [
+        {
+         "seconds": 1500,
+         "label": "20 to 25 minutes"
+        }
+       ]
+      },
+      {
+       "text": "Rest.",
+       "timers": []
+      }
+     ],
+     "source_url": null,
+     "note": null,
+     "notes": "Use the big pot.\n\nKids like it mild.",
+     "history": [
+      {
+       "id": "<id>",
+       "cooked_on": "<day>",
+       "servings": 2.0
+      },
+      {
+       "id": "<id>",
+       "cooked_on": "<day>",
+       "servings": 4.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "want to try",
+   "method": "GET",
+   "path": "/api/recipes?want_to_try=true",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "Chili",
+       "servings_made": 4.0,
+       "photo": null,
+       "steps": 3,
+       "prep_min": 10,
+       "cook_min": 35,
+       "tags": [
+        "dinner",
+        "soup pot"
+       ],
+       "rating": null,
+       "favourite": true,
+       "cooked_count": 2,
+       "last_cooked": "<day>",
+       "want_to_try": true,
+       "collections": [],
+       "items": 3,
+       "have": 0,
+       "some": 2,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "a collection",
+   "method": "POST",
+   "path": "/api/recipes/collections",
+   "body": {
+    "name": "  Weeknight  "
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": "<id>",
+     "name": "Weeknight",
+     "position": 0,
+     "count": 0
+    }
+   }
+  },
+  {
+   "name": "another",
+   "method": "POST",
+   "path": "/api/recipes/collections",
+   "body": {
+    "name": "Lake house"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": "<id>",
+     "name": "Lake house",
+     "position": 1,
+     "count": 0
+    }
+   }
+  },
+  {
+   "name": "same name",
+   "method": "POST",
+   "path": "/api/recipes/collections",
+   "body": {
+    "name": "weeknight"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "you already have a collection with this name"
+   }
+  },
+  {
+   "name": "no name",
+   "method": "POST",
+   "path": "/api/recipes/collections",
+   "body": {
+    "name": "   "
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: give the collection a name"
+   }
+  },
+  {
+   "name": "in both",
+   "method": "PATCH",
+   "path": "/api/recipes/{{3}}",
+   "body": {
+    "collections": [
+     "{{30}}",
+     "{{31}}",
+     "{{30}}"
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": "<id>",
+     "name": "Chili",
+     "servings_made": 4.0,
+     "photo": null,
+     "steps": 3,
+     "prep_min": 10,
+     "cook_min": 35,
+     "tags": [
+      "dinner",
+      "soup pot"
+     ],
+     "rating": null,
+     "favourite": true,
+     "cooked_count": 2,
+     "last_cooked": "<day>",
+     "want_to_try": true,
+     "collections": [
+      "<id>",
+      "<id>"
+     ],
+     "items": 3,
+     "have": 0,
+     "some": 2,
+     "missing": "<id>"
+    }
+   }
+  },
+  {
+   "name": "the collections",
+   "method": "GET",
+   "path": "/api/recipes/collections",
+   "answer": {
+    "ok": true,
+    "body": {
+     "collections": [
+      {
+       "id": "<id>",
+       "name": "Weeknight",
+       "position": 0,
+       "count": 1
+      },
+      {
+       "id": "<id>",
+       "name": "Lake house",
+       "position": 1,
+       "count": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "one collection",
+   "method": "GET",
+   "path": "/api/recipes?collection={{31}}",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "Chili",
+       "servings_made": 4.0,
+       "photo": null,
+       "steps": 3,
+       "prep_min": 10,
+       "cook_min": 35,
+       "tags": [
+        "dinner",
+        "soup pot"
+       ],
+       "rating": null,
+       "favourite": true,
+       "cooked_count": 2,
+       "last_cooked": "<day>",
+       "want_to_try": true,
+       "collections": [
+        "<id>",
+        "<id>"
+       ],
+       "items": 3,
+       "have": 0,
+       "some": 2,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "rename",
+   "method": "PATCH",
+   "path": "/api/recipes/collections/{{30}}",
+   "body": {
+    "name": "Quick dinners",
+    "position": 5
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": "<id>",
+     "name": "Quick dinners",
+     "position": 5,
+     "count": 1
+    }
+   }
+  },
+  {
+   "name": "delete one",
+   "method": "DELETE",
+   "path": "/api/recipes/collections/{{31}}",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "a gone collection",
+   "method": "PATCH",
+   "path": "/api/recipes/collections/{{31}}",
+   "body": {
+    "name": "Back"
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "collection 2 not found"
+   }
+  },
+  {
+   "name": "not mine to add",
+   "method": "PATCH",
+   "path": "/api/recipes/{{3}}",
+   "body": {
+    "collections": [
+     999999
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "collection 999999 not found"
+   }
+  },
+  {
+   "name": "the book at the end",
+   "method": "GET",
+   "path": "/api/recipes",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "bean soup",
+       "servings_made": 1.0,
+       "photo": null,
+       "steps": 1,
+       "prep_min": null,
+       "cook_min": null,
+       "tags": [],
+       "rating": null,
+       "favourite": false,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "want_to_try": false,
+       "collections": [],
+       "items": 1,
+       "have": 1,
+       "some": 0,
+       "missing": "<id>"
+      },
+      {
+       "id": "<id>",
+       "name": "Chili",
+       "servings_made": 4.0,
+       "photo": null,
+       "steps": 3,
+       "prep_min": 10,
+       "cook_min": 35,
+       "tags": [
+        "dinner",
+        "soup pot"
+       ],
+       "rating": null,
+       "favourite": true,
+       "cooked_count": 2,
+       "last_cooked": "<day>",
+       "want_to_try": true,
+       "collections": [
+        "<id>"
+       ],
+       "items": 3,
+       "have": 0,
+       "some": 2,
        "missing": "<id>"
       }
      ],

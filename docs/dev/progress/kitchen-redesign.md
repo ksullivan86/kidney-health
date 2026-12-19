@@ -22,3 +22,11 @@ claude/recipe-book (PR #290). Screen pictures in /mnt/project-files/kitchen/rede
 - python -m pytest -q tests/test_recipes_ui.py tests/test_recipes.py
 - node tests/js/run_vectors.mjs
 - Demo: python3 scripts/build_preview.py --pages /tmp/demoK; serve on 8791; node /tmp/pw/scale.cjs
+
+## Step 2 server (done)
+- Schema 57 (app/migrations/m057_recipe_more.py): recipe_details.notes / want_to_try / lines_json; recipe_collections and recipe_collection_meals.
+- app/recipes.py: notes, want to try, a section and note per food (lines), collections routes (GET/POST /api/recipes/collections, PATCH/DELETE /collections/{cid}), book filters want_to_try and collection.
+- Twins: engine/recipes.js cleanLine/cleanNotes/cleanLines, mock/recipes.js. Vectors steps 27-40. run_vectors passes.
+- tests/test_recipe_more.py; isolation matrix rows; OpenAPI regenerated.
+- Known limit: lines are by position; the editor must always send lines with the foods.
+- Next: the full editor page at #kitchen/edit/<id> and #kitchen/new; collections and Want to try in the menu; notes on the recipe page.

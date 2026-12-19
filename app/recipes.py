@@ -8,7 +8,9 @@ what a recipe book needs on top:
   they were last cooked, and how much of each the pantry holds (have, some, missing).
 * ``GET /api/recipes/{id}?servings=``: one recipe scaled to ``servings``: each food with its grams and whether the pantry has it,
   the steps with the timers found in them, and the last times it was cooked.
-* ``PATCH /api/recipes/{id}``: prep and cook minutes, tags, rating, favourite.
+* ``PATCH /api/recipes/{id}``: prep and cook minutes, tags, rating, favourite; and (design note 55, schema step 57) the person's
+  notes, want to try, a section and a note for each food (``lines``), and which collections it is in.
+* ``GET/POST /api/recipes/collections``, ``PATCH/DELETE /api/recipes/collections/{id}``: the person's own groups of recipes.
 * ``POST /api/recipes/{id}/cooked`` ``{servings, use_pantry}``: "Cooked it". Keeps the day; with ``use_pantry`` it takes the foods
   out of the pantry by grams (``pantry.use_stock``, the same as Make it).
 * ``POST /api/recipes/{id}/to-list`` ``{list_id, servings}``: puts what the pantry lacks on a shopping list.
@@ -43,6 +45,11 @@ MAX_TIMERS = 6  # per step
 MAX_TIMER_S = 48 * 3600
 MAX_SERVINGS = 100
 HISTORY = 10  # cooked days shown on a recipe
+SECTION_MAX = 40  # "For the sauce"
+LINE_NOTE_MAX = 80  # "3 cloves, crushed"
+NOTES_MAX = 2000
+MAX_COLLECTIONS = 50
+COLLECTION_NAME_MAX = 40
 
 # ---------------------------------------------------------------------------
 # Pure rules (twin: js/engine/recipes.js; vectors: tests/data/recipe_vectors.json)
@@ -65,6 +72,40 @@ def clean_tags(tags: Iterable[Any]) -> list[str]:
             out.append(tag)
         if len(out) >= MAX_TAGS:
             break
+    return out
+
+
+def _no_controls(text: str, keep_newlines: bool = False) -> str:
+    return "".join(ch for ch in text if (keep_newlines and ch == "\n") or not (ord(ch) < 32 or 127 <= ord(ch) <= 159))
+
+
+def clean_line(value: Any, limit: int) -> str:
+    """One short line of text: control characters dropped, spaces squeezed, cut to ``limit``. Not text gives ``""``."""
+    if not isinstance(value, str):
+        return ""
+    return " ".join(_no_controls(value.replace("\t", " ").replace("\n", " ").replace("\r", " ")).split())[:limit].strip()
+
+
+def clean_notes(value: Any) -> str:
+    """The person's notes: lines kept (at most two empty lines in a row), other control characters dropped, ends trimmed,
+    cut to :data:`NOTES_MAX`."""
+    if not isinstance(value, str):
+        return ""
+    text = _no_controls(value.replace("\r\n", "\n").replace("\r", "\n"), keep_newlines=True)
+    lines = [" ".join(line.split()) for line in text.split("\n")]
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    return text[:NOTES_MAX].strip()
+
+
+def clean_lines(lines: Iterable[Any], count: int) -> list[dict[str, str]]:
+    """One ``{section, note}`` per food, ``count`` of them: missing ones are empty, extra ones dropped."""
+    out: list[dict[str, str]] = []
+    given = list(lines)[:count]
+    for raw in given:
+        raw = raw if isinstance(raw, dict) else {}
+        out.append({"section": clean_line(raw.get("section"), SECTION_MAX), "note": clean_line(raw.get("note"), LINE_NOTE_MAX)})
+    while len(out) < count:
+        out.append({"section": "", "note": ""})
     return out
 
 
@@ -171,8 +212,20 @@ def _details(conn: sqlite3.Connection, user_id: int, meal_ids: list[int]) -> dic
             tags = clean_tags(json.loads(row["tags_json"] or "[]"))
         except (json.JSONDecodeError, TypeError):
             tags = []
+        keys = row.keys()
+        try:
+            lines = json.loads(row["lines_json"] or "[]") if "lines_json" in keys else []
+        except (json.JSONDecodeError, TypeError):
+            lines = []
         out[int(row["meal_id"])] = {"prep_min": row["prep_min"], "cook_min": row["cook_min"], "tags": tags, "rating": row["rating"],
-                                    "favourite": bool(row["favourite"])}
+                                    "favourite": bool(row["favourite"]),
+                                    "notes": row["notes"] if "notes" in keys else "",
+                                    "want_to_try": bool(row["want_to_try"]) if "want_to_try" in keys else False,
+                                    "lines": lines if isinstance(lines, list) else []}
+    if table_exists(conn, "recipe_collection_meals"):
+        for row in conn.execute(f"""SELECT meal_id, collection_id FROM recipe_collection_meals WHERE user_id = ? AND meal_id IN ({marks})
+                                    ORDER BY collection_id""", (user_id, *meal_ids)):
+            out.setdefault(int(row["meal_id"]), {}).setdefault("collections", []).append(int(row["collection_id"]))
     for row in conn.execute(f"""SELECT meal_id, COUNT(*) AS n, MAX(cooked_on) AS last FROM recipe_cooks
                                 WHERE user_id = ? AND meal_id IN ({marks}) GROUP BY meal_id""", (user_id, *meal_ids)):
         slot = out.setdefault(int(row["meal_id"]), {})
@@ -216,14 +269,15 @@ def _pantry(conn: sqlite3.Connection, user_id: int) -> tuple[dict[int, float], s
 
 
 def _ingredients(conn: sqlite3.Connection, row: sqlite3.Row, servings: float | None,
-                 stock: tuple[dict[int, float], set[int]]) -> list[dict[str, Any]]:
+                 stock: tuple[dict[int, float], set[int]], lines: list[Any] | None = None) -> list[dict[str, Any]]:
     servings_made, _, _ = recipe_fields(row)
     want = servings if servings is not None else (servings_made or 1.0)
     items = parse_items(row["items_json"])
     foods = _foods(conn, (i["food_id"] for i in items))
     have_g, present = stock
+    words = clean_lines(lines or [], len(items))
     out = []
-    for item in items:
+    for k, item in enumerate(items):
         food = foods.get(item["food_id"])
         serving_g = float(food["serving_g"]) if food is not None and food["serving_g"] is not None else None
         whole_g = item["servings"] * serving_g if serving_g is not None else None
@@ -234,6 +288,7 @@ def _ingredients(conn: sqlite3.Connection, row: sqlite3.Row, servings: float | N
             "serving_desc": food["serving_desc"] if food is not None else "unknown", "grams": need,
             "status": pantry_status(need, have_g.get(item["food_id"]), item["food_id"] in present),
             "to_buy_g": to_buy(need, have_g.get(item["food_id"])) if food is not None else None,
+            "section": words[k]["section"], "note": words[k]["note"],
         })
     return out
 
@@ -246,6 +301,7 @@ def _summary(row: sqlite3.Row, extra: dict[str, Any], photo: str | None, ingredi
         "prep_min": extra.get("prep_min"), "cook_min": extra.get("cook_min"), "tags": extra.get("tags", []),
         "rating": extra.get("rating"), "favourite": bool(extra.get("favourite", False)),
         "cooked_count": int(extra.get("cooked_count", 0)), "last_cooked": extra.get("last_cooked"),
+        "want_to_try": bool(extra.get("want_to_try", False)), "collections": list(extra.get("collections", [])),
         "items": len(ingredients), **counts,
     }
 
@@ -271,13 +327,22 @@ def matches(summary: dict[str, Any], names: list[str], q: str) -> bool:
 def export_rows(conn: sqlite3.Connection, user_id: int) -> dict[str, list[dict[str, Any]]]:
     """``recipe_details`` and ``recipe_cooks`` for the export (by saved meal id, which the export also carries)."""
     if not _ready(conn):
-        return {"details": [], "cooked": []}
-    details = [{"meal_id": r["meal_id"], "prep_min": r["prep_min"], "cook_min": r["cook_min"],
-                "tags": clean_tags(json.loads(r["tags_json"] or "[]")), "rating": r["rating"], "favourite": bool(r["favourite"])}
-               for r in conn.execute("SELECT * FROM recipe_details WHERE user_id = ? ORDER BY meal_id", (user_id,))]
+        return {"details": [], "cooked": [], "collections": []}
+    details = []
+    for r in conn.execute("SELECT * FROM recipe_details WHERE user_id = ? ORDER BY meal_id", (user_id,)):
+        keys = r.keys()
+        details.append({"meal_id": r["meal_id"], "prep_min": r["prep_min"], "cook_min": r["cook_min"],
+                        "tags": clean_tags(json.loads(r["tags_json"] or "[]")), "rating": r["rating"], "favourite": bool(r["favourite"]),
+                        "notes": r["notes"] if "notes" in keys else "", "want_to_try": bool(r["want_to_try"]) if "want_to_try" in keys else False,
+                        "lines": json.loads(r["lines_json"] or "[]") if "lines_json" in keys else []})
     cooked = [{"meal_id": r["meal_id"], "cooked_on": r["cooked_on"], "servings": r["servings"]}
               for r in conn.execute("SELECT * FROM recipe_cooks WHERE user_id = ? ORDER BY meal_id, cooked_on, id", (user_id,))]
-    return {"details": details, "cooked": cooked}
+    collections = [] if not table_exists(conn, "recipe_collections") else [
+        {"id": r["id"], "name": r["name"], "position": r["position"],
+         "meal_ids": [int(m["meal_id"]) for m in conn.execute(
+             "SELECT meal_id FROM recipe_collection_meals WHERE collection_id = ? AND user_id = ? ORDER BY meal_id", (r["id"], user_id))]}
+        for r in conn.execute("SELECT * FROM recipe_collections WHERE user_id = ? ORDER BY position, id", (user_id,))]
+    return {"details": details, "cooked": cooked, "collections": collections}
 
 
 # ---------------------------------------------------------------------------
@@ -298,6 +363,8 @@ class RecipeSummary(BaseModel):
     favourite: bool
     cooked_count: int
     last_cooked: str | None
+    want_to_try: bool = False
+    collections: list[int] = []
     items: int
     have: int
     some: int
@@ -327,6 +394,8 @@ class Ingredient(BaseModel):
     grams: float | None
     status: str
     to_buy_g: int | None
+    section: str = ""
+    note: str = ""
 
 
 class Cooked(BaseModel):
@@ -342,7 +411,36 @@ class RecipeDetail(BaseModel):
     steps: list[RecipeStep]
     source_url: str | None
     note: str | None
+    notes: str = ""
     history: list[Cooked]
+
+
+class LineIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    section: str = Field(default="", max_length=SECTION_MAX * 3)
+    note: str = Field(default="", max_length=LINE_NOTE_MAX * 3)
+
+
+class Collection(BaseModel):
+    id: int
+    name: str
+    position: int
+    count: int
+
+
+class CollectionList(BaseModel):
+    collections: list[Collection]
+
+
+class CollectionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=COLLECTION_NAME_MAX * 3)
+
+
+class CollectionChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str | None = Field(default=None, min_length=1, max_length=COLLECTION_NAME_MAX * 3)
+    position: int | None = Field(default=None, ge=0, le=1000)
 
 
 class RecipeChange(BaseModel):
@@ -352,6 +450,10 @@ class RecipeChange(BaseModel):
     tags: list[str] | None = Field(default=None, max_length=40)
     rating: int | None = Field(default=None, ge=0, le=5)  # 0 clears it
     favourite: StrictBool | None = None
+    notes: str | None = Field(default=None, max_length=NOTES_MAX * 2)  # cleaned, then cut to NOTES_MAX
+    want_to_try: StrictBool | None = None
+    lines: list[LineIn] | None = Field(default=None, max_length=200)  # one per food, in the saved meal's order
+    collections: list[int] | None = Field(default=None, max_length=MAX_COLLECTIONS)  # the collections it is in (all of them)
 
 
 class CookedIn(BaseModel):
@@ -393,31 +495,113 @@ def _summaries(conn: sqlite3.Connection, user_id: int, rows: list[sqlite3.Row]) 
 
 @router.get("", response_model=RecipeList)
 def list_book(user: CurrentUser, q: str = Query(default="", max_length=80), tag: str = Query(default="", max_length=TAG_MAX),
-                 favourite: bool = False, can_make: bool = False, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    """The person's recipes, by name. ``can_make`` keeps the ones whose every food the pantry holds enough of."""
+              favourite: bool = False, can_make: bool = False, want_to_try: bool = False, collection: int | None = Query(default=None, ge=1),
+              conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """The person's recipes, by name. ``can_make`` keeps the ones whose every food the pantry holds enough of; ``collection``
+    keeps one collection's (another person's collection gives none)."""
     pairs = _summaries(conn, user.id, recipe_rows(conn, user.id))
     tags = sorted({t for s, _ in pairs for t in s["tags"]})
     wanted_tag = (clean_tags([tag]) or [""])[0]
     out = [s for s, names in pairs
            if (not q.strip() or matches(s, names, q)) and (not wanted_tag or wanted_tag in s["tags"]) and (not favourite or s["favourite"])
-           and (not can_make or (s["items"] and s["have"] == s["items"]))]
+           and (not can_make or (s["items"] and s["have"] == s["items"])) and (not want_to_try or s["want_to_try"])
+           and (collection is None or collection in s["collections"])]
     return {"recipes": out, "tags": tags}
 
 
 def _detail(conn: sqlite3.Connection, user_id: int, row: sqlite3.Row, servings: float | None) -> dict[str, Any]:
     servings_made, steps, url = recipe_fields(row)
     want = servings if servings is not None else (servings_made or 1.0)
-    ingredients = _ingredients(conn, row, want, _pantry(conn, user_id))
     meal_id = int(row["id"])
-    summary = _summary(row, _details(conn, user_id, [meal_id]).get(meal_id, {}), _photos(conn, user_id, [meal_id]).get(meal_id),
-                       ingredients)
+    extra = _details(conn, user_id, [meal_id]).get(meal_id, {})
+    ingredients = _ingredients(conn, row, want, _pantry(conn, user_id), extra.get("lines"))
+    summary = _summary(row, extra, _photos(conn, user_id, [meal_id]).get(meal_id), ingredients)
     history = [] if not _ready(conn) else [
         {"id": r["id"], "cooked_on": r["cooked_on"], "servings": r["servings"]} for r in conn.execute(
             "SELECT * FROM recipe_cooks WHERE user_id = ? AND meal_id = ? ORDER BY cooked_on DESC, id DESC LIMIT ?",
             (user_id, meal_id, HISTORY))]
     return {"recipe": summary, "servings": want, "ingredients": ingredients,
             "steps": [{"text": s, "timers": timers_in(s)} for s in steps or []], "source_url": url, "note": row["note"],
-            "history": history}
+            "notes": extra.get("notes", "") or "", "history": history}
+
+
+# ---- collections ---------------------------------------------------------------------------------------------------------
+
+
+def _collections(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
+    rows = conn.execute("""SELECT c.id, c.name, c.position, COUNT(m.meal_id) AS n FROM recipe_collections c
+                           LEFT JOIN recipe_collection_meals m ON m.collection_id = c.id AND m.user_id = c.user_id
+                           WHERE c.user_id = ? GROUP BY c.id ORDER BY c.position, c.id""", (user_id,)).fetchall()
+    return [{"id": r["id"], "name": r["name"], "position": r["position"], "count": int(r["n"])} for r in rows]
+
+
+def _collection_or_404(conn: sqlite3.Connection, user_id: int, cid: int) -> sqlite3.Row:
+    row = conn.execute("SELECT * FROM recipe_collections WHERE id = ? AND user_id = ?", (cid, user_id)).fetchone()
+    if row is None:
+        raise ApiProblem(404, f"collection {cid} not found")
+    return row
+
+
+def _set_collections(conn: sqlite3.Connection, user_id: int, meal_id: int, wanted: list[int]) -> None:
+    """Put a recipe in exactly these collections. A collection that is not the person's is 404, and nothing changes."""
+    ids = list(dict.fromkeys(int(c) for c in wanted))
+    for cid in ids:
+        _collection_or_404(conn, user_id, cid)
+    conn.execute("DELETE FROM recipe_collection_meals WHERE user_id = ? AND meal_id = ?", (user_id, meal_id))
+    conn.executemany("INSERT INTO recipe_collection_meals (collection_id, meal_id, user_id) VALUES (?, ?, ?)",
+                     [(cid, meal_id, user_id) for cid in ids])
+
+
+def _collection_name(raw: str) -> str:
+    name = clean_line(raw, COLLECTION_NAME_MAX)
+    if not name:
+        raise ApiProblem(400, "name: give the collection a name")
+    return name
+
+
+@router.get("/collections", response_model=CollectionList)
+def list_collections(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    return {"collections": _collections(conn, user.id)}
+
+
+@router.post("/collections", response_model=Collection, status_code=201)
+def create_collection(body: CollectionIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    name = _collection_name(body.name)
+    have = _collections(conn, user.id)
+    if len(have) >= MAX_COLLECTIONS:
+        raise ApiProblem(400, f"you can have at most {MAX_COLLECTIONS} collections")
+    if any(c["name"].lower() == name.lower() for c in have):
+        raise ApiProblem(409, "you already have a collection with this name")
+    now = utcnow()
+    position = max((c["position"] for c in have), default=-1) + 1
+    cur = conn.execute("INSERT INTO recipe_collections (user_id, name, position, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+                       (user.id, name, position, now, now))
+    conn.commit()
+    return {"id": cur.lastrowid, "name": name, "position": position, "count": 0}
+
+
+@router.patch("/collections/{cid}", response_model=Collection)
+def change_collection(cid: int, body: CollectionChange, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _collection_or_404(conn, user.id, cid)
+    sent = body.model_fields_set
+    if "name" in sent and body.name is not None:
+        name = _collection_name(body.name)
+        if any(c["name"].lower() == name.lower() and c["id"] != cid for c in _collections(conn, user.id)):
+            raise ApiProblem(409, "you already have a collection with this name")
+        conn.execute("UPDATE recipe_collections SET name = ?, updated_at = ? WHERE id = ? AND user_id = ?", (name, utcnow(), cid, user.id))
+    if "position" in sent and body.position is not None:
+        conn.execute("UPDATE recipe_collections SET position = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+                     (body.position, utcnow(), cid, user.id))
+    conn.commit()
+    return next(c for c in _collections(conn, user.id) if c["id"] == cid)
+
+
+@router.delete("/collections/{cid}", status_code=204)
+def delete_collection(cid: int, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> None:
+    """Removes the collection only; its recipes stay."""
+    _collection_or_404(conn, user.id, cid)
+    conn.execute("DELETE FROM recipe_collections WHERE id = ? AND user_id = ?", (cid, user.id))
+    conn.commit()
 
 
 @router.get("/{meal_id}", response_model=RecipeDetail)
@@ -447,6 +631,18 @@ def change_recipe(meal_id: int, body: RecipeChange, user: CurrentUser, conn: sql
     if "favourite" in sent and body.favourite is not None:
         sets.append("favourite = ?")
         values.append(int(body.favourite))
+    if "notes" in sent:
+        sets.append("notes = ?")
+        values.append(clean_notes(body.notes or ""))
+    if "want_to_try" in sent and body.want_to_try is not None:
+        sets.append("want_to_try = ?")
+        values.append(int(body.want_to_try))
+    if "lines" in sent:
+        count = len(parse_items(row["items_json"]))
+        sets.append("lines_json = ?")
+        values.append(json.dumps(clean_lines([ln.model_dump() for ln in body.lines or []], count)))
+    if "collections" in sent:
+        _set_collections(conn, user.id, meal_id, body.collections or [])
     sets.append("updated_at = ?")
     conn.execute(f"UPDATE recipe_details SET {', '.join(sets)} WHERE meal_id = ? AND user_id = ?", (*values, now, meal_id, user.id))
     conn.commit()

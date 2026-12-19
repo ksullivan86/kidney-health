@@ -120,6 +120,35 @@
     return out;
   }
 
+  // Text the person types (design note 55, schema step 57; twin of clean_line, clean_notes and clean_lines in app/recipes.py).
+  const SECTION_MAX = 40;
+  const LINE_NOTE_MAX = 80;
+  const NOTES_MAX = 2000;
+  const noControls = (text, keepNewlines = false) => [...text].filter((ch) => {
+    const c = ch.codePointAt(0);
+    return (keepNewlines && ch === '\n') || !(c < 32 || (c >= 127 && c <= 159));
+  }).join('');
+  // Python's str.split() with no argument: runs of whitespace, ends dropped.
+  const pySplit = (t) => t.split(/[\t\n\v\f\r \u001c-\u001f\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/u).filter(Boolean);
+  function cleanLine(value, limit) {
+    if (typeof value !== 'string') return '';
+    return [...pySplit(noControls(value.replace(/[\t\n\r]/g, ' '))).join(' ')].slice(0, limit).join('').trim();
+  }
+  function cleanNotes(value) {
+    if (typeof value !== 'string') return '';
+    const text = noControls(value.replace(/\r\n/g, '\n').replace(/\r/g, '\n'), true);
+    const joined = text.split('\n').map((line) => pySplit(line).join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    return [...joined].slice(0, NOTES_MAX).join('').trim();
+  }
+  function cleanLines(lines, count) {
+    const out = (Array.isArray(lines) ? lines : []).slice(0, count).map((raw) => {
+      const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+      return { section: cleanLine(r.section, SECTION_MAX), note: cleanLine(r.note, LINE_NOTE_MAX) };
+    });
+    while (out.length < count) out.push({ section: '', note: '' });
+    return out;
+  }
+
   // Weighing one food in cook mode (screen only, no server twin): how the steady weight on the scale compares with what the
   // recipe asks for. Close enough is within WEIGH_CLOSE_G or WEIGH_CLOSE_SHARE of the amount, whichever is larger, so 5 g of salt
   // must land within 1 g and 400 g of rice within 12 g. A kitchen tolerance, not a health number.
@@ -138,5 +167,5 @@
   }
 
   KH.recipeRules = { LIMITS, isRecipe, cleanTags, numberOf, timersIn, scaled, pantryStatus, toBuy, matches, clock, stepFoods, weighed,
-    WEIGH_CLOSE_G, WEIGH_CLOSE_SHARE };
+    WEIGH_CLOSE_G, WEIGH_CLOSE_SHARE, cleanLine, cleanNotes, cleanLines, SECTION_MAX, LINE_NOTE_MAX, NOTES_MAX };
 })();
