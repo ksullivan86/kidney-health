@@ -196,6 +196,8 @@ def _hand_over(conn: sqlite3.Connection, household_id: int, from_user: int, to_u
                      (to_user, household_id, from_user))
     conn.execute("""UPDATE pantry_items SET user_id = ?, link_app = NULL, link_id = NULL, link_unit = NULL
                     WHERE household_id = ? AND user_id = ?""", (to_user, household_id, from_user))
+    if table_exists(conn, "shopping_lists"):  # Household lists stay with the household (design note 53 §2)
+        conn.execute("UPDATE shopping_lists SET user_id = ? WHERE household_id = ? AND user_id = ?", (to_user, household_id, from_user))
 
 
 def release(conn: sqlite3.Connection, user_id: int, *, to_user: int | None = None) -> None:
@@ -212,6 +214,8 @@ def release(conn: sqlite3.Connection, user_id: int, *, to_user: int | None = Non
                      if table_exists(conn, "homes") else "UPDATE pantry_items SET household_id = NULL WHERE household_id = ?", (hid,))
         if table_exists(conn, "batches"):
             conn.execute("UPDATE batches SET household_id = NULL WHERE household_id = ?", (hid,))
+        if table_exists(conn, "shopping_lists"):  # the last person out keeps the lists as Just me
+            conn.execute("UPDATE shopping_lists SET household_id = NULL, user_id = ? WHERE household_id = ?", (uid, hid))
         conn.execute("DELETE FROM households WHERE id = ?", (hid,))
         return
     heir = int(to_user) if to_user is not None else int(others[0]["user_id"])
