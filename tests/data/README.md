@@ -49,6 +49,7 @@ Run the commands from the repository root.
 | `import_vectors.json` | `python3 tests/data/gen_import_vectors.py` |
 | `kidney_function_vectors.json` | `python3 tests/data/gen_kidney_function_vectors.py` |
 | `lab_import_vectors.json` | `node tests/js/gen_lab_import_vectors.mjs` |
+| `left_some_vectors.json` | `python3 tests/data/gen_left_some_vectors.py` |
 | `lists_recipes_vectors.json` | `python3 tests/data/gen_lists_recipes_vectors.py` |
 | `menu_link_vectors.json` | none: written by hand |
 | `meta_vectors.json` | `python3 tests/data/gen_meta_vectors.py` |
@@ -595,6 +596,25 @@ What a replayer must get right:
 * A value such as `<0.5` is never guessed. It is listed as not imported, with a reason.
 * `display` shows the converted value as the server will store it. The conversions follow `kidney_function_vectors.json`.
 * `problem` and each row's `problem` are sentences shown to people.
+
+## left_some_vectors.json
+
+"Left some": taking what was not eaten off a logged food (design note 52).
+
+* Server: `app/left.py` and the `/api/log/{id}/left` routes of `app/log.py`.
+* Browser twin: `afterLeftover` and the same routes in `app/static/js/mock/log.js`.
+* Made by `tests/data/gen_left_some_vectors.py`.
+
+Top-level keys:
+
+* `texts`: the refusal messages the twin must use.
+* `cases`: one call of `left.after_leftover` and its answer, or `"error": true` when it refuses.
+* `script`: requests run in order on a fresh server and a fresh demo. `{{version:N}}` in a header is the version of step N's
+  answer; `{{food:N}}` in a body is the `food_id` of step N's answer.
+
+What a replayer must get right:
+
+* Entries are compared without `food_id`, `left_food_id` and the timestamps, which differ between the two sides.
 
 ## lists_recipes_vectors.json
 
