@@ -39,7 +39,7 @@
   const my = { place: 'all', chip: '', tag: '', q: '', turn: 0, all: [], found: null, open: null, servings: null, cook: null,
     ticks: new Set(), done: new Set(), ounces: false };
   const STATUS = { have: 'Have', some: 'Some', missing: 'Need' };
-  const PLACE_TITLE = { all: 'All recipes', fav: 'Favourites', cooked: 'Cooked lately', can: 'I can make now' };
+  const PLACE_TITLE = { all: 'All recipes', fav: 'Favourites', want: 'Want to try', cooked: 'Cooked lately', can: 'I can make now' };
   const PICS = 'img/make/';
   const G_PER_OZ = 28.349523125; // the international avoirdupois ounce (exactly 28.349523125 g)
 
@@ -93,6 +93,7 @@
   const inPlace = {
     all: () => true,
     fav: (r) => !!r.favourite,
+    want: (r) => !!r.want_to_try,
     cooked: (r) => !!r.last_cooked,
     can: (r) => !!r.items && r.have === r.items,
   };
@@ -114,8 +115,10 @@
     my.all = out.recipes || [];
     my.tags = out.tags || [];
     if (kitchen()) {
-      kitchen().setCounts({ recipes: my.all.length, 'recipes/fav': my.all.filter(inPlace.fav).length,
-        'recipes/cooked': my.all.filter(inPlace.cooked).length, 'recipes/can': my.all.filter(inPlace.can).length });
+      const counts = { recipes: my.all.length, 'recipes/fav': my.all.filter(inPlace.fav).length, 'recipes/want': my.all.filter(inPlace.want).length,
+        'recipes/cooked': my.all.filter(inPlace.cooked).length, 'recipes/can': my.all.filter(inPlace.can).length };
+      for (const r of my.all) for (const c of r.collections || []) counts[`recipes/c/${c}`] = (counts[`recipes/c/${c}`] || 0) + 1;
+      kitchen().setCounts(counts);
     }
     await search();
   }
@@ -131,11 +134,54 @@
     render();
   }
 
+  // `place` is a name from PLACE_TITLE, or c/<id> for a collection (its name comes from the Kitchen menu).
   function showLibrary(place) {
-    my.place = PLACE_TITLE[place] ? place : 'all';
-    if (els.title) els.title.textContent = PLACE_TITLE[my.place];
+    const col = /^c\/(\d+)$/.exec(place || '');
+    my.place = col ? Number(col[1]) : PLACE_TITLE[place] ? place : 'all';
+    const name = col && kitchen() ? kitchen().collectionName(my.place) : null;
+    if (els.title) els.title.textContent = col ? name || 'Collection' : PLACE_TITLE[my.place];
+    collectionTools(col ? my.place : null, name);
     render();
   }
+
+  // A collection's own page offers Rename and Delete. Deleting asks first, and keeps the recipes.
+  function collectionTools(id, name) {
+    const box = $('#kx-col-tools');
+    if (!box) return;
+    clear(box);
+    box.hidden = id == null || !name;
+    if (box.hidden) return;
+    const rename = h('button', { class: 'link-btn', type: 'button' }, 'Rename');
+    const del = h('button', { class: 'link-btn danger-link', type: 'button' }, 'Delete collection');
+    rename.addEventListener('click', () => {
+      const input = h('input', { type: 'text', id: 'kx-col-name', maxlength: '40', value: name, autocomplete: 'off' });
+      const ok = h('button', { class: 'btn secondary', type: 'button' }, 'Save');
+      const back = h('button', { class: 'btn secondary', type: 'button', onclick: () => collectionTools(id, name) }, 'Cancel');
+      const save = async () => {
+        const v = input.value.trim();
+        if (!v) { input.focus(); return; }
+        ok.disabled = true;
+        try { await request('PATCH', `/api/recipes/collections/${id}`, { name: v }); } catch (e) { toastError(e); ok.disabled = false; return; }
+        if (kitchen()) await kitchen().loadCollections();
+      };
+      ok.addEventListener('click', save);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') collectionTools(id, name); });
+      clear(box).append(h('label', { for: input.id, class: 'sr-only' }, 'Collection name'), input, ok, back);
+      input.focus();
+    });
+    del.addEventListener('click', () => KH.confirm.inline(box, del, {
+      message: `Delete the collection "${name}"? The recipes in it stay in your book.`, confirmText: 'Delete collection',
+      onConfirm: async () => {
+        try { await request('DELETE', `/api/recipes/collections/${id}`); } catch (e) { toastError(e); return false; }
+        toast(`Deleted the collection "${name}".`, 'ok');
+        if (kitchen()) { await kitchen().loadCollections(); kitchen().go('recipes'); }
+        load();
+        return true;
+      },
+    }));
+    box.append(rename, del);
+  }
+  const placeFilter = (place) => (typeof place === 'number' ? (r) => (r.collections || []).includes(place) : inPlace[place]);
 
   function renderChips() {
     if (!els.chips) return;
@@ -151,7 +197,7 @@
     renderChips();
     const chipFn = (CHIPS.find(([k]) => k === my.chip) || [])[2];
     const shown = my.all
-      .filter(inPlace[my.place])
+      .filter(placeFilter(my.place))
       .filter((r) => !my.found || my.found.has(r.id))
       .filter((r) => !my.tag || (r.tags || []).includes(my.tag))
       .filter((r) => !chipFn || chipFn(r))
@@ -191,15 +237,9 @@
   if (els.sort) els.sort.addEventListener('change', render);
   if (els.newBtn) els.newBtn.addEventListener('click', (e) => create(e.currentTarget));
 
-  // New recipe and Edit use the saved-meal editor (js/views/plan.js) for now: name, foods, servings it makes, steps, link.
-  function create(trigger) { const P = plan(); if (P) P.openMealEditor(null, trigger || null); }
-  async function edit(id, trigger) {
-    const P = plan();
-    if (!P) return;
-    try { await KH.loadMeals(true); } catch (e) { toastError(e); return; }
-    const t = (state.meals || []).find((m) => m.id === id);
-    if (t) P.openMealEditor(t, trigger);
-  }
+  // New recipe and Edit open the editor page (js/views/recipe_edit.js).
+  function create() { if (kitchen()) kitchen().go('new'); }
+  function edit(id) { if (kitchen()) kitchen().go(`edit/${id}`); }
 
   // ---- the recipe page ----------------------------------------------------------------------------------------------------
   function openPage(id) { if (kitchen()) kitchen().go(`recipe/${id}`); else showPage(id); }
@@ -233,7 +273,7 @@
     const planBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Plan it');
     planBtn.addEventListener('click', (e) => plan() && plan().openApplySheet({ mealId: r.id, trigger: e.currentTarget }));
     const editBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Edit');
-    editBtn.addEventListener('click', (e) => edit(r.id, e.currentTarget));
+    editBtn.addEventListener('click', () => edit(r.id));
     const actions = h('div', { class: 'recipe-actions' }, cookBtn, planBtn, editBtn);
     side.append(actions);
 
@@ -273,6 +313,7 @@
     main.append(h('div', { class: 'recipe-meta' }, rate, h('span', { class: 'muted' }, meta),
       d.source_url ? h('a', { href: d.source_url, rel: 'noopener noreferrer', target: '_blank', class: 'recipe-source' }, `From ${new URL(d.source_url).hostname}`) : null));
     if (d.note) main.append(h('p', { class: 'recipe-desc' }, d.note));
+    if (r.want_to_try) main.append(h('p', { class: 'recipe-want' }, 'On your Want to try list.'));
     const facts = h('div', { class: 'recipe-facts' });
     const fact = (label, value) => facts.append(h('div', { class: 'recipe-fact' }, h('span', { class: 'muted small' }, label), h('b', {}, value)));
     if (r.prep_min) fact('Prep', minutes(r.prep_min));
@@ -308,6 +349,7 @@
       main.append(h('p', { class: 'hint' }, 'No steps yet. Press Edit to add them, then Start cooking walks you through.'));
     }
     main.append(timerBar());
+    if (d.notes) main.append(h('div', { class: 'card recipe-notes' }, h('h3', { class: 'recipe-h' }, 'My notes'), ...d.notes.split('\n\n').map((p) => h('p', {}, p))));
 
     // what one serving holds, and the history
     const lower = h('div', { class: 'recipe-lower' });
@@ -320,7 +362,7 @@
     const cookedBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Cooked it');
     const cookedHost = h('div', { class: 'recipe-cooked-host' }, cookedBtn);
     cookedBtn.addEventListener('click', () => askCooked(cookedHost, cookedBtn));
-    hist.append(cookedHost, details(r));
+    hist.append(cookedHost);
     lower.append(hist);
     main.append(lower);
     drawTimers();
@@ -352,12 +394,16 @@
   // The foods, each a button that ticks it off (kept for this recipe, in cook mode too).
   function ingredientList(d, which, { weighs = false } = {}) {
     const ul = h('ul', { class: 'recipe-ingredients' });
+    let section = null;
     for (const k of which) {
       const i = d.ingredients[k];
+      const sec = i.section || '';
+      if (!weighs && sec !== (section ?? '') && (sec || section)) ul.append(h('li', { class: 'recipe-ing-section' }, h('h4', {}, sec || 'Other')));
+      section = sec;
       const ticked = my.ticks.has(k);
       const btn = h('button', { class: `recipe-ing ${i.status}${ticked ? ' ticked' : ''}`, type: 'button', 'aria-pressed': ticked ? 'true' : 'false' },
         h('span', { class: 'recipe-ing-tick', 'aria-hidden': 'true' }, ticked ? '✓' : ''),
-        h('span', { class: 'recipe-ing-name' }, i.name),
+        h('span', { class: 'recipe-ing-name' }, i.name, i.note ? h('span', { class: 'recipe-ing-note' }, `, ${i.note}`) : null),
         h('span', { class: 'recipe-ing-amount' }, amountOf(i)),
         h('span', { class: `recipe-ing-status ${i.status}` }, STATUS[i.status] || ''));
       btn.addEventListener('click', () => {
@@ -406,25 +452,6 @@
       } catch (e) { toastError(e); } finally { add.disabled = false; }
     });
     return wrap;
-  }
-
-  // Times and tags: a small form, saved with Save.
-  function details(r) {
-    const box = h('details', { class: 'recipe-details' }, h('summary', {}, 'Times and tags'));
-    const prep = h('input', { type: 'number', id: 'recipe-prep', min: '0', max: '1440', inputmode: 'numeric', value: r.prep_min ?? '' });
-    const cook = h('input', { type: 'number', id: 'recipe-cook', min: '0', max: '4320', inputmode: 'numeric', value: r.cook_min ?? '' });
-    const tags = h('input', { type: 'text', id: 'recipe-tags', maxlength: '300', value: (r.tags || []).join(', '), placeholder: 'dinner, soup, quick' });
-    const save = h('button', { class: 'btn secondary', type: 'button' }, 'Save');
-    save.addEventListener('click', () => {
-      const n = (el) => (el.value === '' ? null : Math.max(0, Math.round(Number(el.value))));
-      change({ prep_min: n(prep), cook_min: n(cook), tags: R.cleanTags(tags.value.split(',')) });
-    });
-    box.append(
-      h('div', { class: 'field' }, h('label', { for: prep.id }, 'Prep minutes'), prep),
-      h('div', { class: 'field' }, h('label', { for: cook.id }, 'Cook minutes'), cook),
-      h('div', { class: 'field' }, h('label', { for: tags.id }, 'Tags, with commas between'), tags),
-      save);
-    return box;
   }
 
   // Cooked it: asks first, with the choice to take what it uses out of the pantry.

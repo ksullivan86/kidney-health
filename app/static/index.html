@@ -662,6 +662,7 @@
               <select id="kx-pick" class="kx-pick" aria-label="Show"></select>
               <h2 id="kx-library-h" class="kx-h">All recipes</h2>
               <p class="muted small" id="kitchen-recipes-sub"></p>
+              <div class="kx-col-tools" id="kx-col-tools" hidden></div>
             </div>
             <div class="kx-head-actions">
               <label class="sr-only" for="recipes-sort">Sort</label>
@@ -689,6 +690,8 @@
         </section>
         <!-- One recipe, as a page (js/views/recipes.js); cook mode opens full screen in #sheet-recipe -->
         <section class="kx-place recipe-page" id="kx-recipe" aria-labelledby="kx-recipe-h" hidden></section>
+        <!-- The recipe editor, a full page (js/views/recipe_edit.js) -->
+        <section class="kx-place kx-edit" id="kx-edit" aria-labelledby="kx-edit-h" hidden></section>
         <!-- Shopping -->
         <div class="kx-place" id="kx-shop" hidden>
     <!-- Stored shopping lists (js/views/shopping.js, design note 53 step 2): Household or Just me, a title that is the name only. -->
@@ -3156,6 +3159,7 @@
 <script src="js/views/pantry.js"></script>
 <script src="js/views/plan.js"></script>
 <script src="js/views/recipes.js"></script>
+<script src="js/views/recipe_edit.js"></script>
 <script src="js/views/kitchen.js"></script>
 <script src="js/views/shopping.js"></script>
 <script src="js/views/menuplan.js"></script>

@@ -31,6 +31,7 @@ ALLOWED = {
     ("settings.js", "deleteMyKey"): "keyBox onRemove: keyBox asks first (Remove the stored key)",
     ("ask.js", "clearFoodPreference"): "Undo of a taste Ask just set: the person pressed Undo",
     ("left.js", "undoLeft"): "Undo of Left some: it puts the eaten amount back, nothing is deleted",
+    ("recipe_edit.js", "dropPhoto"): "Save after Remove photo, which asked first; the photo goes only when the person saves",
     ("plan.js", "deleteMeal"): "deleteSavedMeal(): called only from confirmDeleteSavedMeal, which asks first",
 }
 

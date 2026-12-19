@@ -329,6 +329,8 @@
     return btoa(text);
   }
 
+  KH.mealPhoto = { prepare: prepareJpeg }; // the recipe editor (js/views/recipe_edit.js) uses the same rules
+
   async function savePhoto(meal, fileObj) {
     try {
       const jpeg = await prepareJpeg(fileObj);

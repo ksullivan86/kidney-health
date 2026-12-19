@@ -30,3 +30,11 @@ claude/recipe-book (PR #290). Screen pictures in /mnt/project-files/kitchen/rede
 - tests/test_recipe_more.py; isolation matrix rows; OpenAPI regenerated.
 - Known limit: lines are by position; the editor must always send lines with the foods.
 - Next: the full editor page at #kitchen/edit/<id> and #kitchen/new; collections and Want to try in the menu; notes on the recipe page.
+
+## Step 2 screens (done)
+- js/views/recipe_edit.js: full editor page at #kitchen/new and #kitchen/edit/<id> (photo, name, description, meant for, makes, times, tags, link, collections + Want to try, foods with section and note, steps with reorder, notes, delete asks first). Saves PUT/POST /api/meals then PATCH /api/recipes/{id}, then the photo.
+- kitchen.js: Want to try place, Collections in the rail and picker (recipes/c/<id>), loadCollections, go(..., {replace}).
+- recipes.js: Edit/New go to the editor; sections and food notes on the page; My notes; collection Rename/Delete (asks first); old "Times and tags" form removed.
+- make.js exports KH.mealPhoto.prepare. plan.css: var(--muted) did not exist, now var(--text-3).
+- Checked: /tmp/pw/edit.cjs on iPad and phone, no errors. Tests: test_recipes_ui, test_delete_asks_first, front-end test set.
+- Next: step 3 shopping, step 4 full pantry page (Sully 12:04Z: pantry gets a full page in the Kitchen; a lite view elsewhere is fine). Then docs, PR, release 0.29.0.

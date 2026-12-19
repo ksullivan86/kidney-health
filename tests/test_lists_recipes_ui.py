@@ -51,7 +51,7 @@ def test_the_key_box_is_write_only_and_the_words_say_what_is_sent() -> None:
 
 def test_plan_has_the_send_and_import_buttons() -> None:
     assert '<button class="btn secondary" type="button" id="shopping-send" hidden>Send to list app</button>' in INDEX
-    assert '<button class="btn secondary" type="button" id="btn-import-recipe">Import a recipe</button>' in INDEX
+    assert '<button class="btn secondary" type="button" id="btn-import-recipe">From a web page or text</button>' in INDEX
     assert "KH.listSync.planButton($('#shopping-send'), items.length > 0)" in PLAN
     assert "KH.recipeImportView.open({ trigger: e.currentTarget, onSaved: afterAiSave })" in PLAN
     for sheet in ('id="sheet-list-send"', 'id="sheet-recipe-import"'):

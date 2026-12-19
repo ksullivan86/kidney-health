@@ -106,3 +106,28 @@ def test_the_kitchen_has_its_own_menu_and_addresses() -> None:
     css = (STATIC / "css" / "plan.css").read_text()
     assert ".main:has(#view-kitchen:not([hidden])) { max-width: 1440px; }" in css
     assert ".recipe-grid {" in css
+
+
+EDIT = (STATIC / "js" / "views" / "recipe_edit.js").read_text(encoding="utf-8")
+
+
+def test_the_recipe_editor_is_a_full_page() -> None:
+    # design note 55 step 2: #kitchen/new and #kitchen/edit/<id>, everything about a recipe on one page.
+    assert 'id="kx-edit"' in INDEX and "'/js/views/recipe_edit.js'" in SW
+    assert INDEX.index('<script src="js/views/recipes.js"></script>') < INDEX.index('<script src="js/views/recipe_edit.js"></script>')
+    assert "go('new')" in KITCHEN and "edit/${id}" in VIEW and "KH.views.recipeEdit.show(" in KITCHEN
+    for field in ("ed-name", "ed-note", "ed-hint", "ed-makes", "ed-prep", "ed-cook", "ed-tags", "ed-source", "ed-want", "ed-newcol",
+                  "ed-food-q", "ed-sec-", "ed-fnote-", "ed-step-", "ed-notes", "ed-photo"):
+        assert field in EDIT, field
+    # the lines always go with the foods, so a section stays with its food
+    save = EDIT[EDIT.index("async function submit"):EDIT.index("function leave")]
+    assert "lines: ed.items.map(" in save and save.index("api.save(") < save.index("api.change(")
+
+
+def test_the_editor_asks_before_removing_and_collections_have_their_menu() -> None:
+    for what in ("'Delete recipe'", "'Remove photo'"):
+        part = EDIT[EDIT.index(what) - 600:EDIT.index(what) + 300]
+        assert "KH.confirm.inline(" in part, what
+    assert "'Delete collection'" in VIEW and "KH.confirm.inline(box, del" in VIEW
+    assert "recipes/c/${c.id}" in KITCHEN and "'Want to try'" in KITCHEN
+    assert "<script" not in EDIT and "innerHTML" not in EDIT  # text only, no inline scripts
