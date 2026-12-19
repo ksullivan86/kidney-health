@@ -47,6 +47,7 @@
     'Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)',
     'Your shopping lists (make them again here)',
     "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+    'The prices you paid for food (they stay in your export file)',
   ];
   const RULE = 'Your file\'s foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this '
     + 'account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is '
