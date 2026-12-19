@@ -6892,3 +6892,12 @@ What the person paid for food, typed in or read from a receipt by the server's o
   go to `POST /api/recipe-import/text`, so every amount and food match is the app's own, and step 2 checks each line; the steps
   ride along. The iPhone app sends the photo to the server only (`js/mock/ai.js`, the gateway and `ServerAPI.swift`) and reads the
   lines against its own foods.
+
+## Scan menu and Blood sugar on Add (2026-12-19)
+
+* **Scan** (`#btn-scan`, a camera icon) opens `#scan-menu`: Barcode, and Nutrition label, Meal photo, Receipt, Recipe and Pantry
+  shelf, each shown when it is on (`scanOptions` in `js/scan.js`: `KH.ai.photoOptions` for label, plate and `recipe_photo`,
+  `KH.views.receipt.offered`, `KH.views.pantry.photoOffered`). With none on it opens the barcode sheet as before. Recipe opens
+  Import a recipe at the photo field (`open({ photo: true })`).
+* **Add → Blood sugar** (`#btn-glucose`) starts hidden and follows `show` from `GET /api/glucose`, like the Today card. Settings →
+  Profile has **Log a blood sugar reading** (`#pf-glucose-log`) for anyone else.

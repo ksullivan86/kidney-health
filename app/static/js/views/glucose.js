@@ -4,8 +4,9 @@
    (KH.glucoseRules; the server sends `band` too). It never names a dose, never gives advice and never warns against
    treating a low. A low reading shows a link to the handbook page on treating a low.
 
-   * Out of the way for everyone else: the Today card and the Trends chart show only when the server says `show` (diabetes in
-     the profile, or a saved reading). Add → Blood sugar is always there, so anyone can start.
+   * Out of the way for everyone else: the Today card, Add → Blood sugar and the Trends chart show only when the server says
+     `show` (diabetes in the profile, or a saved reading). Anyone can start from Settings → Profile → Log a blood sugar reading
+     (owner, 2026-12-19: not "front and center when not everyone will use it").
    * mg/dL or mmol/L: the person's choice, kept on this device (localStorage). The server stores mg/dL.
    * Readings are not kept offline and are not part of a share with the Care team yet.
 
@@ -72,6 +73,8 @@
 
   function renderToday(res) {
     card.hidden = !res.show;
+    const addTab = $('#btn-glucose');
+    if (addTab) addTab.hidden = !res.show;
     clear(todayBody);
     const rows = res.readings || [];
     if (!rows.length) { todayBody.append(message('No readings for this day.')); return; }
@@ -190,6 +193,8 @@
   addBtn.addEventListener('click', (ev) => openSheet({ trigger: ev.currentTarget }));
   const addTabBtn = $('#btn-glucose');
   if (addTabBtn) addTabBtn.addEventListener('click', (ev) => openSheet({ trigger: ev.currentTarget }));
+  const profileBtn = $('#pf-glucose-log');
+  if (profileBtn) profileBtn.addEventListener('click', (ev) => openSheet({ trigger: ev.currentTarget }));
 
   // ---- Trends -------------------------------------------------------------------------------------------------------
   const trendsCard = $('#glucose-trends');

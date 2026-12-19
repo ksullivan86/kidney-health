@@ -24,9 +24,14 @@ def test_the_cards_start_hidden_and_follow_show():
     assert "card.hidden = !res.show" in VIEW and "trendsCard.hidden = !res.show" in VIEW
 
 
-def test_add_always_offers_blood_sugar():
+def test_add_offers_blood_sugar_only_to_someone_who_uses_it():
+    """Owner, 2026-12-19: "i dont like blood sugar being front and center when not everyone will use it". Add → Blood sugar
+    follows `show` like the Today card; anyone else starts from Settings → Profile."""
     actions = section('<div class="add-actions">', "</div>")
-    assert 'id="btn-glucose"' in actions and "Blood sugar" in actions
+    assert '<button class="btn secondary" type="button" id="btn-glucose" hidden>' in actions and "Blood sugar" in actions
+    assert "if (addTab) addTab.hidden = !res.show;" in VIEW
+    assert 'id="pf-glucose-log"' in INDEX and "Log a blood sugar reading" in INDEX
+    assert "$('#pf-glucose-log')" in VIEW
 
 
 def test_the_sheet_has_the_reading_unit_when_date_time_and_note():

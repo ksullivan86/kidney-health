@@ -15,8 +15,16 @@ the API. Security fixes are released as patch versions of the newest minor versi
   adds the prices table.
 * **A recipe from a photo.** **Import a recipe** can read a photo of a cookbook page or a recipe card when your server's AI
   reads photos. The AI copies the ingredients and steps, and you check each line as for pasted ingredients.
+* **Scan is a camera button with one menu.** It holds the barcode and every photo the AI can read: a label, a meal, a
+  receipt, a recipe and a pantry shelf.
 * **On device, next to Auto, Local and Cloud.** In the iPhone and iPad app the AI switch adds **On device**, Apple's own AI,
   when the device has it. You can now pick Local or Cloud from the phone too.
+
+### Changed
+
+* **Blood sugar is out of the way unless you use it.** Add shows it only when your profile has diabetes or you saved a
+  reading. Anyone can start from Settings → Profile.
+* **The sync badge is amber when a change waits for your choice.** Red now means only that something could not be saved.
 
 ### Fixed
 

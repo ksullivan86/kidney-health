@@ -70,15 +70,22 @@ def test_a_food_not_in_the_list_offers_a_search_instead_of_a_tick():
 def test_scan_is_the_one_button_for_the_camera():
     """Owner, 2026-12-18: barcode, label and plate photos all start from Scan; the AI row no longer repeats them."""
     html = (ROOT / "app/static/index.html").read_text()
-    for slot in ("scan-menu", "scan-menu-barcode", "scan-menu-label", "scan-menu-plate"):
+    for slot in ("scan-menu", "scan-menu-barcode", "scan-menu-label", "scan-menu-plate", "scan-menu-receipt", "scan-menu-recipe",
+                 "scan-menu-pantry"):
         assert f'id="{slot}"' in html
     menu = html[html.index('id="scan-menu"'):]
     menu = menu[: menu.index('id="category-chips"')]
-    assert "Barcode" in menu and "Nutrition label" in menu and "Plate photo" in menu
+    for words in ("Barcode", "Nutrition label", "Meal photo", "Receipt", "Recipe", "Pantry shelf"):  # owner, 2026-12-19
+        assert words in menu, words
     scan = (ROOT / "app/static/js/scan.js").read_text()
     assert "KH.ai.photoOptions" in scan and "KH.ai.openLabel" in scan and "KH.ai.openPlate" in scan
     # With no AI photo on offer, Scan opens the barcode sheet straight away.
-    assert "if (!menu || (!opts.label && !opts.plate)) { open({ trigger }); return; }" in scan
+    assert "if (!menu || !Object.values(opts).some(Boolean)) { open({ trigger }); return; }" in scan
+    assert "KH.views.receipt.open(scanBtn)" in scan and "KH.recipeImportView.open({ trigger: scanBtn, photo: true })" in scan
+    assert "KH.views.pantry.photo(scanBtn)" in scan
+    # the Scan button is a camera now (owner, 2026-12-19: "make that a photo icon")
+    button = html[html.index('id="btn-scan"'):]
+    assert '<circle cx="12" cy="13.2" r="3.4"' in button[: button.index("</button>")]
     ai = (ROOT / "app/static/js/views/ai.js").read_text()
     assert "'Plate photo (AI)'" not in ai and "'Read a label (AI)'" not in ai
     assert "async function photoOptions()" in ai and "photoOptions," in ai

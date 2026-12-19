@@ -44,7 +44,8 @@
 
   function goButton(text, disabled = false) { const b = $('#recipe-import-go'); b.textContent = text; b.disabled = disabled; }
 
-  async function open({ trigger, onSaved } = {}) {
+  // `photo`: opened from Scan → Recipe, so the photo field shows and has focus at once.
+  async function open({ trigger, onSaved, photo = false } = {}) {
     const session = st = { step: 'source', info: null, draft: null, rows: [], onSaved: onSaved || null, busy: false, turn: 0, fromApp: false };
     clear($('#recipe-import-body')).append(h('p', { class: 'muted' }, 'Loading…'));
     $('#recipe-import-back').hidden = true;
@@ -54,6 +55,7 @@
     try { session.info = await A.info(); } catch (e) { session.info = { web: false, estimate: '' }; }
     if (!current(session)) return;
     showSource();
+    if (photo) { $('#ri-photo-box').hidden = false; $('#ri-photo').focus(); return; }
     (st.info.web ? $('#ri-url') : $('#ri-text')).focus();
   }
 

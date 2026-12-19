@@ -18,9 +18,15 @@ Scanning a barcode fills in a packaged food for you, so you do not have to type 
 the label helps when the barcode is not found: you see the picture next to the form while you copy the
 numbers, and nothing is uploaded ([design note 03][NOTE03]).
 
+## The Scan button
+
+**Scan** on **Add** is the camera button. With AI photos on, it opens one menu: **Barcode**, **Nutrition label**, **Meal photo**,
+**Receipt**, **Recipe** and **Pantry shelf**. Each AI choice shows only when your server's AI can read it. With none on, Scan
+opens the barcode reader straight away.
+
 ## Three ways to enter a barcode
 
-On **Add**, tap **Scan** next to the search box and choose one:
+On **Add**, tap **Scan** next to the search box (then **Barcode** if a menu opens) and choose one:
 
 1. **Camera → Use the camera**: point it at the barcode. Hold still until it reads the same code twice;
    the camera then stops by itself. Live scanning needs HTTPS ([Install the app](install.md)). On HTTPS

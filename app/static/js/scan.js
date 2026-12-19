@@ -556,8 +556,9 @@
       return !item || item.value !== false;
     } catch (e) { return false; }
   }
-  // One Scan button for everything that uses the camera (owner, 2026-12-18). With a label or plate photo on offer, a small menu
-  // picks barcode, label or plate; with neither, Scan opens the barcode sheet as before.
+  // One Scan button for everything that uses the camera (owner, 2026-12-18 and 2026-12-19). A small menu picks barcode, or a
+  // photo the AI can read: a label, a meal, a receipt, a recipe or a pantry shelf, each only when it is on. With none on, Scan
+  // opens the barcode sheet as before.
   const scanBtn = $('#btn-scan');
   const menu = $('#scan-menu');
   function closeMenu(focusBack) {
@@ -566,13 +567,21 @@
     scanBtn.setAttribute('aria-expanded', 'false');
     if (focusBack) scanBtn.focus();
   }
+  // The AI photos on offer now: { label, plate, receipt, recipe, pantry }.
+  async function scanOptions() {
+    const ai = KH.ai && typeof KH.ai.photoOptions === 'function' ? await KH.ai.photoOptions() : {};
+    const V = KH.views || {};
+    const [receipt, pantry] = await Promise.all([
+      V.receipt ? V.receipt.offered().then((w) => !!(w.photo || w.text)).catch(() => false) : false,
+      V.pantry && V.pantry.photoOffered ? V.pantry.photoOffered().catch(() => false) : false]);
+    return { label: !!ai.label, plate: !!ai.plate, receipt, recipe: !!ai.recipe && !!KH.recipeImportView, pantry: !!pantry };
+  }
   scanBtn.addEventListener('click', async (e) => {
     const trigger = e.currentTarget;
     if (menu && !menu.hidden) { closeMenu(false); return; }
-    const opts = KH.ai && typeof KH.ai.photoOptions === 'function' ? await KH.ai.photoOptions() : {};
-    if (!menu || (!opts.label && !opts.plate)) { open({ trigger }); return; }
-    $('#scan-menu-label').hidden = !opts.label;
-    $('#scan-menu-plate').hidden = !opts.plate;
+    const opts = await scanOptions();
+    if (!menu || !Object.values(opts).some(Boolean)) { open({ trigger }); return; }
+    for (const k of Object.keys(opts)) { const el = $(`#scan-menu-${k}`); if (el) el.hidden = !opts[k]; }
     menu.hidden = false;
     scanBtn.setAttribute('aria-expanded', 'true');
     $('#scan-menu-barcode').focus();
@@ -581,6 +590,9 @@
     $('#scan-menu-barcode').addEventListener('click', () => { closeMenu(false); open({ trigger: scanBtn }); });
     $('#scan-menu-label').addEventListener('click', () => { closeMenu(false); KH.ai.openLabel({ trigger: scanBtn }); });
     $('#scan-menu-plate').addEventListener('click', () => { closeMenu(false); KH.ai.openPlate({ trigger: scanBtn }); });
+    $('#scan-menu-receipt').addEventListener('click', () => { closeMenu(false); KH.views.receipt.open(scanBtn); });
+    $('#scan-menu-recipe').addEventListener('click', () => { closeMenu(false); KH.recipeImportView.open({ trigger: scanBtn, photo: true }); });
+    $('#scan-menu-pantry').addEventListener('click', () => { closeMenu(false); KH.views.pantry.photo(scanBtn); });
     menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); } });
     document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !scanBtn.contains(e.target)) closeMenu(false); });
   }

@@ -14,7 +14,8 @@ sources: [TIR19, A26-6, ARCH]
 
 # Blood sugar
 
-**Add → Blood sugar** writes down one reading. Type the number, pick **mg/dL** or **mmol/L**, and say when you took it:
+**Add → Blood sugar** writes down one reading. The button shows when your profile says you have diabetes, or once you have
+saved a reading. Anyone else can start from **Settings → Profile → Log a blood sugar reading**. Type the number, pick **mg/dL** or **mmol/L**, and say when you took it:
 **Fasting**, **Before a meal**, **After a meal**, **Bedtime** or **Other**. A time and a note are optional. Nothing is saved until
 you press **Save**.
 

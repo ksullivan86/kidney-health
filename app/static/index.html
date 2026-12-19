@@ -488,14 +488,16 @@
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <label class="sr-only" for="food-search">Search foods</label>
       <input id="food-search" class="search-input" type="search" placeholder="Search foods, e.g. banana" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-      <!-- Barcode scanning (js/scan.js): camera, photo of a barcode, or typed digits; only the digits leave the device -->
+      <!-- Scan (js/scan.js): the camera button. A barcode (camera, photo or typed digits; only the digits leave the device), and
+           with AI on, every photo the AI can read (owner, 2026-12-19: "make that a photo icon"). -->
       <button class="btn secondary" type="button" id="btn-scan" aria-label="Scan" aria-haspopup="menu" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         Scan
       </button>
     </div>
     <!-- Scan (owner, 2026-12-18): one button for everything that uses the camera. With AI photos on, a small menu picks
-         barcode, label or plate (js/scan.js, KH.ai.photoOptions); without them Scan opens the barcode sheet straight away. -->
+         barcode, label, meal, receipt, recipe or pantry shelf (js/scan.js, KH.ai.photoOptions and the receipt and pantry
+         sheets); with none of those on, Scan opens the barcode sheet straight away. -->
     <div class="scan-menu" id="scan-menu" role="menu" aria-label="Scan" hidden>
       <button class="scan-choice" type="button" role="menuitem" id="scan-menu-barcode">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -507,7 +509,19 @@
       </button>
       <button class="scan-choice" type="button" role="menuitem" id="scan-menu-plate" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-        <span>Plate photo</span>
+        <span>Meal photo</span>
+      </button>
+      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-receipt" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Receipt</span>
+      </button>
+      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-recipe" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM9 9h6M9 13h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Recipe</span>
+      </button>
+      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-pantry" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 10h16M4 15h16M9 7h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Pantry shelf</span>
       </button>
     </div>
     <div id="category-chips" class="chips" role="group" aria-label="Filter by category"></div>
@@ -530,8 +544,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         Search USDA
       </button>
-      <!-- Blood sugar (js/views/glucose.js, design note 54): always here, so anyone can start; the Today card shows only once it is used -->
-      <button class="btn secondary" type="button" id="btn-glucose">
+      <!-- Blood sugar (js/views/glucose.js, design note 54): only for someone who uses it, like the Today card (diabetes in the
+           profile, or a saved reading). Anyone else starts from Settings → Profile (owner, 2026-12-19). -->
+      <button class="btn secondary" type="button" id="btn-glucose" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
         Blood sugar
       </button>
@@ -1050,6 +1065,8 @@
               <option value="type1">Type 1</option>
               <option value="type2">Type 2</option>
             </select>
+            <span class="hint">With diabetes chosen, Blood sugar shows on Today and Add.
+              <button class="link-btn" type="button" id="pf-glucose-log">Log a blood sugar reading</button></span>
           </div>
           <div class="field" id="pf-transplant-field">
             <label for="pf-transplant-date">Kidney transplant date</label>
