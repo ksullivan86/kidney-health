@@ -1,4 +1,4 @@
-Status: in progress
+Status: in progress (PR open; release 0.29.0 and Feed Me port next)
 
 # Kitchen redesign (design note 55)
 
@@ -43,3 +43,9 @@ claude/recipe-book (PR #290). Screen pictures in /mnt/project-files/kitchen/rede
 - js/views/pantry_page.js renders #kx-pantry: search, sort, chips (place, Use soon within 3 days, Running low = no packs and a quarter or less open, Not linked), Use soon strip, cards with -/+ pack (PUT whole item), To the list, Edit.
 - pantry.js: st.fromPage; done() closes the sheet when opened from the page; exports edit/add/scan/photo/photoOffered/canScan. Sheet stays the quick view in Add.
 - Checked: /tmp/pw/pantry.cjs on iPad and phone, no errors.
+
+## Step 3 shopping (done)
+- Schema 58: shopping_items.cleared_at; clear-ticked keeps rows (newest 400 per list). GET /api/shopping-lists/{id}/again (buy_again rule + JS twin buyAgain, vectors). Every list query filters cleared_at IS NULL.
+- shopping.js: list name as title, progress bar, Buy again / Running low / From a recipe helpers; two columns at >= 900px.
+- Docs: ARCHITECTURE "The Kitchen as its own section", CHANGELOG, handbook planning-and-menus (Kitchen, Pantry, recipes, shopping).
+- Full local pytest is too slow here (times out at 34%); rely on CI.
