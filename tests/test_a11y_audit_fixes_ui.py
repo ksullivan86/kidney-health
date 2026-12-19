@@ -28,7 +28,7 @@ def test_tab_bar_shows_only_icons_where_the_words_do_not_fit() -> None:
     rule = rule[:rule.index("\n}\n")]
     assert "min-width: 24px" in rule  # WCAG 2.5.8
     assert ".tab > span { position: absolute; width: 1px;" in rule  # still the tab's name for screen readers
-    for tab in ("today", "add", "plan", "trends", "ask", "profile"):
+    for tab in ("today", "add", "plan", "kitchen", "ask", "profile"):
         button = INDEX[INDEX.index(f'id="tab-{tab}"'):]
         button = button[:button.index("</button>")]
         assert 'class="tab-icon"' in button and re.search(r"<span>[A-Z][\w ]+</span>", button)
