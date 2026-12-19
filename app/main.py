@@ -30,6 +30,7 @@ from . import kitchen  # schema step 45: the household's Kitchen Wall, its token
 from . import recipe_apps  # /api/recipe-apps: recipes from Mealie, Tandoor, KitchenOwl, Grocy (design note 42)
 from . import labs  # M2 targets: /api/labs
 from . import symptoms  # schema step 15: /api/symptoms
+from . import glucose  # schema step 54: /api/glucose (design note 54)
 from . import body  # schema step 18: /api/body (weight and blood pressure)
 from . import push  # schema step 19: POST /push/v1/body (device tokens) and DELETE /api/me/tokens/{id}/body-rows
 from . import app_sync  # schema step 37: POST /push/v1/sync, the iPhone app sends the rows it made (design note 38 §5.5)
@@ -219,6 +220,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(meals.plan_router)
     app.include_router(labs.router)
     app.include_router(symptoms.router)
+    app.include_router(glucose.router)
     app.include_router(body.router)
     app.include_router(guidance_api.router)
     app.include_router(handbook.router)
