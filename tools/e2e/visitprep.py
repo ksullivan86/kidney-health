@@ -167,7 +167,8 @@ def check_averages(tag: str, page: Any, summary: dict[str, Any], real: bool) -> 
 
 
 def open_visit(page: Any) -> None:
-    page.click("#tab-trends")
+    page.click("#tab-today")
+    page.click("#week-strip-trends")  # Trends has no tab (design note 53)
     page.wait_for_selector("#visit-open", state="visible", timeout=20000)
     page.click("#visit-open")
     page.wait_for_selector("#view-visit:not([hidden])", timeout=10000)
@@ -189,7 +190,7 @@ def visit_pass(browser: Any, admin: Any, base: str, out: Path, width: int, heigh
     watch = Watch(page)
     page.add_init_script("window.__prints = 0; window.print = () => { window.__prints += 1; };")
     page.goto("/?mock=1" if mock else "/")
-    page.wait_for_selector("#tab-trends", state="visible", timeout=30000)
+    page.wait_for_selector("#tab-kitchen", state="visible", timeout=30000)
     open_visit(page)
     before_storage = storage_snapshot(page)
     shot = lambda name: page.screenshot(path=str(out / "shots" / f"{name}-{tag}.png"), full_page=True)  # noqa: E731
@@ -322,7 +323,7 @@ def visit_pass(browser: Any, admin: Any, base: str, out: Path, width: int, heigh
     check(f"[{tag}] the screen shows the header and controls again", page.is_visible("#visit-print") and page.is_visible(".topbar"))
     # ---- leaving and coming back: the questions are gone after a reload
     page.reload()
-    page.wait_for_selector("#tab-trends", state="visible", timeout=30000)
+    page.wait_for_selector("#tab-kitchen", state="visible", timeout=30000)
     page.wait_for_selector("#view-visit:not([hidden])", timeout=20000)
     check(f"[{tag}] after a reload the questions and ticks are gone", page.locator("#visit-q-list li").count() == 0 and not page.locator("#visit-checklist input").nth(0).is_checked())
     page.click("#visit-back")

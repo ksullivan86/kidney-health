@@ -6745,3 +6745,16 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   them with Next while **Save these to my profile** is ticked. On dialysis the weight is left out (the box is the dry weight).
   A server gets them through the usual profile sync. Nothing changes in a browser, where the button is hidden.
 
+
+## Kitchen tab (design note 53 step 1)
+
+* The tab bar is Today, Add, Plan, **Kitchen**, Ask AI (when offered) and Profile (`TAB_VIEWS` in `js/core.js`). Trends is a view
+  without a tab, opened by Today's **See Trends** (`#week-strip-trends`) or `#trends`.
+* `#view-kitchen` (`js/views/kitchen.js`) has three cards, reached from the "On this page" row (`js/views/jumpbar.js`):
+  * **Pantry**: counts by place and past best-before from `GET /api/pantry`; **Open the pantry** opens `#sheet-pantry`. The
+    summary reloads when that sheet closes.
+  * **Recipes**: saved meals with `servings_made` other than 1, with **Add to a day** and **Edit** (the Plan sheets), plus
+    **Import a recipe** and **Suggest recipes with AI**, which moved from Plan.
+  * **Shopping list**: the card that was in Plan, for the week Plan shows. `KH.views.plan.loadShopping` fetches it;
+    Plan no longer asks for it and shows **Open in Kitchen** (`#plan-open-shopping`) instead.
+* No new data, routes or settings.

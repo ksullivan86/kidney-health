@@ -12,6 +12,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Undo AI work.** Ask has one button that undoes everything it saved in the conversation, newest first, after asking.
 * **Every delete asks first.** Removing a pantry item, a meal photo, a batch, a reminder, a code, an invite, a link or a
   visit question now asks before it happens, like the other deletes already did.
+* **A Kitchen tab.** Your pantry, recipes and the week's shopping list are now together in **Kitchen**. The shopping list,
+  **Import a recipe** and **Suggest recipes with AI** moved there from **Plan**, which has an **Open in Kitchen** button.
+  **Trends** has no tab any more: open it with **See Trends** on **Today**.
 * **Symptoms is now the Journal.** On Today you can write a note about your day, or say how your mood, energy and sleep
   were (Low or Poor, OK, Good). Symptoms are still there as one kind of entry. The visit summary lists symptoms only.
 * **Left some.** On a logged food, tap **Left some** and weigh what you did not eat. It comes off the entry. If it is

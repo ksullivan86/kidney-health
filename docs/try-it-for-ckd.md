@@ -21,7 +21,7 @@ things. "I didn't know what this word meant" is just as useful as "this number i
 
 ## The walk-through
 
-The app has tabs along the bottom (or the side on a big screen): **Today**, **Add**, **Plan**, **Trends** and **Profile**.
+The app has tabs along the bottom (or the side on a big screen): **Today**, **Add**, **Plan**, **Kitchen** and **Profile**. **Trends** opens from **See Trends** at the bottom of **Today**.
 **Settings** is the gear at the top.
 
 ### 1. First look (5 minutes)
@@ -85,7 +85,7 @@ Go to **Profile**. Look at Sam's daily targets (potassium, phosphorus, sodium, p
 
 ### 7. Looking back (5 minutes)
 
-Go to **Trends**.
+On **Today**, tap **See Trends**.
 
 * Can you see how Sam did over the past week? Which days were over?
 * Find **Visit prep** (getting ready for a visit, as one printable page). Would you bring this to a nephrologist or a

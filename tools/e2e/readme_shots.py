@@ -81,7 +81,9 @@ def take(out: Path, browser: Any, base: str) -> list[Path]:
     shots.append(out / "what-fits.png")
     page.screenshot(path=str(shots[-1]))
 
-    page.click("#tab-trends")
+    page.click("#tab-today")
+
+    page.click("#week-strip-trends")  # Trends has no tab (design note 53)
     page.wait_for_timeout(800)
     scroll_to(page, page.locator("#body-trends"))
     shots.append(out / "trends.png")
