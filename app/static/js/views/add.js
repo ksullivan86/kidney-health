@@ -222,6 +222,7 @@
     updateStatusHint();
     updateEntryCta();
     entryServings.value = entry ? String(Math.round(entry.servings * 1000) / 1000) : servings != null ? String(Math.round(servings * 1000) / 1000) : '1';
+    if (KH.left) KH.left.opened(mode, entry || null); // Left some (js/views/left.js): edit only
     if (KH.scale) KH.scale.sheetOpened(); // the kitchen scale (js/views/scale.js): shows "Use the kitchen scale" when there is one
     entryGrams.value = entry && entry.grams != null ? String(Math.round(entry.grams * 10) / 10) : ''; // a scale weighs to 0.1 g
     entryNote.value = entry && entry.note ? entry.note : '';

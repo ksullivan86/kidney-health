@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Left some.** On a logged food, tap **Left some** and weigh what you did not eat. It comes off the entry. If it is
+  something else, like the fat off a steak, pick it from the food list and its own numbers come off. **Undo** puts it back.
 * **Scan QR codes on packs.** The scanner now also reads the QR and Data Matrix codes that carry a product number. It looks
   the number up like a barcode and never opens the link.
 * **A clearer scanner.** The camera view has a frame, a moving line and an **X** to close it, with **Use a saved photo**

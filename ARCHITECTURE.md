@@ -6703,3 +6703,25 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   like `set_food_preference` (`chat.CARD_ONLY_TOOLS`), in every trust mode; `save_now` refuses it. The card holds `kind`,
   `title`, `details` and `screen` "Ask AI" in editable boxes; on **Send** the page posts them to `POST /api/feedback`. Not an
   MCP tool.
+
+## Left some (design note 52, schema step 53)
+
+* **Data.** Schema step 53 (`app/migrations/m053_left_some.py`) adds `log_entries.weighed_g`, `left_g`, `left_food_id` and
+  `left_food_name`. `grams`, `servings` and the nutrient columns hold what was eaten, so totals, Trends, the export, Apple
+  Health and the Kitchen Wall link need nothing new. `Entry` carries the four fields.
+* **Maths.** `app/left.py` `after_leftover`: the same food scales to the eaten grams; another food takes off that food's own
+  values, never below zero. A value the leftover food does not list is not taken off. Twin: `afterLeftover` in
+  `js/mock/log.js`, vectors `tests/data/left_some_vectors.json` (`tests/data/gen_left_some_vectors.py`).
+* **Routes.** `POST /api/log/{id}/left` `{grams, food_id?}` and `DELETE /api/log/{id}/left`, both with the optional
+  `If-Match` of `PUT /api/log/{id}`. Not-yours entry or food is 404, a leftover not lighter than what was weighed is 422, a
+  food without a usable weight is 400. A second `POST` replaces the first and always starts from `weighed_g`. A `PUT` that
+  changes the amount clears the leftover; any other `PUT` keeps it and the values.
+* **Export and import.** The export lists `left_food_id`'s food; the import takes the values off again, or keeps the eaten
+  weight of the entry's own food when the leftover food is not on the new server.
+* **Screen.** `js/views/left.js` in the entry sheet's edit mode (`#entry-left-part`): grams typed or from the kitchen scale
+  (`js/views/scale.js` `bind`, prefix `left`), "Some of the same food" or "Something else" found in the food list, **Undo**.
+  It closes the sheet and reloads the day after each change. It is not queued offline (`noQueue`), and an entry still waiting
+  to sync has no **Left some**. Today's row says "· 40 g of Beef fat left".
+* **Not yet.** The iPhone app's two-way sync sends an entry's eaten grams, not its leftover. A same-food leftover arrives
+  right; a leftover of another food arrives as the eaten weight of the entry's own food until the sync carries the fields.
+

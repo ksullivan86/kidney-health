@@ -363,6 +363,7 @@
   function entryRow(e) {
     const planned = isPlanned(e);
     const amount = e.grams != null ? `${fmtNum(e.grams, 'fluid_ml')} g (${fmtServings(e.servings)})` : fmtServings(e.servings);
+    const leftText = e.left_g != null ? ` · ${fmtNum(e.left_g, 'fluid_ml')} g ${e.left_food_name ? `of ${e.left_food_name} ` : ''}left` : ''; // Left some (note 52)
     const nums = h('div', { class: 'row-nums' });
     for (const k of ROW_NUMBERS) {
       // A value the food does not list is said so, never "0" or a bare dash.
@@ -381,7 +382,7 @@
       h('div', { class: 'row-main' },
         h('div', { class: 'row-title' }, e.food_name, planned ? h('span', { class: 'badge planned' }, 'planned') : null,
           waiting ? h('span', { class: `badge ${e.failed || e.conflict || serverReview(e) ? 'failed' : 'pending'}` }, waiting) : null, KH.guidance ? KH.guidance.lowBadge(e) : null),
-        h('div', { class: 'row-sub' }, h('span', { class: 'entry-servings' }, amount), e.note ? h('span', { class: 'entry-note' }, ` · ${e.note}`) : null,
+        h('div', { class: 'row-sub' }, h('span', { class: 'entry-servings' }, amount + leftText), e.note ? h('span', { class: 'entry-note' }, ` · ${e.note}`) : null,
           // Planned by someone on the person's Care team (design note 25).
           e.added_by ? h('span', { class: 'entry-added-by' }, ` · Added by ${e.added_by}`) : null)),
       nums);
