@@ -98,7 +98,7 @@
         warn_fraction: p.warn_fraction, about_tolerance_pct: aboutTolerancePct(p.about_tolerance_pct),
         dialysis_days: [...p.dialysis_days], week_start: p.week_start === 'sunday' ? 'sunday' : 'monday', targets,
         ...v03, ckd_stage_chosen: p.ckd_stage_chosen !== false, diabetes_chosen: p.diabetes_chosen !== false, updated_at: p.updated_at,
-        ...(KH.brand && KH.brand.edition === 'general' ? generalEdition() : {}) };
+        ...(KH.brand && KH.brand.edition === 'general' ? { ...generalEdition(), ...(p.diabetes_chosen === false ? { diabetes: 'none' } : {}) } : {}) };
     },
     _updateProfile(body) {
       // ProfileUpdate._empty_is_null: a blank string clears a v0.3 field (before any other check).

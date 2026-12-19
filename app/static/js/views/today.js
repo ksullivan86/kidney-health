@@ -95,7 +95,8 @@
         'Food you add now waits here and syncs when your server can be reached.'));
     }
     const p = state.profile;
-    if (p && (p.ckd_stage_chosen === false || p.diabetes_chosen === false)) {
+    // Feed Me (design note 46) asks neither: no kidney stage there, and an unchosen diabetes type reads as none.
+    if (p && !(KH.brand && KH.brand.edition === 'general') && (p.ckd_stage_chosen === false || p.diabetes_chosen === false)) {
       alertsEl.append(h('p', { class: 'offline-note profile-choose-note', role: 'note' },
         'Your CKD stage and diabetes type are not chosen yet, so the app uses stage 3b and type 1 diabetes for now. ',
         h('button', { class: 'link-btn', type: 'button', onclick: () => router.show('profile') }, 'Choose them in Profile')));

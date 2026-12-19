@@ -126,6 +126,10 @@ def row_to_profile(row: sqlite3.Row) -> dict[str, Any]:
     profile = _row_to_profile(row)
     if brand.EDITION == "general":
         profile.update({**GENERAL_EDITION_PROFILE, "dialysis_days": []})
+        # A general-edition person who has not said is read as "no diabetes" (owner, 2026-12-19: Feed Me showed "type 1
+        # diabetes for now" and "Treating a low" to everyone). They can choose a type in Profile at any time.
+        if not profile.get("diabetes_chosen", True):
+            profile["diabetes"] = "none"
     return profile
 
 

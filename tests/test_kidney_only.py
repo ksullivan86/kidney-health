@@ -140,7 +140,7 @@ def test_saving_a_kidney_only_profile_keeps_the_per_meal_targets(client):
 
 def test_the_not_medical_advice_note_follows_the_profile():
     index = (STATIC / "index.html").read_text(encoding="utf-8")
-    assert ('Targets and limits in this app must come from your nephrologist or renal dietitian<span id="pf-disclaimer-diabetes">'
+    assert ('Targets and limits in this app must come from your <span data-general-text="doctor or dietitian">nephrologist or renal dietitian</span><span id="pf-disclaimer-diabetes">'
             ', and insulin decisions from your diabetes care team</span>. The food database') in index
     profile_js = (STATIC / "js" / "views" / "profile.js").read_text(encoding="utf-8")
     sync = profile_js[profile_js.index("function syncConditionalFields"):]

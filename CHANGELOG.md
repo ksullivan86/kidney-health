@@ -99,6 +99,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
   your server too. The Bluetooth message names the right app.
 * **"Or in" box.** The amount box next to the unit is wide enough to type in again.
 * **Feed Me** no longer calls a food "Kidney-friendly". It says "Nothing to watch".
+* **Feed Me** no longer shows kidney wording on the sign-in page, in Profile's notes or under its home-screen icon, and its
+  iPhone messages name Feed Me, not Kidney Health.
+* **Feed Me** no longer assumes type 1 diabetes for someone who has not chosen. It reads as no diabetes until they pick a
+  type in Profile, and the "CKD stage and diabetes type are not chosen" note is gone there.
+* **Turn on AI** is now a button on the Add page. Before, the page only said AI was off and pointed at Settings.
 * **A shared Bluetooth scale is freed when you leave the app.** The iPhone app now lets go of the scale as soon as you switch
   apps or lock the phone, so someone else can use it without you closing the app.
 * **Feed Me's iPhone setup no longer asks about kidney disease.** It asked for CKD stage and dialysis, then threw the answers

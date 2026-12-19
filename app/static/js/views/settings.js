@@ -1293,7 +1293,7 @@
 
   // A token for the iPhone app (kind "app", design note 38 §5.5) may also add food, lab results and symptoms. It still cannot see,
   // change or delete anything.
-  const PUSH_APP_INTRO = 'A token for the Kidney Health iPhone app can also add the food, lab results and symptoms you log on the phone. No token can see, change or delete anything.';
+  const PUSH_APP_INTRO = `A token for the ${(KH.brand && KH.brand.name) || 'Kidney Health'} iPhone app can also add the food, lab results and symptoms you log on the phone. No token can see, change or delete anything.`;
   const PUSH_KINDS = [['shortcut', 'A Shortcut: weight and blood pressure only'], ['app', 'The iPhone app: also food, lab results and symptoms']];
   // "The iPhone app, both ways" (kind "app_sync", design note 39 §5.1): offered only while the admin's push.app_sync is on.
   const PUSH_SYNC_KIND = ['app_sync', 'The iPhone app, both ways: also your data, AI and food services here'];

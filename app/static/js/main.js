@@ -106,6 +106,11 @@
       KH.theme.apply(KH.theme.stored());
       $('#date-input').value = state.date;
       if (MOCK) document.title = KH.brand.screenName;
+      if (KH.brand.edition === 'general') { // Feed Me (design note 46): fixed screen text with kidney words has its general wording in data-general-text
+        for (const el of document.querySelectorAll('[data-general-text]')) el.textContent = el.dataset.generalText;
+        const homeTitle = document.querySelector('meta[name$="-web-app-title"]'); // the name under the home-screen icon
+        if (homeTitle) homeTitle.setAttribute('content', KH.brand.name);
+      }
       if (DEVICE) { // the iPhone app is called Kidney Health (owner, 2026-11-20): its header says so too
         document.documentElement.classList.add('device-mode'); // base.css leaves out the parts that need a server
         // Fixed screen text that speaks of "this server" has its iPhone wording in data-device-text (index.html).

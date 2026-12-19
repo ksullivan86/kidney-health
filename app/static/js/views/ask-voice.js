@@ -171,7 +171,7 @@
     renderRead();
   }
   // The iPhone app: the microphone follows Ask and what the app says it can do on the device.
-  const PHONE_NOT_ALLOWED = 'To speak your question, open Settings on your iPhone, tap Kidney Health, and turn on Microphone and Speech.';
+  const PHONE_NOT_ALLOWED = `To speak your question, open Settings on your iPhone, tap ${(KH.brand && KH.brand.name) || 'Kidney Health'}, and turn on Microphone and Speech.`;
   let phoneVoice = false;
   async function syncPhone() {
     if (!build()) return;
