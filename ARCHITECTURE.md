@@ -6100,9 +6100,12 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   button says Scan with the camera and sends `scanBarcode`. `Phone/BarcodeScanner.swift` shows Apple's `DataScannerViewController`
   for EAN-13, EAN-8 and UPC-E only and answers `{ ok, code, format }` or `{ error: "cancelled" }`. The page then runs its usual
   look-up, so the food rules stay in one place. It starts on its own when Prefer live camera is on.
-* **Home Screen shortcuts**: `Phone/QuickActions.swift` sets three shortcuts on the app's icon (Scan a barcode, Add food, Quick
-  add). The scene delegate keeps the chosen one until the page has loaded, then calls `KH.quickAction(name)` (`js/main.js`), which
-  waits for the page to start and only opens that screen. It accepts only those three names, and only in device mode.
+* **Home Screen shortcuts and Siri** (2026-12-19): `Phone/QuickActions.swift` sets four shortcuts on the app's icon (Scan food,
+  Add a receipt, Scan a recipe, Add to the pantry); `Phone/AppShortcuts.swift` offers those and Photo of my meal to Siri and the
+  Shortcuts app (App Intents, `openAppWhenRun`; each phrase names the app, as Apple requires). The scene delegate or the intent
+  keeps the chosen one until the page has loaded, then calls `KH.quickAction(name)` (`js/main.js`), which waits for the page to
+  start and only opens that screen: `scan` opens the camera's menu, and `meal`, `receipt`, `recipe` and `pantry` fall back to the
+  nearest screen when their AI is off. It accepts only its names (also `add` and `quick`), and only in device mode.
 * **Reminders (design note 35 §7)**: Settings → Reminders works with no server, as the iPhone's own notifications. The routes of
   `js/mock/reminders.js` keep the reminders with the log (and in the export). `js/mock/phone_reminders.js` plans the next 7 days
   (`plan`: reminders that are on, on their days, still in the future, at most 60, soonest first; today's meal reminder is left out

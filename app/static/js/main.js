@@ -83,8 +83,13 @@
     const started = new Promise((resolve) => { startedNow = resolve; });
     const QUICK_ACTIONS = {
       add: () => { router.show('add'); const q = $('#food-search'); if (q) q.focus({ preventScroll: true }); }, // the first field, not the page
-      scan: () => { router.show('add'); return KH.scan.open(); },
+      scan: () => { router.show('add'); const b = $('#btn-scan'); if (b) b.click(); }, // the camera's menu (js/scan.js)
       quick: () => { router.show('add'); KH.views.add.openQuick(); },
+      // The camera's choices from Siri and the icon (owner, 2026-12-19). Each falls back to the nearest screen when its AI is off.
+      meal: async () => { router.show('add'); const o = KH.ai ? await KH.ai.photoOptions() : {}; if (o.plate) KH.ai.openPlate({}); else $('#btn-scan').click(); },
+      receipt: async () => { router.show('kitchen'); if (KH.views.receipt) await KH.views.receipt.open(null); },
+      recipe: async () => { router.show('kitchen'); const o = KH.ai ? await KH.ai.photoOptions() : {}; KH.recipeImportView.open({ photo: !!o.recipe }); },
+      pantry: async () => { router.show('kitchen'); const P = KH.views.pantry; if (await P.photoOffered()) P.photo(); else P.add(); },
     };
     KH.quickAction = async (name) => {
       const action = DEVICE && Object.prototype.hasOwnProperty.call(QUICK_ACTIONS, name) ? QUICK_ACTIONS[name] : null;

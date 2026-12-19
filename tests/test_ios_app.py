@@ -82,7 +82,7 @@ def test_no_code_names_another_health_type(word):
 
 def test_no_third_party_packages_and_only_apple_frameworks():
     assert "XCRemoteSwiftPackageReference" not in PROJECT
-    allowed = {"AuthenticationServices", "AVFoundation", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
+    allowed = {"AppIntents", "AuthenticationServices", "AVFoundation", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
                "PackageDescription", "KidneyHealthCore", "KidneyHealth"}
     for name, text in SWIFT.items():
         for module in re.findall(r"^(?:@testable )?import (\w+)", text, re.M):
@@ -257,6 +257,18 @@ def test_home_screen_shortcuts_only_open_a_screen():
     (KH.quickAction); the page accepts only its three names, in the iPhone app only, and saves nothing."""
     actions = CODE["KidneyHealth/Phone/QuickActions.swift"]
     assert "case scan" in actions and "case add" in actions and "case quick" in actions
+    # 2026-12-19: the camera's choices too, four on the icon, all of them from Siri (Phone/AppShortcuts.swift)
+    for case in ("meal", "receipt", "recipe", "pantry"):
+        assert f"case {case}" in actions, case
+    assert "static let onIcon: [QuickAction] = [.scan, .receipt, .recipe, .pantry]" in actions
+    assert "UIApplication.shared.shortcutItems = QuickAction.onIcon.map(\\.item)" in actions
+    intents = CODE["KidneyHealth/Phone/AppShortcuts.swift"]
+    assert "static var openAppWhenRun: Bool { true }" in intents and "QuickActions.shared.handle(Self.action)" in intents
+    assert "struct FoodShortcuts: AppShortcutsProvider" in intents
+    phrases = [p for group in re.findall(r"phrases: \[(.*?)\]", intents, flags=re.S) for p in re.findall(r'"([^"]*)"', group)]
+    assert len(phrases) >= 5 and all("\\(.applicationName)" in p for p in phrases), phrases  # Apple asks each phrase to name the app
+    for word in ("Keychain", "URLSession", "UserDefaults", "FileManager", "request("):
+        assert word not in intents, word
     assert 'window.KH.quickAction(name)' in actions and 'arguments: ["name": action.rawValue]' in actions
     for word in ("Keychain", "URLSession", "UserDefaults", "FileManager"):
         assert word not in actions, word
@@ -264,7 +276,7 @@ def test_home_screen_shortcuts_only_open_a_screen():
     assert "QuickActions.shared.run()" in CODE["KidneyHealth/WebShell/WebShellConfig.swift"]
     page = (ROOT / "app" / "static" / "js" / "main.js").read_text(encoding="utf-8")
     table = page[page.index("const QUICK_ACTIONS = {"):page.index("KH.quickAction = async")]
-    assert re.findall(r"^\s+(\w+): ", table, flags=re.M) == ["add", "scan", "quick"]
+    assert re.findall(r"^\s+(\w+): ", table, flags=re.M) == ["add", "scan", "quick", "meal", "receipt", "recipe", "pantry"]
     assert "api." not in table and "request(" not in table  # opens screens only
     assert "DEVICE && Object.prototype.hasOwnProperty.call(QUICK_ACTIONS, name)" in page
 

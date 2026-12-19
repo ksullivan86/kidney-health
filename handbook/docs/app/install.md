@@ -134,7 +134,10 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   Tap **Cancel** to type the digits instead.
 - **Learn** links and **Settings → About & privacy → Open the handbook** open this handbook inside the app, with no internet. Tap **Done**
   to go back to where you were. A link to a source opens in Safari.
-- Touch and hold the app's icon on the Home Screen for shortcuts: **Scan a barcode**, **Add food** and **New food**.
+- Touch and hold the app's icon on the Home Screen for shortcuts: **Scan food**, **Add a receipt**, **Scan a recipe** and **Add to
+  the pantry**.
+- Siri knows them too. Say the app's name with what you want, for example "Scan my food in Kidney Health" or "Add this receipt
+  to Kidney Health". They are also in the Shortcuts app. Each one opens the screen; nothing is saved until you check it.
 - **Settings → Reminders** gives you a notification at a time you choose, to log a meal, plan tomorrow or log your weight
   ([Reminders in the iPhone app](settings-and-keys.md#reminders-iphone)). They stay on the iPhone.
 - Export your data now and then and keep the file somewhere safe. **Settings → Account → Your data → Export my data (.zip)** makes the same
