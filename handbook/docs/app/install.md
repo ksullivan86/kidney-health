@@ -119,7 +119,8 @@ the app kept on the phone ([design note 02][NOTE02]).
 ## The iPhone app
 
 There is also a Kidney Health app for iPhone, for now only for testers through TestFlight. It runs the whole app on the
-phone and needs no server ([design note 38][NOTE38]):
+phone and needs no server ([design note 38][NOTE38]). The same app runs on iPad, in any direction and in split view, and
+on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches do nothing there.
 
 - It starts empty. Everything you log stays on the iPhone.
 - After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. With a
