@@ -1,0 +1,1420 @@
+{
+ "timers": [
+  [
+   "Bake 20 to 25 minutes.",
+   [
+    {
+     "seconds": 1500,
+     "label": "20 to 25 minutes"
+    }
+   ]
+  ],
+  [
+   "Simmer for 1 hour 30 minutes, then rest 10 min",
+   [
+    {
+     "seconds": 5400,
+     "label": "1 hour 30 minutes"
+    },
+    {
+     "seconds": 600,
+     "label": "10 min"
+    }
+   ]
+  ],
+  [
+   "Cook 1 1/2 hours",
+   [
+    {
+     "seconds": 5400,
+     "label": "1 1/2 hours"
+    }
+   ]
+  ],
+  [
+   "Boil ½ hour",
+   [
+    {
+     "seconds": 1800,
+     "label": "½ hour"
+    }
+   ]
+  ],
+  [
+   "Boil 1½ hours",
+   [
+    {
+     "seconds": 5400,
+     "label": "1½ hours"
+    }
+   ]
+  ],
+  [
+   "Rest a minute",
+   [
+    {
+     "seconds": 60,
+     "label": "a minute"
+    }
+   ]
+  ],
+  [
+   "Stir 3-4 mins",
+   [
+    {
+     "seconds": 240,
+     "label": "3-4 mins"
+    }
+   ]
+  ],
+  [
+   "Microwave 90 seconds",
+   [
+    {
+     "seconds": 90,
+     "label": "90 seconds"
+    }
+   ]
+  ],
+  [
+   "Cook 5 m",
+   [
+    {
+     "seconds": 300,
+     "label": "5 m"
+    }
+   ]
+  ],
+  [
+   "Preheat the oven to 350 F",
+   []
+  ],
+  [
+   "Heat for half an hour",
+   [
+    {
+     "seconds": 1800,
+     "label": "half an hour"
+    }
+   ]
+  ],
+  [
+   "1 hour and 15 minutes",
+   [
+    {
+     "seconds": 4500,
+     "label": "1 hour and 15 minutes"
+    }
+   ]
+  ],
+  [
+   "Step 1 mix",
+   []
+  ],
+  [
+   "Fry 2 MINUTES each side, then 30 secs more",
+   [
+    {
+     "seconds": 120,
+     "label": "2 MINUTES"
+    },
+    {
+     "seconds": 30,
+     "label": "30 secs"
+    }
+   ]
+  ],
+  [
+   "Chill 0 minutes",
+   []
+  ],
+  [
+   "Leave 3/0 hours",
+   []
+  ],
+  [
+   "Bake 2–3 hours",
+   [
+    {
+     "seconds": 10800,
+     "label": "2–3 hours"
+    }
+   ]
+  ],
+  [
+   "Prove 1 hr 20 min",
+   [
+    {
+     "seconds": 4800,
+     "label": "1 hr 20 min"
+    }
+   ]
+  ],
+  [
+   "Cook 10 min, 10 min, 10 min, 10 min, 10 min, 10 min, 10 min",
+   [
+    {
+     "seconds": 600,
+     "label": "10 min"
+    },
+    {
+     "seconds": 600,
+     "label": "10 min"
+    },
+    {
+     "seconds": 600,
+     "label": "10 min"
+    },
+    {
+     "seconds": 600,
+     "label": "10 min"
+    },
+    {
+     "seconds": 600,
+     "label": "10 min"
+    },
+    {
+     "seconds": 600,
+     "label": "10 min"
+    }
+   ]
+  ],
+  [
+   "Wait 100 hours",
+   [
+    {
+     "seconds": 172800,
+     "label": "100 hours"
+    }
+   ]
+  ],
+  [
+   "",
+   []
+  ],
+  [
+   "Steep two minutes and a half",
+   [
+    {
+     "seconds": 120,
+     "label": "two minutes"
+    }
+   ]
+  ],
+  [
+   "ten seconds then thirty seconds",
+   [
+    {
+     "seconds": 10,
+     "label": "ten seconds"
+    },
+    {
+     "seconds": 30,
+     "label": "thirty seconds"
+    }
+   ]
+  ]
+ ],
+ "tags": [
+  [
+   [
+    "Dinner",
+    " soup  pot ",
+    "dinner",
+    "",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   [
+    "dinner",
+    "soup pot",
+    "xxxxxxxxxxxxxxxxxxxxxxxx"
+   ]
+  ],
+  [
+   [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M"
+   ],
+   [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l"
+   ]
+  ],
+  [
+   [
+    "Vegan\tquick",
+    "VEGAN quick"
+   ],
+   [
+    "veganquick",
+    "vegan quick"
+   ]
+  ],
+  [
+   [],
+   []
+  ]
+ ],
+ "numbers": [
+  [
+   "1",
+   1.0
+  ],
+  [
+   "1.5",
+   1.5
+  ],
+  [
+   "1 1/2",
+   1.5
+  ],
+  [
+   "1/2",
+   0.5
+  ],
+  [
+   "½",
+   0.5
+  ],
+  [
+   "1½",
+   1.5
+  ],
+  [
+   "a",
+   1.0
+  ],
+  [
+   "half an",
+   0.5
+  ],
+  [
+   "Twenty",
+   20.0
+  ],
+  [
+   "3/0",
+   null
+  ],
+  [
+   "x",
+   null
+  ]
+ ],
+ "scaled": [
+  [
+   400.0,
+   4.0,
+   2.0,
+   200.0
+  ],
+  [
+   100.0,
+   null,
+   3.0,
+   300.0
+  ],
+  [
+   null,
+   4.0,
+   2.0,
+   null
+  ],
+  [
+   33.3,
+   3.0,
+   1.0,
+   11.1
+  ],
+  [
+   12.345,
+   1.0,
+   1.0,
+   12.3
+  ],
+  [
+   0.05,
+   2.0,
+   1.0,
+   0.0
+  ]
+ ],
+ "status": [
+  [
+   200.0,
+   400.0,
+   true,
+   "have",
+   null
+  ],
+  [
+   200.0,
+   199.97,
+   true,
+   "have",
+   null
+  ],
+  [
+   200.0,
+   60.0,
+   true,
+   "some",
+   140
+  ],
+  [
+   200.0,
+   null,
+   true,
+   "some",
+   200
+  ],
+  [
+   200.0,
+   null,
+   false,
+   "missing",
+   200
+  ],
+  [
+   null,
+   null,
+   true,
+   "some",
+   null
+  ],
+  [
+   null,
+   50.0,
+   false,
+   "missing",
+   null
+  ],
+  [
+   100.4,
+   0.0,
+   false,
+   "missing",
+   100
+  ]
+ ],
+ "recipes": [
+  [
+   null,
+   null,
+   false
+  ],
+  [
+   1.0,
+   null,
+   false
+  ],
+  [
+   4.0,
+   null,
+   true
+  ],
+  [
+   1.0,
+   [
+    "Mix."
+   ],
+   true
+  ],
+  [
+   null,
+   [],
+   false
+  ],
+  [
+   0.5,
+   null,
+   true
+  ]
+ ],
+ "limits": {
+  "tags": 12,
+  "tag": 24,
+  "timers": 6,
+  "timerS": 172800,
+  "servings": 100,
+  "history": 10
+ },
+ "script": [
+  {
+   "name": "beans",
+   "method": "POST",
+   "path": "/api/foods",
+   "body": {
+    "name": "Black beans",
+    "category": "other",
+    "serving_desc": "1 serving (100 g)",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 100
+    }
+   },
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "rice",
+   "method": "POST",
+   "path": "/api/foods",
+   "body": {
+    "name": "Rice",
+    "category": "other",
+    "serving_desc": "1 serving (50 g)",
+    "serving_g": 50,
+    "nutrients": {
+     "calories_kcal": 100
+    }
+   },
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "onion",
+   "method": "POST",
+   "path": "/api/foods",
+   "body": {
+    "name": "Onion",
+    "category": "other",
+    "serving_desc": "1 serving (110 g)",
+    "serving_g": 110,
+    "nutrients": {
+     "calories_kcal": 100
+    }
+   },
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "chili",
+   "method": "POST",
+   "path": "/api/meals",
+   "body": {
+    "name": "Chili",
+    "servings_made": 4,
+    "items": [
+     {
+      "food_id": "{{0}}",
+      "servings": 4
+     },
+     {
+      "food_id": "{{1}}",
+      "servings": 2
+     },
+     {
+      "food_id": "{{2}}",
+      "servings": 1
+     }
+    ],
+    "steps": [
+     "Brown the onion 5 minutes.",
+     "Simmer 20 to 25 minutes.",
+     "Rest."
+    ]
+   },
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "plain meal",
+   "method": "POST",
+   "path": "/api/meals",
+   "body": {
+    "name": "Snack",
+    "items": [
+     {
+      "food_id": "{{1}}",
+      "servings": 1
+     }
+    ]
+   },
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "soup",
+   "method": "POST",
+   "path": "/api/meals",
+   "body": {
+    "name": "bean soup",
+    "servings_made": 1,
+    "items": [
+     {
+      "food_id": "{{0}}",
+      "servings": 1
+     }
+    ],
+    "steps": [
+     "Boil 1 hour 10 minutes."
+    ]
+   },
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "the book",
+   "method": "GET",
+   "path": "/api/recipes",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "bean soup",
+       "servings_made": 1.0,
+       "photo": null,
+       "steps": 1,
+       "prep_min": null,
+       "cook_min": null,
+       "tags": [],
+       "rating": null,
+       "favourite": false,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 1,
+       "have": 0,
+       "some": 0,
+       "missing": "<id>"
+      },
+      {
+       "id": "<id>",
+       "name": "Chili",
+       "servings_made": 4.0,
+       "photo": null,
+       "steps": 3,
+       "prep_min": null,
+       "cook_min": null,
+       "tags": [],
+       "rating": null,
+       "favourite": false,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 3,
+       "have": 0,
+       "some": 0,
+       "missing": "<id>"
+      }
+     ],
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "details",
+   "method": "PATCH",
+   "path": "/api/recipes/{{3}}",
+   "body": {
+    "prep_min": 10,
+    "cook_min": 35,
+    "tags": [
+     " Dinner ",
+     "dinner",
+     "Soup  pot"
+    ],
+    "rating": 4,
+    "favourite": true
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": "<id>",
+     "name": "Chili",
+     "servings_made": 4.0,
+     "photo": null,
+     "steps": 3,
+     "prep_min": 10,
+     "cook_min": 35,
+     "tags": [
+      "dinner",
+      "soup pot"
+     ],
+     "rating": 4,
+     "favourite": true,
+     "cooked_count": 0,
+     "last_cooked": null,
+     "items": 3,
+     "have": 0,
+     "some": 0,
+     "missing": "<id>"
+    }
+   }
+  },
+  {
+   "name": "clear the rating",
+   "method": "PATCH",
+   "path": "/api/recipes/{{3}}",
+   "body": {
+    "rating": 0
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": "<id>",
+     "name": "Chili",
+     "servings_made": 4.0,
+     "photo": null,
+     "steps": 3,
+     "prep_min": 10,
+     "cook_min": 35,
+     "tags": [
+      "dinner",
+      "soup pot"
+     ],
+     "rating": null,
+     "favourite": true,
+     "cooked_count": 0,
+     "last_cooked": null,
+     "items": 3,
+     "have": 0,
+     "some": 0,
+     "missing": "<id>"
+    }
+   }
+  },
+  {
+   "name": "by tag",
+   "method": "GET",
+   "path": "/api/recipes?tag=Dinner",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "Chili",
+       "servings_made": 4.0,
+       "photo": null,
+       "steps": 3,
+       "prep_min": 10,
+       "cook_min": 35,
+       "tags": [
+        "dinner",
+        "soup pot"
+       ],
+       "rating": null,
+       "favourite": true,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 3,
+       "have": 0,
+       "some": 0,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "favourites",
+   "method": "GET",
+   "path": "/api/recipes?favourite=true",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "Chili",
+       "servings_made": 4.0,
+       "photo": null,
+       "steps": 3,
+       "prep_min": 10,
+       "cook_min": 35,
+       "tags": [
+        "dinner",
+        "soup pot"
+       ],
+       "rating": null,
+       "favourite": true,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 3,
+       "have": 0,
+       "some": 0,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "search by food",
+   "method": "GET",
+   "path": "/api/recipes?q=RICE chi",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "Chili",
+       "servings_made": 4.0,
+       "photo": null,
+       "steps": 3,
+       "prep_min": 10,
+       "cook_min": 35,
+       "tags": [
+        "dinner",
+        "soup pot"
+       ],
+       "rating": null,
+       "favourite": true,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 3,
+       "have": 0,
+       "some": 0,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "search, none",
+   "method": "GET",
+   "path": "/api/recipes?q=pasta",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "beans in the pantry",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Beans",
+    "food_id": "{{0}}",
+    "packs": 1,
+    "pack_g": 400
+   },
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "some rice",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "Rice",
+    "food_id": "{{1}}",
+    "packs": 1,
+    "pack_g": 60
+   },
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "with the pantry",
+   "method": "GET",
+   "path": "/api/recipes",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "bean soup",
+       "servings_made": 1.0,
+       "photo": null,
+       "steps": 1,
+       "prep_min": null,
+       "cook_min": null,
+       "tags": [],
+       "rating": null,
+       "favourite": false,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 1,
+       "have": 1,
+       "some": 0,
+       "missing": "<id>"
+      },
+      {
+       "id": "<id>",
+       "name": "Chili",
+       "servings_made": 4.0,
+       "photo": null,
+       "steps": 3,
+       "prep_min": 10,
+       "cook_min": 35,
+       "tags": [
+        "dinner",
+        "soup pot"
+       ],
+       "rating": null,
+       "favourite": true,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 3,
+       "have": 1,
+       "some": 1,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "can make, none",
+   "method": "GET",
+   "path": "/api/recipes?can_make=true",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "bean soup",
+       "servings_made": 1.0,
+       "photo": null,
+       "steps": 1,
+       "prep_min": null,
+       "cook_min": null,
+       "tags": [],
+       "rating": null,
+       "favourite": false,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 1,
+       "have": 1,
+       "some": 0,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  },
+  {
+   "name": "half the chili",
+   "method": "GET",
+   "path": "/api/recipes/{{3}}?servings=2",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipe": {
+      "id": "<id>",
+      "name": "Chili",
+      "servings_made": 4.0,
+      "photo": null,
+      "steps": 3,
+      "prep_min": 10,
+      "cook_min": 35,
+      "tags": [
+       "dinner",
+       "soup pot"
+      ],
+      "rating": null,
+      "favourite": true,
+      "cooked_count": 0,
+      "last_cooked": null,
+      "items": 3,
+      "have": 2,
+      "some": 0,
+      "missing": "<id>"
+     },
+     "servings": 2.0,
+     "ingredients": [
+      {
+       "food_id": "<id>",
+       "name": "Black beans",
+       "servings": 2.0,
+       "serving_desc": "1 serving (100 g)",
+       "grams": 200.0,
+       "status": "have",
+       "to_buy_g": null
+      },
+      {
+       "food_id": "<id>",
+       "name": "Rice",
+       "servings": 1.0,
+       "serving_desc": "1 serving (50 g)",
+       "grams": 50.0,
+       "status": "have",
+       "to_buy_g": null
+      },
+      {
+       "food_id": "<id>",
+       "name": "Onion",
+       "servings": 0.5,
+       "serving_desc": "1 serving (110 g)",
+       "grams": 55.0,
+       "status": "missing",
+       "to_buy_g": 55
+      }
+     ],
+     "steps": [
+      {
+       "text": "Brown the onion 5 minutes.",
+       "timers": [
+        {
+         "seconds": 300,
+         "label": "5 minutes"
+        }
+       ]
+      },
+      {
+       "text": "Simmer 20 to 25 minutes.",
+       "timers": [
+        {
+         "seconds": 1500,
+         "label": "20 to 25 minutes"
+        }
+       ]
+      },
+      {
+       "text": "Rest.",
+       "timers": []
+      }
+     ],
+     "source_url": null,
+     "note": null,
+     "history": []
+    }
+   }
+  },
+  {
+   "name": "the soup",
+   "method": "GET",
+   "path": "/api/recipes/{{5}}",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipe": {
+      "id": "<id>",
+      "name": "bean soup",
+      "servings_made": 1.0,
+      "photo": null,
+      "steps": 1,
+      "prep_min": null,
+      "cook_min": null,
+      "tags": [],
+      "rating": null,
+      "favourite": false,
+      "cooked_count": 0,
+      "last_cooked": null,
+      "items": 1,
+      "have": 1,
+      "some": 0,
+      "missing": "<id>"
+     },
+     "servings": 1.0,
+     "ingredients": [
+      {
+       "food_id": "<id>",
+       "name": "Black beans",
+       "servings": 1.0,
+       "serving_desc": "1 serving (100 g)",
+       "grams": 100.0,
+       "status": "have",
+       "to_buy_g": null
+      }
+     ],
+     "steps": [
+      {
+       "text": "Boil 1 hour 10 minutes.",
+       "timers": [
+        {
+         "seconds": 4200,
+         "label": "1 hour 10 minutes"
+        }
+       ]
+      }
+     ],
+     "source_url": null,
+     "note": null,
+     "history": []
+    }
+   }
+  },
+  {
+   "name": "cooked without the pantry",
+   "method": "POST",
+   "path": "/api/recipes/{{3}}/cooked",
+   "body": {
+    "servings": 4
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipe": {
+      "id": "<id>",
+      "name": "Chili",
+      "servings_made": 4.0,
+      "photo": null,
+      "steps": 3,
+      "prep_min": 10,
+      "cook_min": 35,
+      "tags": [
+       "dinner",
+       "soup pot"
+      ],
+      "rating": null,
+      "favourite": true,
+      "cooked_count": 1,
+      "last_cooked": "<day>",
+      "items": 3,
+      "have": 1,
+      "some": 1,
+      "missing": "<id>"
+     },
+     "cooked": {
+      "id": "<id>",
+      "cooked_on": "<day>",
+      "servings": 4.0
+     },
+     "used": [],
+     "missing": []
+    }
+   }
+  },
+  {
+   "name": "cooked with the pantry",
+   "method": "POST",
+   "path": "/api/recipes/{{3}}/cooked",
+   "body": {
+    "servings": 2,
+    "use_pantry": true
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipe": {
+      "id": "<id>",
+      "name": "Chili",
+      "servings_made": 4.0,
+      "photo": null,
+      "steps": 3,
+      "prep_min": 10,
+      "cook_min": 35,
+      "tags": [
+       "dinner",
+       "soup pot"
+      ],
+      "rating": null,
+      "favourite": true,
+      "cooked_count": 2,
+      "last_cooked": "<day>",
+      "items": 3,
+      "have": 0,
+      "some": 2,
+      "missing": "<id>"
+     },
+     "cooked": {
+      "id": "<id>",
+      "cooked_on": "<day>",
+      "servings": 2.0
+     },
+     "used": [
+      {
+       "id": "<id>",
+       "name": "Beans",
+       "food_id": "<id>",
+       "grams": 200.0,
+       "on_hand_g": 200.0
+      },
+      {
+       "id": "<id>",
+       "name": "Rice",
+       "food_id": "<id>",
+       "grams": 50.0,
+       "on_hand_g": 10.0
+      }
+     ],
+     "missing": [
+      "<id>"
+     ]
+    }
+   }
+  },
+  {
+   "name": "the lists",
+   "method": "GET",
+   "path": "/api/shopping-lists",
+   "check": false,
+   "answer": null
+  },
+  {
+   "name": "missing to the list",
+   "method": "POST",
+   "path": "/api/recipes/{{3}}/to-list",
+   "body": {
+    "list_id": "{{21.list}}",
+    "servings": 4
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "added": 3,
+     "merged": 0,
+     "skipped": 0
+    }
+   }
+  },
+  {
+   "name": "the list after",
+   "method": "GET",
+   "path": "/api/shopping-lists/{{21.list}}",
+   "answer": {
+    "ok": true,
+    "body": {
+     "list": {
+      "id": "<id>",
+      "name": "My list",
+      "shared": false,
+      "mine": true,
+      "open": 3,
+      "ticked": 0,
+      "updated_at": "<ts>"
+     },
+     "items": [
+      {
+       "id": "<id>",
+       "name": "Onion",
+       "amount": "110 g",
+       "note": "",
+       "food_id": "<id>",
+       "aisle": "produce",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "Black beans",
+       "amount": "200 g",
+       "note": "",
+       "food_id": "<id>",
+       "aisle": "pantry",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "Rice",
+       "amount": "90 g",
+       "note": "",
+       "food_id": "<id>",
+       "aisle": "pantry",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "again: merged",
+   "method": "POST",
+   "path": "/api/recipes/{{3}}/to-list",
+   "body": {
+    "list_id": "{{21.list}}",
+    "servings": 1
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "added": 0,
+     "merged": 2,
+     "skipped": 1
+    }
+   }
+  },
+  {
+   "name": "the chili after",
+   "method": "GET",
+   "path": "/api/recipes/{{3}}",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipe": {
+      "id": "<id>",
+      "name": "Chili",
+      "servings_made": 4.0,
+      "photo": null,
+      "steps": 3,
+      "prep_min": 10,
+      "cook_min": 35,
+      "tags": [
+       "dinner",
+       "soup pot"
+      ],
+      "rating": null,
+      "favourite": true,
+      "cooked_count": 2,
+      "last_cooked": "<day>",
+      "items": 3,
+      "have": 0,
+      "some": 2,
+      "missing": "<id>"
+     },
+     "servings": 4.0,
+     "ingredients": [
+      {
+       "food_id": "<id>",
+       "name": "Black beans",
+       "servings": 4.0,
+       "serving_desc": "1 serving (100 g)",
+       "grams": 400.0,
+       "status": "some",
+       "to_buy_g": 200
+      },
+      {
+       "food_id": "<id>",
+       "name": "Rice",
+       "servings": 2.0,
+       "serving_desc": "1 serving (50 g)",
+       "grams": 100.0,
+       "status": "some",
+       "to_buy_g": 90
+      },
+      {
+       "food_id": "<id>",
+       "name": "Onion",
+       "servings": 1.0,
+       "serving_desc": "1 serving (110 g)",
+       "grams": 110.0,
+       "status": "missing",
+       "to_buy_g": 110
+      }
+     ],
+     "steps": [
+      {
+       "text": "Brown the onion 5 minutes.",
+       "timers": [
+        {
+         "seconds": 300,
+         "label": "5 minutes"
+        }
+       ]
+      },
+      {
+       "text": "Simmer 20 to 25 minutes.",
+       "timers": [
+        {
+         "seconds": 1500,
+         "label": "20 to 25 minutes"
+        }
+       ]
+      },
+      {
+       "text": "Rest.",
+       "timers": []
+      }
+     ],
+     "source_url": null,
+     "note": null,
+     "history": [
+      {
+       "id": "<id>",
+       "cooked_on": "<day>",
+       "servings": 2.0
+      },
+      {
+       "id": "<id>",
+       "cooked_on": "<day>",
+       "servings": 4.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "can make the soup now?",
+   "method": "GET",
+   "path": "/api/recipes?can_make=true",
+   "answer": {
+    "ok": true,
+    "body": {
+     "recipes": [
+      {
+       "id": "<id>",
+       "name": "bean soup",
+       "servings_made": 1.0,
+       "photo": null,
+       "steps": 1,
+       "prep_min": null,
+       "cook_min": null,
+       "tags": [],
+       "rating": null,
+       "favourite": false,
+       "cooked_count": 0,
+       "last_cooked": null,
+       "items": 1,
+       "have": 1,
+       "some": 0,
+       "missing": "<id>"
+      }
+     ],
+     "tags": [
+      "dinner",
+      "soup pot"
+     ]
+    }
+   }
+  }
+ ]
+}

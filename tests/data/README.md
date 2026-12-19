@@ -63,6 +63,7 @@ Run the commands from the repository root.
 | `search_rank_vectors.json` | `python3 tests/data/gen_search_rank_vectors.py` |
 | `settings_vectors.json` | `python3 tests/data/gen_settings_vectors.py` |
 | `shopping_vectors.json` | `python3 tests/data/gen_shopping_vectors.py` |
+| `recipe_vectors.json` | `python3 tests/data/gen_recipe_vectors.py` |
 | `symptoms_vectors.json` | `python3 tests/data/gen_symptoms_vectors.py` |
 | `targets_vectors.json` | `python3 tests/data/gen_targets_vectors.py` |
 | `usda_vectors.json` | `python3 tests/data/gen_usda_vectors.py` |
@@ -560,6 +561,29 @@ Top-level keys:
 What a replayer must get right:
 
 * The first `GET /api/shopping-lists` makes **My list**. The demo has no household, so sharing a list is a 409.
+
+## recipe_vectors.json
+
+The recipe book (design note 53 step 8): timers found in steps, tags, scaling, the pantry check, and every route.
+
+* Server: `app/recipes.py`.
+* Browser twin: `app/static/js/engine/recipes.js` and the demo routes `app/static/js/mock/recipes.js`.
+* Made by `tests/data/gen_recipe_vectors.py`.
+
+Top-level keys:
+
+* `timers`: `[step, timers]`.
+* `tags`: `[tags, cleaned]`.
+* `numbers`: `[text, number]`.
+* `scaled`: `[grams, servings_made, servings, grams for those servings]`.
+* `status`: `[need_g, have_g, present, status, to_buy_g]`.
+* `recipes`: `[servings_made, steps, is_recipe]`.
+* `limits`: the limits the twin must equal.
+* `script`: one request script. `{{k}}` is the id step `k` answered on that side. Ids are `<id>`, times `<ts>`, the cooked day `<day>`.
+
+What a replayer must get right:
+
+* A step with `"check": false` only sets things up; its answer is not compared.
 
 ## import_vectors.json
 
