@@ -36,13 +36,13 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import date as _date
+from datetime import date as _date, timedelta as _timedelta
 from typing import Any, Iterable, Mapping, Sequence
 
 from .. import brand
 from ..textclean import clean_text
 
-PROMPT_VERSION = "2026-12-19.1"  # 2026-12-19.1: Ask can offer to put things on a shopping list (design note 53 §10: add_to_list, always a card, rule 15); 2026-12-18.4: Ask can offer to send a problem or an idea (design note 51 step 2: file_feedback, always a card, rule 14); 2026-12-18.3: Ask makes up a recipe from the pantry and finds recipes in recipe apps (design note 50 step 3: find_recipes, rule 13, get_pantry has food ids); 2026-12-18.2: Ask plans several days (design note 50 step 2: plan_days, add_plan, rule 12); 2026-12-18.1: Ask helps decide what to eat (design note 50: find_meals, get_pantry and add_idea, rule 11 of the Ask prompt, rule 10 allows a chosen idea, log_food takes group_name); 2026-12-15.1: the front of a pack (design note 45: TASK_LINES["read_front"], schemas.read_front_schema; the label photo's second side, server AI only); 2026-12-10.1: a photo of the pantry (design note 41 §8: TASK_LINES["pantry_photo"], schemas.pantry_photo_schema; local AI only); 2026-11-12.1: the text of a lab report PDF page (design note 36: TASK_LINES["lab_report_text"], the same schema as lab report photos); 2026-10-30.1: "repeat_ok" (design note 23 §12.2): the meals the person said may be the same on following days and the candidates and saved meals they marked OK to repeat, as meal names, ids and refs only; rule 10 of the meal prompt says these are tastes and need not be left out for variety; 2026-10-29.1: each meal candidate carries "max_quarters" (the most of it the meal check accepts) and rule 5 says never to use more; the guard keeps an idea whose portion the app made smaller ("portions_lowered", PORTION_LOWERED_TEXT); 2026-10-27.2: AI recipes (note 16 §8: RECIPE_SYSTEM_PROMPT, TASK_LINES["recipes_*"], schemas.recipes_schema, app/ai/recipes.py and app/ai/recipe_steps.py); 2026-10-27.1: the meal ideas, re-order, swap, plan and describe-a-meal schemas list the answer before "status" and "refusal", so a model writes its ideas before it decides that nothing fits; 2026-10-21.1: food preferences (the person block of meal ideas and Ask lists the foods and groups the person marked Like, Less often and Not for me; a "liked" bit on candidates and the "you_like" reason code, checked by the guard; Ask's set_food_preference tool, which is always a card; rule 10 of the Ask prompt); 2026-10-15.4: lab report photos (TASK_LINES["lab_report"], schemas.lab_report_schema); .3: the meal ideas and Ask prompts describe the person from the profile (no "type 1 diabetes" for everyone; the low rules are unchanged); .2: the Ask chat may save (log_food, save_recipe); .1: the Ask chat's prompt, step protocol and answer checks (app/ai/chat.py)
+PROMPT_VERSION = "2026-12-19.2"  # 2026-12-19.2: Ask is told today's date and yesterday's (today_line), so it stops guessing days; 2026-12-19.1: Ask can offer to put things on a shopping list (design note 53 §10: add_to_list, always a card, rule 15); 2026-12-18.4: Ask can offer to send a problem or an idea (design note 51 step 2: file_feedback, always a card, rule 14); 2026-12-18.3: Ask makes up a recipe from the pantry and finds recipes in recipe apps (design note 50 step 3: find_recipes, rule 13, get_pantry has food ids); 2026-12-18.2: Ask plans several days (design note 50 step 2: plan_days, add_plan, rule 12); 2026-12-18.1: Ask helps decide what to eat (design note 50: find_meals, get_pantry and add_idea, rule 11 of the Ask prompt, rule 10 allows a chosen idea, log_food takes group_name); 2026-12-15.1: the front of a pack (design note 45: TASK_LINES["read_front"], schemas.read_front_schema; the label photo's second side, server AI only); 2026-12-10.1: a photo of the pantry (design note 41 §8: TASK_LINES["pantry_photo"], schemas.pantry_photo_schema; local AI only); 2026-11-12.1: the text of a lab report PDF page (design note 36: TASK_LINES["lab_report_text"], the same schema as lab report photos); 2026-10-30.1: "repeat_ok" (design note 23 §12.2): the meals the person said may be the same on following days and the candidates and saved meals they marked OK to repeat, as meal names, ids and refs only; rule 10 of the meal prompt says these are tastes and need not be left out for variety; 2026-10-29.1: each meal candidate carries "max_quarters" (the most of it the meal check accepts) and rule 5 says never to use more; the guard keeps an idea whose portion the app made smaller ("portions_lowered", PORTION_LOWERED_TEXT); 2026-10-27.2: AI recipes (note 16 §8: RECIPE_SYSTEM_PROMPT, TASK_LINES["recipes_*"], schemas.recipes_schema, app/ai/recipes.py and app/ai/recipe_steps.py); 2026-10-27.1: the meal ideas, re-order, swap, plan and describe-a-meal schemas list the answer before "status" and "refusal", so a model writes its ideas before it decides that nothing fits; 2026-10-21.1: food preferences (the person block of meal ideas and Ask lists the foods and groups the person marked Like, Less often and Not for me; a "liked" bit on candidates and the "you_like" reason code, checked by the guard; Ask's set_food_preference tool, which is always a card; rule 10 of the Ask prompt); 2026-10-15.4: lab report photos (TASK_LINES["lab_report"], schemas.lab_report_schema); .3: the meal ideas and Ask prompts describe the person from the profile (no "type 1 diabetes" for everyone; the low rules are unchanged); .2: the Ask chat may save (log_food, save_recipe); .1: the Ask chat's prompt, step protocol and answer checks (app/ai/chat.py)
 
 # The meal ideas prompt and the Ask chat prompt are templates: ``[[CONDITION]]`` is the person worded from the profile
 # (:func:`condition_text`). Use :func:`system_prompt` and :func:`chat_prompt`, never the templates themselves. Everything
@@ -423,12 +423,18 @@ CHAT_UNKNOWN_TOOL = "There is no tool called \"{name}\". The tools are: {names}.
 CHAT_TOOL_FAILED = "The tool could not run. Answer without it, or try different arguments."
 
 
-def chat_system(tools_text: str, step_schema: Mapping[str, Any], person: Mapping[str, Any]) -> str:
-    """The Ask chat's system message: the rules with the person's condition, the step protocol's schema, the tools and the
+def today_line(today: _date) -> str:
+    """The line that tells Ask which day it is, so "yesterday" or "Monday" become real dates (a model does not know the date)."""
+    return (f"TODAY: {today.isoformat()} ({today.strftime('%A')}). Work out every other day from this date: yesterday is "
+            f"{(today - _timedelta(days=1)).isoformat()}. Pass that date to the tools.")
+
+
+def chat_system(tools_text: str, step_schema: Mapping[str, Any], person: Mapping[str, Any], today: _date | None = None) -> str:
+    """The Ask chat's system message: the rules with the person's condition, the step protocol's schema, the tools, the
     person block (stage, dialysis, diabetes, preferences, the foods and groups they like, want less often or do not want, and
-    age band and sex only with consent; no identity)."""
+    age band and sex only with consent; no identity) and :func:`today_line` when ``today`` is given."""
     return (chat_prompt(person) + "\n" + schema_line(step_schema) + "\n\nTOOLS (\"arguments\" must match the tool's schema):\n"
-            + tools_text + "\n\nPERSON: " + data_block(person) + "\n")
+            + tools_text + "\n\nPERSON: " + data_block(person) + "\n" + (today_line(today) + "\n" if today else ""))
 
 
 def scrub(value: Any, limit: int = 400) -> Any:

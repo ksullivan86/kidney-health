@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Fixed
+
+* **Ask knows what day it is.** It used to guess, so "what did I eat yesterday?" could look at a day months away. Ask is
+  now told today's date and yesterday's.
+
 ## 0.29.0 — 2026-12-19
 
 The Kitchen becomes its own section: recipes with a full editor and collections, cook mode that weighs on the kitchen scale,

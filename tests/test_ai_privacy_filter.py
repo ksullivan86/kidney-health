@@ -380,7 +380,7 @@ def test_the_ask_dry_run_shows_the_filtered_conversation(tmp_path, foods_json):
             dry = ask(c, "Margaret here, born 4 June 1961. Is a banana OK?", dry_run="true").json()
         text = json.dumps(dry["body"])
         assert "Margaret" not in text and "4 June 1961" not in text and "banana" in text
-        assert dry["privacy_filter"]["replaced"] == 2
+        assert dry["privacy_filter"]["replaced"] == 4  # the name and the birth date, and today's and yesterday's dates
 
 
 def test_attach_still_works_with_the_legacy_single_provider(tmp_path, foods_json):
