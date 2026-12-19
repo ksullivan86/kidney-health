@@ -28,7 +28,9 @@ function setup() {
     return btn;
   };
   const context = vm.createContext({
-    h, clear: page.clear, $, document: page.document, toast() {}, action, authMode: () => 'local', KH: { auth: { signOut() {} } },
+    // askAction asks before it runs; these loads tests answer yes at once.
+    h, clear: page.clear, $, document: page.document, toast() {}, action,
+    askAction: (label, cls, message, confirmText, fn, attrs = {}) => action(label, cls, fn, attrs), authMode: () => 'local', KH: { auth: { signOut() {} } },
     failed: (err) => h('p', { class: 'form-error' }, `Could not load this: ${err.message}`),
     deviceName: (ua) => ua, relTime: (t) => t, fmtDate: (t) => t,
     A: {

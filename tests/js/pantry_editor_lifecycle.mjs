@@ -27,6 +27,10 @@ async function auditPantryReplies(source, makePage, deferred, settle) {
       toast: (text, kind) => toasts.push({text, kind}),
       toastError: e => toasts.push({text: e.detail || e.message, kind: 'error'}),
       api: {foods: async () => ({foods: []})},
+      // Like core.js: the person says yes at once, and a failed remove is shown as a toast.
+      confirm: {async inline(host, trigger, opts) {
+        try { await opts.onConfirm(); } catch (e) { toasts.push({text: e.detail || e.message, kind: 'error'}); }
+      }},
       request(method, path, body) {
         if (method === 'GET') return Promise.resolve(path === '/api/pantry' ? {items: [item]} : path === '/api/scale' ? {available: false} : null);
         const d = deferred(); calls.push({...d, method, path, body}); return d.promise;
