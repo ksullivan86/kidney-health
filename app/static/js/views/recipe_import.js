@@ -103,7 +103,7 @@
     const photoBox = h('div', { class: 'field', id: 'ri-photo-box', hidden: true }, h('label', { for: 'ri-photo' }, 'Photo of a recipe'),
       h('div', { class: 'search-row' }, photo, readPhotoBtn),
       h('span', { class: 'hint', id: 'ri-photo-hint' }, 'A cookbook page or a recipe card. AI copies the ingredients and steps, and you check each line before it is saved.'));
-    body.prepend(photoBox);
+    body.append(photoBox); // after the web address, before the ingredients
     const turn = st.turn;
     if (KH.ai && KH.ai.photoOptions) KH.ai.photoOptions().then((o) => { if (o.recipe && st.turn === turn && st.step === 'source') photoBox.hidden = false; }).catch(() => {});
     body.append(
