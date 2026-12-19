@@ -1,4 +1,4 @@
-Status: in progress
+Status: complete. The live check with the lab model under Next still needs the lab.
 
 # Ask plans meals (design note 50)
 
