@@ -26,7 +26,10 @@ On **Add**, tap **Scan** next to the search box and choose one:
    the camera then stops by itself. Live scanning needs HTTPS ([Install the app](install.md)). On HTTPS
    the camera starts as soon as you open Scan; switch off **Start the camera when I open Scan** in
    **Settings → Food data** if you would rather choose each time.
-2. **Photo of a barcode**: take or choose a picture; the phone reads the code. This also works over
+   Tap the **X** on the camera picture to close the camera and use a saved photo or type instead.
+   A **QR code** on a pack works too when it holds the product number. The app reads the number from
+   the code and looks it up. It never opens the link.
+2. **Use a saved photo**: choose or take a picture; the phone reads the code. This also works over
    plain HTTP, and the photo never leaves your phone.
 3. **Type the barcode**: type the numbers under the lines and tap **Look up**. This also works with a
    USB or Bluetooth scanner and with a screen reader.
@@ -108,7 +111,7 @@ This is the way to add a shop's own pack that no database has. From the pantry's
 If your admin has switched on AI, each photo step has a button that reads the photo for you: **Read the pack for me
 (AI)** for the name and the pack size, **Read the label for me (AI)** for the numbers. Check what it filled in.
 
-The plain **Quick add** button opens the same form without the steps:
+The plain **New food** button opens the same form without the steps:
 
 1. Tap **Take a photo of the label**. The camera opens: take a clear, flat picture. To use a picture you already have, tap **Or choose a saved photo**.
 2. The photo stays on your phone and appears above the form (beside it on a wide screen). Use the
@@ -118,14 +121,14 @@ The plain **Quick add** button opens the same form without the steps:
 5. Save. The new food keeps the barcode, so the next scan finds it at once.
 
 **Optional: Read a label (AI).** If your admin switched on AI with photos and you opted in, tap **Scan** on
-**Add**, then **Nutrition label**, or **Read the label for me (AI)** under the photo in Quick add, sends the photo to
+**Add**, then **Nutrition label**, or **Read the label for me (AI)** under the photo in New food, sends the photo to
 the AI ([Optional AI](ai.md)). Your phone first redraws it, which
 removes the location and camera data, and the server removes any that remain. The AI only copies printed
 numbers and leaves missing ones empty; the app works out sodium from salt and marks values it estimated
 from the % Daily Value. You get a draft with every field the AI filled marked "from photo". Check each one
 against the label, correct the ingredients if needed, then tap **Save as my food**: saving checks the
 ingredients you confirmed for phosphate and potassium additives. The app never saves it for you
-([design note 04][NOTE04]). If you remove the photo, choose another one or close Quick add before the AI
+([design note 04][NOTE04]). If you remove the photo, choose another one or close New food before the AI
 answers, its answer is dropped, so it cannot overwrite numbers you typed.
 
 ## Photo of a plate (optional, AI only)
@@ -144,14 +147,14 @@ many or too few. Weigh or measure when it matters.
 
 ## If something goes wrong
 
-- **"Live scanning needs HTTPS."** Use **Photo of a barcode** or **Type the barcode**, or ask the admin
+- **"Live scanning needs HTTPS."** Use **Use a saved photo** or **Type the barcode**, or ask the admin
   for HTTPS.
 - **The camera shows a black picture.** Use the photo button instead.
-- **"Barcode lookups are off."** Ask your admin to switch on Open Food Facts, or use Quick add.
+- **"Barcode lookups are off."** Ask your admin to switch on Open Food Facts, or use New food.
 - **"Turn on 'Send barcodes I scan to Open Food Facts'"**: your admin switched lookups on, but they only
   happen for you after you agree in **Settings → Food data**.
 - **"This is a store barcode for a weighed item."** Deli, meat and produce labels printed in the shop are
-  only unique inside that shop, so the app does not look them up. Use Quick add.
+  only unique inside that shop, so the app does not look them up. Use New food.
 - **"Try again in a minute."** Open Food Facts allows each server 15 product lookups a minute, so
   the server spaces them out ([Open Food Facts][OFF-API]).
 - **The product is wrong or the numbers look odd.** Compare with the package. If they differ, use

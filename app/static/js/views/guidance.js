@@ -1113,7 +1113,7 @@
       out.append(h('h3', { class: 'g-group-title', id: hid }, `Your low treatments for ${fmtNum(res.dose_g, 'carbs_g')} g of carbs`),
         list('g-foods', opts.map((o) => lowOption(o))));
     } else {
-      out.append(h('p', { class: 'empty-state' }, 'None of your foods is marked as a low treatment. Glucose tablets, glucose gel or juice in the food list are; Quick add can mark your own.'));
+      out.append(h('p', { class: 'empty-state' }, 'None of your foods is marked as a low treatment. Glucose tablets, glucose gel or juice in the food list are; New food can mark your own.'));
     }
     const n = notes(res.notes);
     if (n) out.append(n);

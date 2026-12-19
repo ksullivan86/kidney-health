@@ -25,20 +25,21 @@
   const PROBE_MS = 4000;
   const withId = (path, id) => `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(id)}`;
 
-  const dlg = $('#sheet-entry');
-  const field = $('#entry-grams');
-  const openBtn = $('#entry-scale-open');
-  const panel = $('#entry-scale');
-  if (!dlg || !field || !openBtn || !panel) return;
-  const weightEl = $('#entry-scale-weight');
-  const statusEl = $('#entry-scale-status');
-  const tareBtn = $('#entry-scale-tare');
-  const takeBtn = $('#entry-scale-take');
-  const doneBtn = $('#entry-scale-done');
+  // One panel in one sheet. `prefix` names its elements (<prefix>-scale-open, <prefix>-scale, -weight, -status, -tare, -take,
+  // -done); `put(grams)` writes the weight into the sheet and gives the words to say, or null when it cannot be used yet.
+  function bind({ dlg, field, prefix, put = null, shown = null }) {
+  const openBtn = $(`#${prefix}-scale-open`);
+  const panel = $(`#${prefix}-scale`);
+  if (!dlg || !field || !openBtn || !panel) return null;
+  const weightEl = $(`#${prefix}-scale-weight`);
+  const statusEl = $(`#${prefix}-scale-status`);
+  const tareBtn = $(`#${prefix}-scale-tare`);
+  const takeBtn = $(`#${prefix}-scale-take`);
+  const doneBtn = $(`#${prefix}-scale-done`);
 
   // The picker, made here so index.html stays as it is: shown only when there is more than one scale.
   const pick = document.createElement('select');
-  pick.setAttribute('id', 'entry-scale-pick');
+  pick.setAttribute('id', `${prefix}-scale-pick`);
   pick.classList.add('scale-pick');
   pick.setAttribute('aria-label', 'Which scale');
   pick.hidden = true;
@@ -62,7 +63,7 @@
 
   function say(text) { if (statusEl.textContent !== text) statusEl.textContent = text; }
   function show(grams) { weightEl.textContent = grams == null ? '– g' : `${grams.toFixed(1)} g`; }
-  const gramsShown = () => !field.closest('.field') || !field.closest('.field').hidden;
+  const gramsShown = () => (shown ? shown() : !field.closest('.field') || !field.closest('.field').hidden);
 
   // When the sheet opens: is there a scale? Asks without connecting to it.
   async function check() {
@@ -100,8 +101,10 @@
 
   function fill(grams) {
     if (st.lastFilled != null && Math.abs(st.lastFilled - grams) < 0.05) return false;
-    st.lastFilled = grams;
-    field.value = String(grams);
+    const words = put ? put(grams) : `${grams.toFixed(1)} g is filled in.`;
+    if (!words) return false;
+    st.lastFilled = grams; st.words = words;
+    if (!put) field.value = String(grams);
     field.dispatchEvent(new Event('input', { bubbles: true }));
     return true;
   }
@@ -140,7 +143,8 @@
     if (reading.grams == null) { say('Waiting for a reading…'); return; }
     if (!reading.steady) { say('Hold still…'); return; }
     if (!KH.scaleEngine.fillable(reading.grams)) { say('Put the food on the scale.'); st.lastFilled = null; return; }
-    if (fill(reading.grams) || st.lastFilled === reading.grams) say(`${reading.grams.toFixed(1)} g is filled in.`);
+    if (fill(reading.grams) || st.lastFilled === reading.grams) say(st.words);
+    else if (put) say('Fill in the serving weight first.');
   }
 
   async function poll() {
@@ -237,6 +241,28 @@
     if (st.open && document.visibilityState !== 'hidden' && !st.timer && !st.inFlight) poll();
   });
 
-  // add.js calls this when the entry sheet has opened with its food.
-  KH.scale = { sheetOpened: () => { close({ keepButton: false }); st.turn++; check(); }, close };
+  return { sheetOpened: () => { close({ keepButton: false }); st.turn++; check(); }, close };
+  }
+
+  const entry = bind({ dlg: $('#sheet-entry'), field: $('#entry-grams'), prefix: 'entry' });
+  if (!entry) return;
+  // New food (js/views/add.js openQuick; owner, 2026-12-19: "give an option to use the scale"). The label gives the weight of
+  // one serving, so the weight on the scale fills in how many servings this is.
+  const quickDlg = $('#sheet-quick');
+  const servings = $('#q-servings');
+  const quick = bind({
+    dlg: quickDlg, field: servings, prefix: 'q',
+    shown: () => !(quickDlg.classList && quickDlg.classList.contains('for-pantry')),
+    put: (grams) => {
+      const one = Number($('#q-serving-g').value);
+      if (!(one > 0)) return null;
+      const n = Math.round((grams / one) * 1000) / 1000;
+      if (!(n > 0) || n > 1000) return null;
+      servings.value = String(n);
+      return `${grams.toFixed(1)} g is ${n} ${n === 1 ? 'serving' : 'servings'}. Filled in.`;
+    },
+  });
+
+  // add.js calls these when the entry sheet has opened with its food, and when New food has opened.
+  KH.scale = { sheetOpened: entry.sheetOpened, close: entry.close, quickOpened: quick ? quick.sheetOpened : () => {} };
 })();

@@ -59,7 +59,8 @@ console.log(JSON.stringify({ profile: KH.mock.GENERAL_EDITION_PROFILE, fields: K
     assert got["profile"] == profile.GENERAL_EDITION_PROFILE
     assert got["fields"] == list(profile.KIDNEY_PROFILE_FIELDS)
     js = (ROOT / "app" / "static" / "js" / "mock" / "profile.js").read_text(encoding="utf-8")
-    assert "KH.brand.edition === 'general' ? generalEdition()" in js
+    assert "KH.brand.edition === 'general' ? { ...generalEdition()," in js
+    assert "p.diabetes_chosen === false ? { diabetes: 'none' } : {}" in js  # not chosen reads as no diabetes, as on the server
     assert "KH.brand.edition === 'general') for (const k of KIDNEY_PROFILE_FIELDS) delete data[k];" in js
 
 
@@ -80,3 +81,17 @@ def test_the_labs_screen_offers_only_hba1c_in_the_general_edition():
     html = (ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
     for element_id in ("labs-intro", "pf-labs-intro", "pf-labs-h", "kf-h"):
         assert f'id="{element_id}"' in html
+
+
+def test_a_general_profile_with_no_diabetes_choice_reads_as_no_diabetes(client, general):
+    """Owner, 2026-12-19: Feed Me said "type 1 diabetes for now" and offered "Treating a low" to everyone."""
+    p = client.get("/api/profile").json()
+    if p["diabetes_chosen"] is False:
+        assert p["diabetes"] == "none"
+    assert client.put("/api/profile", json={"diabetes": "type2"}).status_code == 200
+    p = client.get("/api/profile").json()
+    assert p["diabetes"] == "type2" and p["diabetes_chosen"] is True
+    today = (ROOT / "app" / "static" / "js" / "views" / "today.js").read_text(encoding="utf-8")
+    assert "!(KH.brand && KH.brand.edition === 'general') && (p.ckd_stage_chosen === false" in today
+    ai = (ROOT / "app" / "static" / "js" / "views" / "ai.js").read_text(encoding="utf-8")
+    assert "id: 'ai-turn-on', onclick: turnOn }, 'Turn on AI')" in ai and "await api.updateMe({ opt_in: true })" in ai
