@@ -10,18 +10,19 @@
   "blood_pressure.csv",
   "activity.csv",
   "workouts.csv",
+  "blood_sugar.csv",
   "pantry.csv",
   "README.txt"
  ],
  "doc": {
   "format": "kidney-health-export",
   "version": 1,
-  "exported_at": "2026-12-19T07:58:11.923645Z",
+  "exported_at": "2026-12-19T08:27:40.602033Z",
   "app_version": "0.28.0",
   "user": {
    "username": "admin",
    "display_name": "",
-   "created_at": "2026-12-19T07:58:11.012886Z",
+   "created_at": "2026-12-19T08:27:39.603215Z",
    "email": null,
    "email_confirmed_at": null
   },
@@ -51,7 +52,7 @@
    "pd_dialysate_kcal": null,
    "ckd_stage_chosen": false,
    "diabetes_chosen": false,
-   "updated_at": "2026-12-19T07:58:11.923718Z"
+   "updated_at": "2026-12-19T08:27:40.602086Z"
   },
   "settings": {},
   "log_entries": [
@@ -97,7 +98,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "2e5395cc-0b73-4253-a9bd-575d81cf4cbd",
+    "client_id": "7bc6c069-67c5-4e95-99a3-3b23d16c15a7",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -150,7 +151,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "4255f8ec-329c-4848-8749-4c689da21327",
+    "client_id": "b801bbc3-0e61-42e8-80f1-324d524624d1",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -188,7 +189,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": "hypo",
-    "client_id": "fef434b9-9aaf-4dd4-ae37-89508ffdb81f",
+    "client_id": "592cde6f-a759-4c4e-b99f-4670bc99a5c9",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -226,7 +227,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": null,
-    "client_id": "70c0a212-2d9f-4831-b821-2daee9ff8985",
+    "client_id": "67c0ea9a-a4f2-4de4-bb7f-b2ff1cbb0a02",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -302,7 +303,7 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "4a8e2ade-bd41-4784-bdc0-874daa9aff67"
+    "client_id": "0c7cf107-7315-4d67-b0ee-f27f30740875"
    },
    {
     "id": 397,
@@ -340,7 +341,7 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "203bfb80-fb87-4cce-bab2-a2b3801bec1e"
+    "client_id": "a86237c7-2ad9-45ec-bc73-35e8a6d5a1fc"
    },
    {
     "id": 398,
@@ -384,14 +385,14 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "63b2645e-5dc1-49eb-b9d2-5f303b92d21a"
+    "client_id": "7c6cf8a9-5b6d-4a3a-b335-2b1466755449"
    }
   ],
   "linked_foods": [],
   "meal_templates": [
    {
     "id": 1,
-    "client_id": "d8cee159-3b88-4408-80a9-87cfb7d791f7",
+    "client_id": "78c34fed-d2a0-4da8-a8ae-57727d8b90d1",
     "name": "@SUM(1+1) lunch",
     "note": "for work, packed",
     "meal_hint": null,
@@ -512,7 +513,7 @@
    },
    {
     "id": 2,
-    "client_id": "0fd26d2f-f183-4b75-b4e4-ba7036b7d43d",
+    "client_id": "6b9e100e-6d0b-4d74-b694-266a9000548e",
     "name": "Just tea",
     "note": null,
     "meal_hint": null,
@@ -599,7 +600,7 @@
     "taken_on": "2026-10-05",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "4fd62894-7262-4ea6-85d0-18538d1644ed"
+    "client_id": "4bf5ff9d-3daa-45ef-803e-d4d35c4795ee"
    },
    {
     "id": 2,
@@ -611,7 +612,7 @@
     "taken_on": "2026-10-06",
     "note": "=fasting, early",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "36217e38-57c7-48f8-abf3-03a2e45460bb"
+    "client_id": "85f0d9ee-350c-49df-a836-59eee7d0c357"
    },
    {
     "id": 3,
@@ -623,7 +624,7 @@
     "taken_on": "2026-10-07",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "4ad90bf0-22fb-4882-b5f0-ee0cb85b7178"
+    "client_id": "35defc51-41e7-4c3b-abf6-28779f591d34"
    }
   ],
   "symptoms": [
@@ -635,7 +636,7 @@
     "severity": 1,
     "note": "after dialysis",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "2e14e0c9-8ffa-4187-9655-011149fdb2ae"
+    "client_id": "eed969eb-e28f-4d42-bcd3-1fc3a82279a2"
    },
    {
     "id": 2,
@@ -645,7 +646,7 @@
     "severity": 2,
     "note": "line one\nline two",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "8daf8dd6-6d75-4615-88a9-19b124d15323"
+    "client_id": "42ca84dc-cd39-4d7f-8d3a-69c5165ef1de"
    }
   ],
   "weights": [
@@ -660,7 +661,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "426db028-6348-429b-8947-67d4446ee1fc"
+    "client_id": "99840465-093c-4a3f-9e4a-e7d08045393d"
    },
    {
     "id": 2,
@@ -673,7 +674,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "d6171b35-84df-436d-bd58-0bc3f86c3188"
+    "client_id": "df108606-1bf4-4fbc-8cbd-455b1b8e25d2"
    }
   ],
   "blood_pressures": [
@@ -690,7 +691,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "c29a01b3-aa2b-4067-ac48-3526e1dca4ef"
+    "client_id": "85074230-cb52-48dd-8ff6-a4c7a486f46f"
    },
    {
     "id": 2,
@@ -705,14 +706,14 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "9c85a93d-35c3-4581-8dfc-a87975ca0710"
+    "client_id": "d5a6310b-faea-4b60-b931-82b4d2a1f451"
    }
   ],
   "ai_audit": [],
   "activity": [
    {
     "id": 2,
-    "at": "2026-12-19T07:58:11.426773Z",
+    "at": "2026-12-19T08:27:40.084272Z",
     "actor_user_id": 1,
     "ip_prefix": null,
     "action": "login.succeeded",
@@ -783,6 +784,32 @@
   "care_suggestions": [],
   "reminders": [],
   "care_notes": [],
+  "glucose_readings": [
+   {
+    "id": 1,
+    "date": "2026-10-05",
+    "time": "07:20",
+    "mg_dl": 62.0,
+    "context": "before_meal",
+    "note": "=shaky, \"low\"",
+    "source": "manual",
+    "created_at": "2026-10-07T09:00:00Z",
+    "source_key": null,
+    "client_id": null
+   },
+   {
+    "id": 2,
+    "date": "2026-10-06",
+    "time": null,
+    "mg_dl": 212.4,
+    "context": "after_meal",
+    "note": "",
+    "source": "manual",
+    "created_at": "2026-10-07T09:00:00Z",
+    "source_key": null,
+    "client_id": null
+   }
+  ],
   "pantry": [
    {
     "id": 1,
@@ -872,8 +899,9 @@
   "blood_pressure.csv": "id,date,time,systolic,diastolic,pulse,context,note,source,source_key,created_at,updated_at\r\n1,2026-10-05,07:35,128,78,66,morning,,manual,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n2,2026-10-06,,141,90,,other,\"after the stairs, tired\",manual,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n",
   "activity.csv": "date,kcal,strain,recovery_pct,resting_hr,hrv_ms,sleep_minutes,sleep_performance_pct,finished,source\r\n2026-10-05,2210,12.5,64,58,41.0,431,88,True,whoop\r\n2026-10-06,,3.0,,,,,,False,whoop\r\n",
   "workouts.csv": "date,start_time,end_time,minutes,sport,kcal,strain,source\r\n2026-10-05,17:05,17:50,45,\"Walking, brisk\",210,6.25,whoop\r\n",
+  "blood_sugar.csv": "id,date,time,mg_dl,context,note,source,created_at\r\n1,2026-10-05,07:20,62.0,before_meal,\"'=shaky, \"\"low\"\"\",manual,2026-10-07T09:00:00Z\r\n2,2026-10-06,,212.4,after_meal,,manual,2026-10-07T09:00:00Z\r\n",
   "pantry.csv": "id,name,food_id,food_name,place,unit,packs,pack_g,open_g,tare_g,best_before,barcode,created_at,updated_at\r\n1,\"Oats, rolled\",396,\"Mum's \"\"special\"\" stew, with rice\",cupboard,g,2,500.0,320.0,35.0,2027-03-01,05000112637922,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n2,Bananas,22,\"Banana, raw\",fridge,g,6,,,,,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n3,\"'=Mystery tin, \"\"old\"\"\",,,freezer,g,0,,0.0,,,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n",
-  "README.txt": "Kidney Health export\n====================\n\nThis archive holds everything this server stores about your account, in two forms:\n\n* export.json  - every record, in a documented JSON format (\"kidney-health-export\", version 1). To move\n                 to another server, unzip it, then use Settings > Account > Your data > \"Import from a\n                 file\" on the new server and choose export.json.\n* log.csv      - your food log (eaten and planned entries) with the nutrient snapshot of each entry.\n* foods.csv    - foods you created, and shared foods you imported or scanned.\n* meals.csv    - your saved meals, one line per food.\n* labs.csv     - your lab results (empty if you have none).\n* symptoms.csv - the symptoms you recorded, with date and severity (1 mild, 2 moderate, 3 severe; empty if none).\n* weights.csv  - the weights you recorded, in kilograms, with the date, time and when they were taken (empty if none).\n* blood_pressure.csv - the blood pressure readings you recorded: top number (systolic) and bottom number (diastolic) in mmHg,\n                 pulse, date, time and when they were taken (empty if none).\n* activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).\n* workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).\n* pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).\n\nexport.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,\nand the foods where you switched off what the app learned from your log; the food groups you chose are in\n\"settings\"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as\nthe server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.\nIf you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.\n\nWhat is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any\nAPI keys you stored (not even part of them). The person who runs the server keeps backups of the\nwhole database; deleting your account does not reach those backups until they expire.\n\nWhere a food's data came from is in the \"source\" and \"source_license\" columns. Rows marked ODbL-1.0\ncontain information from Open Food Facts (https://world.openfoodfacts.org), which is made available\nunder the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/). Rows marked CC0-1.0\ncome from USDA FoodData Central (public domain).\n\nThe numbers are what the app recorded. They are not medical advice; talk to your kidney team or\ndietitian about your targets.\n"
+  "README.txt": "Kidney Health export\n====================\n\nThis archive holds everything this server stores about your account, in two forms:\n\n* export.json  - every record, in a documented JSON format (\"kidney-health-export\", version 1). To move\n                 to another server, unzip it, then use Settings > Account > Your data > \"Import from a\n                 file\" on the new server and choose export.json.\n* log.csv      - your food log (eaten and planned entries) with the nutrient snapshot of each entry.\n* foods.csv    - foods you created, and shared foods you imported or scanned.\n* meals.csv    - your saved meals, one line per food.\n* labs.csv     - your lab results (empty if you have none).\n* symptoms.csv - the symptoms you recorded, with date and severity (1 mild, 2 moderate, 3 severe; empty if none).\n* weights.csv  - the weights you recorded, in kilograms, with the date, time and when they were taken (empty if none).\n* blood_pressure.csv - the blood pressure readings you recorded: top number (systolic) and bottom number (diastolic) in mmHg,\n                 pulse, date, time and when they were taken (empty if none).\n* activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).\n* workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).\n* blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).\n* pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).\n\nexport.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,\nand the foods where you switched off what the app learned from your log; the food groups you chose are in\n\"settings\"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as\nthe server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.\nIf you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.\n\nWhat is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any\nAPI keys you stored (not even part of them). The person who runs the server keeps backups of the\nwhole database; deleting your account does not reach those backups until they expire.\n\nWhere a food's data came from is in the \"source\" and \"source_license\" columns. Rows marked ODbL-1.0\ncontain information from Open Food Facts (https://world.openfoodfacts.org), which is made available\nunder the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/). Rows marked CC0-1.0\ncome from USDA FoodData Central (public domain).\n\nThe numbers are what the app recorded. They are not medical advice; talk to your kidney team or\ndietitian about your targets.\n"
  },
  "readme_brand": {
   "name": "Kidney Health",

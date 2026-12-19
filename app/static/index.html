@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/profile.css">
 <link rel="stylesheet" href="css/labs.css">
 <link rel="stylesheet" href="css/symptoms.css">
+<link rel="stylesheet" href="css/glucose.css">
 <link rel="stylesheet" href="css/body.css">
 <link rel="stylesheet" href="css/visit.css">
 <link rel="stylesheet" href="css/settings.css">
@@ -440,6 +441,19 @@
       <div id="body-today-body" class="body-body"></div>
     </section>
 
+    <!-- Blood sugar (js/views/glucose.js, design note 54): shown only to someone with diabetes in their profile or a saved reading. The app shows the range a reading is in; never a dose or advice. -->
+    <section class="card glucose-card" id="glucose-today" aria-labelledby="glucose-today-h" hidden>
+      <div class="card-head">
+        <h2 id="glucose-today-h" class="card-title">Blood sugar</h2>
+        <button class="btn secondary" type="button" id="glucose-add">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          Add
+        </button>
+      </div>
+      <p class="sr-only" id="glucose-live" role="status"></p>
+      <div id="glucose-today-body" class="glucose-body"></div>
+    </section>
+
     <!-- End-of-day insights (js/views/guidance.js): a past day, or today once the main meals are logged or after 19:00 -->
     <section class="card guidance-insights" id="guidance-day-insights" aria-labelledby="guidance-day-insights-h" hidden>
       <div class="card-head">
@@ -515,6 +529,11 @@
       <button class="btn secondary" type="button" id="btn-usda">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         Search USDA
+      </button>
+      <!-- Blood sugar (js/views/glucose.js, design note 54): always here, so anyone can start; the Today card shows only once it is used -->
+      <button class="btn secondary" type="button" id="btn-glucose">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        Blood sugar
       </button>
     </div>
     <!-- Optional AI (js/views/ai.js): shown only when the server offers AI to this person -->
@@ -710,6 +729,14 @@
         <span class="muted small" id="symptoms-trends-sub"></span>
       </div>
       <div id="symptoms-trends-body" class="symptoms-body"></div>
+    </section>
+    <!-- Blood sugar over the chosen period (js/views/glucose.js): a plain SVG chart with the 70 to 180 mg/dL band, and a list under it -->
+    <section class="card glucose-card" id="glucose-trends" aria-labelledby="glucose-trends-h" hidden>
+      <div class="card-head">
+        <h3 id="glucose-trends-h" class="card-title">Blood sugar</h3>
+        <span class="muted small" id="glucose-trends-sub"></span>
+      </div>
+      <div id="glucose-trends-body" class="glucose-body"></div>
     </section>
     <!-- Weight and blood pressure over the chosen period (js/views/body_trends.js): two plain SVG charts, each with its table under it -->
     <section class="card body-card" id="body-trends" aria-labelledby="body-trends-h">
@@ -2649,6 +2676,58 @@
   </form>
 </dialog>
 
+<!-- ===================== BLOOD SUGAR SHEET (js/views/glucose.js: add or edit one reading; nothing is saved until Save) ===================== -->
+<dialog id="sheet-glucose" class="sheet" aria-labelledby="sheet-glucose-title" aria-describedby="sheet-glucose-sub">
+  <form method="dialog" class="sheet-form" id="glucose-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-glucose-title" class="sheet-title">Blood sugar</h2>
+        <div class="sheet-sub" id="sheet-glucose-sub">A record for you and your care team. The colour shows the usual range for people with diabetes.</div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="form-error" id="glucose-error" role="alert" hidden></div>
+      <div class="field">
+        <label for="glucose-value">Reading</label>
+        <div class="glucose-value-row">
+          <input id="glucose-value" type="text" inputmode="decimal" autocomplete="off" aria-describedby="glucose-band">
+          <div class="segmented meal-seg" id="glucose-unit" role="radiogroup" aria-label="Unit">
+            <input type="radio" name="glucose-unit" id="glucose-unit-mg" value="mg"><label for="glucose-unit-mg">mg/dL</label>
+            <input type="radio" name="glucose-unit" id="glucose-unit-mmol" value="mmol"><label for="glucose-unit-mmol">mmol/L</label>
+          </div>
+        </div>
+        <span class="hint" id="glucose-band" aria-live="polite"></span>
+      </div>
+      <div class="field">
+        <label for="glucose-context">When</label>
+        <select id="glucose-context"></select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="glucose-date">Date</label>
+          <input id="glucose-date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="glucose-time">Time (optional)</label>
+          <input id="glucose-time" type="time">
+        </div>
+      </div>
+      <div class="field">
+        <label for="glucose-note">Note (optional)</label>
+        <textarea id="glucose-note" rows="2" maxlength="200"></textarea>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <span class="spacer"></span>
+      <button class="btn secondary" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit" id="glucose-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- ===================== WEIGHT SHEET (js/views/body.js: add or edit one weight; nothing is saved until Save) ===================== -->
 <dialog id="sheet-weight" class="sheet" aria-labelledby="sheet-weight-title" aria-describedby="sheet-weight-sub">
   <form method="dialog" class="sheet-form" id="weight-form" novalidate>
@@ -2890,6 +2969,7 @@
 <script src="js/engine/menu_link.js"></script>
 <script src="js/engine/symptoms.js"></script>
 <script src="js/engine/body.js"></script>
+<script src="js/engine/glucose.js"></script>
 <script src="js/engine/scale.js"></script>
 <script src="js/engine/amount.js"></script>
 <script src="js/engine/make.js"></script>
@@ -2933,6 +3013,7 @@
 <script src="js/mock/labs.js"></script>
 <script src="js/mock/symptoms.js"></script>
 <script src="js/mock/body.js"></script>
+<script src="js/mock/glucose.js"></script>
 <script src="js/mock/log.js"></script>
 <script src="js/mock/meals.js"></script>
 <script src="js/mock/guidance.js"></script>
@@ -2973,6 +3054,7 @@
 <script src="js/views/trends.js"></script>
 <script src="js/views/symptoms.js"></script>
 <script src="js/views/body.js"></script>
+<script src="js/views/glucose.js"></script>
 <script src="js/views/body_trends.js"></script>
 <script src="js/views/activity.js"></script>
 <script src="js/views/labs.js"></script>

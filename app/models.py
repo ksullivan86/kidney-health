@@ -1593,3 +1593,45 @@ __all__ = [
     "validate_past_date",
     "validate_targets",
 ]
+
+
+# --------------------------------------------------------------------------- #
+# Blood sugar log (schema step 54; app/glucose.py; design note 54)
+# --------------------------------------------------------------------------- #
+
+GlucoseContext = Literal["fasting", "before_meal", "after_meal", "bedtime", "other"]
+GlucoseBand = Literal["very_low", "low", "in_range", "high", "very_high"]
+# 20 to 600 mg/dL is what home meters can show (the project's own bound against a typing error, not a clinical number).
+MIN_GLUCOSE_MG_DL, MAX_GLUCOSE_MG_DL = 20, 600
+MAX_GLUCOSE_PER_DAY = 50  # per person and date: a bound on what one person can store, not a clinical number
+
+
+class GlucoseCreate(_BodyRow):
+    """``POST /api/glucose`` and ``PUT /api/glucose/{id}``: one blood sugar reading, in mg/dL (mmol/L is display and entry
+    only). A record, never advice: no dose, no insulin, nothing about what to do."""
+
+    mg_dl: float = Field(ge=MIN_GLUCOSE_MG_DL, le=MAX_GLUCOSE_MG_DL, allow_inf_nan=False)
+    context: GlucoseContext
+    note: str = Field(default="", max_length=MAX_BODY_NOTE)
+
+    _note_null = field_validator("note", mode="before")(staticmethod(_body_note))
+    _note_plain = field_validator("note")(staticmethod(_check_body_note))
+
+
+class GlucoseOut(BaseModel):
+    id: int
+    date: str
+    time: str | None
+    mg_dl: float
+    mmol_l: float
+    context: GlucoseContext
+    note: str
+    source: str
+    band: GlucoseBand
+    band_label: Literal["Very low", "Low", "In range", "High", "Very high"]
+    created_at: str
+
+
+class GlucoseList(BaseModel):
+    readings: list[GlucoseOut]  # oldest first: by date, then time (no time last), then entry order
+    show: bool  # the Today card and the chart show: diabetes in the profile, or at least one reading ever

@@ -1,0 +1,45 @@
+/* Kidney Diet Log — blood sugar log: the Today card, the sheet and the Trends chart (js/views/glucose.js, design note 54).
+   Light and dark come from the tokens in base.css. The range is always written as a word; the colour only repeats it. */
+
+.glucose-card .card-head { align-items: center; }
+.glucose-card .card-head .btn { min-height: var(--tap); padding: 0 12px; gap: 6px; }
+.glucose-card .card-head .btn svg { width: 18px; height: 18px; }
+.glucose-body:empty { display: none; }
+.glucose-empty { margin: 0; color: var(--text-2); font-size: 0.9rem; }
+
+.glucose-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.glucose-item { padding: 8px 0; min-width: 0; }
+.glucose-item + .glucose-item { border-top: 1px solid var(--border); }
+.glucose-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.glucose-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.glucose-when { color: var(--text-2); font-size: 0.85rem; }
+.glucose-note { margin: 2px 0 0; color: var(--text-2); font-size: 0.88rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.glucose-actions { display: flex; gap: 0 2px; margin-left: auto; }
+.glucose-main .confirm-row { flex-basis: 100%; }
+.glucose-low-link { margin: 6px 0 0; font-size: 0.9rem; }
+
+.glucose-band {
+  font-size: 0.78rem; font-weight: 700; line-height: 1; padding: 4px 10px; border-radius: 999px;
+  background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+}
+.hint.glucose-band { display: inline-block; align-self: flex-start; margin-top: 6px; }
+.glucose-band.band-in_range { background: var(--ok-tint); color: var(--ok-text); border-color: transparent; }
+.glucose-band.band-low, .glucose-band.band-high { background: var(--caution-tint); color: var(--caution-text); border-color: transparent; }
+.glucose-band.band-very_low, .glucose-band.band-very_high { background: var(--over-tint); color: var(--over-text); border-color: transparent; }
+
+.glucose-value-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.glucose-value-row input { flex: 1 1 120px; min-width: 0; }
+
+.glucose-chart { width: 100%; height: auto; display: block; margin-top: 4px; }
+.glucose-range { fill: var(--ok-tint); }
+.glucose-dot { stroke: var(--surface); stroke-width: 1; }
+.glucose-dot.band-in_range { fill: var(--ok); }
+.glucose-dot.band-low, .glucose-dot.band-high { fill: var(--caution); }
+.glucose-dot.band-very_low, .glucose-dot.band-very_high { fill: var(--over); }
+.glucose-axis { display: flex; justify-content: space-between; margin: 2px 0 0; color: var(--text-2); font-size: 0.8rem; }
+.glucose-counts { margin: 6px 0 0; font-size: 0.88rem; }
+.glucose-table { margin-top: 6px; }
+.glucose-table summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
+.glucose-card + .field-row, #glucose-form .field-row { display: flex; gap: 12px; flex-wrap: wrap; }
+#glucose-form .field-row .field { flex: 1 1 140px; min-width: 0; }
+.glucose-value-row .segmented { flex: 0 0 auto; }

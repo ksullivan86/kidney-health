@@ -4950,6 +4950,169 @@
         "title": "ForgotBody",
         "type": "object"
       },
+      "GlucoseCreate": {
+        "additionalProperties": false,
+        "description": "``POST /api/glucose`` and ``PUT /api/glucose/{id}``: one blood sugar reading, in mg/dL (mmol/L is display and entry\nonly). A record, never advice: no dose, no insulin, nothing about what to do.",
+        "properties": {
+          "context": {
+            "enum": [
+              "fasting",
+              "before_meal",
+              "after_meal",
+              "bedtime",
+              "other"
+            ],
+            "title": "Context",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "mg_dl": {
+            "maximum": 600.0,
+            "minimum": 20.0,
+            "title": "Mg Dl",
+            "type": "number"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "required": [
+          "date",
+          "mg_dl",
+          "context"
+        ],
+        "title": "GlucoseCreate",
+        "type": "object"
+      },
+      "GlucoseList": {
+        "properties": {
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/GlucoseOut"
+            },
+            "title": "Readings",
+            "type": "array"
+          },
+          "show": {
+            "title": "Show",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "readings",
+          "show"
+        ],
+        "title": "GlucoseList",
+        "type": "object"
+      },
+      "GlucoseOut": {
+        "properties": {
+          "band": {
+            "enum": [
+              "very_low",
+              "low",
+              "in_range",
+              "high",
+              "very_high"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "band_label": {
+            "enum": [
+              "Very low",
+              "Low",
+              "In range",
+              "High",
+              "Very high"
+            ],
+            "title": "Band Label",
+            "type": "string"
+          },
+          "context": {
+            "enum": [
+              "fasting",
+              "before_meal",
+              "after_meal",
+              "bedtime",
+              "other"
+            ],
+            "title": "Context",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mg_dl": {
+            "title": "Mg Dl",
+            "type": "number"
+          },
+          "mmol_l": {
+            "title": "Mmol L",
+            "type": "number"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "time",
+          "mg_dl",
+          "mmol_l",
+          "context",
+          "note",
+          "source",
+          "band",
+          "band_label",
+          "created_at"
+        ],
+        "title": "GlucoseOut",
+        "type": "object"
+      },
       "GrocyResult": {
         "properties": {
           "error": {
@@ -23814,6 +23977,235 @@
         "summary": "Copy Food",
         "tags": [
           "foods"
+        ]
+      }
+    },
+    "/api/glucose": {
+      "get": {
+        "operationId": "glucose_list_readings",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlucoseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Readings",
+        "tags": [
+          "glucose"
+        ]
+      },
+      "post": {
+        "operationId": "glucose_create_reading",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlucoseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlucoseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Reading",
+        "tags": [
+          "glucose"
+        ]
+      }
+    },
+    "/api/glucose/{reading_id}": {
+      "delete": {
+        "operationId": "glucose_delete_reading",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reading_id",
+            "required": true,
+            "schema": {
+              "title": "Reading Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Reading",
+        "tags": [
+          "glucose"
+        ]
+      },
+      "put": {
+        "operationId": "glucose_update_reading",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reading_id",
+            "required": true,
+            "schema": {
+              "title": "Reading Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlucoseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlucoseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update Reading",
+        "tags": [
+          "glucose"
         ]
       }
     },

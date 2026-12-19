@@ -88,6 +88,9 @@ from .models import (
     MAX_SYMPTOM_NOTE,
     MAX_SYMPTOMS_PER_DAY,
     MAX_WEIGHTS_PER_DAY,
+    MAX_GLUCOSE_PER_DAY,
+    GlucoseContext,
+    GlucoseCreate,
     MIN_SERVING_G,
     Analyte,
     BloodPressureContext,
@@ -131,6 +134,7 @@ MAX_LABS = 5_000
 MAX_SYMPTOMS = 20_000
 MAX_WEIGHTS = 20_000
 MAX_BLOOD_PRESSURES = 20_000
+MAX_GLUCOSE = 50_000
 MAX_PANTRY = MAX_PANTRY_ITEMS  # the pantry's own limit (app/pantry.py MAX_ITEMS)
 MAX_SETTINGS = 200
 MAX_SKIPPED_SHOWN = 100  # skipped items listed in the answer; the total is always given
@@ -605,6 +609,44 @@ class ImportWeight(_Strict):
         return self
 
 
+class ImportGlucose(_Strict):
+    """A blood sugar reading of ``export.json`` (schema step 54), checked exactly like ``POST /api/glucose``."""
+
+    id: Id
+    date: str
+    time: str | None = None
+    mg_dl: Annotated[float, Field(allow_inf_nan=False)]
+    context: GlucoseContext
+    note: _short(MAX_BODY_NOTE) | None = None
+    source: Literal["manual", "apple_health", "import"]
+    source_key: _short(MAX_SOURCE_KEY) | None = None
+    created_at: Timestamp
+    client_id: str | None = None
+
+    @field_validator("client_id")
+    @classmethod
+    def _cid(cls, v: str | None) -> str | None:
+        return validate_client_id(v)
+
+    @field_validator("created_at")
+    @classmethod
+    def _time(cls, v: str) -> str:
+        return parse_timestamp(v)
+
+    def as_recorded(self) -> GlucoseCreate:
+        return GlucoseCreate(date=self.date, time=self.time, mg_dl=self.mg_dl, context=self.context, note=self.note or "")
+
+    @model_validator(mode="after")
+    def _as_recorded(self) -> "ImportGlucose":
+        try:
+            self.as_recorded()
+        except ValidationError as exc:
+            first = exc.errors(include_url=False, include_context=False, include_input=False)[0]
+            where = ".".join(str(p) for p in first["loc"]) or "reading"
+            raise ValueError(f"{where}: {str(first['msg']).removeprefix('Value error, ')[:120]}") from None
+        return self
+
+
 class ImportBloodPressure(_Strict):
     """A blood pressure reading of ``export.json``, checked exactly like ``POST /api/body/blood-pressure``."""
 
@@ -740,6 +782,7 @@ class ExportFile(_Strict):
     blood_pressures: Annotated[list[ImportBloodPressure], Field(max_length=MAX_BLOOD_PRESSURES)] = []
     food_preferences: Annotated[list[ImportFoodPreference], Field(max_length=MAX_FOOD_PREFERENCES)] = []
     pantry: Annotated[list[ImportPantryItem], Field(max_length=MAX_PANTRY)] = []
+    glucose_readings: Annotated[list[ImportGlucose], Field(max_length=MAX_GLUCOSE)] = []
     # Accepted without looking inside, never read or stored.
     user: Any = None
     ai_audit: Any = None
@@ -985,6 +1028,7 @@ class Importer:
             "weights": c.execute("SELECT COUNT(*) FROM weights WHERE user_id = ?", (u,)).fetchone()[0],
             "blood_pressures": c.execute("SELECT COUNT(*) FROM blood_pressures WHERE user_id = ?", (u,)).fetchone()[0],
             "pantry": c.execute("SELECT COUNT(*) FROM pantry_items WHERE user_id = ?", (u,)).fetchone()[0],
+            "glucose_readings": c.execute("SELECT COUNT(*) FROM glucose_readings WHERE user_id = ?", (u,)).fetchone()[0],
         }
 
     # -- foods ----------------------------------------------------------------------------------------------------
@@ -1281,6 +1325,43 @@ class Importer:
             per_day[rec.date] += 1
             self.counts["weights"] += 1
 
+    def import_glucose(self) -> None:
+        """Blood sugar readings (schema step 54): left out like weights (a known ``source_key``, or an identical typed row)."""
+        from .glucose import round1
+        c, u = self.conn, self.uid
+        keys = {r[0] for r in c.execute("SELECT source_key FROM glucose_readings WHERE user_id = ? AND source_key IS NOT NULL", (u,))}
+        have: Counter[tuple] = Counter(
+            (r["date"], r["time"], round1(r["mg_dl"]), r["context"], r["note"] or "")
+            for r in c.execute("SELECT date, time, mg_dl, context, note FROM glucose_readings WHERE user_id = ? AND source_key IS NULL", (u,)))
+        per_day: Counter[str] = Counter(r[0] for r in c.execute("SELECT date FROM glucose_readings WHERE user_id = ?", (u,)))
+        for index, g in enumerate(self.doc.glucose_readings):
+            rec = g.as_recorded()
+            mg = round1(rec.mg_dl)
+            if g.source_key is not None:
+                if g.source_key in keys:
+                    self.already["glucose_readings"] += 1
+                    continue
+            else:
+                identity = (rec.date, rec.time, mg, rec.context, rec.note)
+                if have[identity] > 0:
+                    have[identity] -= 1
+                    self.already["glucose_readings"] += 1
+                    continue
+            if per_day[rec.date] >= MAX_GLUCOSE_PER_DAY:
+                self.skip("glucose_readings", index, f"{mg:g} mg/dL on {rec.date}",
+                          f"that day already has {MAX_GLUCOSE_PER_DAY} readings, the most one day holds")
+                continue
+            c.execute(
+                "INSERT INTO glucose_readings (user_id, date, time, mg_dl, context, note, source, source_key, created_at, updated_at, client_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (u, rec.date, rec.time, mg, rec.context, rec.note, g.source, g.source_key, g.created_at, g.created_at,
+                 self.free_id("glucose_readings", g.client_id)),
+            )
+            if g.source_key is not None:
+                keys.add(g.source_key)
+            per_day[rec.date] += 1
+            self.counts["glucose_readings"] += 1
+
     def import_blood_pressures(self) -> None:
         c, u = self.conn, self.uid
         keys = {r[0] for r in c.execute("SELECT source_key FROM blood_pressures WHERE user_id = ? AND source_key IS NOT NULL", (u,))}
@@ -1426,6 +1507,7 @@ class Importer:
         self.import_blood_pressures()
         self.import_preferences()
         self.import_pantry()
+        self.import_glucose()
         self.import_profile_and_settings()
 
     def skipped_answer(self) -> dict[str, Any]:
@@ -1435,10 +1517,10 @@ class Importer:
 
 
 COUNT_KEYS = ("log_entries", "custom_foods", "shared_foods_kept_as_own", "shared_foods_linked", "built_in_foods_matched",
-              "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "food_preferences", "pantry", "profile",
-              "settings")
+              "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "food_preferences", "pantry", "glucose_readings",
+              "profile", "settings")
 ALREADY_KEYS = ("log_entries", "custom_foods", "shared_foods_linked", "meal_templates", "lab_results", "symptoms",
-                "weights", "blood_pressures", "food_preferences", "pantry")
+                "weights", "blood_pressures", "food_preferences", "pantry", "glucose_readings")
 
 
 def _file_summary(doc: ExportFile) -> dict[str, Any]:
@@ -1450,6 +1532,7 @@ def _file_summary(doc: ExportFile) -> dict[str, Any]:
                     "lab_results": len(doc.lab_results), "symptoms": len(doc.symptoms),
                     "weights": len(doc.weights), "blood_pressures": len(doc.blood_pressures),
                     "food_preferences": len(doc.food_preferences), "pantry": len(doc.pantry),
+                    "glucose_readings": len(doc.glucose_readings),
                     "profile": 1 if doc.profile is not None else 0},
     }
 
@@ -1472,7 +1555,8 @@ def run_import(conn: sqlite3.Connection, user_id: int, raw: bytes, *, dry_run: b
         else:
             audit(conn, user_id, "data.imported", "user", user_id, ip=ip, merge=merge, profile=bool(importer.counts["profile"]),
                   **{k: int(importer.counts[k]) for k in ("log_entries", "custom_foods", "meal_templates", "lab_results",
-                                                          "symptoms", "weights", "blood_pressures", "food_preferences", "pantry")})
+                                                          "symptoms", "weights", "blood_pressures", "food_preferences", "pantry",
+                                                          "glucose_readings")})
             conn.commit()
             committed = True
     except sqlite3.OperationalError as exc:

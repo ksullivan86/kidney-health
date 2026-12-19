@@ -16,7 +16,8 @@
      "user": {username, display_name, created_at}, "profile", "settings", "log_entries",
      "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
      "activity", "food_preferences", "ai_usage", "ai_consents", "ai_provider", "builtin_foods", "activity_days",
-     "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links"}
+     "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links",
+     "glucose_readings"}
 
 ``activity_days``, ``activity_workouts`` and ``activity_extra`` (schema step 30; design note 28) are the person's Whoop days
 ``[{date, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes, sleep_performance_pct, finished, source}]``, workouts
@@ -103,6 +104,7 @@ This archive holds everything this server stores about your account, in two form
                  pulse, date, time and when they were taken (empty if none).
 * activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
 * workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
+* blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).
 * pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
 
 export.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,
@@ -221,6 +223,15 @@ def _lab_results(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]
     return export_rows(conn, user_id)
 
 
+def _glucose(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
+    """The blood sugar log (schema step 54), oldest first; [] on an older schema."""
+    if not table_exists(conn, "glucose_readings"):
+        return []
+    from .glucose import export_rows
+
+    return export_rows(conn, user_id)
+
+
 def _symptoms(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
     """The symptoms log (schema step 15), oldest day first; [] on an older schema."""
     if not table_exists(conn, "symptoms"):
@@ -319,6 +330,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "care_suggestions": care_suggestions.export_rows(conn, uid),  # schema step 31 (note 29 §9); the import skips it
         "reminders": _reminders(conn, uid),  # schema step 35 (note 35): never the devices or their keys; the import skips it
         "care_notes": care_notes.export_rows(conn, uid),  # schema step 36 (note 37 §10); the person's notes only; the import skips it
+        "glucose_readings": _glucose(conn, uid),  # schema step 54 (design note 54)
         "pantry": pantry.export_rows(conn, uid),  # schema step 41 (note 41 §4)
         "pantry_links": pantry.export_links(conn, uid),  # the addresses only, never a key; the import skips it
     }
@@ -377,6 +389,10 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
 
     pantry_csv = _csv(PANTRY_CSV_COLUMNS, ([row.get(k) for k in PANTRY_CSV_COLUMNS] for row in data["pantry"]))
 
+    from .glucose import CSV_COLUMNS as GLUCOSE_CSV_COLUMNS
+
+    blood_sugar_csv = _csv(GLUCOSE_CSV_COLUMNS, ([row.get(k) for k in GLUCOSE_CSV_COLUMNS] for row in data["glucose_readings"]))
+
     buffer = io.BytesIO()
     stamp = datetime.now(timezone.utc).timetuple()[:6]
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -391,6 +407,7 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
             ("blood_pressure.csv", blood_pressure_csv),
             ("activity.csv", activity_csv),
             ("workouts.csv", workouts_csv),
+            ("blood_sugar.csv", blood_sugar_csv),
             ("pantry.csv", pantry_csv),
             ("README.txt", README),
         ):
