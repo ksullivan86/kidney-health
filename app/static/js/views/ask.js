@@ -37,7 +37,7 @@
 (() => {
   'use strict';
   const KH = window.KH;
-  const { $, h, clear, toastError, router, state } = KH;
+  const { $, h, clear, toast, toastError, router, state } = KH;
   const { MOCK } = KH.flags;
   const DEVICE = !!KH.flags.DEVICE; // the iPhone app: Ask through the paired server (js/mock/ai.js)
 
@@ -67,7 +67,7 @@
 
   const els = {};
   function grab() {
-    for (const [key, id] of Object.entries({ list: 'ask-thread', input: 'ask-input', send: 'ask-send', fresh: 'ask-new', intro: 'ask-intro',
+    for (const [key, id] of Object.entries({ list: 'ask-thread', input: 'ask-input', send: 'ask-send', fresh: 'ask-new', undoAll: 'ask-undo-all', intro: 'ask-intro',
       demo: 'ask-demo', composer: 'ask-composer', note: 'ask-note', live: 'ask-live' })) els[key] = $(`#${id}`);
   }
 
@@ -187,6 +187,7 @@
   function syncControls() {
     els.send.disabled = busy;
     els.fresh.hidden = thread.length === 0 || busy;
+    if (els.undoAll) els.undoAll.hidden = busy || !work.some((x) => !x.done);
     els.intro.hidden = thread.length > 0;
   }
 
@@ -247,6 +248,7 @@
   function newConversation() {
     if (busy) return;
     resetSaving();
+    work.length = 0;
     thread.length = 0;
     clear(els.list);
     syncControls();
@@ -559,22 +561,55 @@
       return box;
     }
     const status = h('p', { class: 'hint ask-save-status', role: 'status' });
-    const undo = button('Undo', 'secondary', async (btn) => {
-      btn.disabled = true;
-      clear(status);
-      try {
-        await undoSave(card);
-        dayChanged();
-        entry.text = 'The save was undone.';
-        swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Undone. Nothing from this save is left.'));
-      } catch (err) {
-        if (err && err.handled) return;
-        status.textContent = errorText(err);
-        btn.disabled = false;
-      }
-    });
-    box.append(h('div', { class: 'ask-save-actions' }, undo), status);
+    const item = addWork(async () => {
+      await undoSave(card);
+      dayChanged();
+      entry.text = 'The save was undone.';
+      swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Undone. Nothing from this save is left.'));
+    }, status);
+    item.button = button('Undo', 'secondary', () => runWork(item));
+    box.append(h('div', { class: 'ask-save-actions' }, item.button), status);
     return box;
+  }
+
+  // ---- Undo AI work (owner, 2026-12-19: "undo Ai work so it restores before the Ai started its recent work") ----
+  // Every save in this conversation that has Undo is kept here. "Undo AI work" asks first, then undoes the ones still standing,
+  // newest first, through the same Undo each card has. A new conversation starts an empty list. Kept in this page only.
+  const work = [];
+  function addWork(run, status) {
+    const item = { run, status, done: false, button: null };
+    work.push(item);
+    syncControls();
+    return item;
+  }
+  async function runWork(item) {
+    if (item.done) return true;
+    if (item.button) item.button.disabled = true;
+    clear(item.status);
+    try {
+      await item.run();
+      item.done = true;
+      return true;
+    } catch (err) {
+      if (!(err && err.handled)) item.status.textContent = errorText(err);
+      if (item.button) item.button.disabled = false;
+      return false;
+    } finally { syncControls(); }
+  }
+  const openWork = () => work.filter((x) => !x.done);
+  function undoAllWork() {
+    const left = openWork();
+    if (!left.length || busy) return;
+    KH.confirm.inline(els.undoAll.parentElement, els.undoAll, {
+      message: `Undo everything Ask saved in this conversation? ${left.length === 1 ? 'One save is' : `${left.length} saves are`} undone, newest first.`,
+      confirmText: 'Undo AI work',
+      onConfirm: async () => {
+        let failed = 0;
+        for (const item of left.reverse()) if (!(await runWork(item))) failed += 1;
+        toast(failed ? `${failed} could not be undone. See the message under each.` : 'Everything Ask saved here is undone.', failed ? 'error' : 'ok');
+        return true;
+      },
+    });
   }
   async function undoSave(card) {
     const api = KH.ai.api;
@@ -727,21 +762,14 @@
     box.append(h('p', { class: 'ask-save-meta ask-taste-line' }, tasteLine(card, card.preference)));
     box.append(h('p', { class: 'hint ask-save-meta' }, 'Suggestions use this from now on. It only changes the order of suggestions: your limits and warnings stay as they are.'));
     const status = h('p', { class: 'hint ask-save-status', role: 'status' });
-    const undo = button('Undo', 'secondary', async (btn) => {
-      btn.disabled = true;
-      clear(status);
-      try {
-        await undoTaste(card, before);
-        tasteChanged();
-        entry.text = `The change to ${tasteSubject(card)} was undone.`;
-        swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, `Undone. ${tasteSubject(card)} is back to: ${tasteWords(card, before.state)}.`));
-      } catch (err) {
-        if (err && err.handled) return;
-        status.textContent = errorText(err);
-        btn.disabled = false;
-      }
-    });
-    box.append(h('div', { class: 'ask-save-actions' }, undo), status);
+    const item = addWork(async () => {
+      await undoTaste(card, before);
+      tasteChanged();
+      entry.text = `The change to ${tasteSubject(card)} was undone.`;
+      swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, `Undone. ${tasteSubject(card)} is back to: ${tasteWords(card, before.state)}.`));
+    }, status);
+    item.button = button('Undo', 'secondary', () => runWork(item));
+    box.append(h('div', { class: 'ask-save-actions' }, item.button), status);
     return box;
   }
 
@@ -809,6 +837,7 @@
     els.note.textContent = NOTE_LINE;
     els.send.addEventListener('click', () => send());
     els.fresh.addEventListener('click', () => newConversation());
+    if (els.undoAll) els.undoAll.addEventListener('click', () => undoAllWork());
     els.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
     });

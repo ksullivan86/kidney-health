@@ -2,6 +2,7 @@
    stays at the bottom of the window above the tab bar. Colours are the app's tokens, so light and dark both work. */
 
 .ask-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ask-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .ask-thread { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ask-thread:empty { display: none; }
 

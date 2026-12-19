@@ -24,6 +24,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "app" / "static"
 ASK_JS = (STATIC / "js" / "views" / "ask.js").read_text(encoding="utf-8")
+INDEX = (STATIC / "index.html").read_text(encoding="utf-8")
 CORE_JS = (STATIC / "js" / "core.js").read_text(encoding="utf-8")
 ASK_CSS = (STATIC / "css" / "ask.css").read_text(encoding="utf-8")
 SALMON = "Salmon, Atlantic, farmed, cooked"
@@ -155,3 +156,18 @@ def test_the_calls_go_through_the_apps_shared_api_and_the_card_uses_no_model_wor
     assert "button('Remember', 'primary'" in code and "button('Cancel', 'secondary'" in code and "button('Undo', 'secondary'" in code
     assert "ps.tool === TASTE_TOOL ? tastePendingCard(ps, entry)" in ASK_JS and "const TASTE_TOOL = 'set_food_preference';" in ASK_JS
     assert ".ask-taste-line {" in ASK_CSS
+
+
+def test_undo_ai_work_asks_first_then_undoes_every_save_newest_first(ran):
+    # Owner, 2026-12-19: "a undo Ai work so it restores before the Ai started its recent work".
+    assert ran["undo_all_hidden_at_start"] is True and ran["undo_all_shown"] is True
+    question = ran["undo_all_question"]
+    assert question["asked"] == 1 and question["calls"] == []  # nothing changes before the person answers
+    assert question["message"] == "Undo everything Ask saved in this conversation? 2 saves are undone, newest first."
+    done = ran["undo_all_done"]
+    assert done["calls"] == ["GET settings", "PATCH settings", "DELETE preference"]  # the food group (newest) first
+    assert done["prefs"] == {} and done["guidance"]["less_categories"] == [] and done["guidance"]["like_categories"] == ["Fruits"]
+    assert done["hidden"] is True and done["undo_left"] == [False, False]
+    assert done["toasts"] == ["Everything Ask saved here is undone."]
+    assert ran["undo_all_after_new"] is True
+    assert 'id="ask-undo-all" hidden>Undo AI work</button>' in INDEX

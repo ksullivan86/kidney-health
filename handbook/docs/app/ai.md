@@ -333,6 +333,9 @@ for example "How much potassium do I have left today?" or "Can I have a banana a
   and Ask may offer to pass it on. If you say yes, a card shows a title and the text in boxes you can change. Nothing
   is sent until you press **Send**, even if you chose to trust Ask. You see it, and any reply, under
   [Report a problem or suggest something](settings-and-keys.md#feedback).
+- **Undo AI work.** Once Ask has saved something in a conversation, **Undo AI work** shows at the top. It asks first,
+  then undoes everything Ask saved in that conversation, newest first, so things are as they were before Ask started.
+  Ask never deletes anything on its own.
 - The conversation stays on the page. **New conversation**, reloading or signing out clears it, and the server
   keeps no copy of what you wrote. Your AI activity shows that a call happened, not what was said.
 - The first time, a sheet asks you to agree to send your messages and the numbers it looks up. **What will be

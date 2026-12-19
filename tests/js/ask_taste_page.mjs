@@ -20,6 +20,7 @@ class El {
   addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); }
   replaceWith(node) { const i = this.parent.children.indexOf(this); node.parent = this.parent; this.parent.children[i] = node; this.parent = null; }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); this.parent = null; }
+  get parentElement() { return this.parent; }
   focus() { this.focused = true; }
   scrollIntoView() {}
   get lastElementChild() { const kids = this.children.filter((c) => c.nodeType === 1); return kids[kids.length - 1] || null; }
@@ -42,7 +43,7 @@ const buttonNamed = (root, label) => find(root, (e) => e.tag === 'button' && tex
 const sections = (root) => find(root, (e) => e.tag === 'section');
 
 // ---- the fake server -------------------------------------------------------
-const server = { foods: {}, guidance: {}, calls: [], fail: null, answers: [], chats: [] };
+const server = { foods: {}, guidance: {}, calls: [], fail: null, answers: [], chats: [], asked: [], toasts: [] };
 function resetServer({ foods = {}, guidance = {} } = {}) {
   server.foods = foods;
   server.guidance = { like_categories: [], less_categories: [], exclude_categories: [], carb_tolerance_g: 10, enabled: true, ...guidance };
@@ -67,7 +68,8 @@ const api = {
   updateMySettings: async (body) => { note('PATCH settings', JSON.parse(JSON.stringify(body))); failing('PATCH settings'); server.guidance = JSON.parse(JSON.stringify(body.guidance)); return {}; },
 };
 const KH = {
-  h, clear, toastError: () => {}, state: { view: 'ask' }, flags: { MOCK: false },
+  h, clear, toastError: () => {}, toast: (msg) => { server.toasts.push(msg); }, state: { view: 'ask' }, flags: { MOCK: false },
+  confirm: { inline: (host, trigger, opts) => { server.asked.push(opts); } },
   $: (sel) => elements[sel.slice(1)] || null,
   router: { register: () => {}, show: () => {} },
   views: {},
@@ -82,6 +84,8 @@ const KH = {
 };
 const elements = {};
 for (const id of ['ask-thread', 'ask-input', 'ask-send', 'ask-new', 'ask-intro', 'ask-demo', 'ask-composer', 'ask-note', 'ask-live']) elements[id] = new El(id.includes('input') ? 'textarea' : 'div');
+elements['ask-undo-all'] = new El('button');
+new El('div').append(elements['ask-undo-all']); // the header's row of buttons
 const context = vm.createContext({
   window: { KH, crypto: globalThis.crypto }, document: { createTextNode: (t) => new Text(String(t)), contains: () => true },
   console, setTimeout, clearTimeout, Promise, Date, Math, Number, String, Object, Array, Uint8Array,
@@ -217,5 +221,24 @@ bubble = await say('less fish', groupCard('less'));
 take();
 await buttonNamed(card(bubble), 'Remember').click();
 out.unreadable = { calls: take(), lines: lines(card(bubble)) };
+
+// 11. Undo AI work (owner, 2026-12-19): asks first, then undoes every save of the conversation still standing, newest first
+Ask.newConversation();
+resetServer({ guidance: { like_categories: ['Fruits'] } });
+server.asked = []; server.toasts = [];
+out.undo_all_hidden_at_start = elements['ask-undo-all'].hidden;
+bubble = await say('less salmon', foodCard('less'));
+await buttonNamed(card(bubble), 'Remember').click();
+const second = await say('and less fish', groupCard('less'));
+await buttonNamed(card(second), 'Remember').click();
+out.undo_all_shown = !elements['ask-undo-all'].hidden;
+take();
+await elements['ask-undo-all'].click();
+out.undo_all_question = { asked: server.asked.length, message: server.asked[0] && server.asked[0].message, calls: take(), prefs: JSON.parse(JSON.stringify(server.foods)) };
+await server.asked[0].onConfirm();
+out.undo_all_done = { calls: take().map((c) => c[0]), prefs: JSON.parse(JSON.stringify(server.foods)), guidance: JSON.parse(JSON.stringify(server.guidance)),
+  hidden: elements['ask-undo-all'].hidden, toasts: server.toasts, undo_left: [bubble, second].map((b) => !!buttonNamed(b, 'Undo')) };
+Ask.newConversation();
+out.undo_all_after_new = elements['ask-undo-all'].hidden;
 
 console.log(JSON.stringify(out));

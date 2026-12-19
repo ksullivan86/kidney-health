@@ -9,6 +9,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Undo AI work.** Ask has one button that undoes everything it saved in the conversation, newest first, after asking.
 * **Every delete asks first.** Removing a pantry item, a meal photo, a batch, a reminder, a code, an invite, a link or a
   visit question now asks before it happens, like the other deletes already did.
 * **Left some.** On a logged food, tap **Left some** and weigh what you did not eat. It comes off the entry. If it is
