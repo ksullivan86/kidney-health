@@ -772,7 +772,51 @@
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Fill in from Apple Health (the iPhone app; js/views/health_profile.js). Shows what Health has, then fills the boxes on
+  // "Fill these in". Nothing is saved until Save profile. On dialysis the weight box is the dry weight, so Health's is not offered.
+  // ---------------------------------------------------------------------------
+  let healthTurn = 0;
+  async function showHealthFill() {
+    const box = $('#pf-health-fill');
+    if (!box || !KH.healthProfile) return;
+    box.hidden = !(await KH.healthProfile.available());
+  }
+  async function readHealth() {
+    const turn = ++healthTurn;
+    const found = $('#pf-health-found');
+    const status = $('#pf-health-status');
+    clear(found); found.hidden = true;
+    status.textContent = 'Reading Apple Health…';
+    const got = await KH.healthProfile.read();
+    if (turn !== healthTurn) return;
+    if (got.error) { status.textContent = got.error; return; }
+    const withWeight = $('#pf-dialysis').value === 'none';
+    const lines = KH.healthProfile.lines(got.found, { heightUnit, weightUnit, withWeight });
+    if (!lines.length) { status.textContent = KH.healthProfile.NOTHING; return; }
+    status.textContent = '';
+    const use = h('button', { class: 'btn primary', type: 'button', id: 'pf-health-use' }, 'Fill these in');
+    const no = h('button', { class: 'btn secondary', type: 'button' }, 'Not now');
+    use.addEventListener('click', () => {
+      const f = got.found;
+      if (f.birth_month) $('#pf-birth-month').value = f.birth_month;
+      if (f.sex) $('#pf-sex').value = f.sex;
+      if (f.height_cm != null) fillHeight(f.height_cm);
+      if (withWeight && f.weight_kg != null) fillWeight('#pf-weight', f.weight_kg);
+      setUnsaved(true);
+      clear(found); found.hidden = true;
+      status.textContent = 'Filled in. Check them, then press Save profile.';
+    });
+    no.addEventListener('click', () => { clear(found); found.hidden = true; status.textContent = ''; $('#pf-health-read').focus(); });
+    found.append(h('p', {}, 'Apple Health has:'), h('ul', {}, ...lines.map((t) => h('li', {}, t))), h('div', { class: 'row' }, use, no));
+    found.hidden = false;
+    use.focus();
+  }
+  const healthBtn = $('#pf-health-read');
+  if (healthBtn) healthBtn.addEventListener('click', () => { readHealth().catch(toastError); });
+
   router.register('profile', () => {
+    showHealthFill().catch(() => {});
     renderPhoneOnly().catch(() => {});
     $('#profile-care').hidden = ((state.authStatus || {}).auth_mode || 'local') === 'none' || !!KH.flags.DEVICE;
     if (KH.flags.DEVICE) { // the iPhone app: only while it is paired with a server, where the Care team lives (js/mock/server_care.js)

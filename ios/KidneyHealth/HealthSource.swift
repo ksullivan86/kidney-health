@@ -127,3 +127,57 @@ struct Anchors {
         try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: data)
     }
 }
+
+/// "Fill in from Apple Health" in Profile and the iPhone setup (owner, 2026-12-19: "for a lot of the profile data can't that be
+/// gotten from Apple Health? DOB, height, weight"). Asked only when the person taps the button. It reads the birth month (never the
+/// day), the sex, the latest height and the latest weight once, hands them to the page, and keeps nothing. The page shows them and
+/// fills the boxes only when the person says so; Save profile saves them.
+@MainActor
+enum HealthProfile {
+    static var available: Bool { HKHealthStore.isHealthDataAvailable() }
+
+    /// The four things read: date of birth, sex, height and weight. Nothing is written.
+    static var readTypes: Set<HKObjectType> {
+        [HKCharacteristicType(.dateOfBirth), HKCharacteristicType(.biologicalSex), HKQuantityType(.height), HKQuantityType(.bodyMass)]
+    }
+
+    static func read() async -> [String: Any] {
+        guard available else { return ["error": "unavailable", "message": "Apple Health is not on this device."] }
+        let store = HKHealthStore()
+        do {
+            try await store.requestAuthorization(toShare: [], read: Self.readTypes)
+        } catch {
+            return ["error": "unavailable", "message": "Apple Health could not be asked. Try again."]
+        }
+        // iOS never says what the person allowed: a value that is not allowed reads as missing, like one never entered.
+        var out: [String: Any] = ["ok": true]
+        if let born = try? store.dateOfBirthComponents(), let year = born.year, let month = born.month {
+            out["birth_month"] = String(format: "%04d-%02d", year, month)
+        }
+        if let sex = try? store.biologicalSex().biologicalSex {
+            switch sex {
+            case .female: out["sex"] = "female"
+            case .male: out["sex"] = "male"
+            default: break
+            }
+        }
+        if let height = await latest(store, .height) {
+            out["height_cm"] = (height.quantity.doubleValue(for: .meterUnit(with: .centi)) * 10).rounded() / 10
+        }
+        if let weight = await latest(store, .bodyMass) {
+            out["weight_kg"] = (weight.quantity.doubleValue(for: .gramUnit(with: .kilo)) * 100).rounded() / 100
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = HealthMapping.zone(of: weight)
+            let day = calendar.dateComponents([.year, .month, .day], from: weight.endDate)
+            if let y = day.year, let m = day.month, let d = day.day { out["weight_date"] = String(format: "%04d-%02d-%02d", y, m, d) }
+        }
+        return out
+    }
+
+    private static func latest(_ store: HKHealthStore, _ id: HKQuantityTypeIdentifier) async -> HKQuantitySample? {
+        let query = HKSampleQueryDescriptor(predicates: [.quantitySample(type: HKQuantityType(id))],
+                                            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)], limit: 1)
+        return try? await query.result(for: store).first
+    }
+}
+
