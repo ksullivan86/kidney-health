@@ -96,6 +96,9 @@ public enum ServerAPI {
         Route("POST", "/push/v1/api/vision/plate", query: ["dry_run"], photo: true),
         // A photo of the pantry (note 41 §8): only the server's route, which runs on its local AI only, like the lab routes
         Route("POST", "/push/v1/api/vision/pantry", query: ["dry_run"], photo: true),
+        // A receipt (note 53 step 4): a photo or its text, only the server's routes, which run on its local AI only
+        Route("POST", "/push/v1/api/vision/receipt", query: ["dry_run"], photo: true),
+        Route("POST", "/push/v1/api/ai/read-receipt-text", query: ["dry_run"]),
         // The server's other services (note 39 §7, step 9): a recipe page it reads, the shopping list at Instacart or in the
         // person's own list app, with the server's keys
         Route("GET", "/push/v1/api/recipe-import"),

@@ -110,7 +110,8 @@ final class ServerAPITests: XCTestCase {
             XCTAssertNil(ServerAPI.route(method: method, path: path), "\(method) \(path)")
         }
         XCTAssertEqual(ServerAPI.routes.filter(\.photo).map(\.path),
-                       ["/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/pantry"])
+                       ["/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/pantry",
+                        "/push/v1/api/vision/receipt"])
         // recipes from the person's recipe app: a Mealie slug or a number; never a link's set-up, never anything but these four apps
         XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps"))
         XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps/mealie/recipes?q=rice")?.query.map(\.name), ["q"])
