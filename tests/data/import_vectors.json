@@ -13,7 +13,8 @@
    "Notes from your Care team (they are other people's words)",
    "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
    "Your shopping lists (make them again here)",
-   "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+   "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+   "The prices you paid for food (they stay in your export file)"
   ],
   "imported_settings": [
    "guidance",
@@ -2930,7 +2931,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -3986,7 +3988,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -4327,7 +4330,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -4911,7 +4915,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -6072,7 +6077,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -6440,7 +6446,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -6885,7 +6892,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -7154,7 +7162,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -7399,7 +7408,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -7620,7 +7630,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -7841,7 +7852,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -8647,7 +8659,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -15391,7 +15404,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -15705,7 +15719,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -15926,7 +15941,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -16337,7 +16353,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -16639,7 +16656,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -16860,7 +16878,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -17177,7 +17196,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -17422,7 +17442,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -18475,7 +18496,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -49789,7 +49811,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -50462,7 +50485,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -50797,7 +50821,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -51792,7 +51817,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -52324,7 +52350,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -52545,7 +52572,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -52765,7 +52793,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -52987,7 +53016,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -53219,7 +53249,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -53430,7 +53461,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -53651,7 +53683,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -53872,7 +53905,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54083,7 +54117,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54199,7 +54234,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54296,7 +54332,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54419,7 +54456,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54518,7 +54556,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54623,7 +54662,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54722,7 +54762,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54830,7 +54871,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -54944,7 +54986,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -55165,7 +55208,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -55270,7 +55314,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -55511,7 +55556,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -55725,7 +55771,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -56248,7 +56295,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -56450,7 +56498,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -56656,7 +56705,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -56970,7 +57020,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
@@ -57113,7 +57164,8 @@
       "Notes from your Care team (they are other people's words)",
       "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
       "Your shopping lists (make them again here)",
-      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)"
+      "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+      "The prices you paid for food (they stay in your export file)"
      ],
      "rule": "Your file's foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this account. If the account already has entries, foods of your own, saved meals, lab results, symptoms, weights, blood pressure readings or pantry items, nothing is imported unless you choose \"Add to my existing data\". Then whatever is already here is left out: an entry with the same date, meal, food, amount, status and time; a food of yours with the same name, serving and values; a saved meal with the same name and foods; a lab result with the same test, date and value; a symptom with the same date, name, severity and note; a weight or blood pressure reading that came from an import and has the same key, or one you typed with the same date, time, numbers, circumstances and note; a pantry item with the same name, food, place, amounts, date and barcode. So importing the same file again adds nothing. Your profile, targets and settings are replaced only if you choose \"Also replace my profile, targets and settings\"."
     }
