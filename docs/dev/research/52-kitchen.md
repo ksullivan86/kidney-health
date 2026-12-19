@@ -86,6 +86,15 @@ The owner worried that a recipe book and shopping lists make the app hard to fin
 Each step: routes need `current_user`, rows are scoped by `user.id` or the household, not yours is 404; JS twins and vectors for
 the demo; tests; docs and handbook.
 
-## 8. Open questions for the owner
+## 8. Restaurant orders
 
-* Which shops and apps they use most (asked 2026-12-19, not answered yet). This decides which receipt formats are tested first.
+DoorDash and similar services offer no API to read a person's orders. The receipt email or a screenshot goes through the same
+**From a receipt** path: the AI reads the restaurant and the items. A chain's own posted nutrition is used when the food list has
+it; anything else is an estimate, marked as one, and a photo of the food can improve it. It logs as one meal with its price.
+
+## 9. Owner's answers
+
+* 2026-12-19: test receipts first from Whole Foods, Safeway, Trader Joe's, Costco, Amazon and Target. Online supplement orders
+  come later.
+* 2026-12-19: the lab runs Grocy (grocy.sullyss.win), KitchenOwl (kitchenowl.sullyss.win), Mealie (mealie.sullyss.win) and
+  Tandoor (recipes.sullyss.win), all reachable from the food apps' host (homelab, lab-messages 2026-12-19-0700).
