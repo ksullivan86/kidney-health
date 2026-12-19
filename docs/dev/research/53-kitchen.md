@@ -79,7 +79,8 @@ The owner worried that a recipe book and shopping lists make the app hard to fin
 ## 7. Steps
 
 1. Kitchen tab and moves (Pantry, Shopping from Plan, Trends to Today). No new data.
-2. Stored shopping lists: `shopping_lists`, `shopping_items`, Household or Just me, the wall, the change feed.
+2. Stored shopping lists: `shopping_lists`, `shopping_items`, Household or Just me (built, schema step 55; the wall and the change
+   feed still to do).
 3. Prices: `food_prices`, price on pantry items, meal and day cost.
 4. Receipts by photo, PDF or pasted text, with the check step.
 5. Shopping photos matched to the list.

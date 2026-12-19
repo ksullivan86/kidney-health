@@ -6772,3 +6772,25 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   * **Shopping list**: the card that was in Plan, for the week Plan shows. `KH.views.plan.loadShopping` fetches it;
     Plan no longer asks for it and shows **Open in Kitchen** (`#plan-open-shopping`) instead.
 * No new data, routes or settings.
+
+## Shopping lists (design note 53 step 2, schema step 55)
+
+* **Data.** `shopping_lists (id, user_id, household_id, name ≤ 40, position, client_id, created_at, updated_at)`: with a
+  `household_id` the list is **Household**, without it **Just me**. `shopping_items (id, list_id, name ≤ 80, amount ≤ 40, note ≤ 120,
+  food_id, aisle, added_by, ticked, ticked_at, …)`. At most 50 lists per person and per household, 500 items per list.
+* **Routes** (`app/shopping_lists.py`): `GET/POST /api/shopping-lists`, `GET/PATCH/DELETE /api/shopping-lists/{id}`,
+  `POST /api/shopping-lists/{id}/items`, `PATCH/DELETE …/items/{item_id}`, `POST …/clear-ticked {to_pantry}`,
+  `POST …/from-plan {start, end}`, `GET /api/shopping-lists/suggest?q=`. Every route needs `current_user`. A person sees their own
+  Just me lists and their household's lists; anything else is 404. Only a list's maker can make a Household list Just me (403).
+* **Starting lists.** The first `GET` makes them once: one Household list per home, named after the home, or **My list**.
+  A title is the name only; the screen shows the tag Household or Just me under it.
+* **Rows.** The same name twice in a list (case and spaces ignored) merges into the unticked row, amounts joined with " + ".
+  The aisle comes from the person's last choice for that name, else from keywords. Unticked rows sort by aisle, then name;
+  ticked rows go last. Rules twin: `js/engine/shopping.js`, demo routes `js/mock/shopping_lists.js`, vectors
+  `tests/data/shopping_vectors.json`.
+* **Pantry and plan.** **Put ticked in the pantry** adds each ticked row as one pack, then clears them. **Add to my list** on
+  "What the plan needs" adds the week's planned foods in grams, less what the pantry holds in grams.
+* **Households.** When someone leaves, their Household lists pass to the person who takes their rows; the last person out
+  keeps the lists as Just me. Deleting an account deletes the lists it made that are Just me.
+* **Export.** `shopping_lists` in `export.json`; the import skips it.
+* **Not yet.** The Kitchen Wall, the change feed for live updates, Ask tools, and two-way sync with list apps.

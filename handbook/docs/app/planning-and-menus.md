@@ -215,12 +215,28 @@ treatment.
 
 Targets can change after a blood test or a clinic visit. Plan again after that, so the plan uses your new targets.
 
-## Shopping list
+## Shopping lists
 
-The shopping list is in the **Kitchen** tab, with your pantry and recipes. **Plan** has an **Open in Kitchen** button for it.
-It adds up every **planned** food in the week **Plan** shows: how many
-servings, how many grams, and on how many days. Tick items as you shop. The ticks stay on this device
-only; **Clear checks** removes them.
+Your shopping lists are in the **Kitchen** tab. **Plan** has an **Open in Kitchen** button for them.
+
+* **Pick a list** with the buttons at the top. A list's name is just its name, such as Home, Lake or Costco run. Under it you
+  see **Household**, which everyone in your household sees and adds to, or **Just me**.
+* **Add an item** by typing its name, and an amount if you like. The app suggests things you added before. If the item is
+  already on the list, the amounts are joined instead of adding a second row.
+* Items are grouped by aisle, such as Fruit and vegetables or Dairy and eggs. **Edit** an item to fix its name, amount or
+  aisle. The app remembers the aisle you chose for next time.
+* On a Household list you see who added each item.
+* **Tick** items as you shop. **Put ticked in the pantry** adds them to your pantry and takes them off the list.
+  **Clear ticked** just takes them off. Both ask first.
+* **New list** makes another one. **Rename or share** changes its name, makes it Household or Just me, or deletes it.
+
+A household starts with one list for each home, named after the home. On your own you start with **My list**.
+
+### What the plan needs
+
+Under your lists, **What the plan needs** adds up every **planned** food in the week **Plan** shows: how many
+servings, how many grams, and on how many days. **Add to my list** puts them on the list you have open, less what your pantry
+already has. Tick items here as well. These ticks stay on this device only; **Clear checks** removes them.
 
 **Share list** (on a phone) and **Copy list** send what is not ticked yet as plain text, one food a line, to any list app:
 Reminders, Google Keep, Bring!, or a family list app such as KitchenOwl or Grocy. Nothing is sent anywhere until you choose
@@ -232,7 +248,7 @@ If you run **Grocy**, **KitchenOwl** or **Mealie** and your server allows it, ad
 the app, its address, and a key you make in that app. Press **Test** and pick the list the food should go to. The key is kept
 locked on the server and is never shown again.
 
-Then **Plan** → **Shopping list** → **Send to Grocy** (or your app) shows the exact lines first, one per food. Foods you already
+Then **Kitchen** → **What the plan needs** → **Send to Grocy** (or your app) shows the exact lines first, one per food. Foods you already
 ticked start unticked. Untick what you have, then press **Send**. Only the foods' names and amounts are sent, nothing else
 about you ([design note 30][NOTE30]). Sending again adds the lines again.
 
@@ -240,7 +256,7 @@ A list app on your home network works only if the person who runs your server al
 
 ### Open it at Instacart
 
-If the person who runs your server turned it on, **Plan** → **Shopping list** has **Open in Instacart**. Instacart is a grocery
+If the person who runs your server turned it on, **Kitchen** → **What the plan needs** has **Open in Instacart**. Instacart is a grocery
 delivery service in North America; Costco's same-day delivery runs through it too.
 
 1. Press **Open in Instacart**. The app shows the exact lines it will send, one per food. Foods you already ticked start
@@ -274,7 +290,7 @@ adds to that day. **Add to my plan** adds it as planned food of your own; **No t
 
 ## Kitchen
 
-The **Kitchen** tab keeps the food in your house in one place: **Pantry**, **Recipes** and the **Shopping list**. The
+The **Kitchen** tab keeps the food in your house in one place: **Pantry**, **Recipes** and your **Shopping lists**. The
 buttons at the top jump to each part. **Recipes** lists your saved meals that make more than one serving, with **Add to a day**
 and **Edit**. Your other meals and combos stay in **Plan**.
 
@@ -308,7 +324,7 @@ To put a menu day into your plan by hand:
       Choose **Planned**.
 - [ ] After the first meal, use **Save as meal** so next time it is one tap.
 - [ ] Repeat for the other meals, then **Copy day…** the day to other days you want it.
-- [ ] Open **Shopping list** for the week, and compare it with the menu's
+- [ ] Open **What the plan needs** for the week, and compare it with the menu's
       [grocery list](../eat/grocery-lists.md).
 
 The menus are built for a 70 kg example adult. Scale the protein foods and starches to your own targets,

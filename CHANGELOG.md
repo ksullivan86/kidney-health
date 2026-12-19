@@ -9,6 +9,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Shopping lists.** **Kitchen** → **Shopping lists** keeps as many lists as you like. Each one is **Household**, which
+  everyone in your household sees and adds to, or **Just me**. A household starts with one list per home, named after it.
+  Adding the same thing twice joins the amounts. Rows sort by aisle, show who added them, and tick off as you shop. Ticked
+  items can go straight into the pantry. **Add to my list** puts what the week's plan needs on the list, less what the pantry
+  has. Removing anything asks first.
 * **Undo AI work.** Ask has one button that undoes everything it saved in the conversation, newest first, after asking.
 * **Every delete asks first.** Removing a pantry item, a meal photo, a batch, a reminder, a code, an invite, a link or a
   visit question now asks before it happens, like the other deletes already did.
