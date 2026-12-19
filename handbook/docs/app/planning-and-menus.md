@@ -73,10 +73,25 @@ The preview while creating or editing a meal says **not listed** for a missing n
 
 ### Recipes
 
-A recipe is a saved meal that makes more than one serving. Put the amounts for the whole pot in the foods, and the number of
+A recipe is a saved meal that makes more than one serving, or has steps. Put the amounts for the whole pot in the foods, and the number of
 servings in **Makes**. You can also keep the cooking steps and a link to where the recipe came from. The app opens that link
 only when you import a recipe from the page ([below](#import-a-recipe)). Ask or a connected assistant can save a recipe for you
 too.
+
+#### The recipe book
+
+**Kitchen** → **Recipes** lists every recipe. Search by name, food or tag, or tap **Favourites**, **I can make** or a tag. Each
+row says how much of it your pantry holds. **Open** shows the recipe:
+
+- **Favourite** and the stars mark the ones you like.
+- **−** and **+** change the servings, and every amount follows.
+- Each food says **Have**, **Some** or **Need**, from your pantry. **Put what I need on the list** adds what is missing to a
+  shopping list, less what the pantry holds.
+- A step that names a time, like "bake 20 to 25 minutes", has a timer button. Several timers can run at once.
+- **Cook** shows one step at a time in big text and keeps the screen on.
+- **Cooked it** asks first. Tick **Take what it uses out of the pantry** if you want that too. The recipe then shows when you
+  last made it.
+- **Times and tags** keeps the prep and cook minutes and your own tags.
 
 The list shows a recipe's numbers for one serving, and **What fits now** offers it one serving at a time.
 **Add to a day** asks for **Servings to add**, starting at 1. Enter 2 for two recipe servings, or 0.5 for half a serving.

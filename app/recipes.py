@@ -392,7 +392,7 @@ def _summaries(conn: sqlite3.Connection, user_id: int, rows: list[sqlite3.Row]) 
 
 
 @router.get("", response_model=RecipeList)
-def list_recipes(user: CurrentUser, q: str = Query(default="", max_length=80), tag: str = Query(default="", max_length=TAG_MAX),
+def list_book(user: CurrentUser, q: str = Query(default="", max_length=80), tag: str = Query(default="", max_length=TAG_MAX),
                  favourite: bool = False, can_make: bool = False, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """The person's recipes, by name. ``can_make`` keeps the ones whose every food the pantry holds enough of."""
     pairs = _summaries(conn, user.id, recipe_rows(conn, user.id))

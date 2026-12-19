@@ -164,3 +164,40 @@
 .lists-row-edit input[type="text"]:first-child { flex: 1 1 10em; min-width: 0; }
 .lists-row-edit .settings-actions { flex-basis: 100%; margin: 0; }
 .lists-editor { margin-top: 8px; }
+
+/* The recipe book (js/views/recipes.js, design note 53 step 8). */
+.recipes-q { width: 100%; min-height: var(--tap); margin: 4px 0 8px; }
+.recipe-fav { color: var(--accent); }
+.recipe-stock { color: var(--muted); }
+.recipe-stock.all { color: var(--ok, var(--accent)); font-weight: 600; }
+.recipe-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
+.recipe-stars { display: inline-flex; gap: 2px; }
+.recipe-star { min-width: 40px; min-height: var(--tap); font-size: 1.4rem; background: none; border: 0; color: var(--accent); cursor: pointer; }
+.recipe-servings-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.recipe-step-btn { min-width: var(--tap); min-height: var(--tap); font-size: 1.2rem; }
+.recipe-servings { min-width: 2.5em; text-align: center; font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.recipe-h { font-size: 1rem; margin: 14px 0 6px; }
+.recipe-ingredients { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.recipe-ing { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.recipe-ing-amount { font-variant-numeric: tabular-nums; }
+.recipe-ing-status { font-size: .8rem; padding: 0 6px; border-radius: 999px; background: var(--surface-2); }
+.recipe-ing-status.have { font-weight: 600; }
+.recipe-ing-status.missing { outline: 1px solid var(--caution); }
+.recipe-to-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.recipe-to-list select { flex: 1 1 10em; min-height: var(--tap); }
+.recipe-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.recipe-steps p { margin: 0; }
+.recipe-timers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.recipe-timer-btn { min-height: var(--tap); }
+.recipe-timer-bar { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.recipe-timer-bar:empty { display: none; }
+.recipe-timer { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+.recipe-timer.done { border-color: var(--caution); font-weight: 600; }
+.recipe-timer-label { flex: 1 1 auto; overflow-wrap: anywhere; }
+.recipe-timer-clock { font-variant-numeric: tabular-nums; font-size: 1.2rem; }
+.recipe-details { margin-top: 12px; }
+.recipe-details .field { margin: 8px 0; }
+.cook-step { font-size: 1.5rem; line-height: 1.45; margin: 8px 0 12px; overflow-wrap: anywhere; }
+.cook-actions .btn { flex: 1 1 0; min-height: calc(var(--tap) + 8px); font-size: 1.1rem; }
+.recipe-row .saved-meal-main { display: block; min-width: 0; }
+.recipe-row .saved-meal-actions { margin-left: 0; }

@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **A recipe book.** **Kitchen** → **Recipes** has search, **Favourites**, **I can make** and your tags. Open a recipe to change
+  the servings, see what your pantry has, put what you need on a list, and start a timer from any step that names a time.
+  **Cook** shows one step at a time in big text. **Cooked it** keeps the day and can take what it used out of the pantry.
 * **Shopping lists.** **Kitchen** → **Shopping lists** keeps as many lists as you like. Each one is **Household**, which
   everyone in your household sees and adds to, or **Just me**. A household starts with one list per home, named after it.
   Adding the same thing twice joins the amounts. Rows sort by aisle, show who added them, and tick off as you shop. Ticked

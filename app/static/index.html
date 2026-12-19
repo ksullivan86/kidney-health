@@ -656,9 +656,12 @@
         <h2 id="kitchen-recipes-h" class="card-title">Recipes</h2>
         <span class="muted small" id="kitchen-recipes-sub"></span>
       </div>
-      <p class="hint">Dishes that make several servings. Add one to a day, or edit it. Your other meals and combos are in Plan.</p>
+      <p class="hint">Dishes that make several servings or have steps. Open one to cook it, change the servings or put what you need on a list. Your other meals and combos are in Plan.</p>
       <p class="settings-actions" id="ai-recipes-row" hidden><button class="btn secondary" type="button" id="btn-ai-recipes">Suggest recipes with AI</button></p>
       <p class="settings-actions" id="recipe-import-row"><button class="btn secondary" type="button" id="btn-import-recipe">Import a recipe</button></p>
+      <label class="sr-only" for="recipes-q">Search recipes</label>
+      <input id="recipes-q" class="recipes-q" type="search" maxlength="80" placeholder="Search by name, food or tag" autocomplete="off" enterkeyhint="search">
+      <div class="lists-chips recipes-chips" id="recipes-chips" role="group" aria-label="Show"></div>
       <ul id="kitchen-recipes" class="list saved-meals" aria-labelledby="kitchen-recipes-h"></ul>
     </section>
     <!-- Stored shopping lists (js/views/shopping.js, design note 53 step 2): Household or Just me, a title that is the name only. -->
@@ -2909,6 +2912,22 @@
     <div class="sheet-foot"></div>
   </form>
 </dialog>
+<!-- One recipe (js/views/recipes.js, design note 53 step 8): servings, pantry marks, steps with timers, and cook mode. -->
+<dialog id="sheet-recipe" class="sheet recipe-sheet" aria-labelledby="sheet-recipe-title">
+  <form method="dialog" class="sheet-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-recipe-title" class="sheet-title">Recipe</h2>
+        <div class="sheet-sub"></div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body"></div>
+    <div class="sheet-foot"></div>
+  </form>
+</dialog>
 <dialog id="sheet-pantry" class="sheet make-sheet" aria-labelledby="sheet-pantry-title">
   <form method="dialog" class="sheet-form" novalidate>
     <div class="sheet-head">
@@ -3094,6 +3113,7 @@
 <script src="js/views/make.js"></script>
 <script src="js/views/pantry.js"></script>
 <script src="js/views/plan.js"></script>
+<script src="js/views/recipes.js"></script>
 <script src="js/views/kitchen.js"></script>
 <script src="js/views/shopping.js"></script>
 <script src="js/views/menuplan.js"></script>

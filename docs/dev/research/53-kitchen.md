@@ -86,7 +86,8 @@ The owner worried that a recipe book and shopping lists make the app hard to fin
 5. Shopping photos matched to the list.
 6. Store reminder in the iPhone app.
 7. Two-way list sync per list; recipes to and from Mealie and Tandoor.
-8. Recipes screen with Missing and Add to list.
+8. Recipes screen with Missing and Add to list. **Built** (schema step 56, `app/recipes.py`, `js/views/recipes.js`): search,
+   favourites, I can make, tags, rating, times, scaling, pantry marks, timers, cook mode, Cooked it, Missing to a list.
 
 Each step: routes need `current_user`, rows are scoped by `user.id` or the household, not yours is 404; JS twins and vectors for
 the demo; tests; docs and handbook.
