@@ -42,7 +42,7 @@ CONTEXTS: dict[str, str] = {"fasting": "Fasting", "before_meal": "Before a meal"
                             "bedtime": "Bedtime", "other": "Other"}
 COLUMNS = "id, date, time, mg_dl, context, note, source, source_key, client_id, created_at"
 CSV_COLUMNS: tuple[str, ...] = ("id", "date", "time", "mg_dl", "context", "note", "source", "created_at")
-ORDER = "ORDER BY date, time IS NOT NULL, time, id"
+ORDER = "ORDER BY date, (time IS NULL), time, id"
 
 
 def band(mg_dl: float) -> tuple[str, str]:

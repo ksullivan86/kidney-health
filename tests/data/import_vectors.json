@@ -2749,6 +2749,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -2769,6 +2770,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -2782,7 +2784,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -3799,6 +3802,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -3819,6 +3823,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -3832,7 +3837,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -4135,6 +4141,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -4155,6 +4162,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -4168,7 +4176,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -4714,6 +4723,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -4734,6 +4744,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -4747,7 +4758,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -5870,6 +5882,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -5890,6 +5903,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -5903,7 +5917,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -6233,6 +6248,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -6253,6 +6269,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -6266,7 +6283,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -6673,6 +6691,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -6693,6 +6712,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -6706,7 +6726,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -6937,6 +6958,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -6957,6 +6979,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -6970,7 +6993,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -7177,6 +7201,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -7197,6 +7222,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -7210,7 +7236,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -7393,6 +7420,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -7413,6 +7441,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -7426,7 +7455,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -7609,6 +7639,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -7629,6 +7660,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -7642,7 +7674,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -8398,6 +8431,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -8418,6 +8452,7 @@
       "blood_pressures": 32,
       "food_preferences": 3,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -8431,7 +8466,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 20,
@@ -15149,6 +15185,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -15169,6 +15206,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -15182,7 +15220,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -15458,6 +15497,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -15478,6 +15518,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -15491,7 +15532,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -15674,6 +15716,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -15694,6 +15737,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -15707,7 +15751,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -16080,6 +16125,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -16100,6 +16146,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -16113,7 +16160,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -16377,6 +16425,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -16397,6 +16446,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -16410,7 +16460,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -16593,6 +16644,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -16613,6 +16665,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -16626,7 +16679,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -16905,6 +16959,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -16925,6 +16980,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -16938,7 +16994,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -17145,6 +17202,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -17165,6 +17223,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -17178,7 +17237,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -18193,6 +18253,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -18213,6 +18274,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -18226,7 +18288,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -49502,6 +49565,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -49522,6 +49586,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -49535,7 +49600,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -50170,6 +50236,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -50190,6 +50257,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -50203,7 +50271,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -50500,6 +50569,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -50520,6 +50590,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -50533,7 +50604,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -51491,6 +51563,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -51511,6 +51584,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -51524,7 +51598,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -52017,6 +52092,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -52037,6 +52113,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -52050,7 +52127,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -52233,6 +52311,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -52253,6 +52332,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -52266,7 +52346,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -52449,6 +52530,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -52469,6 +52551,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -52482,7 +52565,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -52666,6 +52750,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -52686,6 +52771,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -52699,7 +52785,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -52892,6 +52979,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -52912,6 +53000,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -52925,7 +53014,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -53098,6 +53188,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -53118,6 +53209,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -53131,7 +53223,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -53304,6 +53397,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -53324,6 +53418,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 1,
       "settings": 8
      },
@@ -53337,7 +53432,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 20,
@@ -53520,6 +53616,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -53540,6 +53637,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 1,
       "settings": 8
      },
@@ -53553,7 +53651,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 20,
@@ -53736,6 +53835,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -53756,6 +53856,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -53769,7 +53870,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 18,
@@ -53967,6 +54069,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -53987,6 +54090,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -54000,7 +54104,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -54059,6 +54164,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -54079,6 +54185,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 1,
       "settings": 0
      },
@@ -54092,7 +54199,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -54156,6 +54264,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -54176,6 +54285,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 1
      },
@@ -54189,7 +54299,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 3,
@@ -54269,6 +54380,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -54289,6 +54401,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -54302,7 +54415,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -54371,6 +54485,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -54391,6 +54506,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 3
      },
@@ -54404,7 +54520,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -54463,6 +54580,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -54483,6 +54601,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -54496,7 +54615,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -54568,6 +54688,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -54588,6 +54709,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -54601,7 +54723,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -54677,6 +54800,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 1,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -54697,6 +54821,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 1,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -54710,7 +54835,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -54763,6 +54889,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -54783,6 +54910,7 @@
       "blood_pressures": 32,
       "food_preferences": 4,
       "pantry": 6,
+      "glucose_readings": 0,
       "profile": 1,
       "settings": 8
      },
@@ -54796,7 +54924,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 20,
@@ -54972,7 +55101,8 @@
        "symptoms": 32,
        "weights": 24,
        "blood_pressures": 32,
-       "pantry": 6
+       "pantry": 6,
+       "glucose_readings": 0
       },
       "message": "This account already has data. Importing is refused unless you choose \"Add to my existing data\"."
      },
@@ -54992,6 +55122,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -55012,6 +55143,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -55025,7 +55157,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -55069,7 +55202,8 @@
        "symptoms": 32,
        "weights": 24,
        "blood_pressures": 32,
-       "pantry": 6
+       "pantry": 6,
+       "glucose_readings": 0
       },
       "message": "This account already has data. Importing is refused unless you choose \"Add to my existing data\"."
      }
@@ -55104,6 +55238,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -55124,6 +55259,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 1,
       "settings": 8
      },
@@ -55137,7 +55273,8 @@
       "weights": 24,
       "blood_pressures": 32,
       "food_preferences": 4,
-      "pantry": 6
+      "pantry": 6,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 19,
@@ -55313,6 +55450,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -55333,6 +55471,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 1,
       "settings": 8
      },
@@ -55346,7 +55485,8 @@
       "weights": 24,
       "blood_pressures": 32,
       "food_preferences": 4,
-      "pantry": 6
+      "pantry": 6,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 19,
@@ -55841,6 +55981,7 @@
        "blood_pressures": 35,
        "food_preferences": 5,
        "pantry": 6,
+       "glucose_readings": 0,
        "profile": 1
       }
      },
@@ -55861,6 +56002,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -55874,7 +56016,8 @@
       "weights": 24,
       "blood_pressures": 32,
       "food_preferences": 4,
-      "pantry": 6
+      "pantry": 6,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 17,
@@ -56151,6 +56294,7 @@
        "blood_pressures": 4,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -56171,6 +56315,7 @@
       "blood_pressures": 2,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -56184,7 +56329,8 @@
       "weights": 2,
       "blood_pressures": 2,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -56343,6 +56489,7 @@
        "blood_pressures": 0,
        "food_preferences": 1,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -56363,6 +56510,7 @@
       "blood_pressures": 0,
       "food_preferences": 1,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -56376,7 +56524,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 1,
@@ -56661,6 +56810,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 5,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -56681,6 +56831,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 2,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -56694,7 +56845,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 3
+      "pantry": 3,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 0,
@@ -56790,6 +56942,7 @@
        "blood_pressures": 0,
        "food_preferences": 0,
        "pantry": 0,
+       "glucose_readings": 0,
        "profile": 0
       }
      },
@@ -56810,6 +56963,7 @@
       "blood_pressures": 0,
       "food_preferences": 0,
       "pantry": 0,
+      "glucose_readings": 0,
       "profile": 0,
       "settings": 0
      },
@@ -56823,7 +56977,8 @@
       "weights": 0,
       "blood_pressures": 0,
       "food_preferences": 0,
-      "pantry": 0
+      "pantry": 0,
+      "glucose_readings": 0
      },
      "skipped": {
       "total": 1,

@@ -46,6 +46,7 @@ Run the commands from the repository root.
 | `export_vectors.json` | `python3 tests/data/gen_export_vectors.py` |
 | `fhir_labs_vectors.json` | `node tests/js/gen_fhir_labs_vectors.mjs` |
 | `guidance_vectors.json` | `python3 tests/data/gen_guidance_vectors.py` |
+| `glucose_vectors.json` | `python3 tests/data/gen_glucose_vectors.py` |
 | `import_vectors.json` | `python3 tests/data/gen_import_vectors.py` |
 | `kidney_function_vectors.json` | `python3 tests/data/gen_kidney_function_vectors.py` |
 | `lab_import_vectors.json` | `node tests/js/gen_lab_import_vectors.mjs` |
@@ -518,6 +519,25 @@ What a replayer must get right:
 * `day_left` in a `meal_room` answer is `null` where the limit is unlimited. Python's infinity has no JSON form.
 * The text in `output` (cards, notes, tips, `explain` blocks) is shown to people and is compared word for word.
 * The runner compares guidance answers keeping the sign of zero, because Python writes `-0.0` when a small negative number rounds to zero. No case has one today.
+
+## glucose_vectors.json
+
+The blood sugar log (design note 54): the bands, the contexts, the limits and every route.
+
+* Server: `app/glucose.py` and the `GlucoseCreate` model in `app/models.py`.
+* Browser twin: `app/static/js/engine/glucose.js` and the demo routes `app/static/js/mock/glucose.js`.
+* Made by `tests/data/gen_glucose_vectors.py`.
+
+Top-level keys:
+
+* `bands`: `[mg_dl, band, words, mmol_l]` for values on and around every edge.
+* `contexts`: `[[key, name]]`, when a reading was taken.
+* `limits`: `min_mg_dl`, `max_mg_dl`, `max_note` and `max_per_day`.
+* `script`: one request script.
+
+What a replayer must get right:
+
+* The demo starts with no diabetes type chosen, like a fresh server's admin, so the first list answers `show: false`.
 
 ## import_vectors.json
 

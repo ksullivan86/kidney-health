@@ -128,6 +128,7 @@ const APPLE_HEALTH_VECTORS = join(ROOT, 'tests', 'data', 'apple_health_vectors.j
 const MENU_LINK_ENGINE = 'app/static/js/engine/menu_link.js';
 const MENU_LINK_VECTORS = join(ROOT, 'tests', 'data', 'menu_link_vectors.json');
 const SYMPTOMS_VECTORS = join(ROOT, 'tests', 'data', 'symptoms_vectors.json');
+const GLUCOSE_VECTORS = join(ROOT, 'tests', 'data', 'glucose_vectors.json');
 const BODY_VECTORS = join(ROOT, 'tests', 'data', 'body_vectors.json');
 const PANTRY_VECTORS = join(ROOT, 'tests', 'data', 'pantry_vectors.json');
 const BATCH_VECTORS = join(ROOT, 'tests', 'data', 'batch_vectors.json');
@@ -988,6 +989,66 @@ function symptomsVectors() {
   return [checks, failures, `${doc.script.length} requests, ${doc.row_cases.length} rows, ${doc.summarise_cases.length} groupings`];
 }
 
+// The blood sugar log (design note 54): KH.glucoseRules bands and the demo's /api/glucose routes against the server's answers.
+function glucoseVectors() {
+  const KH = loadDemo();
+  const G = KH.glucoseRules;
+  const doc = JSON.parse(readFileSync(GLUCOSE_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  for (const [mg, key, words, mmol] of doc.bands) expect(`band ${mg}`, [mg, ...G.band(mg), G.toMmol(mg)], [mg, key, words, mmol]);
+  expect('contexts', G.CONTEXTS, doc.contexts);
+  expect('limits', G.LIMITS, doc.limits);
+  const today = KH.util.todayStr();
+  const date = (n) => KH.util.addDays(today, n);
+  const withDates = (v) => {
+    if (typeof v === 'string') return v.replace(TODAY_MARK, (m, n) => date(Number(n)));
+    if (Array.isArray(v)) return v.map(withDates);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withDates(x)]));
+    return v;
+  };
+  const markers = new Map();
+  for (let n = -45; n <= 5; n += 1) markers.set(date(n), `{{today:${n}}}`);
+  const asMarkers = (v) => {
+    if (typeof v === 'string') return markers.get(v) || v;
+    if (Array.isArray(v)) return v.map(asMarkers);
+    if (v && typeof v === 'object') {
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'created_at' && typeof x === 'string' ? '<ts>' : asMarkers(x)]));
+    }
+    return v;
+  };
+  const api = newDemo(KH);
+  api._profile.diabetes_chosen = false; // like the server's fresh admin, who has not chosen a diabetes type (the sample person has)
+  doc.script.forEach((step, i) => {
+    let got;
+    try {
+      const body = step.body === undefined ? undefined : withDates(step.body);
+      const res = api.handle(step.method, withDates(step.path), body);
+      got = { ok: true, body: res == null ? null : plain(res) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, asMarkers(got), step.answer);
+  });
+  // Another person's reading is invisible and a 404.
+  const mine = api._currentUser().id;
+  const foreign = api._insertGlucose(mine + 1000, { date: today, mg_dl: 50, context: 'other', note: 'not yours' });
+  const listed = api.handle('GET', `/api/glucose?start=${date(-3)}&end=${date(1)}`);
+  expect('a foreign reading is not listed', listed.readings.some((r) => r.id === foreign.id), false);
+  for (const method of ['DELETE', 'PUT']) {
+    let got;
+    try { api.handle(method, `/api/glucose/${foreign.id}`, { date: today, mg_dl: 100, context: 'fasting' }); got = 'allowed'; } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { status: e.status, detail: e.detail } : String(e);
+    }
+    expect(`${method} of a foreign reading`, got, { status: 404, detail: 'Reading not found' });
+  }
+  return [checks, failures, `${doc.script.length} requests, ${doc.bands.length} band values`];
+}
+
 // The pantry (design note 41): KH.pantry.onHand and take, then one request script on a fresh demo account. "{{food:k}}" is the
 // k-th food the script made (the server and the demo number foods differently); created_at and updated_at are <ts>.
 function pantryVectors() {
@@ -1845,6 +1906,7 @@ function main() {
   status |= report('ccda labs', 'tests/data/ccda_labs_vectors.json vs app/static/js/engine/ccda_labs.js (parsed by tests/js/mini_xml.mjs)', ccdaLabsVectors());
   status |= report('menu link', 'tests/data/menu_link_vectors.json vs app/static/js/engine/menu_link.js', menuLinkVectors());
   status |= report('symptoms', 'tests/data/symptoms_vectors.json vs app/static/js/engine/symptoms.js + js/mock/symptoms.js', symptomsVectors());
+  status |= report('glucose', 'tests/data/glucose_vectors.json vs app/static/js/engine/glucose.js + js/mock/glucose.js', glucoseVectors());
   status |= report('body', 'tests/data/body_vectors.json vs app/static/js/engine/body.js + js/mock/body.js', bodyVectors());
   status |= report('pantry', 'tests/data/pantry_vectors.json vs app/static/js/engine/pantry.js + js/mock/pantry.js', pantryVectors());
   status |= report('batch', 'tests/data/batch_vectors.json vs app/static/js/engine/batch.js + js/mock/batches.js', batchVectors());

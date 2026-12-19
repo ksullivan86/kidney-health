@@ -1628,5 +1628,5 @@ class GlucoseOut(BaseModel):
 
 
 class GlucoseList(BaseModel):
-    readings: list[GlucoseOut]  # oldest first: by date, then time (no time first), then entry order
+    readings: list[GlucoseOut]  # oldest first: by date, then time (no time last), then entry order
     show: bool  # the Today card and the chart show: diabetes in the profile, or at least one reading ever

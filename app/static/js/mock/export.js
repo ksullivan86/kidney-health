@@ -118,6 +118,10 @@
         care_notes: this._careNotesExport ? this._careNotesExport() : [], // notes from the Care team (js/mock/care.js)
         pantry,
         pantry_links: [], // the demo has no Grocy or Tandoor; a server writes [{app, base_url}], never a key
+        // the blood sugar log (schema step 54, app/glucose.py export_rows): oldest first, like the list
+        glucose_readings: (this._glucoseOf ? this._glucoseOf(uid) : []).slice().sort(BR.compareRows).map((r) => ({ id: r.id, date: r.date, time: r.time,
+          mg_dl: r.mg_dl, context: r.context, note: r.note || '', source: r.source, created_at: r.created_at,
+          source_key: r.source_key == null ? null : r.source_key, client_id: r.client_id || null })),
       };
     },
   });
@@ -157,6 +161,7 @@
   const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source'];
   const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source'];
   const PANTRY_COLUMNS = ['id', 'name', 'food_id', 'food_name', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'created_at', 'updated_at'];
+  const GLUCOSE_COLUMNS = ['id', 'date', 'time', 'mg_dl', 'context', 'note', 'source', 'created_at'];
   const pick = (names) => (row) => names.map((k) => (row[k] === undefined ? null : row[k]));
 
   // account.README, word for word (tests/data/export_vectors.json holds the server's text).
@@ -181,6 +186,7 @@ This archive holds everything this server stores about your account, in two form
 * activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
 * workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
 * pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
+* blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).
 
 export.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,
 and the foods where you switched off what the app learned from your log; the food groups you chose are in
@@ -229,6 +235,7 @@ dietitian about your targets.
       ['activity.csv', csv(plainCols(DAY_COLUMNS, { strain: 'f', hrv_ms: 'f', finished: 'b' }), (doc.activity_days || []).map(pick(DAY_COLUMNS)))],
       ['workouts.csv', csv(plainCols(WORKOUT_COLUMNS, { strain: 'f' }), (doc.activity_workouts || []).map(pick(WORKOUT_COLUMNS)))],
       ['pantry.csv', csv(plainCols(PANTRY_COLUMNS, { pack_g: 'f', open_g: 'f', tare_g: 'f' }), (doc.pantry || []).map(pick(PANTRY_COLUMNS)))],
+      ['blood_sugar.csv', csv(plainCols(GLUCOSE_COLUMNS, { mg_dl: 'f' }), (doc.glucose_readings || []).map(pick(GLUCOSE_COLUMNS)))],
     ];
   }
 

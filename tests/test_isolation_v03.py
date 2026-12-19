@@ -44,6 +44,7 @@ import test_totp
 import test_body
 import test_care_team
 import test_care_team_full
+import test_glucose
 import test_symptoms
 import test_test_accounts
 import test_feedback_roadmap
@@ -122,6 +123,8 @@ MATRIX: dict[str, tuple[str, ...]] = {
                 "test_body.test_deleting_an_account_deletes_its_rows_and_only_its_own"),  # step 18
     "blood_pressures": ("test_body.test_a_second_person_never_sees_or_changes_the_first_persons_rows",
                         "test_body.test_deleting_an_account_deletes_its_rows_and_only_its_own"),  # step 18
+    "glucose_readings": ("test_glucose.test_another_person_cannot_read_or_change_a_reading",
+                         "test_glucose.test_deleting_an_account_deletes_its_readings_and_only_its_own"),  # step 54
     "food_preferences": ("test_isolation_v03.test_guidance_preferences_are_per_person",
                          "test_isolation_v03.test_food_preferences_the_learned_list_and_the_group_choices_never_cross_between_people",  # note 09: /preferences, /learned
                          "test_data_import.test_a_crafted_food_id_never_reaches_another_persons_food"),
@@ -221,7 +224,7 @@ SHARED_OR_SYSTEM = {
 MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_feedback_roadmap, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
            "test_mcp_write": test_mcp_write, "test_data_import": test_data_import,
-           "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_body": test_body, "test_lab_photo": test_lab_photo,
+           "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_body": test_body, "test_lab_photo": test_lab_photo,
            "test_log_if_match": test_log_if_match, "test_totp": test_totp,
            "test_passkeys": test_passkeys, "test_sharing": test_sharing, "test_oidc": test_oidc, "test_care_team": test_care_team,
            "test_test_accounts": test_test_accounts, "test_connected_devices": test_connected_devices,

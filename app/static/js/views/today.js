@@ -47,6 +47,7 @@
     if (dateLabel.textContent !== label) dateLabel.textContent = label;
     backToToday.hidden = state.date === todayStr();
     if (KH.symptoms) KH.symptoms.today(state.date).catch((e) => console.warn('Symptoms:', e)); // load independently of the food log
+    if (KH.glucose) KH.glucose.today(state.date).catch((e) => console.warn('Blood sugar:', e)); // js/views/glucose.js: hidden unless used
     if (KH.body) KH.body.today(state.date).catch((e) => console.warn('Weight and blood pressure:', e));
     if (KH.notes) KH.notes.todayCard().catch((e) => console.warn('Notes:', e)); // new notes from the Care team (js/views/notes.js)
     if (state.dayLoadedFor !== state.date) mealsEl.style.opacity = '0.6';

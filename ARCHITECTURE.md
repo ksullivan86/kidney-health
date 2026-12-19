@@ -6735,3 +6735,17 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   them with Next while **Save these to my profile** is ticked. On dialysis the weight is left out (the box is the dry weight).
   A server gets them through the usual profile sync. Nothing changes in a browser, where the button is hidden.
 
+## Blood sugar log (design note 54, schema step 54)
+
+* **Data.** `glucose_readings (id, user_id, date, time, mg_dl 20..600, context, note ≤ 200, source, source_key, client_id,
+  created_at, updated_at)`, at most 50 a day. Readings only: no insulin, no medicines, no dose.
+* **Routes.** `GET /api/glucose?start=&end=` → `{readings, show}`, `POST /api/glucose`, `PUT` and `DELETE /api/glucose/{id}`.
+  Every route needs `current_user`, is scoped by `user.id`, and not-yours is 404. No `If-Match` yet.
+* **Bands.** `app/glucose.py` `band()`: very low below 54 mg/dL, low below 70, in range up to 180, high up to 250, very high
+  above (TIR19, A26-6). `mmol_l` = mg/dL ÷ 18.0, one decimal, halves up. Twin: `js/engine/glucose.js`, demo routes
+  `js/mock/glucose.js`, vectors `tests/data/glucose_vectors.json`.
+* **Who sees it.** `show` is true with a chosen diabetes type or any saved reading. **Add → Blood sugar** is always there. The
+  Today card (`#glucose-today`) and the Trends card (`#glucose-trends`, an SVG chart with the 70 to 180 band) follow `show`.
+  The unit choice is kept on the device (`kh.glucoseUnit`).
+* **Export and import.** `glucose_readings` in `export.json` and `blood_sugar.csv`; the import adds them like weights.
+* **Not yet.** Apple Health read and write, the iPhone two-way sync, and a share with the Care team.

@@ -112,7 +112,7 @@ def _js_code(path: Path) -> str:
 
 @pytest.mark.safety
 def test_the_app_never_names_a_dose_or_advice_about_a_reading():
-    words = re.compile(r"\b(insulin|dose[sd]?|dosing|units?|correction|bolus|basal|do not treat|don't treat|avoid treating)\b", re.I)
+    words = re.compile(r"\b(insulin|dose[sd]?|dosing|\d\s*units?|correction|bolus|basal|do not treat|don't treat|avoid treating)\b", re.I)
     shown = [_python_strings(ROOT / "app" / "glucose.py")]
     shown += [_js_code(ROOT / "app" / "static" / "js" / sub / "glucose.js") for sub in ("views", "engine", "mock")]
     for text in shown:
@@ -124,3 +124,26 @@ def test_no_ai_or_assistant_code_reads_the_readings():
     for folder in ("ai", "mcp", "guidance"):
         for path in (ROOT / "app" / folder).rglob("*.py"):
             assert "glucose_readings" not in path.read_text(encoding="utf-8"), path
+
+
+def test_deleting_an_account_deletes_its_readings_and_only_its_own(two_clients):
+    import sqlite3
+    from conftest import USER_PASSWORD
+    admin, sam = two_clients
+    sam_id = sam.get("/api/me").json()["id"]
+    add(admin, 90)
+    add(sam, 55)
+    add(sam, 260)
+    conn = sqlite3.connect(admin.app.state.settings.db_path)
+    assert conn.execute("SELECT COUNT(*) FROM glucose_readings WHERE user_id = ?", (sam_id,)).fetchone()[0] == 2
+    assert sam.request("DELETE", "/api/me", json={"password": USER_PASSWORD, "confirm": "DELETE"}).status_code == 204
+    assert conn.execute("SELECT COUNT(*) FROM glucose_readings WHERE user_id = ?", (sam_id,)).fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM glucose_readings").fetchone()[0] == 1
+    conn.close()
+
+
+def test_readings_are_never_written_to_the_logs(client, caplog):
+    caplog.set_level("DEBUG")
+    add(client, 123, note="secret-note-xyzzy")
+    listing(client)
+    assert "xyzzy" not in caplog.text

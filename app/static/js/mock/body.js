@@ -96,6 +96,8 @@
     for (const k of Object.keys(c.body)) if (!known.includes(k)) c.err(k, 'Extra inputs are not permitted');
   }
   const TOP_BELOW_BOTTOM = 'systolic must be greater than diastolic';
+  // Shared with js/mock/glucose.js (the blood sugar log uses the same _BodyRow fields and note rule).
+  M.bodyFields = { dayFields, textField, extras, TEXT_BAD };
 
   // A request id: pydantic reads "-1", "+2", "1_0" and "3.0" as whole numbers (a 404 or the row they name) and fails anything else
   // with a validation error, listed before the body's errors.

@@ -9,6 +9,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Blood sugar log.** **Add → Blood sugar** records a reading in mg/dL or mmol/L, with when it was taken and a note. Each
+  reading shows its range in words and colour: Very low, Low, In range, High or Very high. Trends shows a chart with the
+  70 to 180 mg/dL band. The card only shows for people with diabetes in their profile or who have saved a reading. A low reading
+  links to the handbook page on treating a low. The app never suggests a dose. The export and import carry the readings.
 * **Left some.** On a logged food, tap **Left some** and weigh what you did not eat. It comes off the entry. If it is
   something else, like the fat off a steak, pick it from the food list and its own numbers come off. **Undo** puts it back.
 * **Fill in your profile from Apple Health.** In the iPhone app, Profile and the setup have **Fill in from Apple Health**. It

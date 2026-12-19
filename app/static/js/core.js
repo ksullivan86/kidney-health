@@ -476,6 +476,11 @@
     addSymptom: (b) => request('POST', '/api/symptoms', b),
     updateSymptom: (id, b) => request('PUT', `/api/symptoms/${id}`, b),
     deleteSymptom: (id) => request('DELETE', `/api/symptoms/${id}`),
+    // blood sugar log (design note 54)
+    glucose: (start, end) => request('GET', '/api/glucose?' + qs({ start, end })),
+    addGlucose: (b) => request('POST', '/api/glucose', b),
+    updateGlucose: (id, b) => request('PUT', `/api/glucose/${id}`, b),
+    deleteGlucose: (id) => request('DELETE', `/api/glucose/${id}`),
     // activity and recovery from Whoop and the active-day calorie extra (ARCHITECTURE.md "Activity and recovery")
     activity: (start, end) => request('GET', '/api/activity?' + qs({ start, end })),
     setActivityExtra: (b) => request('PUT', '/api/activity/extra', b),
