@@ -7,6 +7,18 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.29.0 — 2026-12-19
+
+The Kitchen becomes its own section: recipes with a full editor and collections, cook mode that weighs on the kitchen scale,
+shopping lists with Buy again, and a full pantry page. Also a recipe book, shopping lists, a blood sugar log, the iPad layout,
+and Ask can put things on a list.
+
+### Upgrading from 0.28 (read this first)
+
+Back up `kidney.db`, change the image tag to `:0.29`, and start it. Schema steps 48 to 58 run at the first start. They only
+add tables and columns, except step 58: clearing ticked shopping items now keeps them, off the list, for Buy again. Nothing
+new is turned on for you.
+
 ### Added
 
 * **The Kitchen is its own section.** It has a menu down the side on an iPad or a computer, and Back works between pages.
