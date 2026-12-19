@@ -1169,8 +1169,14 @@
       return;
     }
     if (!st.available) {
-      slot.append(h('p', { class: 'muted small' }, st.reason === 'not_opted_in' ? 'AI features are off for you. ' : `${st.message || 'AI is not available.'} `,
-        st.reason === 'not_opted_in' ? h('button', { class: 'link-btn', type: 'button', onclick: () => KH.router.show('settings') }, 'Turn them on in Settings') : null));
+      // Off by default for each person. One button turns it on right here (owner, 2026-12-19: "i didnt see where the AI photo
+      // button is"); the Cloud consent sheet still asks before anything leaves the home network.
+      const turnOn = async () => {
+        try { await api.updateMe({ opt_in: true }); forget(); KH.toast('AI features are on. You can turn them off in Settings.'); renderAddSlot(); }
+        catch (e) { if (!e.handled) KH.toastError(e); }
+      };
+      slot.append(h('p', { class: 'muted small' }, st.reason === 'not_opted_in' ? 'AI can read a label or a photo of your plate. It is off for you. ' : `${st.message || 'AI is not available.'} `,
+        st.reason === 'not_opted_in' ? h('button', { class: 'btn secondary', type: 'button', id: 'ai-turn-on', onclick: turnOn }, 'Turn on AI') : null));
       slot.hidden = false;
       return;
     }
