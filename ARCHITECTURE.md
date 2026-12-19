@@ -6814,5 +6814,7 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   Cooked it with `use_pantry` uses `pantry.use_stock`, the same as Make it. Twin: `js/engine/recipes.js`, demo routes
   `js/mock/recipes.js`, vectors `tests/data/recipe_vectors.json`.
 * **Screen** (`js/views/recipes.js`): the Kitchen card (search, chips, rows), `#sheet-recipe` (servings, pantry marks, list
-  picker, steps with timer buttons, details), cook mode with the Screen Wake Lock where the browser has it.
+  picker, steps with timer buttons, details), cook mode with the Screen Wake Lock where the browser has it. At 900 px and wider
+  the sheet is two columns (foods, steps) and cook mode fills the screen with every step beside it. `recipeRules.stepFoods` picks
+  the foods a step names (screen only). Swipe or the arrow keys move between steps.
 * **Export.** `recipe_book {details, cooked}` by saved meal id; the import skips it.

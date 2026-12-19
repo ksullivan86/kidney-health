@@ -49,3 +49,25 @@ def test_no_markup_from_strings_and_safe_links() -> None:
     assert not re.search(r"innerHTML|insertAdjacentHTML|outerHTML", VIEW)
     assert "rel: 'noopener noreferrer'" in VIEW
     assert "fetch(" not in VIEW  # every request goes through KH.request
+
+
+def test_a_step_shows_the_foods_it_uses() -> None:
+    import json
+    import subprocess
+    script = (
+        "global.window={};require(process.argv[1]);const R=window.KH.recipeRules;"
+        "const n=['Rice, white, long-grain, cooked','Egg, hard-boiled','Black beans','Onions, raw','Olive oil'];"
+        "console.log(JSON.stringify(['Cook the rice.','Scramble the eggs.','Add the beans and onion.','Heat the oil.','Stir well.']"
+        ".map((s)=>R.stepFoods(s,n))));"
+    )
+    done = subprocess.run(["node", "-e", script, str(STATIC / "js" / "engine" / "recipes.js")], capture_output=True, text=True, check=True)
+    assert json.loads(done.stdout) == [[0], [1], [2, 3], [4], []]
+
+
+def test_ipad_and_computer_get_two_columns_and_a_full_screen_cook_mode() -> None:
+    css = (STATIC / "css" / "plan.css").read_text(encoding="utf-8")
+    wide = css[css.index("@media (min-width: 900px) {\n  #sheet-recipe"):]
+    assert ".recipe-layout { display: grid;" in wide and "#sheet-recipe.cooking { width: 100vw;" in wide and ".cook-all { display: flex; }" in wide
+    assert "dlg.classList.add('cooking')" in VIEW and "classList.remove('cooking')" in VIEW
+    assert "'ArrowRight'" in VIEW and "'ArrowLeft'" in VIEW and "touchend" in VIEW  # swipe and keys move between steps
+    assert "'aria-current': k === i ? 'step' : null" in VIEW and "role: 'progressbar'" in VIEW

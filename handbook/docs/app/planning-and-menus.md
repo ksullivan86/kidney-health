@@ -88,7 +88,10 @@ row says how much of it your pantry holds. **Open** shows the recipe:
 - Each food says **Have**, **Some** or **Need**, from your pantry. **Put what I need on the list** adds what is missing to a
   shopping list, less what the pantry holds.
 - A step that names a time, like "bake 20 to 25 minutes", has a timer button. Several timers can run at once.
-- **Cook** shows one step at a time in big text and keeps the screen on.
+- **Cook** shows one step at a time in big text, with the foods that step uses, and keeps the screen on. Swipe, or press the
+  arrow keys, to move between steps. Tap a food to tick it off.
+- On an iPad or a computer, the recipe shows the foods on the left and the steps on the right. Cook mode fills the screen, with
+  every step beside the one you are on: tap any step to go there.
 - **Cooked it** asks first. Tick **Take what it uses out of the pantry** if you want that too. The recipe then shows when you
   last made it.
 - **Times and tags** keeps the prep and cook minutes and your own tags.

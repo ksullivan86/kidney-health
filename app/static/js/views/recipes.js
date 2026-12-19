@@ -4,8 +4,9 @@
       with its servings, time, rating, how often it was cooked and how much of it the pantry holds. Open, Add to a day, Edit.
    2. The recipe sheet: favourite and stars, servings with − and + (every amount follows), each food marked Have, Some or Need,
       the steps with a timer button for each time they name, Put what I need on a list, Cooked it, and the details (times, tags).
-   3. Cook mode, in the same sheet: one step at a time in big text with its timers, Back and Next, and the screen kept on
-      where the browser allows it. Timers keep running when you move between steps; each says when it is done.
+   3. Cook mode, in the same sheet: one step at a time in big text with the foods it uses and its timers, Back and Next, swipe or
+      the arrow keys, and the screen kept on. On an iPad or computer it fills the screen with every step beside it, and the sheet
+      shows foods and steps side by side. Foods can be ticked off. Timers keep running when you move between steps; each says when it is done.
 
    Recipes themselves are saved meals (Edit and Add to a day are the Plan sheets). Text only, built with h(). */
 (() => {
@@ -26,7 +27,7 @@
   const els = { list: $('#kitchen-recipes'), sub: $('#kitchen-recipes-sub'), q: $('#recipes-q'), chips: $('#recipes-chips') };
   const dlg = $('#sheet-recipe');
   if (dlg) sheets.setup(dlg);
-  const my = { filter: 'all', tag: '', q: '', turn: 0, open: null, servings: null, cook: null };
+  const my = { filter: 'all', tag: '', q: '', turn: 0, open: null, servings: null, cook: null, ticks: new Set(), done: new Set() };
   const STATUS = { have: 'Have', some: 'Some', missing: 'Need' };
 
   const plan = () => (KH.views && KH.views.plan) || null;
@@ -125,6 +126,7 @@
     if (!dlg) return;
     let d;
     try { d = await api.get(id, servings); } catch (e) { toastError(e); return; }
+    if (!my.open || my.open.recipe.id !== d.recipe.id) { my.ticks = new Set(); my.done = new Set(); }
     my.open = d;
     my.servings = d.servings;
     stopCook();
@@ -135,8 +137,14 @@
   function show(d) {
     const r = d.recipe;
     const { body, foot } = frame(r.name);
+    dlg.classList.remove('cooking');
     const sub = $('.sheet-sub', dlg);
     sub.textContent = [subLine(r), r.last_cooked ? `Last made ${KH.util.fmtDateShort(r.last_cooked)}` : ''].filter(Boolean).join(' · ');
+    // Two columns on a wide screen (an iPad, a computer): the foods stay on the left while the steps scroll on the right, like an
+    // open cookbook. On a phone they stack.
+    const side = h('div', { class: 'recipe-side' });
+    const main = h('div', { class: 'recipe-main' });
+    body.append(h('div', { class: 'recipe-layout' }, side, main));
 
     // favourite and rating
     const fav = h('button', { class: 'btn secondary recipe-fav-btn', type: 'button', 'aria-pressed': r.favourite ? 'true' : 'false' },
@@ -148,7 +156,11 @@
       rate.append(h('button', { class: 'recipe-star', type: 'button', 'aria-pressed': r.rating === n ? 'true' : 'false',
         'aria-label': `${n} ${n === 1 ? 'star' : 'stars'}`, onclick: () => change({ rating: r.rating === n ? 0 : n }) }, on ? '★' : '☆'));
     }
-    body.append(h('div', { class: 'recipe-top' }, fav, rate));
+    side.append(h('div', { class: 'recipe-top' }, fav, rate));
+    const times = [r.prep_min ? `Prep ${minutes(r.prep_min)}` : '', r.cook_min ? `Cook ${minutes(r.cook_min)}` : ''].filter(Boolean);
+    if (times.length || (r.tags || []).length) {
+      side.append(h('p', { class: 'recipe-facts' }, times.join(' · '), ...(r.tags || []).map((t) => h('span', { class: 'recipe-tag' }, t))));
+    }
 
     // servings
     const minus = h('button', { class: 'btn secondary recipe-step-btn', type: 'button', 'aria-label': 'Fewer servings' }, '−');
@@ -160,32 +172,31 @@
     };
     minus.addEventListener('click', () => step(my.servings > 1 ? -1 : -0.5));
     plus.addEventListener('click', () => step(my.servings < 1 ? 0.5 : 1));
-    body.append(h('div', { class: 'recipe-servings-row' }, h('span', {}, 'Servings'), minus, count, plus));
+    side.append(h('div', { class: 'recipe-servings-row' }, h('span', {}, 'Servings'), minus, count, plus));
 
-    // ingredients
-    body.append(h('h3', { class: 'recipe-h' }, 'Ingredients'));
-    const ul = h('ul', { class: 'recipe-ingredients' });
-    for (const i of d.ingredients) {
-      ul.append(h('li', { class: `recipe-ing ${i.status}` },
-        h('span', { class: 'recipe-ing-name' }, i.name),
-        h('span', { class: 'recipe-ing-amount' }, i.grams != null ? grams(i.grams) : `${num(i.servings)} × ${i.serving_desc}`),
-        h('span', { class: `recipe-ing-status ${i.status}` }, STATUS[i.status] || '')));
-    }
-    body.append(ul);
+    // ingredients: tap one to tick it off while you gather them
+    side.append(h('h3', { class: 'recipe-h' }, 'Ingredients'));
+    side.append(ingredientList(d, d.ingredients.map((_, i) => i)));
     const need = d.ingredients.filter((i) => i.status !== 'have');
-    if (need.length) body.append(listPicker(d));
+    if (need.length) side.append(listPicker(d));
+    side.append(details(r));
 
     // steps
     if (d.steps.length) {
-      body.append(h('h3', { class: 'recipe-h' }, 'Steps'));
+      main.append(h('h3', { class: 'recipe-h' }, 'Steps'));
       const ol = h('ol', { class: 'recipe-steps' });
-      for (const s of d.steps) ol.append(h('li', {}, h('p', {}, s.text), timerButtons(s.timers)));
-      body.append(ol);
+      d.steps.forEach((s, i) => {
+        const uses = R.stepFoods(s.text, d.ingredients.map((x) => x.name)).map((k) => d.ingredients[k]);
+        ol.append(h('li', { class: my.done.has(i) ? 'done' : '' },
+          h('p', {}, s.text),
+          uses.length ? h('p', { class: 'recipe-step-uses' }, uses.map((x) => `${x.name.split(',')[0]} ${amountOf(x)}`).join(' · ')) : null,
+          timerButtons(s.timers)));
+      });
+      main.append(ol);
     }
-    if (d.note) body.append(h('p', { class: 'hint' }, d.note));
-    if (d.source_url) body.append(h('p', { class: 'hint' }, 'From ', h('a', { href: d.source_url, rel: 'noopener noreferrer', target: '_blank' }, new URL(d.source_url).hostname)));
-    body.append(details(r));
-    body.append(timerBar());
+    if (d.note) main.append(h('p', { class: 'hint' }, d.note));
+    if (d.source_url) main.append(h('p', { class: 'hint' }, 'From ', h('a', { href: d.source_url, rel: 'noopener noreferrer', target: '_blank' }, new URL(d.source_url).hostname)));
+    main.append(timerBar());
 
     const cookBtn = h('button', { class: 'btn primary', type: 'button' }, 'Cook');
     cookBtn.addEventListener('click', () => startCook(0));
@@ -193,6 +204,32 @@
     const cookedBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Cooked it');
     cookedBtn.addEventListener('click', () => askCooked(foot, cookedBtn));
     foot.append(h('div', { class: 'sheet-actions' }, cookBtn, cookedBtn));
+    drawTimers();
+  }
+
+  const amountOf = (i) => (i.grams != null ? grams(i.grams) : `${num(i.servings)} × ${i.serving_desc}`);
+
+  // The foods, each a button that ticks it off (kept while the sheet is open for this recipe, also in cook mode).
+  function ingredientList(d, which) {
+    const ul = h('ul', { class: 'recipe-ingredients' });
+    for (const k of which) {
+      const i = d.ingredients[k];
+      const ticked = my.ticks.has(k);
+      const btn = h('button', { class: `recipe-ing ${i.status}${ticked ? ' ticked' : ''}`, type: 'button', 'aria-pressed': ticked ? 'true' : 'false' },
+        h('span', { class: 'recipe-ing-tick', 'aria-hidden': 'true' }, ticked ? '✓' : ''),
+        h('span', { class: 'recipe-ing-name' }, i.name),
+        h('span', { class: 'recipe-ing-amount' }, amountOf(i)),
+        h('span', { class: `recipe-ing-status ${i.status}` }, STATUS[i.status] || ''));
+      btn.addEventListener('click', () => {
+        if (my.ticks.has(k)) my.ticks.delete(k); else my.ticks.add(k);
+        const on = my.ticks.has(k);
+        btn.classList.toggle('ticked', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.firstChild.textContent = on ? '✓' : '';
+      });
+      ul.append(h('li', {}, btn));
+    }
+    return ul;
   }
 
   async function rescale(servings) {
@@ -347,31 +384,75 @@
     keepAwake();
     drawCook();
   }
-  function stopCook() { my.cook = null; letSleep(); }
+  function stopCook() { my.cook = null; letSleep(); if (dlg) dlg.classList.remove('cooking'); }
+  function goTo(i) {
+    const d = my.open;
+    if (my.cook == null || !d || i < 0 || i >= d.steps.length) return;
+    if (i > my.cook) my.done.add(my.cook);
+    my.cook = i;
+    drawCook();
+  }
+  // Cook mode: the step in big text with the foods it uses and its timers. On a wide screen it fills the screen, with every step
+  // in a column beside it (tap one to jump there). Swipe, or the arrow keys, move between steps.
   function drawCook() {
     const d = my.open;
     const i = my.cook;
     const s = d.steps[i];
     const { body, foot } = frame(d.recipe.name);
+    dlg.classList.add('cooking');
     $('.sheet-sub', dlg).textContent = `Step ${i + 1} of ${d.steps.length}`;
-    body.append(h('p', { class: 'cook-step', id: 'cook-step' }, s.text));
+    const progress = h('div', { class: 'cook-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(d.steps.length),
+      'aria-valuenow': String(i + 1), 'aria-label': 'Steps' });
+    const bar = h('span', { class: 'cook-progress-bar' });
+    bar.style.width = `${Math.round(((i + 1) / d.steps.length) * 100)}%`;
+    progress.append(bar);
+    body.append(progress, timerBar());
+    const now = h('div', { class: 'cook-now' }, h('p', { class: 'cook-step', id: 'cook-step' }, s.text));
+    const uses = R.stepFoods(s.text, d.ingredients.map((x) => x.name));
+    if (uses.length) now.append(h('h3', { class: 'recipe-h' }, 'For this step'), ingredientList(d, uses));
     const tb = timerButtons(s.timers);
-    if (tb) body.append(tb);
-    body.append(timerBar());
+    if (tb) now.append(tb);
+    const all = h('ol', { class: 'cook-all', 'aria-label': 'All steps' });
+    d.steps.forEach((x, k) => {
+      const jump = h('button', { class: `cook-all-step${k === i ? ' now' : ''}${my.done.has(k) ? ' done' : ''}`, type: 'button',
+        'aria-current': k === i ? 'step' : null, onclick: () => goTo(k) },
+        h('span', { class: 'cook-all-n', 'aria-hidden': 'true' }, my.done.has(k) ? '✓' : String(k + 1)), h('span', {}, x.text));
+      all.append(h('li', {}, jump));
+    });
+    const everything = h('details', { class: 'cook-foods' }, h('summary', {}, 'All ingredients'), ingredientList(d, d.ingredients.map((_, k) => k)));
+    body.append(h('div', { class: 'cook-grid' }, now, h('div', { class: 'cook-side' }, all, everything)));
     const back = h('button', { class: 'btn secondary', type: 'button', disabled: i === 0 }, 'Back');
-    back.addEventListener('click', () => { my.cook -= 1; drawCook(); });
+    back.addEventListener('click', () => goTo(my.cook - 1));
     const last = i === d.steps.length - 1;
     const next = h('button', { class: 'btn primary', type: 'button' }, last ? 'Done' : 'Next');
     next.addEventListener('click', () => {
-      if (last) { stopCook(); show(my.open); return; }
-      my.cook += 1;
-      drawCook();
+      if (last) { my.done.add(i); stopCook(); show(my.open); return; }
+      goTo(my.cook + 1);
     });
     const leave = h('button', { class: 'link-btn', type: 'button' }, 'See the whole recipe');
     leave.addEventListener('click', () => { stopCook(); show(my.open); });
     foot.append(h('div', { class: 'sheet-actions cook-actions' }, back, next), leave);
     drawTimers();
     setTimeout(() => next.focus({ preventScroll: true }), 0);
+  }
+
+  // Swipe left or right on the step, or press the arrow keys, to move. A swipe must be mostly sideways and at least 60 px.
+  let touch = null;
+  if (dlg) {
+    dlg.addEventListener('touchstart', (e) => { if (my.cook != null && e.touches.length === 1) touch = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      if (!touch || my.cook == null) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touch.x;
+      const dy = t.clientY - touch.y;
+      touch = null;
+      if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5) goTo(my.cook + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    dlg.addEventListener('keydown', (e) => {
+      if (my.cook == null || e.target.closest('input, textarea, select')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(my.cook + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(my.cook - 1); }
+    });
   }
 
   if (dlg) dlg.addEventListener('close', () => { stopCook(); });

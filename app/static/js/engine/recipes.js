@@ -102,5 +102,23 @@
     return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
   }
 
-  KH.recipeRules = { LIMITS, isRecipe, cleanTags, numberOf, timersIn, scaled, pantryStatus, toBuy, matches, clock };
+  // Which of a recipe's foods a step uses, for cook mode: a food counts when the step names a main word of it. "Rice, white,
+  // long-grain, cooked" is found by "rice"; "Black beans" by "black" or "beans" (or "bean"). Words under 3 letters and cooking words
+  // are skipped. Screen only (the server does not need it). Indexes into `names`, in their order.
+  const SKIP = new Set(['and', 'with', 'raw', 'cooked', 'boiled', 'fresh', 'frozen', 'canned', 'dried', 'whole', 'large', 'small',
+    'medium', 'white', 'plain', 'unsalted', 'salted', 'chopped', 'sliced', 'the', 'for', 'from', 'without', 'skinless', 'boneless']);
+  function wordsOf(text) { return String(text || '').toLowerCase().match(/[a-z]+/g) || []; }
+  function stepFoods(step, names) {
+    const said = new Set();
+    for (const w of wordsOf(step)) { said.add(w); if (w.endsWith('es')) said.add(w.slice(0, -2)); if (w.endsWith('s')) said.add(w.slice(0, -1)); }
+    const out = [];
+    names.forEach((name, i) => {
+      const main = String(name || '').split(',')[0];
+      const keys = wordsOf(main).filter((w) => w.length >= 3 && !SKIP.has(w));
+      if (keys.some((w) => said.has(w) || said.has(w.replace(/e?s$/, '')))) out.push(i);
+    });
+    return out;
+  }
+
+  KH.recipeRules = { LIMITS, isRecipe, cleanTags, numberOf, timersIn, scaled, pantryStatus, toBuy, matches, clock, stepFoods };
 })();
