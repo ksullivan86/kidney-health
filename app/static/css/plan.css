@@ -437,3 +437,29 @@
 .kx-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
 .kx-tools .recipes-q { flex: 1 1 220px; margin: 0; }
 .kx-tools select { flex: 0 1 auto; width: auto; }
+
+/* ---- The shopping page (js/views/shopping.js, design note 55 step 3) ---- */
+.kx-shop-layout { display: flex; flex-direction: column; gap: 14px; }
+.kx-shop-main, .kx-shop-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kx-shop-side .card { margin: 0; }
+.lists-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 6px 0 4px; }
+.lists-head .kx-h { margin: 0; }
+.lists-head .lists-tag { margin: 2px 0 0; }
+.lists-progress { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
+.lists-bar { flex: 1 1 auto; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.lists-bar span { display: block; height: 100%; width: 0; background: var(--ok); border-radius: 999px; transition: width .3s; }
+.lists-items .lists-aisle { font-weight: 700; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3);
+  padding: 14px 0 4px; }
+.lists-items .shop-item { min-height: 52px; align-items: center; }
+.lists-items .shop-name { font-size: 1.02rem; }
+.shop-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.shop-pill { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font: inherit; }
+.shop-pill:hover { background: var(--surface-2); }
+.shop-pill span { color: var(--accent); font-weight: 700; }
+.shop-recipe-row { display: flex; gap: 8px; }
+.shop-recipe-row select { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 900px) {
+  .kx-shop-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 20px; align-items: start; }
+  .kx-shop .lists-chips { display: none; } /* the menu at the side lists them */
+}

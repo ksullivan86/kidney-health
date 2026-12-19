@@ -11,9 +11,11 @@ A person has several lists. A **Household** list (``household_id`` set) is seen 
 * ``PATCH`` and ``DELETE /api/shopping-lists/{id}/items/{item_id}``; ``POST .../clear-ticked`` ``{"to_pantry"}``;
   ``POST .../from-plan`` ``{"start", "end"}`` adds what the plan needs less what the pantry has.
 * ``GET /api/shopping-lists/suggest?q=`` → names the person added before.
+* ``GET /api/shopping-lists/{id}/again`` → **Buy again**: what was bought most on the lists the person sees, less what is on
+  this list now (schema step 58 keeps cleared rows for it; design note 55 step 3).
 
 Every route needs a signed-in person. A list of anyone else, or of another household, is 404. The pure rules (:func:`aisle_for`,
-:func:`merge_amount`, :func:`sort_items`, :func:`clean_name`) have a twin in ``js/engine/shopping.js``, checked by
+:func:`merge_amount`, :func:`sort_items`, :func:`clean_name`, :func:`buy_again`) have a twin in ``js/engine/shopping.js``, checked by
 ``tests/data/shopping_vectors.json``. Lists hold no clinical numbers.
 """
 from __future__ import annotations
@@ -36,7 +38,9 @@ from .log import parse_range
 router = APIRouter(prefix="/api/shopping-lists", tags=["shopping lists"], dependencies=[Depends(current_user)])
 
 MAX_LISTS = 50  # a person's own lists, and a household's lists, each
-MAX_ITEMS = 500  # per list
+MAX_ITEMS = 500  # per list, on the list now
+KEEP_CLEARED = 400  # cleared rows kept per list for Buy again (schema step 58); older ones are deleted
+AGAIN_MAX = 12
 NAME_MAX = 40
 ITEM_MAX = 80
 AMOUNT_MAX = 40
@@ -125,6 +129,27 @@ def suggestions(rows: list[dict[str, Any]], query: str, limit: int = 8) -> list[
             g["name"], g["last"] = row["name"], row["updated_at"]
     ordered = sorted(groups.items(), key=lambda kv: (not kv[0].startswith(key), -kv[1]["n"], _desc(kv[1]["last"])))
     return [g["name"] for _, g in ordered[:limit]]
+
+
+def buy_again(rows: list[dict[str, Any]], on_list: set[str], limit: int = AGAIN_MAX) -> list[dict[str, Any]]:
+    """Buy again: rows that were bought (ticked, or cleared after a shop), one per name as last written, most bought first,
+    then the most recent. Names in ``on_list`` (name keys of the rows on the list now) are left out."""
+    groups: dict[str, dict[str, Any]] = {}
+    for row in sorted(rows, key=lambda r: r["id"]):
+        if not (row.get("ticked") or row.get("cleared_at")):
+            continue
+        k = name_key(row["name"])
+        if not k or k in on_list:
+            continue
+        when = row.get("cleared_at") or row.get("ticked_at") or row["updated_at"]
+        g = groups.setdefault(k, {"name": row["name"], "food_id": None, "times": 0, "last": ""})
+        g["times"] += 1
+        if when >= g["last"]:
+            g["name"], g["last"] = row["name"], when
+        if row.get("food_id") is not None:
+            g["food_id"] = row["food_id"]
+    ordered = sorted(groups.values(), key=lambda g: (-g["times"], _desc(g["last"]), name_key(g["name"])))
+    return [{"name": g["name"], "food_id": g["food_id"], "times": g["times"]} for g in ordered[:limit]]
 
 
 def _desc(text: str) -> tuple[int, ...]:
@@ -231,6 +256,16 @@ class Suggestions(BaseModel):
     names: list[str]
 
 
+class AgainItem(BaseModel):
+    name: str
+    food_id: int | None
+    times: int
+
+
+class Again(BaseModel):
+    items: list[AgainItem]
+
+
 # --------------------------------------------------------------------------- #
 # Reading and scoping
 # --------------------------------------------------------------------------- #
@@ -253,8 +288,8 @@ def _view(row: sqlite3.Row, user_id: int) -> dict[str, Any]:
             "updated_at": row["updated_at"]}
 
 
-_LIST_SQL = """SELECT l.*, (SELECT COUNT(*) FROM shopping_items i WHERE i.list_id = l.id AND i.ticked = 0) AS open_n,
-                      (SELECT COUNT(*) FROM shopping_items i WHERE i.list_id = l.id AND i.ticked = 1) AS ticked_n
+_LIST_SQL = """SELECT l.*, (SELECT COUNT(*) FROM shopping_items i WHERE i.list_id = l.id AND i.ticked = 0 AND i.cleared_at IS NULL) AS open_n,
+                      (SELECT COUNT(*) FROM shopping_items i WHERE i.list_id = l.id AND i.ticked = 1 AND i.cleared_at IS NULL) AS ticked_n
                FROM shopping_lists l"""
 
 
@@ -297,7 +332,7 @@ def lists_of(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
 
 def _items(conn: sqlite3.Connection, user_id: int, list_id: int) -> list[dict[str, Any]]:
     rows = conn.execute("""SELECT i.*, u.display_name, u.username FROM shopping_items i LEFT JOIN users u ON u.id = i.added_by
-                           WHERE i.list_id = ?""", (int(list_id),)).fetchall()
+                           WHERE i.list_id = ? AND i.cleared_at IS NULL""", (int(list_id),)).fetchall()
     items = [_item_view(r, user_id) for r in rows]
     return sort_items(items)
 
@@ -312,7 +347,8 @@ def _item_view(row: sqlite3.Row, user_id: int) -> dict[str, Any]:
 
 def _item_or_404(conn: sqlite3.Connection, list_id: int, item_id: int) -> sqlite3.Row:
     try:
-        row = conn.execute("SELECT * FROM shopping_items WHERE id = ? AND list_id = ?", (int(item_id), int(list_id))).fetchone()
+        row = conn.execute("SELECT * FROM shopping_items WHERE id = ? AND list_id = ? AND cleared_at IS NULL",
+                           (int(item_id), int(list_id))).fetchone()
     except OverflowError:
         row = None
     if row is None:
@@ -347,14 +383,14 @@ def add_item(conn: sqlite3.Connection, user_id: int, list_id: int, name: str, am
     if not name:
         raise ApiProblem(422, "Give the item a name.")
     now = utcnow()
-    same = conn.execute("SELECT * FROM shopping_items WHERE list_id = ? AND ticked = 0 AND name = ? COLLATE NOCASE",
+    same = conn.execute("SELECT * FROM shopping_items WHERE list_id = ? AND ticked = 0 AND cleared_at IS NULL AND name = ? COLLATE NOCASE",
                         (int(list_id), name)).fetchone()
     if same is not None:
         conn.execute("UPDATE shopping_items SET amount = ?, note = ?, food_id = COALESCE(food_id, ?), updated_at = ? WHERE id = ?",
                      (merge_amount(same["amount"], amount), same["note"] or clean_name(note)[:NOTE_MAX], food_id, now, same["id"]))
         _touch(conn, list_id)
         return int(same["id"]), True
-    count = conn.execute("SELECT COUNT(*) FROM shopping_items WHERE list_id = ?", (int(list_id),)).fetchone()[0]
+    count = conn.execute("SELECT COUNT(*) FROM shopping_items WHERE list_id = ? AND cleared_at IS NULL", (int(list_id),)).fetchone()[0]
     if count >= MAX_ITEMS:
         raise ApiProblem(409, f"A list holds at most {MAX_ITEMS} items. Clear the ticked ones first.", reason="list_full")
     cur = conn.execute(
@@ -400,7 +436,7 @@ def export_rows(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
     for row in conn.execute("SELECT * FROM shopping_lists WHERE user_id = ? ORDER BY id", (int(user_id),)).fetchall():
         items = [{"name": i["name"], "amount": i["amount"], "note": i["note"], "aisle": i["aisle"], "ticked": bool(i["ticked"]),
                   "created_at": i["created_at"], "updated_at": i["updated_at"]}
-                 for i in conn.execute("SELECT * FROM shopping_items WHERE list_id = ? ORDER BY id", (row["id"],))]
+                 for i in conn.execute("SELECT * FROM shopping_items WHERE list_id = ? AND cleared_at IS NULL ORDER BY id", (row["id"],))]
         out.append({"id": int(row["id"]), "name": row["name"], "shared": row["household_id"] is not None,
                     "created_at": row["created_at"], "updated_at": row["updated_at"], "items": items})
     return out
@@ -441,6 +477,25 @@ def new_list(body: ListIn, user: CurrentUser, conn: sqlite3.Connection = Depends
 def get_list(list_id: int, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     row = _list_or_404(conn, user.id, list_id)
     return {"list": _view(row, user.id), "items": _items(conn, user.id, list_id)}
+
+
+@router.get("/{list_id}/again", response_model=Again)
+def again(list_id: int, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """Buy again: what was bought most on the lists the person sees, less what is on this list now."""
+    _list_or_404(conn, user.id, list_id)
+    where, params = _visible(user.id, household_of(conn, user.id))
+    rows = conn.execute(f"""SELECT i.id, i.name, i.food_id, i.ticked, i.ticked_at, i.cleared_at, i.updated_at FROM shopping_items i
+                            JOIN shopping_lists l ON l.id = i.list_id WHERE {where} ORDER BY i.id""", params).fetchall()
+    on_list = {name_key(r["name"]) for r in conn.execute(
+        "SELECT name FROM shopping_items WHERE list_id = ? AND ticked = 0 AND cleared_at IS NULL", (int(list_id),))}
+    items = buy_again([dict(r) for r in rows], on_list)
+    for item in items:  # a food another person of the household made may not be theirs to see: send the name only
+        if item["food_id"] is not None:
+            try:
+                food_or_404(conn, user.id, int(item["food_id"]))
+            except ApiProblem:
+                item["food_id"] = None
+    return {"items": items}
 
 
 @router.patch("/{list_id}", response_model=ShoppingListView)
@@ -527,7 +582,8 @@ def clear_ticked(list_id: int, body: ClearIn, user: CurrentUser, conn: sqlite3.C
     """Remove the ticked rows. With ``to_pantry`` each one is first added to the pantry as one pack (the person or their
     household's, in the main home)."""
     _list_or_404(conn, user.id, list_id)
-    rows = conn.execute("SELECT * FROM shopping_items WHERE list_id = ? AND ticked = 1 ORDER BY id", (int(list_id),)).fetchall()
+    rows = conn.execute("SELECT * FROM shopping_items WHERE list_id = ? AND ticked = 1 AND cleared_at IS NULL ORDER BY id",
+                        (int(list_id),)).fetchall()
     moved = 0
     if body.to_pantry and rows and table_exists(conn, "pantry_items"):
         for row in rows:
@@ -541,7 +597,11 @@ def clear_ticked(list_id: int, body: ClearIn, user: CurrentUser, conn: sqlite3.C
                                             "unit": "pcs", "packs": 1, "pack_g": None, "open_g": None, "tare_g": None,
                                             "best_before": None, "barcode": None})
             moved += 1
-    conn.execute("DELETE FROM shopping_items WHERE list_id = ? AND ticked = 1", (int(list_id),))
+    # The rows leave the list but stay for Buy again (schema step 58); only the newest KEEP_CLEARED are kept.
+    conn.execute("UPDATE shopping_items SET cleared_at = ? WHERE list_id = ? AND ticked = 1 AND cleared_at IS NULL", (utcnow(), int(list_id)))
+    conn.execute("""DELETE FROM shopping_items WHERE list_id = ? AND cleared_at IS NOT NULL AND id NOT IN
+                    (SELECT id FROM shopping_items WHERE list_id = ? AND cleared_at IS NOT NULL ORDER BY cleared_at DESC, id DESC LIMIT ?)""",
+                 (int(list_id), int(list_id), KEEP_CLEARED))
     _touch(conn, list_id)
     conn.commit()
     return {"removed": len(rows), "to_pantry": moved}

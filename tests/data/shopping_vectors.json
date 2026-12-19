@@ -265,6 +265,501 @@
    ]
   }
  ],
+ "again": [
+  {
+   "rows": [
+    {
+     "id": 1,
+     "name": "Milk",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-01T10:00:00Z",
+     "cleared_at": "2026-12-01T11:00:00Z",
+     "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+     "id": 2,
+     "name": "milk ",
+     "food_id": 7,
+     "ticked": true,
+     "ticked_at": "2026-12-08T10:00:00Z",
+     "cleared_at": "2026-12-08T11:00:00Z",
+     "updated_at": "2026-12-08T10:00:00Z"
+    },
+    {
+     "id": 3,
+     "name": "Bread",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 4,
+     "name": "Eggs",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 5,
+     "name": "Coffee",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": "2026-12-09T10:00:00Z",
+     "updated_at": "2026-12-09T09:00:00Z"
+    },
+    {
+     "id": 6,
+     "name": "apples",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 7,
+     "name": "   ",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    }
+   ],
+   "on_list": [],
+   "limit": 12,
+   "expect": [
+    {
+     "name": "milk ",
+     "food_id": 7,
+     "times": 2
+    },
+    {
+     "name": "apples",
+     "food_id": null,
+     "times": 1
+    },
+    {
+     "name": "Coffee",
+     "food_id": null,
+     "times": 1
+    },
+    {
+     "name": "Eggs",
+     "food_id": null,
+     "times": 1
+    }
+   ]
+  },
+  {
+   "rows": [
+    {
+     "id": 1,
+     "name": "Milk",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-01T10:00:00Z",
+     "cleared_at": "2026-12-01T11:00:00Z",
+     "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+     "id": 2,
+     "name": "milk ",
+     "food_id": 7,
+     "ticked": true,
+     "ticked_at": "2026-12-08T10:00:00Z",
+     "cleared_at": "2026-12-08T11:00:00Z",
+     "updated_at": "2026-12-08T10:00:00Z"
+    },
+    {
+     "id": 3,
+     "name": "Bread",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 4,
+     "name": "Eggs",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 5,
+     "name": "Coffee",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": "2026-12-09T10:00:00Z",
+     "updated_at": "2026-12-09T09:00:00Z"
+    },
+    {
+     "id": 6,
+     "name": "apples",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 7,
+     "name": "   ",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    }
+   ],
+   "on_list": [],
+   "limit": 1,
+   "expect": [
+    {
+     "name": "milk ",
+     "food_id": 7,
+     "times": 2
+    }
+   ]
+  },
+  {
+   "rows": [
+    {
+     "id": 1,
+     "name": "Milk",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-01T10:00:00Z",
+     "cleared_at": "2026-12-01T11:00:00Z",
+     "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+     "id": 2,
+     "name": "milk ",
+     "food_id": 7,
+     "ticked": true,
+     "ticked_at": "2026-12-08T10:00:00Z",
+     "cleared_at": "2026-12-08T11:00:00Z",
+     "updated_at": "2026-12-08T10:00:00Z"
+    },
+    {
+     "id": 3,
+     "name": "Bread",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 4,
+     "name": "Eggs",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 5,
+     "name": "Coffee",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": "2026-12-09T10:00:00Z",
+     "updated_at": "2026-12-09T09:00:00Z"
+    },
+    {
+     "id": 6,
+     "name": "apples",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 7,
+     "name": "   ",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    }
+   ],
+   "on_list": [
+    "milk"
+   ],
+   "limit": 12,
+   "expect": [
+    {
+     "name": "apples",
+     "food_id": null,
+     "times": 1
+    },
+    {
+     "name": "Coffee",
+     "food_id": null,
+     "times": 1
+    },
+    {
+     "name": "Eggs",
+     "food_id": null,
+     "times": 1
+    }
+   ]
+  },
+  {
+   "rows": [
+    {
+     "id": 1,
+     "name": "Milk",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-01T10:00:00Z",
+     "cleared_at": "2026-12-01T11:00:00Z",
+     "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+     "id": 2,
+     "name": "milk ",
+     "food_id": 7,
+     "ticked": true,
+     "ticked_at": "2026-12-08T10:00:00Z",
+     "cleared_at": "2026-12-08T11:00:00Z",
+     "updated_at": "2026-12-08T10:00:00Z"
+    },
+    {
+     "id": 3,
+     "name": "Bread",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 4,
+     "name": "Eggs",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 5,
+     "name": "Coffee",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": "2026-12-09T10:00:00Z",
+     "updated_at": "2026-12-09T09:00:00Z"
+    },
+    {
+     "id": 6,
+     "name": "apples",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 7,
+     "name": "   ",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    }
+   ],
+   "on_list": [
+    "milk"
+   ],
+   "limit": 1,
+   "expect": [
+    {
+     "name": "apples",
+     "food_id": null,
+     "times": 1
+    }
+   ]
+  },
+  {
+   "rows": [
+    {
+     "id": 1,
+     "name": "Milk",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-01T10:00:00Z",
+     "cleared_at": "2026-12-01T11:00:00Z",
+     "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+     "id": 2,
+     "name": "milk ",
+     "food_id": 7,
+     "ticked": true,
+     "ticked_at": "2026-12-08T10:00:00Z",
+     "cleared_at": "2026-12-08T11:00:00Z",
+     "updated_at": "2026-12-08T10:00:00Z"
+    },
+    {
+     "id": 3,
+     "name": "Bread",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 4,
+     "name": "Eggs",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 5,
+     "name": "Coffee",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": "2026-12-09T10:00:00Z",
+     "updated_at": "2026-12-09T09:00:00Z"
+    },
+    {
+     "id": 6,
+     "name": "apples",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 7,
+     "name": "   ",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    }
+   ],
+   "on_list": [
+    "eggs",
+    "coffee",
+    "apples"
+   ],
+   "limit": 12,
+   "expect": [
+    {
+     "name": "milk ",
+     "food_id": 7,
+     "times": 2
+    }
+   ]
+  },
+  {
+   "rows": [
+    {
+     "id": 1,
+     "name": "Milk",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-01T10:00:00Z",
+     "cleared_at": "2026-12-01T11:00:00Z",
+     "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+     "id": 2,
+     "name": "milk ",
+     "food_id": 7,
+     "ticked": true,
+     "ticked_at": "2026-12-08T10:00:00Z",
+     "cleared_at": "2026-12-08T11:00:00Z",
+     "updated_at": "2026-12-08T10:00:00Z"
+    },
+    {
+     "id": 3,
+     "name": "Bread",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 4,
+     "name": "Eggs",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 5,
+     "name": "Coffee",
+     "food_id": null,
+     "ticked": false,
+     "ticked_at": null,
+     "cleared_at": "2026-12-09T10:00:00Z",
+     "updated_at": "2026-12-09T09:00:00Z"
+    },
+    {
+     "id": 6,
+     "name": "apples",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": 7,
+     "name": "   ",
+     "food_id": null,
+     "ticked": true,
+     "ticked_at": "2026-12-09T10:00:00Z",
+     "cleared_at": null,
+     "updated_at": "2026-12-09T10:00:00Z"
+    }
+   ],
+   "on_list": [
+    "eggs",
+    "coffee",
+    "apples"
+   ],
+   "limit": 1,
+   "expect": [
+    {
+     "name": "milk ",
+     "food_id": 7,
+     "times": 2
+    }
+   ]
+  }
+ ],
  "tables": {
   "aisles": [
    "produce",
@@ -442,8 +937,10 @@
    "name": 40,
    "item": 80,
    "amount": 40,
-   "note": 120
-  }
+   "note": 120,
+   "cleared": 400
+  },
+  "again_max": 12
  },
  "script": [
   {
@@ -996,6 +1493,85 @@
    }
   },
   {
+   "name": "buy again offers the cleared apples",
+   "method": "GET",
+   "path": "/api/shopping-lists/1/again",
+   "answer": {
+    "ok": true,
+    "body": {
+     "items": [
+      {
+       "name": "Apples",
+       "food_id": null,
+       "times": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "apples again",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/items",
+   "body": {
+    "name": "apples"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "item": {
+      "id": 6,
+      "name": "apples",
+      "amount": "",
+      "note": "",
+      "food_id": null,
+      "aisle": "produce",
+      "ticked": false,
+      "ticked_at": null,
+      "added_by": "<who>",
+      "added_by_you": true,
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     "merged": false
+    }
+   }
+  },
+  {
+   "name": "buy again leaves out what is on the list",
+   "method": "GET",
+   "path": "/api/shopping-lists/1/again",
+   "answer": {
+    "ok": true,
+    "body": {
+     "items": []
+    }
+   }
+  },
+  {
+   "name": "a cleared row is not on the list any more",
+   "method": "PATCH",
+   "path": "/api/shopping-lists/1/items/2",
+   "body": {
+    "ticked": false
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That item was not found on this list."
+   }
+  },
+  {
+   "name": "buy again on an unknown list",
+   "method": "GET",
+   "path": "/api/shopping-lists/99/again",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That shopping list was not found."
+   }
+  },
+  {
    "name": "remove an item",
    "method": "DELETE",
    "path": "/api/shopping-lists/1/items/3",
@@ -1046,7 +1622,7 @@
        "name": "My list",
        "shared": false,
        "mine": true,
-       "open": 2,
+       "open": 3,
        "ticked": 0,
        "updated_at": "<ts>"
       }

@@ -6818,3 +6818,26 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   the sheet is two columns (foods, steps) and cook mode fills the screen with every step beside it. `recipeRules.stepFoods` picks
   the foods a step names (screen only). Swipe or the arrow keys move between steps.
 * **Export.** `recipe_book {details, cooked}` by saved meal id; the import skips it.
+
+## The Kitchen as its own section (design note 55, schema steps 57 and 58)
+
+* **Menu and addresses.** `js/views/kitchen.js` draws a sidebar at 900 px and wider, and the switch and picker on a phone.
+  Places: `#kitchen/recipes[/fav|want|cooked|can|c/<id>]`, `#kitchen/recipe/<id>`, `#kitchen/new`, `#kitchen/edit/<id>`,
+  `#kitchen/lists[/<id>]`, `#kitchen/pantry`. The router keeps the part after the slash; Back uses `pushState` and `popstate`.
+* **Recipe data (step 57).** `recipe_details` gains `notes ≤ 2000`, `want_to_try` and `lines_json` (one
+  `{section ≤ 40, note ≤ 80}` per food, by position). `recipe_collections (id, user_id, name ≤ 40, position)` and
+  `recipe_collection_meals (collection_id, meal_id, user_id)`, both cascading with the account. Routes:
+  `GET/POST /api/recipes/collections`, `PATCH/DELETE /api/recipes/collections/{id}` (a duplicate name is 409, another person's
+  collection is 404); `PATCH /api/recipes/{id}` takes `notes`, `want_to_try`, `lines` and `collections`; `GET /api/recipes` takes
+  `want_to_try` and `collection`. Twin: `cleanLine`, `cleanNotes`, `cleanLines` in `js/engine/recipes.js`.
+* **Recipe editor.** `js/views/recipe_edit.js`, a page, not a sheet. Save sends `PUT`/`POST /api/meals`, then `PATCH
+  /api/recipes/{id}` with the lines for every food, then the photo. A saved meal edited elsewhere can leave the lines out of step;
+  the editor always sends them again.
+* **Shopping (step 58).** `shopping_items.cleared_at`: clearing ticked rows keeps them, off the list, for **Buy again**
+  (`GET /api/shopping-lists/{id}/again`, rule `buy_again`, twin `buyAgain`). The newest 400 cleared rows per list are kept. A
+  food another person made is sent as a name only. The page shows a progress bar and three helpers: Buy again, Running low
+  (from the pantry) and From a recipe (`POST /api/recipes/{id}/to-list`).
+* **Pantry page.** `js/views/pantry_page.js` renders `#kx-pantry` from `GET /api/pantry`: chips, Use soon (3 days), Running low
+  (no packs and a quarter or less open; screen only), pack buttons (`PUT /api/pantry/{id}` with the whole item), To the list.
+  Edit, add, scan and photo open the pantry sheet (`KH.views.pantry.edit/add/scan/photo`), which closes when done.
+* **Export.** Collections and the new recipe fields go in `recipe_book`; cleared shopping rows are not exported.

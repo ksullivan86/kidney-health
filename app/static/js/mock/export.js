@@ -123,7 +123,7 @@
         // the lists the person made (schema step 55, app/shopping_lists.py export_rows); the import skips them
         shopping_lists: this._shopListsOf ? this._shopListsOf(uid).slice().sort((a, b) => a.id - b.id).map((l) => ({ id: l.id, name: l.name,
           shared: false, created_at: l.created_at, updated_at: l.updated_at,
-          items: this._shopState().items.filter((i) => i.list_id === l.id).sort((a, b) => a.id - b.id).map((i) => ({ name: i.name,
+          items: this._shopState().items.filter((i) => i.list_id === l.id && !i.cleared_at).sort((a, b) => a.id - b.id).map((i) => ({ name: i.name,
             amount: i.amount, note: i.note, aisle: i.aisle, ticked: !!i.ticked, created_at: i.created_at, updated_at: i.updated_at })) })) : [],
         // recipe details and cooked days (schema step 56, app/recipes.py export_rows); the import skips them
         recipe_book: this._recipeState ? (() => {

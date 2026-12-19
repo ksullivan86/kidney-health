@@ -7,7 +7,7 @@
   'use strict';
   const KH = (window.KH = window.KH || {});
 
-  const LIMITS = { lists: 50, items: 500, name: 40, item: 80, amount: 40, note: 120 };
+  const LIMITS = { lists: 50, items: 500, name: 40, item: 80, amount: 40, note: 120, cleared: 400 };
   const AISLES = ['produce', 'bakery', 'meat', 'dairy', 'frozen', 'pantry', 'drinks', 'household', 'other'];
   const AISLE_NAMES = { produce: 'Fruit and vegetables', bakery: 'Bakery', meat: 'Meat and fish', dairy: 'Dairy and eggs',
     frozen: 'Frozen', pantry: 'Cupboard', drinks: 'Drinks', household: 'Household', other: 'Other' };
@@ -72,5 +72,27 @@
       .slice(0, limit).map(([, g]) => g.name);
   }
 
-  KH.shoppingRules = { LIMITS, AISLES, AISLE_NAMES, AISLE_WORDS, cleanName, nameKey, aisleFor, mergeAmount, sortItems, suggestions };
+  // Buy again (twin of shopping_lists.buy_again): rows that were bought (ticked, or cleared after a shop), one per name as last
+  // written, most bought first, then the most recent. Names in `onList` (name keys on the list now) are left out.
+  const AGAIN_MAX = 12;
+  function buyAgain(rows, onList, limit = AGAIN_MAX) {
+    const skip = onList instanceof Set ? onList : new Set(onList || []);
+    const groups = new Map();
+    for (const row of rows.slice().sort((a, b) => a.id - b.id)) {
+      if (!(row.ticked || row.cleared_at)) continue;
+      const k = nameKey(row.name);
+      if (!k || skip.has(k)) continue;
+      const when = row.cleared_at || row.ticked_at || row.updated_at;
+      const g = groups.get(k) || { name: row.name, food_id: null, times: 0, last: '' };
+      g.times += 1;
+      if (when >= g.last) { g.name = row.name; g.last = when; }
+      if (row.food_id != null) g.food_id = row.food_id;
+      groups.set(k, g);
+    }
+    return [...groups.values()]
+      .sort((a, b) => (b.times - a.times) || cmp(b.last, a.last) || cmp(nameKey(a.name), nameKey(b.name)))
+      .slice(0, limit).map((g) => ({ name: g.name, food_id: g.food_id, times: g.times }));
+  }
+
+  KH.shoppingRules = { LIMITS, AISLES, AISLE_NAMES, AISLE_WORDS, AGAIN_MAX, cleanName, nameKey, aisleFor, mergeAmount, sortItems, suggestions, buyAgain };
 })();

@@ -9,6 +9,14 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **The Kitchen is its own section.** It has a menu down the side on an iPad or a computer, and Back works between pages.
+  * **Recipes** are cards with photos. Sort them, search them, and keep your own collections and a **Want to try** list.
+  * **New recipe** and **Edit** open a full page for everything about a recipe: photo, description, times, tags, collections,
+    the foods with sections and notes, the steps and your own notes.
+  * **Cook mode** can weigh each food on the kitchen scale, one at a time, and ticks it off when the weight is right.
+  * **Shopping** shows how much is in the cart, and offers **Buy again**, **Running low in the pantry** and **From a recipe**.
+  * **Pantry** is a full page with **Use soon**, **Running low**, search, and buttons to add or take off a pack. The quick pantry
+    stays on **Add**.
 * **A recipe book.** **Kitchen** → **Recipes** has search, **Favourites**, **I can make** and your tags. Open a recipe to change
   the servings, see what your pantry has, put what you need on a list, and start a timer from any step that names a time.
   **Cook** shows one step at a time in big text, with the foods it uses. On an iPad the recipe opens like a cookbook, foods on

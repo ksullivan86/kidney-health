@@ -80,8 +80,12 @@ too.
 
 #### The recipe book
 
-**Kitchen** → **Recipes** lists every recipe. Search by name, food or tag, or tap **Favourites**, **I can make** or a tag. Each
-row says how much of it your pantry holds. **Open** shows the recipe:
+**Kitchen** has its own menu. On an iPad or a computer it is down the left side; on a phone, the buttons at the top pick
+**Recipes**, **Shopping** or **Pantry**, and the title above the recipes picks which ones you see.
+
+**Recipes** shows every recipe as a card with its photo. Search by name, food or tag, sort them, or pick **Favourites**,
+**Want to try**, **Cooked lately**, **I can make now** or one of your collections. Each card says how much of it your pantry
+holds. Tap a card to open the recipe:
 
 - **Favourite** and the stars mark the ones you like.
 - **−** and **+** change the servings, and every amount follows.
@@ -94,7 +98,23 @@ row says how much of it your pantry holds. **Open** shows the recipe:
   every step beside the one you are on: tap any step to go there.
 - **Cooked it** asks first. Tick **Take what it uses out of the pantry** if you want that too. The recipe then shows when you
   last made it.
-- **Times and tags** keeps the prep and cook minutes and your own tags.
+- Foods can be grouped under a heading, such as Dough or Sauce, and each can have a short note, such as "finely chopped".
+- **My notes** shows your own notes for next time.
+
+#### Make or change a recipe
+
+**New recipe** and **Edit** open the recipe on one page. Fill in what you like:
+
+- a photo, the name and a line about it;
+- what meal it is for, how many servings it makes, and the prep and cook minutes;
+- tags, and the link to where it came from;
+- the collections it is in, and **Want to try**. Type a name and tap **Add** to start a new collection;
+- the foods, with the amount for the whole recipe. Each food can have a section and a note. **↑** and **↓** move it;
+- the steps, one thing to do in each. A step that names a time gets a timer;
+- **My notes**, which only you see.
+
+**Save** keeps it all. **Delete recipe** asks first. A collection's page has **Rename** and **Delete collection**; deleting a
+collection keeps its recipes.
 
 The list shows a recipe's numbers for one serving, and **What fits now** offers it one serving at a time.
 **Add to a day** asks for **Servings to add**, starting at 1. Enter 2 for two recipe servings, or 0.5 for half a serving.
@@ -237,12 +257,17 @@ Targets can change after a blood test or a clinic visit. Plan again after that, 
 
 Your shopping lists are in the **Kitchen** tab. **Plan** has an **Open in Kitchen** button for them.
 
-* **Pick a list** with the buttons at the top. A list's name is just its name, such as Home, Lake or Costco run. Under it you
+* **Pick a list** from the Kitchen menu, or with the buttons at the top on a phone. A list's name is just its name, such as Home, Lake or Costco run. Under it you
   see **Household**, which everyone in your household sees and adds to, or **Just me**.
 * **Add an item** by typing its name, and an amount if you like. The app suggests things you added before. If the item is
   already on the list, the amounts are joined instead of adding a second row.
 * Items are grouped by aisle, such as Fruit and vegetables or Dairy and eggs. **Edit** an item to fix its name, amount or
   aisle. The app remembers the aisle you chose for next time.
+* A bar under the list's name shows how much is in the cart.
+* Beside the list, or under it on a phone, are quick ways to fill it:
+  * **Buy again** shows what you buy most, from the shops you ticked off. Tap one to add it.
+  * **Running low in the pantry** shows pantry items with no packs left and a quarter or less in the open one.
+  * **From a recipe** adds what a recipe needs, less what your pantry holds.
 * On a Household list you see who added each item.
 * **Tick** items as you shop. **Put ticked in the pantry** adds them to your pantry and takes them off the list.
   **Clear ticked** just takes them off. Both ask first.
@@ -308,14 +333,23 @@ adds to that day. **Add to my plan** adds it as planned food of your own; **No t
 
 ## Kitchen
 
-The **Kitchen** tab keeps the food in your house in one place: **Pantry**, **Recipes** and your **Shopping lists**. The
-buttons at the top jump to each part. **Recipes** lists your saved meals that make more than one serving, with **Add to a day**
-and **Edit**. Your other meals and combos stay in **Plan**.
+The **Kitchen** tab keeps the food in your house in one place: **Recipes**, **Shopping** and **Pantry**, each a full page with
+its own menu. Each page has its own address, so the browser's Back button goes back where you were. Your other meals and combos
+stay in **Plan**.
 
 ## Pantry
 
-Open **Kitchen** → **Open the pantry**, or **Pantry** on **Add**, to list what is in your cupboard, fridge and freezer. Choose **Add an item**, or open an item to
-change its name, packs and grams. Link it to a food so Make it can take what you use out of stock. **Back** returns to the list.
+**Kitchen** → **Pantry** shows the whole pantry as cards, grouped by where it is kept.
+
+* Search it, sort it, or pick **Cupboard**, **Fridge**, **Freezer**, **Use soon**, **Running low** or **Not linked**.
+* **Use soon** at the top lists what is past its best-before date or reaches it in the next 3 days.
+* **−** and **+** take a pack off or add one. **To the list** puts the item on your shopping list.
+* **Edit** opens the item to change its name, packs and grams, or to remove it, which asks first.
+* **Scan to add**, **Add by hand** and **Add from a photo** add new items.
+* In a household with more than one home, the buttons at the top pick the home.
+
+**Pantry** on **Add** still opens the quick pantry list. Link each item to a food so Make it can take what you use out of
+stock.
 
 If you open another item while an earlier Add, Save or Remove is still being answered, that reply leaves your new draft in
 place. If an earlier save fails, the app says so without putting its error on the new item.

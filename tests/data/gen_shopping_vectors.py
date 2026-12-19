@@ -46,6 +46,18 @@ SORT_ITEMS = [
 ]
 
 
+AGAIN_ROWS = [
+    {"id": 1, "name": "Milk", "food_id": None, "ticked": True, "ticked_at": "2026-12-01T10:00:00Z", "cleared_at": "2026-12-01T11:00:00Z", "updated_at": "2026-12-01T10:00:00Z"},
+    {"id": 2, "name": "milk ", "food_id": 7, "ticked": True, "ticked_at": "2026-12-08T10:00:00Z", "cleared_at": "2026-12-08T11:00:00Z", "updated_at": "2026-12-08T10:00:00Z"},
+    {"id": 3, "name": "Bread", "food_id": None, "ticked": False, "ticked_at": None, "cleared_at": None, "updated_at": "2026-12-09T10:00:00Z"},
+    {"id": 4, "name": "Eggs", "food_id": None, "ticked": True, "ticked_at": "2026-12-09T10:00:00Z", "cleared_at": None, "updated_at": "2026-12-09T10:00:00Z"},
+    {"id": 5, "name": "Coffee", "food_id": None, "ticked": False, "ticked_at": None, "cleared_at": "2026-12-09T10:00:00Z", "updated_at": "2026-12-09T09:00:00Z"},
+    {"id": 6, "name": "apples", "food_id": None, "ticked": True, "ticked_at": "2026-12-09T10:00:00Z", "cleared_at": None, "updated_at": "2026-12-09T10:00:00Z"},
+    {"id": 7, "name": "   ", "food_id": None, "ticked": True, "ticked_at": "2026-12-09T10:00:00Z", "cleared_at": None, "updated_at": "2026-12-09T10:00:00Z"},
+]
+AGAIN_CASES = [[], ["milk"], ["eggs", "coffee", "apples"]]
+
+
 def script() -> list[dict[str, Any]]:
     steps: list[dict[str, Any]] = []
 
@@ -77,6 +89,11 @@ def script() -> list[dict[str, Any]]:
     add("an item on the other list is not on this one", DELETE, f"{c}/1/items/5")
     add("clear ticked", POST, f"{c}/1/clear-ticked", {})
     add("after clearing", GET, f"{c}/1")
+    add("buy again offers the cleared apples", GET, f"{c}/1/again")
+    add("apples again", POST, f"{c}/1/items", {"name": "apples"})
+    add("buy again leaves out what is on the list", GET, f"{c}/1/again")
+    add("a cleared row is not on the list any more", PATCH, f"{c}/1/items/2", {"ticked": False})
+    add("buy again on an unknown list", GET, f"{c}/99/again")
     add("remove an item", DELETE, f"{c}/1/items/3")
     add("remove it again", DELETE, f"{c}/1/items/3")
     add("delete a list", DELETE, f"{c}/2")
@@ -90,7 +107,7 @@ def as_markers(value: Any, key: str = "") -> Any:
         return [as_markers(v) for v in value]
     if isinstance(value, dict):
         return {k: as_markers(v, k) for k, v in value.items()}
-    if key in ("created_at", "updated_at", "ticked_at") and isinstance(value, str):
+    if key in ("created_at", "updated_at", "ticked_at", "cleared_at") and isinstance(value, str):
         return "<ts>"
     if key == "added_by" and isinstance(value, str):
         return "<who>"
@@ -128,9 +145,11 @@ def build() -> dict[str, Any]:
         "names": [[n, S.clean_name(n), S.name_key(n)] for n in NAMES],
         "merges": [[a, b, S.merge_amount(a, b)] for a, b in MERGES],
         "sorts": [{"items": SORT_ITEMS, "order": [i["id"] for i in S.sort_items([dict(x) for x in SORT_ITEMS])]}],
+        "again": [{"rows": AGAIN_ROWS, "on_list": on, "limit": lim, "expect": S.buy_again([dict(r) for r in AGAIN_ROWS], set(on), lim)}
+                  for on in AGAIN_CASES for lim in (12, 1)],
         "tables": {"aisles": list(S.AISLES), "aisle_words": [[a, list(w)] for a, w in S.AISLE_WORDS],
                    "limits": {"lists": S.MAX_LISTS, "items": S.MAX_ITEMS, "name": S.NAME_MAX, "item": S.ITEM_MAX,
-                              "amount": S.AMOUNT_MAX, "note": S.NOTE_MAX}},
+                              "amount": S.AMOUNT_MAX, "note": S.NOTE_MAX, "cleared": S.KEEP_CLEARED}, "again_max": S.AGAIN_MAX},
         "script": [{**step, "answer": answer} for step, answer in zip(steps, answers)],
     }
     return json.loads(json.dumps(doc))

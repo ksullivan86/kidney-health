@@ -33,7 +33,7 @@
     },
     _shopListsOf(userId) { return this._shopState().lists.filter((l) => l.user_id === userId); },
     _shopListView(l, userId) {
-      const rows = this._shopState().items.filter((i) => i.list_id === l.id);
+      const rows = this._shopState().items.filter((i) => i.list_id === l.id && !i.cleared_at);
       return { id: l.id, name: l.name, shared: false, mine: l.user_id === userId, open: rows.filter((i) => !i.ticked).length,
         ticked: rows.filter((i) => i.ticked).length, updated_at: l.updated_at };
     },
@@ -56,7 +56,7 @@
     _shopItem(list, rawId) {
       const n = pydanticInt(rawId);
       if (n === undefined) failFields([idError('item_id')]);
-      const it = this._shopState().items.find((x) => x.id === n && x.list_id === list.id);
+      const it = this._shopState().items.find((x) => x.id === n && x.list_id === list.id && !x.cleared_at);
       if (!it) fail(404, ITEM_NOT_FOUND);
       return it;
     },
@@ -84,24 +84,24 @@
       name = S.cleanName(name).slice(0, L.item);
       if (!name) fail(422, 'Give the item a name.');
       const now = this._stamp();
-      const same = st.items.find((i) => i.list_id === list.id && !i.ticked && S.nameKey(i.name) === S.nameKey(name));
+      const same = st.items.find((i) => i.list_id === list.id && !i.ticked && !i.cleared_at && S.nameKey(i.name) === S.nameKey(name));
       if (same) {
         Object.assign(same, { amount: S.mergeAmount(same.amount, amount), note: same.note || S.cleanName(note).slice(0, L.note),
           food_id: same.food_id == null ? foodId : same.food_id, updated_at: now });
         this._shopTouch(list);
         return [same, true];
       }
-      if (st.items.filter((i) => i.list_id === list.id).length >= L.items) {
+      if (st.items.filter((i) => i.list_id === list.id && !i.cleared_at).length >= L.items) {
         fail(409, `A list holds at most ${L.items} items. Clear the ticked ones first.`, { reason: 'list_full' });
       }
       const it = { id: st.nextItem++, list_id: list.id, name, amount: S.cleanName(amount).slice(0, L.amount), note: S.cleanName(note).slice(0, L.note),
-        food_id: foodId, aisle: this._shopLearned(userId, name), added_by: userId, ticked: false, ticked_at: null, created_at: now, updated_at: now };
+        food_id: foodId, aisle: this._shopLearned(userId, name), added_by: userId, ticked: false, ticked_at: null, cleared_at: null, created_at: now, updated_at: now };
       st.items.push(it);
       this._shopTouch(list);
       return [it, false];
     },
     _shopItems(userId, list) {
-      return S.sortItems(this._shopState().items.filter((i) => i.list_id === list.id).map((i) => this._shopItemView(i, userId)));
+      return S.sortItems(this._shopState().items.filter((i) => i.list_id === list.id && !i.cleared_at).map((i) => this._shopItemView(i, userId)));
     },
   });
 
@@ -131,6 +131,14 @@
     const user = this._currentUser();
     const list = this._shopList(user.id, id);
     return { list: this._shopListView(list, user.id), items: this._shopItems(user.id, list) };
+  });
+  route('GET', /^\/api\/shopping-lists\/([^/]+)\/again$/, function ({ id }) {
+    const user = this._currentUser();
+    const list = this._shopList(user.id, id);
+    const ids = new Set(this._shopListsOf(user.id).map((l) => l.id));
+    const rows = this._shopState().items.filter((i) => ids.has(i.list_id));
+    const onList = new Set(this._shopState().items.filter((i) => i.list_id === list.id && !i.ticked && !i.cleared_at).map((i) => S.nameKey(i.name)));
+    return { items: S.buyAgain(rows, onList) };
   });
   route('PATCH', /^\/api\/shopping-lists\/([^/]+)$/, function ({ id, body }) {
     const user = this._currentUser();
@@ -209,7 +217,7 @@
     extras(c, ['to_pantry']);
     const data = c.done();
     const st = this._shopState();
-    const rows = st.items.filter((i) => i.list_id === list.id && i.ticked).sort((a, b) => a.id - b.id);
+    const rows = st.items.filter((i) => i.list_id === list.id && i.ticked && !i.cleared_at).sort((a, b) => a.id - b.id);
     let moved = 0;
     if (data.to_pantry && this._pantryAdd) {
       for (const r of rows) {
@@ -218,7 +226,12 @@
         moved += 1;
       }
     }
-    st.items = st.items.filter((i) => !(i.list_id === list.id && i.ticked));
+    // The rows leave the list but stay for Buy again (schema step 58); only the newest L.cleared are kept.
+    const now = this._stamp();
+    for (const r of rows) r.cleared_at = now;
+    const keep = new Set(st.items.filter((i) => i.list_id === list.id && i.cleared_at)
+      .sort((a, b) => (a.cleared_at < b.cleared_at ? 1 : a.cleared_at > b.cleared_at ? -1 : b.id - a.id)).slice(0, L.cleared).map((i) => i.id));
+    st.items = st.items.filter((i) => !(i.list_id === list.id && i.cleared_at && !keep.has(i.id)));
     this._shopTouch(list);
     return { removed: rows.length, to_pantry: moved };
   });

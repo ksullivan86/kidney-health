@@ -204,6 +204,55 @@ def test_deleting_an_account_deletes_its_own_lists_and_keeps_the_households(two_
     assert got["Balloons"]["added_by"] is None
 
 
+def tick(client: TestClient, list_id: int, item_id: int) -> None:
+    assert client.patch(f"/api/shopping-lists/{list_id}/items/{item_id}", json={"ticked": True}).status_code == 200
+
+
+def test_cleared_rows_leave_the_list_and_come_back_as_buy_again(client: TestClient) -> None:
+    # design note 55 step 3, schema step 58: a cleared row is kept for Buy again but is not on the list any more.
+    lid = lists(client)[0]["id"]
+    for week in range(3):
+        for name in (["Milk", "Bread"] if week else ["Milk", "Bread", "Eggs"]):
+            tick(client, lid, add(client, lid, name)["item"]["id"])
+        assert client.post(f"/api/shopping-lists/{lid}/clear-ticked", json={}).json()["removed"] in (2, 3)
+    assert items(client, lid) == [] and lists(client)[0]["ticked"] == 0
+    again = client.get(f"/api/shopping-lists/{lid}/again").json()["items"]
+    assert [(x["name"], x["times"]) for x in again] == [("Bread", 3), ("Milk", 3), ("Eggs", 1)]
+    add(client, lid, "milk")
+    assert [x["name"] for x in client.get(f"/api/shopping-lists/{lid}/again").json()["items"]] == ["Bread", "Eggs"]
+    assert "Eggs" in client.get("/api/shopping-lists/suggest?q=eg").json()["names"]
+
+
+def test_only_the_newest_cleared_rows_are_kept(client: TestClient, monkeypatch) -> None:
+    import sqlite3
+
+    monkeypatch.setattr(S, "KEEP_CLEARED", 3)
+    lid = lists(client)[0]["id"]
+    for n in range(5):
+        tick(client, lid, add(client, lid, f"Thing {n}")["item"]["id"])
+    client.post(f"/api/shopping-lists/{lid}/clear-ticked", json={})
+    conn = sqlite3.connect(client.app.state.settings.db_path)
+    assert conn.execute("SELECT COUNT(*) FROM shopping_items WHERE list_id = ?", (lid,)).fetchone()[0] == 3
+    conn.close()
+
+
+def test_buy_again_is_the_households_and_never_another_persons(two_clients) -> None:
+    owner, sam = two_clients
+    mine = lists(owner)[0]["id"]
+    tick(owner, mine, add(owner, mine, "Secret snacks")["item"]["id"])
+    owner.post(f"/api/shopping-lists/{mine}/clear-ticked", json={})
+    sams = lists(sam)[0]["id"]
+    assert sam.get(f"/api/shopping-lists/{mine}/again").status_code == 404
+    assert sam.get(f"/api/shopping-lists/{sams}/again").json()["items"] == []
+    make(owner)
+    join(sam, code(owner))
+    home = owner.post("/api/shopping-lists", json={"name": "Home", "shared": True}).json()["id"]
+    tick(sam, home, add(sam, home, "Coffee")["item"]["id"])
+    owner.post(f"/api/shopping-lists/{home}/clear-ticked", json={})
+    assert [x["name"] for x in owner.get(f"/api/shopping-lists/{home}/again").json()["items"]] == ["Coffee", "Secret snacks"]
+    assert [x["name"] for x in sam.get(f"/api/shopping-lists/{home}/again").json()["items"]] == ["Coffee"]
+
+
 def test_the_shopping_vectors_are_current() -> None:
     import subprocess
     import sys

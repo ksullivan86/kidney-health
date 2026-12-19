@@ -708,6 +708,52 @@
         "title": "AdminProviderBody",
         "type": "object"
       },
+      "Again": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AgainItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Again",
+        "type": "object"
+      },
+      "AgainItem": {
+        "properties": {
+          "food_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "times": {
+            "title": "Times",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "food_id",
+          "times"
+        ],
+        "title": "AgainItem",
+        "type": "object"
+      },
       "AiStatus": {
         "additionalProperties": false,
         "properties": {
@@ -37657,6 +37703,59 @@
           }
         ],
         "summary": "Change List",
+        "tags": [
+          "shopping lists"
+        ]
+      }
+    },
+    "/api/shopping-lists/{list_id}/again": {
+      "get": {
+        "description": "Buy again: what was bought most on the lists the person sees, less what is on this list now.",
+        "operationId": "shopping_lists_again",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "title": "List Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Again"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Again",
         "tags": [
           "shopping lists"
         ]

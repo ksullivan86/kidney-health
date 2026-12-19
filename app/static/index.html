@@ -693,15 +693,23 @@
         <!-- The recipe editor, a full page (js/views/recipe_edit.js) -->
         <section class="kx-place kx-edit" id="kx-edit" aria-labelledby="kx-edit-h" hidden></section>
         <!-- Shopping -->
-        <div class="kx-place" id="kx-shop" hidden>
-    <!-- Stored shopping lists (js/views/shopping.js, design note 53 step 2): Household or Just me, a title that is the name only. -->
+        <div class="kx-place kx-shop" id="kx-shop" hidden>
+         <div class="kx-shop-layout">
+          <div class="kx-shop-main">
+    <!-- Stored shopping lists (js/views/shopping.js, design note 53 step 2; a page of its own, design note 55 step 3). -->
     <section class="card" id="kitchen-lists" aria-labelledby="lists-h">
-      <div class="card-head">
-        <h2 id="lists-h" class="card-title">Shopping lists</h2>
+      <div class="lists-chips" id="lists-chips" role="group" aria-label="Your lists"></div>
+      <div class="lists-head">
+        <div>
+          <h2 id="lists-h" class="kx-h">Shopping lists</h2>
+          <p class="lists-tag muted small" id="lists-tag"></p>
+        </div>
         <span class="muted small" id="lists-sub"></span>
       </div>
-      <div class="lists-chips" id="lists-chips" role="group" aria-label="Your lists"></div>
-      <p class="lists-tag muted small" id="lists-tag"></p>
+      <div class="lists-progress" id="lists-progress" hidden>
+        <div class="lists-bar" role="progressbar" id="lists-bar" aria-label="In the cart" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="lists-bar-fill"></span></div>
+        <span class="muted small" id="lists-count"></span>
+      </div>
       <form class="lists-add" id="lists-add" autocomplete="off">
         <label class="sr-only" for="lists-add-name">Add an item</label>
         <input id="lists-add-name" name="name" type="text" maxlength="80" placeholder="Add an item" list="lists-suggest" enterkeyhint="done">
@@ -734,6 +742,27 @@
         </div>
       </form>
     </section>
+          </div>
+          <aside class="kx-shop-side" aria-label="More to add">
+    <!-- Helpers that fill the list in one tap (js/views/shopping.js, design note 55 step 3). -->
+    <section class="card shop-help" id="shop-again" aria-labelledby="shop-again-h" hidden>
+      <h3 class="recipe-h" id="shop-again-h">Buy again</h3>
+      <p class="hint">What you buy most, from the shops you ticked off. Tap to add.</p>
+      <div class="shop-pills" id="shop-again-list"></div>
+    </section>
+    <section class="card shop-help" id="shop-low" aria-labelledby="shop-low-h" hidden>
+      <h3 class="recipe-h" id="shop-low-h">Running low in the pantry</h3>
+      <div class="shop-pills" id="shop-low-list"></div>
+    </section>
+    <section class="card shop-help" id="shop-recipe" aria-labelledby="shop-recipe-h" hidden>
+      <h3 class="recipe-h" id="shop-recipe-h">From a recipe</h3>
+      <p class="hint">Adds what the recipe needs, less what the pantry has.</p>
+      <div class="shop-recipe-row">
+        <label class="sr-only" for="shop-recipe-pick">Recipe</label>
+        <select id="shop-recipe-pick"></select>
+        <button class="btn secondary" type="button" id="shop-recipe-add">Add</button>
+      </div>
+    </section>
     <section class="card" aria-labelledby="shopping-heading">
       <div class="card-head">
         <h2 id="shopping-heading" class="card-title">What the plan needs</h2>
@@ -751,6 +780,8 @@
       </div>
       <textarea id="shopping-text" class="shopping-text" rows="6" readonly hidden aria-label="Shopping list as text"></textarea>
     </section>
+          </aside>
+         </div>
         </div>
         <!-- Pantry -->
         <!-- Pantry: the full page (js/views/pantry_page.js). The pantry sheet (js/views/pantry.js) stays the quick view in Add. -->

@@ -1071,10 +1071,12 @@ function shoppingVectors() {
   expect('aisles', S.AISLES, doc.tables.aisles);
   expect('aisle words', S.AISLE_WORDS, doc.tables.aisle_words);
   expect('limits', S.LIMITS, doc.tables.limits);
+  expect('again max', S.AGAIN_MAX, doc.tables.again_max);
+  for (const [i, c] of doc.again.entries()) expect(`buy again ${i}`, S.buyAgain(c.rows.map((x) => ({ ...x })), new Set(c.on_list), c.limit), c.expect);
   const marked = (v, key = '') => {
     if (Array.isArray(v)) return v.map((x) => marked(x));
     if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, marked(x, k)]));
-    if (['created_at', 'updated_at', 'ticked_at'].includes(key) && typeof v === 'string') return '<ts>';
+    if (['created_at', 'updated_at', 'ticked_at', 'cleared_at'].includes(key) && typeof v === 'string') return '<ts>';
     if (key === 'added_by' && typeof v === 'string') return '<who>';
     return v;
   };
@@ -1094,7 +1096,7 @@ function shoppingVectors() {
   const foreign = { id: st.nextList++, user_id: api._currentUser().id + 1000, name: 'Not yours', position: 0, created_at: 'x', updated_at: 'x' };
   st.lists.push(foreign);
   expect('a foreign list is not listed', api.handle('GET', '/api/shopping-lists').lists.some((l) => l.id === foreign.id), false);
-  for (const [method, path] of [['GET', ''], ['DELETE', ''], ['POST', '/items'], ['POST', '/clear-ticked']]) {
+  for (const [method, path] of [['GET', ''], ['DELETE', ''], ['POST', '/items'], ['POST', '/clear-ticked'], ['GET', '/again']]) {
     let got;
     try { api.handle(method, `/api/shopping-lists/${foreign.id}${path}`, method === 'POST' ? { name: 'x' } : undefined); got = 'allowed'; } catch (e) {
       got = e instanceof KH.mock.ApiError ? { status: e.status, detail: e.detail } : String(e);

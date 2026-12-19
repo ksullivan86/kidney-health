@@ -20,7 +20,9 @@
     clearBtn: $('#lists-clear'), foot: $('#lists-foot'), manage: $('#lists-manage'), newBtn: $('#lists-new'), editBtn: $('#lists-edit'),
     editor: $('#lists-editor'), editName: $('#lists-edit-name'), editShared: $('#lists-edit-shared'), sharedRow: $('#lists-edit-shared-row'),
     editError: $('#lists-edit-error'), editActions: $('#lists-edit-actions'), editCancel: $('#lists-edit-cancel'), deleteBtn: $('#lists-delete'),
-    toList: $('#shopping-to-list'),
+    toList: $('#shopping-to-list'), head: $('#lists-h'), progress: $('#lists-progress'), bar: $('#lists-bar'), barFill: $('#lists-bar-fill'),
+    count: $('#lists-count'), again: $('#shop-again'), againList: $('#shop-again-list'), low: $('#shop-low'), lowList: $('#shop-low-list'),
+    recipe: $('#shop-recipe'), recipePick: $('#shop-recipe-pick'), recipeAdd: $('#shop-recipe-add'),
   };
   const api = {
     lists: () => request('GET', '/api/shopping-lists', undefined, { noQueue: true }),
@@ -34,6 +36,7 @@
     clearTicked: (id, b) => request('POST', `/api/shopping-lists/${id}/clear-ticked`, b),
     fromPlan: (id, b) => request('POST', `/api/shopping-lists/${id}/from-plan`, b),
     suggest: (q) => request('GET', `/api/shopping-lists/suggest?q=${encodeURIComponent(q)}`, undefined, { noQueue: true }),
+    again: (id) => request('GET', `/api/shopping-lists/${id}/again`, undefined, { noQueue: true }),
   };
 
   const my = { lists: [], household: null, current: null, items: [], turn: 0, editing: false };
@@ -68,6 +71,86 @@
     }
     els.tag.textContent = my.current ? tagOf(my.current) : '';
     els.sub.textContent = my.lists.length > 1 ? `${my.lists.length} lists` : '';
+    if (els.head) els.head.textContent = my.current ? my.current.name : 'Shopping lists';
+    drawProgress();
+  }
+
+  // How far along the shop is: a bar and "5 to get · 3 in the cart".
+  function drawProgress() {
+    if (!els.progress) return;
+    const all = my.items.length;
+    const inCart = my.items.filter((i) => i.ticked).length;
+    els.progress.hidden = !all;
+    if (!all) return;
+    const pct = Math.round((inCart / all) * 100);
+    els.barFill.style.width = `${pct}%`;
+    els.bar.setAttribute('aria-valuenow', String(pct));
+    els.count.textContent = inCart === all ? 'Everything is in the cart.' : `${all - inCart} to get${inCart ? ` · ${inCart} in the cart` : ''}`;
+  }
+
+  // ---- one-tap helpers beside the list (design note 55 step 3) ----
+  const keyOf = (name) => String(name || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+  const onList = () => new Set(my.items.filter((i) => !i.ticked).map((i) => keyOf(i.name)));
+  function pill(label, onclick, more = null) {
+    return h('button', { class: 'shop-pill', type: 'button', 'aria-label': `Add ${label} to the list${more ? `, ${more}` : ''}`, onclick },
+      h('span', { 'aria-hidden': 'true' }, '+ '), label);
+  }
+  async function quickAdd(body, button) {
+    if (!my.current) return;
+    if (button) button.disabled = true;
+    try {
+      const got = await api.addItem(my.current.id, body);
+      my.items = S.sortItems([...my.items.filter((x) => x.id !== got.item.id), got.item]);
+      renderItems();
+      refreshCounts();
+      drawHelpers();
+      toast(`${got.item.name} is on ${my.current.name}.`, 'ok');
+    } catch (e) { toastError(e); if (button) button.disabled = false; }
+  }
+  const helpers = { again: [], low: [], recipes: [], turn: 0 };
+  async function loadHelpers() {
+    if (!els.again) return;
+    if (!my.current) return;
+    const turn = ++helpers.turn;
+    const [again, pantry, recipes] = await Promise.allSettled([
+      api.again(my.current.id), request('GET', '/api/pantry', undefined, { noQueue: true }), request('GET', '/api/recipes', undefined, { noQueue: true })]);
+    if (turn !== helpers.turn) return;
+    helpers.again = again.status === 'fulfilled' ? again.value.items || [] : [];
+    const isLow = KH.views.pantryPage && KH.views.pantryPage.isLow;
+    helpers.low = pantry.status === 'fulfilled' && isLow ? (pantry.value.items || []).filter(isLow) : [];
+    helpers.recipes = recipes.status === 'fulfilled' ? recipes.value.recipes || [] : [];
+    drawHelpers();
+  }
+  function drawHelpers() {
+    if (!els.again) return;
+    const have = onList();
+    const again = helpers.again.filter((it) => !have.has(keyOf(it.name)));
+    clear(els.againList).append(...again.map((it) => pill(it.name, (e) => quickAdd({ name: it.name, food_id: it.food_id || null }, e.currentTarget),
+      it.times > 1 ? `bought ${it.times} times` : null)));
+    els.again.hidden = !again.length || !my.current;
+    const low = helpers.low.filter((it) => !have.has(keyOf(it.name)));
+    clear(els.lowList).append(...low.map((it) => pill(it.name, (e) => quickAdd({ name: it.name, food_id: it.food_id || null }, e.currentTarget))));
+    els.low.hidden = !low.length || !my.current;
+    const keep = els.recipePick.value;
+    clear(els.recipePick).append(...helpers.recipes.map((r) => h('option', { value: String(r.id) }, r.name)));
+    if (keep) els.recipePick.value = keep;
+    els.recipe.hidden = !helpers.recipes.length || !my.current;
+  }
+  if (els.recipeAdd) {
+    els.recipeAdd.addEventListener('click', async () => {
+      const r = helpers.recipes.find((x) => String(x.id) === els.recipePick.value);
+      if (!r || !my.current) return;
+      els.recipeAdd.disabled = true;
+      try {
+        const res = await request('POST', `/api/recipes/${r.id}/to-list`, { list_id: my.current.id, servings: r.servings_made || 1 });
+        const said = [];
+        if (res.added) said.push(`${res.added} added`);
+        if (res.merged) said.push(`${res.merged} already there`);
+        if (res.skipped) said.push(`${res.skipped} in the pantry`);
+        toast(said.length ? `${r.name}: ${said.join(', ')}.` : 'The pantry has it all already.', 'ok');
+        await openList();
+      } catch (e) { toastError(e); } finally { els.recipeAdd.disabled = false; }
+    });
   }
 
   async function openList() {
@@ -87,6 +170,7 @@
     if (i >= 0) my.lists[i] = res.list;
     renderChips();
     renderItems();
+    loadHelpers();
   }
 
   function renderItems() {
@@ -131,6 +215,7 @@
         my.items = S.sortItems(my.items);
         renderItems();
         refreshCounts();
+        drawHelpers();
       } catch (e) { cb.checked = !cb.checked; cb.disabled = false; toastError(e); }
     });
     return li;
@@ -174,12 +259,14 @@
   }
 
   function refreshCounts() {
+    drawProgress();
     if (!my.current) return;
     my.current.open = my.items.filter((i) => !i.ticked).length;
     my.current.ticked = my.items.length - my.current.open;
     const i = my.lists.findIndex((l) => l.id === my.current.id);
     if (i >= 0) my.lists[i] = my.current;
     renderChips();
+    if (KH.views.kitchen) KH.views.kitchen.loadLists(); // the count in the Kitchen menu
   }
 
   // ---- adding ----
