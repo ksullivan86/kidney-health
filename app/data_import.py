@@ -56,6 +56,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, Validation
 from starlette.concurrency import run_in_threadpool
 
 from . import foods as foods_module
+from . import left as left_maths
 from . import settings_registry, units
 from .audit import audit
 from .auth.context import auth_context, request_ip
@@ -412,6 +413,11 @@ class ImportEntry(_Strict):
     group_name: _short(80, min_length=1) | None = None
     # Schema step 51. Read but not kept: saved meals get new ids on import, so the picture link would point at the wrong meal.
     group_meal_id: Id | None = None
+    # Schema step 53 (design note 52, "Left some"). An export from before it has none.
+    weighed_g: Annotated[float, Field(gt=0, le=MAX_GRAMS, allow_inf_nan=False)] | None = None
+    left_g: Annotated[float, Field(gt=0, le=MAX_GRAMS, allow_inf_nan=False)] | None = None
+    left_food_id: Id | None = None
+    left_food_name: _short(200, min_length=1) | None = None
     created_at: Timestamp
     updated_at: Timestamp
     # The export leaves it out (it is worked out from the content); an entry copied from GET /api/log carries it. Never used.
@@ -1119,11 +1125,36 @@ class Importer:
                 continue
             # A group keeps its entries together under a new id, so it never joins a group already in the log.
             group_id = groups.setdefault(e.group_id, str(uuid.uuid4())) if e.group_id and e.group_name else None
-            insert_entry(self.conn, user_id=self.uid, date=e.date, meal=e.meal, food=food, servings=e.servings, grams=grams,
-                         note=e.note or None, status=e.status, purpose=e.purpose, client_id=self.free_id("log_entries", e.client_id),
-                         created_at=e.created_at, updated_at=e.updated_at, group_id=group_id,
-                         group_name=e.group_name if group_id else None)
+            entry_id = insert_entry(self.conn, user_id=self.uid, date=e.date, meal=e.meal, food=food, servings=e.servings, grams=grams,
+                                    note=e.note or None, status=e.status, purpose=e.purpose,
+                                    client_id=self.free_id("log_entries", e.client_id),
+                                    created_at=e.created_at, updated_at=e.updated_at, group_id=group_id,
+                                    group_name=e.group_name if group_id else None)
+            self.keep_leftover(entry_id, e, food, grams)
             self.counts["log_entries"] += 1
+
+    def keep_leftover(self, entry_id: int, e: Any, food: sqlite3.Row, grams: float | None) -> None:
+        """Left some (design note 52): what was weighed and what was left, and the leftover food's values taken off again.
+        Without the leftover food on this server the entry stays as the eaten weight of its own food."""
+        if grams is None or e.weighed_g is None or e.left_g is None or e.left_g >= e.weighed_g:
+            return
+        left_food = None
+        if e.left_food_id is not None:
+            target = self.food_map.get(e.left_food_id)
+            if target is None:
+                return
+            left_food = self.food_row(target)
+            if not foods_module.weight_known(left_food):
+                return
+        snapshot = left_maths.after_leftover(
+            foods_module.raw_nutrients(food), float(food["serving_g"]), e.weighed_g, e.left_g,
+            None if left_food is None else foods_module.raw_nutrients(left_food),
+            None if left_food is None else float(left_food["serving_g"]))
+        sets = ", ".join(f"{key} = ?" for key in NUTRIENT_KEYS)
+        self.conn.execute(
+            f"UPDATE log_entries SET weighed_g = ?, left_g = ?, left_food_id = ?, left_food_name = ?, {sets} WHERE id = ? AND user_id = ?",
+            (e.weighed_g, e.left_g, None if left_food is None else int(left_food["id"]),
+             None if left_food is None else left_food["name"], *[snapshot[k] for k in NUTRIENT_KEYS], entry_id, self.uid))
 
     # -- saved meals ----------------------------------------------------------------------------------------------
     def import_meals(self) -> None:

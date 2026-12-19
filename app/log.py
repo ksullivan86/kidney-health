@@ -37,6 +37,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 
 from . import activity, brand
+from . import left as left_maths
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, utcnow
@@ -58,6 +59,7 @@ from .models import (
     CopyDayResult,
     DaySummary,
     Entry,
+    LeftSome,
     LogBatch,
     LogBatchResult,
     LogCreate,
@@ -272,9 +274,17 @@ def entry_fields(row: sqlite3.Row, warnings_cache: WarningsCache | None = None) 
         "group_id": _column(row, "group_id"),
         "group_name": _column(row, "group_name"),
         "group_meal_id": _column(row, "group_meal_id"),
+        "weighed_g": _grams(_column(row, "weighed_g")),
+        "left_g": _grams(_column(row, "left_g")),
+        "left_food_id": _column(row, "left_food_id"),
+        "left_food_name": _column(row, "left_food_name"),
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
+
+
+def _grams(value: Any) -> float | None:
+    return None if value is None else round(float(value), 1)
 
 
 def _column(row: sqlite3.Row, name: str) -> Any:
@@ -1015,12 +1025,18 @@ def update_entry(entry_id: int, body: LogUpdate, user: CurrentUser, if_match: If
 
     servings = float(row["servings"])
     grams = row["grams"]
+    # Left some (design note 52): a new amount means the person weighed again, so the leftover is cleared. With the amount
+    # untouched the leftover stays and the stored values are kept as they are.
+    amount_changed = data.get("grams") is not None or data.get("servings") is not None or "grams" in data
+    keep_left = _column(row, "left_g") is not None and not amount_changed
     if data.get("grams") is not None:
         servings, grams = resolve_servings(food, None, data["grams"])
     elif data.get("servings") is not None:
         servings, grams = float(data["servings"]), None
     elif "grams" in data:  # explicit null clears the weight, servings unchanged
         grams = None
+    elif keep_left:
+        pass
     elif grams is not None and weight_known(food):
         # Weight-based entry, amount untouched: the servings follow the food's *current* serving
         # size (as copy-day does), so grams and servings agree after a food is re-portioned.
@@ -1028,12 +1044,14 @@ def update_entry(entry_id: int, body: LogUpdate, user: CurrentUser, if_match: If
     elif grams is not None:  # the food's weight is no longer usable: keep the servings, drop the grams
         grams = None
 
-    snapshot = scale_nutrients(raw_nutrients(food), servings)
+    snapshot = raw_nutrients(row) if keep_left else scale_nutrients(raw_nutrients(food), servings)
     sets = ["date = ?", "meal = ?", "status = ?", "food_name = ?", "servings = ?", "grams = ?", "note = ?", "purpose = ?"]
     params: list[Any] = [date, meal, status, food["name"], servings, grams, note, purpose]
     for key in NUTRIENT_KEYS:
         sets.append(f"{key} = ?")
         params.append(snapshot[key])
+    if amount_changed:
+        sets.append("weighed_g = NULL, left_g = NULL, left_food_id = NULL, left_food_name = NULL")
     sets.append("updated_at = ?")
     params += [utcnow(), entry_id, user.id]
     where = "WHERE id = ? AND user_id = ?"
@@ -1045,6 +1063,87 @@ def update_entry(entry_id: int, body: LogUpdate, user: CurrentUser, if_match: If
         raise lost_race(conn, user.id, entry_id)
     conn.commit()
     return row_to_entry(fetch_entry(conn, user.id, entry_id))
+
+
+def _write_amount(conn: sqlite3.Connection, user_id: int, row: sqlite3.Row, if_match: str | None, *, servings: float,
+                  grams: float | None, snapshot: Mapping[str, float | None], left: tuple[Any, Any, Any, Any]) -> dict[str, Any]:
+    """Store an entry's new amount, values and leftover columns (``left``: weighed_g, left_g, left_food_id, left_food_name)."""
+    sets = ["servings = ?", "grams = ?", "weighed_g = ?", "left_g = ?", "left_food_id = ?", "left_food_name = ?"]
+    params: list[Any] = [servings, grams, *left]
+    for key in NUTRIENT_KEYS:
+        sets.append(f"{key} = ?")
+        params.append(snapshot[key])
+    sets.append("updated_at = ?")
+    params += [utcnow(), row["id"], user_id]
+    where = "WHERE id = ? AND user_id = ?"
+    if if_match is not None:
+        where += " AND updated_at = ?"
+        params.append(row["updated_at"])
+    cur = conn.execute(f"UPDATE log_entries SET {', '.join(sets)} {where}", params)
+    if cur.rowcount == 0 and if_match is not None:
+        raise lost_race(conn, user_id, int(row["id"]))
+    conn.commit()
+    return row_to_entry(fetch_entry(conn, user_id, int(row["id"])))
+
+
+LEFT_NEEDS_WEIGHT = "This food has no usable weight, so a leftover cannot be taken off. Change the servings instead."
+LEFT_TOO_MUCH = "The leftover must weigh less than what was logged."
+
+
+@router.post("/{entry_id}/left", response_model=Entry, responses=PRECONDITION_FAILED,
+             summary="Left some: take what was not eaten off a logged food")
+def left_some(entry_id: int, body: LeftSome, user: CurrentUser, if_match: IfMatch = None,
+              conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """Design note 52. ``grams`` is what was left; ``food_id`` is the food it is when it is not the same food (trimmed fat,
+    skin): that food's own values are taken off, never below zero. Sending it again replaces the earlier leftover: the
+    weight it is taken from is always what was first weighed."""
+    row = get_entry_or_404(conn, user.id, entry_id)
+    require_current_version(row, if_match)
+    food = fetch_food(conn, row["food_id"])
+    if food is None:
+        raise HTTPException(status_code=404, detail="the entry's food no longer exists")
+    if not weight_known(food):
+        raise HTTPException(status_code=400, detail=LEFT_NEEDS_WEIGHT)
+    serving_g = float(food["serving_g"])
+    weighed = _column(row, "weighed_g")
+    if weighed is None:
+        weighed = float(row["grams"]) if row["grams"] is not None else float(row["servings"]) * serving_g
+    weighed = float(weighed)
+    left_food = None
+    if body.food_id is not None and int(body.food_id) != int(row["food_id"]):
+        left_food = fetch_user_food(conn, user.id, int(body.food_id))
+        if left_food is None:  # not there, or not theirs to see
+            raise HTTPException(status_code=404, detail="food not found")
+        if not weight_known(left_food):
+            raise HTTPException(status_code=400, detail=LEFT_NEEDS_WEIGHT)
+    try:
+        snapshot = left_maths.after_leftover(
+            raw_nutrients(food), serving_g, weighed, float(body.grams),
+            None if left_food is None else raw_nutrients(left_food),
+            None if left_food is None else float(left_food["serving_g"]))
+    except ValueError:
+        raise HTTPException(status_code=422, detail=LEFT_TOO_MUCH) from None
+    eaten = weighed - float(body.grams)
+    return _write_amount(conn, user.id, row, if_match, servings=eaten / serving_g, grams=eaten, snapshot=snapshot,
+                         left=(weighed, float(body.grams), None if left_food is None else int(left_food["id"]),
+                               None if left_food is None else left_food["name"]))
+
+
+@router.delete("/{entry_id}/left", response_model=Entry, responses=PRECONDITION_FAILED,
+               summary="Undo Left some: the entry as first weighed")
+def undo_left(entry_id: int, user: CurrentUser, if_match: IfMatch = None,
+              conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    row = get_entry_or_404(conn, user.id, entry_id)
+    require_current_version(row, if_match)
+    weighed = _column(row, "weighed_g")
+    if weighed is None:  # nothing was left: the entry as it is
+        return row_to_entry(row)
+    food = fetch_food(conn, row["food_id"])
+    if food is None or not weight_known(food):
+        raise HTTPException(status_code=400, detail=LEFT_NEEDS_WEIGHT)
+    servings, grams = resolve_servings(food, None, float(weighed))
+    return _write_amount(conn, user.id, row, if_match, servings=servings, grams=grams,
+                         snapshot=scale_nutrients(raw_nutrients(food), servings), left=(None, None, None, None))
 
 
 @router.delete("/{entry_id}", status_code=204, response_class=Response, responses=PRECONDITION_FAILED)

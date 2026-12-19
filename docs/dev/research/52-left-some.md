@@ -18,8 +18,7 @@ of the fat that was left so it could be subtracted from the meal to be more corr
 * The app makes up no numbers. A leftover that is another food uses that food's values from the food database, with the same
   source as any logged food. There is no built-in "fat factor".
 * A value never goes below zero. If the leftover food lists more of something than the entry had, that value is 0.
-* A value the leftover food does not list is left as it was, and the entry counts as "not complete" for it, the same way a
-  food with a missing value does today.
+* A value the leftover food does not list is not taken off. The entry may then read a little high, never low.
 * The leftover can not weigh more than what was logged (422).
 * Changing the entry's amount later clears the leftover: the person weighed again.
 * Hypo treatment entries work the same. Nothing here blocks or warns against treating a low.

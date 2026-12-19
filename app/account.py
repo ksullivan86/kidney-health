@@ -196,6 +196,8 @@ def _builtin_foods(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any
 
     uid = int(user_id)
     ids = {r[0] for r in conn.execute("SELECT DISTINCT food_id FROM log_entries WHERE user_id = ?", (uid,))}
+    # The food that was left of an entry (schema step 53, design note 52), so the import can take the same values off.
+    ids.update(r[0] for r in conn.execute("SELECT DISTINCT left_food_id FROM log_entries WHERE user_id = ? AND left_food_id IS NOT NULL", (uid,)))
     for r in conn.execute("SELECT items_json FROM meal_templates WHERE user_id = ?", (uid,)):
         ids.update(item["food_id"] for item in parse_items(r[0]))  # tolerant of a malformed row, like the meals API
     if table_exists(conn, "food_preferences"):

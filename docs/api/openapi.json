@@ -3769,6 +3769,42 @@
             "title": "Kidney Rating",
             "type": "string"
           },
+          "left_food_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Food Id"
+          },
+          "left_food_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Food Name"
+          },
+          "left_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left G"
+          },
           "meal": {
             "enum": [
               "breakfast",
@@ -3852,6 +3888,20 @@
             },
             "title": "Warnings",
             "type": "array"
+          },
+          "weighed_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weighed G"
           }
         },
         "required": [
@@ -6838,6 +6888,35 @@
           "items"
         ],
         "title": "LearnedList",
+        "type": "object"
+      },
+      "LeftSome": {
+        "description": "``POST /api/log/{id}/left``: the weight left of a logged food, and the food it is when it is not the same food.",
+        "properties": {
+          "food_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
+          "grams": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000.0,
+            "title": "Grams",
+            "type": "number"
+          }
+        },
+        "required": [
+          "grams"
+        ],
+        "title": "LeftSome",
         "type": "object"
       },
       "Line": {
@@ -27520,6 +27599,178 @@
           }
         ],
         "summary": "Update Entry",
+        "tags": [
+          "log"
+        ]
+      }
+    },
+    "/api/log/{entry_id}/left": {
+      "delete": {
+        "operationId": "log_undo_left",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "title": "Entry Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The entry's `version`, quoted: \"<version>\". When it is not the entry's version now the answer is 412 and nothing changes.",
+            "in": "header",
+            "name": "if-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry's `version`, quoted: \"<version>\". When it is not the entry's version now the answer is 412 and nothing changes.",
+              "title": "If-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryConflictProblem"
+                }
+              }
+            },
+            "description": "If-Match is not the entry's version now: the entry was changed since the client read it. The body is {detail, current: Entry}; nothing was changed."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Undo Left some: the entry as first weighed",
+        "tags": [
+          "log"
+        ]
+      },
+      "post": {
+        "description": "Design note 52. ``grams`` is what was left; ``food_id`` is the food it is when it is not the same food (trimmed fat,\nskin): that food's own values are taken off, never below zero. Sending it again replaces the earlier leftover: the\nweight it is taken from is always what was first weighed.",
+        "operationId": "log_left_some",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "title": "Entry Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The entry's `version`, quoted: \"<version>\". When it is not the entry's version now the answer is 412 and nothing changes.",
+            "in": "header",
+            "name": "if-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry's `version`, quoted: \"<version>\". When it is not the entry's version now the answer is 412 and nothing changes.",
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeftSome"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryConflictProblem"
+                }
+              }
+            },
+            "description": "If-Match is not the entry's version now: the entry was changed since the client read it. The body is {detail, current: Entry}; nothing was changed."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Left some: take what was not eaten off a logged food",
         "tags": [
           "log"
         ]

@@ -521,6 +521,19 @@ class Entry(BaseModel):
     group_name: str | None = None
     # Schema step 51: the person's saved meal the item was logged from (its photo is the item's picture), else null.
     group_meal_id: int | None = None
+    # Schema step 53 (design note 52, "Left some"): what was first weighed, what was left, and the food that was left
+    # (null: the same food). All null for an entry with nothing left.
+    weighed_g: Number | None = None
+    left_g: Number | None = None
+    left_food_id: int | None = None
+    left_food_name: str | None = None
+
+
+class LeftSome(BaseModel):
+    """``POST /api/log/{id}/left``: the weight left of a logged food, and the food it is when it is not the same food."""
+
+    grams: float = Field(gt=0, le=MAX_GRAMS, allow_inf_nan=False)
+    food_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
 
 
 class LogBatchResult(BaseModel):
