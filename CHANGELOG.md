@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **All nutrient totals shows bars.** Every nutrient with a target or goal now gets the same bar as Daily status. The rest
+  are listed under "No target set".
 * **Report a problem or suggest something.** Everyone can now send a problem or an idea from the speech-bubble button or the
   top of Settings. You see what you sent, its status and the reply. **Coming up** lists what the admin said yes to, and you can
   +1 it. Admins can turn an accepted item into a GitHub issue after reading the exact text (`GITHUB_ISSUES_TOKEN_FILE`,
