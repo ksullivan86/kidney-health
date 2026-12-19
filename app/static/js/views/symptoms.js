@@ -31,7 +31,9 @@
   const live = (text) => { const el = $('#symptoms-live'); if (el) el.textContent = text; };
   const lower = (s) => String(s).toLowerCase();
   const message = (text) => h('p', { class: 'symptoms-empty' }, text);
-  const sevWord = (n) => lower(R.SEVERITY_LABELS[n]);
+  const sevWord = (n, key = '') => lower(R.levelLabel(key, n));
+  // "Mood, good", "Swelling, mild", or only "Note".
+  const what = (s) => (s.severity_label ? `${s.name}, ${lower(s.severity_label)}` : s.name);
 
   // ---- the handbook's line ------------------------------------------------------------------------------------------
   // `rf` is the server's red_flag: { level, text, href, link_text, prominent }. The link goes where the handbook is
@@ -49,17 +51,17 @@
   let todayReq = 0;
 
   function entryEl(s) {
-    const what = `${s.name}, ${sevWord(s.severity)}, ${fmtDateShort(s.date)}`;
-    const edit = h('button', { class: 'link-btn', type: 'button', 'aria-label': `Edit ${what}` }, 'Edit');
-    const del = h('button', { class: 'link-btn danger-link', type: 'button', 'aria-label': `Delete ${what}` }, 'Delete');
+    const whatText = `${what(s)}, ${fmtDateShort(s.date)}`;
+    const edit = h('button', { class: 'link-btn', type: 'button', 'aria-label': `Edit ${whatText}` }, 'Edit');
+    const del = h('button', { class: 'link-btn danger-link', type: 'button', 'aria-label': `Delete ${whatText}` }, 'Delete');
     const actions = h('div', { class: 'sym-actions' }, edit, del);
     edit.addEventListener('click', (ev) => openSheet({ symptom: s, trigger: ev.currentTarget }));
     del.addEventListener('click', (ev) => KH.confirm.inline(actions, ev.currentTarget, {
-      message: `Delete ${s.name} (${sevWord(s.severity)}) from ${fmtDateShort(s.date)}?`,
+      message: `Delete ${what(s)} from ${fmtDateShort(s.date)}?`,
       onConfirm: async () => {
         await api.deleteSymptom(s.id);
-        toast('Symptom deleted', 'ok');
-        live(`Deleted ${what}.`);
+        toast('Deleted', 'ok');
+        live(`Deleted ${whatText}.`);
         await loadToday(shownDate || todayStr());
         const heading = $('#symptoms-today-h');
         if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
@@ -67,14 +69,14 @@
       },
     }));
     return h('li', { class: 'sym-item' },
-      h('div', { class: 'sym-main' }, h('span', { class: 'sym-name' }, s.name), h('span', { class: `sym-sev sev-${s.severity}` }, s.severity_label), actions),
+      h('div', { class: 'sym-main' }, h('span', { class: 'sym-name' }, s.name), (s.severity_label ? h('span', { class: `sym-sev ${R.isJournal(s.symptom) ? `lvl-${s.severity}` : `sev-${s.severity}`}` }, s.severity_label) : null), actions),
       s.note ? h('p', { class: 'sym-note' }, s.note) : null,
       s.red_flag ? flagEl(s.red_flag) : null);
   }
 
   function renderToday(rows) {
     clear(todayBody);
-    if (!rows.length) { todayBody.append(message('No symptoms recorded for this day.')); return; }
+    if (!rows.length) { todayBody.append(message('Nothing in the journal for this day. Add a note, your mood, energy, sleep or a symptom.')); return; }
     const first = (s) => (s.red_flag && s.red_flag.prominent ? 0 : 1);
     const sorted = rows.slice().sort((a, b) => (first(a) - first(b)) || (a.id - b.id));
     todayBody.append(h('ul', { class: 'sym-list' }, sorted.map(entryEl)));
@@ -86,17 +88,17 @@
     const future = date > todayStr();
     addBtn.disabled = future;
     if (future) {
-      clear(todayBody).append(message('You can record symptoms for today and for days that have passed.'));
+      clear(todayBody).append(message('You can write in the journal for today and for days that have passed.'));
       return;
     }
-    clear(todayBody).append(h('p', { class: 'symptoms-empty', id: 'symptoms-today-loading' }, 'Loading symptoms…'));
+    clear(todayBody).append(h('p', { class: 'symptoms-empty', id: 'symptoms-today-loading' }, 'Loading the journal…'));
     try {
       const res = await api.symptoms(date, date);
       if (req !== todayReq) return;
       renderToday(res.symptoms || []);
     } catch (err) {
       if (req !== todayReq) return;
-      clear(todayBody).append(message(err && err.status ? 'Symptoms could not be loaded.' : 'Symptoms need a connection to your server, and there is none right now.'),
+      clear(todayBody).append(message(err && err.status ? 'The journal could not be loaded.' : 'The journal needs a connection to your server, and there is none right now.'),
         h('button', { class: 'link-btn', type: 'button', onclick: () => loadToday(date) }, 'Try again'));
     }
   }
@@ -120,16 +122,25 @@
     for (const field of form.querySelectorAll('input, select, textarea')) field.disabled = locked;
   }
 
-  kind.append(h('option', { value: '' }, 'Choose a symptom'),
-    ...R.SYMPTOMS.map(([key, name]) => h('option', { value: key }, key === 'other' ? 'Other (name it)' : name)));
+  // The Journal's own kinds first, then the symptoms (owner, 2026-12-19: symptoms are one optional kind of entry).
+  kind.append(h('option', { value: '' }, 'Choose one'),
+    h('optgroup', { label: 'Journal' }, ...R.SYMPTOMS.filter(([key]) => R.isJournal(key)).map(([key, name]) => h('option', { value: key }, name))),
+    h('optgroup', { label: 'Symptom' }, ...R.SYMPTOMS.filter(([key]) => !R.isJournal(key)).map(([key, name]) => h('option', { value: key }, key === 'other' ? 'Other symptom (name it)' : name))));
 
   const severity = () => { const r = $('input:checked', sevGroup); return r ? Number(r.value) : 0; };
   const setSeverity = (n) => { for (const r of sevGroup.querySelectorAll('input')) r.checked = Number(r.value) === n; };
   const showError = (text) => { errorBox.textContent = text || ''; errorBox.hidden = !text; };
 
   // What the handbook says about the chosen symptom, before it is saved (the same line the list shows afterwards).
+  const sevLabels = () => [...sevGroup.querySelectorAll('label')];  // read when the kind changes, not at load
   function syncForm() {
     labelField.hidden = kind.value !== 'other';
+    // A note has no level; mood, energy and sleep say Low / OK / Good (3 the best); a symptom says Mild / Moderate / Severe.
+    const key = kind.value;
+    $('#symptom-severity-field').hidden = key === 'note';
+    $('#symptom-severity-legend').textContent = R.isJournal(key) ? 'How was it?' : 'Severity';
+    sevLabels().forEach((l, i) => { l.textContent = R.levelLabel(R.isJournal(key) ? key : '', i + 1); });
+    $('#symptom-note-label').textContent = key === 'note' ? 'Note' : 'Note (optional)';
     clear(flagBox);
     const rf = R.redFlag(kind.value, severity());
     if (rf) flagBox.append(flagEl(rf));
@@ -140,7 +151,7 @@
   function openSheet({ symptom = null, trigger = null } = {}) {
     S.generation++;
     S.editing = symptom;
-    $('#sheet-symptom-title').textContent = symptom ? 'Edit symptom' : 'Add a symptom';
+    $('#sheet-symptom-title').textContent = symptom ? 'Edit journal entry' : 'Add to the journal';
     kind.value = symptom ? symptom.symptom : '';
     labelInput.value = symptom ? symptom.label : '';
     setSeverity(symptom ? symptom.severity : 0);
@@ -161,11 +172,14 @@
     if (S.busy) return;
     if (!dlg.open) return;
     const key = kind.value;
-    if (!R.KEYS.includes(key)) { showError('Choose which symptom it is.'); kind.focus(); return; }
+    if (!R.KEYS.includes(key)) { showError('Choose what it is: a note, mood, energy, sleep or a symptom.'); kind.focus(); return; }
     if (key === 'other' && !labelInput.value.trim()) { showError('Name the symptom, for example dry mouth.'); labelInput.focus(); return; }
-    if (!severity()) { showError('Choose how bad it is: mild, moderate or severe.'); $('input', sevGroup).focus(); return; }
+    if (key === 'note' && !noteInput.value.trim()) { showError('Write the note.'); noteInput.focus(); return; }
+    if (key !== 'note' && !severity()) {
+      showError(R.isJournal(key) ? 'Choose how it was.' : 'Choose how bad it is: mild, moderate or severe.'); $('input', sevGroup).focus(); return;
+    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateInput.value)) { showError('Choose the date.'); dateInput.focus(); return; }
-    const body = { date: dateInput.value, symptom: key, severity: severity(), note: noteInput.value };
+    const body = { date: dateInput.value, symptom: key, severity: key === 'note' ? 1 : severity(), note: noteInput.value };
     if (key === 'other') body.label = labelInput.value;
     const editing = S.editing;
     const generation = S.generation;
@@ -178,8 +192,8 @@
       const saved = editing ? await api.updateSymptom(editing.id, body) : await api.addSymptom(body);
       if (!current()) { await loadToday(shownDate || todayStr()); return; }
       dlg.close();
-      toast(editing ? 'Symptom updated' : 'Symptom saved', 'ok');
-      live(`${editing ? 'Updated' : 'Saved'} ${saved.name}, ${sevWord(saved.severity)}, ${fmtDateShort(saved.date)}.`);
+      toast(editing ? 'Updated' : 'Saved to the journal', 'ok');
+      live(`${editing ? 'Updated' : 'Saved'} ${what(saved)}, ${fmtDateShort(saved.date)}.`);
       await loadToday(shownDate || todayStr());
     } catch (err) {
       if (current()) {

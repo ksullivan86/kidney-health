@@ -59,11 +59,30 @@ SYMPTOMS: tuple[tuple[str, str], ...] = (
     ("breathlessness", "Breathlessness"),
     ("poor_appetite", "Poor appetite"),
     ("other", "Other"),
+    # The Journal (owner, 2026-12-19: "it should be a journal ... symptoms as an option to add notes along with anything else
+    # that could be useful to track"). A note is text only; mood, energy and sleep have three levels, 3 the best.
+    ("note", "Note"),
+    ("mood", "Mood"),
+    ("energy", "Energy"),
+    ("sleep", "Sleep"),
 )
+JOURNAL_KINDS: tuple[str, ...] = ("note", "mood", "energy", "sleep")
 SYMPTOM_NAMES: dict[str, str] = dict(SYMPTOMS)
 assert tuple(SYMPTOM_NAMES) == get_args(SymptomKey), "app.symptoms.SYMPTOMS and app.models.SymptomKey must list the same keys"
 
 SEVERITY_LABELS: dict[int, str] = {1: "Mild", 2: "Moderate", 3: "Severe"}
+# The Journal's levels: here 3 is the best, not the worst.
+LEVEL_LABELS: dict[str, dict[int, str]] = {
+    "mood": {1: "Low", 2: "OK", 3: "Good"},
+    "energy": {1: "Low", 2: "OK", 3: "Good"},
+    "sleep": {1: "Poor", 2: "OK", 3: "Good"},
+    "note": {1: ""},
+}
+
+
+def level_label(key: str, severity: int) -> str:
+    """The word for a row's level: a symptom's severity, or a Journal kind's level ("" for a note)."""
+    return LEVEL_LABELS.get(key, SEVERITY_LABELS).get(severity, "")
 
 GET_HELP_NOW_HREF = "/learn/get-help-now/"
 GET_HELP_NOW_LINK_TEXT = "Get help now"
@@ -115,7 +134,7 @@ def row_to_symptom(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
         "label": label,
         "name": label if key == "other" else SYMPTOM_NAMES[key],
         "severity": severity,
-        "severity_label": SEVERITY_LABELS[severity],
+        "severity_label": level_label(key, severity),
         "note": row["note"] or "",
         "created_at": row["created_at"],
         "red_flag": red_flag(key, severity),

@@ -41,6 +41,8 @@ def body(symptom: str = "tiredness", severity: int = 2, when: str | None = None,
     out: dict[str, Any] = {"date": when or day(0), "symptom": symptom, "severity": severity}
     if symptom == "other" and "label" not in extra:
         extra["label"] = "Dry mouth"
+    if symptom == "note" and not extra.get("note"):
+        extra["note"] = "A day note"  # a note needs some text
     return {**out, **extra}
 
 
@@ -226,6 +228,9 @@ def test_the_red_flag_list_is_what_the_handbook_page_sorts_as_a_warning_sign():
 @pytest.mark.safety
 def test_a_red_flag_symptom_carries_the_handbook_line_and_link_and_nothing_else_does(client):
     for key in KEYS:
+        if key in symptoms_module.JOURNAL_KINDS:  # notes, mood, energy and sleep never flag (checked on another day: 30 a day)
+            assert make(client, key, 2, day(1))["red_flag"] is None, key
+            continue
         for severity in (1, 2, 3):
             made = make(client, key, severity)
             flag = made["red_flag"]

@@ -26,7 +26,7 @@ every entry ([architecture contract][ARCH]).
 | Charts for 7, 14 or 30 days | **Trends** | spotting patterns: weekends, dialysis days, a food that keeps coming back |
 | Export CSV | **Trends** → **Export CSV** | the dietitian's own analysis in a spreadsheet |
 | Last 7 days strip | bottom of **Today** | a quick look between visits |
-| Symptoms | **Today** → **Symptoms**; **Trends** → **Symptoms** | showing how a symptom went, with its dates |
+| Symptoms | **Today** → **Journal**; **Trends** → **Symptoms** | showing how a symptom went, with its dates |
 | Weight and blood pressure | **Today** → **Weight and blood pressure**; **Trends** → **Weight and blood pressure** | showing weights and readings with the two numbers your team gave you ([Weight and blood pressure](weight-and-blood-pressure.md)) |
 | Visit prep | **Trends** → **Get ready for a visit** | one printable page for an appointment |
 
@@ -69,12 +69,21 @@ Text (food names, notes) that starts with `=`, `+`, `-`, `@`, a tab or a line br
 apostrophe in the file, so a spreadsheet does not run it as a formula ([architecture contract][ARCH];
 [design note 03][NOTE03]).
 
-## Symptoms you write down
+## Your journal and the symptoms you write down {#symptoms-you-write-down}
 
-When you change the date, the Symptoms card clears while that day's entries load.
+**Today → Journal → Add** keeps a few words about your day. Pick what it is:
+
+- **Note**: any text, up to 300 characters.
+- **Mood** or **Energy**: Low, OK or Good.
+- **Sleep**: Poor, OK or Good.
+- a **symptom**, as below.
+
+The journal is for you. Notes, mood, energy and sleep stay out of the visit summary, which lists symptoms only.
+
+When you change the date, the Journal card clears while that day's entries load.
 It loads separately from your food log. If it cannot load them, press **Try again**.
 
-**Today → Symptoms → Add** records a symptom for a day. Pick it from the list (swelling, itching, tiredness,
+**Today → Journal → Add** also records a symptom for a day. Pick it from the list (swelling, itching, tiredness,
 cramps, nausea, breathlessness, poor appetite, or **Other** with a name of your own, up to 60 characters),
 choose **Mild**, **Moderate** or **Severe**, and add a note if you like, for example when it started. You can
 **Edit** or **Delete** an entry, and you can add one for today or for a day that has passed. **Trends →
