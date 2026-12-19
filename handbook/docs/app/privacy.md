@@ -25,7 +25,7 @@ or delete it.
 |---|---|---|
 | Your account: user name, display name, password **hash** | server | the password itself is never stored |
 | Profile, targets and lab results | server | |
-| Symptoms you write down (the symptom, the date, how bad, your note) | server | in your export; never sent to an AI provider or to an assistant |
+| Your journal and symptoms (notes, mood, energy, sleep, symptoms, the date, how bad) | server | in your export; never sent to an AI provider or to an assistant |
 | Weights and blood pressure readings you write down (the number, the date and time, when you took it, your note), and the alarm and goal you set | server | in your export; never in a log or the activity list, and never sent to an AI provider or to an assistant ([Weight and blood pressure](weight-and-blood-pressure.md)) |
 | Your pantry: what is in your cupboard, fridge and freezer, and the address of your Grocy or Tandoor if you linked one | server | in your export, without the Grocy or Tandoor key ([Keep track of your pantry](logging.md#keep-track-of-your-pantry)) |
 | A household's shared pantry and batches: everyone in the household sees and changes them. Your log, profile, labs and own foods stay yours | server | the items you added are in your export ([Share the pantry with your household](logging.md#share-the-pantry-with-your-household)) |

@@ -12,6 +12,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **A Kitchen tab.** Your pantry, recipes and the week's shopping list are now together in **Kitchen**. The shopping list,
   **Import a recipe** and **Suggest recipes with AI** moved there from **Plan**, which has an **Open in Kitchen** button.
   **Trends** has no tab any more: open it with **See Trends** on **Today**.
+* **Symptoms is now the Journal.** On Today you can write a note about your day, or say how your mood, energy and sleep
+  were (Low or Poor, OK, Good). Symptoms are still there as one kind of entry. The visit summary lists symptoms only.
 * **Left some.** On a logged food, tap **Left some** and weigh what you did not eat. It comes off the entry. If it is
   something else, like the fat off a steak, pick it from the food list and its own numbers come off. **Undo** puts it back.
 * **All nutrient totals shows bars.** Every nutrient with a target or goal now gets the same bar as Daily status. The rest

@@ -74,6 +74,15 @@ def script() -> list[dict[str, Any]]:
     add("surrounding spaces in the date", POST, c, sym(" " + D3 + " ", "tiredness", 1))
     add("a label of the longest length", POST, c, sym(D3, "other", 1, label="é" * MAX_SYMPTOM_LABEL))
     add("a note of the longest length (counted in characters)", POST, c, sym(D3, "tiredness", 1, note="😀" * MAX_SYMPTOM_NOTE))
+    # The Journal's own kinds (owner, 2026-12-19): a note needs its text and has no level; mood, energy and sleep run 1 to 3.
+    add("a journal note", POST, c, sym(D2, "note", 1, note="Felt fine after the walk"))
+    add("a journal note's level is always 1", POST, c, sym(D2, "note", 3, note="Ate out"))
+    add("a journal note without text", POST, c, sym(D2, "note", 1))
+    add("a journal note with only spaces", POST, c, sym(D2, "note", 1, note="   "))
+    add("mood, good", POST, c, sym(D2, "mood", 3))
+    add("energy, low", POST, c, sym(D2, "energy", 1))
+    add("sleep, poor", POST, c, sym(D2, "sleep", 1, note="woke at 3"))
+    add("a label is only for other, also in the journal", POST, c, sym(D2, "mood", 2, label="happy"))
     # --- listing
     add("list the first three days", GET, f"{c}?start={D1}&end={D3}")
     add("list one day", GET, f"{c}?start={D2}&end={D2}")
@@ -287,6 +296,8 @@ def build() -> dict[str, Any]:
     doc = {
         "symptoms": [list(item) for item in S.SYMPTOMS],
         "severity_labels": {str(k): v for k, v in S.SEVERITY_LABELS.items()},
+        "level_labels": {kind: {str(k): v for k, v in levels.items()} for kind, levels in S.LEVEL_LABELS.items()},
+        "journal_kinds": list(S.JOURNAL_KINDS),
         "limits": {"max_label": MAX_SYMPTOM_LABEL, "max_note": MAX_SYMPTOM_NOTE, "max_per_day": MAX_SYMPTOMS_PER_DAY},
         "href": S.GET_HELP_NOW_HREF,
         "link_text": S.GET_HELP_NOW_LINK_TEXT,
