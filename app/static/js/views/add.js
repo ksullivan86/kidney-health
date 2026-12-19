@@ -584,9 +584,9 @@
     quickSaved = typeof onSaved === 'function' ? onSaved : null;
     quickOnly = false;
     quickDlg.classList.toggle('for-pantry', !!quickSaved);
-    $('#sheet-quick-title').textContent = guide ? 'Add a new food' : 'Quick add';
+    $('#sheet-quick-title').textContent = 'New food'; // was "Quick add" (owner, 2026-12-19: it is how you add a food the list lacks)
     $('#sheet-quick-sub').textContent = guide ? 'For a food that is in no database. Three short steps from its pack.'
-      : 'Type the numbers from a label. Saved as a custom food you can log again.';
+      : 'Not in the list? Add it from its label. It is saved as your own food, so you can log it again.';
     $('#quick-save').textContent = quickSaved ? 'Save and add to the pantry' : 'Log it';
     $('#quick-save-only').hidden = !guide || !!quickSaved;
     quickForm.reset();
@@ -602,6 +602,7 @@
     updateQuickPreview();
     $('#quick-save').disabled = quickBusy;
     sheets.open(quickDlg, trigger, guide ? $('#q-front') : photoFirst ? $('#q-photo') : $('#q-name'));
+    if (KH.scale && KH.scale.quickOpened) KH.scale.quickOpened(); // "Use the kitchen scale" under Servings when there is one
   }
   $('#quick-save-only').addEventListener('click', () => { quickOnly = true; quickForm.requestSubmit(); });
   quickDlg.addEventListener('close', () => { quickSaved = null; quickOnly = false; });
@@ -684,7 +685,7 @@
   sheets.setup(usdaDlg);
   const DEVICE = !!KH.flags.DEVICE;
   const USDA_DISABLED_MSG = DEVICE ? null : MOCK
-    ? 'USDA search needs the installed app with a USDA API key (free at api.data.gov); the server looks foods up for you. This preview has no server, so use the built-in list or Quick add.'
+    ? 'USDA search needs the installed app with a USDA API key (free at api.data.gov); the server looks foods up for you. This preview has no server, so use the built-in list or New food.'
     : 'USDA search is not set up on this server. Add your own key in Settings → Food data (free at api.data.gov), or ask your admin to share one.';
   // The iPhone app (owner, 2026-12-14: "usda fooddata dosnt seems to be using the admin's api"): USDA goes through the paired server,
   // with the key its admin shares, when the token works both ways (js/mock/foods.js viaServer); else the phone's own key. When neither

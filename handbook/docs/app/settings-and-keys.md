@@ -382,7 +382,7 @@ change is listed in your activity, and a food it set shows in **Settings → Mea
 ## If something goes wrong
 
 - **"Key rejected" after Test.** Copy it again, without spaces, and check you used the right service.
-- **"Today's shared lookups are used up."** Wait until tomorrow, use the builtin foods and Quick add, or
+- **"Today's shared lookups are used up."** Wait until tomorrow, use the builtin foods and New food, or
   add your own key.
 - **No reset email came.** Check your spam folder. The link only goes to a confirmed address, at most 3 times an hour. Or ask
   your admin for a reset link.
