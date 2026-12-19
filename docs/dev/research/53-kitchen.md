@@ -1,4 +1,4 @@
-# 52 · Kitchen: pantry, recipes and shopping lists in one place, with prices
+# 53 · Kitchen: pantry, recipes and shopping lists in one place, with prices
 
 | | |
 |---|---|
