@@ -1,0 +1,1056 @@
+{
+ "aisles": [
+  [
+   "Bananas",
+   "produce"
+  ],
+  [
+   "  Sourdough   bread ",
+   "bakery"
+  ],
+  [
+   "Chicken thighs",
+   "meat"
+  ],
+  [
+   "Oat milk",
+   "dairy"
+  ],
+  [
+   "Frozen berries",
+   "frozen"
+  ],
+  [
+   "Canned tomatoes",
+   "produce"
+  ],
+  [
+   "Olive oil",
+   "pantry"
+  ],
+  [
+   "Sparkling water",
+   "drinks"
+  ],
+  [
+   "Dish soap",
+   "household"
+  ],
+  [
+   "Birthday candles",
+   "other"
+  ],
+  [
+   "GROUND BEEF",
+   "meat"
+  ],
+  [
+   "Ice cream",
+   "frozen"
+  ],
+  [
+   "",
+   "other"
+  ],
+  [
+   "Tea",
+   "drinks"
+  ],
+  [
+   "Steak",
+   "meat"
+  ],
+  [
+   "Pita",
+   "bakery"
+  ],
+  [
+   "eggs",
+   "dairy"
+  ]
+ ],
+ "names": [
+  [
+   "Bananas",
+   "Bananas",
+   "bananas"
+  ],
+  [
+   "  Sourdough   bread ",
+   "Sourdough bread",
+   "sourdough bread"
+  ],
+  [
+   "Chicken thighs",
+   "Chicken thighs",
+   "chicken thighs"
+  ],
+  [
+   "Oat milk",
+   "Oat milk",
+   "oat milk"
+  ],
+  [
+   "Frozen berries",
+   "Frozen berries",
+   "frozen berries"
+  ],
+  [
+   "Canned tomatoes",
+   "Canned tomatoes",
+   "canned tomatoes"
+  ],
+  [
+   "Olive oil",
+   "Olive oil",
+   "olive oil"
+  ],
+  [
+   "Sparkling water",
+   "Sparkling water",
+   "sparkling water"
+  ],
+  [
+   "Dish soap",
+   "Dish soap",
+   "dish soap"
+  ],
+  [
+   "Birthday candles",
+   "Birthday candles",
+   "birthday candles"
+  ],
+  [
+   "GROUND BEEF",
+   "GROUND BEEF",
+   "ground beef"
+  ],
+  [
+   "Ice cream",
+   "Ice cream",
+   "ice cream"
+  ],
+  [
+   "",
+   "",
+   ""
+  ],
+  [
+   "Tea",
+   "Tea",
+   "tea"
+  ],
+  [
+   "Steak",
+   "Steak",
+   "steak"
+  ],
+  [
+   "Pita",
+   "Pita",
+   "pita"
+  ],
+  [
+   "eggs",
+   "eggs",
+   "eggs"
+  ]
+ ],
+ "merges": [
+  [
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "2",
+   "2"
+  ],
+  [
+   "1",
+   "",
+   "1"
+  ],
+  [
+   "1",
+   "2",
+   "1 + 2"
+  ],
+  [
+   " 1  bag ",
+   " 2 ",
+   "1 bag + 2"
+  ],
+  [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx + yyyyyyy"
+  ],
+  [
+   "500 g",
+   "1 kg",
+   "500 g + 1 kg"
+  ]
+ ],
+ "sorts": [
+  {
+   "items": [
+    {
+     "id": 1,
+     "name": "milk",
+     "aisle": "dairy",
+     "ticked": false,
+     "ticked_at": null
+    },
+    {
+     "id": 2,
+     "name": "Apples",
+     "aisle": "produce",
+     "ticked": false,
+     "ticked_at": null
+    },
+    {
+     "id": 3,
+     "name": "apples",
+     "aisle": "produce",
+     "ticked": false,
+     "ticked_at": null
+    },
+    {
+     "id": 4,
+     "name": "Bread",
+     "aisle": "bakery",
+     "ticked": true,
+     "ticked_at": "2026-12-19T10:00:00Z"
+    },
+    {
+     "id": 5,
+     "name": "Soap",
+     "aisle": "household",
+     "ticked": true,
+     "ticked_at": "2026-12-19T11:00:00Z"
+    },
+    {
+     "id": 6,
+     "name": "Thing",
+     "aisle": "nowhere",
+     "ticked": false,
+     "ticked_at": null
+    },
+    {
+     "id": 7,
+     "name": "Candles",
+     "aisle": "other",
+     "ticked": false,
+     "ticked_at": null
+    },
+    {
+     "id": 8,
+     "name": "Ice",
+     "aisle": "frozen",
+     "ticked": true,
+     "ticked_at": "2026-12-19T11:00:00Z"
+    }
+   ],
+   "order": [
+    2,
+    3,
+    1,
+    7,
+    6,
+    8,
+    5,
+    4
+   ]
+  }
+ ],
+ "tables": {
+  "aisles": [
+   "produce",
+   "bakery",
+   "meat",
+   "dairy",
+   "frozen",
+   "pantry",
+   "drinks",
+   "household",
+   "other"
+  ],
+  "aisle_words": [
+   [
+    "frozen",
+    [
+     "frozen",
+     "ice cream"
+    ]
+   ],
+   [
+    "produce",
+    [
+     "apple",
+     "banana",
+     "berry",
+     "berries",
+     "lettuce",
+     "spinach",
+     "kale",
+     "onion",
+     "garlic",
+     "potato",
+     "tomato",
+     "carrot",
+     "pepper",
+     "cucumber",
+     "zucchini",
+     "broccoli",
+     "cauliflower",
+     "celery",
+     "lemon",
+     "lime",
+     "orange",
+     "grape",
+     "melon",
+     "avocado",
+     "mushroom",
+     "herb",
+     "cilantro",
+     "parsley",
+     "basil",
+     "ginger",
+     "salad",
+     "fruit",
+     "vegetable",
+     "cabbage",
+     "pear",
+     "peach",
+     "plum",
+     "squash"
+    ]
+   ],
+   [
+    "bakery",
+    [
+     "bread",
+     "bagel",
+     "bun",
+     "roll",
+     "tortilla",
+     "pita",
+     "muffin",
+     "croissant",
+     "baguette"
+    ]
+   ],
+   [
+    "meat",
+    [
+     "chicken",
+     "beef",
+     "pork",
+     "steak",
+     "turkey",
+     "lamb",
+     "sausage",
+     "bacon",
+     "ham",
+     "fish",
+     "salmon",
+     "tuna",
+     "shrimp",
+     "mince",
+     "ground "
+    ]
+   ],
+   [
+    "dairy",
+    [
+     "milk",
+     "cheese",
+     "yogurt",
+     "yoghurt",
+     "butter",
+     "cream",
+     "egg",
+     "kefir"
+    ]
+   ],
+   [
+    "drinks",
+    [
+     "water",
+     "juice",
+     "soda",
+     "coffee",
+     "tea",
+     "wine",
+     "beer",
+     "sparkling"
+    ]
+   ],
+   [
+    "household",
+    [
+     "paper",
+     "towel",
+     "soap",
+     "detergent",
+     "foil",
+     "wrap",
+     "bag",
+     "sponge",
+     "tissue",
+     "toilet"
+    ]
+   ],
+   [
+    "pantry",
+    [
+     "rice",
+     "pasta",
+     "flour",
+     "sugar",
+     "oil",
+     "vinegar",
+     "salt",
+     "spice",
+     "bean",
+     "lentil",
+     "oat",
+     "cereal",
+     "sauce",
+     "can ",
+     "canned",
+     "stock",
+     "broth",
+     "nut",
+     "honey",
+     "jam",
+     "peanut",
+     "noodle",
+     "cracker",
+     "chip"
+    ]
+   ]
+  ],
+  "limits": {
+   "lists": 50,
+   "items": 500,
+   "name": 40,
+   "item": 80,
+   "amount": 40,
+   "note": 120
+  }
+ },
+ "script": [
+  {
+   "name": "the first call makes My list",
+   "method": "GET",
+   "path": "/api/shopping-lists",
+   "answer": {
+    "ok": true,
+    "body": {
+     "lists": [
+      {
+       "id": 1,
+       "name": "My list",
+       "shared": false,
+       "mine": true,
+       "open": 0,
+       "ticked": 0,
+       "updated_at": "<ts>"
+      }
+     ],
+     "household": null
+    }
+   }
+  },
+  {
+   "name": "again: no second list",
+   "method": "GET",
+   "path": "/api/shopping-lists",
+   "answer": {
+    "ok": true,
+    "body": {
+     "lists": [
+      {
+       "id": 1,
+       "name": "My list",
+       "shared": false,
+       "mine": true,
+       "open": 0,
+       "ticked": 0,
+       "updated_at": "<ts>"
+      }
+     ],
+     "household": null
+    }
+   }
+  },
+  {
+   "name": "a new list",
+   "method": "POST",
+   "path": "/api/shopping-lists",
+   "body": {
+    "name": "  Costco   run "
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Costco run",
+     "shared": false,
+     "mine": true,
+     "open": 0,
+     "ticked": 0,
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "sharing needs a household",
+   "method": "POST",
+   "path": "/api/shopping-lists",
+   "body": {
+    "name": "Lake",
+    "shared": true
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "Join or start a household first to share a list."
+   }
+  },
+  {
+   "name": "an item",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/items",
+   "body": {
+    "name": "Milk",
+    "amount": "1"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "item": {
+      "id": 1,
+      "name": "Milk",
+      "amount": "1",
+      "note": "",
+      "food_id": null,
+      "aisle": "dairy",
+      "ticked": false,
+      "ticked_at": null,
+      "added_by": "<who>",
+      "added_by_you": true,
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     "merged": false
+    }
+   }
+  },
+  {
+   "name": "the same item merges",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/items",
+   "body": {
+    "name": " milk ",
+    "amount": "2 l"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "item": {
+      "id": 1,
+      "name": "Milk",
+      "amount": "1 + 2 l",
+      "note": "",
+      "food_id": null,
+      "aisle": "dairy",
+      "ticked": false,
+      "ticked_at": null,
+      "added_by": "<who>",
+      "added_by_you": true,
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     "merged": true
+    }
+   }
+  },
+  {
+   "name": "another",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/items",
+   "body": {
+    "name": "Apples",
+    "note": "green"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "item": {
+      "id": 2,
+      "name": "Apples",
+      "amount": "",
+      "note": "green",
+      "food_id": null,
+      "aisle": "produce",
+      "ticked": false,
+      "ticked_at": null,
+      "added_by": "<who>",
+      "added_by_you": true,
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     "merged": false
+    }
+   }
+  },
+  {
+   "name": "and another",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/items",
+   "body": {
+    "name": "Frozen peas"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "item": {
+      "id": 3,
+      "name": "Frozen peas",
+      "amount": "",
+      "note": "",
+      "food_id": null,
+      "aisle": "frozen",
+      "ticked": false,
+      "ticked_at": null,
+      "added_by": "<who>",
+      "added_by_you": true,
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     "merged": false
+    }
+   }
+  },
+  {
+   "name": "a thing in no aisle",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/items",
+   "body": {
+    "name": "Birthday candles"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "item": {
+      "id": 4,
+      "name": "Birthday candles",
+      "amount": "",
+      "note": "",
+      "food_id": null,
+      "aisle": "other",
+      "ticked": false,
+      "ticked_at": null,
+      "added_by": "<who>",
+      "added_by_you": true,
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     "merged": false
+    }
+   }
+  },
+  {
+   "name": "tick the apples",
+   "method": "PATCH",
+   "path": "/api/shopping-lists/1/items/2",
+   "body": {
+    "ticked": true
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Apples",
+     "amount": "",
+     "note": "green",
+     "food_id": null,
+     "aisle": "produce",
+     "ticked": true,
+     "ticked_at": "<ts>",
+     "added_by": "<who>",
+     "added_by_you": true,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "move the milk to other",
+   "method": "PATCH",
+   "path": "/api/shopping-lists/1/items/1",
+   "body": {
+    "aisle": "other"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Milk",
+     "amount": "1 + 2 l",
+     "note": "",
+     "food_id": null,
+     "aisle": "other",
+     "ticked": false,
+     "ticked_at": null,
+     "added_by": "<who>",
+     "added_by_you": true,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "milk on the other list learns the aisle",
+   "method": "POST",
+   "path": "/api/shopping-lists/2/items",
+   "body": {
+    "name": "MILK"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "item": {
+      "id": 5,
+      "name": "MILK",
+      "amount": "",
+      "note": "",
+      "food_id": null,
+      "aisle": "other",
+      "ticked": false,
+      "ticked_at": null,
+      "added_by": "<who>",
+      "added_by_you": true,
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     "merged": false
+    }
+   }
+  },
+  {
+   "name": "the list in order",
+   "method": "GET",
+   "path": "/api/shopping-lists/1",
+   "answer": {
+    "ok": true,
+    "body": {
+     "list": {
+      "id": 1,
+      "name": "My list",
+      "shared": false,
+      "mine": true,
+      "open": 3,
+      "ticked": 1,
+      "updated_at": "<ts>"
+     },
+     "items": [
+      {
+       "id": 3,
+       "name": "Frozen peas",
+       "amount": "",
+       "note": "",
+       "food_id": null,
+       "aisle": "frozen",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 4,
+       "name": "Birthday candles",
+       "amount": "",
+       "note": "",
+       "food_id": null,
+       "aisle": "other",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Milk",
+       "amount": "1 + 2 l",
+       "note": "",
+       "food_id": null,
+       "aisle": "other",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 2,
+       "name": "Apples",
+       "amount": "",
+       "note": "green",
+       "food_id": null,
+       "aisle": "produce",
+       "ticked": true,
+       "ticked_at": "<ts>",
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "the lists with counts",
+   "method": "GET",
+   "path": "/api/shopping-lists",
+   "answer": {
+    "ok": true,
+    "body": {
+     "lists": [
+      {
+       "id": 1,
+       "name": "My list",
+       "shared": false,
+       "mine": true,
+       "open": 3,
+       "ticked": 1,
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 2,
+       "name": "Costco run",
+       "shared": false,
+       "mine": true,
+       "open": 1,
+       "ticked": 0,
+       "updated_at": "<ts>"
+      }
+     ],
+     "household": null
+    }
+   }
+  },
+  {
+   "name": "suggestions",
+   "method": "GET",
+   "path": "/api/shopping-lists/suggest?q=mi",
+   "answer": {
+    "ok": true,
+    "body": {
+     "names": [
+      "MILK"
+     ]
+    }
+   }
+  },
+  {
+   "name": "rename",
+   "method": "PATCH",
+   "path": "/api/shopping-lists/2",
+   "body": {
+    "name": "Costco"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Costco",
+     "shared": false,
+     "mine": true,
+     "open": 1,
+     "ticked": 0,
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "an unknown list",
+   "method": "GET",
+   "path": "/api/shopping-lists/99",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That shopping list was not found."
+   }
+  },
+  {
+   "name": "an unknown item",
+   "method": "PATCH",
+   "path": "/api/shopping-lists/1/items/99",
+   "body": {
+    "ticked": true
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That item was not found on this list."
+   }
+  },
+  {
+   "name": "an item on the other list is not on this one",
+   "method": "DELETE",
+   "path": "/api/shopping-lists/1/items/5",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That item was not found on this list."
+   }
+  },
+  {
+   "name": "clear ticked",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/clear-ticked",
+   "body": {},
+   "answer": {
+    "ok": true,
+    "body": {
+     "removed": 1,
+     "to_pantry": 0
+    }
+   }
+  },
+  {
+   "name": "after clearing",
+   "method": "GET",
+   "path": "/api/shopping-lists/1",
+   "answer": {
+    "ok": true,
+    "body": {
+     "list": {
+      "id": 1,
+      "name": "My list",
+      "shared": false,
+      "mine": true,
+      "open": 3,
+      "ticked": 0,
+      "updated_at": "<ts>"
+     },
+     "items": [
+      {
+       "id": 3,
+       "name": "Frozen peas",
+       "amount": "",
+       "note": "",
+       "food_id": null,
+       "aisle": "frozen",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 4,
+       "name": "Birthday candles",
+       "amount": "",
+       "note": "",
+       "food_id": null,
+       "aisle": "other",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Milk",
+       "amount": "1 + 2 l",
+       "note": "",
+       "food_id": null,
+       "aisle": "other",
+       "ticked": false,
+       "ticked_at": null,
+       "added_by": "<who>",
+       "added_by_you": true,
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "remove an item",
+   "method": "DELETE",
+   "path": "/api/shopping-lists/1/items/3",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "remove it again",
+   "method": "DELETE",
+   "path": "/api/shopping-lists/1/items/3",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That item was not found on this list."
+   }
+  },
+  {
+   "name": "delete a list",
+   "method": "DELETE",
+   "path": "/api/shopping-lists/2",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "it is gone",
+   "method": "GET",
+   "path": "/api/shopping-lists/2",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That shopping list was not found."
+   }
+  },
+  {
+   "name": "the lists at the end",
+   "method": "GET",
+   "path": "/api/shopping-lists",
+   "answer": {
+    "ok": true,
+    "body": {
+     "lists": [
+      {
+       "id": 1,
+       "name": "My list",
+       "shared": false,
+       "mine": true,
+       "open": 2,
+       "ticked": 0,
+       "updated_at": "<ts>"
+      }
+     ],
+     "household": null
+    }
+   }
+  }
+ ]
+}

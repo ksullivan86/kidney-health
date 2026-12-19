@@ -62,6 +62,7 @@ Run the commands from the repository root.
 | `rules_vectors.json` | `python3 tests/data/gen_rules_vectors.py` |
 | `search_rank_vectors.json` | `python3 tests/data/gen_search_rank_vectors.py` |
 | `settings_vectors.json` | `python3 tests/data/gen_settings_vectors.py` |
+| `shopping_vectors.json` | `python3 tests/data/gen_shopping_vectors.py` |
 | `symptoms_vectors.json` | `python3 tests/data/gen_symptoms_vectors.py` |
 | `targets_vectors.json` | `python3 tests/data/gen_targets_vectors.py` |
 | `usda_vectors.json` | `python3 tests/data/gen_usda_vectors.py` |
@@ -538,6 +539,27 @@ Top-level keys:
 What a replayer must get right:
 
 * The demo starts with no diabetes type chosen, like a fresh server's admin, so the first list answers `show: false`.
+
+## shopping_vectors.json
+
+Stored shopping lists (design note 53 step 2): the aisle guess, joining two amounts, the order of rows, and every route.
+
+* Server: `app/shopping_lists.py`.
+* Browser twin: `app/static/js/engine/shopping.js` and the demo routes `app/static/js/mock/shopping_lists.js`.
+* Made by `tests/data/gen_shopping_vectors.py`.
+
+Top-level keys:
+
+* `aisles`: `[name, aisle]`.
+* `names`: `[name, cleaned, key]`.
+* `merges`: `[old, new, joined]`.
+* `sorts`: `{items, order}`, the ids in the order they are shown.
+* `tables`: the aisle order, the aisle words and the limits.
+* `script`: one request script. Times are `<ts>` and who added a row is `<who>`.
+
+What a replayer must get right:
+
+* The first `GET /api/shopping-lists` makes **My list**. The demo has no household, so sharing a list is a 409.
 
 ## import_vectors.json
 

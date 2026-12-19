@@ -202,3 +202,13 @@ def test_deleting_an_account_deletes_its_own_lists_and_keeps_the_households(two_
     conn.close()
     got = {i["name"]: i for i in items(owner, party)}
     assert got["Balloons"]["added_by"] is None
+
+
+def test_the_shopping_vectors_are_current() -> None:
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    done = subprocess.run([sys.executable, str(root / "tests" / "data" / "gen_shopping_vectors.py"), "--check"],
+                          capture_output=True, text=True, timeout=300, cwd=root)
+    assert done.returncode == 0, done.stderr[-2000:]

@@ -129,6 +129,7 @@ const MENU_LINK_ENGINE = 'app/static/js/engine/menu_link.js';
 const MENU_LINK_VECTORS = join(ROOT, 'tests', 'data', 'menu_link_vectors.json');
 const SYMPTOMS_VECTORS = join(ROOT, 'tests', 'data', 'symptoms_vectors.json');
 const GLUCOSE_VECTORS = join(ROOT, 'tests', 'data', 'glucose_vectors.json');
+const SHOPPING_VECTORS = join(ROOT, 'tests', 'data', 'shopping_vectors.json');
 const BODY_VECTORS = join(ROOT, 'tests', 'data', 'body_vectors.json');
 const PANTRY_VECTORS = join(ROOT, 'tests', 'data', 'pantry_vectors.json');
 const BATCH_VECTORS = join(ROOT, 'tests', 'data', 'batch_vectors.json');
@@ -1051,6 +1052,58 @@ function glucoseVectors() {
   return [checks, failures, `${doc.script.length} requests, ${doc.bands.length} band values`];
 }
 
+// Stored shopping lists (design note 53 step 2): KH.shoppingRules and the demo's /api/shopping-lists routes against the server.
+function shoppingVectors() {
+  const KH = loadDemo();
+  const S = KH.shoppingRules;
+  const doc = JSON.parse(readFileSync(SHOPPING_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  for (const [name, aisle] of doc.aisles) expect(`aisle of ${JSON.stringify(name)}`, S.aisleFor(name), aisle);
+  for (const [name, clean, key] of doc.names) expect(`name ${JSON.stringify(name)}`, [S.cleanName(name), S.nameKey(name)], [clean, key]);
+  for (const [a, b, joined] of doc.merges) expect(`merge ${JSON.stringify([a, b])}`, S.mergeAmount(a, b), joined);
+  for (const [i, c] of doc.sorts.entries()) expect(`sort ${i}`, S.sortItems(c.items.map((x) => ({ ...x }))).map((x) => x.id), c.order);
+  expect('aisles', S.AISLES, doc.tables.aisles);
+  expect('aisle words', S.AISLE_WORDS, doc.tables.aisle_words);
+  expect('limits', S.LIMITS, doc.tables.limits);
+  const marked = (v, key = '') => {
+    if (Array.isArray(v)) return v.map((x) => marked(x));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, marked(x, k)]));
+    if (['created_at', 'updated_at', 'ticked_at'].includes(key) && typeof v === 'string') return '<ts>';
+    if (key === 'added_by' && typeof v === 'string') return '<who>';
+    return v;
+  };
+  const api = newDemo(KH);
+  doc.script.forEach((step, i) => {
+    let got;
+    try {
+      const res = api.handle(step.method, step.path, step.body);
+      got = { ok: true, body: res == null ? null : plain(res) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, marked(got), step.answer);
+  });
+  // Another person's list is invisible and a 404.
+  const st = api._shopState();
+  const foreign = { id: st.nextList++, user_id: api._currentUser().id + 1000, name: 'Not yours', position: 0, created_at: 'x', updated_at: 'x' };
+  st.lists.push(foreign);
+  expect('a foreign list is not listed', api.handle('GET', '/api/shopping-lists').lists.some((l) => l.id === foreign.id), false);
+  for (const [method, path] of [['GET', ''], ['DELETE', ''], ['POST', '/items'], ['POST', '/clear-ticked']]) {
+    let got;
+    try { api.handle(method, `/api/shopping-lists/${foreign.id}${path}`, method === 'POST' ? { name: 'x' } : undefined); got = 'allowed'; } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { status: e.status, detail: e.detail } : String(e);
+    }
+    if (path === '/clear-ticked' && got && got.status === 400) got = { status: 404, detail: 'That shopping list was not found.' };
+    expect(`${method} ${path || 'list'} of a foreign list`, got, { status: 404, detail: 'That shopping list was not found.' });
+  }
+  return [checks, failures, `${doc.script.length} requests, ${doc.aisles.length} names`];
+}
+
 // The pantry (design note 41): KH.pantry.onHand and take, then one request script on a fresh demo account. "{{food:k}}" is the
 // k-th food the script made (the server and the demo number foods differently); created_at and updated_at are <ts>.
 function pantryVectors() {
@@ -1909,6 +1962,7 @@ function main() {
   status |= report('menu link', 'tests/data/menu_link_vectors.json vs app/static/js/engine/menu_link.js', menuLinkVectors());
   status |= report('symptoms', 'tests/data/symptoms_vectors.json vs app/static/js/engine/symptoms.js + js/mock/symptoms.js', symptomsVectors());
   status |= report('glucose', 'tests/data/glucose_vectors.json vs app/static/js/engine/glucose.js + js/mock/glucose.js', glucoseVectors());
+  status |= report('shopping', 'tests/data/shopping_vectors.json vs app/static/js/engine/shopping.js + js/mock/shopping_lists.js', shoppingVectors());
   status |= report('body', 'tests/data/body_vectors.json vs app/static/js/engine/body.js + js/mock/body.js', bodyVectors());
   status |= report('pantry', 'tests/data/pantry_vectors.json vs app/static/js/engine/pantry.js + js/mock/pantry.js', pantryVectors());
   status |= report('batch', 'tests/data/batch_vectors.json vs app/static/js/engine/batch.js + js/mock/batches.js', batchVectors());

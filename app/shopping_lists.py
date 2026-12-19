@@ -18,6 +18,7 @@ Every route needs a signed-in person. A list of anyone else, or of another house
 """
 from __future__ import annotations
 
+import math
 import re
 import sqlite3
 from typing import Any
@@ -76,7 +77,7 @@ def clean_name(name: str) -> str:
 
 def name_key(name: str) -> str:
     """What makes two rows "the same item": case and spaces do not count."""
-    return clean_name(name).casefold()
+    return clean_name(name).lower()
 
 
 def aisle_for(name: str) -> str:
@@ -107,6 +108,27 @@ def sort_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     open_rows = sorted((i for i in items if not i["ticked"]), key=lambda i: (aisle_rank(i), name_key(i["name"]), i["id"]))
     done = sorted((i for i in items if i["ticked"]), key=lambda i: (i.get("ticked_at") or "", i["id"]), reverse=True)
     return open_rows + done
+
+
+def suggestions(rows: list[dict[str, Any]], query: str, limit: int = 8) -> list[str]:
+    """Names for the add box: rows whose name contains ``query`` (case and spaces do not count), one per name as last written,
+    those that start with it first, then the most used, then the most recent."""
+    key = name_key(query)
+    groups: dict[str, dict[str, Any]] = {}
+    for row in sorted(rows, key=lambda r: r["id"]):
+        k = name_key(row["name"])
+        if key not in k:
+            continue
+        g = groups.setdefault(k, {"name": row["name"], "n": 0, "last": ""})
+        g["n"] += 1
+        if row["updated_at"] >= g["last"]:
+            g["name"], g["last"] = row["name"], row["updated_at"]
+    ordered = sorted(groups.items(), key=lambda kv: (not kv[0].startswith(key), -kv[1]["n"], _desc(kv[1]["last"])))
+    return [g["name"] for _, g in ordered[:limit]]
+
+
+def _desc(text: str) -> tuple[int, ...]:
+    return tuple(-ord(c) for c in text) + (0,)
 
 
 # --------------------------------------------------------------------------- #
@@ -403,13 +425,9 @@ def suggest(user: CurrentUser, q: str = Query(default="", max_length=ITEM_MAX),
     """Up to 8 names the person or their household added before that start with (or contain) ``q``, most used first."""
     where, params = _visible(user.id, household_of(conn, user.id))
     key = name_key(q)
-    like = "%" + key.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-    rows = conn.execute(
-        f"""SELECT i.name, COUNT(*) AS n, MAX(i.updated_at) AS last FROM shopping_items i JOIN shopping_lists l ON l.id = i.list_id
-            WHERE {where} AND lower(i.name) LIKE ? ESCAPE '\\'
-            GROUP BY lower(i.name) ORDER BY lower(i.name) LIKE ? ESCAPE '\\' DESC, n DESC, last DESC LIMIT 8""",
-        (*params, like, like[1:])).fetchall()
-    return {"names": [r["name"] for r in rows]}
+    rows = conn.execute(f"""SELECT i.id, i.name, i.updated_at FROM shopping_items i JOIN shopping_lists l ON l.id = i.list_id
+                            WHERE {where} ORDER BY i.id""", params).fetchall()
+    return {"names": suggestions([{"id": r["id"], "name": r["name"], "updated_at": r["updated_at"]} for r in rows], key)}
 
 
 @router.post("", response_model=ShoppingListView, status_code=201)
@@ -554,7 +572,7 @@ def from_plan(list_id: int, body: FromPlanIn, user: CurrentUser, conn: sqlite3.C
         if grams <= 0:
             skipped += 1
             continue
-        _, was_merged = add_item(conn, user.id, list_id, need["food_name"], f"{round(grams):d} g", "", int(need["food_id"]))
+        _, was_merged = add_item(conn, user.id, list_id, need["food_name"], f"{math.floor(grams + 0.5):d} g", "", int(need["food_id"]))
         merged += was_merged
         added += not was_merged
     conn.commit()
