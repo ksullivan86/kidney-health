@@ -38,3 +38,8 @@ claude/recipe-book (PR #290). Screen pictures in /mnt/project-files/kitchen/rede
 - make.js exports KH.mealPhoto.prepare. plan.css: var(--muted) did not exist, now var(--text-3).
 - Checked: /tmp/pw/edit.cjs on iPad and phone, no errors. Tests: test_recipes_ui, test_delete_asks_first, front-end test set.
 - Next: step 3 shopping, step 4 full pantry page (Sully 12:04Z: pantry gets a full page in the Kitchen; a lite view elsewhere is fine). Then docs, PR, release 0.29.0.
+
+## Step 4 pantry page (done, Sully 12:04Z)
+- js/views/pantry_page.js renders #kx-pantry: search, sort, chips (place, Use soon within 3 days, Running low = no packs and a quarter or less open, Not linked), Use soon strip, cards with -/+ pack (PUT whole item), To the list, Edit.
+- pantry.js: st.fromPage; done() closes the sheet when opened from the page; exports edit/add/scan/photo/photoOffered/canScan. Sheet stays the quick view in Add.
+- Checked: /tmp/pw/pantry.cjs on iPad and phone, no errors.

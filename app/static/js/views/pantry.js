@@ -33,7 +33,10 @@
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
   const UNIT_LABEL = { g: 'Grams', ml: 'Millilitres', pcs: 'Pieces' };
   const POLL_MS = 250;
-  const st = { turn: 0, items: [], walk: null, homes: [], home: null };
+  const st = { turn: 0, items: [], walk: null, homes: [], home: null, fromPage: false };
+  // Opened from the Kitchen's pantry page (js/views/pantry_page.js): when the item or the walk is done, the sheet closes and the page
+  // shows the change. Opened from Add, it goes back to its own list.
+  const done = () => { if (st.fromPage) dlg.close(); else showList(); };
 
   // A household's homes (design note 47): with two or more, the list shows one home at a time and a new item goes in it.
   async function loadHomes(house) {
@@ -155,10 +158,10 @@
   function scanToAdd(trigger) {
     KH.scan.open({ trigger, onPick: ({ food, code, name, pack = null, added = false }) => {
       const same = code ? st.items.find((it) => it.barcode && it.barcode.replace(/^0+/, '') === String(code).replace(/^0+/, '')) : null;
-      if (same) { showItem({ ...same, packs: Math.min(999, (same.packs || 0) + 1) }, null, 'You have this already. One more pack is counted: check it and tap Save.'); return; }
+      if (same) { if (!dlg.open) sheets.open(dlg, trigger || openBtn); showItem({ ...same, packs: Math.min(999, (same.packs || 0) + 1) }, null, 'You have this already. One more pack is counted: check it and tap Save.'); return; }
       // `added`: the food was not in any database and was just added from its pack (js/scan.js), with the pack size when given.
       const size = pack ? { pack_g: pack.pack_g, unit: pack.unit } : {};
-      if (added && !dlg.open) sheets.open(dlg, trigger || openBtn);
+      if (!dlg.open) sheets.open(dlg, trigger || openBtn);
       showItem(null, { item: { packs: 1, name: (food && food.name) || name || '', food_id: food ? food.id : null, food_name: food ? food.name : null, barcode: code || null, ...size } },
         added ? 'The food is saved. Say where it is kept and how many packs, then tap Add.'
           : food ? 'Found it. Say where it is kept and how many packs, then tap Add.' : 'Not found, but the barcode is kept. Give it a name.');
@@ -294,7 +297,7 @@
         await request(isNew ? 'POST' : 'PUT', isNew ? '/api/pantry' : `/api/pantry/${it.id}`, payload);
         if (walking) { st.walk.added += 1; nextInWalk(); return; }
         toast(isNew ? `Added ${payload.name}.` : `Saved ${payload.name}.`, 'ok');
-        if (turn === st.turn) showList();
+        if (turn === st.turn) done();
       } catch (err) {
         if (turn !== st.turn) {
           if (!(err && err.handled)) toastError(err);
@@ -312,12 +315,12 @@
       onConfirm: async () => {
         await request('DELETE', `/api/pantry/${it.id}`);
         toast(`Removed ${it.name}.`, 'ok');
-        if (turn === st.turn) showList();
+        if (turn === st.turn) done();
         return true;
       },
     }));
     if (walking) foot.append(btn('Stop', 'secondary', () => endWalk()), btn('Skip', 'secondary', () => nextInWalk()), save);
-    else foot.append(...[btn('Back', 'secondary', showList), remove, save].filter(Boolean));
+    else foot.append(...[btn(st.fromPage ? 'Cancel' : 'Back', 'secondary', done), remove, save].filter(Boolean));
     showUnit();
     if (isNew && !walking) name.focus();
   }
@@ -418,7 +421,7 @@
     const added = st.walk ? st.walk.added : 0;
     st.walk = null;
     if (added) toast(added === 1 ? 'Added 1 item.' : `Added ${added} items.`, 'ok');
-    showList();
+    done();
   }
 
   // ---------------------------------------------------------------- 3. links to Grocy and Tandoor (app/pantry_links.py)
@@ -530,9 +533,23 @@
   }
 
   // ---------------------------------------------------------------- open and close
-  openBtn.addEventListener('click', (e) => { showList(); sheets.open(dlg, e.currentTarget); });
-  dlg.addEventListener('close', () => { ++st.turn; scaleStop(); });
+  openBtn.addEventListener('click', (e) => { st.fromPage = false; showList(); sheets.open(dlg, e.currentTarget); });
+  dlg.addEventListener('close', () => { ++st.turn; scaleStop(); st.fromPage = false; });
 
+  // For the Kitchen's pantry page: open the sheet straight at one item, a new item, the scanner or the photo walk, in `home`.
+  function fromPage(trigger, home, items, run) {
+    st.fromPage = true;
+    st.items = items || st.items;
+    if (home !== undefined) st.home = home;
+    run();
+    if (!dlg.open) sheets.open(dlg, trigger || openBtn);
+  }
   KH.views = KH.views || {};
-  KH.views.pantry = { open: (trigger) => { showList(); sheets.open(dlg, trigger || openBtn); }, matching, use };
+  KH.views.pantry = {
+    open: (trigger) => { st.fromPage = false; showList(); sheets.open(dlg, trigger || openBtn); }, matching, use, photoOffered, canScan,
+    edit: (item, trigger, home, items) => fromPage(trigger, home, items, () => showItem(item)),
+    add: (trigger, home, items) => fromPage(trigger, home, items, () => showItem(null)),
+    photo: (trigger, home, items) => fromPage(trigger, home, items, () => showPhoto()),
+    scan: (trigger, home, items) => { st.fromPage = true; st.items = items || st.items; if (home !== undefined) st.home = home; scanToAdd(trigger); },
+  };
 })();

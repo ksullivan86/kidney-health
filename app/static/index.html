@@ -753,17 +753,30 @@
     </section>
         </div>
         <!-- Pantry -->
-        <div class="kx-place" id="kx-pantry" hidden>
-    <section class="card" aria-labelledby="kitchen-pantry-h">
-      <div class="card-head">
-        <h2 id="kitchen-pantry-h" class="card-title">Pantry</h2>
-        <span class="muted small" id="kitchen-pantry-sub"></span>
-      </div>
-      <p class="hint">What is in your cupboard, fridge and freezer. Make it takes what you use out of here.</p>
-      <ul id="kitchen-pantry-sum" class="kitchen-sum" role="list"></ul>
-      <p class="settings-actions"><button class="btn primary" type="button" id="kitchen-open-pantry">Open the pantry</button></p>
-    </section>
-        </div>
+        <!-- Pantry: the full page (js/views/pantry_page.js). The pantry sheet (js/views/pantry.js) stays the quick view in Add. -->
+        <section class="kx-place kp" id="kx-pantry" aria-labelledby="kitchen-pantry-h" hidden>
+          <div class="kx-head">
+            <div class="kx-title">
+              <h2 id="kitchen-pantry-h" class="kx-h">Pantry</h2>
+              <p class="muted small" id="kitchen-pantry-sub"></p>
+            </div>
+            <div class="kx-head-actions" id="kp-actions"></div>
+          </div>
+          <div id="kp-homes"></div>
+          <div class="kx-tools">
+            <label class="sr-only" for="kp-q">Search the pantry</label>
+            <input id="kp-q" class="recipes-q" type="search" maxlength="80" placeholder="Search the pantry" autocomplete="off" enterkeyhint="search">
+            <label class="sr-only" for="kp-sort">Sort</label>
+            <select id="kp-sort">
+              <option value="place">By where it is kept</option>
+              <option value="soon">Best before, soonest first</option>
+              <option value="name">By name</option>
+              <option value="new">Newest first</option>
+            </select>
+          </div>
+          <div class="lists-chips" id="kp-chips" role="group" aria-label="Show only"></div>
+          <div id="kp-body" aria-live="polite"></div>
+        </section>
       </div>
     </div>
   </section>
@@ -3160,6 +3173,7 @@
 <script src="js/views/plan.js"></script>
 <script src="js/views/recipes.js"></script>
 <script src="js/views/recipe_edit.js"></script>
+<script src="js/views/pantry_page.js"></script>
 <script src="js/views/kitchen.js"></script>
 <script src="js/views/shopping.js"></script>
 <script src="js/views/menuplan.js"></script>

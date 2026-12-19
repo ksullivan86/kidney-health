@@ -131,3 +131,19 @@ def test_the_editor_asks_before_removing_and_collections_have_their_menu() -> No
     assert "'Delete collection'" in VIEW and "KH.confirm.inline(box, del" in VIEW
     assert "recipes/c/${c.id}" in KITCHEN and "'Want to try'" in KITCHEN
     assert "<script" not in EDIT and "innerHTML" not in EDIT  # text only, no inline scripts
+
+
+PANTRY_PAGE = (STATIC / "js" / "views" / "pantry_page.js").read_text(encoding="utf-8")
+PANTRY_SHEET = (STATIC / "js" / "views" / "pantry.js").read_text(encoding="utf-8")
+
+
+def test_the_pantry_has_a_full_page_and_keeps_the_quick_sheet() -> None:
+    # design note 55 step 4: #kitchen/pantry is the whole pantry; the sheet stays the quick view in Add.
+    for wanted in ('id="kx-pantry"', 'id="kp-q"', 'id="kp-sort"', 'id="kp-chips"', 'id="kp-body"', 'id="btn-pantry"'):
+        assert wanted in INDEX, wanted
+    assert "'/js/views/pantry_page.js'" in SW and "KH.views.pantryPage.load()" in KITCHEN
+    for label in ("'Use soon'", "'Running low'", "'Not linked'", "'Add by hand'", "'Scan to add'", "'To the list'"):
+        assert label in PANTRY_PAGE, label
+    # Edit opens the sheet at the item, where Remove asks first; from the page the sheet closes when done
+    assert "S.edit(it, trigger" in PANTRY_PAGE and "const done = () => { if (st.fromPage) dlg.close(); else showList(); };" in PANTRY_SHEET
+    assert "innerHTML" not in PANTRY_PAGE

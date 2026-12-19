@@ -1,0 +1,215 @@
+/* Kidney Diet Log — the pantry as a full page in the Kitchen (#kitchen/pantry, design note 55 step 4).
+
+   The pantry sheet (js/views/pantry.js) stays the quick view in Add. This page is the whole pantry at a glance:
+   * a search box, a sort, and chips: where it is kept, Use soon (best before within USE_SOON_DAYS days, or past it),
+     Running low and Not linked to a food;
+   * a "Use soon" strip at the top, so food is eaten before it goes off;
+   * a card for each item with its amount, best-before date, the food it is linked to, and buttons: one pack fewer or more,
+     Put it on a shopping list, and Edit (the pantry sheet opens at the item; Remove there asks first);
+   * Scan to add, Add by hand and Add from a photo, which open the pantry sheet at that step and close it when done;
+   * in a household with several homes, buttons to pick the home shown.
+   Text only, built with h(). Nothing is stored here. */
+(() => {
+  'use strict';
+  const KH = window.KH;
+  const { $, h, clear, request, toast, toastError, util } = KH;
+  const page = $('#kx-pantry');
+  if (!page || !KH.pantry) return;
+
+  const P = KH.pantry;
+  const USE_SOON_DAYS = 3;
+  const LOW_SHARE = 0.25; // an open pack with a quarter or less left, and no unopened packs, is running low
+  const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
+  const els = { sub: $('#kitchen-pantry-sub'), actions: $('#kp-actions'), homes: $('#kp-homes'), q: $('#kp-q'), sort: $('#kp-sort'),
+    chips: $('#kp-chips'), body: $('#kp-body') };
+  const my = { turn: 0, items: [], house: null, homes: [], home: null, chip: '', q: '', lists: [] };
+  const sheet = () => (KH.views && KH.views.pantry) || null;
+
+  // ---- rules for this page ----------------------------------------------------------------------------------------------
+  const soonLimit = () => util.addDays(util.todayStr(), USE_SOON_DAYS);
+  const isPast = (it) => !!it.best_before && it.best_before < util.todayStr();
+  const isSoon = (it) => !!it.best_before && it.best_before <= soonLimit();
+  function isLow(it) {
+    if ((it.packs || 0) > 0) return false;
+    if (it.open_g == null || Number(it.open_g) <= 0) return true;
+    return it.pack_g != null && Number(it.open_g) <= Number(it.pack_g) * LOW_SHARE;
+  }
+  const CHIPS = [
+    ['', 'All', () => true],
+    ['cupboard', 'Cupboard', (it) => it.place === 'cupboard'],
+    ['fridge', 'Fridge', (it) => it.place === 'fridge'],
+    ['freezer', 'Freezer', (it) => it.place === 'freezer'],
+    ['soon', 'Use soon', isSoon],
+    ['low', 'Running low', isLow],
+    ['unlinked', 'Not linked', (it) => !it.food_id],
+  ];
+  const SORTS = {
+    place: (a, b) => P.PLACES.indexOf(a.place) - P.PLACES.indexOf(b.place) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+    soon: (a, b) => String(a.best_before || '9999').localeCompare(String(b.best_before || '9999')) || a.name.localeCompare(b.name),
+    name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+    new: (a, b) => String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id,
+  };
+  const dateText = (iso) => util.fmtDateShort(iso);
+
+  // ---- loading ----------------------------------------------------------------------------------------------------------
+  async function load() {
+    const turn = ++my.turn;
+    drawActions();
+    let out;
+    try { out = await request('GET', '/api/pantry', undefined, { noQueue: true }); } catch (e) {
+      if (turn !== my.turn) return;
+      els.sub.textContent = '';
+      clear(els.body).append(h('p', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.'));
+      return;
+    }
+    if (turn !== my.turn) return;
+    my.house = out.household || null;
+    my.items = Array.isArray(out.items) ? out.items : [];
+    if (my.house) {
+      try {
+        const res = await request('GET', '/api/household/homes', undefined, { noQueue: true });
+        my.homes = res.homes || [];
+        if (!my.homes.some((x) => x.id === my.home)) my.home = res.today;
+      } catch (e) { my.homes = []; my.home = null; }
+    } else { my.homes = []; my.home = null; }
+    if (turn !== my.turn) return;
+    request('GET', '/api/shopping-lists', undefined, { noQueue: true }).then((l) => { my.lists = l.lists || []; }).catch(() => { my.lists = []; });
+    draw();
+  }
+  const many = () => my.homes.length > 1;
+  const here = () => (many() ? my.items.filter((it) => it.home_id === my.home) : my.items);
+
+  // ---- drawing ----------------------------------------------------------------------------------------------------------
+  function drawActions() {
+    const S = sheet();
+    const box = clear(els.actions);
+    if (!S) return;
+    const photo = h('button', { class: 'btn secondary', type: 'button', hidden: true, onclick: (e) => S.photo(e.currentTarget, homeArg(), here()) }, 'Add from a photo');
+    box.append(photo, h('button', { class: 'btn secondary', type: 'button', id: 'kp-add', onclick: (e) => S.add(e.currentTarget, homeArg(), here()) }, 'Add by hand'));
+    if (S.canScan()) box.append(h('button', { class: 'btn primary', type: 'button', id: 'kp-scan', onclick: (e) => S.scan(e.currentTarget, homeArg(), here()) }, 'Scan to add'));
+    S.photoOffered().then((yes) => { photo.hidden = !yes; }).catch(() => {});
+  }
+  const homeArg = () => (many() ? my.home : undefined);
+
+  function draw() {
+    const items = here();
+    const counts = { all: items.length, past: items.filter(isPast).length, soon: items.filter(isSoon).length, low: items.filter(isLow).length };
+    els.sub.textContent = [items.length ? `${items.length} ${items.length === 1 ? 'item' : 'items'}` : '',
+      my.house ? `shared with everyone in ${my.house}` : ''].filter(Boolean).join(' · ');
+
+    clear(els.homes);
+    if (many()) {
+      els.homes.append(h('div', { class: 'segmented meal-seg kp-homes', role: 'group', 'aria-label': 'Home' },
+        ...my.homes.map((x) => h('button', { type: 'button', class: 'seg', 'aria-pressed': x.id === my.home ? 'true' : 'false',
+          onclick: () => { my.home = x.id; draw(); } }, x.name))));
+    }
+
+    clear(els.chips);
+    for (const [key, label, fn] of CHIPS) {
+      const n = key ? items.filter(fn).length : null;
+      if (key && !n && my.chip !== key) continue; // only chips that would show something
+      els.chips.append(h('button', { class: `chip${my.chip === key ? ' on' : ''}`, type: 'button', 'aria-pressed': my.chip === key ? 'true' : 'false',
+        onclick: () => { my.chip = my.chip === key ? '' : key; draw(); } }, n != null ? `${label} (${n})` : label));
+    }
+
+    const body = clear(els.body);
+    if (!items.length) {
+      body.append(h('div', { class: 'card empty-state kp-empty' },
+        h('p', {}, 'Your pantry is empty.'),
+        h('p', { class: 'muted' }, 'Add the things you use most, such as oats, milk or rice. Link each one to a food, and Make it and Cooked it take what you use out of stock.')));
+      return;
+    }
+    // Use soon: at the top on the main view, so food gets eaten before it goes off.
+    if (!my.chip && !my.q && counts.soon) {
+      const soon = items.filter(isSoon).sort(SORTS.soon);
+      body.append(h('section', { class: 'card kp-soon', 'aria-labelledby': 'kp-soon-h' },
+        h('h3', { class: 'recipe-h', id: 'kp-soon-h' }, 'Use soon', h('span', { class: 'recipe-h-sub' }, counts.past ? ` · ${counts.past} past ${counts.past === 1 ? 'its' : 'their'} date` : '')),
+        h('ul', { class: 'kp-soon-list' }, ...soon.slice(0, 8).map((it) => h('li', {},
+          h('button', { class: `kp-soon-item${isPast(it) ? ' past' : ''}`, type: 'button', onclick: (e) => edit(it, e.currentTarget) },
+            h('b', {}, it.name), h('span', {}, isPast(it) ? `was best before ${dateText(it.best_before)}` : `best before ${dateText(it.best_before)}`)))))));
+    }
+
+    const chipFn = (CHIPS.find(([k]) => k === my.chip) || CHIPS[0])[2];
+    const words = my.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = items.filter(chipFn)
+      .filter((it) => words.every((w) => `${it.name} ${it.food_name || ''}`.toLowerCase().includes(w)))
+      .sort(SORTS[els.sort.value] || SORTS.place);
+    if (!shown.length) { body.append(h('p', { class: 'empty-state' }, 'Nothing matches. Try All.')); return; }
+    if ((els.sort.value || 'place') === 'place') {
+      for (const place of P.PLACES) {
+        const group = shown.filter((it) => it.place === place);
+        if (!group.length) continue;
+        body.append(h('h3', { class: 'kp-place-h' }, PLACE_LABEL[place],
+          h('span', { class: 'recipe-h-sub' }, ` · ${group.length}`)), grid(group));
+      }
+    } else body.append(grid(shown));
+  }
+
+  function grid(list) {
+    return h('ul', { class: 'kp-grid' }, ...list.map((it) => h('li', {}, card(it))));
+  }
+
+  function card(it) {
+    const past = isPast(it), soon = !past && isSoon(it), low = isLow(it);
+    const badges = [];
+    if (past) badges.push(h('span', { class: 'kp-badge over' }, 'Past best before'));
+    else if (soon) badges.push(h('span', { class: 'kp-badge caution' }, `Use by ${dateText(it.best_before)}`));
+    if (low) badges.push(h('span', { class: 'kp-badge low' }, 'Running low'));
+    const fewer = h('button', { class: 'icon-btn kp-pack', type: 'button', 'aria-label': `One pack fewer of ${it.name}`, disabled: !(it.packs > 0) }, '−');
+    const more = h('button', { class: 'icon-btn kp-pack', type: 'button', 'aria-label': `One more pack of ${it.name}`, disabled: it.packs >= 999 }, '+');
+    fewer.addEventListener('click', () => packs(it, -1, fewer));
+    more.addEventListener('click', () => packs(it, 1, more));
+    const editBtn = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Edit ${it.name}` }, 'Edit');
+    editBtn.addEventListener('click', (e) => edit(it, e.currentTarget));
+    const foot = h('div', { class: 'kp-card-foot' },
+      h('div', { class: 'kp-packs', role: 'group', 'aria-label': `Packs of ${it.name}` }, fewer, h('span', { class: 'kp-packs-n' }, `${it.packs || 0} ${it.packs === 1 ? 'pack' : 'packs'}`), more),
+      my.lists.length ? h('button', { class: 'btn secondary', type: 'button', onclick: (e) => toList(it, e.currentTarget) }, 'To the list') : null,
+      editBtn);
+    return h('article', { class: `card kp-card place-${it.place}${past ? ' past' : ''}` },
+      h('div', { class: 'kp-card-top' }, h('h4', { class: 'kp-name' }, it.name), ...badges),
+      h('p', { class: 'kp-amount' }, P.amountText(it)),
+      h('p', { class: 'muted small' }, [it.food_name ? `Food: ${it.food_name}` : 'Not linked to a food', it.best_before && !past && !soon ? `best before ${dateText(it.best_before)}` : '']
+        .filter(Boolean).join(' · ')),
+      foot);
+  }
+
+  // ---- actions ----------------------------------------------------------------------------------------------------------
+  function edit(it, trigger) { const S = sheet(); if (S) S.edit(it, trigger, homeArg(), here()); }
+
+  // One pack fewer or more: the item is sent back whole (PUT), as the sheet does.
+  async function packs(it, by, button) {
+    const next = Math.max(0, Math.min(999, (it.packs || 0) + by));
+    if (next === it.packs) return;
+    button.disabled = true;
+    const body = { name: it.name, food_id: it.food_id, place: it.place, unit: it.unit, packs: next, pack_g: it.pack_g, open_g: it.open_g,
+      tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode };
+    if (it.home_id != null) body.home_id = it.home_id;
+    try {
+      const saved = await request('PUT', `/api/pantry/${it.id}`, body, { noQueue: true });
+      Object.assign(it, saved);
+      draw();
+    } catch (e) { toastError(e); button.disabled = false; }
+  }
+
+  // Put it on a shopping list: the last list used, or the first.
+  async function toList(it, button) {
+    const last = (() => { try { return localStorage.getItem('kh.shoppingList'); } catch (e) { return null; } })();
+    const list = my.lists.find((l) => String(l.id) === last) || my.lists[0];
+    if (!list) return;
+    button.disabled = true;
+    try {
+      await request('POST', `/api/shopping-lists/${list.id}/items`, { name: it.name, food_id: it.food_id || null }, { noQueue: true });
+      toast(`${it.name} is on ${list.name}.`, 'ok');
+      if (KH.views.kitchen) KH.views.kitchen.loadLists();
+    } catch (e) { toastError(e); } finally { button.disabled = false; }
+  }
+
+  let timer = null;
+  els.q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { my.q = els.q.value.trim(); draw(); }, 150); });
+  els.sort.addEventListener('change', draw);
+  const pantrySheet = $('#sheet-pantry');
+  if (pantrySheet) pantrySheet.addEventListener('close', () => { if (!page.hidden) load(); });
+
+  KH.views = KH.views || {};
+  KH.views.pantryPage = { load, isLow, isSoon };
+})();

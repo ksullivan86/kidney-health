@@ -156,6 +156,7 @@ const SHELL_URLS = [
   '/js/views/shopping.js',
   '/js/views/recipes.js',
   '/js/views/recipe_edit.js',
+  '/js/views/pantry_page.js',
   '/js/views/menuplan.js',
   '/js/views/trends.js',
   '/js/views/symptoms.js',

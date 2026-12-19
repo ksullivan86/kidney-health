@@ -14,10 +14,9 @@
 (() => {
   'use strict';
   const KH = window.KH;
-  const { $, $$, h, clear, request, router, state, util } = KH;
+  const { $, $$, h, clear, request, router, state } = KH;
   if (!$('#view-kitchen')) return;
 
-  const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
   const RECIPE_PLACES = [
     ['recipes', 'All recipes'], ['recipes/fav', 'Favourites'], ['recipes/want', 'Want to try'], ['recipes/cooked', 'Cooked lately'],
     ['recipes/can', 'I can make now'],
@@ -135,34 +134,8 @@
     if (place && place !== my.place) { my.place = place; show(); }
   });
 
-  // ---- the pantry -------------------------------------------------------------------------------------------------------
-  async function loadPantry() {
-    const turn = ++my.pantryTurn;
-    const sum = clear($('#kitchen-pantry-sum'));
-    const sub = $('#kitchen-pantry-sub');
-    let items;
-    try { ({ items } = await request('GET', '/api/pantry', undefined, { noQueue: true })); } catch (e) {
-      if (turn !== my.pantryTurn) return;
-      sub.textContent = '';
-      sum.append(h('li', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.'));
-      return;
-    }
-    if (turn !== my.pantryTurn) return;
-    const list = Array.isArray(items) ? items : [];
-    sub.textContent = list.length ? `${list.length} ${list.length === 1 ? 'item' : 'items'}` : '';
-    if (!list.length) {
-      sum.append(h('li', { class: 'empty-state' }, 'Your pantry is empty. Open it to add the things you use most.'));
-      return;
-    }
-    const places = (KH.pantry && KH.pantry.PLACES) || Object.keys(PLACE_LABEL);
-    for (const place of places) {
-      const n = list.filter((it) => it.place === place).length;
-      if (n) sum.append(h('li', {}, h('b', {}, String(n)), ` in the ${PLACE_LABEL[place].toLowerCase()}`));
-    }
-    const today = util.todayStr();
-    const past = list.filter((it) => it.best_before && it.best_before < today).length;
-    if (past) sum.append(h('li', { class: 'kitchen-past' }, h('b', {}, String(past)), ` past ${past === 1 ? 'its' : 'their'} best-before date`));
-  }
+  // ---- the pantry: a full page of its own (js/views/pantry_page.js) ---------------------------------------------------------
+  function loadPantry() { if (KH.views.pantryPage) KH.views.pantryPage.load(); }
 
   // The recipe book draws itself; Import and Suggest stay here.
   function renderRecipes() { if (KH.views.recipes) KH.views.recipes.load(); }
@@ -175,10 +148,6 @@
     head.focus({ preventScroll: true });
   }
 
-  $('#kitchen-open-pantry').addEventListener('click', (e) => { if (KH.views.pantry) KH.views.pantry.open(e.currentTarget); });
-  // The pantry sheet changes items; the summary follows when it closes.
-  const pantrySheet = $('#sheet-pantry');
-  if (pantrySheet) pantrySheet.addEventListener('close', () => { if (state.view === 'kitchen') loadPantry(); });
 
   router.register('kitchen', () => {
     const P = plan();

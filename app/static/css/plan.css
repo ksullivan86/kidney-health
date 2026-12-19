@@ -404,3 +404,36 @@
   .kx-edit-layout { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 28px; align-items: start; }
   .kx-edit-side { position: sticky; top: 8px; }
 }
+
+/* ---- The pantry page (js/views/pantry_page.js, design note 55 step 4) ---- */
+.kp { padding-bottom: 24px; }
+.kp-homes { margin: 4px 0 8px; }
+.kp-soon { margin: 8px 0 14px; }
+.kp-soon-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.kp-soon-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--caution); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.kp-soon-item span { font-size: .85rem; color: var(--caution-text); }
+.kp-soon-item.past { border-color: var(--over); }
+.kp-soon-item.past span { color: var(--over-text); }
+.kp-place-h { margin: 16px 0 6px; font-size: 1.05rem; }
+.kp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
+.kp-card { display: flex; flex-direction: column; gap: 4px; height: 100%; margin: 0; border-left: 5px solid var(--border); }
+.kp-card.place-cupboard { border-left-color: #b7791f; }
+.kp-card.place-fridge { border-left-color: #2b8ac8; }
+.kp-card.place-freezer { border-left-color: #6b8fd6; }
+.kp-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.kp-name { margin: 0; font-size: 1rem; flex: 1 1 auto; }
+.kp-amount { margin: 0; font-weight: 600; }
+.kp-badge { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); }
+.kp-badge.over { color: var(--over-text); background: color-mix(in srgb, var(--over) 14%, var(--surface)); }
+.kp-badge.caution { color: var(--caution-text); background: color-mix(in srgb, var(--caution) 20%, var(--surface)); }
+.kp-badge.low { color: var(--text-2); }
+.kp-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; }
+.kp-packs { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+.kp-packs-n { min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.kp-empty p { margin: 4px 0; }
+@media (min-width: 600px) { .kp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .kp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kx-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+.kx-tools .recipes-q { flex: 1 1 220px; margin: 0; }
+.kx-tools select { flex: 0 1 auto; width: auto; }
