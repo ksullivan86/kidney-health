@@ -13,7 +13,7 @@ enum QuickAction: String, CaseIterable {
         switch self {
         case .scan: "Scan a barcode"
         case .add: "Add food"
-        case .quick: "Quick add"
+        case .quick: "New food"
         }
     }
 
