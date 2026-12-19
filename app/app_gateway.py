@@ -107,6 +107,11 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     # Open Food Facts consent, and their AI opt-in.
     ("PATCH", "/api/me/settings"),
     ("PATCH", "/api/me/ai"),
+    # The one AI switch (owner, 2026-12-19): the phone shows Auto, On device, Local and Cloud together, so it reads the person's
+    # choice of the server's local or cloud AI and sets it, through the route that checks it for the web app. Never their own
+    # provider or key (NEVER_PREFIXES). Cloud still needs the person's consent to that provider first.
+    ("GET", "/api/me/ai"),
+    ("PUT", "/api/me/ai/route-choice"),
     # The other server services (§7, step 9), each only while this server has it on (the route answers 404 otherwise), with this
     # server's keys, limits and outbound checks: a recipe page read through the SSRF-checked transport, the Plan's shopping list at
     # Instacart, and sending it to the person's own list app. Setting up the list app (its address and key) stays in the web app.

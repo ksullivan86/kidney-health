@@ -19,7 +19,8 @@ def test_the_switch_has_three_choices_and_sets_every_open_feature_at_once():
     code = _switch_code()
     for label in ("['Auto',", "['Local',", "['Cloud',"):
         assert label in code
-    assert "for (const key of ['default', 'local', 'cloud'])" in code
+    assert "return rc && rc.local && rc.cloud ? ['default', 'local', 'cloud'] : [];" in code  # the web app
+    assert "for (const key of keys)" in code
     assert "for (const f of rc.features) if (!f.admin_off) body[f.feature] = key;" in code
     assert "api.routeChoice(body)" in code
     assert "labs" not in code  # never part of the switch
@@ -27,8 +28,23 @@ def test_the_switch_has_three_choices_and_sets_every_open_feature_at_once():
 
 def test_the_switch_shows_only_when_both_ais_exist_and_never_in_the_demo():
     code = _switch_code()
-    assert "box.hidden = !(rc && rc.local && rc.cloud);" in code
-    assert "if (!box || MOCK)" in code
+    assert "box.hidden = !keys.length;" in code
+    assert "if (!box || (MOCK && !DEVICE))" in code  # never in the demo; in the iPhone app, see below
+
+
+def test_the_iphone_app_adds_on_device_to_the_switch():
+    """Owner, 2026-12-19: "for the devices that have onboard Ai to have that as another toggle to choose from on device, local and
+    cloud model". Paired both ways, the switch offers Auto, On device (when Apple's model is there), and the server's Local and
+    Cloud when it has them. On device is "Use only this iPhone's AI"; any other choice ends it."""
+    code = _switch_code()
+    assert "device: ['On device'," in code
+    assert "if (!p || !p.both_ways) return [];" in code
+    assert "if (me.device && me.device.available) keys.push('device');" in code
+    assert "if (key === 'device') { await KH.mock.aiDevice.setOnly(true); return api.me(); }" in code
+    assert "const value = onDevice ? 'device'" in code
+    phone = AI[AI.index("function phonePart(me)"):AI.index("function devicePart(me)")]
+    assert "switchKeys(me).length ? mountSwitch(h('div', { id: 'set-ai-switch' }))" in phone
+    assert "check('Use only this iPhone\\'s AI', only," in phone  # kept for a phone with no choice to make
 
 
 def test_the_switch_is_on_settings_the_photo_and_describe_sheets_and_ask():
@@ -78,7 +94,7 @@ def test_cloud_says_what_each_feature_sends():
     assert "The whole photo goes as it is." in sends  # the privacy filter works on text only
     assert "Names, places and dates are taken out first." in sends
     assert "This sends the most about you." in sends
-    assert "const warn = value === 'cloud' ? cloudWarning(rc, only) : null;" in code
+    assert "const warn = value === 'cloud' && rc ? cloudWarning(rc, only) : null;" in code
     assert "box.dataset.feature ? [box.dataset.feature]" in code
     choice = AI[AI.index("function routeChoicePart(me)"):AI.index("async function preferencesField()")]
     assert "if (f.choice === 'cloud')" in choice and "CLOUD_SENDS[f.feature]" in choice

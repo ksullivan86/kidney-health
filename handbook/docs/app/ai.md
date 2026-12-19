@@ -71,6 +71,8 @@ It is at the top of **Settings → AI features**, on the photo and Describe a me
 - **Auto**: what your admin chose for each feature. Usually that is the AI at home first, and the cloud AI only if it can't answer.
 - **Local**: only the AI at home. Nothing leaves the home network.
 - **Cloud**: only the cloud AI.
+- **On device**, in the iPhone and iPad app: Apple's own AI on the device. Nothing you write leaves it. Features it can't do
+  are off. It shows when the device has Apple Intelligence.
 
 An admin always has the switch. Anyone else has it if the admin allows it. You can also choose feature by feature in
 **Settings → AI features** under **Choose which AI each feature uses**. For photos, meal ideas, describing a meal, Ask and AI recipes you pick:

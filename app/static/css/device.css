@@ -108,6 +108,7 @@
 }
 .sync-badge svg { width: 18px; height: 18px; flex: none; }
 .sync-badge.failed { border-color: var(--over); background: var(--over-tint); color: var(--over-text); }
+.sync-badge.review:not(.failed) { border-color: var(--caution); background: var(--caution-tint); color: var(--caution-text); }
 .sync-badge.syncing svg { animation: kh-spin 1.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .sync-badge.syncing svg { animation: none; } }
 @keyframes kh-spin { to { transform: rotate(360deg); } }

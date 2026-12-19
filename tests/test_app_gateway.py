@@ -269,6 +269,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("POST", "/api/vision/receipt"), ("POST", "/api/ai/read-receipt-text"),  # a receipt: the local AI only (note 53 step 4)
         ("GET", "/api/foods/usda/search"), ("POST", "/api/foods/usda/import"), ("POST", "/api/foods/barcode"),
         ("PATCH", "/api/me/settings"), ("PATCH", "/api/me/ai"),
+        ("GET", "/api/me/ai"), ("PUT", "/api/me/ai/route-choice"),  # the one AI switch: Auto, On device, Local, Cloud (2026-12-19)
         # connected devices (owner, 2026-11-26): status, Sync now, Disconnect, the Whoop days; never start or the way back
         ("GET", "/api/devices"), ("POST", "/api/devices/{provider_id}/sync"), ("DELETE", "/api/devices/{provider_id}"),
         ("GET", "/api/activity"), ("PUT", "/api/activity/extra"),
@@ -296,9 +297,11 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/feedback"), ("POST", "/api/feedback"), ("GET", "/api/feedback/roadmap"),
         ("POST", "/api/feedback/{feedback_id}/vote"), ("DELETE", "/api/feedback/{feedback_id}/vote"),
     }
-    # never a food's edit or delete, a saved meal's (those go through the change feed), the suggested targets or the AI's trust
+    # never a food's edit or delete, a saved meal's (those go through the change feed) or the suggested targets. The AI's route
+    # choice is on the list since 2026-12-19 (the owner asked for Auto, On device, Local and Cloud in one switch on the phone);
+    # the person's own provider and its key never are.
     for method, path in (("PUT", "/api/foods/{food_id}"), ("DELETE", "/api/foods/{food_id}"), ("POST", "/api/foods"), ("PUT", "/api/meals/{meal_id}"),
-                         ("GET", "/api/profile/suggested-targets"), ("PUT", "/api/me/ai/route-choice")):
+                         ("GET", "/api/profile/suggested-targets"), ("PUT", "/api/me/ai/provider"), ("DELETE", "/api/me/ai/provider")):
         assert (method, path) not in ALLOWED
     for method in ("PUT", "DELETE"):
         assert (method, "/api/list-sync") not in ALLOWED

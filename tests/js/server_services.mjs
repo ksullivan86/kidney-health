@@ -254,6 +254,31 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   await fails(p2.api.request('POST', '/api/ai/next-meal', { date: D, meal: 'lunch' }), 503, (e) => e.extra.reason === 'server_unreachable');
 }
 
+// 4b. One AI switch on the phone (owner, 2026-12-19): Auto, On device, Local and Cloud. The server's choice is read and set through
+// the gateway; choosing one of the server's AIs ends On device.
+{
+  const rc = { local: { label: 'Home AI' }, cloud: { label: 'Cloud AI' }, features: [{ feature: 'describe', choice: 'default' }, { feature: 'photos', choice: 'default' }] };
+  const putBodies = [];
+  const gw = { 'GET /push/v1/about': about, 'GET /push/v1/api/ai/status': serverStatus(['describe']),
+    'GET /push/v1/api/me/ai': { enabled: true, route_choice: rc },
+    'PUT /push/v1/api/me/ai/route-choice': (req) => { putBodies.push(JSON.parse(req.body)); return { enabled: true, route_choice: rc }; } };
+  const { KH, api } = await page({ gw });
+  await KH.mock.serverApi.check();
+  let me = await api.request('GET', '/api/me/ai');
+  ok(() => assert.deepEqual([me.phone.both_ways, me.device.available, me.phone.route_choice.local.label], [true, true, 'Home AI']), 'the server\'s choice is read');
+  await KH.mock.aiDevice.setOnly(true);
+  me = await api.request('GET', '/api/me/ai');
+  ok(() => assert.equal(me.phone.device_only, true), 'On device');
+  ok(() => assert.ok(me.phone.route_choice), 'the server\'s choice is still read with On device chosen, for the switch');
+  me = await api.request('PUT', '/api/me/ai/route-choice', { describe: 'cloud', photos: 'cloud' });
+  ok(() => assert.deepEqual(putBodies, [{ describe: 'cloud', photos: 'cloud' }]), 'sent to the server as it is');
+  ok(() => assert.equal(me.phone.device_only, false), 'choosing the server\'s AI ends On device');
+  // not paired both ways: the choice is refused, as before
+  const add = await page({ gw: { 'GET /push/v1/about': { http: 401, json: { detail: 'Not authenticated' } } } });
+  await add.KH.mock.serverApi.check();
+  await fails(add.api.request('PUT', '/api/me/ai/route-choice', { describe: 'cloud' }), 403);
+}
+
 // 5. Lab text only to the server's lab route (local AI only) or the iPhone's own model; never anywhere else, never a cloud fallback.
 {
   const LAB = 'Potassium 4.6 mmol/L   Collected 2025-10-07';

@@ -2842,6 +2842,12 @@ screens `js/views/ai.js` (`routeChoicePart`, the one switch, `CLOUD_SENDS`). Peo
 * **One switch** (`KH.ai.mountSwitch` / `aiSwitch` in `js/views/ai.js`): **AI: Auto | Local | Cloud** at the top of Settings → AI
   features, on the photo and Describe a meal sheets and on Ask (`#ask-ai-switch`). Shown when `route_choice` has both roles; it
   PUTs every feature that is not `admin_off` with `default`, `local` or `cloud`. Mixed choices show no button on.
+* **On device** (owner, 2026-12-19). In the iPhone app paired both ways the same switch reads **Auto | On device | Local |
+  Cloud**: On device shows when Apple's model is there, Local and Cloud when the server offers them. On device is "Use only this
+  iPhone's AI" (`PUT /api/device/ai-choice`, kept on the phone). Auto, Local and Cloud send the server's `PUT
+  /api/me/ai/route-choice` through the gateway and end On device; the phone reads the choice with `GET /api/me/ai`, both now on
+  the gateway list (`app/app_gateway.py`, `ServerAPI.swift`). The person's own provider and key never are. Settings → AI features
+  shows the switch in place of the tick box when there is a choice to make.
 * **Resolution order** (`_resolve_feature`): AI off / test account / not opted in as before → route `off` is `feature_off` for
   everyone → `labs` local or off as before, the choice never read → a person's own provider (`provider = own`) as before, the choice
   never read → **the person's choice**: the shared provider holding that role, with the usual checks (`can_use_shared`, `usable`, the

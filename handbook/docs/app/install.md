@@ -205,8 +205,8 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   made there. Otherwise they use your own AI key if you added one, then the iPhone's own AI where it has one, and otherwise the
   app works without AI, as before.
   **Settings → AI features** lists which AI each feature uses.
-- **Use only this iPhone's AI** in Settings → AI features keeps everything you write away from any AI but the iPhone's own,
-  your own key included.
+- **On device** on the AI switch in Settings → AI features keeps everything you write away from any AI but the iPhone's own,
+  your own key included. With no choice to make, it is the tick box **Use only this iPhone's AI**.
 - An answer from your server is shown as it is. If it says to treat a low or to get help now, the app does not ask another AI.
 - A lab report goes only to an AI on your own network or on the iPhone, never to a company's AI.
 - **Ask**, the AI assistant, works on the phone when your server's admin has turned it on. It uses your server's AI, so it needs

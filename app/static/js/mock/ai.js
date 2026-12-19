@@ -278,7 +278,7 @@
   // GET /api/me/ai in device mode: `enabled` is whether the iPhone's model can answer; `device` says why not, in plain words.
   async function meView(api) {
     const st = await aiStatus();
-    const [ss, dev] = await Promise.all([serverStatus(api, { fresh: true }), deviceStatus(api)]);
+    const [ss, dev, rc] = await Promise.all([serverStatus(api, { fresh: true }), deviceStatus(api), serverChoice()]);
     const S = KH.mock.serverApi;
     const known = S ? S.status() : null;
     const where = whereEach(ss, dev);
@@ -292,6 +292,7 @@
       // Note 39 §6.1: the server's AI, when a token both ways is paired; and the person's choice to use only this iPhone's.
       phone: { server: known && known.state === 'both' ? known.server : null, both_ways: !!(known && known.state === 'both'),
         device_only: choiceOf(api).device_only, server_ai: serverAi, where, labels: { ...ROUTES }, own_key: ownKey,
+        route_choice: rc, // the server's Auto | Local | Cloud for this person, read even with "On device" chosen, for the one switch
         ask: serverReason(api, ss, 'chat'), // why not, or null; the own key has no Ask (it reads the log on the server)
         photos: photosWhy && ownKey && !ownKey.photos ? 'own_photos_off' : photosWhy },
     };
@@ -320,6 +321,16 @@
       : Promise.resolve(null);
     return told.then(() => { forgetServer(); return meView(this); });
   });
+  // The person's choice of the server's local or cloud AI (design note 32), as the server's GET /api/me/ai gives it, or null: not
+  // paired both ways, the server has no AI, or it does not let this person choose. Read whatever "On device" says, so the AI switch
+  // can offer Auto, On device, Local and Cloud side by side (owner, 2026-12-19).
+  async function serverChoice() {
+    const S = KH.mock.serverApi;
+    const k = S ? S.status() : null;
+    if (!k || k.state !== 'both' || !(await S.offers('ai'))) return null;
+    const res = await S.call('GET', '/api/me/ai');
+    return res.status === 200 && isDict(res.json) && res.json.enabled && isDict(res.json.route_choice) ? res.json.route_choice : null;
+  }
   // The iPhone's own AI as GET /api/ai/status shows it, or null when this iPhone has none.
   // The own key (above) is part of it: it runs describe a meal, and photos when the person turned that on.
   async function deviceStatus(api) {
@@ -1042,7 +1053,20 @@
   }
 
   // Choosing the server's local or cloud AI (design note 32): with AI off the server refuses it.
-  route('PUT', '/api/me/ai/route-choice', function () { fail(403, 'Your admin has not let you choose which of the server\'s AIs you use.'); });
+  // On a phone paired both ways the choice is the server's, sent through the gateway, and it ends "On device": choosing Auto, Local or
+  // Cloud means using the server's AI again.
+  route('PUT', '/api/me/ai/route-choice', function ({ body }) {
+    const S = KH.mock.serverApi;
+    const k = device() && S ? S.status() : null;
+    if (!k || k.state !== 'both') fail(403, 'Your admin has not let you choose which of the server\'s AIs you use.');
+    return S.call('PUT', '/api/me/ai/route-choice', { body }).then((res) => {
+      if (res.offline || res.error) fail(503, SERVER_GONE, { reason: 'server_unreachable' });
+      if (!(res.status >= 200 && res.status < 300)) return S.failWith(res);
+      this._aiPhone = { ...choiceOf(this), device_only: false };
+      forgetServer();
+      return meView(this);
+    });
+  });
   /* The one exception (design note 36 §4.4): reading the text of a lab report PDF answers with a FIXED EXAMPLE, so the demo can show the
      review table. Nothing is sent anywhere and nothing is read from the file: the rows are always these three, in the shape the server's
      judge gives (tests/test_lab_text_demo.py runs app/ai/lab_report.py on the same lines and compares). The notice says so. The body is

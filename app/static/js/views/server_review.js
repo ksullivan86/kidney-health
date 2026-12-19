@@ -23,12 +23,13 @@
     if (!badge) return;
     const n = count();
     if (!n) {
-      if (badge.dataset.review) { badge.hidden = true; delete badge.dataset.review; badge.classList.remove('failed'); }
+      if (badge.dataset.review) { badge.hidden = true; delete badge.dataset.review; badge.classList.remove('review'); }
       return;
     }
     badge.hidden = false;
     badge.dataset.review = String(n);
-    badge.classList.add('failed');
+    // Amber, not red (owner, 2026-12-19: "the sync icon is red?"): nothing failed, a choice waits. Red is for what was not saved.
+    badge.classList.add('review');
     $('#sync-badge-text').textContent = `${n} to review`;
     $('#sync-badge-short').textContent = String(n);
     const long = n === 1 ? 'One change needs your choice: your iPhone and your server differ.' : `${n} changes need your choice: your iPhone and your server differ.`;

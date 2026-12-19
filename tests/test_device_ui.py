@@ -380,3 +380,13 @@ def test_offline_search_keeps_the_builtin_list_from_one_conditional_request() ->
     assert "r.food.source === 'builtin' && !keep.has(r.id)" in body and "store.put('meta', { key, value: etag })" in body
     download = _function_body(OFFLINE, "async function downloadFoods()")
     assert "await downloadBuiltin();" in download and "category" not in download
+
+
+def test_a_choice_to_make_is_amber_not_red():
+    """Owner, 2026-12-19: "the sync icon is red?" One change waiting for a choice is not a failure: the badge is amber for
+    "N to review", and red only for what could not be saved."""
+    root = Path(__file__).resolve().parents[1] / "app" / "static"
+    review = (root / "js" / "views" / "server_review.js").read_text(encoding="utf-8")
+    css = (root / "css" / "device.css").read_text(encoding="utf-8")
+    assert "badge.classList.add('review');" in review and "classList.add('failed')" not in review
+    assert ".sync-badge.review:not(.failed) { border-color: var(--caution);" in css

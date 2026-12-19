@@ -743,7 +743,26 @@
     default: ['Auto', 'Your server\'s choice for each feature, usually your local AI first and the cloud only if it can\'t answer.'],
     local: ['Local', 'Only your server\'s own AI. Nothing leaves your network.'],
     cloud: ['Cloud', 'The cloud AI. Names, places and dates are taken out first. Lab report photos stay local.'],
+    device: ['On device', 'Apple\'s AI on this iPhone, iPad or Mac. Nothing you write leaves it. Features it cannot do are off.'],
   };
+  // In the iPhone app paired both ways, the same switch also offers On device (owner, 2026-12-19: "the devices that have onboard AI
+  // ... another toggle to choose from on device, local and cloud"): it is "Use only this iPhone's AI" (js/mock/ai.js
+  // PUT /api/device/ai-choice). Auto, Local and Cloud are the server's choice, sent through the gateway, and end On device.
+  function switchKeys(me) {
+    if (!(MOCK && DEVICE)) {
+      const rc = me && me.enabled ? me.route_choice : null;
+      return rc && rc.local && rc.cloud ? ['default', 'local', 'cloud'] : [];
+    }
+    const p = me && me.phone;
+    if (!p || !p.both_ways) return [];
+    const rc = p.route_choice;
+    const keys = ['default'];
+    if (me.device && me.device.available) keys.push('device');
+    if (rc && rc.local) keys.push('local');
+    if (rc && rc.cloud) keys.push('cloud');
+    return keys.length > 1 ? keys : [];
+  }
+  const choiceOf = (me) => (MOCK && DEVICE ? (me && me.phone && me.phone.route_choice) || null : (me && me.route_choice) || null);
   // What each feature sends when it runs on the cloud AI (owner, 2026-12-18: "different warnings for the different things that
   // would be sent"). Kept true to app/ai/prompts.py (the R9 table), app/ai/recipes.py and the privacy filter, which works on text
   // only: a photo goes as it is.
@@ -772,26 +791,26 @@
   }
   function drawSwitch(box, me) {
     clear(box);
-    const rc = me && me.enabled ? me.route_choice : null;
-    box.hidden = !(rc && rc.local && rc.cloud);
+    const keys = switchKeys(me);
+    box.hidden = !keys.length;
     if (box.hidden) return;
-    const value = switchValue(rc);
+    const rc = choiceOf(me);
+    const onDevice = MOCK && DEVICE && !!me.phone.device_only;
+    const value = onDevice ? 'device' : (rc ? switchValue(rc) : 'default');
     const name = uid('ai-switch');
     const group = h('div', { class: 'segmented meal-seg ai-switch-seg', role: 'radiogroup', 'aria-label': 'Which AI' });
     const hint = h('p', { class: 'hint ai-switch-hint' }, value ? SWITCH_TEXT[value][1] : 'You chose a different AI for some features in Settings → AI.');
     // One feature's warning on its own screen (Ask, a photo, Describe a meal); every feature's in Settings, where the switch sets them all.
-    const only = box.dataset.feature ? [box.dataset.feature] : rc.features.map((f) => f.feature);
-    const warn = value === 'cloud' ? cloudWarning(rc, only) : null;
-    for (const key of ['default', 'local', 'cloud']) {
+    const only = box.dataset.feature ? [box.dataset.feature] : (rc ? rc.features.map((f) => f.feature) : []);
+    const warn = value === 'cloud' && rc ? cloudWarning(rc, only) : null;
+    for (const key of keys) {
       const id = uid(`${name}-${key}`);
       const input = h('input', { type: 'radio', name, id, value: key, checked: key === value });
       input.addEventListener('change', async () => {
         if (!input.checked) return;
-        const body = {};
-        for (const f of rc.features) if (!f.admin_off) body[f.feature] = key;
         for (const el of group.querySelectorAll('input')) el.disabled = true;
         try {
-          const next = await api.routeChoice(body);
+          const next = await setChoice(key, rc, onDevice);
           forget();
           toast(`AI: ${SWITCH_TEXT[key][0]}.`, 'ok');
           for (const other of switches) if (other.isConnected) drawSwitch(other, next); else switches.delete(other);
@@ -807,10 +826,19 @@
     box.append(h('div', { class: 'ai-switch-row' }, h('span', { class: 'ai-switch-label' }, 'AI'), group), hint);
     if (warn) box.append(warn);
   }
+  // Set the switch to `key`: On device on the phone, or the server's choice for every feature the admin left on. The new GET
+  // /api/me/ai comes back, for every switch on the page.
+  async function setChoice(key, rc, onDevice) {
+    if (key === 'device') { await KH.mock.aiDevice.setOnly(true); return api.me(); }
+    if (!rc) { if (onDevice) await KH.mock.aiDevice.setOnly(false); return api.me(); } // Auto with no choice on the server
+    const body = {};
+    for (const f of rc.features) if (!f.admin_off) body[f.feature] = key;
+    return api.routeChoice(body); // on the phone this also ends On device (js/mock/ai.js)
+  }
   // A box that fills itself: KH.ai.aiSwitch() for a sheet, or KH.ai.mountSwitch(el) for a box already on the page.
   // `feature` (photos, describe, chat): the screen's own feature, whose cloud warning it shows.
   function mountSwitch(box, feature = null) {
-    if (!box || MOCK) { if (box) box.hidden = true; return box; }
+    if (!box || (MOCK && !DEVICE)) { if (box) box.hidden = true; return box; }
     box.classList.add('ai-switch');
     if (feature) box.dataset.feature = feature;
     box.hidden = true;
@@ -1323,7 +1351,9 @@
         + 'with the choices and consent you made there. Otherwise it uses your own AI key, then this iPhone\'s own AI, where they can. A lab report goes '
         + 'only to an AI on your own network or on this iPhone, never to a company\'s AI.'),
       whereList(p),
-      check('Use only this iPhone\'s AI', only, 'Nothing you write is sent to any AI, not your server\'s and not your own key. Features this iPhone\'s AI cannot do are off.'),
+      // The one switch (Auto, On device, Local, Cloud) when there is a choice to make; the old tick box when there is not.
+      switchKeys(me).length ? mountSwitch(h('div', { id: 'set-ai-switch' }))
+        : check('Use only this iPhone\'s AI', only, 'Nothing you write is sent to any AI, not your server\'s and not your own key. Features this iPhone\'s AI cannot do are off.'),
       msg, err];
   }
   function devicePart(me) {

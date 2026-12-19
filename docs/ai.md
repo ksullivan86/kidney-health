@@ -740,6 +740,9 @@ Settings → AI features, on the photo and Describe a meal screens, and on Ask. 
 **Server default**, Local and Cloud pin that AI. Lab report photos are never part of it. Settings → AI features also has
 **Choose which AI each feature uses**, one choice per feature.
 
+In the iPhone app paired with the server, the switch adds **On device**: Apple's AI on the iPhone, iPad or Mac, so nothing you
+write leaves it. The server's choice is sent through the app's token, which can read and set it but never a person's own key.
+
 **What Cloud sends.** When Cloud is on, each screen says what its feature sends, and Settings lists them all:
 
 | Feature | What goes to the cloud AI |

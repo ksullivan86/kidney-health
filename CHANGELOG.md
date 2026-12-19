@@ -13,6 +13,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
   order email with your server's own AI. You check each line, then save the prices and, if you like, add the food to the
   pantry. Each pantry card shows the last price you paid. Only the local AI reads receipts, never a cloud AI. Schema step 59
   adds the prices table.
+* **On device, next to Auto, Local and Cloud.** In the iPhone and iPad app the AI switch adds **On device**, Apple's own AI,
+  when the device has it. You can now pick Local or Cloud from the phone too.
 
 ### Fixed
 

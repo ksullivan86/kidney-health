@@ -361,7 +361,9 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("DELETE", "/push/v1/api/devices/withings"), ("DELETE", "/push/v1/api/devices/whoop"),
         ("GET", "/push/v1/api/activity"), ("PUT", "/push/v1/api/activity/extra"),
         ("PATCH", "/push/v1/api/me/settings"),
-        ("GET", "/push/v1/api/ai/status"), ("PATCH", "/push/v1/api/me/ai"), ("POST", "/push/v1/api/ai/consent"),
+        ("GET", "/push/v1/api/ai/status"), ("PATCH", "/push/v1/api/me/ai"),
+        ("GET", "/push/v1/api/me/ai"), ("PUT", "/push/v1/api/me/ai/route-choice"),  # the one AI switch: Auto, On device, Local, Cloud
+        ("POST", "/push/v1/api/ai/consent"),
         ("POST", "/push/v1/api/ai/next-meal"), ("POST", "/push/v1/api/ai/parse-meal"), ("POST", "/push/v1/api/ai/recipes"),
         ("POST", "/push/v1/api/ai/chat"),
         ("POST", "/push/v1/api/ai/read-lab-report-text"), ("POST", "/push/v1/api/ai/read-lab-report"),

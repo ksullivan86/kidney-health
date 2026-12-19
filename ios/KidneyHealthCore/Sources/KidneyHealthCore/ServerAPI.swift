@@ -84,6 +84,9 @@ public enum ServerAPI {
         // The server's AI (note 39 §6.4, step 4): status, the person's AI switch, consent, and the features
         Route("GET", "/push/v1/api/ai/status"),
         Route("PATCH", "/push/v1/api/me/ai", bodyKeys: ["opt_in"]),
+        // The one AI switch: the person's choice of the server's local or cloud AI, read and set (owner, 2026-12-19)
+        Route("GET", "/push/v1/api/me/ai"),
+        Route("PUT", "/push/v1/api/me/ai/route-choice"),
         Route("POST", "/push/v1/api/ai/consent"),
         Route("POST", "/push/v1/api/ai/next-meal", query: ["dry_run"]),
         Route("POST", "/push/v1/api/ai/parse-meal", query: ["dry_run"]),
