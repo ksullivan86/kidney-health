@@ -167,6 +167,7 @@ NOT_IMPORTED: tuple[str, ...] = (
     "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
     "Your shopping lists (make them again here)",
     "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+    "The prices you paid for food (they stay in your export file)",
 )
 
 RULE = (
