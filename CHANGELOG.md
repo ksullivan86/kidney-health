@@ -11,6 +11,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **All nutrient totals shows bars.** Every nutrient with a target or goal now gets the same bar as Daily status. The rest
   are listed under "No target set".
+* **Fill in your profile from Apple Health.** In the iPhone app, Profile and the setup have **Fill in from Apple Health**. It
+  reads your birth month, sex, height and latest weight once, shows them, and fills them in when you say so.
 * **Scan QR codes on packs.** The scanner now also reads the QR and Data Matrix codes that carry a product number. It looks
   the number up like a barcode and never opens the link.
 * **A clearer scanner.** The camera view has a frame, a moving line and an **X** to close it, with **Use a saved photo**

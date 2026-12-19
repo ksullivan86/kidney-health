@@ -6703,3 +6703,14 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   like `set_food_preference` (`chat.CARD_ONLY_TOOLS`), in every trust mode; `save_now` refuses it. The card holds `kind`,
   `title`, `details` and `screen` "Ask AI" in editable boxes; on **Send** the page posts them to `POST /api/feedback`. Not an
   MCP tool.
+
+## Fill in from Apple Health (2026-12-19)
+
+* **iPhone.** `HealthProfile` in `ios/KidneyHealth/HealthSource.swift`, bridge kind `healthProfile`, `services.healthProfile`.
+  On a tap it asks to read date of birth, sex, height and weight (`toShare: []`), answers `{ok, birth_month, sex, height_cm,
+  weight_kg, weight_date}` with what Health has, and keeps nothing. The birth day is never sent: only the month.
+* **Page.** `js/views/health_profile.js` (`KH.healthProfile`: `available`, `read`, `clean`, `lines`) checks the values against the
+  profile's ranges. Profile shows them and fills the boxes on **Fill these in**; Save profile saves. The setup's About you saves
+  them with Next while **Save these to my profile** is ticked. On dialysis the weight is left out (the box is the dry weight).
+  A server gets them through the usual profile sync. Nothing changes in a browser, where the button is hidden.
+
