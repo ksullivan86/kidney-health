@@ -11,6 +11,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Fill in your profile from Apple Health.** In the iPhone app, Profile and the setup have **Fill in from Apple Health**. It
   reads your birth month, sex, height and latest weight once, shows them, and fills them in when you say so.
+* **Scan QR codes on packs.** The scanner now also reads the QR and Data Matrix codes that carry a product number. It looks
+  the number up like a barcode and never opens the link.
+* **A clearer scanner.** The camera view has a frame, a moving line and an **X** to close it, with **Use a saved photo**
+  right below. In the iPhone app a scanned code is looked up at once and the sheet says so.
+* **"Quick add" is now "New food".** It is how you add a food the list does not have, from its label. It can use the kitchen
+  scale: put the food on and the servings fill in from the serving weight.
 * **Report a problem or suggest something.** Everyone can now send a problem or an idea from the speech-bubble button or the
   top of Settings. You see what you sent, its status and the reply. **Coming up** lists what the admin said yes to, and you can
   +1 it. Admins can turn an accepted item into a GitHub issue after reading the exact text (`GITHUB_ISSUES_TOKEN_FILE`,
@@ -93,6 +99,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
   your server too. The Bluetooth message names the right app.
 * **"Or in" box.** The amount box next to the unit is wide enough to type in again.
 * **Feed Me** no longer calls a food "Kidney-friendly". It says "Nothing to watch".
+* **Feed Me** no longer shows kidney wording on the sign-in page, in Profile's notes or under its home-screen icon, and its
+  iPhone messages name Feed Me, not Kidney Health.
+* **Feed Me** no longer assumes type 1 diabetes for someone who has not chosen. It reads as no diabetes until they pick a
+  type in Profile, and the "CKD stage and diabetes type are not chosen" note is gone there.
+* **Turn on AI** is now a button on the Add page. Before, the page only said AI was off and pointed at Settings.
 * **A shared Bluetooth scale is freed when you leave the app.** The iPhone app now lets go of the scale as soon as you switch
   apps or lock the phone, so someone else can use it without you closing the app.
 * **Feed Me's iPhone setup no longer asks about kidney disease.** It asked for CKD stage and dialysis, then threw the answers

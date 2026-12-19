@@ -36,7 +36,7 @@ Every food and log entry gets `medium` or `high` warnings per serving:
   potassium chloride or potassium lactate, but whose label gives no potassium number gets a **medium**
   potassium warning: "contains a potassium additive; potassium not listed". When the label lists
   potassium, the normal thresholds apply. The app finds these additives in the ingredient list of a
-  scanned food or one you typed in with **Quick add**. This rule is marked for review by a renal
+  scanned food or one you typed in with **New food**. This rule is marked for review by a renal
   dietitian ([architecture contract][ARCH], v0.3 item 9; [Barcodes and label photos](barcode-and-photo.md)).
 - A missing value is never treated as 0: a food from a label or a barcode that does not list potassium or
   phosphorus says "not listed", and every total it is part of is shown as a lower bound ("≥ 55 mg",

@@ -37,7 +37,7 @@
   const NO_PUSH = 'This browser cannot show notifications from this app.';
   const BLOCKED = 'Notifications are blocked for this site. Allow them in your browser or phone settings, then come back here.';
   const PHONE_ONLY = 'Reminders set here stay on this iPhone. Open the app at least once a week to keep them coming.';
-  const PHONE_DENIED = 'Notifications are off for this app. To allow them, open Settings on your iPhone, tap Notifications, then Kidney Health, and turn on Allow Notifications.';
+  const PHONE_DENIED = `Notifications are off for this app. To allow them, open Settings on your iPhone, tap Notifications, then ${(KH.brand && KH.brand.name) || 'Kidney Health'}, and turn on Allow Notifications.`;
   const PHONE_ASK = 'Your iPhone asks you to allow notifications.';
   const isDevice = () => !!(KH.flags && KH.flags.DEVICE === true);
   const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // bit 0 is Monday, as on the server

@@ -1169,8 +1169,14 @@
       return;
     }
     if (!st.available) {
-      slot.append(h('p', { class: 'muted small' }, st.reason === 'not_opted_in' ? 'AI features are off for you. ' : `${st.message || 'AI is not available.'} `,
-        st.reason === 'not_opted_in' ? h('button', { class: 'link-btn', type: 'button', onclick: () => KH.router.show('settings') }, 'Turn them on in Settings') : null));
+      // Off by default for each person. One button turns it on right here (owner, 2026-12-19: "i didnt see where the AI photo
+      // button is"); the Cloud consent sheet still asks before anything leaves the home network.
+      const turnOn = async () => {
+        try { await api.updateMe({ opt_in: true }); forget(); KH.toast('AI features are on. You can turn them off in Settings.'); renderAddSlot(); }
+        catch (e) { if (!e.handled) KH.toastError(e); }
+      };
+      slot.append(h('p', { class: 'muted small' }, st.reason === 'not_opted_in' ? 'AI can read a label or a photo of your plate. It is off for you. ' : `${st.message || 'AI is not available.'} `,
+        st.reason === 'not_opted_in' ? h('button', { class: 'btn secondary', type: 'button', id: 'ai-turn-on', onclick: turnOn }, 'Turn on AI') : null));
       slot.hidden = false;
       return;
     }
@@ -1187,7 +1193,7 @@
   }
   // Why the iPhone app has no "Plate photo (AI)" now (js/mock/ai.js serverReason). The iPhone's own model reads photos only on
   // iOS 27 (note 39 §6.6); when it can, the button is there and this line is not shown.
-  const PHOTO_NEEDS = 'A photo of your meal or of a label needs your Kidney Health server\'s AI, your own AI key with photos turned on, or Apple\'s on-device AI on iOS 27.';
+  const PHOTO_NEEDS = `A photo of your meal or of a label needs your ${(KH.brand && KH.brand.name) || 'Kidney Health'} server's AI, your own AI key with photos turned on, or Apple's on-device AI on iOS 27.`;
   const OWN_KEY_PLACE = 'Settings → This device → Apple Health and server → Keys and services';
   const PHOTO_NOT_HERE = {
     own_photos_off: `${PHOTO_NEEDS} To send photos to your own AI key, turn on "Also send meal and label photos to this AI" in ${OWN_KEY_PLACE}.`,

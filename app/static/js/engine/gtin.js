@@ -126,6 +126,23 @@
     return digits.padStart(14, '0');
   }
 
-  KH.gtin = { PY_SPACE, FORMATS, GtinError, CLASS_MESSAGES, checkDigit, hasValidCheckDigit, expandUpce, normalize, isGtin8, classify, offCode, usdaCandidates,
+  // The product number inside what a scanner read (owner, 2026-12-19: "QR codes are going to start being used for this").
+  // Plain digits pass through. A GS1 Digital Link (a web address with /01/<number> in its path, as in the QR codes that are
+  // replacing barcodes on packs) and a GS1 element string (a Data Matrix or QR that starts with the 01 field) give their
+  // number. The link is never opened: only the digits are used. Anything else gives null.
+  function fromScan(text) {
+    const raw = String(text == null ? '' : text).trim();
+    if (/^\d{8,14}$/.test(raw)) return raw;
+    if (raw.length > 2000) return null;
+    if (/^https?:\/\//i.test(raw)) {
+      const path = raw.replace(/^https?:\/\/[^/?#]*/i, '').split(/[?#]/)[0];
+      const m = /(?:^|\/)01\/(\d{8,14})(?:\/|$)/.exec(path);
+      return m ? m[1] : null;
+    }
+    const m = /^(?:\][A-Za-z]\d)?(?:\(01\)|01)(\d{14})/.exec(raw.replace(/^\u001d/, ''));
+    return m ? m[1] : null;
+  }
+
+  KH.gtin = { fromScan, PY_SPACE, FORMATS, GtinError, CLASS_MESSAGES, checkDigit, hasValidCheckDigit, expandUpce, normalize, isGtin8, classify, offCode, usdaCandidates,
     looseGtin14 };
 })();

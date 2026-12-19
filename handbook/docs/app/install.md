@@ -91,7 +91,7 @@ reach your server (no signal, the server is down, a flight) ([design note 02][NO
 | Works offline | Needs your server |
 |---|---|
 | The app opens from its icon. | Signing in for the first time on this device. |
-| **Add**, **Quick add**, **Mark eaten**, and **editing or deleting** an entry: they wait on the phone with a "waiting to sync" badge and are sent once, in order, when the server is back. | Changing your profile, targets or settings: the app says the change needs a connection. |
+| **Add**, **New food**, **Mark eaten**, and **editing or deleting** an entry: they wait on the phone with a "waiting to sync" badge and are sent once, in order, when the server is back. | Changing your profile, targets or settings: the app says the change needs a connection. |
 | **Today**, the last two weeks and the coming week, from the copy saved the last time you looked (the screen says so). | Barcode lookups, USDA search, AI and new meal suggestions. |
 | Search among the foods this phone has seen (the builtin list is checked once a day while connected and downloaded again only when it changed). | |
 | The **Treating a low** card. | |
@@ -133,7 +133,7 @@ phone and needs no server ([design note 38][NOTE38]):
   Tap **Cancel** to type the digits instead.
 - **Learn** links and **Settings → About & privacy → Open the handbook** open this handbook inside the app, with no internet. Tap **Done**
   to go back to where you were. A link to a source opens in Safari.
-- Touch and hold the app's icon on the Home Screen for shortcuts: **Scan a barcode**, **Add food** and **Quick add**.
+- Touch and hold the app's icon on the Home Screen for shortcuts: **Scan a barcode**, **Add food** and **New food**.
 - **Settings → Reminders** gives you a notification at a time you choose, to log a meal, plan tomorrow or log your weight
   ([Reminders in the iPhone app](settings-and-keys.md#reminders-iphone)). They stay on the iPhone.
 - Export your data now and then and keep the file somewhere safe. **Settings → Account → Your data → Export my data (.zip)** makes the same

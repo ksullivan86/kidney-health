@@ -243,7 +243,7 @@ def test_the_barcode_scanner_reads_food_codes_only_and_leaves_the_rules_to_the_p
     """Owner, 2026-11-21: make the barcode scanner native. Apple's scanner reads EAN-13, EAN-8 and UPC-E only and answers the digits;
     the look-up, the food rules and asking before saving stay in the page (js/scan.js), so the rules live in one place."""
     scanner = CODE["KidneyHealth/Phone/BarcodeScanner.swift"]
-    assert "[.barcode(symbologies: [.ean13, .ean8, .upce])]" in scanner
+    assert "[.barcode(symbologies: [.ean13, .ean8, .upce, .qr, .dataMatrix])]" in scanner
     for word in ("Keychain", "URLSession", "UserDefaults", "FileManager", ".save("):
         assert word not in scanner, word
     services = CODE["KidneyHealth/Services/FoodServices.swift"]

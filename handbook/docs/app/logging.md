@@ -1,6 +1,6 @@
 ---
 title: Logging food
-description: "Search for a food or scan its barcode, log it by servings or grams, type in a label with Quick add, import from USDA, keep your own foods, and log while offline."
+description: "Search for a food or scan its barcode, log it by servings or grams, type in a label with New food, import from USDA, keep your own foods, and log while offline."
 slug: logging
 audience: [app-user, patient, caregiver]
 applies_to: [all]
@@ -240,9 +240,9 @@ On **Today**, tap the entry. Change the amount, meal, day or note, then **Save c
 eaten food ([Planning meals](planning-and-menus.md)).
 Closing a sheet does not undo a save you already sent.
 
-## Quick add: type in a label
+## New food: type in a label
 
-Use **Add → Quick add** for a packaged food that is not in the list.
+Use **Add → New food** for a packaged food that is not in the list.
 
 1. Enter the **name** and the **serving** as the label says it ("2 cakes") and its weight in grams.
 2. Copy the numbers **per serving** from the Nutrition Facts label.
@@ -296,7 +296,7 @@ it in their lists.
 ## Your own foods
 
 - Builtin foods cannot be changed, and neither can foods imported from USDA or found by barcode: they
-  are shared reference data that you add to **your list**. A food you add with **Quick add** is
+  are shared reference data that you add to **your list**. A food you add with **New food** is
   **yours** and only you can see it.
 - To remove a food from your list, open it from **Add** and tap **Delete food**. If one of your own
   foods is already in your log, it is only hidden from search; your old entries keep their numbers.
@@ -326,7 +326,7 @@ it in their lists.
 
 ## Offline
 
-**Add**, **Quick add**, **Mark eaten** and **editing or deleting** an entry also work with no connection.
+**Add**, **New food**, **Mark eaten** and **editing or deleting** an entry also work with no connection.
 The entry, or the change, waits on your phone with a "waiting to sync" badge and is sent when you are back
 online, once, even if the connection drops halfway. A badge at the top shows how many wait; tap it to see them.
 Changing your profile or targets, scanning a barcode and meal suggestions still need the server, and the app says
@@ -367,18 +367,18 @@ tells you if an entry could not be deleted.
 - [ ] Log as you go, not at the end of the day. Include drinks, sauces and low treatments.
 - [ ] Weigh foods you eat often for a week, then you will know your usual portions
       ([Portions](../eat/portions.md)).
-- [ ] Check the serving size on every Quick add and USDA import.
+- [ ] Check the serving size on every New food and USDA import.
 - [ ] Save meals you repeat ([Planning meals](planning-and-menus.md)).
 
 ## If something goes wrong
 
 - **"No foods match."** Use fewer words or a different word ("chicken breast" instead of "grilled
-  chicken"), try **Quick add**, or search USDA.
+  chicken"), try **New food**, or search USDA.
 - **"Could not search."** The search did not work, so the old results are cleared. Tap **Retry**.
 - **The numbers look far too high.** The serving is probably 100 g while you ate less, or the other way
   round. Enter grams instead.
 - **A food has no potassium value.** Check the package label and add a corrected copy with
-  **Quick add**.
+  **New food**.
 
 ## Related pages
 
@@ -387,7 +387,7 @@ tells you if an entry could not be deleted.
 
 ## Sources
 
-- [Project architecture contract][ARCH]: search, servings and grams, Quick add, USDA import, snapshots.
+- [Project architecture contract][ARCH]: search, servings and grams, New food, USDA import, snapshots.
 - [USDA FoodData Central][FDC]; [USDA API guide][FDC-API].
 - [FDA: changes to the Nutrition Facts label][FDA-label]; [NKF label guide][DG38].
 - [Design note 02][NOTE02] (offline logging); [design note 03][NOTE03] (barcodes, ingredients, label
