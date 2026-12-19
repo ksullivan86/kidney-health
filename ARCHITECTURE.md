@@ -6798,6 +6798,8 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   (`js/views/ask.js` listPendingCard) offers the lists, or "New list: <name>" (made Just me), and editable items; **Add** uses
   the routes above. Undo removes the rows it made, puts a merged row's old amount back, and removes a list it made if empty.
   On the iPhone the card finds the list again by name (`js/mock/ai.js` cardHere).
+* **Ask knows the date** (prompt version 2026-12-19.2): the chat's system message ends with `prompts.today_line`, today's
+  date, weekday and yesterday's date on the server clock, as `get_today`. A cloud AI gets the dates as privacy-filter labels.
 * **Not yet.** The Kitchen Wall, the change feed for live updates, and two-way sync with list apps.
 
 ## Recipe book (design note 53 step 8, schema step 56)
