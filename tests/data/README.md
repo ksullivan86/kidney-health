@@ -555,7 +555,8 @@ Top-level keys:
 * `names`: `[name, cleaned, key]`.
 * `merges`: `[old, new, joined]`.
 * `sorts`: `{items, order}`, the ids in the order they are shown.
-* `tables`: the aisle order, the aisle words and the limits.
+* `again`: `{rows, on_list, limit, expect}`, the Buy again list (design note 55 step 3).
+* `tables`: the aisle order, the aisle words, the limits and the most Buy again shows.
 * `script`: one request script. Times are `<ts>` and who added a row is `<who>`.
 
 What a replayer must get right:
@@ -579,6 +580,9 @@ Top-level keys:
 * `status`: `[need_g, have_g, present, status, to_buy_g]`.
 * `recipes`: `[servings_made, steps, is_recipe]`.
 * `limits`: the limits the twin must equal.
+* `lines`: `[text, max, cleaned]`, a food's section or note tidied (design note 55 step 2).
+* `notes`: `[text, cleaned]`, the person's own notes tidied.
+* `line_lists`: `[lines, foods, cleaned]`, one section and note per food, padded or cut to the number of foods.
 * `script`: one request script. `{{k}}` is the id step `k` answered on that side. Ids are `<id>`, times `<ts>`, the cooked day `<day>`.
 
 What a replayer must get right:
