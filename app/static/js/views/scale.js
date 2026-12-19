@@ -25,6 +25,18 @@
   const PROBE_MS = 4000;
   const withId = (path, id) => `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(id)}`;
 
+  const STATES = {
+    idle: 'Connecting to the scale…',
+    connecting: 'Connecting to the scale…',
+    unreachable: 'The scale is not answering. Check that it is on and nearby.',
+    bluetooth_off: 'Bluetooth is off. Turn it on to use the scale.',
+    not_allowed: `This app may not use Bluetooth. Allow it in the iPhone Settings app, under ${KH.brand ? KH.brand.name : 'Kidney Health'}.`,
+    // Still connecting after a while (owner, 2026-12-18: Feed Me sat on "Connecting" while its server had no scale set up and
+    // the bridge held the scale's only Bluetooth link).
+    slow: 'Still connecting. If a scale bridge holds this scale, the server you connected must have the bridge set up too.',
+  };
+  const SLOW_MS = 15000;
+
   // One panel in one sheet. `prefix` names its elements (<prefix>-scale-open, <prefix>-scale, -weight, -status, -tare, -take,
   // -done); `put(grams)` writes the weight into the sheet and gives the words to say, or null when it cannot be used yet.
   function bind({ dlg, field, prefix, put = null, shown = null }) {
@@ -109,17 +121,6 @@
     return true;
   }
 
-  const STATES = {
-    idle: 'Connecting to the scale…',
-    connecting: 'Connecting to the scale…',
-    unreachable: 'The scale is not answering. Check that it is on and nearby.',
-    bluetooth_off: 'Bluetooth is off. Turn it on to use the scale.',
-    not_allowed: `This app may not use Bluetooth. Allow it in the iPhone Settings app, under ${KH.brand ? KH.brand.name : 'Kidney Health'}.`,
-    // Still connecting after a while (owner, 2026-12-18: Feed Me sat on "Connecting" while its server had no scale set up and
-    // the bridge held the scale's only Bluetooth link).
-    slow: 'Still connecting. If a scale bridge holds this scale, the server you connected must have the bridge set up too.',
-  };
-  const SLOW_MS = 15000;
 
   function render(view) {
     if (!view || !view.available) { close(); openBtn.hidden = true; return; }
@@ -243,6 +244,74 @@
 
   return { sheetOpened: () => { close({ keepButton: false }); st.turn++; check(); }, close };
   }
+
+  // A scale with no panel of its own, for a screen that draws its own: cook mode weighs each food (js/views/recipes.js). The
+  // same turns as the panel: it holds the scale while open, asks about 4 times a second while the page is visible, and lets go
+  // when it closes. `onView({ live, grams, steady, text })` gets every answer; `text` says what is wrong, or is '' when the
+  // weight can be used.
+  async function scaleThere() {
+    try { const v = await KH.request('GET', KH.scaleEngine.at('/api/scale'), undefined, { noQueue: true, quiet401: false }); return !!(v && v.available); } catch (e) { return false; }
+  }
+  function reader(onView) {
+    const r = { open: false, turn: 0, timer: null, inFlight: false, mine: false, waitSince: null };
+    const ask = (method, path, body) => KH.request(method, path, body, { noQueue: true, quiet401: false });
+    async function claim(takeOver) {
+      try { await ask('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: !!takeOver }); r.mine = true; } catch (e) { r.mine = false; }
+    }
+    function tell(view) {
+      if (!view) return onView({ live: false, grams: null, steady: false, text: 'The scale could not be reached. Trying again…' });
+      if (!view.available) return onView({ live: false, grams: null, steady: false, text: 'There is no scale set up.' });
+      if (view.state !== 'ready') {
+        const waiting = view.state === 'idle' || view.state === 'connecting';
+        if (!waiting) r.waitSince = null; else if (!r.waitSince) r.waitSince = Date.now();
+        const text = waiting && Date.now() - r.waitSince >= SLOW_MS ? STATES.slow : (STATES[view.state] || STATES.connecting);
+        return onView({ live: false, grams: null, steady: false, text });
+      }
+      r.waitSince = null;
+      if (!view.mine && view.holder) return onView({ live: false, grams: null, steady: false, holder: view.holder.name, text: `${view.holder.name} is using the scale.` });
+      if (!view.mine && !view.holder) claim(false);
+      const reading = KH.scaleEngine.steady(view.recent);
+      return onView({ live: true, grams: reading.grams, steady: reading.steady, text: reading.grams == null ? 'Waiting for a reading…' : '' });
+    }
+    async function poll() {
+      r.timer = null;
+      if (!r.open || r.inFlight) return;
+      const turn = r.turn;
+      r.inFlight = true;
+      let view = null;
+      try { view = await ask('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
+      r.inFlight = false;
+      if (!r.open || turn !== r.turn) return;
+      tell(view);
+      if (r.open && document.visibilityState !== 'hidden') r.timer = setTimeout(poll, POLL_MS);
+    }
+    document.addEventListener('visibilitychange', () => { if (r.open && document.visibilityState !== 'hidden' && !r.timer && !r.inFlight) poll(); });
+    return {
+      get open() { return r.open; },
+      async start() {
+        if (r.open) return;
+        r.open = true; r.turn += 1; r.mine = false;
+        onView({ live: false, grams: null, steady: false, text: STATES.connecting });
+        await claim(false);
+        if (r.open) poll();
+      },
+      stop() {
+        if (!r.open) return;
+        r.open = false; r.turn += 1; r.waitSince = null;
+        if (r.timer) { clearTimeout(r.timer); r.timer = null; }
+        if (r.mine) ask('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
+        r.mine = false;
+      },
+      takeOver: () => claim(true),
+      // Zero: what is on the scale now counts as nothing. Resolves to '' or the words for why it could not.
+      async tare() {
+        try { await ask('POST', KH.scaleEngine.at('/api/scale/tare')); return ''; } catch (e) {
+          return e && e.status === 409 ? (e.detail || 'Someone else is using the scale.') : 'The scale could not be set to zero. Try again.';
+        }
+      },
+    };
+  }
+  KH.scaleLive = { there: scaleThere, reader };
 
   const entry = bind({ dlg: $('#sheet-entry'), field: $('#entry-grams'), prefix: 'entry' });
   if (!entry) return;

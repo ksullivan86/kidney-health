@@ -71,3 +71,24 @@ def test_ipad_and_computer_get_two_columns_and_a_full_screen_cook_mode() -> None
     assert "dlg.classList.add('cooking')" in VIEW and "classList.remove('cooking')" in VIEW
     assert "'ArrowRight'" in VIEW and "'ArrowLeft'" in VIEW and "touchend" in VIEW  # swipe and keys move between steps
     assert "'aria-current': k === i ? 'step' : null" in VIEW and "role: 'progressbar'" in VIEW
+
+
+def test_weighing_a_food_says_how_much_more_and_when_it_is_done() -> None:
+    import json
+    import subprocess
+    script = (
+        "global.window={};require(process.argv[1]);const R=window.KH.recipeRules;"
+        "console.log(JSON.stringify([[5,4.2],[5,6.2],[400,390],[400,380],[400,0.2],[400,420],[0,3]].map(([t,g])=>R.weighed(t,g).state)));"
+    )
+    done = subprocess.run(["node", "-e", script, str(STATIC / "js" / "engine" / "recipes.js")], capture_output=True, text=True, check=True)
+    assert json.loads(done.stdout) == ["done", "over", "done", "adding", "empty", "over", "empty"]
+
+
+def test_cook_mode_weighs_on_the_scale_and_lets_it_go() -> None:
+    js = (STATIC / "js" / "views" / "recipes.js").read_text()
+    scale = (STATIC / "js" / "views" / "scale.js").read_text()
+    assert "KH.scaleLive = { there: scaleThere, reader }" in scale
+    assert "/api/scale/release" in scale
+    assert "Weigh them one by one" in js and "SETTLE_MS" in js
+    # stopping cook mode (and closing the sheet, which stops it) lets go of the scale
+    assert "function stopCook() { my.cook = null; stopWeigh();" in js

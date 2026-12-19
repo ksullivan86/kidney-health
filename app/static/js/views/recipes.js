@@ -6,7 +6,12 @@
       the steps with a timer button for each time they name, Put what I need on a list, Cooked it, and the details (times, tags).
    3. Cook mode, in the same sheet: one step at a time in big text with the foods it uses and its timers, Back and Next, swipe or
       the arrow keys, and the screen kept on. On an iPad or computer it fills the screen with every step beside it, and the sheet
-      shows foods and steps side by side. Foods can be ticked off. Timers keep running when you move between steps; each says when it is done.
+      shows foods and steps side by side. Foods and steps can be ticked off. Timers keep running when you move between steps; each says when it is done.
+   4. Weighing, in cook mode, when a kitchen scale is set up. It walks through the foods the way Make it does for a smoothie
+      (js/views/make.js): "Weigh them one by one" takes each food of the step that has a weight, with its picture and amount; Weigh
+      beside one food takes just that one. The scale is zeroed, the live weight shows how much more to add, and when it holds still
+      close to the amount (KH.recipeRules.weighed) the food is ticked off, the scale is zeroed again and the next food is up, so
+      it can all go in one bowl or pan. Added moves on at any weight, Skip leaves a food out, Zero is for a new bowl. Nothing is saved.
 
    Recipes themselves are saved meals (Edit and Add to a day are the Plan sheets). Text only, built with h(). */
 (() => {
@@ -187,10 +192,20 @@
       const ol = h('ol', { class: 'recipe-steps' });
       d.steps.forEach((s, i) => {
         const uses = R.stepFoods(s.text, d.ingredients.map((x) => x.name)).map((k) => d.ingredients[k]);
-        ol.append(h('li', { class: my.done.has(i) ? 'done' : '' },
+        const tick = h('button', { class: 'recipe-step-tick', type: 'button', 'aria-pressed': my.done.has(i) ? 'true' : 'false',
+          'aria-label': `Step ${i + 1} done` }, my.done.has(i) ? '✓' : '');
+        const li = h('li', { class: my.done.has(i) ? 'done' : '' }, tick,
           h('p', {}, s.text),
           uses.length ? h('p', { class: 'recipe-step-uses' }, uses.map((x) => `${x.name.split(',')[0]} ${amountOf(x)}`).join(' · ')) : null,
-          timerButtons(s.timers)));
+          timerButtons(s.timers));
+        tick.addEventListener('click', () => {
+          if (my.done.has(i)) my.done.delete(i); else my.done.add(i);
+          const on = my.done.has(i);
+          li.classList.toggle('done', on);
+          tick.setAttribute('aria-pressed', on ? 'true' : 'false');
+          tick.textContent = on ? '✓' : '';
+        });
+        ol.append(li);
       });
       main.append(ol);
     }
@@ -210,7 +225,7 @@
   const amountOf = (i) => (i.grams != null ? grams(i.grams) : `${num(i.servings)} × ${i.serving_desc}`);
 
   // The foods, each a button that ticks it off (kept while the sheet is open for this recipe, also in cook mode).
-  function ingredientList(d, which) {
+  function ingredientList(d, which, { weighs = false } = {}) {
     const ul = h('ul', { class: 'recipe-ingredients' });
     for (const k of which) {
       const i = d.ingredients[k];
@@ -227,7 +242,11 @@
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         btn.firstChild.textContent = on ? '✓' : '';
       });
-      ul.append(h('li', {}, btn));
+      const scaleBtn = weighs && scale.there && weighable(i)
+        ? h('button', { class: `btn secondary recipe-weigh-btn${weigh.k === k ? ' on' : ''}`, type: 'button', 'aria-label': `Weigh ${i.name}`,
+          onclick: () => startWeigh([k]) }, 'Weigh')
+        : null;
+      ul.append(h('li', { class: scaleBtn ? 'with-weigh' : '' }, btn, scaleBtn));
     }
     return ul;
   }
@@ -383,8 +402,12 @@
     my.cook = i;
     keepAwake();
     drawCook();
+    // Is there a kitchen scale? Asked without holding it; the Weigh buttons appear when there is.
+    if (scale.there == null && KH.scaleLive) {
+      KH.scaleLive.there().then((yes) => { scale.there = yes; if (yes && my.cook != null) drawCook(); });
+    }
   }
-  function stopCook() { my.cook = null; letSleep(); if (dlg) dlg.classList.remove('cooking'); }
+  function stopCook() { my.cook = null; stopWeigh(); letSleep(); if (dlg) dlg.classList.remove('cooking'); }
   function goTo(i) {
     const d = my.open;
     if (my.cook == null || !d || i < 0 || i >= d.steps.length) return;
@@ -394,7 +417,7 @@
   }
   // Cook mode: the step in big text with the foods it uses and its timers. On a wide screen it fills the screen, with every step
   // in a column beside it (tap one to jump there). Swipe, or the arrow keys, move between steps.
-  function drawCook() {
+  function drawCook(keepFocus = false) {
     const d = my.open;
     const i = my.cook;
     const s = d.steps[i];
@@ -407,9 +430,21 @@
     bar.style.width = `${Math.round(((i + 1) / d.steps.length) * 100)}%`;
     progress.append(bar);
     body.append(progress, timerBar());
-    const now = h('div', { class: 'cook-now' }, h('p', { class: 'cook-step', id: 'cook-step' }, s.text));
+    const doneNow = my.done.has(i);
+    const tickStep = h('button', { class: `btn secondary cook-step-done${doneNow ? ' on' : ''}`, type: 'button', 'aria-pressed': doneNow ? 'true' : 'false' },
+      doneNow ? '✓ Step done' : 'Tick this step off');
+    tickStep.addEventListener('click', () => { if (my.done.has(i)) my.done.delete(i); else my.done.add(i); drawCook(true); });
+    const now = h('div', { class: 'cook-now' }, h('p', { class: 'cook-step', id: 'cook-step' }, s.text), tickStep);
     const uses = R.stepFoods(s.text, d.ingredients.map((x) => x.name));
-    if (uses.length) now.append(h('h3', { class: 'recipe-h' }, 'For this step'), ingredientList(d, uses));
+    const wp = weighPanel(d);
+    if (wp) now.append(wp);
+    if (uses.length) now.append(h('h3', { class: 'recipe-h' }, 'For this step'), ingredientList(d, uses, { weighs: true }));
+    const toWeigh = uses.filter((k) => weighable(d.ingredients[k]) && !my.ticks.has(k));
+    if (scale.there && weigh.k == null && toWeigh.length > 1) {
+      now.append(h('div', { class: 'cook-weigh-start' },
+        h('button', { class: 'btn primary', type: 'button', id: 'cook-weigh-all', onclick: () => startWeigh(toWeigh) }, `Weigh them one by one (${toWeigh.length})`),
+        h('p', { class: 'hint' }, 'Put your bowl or pan on the scale first.')));
+    }
     const tb = timerButtons(s.timers);
     if (tb) now.append(tb);
     const all = h('ol', { class: 'cook-all', 'aria-label': 'All steps' });
@@ -419,7 +454,7 @@
         h('span', { class: 'cook-all-n', 'aria-hidden': 'true' }, my.done.has(k) ? '✓' : String(k + 1)), h('span', {}, x.text));
       all.append(h('li', {}, jump));
     });
-    const everything = h('details', { class: 'cook-foods' }, h('summary', {}, 'All ingredients'), ingredientList(d, d.ingredients.map((_, k) => k)));
+    const everything = h('details', { class: 'cook-foods' }, h('summary', {}, 'All ingredients'), ingredientList(d, d.ingredients.map((_, k) => k), { weighs: true }));
     body.append(h('div', { class: 'cook-grid' }, now, h('div', { class: 'cook-side' }, all, everything)));
     const back = h('button', { class: 'btn secondary', type: 'button', disabled: i === 0 }, 'Back');
     back.addEventListener('click', () => goTo(my.cook - 1));
@@ -433,7 +468,128 @@
     leave.addEventListener('click', () => { stopCook(); show(my.open); });
     foot.append(h('div', { class: 'sheet-actions cook-actions' }, back, next), leave);
     drawTimers();
-    setTimeout(() => next.focus({ preventScroll: true }), 0);
+    paintWeigh();
+    if (!keepFocus) setTimeout(() => next.focus({ preventScroll: true }), 0);
+  }
+
+  // ---- weighing on the kitchen scale (cook mode) ----------------------------------------------------------------------------
+  // weigh.k is the food being weighed. After each Zero, readings are not used for SETTLE_MS: the scale's last 2 seconds still
+  // hold the weight from before, and a bowl that happens to weigh what the recipe asks must not tick the food off.
+  const SETTLE_MS = 1500;
+  const NEXT_MS = 1200;
+  const scale = { there: null, reader: null };
+  const weigh = { k: null, queue: [], needZero: false, zeroing: false, zeroedAt: 0, doneAt: null, last: null, words: '', finished: '' };
+  const weighable = (i) => !!i && i.grams > 0;
+  function scaleReader() {
+    if (!scale.reader && KH.scaleLive) scale.reader = KH.scaleLive.reader(onScale);
+    return scale.reader;
+  }
+  // queue: the foods to weigh, in order (the recipe's order); the first is up now.
+  function startWeigh(queue) {
+    const rd = scaleReader();
+    if (!rd || !my.open || !queue.length) return;
+    const k = queue[0];
+    Object.assign(weigh, { k, queue: queue.slice(), needZero: true, zeroing: false, doneAt: null, last: null, words: '', finished: '' });
+    if (my.ticks.has(k)) my.ticks.delete(k);
+    drawCook(true);
+    rd.start();
+  }
+  function stopWeigh() {
+    weigh.k = null;
+    weigh.finished = '';
+    if (scale.reader) scale.reader.stop();
+  }
+  async function zero() {
+    weigh.zeroing = true;
+    weigh.words = 'Setting the scale to zero…';
+    paintWeigh();
+    const why = await scale.reader.tare();
+    weigh.zeroing = false;
+    weigh.zeroedAt = Date.now();
+    weigh.words = why;
+    if (why) weigh.needZero = true; // try again with the next reading
+    paintWeigh();
+  }
+  // The next food in the queue after this one that is not ticked off yet; -1 when none is left.
+  function nextFood(after) {
+    const at = weigh.queue.indexOf(after);
+    const left = weigh.queue.slice(at + 1).filter((k) => !my.ticks.has(k));
+    return left.length ? left[0] : -1;
+  }
+  function onScale(v) {
+    if (weigh.k == null || !my.open) return;
+    weigh.last = v;
+    if (v.live && weigh.needZero && !weigh.zeroing && v.grams != null) { weigh.needZero = false; zero(); return; }
+    if (weigh.zeroing || weigh.doneAt) { paintWeigh(); return; }
+    const i = my.open.ingredients[weigh.k];
+    const settled = Date.now() - weigh.zeroedAt >= SETTLE_MS && !weigh.needZero;
+    if (!v.live) { weigh.words = v.text; paintWeigh(); return; }
+    if (!settled) { weigh.words = 'Setting the scale to zero…'; paintWeigh(); return; }
+    const w = R.weighed(i.grams, v.grams);
+    if (w.state === 'over') weigh.words = `${grams(w.over)} too much. Take a little off.`;
+    else if (w.state === 'done' && v.steady) {
+      weigh.doneAt = Date.now();
+      my.ticks.add(weigh.k);
+      const next = nextFood(weigh.k);
+      weigh.words = next >= 0 ? `Done. Next: ${shortName(my.open.ingredients[next])}.` : 'Done.';
+      setTimeout(() => afterDone(next), NEXT_MS);
+    } else if (w.state === 'done') weigh.words = 'Hold still…';
+    else weigh.words = `Add ${grams(w.left)} more.`;
+    paintWeigh();
+  }
+  function afterDone(next) {
+    if (weigh.k == null) return;
+    if (next >= 0) {
+      Object.assign(weigh, { k: next, needZero: true, doneAt: null, words: '' });
+    } else {
+      const many = weigh.queue.length > 1;
+      stopWeigh();
+      weigh.finished = many ? 'All weighed.' : 'Weighed.';
+    }
+    if (my.cook != null) drawCook(true);
+  }
+  const shortName = (i) => `${i.name.split(',')[0]}, ${grams(i.grams)}`;
+  function weighPanel(d) {
+    if (weigh.k == null) return weigh.finished ? h('p', { class: 'cook-weigh-finished', role: 'status' }, weigh.finished) : null;
+    const i = d.ingredients[weigh.k];
+    const zeroBtn = h('button', { class: 'btn secondary', type: 'button', id: 'cook-weigh-zero' }, 'Zero');
+    zeroBtn.addEventListener('click', () => { weigh.doneAt = null; weigh.needZero = true; });
+    const take = h('button', { class: 'btn secondary', type: 'button', id: 'cook-weigh-take', hidden: true }, 'Take over');
+    take.addEventListener('click', () => { if (scale.reader) scale.reader.takeOver(); });
+    const skip = h('button', { class: 'btn secondary', type: 'button', id: 'cook-weigh-skip' }, 'Skip');
+    skip.addEventListener('click', () => afterDone(nextFood(weigh.k)));
+    // Added: it is all in, whatever the scale says (a pinch more or less is fine). Not "Next": that moves to the next step.
+    const go = h('button', { class: 'btn primary', type: 'button', id: 'cook-weigh-next' }, 'Added');
+    go.addEventListener('click', () => { my.ticks.add(weigh.k); afterDone(nextFood(weigh.k)); });
+    const place = weigh.queue.length > 1 ? `${weigh.queue.indexOf(weigh.k) + 1} of ${weigh.queue.length}: ` : '';
+    const pic = KH.make && KH.make.picture
+      ? h('img', { class: 'cook-weigh-img', src: `img/make/${KH.make.picture(i.name)}.svg`, alt: '', width: '72', height: '72' }) : null;
+    const stop = h('button', { class: 'link-btn', type: 'button', id: 'cook-weigh-stop' }, 'Stop weighing');
+    stop.addEventListener('click', () => { stopWeigh(); drawCook(true); });
+    const bar = h('span', { class: 'cook-weigh-bar', id: 'cook-weigh-bar' });
+    return h('section', { class: 'cook-weigh', id: 'cook-weigh', 'aria-label': 'Weighing' },
+      h('div', { class: 'cook-weigh-head' }, pic, h('p', { class: 'cook-weigh-name' }, `${place}Add ${i.name.split(',')[0]}`)),
+      h('p', { class: 'cook-weigh-grams' }, h('output', { id: 'cook-weigh-now' }, '– g'), h('span', { class: 'cook-weigh-of' }, ` of ${grams(i.grams)}`)),
+      h('div', { class: 'cook-weigh-meter', 'aria-hidden': 'true' }, bar),
+      h('p', { class: 'cook-weigh-say', id: 'cook-weigh-say', role: 'status', 'aria-live': 'polite' }, weigh.words || 'Connecting to the scale…'),
+      h('div', { class: 'cook-weigh-actions' }, go, skip, zeroBtn, take, stop));
+  }
+  function paintWeigh() {
+    const now = document.getElementById('cook-weigh-now');
+    if (!now || weigh.k == null || !my.open) return;
+    const v = weigh.last;
+    const i = my.open.ingredients[weigh.k];
+    const settled = Date.now() - weigh.zeroedAt >= SETTLE_MS && !weigh.needZero && !weigh.zeroing;
+    const g = v && v.live && settled && v.grams != null ? Math.max(0, v.grams) : null;
+    const text = g == null ? '– g' : `${Math.round(g)} g`;
+    if (now.textContent !== text) now.textContent = text;
+    const w = R.weighed(i.grams, g);
+    const bar = document.getElementById('cook-weigh-bar');
+    bar.style.width = `${Math.round(w.share * 100)}%`;
+    bar.className = `cook-weigh-bar ${w.state}`;
+    const say = document.getElementById('cook-weigh-say');
+    if (weigh.words && say.textContent !== weigh.words) say.textContent = weigh.words;
+    document.getElementById('cook-weigh-take').hidden = !(v && v.holder);
   }
 
   // Swipe left or right on the step, or press the arrow keys, to move. A swipe must be mostly sideways and at least 60 px.

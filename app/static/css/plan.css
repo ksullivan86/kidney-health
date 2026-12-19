@@ -237,3 +237,32 @@
   .cook-actions .btn { flex: 0 0 180px; }
   .cook-now .recipe-timer-btn { min-height: 56px; font-size: 1.1rem; padding: 0 18px; }
 }
+
+/* Ticking off steps, and weighing each food on the kitchen scale in cook mode (js/views/recipes.js). */
+.recipe-steps li { position: relative; }
+.recipe-step-tick { position: absolute; left: -2.2em; top: -2px; width: 1.8em; height: 1.8em; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--accent); font-weight: 700; cursor: pointer; }
+.recipe-steps { padding-left: 2.4em; }
+.recipe-steps li.done > p { text-decoration: line-through; color: var(--muted); }
+.recipe-ingredients li.with-weigh { display: flex; gap: 6px; align-items: center; }
+.recipe-ingredients li.with-weigh .recipe-ing { flex: 1; min-width: 0; }
+.recipe-weigh-btn { flex: none; }
+.recipe-weigh-btn.on { outline: 2px solid var(--accent); }
+.cook-step-done { align-self: flex-start; }
+.cook-step-done.on { color: var(--accent); font-weight: 700; }
+.cook-weigh { border: 2px solid var(--accent); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.cook-weigh p { margin: 0; }
+.cook-weigh-head { display: flex; gap: 12px; align-items: center; }
+.cook-weigh-img { width: 72px; height: 72px; flex: none; border-radius: 16px; }
+.cook-weigh-name { font-weight: 700; font-size: 1.15rem; }
+.cook-weigh-start { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.cook-weigh-start .hint { margin: 0; }
+.cook-weigh-grams { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cook-weigh-of { font-size: 1.2rem; font-weight: 400; color: var(--muted); }
+.cook-weigh-meter { height: 14px; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
+.cook-weigh-bar { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.cook-weigh-bar.over { background: var(--caution); }
+.cook-weigh-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cook-weigh-finished { font-weight: 600; color: var(--accent); }
+@media (min-width: 900px) {
+  .cook-weigh-grams { font-size: 3.4rem; }
+}

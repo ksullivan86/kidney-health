@@ -120,5 +120,23 @@
     return out;
   }
 
-  KH.recipeRules = { LIMITS, isRecipe, cleanTags, numberOf, timersIn, scaled, pantryStatus, toBuy, matches, clock, stepFoods };
+  // Weighing one food in cook mode (screen only, no server twin): how the steady weight on the scale compares with what the
+  // recipe asks for. Close enough is within WEIGH_CLOSE_G or WEIGH_CLOSE_SHARE of the amount, whichever is larger, so 5 g of salt
+  // must land within 1 g and 400 g of rice within 12 g. A kitchen tolerance, not a health number.
+  //   weighed(target, grams) → { state: 'empty' | 'adding' | 'done' | 'over', left, over, share }
+  const WEIGH_CLOSE_G = 1;
+  const WEIGH_CLOSE_SHARE = 0.03;
+  const r1 = (x) => Math.round(x * 10) / 10;
+  function weighed(target, grams) {
+    if (!(target > 0)) return { state: 'empty', left: 0, over: 0, share: 0 };
+    if (!Number.isFinite(grams) || grams < 0.5) return { state: 'empty', left: r1(target), over: 0, share: 0 };
+    const band = Math.max(WEIGH_CLOSE_G, target * WEIGH_CLOSE_SHARE);
+    const diff = grams - target;
+    if (Math.abs(diff) <= band) return { state: 'done', left: 0, over: 0, share: 1 };
+    if (diff > 0) return { state: 'over', left: 0, over: r1(diff), share: 1 };
+    return { state: 'adding', left: r1(-diff), over: 0, share: Math.min(1, grams / target) };
+  }
+
+  KH.recipeRules = { LIMITS, isRecipe, cleanTags, numberOf, timersIn, scaled, pantryStatus, toBuy, matches, clock, stepFoods, weighed,
+    WEIGH_CLOSE_G, WEIGH_CLOSE_SHARE };
 })();
