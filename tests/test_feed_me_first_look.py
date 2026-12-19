@@ -19,8 +19,7 @@ def test_setup_step_3_moves_on_once_the_phone_is_paired() -> None:
 
 
 def test_the_rating_pill_has_no_kidney_words_in_the_general_edition() -> None:
-    assert "const GENERAL_EDITION = !!(KH.brand && KH.brand.edition === 'general');" in ADD
-    assert "GENERAL_EDITION ? 'Nothing to watch' : 'Kidney-friendly'" in ADD
+    assert "(KH.brand && KH.brand.edition === 'general') ? 'Nothing to watch' : 'Kidney-friendly'" in ADD
 
 
 def test_the_or_in_amount_box_keeps_a_usable_width() -> None:
