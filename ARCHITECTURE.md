@@ -6725,3 +6725,13 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
 * **Not yet.** The iPhone app's two-way sync sends an entry's eaten grams, not its leftover. A same-food leftover arrives
   right; a leftover of another food arrives as the eaten weight of the entry's own food until the sync carries the fields.
 
+## Fill in from Apple Health (2026-12-19)
+
+* **iPhone.** `HealthProfile` in `ios/KidneyHealth/HealthSource.swift`, bridge kind `healthProfile`, `services.healthProfile`.
+  On a tap it asks to read date of birth, sex, height and weight (`toShare: []`), answers `{ok, birth_month, sex, height_cm,
+  weight_kg, weight_date}` with what Health has, and keeps nothing. The birth day is never sent: only the month.
+* **Page.** `js/views/health_profile.js` (`KH.healthProfile`: `available`, `read`, `clean`, `lines`) checks the values against the
+  profile's ranges. Profile shows them and fills the boxes on **Fill these in**; Save profile saves. The setup's About you saves
+  them with Next while **Save these to my profile** is ticked. On dialysis the weight is left out (the box is the dry weight).
+  A server gets them through the usual profile sync. Nothing changes in a browser, where the button is hidden.
+

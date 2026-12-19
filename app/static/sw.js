@@ -157,6 +157,7 @@ const SHELL_URLS = [
   '/js/views/lab_ccda.js',
   '/js/views/body_import.js',
   '/js/views/visit.js',
+  '/js/views/health_profile.js',
   '/js/views/profile.js',
   '/js/views/auth.js',
   '/js/views/settings.js',
