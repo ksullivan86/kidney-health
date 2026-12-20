@@ -189,8 +189,7 @@ own provider fails, the app never sends your data to the shared one instead
 ## Where to find it
 
 When AI is on for you, the **Add** screen shows **AI meal ideas** and **Describe a meal (AI)**, with the number of shared AI calls left
-today. **Scan** on the same screen offers **Nutrition label** and, if your admin allows it, **Plate photo**
-next to **Barcode**. Each AI idea shows its foods with their warnings, the totals, what is left of your day after it,
+today. **Scan** on the same screen opens the camera, with **Label photo** and, if your admin allows it, **Meal photo**. Each AI idea shows its foods with their warnings, the totals, what is left of your day after it,
 and **Add to plan**. If no AI idea fits your targets, the app shows its own ideas instead. **Other ideas** asks again
 without the foods it has already suggested, so you get different ones. Each ask counts as one AI call. If your admin
 has switched on **Ask**, a tab called **Ask** is there too.

@@ -409,8 +409,10 @@
   }
   // The query a photo or text route passes on to the server: the dry run, and which side of a pack a label photo shows.
   const query = (qp) => {
+    // A meal photo's note (2026-12-20) goes on to the server's AI as typed; the server cleans and caps it.
+    const note = typeof qp('note') === 'string' ? qp('note').slice(0, 300) : '';
     const parts = [qp('side') === 'front' ? 'side=front' : '', ['local', 'cloud'].includes(qp('ai')) ? `ai=${qp('ai')}` : '',
-      qp('dry_run') === 'true' ? 'dry_run=true' : ''].filter(Boolean);
+      note ? `note=${encodeURIComponent(note)}` : '', qp('dry_run') === 'true' ? 'dry_run=true' : ''].filter(Boolean);
     return parts.length ? `?${parts.join('&')}` : '';
   };
   // Where each feature runs now, for Settings: 'server', 'own' (the person's own AI key), 'iphone' or null.

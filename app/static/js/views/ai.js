@@ -146,11 +146,13 @@
   // plate (POST /api/vision/<kind>), or lab-report (POST /api/ai/read-lab-report: a report photo, local AI only). `signal` (optional,
   // an AbortSignal) lets the caller stop the request: it rejects with the browser's AbortError, which is not turned into a message
   // (a PDF lab report is read page by page and has a Cancel button, js/views/lab_photo.js).
-  async function uploadPhoto(kind, blob, dry, signal, tryAi) {
+  async function uploadPhoto(kind, blob, dry, signal, tryAi, note) {
     // `front` is the label route reading the front of a pack (POST /api/vision/label?side=front, design note 45). `tryAi`
     // ("Try another AI"): local or cloud reads this one photo with that AI of the server; device with this iPhone's own model.
     const base = kind === 'lab-report' ? '/api/ai/read-lab-report' : kind === 'front' ? '/api/vision/label?side=front' : `/api/vision/${kind}`;
-    const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : '', dry ? 'dry_run=true' : ''].filter(Boolean).join('&');
+    // `note`: what the person adds about a meal photo (owner, 2026-12-20: "describe plate"), sent with the plate photo only.
+    const said = kind === 'plate' && typeof note === 'string' ? note.trim().slice(0, PLATE_NOTE_CHARS) : '';
+    const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : '', said ? `note=${encodeURIComponent(said)}` : '', dry ? 'dry_run=true' : ''].filter(Boolean).join('&');
     const photoPath = `${base}${params ? `${base.includes('?') ? '&' : '?'}${params}` : ''}`;
     // The iPhone app: the in-page API hands the photo to the person's server's AI through the app (design note 39, js/mock/ai.js).
     if (MOCK && DEVICE) return request('POST', photoPath, blob, { noQueue: true });
@@ -969,6 +971,7 @@
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The photo could not be prepared.'))), 'image/jpeg', PHOTO_QUALITY));
   }
 
+  const PLATE_NOTE_CHARS = 300; // app/ai/prompts.py PLATE_NOTE_CHARS
   function photoPicker(label, onPicked) {
     const id = uid('ai-photo');
     const input = h('input', { id, type: 'file', accept: 'image/*', capture: 'environment', class: 'ai-file' });
@@ -983,16 +986,33 @@
       onPicked(file || null);
     });
     sheetEl.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); url = null; }, { once: true });
-    return { el: h('div', { class: 'field' }, h('label', { for: id }, label), input), preview };
+    // A photo the camera already took (js/scan.js): shown as if it was chosen here.
+    const set = (file) => {
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(file);
+      preview.hidden = false;
+      preview.src = url;
+      preview.alt = 'Your photo';
+      onPicked(file);
+    };
+    return { el: h('div', { class: 'field' }, h('label', { for: id }, label), input), preview, set };
   }
 
-  function photoFlow({ kind, title, sub, intro, buttonText, render, trigger }) {
+  // `photo`: a photo the Scan camera took or a saved one picked there; it is read at once, with no second tap (owner, 2026-12-20).
+  // `noteBox`: the plate's "Tell the AI more" box, sent with each reading of the photo.
+  function photoFlow({ kind, title, sub, intro, buttonText, render, trigger, photo = null, noteBox = false }) {
     const { body, foot } = fillSheet(sheetEl, title, sub);
     let file = null;
     let jpeg = null;
     const err = formError();
     const out = h('div', { class: 'ai-results', 'aria-live': 'polite' });
-    const picker = photoPicker('Take or choose a photo', (f) => { file = f; jpeg = null; clear(out); clear(err); answers = new Map(); clear(tryBox); tryBox.hidden = true; });
+    const picker = photoPicker(photo ? 'Use another photo' : 'Take or choose a photo', (f) => { file = f; jpeg = null; clear(out); clear(err); answers = new Map(); clear(tryBox); tryBox.hidden = true; });
+    const noteId = uid('ai-note');
+    const noteInput = noteBox ? h('textarea', { id: noteId, rows: '2', maxlength: String(PLATE_NOTE_CHARS), 'aria-describedby': `${noteId}-hint`,
+      placeholder: 'e.g. brown rice, about 1 cup; I ate half' }) : null;
+    const noteText = () => (noteInput ? noteInput.value.trim() : '');
+    const noteField = noteInput ? h('div', { class: 'field' }, h('label', { for: noteId }, 'Tell the AI more (optional)'), noteInput,
+      h('span', { class: 'hint', id: `${noteId}-hint` }, 'What the photo can\'t show: what a food is, how much, or what you left. Then tap Read again.')) : null;
     const ready = async () => {
       if (!file) { showError(err, 'Choose a photo first.'); return null; }
       if (!jpeg) jpeg = await prepareJpeg(file);
@@ -1005,9 +1025,10 @@
       try {
         const blob = await ready();
         if (!blob) return;
-        const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false), () => uploadPhoto(kind, blob, true), btn);
+        const note = noteText();
+        const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, null, note), () => uploadPhoto(kind, blob, true, null, null, note), btn);
         if (answer) { answers = new Map([['first', answer]]); shown = 'first'; render(out, answer); drawTry(); }
-      } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { btn.textContent = buttonText; out.removeAttribute('aria-busy'); }
+      } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { btn.textContent = answers.size ? 'Read again' : buttonText; out.removeAttribute('aria-busy'); }
     });
     // "Try another AI" (owner, 2026-12-19): read the same photo with each AI the person may pick, compare the answers, and keep
     // the one they like: each answer has its own Save or Add, and only what they press is saved. Cloud asks for consent first.
@@ -1034,7 +1055,8 @@
           try {
             const blob = await ready();
             if (!blob) return;
-            const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, key), () => uploadPhoto(kind, blob, true, null, key), btn);
+            const note = noteText();
+            const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, key, note), () => uploadPhoto(kind, blob, true, null, key, note), btn);
             if (answer) { answers.set(key, answer); shown = key; render(out, answer); }
           } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { out.removeAttribute('aria-busy'); drawTry(); }
         });
@@ -1045,19 +1067,23 @@
     }
     const what = button('What will be sent?', 'secondary', async (btn) => {
       clear(err);
-      try { const blob = await ready(); if (blob) await showSent(await uploadPhoto(kind, blob, true), { trigger: btn }); } catch (e) { showError(err, e); }
+      try { const blob = await ready(); if (blob) await showSent(await uploadPhoto(kind, blob, true, null, null, noteText()), { trigger: btn }); } catch (e) { showError(err, e); }
     });
     body.append(aiSwitch('photos'), h('div', { class: 'ai-photo-layout' },
       h('div', { class: 'ai-photo-side' }, picker.preview),
-      h('div', { class: 'ai-photo-main' }, intro, picker.el, h('div', { class: 'settings-actions' }, go, what), err, tryBox, out)));
+      h('div', { class: 'ai-photo-main' }, intro, photo ? '' : picker.el, noteField || '', h('div', { class: 'settings-actions' }, go, what), err, tryBox, out,
+        photo ? picker.el : '')));
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
-    sheets.open(sheetEl, trigger, $('input[type="file"]', body));
+    if (!photo) { sheets.open(sheetEl, trigger, $('input[type="file"]', body)); return; }
+    picker.set(photo);
+    sheets.open(sheetEl, trigger, go);
+    go.click(); // read at once: the person already chose this photo
   }
 
   const LABEL_FIELDS = NUTRIENTS.filter((n) => n.key !== 'fluid_ml');
-  function openLabel({ trigger = null } = {}) {
+  function openLabel({ trigger = null, photo = null } = {}) {
     photoFlow({
-      kind: 'label', title: 'Read a label', sub: 'AI copies the printed numbers; you check them and save.', buttonText: 'Read the label', trigger,
+      kind: 'label', title: 'Read a label', sub: 'AI copies the printed numbers; you check them and save.', buttonText: 'Read the label', trigger, photo,
       intro: h('p', { class: 'hint' }, 'Photograph the Nutrition Facts panel and, if it fits, the ingredient list. Nothing is saved until you tap Save.'),
       render: renderLabel,
     });
@@ -1142,9 +1168,9 @@
       field('Servings', servings), h('div', { class: 'settings-actions' }, logIt));
   }
 
-  function openPlate({ trigger = null } = {}) {
+  function openPlate({ trigger = null, photo = null } = {}) {
     photoFlow({
-      kind: 'plate', title: 'Plate photo', sub: 'AI names the foods; the numbers come from your food list.', buttonText: 'Find the foods', trigger,
+      kind: 'plate', title: 'Meal photo', sub: 'AI names the foods; the numbers come from your food list.', buttonText: 'Find the foods', trigger, photo, noteBox: true,
       intro: h('div', { class: 'settings-note caution ai-plate-banner', role: 'note' }, h('p', {}, h('strong', {}, 'AI estimate from a photo. In studies, portion estimates were off by about a third and too small for big plates. Weigh or measure when it matters, and do not dose insulin from this alone.'))),
       render: renderPlate,
     });

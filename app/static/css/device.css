@@ -31,6 +31,12 @@
   background: rgba(0, 0, 0, 0.6); color: #fff; display: grid; place-items: center; cursor: pointer;
 }
 .scan-x svg { width: 22px; height: 22px; }
+/* The shutter row over the bottom of the picture (owner, 2026-12-20); the words sit above it while it shows. */
+.scan-shoot { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 8px; justify-content: center; }
+.scan-shoot[hidden] { display: none; }
+.scan-shoot .btn { flex: 1 1 0; max-width: 14rem; }
+.scan-viewfinder.has-shoot .scan-aim { top: 18%; bottom: 44%; }
+.scan-viewfinder.has-shoot .scan-aim-text { bottom: calc(var(--tap) + 16px); }
 .scan-x:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .scan-result:empty { display: none; }
 .scan-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }

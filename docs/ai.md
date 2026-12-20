@@ -227,8 +227,8 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   says kidney disease only; until you choose, the instructions say not to assume either way. The rules about lows are the
   same for everyone ([The instructions follow your profile](#the-instructions-follow-your-profile)).
 * **Where it is.** When the server offers AI to you, the **Add** view shows **AI meal ideas** and **Describe a
-  meal (AI)**, with the shared calls left today. **Scan** offers **Nutrition label** and, if your admin turned
-  it on, **Plate photo** next to **Barcode**. With neither on, Scan opens the barcode reader straight away. Meal guidance can show AI ideas next to its own suggestions too. Each idea
+  meal (AI)**, with the shared calls left today. **Scan** opens the camera with **Label photo** and, if your admin
+  turned it on, **Meal photo**; a barcode is read by itself. Meal guidance can show AI ideas next to its own suggestions too. Each idea
   card lists the foods with their warnings, the totals, what is left today after it, up to two
   handbook links, the label "AI idea · provider · model · checked against your targets · not medical
   advice", how many AI ideas the rules left out and why, and **Add to plan** (planned entries through

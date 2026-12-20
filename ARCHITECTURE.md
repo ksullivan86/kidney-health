@@ -6924,3 +6924,20 @@ What the person paid for food, typed in or read from a receipt by the server's o
   Import a recipe at the photo field (`open({ photo: true })`).
 * **Add → Blood sugar** (`#btn-glucose`) starts hidden and follows `show` from `GET /api/glucose`, like the Today card. Settings →
   Profile has **Log a blood sugar reading** (`#pf-glucose-log`) for anyone else.
+
+## Scan opens the camera first (2026-12-20)
+
+* **Scan** (`#btn-scan`) opens `#sheet-scan` at once; `#scan-menu` is gone. A barcode is still read by itself. When
+  `KH.ai.photoOptions` says plate or label is on, the viewfinder shows `#scan-shoot-meal` and `#scan-shoot-label`: the frame
+  becomes a JPEG (long edge 1600 px), the sheet closes and `KH.ai.openPlate`/`openLabel({ photo })` opens with the photo loaded
+  and reads it at once (`photoFlow` clicks its own button). **Use a saved photo** has `#scan-saved-meal`, `-label` and
+  `-barcode`, which share the hidden `#scan-file`; the person says what the photo is, so a label is never read as a meal.
+  The X focuses those buttons. Pick mode (the Pantry asking for a product) offers no photo buttons.
+* Receipts, recipes and pantry photos are no longer under Scan; they stay in Kitchen. Siri's "Photo of my meal" opens Scan.
+* **iPhone app.** `scanBarcode` takes `photos` (`meal`, `label`). Apple's scanner then has **Meal photo** and **Label photo**
+  (`DataScannerViewController.capturePhoto`) and **Saved photo** (`PHPickerViewController`; a menu of Meal, Nutrition label,
+  Barcode). The answer is `{ ok, photo, jpeg }`: base64 JPEG redrawn at most 1600 px, nothing kept. The page sends a meal or
+  label photo to its reading and reads a barcode photo itself.
+* **Plate note.** `POST /api/vision/plate?note=` (at most 300 characters) adds `{"note": ...}` as the data block of the plate
+  prompt (`prompts.plate_data`, `PROMPT_VERSION` 2026-12-20.1). No note, no data block. The iPhone gateway passes `note` to the
+  server; the own key and on-device paths do not send it.

@@ -49,6 +49,7 @@
   const codeInput = $('#scan-code');
   const codeRow = codeInput.closest('.scan-type-row'); // field errors go under the row, not between the input and its button
   const video = $('#scan-video');
+  const scanBtn = $('#btn-scan');
   sheets.setup(dlg);
   let trigger = null;
   // Pick mode (KH.scan.open({ onPick })): the Pantry asks for a product. A found food, or the digits alone when it is not found, go
@@ -212,6 +213,58 @@
     if (name === 'NotReadableError' || name === 'AbortError') return 'The camera is busy (another app may be using it). Close that app, or take a photo of the barcode instead.';
     return 'The camera could not start. Take a photo of the barcode, or type the digits.';
   }
+  // The saved-photo buttons (a meal, a label, a barcode): the first one on offer takes the focus when the camera closes.
+  function focusSaved() {
+    const b = ['meal', 'label', 'barcode'].map((k) => $(`#scan-saved-${k}`)).find((x) => x && !x.hidden);
+    if (b) b.focus();
+  }
+  // What the camera can take besides a barcode (owner, 2026-12-20: camera first): a meal or a label photo, each only while its AI
+  // is on for this person (KH.ai.photoOptions). Never in pick mode: the Pantry asks for a product only.
+  let offer = { meal: false, label: false };
+  async function photoOffer() {
+    const ai = KH.ai && typeof KH.ai.photoOptions === 'function' ? await KH.ai.photoOptions() : {};
+    return { meal: !!ai.plate, label: !!ai.label };
+  }
+  function applyOffer() {
+    const any = offer.meal || offer.label;
+    $('#scan-shoot-meal').hidden = !offer.meal;
+    $('#scan-shoot-label').hidden = !offer.label;
+    $('#scan-shoot').hidden = !any;
+    $('#scan-viewfinder').classList.toggle('has-shoot', any);
+    $('#scan-saved-meal').hidden = !offer.meal;
+    $('#scan-saved-label').hidden = !offer.label;
+    $('#scan-aim-text').textContent = any ? 'Barcodes read by themselves. Or take a photo:' : 'Hold the barcode or QR code inside the frame';
+    if (!pick) $('#sheet-scan-title').textContent = any ? 'Scan or take a photo' : 'Scan a barcode or QR code';
+  }
+  // A meal or label photo goes straight to its AI reading, already loaded and read at once: no second tap (owner, 2026-12-20).
+  function readPhoto(kind, blob) {
+    stopCamera();
+    const back = trigger && document.contains(trigger) ? trigger : scanBtn;
+    dlg.close();
+    const opener = kind === 'label' ? KH.ai.openLabel : KH.ai.openPlate;
+    opener({ trigger: back, photo: blob });
+  }
+  // The live picture as a JPEG (long edge at most PHOTO_EDGE). The AI sheet redraws it again before it is sent.
+  function frameBlob() {
+    const w0 = video.videoWidth;
+    const h0 = video.videoHeight;
+    if (!(w0 > 0 && h0 > 0)) return Promise.resolve(null);
+    const scale = Math.min(1, PHOTO_EDGE / Math.max(w0, h0));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w0 * scale));
+    canvas.height = Math.max(1, Math.round(h0 * scale));
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve) => canvas.toBlob((b) => resolve(b || null), 'image/jpeg', 0.9));
+  }
+  async function shoot(kind) {
+    chose = true;
+    if (!live) return;
+    const blob = await frameBlob();
+    if (!blob) { say('The camera has no picture yet. Try again in a moment.'); return; }
+    readPhoto(kind, blob);
+  }
+  $('#scan-shoot-meal').addEventListener('click', () => { shoot('meal').catch(toastError); });
+  $('#scan-shoot-label').addEventListener('click', () => { shoot('label').catch(toastError); });
   function showCameraControls(running) {
     $('#scan-viewfinder').hidden = !running;
     $('#scan-camera').hidden = running;
@@ -248,7 +301,7 @@
     } catch (e) {
       if (gaveWay()) return;
       say(cameraError(e) + (auto !== null ? ' To stop the camera starting by itself, switch off "Start the camera when I open Scan" in Settings → Food data.' : ''));
-      $('#scan-file').focus();
+      focusSaved();
       return;
     }
     if (!dlg.open || gaveWay() || live) { for (const t of stream.getTracks()) t.stop(); return; } // closed or overtaken meanwhile
@@ -272,7 +325,7 @@
       const noFrame = typeof video.requestVideoFrameCallback === 'function' ? session.frames === 0 : !(video.videoWidth > 0 && video.currentTime > 0);
       if (noFrame) {
         stopCamera('The camera did not show a picture (this happens in some iPhone home-screen apps). Take a photo of the barcode instead.');
-        $('#scan-file').focus();
+        focusSaved();
       }
     }, NO_FRAME_MS);
     const tick = async () => {
@@ -302,10 +355,30 @@
     if (!(KH.flags.DEVICE && KH.mock && KH.mock.device)) return false;
     try { const s = await KH.mock.device.lookup({ kind: 'services' }); return !!(s && s.scan); } catch (e) { return false; }
   }
+  // The iPhone's photo (base64 JPEG, at most about 8 MB) as a Blob, or null.
+  function jpegBlob(b64) {
+    if (typeof b64 !== 'string' || !b64 || b64.length > 11_000_000) return null;
+    let bin;
+    try { bin = atob(b64); } catch (e) { return null; }
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: 'image/jpeg' });
+  }
   async function scanNatively() {
     const mine = lookupTurn;
-    const answer = await KH.mock.device.lookup({ kind: 'scanBarcode' });
+    const photos = pick ? [] : Object.keys(offer).filter((k) => offer[k]);
+    const answer = await KH.mock.device.lookup({ kind: 'scanBarcode', photos });
     if (mine !== lookupTurn || !dlg.open) return; // the sheet was closed or reopened meanwhile
+    // A photo from the same camera, or a saved one (Phone/BarcodeScanner.swift): a meal or a label goes to its AI reading; a saved
+    // barcode photo is read here like one chosen below.
+    if (answer && answer.ok === true && typeof answer.photo === 'string') {
+      const blob = jpegBlob(answer.jpeg);
+      if (!blob) { say('That photo could not be opened. Try another one.'); return; }
+      if (answer.photo === 'barcode') { await readBarcodePhoto(blob); return; }
+      if (offer[answer.photo]) { readPhoto(answer.photo, blob); return; }
+      return;
+    }
+    if (answer && answer.error === 'cancelled') { say('Camera closed. Use a saved photo below, or type the digits.'); focusSaved(); return; }
     const code = answer && answer.ok ? KH.gtin.fromScan(answer.code) : null;
     if (code) { // looked up at once: no second tap (owner, 2026-12-19)
       codeInput.value = code;
@@ -321,7 +394,7 @@
     chose = true; startCamera().catch((e) => { stopCamera(); toastError(e); });
   });
   $('#scan-camera-stop').addEventListener('click', () => { stopCamera('Camera stopped.'); $('#scan-camera').focus(); });
-  $('#scan-camera-x').addEventListener('click', () => { chose = true; stopCamera('Camera closed. Choose a saved photo or type the digits below.'); $('#scan-file').focus(); });
+  $('#scan-camera-x').addEventListener('click', () => { chose = true; stopCamera('Camera closed. Use a saved photo below, or type the digits.'); focusSaved(); });
   dlg.addEventListener('close', () => { lookupTurn += 1; stopCamera(); }); // a lookup still on its way answers nothing now
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && live) stopCamera('The camera stopped while the app was in the background. Tap “Use the camera” to start it again.'); });
   window.addEventListener('pagehide', () => stopCamera());
@@ -330,24 +403,33 @@
   // ---------------------------------------------------------------------------
   // Photo input and typed digits
   // ---------------------------------------------------------------------------
-  $('#scan-file').addEventListener('click', () => { chose = true; });
+  // Use a saved photo: the person says of what (a meal, a label or a barcode), so a label is never read as a meal.
+  let savedKind = 'barcode';
+  for (const kind of ['meal', 'label', 'barcode']) {
+    $(`#scan-saved-${kind}`).addEventListener('click', () => { chose = true; savedKind = kind; stopCamera(); $('#scan-file').click(); });
+  }
   $('#scan-file').addEventListener('change', async (e) => {
     chose = true;
     const input = e.currentTarget;
     const file = input.files && input.files[0];
+    input.value = '';
     if (!file) return;
+    if (savedKind !== 'barcode' && offer[savedKind]) { readPhoto(savedKind, file); return; }
+    await readBarcodePhoto(file);
+  });
+  async function readBarcodePhoto(file) {
     stopCamera();
     clear(resultEl);
     say('Reading the barcode in your photo…');
     let hit;
-    try { hit = await decodeFile(file); } catch (err) { say(err.message); return; } finally { input.value = ''; }
+    try { hit = await decodeFile(file); } catch (err) { say(err.message); return; }
     if (!hit) {
       say('No barcode was found in this photo. Try again closer, in focus and with the whole barcode in the picture, or type the digits.');
       return;
     }
     say(`Read ${hit.code}. Looking it up…`);
     await lookup(hit.code, hit.format);
-  });
+  }
 
   function typedSubmit(e) {
     e.preventDefault();
@@ -528,7 +610,12 @@
     liveNote.textContent = canLive ? '' : liveNoteText();
     opening += 1;
     chose = false;
-    sheets.open(dlg, from, canLive ? $('#scan-camera') : $('#scan-file'));
+    offer = { meal: false, label: false };
+    applyOffer();
+    const offered = pick ? Promise.resolve(offer) : photoOffer().catch(() => offer);
+    const asked = opening;
+    offered.then((o) => { if (asked === opening && dlg.open) { offer = o; applyOffer(); } });
+    sheets.open(dlg, from, canLive ? $('#scan-camera') : $('#scan-saved-barcode'));
     nativeScan = false;
     if (!canLive && KH.flags.DEVICE) { // the iPhone app: Apple's scanner instead of the page's camera
       const mine = opening;
@@ -539,6 +626,7 @@
         $('#scan-camera').hidden = false;
         $('#scan-camera').textContent = 'Scan with the camera';
         liveNote.hidden = true;
+        await offered; // the camera's Meal and Label buttons need to know what is on
         if (await cameraPreferred() && mine === opening && !chose && dlg.open) scanNatively().catch(toastError);
       }).catch(() => {});
     }
@@ -556,46 +644,10 @@
       return !item || item.value !== false;
     } catch (e) { return false; }
   }
-  // One Scan button for everything that uses the camera (owner, 2026-12-18 and 2026-12-19). A small menu picks barcode, or a
-  // photo the AI can read: a label, a meal, a receipt, a recipe or a pantry shelf, each only when it is on. With none on, Scan
-  // opens the barcode sheet as before.
-  const scanBtn = $('#btn-scan');
-  const menu = $('#scan-menu');
-  function closeMenu(focusBack) {
-    if (!menu || menu.hidden) return;
-    menu.hidden = true;
-    scanBtn.setAttribute('aria-expanded', 'false');
-    if (focusBack) scanBtn.focus();
-  }
-  // The AI photos on offer now: { label, plate, receipt, recipe, pantry }.
-  async function scanOptions() {
-    const ai = KH.ai && typeof KH.ai.photoOptions === 'function' ? await KH.ai.photoOptions() : {};
-    const V = KH.views || {};
-    const [receipt, pantry] = await Promise.all([
-      V.receipt ? V.receipt.offered().then((w) => !!(w.photo || w.text)).catch(() => false) : false,
-      V.pantry && V.pantry.photoOffered ? V.pantry.photoOffered().catch(() => false) : false]);
-    return { label: !!ai.label, plate: !!ai.plate, receipt, recipe: !!ai.recipe && !!KH.recipeImportView, pantry: !!pantry };
-  }
-  scanBtn.addEventListener('click', async (e) => {
-    const trigger = e.currentTarget;
-    if (menu && !menu.hidden) { closeMenu(false); return; }
-    const opts = await scanOptions();
-    if (!menu || !Object.values(opts).some(Boolean)) { open({ trigger }); return; }
-    for (const k of Object.keys(opts)) { const el = $(`#scan-menu-${k}`); if (el) el.hidden = !opts[k]; }
-    menu.hidden = false;
-    scanBtn.setAttribute('aria-expanded', 'true');
-    $('#scan-menu-barcode').focus();
-  });
-  if (menu) {
-    $('#scan-menu-barcode').addEventListener('click', () => { closeMenu(false); open({ trigger: scanBtn }); });
-    $('#scan-menu-label').addEventListener('click', () => { closeMenu(false); KH.ai.openLabel({ trigger: scanBtn }); });
-    $('#scan-menu-plate').addEventListener('click', () => { closeMenu(false); KH.ai.openPlate({ trigger: scanBtn }); });
-    $('#scan-menu-receipt').addEventListener('click', () => { closeMenu(false); KH.views.receipt.open(scanBtn); });
-    $('#scan-menu-recipe').addEventListener('click', () => { closeMenu(false); KH.recipeImportView.open({ trigger: scanBtn, photo: true }); });
-    $('#scan-menu-pantry').addEventListener('click', () => { closeMenu(false); KH.views.pantry.photo(scanBtn); });
-    menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); } });
-    document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !scanBtn.contains(e.target)) closeMenu(false); });
-  }
+  // Scan opens the camera at once (owner, 2026-12-20: "if i click a scanner/photo button it needs to open to the cam first"). A
+  // barcode is read by itself; with AI on, the same camera takes a meal or a label photo, and saved photos sit just below it. The
+  // pantry, receipts and recipes have their own photo buttons in Kitchen, so adding a meal is never mixed up with the pantry.
+  scanBtn.addEventListener('click', (e) => open({ trigger: e.currentTarget }));
 
   // ---------------------------------------------------------------------------
   // Where a food's data came from (the entry sheet; note 03 R11, §9 B4)

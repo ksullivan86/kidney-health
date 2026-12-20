@@ -226,7 +226,7 @@ def test_each_ticked_page_is_its_own_request_through_the_same_consent_and_the_ph
     assert "say(`Reading page ${i + 1} of ${pages.length}…" in CODE
     assert "const DEFAULT_TICKED = 6;" in CODE and "const MAX_TICKED = 10;" in CODE
     # the abort reaches fetch: the AI client takes the signal and hands it on, and an abort is not turned into a message
-    assert "async function uploadPhoto(kind, blob, dry, signal, tryAi)" in AI_JS and "...(signal ? { signal } : {})," in AI_JS
+    assert "async function uploadPhoto(kind, blob, dry, signal, tryAi, note)" in AI_JS and "...(signal ? { signal } : {})," in AI_JS
     assert "if (e && e.name === 'AbortError') throw e;" in AI_JS
 
 

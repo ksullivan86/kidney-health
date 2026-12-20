@@ -6,7 +6,13 @@
 // { ok: true, code, format }, or { error: "cancelled" | "unavailable" }. A QR code's text goes to the page as it is; the page takes
 // the product number out of it (KH.gtin.fromScan) and never opens a link. Everything else,
 // the look-up, the server's food rules and asking before anything is saved, stays in the page, so the rules live in one place.
+//
+// Camera first (owner, 2026-12-20): when the page says the AI can read a meal or a label photo, the same camera has buttons to take
+// one, and a Saved photo button picks one from the library (also a saved barcode photo). That answer is
+// { ok: true, photo: "meal" | "label" | "barcode", jpeg } (base64 JPEG, long edge at most 1600 px, no location data); the page
+// reads it like a photo chosen there. Nothing is kept on the phone.
 import AVFoundation
+import PhotosUI
 import UIKit
 import Vision
 import VisionKit
@@ -20,6 +26,11 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
 
     /// The answer when the scanner could not be shown: another screen was in the way (one still closing, or a scan already open).
     static let busy: [String: Any] = ["error": "busy", "message": "Another screen is still open. Try again in a moment."]
+    /// The photos the camera may take besides a code, as the page names them.
+    static let photoKinds: Set<String> = ["meal", "label"]
+    /// The longest edge of a photo sent to the page (js/views/ai.js prepareJpeg makes the same size).
+    static let photoEdge: CGFloat = 1600
+    private var savedKind = "barcode"
 
     /// Whether this iPhone can scan: a camera that can, and camera access allowed or not asked yet (scan() asks first).
     static var available: Bool {
@@ -39,7 +50,7 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         }
     }
 
-    func scan() async -> [String: Any] {
+    func scan(photos: [String] = []) async -> [String: Any] {
         guard continuation == nil, !asking else { return Self.busy }
         if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined { // iOS asks with the Info.plist sentence, once
             asking = true
@@ -59,8 +70,10 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         controller.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in
             self?.finish(["error": "cancelled"])
         })
-        controller.overlayContainerView.addSubview(Self.overlay(in: controller.overlayContainerView))
+        controller.overlayContainerView.addSubview(Self.overlay(in: controller.overlayContainerView, photos: !photos.isEmpty))
         let wrapper = UINavigationController(rootViewController: controller)
+        controller.toolbarItems = toolbar(photos: photos, controller: controller, wrapper: wrapper)
+        wrapper.isToolbarHidden = false
         wrapper.presentationController?.delegate = self
         scanner = controller
         return await withCheckedContinuation { (next: CheckedContinuation<[String: Any], Never>) in
@@ -76,7 +89,7 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     }
 
     /// The frame and the words over the camera picture. It takes no touches, so tapping a code still works.
-    private static func overlay(in container: UIView) -> UIView {
+    private static func overlay(in container: UIView, photos: Bool) -> UIView {
         let view = UIView(frame: container.bounds)
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.isUserInteractionEnabled = false
@@ -85,7 +98,9 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         frame.layer.borderWidth = 3
         frame.layer.cornerRadius = 14
         let label = UILabel()
-        label.text = "Hold the barcode or QR code inside the frame"
+        label.text = photos
+            ? "A barcode is read by itself. For a meal or a label, tap its button below. Tap ✕ to stop."
+            : "Hold the barcode or QR code inside the frame. Saved photo picks one from your photos."
         label.textColor = .white
         label.font = .preferredFont(forTextStyle: .callout)
         label.adjustsFontForContentSizeCategory = true
@@ -110,6 +125,74 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
             label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
         ])
         return view
+    }
+
+    /// Saved photo, then Meal photo and Label photo when the page offers them. Each answers the page once and closes the camera.
+    private func toolbar(photos: [String], controller: DataScannerViewController, wrapper: UINavigationController) -> [UIBarButtonItem] {
+        let saved: UIBarButtonItem
+        let savedImage = UIImage(systemName: "photo.on.rectangle")
+        if photos.isEmpty {
+            saved = UIBarButtonItem(title: "Saved photo", image: savedImage, primaryAction: UIAction { [weak self, weak wrapper] _ in
+                if let wrapper { self?.pickSaved("barcode", over: wrapper) }
+            })
+        } else {
+            // A saved photo of what? The person says, so a label is never read as a meal.
+            let kinds = [("meal", "Meal"), ("label", "Nutrition label")].filter { photos.contains($0.0) } + [("barcode", "Barcode")]
+            let menu = UIMenu(title: "Use a saved photo of", children: kinds.map { kind, title in
+                UIAction(title: title) { [weak self, weak wrapper] _ in
+                    if let wrapper { self?.pickSaved(kind, over: wrapper) }
+                }
+            })
+            saved = UIBarButtonItem(title: "Saved photo", image: savedImage, menu: menu)
+        }
+        var items = [saved, UIBarButtonItem(systemItem: .flexibleSpace)]
+        for (kind, title) in [("meal", "Meal photo"), ("label", "Label photo")] where photos.contains(kind) {
+            let item = UIBarButtonItem(title: title, primaryAction: UIAction { [weak self, weak controller] _ in
+                guard let controller else { return }
+                Task { @MainActor in await self?.takePhoto(kind, with: controller) }
+            })
+            item.style = kind == "meal" ? .done : .plain
+            items.append(item)
+        }
+        return items
+    }
+
+    private func takePhoto(_ kind: String, with controller: DataScannerViewController) async {
+        guard continuation != nil else { return }
+        do {
+            let image = try await controller.capturePhoto()
+            guard let jpeg = Self.jpeg(image) else {
+                finish(["error": "photo_failed", "message": "The photo could not be taken. Try again."])
+                return
+            }
+            finish(["ok": true, "photo": kind, "jpeg": jpeg])
+        } catch {
+            finish(["error": "photo_failed", "message": "The photo could not be taken. Try again."])
+        }
+    }
+
+    private func pickSaved(_ kind: String, over wrapper: UINavigationController) {
+        guard continuation != nil, wrapper.presentedViewController == nil else { return }
+        savedKind = kind
+        scanner?.stopScanning()
+        var config = PHPickerConfiguration()
+        config.filter = .images
+        config.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: config)
+        picker.delegate = self
+        wrapper.present(picker, animated: true)
+    }
+
+    /// The photo as base64 JPEG, redrawn (no location or other data from the file), long edge at most ``photoEdge``.
+    nonisolated static func jpeg(_ image: UIImage) -> String? {
+        let size = image.size
+        guard size.width > 0, size.height > 0 else { return nil }
+        let scale = min(1, photoEdge / max(size.width, size.height))
+        let target = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let drawn = UIGraphicsImageRenderer(size: target, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: target)) }
+        return drawn.jpegData(compressionQuality: 0.85)?.base64EncodedString()
     }
 
     /// What a read code gives the page: digits for a barcode; a QR or Data Matrix code's text, which the page reads the number from.
@@ -139,6 +222,30 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         guard let next = continuation else { return }
         continuation = nil
         next.resume(returning: answer)
+    }
+}
+
+extension BarcodeScanner: PHPickerViewControllerDelegate {
+    /// A saved photo was picked (or the picker was closed: the camera goes on).
+    nonisolated func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        guard let provider = results.first?.itemProvider, provider.canLoadObject(ofClass: UIImage.self) else {
+            Task { @MainActor in
+                picker.dismiss(animated: true)
+                try? self.scanner?.startScanning()
+            }
+            return
+        }
+        provider.loadObject(ofClass: UIImage.self) { object, _ in
+            let jpeg = (object as? UIImage).flatMap { Self.jpeg($0) }
+            Task { @MainActor in
+                picker.dismiss(animated: false)
+                guard let jpeg else {
+                    self.finish(["error": "photo_failed", "message": "That photo could not be opened. Try another one."])
+                    return
+                }
+                self.finish(["ok": true, "photo": self.savedKind, "jpeg": jpeg])
+            }
+        }
     }
 }
 

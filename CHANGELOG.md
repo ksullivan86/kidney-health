@@ -17,8 +17,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
   adds the prices table.
 * **A recipe from a photo.** **Import a recipe** can read a photo of a cookbook page or a recipe card when your server's AI
   reads photos. The AI copies the ingredients and steps, and you check each line as for pasted ingredients.
-* **Scan is a camera button with one menu.** It holds the barcode and every photo the AI can read: a label, a meal, a
-  receipt, a recipe and a pantry shelf.
+* **Scan opens the camera straight away.** A barcode is read by itself. With AI on, **Meal photo** and **Label photo** on the
+  same camera take a photo, and it is read at once. Tap the **X** to close the camera and use a saved photo instead.
+  Receipts, recipes and the pantry have their own photo buttons in **Kitchen**, so adding a meal is not mixed up with the
+  pantry.
+* **Tell the AI more about a meal photo.** Under a meal photo, add what the photo can't show, such as "brown rice, I ate
+  half", and tap **Read again**.
 * **Siri and Home Screen shortcuts for the camera.** Touch and hold the app's icon for Scan food, Add a receipt, Scan a recipe
   and Add to the pantry. Siri and the Shortcuts app know them too, with Photo of my meal.
 * **Ask can change a logged food.** Say "change yesterday's orange chicken to orange chicken sauce" and Ask shows a card

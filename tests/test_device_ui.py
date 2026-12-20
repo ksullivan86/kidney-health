@@ -362,7 +362,7 @@ def test_scan_starts_the_camera_when_the_person_prefers_it() -> None:
     start = _function_body(scan, "async function startCamera({ auto = null } = {})")
     assert "auto !== opening || chose || !dlg.open" in start
     assert "for (const t of stream.getTracks()) t.stop(); return; } // closed or overtaken meanwhile" in start
-    for marker in ("chose = true; startCamera()", "$('#scan-file').addEventListener('click', () => { chose = true; });",
+    for marker in ("chose = true; startCamera()", "chose = true; savedKind = kind; stopCamera(); $('#scan-file').click();",
                    "codeInput.addEventListener('input', () => { chose = true;"):
         assert marker in scan, marker
     assert "api.updateMySettings({ 'food.scan_prefer_camera': box.checked })" in settings and "id = 'set-scan-camera'" in settings

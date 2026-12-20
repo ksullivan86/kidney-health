@@ -108,8 +108,10 @@ final class FoodServices: ObservableObject {
                     "healthProfile": HealthProfile.available]
         case "healthProfile": // "Fill in from Apple Health" (HealthSource.swift HealthProfile): read once, kept nowhere
             return await HealthProfile.read()
-        case "scanBarcode": // the native scanner (Phone/BarcodeScanner.swift); the page looks the code up itself
-            return await BarcodeScanner.shared.scan()
+        case "scanBarcode": // the native scanner (Phone/BarcodeScanner.swift); the page looks the code up itself. "photos": the
+            // photos the AI can read now ("meal", "label"), so the camera can also take one (owner, 2026-12-20: camera first)
+            let photos = (request["photos"] as? [String] ?? []).filter { BarcodeScanner.photoKinds.contains($0) }
+            return await BarcodeScanner.shared.scan(photos: photos)
         case "speechStatus": // speaking a question for Ask (Phone/Dictation.swift): worked out on the phone only
             return Dictation.status()
         case "dictate":

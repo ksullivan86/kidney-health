@@ -20,13 +20,17 @@ numbers, and nothing is uploaded ([design note 03][NOTE03]).
 
 ## The Scan button
 
-**Scan** on **Add** is the camera button. With AI photos on, it opens one menu: **Barcode**, **Nutrition label**, **Meal photo**,
-**Receipt**, **Recipe** and **Pantry shelf**. Each AI choice shows only when your server's AI can read it. With none on, Scan
-opens the barcode reader straight away.
+**Scan** on **Add** is the camera button. It opens the camera straight away, and a barcode is read by itself.
+
+When your server's AI can read photos, the camera also has **Meal photo** and **Label photo**. Tap one and the photo is
+read at once. To use a photo you already took, tap the **X** on the camera, then **Meal**, **Nutrition label** or
+**Barcode** under **Use a saved photo**. In the iPhone app, **Saved photo** is at the bottom of the camera.
+
+Scan is only for food you eat. Receipts, recipes and pantry photos have their own buttons in **Kitchen**.
 
 ## Three ways to enter a barcode
 
-On **Add**, tap **Scan** next to the search box (then **Barcode** if a menu opens) and choose one:
+On **Add**, tap **Scan** next to the search box and choose one:
 
 1. **Camera → Use the camera**: point it at the barcode. Hold still until it reads the same code twice;
    the camera then stops by itself. Live scanning needs HTTPS ([Install the app](install.md)). On HTTPS
@@ -139,8 +143,9 @@ answers, its answer is dropped, so it cannot overwrite numbers you typed.
 
 ## Photo of a plate (optional, AI only)
 
-If your admin enables it, tap **Scan** on **Add**, then **Plate photo**. It can suggest **which foods** are on your plate and a
-rough weight. The app matches each one to foods in your own list and works out servings from the weight;
+If your admin enables it, tap **Scan** on **Add**, point the camera at your plate and tap **Meal photo**. It can suggest
+**which foods** are on your plate and a rough weight. If the photo can't show something, write it in **Tell the AI more**,
+for example "brown rice, I ate half", and tap **Read again**. The app matches each one to foods in your own list and works out servings from the weight;
 the AI never supplies nutrient numbers. Foods the AI was unsure about start unticked, and nothing is added
 until you tap **Add selected** (as planned, unless you choose eaten). Portions from photos are
 rough: in a 2025 test the best AI models were off by about 36 % on average, and they guessed too low for

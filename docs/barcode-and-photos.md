@@ -331,6 +331,9 @@ show a name, a date of birth and record numbers, so it is read **only by the loc
   this alone."* (Fridolfsson et al. 2025, mean absolute error about 36 % for weight; note 03 F8.)
 * Items the AI is unsure about start unticked. Nothing is logged until you tap **Add**; entries are
   added as **planned** by default.
+* **Tell the AI more** (optional, up to 300 characters) goes with the photo as data, for example "brown rice, I ate half"
+  (`POST /api/vision/plate?note=`). It goes to your server's AI only; your own AI key and the iPhone's own AI read the photo
+  without it.
 
 ### How far to trust it
 

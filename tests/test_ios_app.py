@@ -82,7 +82,7 @@ def test_no_code_names_another_health_type(word):
 
 def test_no_third_party_packages_and_only_apple_frameworks():
     assert "XCRemoteSwiftPackageReference" not in PROJECT
-    allowed = {"AppIntents", "AuthenticationServices", "AVFoundation", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
+    allowed = {"AppIntents", "AuthenticationServices", "AVFoundation", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "PhotosUI", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
                "PackageDescription", "KidneyHealthCore", "KidneyHealth"}
     for name, text in SWIFT.items():
         for module in re.findall(r"^(?:@testable )?import (\w+)", text, re.M):
@@ -247,7 +247,10 @@ def test_the_barcode_scanner_reads_food_codes_only_and_leaves_the_rules_to_the_p
     for word in ("Keychain", "URLSession", "UserDefaults", "FileManager", ".save("):
         assert word not in scanner, word
     services = CODE["KidneyHealth/Services/FoodServices.swift"]
-    assert 'case "scanBarcode":' in services and "BarcodeScanner.shared.scan()" in services
+    assert 'case "scanBarcode":' in services and "BarcodeScanner.shared.scan(photos: photos)" in services
+    # camera first (owner, 2026-12-20): the same camera takes a meal or label photo and picks a saved photo; nothing is kept
+    assert "controller.capturePhoto()" in scanner and "PHPickerViewController" in scanner
+    assert '"photo": kind, "jpeg": jpeg' in scanner and "Saved photo" in scanner
     page = (ROOT / "app" / "static" / "js" / "scan.js").read_text(encoding="utf-8")
     assert "kind: 'scanBarcode'" in page or 'kind: "scanBarcode"' in page
 

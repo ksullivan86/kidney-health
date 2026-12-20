@@ -488,40 +488,12 @@
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <label class="sr-only" for="food-search">Search foods</label>
       <input id="food-search" class="search-input" type="search" placeholder="Search foods, e.g. banana" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-      <!-- Scan (js/scan.js): the camera button. A barcode (camera, photo or typed digits; only the digits leave the device), and
-           with AI on, every photo the AI can read (owner, 2026-12-19: "make that a photo icon"). -->
-      <button class="btn secondary" type="button" id="btn-scan" aria-label="Scan" aria-haspopup="menu" aria-expanded="false">
+      <!-- Scan (js/scan.js): the camera button. It opens the camera at once (owner, 2026-12-20: "open to the cam first"): a barcode
+           is read by itself, and with AI on the same camera takes a meal or a label photo. Saved photos are one tap away. Only
+           food you eat starts here: the pantry, receipts and recipes have their own photo buttons in Kitchen. -->
+      <button class="btn secondary" type="button" id="btn-scan" aria-label="Scan or take a photo">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         Scan
-      </button>
-    </div>
-    <!-- Scan (owner, 2026-12-18): one button for everything that uses the camera. With AI photos on, a small menu picks
-         barcode, label, meal, receipt, recipe or pantry shelf (js/scan.js, KH.ai.photoOptions and the receipt and pantry
-         sheets); with none of those on, Scan opens the barcode sheet straight away. -->
-    <div class="scan-menu" id="scan-menu" role="menu" aria-label="Scan" hidden>
-      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-barcode">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
-        <span>Barcode</span>
-      </button>
-      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-label" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Nutrition label</span>
-      </button>
-      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-plate" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-        <span>Meal photo</span>
-      </button>
-      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-receipt" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Receipt</span>
-      </button>
-      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-recipe" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM9 9h6M9 13h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Recipe</span>
-      </button>
-      <button class="scan-choice" type="button" role="menuitem" id="scan-menu-pantry" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 10h16M4 15h16M9 7h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Pantry shelf</span>
       </button>
     </div>
     <div id="category-chips" class="chips" role="group" aria-label="Filter by category"></div>
@@ -2020,10 +1992,15 @@
         <div class="scan-viewfinder" id="scan-viewfinder" hidden>
           <video id="scan-video" playsinline muted autoplay aria-label="Camera view: hold the barcode or QR code inside the frame"></video>
           <div class="scan-aim" aria-hidden="true"><span class="scan-line"></span></div>
-          <p class="scan-aim-text" aria-hidden="true">Hold the barcode or QR code inside the frame</p>
-          <button class="scan-x" type="button" id="scan-camera-x" aria-label="Close the camera">
+          <p class="scan-aim-text" id="scan-aim-text" aria-hidden="true">Hold the barcode or QR code inside the frame</p>
+          <button class="scan-x" type="button" id="scan-camera-x" aria-label="Close the camera and use a saved photo">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           </button>
+          <!-- The shutter (owner, 2026-12-20): a meal or a label photo from the same camera, read by AI as soon as it is taken. -->
+          <div class="scan-shoot" id="scan-shoot" hidden>
+            <button class="btn primary" type="button" id="scan-shoot-meal" hidden>Meal photo</button>
+            <button class="btn secondary" type="button" id="scan-shoot-label" hidden>Label photo</button>
+          </div>
         </div>
         <div class="scan-row" id="scan-camera-row">
           <button class="btn primary" type="button" id="scan-camera">Use the camera</button>
@@ -2033,11 +2010,14 @@
       </section>
       <section class="scan-part" aria-labelledby="scan-photo-h">
         <h3 class="scan-h" id="scan-photo-h">Use a saved photo</h3>
-        <div class="field">
-          <label for="scan-file">Choose a photo of the barcode, or take one</label>
-          <input id="scan-file" class="ai-file" type="file" accept="image/*" aria-describedby="scan-file-hint">
-          <span class="hint" id="scan-file-hint">The photo is read on this device and never uploaded. This works over plain HTTP too.</span>
+        <p class="hint" id="scan-photo-hint">Closing the camera (✕) brings you here. A barcode photo is read on this device and never uploaded.</p>
+        <div class="scan-row" id="scan-saved-row" role="group" aria-labelledby="scan-photo-h">
+          <button class="btn secondary" type="button" id="scan-saved-meal" hidden>Meal</button>
+          <button class="btn secondary" type="button" id="scan-saved-label" hidden>Nutrition label</button>
+          <button class="btn secondary" type="button" id="scan-saved-barcode">Barcode</button>
         </div>
+        <label for="scan-file" class="sr-only">Saved photo</label>
+        <input id="scan-file" class="sr-only" type="file" accept="image/*" tabindex="-1" aria-describedby="scan-photo-hint">
       </section>
       <section class="scan-part" aria-labelledby="scan-type-h">
         <h3 class="scan-h" id="scan-type-h">Type the barcode</h3>

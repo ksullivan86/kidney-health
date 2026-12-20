@@ -64,7 +64,7 @@ def test_a_code_read_by_the_iphone_scanner_is_looked_up_at_once_and_says_so():
 
 def test_the_camera_has_a_clear_way_out_and_looks_like_a_scanner():
     view = INDEX[INDEX.index('id="scan-viewfinder"'):INDEX.index('id="scan-camera-row"')]
-    assert 'id="scan-camera-x" aria-label="Close the camera"' in view and 'class="scan-line"' in view
+    assert 'id="scan-camera-x" aria-label="Close the camera and use a saved photo"' in view and 'class="scan-line"' in view
     assert "$('#scan-camera-x').addEventListener('click'" in SCAN
     assert 'id="scan-photo-h">Use a saved photo<' in INDEX
     assert "systemItem: .close" in SWIFT and "overlayContainerView.addSubview" in SWIFT

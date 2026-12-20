@@ -68,28 +68,35 @@ def test_a_food_not_in_the_list_offers_a_search_instead_of_a_tick():
     assert "q.value = name;" in helper and "new Event('input'" in helper and "KH.router.show('add')" in helper
 
 
-def test_scan_is_the_one_button_for_the_camera():
-    """Owner, 2026-12-18: barcode, label and plate photos all start from Scan; the AI row no longer repeats them."""
+def test_scan_opens_the_camera_first():
+    """Owner, 2026-12-20: "if i click a scanner/photo button it needs to open to the cam first and give a secondary option to use a
+    saved photo ... dont make it easy to mix up adding a meal and adding something to the pantry". Scan opens the camera at once;
+    the same camera takes a meal or a label photo; saved photos sit below it; the pantry, receipts and recipes are not here."""
     html = (ROOT / "app/static/index.html").read_text()
-    for slot in ("scan-menu", "scan-menu-barcode", "scan-menu-label", "scan-menu-plate", "scan-menu-receipt", "scan-menu-recipe",
-                 "scan-menu-pantry"):
-        assert f'id="{slot}"' in html
-    menu = html[html.index('id="scan-menu"'):]
-    menu = menu[: menu.index('id="category-chips"')]
-    for words in ("Barcode", "Nutrition label", "Meal photo", "Receipt", "Recipe", "Pantry shelf"):  # owner, 2026-12-19
-        assert words in menu, words
+    assert 'id="scan-menu' not in html
+    for slot in ("scan-shoot", "scan-shoot-meal", "scan-shoot-label", "scan-saved-meal", "scan-saved-label", "scan-saved-barcode"):
+        assert f'id="{slot}"' in html, slot
+    sheet = html[html.index('id="sheet-scan"'):]
+    sheet = sheet[: sheet.index("</dialog>")]
+    for words in ("Meal photo", "Label photo", "Use a saved photo", "Closing the camera (✕) brings you here."):
+        assert words in sheet, words
+    for words in ("Receipt", "Recipe", "Pantry", "receipt", "pantry"):
+        assert words not in sheet, words
     scan = (ROOT / "app/static/js/scan.js").read_text()
+    assert "scanBtn.addEventListener('click', (e) => open({ trigger: e.currentTarget }));" in scan
+    for gone in ("KH.views.receipt", "KH.recipeImportView", "KH.views.pantry"):
+        assert gone not in scan, gone
     assert "KH.ai.photoOptions" in scan and "KH.ai.openLabel" in scan and "KH.ai.openPlate" in scan
-    # With no AI photo on offer, Scan opens the barcode sheet straight away.
-    assert "if (!menu || !Object.values(opts).some(Boolean)) { open({ trigger }); return; }" in scan
-    assert "KH.views.receipt.open(scanBtn)" in scan and "KH.recipeImportView.open({ trigger: scanBtn, photo: true })" in scan
-    assert "KH.views.pantry.photo(scanBtn)" in scan
-    # the Scan button is a camera now (owner, 2026-12-19: "make that a photo icon")
+    assert "opener({ trigger: back, photo: blob });" in scan  # a taken photo goes straight to its reading
+    assert "'Camera closed. Use a saved photo below, or type the digits.'" in scan
+    # the Scan button is a camera (owner, 2026-12-19: "make that a photo icon")
     button = html[html.index('id="btn-scan"'):]
     assert '<circle cx="12" cy="13.2" r="3.4"' in button[: button.index("</button>")]
     ai = (ROOT / "app/static/js/views/ai.js").read_text()
     assert "'Plate photo (AI)'" not in ai and "'Read a label (AI)'" not in ai
     assert "async function photoOptions()" in ai and "photoOptions," in ai
+    # the photo is read at once, and a meal photo has the "Tell the AI more" box (owner, 2026-12-20: "describe plate")
+    assert "go.click(); // read at once" in ai and "'Tell the AI more (optional)'" in ai and "noteBox: true" in ai
 
 
 def test_cloud_says_what_each_feature_sends():
@@ -110,10 +117,10 @@ def test_cloud_says_what_each_feature_sends():
 
 def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
     # Owner, 2026-12-19: "i could try the on device then local and if i didnt like those then i could try the cloud model".
-    assert "const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : '', dry ? 'dry_run=true' : '']" in AI
+    assert "const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : ''," in AI
     flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
     assert "switchKeys(await api.me()).filter((k) => k !== 'default')" in flow  # only the AIs this person may pick
-    assert "uploadPhoto(kind, blob, false, null, key)" in flow and "withConsent('photos'" in flow  # the cloud asks first
+    assert "uploadPhoto(kind, blob, false, null, key, note)" in flow and "withConsent('photos'" in flow  # the cloud asks first
     assert "answers.set(key, answer)" in flow and "render(out, answers.get(key))" in flow  # each answer kept; nothing saved here
     assert "answers = new Map(); clear(tryBox)" in flow  # a new photo starts again
     assert "if (tryAi === 'device')" in MOCK_AI and "`ai=${qp('ai')}`" in MOCK_AI
