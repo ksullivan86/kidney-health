@@ -678,6 +678,22 @@
   $('#quick-save-only').addEventListener('click', () => { quickOnly = true; quickForm.requestSubmit(); });
   quickDlg.addEventListener('close', () => { quickSaved = null; quickOnly = false; });
   $('#btn-quick').addEventListener('click', (e) => openQuick({ trigger: e.currentTarget }));
+  // The Plan a meal and Pantry cards (owner, 2026-12-20). Add to pantry opens the camera first when the AI can read the photo.
+  $('#add-plan-open').addEventListener('click', () => router.show('plan'));
+  $('#add-pantry-add').addEventListener('click', async (e) => {
+    const P = KH.views.pantry;
+    if (!P) return;
+    const trigger = e.currentTarget;
+    if (await P.photoOffered()) P.photo(trigger); else P.add(trigger);
+  });
+  $('#add-pantry-find').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = $('#add-pantry-q').value.trim();
+    router.show('kitchen');
+    if (KH.views.kitchen) KH.views.kitchen.go('pantry');
+    const box = $('#kp-q');
+    if (box) { box.value = q; box.dispatchEvent(new Event('input')); }
+  });
   let quickBusy = false;
   sheets.onSubmit(quickForm, async (e) => {
     e.preventDefault();

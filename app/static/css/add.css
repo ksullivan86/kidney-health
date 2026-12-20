@@ -117,3 +117,10 @@
 .health-found { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-2); }
 .health-found ul { margin: 0; padding-left: 1.2em; }
 .health-found .row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Add's Plan a meal and Pantry cards (owner, 2026-12-20) */
+.add-card { margin-top: 12px; }
+.add-card-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.add-card-btns .btn { flex: 1 1 0; min-width: min(100%, max-content); }
+.add-card .ai-add { margin-top: 8px; }
+.add-pantry-find { margin-top: 8px; }
+.add-pantry-find .search-input { width: 100%; }

@@ -89,7 +89,8 @@ use it. The server owner's setup is in the repository's
 
 ## Make a saved meal step by step
 
-If you make the same breakfast or smoothie most days, save it once as a meal, then use **Make it** on the **Add** tab.
+If you make the same breakfast or smoothie most days, save it once as a meal, then use **Make it** in the **Plan a meal** card on the **Add** tab. That card also has **Plan my
+day**, and with AI on, **AI meal ideas** and **Describe a meal**.
 
 If you keep a pantry in the app, the Make it menu starts with **You can make these now**: the meals you have every ingredient
 for. **Need some shopping** comes next, with the meals that need the fewest things first, and each says what it needs.
@@ -149,7 +150,9 @@ the recipe, and the phone matches each ingredient to a food on your phone. With 
 
 ## Keep track of your pantry
 
-**Pantry** on the **Add** tab lists what is in your cupboard, fridge and freezer.
+The **Pantry** card on the **Add** tab keeps track of what is in your cupboard, fridge and freezer. **Add to pantry** opens the
+camera when your AI can read the photo. **Open pantry** shows the list. Type in **Search the pantry** to find an item on the
+full pantry page in **Kitchen**.
 
 1. Tap **Scan to add** and scan the pack's barcode. A product the app finds fills in its name and food, with one pack. A product
    it does not find keeps the barcode, and you type the name. If the barcode is already in your pantry, that item opens with one

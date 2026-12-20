@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Changed
+
+* **Add has two cards.** **Plan a meal** holds Make it, Plan my day, AI meal ideas and Describe a meal. **Pantry** holds Add
+  to pantry, which opens the camera first when the AI can read it, Open pantry and a pantry search.
+
 ### Fixed
 
 * **The iPhone and iPad app use your server's AI even before you turn it on there.** Before, the app ignored the server's AI
