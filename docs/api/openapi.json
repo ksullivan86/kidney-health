@@ -754,6 +754,94 @@
         "title": "AgainItem",
         "type": "object"
       },
+      "AiRouteAllowPatch": {
+        "additionalProperties": false,
+        "description": "Any subset of features: which of the server's AIs each may use.",
+        "properties": {
+          "chat": {
+            "anyOf": [
+              {
+                "enum": [
+                  "both",
+                  "local",
+                  "cloud"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat"
+          },
+          "describe": {
+            "anyOf": [
+              {
+                "enum": [
+                  "both",
+                  "local",
+                  "cloud"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Describe"
+          },
+          "meal_ideas": {
+            "anyOf": [
+              {
+                "enum": [
+                  "both",
+                  "local",
+                  "cloud"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Ideas"
+          },
+          "photos": {
+            "anyOf": [
+              {
+                "enum": [
+                  "both",
+                  "local",
+                  "cloud"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photos"
+          },
+          "recipes": {
+            "anyOf": [
+              {
+                "enum": [
+                  "both",
+                  "local",
+                  "cloud"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipes"
+          }
+        },
+        "title": "AiRouteAllowPatch",
+        "type": "object"
+      },
       "AiStatus": {
         "additionalProperties": false,
         "properties": {
@@ -14916,6 +15004,16 @@
         "additionalProperties": false,
         "description": "Any subset: a route per feature, and the shared provider holding each role (0 clears it).",
         "properties": {
+          "allow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiRouteAllowPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "chat": {
             "anyOf": [
               {

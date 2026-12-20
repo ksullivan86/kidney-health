@@ -2498,7 +2498,7 @@
     // Drawn by js/views/ai_routing.js in Server administration → AI providers (a provider must be private to be local, so these
     // are not edited one by one here): the list shows a pointer instead of rows.
     ['Which AI each feature uses', ['ai.route.photos', 'ai.route.meal_ideas', 'ai.route.describe', 'ai.route.chat', 'ai.route.labs',
-      'ai.route.recipes', 'ai.route.local_provider', 'ai.route.cloud_provider']],
+      'ai.route.recipes', 'ai.route.local_provider', 'ai.route.cloud_provider', 'ai.route_allow']],
     ['Phone shortcuts', ['push.enabled', 'push.app_sync']],
     ['Tokens for outside apps and phone shortcuts', ['tokens.allow_never_expiring']],
     ['Care team', ['sharing.enabled', 'care_notes.enabled']],

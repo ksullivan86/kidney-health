@@ -665,6 +665,7 @@ MESSAGES = {
     "local_not_private": "The local AI is not on a private address (AI_PRIVATE_HOSTS) any more, so nothing is sent to it.",
     "chosen_role_missing": "You chose one of the server's AIs for this, and it is not set up any more, so it is off. Choose again in "
     "Settings → AI features.",
+    "blocked_by_admin": "Your admin does not allow that AI for this feature.",
 }
 
 

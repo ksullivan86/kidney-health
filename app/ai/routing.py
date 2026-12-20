@@ -222,6 +222,9 @@ def _resolve_feature(conn: sqlite3.Connection, store: SettingsStore, keyring: Ke
     route = str(store.get(conn, route_key(feature)))
     if route == "off" or (feature in LOCAL_ONLY and route != "local"):  # a local-only feature is local or off, nothing in between
         return K.Resolved(None, None, "feature_off", feature=feature, route="off")
+    if feature not in LOCAL_ONLY and route != "any":
+        # The admin's allowed AIs for this feature (ai.route_allow, owner 2026-12-20): Auto never uses one that is not allowed.
+        route = route_choice.auto_role(route, route_choice.allowed_roles(conn, store, feature)) or "off"
     own = str(prefs.get("provider") or "auto") == "own"
     # Note 32: the person's own choice of the server's local or cloud AI. None unless the switch is on and an admin ticked them; never
     # read for a local-only feature, and a person's own provider wins over it.
@@ -229,6 +232,8 @@ def _resolve_feature(conn: sqlite3.Connection, store: SettingsStore, keyring: Ke
     if try_role in route_choice.ROLES and feature not in LOCAL_ONLY:
         # "Try another AI" (owner, 2026-12-19): this one request goes to the server's local or cloud AI the person picked, as a
         # choice would. The caller has checked that the person may choose. Never for a local-only feature; their own key is skipped.
+        if try_role not in route_choice.allowed_roles(conn, store, feature):
+            return K.Resolved(None, None, "blocked_by_admin", feature=feature, route=route, chosen=try_role)
         own, chosen = False, try_role
     if feature not in LOCAL_ONLY and (own or (route == "any" and chosen is None)):
         # A person's own provider is their choice; "any" is the rule from before routing existed.
@@ -353,6 +358,7 @@ _MISSING = {
     "local_not_private": "Its local AI is not on a private address any more, so it is off.",
     "feature_off": "Switched off by your admin.",
     "chosen_role_missing": "You chose an AI that is not set up on this server any more, so it is off. Choose again below.",
+    "blocked_by_admin": "Your admin does not allow that AI for this feature.",
 }
 
 
@@ -456,7 +462,9 @@ def overview(conn: sqlite3.Connection, store: SettingsStore, settings: Settings,
         eff = store.effective(conn, route_key(feature))
         features.append({"feature": feature, "label": LABEL[feature], "sends": SENDS[feature], "route": eff.value,
                          "source": eff.source, "locked_by_env": eff.env if eff.locked else None,
-                         "allowed": list(allowed_routes(feature))})
+                         "allowed": list(allowed_routes(feature)),
+                         # which of the server's AIs it may use at all (owner, 2026-12-20); lab report photos: local only
+                         "may_use": list(route_choice.allowed_roles(conn, store, feature)) if feature not in LOCAL_ONLY else ["local"]})
     roles: dict[str, Any] = {}
     for role in ROLES:
         row = role_row(conn, store, settings, role)
@@ -487,7 +495,7 @@ class RoutingError(ValueError):
 
 
 def plan(conn: sqlite3.Connection, store: SettingsStore, settings: Settings, policy: NetPolicy, *,
-         features: Mapping[str, str], providers: Mapping[str, int]) -> dict[str, Any]:
+         features: Mapping[str, str], providers: Mapping[str, int], allow: Mapping[str, str] | None = None) -> dict[str, Any]:
     """Validate a routing change and return ``{setting key: new value}`` (:class:`RoutingError` if refused).
 
     ``providers`` maps a role to a shared provider id (0 clears it). A local provider must be private by the
@@ -534,6 +542,22 @@ def plan(conn: sqlite3.Connection, store: SettingsStore, settings: Settings, pol
     cloud = int(changes.get(role_key("cloud"), store.get(conn, role_key("cloud")) or 0))
     if local and local == cloud:
         raise RoutingError("One provider cannot be both the local and the cloud AI.", field="cloud_provider", reason="same_provider")
+    # Which AIs each feature may use (owner, 2026-12-20). Auto (the route) must use only allowed AIs: "Local, then cloud" needs both.
+    now = store.get(conn, route_choice.ALLOW)
+    merged = {**(now.model_dump() if hasattr(now, "model_dump") else dict(now or {})), **{f: str(v) for f, v in (allow or {}).items()}}
+    for feature in {*(allow or {}), *(f for f in features if f not in LOCAL_ONLY)}:
+        value = merged.get(feature) or "both"
+        roles = route_choice.ROLES if value == "both" else (value,)
+        route = str(changes.get(route_key(feature), store.get(conn, route_key(feature))))
+        uses = {"local", "cloud"} if route == FALLBACK_ROUTE else {route} if route in route_choice.ROLES else set()
+        if not uses <= set(roles):
+            raise RoutingError(f"{LABEL[feature]}: Auto uses an AI that this feature may not use. Tick that AI, or pick another for Auto.",
+                               field=feature, reason="route_not_allowed")
+    if allow:
+        if store.env_value(store.definition(route_choice.ALLOW))[0]:
+            raise RoutingError("Which AIs each feature may use is set by the server (AI_ROUTE_ALLOW) and cannot be changed here.",
+                               status=409, field="allow", locked=True)
+        changes[route_choice.ALLOW] = merged
     return changes
 
 

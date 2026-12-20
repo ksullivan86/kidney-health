@@ -76,6 +76,18 @@
       label: 'Which AI reads photos (labels and plates)', help: 'local, cloud, off, any (any shared provider a person chose, as before routing) or local_then_cloud (the local AI first; the cloud AI only when the local answer fails the app\'s checks). A kitchen photo can show more than a label, so the default is local: with no local AI the feature is off.' },
     { key: 'ai.route.recipes', type: 'choice', options: ['local', 'cloud', 'off', 'any', 'local_then_cloud'], default: 'local', scope: 'instance', env: 'AI_ROUTE_RECIPES',
       label: 'Which AI suggests and reworks recipes', help: 'local, cloud, off, any or local_then_cloud (the cloud AI only when the local answer fails the app\'s checks). Default local. It sends the foods and amounts of a recipe, never its name, note, steps or link.' },
+    // Which of the server's AIs each feature may use (owner, 2026-12-20); set in Server administration → AI providers (PUT /api/admin/ai-routing).
+    { key: 'ai.route_allow', type: 'object', model: 'AiRouteAllow', scope: 'instance', env: 'AI_ROUTE_ALLOW',
+      default: { photos: 'both', meal_ideas: 'both', describe: 'both', chat: 'both', recipes: 'both' },
+      fields: [
+        { name: 'photos', type: 'choice', options: ['both', 'local', 'cloud'], default: 'both' },
+        { name: 'meal_ideas', type: 'choice', options: ['both', 'local', 'cloud'], default: 'both' },
+        { name: 'describe', type: 'choice', options: ['both', 'local', 'cloud'], default: 'both' },
+        { name: 'chat', type: 'choice', options: ['both', 'local', 'cloud'], default: 'both' },
+        { name: 'recipes', type: 'choice', options: ['both', 'local', 'cloud'], default: 'both' },
+      ],
+      label: 'Which AIs each feature may use',
+      help: 'photos, meal_ideas, describe, chat and recipes: both (default), local or cloud, as JSON in the environment, for example {"chat": "local"}. Nobody can use an AI a feature does not allow, and Auto (the route) must be one it allows. Set it in Server administration → AI providers.' },
     // The person's choice per feature (no lab report photos: they stay local or off); written only through PUT /api/me/ai/route-choice.
     { key: 'ai.route_choice', type: 'object', model: 'AiRouteChoice', scope: 'user', env: null,
       default: { photos: 'default', meal_ideas: 'default', describe: 'default', chat: 'default', recipes: 'default' },
