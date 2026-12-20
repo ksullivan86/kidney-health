@@ -132,3 +132,16 @@ test('stock: a meal is ready when the pantry has every ingredient, else it names
   assert.equal(KH.make.stock(meal, pantry).ready, false, 'not enough banana');
   assert.equal(KH.make.stock(meal, []).missing.length, 3);
 });
+
+test('stockGroup: ready, missing a few, or need to shop (owner, 2026-12-20)', () => {
+  const KH = loadDemo();
+  const meal = { items: [item('Oats', 1), item('Milk', 2), item('Banana', 3), item('Honey', 4), item('Salt', 5, { hidden: true })] };
+  const g = (missing) => KH.make.stockGroup(meal, { ready: !missing.length, missing });
+  assert.equal(g([]), 'ready');
+  assert.equal(g([{ food_id: 3 }]), 'few');
+  assert.equal(g([{ food_id: 3 }, { food_id: 4 }]), 'few', 'two of four');
+  assert.equal(g([{ food_id: 2 }, { food_id: 3 }, { food_id: 4 }]), 'shop');
+  const two = { items: [item('Bread', 1), item('Jam', 2)] };
+  assert.equal(KH.make.stockGroup(two, { ready: false, missing: [{ food_id: 1 }, { food_id: 2 }] }), 'shop', 'everything missing');
+  assert.equal(KH.make.stockGroup(two, KH.make.stock(two, [])), 'shop');
+});

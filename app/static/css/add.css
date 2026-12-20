@@ -141,3 +141,4 @@
 .sure-high .pantry-sure { color: var(--ok-text); }
 .sure-medium .pantry-sure { color: var(--caution-text); }
 .sure-low .pantry-sure { color: var(--over-text); }
+.make-tabs { margin-bottom: 10px; }

@@ -11,6 +11,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Add a menu photo to a meal photo.** Take a photo or a screenshot of the menu. The AI lists the dishes it can read, you tap
   the one you had, and it goes into **Tell the AI more** for you to check.
+* **Make it has three groups and AI ideas.** Saved meals and recipes show as **Ready to make**, **Missing a few** or **Need to
+  shop**, by what your pantry has. **AI ideas** makes new recipes from the foods you like, in the same three groups.
 
 ### Changed
 

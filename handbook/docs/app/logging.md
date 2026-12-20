@@ -92,8 +92,10 @@ use it. The server owner's setup is in the repository's
 If you make the same breakfast or smoothie most days, save it once as a meal, then use **Make it** in the **Plan a meal** card on the **Add** tab. That card also has **Plan my
 day**, and with AI on, **AI meal ideas** and **Describe a meal**.
 
-If you keep a pantry in the app, the Make it menu starts with **You can make these now**: the meals you have every ingredient
-for. **Need some shopping** comes next, with the meals that need the fewest things first, and each says what it needs.
+Saved recipes are saved meals too, so they show here. If you keep a pantry in the app, the Make it menu has three groups:
+**Ready to make** (you have every ingredient), **Missing a few** (one or two things) and **Need to shop**. Each card says what
+it needs. With AI on, **AI ideas** makes new recipes from the foods you like, sorted into the same three groups. Nothing is
+saved until you tap **Save recipe**.
 
 1. Tap **Make it**. Your saved meals show as cards with pictures.
 2. Tap a meal. You see its ingredients in the order to add them: for a smoothie the liquid first and the ice last, for

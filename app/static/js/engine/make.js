@@ -152,5 +152,15 @@
     return { ready: missing.length === 0, missing };
   }
 
-  KH.make = { kindOf, groupOf, steps, picture, mealPicture, targetGrams, servingsFor, stock };
+  // Which of the menu's three groups a meal goes in (owner, 2026-12-20: "in stock, partially stocked and need full restock"):
+  // 'ready' when nothing is missing, 'few' when one or two things are missing and that is at most half of its ingredients,
+  // else 'shop'. `result` is stock(meal, pantry).
+  function stockGroup(meal, result) {
+    const counted = ((meal && meal.items) || []).filter((it) => !it.hidden && it.food_id != null).length;
+    const missing = result ? result.missing.length : counted;
+    if (!missing) return 'ready';
+    return missing <= 2 && missing * 2 <= counted ? 'few' : 'shop';
+  }
+
+  KH.make = { kindOf, groupOf, steps, picture, mealPicture, targetGrams, servingsFor, stock, stockGroup };
 })();

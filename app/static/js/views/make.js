@@ -2,8 +2,8 @@
 
    The Add tab's "Make it" button opens one sheet with four screens:
    1. The menu: every saved meal as a card with the person's photo or a drawing (img/make/), and its calories and protein.
-      With a pantry (GET /api/pantry) it is split: "You can make these now", then "Need some shopping", closest first, each
-      card saying what it needs (KH.make.stock).
+      With a pantry (GET /api/pantry) it is split: "Ready to make", "Missing a few" and "Need to shop", closest first, each
+      card saying what it needs (KH.make.stock, KH.make.stockGroup). "AI ideas" opens AI recipes grouped the same way.
    2. A meal: its picture, what the whole meal holds, and the ingredients in the order to add them (KH.make.steps). ↑ and ↓
       change the order, which is kept (PUT /api/meals/{id}/make-order). The person can add, change or remove a photo
       (PUT and DELETE /api/meals/{id}/photo): it is redrawn here as a JPEG of at most 1024 px, so no location or camera data
@@ -142,6 +142,23 @@
   });
 
   // ---------------------------------------------------------------- 1. the menu
+  // "AI ideas" (owner, 2026-12-20): new recipes made from your likes, in the same three groups by what the pantry has. It opens
+  // AI recipes (js/views/ai.js) when the server's AI may make recipes for this person.
+  function aiTab() {
+    const box = h('div', { class: 'segmented make-tabs', role: 'group', 'aria-label': 'Make it' });
+    const saved = h('button', { type: 'button', class: 'seg', 'aria-pressed': 'true' }, 'Saved');
+    const ideas = h('button', { type: 'button', class: 'seg', 'aria-pressed': 'false', id: 'make-ai-ideas' }, 'AI ideas');
+    ideas.addEventListener('click', () => {
+      const pantry = st.pantry || [];
+      dlg.close();
+      KH.ai.openRecipes({ trigger: openBtn, pantry, onSaved: () => KH.loadMeals(true).catch(() => {}) });
+    });
+    box.append(saved, ideas);
+    box.hidden = true;
+    if (KH.ai && KH.ai.status) KH.ai.status().then((s) => { box.hidden = !(s && s.enabled && s.available && s.features && s.features.recipes); }).catch(() => {});
+    return box;
+  }
+
   async function showMenu() {
     const turn = ++st.turn;
     scaleStop();
@@ -155,6 +172,7 @@
     clear(body);
     const fromApps = h('div', { class: 'make-apps' });
     recipeApps(turn, fromApps);
+    body.append(aiTab());
     const batchBox = h('div', { class: 'make-batches' });
     body.append(batchBox);
     batchList(turn, batchBox);
@@ -187,14 +205,15 @@
       pantry = (await request('GET', home != null ? `/api/pantry?home_id=${encodeURIComponent(home)}` : '/api/pantry', undefined, { noQueue: true })).items;
     } catch (e) { pantry = null; }
     if (turn !== st.turn || !pantry || !pantry.length) return;
-    const ready = [];
-    const short = [];
-    for (const m of st.meals) { const s = KH.make.stock(m, pantry); (s.ready ? ready : short).push([m, s.missing]); }
-    short.sort((a, b) => a[1].length - b[1].length); // closest to ready first
+    st.pantry = pantry;
+    // Three groups (owner, 2026-12-20: "in stock, partially stocked and need full restock"), closest to ready first.
+    const groups = { ready: [], few: [], shop: [] };
+    for (const m of st.meals) { const s = KH.make.stock(m, pantry); groups[KH.make.stockGroup(m, s)].push([m, s.missing]); }
+    for (const rows of Object.values(groups)) rows.sort((a, b) => a[1].length - b[1].length);
     const section = (title, rows) => (rows.length ? [h('h3', { class: 'make-h' }, title),
       h('ul', { class: 'make-grid', role: 'list' }, rows.map(([m, missing]) => card(m, missing)))] : []);
     grid.remove(); fromApps.remove();
-    body.append(...section('You can make these now', ready), ...section('Need some shopping', short), fromApps);
+    body.append(...section('Ready to make', groups.ready), ...section('Missing a few', groups.few), ...section('Need to shop', groups.shop), fromApps);
   }
 
   // ---------------------------------------------------------------- 1b. recipes from the person's recipe app (design note 42)

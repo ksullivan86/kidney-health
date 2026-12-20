@@ -664,14 +664,26 @@
       h('div', { class: 'settings-actions' }, save, add, dismiss)].filter(Boolean));
     return art;
   }
-  function renderRecipes(out, answer, ctx, onSaved) {
+  // `pantry` (from Make it's AI ideas): the recipes go in Make it's three groups by what the pantry has.
+  function renderRecipes(out, answer, ctx, onSaved, pantry = null) {
     clear(out);
     if (!answer) return;
     out.append(...answerHead(answer));
-    for (const card of answer.recipes || []) out.append(recipeCard(card, ctx, onSaved));
+    if (pantry && KH.make && KH.make.stockGroup) {
+      const groups = { ready: [], few: [], shop: [] };
+      for (const card of answer.recipes || []) {
+        const meal = { items: (card.body && card.body.items) || [] };
+        groups[KH.make.stockGroup(meal, KH.make.stock(meal, pantry))].push(card);
+      }
+      for (const [key, title] of [['ready', 'Ready to make'], ['few', 'Missing a few'], ['shop', 'Need to shop']]) {
+        if (!groups[key].length) continue;
+        out.append(h('h3', { class: 'make-h' }, title));
+        for (const card of groups[key]) out.append(recipeCard(card, ctx, onSaved));
+      }
+    } else for (const card of answer.recipes || []) out.append(recipeCard(card, ctx, onSaved));
     for (const n of answer.notes || []) out.append(h('p', { class: 'muted small' }, n));
   }
-  function openRecipes({ mode = 'suggest', mealId = null, name = '', meal = null, date = state.date, trigger = null, onSaved = null } = {}) {
+  function openRecipes({ mode = 'suggest', mealId = null, name = '', meal = null, date = state.date, trigger = null, onSaved = null, pantry = null } = {}) {
     const change = mode === 'change';
     const { body, foot } = fillSheet(sheetEl, change ? 'Rework with AI' : 'AI recipes',
       `Checked against your targets for ${util.fmtDateLong(date)}. Not medical advice.`);
@@ -699,7 +711,7 @@
         const answer = await withConsent('text', () => api.recipes(b), () => api.recipes(b, true), btn, 'recipes');
         if (req !== request) return;
         if (answer) {
-          renderRecipes(out, answer, requested, onSaved);
+          renderRecipes(out, answer, requested, onSaved, pantry);
           seen.foods = exclude;
           seen.last = foodIdsOf((answer.recipes || []).flatMap((r) => (r.body && r.body.items) || []));
           other.hidden = !seen.last.length;
