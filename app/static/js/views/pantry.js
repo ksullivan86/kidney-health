@@ -333,73 +333,141 @@
     try { const s2 = await KH.ai.status(); return !!(s2 && s2.features && s2.features.pantry_photo); } catch (e) { return false; }
   }
 
+  // Bulk grocery scan (owner, 2026-12-20): lay the shopping on the table and take as many photos as you like, or pick saved ones.
+  // They are read one at a time, so a small AI on your own network copes. Each photo shows how it went, with Try again and Retake.
+  // Then one list of everything found, each with its photo, how sure the AI was and the close matches, to tick and go through.
+  const bulk = { photos: [], place: 'cupboard' };
+  function dropBulk() { for (const ph of bulk.photos) URL.revokeObjectURL(ph.url); bulk.photos = []; }
+  dlg.addEventListener('close', dropBulk);
+
   function showPhoto() {
     const turn = ++st.turn;
     scaleStop();
-    const { body, foot } = fillSheet('Add from a photo', 'Take a photo of one shelf, the fridge or the freezer. You check each thing before it is added.');
+    const { body, foot } = fillSheet('Add from photos', 'Take photos of your shopping, a shelf, the fridge or the freezer. You check each thing before it is added.');
     const placeSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-photo-place' },
-      P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-photo-place', id: `pantry-photo-place-${p}`, value: p, checked: p === 'cupboard' }),
+      P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-photo-place', id: `pantry-photo-place-${p}`, value: p, checked: p === bulk.place }),
         h('label', { for: `pantry-photo-place-${p}` }, PLACE_LABEL[p])]));
-    const file = h('input', { id: 'pantry-photo-file', type: 'file', accept: 'image/*', capture: 'environment' });
+    placeSeg.addEventListener('change', () => { bulk.place = $('input[name="pantry-photo-place"]:checked', dlg).value; });
+    const camera = h('input', { id: 'pantry-photo-file', class: 'ai-file', type: 'file', accept: 'image/*', capture: 'environment' });
+    const saved = h('input', { id: 'pantry-photo-saved', class: 'ai-file', type: 'file', accept: 'image/*', multiple: true });
+    const list = h('ul', { class: 'pantry-bulk', id: 'pantry-bulk', role: 'list' });
     const status = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
-    body.append(
-      h('fieldset', { class: 'field' }, h('legend', {}, 'This photo is of'), placeSeg),
-      field('pantry-photo-file', 'Photo', file),
-      h('p', { class: 'hint' }, 'The photo goes only to the AI on your own network, never to a cloud AI. It is not kept. Medicines are left out.'),
-      status, error);
-    let jpeg = null;
-    file.addEventListener('change', () => { jpeg = null; error.hidden = true; });
-    async function picture() {
-      const f = file.files && file.files[0];
-      if (!f) throw Object.assign(new Error('Choose a photo first.'), { status: 0 });
-      if (!jpeg) jpeg = await KH.ai.prepareJpeg(f);
-      return jpeg;
-    }
-    const whatBtn = btn('What will be sent?', 'link-btn', async () => {
-      try { await KH.ai.showSent(await KH.ai.uploadPhoto('pantry', await picture(), true), { trigger: whatBtn }); } catch (err) { if (!err.handled) { error.textContent = err.message; error.hidden = false; } }
-    });
-    const readBtn = btn('Read the photo', 'primary', async () => {
-      error.hidden = true;
-      readBtn.disabled = true;
-      status.textContent = 'Reading the photo… this can take a minute on your own AI.';
-      let answer;
-      try {
-        const blob = await picture();
-        answer = await KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('pantry', blob, false), () => KH.ai.uploadPhoto('pantry', blob, true), readBtn, 'photos');
-      } catch (err) {
-        if (turn !== st.turn) return;
-        readBtn.disabled = false; status.textContent = '';
-        if (!err.handled) { error.textContent = (err && (err.detail || err.message)) || 'The photo could not be read.'; error.hidden = false; }
-        return;
+    let retake = null; // the photo a Retake replaces
+    const addFiles = (files) => {
+      for (const f of Array.from(files || [])) {
+        const ph = { file: f, url: URL.createObjectURL(f), jpeg: null, state: 'waiting', answer: null, error: '' };
+        if (retake) { const i = bulk.photos.indexOf(retake); URL.revokeObjectURL(retake.url); bulk.photos.splice(i < 0 ? bulk.photos.length : i, i < 0 ? 0 : 1, ph); retake = null; }
+        else bulk.photos.push(ph);
       }
-      if (turn !== st.turn) return;
-      readBtn.disabled = false; status.textContent = '';
-      if (!answer) return; // the person said no to the consent sheet or "What will be sent?"
-      showFound(answer, $('input[name="pantry-photo-place"]:checked', dlg).value);
-    });
-    body.append(whatBtn);
-    foot.append(btn('Back', 'secondary', showList), readBtn);
+      draw();
+    };
+    camera.addEventListener('change', () => { addFiles(camera.files); camera.value = ''; });
+    saved.addEventListener('change', () => { addFiles(saved.files); saved.value = ''; });
+    const STATE_TEXT = { waiting: 'Not read yet', reading: 'Reading…', failed: 'Could not be read' };
+    function draw() {
+      clear(list);
+      bulk.photos.forEach((ph, i) => {
+        const n = ph.answer && ph.answer.items ? ph.answer.items.length : 0;
+        const text = ph.state === 'done' ? (n ? `${n} ${n === 1 ? 'thing' : 'things'} found` : 'Nothing found') : STATE_TEXT[ph.state];
+        const tools = h('span', { class: 'pantry-bulk-tools' });
+        if (ph.state === 'failed') tools.append(btn('Try again', 'link-btn', () => readAll([ph])));
+        if (ph.state !== 'reading') {
+          tools.append(btn('Retake', 'link-btn', () => { retake = ph; camera.click(); }),
+            btn('Remove', 'link-btn', () => { URL.revokeObjectURL(ph.url); bulk.photos.splice(bulk.photos.indexOf(ph), 1); draw(); }));
+        }
+        list.append(h('li', { class: `pantry-bulk-row is-${ph.state}` },
+          h('img', { class: 'pantry-bulk-img', src: ph.url, alt: `Photo ${i + 1}` }),
+          h('span', { class: 'pantry-bulk-text' }, h('b', {}, `Photo ${i + 1}`), h('span', { class: 'hint' }, ph.state === 'failed' && ph.error ? `${text}: ${ph.error}` : text)),
+          tools));
+      });
+      const waiting = bulk.photos.filter((ph) => ph.state === 'waiting' || ph.state === 'failed').length;
+      const found = bulk.photos.reduce((t, ph) => t + (ph.state === 'done' && ph.answer && ph.answer.items ? ph.answer.items.length : 0), 0);
+      readBtn.hidden = !waiting;
+      readBtn.textContent = waiting === 1 ? 'Read the photo' : `Read ${waiting} photos`;
+      reviewBtn.hidden = !found || reading;
+      reviewBtn.textContent = found === 1 ? 'Check 1 thing' : `Check ${found} things`;
+    }
+    let reading = false;
+    async function readAll(only) {
+      if (reading) return;
+      const todo = only || bulk.photos.filter((ph) => ph.state === 'waiting' || ph.state === 'failed');
+      if (!todo.length) { error.textContent = 'Take or choose a photo first.'; error.hidden = false; return; }
+      error.hidden = true;
+      reading = true;
+      let asked = false;
+      for (let k = 0; k < todo.length; k += 1) {
+        const ph = todo[k];
+        if (turn !== st.turn || !bulk.photos.includes(ph)) continue;
+        ph.state = 'reading'; ph.error = '';
+        status.textContent = `Reading photo ${bulk.photos.indexOf(ph) + 1}… this can take a minute on your own AI.`;
+        draw();
+        try {
+          if (!ph.jpeg) ph.jpeg = await KH.ai.prepareJpeg(ph.file);
+          // The first photo asks for consent like any photo; the rest of this batch goes on the same answer.
+          const answer = asked ? await KH.ai.uploadPhoto('pantry', ph.jpeg, false)
+            : await KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('pantry', ph.jpeg, false), () => KH.ai.uploadPhoto('pantry', ph.jpeg, true), readBtn, 'photos');
+          if (!answer) { ph.state = 'waiting'; break; } // the person said no
+          asked = true;
+          ph.answer = answer; ph.state = 'done';
+        } catch (err) {
+          ph.state = 'failed';
+          ph.error = (err && !err.handled && (err.detail || err.message)) || '';
+        }
+        if (turn !== st.turn) { reading = false; return; }
+        draw();
+      }
+      reading = false;
+      status.textContent = '';
+      if (turn === st.turn) draw();
+    }
+    const readBtn = btn('Read the photos', 'primary', () => readAll());
+    const reviewBtn = btn('Check what was found', 'primary', () => showFoundMany());
+    reviewBtn.hidden = true;
+    const takeBtn = h('label', { class: 'btn secondary', for: camera.id }, 'Take a photo');
+    const pickBtn = h('label', { class: 'btn secondary', for: saved.id }, 'Choose saved photos');
+    body.append(
+      h('fieldset', { class: 'field' }, h('legend', {}, 'These photos are of'), placeSeg),
+      h('div', { class: 'pantry-bulk-add' }, camera, takeBtn, saved, pickBtn),
+      list,
+      h('p', { class: 'hint' }, 'Photos go only to the AI on your own network, never to a cloud AI. They are not kept. Medicines are left out.'),
+      status, error);
+    foot.append(btn('Back', 'secondary', showList), readBtn, reviewBtn);
+    draw();
+    if (!bulk.photos.length) setTimeout(() => camera.click(), 0); // the camera first (owner, 2026-12-20)
+  }
+
+  // Everything found in this batch, in one list: its photo, how sure the AI was, and the close matches it found.
+  function showFoundMany() {
+    const items = [];
+    for (const ph of bulk.photos) for (const it of (ph.answer && ph.answer.items) || []) items.push({ ...it, photo: ph.url });
+    showFound({ items, notice: 'Check each one before you add it.' }, bulk.place);
   }
 
   function showFound(answer, place) {
     ++st.turn;
-    const { body, foot } = fillSheet('What the photo shows', answer.notice || 'Check each one before you add it.');
+    const { body, foot } = fillSheet('What the photos show', answer.notice || 'Check each one before you add it.');
     const items = (answer && answer.items) || [];
     if (!items.length) {
-      body.append(h('p', { class: 'empty-state' }, answer.message || 'No food was found in this photo.'));
-      foot.append(btn('Back', 'secondary', showList), btn('Try another photo', 'primary', showPhoto));
+      body.append(h('p', { class: 'empty-state' }, answer.message || 'No food was found in these photos.'));
+      foot.append(btn('Back', 'secondary', showList), btn('Try other photos', 'primary', showPhoto));
       return;
     }
+    const SURE = { high: 'Sure', medium: 'Fairly sure', low: 'Not sure' };
     const boxes = items.map((it, i) => {
       const box = h('input', { type: 'checkbox', id: `pantry-found-${i}`, checked: !!it.ticked });
       const bits = [];
       if (it.count) bits.push(it.count === 1 ? '1 seen' : `${it.count} seen`);
       if (it.opened) bits.push('one open');
-      if (it.confidence === 'low') bits.push('the AI was not sure');
-      return [box, h('label', { class: 'check', for: box.id }, box, h('span', { class: 'check-text' }, it.name, bits.length ? h('span', { class: 'hint' }, bits.join(' · ')) : null))];
+      const close = (it.candidates || []).slice(0, 3).map((f) => f.name).filter(Boolean);
+      if (close.length) bits.push(`close matches: ${close.join(', ')}`);
+      const sure = it.confidence && SURE[it.confidence];
+      return [box, h('label', { class: `check pantry-found-row sure-${it.confidence || 'none'}`, for: box.id }, box,
+        it.photo ? h('img', { class: 'pantry-found-img', src: it.photo, alt: '' }) : null,
+        h('span', { class: 'check-text' }, it.name, sure ? h('span', { class: 'pantry-sure' }, sure) : null,
+          bits.length ? h('span', { class: 'hint' }, bits.join(' · ')) : null))];
     });
-    body.append(h('p', { class: 'hint' }, 'Tick what you want to add. Each one opens in turn so you can link it to a food and fill in the amounts.'),
+    body.append(h('p', { class: 'hint' }, 'Tick what you want to add. Each one opens in turn so you can pick the right food and fill in the amounts.'),
       h('div', { class: 'pantry-found' }, boxes.map(([, label]) => label)));
     const go = btn('Go through them', 'primary', () => {
       const chosen = items.filter((_, i) => boxes[i][0].checked);
@@ -408,9 +476,10 @@
         item: { name: it.name, place, packs: Math.max(0, Math.min(999, Math.round(Number(it.count) || 0) - (it.opened ? 1 : 0))) },
         candidates: it.candidates || [], opened: !!it.opened,
       })) };
+      dropBulk(); // the photos are done with
       nextInWalk();
     });
-    foot.append(btn('Back', 'secondary', showPhoto), go);
+    foot.append(btn('Back to the photos', 'secondary', showPhoto), go);
   }
 
   function nextInWalk() {

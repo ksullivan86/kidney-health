@@ -13,6 +13,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
   to pantry, which opens the camera first when the AI can read it, Open pantry and a pantry search.
 * **New food is a walk through the pack.** Barcode, front of the pack, label, then check and save, one step at a time. A known
   barcode opens the food to log. **Type it all in instead** goes straight to the form.
+* **Add your shopping from photos.** Take or pick many photos at once. They are read one at a time, each with Try again
+  and Retake, then everything found is in one list with its photo, how sure the AI was and the close matches.
 
 ### Fixed
 

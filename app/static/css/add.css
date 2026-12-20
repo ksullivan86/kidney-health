@@ -124,3 +124,20 @@
 .add-card .ai-add { margin-top: 8px; }
 .add-pantry-find { margin-top: 8px; }
 .add-pantry-find .search-input { width: 100%; }
+/* Pantry: bulk grocery scan (owner, 2026-12-20). Each photo with how it went; each find with its photo and how sure the AI was. */
+.pantry-bulk-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.pantry-bulk-add .btn { flex: 1 1 0; min-width: min(100%, max-content); }
+.pantry-bulk { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pantry-bulk-row { display: grid; grid-template-columns: 56px 1fr; gap: 4px 10px; align-items: center; }
+.pantry-bulk-img, .pantry-found-img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+.pantry-bulk-text { display: flex; flex-direction: column; }
+.pantry-bulk-tools { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.pantry-bulk-row.is-failed .hint { color: var(--over-text); }
+.pantry-found-row { align-items: center; gap: 10px; border-left: 4px solid transparent; padding-left: 6px; }
+.pantry-found-row.sure-high { border-left-color: var(--ok); }
+.pantry-found-row.sure-medium { border-left-color: var(--caution); }
+.pantry-found-row.sure-low { border-left-color: var(--over); }
+.pantry-sure { display: block; font-size: 0.85em; font-weight: 600; }
+.sure-high .pantry-sure { color: var(--ok-text); }
+.sure-medium .pantry-sure { color: var(--caution-text); }
+.sure-low .pantry-sure { color: var(--over-text); }

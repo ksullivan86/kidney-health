@@ -50,3 +50,18 @@ def test_new_food_is_a_guided_walk_that_starts_with_the_barcode():
     assert "labelPart.hidden = n < 2;" in SCAN_JS
     # The scanner takes over from step 0; an unknown code comes back to New food with the barcode filled in.
     assert "$('#q-guide-scan').addEventListener('click', () => { quickDlg.close(); open({ trigger: $('#btn-quick') }); });" in SCAN_JS
+
+
+PANTRY_JS = (STATIC / "js" / "views" / "pantry.js").read_text(encoding="utf-8")
+
+
+def test_bulk_grocery_scan_reads_many_photos_one_at_a_time():
+    # Owner, 2026-12-20: many photos of the shopping, sent as a batch that a small local AI can cope with, then one list with the
+    # photo, colour for how sure the AI was, close matches, and try again or retake.
+    assert "multiple: true" in PANTRY_JS and "capture: 'environment'" in PANTRY_JS
+    assert "for (let k = 0; k < todo.length; k += 1)" in PANTRY_JS  # one photo at a time
+    assert "btn('Try again', 'link-btn', () => readAll([ph]))" in PANTRY_JS
+    assert "btn('Retake', 'link-btn'" in PANTRY_JS
+    assert "sure-${it.confidence || 'none'}" in PANTRY_JS and "close matches:" in PANTRY_JS
+    # Consent is asked like any photo before the first one is sent, and the pantry photo stays on the local AI.
+    assert "KH.ai.withConsent('photos'" in PANTRY_JS and "uploadPhoto('pantry'" in PANTRY_JS

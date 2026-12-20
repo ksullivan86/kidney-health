@@ -180,17 +180,22 @@ or Tandoor** and enter the app's address and key.
 
 Only item names and amounts are sent. The key is kept locked on the server and never shown again.
 
-### Set up the pantry from a photo
+### Add your shopping from photos
 
-If your server has its own AI on your home network that can read photos, the Pantry has **Add from a photo**.
+If your server has its own AI on your home network that can read photos, **Add to pantry** opens the camera. Lay your shopping
+on the table, or open the fridge, and take as many photos as you like.
 
-1. Say whether the photo is of the cupboard, the fridge or the freezer, and take a photo of one shelf.
-2. Tap **Read the photo**. The first time, the app asks if you agree to send photos to your own AI.
-3. Tick the things you want to add. Each one then opens in turn. Tap the food it is, check the number of packs, and weigh an
+1. Say whether the photos are of the cupboard, the fridge or the freezer. Take more photos with **Take a photo**, or pick some
+   with **Choose saved photos**.
+2. Tap **Read the photos**. The first time, the app asks if you agree to send photos to your own AI. The photos are read one at
+   a time, and each one says what was found. **Try again** reads one that failed. **Retake** swaps a photo for a new one.
+3. Tap **Check**. Everything found is in one list, with its photo. A green edge means the AI was sure, amber fairly sure, and
+   red not sure. Close matches are listed under each one.
+4. Tick the things you want to add. Each one then opens in turn. Tap the food it is, check the number of packs, and weigh an
    open one. Tap **Add and next**, or **Skip**.
 
-The photo goes only to the AI on your own network, never to a cloud AI, because a shelf can show a medicine label with your
-name on it. Medicines are left out. The photo is not kept, and nothing is added until you tap.
+The photos go only to the AI on your own network, never to a cloud AI, because a shelf can show a medicine label with your
+name on it. Medicines are left out. The photos are not kept, and nothing is added until you tap.
 
 **Read a barcode photo** on any item reads the barcode on your device. That photo is not sent anywhere.
 
