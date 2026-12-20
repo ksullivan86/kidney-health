@@ -260,5 +260,34 @@ const POTATO = 'Potato, baked, with skin';
   ok(() => assert.deepEqual(plain(off.ai), { available: false, provider_label: null }), 'no AI here');
 }
 
+// 8. The server has AI on but the person has not turned it on there yet, and this phone has no AI of its own (owner, 2026-12-20:
+// the iPhone showed only "Use only this iPhone's AI" and "No AI feature can run"). The phone still reads the server's AI, shows
+// "Use AI features" unticked with the Auto | Local | Cloud switch, and ticking it turns it on on the server too.
+{
+  const serverMe = { opted_in: false };
+  const statusOff = () => ({ enabled: true, opted_in: serverMe.opted_in, available: serverMe.opted_in, reason: serverMe.opted_in ? null : 'not_opted_in',
+    message: null, provider: { label: 'Home AI', host: 'ai.home.lan' }, routing: { mode: 'routed' },
+    routes: { describe: { feature: 'describe', available: serverMe.opted_in, route: 'local' } }, features: { parse_meal: serverMe.opted_in } });
+  const about = () => ({ account: 'acct-1', api_version: 1, ai: { enabled: true, available: serverMe.opted_in, routes: {} },
+    features: { sync: false, ai: serverMe.opted_in } });
+  const rc = { choices: { describe: 'default' }, features: [{ feature: 'describe', label: 'Describe a meal', choice: 'default', admin_off: false }],
+    local: { label: 'Home AI', host: 'ai.home.lan', photos: true }, cloud: { label: 'Cloud AI', host: 'cloud.example', photos: false }, own_wins: false };
+  const gw = { 'GET /push/v1/about': about, 'GET /push/v1/api/ai/status': statusOff, 'GET /push/v1/api/me/ai': () => ({ enabled: true, route_choice: rc }),
+    'PATCH /push/v1/api/me/ai': (req) => { serverMe.opted_in = JSON.parse(req.body).opt_in; return { enabled: true, route_choice: rc }; } };
+  const P = await page({ gw, iphone: false });
+  serverMe.opted_in = false; // page() turned it on: start again from "not opted in on the server"
+  await P.KH.mock.serverApi.check({ force: true });
+  P.KH.mock.aiDevice.forgetServer();
+  const me = await P.api.request('GET', '/api/me/ai');
+  ok(() => assert.equal(me.enabled, true), 'the server has AI, so the AI settings show');
+  ok(() => assert.equal(me.settings.opt_in, false), 'not turned on there yet: Use AI features is unticked');
+  ok(() => assert.ok(me.phone.route_choice && me.phone.route_choice.local && me.phone.route_choice.cloud), 'the Auto | Local | Cloud switch has its AIs');
+  ok(() => assert.equal(me.phone.ask, 'not_opted_in'), 'Ask says to turn AI on, not that the server has it off');
+  const after = await P.api.request('PATCH', '/api/me/ai', { opt_in: true });
+  ok(() => assert.equal(P.gateway('/push/v1/api/me/ai').filter((r) => r.method === 'PATCH').length >= 1, true), 'sent to the server');
+  ok(() => assert.equal(serverMe.opted_in, true), 'on on the server now');
+  ok(() => assert.equal(after.phone.where.describe, 'server'), 'describe a meal runs on the server\'s AI');
+}
+
 console.log(`phone AI more 2: ${checks} checks passed`);
 process.exit(0);

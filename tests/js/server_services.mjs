@@ -105,8 +105,11 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   // the lenient reading: a flag at the top, or under features; one it does not mention is null
   const read = both.KH.mock.serverApi.readAbout;
   ok(() => assert.deepEqual(plain(read({ usda: false, ai: { routes: { describe: { available: true }, labs: false } } })),
-    { account: null, version: null, sync: null, usda: false, barcode: null, ai: null, aiRoutes: { describe: true, labs: false },
+    { account: null, version: null, sync: null, usda: false, barcode: null, ai: null, aiRoutes: { describe: true, labs: false }, aiServer: null,
       recipe: null, instacart: null, listSync: null, pantry: null, pantryLinks: null, recipeApps: null, changes: null, careTeam: null }));
+  // the server's AI switch on its own, apart from "on for this person" (owner, 2026-12-20)
+  const notYet = { ai: { enabled: true, available: false }, features: { ai: false } }; // as app/app_gateway.py about_view says it
+  ok(() => assert.deepEqual([read(notYet).aiServer, read(notYet).ai], [true, false]), 'AI on on the server, not yet on for this person');
   ok(() => assert.equal(read({ sync: { gateway: true, changes: false } }).changes, false), 'the change feed, as the server says it (note 39 step 5)');
   ok(() => assert.equal(read({ features: { changes: true } }).changes, true));
   // an add-only token keeps today's behaviour: USDA with the phone's own key

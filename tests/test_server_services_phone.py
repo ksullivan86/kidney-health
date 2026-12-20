@@ -43,7 +43,7 @@ def test_only_a_failure_moves_the_ai_on_and_never_to_a_cloud_model():
     ai = (STATIC / "js" / "mock" / "ai.js").read_text(encoding="utf-8")
     via = ai[ai.index("async function viaServer("):ai.index("// A body for the server")]
     assert "if (res.offline || res.error) { forgetServer(); return { skip: 'unreachable' }; }" in via
-    assert "if (res.status === 503 || res.status === 404) { forgetServer(); return { skip: 'not_available' }; }" in via
+    assert "if (res.status === 503 || res.status === 404) { forgetServer(); return { skip: 'not_available', res }; }" in via
     assert "return KH.mock.serverApi.failWith(res);" in via  # every other answer is the server's, shown as it is
     assert len(re.findall(r"skip: '", via)) == 3
     # the lab text has one way to the server: its lab route

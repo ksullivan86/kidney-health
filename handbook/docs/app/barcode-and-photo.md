@@ -145,7 +145,8 @@ answers, its answer is dropped, so it cannot overwrite numbers you typed.
 
 If your admin enables it, tap **Scan** on **Add**, point the camera at your plate and tap **Meal photo**. It can suggest
 **which foods** are on your plate and a rough weight. If the photo can't show something, write it in **Tell the AI more**,
-for example "brown rice, I ate half", and tap **Read again**. The app matches each one to foods in your own list and works out servings from the weight;
+for example "brown rice, I ate half", and tap **Read again**. A bad photo? Tap **Retake** under it. With a kitchen scale,
+tap **Weigh a food on the kitchen scale**, pick the food and put it on the scale: its servings fill in. The app matches each one to foods in your own list and works out servings from the weight;
 the AI never supplies nutrient numbers. Foods the AI was unsure about start unticked, and nothing is added
 until you tap **Add selected** (as planned, unless you choose eaten). Portions from photos are
 rough: in a 2025 test the best AI models were off by about 36 % on average, and they guessed too low for

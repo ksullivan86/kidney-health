@@ -104,8 +104,9 @@ final class FoodServices: ObservableObject {
         switch kind {
         case "services":
             // recipePage: this app reads a recipe page itself (RecipePageFetcher.swift); always on, like opening a link
+            // device: "iPhone", "iPad" or "Mac", so the page names the device it runs on (owner, 2026-12-20)
             return ["ok": true, "usda": usdaOn && hasUsdaKey, "off": offOn, "scan": BarcodeScanner.available, "recipePage": true,
-                    "healthProfile": HealthProfile.available]
+                    "healthProfile": HealthProfile.available, "device": DeviceName.word]
         case "healthProfile": // "Fill in from Apple Health" (HealthSource.swift HealthProfile): read once, kept nowhere
             return await HealthProfile.read()
         case "scanBarcode": // the native scanner (Phone/BarcodeScanner.swift); the page looks the code up itself. "photos": the

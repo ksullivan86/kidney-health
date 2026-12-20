@@ -21,7 +21,7 @@
     plan: [['Suggestions', '#plan-suggestions'], ['This week', '#week-label'], ['Meals & combos', '#saved-meals-heading']],
     trends: [['Insights', '#guidance-period'], ['Summary', '#period-summary'], ['Symptoms', '#symptoms-trends'], ['Weight & BP', '#body-trends'],
       ['Activity', '#activity-trends'], ['Charts', '#view-trends [id^="chart-h-"]']],
-    profile: [['About you', '#pf-about-h'], [KH.brand && KH.brand.edition === 'general' ? 'Diabetes' : 'Kidneys', '#pf-kidney-h'], ['Tests', '#pf-labs-h'], ['Targets', '#pf-targets-h'],
+    profile: [['About you', '#pf-about-h'], [KH.brand && KH.brand.edition === 'general' ? 'Diabetes' : 'Kidneys', '#pf-kidney-h'], ['Labs', '#pf-labs-h'], ['Targets', '#pf-targets-h'],
       ['Care team', '#profile-care'], ['Settings', '#profile-settings-heading']],
   };
   const MIN_CHIPS = 3;

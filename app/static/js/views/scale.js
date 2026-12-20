@@ -337,6 +337,6 @@
   const left = bind({ dlg: $('#sheet-entry'), field: $('#entry-left-g'), prefix: 'left', shown: () => !!leftPanel && !leftPanel.hidden });
 
   // add.js calls these when the entry sheet has opened with its food, and when New food has opened; left.js when its panel opens.
-  KH.scale = { sheetOpened: entry.sheetOpened, close: entry.close, quickOpened: quick ? quick.sheetOpened : () => {},
+  KH.scale = { bind, sheetOpened: entry.sheetOpened, close: entry.close, quickOpened: quick ? quick.sheetOpened : () => {},
     leftOpened: left ? left.sheetOpened : () => {}, leftClose: left ? () => left.close({ keepButton: false }) : () => {} };
 })();

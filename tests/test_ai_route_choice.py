@@ -119,6 +119,8 @@ def test_everyone_may_choose_by_default_without_a_tick(two):
     agree_now(sam)
     me = sam.get("/api/me/ai").json()["route_choice"]
     assert me is not None and me["local"] and me["cloud"]
+    # each AI says whether it reads photos, so "Try another AI" offers it for a photo only then (owner, 2026-12-20)
+    assert isinstance(me["local"]["photos"], bool) and isinstance(me["cloud"]["photos"], bool)
     assert choose(sam, describe="local").status_code == 200
     agree_now(sam)
     hosts = servers(gpu=[chat(PARSE)])

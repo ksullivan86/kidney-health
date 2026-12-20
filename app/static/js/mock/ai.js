@@ -285,8 +285,12 @@
     const serverAi = Object.values(where).includes('server');
     const ownKey = dev && dev.own_key ? dev.own_key : null;
     const photosWhy = serverReason(api, ss, 'photos');
+    // The server has AI on but this person has not turned it on there: "Use AI features" shows unticked, and ticking it turns it on
+    // on the server too (owner, 2026-12-20: the iPhone showed only "Use only this iPhone's AI" and "No AI feature can run").
+    const serverOff = !!ss && ss.opted_in === false;
     return {
-      ...OFF_VIEW(), enabled: st.available || serverAi || !!ownKey, settings: prefs(api), user_keys_allowed: false, daily_limit: null, remaining_today: null,
+      ...OFF_VIEW(), enabled: st.available || serverAi || !!ownKey || !!ss, settings: serverOff ? { ...prefs(api), opt_in: false } : prefs(api),
+      user_keys_allowed: false, daily_limit: null, remaining_today: null,
       routing: dev ? { mode: 'routed', features: Object.keys(ROUTES).map((f) => ({ ...dev.routes[f], available: true })) } : null,
       device: { available: st.available, reason: st.reason, message: st.reason ? UNAVAILABLE[st.reason] : null, provider: summary() },
       // Note 39 §6.1: the server's AI, when a token both ways is paired; and the person's choice to use only this iPhone's.
@@ -317,9 +321,11 @@
     this._aiPrefs = { ...prefs(this), ...changes };
     // The same switch on the server, when its AI may be used: only opt_in, nothing else of the person's AI settings.
     const send = typeof changes.opt_in === 'boolean' && KH.mock.serverApi && !choiceOf(this).device_only;
-    const told = send ? KH.mock.serverApi.offers('ai').then((yes) => (yes ? KH.mock.serverApi.call('PATCH', '/api/me/ai', { body: { opt_in: changes.opt_in } }) : null))
+    const S = KH.mock.serverApi;
+    const told = send ? S.offers('aiServer').then((yes) => (yes ? S.call('PATCH', '/api/me/ai', { body: { opt_in: changes.opt_in } }) : null))
       : Promise.resolve(null);
-    return told.then(() => { forgetServer(); return meView(this); });
+    // The server's "AI for this person" changed with it: ask the server again rather than trust the cached answer.
+    return told.then(() => (send ? S.check({ force: true }).catch(() => null) : null)).then(() => { forgetServer(); return meView(this); });
   });
   // The person's choice of the server's local or cloud AI (design note 32), as the server's GET /api/me/ai gives it, or null: not
   // paired both ways, the server has no AI, or it does not let this person choose. Read whatever "On device" says, so the AI switch
@@ -327,7 +333,7 @@
   async function serverChoice() {
     const S = KH.mock.serverApi;
     const k = S ? S.status() : null;
-    if (!k || k.state !== 'both' || !(await S.offers('ai'))) return null;
+    if (!k || k.state !== 'both' || !(await S.offers('aiServer'))) return null;
     const res = await S.call('GET', '/api/me/ai');
     return res.status === 200 && isDict(res.json) && res.json.enabled && isDict(res.json.route_choice) ? res.json.route_choice : null;
   }
@@ -375,7 +381,7 @@
     if (!S || choiceOf(api).device_only) return null;
     if (!fresh && serverSeen && Date.now() - serverSeen.at < STATUS_TTL_MS) return serverSeen.status;
     let status = null;
-    if (await S.offers('ai')) {
+    if (await S.offers('aiServer')) { // asked even before the person opted in there: then it says not_opted_in, not "off"
       const res = await S.call('GET', '/api/ai/status');
       if (res.status === 200 && isDict(res.json) && res.json.enabled !== false) status = res.json;
     }
@@ -396,7 +402,7 @@
     if (!serverRuns(ss, featureRoute)) return { skip: 'not_available' };
     const res = await KH.mock.serverApi.call(method, path, opts);
     if (res.offline || res.error) { forgetServer(); return { skip: 'unreachable' }; }
-    if (res.status === 503 || res.status === 404) { forgetServer(); return { skip: 'not_available' }; }
+    if (res.status === 503 || res.status === 404) { forgetServer(); return { skip: 'not_available', res }; } // res: the server's own words
     if (res.status >= 200 && res.status < 300) return { value: raw ? res.json : KH.mock.serverApi.localize(api, res.json) };
     return KH.mock.serverApi.failWith(res);
   }
@@ -432,8 +438,8 @@
     if (k.state === 'add_only' || k.state === 'old_server') return 'not_both_ways';
     if (k.state !== 'both') return 'offline'; // offline, or an answer the app could not use: asked again later
     if (choiceOf(api).device_only) return 'device_only';
+    if (ss && ss.opted_in === false) return 'not_opted_in'; // first: turning AI on is the person's own step
     if (featureRoute === 'chat' && !twoWay()) return 'not_synced';
-    if (ss && ss.opted_in === false) return 'not_opted_in';
     return serverRuns(ss, featureRoute) ? null : 'server_off';
   }
 
@@ -849,6 +855,9 @@
           return here !== null ? here : fail(503, 'This iPhone cannot read this photo itself.', { reason: 'device_unavailable' });
         }
         let got = await viaServer(this, featureRoute, 'POST', `${path}${query(qp)}`, { jpeg });
+        // "Try another AI": say why that AI could not read it, in the server's words when it gave some (owner, 2026-12-20: Cloud
+        // failed with no reason).
+        if (tryAi && got.value === undefined && got.res && got.res.status === 503 && isDict(got.res.json) && got.res.json.detail) KH.mock.serverApi.failWith(got.res);
         if (tryAi && got.value === undefined) fail(503, got.skip === 'unreachable' ? SERVER_GONE : 'Your server cannot read this photo with that AI.', { reason: got.skip || 'not_available' });
         if (got.value !== undefined) return got.value;
         // The front of a pack is read by the server's AI only: the person's own key and the iPhone's model know the label prompt.

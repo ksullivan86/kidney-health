@@ -1439,13 +1439,15 @@ def me_view(request: Request, conn: sqlite3.Connection, user: User) -> dict[str,
 
 
 def _offered_roles(conn: sqlite3.Connection, state: AiState) -> dict[str, dict[str, Any] | None]:
-    """The server's local and cloud AI a person may choose (design note 32): ``{label, host}`` for a role whose provider exists and
-    is switched on (the local one also still on a private address), None otherwise. Only these are offered."""
+    """The server's local and cloud AI a person may choose (design note 32): ``{label, host, photos}`` for a role whose provider
+    exists and is switched on (the local one also still on a private address), None otherwise. Only these are offered. ``photos``:
+    it has a vision model, so "Try another AI" offers it for a photo only then (owner, 2026-12-20: Cloud could not read a photo)."""
     out: dict[str, dict[str, Any] | None] = {}
     for role in RC.ROLES:
         row = R.role_row(conn, state.store, state.settings, role)
         ok = row is not None and K.usable(row) and (role != "local" or R.is_private(row, state.policy))
-        out[role] = {"label": row["label"], "host": parse_base_url(row["base_url"]).display_host} if ok and row is not None else None
+        out[role] = ({"label": row["label"], "host": parse_base_url(row["base_url"]).display_host, "photos": bool(row["vision_model"])}
+                     if ok and row is not None else None)
     return out
 
 

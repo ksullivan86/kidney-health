@@ -119,7 +119,7 @@ def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
     # Owner, 2026-12-19: "i could try the on device then local and if i didnt like those then i could try the cloud model".
     assert "const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : ''," in AI
     flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
-    assert "switchKeys(await api.me()).filter((k) => k !== 'default')" in flow  # only the AIs this person may pick
+    assert "offered = switchKeys(me).filter((k) => k !== 'default' && !(rc[k] && rc[k].photos === false));" in flow  # only the AIs this person may pick that read photos
     assert "uploadPhoto(kind, blob, false, null, key, note)" in flow and "withConsent('photos'" in flow  # the cloud asks first
     assert "answers.set(key, answer)" in flow and "render(out, answers.get(key))" in flow  # each answer kept; nothing saved here
     assert "answers = new Map(); clear(tryBox)" in flow  # a new photo starts again

@@ -6941,3 +6941,17 @@ What the person paid for food, typed in or read from a receipt by the server's o
 * **Plate note.** `POST /api/vision/plate?note=` (at most 300 characters) adds `{"note": ...}` as the data block of the plate
   prompt (`prompts.plate_data`, `PROMPT_VERSION` 2026-12-20.1). No note, no data block. The iPhone gateway passes `note` to the
   server; the own key and on-device paths do not send it.
+
+## AI on the phone before opting in, Retake, scale on a meal photo (2026-12-20)
+
+* `/push/v1/about` says `ai.enabled` (AI on on the server) apart from `features.ai` (on for this person). `js/mock/server_api.js`
+  reads it as `aiServer`; `js/mock/ai.js` asks the server's `/api/ai/status` and `/api/me/ai` whenever `aiServer` is on, so a
+  person not yet opted in there sees **Use AI features** unticked with the Auto | Local | Cloud switch, and the PATCH also goes
+  to the server. Ask's reason is then `not_opted_in`, not `server_off`.
+* `route_choice.local` and `.cloud` carry `photos` (the provider has a vision model). "Try another AI" offers a server AI for a
+  photo only then. On the phone a 503 from that AI is shown in the server's words.
+* The app tells the page its device (`services.device`: iPhone, iPad or Mac). On iPad and Mac, `main.js` rewrites "iPhone" in
+  shown text and labels.
+* A meal or label sheet opened with a Scan photo has **Retake** (`KH.scan.open`). A meal answer has a scale panel
+  (`KH.scale.bind`) that fills the chosen food's servings from its serving weight.
+

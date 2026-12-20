@@ -78,6 +78,10 @@
     const service = (name) => (typeof services[name] === 'boolean' ? services[name] : null);
     return { account: typeof json.account === 'string' ? json.account.slice(0, 200) : null, version: Number(json.api_version) || null,
       sync: pick('sync'), usda: pick('usda_search', 'usda'), barcode: pick('barcodes', 'barcode'), ai: pick('ai'), aiRoutes: routes,
+      // The server has AI switched on at all (`ai.enabled`), even while this person has not turned it on for themselves yet. `ai`
+      // above is "available to this person now". The phone asks the server's own AI pages whenever this is on, so a person who
+      // has not opted in on the server can do it from the phone (owner, 2026-12-20: the AI switch vanished on the iPhone).
+      aiServer: ai && typeof ai.enabled === 'boolean' ? ai.enabled : pick('ai'),
       recipe: service('recipe_import'), instacart: service('instacart'), listSync: service('list_sync'),
       pantry: service('pantry'), pantryLinks: service('pantry_links'), // the server's pantry (js/mock/pantry.js)
       recipeApps: service('recipe_apps'), // recipes from the person's own recipe app (js/mock/pantry.js)

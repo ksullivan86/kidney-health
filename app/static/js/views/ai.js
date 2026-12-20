@@ -1039,7 +1039,12 @@
     const TRY_TEXT = { first: 'First answer', device: 'On device', local: 'Local AI', cloud: 'Cloud AI' };
     async function drawTry() {
       if (offered === null) {
-        try { offered = switchKeys(await api.me()).filter((k) => k !== 'default'); } catch (e) { offered = []; }
+        try {
+          // An AI of the server is offered for a photo only when it can read photos (it has a vision model).
+          const me = await api.me();
+          const rc = choiceOf(me) || {};
+          offered = switchKeys(me).filter((k) => k !== 'default' && !(rc[k] && rc[k].photos === false));
+        } catch (e) { offered = []; }
       }
       clear(tryBox);
       tryBox.hidden = !offered.length;
@@ -1069,8 +1074,11 @@
       clear(err);
       try { const blob = await ready(); if (blob) await showSent(await uploadPhoto(kind, blob, true, null, null, noteText()), { trigger: btn }); } catch (e) { showError(err, e); }
     });
+    // Retake (owner, 2026-12-20: "if a bad photo is taken its a 1 tap fix"): back to the Scan camera, which takes the next one.
+    const retake = photo && KH.scan ? h('button', { class: 'btn secondary', type: 'button', id: uid('ai-retake') }, 'Retake') : null;
+    if (retake) retake.addEventListener('click', () => { sheetEl.close(); KH.scan.open({ trigger }); });
     body.append(aiSwitch('photos'), h('div', { class: 'ai-photo-layout' },
-      h('div', { class: 'ai-photo-side' }, picker.preview),
+      h('div', { class: 'ai-photo-side' }, picker.preview, retake || ''),
       h('div', { class: 'ai-photo-main' }, intro, photo ? '' : picker.el, noteField || '', h('div', { class: 'settings-actions' }, go, what), err, tryBox, out,
         photo ? picker.el : '')));
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
@@ -1209,6 +1217,8 @@
       rows.push({ tick, select, servings, item });
       out.append(box);
     }
+    const scaleBox = plateScale(rows);
+    if (scaleBox) out.append(scaleBox);
     const mealName = uid('ai-plate-meal');
     const statusName = uid('ai-plate-status');
     const err = formError();
@@ -1236,6 +1246,46 @@
     });
     out.append(mealPicker(mealName, state.addMealHint || util.defaultMealForNow()), statusPicker(statusName, 'planned'), err,
       h('div', { class: 'settings-actions' }, add));
+  }
+
+  // The kitchen scale on a meal photo (owner, 2026-12-20: "the option to use the scale"): put one food on the scale and its weight
+  // fills in that food's servings, from the matched food's serving weight. Shown only when a scale answers (js/views/scale.js).
+  function plateScale(rows) {
+    const weighable = rows.filter((r) => r.item.candidates.length);
+    if (!weighable.length || !KH.scale || typeof KH.scale.bind !== 'function') return null;
+    const p = uid('ai-plate');
+    const which = h('select', { id: `${p}-which` }, weighable.map((r, i) => h('option', { value: String(i) }, r.item.name)));
+    const box = h('div', { class: 'ai-plate-scale' },
+      h('button', { type: 'button', class: 'link-btn scale-open', id: `${p}-scale-open`, hidden: true }, 'Weigh a food on the kitchen scale'),
+      h('div', { class: 'scale-panel', id: `${p}-scale`, hidden: true },
+        field('Which food is on the scale', which),
+        h('div', { class: 'scale-weight', id: `${p}-scale-weight`, 'aria-hidden': 'true' }, '– g'),
+        h('p', { class: 'scale-status', id: `${p}-scale-status`, role: 'status', 'aria-live': 'polite' }),
+        h('div', { class: 'scale-actions' },
+          h('button', { type: 'button', class: 'btn secondary', id: `${p}-scale-tare` }, 'Zero'),
+          h('button', { type: 'button', class: 'btn secondary', id: `${p}-scale-take`, hidden: true }, 'Take over'),
+          h('button', { type: 'button', class: 'btn secondary', id: `${p}-scale-done` }, 'Done'))));
+    // bind() finds its parts by id, so the box must be in the page first.
+    queueMicrotask(() => {
+      if (!document.contains(box)) return;
+      const r0 = () => weighable[Number(which.value) || 0];
+      const bound = KH.scale.bind({
+        dlg: sheetEl, field: r0().servings, prefix: p,
+        put: (grams) => {
+          const r = r0();
+          const c = r.item.candidates[r.select.selectedIndex];
+          const one = c && c.food ? Number(c.food.serving_g) : 0;
+          if (!(one > 0)) return null;
+          const n = Math.round((grams / one) * 100) / 100;
+          if (!(n >= 0.25 && n <= 20)) return null;
+          r.servings.value = String(n);
+          r.tick.checked = true;
+          return `${grams.toFixed(1)} g of ${r.item.name} is ${n} ${n === 1 ? 'serving' : 'servings'}. Filled in.`;
+        },
+      });
+      if (bound) bound.sheetOpened();
+    });
+    return box;
   }
 
   // What the Scan button offers besides the barcode: the same answer that drew the AI buttons, never a guess.

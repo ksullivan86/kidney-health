@@ -7,7 +7,18 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Fixed
+
+* **The iPhone and iPad app use your server's AI even before you turn it on there.** Before, the app ignored the server's AI
+  until AI was on for you on the server, so the Auto, Local and Cloud choice vanished, nothing could run, and Ask said your
+  server had it off. Now **Use AI features** in the app turns it on on the server too.
+* **Try another AI on a photo** offers only AIs that can read photos, and says why when one can't.
+* **The iPad and Mac app say iPad or Mac**, not iPhone.
+
 ### Added
+
+* **Retake** under a meal or label photo goes straight back to the camera.
+* **Weigh a food on the kitchen scale** on a meal photo fills in that food's servings.
 
 * **Try another AI on a photo.** After a label or plate photo is read, you can read the same photo with the other AIs you may
   pick (On device, Local, Cloud), compare the answers and save the one you like.
