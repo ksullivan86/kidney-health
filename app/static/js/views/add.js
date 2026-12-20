@@ -138,10 +138,12 @@
   }
   async function searchEverywhere(q, reqId, foods) {
     const quiet = { noQueue: true };
+    // Extras never break the food search: a failed or missing source just adds nothing.
+    const soft = (fn, empty) => Promise.resolve().then(fn).catch(() => empty);
     const [meals, recipes, pantry] = await Promise.all([
-      KH.loadMeals().catch(() => state.meals || []),
-      KH.request('GET', `/api/recipes?${new URLSearchParams({ q })}`, undefined, quiet).then((r) => r.recipes || [], () => []),
-      KH.request('GET', '/api/pantry', undefined, quiet).then((r) => r.items || [], () => []),
+      soft(() => KH.loadMeals(), state.meals || []),
+      soft(() => KH.request('GET', `/api/recipes?${new URLSearchParams({ q })}`, undefined, quiet).then((r) => r.recipes || []), []),
+      soft(() => KH.request('GET', '/api/pantry', undefined, quiet).then((r) => r.items || []), []),
     ]);
     if (reqId !== searchRequest) return;
     const recipeIds = new Set(recipes.map((r) => r.id));
