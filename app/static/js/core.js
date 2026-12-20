@@ -44,6 +44,30 @@
     : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'carbs_g', 'fluid_ml'];
   const STRIP_KEYS = GENERAL ? ['calories_kcal', 'protein_g', 'carbs_g', 'sodium_mg'] : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'];
   const INTERDIALYTIC_KEYS = ['potassium_mg', 'sodium_mg', 'fluid_ml'];
+  // Feed Me calls the people who help you a "Health coach", not a "Care team" (owner, 2026-12-20: "it shouldnt be called care team it
+  // should be a coach or heath coach"). The screens keep one wording; main.js rewords every text shown with these rules, in order, so
+  // the longer phrases go first. A lowercase "care team" in advice means your clinicians: Feed Me says "doctor" there.
+  const TEAM_WORDS = GENERAL ? [
+    [/Care teams you are on/g, 'People you coach'],
+    [/whose Care team you are on/g, 'you coach'],
+    [/people on your Care team/g, 'your health coaches'],
+    [/\bYour Care team is\b/g, 'Your health coaches are'],
+    [/\bThe Care team is\b/g, 'Health coaches are'],
+    [/\bon your Care team\b/g, 'among your health coaches'],
+    [/\bon the Care team\b/g, 'among the health coaches'],
+    [/\bthe Care team\b/g, 'your health coaches'],
+    [/\byour Care team\b/g, 'your health coach'],
+    [/\bCare teams\b/g, 'Health coaches'],
+    [/\bCare team\b/g, 'Health coach'],
+    [/\bcare teams\b/g, 'doctors'],
+    [/\bcare team\b/g, 'doctor'],
+  ] : [];
+  // Rewords one text with [pattern, words] rules (TEAM_WORDS, and "iPhone" on an iPad or a Mac). Returns the text unchanged when no rule matches.
+  function reword(text, rules) {
+    let out = text;
+    for (const [re, words] of rules) out = out.replace(re, words);
+    return out;
+  }
   // Food flags about kidney disease: the general edition does not show them. Additives and low-potassium fruit stay as plain facts.
   const KIDNEY_FLAGS = new Set(['avoid_ckd']);
   const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // 0 = Monday, as in the contract
@@ -928,7 +952,7 @@
     flags: { PREVIEW, MOCK, MOCK_HD, DEVICE },
     keys: { THEME_KEY, SHOP_KEY },
     ui: {
-      GENERAL, KIDNEY_FLAGS, KEY_NUMBERS, ROW_NUMBERS, STATUS_ORDER, TREND_ORDER, PLAN_CHIPS, STRIP_KEYS, INTERDIALYTIC_KEYS, WEEKDAYS, WEEKDAYS_LONG,
+      GENERAL, TEAM_WORDS, reword, KIDNEY_FLAGS, KEY_NUMBERS, ROW_NUMBERS, STATUS_ORDER, TREND_ORDER, PLAN_CHIPS, STRIP_KEYS, INTERDIALYTIC_KEYS, WEEKDAYS, WEEKDAYS_LONG,
       RATING_LABEL, LEVEL_TEXT, ABOUT_LEVEL_TEXT, LEVEL_RATING, isAboutTarget, levelTextFor,
       ratingIcon, levelPill, plusIcon, dashedIcon, checkIcon, closeIcon, unknownOf, notListed, foodsNotListing, atLeast, atLeastWords,
       renderWarnings, selectedMeal, setMeal, selectedStatus, setStatus, isPlanned, scaledNutrients, impactOn,

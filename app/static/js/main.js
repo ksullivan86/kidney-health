@@ -49,7 +49,8 @@
       if (KH.menuPlan) KH.menuPlan.openPending().catch((e) => console.warn('Menu day:', e));
       // A share link (#/share/<code>, js/views/sharing.js), kept the same way: asks "Accept?" before anything is saved.
       if (KH.sharing) KH.sharing.openPending().catch((e) => console.warn('Share link:', e));
-      if (DEVICE) deviceWords().catch(() => {});
+      rewordPage(KH.ui.TEAM_WORDS);
+      if (DEVICE) deviceWords().then(rewordPage).catch(() => {});
       // The iPhone app with no server (design note 38): the first-start setup, until it was finished (js/views/welcome.js).
       if (DEVICE && KH.welcome) KH.welcome.maybeShow().catch((e) => console.warn('Setup:', e));
       // With a server both ways (design note 39 step 6): rows that came from the server show on Today without a reload.
@@ -79,31 +80,33 @@
     KH.app = { start };
 
     // The app's screens say "iPhone" in many places. On an iPad or a Mac they say that device instead (owner, 2026-12-20: "it should
-    // say ... ipad or something else that is correct"). The app tells the page its device ("services"); every text and label shown
-    // is then reworded as it appears. Nothing changes on an iPhone.
+    // say ... ipad or something else that is correct"). The app tells the page its device ("services"). Nothing changes on an iPhone.
     async function deviceWords() {
       const s = await KH.mock.device.lookup({ kind: 'services' });
       const word = s && ['iPad', 'Mac'].includes(s.device) ? s.device : null;
-      if (!word) return;
+      if (!word) return [];
       KH.deviceWord = word;
-      const swap = (text) => text.replace(/iPhone/g, word);
+      return [[/iPhone/g, word]];
+    }
+    // Rewords every text and label shown, now and as screens draw, with [pattern, words] rules: the device's name above, and in
+    // Feed Me "Health coach" for "Care team" (KH.ui.TEAM_WORDS). Each call watches the page for its own rules.
+    function rewordPage(rules) {
+      if (!rules.length) return;
       const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
+      const swap = (v) => KH.ui.reword(v, rules);
+      const text = (n) => { const v = swap(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; };
+      const attrs = (el) => { for (const a of ATTRS) { const v = el.getAttribute(a); if (v) { const w = swap(v); if (w !== v) el.setAttribute(a, w); } } };
       const fix = (node) => {
-        if (node.nodeType === 3) { if (node.nodeValue.includes('iPhone')) node.nodeValue = swap(node.nodeValue); return; }
+        if (node.nodeType === 3) { text(node); return; }
         if (node.nodeType !== 1) return;
-        for (const a of ATTRS) { const v = node.getAttribute(a); if (v && v.includes('iPhone')) node.setAttribute(a, swap(v)); }
+        attrs(node);
         const walk = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-          if (n.nodeType === 3) { if (n.nodeValue.includes('iPhone')) n.nodeValue = swap(n.nodeValue); } else {
-            for (const a of ATTRS) { const v = n.getAttribute(a); if (v && v.includes('iPhone')) n.setAttribute(a, swap(v)); }
-          }
-        }
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) { if (n.nodeType === 3) text(n); else attrs(n); }
       };
       fix(document.body);
       new MutationObserver((list) => {
         for (const m of list) {
-          if (m.type === 'characterData') fix(m.target);
-          else if (m.type === 'attributes') fix(m.target);
+          if (m.type === 'characterData' || m.type === 'attributes') fix(m.target);
           else for (const n of m.addedNodes) fix(n);
         }
       }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });

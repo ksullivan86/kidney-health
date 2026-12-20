@@ -19,6 +19,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Retake** under a meal or label photo goes straight back to the camera.
 * **Weigh a food on the kitchen scale** on a meal photo fills in that food's servings.
+* **Feed Me says Health coach** where Kidney Health says Care team. Where advice means your clinicians, Feed Me says
+  doctor.
 
 * **Try another AI on a photo.** After a label or plate photo is read, you can read the same photo with the other AIs you may
   pick (On device, Local, Cloud), compare the answers and save the one you like.

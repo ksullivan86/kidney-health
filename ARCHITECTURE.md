@@ -6955,3 +6955,11 @@ What the person paid for food, typed in or read from a receipt by the server's o
 * A meal or label sheet opened with a Scan photo has **Retake** (`KH.scan.open`). A meal answer has a scale panel
   (`KH.scale.bind`) that fills the chosen food's servings from its serving weight.
 
+## Health coach in Feed Me (2026-12-20)
+
+The owner asked that Feed Me not say "Care team". The screens keep one wording. `KH.ui.TEAM_WORDS` in `js/core.js` holds the
+general edition's rules, in order, longest phrase first: "Care team" becomes "Health coach", "people on your Care team" becomes
+"your health coaches", and a lowercase "care team" in advice becomes "doctor". The list is empty in Kidney Health. `rewordPage()`
+in `main.js` applies them to every text node and to `aria-label`, `placeholder`, `title` and `alt`, now and as screens draw (a
+MutationObserver). The iPad and Mac device name uses the same function. Server messages shown on the page are reworded too.
+`tests/js/health_coach_words.mjs` checks the rules in both editions.
