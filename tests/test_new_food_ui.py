@@ -51,7 +51,7 @@ def test_saving_without_logging_keeps_the_food_and_its_flags_and_writes_no_entry
 
 def test_the_front_photo_goes_to_the_label_route_with_side_front_and_only_when_asked():
     assert "kind === 'front' ? '/api/vision/label?side=front'" in AI
-    assert "${base.includes('?') ? '&' : '?'}dry_run=true" in AI
+    assert "dry ? 'dry_run=true' : ''" in AI and "${base.includes('?') ? '&' : '?'}${params}" in AI
     fn = SCAN[SCAN.index("async function renderFrontAi"):SCAN.index("function guidePack")]
     assert "KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('front', blob, false), () => KH.ai.uploadPhoto('front', blob, true), btn)" in fn
     assert "'What will be sent?'" in fn
@@ -63,7 +63,7 @@ def test_the_iphone_app_passes_the_side_on_and_never_asks_its_own_models_for_the
     assert "qp('side') === 'front' ? 'side=front' : ''" in MOCK_AI
     assert "const own = qp('side') === 'front' ? null : OWN_PHOTO[path];" in MOCK_AI
     swift = (ROOT / "ios/KidneyHealthCore/Sources/KidneyHealthCore/ServerAPI.swift").read_text(encoding="utf-8")
-    assert 'Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side"], photo: true)' in swift
+    assert 'Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side", "ai"], photo: true)' in swift
 
 
 def test_a_label_with_no_name_on_it_does_not_wipe_the_name_from_the_front():
