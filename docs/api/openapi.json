@@ -38994,6 +38994,85 @@
         ]
       }
     },
+    "/api/vision/menu": {
+      "post": {
+        "description": "The dishes copied from a photo or a screenshot of a menu: ``{status, dishes: [{dish, text}]}``. The person picks the\none they ate and its ``text`` goes into the meal photo's note. Nothing is saved. Same switch, consent, route and limits as a\nplate photo.",
+        "operationId": "vision_menu_photo",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dry Run",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ai"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Vision Menu Photo",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Menu Photo",
+        "tags": [
+          "vision"
+        ]
+      }
+    },
     "/api/vision/pantry": {
       "post": {
         "description": "What is on this shelf: ``{status, items, dropped, notice, provider, ...}``, each item with up to three of the person's own\nfoods that match. Nothing is saved. Local AI only, with the person's consent for photos to it; no fallback of any kind.",

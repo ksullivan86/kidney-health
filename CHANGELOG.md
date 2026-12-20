@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Added
+
+* **Add a menu photo to a meal photo.** Take a photo or a screenshot of the menu. The AI lists the dishes it can read, you tap
+  the one you had, and it goes into **Tell the AI more** for you to check.
+
 ### Changed
 
 * **Add has two cards.** **Plan a meal** holds Make it, Plan my day, AI meal ideas and Describe a meal. **Pantry** holds Add

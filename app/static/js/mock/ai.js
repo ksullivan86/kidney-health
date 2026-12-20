@@ -839,7 +839,7 @@
     }],
   };
   // A recipe photo (2026-12-19) goes to the server's AI only; the page reads its lines here like pasted ingredients.
-  for (const [path, featureRoute] of [['/api/vision/label', 'photos'], ['/api/vision/plate', 'photos'], ['/api/vision/recipe', 'photos'],
+  for (const [path, featureRoute] of [['/api/vision/label', 'photos'], ['/api/vision/plate', 'photos'], ['/api/vision/recipe', 'photos'], ['/api/vision/menu', 'photos'],
     ['/api/ai/read-lab-report', 'labs']]) {
     route('POST', path, function ({ body, qp }) {
       if (!device()) fail(404, 'Not Found');

@@ -265,6 +265,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("POST", "/api/ai/next-meal"), ("POST", "/api/ai/parse-meal"), ("POST", "/api/ai/recipes"), ("POST", "/api/ai/chat"),
         ("POST", "/api/ai/transcribe"), ("POST", "/api/vision/label"), ("POST", "/api/vision/plate"),
         ("POST", "/api/vision/recipe"),  # a recipe copied from a photo (2026-12-19)
+        ("POST", "/api/vision/menu"),  # a menu item read with a meal photo (2026-12-20)
         ("POST", "/api/ai/read-lab-report"), ("POST", "/api/ai/read-lab-report-text"),
         ("POST", "/api/vision/pantry"),  # a photo of the pantry: the local AI only, as for the lab routes (note 41 §8)
         ("POST", "/api/vision/receipt"), ("POST", "/api/ai/read-receipt-text"),  # a receipt: the local AI only (note 53 step 4)

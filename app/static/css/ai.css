@@ -127,3 +127,5 @@
 .ai-cloud-sends { margin: .3rem 0 0; padding-left: 1.2rem; }
 .ai-cloud-sends li { margin: .2rem 0; }
 .ai-cloud-warn { margin: -.3rem 0 .6rem; }
+.ai-menu-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.ai-menu-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }

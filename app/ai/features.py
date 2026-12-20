@@ -724,6 +724,41 @@ def prepare_recipe_photo(cfg: ProviderConfig, image: CheckedImage) -> Prepared:
                     judge=recipe_photo_judge, purpose="photos", vision=True, images=[image])
 
 
+MENU_PHOTO_NOTICE = "Copied by AI from your menu photo. Check the note, then read the meal photo."
+NOT_MENU = "This photo does not look like a menu. Take a photo or a screenshot of the dish on the menu."
+MENU_UNSURE = "The AI could not read this menu. Try a sharper photo, or type what the menu says."
+
+
+def menu_photo_judge(answer: schemas.MenuPhotoAnswer) -> dict[str, Any]:
+    """Each dish and its description as one line for the meal photo's note ("Tell the AI more"), cut to the note's length. The
+    person taps the dish they ate (one dish fills in by itself), and the note is then sent with the meal photo like typed
+    text, so they see and can change every word first."""
+    dishes, seen = [], set()
+    for item in answer.dishes if answer.status == "ok" else []:
+        dish = " ".join(item.dish.split())
+        desc = " ".join((item.description or "").split())
+        if not dish or dish.lower() in seen:
+            continue
+        seen.add(dish.lower())
+        text = f"{dish}: {desc}" if desc else dish
+        dishes.append({"dish": dish, "text": text[:prompts.PLATE_NOTE_CHARS].rstrip()})
+    if not dishes:
+        status = answer.status if answer.status != "ok" else "unsure"
+        return {"status": status, "dishes": [], "message": NOT_MENU if status == "not_menu" else MENU_UNSURE}
+    return {"status": "ok", "dishes": dishes, "notice": MENU_PHOTO_NOTICE}
+
+
+def prepare_menu_photo(cfg: ProviderConfig, image: CheckedImage) -> Prepared:
+    """A photo of a menu item, read before the meal photo (owner, 2026-12-20). A menu is not private, so it follows the photos
+    route and the person's choice like a plate photo."""
+    schema = schemas.menu_photo_schema()
+    body = _vision_body(cfg, "menu_photo", schema, "menu_photo", image)
+    if cfg.preset_def.temperature is not None:
+        body["temperature"] = 0.0  # copying
+    return Prepared(feature="menu_photo", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.MenuPhotoAnswer),
+                    judge=menu_photo_judge, purpose="photos", vision=True, images=[image])
+
+
 PANTRY_PHOTO_NOTICE = "Read by your own AI from a photo. Check each one before you add it."
 
 

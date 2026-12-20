@@ -6902,6 +6902,16 @@ What the person paid for food, typed in or read from a receipt by the server's o
   key or Apple's model. The foods each line matches are named by the phone's food of the same name.
 * **Export.** `export.json` → `food_prices` (every row, without `user_id`); the import skips it for now (`SKIPPED_SECTIONS`).
 
+## A menu photo with a meal photo (2026-12-20)
+
+* **Route.** `POST /api/vision/menu` (a JPEG, `dry_run`): the switch, consent, route and limits of a plate photo (`plate=True`).
+  `features.prepare_menu_photo` asks for `schemas.MenuPhotoAnswer` (`status ok|not_menu|unsure`, up to 12 `dishes` of `dish` and
+  `description` as printed; `TASK_LINES["menu_photo"]`, `PROMPT_VERSION` 2026-12-20.2). `menu_photo_judge` drops repeats and
+  gives `{status, dishes: [{dish, text}], notice}`, each `text` cut to the plate note's 300 characters. Nothing is saved.
+* **Screen.** Under a meal photo's **Tell the AI more**, **Add a menu photo** reads the menu. One dish fills the note; with more,
+  the person taps theirs. The note then goes with the meal photo as `note`, like typed text. The iPhone app sends it to the
+  server through the gateway only.
+
 ## A recipe from a photo (2026-12-19)
 
 * **Route.** `POST /api/vision/recipe` (a JPEG, `dry_run`): the photos route, switch, consent and limits of a label photo

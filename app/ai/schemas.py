@@ -207,6 +207,16 @@ def recipe_photo_schema() -> dict[str, Any]:
                     "steps": _array(_str(), hi=MAX_PHOTO_RECIPE_STEPS)})
 
 
+MAX_MENU_DISHES = 12  # the dishes copied from one menu photo, for the person to pick the one they ate
+
+
+def menu_photo_schema() -> dict[str, Any]:
+    """A photo of a menu with a meal photo (owner, 2026-12-20): each dish's name and its description as printed. A menu shows
+    many dishes, so the person picks theirs (owner, 2026-12-20: "how will it know what menu item")."""
+    dish = _object({"dish": _str(), "description": _nullable("string")})
+    return _object({"status": {"type": "string", "enum": ["ok", "not_menu", "unsure"]}, "dishes": _array(dish, hi=MAX_MENU_DISHES)})
+
+
 def receipt_schema() -> dict[str, Any]:
     """A shop receipt, an order email or an invoice (design note 53 step 4): the store, the day, and each food line as printed,
     with a short search name, the amount when it is printed and the line's price. Never a card number, a name or an address."""
@@ -451,6 +461,21 @@ class ReceiptAnswer(BaseModel):
     store: ShortText | None = None
     date: ShortText | None = None
     lines: Annotated[list[ReceiptLine], Field(max_length=MAX_RECEIPT_LINES)]
+
+
+class MenuDish(BaseModel):
+    model_config = _FORBID
+    dish: ShortText
+    description: Annotated[str, StringConstraints(max_length=MAX_PHOTO_RECIPE_STEP_CHARS)] | None = None
+
+
+class MenuPhotoAnswer(BaseModel):
+    """A menu item copied from a photo or a screenshot of a menu (2026-12-20): only the words, which go into the meal photo's
+    note for the person to check."""
+
+    model_config = _FORBID
+    status: Literal["ok", "not_menu", "unsure"]
+    dishes: Annotated[list[MenuDish], Field(max_length=MAX_MENU_DISHES)] = []
 
 
 class RecipePhotoAnswer(BaseModel):

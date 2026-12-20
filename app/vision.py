@@ -210,6 +210,26 @@ async def plate(request: Request, user: CurrentUser, background: BackgroundTasks
     return result
 
 
+@router.post("/menu")
+async def menu_photo(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
+                     ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """The dishes copied from a photo or a screenshot of a menu: ``{status, dishes: [{dish, text}]}``. The person picks the
+    one they ate and its ``text`` goes into the meal photo's note. Nothing is saved. Same switch, consent, route and limits as a
+    plate photo."""
+    cfg, fallback = await _before_reading(request, conn, user, plate=True, dry_run=dry_run, try_role=ai)
+    async with ai_slot(request, conn, user.id):
+        image = await read_photo(request)
+        prep = F.prepare_menu_photo(cfg, image)
+        if fallback is not None:
+            prep.cloud = F.prepare_menu_photo(fallback, image)
+        if dry_run:
+            return await dry_run_of(conn, user, request, prep)
+        result = await run_call(request, conn, user, prep, background, slot_held=True)
+    _upstream_error(result)
+    result.setdefault("dishes", [])
+    return result
+
+
 @router.post("/recipe")
 async def recipe_photo(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
                        ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:

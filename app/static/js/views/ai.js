@@ -1031,8 +1031,45 @@
     const noteInput = noteBox ? h('textarea', { id: noteId, rows: '2', maxlength: String(PLATE_NOTE_CHARS), 'aria-describedby': `${noteId}-hint`,
       placeholder: 'e.g. brown rice, about 1 cup; I ate half' }) : null;
     const noteText = () => (noteInput ? noteInput.value.trim() : '');
+    // "Add a menu photo" (owner, 2026-12-20): a photo or a screenshot of the dish on the menu. The AI copies the dish and its
+    // description into the note, where the person can check it, and the note goes with the meal photo.
+    const menuId = uid('ai-menu');
+    const menuInput = noteBox ? h('input', { id: menuId, class: 'sr-only', type: 'file', accept: 'image/*' }) : null;
+    const menuStatus = h('span', { class: 'hint', role: 'status', 'aria-live': 'polite' });
+    const menuPick = h('div', { class: 'ai-menu-pick', role: 'group', 'aria-label': 'Dishes on the menu' });
+    if (menuInput) {
+      menuInput.addEventListener('change', async () => {
+        const f = menuInput.files && menuInput.files[0];
+        menuInput.value = '';
+        if (!f) return;
+        clear(err);
+        menuStatus.textContent = 'Reading the menu…';
+        try {
+          const blob = await prepareJpeg(f);
+          const answer = await withConsent('photos', () => uploadPhoto('menu', blob, false), () => uploadPhoto('menu', blob, true), menuBtn);
+          if (!answer) { menuStatus.textContent = ''; return; }
+          const dishes = answer.status === 'ok' && Array.isArray(answer.dishes) ? answer.dishes : [];
+          if (!dishes.length) { menuStatus.textContent = answer.message || 'The menu could not be read.'; return; }
+          // A menu shows many dishes: tap the one you ate (owner, 2026-12-20). One dish fills in by itself.
+          const use = (d) => {
+            clear(menuPick);
+            const before = noteInput.value.trim();
+            noteInput.value = (before ? `${before}; ${d.text}` : d.text).slice(0, PLATE_NOTE_CHARS);
+            menuStatus.textContent = answer.notice || 'The menu is in the note. Check it.';
+            noteInput.focus();
+          };
+          if (dishes.length === 1) { use(dishes[0]); return; }
+          menuStatus.textContent = 'Which one did you have?';
+          clear(menuPick);
+          menuPick.append(...dishes.map((d) => h('button', { class: 'btn secondary', type: 'button', onclick: () => use(d) }, d.dish)));
+          menuPick.querySelector('button').focus();
+        } catch (e) { menuStatus.textContent = ''; if (!e.handled && !e.cancelled) showError(err, e); }
+      });
+    }
+    const menuBtn = menuInput ? h('label', { class: 'btn secondary', for: menuId, id: 'ai-menu-photo' }, 'Add a menu photo') : null;
     const noteField = noteInput ? h('div', { class: 'field' }, h('label', { for: noteId }, 'Tell the AI more (optional)'), noteInput,
-      h('span', { class: 'hint', id: `${noteId}-hint` }, 'What the photo can\'t show: what a food is, how much, or what you left. Then tap Read again.')) : null;
+      h('span', { class: 'hint', id: `${noteId}-hint` }, 'What the photo can\'t show: what a food is, how much, or what you left. Then tap Read again.'),
+      h('div', { class: 'ai-menu-photo' }, menuInput, menuBtn, menuStatus), menuPick) : null;
     const ready = async () => {
       if (!file) { showError(err, 'Choose a photo first.'); return null; }
       if (!jpeg) jpeg = await prepareJpeg(file);

@@ -348,8 +348,8 @@
       P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-photo-place', id: `pantry-photo-place-${p}`, value: p, checked: p === bulk.place }),
         h('label', { for: `pantry-photo-place-${p}` }, PLACE_LABEL[p])]));
     placeSeg.addEventListener('change', () => { bulk.place = $('input[name="pantry-photo-place"]:checked', dlg).value; });
-    const camera = h('input', { id: 'pantry-photo-file', class: 'ai-file', type: 'file', accept: 'image/*', capture: 'environment' });
-    const saved = h('input', { id: 'pantry-photo-saved', class: 'ai-file', type: 'file', accept: 'image/*', multiple: true });
+    const camera = h('input', { id: 'pantry-photo-file', class: 'sr-only', type: 'file', accept: 'image/*', capture: 'environment' });
+    const saved = h('input', { id: 'pantry-photo-saved', class: 'sr-only', type: 'file', accept: 'image/*', multiple: true });
     const list = h('ul', { class: 'pantry-bulk', id: 'pantry-bulk', role: 'list' });
     const status = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
