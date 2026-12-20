@@ -21,10 +21,16 @@ the API. Security fixes are released as patch versions of the newest minor versi
   receipt, a recipe and a pantry shelf.
 * **Siri and Home Screen shortcuts for the camera.** Touch and hold the app's icon for Scan food, Add a receipt, Scan a recipe
   and Add to the pantry. Siri and the Shortcuts app know them too, with Photo of my meal.
+* **Ask can change a logged food.** Say "change yesterday's orange chicken to orange chicken sauce" and Ask shows a card
+  with the entry before and after. Nothing changes until you press **Change**, and **Undo** puts the old food back. When
+  you name no new amount, the entry keeps its weight.
 * **On device, next to Auto, Local and Cloud.** In the iPhone and iPad app the AI switch adds **On device**, Apple's own AI,
   when the device has it. You can now pick Local or Cloud from the phone too.
 
 ### Changed
+
+* **Undo AI work is always at the top of Ask.** It is greyed out until Ask saves something. It now covers everything Ask
+  saved today, even after you leave Ask or start a new conversation. Signing out clears it.
 
 * **Blood sugar is out of the way unless you use it.** Add shows it only when your profile has diabetes or you saved a
   reading. Anyone can start from Settings → Profile.

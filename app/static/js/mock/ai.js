@@ -976,6 +976,22 @@
       const chosen = (Array.isArray(card.lists) ? card.lists : []).find((l) => isDict(l) && l.id === card.list_id);
       return { card: { ...card, list_id: null, lists: [], list_name: chosen ? String(chosen.name) : null } };
     }
+    if (card.tool === 'change_entry') { // the phone's own entry and foods: found again by day, meal, food and amount
+      const before = isDict(card.before) ? card.before : {};
+      const oldId = phoneFood(api, before);
+      const near = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(Number(a) - Number(b)) < 0.05);
+      const row = oldId == null ? null : (api._entries || []).find((e) => e.date === card.date && e.meal === card.meal
+        && e.food_id === oldId && (before.grams != null ? near(e.grams, before.grams) : Math.abs(e.servings - before.servings) < 0.0005));
+      if (!row) return { missing: [String(before.name || '')] };
+      const after = isDict(card.after) ? card.after : {};
+      const payload = { ...card.payload };
+      if (payload.food_id != null && !(after.fdc_id != null && after.new_food)) {
+        const id = phoneFood(api, after);
+        if (id == null) return { missing: [String(after.name || '')] };
+        payload.food_id = id;
+      }
+      return { card: { ...card, entry_id: row.id, payload, undo_payload: { ...card.undo_payload, food_id: oldId } } };
+    }
     if (card.tool === 'set_food_preference') {
       const t = card.target;
       if (!isDict(t) || t.kind !== 'food') return { card }; // a food group names no row

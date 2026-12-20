@@ -444,6 +444,9 @@ class LogUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=500)
     status: EntryStatus | None = None
     purpose: PurposeIn | None = None  # v0.3: left out or null keeps the stored purpose
+    # Another food in its place (Ask's "change this entry", and its Undo). Left out keeps the food. With no new amount the
+    # entry keeps its weight when both foods have one, otherwise its servings.
+    food_id: int | None = Field(default=None, ge=1, le=MAX_SQLITE_INT)
 
     @field_validator("date")
     @classmethod

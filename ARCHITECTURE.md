@@ -6815,6 +6815,18 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   (`js/views/ask.js` listPendingCard) offers the lists, or "New list: <name>" (made Just me), and editable items; **Add** uses
   the routes above. Undo removes the rows it made, puts a merged row's old amount back, and removes a list it made if empty.
   On the iPhone the card finds the list again by name (`js/mock/ai.js` cardHere).
+* **Ask's `change_entry`** (`app/ai/chat_entry.py`, prompt rule 16, prompt version 2026-12-19.5): card-only in every trust
+  mode. The app, not the model, finds the entry: the day's entries (and meal) are matched by the words of the name; none or
+  several is a tool error that lists that day's entries, so the model can call again. The new food or amount is placed with
+  `place_items`; with no new amount the entry keeps its grams (its servings when the new food has no usable weight). The
+  card carries `payload` and `undo_payload` for `PUT /api/log/{id}`, which now takes `food_id`: another food the person may
+  use (404 otherwise); with no new amount it keeps the grams when the new food has a weight, else the servings, and a
+  leftover is cleared (twin: `js/mock/log.js`). On the iPhone the card finds the phone's own entry and foods
+  (`js/mock/ai.js` cardHere).
+* **Undo AI work keeps the day** (`js/views/ask.js`): the button is always shown and disabled while nothing is open. Each
+  save's undo data (ids and old values, kinds `save`, `taste`, `list`, `entry`) is kept in `localStorage`
+  `kh.ask.work.<user id>` with the local date; only today's are loaded, and sign-out removes the key. A new conversation
+  keeps them.
 * **Ask knows the date** (prompt version 2026-12-19.2): the chat's system message ends with `prompts.today_line`, today's
   date, weekday and yesterday's date on the server clock, as `get_today`. A cloud AI gets the dates as privacy-filter labels.
 * **Not yet.** The Kitchen Wall, the change feed for live updates, and two-way sync with list apps.

@@ -46,6 +46,7 @@ from ..nutrients import MEALS, scale_nutrients
 from ..settings_registry import TRUST_CHOICES
 from ..textclean import clean_label
 from . import chat as CH
+from . import chat_entry as ENTRY
 from . import chat_feedback as FB
 from . import chat_shopping as SHOP
 from . import chat_preference as PREF
@@ -83,7 +84,8 @@ def effective_trust(*, admin_allows: bool, stored: str, requested: str | None) -
 def tool_schemas() -> dict[str, dict[str, Any]]:
     """The input schema of every tool the chat offers (:data:`app.ai.chat.OFFERED_TOOLS`): the MCP tools' own, so they cannot
     drift, and ``set_food_preference``'s and ``file_feedback``'s, which are not MCP tools (the MCP server never lists them)."""
-    own = {PREF.TOOL_NAME: PREF.INPUT_SCHEMA, FB.TOOL_NAME: FB.INPUT_SCHEMA, SHOP.TOOL_NAME: SHOP.INPUT_SCHEMA}
+    own = {PREF.TOOL_NAME: PREF.INPUT_SCHEMA, FB.TOOL_NAME: FB.INPUT_SCHEMA, SHOP.TOOL_NAME: SHOP.INPUT_SCHEMA,
+           ENTRY.TOOL_NAME: ENTRY.INPUT_SCHEMA}
     return {name: own[name] if name in own else T.TOOLS_BY_NAME[name].input_schema for name in CH.OFFERED_TOOLS}
 
 
@@ -355,6 +357,8 @@ def run_save(request: Request, conn: sqlite3.Connection, user: User, name: str, 
             return FB.propose(call, args)
         if name == SHOP.TOOL_NAME:  # things for a shopping list (note 53 §10): always a card; the page adds them on Add
             return SHOP.propose(call, args)
+        if name == ENTRY.TOOL_NAME:  # another food or amount on a logged food: always a card; the page changes it on Change
+            return ENTRY.propose(call, args)
         if name == PLAN.IDEA_TOOL:  # design note 50: an idea is saved as log_food, with the same card, trust and audit
             try:
                 idea = PLAN.IdeaArgs.model_validate(dict(args))

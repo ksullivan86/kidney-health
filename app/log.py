@@ -1014,6 +1014,11 @@ def update_entry(entry_id: int, body: LogUpdate, user: CurrentUser, if_match: If
     if food is None:  # cannot happen with foreign keys on, but keep the error explicit
         raise HTTPException(status_code=404, detail="the entry's food no longer exists")
     data = body.model_dump(exclude_unset=True)
+    new_food = data.get("food_id") is not None and int(data["food_id"]) != int(row["food_id"])
+    if new_food:  # another food in its place: one the person may use, or not found
+        food = fetch_user_food(conn, user.id, int(data["food_id"]))
+        if food is None:
+            raise HTTPException(status_code=404, detail=f"food {data['food_id']} not found")
 
     date = data.get("date") or row["date"]
     meal = data.get("meal") or row["meal"]
@@ -1027,9 +1032,15 @@ def update_entry(entry_id: int, body: LogUpdate, user: CurrentUser, if_match: If
     grams = row["grams"]
     # Left some (design note 52): a new amount means the person weighed again, so the leftover is cleared. With the amount
     # untouched the leftover stays and the stored values are kept as they are.
-    amount_changed = data.get("grams") is not None or data.get("servings") is not None or "grams" in data
+    amount_changed = new_food or data.get("grams") is not None or data.get("servings") is not None or "grams" in data
     keep_left = _column(row, "left_g") is not None and not amount_changed
-    if data.get("grams") is not None:
+    if new_food and data.get("grams") is None and data.get("servings") is None:
+        # Keep the amount eaten: the weight when the new food has one, else the servings. A leftover goes with the old food.
+        if grams is not None and weight_known(food):
+            servings, grams = resolve_servings(food, None, float(grams))
+        else:
+            grams = None
+    elif data.get("grams") is not None:
         servings, grams = resolve_servings(food, None, data["grams"])
     elif data.get("servings") is not None:
         servings, grams = float(data["servings"]), None
@@ -1045,8 +1056,9 @@ def update_entry(entry_id: int, body: LogUpdate, user: CurrentUser, if_match: If
         grams = None
 
     snapshot = raw_nutrients(row) if keep_left else scale_nutrients(raw_nutrients(food), servings)
-    sets = ["date = ?", "meal = ?", "status = ?", "food_name = ?", "servings = ?", "grams = ?", "note = ?", "purpose = ?"]
-    params: list[Any] = [date, meal, status, food["name"], servings, grams, note, purpose]
+    sets = ["date = ?", "meal = ?", "status = ?", "food_id = ?", "food_name = ?", "servings = ?", "grams = ?", "note = ?",
+            "purpose = ?"]
+    params: list[Any] = [date, meal, status, food["id"], food["name"], servings, grams, note, purpose]
     for key in NUTRIENT_KEYS:
         sets.append(f"{key} = ?")
         params.append(snapshot[key])

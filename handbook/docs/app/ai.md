@@ -344,9 +344,14 @@ for example "How much potassium do I have left today?" or "Can I have a banana a
   heard, or **New list** with that name, and each item with its amount. Untick or change anything, then press **Add**.
   Nothing goes on a list until you do, even if you chose to trust Ask. **Undo** takes off what was added and puts back
   any amount that was joined to a row already there. A list Ask made is removed again if it is empty.
-- **Undo AI work.** Once Ask has saved something in a conversation, **Undo AI work** shows at the top. It asks first,
-  then undoes everything Ask saved in that conversation, newest first, so things are as they were before Ask started.
-  Ask never deletes anything on its own.
+- **Changing a logged food.** Say "change yesterday's orange chicken to orange chicken sauce, same weight" or "make
+  lunch's rice 150 g". Ask finds the entry and shows a card with it before and after, with the app's numbers. Nothing
+  changes until you press **Change**, even if you chose to trust Ask. If you name no new amount, the entry keeps its
+  weight. **Undo** puts the old food and amount back.
+- **Undo AI work.** **Undo AI work** is always at the top of Ask. It is greyed out until Ask saves something. It asks
+  first, then undoes everything Ask saved today, newest first, so things are as they were before Ask started. It still
+  works after you leave Ask, reload or start a new conversation. Signing out clears it. Ask never deletes anything on
+  its own.
 - The conversation stays on the page. **New conversation**, reloading or signing out clears it, and the server
   keeps no copy of what you wrote. Your AI activity shows that a call happened, not what was said.
 - The first time, a sheet asks you to agree to send your messages and the numbers it looks up. **What will be

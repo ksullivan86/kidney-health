@@ -64,7 +64,11 @@ def test_model_text_is_never_put_into_the_page_as_html():
 def test_the_conversation_stays_in_the_page_and_goes_through_the_shared_ai_flow():
     assert "KH.ai.withConsent('chat'" in ASK_JS and "KH.ai.api.chat(body())" in ASK_JS and "KH.ai.api.chat(body(), true)" in ASK_JS
     assert "chat: (b, dry) => request('POST', `/api/ai/chat${dry ? '?dry_run=true' : ''}`, b)," in AI_JS
-    assert "localStorage" not in ASK_JS and "sessionStorage" not in ASK_JS and "indexedDB" not in ASK_JS
+    # The conversation is never stored. Only Undo AI work keeps its undo data (ids and old values) for the day, in one block.
+    kept = ASK_JS[ASK_JS.index("const WORK_PREFIX = 'kh.ask.work.';"):ASK_JS.index("function addWork(")]
+    rest = ASK_JS.replace(kept, "")
+    assert "localStorage" not in rest and "sessionStorage" not in ASK_JS and "indexedDB" not in ASK_JS
+    assert "x.record" in kept and "thread" not in kept
     assert "const MAX_SENT = 20;" in ASK_JS and "slice(-MAX_SENT)" in ASK_JS and "const MAX_CHARS = 2000;" in ASK_JS
     assert "KH.ai.cardEl(card, card.handbook === 'get-help-now')" in ASK_JS  # the existing alert cards
     # the page never talks to a route itself: a card's Save, import and Undo go through the shared API object, whose
@@ -183,7 +187,9 @@ def test_ask_sends_trust_only_for_a_conversation_the_person_trusted_and_only_for
     assert "fields.trust = 'conversation'" in fields and "'always'" not in fields  # always is never sent: the stored choice alone
     assert "conversationTrusted() && trustInfo.allowed && trustInfo.setting === 'conversation'" in fields
     assert "if (Date.now() - grantedAt >= CONVERSATION_MS) { grantedAt = null; return false; }" in SAVING_JS
-    assert "localStorage" not in SAVING_JS and "sessionStorage" not in SAVING_JS  # the grant lives in the page only
+    grant = SAVING_JS.replace(SAVING_JS[SAVING_JS.index("const WORK_PREFIX") if "const WORK_PREFIX" in SAVING_JS else 0:
+                                        SAVING_JS.index("function addWork(") if "function addWork(" in SAVING_JS else 0], "")
+    assert "localStorage" not in grant and "sessionStorage" not in SAVING_JS  # the grant lives in the page only
     new_conversation = ASK_JS[ASK_JS.index("function newConversation()"):ASK_JS.index("// Saving from the chat")]
     assert "resetSaving();" in new_conversation  # New conversation ends the trust
     assert "function body() { return { messages: thread.slice(-MAX_SENT).map((m) => ({ role: m.role, text: m.text })), ...saveFields() }; }" in ASK_JS

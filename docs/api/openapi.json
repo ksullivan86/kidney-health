@@ -8179,6 +8179,19 @@
             ],
             "title": "Date"
           },
+          "food_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
           "grams": {
             "anyOf": [
               {
