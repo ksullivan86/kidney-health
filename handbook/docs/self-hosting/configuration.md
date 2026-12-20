@@ -53,7 +53,7 @@ the app with a message that names the variable; it never starts half-configured
 | Variable | Default | Purpose |
 |---|---|---|
 | `SECRET_KEY_FILE` | auto-generated `$DATA_DIR/secret.key`, with a warning | Encrypts stored API keys. One key per line, at least 32 characters; the first line is current. Mount it from the engine's secret store, **outside** the data volume ([Backups](backups.md)). |
-| `USDA_API_KEY_FILE` | unset | The shared USDA FoodData Central key; enables "Search USDA" (free key; `DEMO_KEY` allows 30 requests an hour) ([USDA][FDC-API]). |
+| `USDA_API_KEY_FILE` | unset | The shared USDA FoodData Central key; adds USDA results to the food search (free key; `DEMO_KEY` allows 30 requests an hour) ([USDA][FDC-API]). |
 
 ## Sign-in and accounts
 

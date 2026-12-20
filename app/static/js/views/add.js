@@ -85,6 +85,7 @@
       const res = await api.foods({ q, category: state.category, limit: 25 });
       if (reqId !== searchRequest) return;
       renderResults(res.foods || []);
+      if (q && !state.category) { searchEverywhere(q, reqId, res.foods || []); usdaLater(q, reqId, res.foods || []); }
       // Offline, js/offline.js searches the foods this device has seen.
       if (res.offline) resultsCount.textContent = `Offline: ${resultsCount.textContent ? `${resultsCount.textContent} ` : ''}saved on this device`;
     } catch (e) { if (reqId === searchRequest) renderSearchFailed(e); }
@@ -112,17 +113,84 @@
     resultsCount.textContent = foods.length ? `${foods.length}${foods.length >= 25 ? '+' : ''} ${foods.length === 1 ? 'food' : 'foods'}` : '';
     if (!foods.length) {
       const q = ($('#food-search') ? $('#food-search').value : '').trim();
-      const usdaBtn = q && $('#btn-usda') && !$('#btn-usda').hidden
-        ? h('button', { class: 'btn secondary', type: 'button', id: 'results-usda', onclick: () => $('#btn-usda').click() }, `Search USDA for “${q}”`) : null;
+      const usdaBtn = q && !(MOCK && !KH.flags.DEVICE)
+        ? h('button', { class: 'btn secondary', type: 'button', id: 'results-usda-empty', onclick: (e) => openUsda(e.currentTarget) }, `Search USDA for “${q}”`) : null;
       // A food that is in no database (a shop's own pack, for one): three steps from its pack (design note 45).
       const newBtn = h('button', { class: 'btn secondary', type: 'button', id: 'results-new-food',
         onclick: (e) => openQuick({ name: q, trigger: e.currentTarget, guide: true }) }, 'Add it from its pack');
-      resultsEl.append(h('li', { class: 'empty-state' }, 'No foods match. Try fewer words, search USDA, or add the food from its pack. ',
+      resultsEl.append(h('li', { class: 'empty-state' }, 'No foods match. Try fewer words, or add the food from its pack. ',
         h('span', { class: 'empty-actions' }, usdaBtn, newBtn)));
       return;
     }
     for (const f of foods) resultsEl.append(h('li', {}, foodRow(f)));
   }
+  // One search for everything (owner, 2026-12-20: "a full search that searches usda but also basically everything else in feedme
+  // and tags what it is"). Foods come first from GET /api/foods; your saved meals, recipes and pantry items that match are put
+  // above them, and USDA's own results below once typing stops. Each row says where it came from.
+  const SOURCE_TAG = { builtin: 'Food list', usda: 'USDA', off: 'Open Food Facts', custom: 'Your food', user: 'Your food' };
+  const tagPill = (text) => h('span', { class: 'food-source' }, text);
+  const has = (name, q) => String(name || '').toLowerCase().includes(q.toLowerCase());
+  function extraRow(title, sub, tag, onClick) {
+    const btn = h('button', { class: 'row-btn', type: 'button' },
+      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, title, tagPill(tag)), sub ? h('div', { class: 'row-sub' }, sub) : null));
+    btn.addEventListener('click', () => onClick(btn));
+    return h('li', { class: 'search-extra' }, btn);
+  }
+  async function searchEverywhere(q, reqId, foods) {
+    const quiet = { noQueue: true };
+    const [meals, recipes, pantry] = await Promise.all([
+      KH.loadMeals().catch(() => state.meals || []),
+      KH.request('GET', `/api/recipes?${new URLSearchParams({ q })}`, undefined, quiet).then((r) => r.recipes || [], () => []),
+      KH.request('GET', '/api/pantry', undefined, quiet).then((r) => r.items || [], () => []),
+    ]);
+    if (reqId !== searchRequest) return;
+    const recipeIds = new Set(recipes.map((r) => r.id));
+    const rows = [
+      ...recipes.slice(0, 5).map((r) => extraRow(r.name, r.servings ? `Makes ${r.servings}` : null, 'Recipe',
+        () => KH.views.recipes && KH.views.recipes.open(r.id))),
+      ...(meals || []).filter((m) => has(m.name, q) && !recipeIds.has(m.id)).slice(0, 5).map((m) => extraRow(m.name,
+        `${m.items.length} ${m.items.length === 1 ? 'food' : 'foods'}`, 'Meal',
+        (b) => KH.views.plan.openApplySheet({ mealId: m.id, date: state.date, meal: state.addMealHint || defaultMealForNow(), status: state.addStatusHint, trigger: b }))),
+      ...pantry.filter((i) => has(i.name, q)).slice(0, 5).map((i) => extraRow(i.name, i.place ? `In the ${i.place}` : null, 'Pantry', async (b) => {
+        if (!i.food_id) { if (KH.views.pantry) KH.views.pantry.edit(i, b); return; }
+        try { openEntrySheet('add', { food: await api.food(i.food_id), trigger: b }); } catch (e) { toastError(e); }
+      })),
+    ];
+    if (!rows.length) return;
+    const empty = resultsEl.querySelector('.empty-state');
+    if (empty && !foods.length) empty.firstChild.textContent = 'No foods match, but these do. ';
+    resultsEl.prepend(...rows);
+  }
+  // USDA FoodData Central, once typing stops (each search counts against the server's USDA key). A server with no USDA key, or
+  // over its limit, just adds nothing; the USDA sheet says why.
+  let usdaTimer = null;
+  function usdaLater(q, reqId, foods) {
+    clearTimeout(usdaTimer);
+    if (q.length < 3 || (MOCK && !KH.flags.DEVICE)) return;
+    usdaTimer = setTimeout(async () => {
+      let res;
+      try { res = await api.usdaSearch(q); } catch (e) { return; }
+      if (reqId !== searchRequest) return;
+      const known = new Set(foods.map((f) => f.fdc_id).filter(Boolean));
+      const found = (res.foods || []).filter((f) => !known.has(f.fdc_id)).slice(0, 8);
+      if (!found.length) return;
+      const empty = resultsEl.querySelector('.empty-state');
+      if (empty) empty.remove();
+      for (const f of found) {
+        resultsEl.append(extraRow(f.description, [f.brand, f.category].filter(Boolean).join(' · ') || null, 'USDA', async (b) => {
+          b.disabled = true;
+          try {
+            const food = await api.usdaImport(f.fdc_id);
+            openEntrySheet('add', { food, trigger: b });
+          } catch (e) { toastError(e); } finally { b.disabled = false; }
+        }));
+      }
+      const more = h('button', { class: 'link-btn', type: 'button', id: 'results-usda' }, 'More from USDA');
+      more.addEventListener('click', (e) => openUsda(e.currentTarget));
+      resultsEl.append(h('li', { class: 'search-extra' }, more));
+    }, 700);
+  }
+
   function foodRow(f) {
     const nums = h('div', { class: 'row-nums' });
     for (const k of ROW_NUMBERS) nums.append(h('span', { class: 'n' }, `${NUT[k].short} `, h('b', {}, fmtNum(f.nutrients[k], k)), ` ${NUT[k].unit}`));
@@ -130,7 +198,7 @@
       ratingIcon(f.kidney_rating),
       h('div', { class: 'row-main' },
         h('div', { class: 'row-title' }, f.name, f.brand ? h('span', { class: 'row-sub' }, ` (${f.brand})`) : null,
-          f.source && f.source !== 'builtin' ? h('span', { class: 'food-source' }, f.source) : null),
+          f.source ? tagPill(SOURCE_TAG[f.source] || f.source) : null),
         h('div', { class: 'row-sub' }, f.serving_desc, f.flags && f.flags.includes('hypo_treatment') ? ' · hypo treatment' : '')),
       nums);
     btn.addEventListener('click', () => openEntrySheet('add', { food: f, trigger: btn }));
@@ -716,7 +784,11 @@
   let usdaSheetTurn = 0;
   let usdaSearchTurn = 0;
   usdaDlg.addEventListener('close', () => { usdaSheetTurn += 1; });
-  $('#btn-usda').addEventListener('click', (e) => {
+  // The USDA sheet: "More from USDA" under the search results (the Search USDA button is gone, owner 2026-12-20).
+  const usdaOpener = $('#btn-usda');
+  if (usdaOpener) usdaOpener.addEventListener('click', (e) => openUsda(e.currentTarget));
+  function openUsda(trigger) {
+    const e = { currentTarget: trigger };
     usdaSheetTurn += 1;
     clear(usdaResults);
     usdaStatus.textContent = MOCK && !DEVICE ? USDA_DISABLED_MSG : '';
@@ -724,7 +796,7 @@
     if (typed && !$('#usda-q').value.trim()) $('#usda-q').value = typed; // carry on from the food search
     sheets.open(usdaDlg, e.currentTarget, $('#usda-q'));
     if (typed && !(MOCK && !DEVICE)) usdaSearch();
-  });
+  }
   async function usdaSearch() {
     const q = $('#usda-q').value.trim();
     if (!q) { $('#usda-q').focus(); return; }
@@ -764,7 +836,7 @@
       if (sheetTurn !== usdaSheetTurn) { toast(`Imported ${food.name}`, 'ok'); return; } // the sheet was closed meanwhile: open nothing
       usdaDlg.close();
       toast(`Imported ${food.name}`, 'ok');
-      openEntrySheet('add', { food, trigger: $('#btn-usda') });
+      openEntrySheet('add', { food, trigger: $('#food-search') });
     } catch (err) {
       if (sheetTurn !== usdaSheetTurn) { if (!err.handled) toastError(err); return; } // closed meanwhile: still say it failed
       usdaStatus.textContent = err.status === 503 ? await usdaUnavailable(err) : `Import failed: ${err.detail || err.message}`;
@@ -784,5 +856,5 @@
   }
 
   router.register('add', () => initAdd());
-  KH.views.add = { initAdd, runSearch, renderSavedShortcuts, openEntrySheet, setServings, openQuick };
+  KH.views.add = { initAdd, runSearch, renderSavedShortcuts, openEntrySheet, setServings, openQuick, openUsda };
 })();
