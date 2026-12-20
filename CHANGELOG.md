@@ -19,6 +19,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Retake** under a meal or label photo goes straight back to the camera.
 * **Weigh a food on the kitchen scale** on a meal photo fills in that food's servings.
+* **The iPhone and iPad setup asks about your server first.** Connecting it brings your name and profile. Then come About
+  you, backups and your other devices, and a step that explains each AI you can use, from the most private to the most
+  accurate, and turns AI on only if you tap **Turn on AI**.
 * **Pick which AIs each feature may use.** In **Server administration → AI providers**, each feature has a **Local AI** and a
   **Cloud AI** tick. Untick Cloud AI to keep a feature off the cloud for everyone. **Auto uses** says what a feature uses for
   people who have not picked an AI. In **Settings → AI features**, Auto now says what it means, and an AI your admin does not

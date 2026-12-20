@@ -79,8 +79,12 @@ def test_the_first_start_setup_and_the_tidy_settings_are_device_only():
     static = ROOT / "app" / "static"
     welcome = (static / "js" / "views" / "welcome.js").read_text(encoding="utf-8")
     assert "if (!flags.DEVICE) {" in welcome and "innerHTML" not in welcome
-    for step in ("Welcome to Kidney Health", "About you", "Your own server (optional)", "You are set"):
+    for step in ("`Welcome to ${appName()}`", "'About you'", "'Connect your server'", "'Backups and your other devices'",
+                 "'AI features (optional)'", "'You are set'"):
         assert step in welcome, step
+    # Owner, 2026-12-20: the server is offered first, then about you, backups and AI.
+    first = welcome[welcome.index("function stepWelcome()"):welcome.index("async function startSample()")]
+    assert "Do you have a ${appName()} server?" in first and "'welcome-connect'" in first and "'welcome-sample'" in first
     assert "KH.mock.local.restart({ sample: true })" in welcome  # the sample data is a choice, never the default
     # Owner, 2026-11-21 and 2026-11-25: the server step says what a server adds (the log both ways, the server's AI and keys),
     # all of it built since note 39, and nothing is promised as "coming later".
@@ -113,4 +117,21 @@ def test_the_general_edition_setup_does_not_ask_kidney_questions():
     assert "general ? null : field('CKD stage', stage), general ? null : field('Dialysis', dialysis)" in about
     assert "if (!general) update.dialysis = dialysis.value;" in about
     assert "if (!general && stage.value) update.ckd_stage = stage.value;" in about
-    assert "If you run a ${KH.brand ? KH.brand.name : 'Kidney Health'} server" in welcome
+    assert "If you run a ${appName()} server" in welcome and "const appName = () => (KH.brand ? KH.brand.name : 'Kidney Health');" in welcome
+
+
+def test_the_setup_brings_the_profile_from_the_server_then_backups_then_ai():
+    """Owner, 2026-12-20: "first offer to add a server where it would grab the name and other data and then do the i cloud sync
+    and also it should walk through enabling Ai and if the device offers on device Ai say there are different levels of privacy
+    and accuracy available"."""
+    welcome = (ROOT / "app/static/js/views/welcome.js").read_text(encoding="utf-8")
+    connected = welcome[welcome.index("async function stepConnected(k)"):welcome.index("async function stepBackups()")]
+    assert "S.serverAccount.pull({ force: true }); await KH.loadProfile(true);" in connected
+    assert "stepAbout, 'welcome-connected-next'" in connected
+    backups = welcome[welcome.index("async function stepBackups()"):welcome.index("async function stepAi()")]
+    assert "Advanced Data Protection" in backups and "Your server keeps your log the same" in backups
+    ai = welcome[welcome.index("async function stepAi()"):welcome.index("function stepDone()")]
+    for level in ("'On device', 'The most private.", "Private. It runs on your own network", "Usually the best answers."):
+        assert level in ai, level
+    assert "KH.request('PATCH', '/api/me/ai', { opt_in: true })" in ai  # only when the person presses Turn on AI
+    assert "KH.ai.mountSwitch(switchBox)" in ai

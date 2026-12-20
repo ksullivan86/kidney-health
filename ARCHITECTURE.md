@@ -6975,3 +6975,11 @@ uses it (`route_choice.auto_role`). `GET /api/me/ai` → `route_choice.features[
 can say what Auto means, leave a blocked feature on Auto, and hide a blocked AI. Lab report photos keep their own local-only
 rule and have no field.
 
+## iPhone setup order (2026-12-20)
+
+`js/views/welcome.js` now has five steps, in the owner's order: welcome and "Do you have a server?" (pairing, then
+`serverAccount.pull` and `loadProfile` so About you starts with the server's profile), About you, Backups and your other
+devices (iCloud backups include the log; the server is what keeps several devices in step; the app has no iCloud sync of its
+own), AI (one line per AI this device can use, privacy against accuracy; `PATCH /api/me/ai {opt_in: true}` only on **Turn on
+AI**, then the one switch), and Done. The sample data is a button on the first step.
+
