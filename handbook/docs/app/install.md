@@ -122,6 +122,11 @@ There is also a Kidney Health app for iPhone, for now only for testers through T
 phone and needs no server ([design note 38][NOTE38]). The same app runs on iPad, in any direction and in split view, and
 on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches do nothing there.
 
+- The first time you open it, a short setup walks you through five steps. First it asks if you have a server. If you
+  connect one, your name and profile come from it. Then **About you**, **Backups and your other devices** (iCloud backups
+  include your log), and **AI features**. The AI step lists the AIs you can use. On device is the most private and gives
+  simpler answers. Your server's local AI stays on your network. Its cloud AI usually answers best, and what it sends leaves
+  your network. Nothing is turned on until you tap **Turn on AI**. You can run the setup again in **Settings → This device**.
 - It starts empty. Everything you log stays on the iPhone.
 - After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. With a
   large log, the copy is made every few minutes and when you leave the app. If you ever

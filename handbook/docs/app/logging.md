@@ -293,16 +293,18 @@ saved with that barcode is always found; other products are looked up only if yo
 barcode lookups ([design note 03][NOTE03]). The details, and what to do when a product is not found,
 are on [Barcodes and label photos](barcode-and-photo.md).
 
-## Search USDA
+## One search for everything
 
-If your admin added a USDA key, **Add → Search USDA** looks through the full FoodData Central
-database, including branded foods. Tap **Import** to copy one into your list. Imported foods use a
-100 g serving unless USDA gives a household portion, so check the serving before you log
-([architecture contract][ARCH]). You can also add your own free USDA key in **Settings → Food data**
-([USDA API guide][FDC-API]; [Settings and keys](settings-and-keys.md)).
-"USDA search is not set up on this server" means nobody has added a key yet: add your own, or ask
-your admin to share one. USDA can take a few seconds to answer. If you search again before it does,
-you see only the newest results.
+The search box on **Add** looks through everything at once. Your recipes, saved meals and pantry come first, then
+foods. Each result has a tag that says where it came from: **Recipe**, **Meal**, **Pantry**, **Food list**, **Your food**,
+**Open Food Facts** or **USDA**.
+
+If your admin added a USDA key, results from the full USDA FoodData Central database, including branded foods, come at
+the end once you stop typing. Tap one to import it and log it. **More from USDA** opens the full USDA search. Imported
+foods use a 100 g serving unless USDA gives a household portion, so check the serving before you log ([architecture
+contract][ARCH]). You can also add your own free USDA key in **Settings → Food data** ([USDA API guide][FDC-API];
+[Settings and keys](settings-and-keys.md)). With no key, the search shows no USDA results. USDA can take a few seconds to
+answer. If you search again before it does, you see only the newest results.
 Importing the same USDA record at the same time from two devices still reuses one food. Only people who imported it see
 it in their lists.
 

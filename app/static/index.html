@@ -486,8 +486,8 @@
     <h1 class="sr-only">Add food</h1>
     <div class="search-row">
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <label class="sr-only" for="food-search">Search foods</label>
-      <input id="food-search" class="search-input" type="search" placeholder="Search foods, e.g. banana" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <label class="sr-only" for="food-search">Search foods, meals, recipes and your pantry</label>
+      <input id="food-search" class="search-input" type="search" placeholder="Search foods, meals, recipes, pantry" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
       <!-- Scan (js/scan.js): the camera button. It opens the camera at once (owner, 2026-12-20: "open to the cam first"): a barcode
            is read by itself, and with AI on the same camera takes a meal or a label photo. Saved photos are one tap away. Only
            food you eat starts here: the pantry, receipts and recipes have their own photo buttons in Kitchen. -->
@@ -512,10 +512,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 10h16M4 15h16M9 7h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Pantry
       </button>
-      <button class="btn secondary" type="button" id="btn-usda">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        Search USDA
-      </button>
+      <!-- Search USDA is part of the search box now (owner, 2026-12-20): USDA results come under the others, tagged USDA. -->
       <!-- Blood sugar (js/views/glucose.js, design note 54): only for someone who uses it, like the Today card (diabetes in the
            profile, or a saved reading). Anyone else starts from Settings → Profile (owner, 2026-12-19). -->
       <button class="btn secondary" type="button" id="btn-glucose" hidden>

@@ -941,7 +941,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
 
         # ---------------------------------------------------------------- 6b. USDA without a key: the real-app message
         go_tab(page, "add")
-        page.click("#btn-usda")
+        page.evaluate("KH.views.add.openUsda(document.getElementById('food-search'))")  # the sheet behind "More from USDA"
         wait_dialog(page, "sheet-usda")
         check(A, "USDA sheet opens without the preview's notice in the real app", page.inner_text("#usda-status").strip() == "", page.inner_text("#usda-status"))
         page.fill("#usda-q", "apple")

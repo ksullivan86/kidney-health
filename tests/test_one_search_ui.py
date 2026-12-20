@@ -1,0 +1,40 @@
+"""One search on Add (owner, 2026-12-20: "remove the search usda and instead have a full search that searches usda but also
+basically everything else in feedme and tags what it is"). The search box finds foods, saved meals, recipes and pantry items,
+then USDA once typing stops, and each row says where it came from. No network."""
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STATIC = ROOT / "app" / "static"
+ADD = (STATIC / "js" / "views" / "add.js").read_text(encoding="utf-8")
+INDEX = (STATIC / "index.html").read_text(encoding="utf-8")
+
+
+def test_the_search_usda_button_is_gone_and_the_box_says_what_it_finds():
+    actions = INDEX[INDEX.index('<div class="add-actions">'):INDEX.index('<div class="ai-add" id="ai-add-slot"')]
+    assert 'id="btn-usda"' not in INDEX and "Search USDA\n" not in actions
+    assert 'placeholder="Search foods, meals, recipes, pantry"' in INDEX
+    assert '<dialog id="sheet-usda"' in INDEX  # "More from USDA" still opens the full USDA search
+
+
+def test_every_row_is_tagged_with_its_source():
+    tags = ADD[ADD.index("const SOURCE_TAG = {"):]
+    tags = tags[:tags.index("};")]
+    for word in ("'Food list'", "'USDA'", "'Open Food Facts'", "'Your food'"):
+        assert word in tags, word
+    assert "f.source ? tagPill(SOURCE_TAG[f.source] || f.source) : null" in ADD
+    for tag in ("'Recipe'", "'Meal'", "'Pantry'", "'USDA', async (b) =>"):
+        assert tag in ADD, tag
+
+
+def test_meals_recipes_and_pantry_come_first_and_usda_waits_for_typing_to_stop():
+    run = ADD[ADD.index("async function runSearch()"):ADD.index("searchInput.addEventListener('input'")]
+    assert "if (q && !state.category) { searchEverywhere(q, reqId, res.foods || []); usdaLater(q, reqId, res.foods || []); }" in run
+    every = ADD[ADD.index("async function searchEverywhere("):ADD.index("let usdaTimer = null;")]
+    assert "if (reqId !== searchRequest) return;" in every  # an older search never adds to a newer list
+    assert "resultsEl.prepend(...rows);" in every
+    later = ADD[ADD.index("function usdaLater("):ADD.index("function foodRow(f)")]
+    assert "q.length < 3" in later and "}, 700);" in later  # one USDA request per pause, not per key
+    assert "catch (e) { return; }" in later  # a server without a USDA key adds nothing and shows no error
+    assert "!known.has(f.fdc_id)" in later  # a USDA food already in the list is not shown twice
