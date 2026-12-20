@@ -103,8 +103,8 @@ def test_the_consent_sheet_uses_the_servers_own_words_for_a_lab_report():
     assert "notice ? null : h('p', { class: 'hint' }, NEVER_SENT_TEXT" in AI_JS
 
 
-def test_the_admin_table_offers_a_local_only_feature_two_choices():
-    assert "f.allowed && !f.allowed.includes(c)" in ROUTING_JS and "Local or off, never sent to a cloud AI" in ROUTING_JS
+def test_the_admin_table_offers_a_local_only_feature_no_cloud():
+    assert "const isLabs = (f) =>" in ROUTING_JS and "Local or off, never sent to a cloud AI" in ROUTING_JS
     assert ".ai-route-na" in AI_CSS and ".ai-consent-notice" in AI_CSS
 
 
@@ -193,12 +193,12 @@ def test_the_flow_reads_with_the_labs_consent_and_saves_only_what_was_ticked(pag
     assert page["noPhoto"] == "Choose a photo, a screenshot or a PDF of the report first."
 
 
-def test_the_admin_table_has_two_choices_for_lab_reports():
+def test_the_admin_table_has_only_local_for_lab_reports():
     done = subprocess.run(["node", str(ROOT / "tests" / "js" / "routing_page.mjs")], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stderr
     out = json.loads(done.stdout)
-    assert out["labs"]["radios"] == ["Lab report photos: Local", "Lab report photos: Off"]
-    assert out["labs"]["notOffered"] == ["– Lab report photos: Cloud is not offered"] and out["labs"]["cells"] == 3
+    assert out["labs"]["radios"] == ["Lab report photos: Local AI"]  # ticked: local; unticked: off
+    assert out["labs"]["notOffered"] == ["– Lab report photos: never the cloud AI"] and out["labs"]["cells"] == 3
     assert "Local or off, never sent to a cloud AI" in out["labs"]["hint"] and out["labs"]["intro"] is True
     assert out["labsSaved"] == {"labs": "off"}
 

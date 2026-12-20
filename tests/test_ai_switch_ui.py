@@ -22,7 +22,8 @@ def test_the_switch_has_three_choices_and_sets_every_open_feature_at_once():
         assert label in code
     assert "return rc && rc.local && rc.cloud ? ['default', 'local', 'cloud'] : [];" in code  # the web app
     assert "for (const key of keys)" in code
-    assert "for (const f of rc.features) if (!f.admin_off) body[f.feature] = key;" in code
+    # a feature the admin keeps off that AI stays on Auto (owner, 2026-12-20)
+    assert "for (const f of rc.features) if (!f.admin_off) body[f.feature] = mayUse(f, key) ? key : 'default';" in code
     assert "api.routeChoice(body)" in code
     assert "labs" not in code  # never part of the switch
 
@@ -124,3 +125,13 @@ def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
     assert "answers.set(key, answer)" in flow and "render(out, answers.get(key))" in flow  # each answer kept; nothing saved here
     assert "answers = new Map(); clear(tryBox)" in flow  # a new photo starts again
     assert "if (tryAi === 'device')" in MOCK_AI and "`ai=${qp('ai')}`" in MOCK_AI
+
+
+def test_the_switch_says_what_auto_means_and_which_features_the_admin_keeps_off_an_ai():
+    """Owner, 2026-12-20: "not sure what auto is doing there". Auto says the admin's pick in words, and a feature the admin keeps
+    off the cloud is named when Cloud is picked. Per feature, an AI the admin does not allow is not offered."""
+    code = _switch_code()
+    assert "value === 'default' ? autoText(rc)" in code
+    assert "Your admin keeps ${kept.map((f) => f.label).join(', ')} on Auto." in code
+    assert "!mayUse(by.get(f), 'cloud')" not in code and "mayUse(by.get(f), 'cloud')" in code  # no cloud warning for a blocked feature
+    assert "if (!mayUse(f, role)) continue; // the admin keeps this feature off that AI" in AI

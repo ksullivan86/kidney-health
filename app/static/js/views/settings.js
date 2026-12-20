@@ -935,7 +935,7 @@
   const TRUST_NAME = { ask: 'Ask me before every save', conversation: 'Trust it for this conversation', always: 'Trust it always' };
   // Design note 32: a person's choice of the server's local or cloud AI, per feature (app/ai/route_choice.py).
   const AI_FEATURE_NAME = { photos: 'Photos', meal_ideas: 'Meal ideas', describe: 'Describe a meal', chat: 'Ask', recipes: 'Recipes' };
-  const AI_CHOICE_NAME = { default: 'Server default', local: 'the server\'s local AI', cloud: 'the server\'s cloud AI' };
+  const AI_CHOICE_NAME = { default: 'Auto', local: 'the server\'s local AI', cloud: 'the server\'s cloud AI' };
   const TOKEN_REVOKED_WHY = { password_changed: 'password changed', password_reset: 'password reset', account_disabled: 'account disabled',
     account_deleted: 'account deleted', admin: 'revoked by an admin', auth_mode_changed: 'sign-in mode changed' };
   // Withings and Whoop (design note 27): the provider's name and the short error code in words.

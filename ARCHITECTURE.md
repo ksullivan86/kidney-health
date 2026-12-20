@@ -6963,3 +6963,15 @@ general edition's rules, in order, longest phrase first: "Care team" becomes "He
 in `main.js` applies them to every text node and to `aria-label`, `placeholder`, `title` and `alt`, now and as screens draw (a
 MutationObserver). The iPad and Mac device name uses the same function. Server messages shown on the page are reworded too.
 `tests/js/health_coach_words.mjs` checks the rules in both editions.
+
+## Which AIs each feature may use (2026-12-20)
+
+The owner found the admin's AI table confusing: one route per feature, and an "Auto" nobody could explain. Each feature now
+has two ticks, Local AI and Cloud AI, stored in `ai.route_allow` (`AI_ROUTE_ALLOW`, default `both`). The route
+(`ai.route.*`) stays as what Auto uses and must fit the ticks: `routing.plan` refuses a route that uses an unticked AI, and
+`local_then_cloud` needs both. `route_choice.allowed_roles` is read on every request: a person's choice of an unticked AI is
+refused (409 `blocked_by_admin`) and a stored one is ignored, *Try another AI* gets 503 `blocked_by_admin`, and Auto never
+uses it (`route_choice.auto_role`). `GET /api/me/ai` → `route_choice.features[]` carries `allowed` and `auto`, so the switch
+can say what Auto means, leave a blocked feature on Auto, and hide a blocked AI. Lab report photos keep their own local-only
+rule and have no field.
+

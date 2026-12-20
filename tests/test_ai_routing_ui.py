@@ -80,11 +80,12 @@ def page():
 
 def test_the_table_offers_local_cloud_and_off_and_only_a_private_provider_can_be_local(page):
     r = page["routed"]
-    assert r["header"] == ["Feature", "Local", "Cloud", "Off"]
+    assert r["header"] == ["Feature", "Local AI", "Cloud AI", "Auto uses"]
     assert r["rows"] == ["Photos (labels and plates)", "Meal ideas", "Describe a meal", "Ask"]
     assert r["localOptions"] == ["0:None", "2:Ollama (ollama.lan:11434)"]  # the public providers are not offered
     assert r["cloudOptions"] == ["0:None", "1:OpenAI (api.openai.com)", "3:Spare cloud (api.example.com)"]
-    assert r["anyRadio"] is False and r["asBeforeBanner"] is False and r["warningsAtStart"] == ""
+    assert r["ticks"] == [True, True] and r["autoOptions"] == ["local:Local", "cloud:Cloud"]  # both allowed, Auto is Local
+    assert r["asBeforeBanner"] is False and r["warningsAtStart"] == ""
 
 
 def test_a_feature_pinned_to_the_cloud_shows_what_it_sends_and_where(page):
@@ -109,7 +110,7 @@ def test_a_local_feature_without_a_local_ai_says_it_is_off(page):
 
 def test_an_upgraded_server_sees_as_before_and_is_told_what_it_means(page):
     a = page["asBefore"]
-    assert a["banner"] is True and a["header"][-1] == "As before" and a["anyEnabled"] is True
+    assert a["banner"] is True and a["autoOptions"][-1] == "any:As before" and a["anyEnabled"] is True
     assert "whichever shared provider each person chose, which may be a cloud AI outside your network" in a["warnings"]
 
 
@@ -144,15 +145,14 @@ def test_a_person_reads_where_each_feature_runs(page):
 
 def test_local_then_cloud_is_offered_only_where_the_server_allows_it_with_the_one_line_rule(page):
     f = page["fallback"]
-    assert f["header"] == ["Feature", "Local", "Cloud", "Off", "Local, then cloud"]
-    assert f["meal"] == ["Meal ideas: Local", "Meal ideas: Cloud", "Meal ideas: Off", "Meal ideas: Local, then cloud"]
-    assert f["ask"] == ["Ask: Local", "Ask: Cloud", "Ask: Off"] and f["askNotOffered"] == ["– Ask: Local, then cloud is not offered"]
-    assert f["labsNotOffered"] == ["– Lab report photos: Cloud is not offered", "– Lab report photos: Local, then cloud is not offered"]
-    assert page["noFallbackColumn"] == ["Feature", "Local", "Cloud", "Off"]  # a server that allows nothing more shows no extra column
+    assert f["meal"] == ["local:Local", "cloud:Cloud", "local_then_cloud:Local, then cloud"]  # what Auto may use
+    assert f["ask"] == ["local:Local", "cloud:Cloud"]
+    assert f["labsNotOffered"] == ["– Lab report photos: never the cloud AI"]
+    assert page["noFallbackColumn"] == ["local:Local", "cloud:Cloud"]  # a server that allows nothing more offers no "Local, then cloud"
     # the rule, in the server's own words
     from app.ai import config as K
 
-    assert f["rule"].startswith("Local, then cloud (Auto): " + K.FALLBACK_RULE)
+    assert f["rule"].startswith("Local, then cloud: " + K.FALLBACK_RULE)
     assert "Lab report photos cannot use it." in f["rule"]
 
 
@@ -210,13 +210,22 @@ def test_the_phone_layout_rules_of_the_routing_pieces_stay():
     assert re.search(r"\.ai-routing \.form-grid \.field \{ min-width: 0;", CSS)
 
 
-def test_one_switch_sets_every_feature_but_lab_reports():
-    """All features: Local, Cloud or Auto in one press. Lab reports and rows locked by the environment are left alone."""
+def test_one_switch_sets_every_feature_but_lab_reports(page):
+    """All features: Local only, Local and cloud, or Cloud only in one press. Lab reports and rows locked by the environment are left alone."""
     js = (STATIC / "js" / "views" / "ai_routing.js").read_text(encoding="utf-8")
-    assert "ai-route-all" in js and "data-route-all" in js
-    for label in ("Local", "Cloud", "Auto (local, then cloud)"):
-        assert label in js
+    for label in ("Local only", "Local and cloud", "Cloud only"):
+        assert f"'{label}'" in js
     block = js[js.index("ai-route-all"):]
-    assert "!f.allowed.includes('cloud')" in block  # lab report photos are skipped
-    assert "input.disabled" in block  # a row the server sets is left alone
-    assert "Nothing is saved until you press Save" in block
+    assert "if (isLabs(f)) continue;" in block and "b.local.disabled" in block
+    a = page["allLocal"]
+    assert a["saved"] == {"allow": {f: "local" for f in ("photos", "meal_ideas", "describe", "chat")}}
+    assert "Nothing is saved until you press Save" in a["said"]
+
+
+def test_the_ticks_say_which_ais_each_feature_may_use(page):
+    """Owner, 2026-12-20: allow local and/or cloud per feature, so an admin can keep a feature off the cloud for everyone."""
+    assert page["allowOneAuto"] == "Describe a meal Local"  # Cloud unticked: Auto can only be Local, so there is nothing to pick
+    assert "Ask: this sends your messages in Ask" in page["allowWarn"]  # Local unticked: Ask now goes to the cloud, and says so
+    assert page["allowSaved"] == {"chat": "cloud", "allow": {"describe": "local", "chat": "cloud"}}
+    s = page["startLocal"]
+    assert s["ticks"] == [True, False] and s["auto"] is False and s["saved"] == {"allow": {"photos": "both"}}

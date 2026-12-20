@@ -83,7 +83,9 @@
 .ai-routing-table thead th:first-child, .ai-routing-table tbody th { text-align: left; }
 .ai-routing-table tbody th { font-weight: 500; overflow-wrap: anywhere; }
 .ai-routing-table td { text-align: center; }
-.ai-routing-table input[type="radio"] { width: 20px; height: 20px; }
+.ai-routing-table input[type="checkbox"] { width: 20px; height: 20px; }
+.ai-routing-table select { min-width: 0; max-width: 100%; }
+.ai-route-auto { color: var(--text); }
 .ai-route-lock { display: block; font-weight: 400; }
 .ai-route-rule { margin: 0; }
 .ai-routing-table thead th { overflow-wrap: break-word; } /* not `anywhere`: that lets the table squeeze a column until "Local" breaks inside the word */

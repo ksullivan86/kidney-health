@@ -252,7 +252,7 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   the cloud AI was asked it adds: *The local AI's answer did not pass the app's checks, so the cloud AI (api.openai.com)
   answered.*
 * **Choosing the server's local or cloud AI.** Unless your admin turned it off, Settings → AI features has **Choose which AI
-  each feature uses**: for photos, meal ideas, describing a meal, Ask and recipes you pick **Server default** (your admin's
+  each feature uses**: for photos, meal ideas, describing a meal, Ask and recipes you pick **Auto** (your admin's
   choice), **The server's local AI** or **The server's cloud AI**. Only an AI the server has is offered. A feature your admin
   switched off stays off, and lab report photos always stay on the local AI. The first time a feature sends something to the
   cloud AI, the consent sheet asks you first. Each feature set to the cloud says what it sends there. If you use your own
@@ -574,6 +574,12 @@ Each is `local`, `cloud`, `off` or `any`, except `labs`, which is `local` or `of
 `describe`, `recipes` and `chat` can also be **`local_then_cloud`** ([below](#local-first-cloud-only-when-the-local-answer-fails)); `labs`
 cannot.
 
+**The screen.** Each feature has two ticks, **Local AI** and **Cloud AI**: the AIs it may use (`ai.route_allow`,
+`AI_ROUTE_ALLOW`). Untick both to switch it off. With both ticked, **Auto uses** picks what the feature uses for people who
+have not chosen an AI themselves (the route above: Local, Cloud or Local, then cloud). Untick Cloud AI to keep a feature off
+the cloud for everyone: nobody can choose it, *Try another AI* does not offer it, and a choice made before is ignored.
+Lab report photos have only Local AI.
+
 * **`labs` is local-only.** A lab report photo can show a name, a date of birth and record numbers that the app cannot take
   out of an image, so the setting accepts only `local` and `off` (the admin table shows two choices for that row;
   `PUT /api/admin/ai-routing` refuses `cloud` and `any` for it; `AI_ROUTE_LABS=cloud` stops the start with a message
@@ -738,7 +744,7 @@ either way, because they already set every feature's route. The per-person tick 
 
 **One switch:** when the server has both a local and a cloud AI, everyone sees **AI: Auto | Local | Cloud** at the top of
 Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once: Auto is
-**Server default**, Local and Cloud pin that AI. Lab report photos are never part of it. Settings → AI features also has
+**Auto**, Local and Cloud pin that AI. Lab report photos are never part of it. Settings → AI features also has
 **Choose which AI each feature uses**, one choice per feature.
 
 In the iPhone app paired with the server, the switch adds **On device**: Apple's AI on the iPhone, iPad or Mac, so nothing you
@@ -767,7 +773,7 @@ What stays the same:
 * Consent works as before. The first time a person's feature goes to the cloud AI, the consent sheet names the company and host,
   and nothing is sent until they agree.
 * The [privacy filter](#the-privacy-filter) runs on every request to the cloud AI.
-* "Server default" is your route, `local_then_cloud` included. A person who picks one AI gets only that AI: there is no fallback
+* "Auto" is your route, `local_then_cloud` included. A person who picks one AI gets only that AI: there is no fallback
   to the other.
 * A person who chose **My own provider** keeps it. Their per-feature choice counts again when they switch back to the server's AI.
 * The AI activity list names the provider that answered, as before.
