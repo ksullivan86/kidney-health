@@ -1550,6 +1550,7 @@ def section_ai(hx: Harness, state: dict[str, Any], fake: FakeAi) -> None:
         big.write_bytes(with_exif(base64.b64decode(jpeg_b64)))
         check(area, "the test photo has EXIF (as a phone's would)", jpeg_has_exif(big.read_bytes()))
         page.click("#btn-quick")
+        page.click("#q-guide-type")
         page.wait_for_selector("#sheet-quick[open]")
         page.set_input_files("#q-photo", str(big))
         page.wait_for_selector("#q-photo-view:not([hidden])")
@@ -1699,6 +1700,7 @@ def section_demo(hx: Harness, state: dict[str, Any]) -> None:
         watch.offline = True
         ctx.set_offline(True)
         page.click("#btn-quick")
+        page.click("#q-guide-type")
         page.fill("#q-name", "Demo offline snack")
         page.fill("#qn-carbs_g", "15")
         page.click("#quick-save")
@@ -1812,6 +1814,7 @@ def walk(hx: Harness, state: dict[str, Any], mode: str, width: int, height: int,
         check(area, "entry sheet provenance lays out", not problems, "; ".join(problems[:8]))
         page.keyboard.press("Escape")
         page.click("#btn-quick")
+        page.click("#q-guide-type")
         page.wait_for_selector("#sheet-quick[open]")
         photo = hx.out / "label-walk.png"
         photo.write_bytes(png_gray(600, 800, barcode_image(CRACKERS, 600, 800, 3)))

@@ -36,3 +36,17 @@ def test_pantry_card_wiring():
     assert "if (await P.photoOffered()) P.photo(trigger); else P.add(trigger);" in ADD_JS
     # Search goes to the Kitchen's pantry page with the words already in its search box.
     assert "KH.views.kitchen.go('pantry')" in ADD_JS and "$('#kp-q')" in ADD_JS
+
+
+SCAN_JS = (STATIC / "js" / "scan.js").read_text(encoding="utf-8")
+
+
+def test_new_food_is_a_guided_walk_that_starts_with_the_barcode():
+    # Owner, 2026-12-20: "scan barcode, photos of label, ingredients, nutrition facts, one step at a time, review at end".
+    assert "openQuick({ trigger: e.currentTarget, guide: true })" in ADD_JS
+    assert "const barcode = guide && !gtin && !onSaved;" in ADD_JS  # a scanned code or the pantry skips step 0
+    assert 'id="q-guide-bar-step"' in HTML and 'id="q-guide-scan"' in HTML and 'id="q-guide-type"' in HTML
+    assert "guide.first = guided && barcode ? 0 : 1;" in SCAN_JS
+    assert "labelPart.hidden = n < 2;" in SCAN_JS
+    # The scanner takes over from step 0; an unknown code comes back to New food with the barcode filled in.
+    assert "$('#q-guide-scan').addEventListener('click', () => { quickDlg.close(); open({ trigger: $('#btn-quick') }); });" in SCAN_JS

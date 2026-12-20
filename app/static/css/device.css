@@ -85,9 +85,10 @@
 .quick-front, .quick-label { display: flex; flex-direction: column; gap: 10px; }
 .quick-front .quick-photo-frame { max-height: 220px; }
 .quick-guide-nav { justify-content: flex-end; }
-.sheet.guide-1 .quick-fields, .sheet.guide-2 .quick-fields,
-.sheet.guide-1 #quick-save, .sheet.guide-2 #quick-save,
-.sheet.guide-1 #quick-save-only, .sheet.guide-2 #quick-save-only { display: none; }
+.sheet.guide-0 .quick-fields, .sheet.guide-1 .quick-fields, .sheet.guide-2 .quick-fields,
+.sheet.guide-0 #quick-save, .sheet.guide-1 #quick-save, .sheet.guide-2 #quick-save,
+.sheet.guide-0 #quick-save-only, .sheet.guide-1 #quick-save-only, .sheet.guide-2 #quick-save-only { display: none; }
+.quick-barcode { display: flex; flex-direction: column; gap: 10px; }
 .sheet.for-pantry .quick-log-part { display: none; }
 .empty-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .quick-photo-ai { display: flex; flex-direction: column; gap: 8px; }
@@ -99,7 +100,7 @@
 @media (min-width: 900px) {
   .sheet.with-photo { width: 900px; }
   .sheet.with-photo .quick-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
-  .sheet.with-photo.guide-1 .quick-layout, .sheet.with-photo.guide-2 .quick-layout { display: block; }
+  .sheet.with-photo.guide-0 .quick-layout, .sheet.with-photo.guide-1 .quick-layout, .sheet.with-photo.guide-2 .quick-layout { display: block; }
   .sheet.with-photo .quick-photo { position: sticky; top: 0; }
   /* Tall enough to read a label, short enough that the whole photo column (picker, photo, zoom, AI) stays in
      view beside the fields while they scroll. */

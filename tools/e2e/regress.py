@@ -917,6 +917,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         # ---------------------------------------------------------------- 6. quick add (creates the custom food)
         go_tab(page, "add")
         page.click("#btn-quick")
+        page.click("#q-guide-type")
         wait_dialog(page, "sheet-quick")
         page.fill("#q-name", "Regress rice cakes")
         page.fill("#q-serving-desc", "2 cakes")

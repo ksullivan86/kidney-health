@@ -260,6 +260,12 @@ never low.
 
 Use **Add → New food** for a packaged food that is not in the list.
 
+New food walks you through the pack one step at a time: **Barcode**, **Front**, **Label**, then **Check**. Tap **Scan the
+barcode** first. If the food is already known, it opens ready to log. If not, you come back to New food with the barcode
+filled in. Then take a photo of the front of the pack for the name and size, and one of the Nutrition Facts label. With AI on,
+the app reads both for you. Nothing is saved until you check it in the last step. **Type it all in instead** goes straight to
+the form, which works like this:
+
 1. Enter the **name** and the **serving** as the label says it ("2 cakes") and its weight in grams.
 2. Copy the numbers **per serving** from the Nutrition Facts label.
 3. **Leave a box empty** when the label does not list that nutrient. Do not type 0: empty means

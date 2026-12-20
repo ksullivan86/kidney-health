@@ -656,7 +656,9 @@
     quickOnly = false;
     quickDlg.classList.toggle('for-pantry', !!quickSaved);
     $('#sheet-quick-title').textContent = 'New food'; // was "Quick add" (owner, 2026-12-19: it is how you add a food the list lacks)
-    $('#sheet-quick-sub').textContent = guide ? 'For a food that is in no database. Three short steps from its pack.'
+    const barcode = guide && !gtin && !onSaved; // New food from Add starts with the barcode
+    $('#sheet-quick-sub').textContent = barcode ? 'Add a food from its pack, one short step at a time.'
+      : guide ? 'For a food that is in no database. Three short steps from its pack.'
       : 'Not in the list? Add it from its label. It is saved as your own food, so you can log it again.';
     $('#quick-save').textContent = quickSaved ? 'Save and add to the pantry' : 'Log it';
     $('#quick-save-only').hidden = !guide || !!quickSaved;
@@ -669,15 +671,15 @@
     $('#q-servings').value = '1';
     setMeal($('#quick-meal'), state.addMealHint || defaultMealForNow());
     setStatus($('#quick-status'), state.addStatusHint || defaultStatusFor(state.date));
-    if (KH.scan) KH.scan.quickOpened({ photoFirst, guide, name });
+    if (KH.scan) KH.scan.quickOpened({ photoFirst, guide, name, barcode });
     updateQuickPreview();
     $('#quick-save').disabled = quickBusy;
-    sheets.open(quickDlg, trigger, guide ? $('#q-front') : photoFirst ? $('#q-photo') : $('#q-name'));
+    sheets.open(quickDlg, trigger, barcode ? $('#q-guide-scan') : guide ? $('#q-front') : photoFirst ? $('#q-photo') : $('#q-name'));
     if (KH.scale && KH.scale.quickOpened) KH.scale.quickOpened(); // "Use the kitchen scale" under Servings when there is one
   }
   $('#quick-save-only').addEventListener('click', () => { quickOnly = true; quickForm.requestSubmit(); });
   quickDlg.addEventListener('close', () => { quickSaved = null; quickOnly = false; });
-  $('#btn-quick').addEventListener('click', (e) => openQuick({ trigger: e.currentTarget }));
+  $('#btn-quick').addEventListener('click', (e) => openQuick({ trigger: e.currentTarget, guide: true }));
   // The Plan a meal and Pantry cards (owner, 2026-12-20). Add to pantry opens the camera first when the AI can read the photo.
   $('#add-plan-open').addEventListener('click', () => router.show('plan'));
   $('#add-pantry-add').addEventListener('click', async (e) => {

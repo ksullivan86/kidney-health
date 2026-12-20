@@ -1837,12 +1837,18 @@
              the name and the pack size, the label gives the numbers, then the person checks and saves. -->
         <div class="quick-guide" id="q-guide" hidden>
           <ol class="guide-steps" id="q-guide-steps" aria-label="Steps">
+            <li data-step="0" id="q-guide-bar-step" hidden>Barcode</li>
             <li data-step="1">Front</li>
             <li data-step="2">Label</li>
             <li data-step="3">Check</li>
           </ol>
           <h3 class="guide-h" id="q-guide-h" tabindex="-1"></h3>
           <p class="hint" id="q-guide-hint"></p>
+        </div>
+        <!-- New food starts with the barcode (owner, 2026-12-20): a known one logs the food, an unknown one comes back here. -->
+        <div class="quick-barcode" id="q-barcode-part" hidden>
+          <button class="btn primary" type="button" id="q-guide-scan">Scan the barcode</button>
+          <button class="link-btn" type="button" id="q-guide-type">Type it all in instead</button>
         </div>
         <div class="quick-front" id="q-front-part" hidden>
           <div class="field">

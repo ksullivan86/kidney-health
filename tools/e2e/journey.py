@@ -417,6 +417,7 @@ class Journey:
         # c) A label photo read by AI.
         self.goto(page, "#add", "#view-add:not([hidden]) #btn-quick")
         page.click("#btn-quick")
+        page.click("#q-guide-type")
         page.wait_for_selector("#sheet-quick[open]")
         label = self.out / "label.jpg"
         jpeg_b64 = page.evaluate("""(() => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1800;

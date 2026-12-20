@@ -863,32 +863,41 @@
   const packAmount = $('#q-pack-amount');
   const packUnit = $('#q-pack-unit');
   const front = { file: null, url: null, jpeg: null, turn: 0 };
-  const guide = { on: false, step: 0 };
-  const STEPS = [null,
-    { head: 'Step 1 of 3. The front of the pack', hint: 'Take a photo that shows the name and the size of the pack. You can also type them.', next: 'Next: the nutrition label' },
-    { head: 'Step 2 of 3. The nutrition label', hint: 'Take a photo of the Nutrition Facts panel, with the ingredient list if it fits. You can also type the numbers in the next step.', next: 'Next: check and save' },
-    { head: 'Step 3 of 3. Check and save', hint: 'Check each number against the pack. Nothing is saved until you press a button at the bottom.', next: '' }];
+  const guide = { on: false, step: 0, first: 1 };
+  const barcodePart = $('#q-barcode-part');
+  // Step 0, the barcode, comes first only when New food opens without one (owner, 2026-12-20: "scan barcode, photos of label,
+  // ingredients, nutrition facts, one step at a time, review at end").
+  const STEPS = [
+    { head: 'The barcode', hint: 'Scan it first. If the food is already known, you can log it at once. No barcode? Go to the next step.', next: 'No barcode: next step' },
+    { head: 'The front of the pack', hint: 'Take a photo that shows the name and the size of the pack. You can also type them.', next: 'Next: the nutrition label' },
+    { head: 'The nutrition label', hint: 'Take a photo of the Nutrition Facts panel, with the ingredient list if it fits. You can also type the numbers in the next step.', next: 'Next: check and save' },
+    { head: 'Check and save', hint: 'Check each number and the ingredients against the pack. Nothing is saved until you press a button at the bottom.', next: '' }];
 
   function showStep(n, { focus = true } = {}) {
     guide.step = n;
-    quickDlg.classList.remove('guide-1', 'guide-2', 'guide-3');
+    quickDlg.classList.remove('guide-0', 'guide-1', 'guide-2', 'guide-3');
     quickDlg.classList.add(`guide-${n}`);
-    guideHead.textContent = STEPS[n].head;
+    guideHead.textContent = `Step ${n - guide.first + 1} of ${4 - guide.first}. ${STEPS[n].head}`;
     $('#q-guide-hint').textContent = STEPS[n].hint;
     for (const li of $$('#q-guide-steps li')) {
       if (Number(li.dataset.step) === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     }
+    barcodePart.hidden = n !== 0;
     frontPart.hidden = n !== 1;
-    labelPart.hidden = n === 1;
-    $('#q-guide-back').hidden = n === 1;
+    labelPart.hidden = n < 2;
+    $('#q-guide-back').hidden = n === guide.first;
     $('#q-guide-next').hidden = n === 3;
     $('#q-guide-next').textContent = STEPS[n].next;
     const body = $('.sheet-body', quickDlg);
     if (body) body.scrollTop = 0;
     if (focus) guideHead.focus();
   }
+  // The scanner takes over: a known food opens to log, an unknown one comes back to New food at the front of the pack.
+  $('#q-guide-scan').addEventListener('click', () => { quickDlg.close(); open({ trigger: $('#btn-quick') }); });
+  // Someone with the pack in hand who would rather type goes straight to the form.
+  $('#q-guide-type').addEventListener('click', () => { if (guide.on) showStep(3); });
   $('#q-guide-next').addEventListener('click', () => { if (guide.on && guide.step < 3) showStep(guide.step + 1); });
-  $('#q-guide-back').addEventListener('click', () => { if (guide.on && guide.step > 1) showStep(guide.step - 1); });
+  $('#q-guide-back').addEventListener('click', () => { if (guide.on && guide.step > guide.first) showStep(guide.step - 1); });
   // The name typed or read in step 1 is the food's name; step 3 shows it again in the form, where it can still be changed.
   frontName.addEventListener('input', () => {
     $('#q-name').value = frontName.value;
@@ -1020,7 +1029,7 @@
   }
 
   // Called by Quick add when it opens (js/views/add.js): a fresh panel, the photo first when asked, the three steps when guided.
-  function quickOpened({ photoFirst = false, guide: guided = false, name = '' } = {}) {
+  function quickOpened({ photoFirst = false, guide: guided = false, name = '', barcode = false } = {}) {
     dropPhoto();
     dropFront();
     photoInput.value = '';
@@ -1037,11 +1046,14 @@
     guideBox.hidden = !guided;
     guideNav.hidden = !guided;
     quickDlg.classList.toggle('guided', !!guided);
-    quickDlg.classList.remove('guide-1', 'guide-2', 'guide-3');
+    quickDlg.classList.remove('guide-0', 'guide-1', 'guide-2', 'guide-3');
+    guide.first = guided && barcode ? 0 : 1;
+    $('#q-guide-bar-step').hidden = guide.first !== 0;
+    barcodePart.hidden = true;
     frontPart.hidden = true;
     labelPart.hidden = false;
     $('#quick-photo').classList.toggle('prompt', !!photoFirst && !guided);
-    if (guided) showStep(1, { focus: false });
+    if (guided) showStep(guide.first, { focus: false });
   }
 
   KH.scan = { open, lookup, decodeFile, getDetector, decoder: () => decoderKind, liveSupported, stopCamera, attributionsOf,
