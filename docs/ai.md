@@ -252,7 +252,7 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   the cloud AI was asked it adds: *The local AI's answer did not pass the app's checks, so the cloud AI (api.openai.com)
   answered.*
 * **Choosing the server's local or cloud AI.** Unless your admin turned it off, Settings → AI features has **Choose which AI
-  each feature uses**: for photos, meal ideas, describing a meal, Ask and recipes you pick **Server default** (your admin's
+  each feature uses**: for photos, meal ideas, describing a meal, Ask and recipes you pick **Auto** (your admin's
   choice), **The server's local AI** or **The server's cloud AI**. Only an AI the server has is offered. A feature your admin
   switched off stays off, and lab report photos always stay on the local AI. The first time a feature sends something to the
   cloud AI, the consent sheet asks you first. Each feature set to the cloud says what it sends there. If you use your own
@@ -464,6 +464,7 @@ Instance settings (Server administration → Server settings; each can be locked
 | `ai.allow_trusted_saves` (`AI_ALLOW_TRUSTED_SAVES`) | `false` | Lets people choose, in Settings → AI features, to trust Ask to save food and recipes without asking (for one conversation, or always), after a warning. Off: Ask always shows a card and saves only when the person presses Save, whatever a person chose earlier. Needs `ai.chat_enabled`. Every save is undoable, and the number, low-and-emergency and dose checks stay on |
 | `ai.chat_enabled` (`AI_CHAT_ENABLED`) | `false` | The Ask screen (chat). Needs `ai.enabled`. While off, `POST /api/ai/chat` answers 404 and nobody sees the Ask tab. Each question can use up to 7 model calls, so `ai.shared_daily_limit` (30) goes faster than with the other features |
 | `ai.route.photos`, `ai.route.meal_ideas`, `ai.route.describe`, `ai.route.chat` (`AI_ROUTE_PHOTOS`, `AI_ROUTE_MEAL_IDEAS`, `AI_ROUTE_DESCRIBE`, `AI_ROUTE_CHAT`) | `local` | Which shared AI the feature uses: `local`, `cloud`, `off` or `any` (the rule from before routing); all four also `local_then_cloud` (Auto: the local AI first, the cloud AI only when the local AI is down or its answer fails the app's checks; Ask moves only when the local AI is down as a message starts). Set in Server administration → AI providers → Which AI does each feature use? ([below](#which-ai-does-each-feature-use)) |
+| `ai.route_allow` (`AI_ROUTE_ALLOW`) | `both` for each | Which of the server's AIs each feature may use: `both`, `local` or `cloud`, per feature, as JSON in the environment (for example `{"chat": "local"}`). Nobody can pick, try or be sent to an AI a feature does not allow. The route (what Auto uses) must fit it: `local_then_cloud` needs `both`. Set in Server administration → AI providers with the Local and Cloud ticks |
 | `ai.route.recipes` (`AI_ROUTE_RECIPES`) | `local` | AI recipes: `local`, `cloud`, `off`, `any` or `local_then_cloud`, like meal ideas |
 | `ai.recipe_steps` (`AI_RECIPE_STEPS`) | `false` | Cooking steps written by AI in AI recipes. Turn it on only after a live run of `scripts/ai_eval.py` on your model with `steps_unsafe_shown` 0 ([Recipes that fit](#recipes-that-fit)) |
 | `ai.route.labs` (`AI_ROUTE_LABS`) | `local` | Reading a photo of a lab report: `local` or `off` **only**. `cloud` and `any` are refused by the setting, the admin screen, the API and the environment (a report shows a name and a date of birth), and a person's own provider is never used for it. With no local AI the feature is off |
@@ -572,6 +573,12 @@ pin each feature to one of them, or switch it off.
 Each is `local`, `cloud`, `off` or `any`, except `labs`, which is `local` or `off` only. `photos`, `meal_ideas`,
 `describe`, `recipes` and `chat` can also be **`local_then_cloud`** ([below](#local-first-cloud-only-when-the-local-answer-fails)); `labs`
 cannot.
+
+**The screen.** Each feature has two ticks, **Local AI** and **Cloud AI**: the AIs it may use (`ai.route_allow`,
+`AI_ROUTE_ALLOW`). Untick both to switch it off. With both ticked, **Auto uses** picks what the feature uses for people who
+have not chosen an AI themselves (the route above: Local, Cloud or Local, then cloud). Untick Cloud AI to keep a feature off
+the cloud for everyone: nobody can choose it, *Try another AI* does not offer it, and a choice made before is ignored.
+Lab report photos have only Local AI.
 
 * **`labs` is local-only.** A lab report photo can show a name, a date of birth and record numbers that the app cannot take
   out of an image, so the setting accepts only `local` and `off` (the admin table shows two choices for that row;
@@ -737,7 +744,7 @@ either way, because they already set every feature's route. The per-person tick 
 
 **One switch:** when the server has both a local and a cloud AI, everyone sees **AI: Auto | Local | Cloud** at the top of
 Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once: Auto is
-**Server default**, Local and Cloud pin that AI. Lab report photos are never part of it. Settings → AI features also has
+**Auto**, Local and Cloud pin that AI. Lab report photos are never part of it. Settings → AI features also has
 **Choose which AI each feature uses**, one choice per feature.
 
 In the iPhone app paired with the server, the switch adds **On device**: Apple's AI on the iPhone, iPad or Mac, so nothing you
@@ -766,7 +773,7 @@ What stays the same:
 * Consent works as before. The first time a person's feature goes to the cloud AI, the consent sheet names the company and host,
   and nothing is sent until they agree.
 * The [privacy filter](#the-privacy-filter) runs on every request to the cloud AI.
-* "Server default" is your route, `local_then_cloud` included. A person who picks one AI gets only that AI: there is no fallback
+* "Auto" is your route, `local_then_cloud` included. A person who picks one AI gets only that AI: there is no fallback
   to the other.
 * A person who chose **My own provider** keeps it. Their per-feature choice counts again when they switch back to the server's AI.
 * The AI activity list names the provider that answered, as before.

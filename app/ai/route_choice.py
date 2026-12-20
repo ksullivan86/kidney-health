@@ -30,6 +30,18 @@ CHOICES: tuple[str, ...] = ("default", "local", "cloud")
 ROLES: tuple[str, ...] = ("local", "cloud")
 
 NOT_ALLOWED = "Your admin has turned off choosing which of the server's AIs you use."
+ALLOW = "ai.route_allow"
+
+
+def allowed_roles(conn: sqlite3.Connection, store: SettingsStore, feature: str) -> tuple[str, ...]:
+    """The server's AIs ``feature`` may use at all (``ai.route_allow``, owner 2026-12-20): ``("local", "cloud")``, ``("local",)``
+    or ``("cloud",)``. Lab report photos have no field here: they are local-only by their own rule (routing.LOCAL_ONLY)."""
+    if feature not in FEATURES:
+        return ("local",)
+    value = store.get(conn, ALLOW)
+    data = value.model_dump() if hasattr(value, "model_dump") else dict(value or {})
+    allow = str(data.get(feature) or "both")
+    return ROLES if allow == "both" else (allow,) if allow in ROLES else ROLES
 
 
 def has_privilege(conn: sqlite3.Connection, user_id: int) -> bool:
@@ -64,7 +76,8 @@ def choice_for(conn: sqlite3.Connection, store: SettingsStore, user_id: int, fea
     if feature not in FEATURES or not allowed(conn, store, user_id):
         return None
     choice = stored(conn, store, user_id)[feature]
-    return choice if choice in ROLES else None
+    # A choice the admin no longer allows is kept and ignored: the person is back on Auto for that feature.
+    return choice if choice in allowed_roles(conn, store, feature) else None
 
 
 def write(conn: sqlite3.Connection, store: SettingsStore, user_id: int, changes: Mapping[str, str], *, ip: str | None) -> list[tuple[str, str, str]]:
@@ -91,8 +104,23 @@ def view(conn: sqlite3.Connection, store: SettingsStore, user_id: int, *, roles:
     choices = stored(conn, store, user_id)
     return {
         "choices": choices,
-        "features": [{"feature": f, "label": LABEL[f], "choice": choices[f], "admin_off": admin_routes.get(f) == "off"} for f in FEATURES],
+        "features": [{"feature": f, "label": LABEL[f], "choice": choices[f], "admin_off": admin_routes.get(f) == "off",
+                      "allowed": list(allowed_roles(conn, store, f)), "auto": auto_role(admin_routes.get(f), allowed_roles(conn, store, f))}
+                     for f in FEATURES],
         "local": roles.get("local"),
         "cloud": roles.get("cloud"),
         "own_wins": own,
     }
+
+
+def auto_role(route: str | None, allowed: tuple[str, ...]) -> str | None:
+    """What Auto means for a feature, in a word the screens can show: ``local``, ``cloud``, ``local_then_cloud``, ``any`` (as
+    before routing) or None (off). An admin route that uses an AI the feature no longer allows falls back to the allowed one."""
+    route = str(route or "off")
+    if route == "off":
+        return None
+    if route == "any":
+        return "any"
+    if route == "local_then_cloud":
+        return route if set(allowed) == set(ROLES) else allowed[0]
+    return route if route in allowed else allowed[0]

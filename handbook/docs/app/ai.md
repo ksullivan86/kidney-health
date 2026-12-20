@@ -68,7 +68,8 @@ in your AI activity and count in your daily limit. Ask and lab report photos nev
 When the server has both an AI at home and a cloud AI, one switch picks for every feature at once: **AI: Auto | Local | Cloud**.
 It is at the top of **Settings → AI features**, on the photo and Describe a meal screens, and on the Ask screen.
 
-- **Auto**: what your admin chose for each feature. Usually that is the AI at home first, and the cloud AI only if it can't answer.
+- **Auto**: what your admin chose for each feature. The line under the switch says what that is, for example "your local AI for
+  every feature".
 - **Local**: only the AI at home. Nothing leaves the home network.
 - **Cloud**: only the cloud AI.
 - **On device**, in the iPhone and iPad app: Apple's own AI on the device. Nothing you write leaves it. Features it can't do
@@ -77,11 +78,12 @@ It is at the top of **Settings → AI features**, on the photo and Describe a me
 An admin always has the switch. Anyone else has it if the admin allows it. You can also choose feature by feature in
 **Settings → AI features** under **Choose which AI each feature uses**. For photos, meal ideas, describing a meal, Ask and AI recipes you pick:
 
-- **Server default**: what your admin chose.
+- **Auto**: what your admin chose. The choice says which AI that is.
 - **The server's local AI**: the AI at home. What the feature sends stays on the home network.
 - **The server's cloud AI**: a company's AI over the internet.
 
-Only an AI the server has is offered. Some things never change:
+Only an AI the server has is offered. Your admin can keep a feature off the cloud AI: then Cloud is not offered for it, and
+picking Cloud on the switch leaves that feature on Auto. Some things never change:
 
 - A feature your admin switched off stays off.
 - **Lab report photos** always stay on the AI at home. They are not in the list.

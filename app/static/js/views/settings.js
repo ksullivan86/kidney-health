@@ -935,7 +935,7 @@
   const TRUST_NAME = { ask: 'Ask me before every save', conversation: 'Trust it for this conversation', always: 'Trust it always' };
   // Design note 32: a person's choice of the server's local or cloud AI, per feature (app/ai/route_choice.py).
   const AI_FEATURE_NAME = { photos: 'Photos', meal_ideas: 'Meal ideas', describe: 'Describe a meal', chat: 'Ask', recipes: 'Recipes' };
-  const AI_CHOICE_NAME = { default: 'Server default', local: 'the server\'s local AI', cloud: 'the server\'s cloud AI' };
+  const AI_CHOICE_NAME = { default: 'Auto', local: 'the server\'s local AI', cloud: 'the server\'s cloud AI' };
   const TOKEN_REVOKED_WHY = { password_changed: 'password changed', password_reset: 'password reset', account_disabled: 'account disabled',
     account_deleted: 'account deleted', admin: 'revoked by an admin', auth_mode_changed: 'sign-in mode changed' };
   // Withings and Whoop (design note 27): the provider's name and the short error code in words.
@@ -2498,7 +2498,7 @@
     // Drawn by js/views/ai_routing.js in Server administration → AI providers (a provider must be private to be local, so these
     // are not edited one by one here): the list shows a pointer instead of rows.
     ['Which AI each feature uses', ['ai.route.photos', 'ai.route.meal_ideas', 'ai.route.describe', 'ai.route.chat', 'ai.route.labs',
-      'ai.route.recipes', 'ai.route.local_provider', 'ai.route.cloud_provider']],
+      'ai.route.recipes', 'ai.route.local_provider', 'ai.route.cloud_provider', 'ai.route_allow']],
     ['Phone shortcuts', ['push.enabled', 'push.app_sync']],
     ['Tokens for outside apps and phone shortcuts', ['tokens.allow_never_expiring']],
     ['Care team', ['sharing.enabled', 'care_notes.enabled']],

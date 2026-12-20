@@ -27,6 +27,8 @@ class El {
     return this.attrs.value ?? '';
   }
   set value(v) { this._value = String(v); }
+  get checked() { return this.attrs.checked !== undefined; }
+  set checked(v) { if (v) this.attrs.checked = ''; else delete this.attrs.checked; }
   async fire(type) { for (const fn of this.handlers[type] || []) await fn({}); await new Promise((r) => setTimeout(r, 0)); }
 }
 const h = (tag, attrs, ...kids) => {
@@ -74,8 +76,14 @@ function data({ routes = {}, locked = {}, roles = { local: 2, cloud: 1 }, provid
   return { features, roles: { local: role('local'), cloud: role('cloud') }, providers, env_role: envRole, env_cloud: envCloud, as_before: features.some((f) => f.route === 'any'), writable };
 }
 const warningsOf = (root) => find(root, (e) => e.attrs.class === 'ai-routing-warnings').map(text).join(' | ');
-const radio = (root, feature, route) => find(root, (e) => e.tag === 'input' && e.attrs['aria-label'] === `${FEATURES.find((f) => f[0] === feature)[1]}: ${{ local: 'Local', cloud: 'Cloud', off: 'Off', any: 'As before', local_then_cloud: 'Local, then cloud' }[route]}`)[0];
-const selects = (root) => find(root, (e) => e.tag === 'select');
+const label = (feature) => FEATURES.find((f) => f[0] === feature)[1];
+const box = (root, feature, role) => find(root, (e) => e.tag === 'input' && e.attrs['aria-label'] === `${label(feature)}: ${role === 'local' ? 'Local AI' : 'Cloud AI'}`)[0];
+const tick = async (root, feature, role, on) => { const b = box(root, feature, role); b.checked = on; await b.fire('change'); };
+const autoSel = (root, feature) => find(root, (e) => e.tag === 'select' && e.attrs['aria-label'] === `${label(feature)}: Auto uses`)[0];
+const setAuto = async (root, feature, route) => { const s = autoSel(root, feature); s.value = route; await s.fire('change'); };
+const roleSels = (root) => find(root, (e) => e.tag === 'select' && !e.attrs['aria-label']);
+const saveIn = (root) => find(root, (e) => e.tag === 'button' && text(e) === 'Save routing')[0];
+const selects = roleSels;
 const options = (sel) => sel.children.filter((c) => c.tag === 'option').map((o) => o.attrs.value + ':' + text(o));
 const out = {};
 
@@ -87,12 +95,12 @@ const out = {};
     header: find(root, (e) => e.tag === 'th' && e.attrs.scope === 'col').map(text),
     rows: find(root, (e) => e.tag === 'th' && e.attrs.scope === 'row').map(text),
     localOptions: options(localSel), cloudOptions: options(cloudSel),
-    anyRadio: !!radio(root, 'photos', 'any'),
+    autoOptions: options(autoSel(root, 'photos')),
+    ticks: [box(root, 'photos', 'local').checked, box(root, 'photos', 'cloud').checked],
     asBeforeBanner: text(root).includes('Routing is not set up yet'),
     warningsAtStart: warningsOf(root),
   };
-  radio(root, 'meal_ideas', 'cloud').attrs.checked = '';
-  await radio(root, 'meal_ideas', 'cloud').fire('change');
+  await setAuto(root, 'meal_ideas', 'cloud');
   out.afterCloud = warningsOf(root);
   const save = find(root, (e) => e.tag === 'button' && text(e) === 'Save routing')[0];
   await save.fire('click');
@@ -108,7 +116,7 @@ const out = {};
   const root = R.adminPart(data({ roles: { local: 2 }, providers: [{ ...PROVIDERS[0], role: null }, PROVIDERS[1]] }), null);
   const cloudSel = selects(root)[1];
   out.noCloudYet = { before: cloudSel.value, warnings: warningsOf(root) };
-  await radio(root, 'chat', 'cloud').fire('change');
+  await setAuto(root, 'chat', 'cloud');
   out.offered = { cloudValue: cloudSel.value, warnings: warningsOf(root) };
   await find(root, (e) => e.tag === 'button' && text(e) === 'Save routing')[0].fire('click');
   out.offeredSaved = log.saved[log.saved.length - 1];
@@ -121,15 +129,15 @@ const out = {};
   const asBefore = R.adminPart(data({ routes: { photos: 'any', meal_ideas: 'any', describe: 'any', chat: 'any' } }), null);
   out.asBefore = {
     banner: text(asBefore).includes('Routing is not set up yet'),
-    header: find(asBefore, (e) => e.tag === 'th' && e.attrs.scope === 'col').map(text),
-    anyEnabled: radio(asBefore, 'photos', 'any').disabled === false,
+    autoOptions: options(autoSel(asBefore, 'photos')),
+    anyEnabled: autoSel(asBefore, 'photos').disabled === false && autoSel(asBefore, 'photos').value === 'any',
     warnings: warningsOf(asBefore),
   };
   const lockedRoot = R.adminPart(data({ locked: { photos: 'AI_ROUTE_PHOTOS' } }), null);
-  out.locked = { disabled: radio(lockedRoot, 'photos', 'local').disabled, other: radio(lockedRoot, 'chat', 'local').disabled, note: text(lockedRoot).includes('Set by the server (AI_ROUTE_PHOTOS)') };
+  out.locked = { disabled: box(lockedRoot, 'photos', 'local').disabled && autoSel(lockedRoot, 'photos').disabled, other: box(lockedRoot, 'chat', 'local').disabled, note: text(lockedRoot).includes('Set by the server (AI_ROUTE_PHOTOS)') };
   const readonly = R.adminPart(data({ writable: false }), null);
   out.readonly = {
-    radio: radio(readonly, 'photos', 'local').disabled, select: selects(readonly)[0].disabled,
+    radio: box(readonly, 'photos', 'local').disabled, select: selects(readonly)[0].disabled,
     save: find(readonly, (e) => e.tag === 'button' && text(e) === 'Save routing')[0].disabled,
     note: text(readonly).includes('AI_ROUTE_PHOTOS'),
   };
@@ -145,7 +153,7 @@ const out = {};
   const cloudOnly = R.adminPart(data({ envCloud: true, roles: { cloud: 1 }, providers: [PROVIDERS[0], PROVIDERS[1]] }), null);
   out.envCloudOnly = { localDisabled: selects(cloudOnly)[0].disabled, cloudDisabled: selects(cloudOnly)[1].disabled };
   // Save never sends a role the environment fixes, even if the select could have been changed.
-  await radio(bothEnv, 'chat', 'cloud').fire('change');
+  await setAuto(bothEnv, 'chat', 'cloud');
   await find(bothEnv, (e) => e.tag === 'button' && text(e) === 'Save routing')[0].fire('click');
   out.envBothSaved = log.saved[log.saved.length - 1];
 }
@@ -153,7 +161,8 @@ const out = {};
 // 4. A refused save shows the server's words and keeps the form.
 {
   const root = R.adminPart(data(), null);
-  await radio(root, 'photos', 'off').fire('change');
+  await tick(root, 'photos', 'local', false);
+  await tick(root, 'photos', 'cloud', false);
   failSave = Object.assign(new Error('x'), { detail: 'not a private host' });
   await find(root, (e) => e.tag === 'button' && text(e) === 'Save routing')[0].fire('click');
   failSave = null;
@@ -179,13 +188,14 @@ const out = {};
   const row = find(root, (e) => e.tag === 'tr' && find(e, (x) => x.tag === 'th' && x.attrs.scope === 'row' && text(x).startsWith('Lab report photos')).length)[0];
   out.labs = {
     radios: find(row, (e) => e.tag === 'input').map((e) => e.attrs['aria-label']),
+    auto: text(find(row, (e) => e.attrs.class === 'ai-route-auto')[0]),
     cells: find(row, (e) => e.tag === 'td').length,
     notOffered: find(row, (e) => e.attrs.class === 'ai-route-na').map(text),
     hint: text(find(row, (e) => e.tag === 'th')[0]),
-    intro: text(root).includes('never go to a cloud AI'),
+    intro: text(root).includes('Lab report photos can only be local or off'),
     cloudWarning: warningsOf(root),
   };
-  await radio(root, 'labs', 'off').fire('change');
+  await tick(root, 'labs', 'local', false);
   await find(root, (e) => e.tag === 'button' && text(e) === 'Save routing')[0].fire('click');
   out.labsSaved = log.saved[log.saved.length - 1];
 }
@@ -200,15 +210,13 @@ const out = {};
   const root = R.adminPart(withAllowed(data()), null);
   const rowOf = (name) => find(root, (e) => e.tag === 'tr' && find(e, (x) => x.tag === 'th' && x.attrs.scope === 'row' && text(x).startsWith(name)).length)[0];
   out.fallback = {
-    header: find(root, (e) => e.tag === 'th' && e.attrs.scope === 'col').map(text),
-    meal: find(rowOf('Meal ideas'), (e) => e.tag === 'input').map((e) => e.attrs['aria-label']),
-    ask: find(rowOf('Ask'), (e) => e.tag === 'input').map((e) => e.attrs['aria-label']),
-    askNotOffered: find(rowOf('Ask'), (e) => e.attrs.class === 'ai-route-na').map(text),
+    meal: options(autoSel(root, 'meal_ideas')),
+    ask: options(autoSel(root, 'chat')),
     labsNotOffered: find(rowOf('Lab report photos'), (e) => e.attrs.class === 'ai-route-na').map(text),
-    rule: text(find(root, (e) => e.attrs.class === 'hint ai-route-rule')[0]),
+    rule: text(find(root, (e) => e.attrs.class === 'hint ai-route-rule')[1]),
     atStart: warningsOf(root),
   };
-  await radio(root, 'meal_ideas', 'local_then_cloud').fire('change');
+  await setAuto(root, 'meal_ideas', 'local_then_cloud');
   out.fallbackChosen = warningsOf(root);
   await find(root, (e) => e.tag === 'button' && text(e) === 'Save routing')[0].fire('click');
   out.fallbackSaved = log.saved[log.saved.length - 1];
@@ -220,12 +228,12 @@ const out = {};
 
   // The only spare provider is offered as the cloud AI when a feature is set to local, then cloud.
   const spare = R.adminPart(withAllowed(data({ roles: { local: 2 }, providers: [{ ...PROVIDERS[0], role: null }, PROVIDERS[1]] })), null);
-  await radio(spare, 'photos', 'local_then_cloud').fire('change');
+  await setAuto(spare, 'photos', 'local_then_cloud');
   await find(spare, (e) => e.tag === 'button' && text(e) === 'Save routing')[0].fire('click');
   out.fallbackOffered = log.saved[log.saved.length - 1];
 
-  // A server that does not send "allowed" (or allows nothing more) shows no extra column.
-  out.noFallbackColumn = find(R.adminPart(data(), null), (e) => e.tag === 'th' && e.attrs.scope === 'col').map(text);
+  // A server that does not send "allowed" (or allows nothing more) offers no "Local, then cloud".
+  out.noFallbackColumn = options(autoSel(R.adminPart(data(), null), 'meal_ideas'));
 }
 
 // 8. Settings → AI features: a person who has not agreed to the cloud AI of a "local, then cloud" feature can agree later.
@@ -251,6 +259,30 @@ const out = {};
     asked: log.consents.map((r) => [r.provider_id, r.host, r.purpose, r.as_fallback]),
     after: { hidden: buttons[0].hidden, line: text(items[0]) },
   };
+}
+
+// 9. The ticks (owner, 2026-12-20): which AIs each feature may use. Unticking Cloud keeps a feature off the cloud for everyone.
+{
+  let root = R.adminPart(data(), null);
+  await tick(root, 'describe', 'cloud', false);
+  out.allowOneAuto = text(find(root, (e) => e.tag === 'tr' && find(e, (x) => x.attrs.scope === 'row' && text(x).startsWith('Describe a meal')).length)[0]);
+  await tick(root, 'chat', 'local', false); // Ask was local: with only Cloud ticked it uses the cloud
+  out.allowWarn = warningsOf(root);
+  await saveIn(root).fire('click');
+  out.allowSaved = log.saved[log.saved.length - 1];
+  root = R.adminPart(data(), null);
+  await find(root, (e) => e.tag === 'button' && e.attrs['data-route-all'] === 'Local only')[0].fire('click');
+  out.allLocal = { said: text(find(root, (e) => e.attrs.class === 'hint ai-route-all-said')[0]) };
+  await saveIn(root).fire('click');
+  out.allLocal.saved = log.saved[log.saved.length - 1];
+  // A feature that already may use only the local AI starts with Cloud unticked and Auto as Local, and sends nothing until changed.
+  const d = data();
+  d.features[0].may_use = ['local'];
+  root = R.adminPart(d, null);
+  out.startLocal = { ticks: [box(root, 'photos', 'local').checked, box(root, 'photos', 'cloud').checked], auto: !!autoSel(root, 'photos') };
+  await tick(root, 'photos', 'cloud', true);
+  await saveIn(root).fire('click');
+  out.startLocal.saved = log.saved[log.saved.length - 1];
 }
 
 console.log(JSON.stringify(out));

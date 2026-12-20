@@ -19,6 +19,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Retake** under a meal or label photo goes straight back to the camera.
 * **Weigh a food on the kitchen scale** on a meal photo fills in that food's servings.
+* **Pick which AIs each feature may use.** In **Server administration → AI providers**, each feature has a **Local AI** and a
+  **Cloud AI** tick. Untick Cloud AI to keep a feature off the cloud for everyone. **Auto uses** says what a feature uses for
+  people who have not picked an AI. In **Settings → AI features**, Auto now says what it means, and an AI your admin does not
+  allow is not offered.
 * **Feed Me says Health coach** where Kidney Health says Care team. Where advice means your clinicians, Feed Me says
   doctor.
 

@@ -83,10 +83,8 @@
     wrap.append(h('h3', { class: 'settings-subtitle' }, 'Which AI does each feature use?'));
     wrap.append(h('p', { class: 'hint' },
       'A local AI runs on your own network (for example Ollama on a home computer): what a feature sends never leaves it. '
-      + 'A cloud AI is a company\'s service outside your network. Each feature is pinned to one of them, or switched off. '
-      + 'Photos can show more than a label, so the safe choice for them is local. Lab report photos can only be local or off: '
-      + 'a report shows your name and date of birth, which cannot be removed from a photo, so they never go to a cloud AI. '
-      + 'Local, then cloud (photos, meal ideas and describe a meal) tries the local AI first; Ask makes several calls in a row, so it cannot use it.'));
+      + 'A cloud AI is a company\'s service outside your network. Tick the AIs each feature may use. Untick both to switch it off. '
+      + 'Lab report photos can only be local or off: a report shows your name and date of birth, which cannot be removed from a photo.'));
     if (data.as_before) {
       wrap.append(note('caution', h('p', {},
         'Routing is not set up yet, so a feature marked "As before" uses the shared provider each person chose, as it did before this table existed. '
@@ -96,72 +94,104 @@
       wrap.append(note('caution', h('p', {}, 'Sign-in is off on this server (AUTH_MODE=none), so routing can be set only with the environment variables AI_ROUTE_PHOTOS, AI_ROUTE_MEAL_IDEAS, AI_ROUTE_DESCRIBE, AI_ROUTE_CHAT, AI_ROUTE_LABS, AI_PROVIDER_ROLE and AI_CLOUD_PROVIDER (docs/ai.md).')));
     }
 
-    const chosen = {}; // feature → the route picked now
-    const radios = {}; // feature → route → its radio button, for "All features" below
+    // Owner, 2026-12-20: "allow both cloud and or local not just one and not sure what auto is doing there". Each feature ticks the
+    // AIs it may use (ai.route_allow). With both ticked, "Auto uses" is what it uses for people who have not picked an AI themselves
+    // (the route). Lab report photos have only Local: on or off.
+    const state = {}; // feature → { local, cloud, auto } as on screen now
+    const boxes = {}; // feature → { local, cloud, auto } inputs
+    const routeOf = (f) => {
+      const st = state[f.feature];
+      if (st.local && st.cloud) return st.auto;
+      return st.local ? 'local' : st.cloud ? 'cloud' : 'off';
+    };
+    const allowOf = (f) => {
+      const st = state[f.feature];
+      return st.local && st.cloud ? 'both' : st.local ? 'local' : st.cloud ? 'cloud' : null; // none ticked: off, the ticks stay as they were
+    };
+    const startAllow = (f) => { const m = f.may_use || ['local', 'cloud']; return m.length === 2 ? 'both' : m[0]; };
+    const isLabs = (f) => f.feature === 'labs' || (!!f.allowed && !f.allowed.includes('cloud')); // lab report photos: local or off
     const table = h('table', { class: 'ai-routing-table' });
     table.append(h('caption', { class: 'sr-only' }, 'Which AI does each feature use?'));
-    const head = h('tr', {}, h('th', { scope: 'col' }, 'Feature'));
-    const showAny = data.features.some((f) => f.route === 'any'); // "As before" is offered only while it is the current setting
-    const showFallback = data.features.some((f) => (f.allowed || []).includes(FALLBACK)); // only where the server allows it
-    const columns = [...(showAny ? ['local', 'cloud', 'off', 'any'] : ['local', 'cloud', 'off']), ...(showFallback ? [FALLBACK] : [])];
-    for (const c of columns) head.append(h('th', { scope: 'col' }, ROUTE_TEXT[c]));
-    table.append(h('thead', {}, head));
+    table.append(h('thead', {}, h('tr', {}, ...['Feature', 'Local AI', 'Cloud AI', 'Auto uses'].map((t) => h('th', { scope: 'col' }, t)))));
     const body = h('tbody');
+    const autoWord = (route) => ROUTE_TEXT[route] || route;
+    function drawAuto(f) {
+      const cell = boxes[f.feature].autoCell;
+      clear(cell);
+      const st = state[f.feature];
+      if (!(st.local && st.cloud)) { cell.append(h('span', { class: 'ai-route-auto' }, autoWord(routeOf(f)))); return; }
+      const sel = h('select', { 'aria-label': `${f.label}: Auto uses` });
+      const offered = ['local', 'cloud', ...((f.allowed || []).includes(FALLBACK) ? [FALLBACK] : []), ...(f.route === 'any' ? ['any'] : [])];
+      if (!offered.includes(st.auto)) st.auto = 'local';
+      for (const r of offered) sel.append(h('option', { value: r, selected: st.auto === r }, autoWord(r)));
+      sel.disabled = !data.writable || !!f.locked_by_env;
+      sel.addEventListener('change', () => { st.auto = sel.value; refresh(); });
+      boxes[f.feature].auto = sel;
+      cell.append(sel);
+    }
     for (const f of data.features) {
-      chosen[f.feature] = f.route;
-      const name = uid(`ai-route-${f.feature}`);
-      const only = f.allowed && !f.allowed.includes('cloud'); // a feature that may only be local or off (lab report photos)
+      const may = f.may_use || ['local', 'cloud'];
+      const on = f.route !== 'off';
+      state[f.feature] = { local: on && may.includes('local'), cloud: on && !isLabs(f) && may.includes('cloud'),
+        auto: ['local', 'cloud', 'off'].includes(f.route) ? 'local' : f.route };
+      if (on && f.route === 'cloud' && !may.includes('cloud')) state[f.feature].cloud = true; // stored before the ticks existed
+      boxes[f.feature] = { autoCell: h('td') };
       const row = h('tr', {}, h('th', { scope: 'row' }, f.label,
-        only ? h('span', { class: 'hint ai-route-lock' }, 'Local or off, never sent to a cloud AI') : null,
+        isLabs(f) ? h('span', { class: 'hint ai-route-lock' }, 'Local or off, never sent to a cloud AI') : null,
         f.locked_by_env ? h('span', { class: 'hint ai-route-lock' }, `Set by the server (${f.locked_by_env})`) : null));
-      for (const c of columns) {
-        if (f.allowed && !f.allowed.includes(c)) { // not offered for this feature: no choice to make
-          row.append(h('td', { class: 'ai-route-na' }, h('span', { 'aria-hidden': 'true' }, '–'), h('span', { class: 'sr-only' }, `${f.label}: ${ROUTE_TEXT[c]} is not offered`)));
+      for (const role of ['local', 'cloud']) {
+        if (role === 'cloud' && isLabs(f)) {
+          row.append(h('td', { class: 'ai-route-na' }, h('span', { 'aria-hidden': 'true' }, '–'), h('span', { class: 'sr-only' }, `${f.label}: never the cloud AI`)));
           continue;
         }
-        const input = h('input', { type: 'radio', name, value: c, checked: f.route === c, 'aria-label': `${f.label}: ${ROUTE_TEXT[c]}` });
-        input.disabled = !data.writable || !!f.locked_by_env || (c === 'any' && f.route !== 'any');
-        input.addEventListener('change', () => { chosen[f.feature] = c; refresh(); });
-        (radios[f.feature] = radios[f.feature] || {})[c] = input;
+        const input = h('input', { type: 'checkbox', checked: state[f.feature][role], 'aria-label': `${f.label}: ${role === 'local' ? 'Local AI' : 'Cloud AI'}` });
+        input.disabled = !data.writable || !!f.locked_by_env;
+        input.addEventListener('change', () => { state[f.feature][role] = !!input.checked; drawAuto(f); refresh(); });
+        boxes[f.feature][role] = input;
         row.append(h('td', {}, input));
       }
+      row.append(boxes[f.feature].autoCell);
+      drawAuto(f);
       body.append(row);
     }
     table.append(body);
-    // One choice for every feature (owner, 2026-12-14): Local, Cloud, or Auto, which is "Local, then cloud". It only fills in the
-    // table below; nothing is saved until Save. A feature that does not offer the choice keeps its row: lab report photos are
-    // never moved, and a row the server's environment sets is left alone.
+    // Every feature at once (owner, 2026-12-14). It only changes the table; nothing is saved until Save. Lab report photos and rows
+    // the server's environment sets are left alone.
     if (data.writable) {
       const all = h('div', { class: 'settings-actions ai-route-all', role: 'group', 'aria-label': 'Set every feature at once' });
       const said = h('div', { class: 'hint ai-route-all-said', role: 'status', 'aria-live': 'polite' });
-      const setAll = (route, word) => {
+      const setAll = (local, cloud, word) => {
         let left = 0;
         for (const f of data.features) {
-          const input = radios[f.feature] && radios[f.feature][route];
-          if (f.allowed && !f.allowed.includes('cloud')) continue; // lab report photos: local or off, always
-          if (!input || input.disabled) { left += 1; continue; }
-          input.checked = true;
-          chosen[f.feature] = route;
+          if (isLabs(f)) continue;
+          const b = boxes[f.feature];
+          if (!b.local || b.local.disabled) { left += 1; continue; }
+          Object.assign(state[f.feature], { local, cloud });
+          b.local.checked = local;
+          b.cloud.checked = cloud;
+          drawAuto(f);
         }
         refresh();
-        said.textContent = `Every feature is set to ${word} in the table below${left ? `, except ${left} that the server sets` : ''}. `
+        said.textContent = `Every feature may use ${word} now${left ? `, except ${left} that the server sets` : ''}. `
           + 'Lab report photos stay as they are. Nothing is saved until you press Save.';
       };
-      const choices = [['local', 'Local', 'local'], ['cloud', 'Cloud', 'cloud'], ...(showFallback ? [[FALLBACK, 'Auto (local, then cloud)', 'Auto']] : [])];
-      for (const [route, text, word] of choices) {
-        const b = h('button', { class: 'btn secondary', type: 'button', 'data-route-all': route }, text);
-        b.addEventListener('click', () => setAll(route, word));
+      for (const [local, cloud, text, word] of [[true, false, 'Local only', 'the local AI only'], [true, true, 'Local and cloud', 'both AIs'],
+        [false, true, 'Cloud only', 'the cloud AI only']]) {
+        const b = h('button', { class: 'btn secondary', type: 'button', 'data-route-all': text }, text);
+        b.addEventListener('click', () => setAll(local, cloud, word));
         all.append(b);
       }
       wrap.append(h('p', { class: 'ai-route-all-h' }, h('b', {}, 'All features:')), all, said);
     }
     wrap.append(table);
-    if (showFallback) {
-      wrap.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Local, then cloud (Auto): '), FALLBACK_RULE,
+    wrap.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Auto uses: '),
+      'what a feature uses for people who have not picked an AI. Anyone can pick another ticked AI in Settings → AI features, '
+      + 'and is told what goes to the cloud before anything is sent. Untick Cloud AI to keep a feature off the cloud for everyone.'));
+    if (data.features.some((f) => (f.allowed || []).includes(FALLBACK))) {
+      wrap.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Local, then cloud: '), FALLBACK_RULE,
         ' Only people who agreed to send that to the cloud host are affected. Ask moves to the cloud AI only when the local AI is'
         + ' down as a message starts. Lab report photos cannot use it.'));
     }
-
     // Roles: which shared provider is the local AI and which is the cloud AI.
     const roleSel = {};
     const roleBox = h('div', { class: 'form-grid' });
@@ -205,14 +235,14 @@
     }
     function refresh() {
       // A feature pinned to cloud with no cloud AI chosen yet: if one provider is left over, offer it (visibly) rather than leave the feature off.
-      if (Object.values(chosen).some((r) => r === 'cloud' || r === FALLBACK) && roleSel.cloud.value === '0') {
+      if (data.features.some((f) => ['cloud', FALLBACK].includes(routeOf(f))) && roleSel.cloud.value === '0') {
         const free = data.providers.filter((p) => !p.role || p.role === 'cloud').filter((p) => Number(roleSel.local.value) !== p.id);
         if (free.length === 1) roleSel.cloud.value = String(free[0].id);
       }
       clear(warnings);
       const cloud = cloudProvider();
       for (const f of data.features) {
-        const route = chosen[f.feature];
+        const route = routeOf(f);
         const text = warningFor(f, route, cloud, roleSel.local.value !== '0');
         if (text) warnings.append(note('caution', h('p', {}, text)));
         else if (route === 'local' && roleSel.local.value === '0') {
@@ -232,7 +262,13 @@
       clear(err);
       msg.textContent = '';
       const body = {};
-      for (const f of data.features) if (chosen[f.feature] !== f.route) body[f.feature] = chosen[f.feature];
+      const allow = {};
+      for (const f of data.features) {
+        if (routeOf(f) !== f.route) body[f.feature] = routeOf(f);
+        const a = allowOf(f);
+        if (!isLabs(f) && a && a !== startAllow(f)) allow[f.feature] = a;
+      }
+      if (Object.keys(allow).length) body.allow = allow;
       for (const role of ['local', 'cloud']) {
         if (roleSel[role].disabled) continue;
         const now = Number(roleSel[role].value);

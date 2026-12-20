@@ -751,6 +751,25 @@ class AiRouteChoice(BaseModel):
     recipes: AiPersonRoute = "default"
 
 
+# Which of the server's AIs each feature may use at all (owner, 2026-12-20: "allow both cloud and or local not just one", and
+# "the admin ... is able to disable the cloud for set things"). "both" (the default, as before), "local" or "cloud". The admin's
+# route (ai.route.*) is what Auto uses and must fit; a person may pick only an allowed AI. Lab report photos have no field:
+# they stay local or off.
+AiAllow = Literal["both", "local", "cloud"]
+
+
+class AiRouteAllow(BaseModel):
+    """Per feature: which of the server's local and cloud AI may be used. Written by PUT /api/admin/ai-routing."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    photos: AiAllow = "both"
+    meal_ideas: AiAllow = "both"
+    describe: AiAllow = "both"
+    chat: AiAllow = "both"
+    recipes: AiAllow = "both"
+
+
 register(
     SettingDef(
         key="ai.route.photos",
@@ -853,6 +872,17 @@ register(
         "Off: everyone but admins uses your routing.",
     ),
     SettingDef(
+        key="ai.route_allow",
+        model=AiRouteAllow,
+        default=AiRouteAllow(),
+        scope="instance",
+        env="AI_ROUTE_ALLOW",
+        label="Which AIs each feature may use",
+        help="photos, meal_ideas, describe, chat and recipes: both (default), local or cloud, as JSON in the environment, for example "
+        "{\"chat\": \"local\"}. Nobody can use an AI a feature does not allow, and Auto (the route) must be one it allows. Set it in "
+        "Server administration → AI providers.",
+    ),
+    SettingDef(
         key="ai.route_choice",
         model=AiRouteChoice,
         default=AiRouteChoice(),
@@ -867,7 +897,7 @@ NO_SIGNIN_ENV_ONLY.update(
      "ai.audit_retention_days", "ai.vision_plate_enabled", "ai.vision_allow_agent", "ai.chat_enabled", "ai.voice_enabled",
      "ai.allow_trusted_saves",
      "ai.route.photos", "ai.route.meal_ideas", "ai.route.describe", "ai.route.chat", "ai.route.labs", "ai.route.recipes",
-     "ai.recipe_steps", "ai.route.local_provider", "ai.route.cloud_provider", "ai.person_route_choice"}
+     "ai.recipe_steps", "ai.route.local_provider", "ai.route.cloud_provider", "ai.person_route_choice", "ai.route_allow"}
 )
 
 

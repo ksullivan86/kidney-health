@@ -50,7 +50,7 @@ from ..guidance import messages as gmessages
 from ..guidance import rules as guidance_rules
 from ..mcp import tools as T
 from ..models import MAX_SQLITE_INT, Meal
-from ..settings_registry import AiPersonRoute
+from ..settings_registry import AiAllow, AiPersonRoute
 from ..settings_store import SettingsStore
 from . import chat as CH
 from . import chat_save as CS
@@ -1497,6 +1497,10 @@ def set_my_route_choice(body: RouteChoiceBody, request: Request, user: CurrentUs
             continue
         if state.store.get(conn, R.route_key(feature)) == "off":
             raise ApiProblem(409, f"{R.LABEL[feature]}: your admin has switched this off for everyone.", field=feature, reason="feature_off")
+        if choice not in RC.allowed_roles(conn, state.store, feature):
+            where = "local AI" if choice == "local" else "cloud AI"
+            raise ApiProblem(409, f"{R.LABEL[feature]}: your admin does not allow the {where} for this.", field=feature,
+                             reason="blocked_by_admin")
         if offered.get(choice) is None:
             where = "local AI" if choice == "local" else "cloud AI"
             raise ApiProblem(400, f"{R.LABEL[feature]}: this server has no {where} you can use, so you cannot choose it.",
@@ -1810,6 +1814,17 @@ LocalOnlyRoute = Literal["local", "off"]
 ProviderId = Annotated[int, Field(ge=0, le=1_000_000_000)]
 
 
+class AiRouteAllowPatch(BaseModel):
+    """Any subset of features: which of the server's AIs each may use."""
+
+    model_config = ConfigDict(extra="forbid")
+    photos: AiAllow | None = None
+    meal_ideas: AiAllow | None = None
+    describe: AiAllow | None = None
+    chat: AiAllow | None = None
+    recipes: AiAllow | None = None
+
+
 class RoutingBody(BaseModel):
     """Any subset: a route per feature, and the shared provider holding each role (0 clears it)."""
 
@@ -1822,6 +1837,8 @@ class RoutingBody(BaseModel):
     recipes: StructuredRoute | None = None
     local_provider: ProviderId | None = None
     cloud_provider: ProviderId | None = None
+    # Which AIs each feature may use (owner, 2026-12-20): both, local or cloud. Lab report photos have none: local or off only.
+    allow: AiRouteAllowPatch | None = None
 
 
 @admin_router.get("/ai-routing")
@@ -1839,11 +1856,12 @@ def update_ai_routing(body: RoutingBody, request: Request, admin: RecentAdmin, c
     given = body.model_dump(exclude_none=True)
     features = {f: given[f] for f in R.FEATURES if f in given}
     providers = {r: given[f"{r}_provider"] for r in R.ROLES if f"{r}_provider" in given}
-    if not features and not providers:
+    allow = dict(given.get("allow") or {})
+    if not features and not providers and not allow:
         raise ApiProblem(400, "Nothing to change.")
     try:
-        changed = R.apply(conn, state.store, R.plan(conn, state.store, state.settings, state.policy, features=features, providers=providers),
-                          updated_by=admin.id)
+        changed = R.apply(conn, state.store, R.plan(conn, state.store, state.settings, state.policy, features=features, providers=providers,
+                                                    allow=allow), updated_by=admin.id)
     except R.RoutingError as exc:
         conn.rollback()
         raise ApiProblem(exc.status, str(exc), **({"field": exc.field} if exc.field else {}), **exc.extra) from None

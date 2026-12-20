@@ -134,7 +134,7 @@ If you see an **Ask AI** tab, try it: ask what Sam could have for dinner.
 
 * Set **Describe a meal** to **The server's cloud AI**, then describe a meal in Add. The first time, a sheet asks before
   anything is sent and names the company. Say yes, and check the answer and Settings → AI features → AI activity name the cloud AI.
-* Set it back to **Server default**. The line for it in Settings no longer ends "You chose this."
+* Set it back to **Auto**. The line for it in Settings no longer ends "You chose this."
 * **Lab report photos** should not be in the list at all. If they are, use **Send feedback**.
 
 ### 10. Plan Sam's meals as a family member (10 minutes)
