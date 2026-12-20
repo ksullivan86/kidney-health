@@ -38809,6 +38809,26 @@
               "title": "Side",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ai"
+            }
           }
         ],
         "responses": {
@@ -38936,6 +38956,26 @@
               "title": "Dry Run",
               "type": "boolean"
             }
+          },
+          {
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ai"
+            }
           }
         ],
         "responses": {
@@ -39062,6 +39102,26 @@
               "default": false,
               "title": "Dry Run",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ai"
             }
           }
         ],

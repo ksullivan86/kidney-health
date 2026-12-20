@@ -409,7 +409,8 @@
   }
   // The query a photo or text route passes on to the server: the dry run, and which side of a pack a label photo shows.
   const query = (qp) => {
-    const parts = [qp('side') === 'front' ? 'side=front' : '', qp('dry_run') === 'true' ? 'dry_run=true' : ''].filter(Boolean);
+    const parts = [qp('side') === 'front' ? 'side=front' : '', ['local', 'cloud'].includes(qp('ai')) ? `ai=${qp('ai')}` : '',
+      qp('dry_run') === 'true' ? 'dry_run=true' : ''].filter(Boolean);
     return parts.length ? `?${parts.join('&')}` : '';
   };
   // Where each feature runs now, for Settings: 'server', 'own' (the person's own AI key), 'iphone' or null.
@@ -836,8 +837,17 @@
       if (!device()) fail(404, 'Not Found');
       if (!body || typeof body.arrayBuffer !== 'function') fail(415, 'Send the photo as a JPEG (Content-Type: image/jpeg).', { reason: 'not_jpeg' });
       const toBase64 = KH.mock.serverApi ? KH.mock.serverApi.base64(body) : Promise.reject(new Error('no server api'));
+      const tryAi = qp('ai');
+      if (tryAi != null && !['device', 'local', 'cloud'].includes(tryAi)) fail(400, 'ai: choose device, local or cloud.');
       return toBase64.then(async (jpeg) => {
+        // "Try another AI": device reads it with this iPhone's own model only; local or cloud with that AI of the server only.
+        if (tryAi === 'device') {
+          const own = OWN_PHOTO[path];
+          const here = own && qp('side') !== 'front' ? await photoOnDevice(this, own[0], jpeg, qp('dry_run') === 'true', own[1](this)) : null;
+          return here !== null ? here : fail(503, 'This iPhone cannot read this photo itself.', { reason: 'device_unavailable' });
+        }
         let got = await viaServer(this, featureRoute, 'POST', `${path}${query(qp)}`, { jpeg });
+        if (tryAi && got.value === undefined) fail(503, got.skip === 'unreachable' ? SERVER_GONE : 'Your server cannot read this photo with that AI.', { reason: got.skip || 'not_available' });
         if (got.value !== undefined) return got.value;
         // The front of a pack is read by the server's AI only: the person's own key and the iPhone's model know the label prompt.
         const own = qp('side') === 'front' ? null : OWN_PHOTO[path]; // never the lab report route

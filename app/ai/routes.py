@@ -186,11 +186,14 @@ def unavailable(reason: str) -> ApiProblem:
     return ApiProblem(503, K.MESSAGES.get(reason, "AI is not available."), reason=reason)
 
 
-def _resolve(request: Request, conn: sqlite3.Connection, user: User, feature: str) -> K.Resolved:
-    """The provider ``feature`` (photos, meal_ideas, describe or chat) uses for this person: privacy tiers, tier 1."""
+def _resolve(request: Request, conn: sqlite3.Connection, user: User, feature: str, *, try_role: str | None = None) -> K.Resolved:
+    """The provider ``feature`` (photos, meal_ideas, describe or chat) uses for this person: privacy tiers, tier 1. ``try_role``
+    (``local`` or ``cloud``) sends this one request to that AI instead: 403 unless the person may choose (design note 32)."""
     state = ai_state(request)
+    if try_role is not None and not RC.allowed(conn, state.store, user.id):
+        raise ApiProblem(403, RC.NOT_ALLOWED, reason="choice_not_allowed")
     return R.resolve_feature(conn, state.store, _keyring(request), state.settings, state.policy, user_id=user.id,
-                             can_use_shared=user.can_use_shared, feature=feature)
+                             can_use_shared=user.can_use_shared, feature=feature, try_role=try_role)
 
 
 def _with_cloud(resolved: K.Resolved, prep: F.Prepared, build: Callable[[C.ProviderConfig], F.Prepared]) -> F.Prepared:
@@ -1300,6 +1303,13 @@ def give_consent(body: ConsentBody, request: Request, user: CurrentUser, conn: s
                                       can_use_shared=user.can_use_shared)
         if local.cfg is not None:
             usable.append(local.cfg)
+    if usable and RC.allowed(conn, ai_state(request).store, user.id):
+        # "Try another AI": a person who may choose can agree to the server's other AI for this purpose before trying it once.
+        for feature in (f for f in R.features_for_purpose(body.purpose) if f in RC.FEATURES):
+            for role in RC.ROLES:
+                other = _resolve(request, conn, user, feature, try_role=role)
+                if other.cfg is not None:
+                    usable.append(other.cfg)
     if not usable:
         raise unavailable(next((r.reason for r in serving if r.reason), None) or "not_configured")
     # A ``local_then_cloud`` feature also asks for the cloud AI it falls back to (the consent for that host is separate: without it

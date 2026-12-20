@@ -118,7 +118,12 @@ async def read_photo(request: Request) -> CheckedImage:
         del buf
 
 
-def _vision_config(request: Request, conn: sqlite3.Connection, user: User, *, plate: bool):  # noqa: ANN202 - (ProviderConfig, ProviderConfig | None)
+# "Try another AI" (owner, 2026-12-19): ``?ai=local`` or ``?ai=cloud`` reads this one photo with that AI of the server, so the
+# person can compare answers and keep the one they like. Only while they may choose their AI (design note 32); never a fallback.
+TryAi = Annotated[Literal["local", "cloud"] | None, Query()]
+
+
+def _vision_config(request: Request, conn: sqlite3.Connection, user: User, *, plate: bool, try_role: str | None = None):  # noqa: ANN202 - (ProviderConfig, ProviderConfig | None)
     """The provider that reads the photo and, for the route ``local_then_cloud``, the cloud provider it falls back to (or None).
 
     The cloud provider is a fallback only if it could read the photo on its own as well: it has a vision model and photos may go
@@ -126,7 +131,7 @@ def _vision_config(request: Request, conn: sqlite3.Connection, user: User, *, pl
     state = ai_state(request)
     if plate and not state.store.get(conn, "ai.vision_plate_enabled"):
         raise ApiProblem(503, "Plate photos are switched off on this server.", reason="plate_disabled")
-    resolved = _resolve(request, conn, user, "photos")
+    resolved = _resolve(request, conn, user, "photos", try_role=try_role)
     if not resolved.ok:
         raise unavailable(resolved.reason or "not_configured")
     cfg = resolved.cfg
@@ -152,10 +157,11 @@ def _upstream_error(result: dict[str, Any]) -> None:
                          **({"cloud_fallback": fallback} if isinstance(fallback, dict) else {}))
 
 
-async def _before_reading(request: Request, conn: sqlite3.Connection, user: User, *, plate: bool, dry_run: bool):  # noqa: ANN202
+async def _before_reading(request: Request, conn: sqlite3.Connection, user: User, *, plate: bool, dry_run: bool,  # noqa: ANN202
+                          try_role: str | None = None):
     """Every refusal that needs no photo bytes: switches and vision model, headers, photo consent. Returns the provider and the
     cloud fallback provider (None unless the route is ``local_then_cloud``)."""
-    cfg, fallback = await run_in_threadpool(_vision_config, request, conn, user, plate=plate)
+    cfg, fallback = await run_in_threadpool(_vision_config, request, conn, user, plate=plate, try_role=try_role)
     photo_headers(request)
     if not dry_run:
         await run_in_threadpool(check_consent, conn, user, cfg, "photos", fallback)
@@ -164,13 +170,13 @@ async def _before_reading(request: Request, conn: sqlite3.Connection, user: User
 
 @router.post("/label")
 async def read_label(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
-                     side: Literal["back", "front"] = Query("back"),
+                     side: Literal["back", "front"] = Query("back"), ai: TryAi = None,
                      conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """Read a nutrition label: printed values only, a Quick-add draft the person checks (never saved).
 
     ``?side=front`` reads the front of the pack instead (design note 45): the name, the brand and the pack size, for the person
     to check. Same switches, consent, limits and order of refusals; nothing saved."""
-    cfg, fallback = await _before_reading(request, conn, user, plate=False, dry_run=dry_run)
+    cfg, fallback = await _before_reading(request, conn, user, plate=False, dry_run=dry_run, try_role=ai)
     prepare = F.prepare_read_front if side == "front" else F.prepare_read_label
     async with ai_slot(request, conn, user.id):
         image = await read_photo(request)
@@ -185,10 +191,10 @@ async def read_label(request: Request, user: CurrentUser, background: Background
 
 
 @router.post("/plate")
-async def plate(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
+async def plate(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False), ai: TryAi = None,
                 conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """What is on this plate: names and a rough weight, matched to the person's own foods (off by default)."""
-    cfg, fallback = await _before_reading(request, conn, user, plate=True, dry_run=dry_run)
+    cfg, fallback = await _before_reading(request, conn, user, plate=True, dry_run=dry_run, try_role=ai)
     async with ai_slot(request, conn, user.id):
         image = await read_photo(request)
         search = F.search_function(conn, user.id)
@@ -204,11 +210,11 @@ async def plate(request: Request, user: CurrentUser, background: BackgroundTasks
 
 @router.post("/recipe")
 async def recipe_photo(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False),
-                       conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+                       ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """A recipe copied from a photo of a cookbook page or a card: ``{status, recipe: {name, servings_made, lines, steps, ...}}``.
     Nothing is saved; the page reads the lines like pasted ingredients and the person checks each one. Same switch, consent,
     route and limits as a label photo."""
-    cfg, fallback = await _before_reading(request, conn, user, plate=False, dry_run=dry_run)
+    cfg, fallback = await _before_reading(request, conn, user, plate=False, dry_run=dry_run, try_role=ai)
     async with ai_slot(request, conn, user.id):
         image = await read_photo(request)
         prep = F.prepare_recipe_photo(cfg, image)

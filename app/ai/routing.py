@@ -190,11 +190,12 @@ def is_private(row: Mapping[str, Any], policy: NetPolicy) -> bool:
 
 
 def resolve_feature(conn: sqlite3.Connection, store: SettingsStore, keyring: Keyring, settings: Settings, policy: NetPolicy, *,
-                    user_id: int, can_use_shared: bool, feature: str, require_opt_in: bool = True) -> K.Resolved:
+                    user_id: int, can_use_shared: bool, feature: str, require_opt_in: bool = True,
+                    try_role: str | None = None) -> K.Resolved:
     """Which provider serves ``feature`` for ``user_id`` now (no quota is taken, nothing is sent). A provider that is not local
     (and a cloud fallback) carries the account's known names for the privacy filter."""
     resolved = _resolve_feature(conn, store, keyring, settings, policy, user_id=user_id, can_use_shared=can_use_shared,
-                                feature=feature, require_opt_in=require_opt_in)
+                                feature=feature, require_opt_in=require_opt_in, try_role=try_role)
     return with_privacy_terms(conn, user_id, resolved)
 
 
@@ -211,7 +212,8 @@ def with_privacy_terms(conn: sqlite3.Connection, user_id: int, resolved: K.Resol
 
 
 def _resolve_feature(conn: sqlite3.Connection, store: SettingsStore, keyring: Keyring, settings: Settings, policy: NetPolicy, *,
-                     user_id: int, can_use_shared: bool, feature: str, require_opt_in: bool = True) -> K.Resolved:
+                     user_id: int, can_use_shared: bool, feature: str, require_opt_in: bool = True,
+                     try_role: str | None = None) -> K.Resolved:
     if not store.get(conn, "ai.enabled") or not test_accounts.ai_allowed(conn, store, user_id):
         return K.Resolved(None, None, "disabled", feature=feature)
     prefs = K.ai_prefs(conn, store, user_id)
@@ -224,6 +226,10 @@ def _resolve_feature(conn: sqlite3.Connection, store: SettingsStore, keyring: Ke
     # Note 32: the person's own choice of the server's local or cloud AI. None unless the switch is on and an admin ticked them; never
     # read for a local-only feature, and a person's own provider wins over it.
     chosen = None if feature in LOCAL_ONLY or own else route_choice.choice_for(conn, store, user_id, feature)
+    if try_role in route_choice.ROLES and feature not in LOCAL_ONLY:
+        # "Try another AI" (owner, 2026-12-19): this one request goes to the server's local or cloud AI the person picked, as a
+        # choice would. The caller has checked that the person may choose. Never for a local-only feature; their own key is skipped.
+        own, chosen = False, try_role
     if feature not in LOCAL_ONLY and (own or (route == "any" and chosen is None)):
         # A person's own provider is their choice; "any" is the rule from before routing existed.
         resolved = K.resolve(conn, store, keyring, settings, user_id=user_id, can_use_shared=can_use_shared, require_opt_in=require_opt_in)

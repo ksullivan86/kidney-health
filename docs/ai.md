@@ -743,6 +743,10 @@ Settings → AI features, on the photo and Describe a meal screens, and on Ask. 
 In the iPhone app paired with the server, the switch adds **On device**: Apple's AI on the iPhone, iPad or Mac, so nothing you
 write leaves it. The server's choice is sent through the app's token, which can read and set it but never a person's own key.
 
+**Try another AI.** On a label or plate photo, anyone who may pick their AI can read the same photo again with each AI on
+the switch and keep the answer they like. Each try is one AI call. The cloud AI asks for consent before the first photo goes
+to it. Turning off the switch above also turns this off.
+
 **What Cloud sends.** When Cloud is on, each screen says what its feature sends, and Settings lists them all:
 
 | Feature | What goes to the cloud AI |

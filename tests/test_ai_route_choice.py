@@ -464,3 +464,44 @@ def test_one_persons_choice_never_changes_anothers(two):
     assert sam.get("/api/me/ai").json()["route_choice"]["choices"]["describe"] == "default"
     assert where(sam, "describe")["chosen"] is None
 
+
+
+# --------------------------------------------------------------------------- #
+# Try another AI (owner, 2026-12-19): one photo read again by the other AI, to compare answers
+# --------------------------------------------------------------------------- #
+
+
+def test_try_another_ai_reads_one_photo_with_the_ai_asked_for(two):
+    c = two.client
+    ready(c, {two.local: ("photos", "labs")})  # photos go to the local AI; agreed to it only
+    switch(c)
+    from test_vision_api import LABEL_ANSWER, photo
+
+    hosts = servers(gpu=[chat(LABEL_ANSWER)], cloud=[chat(LABEL_ANSWER)])
+    with attached(c.app, hosts):
+        first = photo(c, "/api/vision/label")
+        assert first.status_code == 200 and first.json()["provider"]["id"] == two.local
+        asked = photo(c, "/api/vision/label", ai="cloud")  # the cloud AI is new for photos: consent first, nothing sent
+        assert asked.status_code == 409 and asked.json()["consent"]["provider_id"] == two.cloud
+        assert hosts.requests("litellm.lan") == []
+        assert c.post("/api/ai/consent", json={"provider_id": two.cloud, "purpose": "photos"}).status_code == 200
+        second = photo(c, "/api/vision/label", ai="cloud")
+        assert second.status_code == 200 and second.json()["provider"]["id"] == two.cloud
+    assert len(hosts.requests("gpu.lan")) == 1 and len(hosts.requests("litellm.lan")) == 1
+    assert c.get("/api/me/ai").json()["route_choice"]["choices"]["photos"] == "default"  # the person's setting is unchanged
+    assert photo(c, "/api/vision/label", ai="elsewhere").status_code == 400
+
+
+def test_try_another_ai_needs_the_choice(two):
+    c = two.client
+    agree_now(c)
+    switch(c, on=False)
+    add_user(c, "sam", "a-long-password-for-sam")
+    with TestClient(c.app, base_url=HTTPS_URL) as sam:
+        sign_in(sam, "sam", "a-long-password-for-sam")
+        from test_vision_api import photo
+
+        r = photo(sam, "/api/vision/plate", ai="cloud")
+        assert r.status_code in (403, 503)
+        if r.status_code == 403:
+            assert r.json()["reason"] == "choice_not_allowed"

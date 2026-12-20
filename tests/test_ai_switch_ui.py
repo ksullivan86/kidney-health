@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AI = (ROOT / "app/static/js/views/ai.js").read_text(encoding="utf-8")
 ASK = (ROOT / "app/static/js/views/ask.js").read_text(encoding="utf-8")
 INDEX = (ROOT / "app/static/index.html").read_text(encoding="utf-8")
+MOCK_AI = (ROOT / "app/static/js/mock/ai.js").read_text(encoding="utf-8")
 
 
 def _switch_code() -> str:
@@ -105,3 +106,14 @@ def test_cloud_says_what_each_feature_sends():
     assert "box.dataset.feature ? [box.dataset.feature]" in code
     choice = AI[AI.index("function routeChoicePart(me)"):AI.index("async function preferencesField()")]
     assert "if (f.choice === 'cloud')" in choice and "CLOUD_SENDS[f.feature]" in choice
+
+
+def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
+    # Owner, 2026-12-19: "i could try the on device then local and if i didnt like those then i could try the cloud model".
+    assert "const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : '', dry ? 'dry_run=true' : '']" in AI
+    flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
+    assert "switchKeys(await api.me()).filter((k) => k !== 'default')" in flow  # only the AIs this person may pick
+    assert "uploadPhoto(kind, blob, false, null, key)" in flow and "withConsent('photos'" in flow  # the cloud asks first
+    assert "answers.set(key, answer)" in flow and "render(out, answers.get(key))" in flow  # each answer kept; nothing saved here
+    assert "answers = new Map(); clear(tryBox)" in flow  # a new photo starts again
+    assert "if (tryAi === 'device')" in MOCK_AI and "`ai=${qp('ai')}`" in MOCK_AI

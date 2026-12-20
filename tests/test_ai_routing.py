@@ -459,8 +459,10 @@ def test_consent_is_given_for_a_provider_a_feature_of_that_purpose_now_uses(rig)
         assert rig.client.post("/api/ai/consent", json={"provider_id": provider_id, "purpose": "text"}).status_code == 200
     stray = rig.client.post("/api/ai/consent", json={"provider_id": 9999, "purpose": "text"})
     assert stray.status_code == 409 and stray.json()["consent"]["provider_id"] in (rig.local, rig.cloud)
-    wrong_purpose = rig.client.post("/api/ai/consent", json={"provider_id": rig.cloud, "purpose": "photos"})
-    assert wrong_purpose.status_code == 409  # photos still run on the local AI
+    # Photos run on the local AI, but a person who may choose their AI may agree to the cloud AI too, to try it on one photo
+    # ("Try another AI"); the photos route still shows the local AI, not yet agreed.
+    other = rig.client.post("/api/ai/consent", json={"provider_id": rig.cloud, "purpose": "photos"})
+    assert other.status_code == 200
     status = rig.client.get("/api/ai/status").json()
     assert status["routes"]["meal_ideas"]["consent"]["host"].startswith("ollama.lan")
     assert status["routes"]["describe"]["consent"]["host"] == "api.openai.com"

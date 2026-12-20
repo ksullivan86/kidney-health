@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Try another AI on a photo.** After a label or plate photo is read, you can read the same photo with the other AIs you may
+  pick (On device, Local, Cloud), compare the answers and save the one you like.
 * **Receipts and prices.** **Kitchen** → **Pantry** → **Add a receipt** reads a receipt photo, an invoice PDF or a pasted
   order email with your server's own AI. You check each line, then save the prices and, if you like, add the food to the
   pantry. Each pantry card shows the last price you paid. Only the local AI reads receipts, never a cloud AI. Schema step 59

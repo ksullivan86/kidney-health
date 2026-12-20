@@ -195,6 +195,11 @@ and **Add to plan**. If no AI idea fits your targets, the app shows its own idea
 without the foods it has already suggested, so you get different ones. Each ask counts as one AI call. If your admin
 has switched on **Ask**, a tab called **Ask** is there too.
 
+**Try another AI.** After a label or plate photo is read, buttons under it let you read the same photo with each AI you may
+pick: **On device** (in the iPhone app), **Local AI** and **Cloud AI**. Each answer is kept, so you can switch between them and
+save the one you like. Nothing is saved until you press **Save** or **Add**. The first time you try the cloud AI, the app asks
+before the photo leaves. Your usual AI setting does not change.
+
 If you change the meal, date or recipe inputs while waiting, the old answer will not appear. Ask again for your new choice.
 The request you already sent may still count as an AI call.
 

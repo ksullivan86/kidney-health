@@ -145,10 +145,12 @@
   // plate (POST /api/vision/<kind>), or lab-report (POST /api/ai/read-lab-report: a report photo, local AI only). `signal` (optional,
   // an AbortSignal) lets the caller stop the request: it rejects with the browser's AbortError, which is not turned into a message
   // (a PDF lab report is read page by page and has a Cancel button, js/views/lab_photo.js).
-  async function uploadPhoto(kind, blob, dry, signal) {
-    // `front` is the label route reading the front of a pack (POST /api/vision/label?side=front, design note 45).
+  async function uploadPhoto(kind, blob, dry, signal, tryAi) {
+    // `front` is the label route reading the front of a pack (POST /api/vision/label?side=front, design note 45). `tryAi`
+    // ("Try another AI"): local or cloud reads this one photo with that AI of the server; device with this iPhone's own model.
     const base = kind === 'lab-report' ? '/api/ai/read-lab-report' : kind === 'front' ? '/api/vision/label?side=front' : `/api/vision/${kind}`;
-    const photoPath = `${base}${dry ? `${base.includes('?') ? '&' : '?'}dry_run=true` : ''}`;
+    const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : '', dry ? 'dry_run=true' : ''].filter(Boolean).join('&');
+    const photoPath = `${base}${params ? `${base.includes('?') ? '&' : '?'}${params}` : ''}`;
     // The iPhone app: the in-page API hands the photo to the person's server's AI through the app (design note 39, js/mock/ai.js).
     if (MOCK && DEVICE) return request('POST', photoPath, blob, { noQueue: true });
     if (MOCK) throw Object.assign(new Error('Photos are read by AI only in the installed app.'), { status: 0 });
@@ -989,7 +991,7 @@
     let jpeg = null;
     const err = formError();
     const out = h('div', { class: 'ai-results', 'aria-live': 'polite' });
-    const picker = photoPicker('Take or choose a photo', (f) => { file = f; jpeg = null; clear(out); clear(err); });
+    const picker = photoPicker('Take or choose a photo', (f) => { file = f; jpeg = null; clear(out); clear(err); answers = new Map(); clear(tryBox); tryBox.hidden = true; });
     const ready = async () => {
       if (!file) { showError(err, 'Choose a photo first.'); return null; }
       if (!jpeg) jpeg = await prepareJpeg(file);
@@ -1003,16 +1005,50 @@
         const blob = await ready();
         if (!blob) return;
         const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false), () => uploadPhoto(kind, blob, true), btn);
-        if (answer) render(out, answer);
+        if (answer) { answers = new Map([['first', answer]]); shown = 'first'; render(out, answer); drawTry(); }
       } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { btn.textContent = buttonText; out.removeAttribute('aria-busy'); }
     });
+    // "Try another AI" (owner, 2026-12-19): read the same photo with each AI the person may pick, compare the answers, and keep
+    // the one they like: each answer has its own Save or Add, and only what they press is saved. Cloud asks for consent first.
+    const tryBox = h('div', { class: 'ai-try', hidden: true });
+    let answers = new Map();
+    let shown = 'first';
+    let offered = null;
+    const TRY_TEXT = { first: 'First answer', device: 'On device', local: 'Local AI', cloud: 'Cloud AI' };
+    async function drawTry() {
+      if (offered === null) {
+        try { offered = switchKeys(await api.me()).filter((k) => k !== 'default'); } catch (e) { offered = []; }
+      }
+      clear(tryBox);
+      tryBox.hidden = !offered.length;
+      if (!offered.length) return;
+      const row = h('div', { class: 'settings-actions ai-try-row', role: 'group', 'aria-label': 'Answers from each AI' });
+      for (const key of ['first', ...offered]) {
+        const have = answers.has(key);
+        const b = button(have ? TRY_TEXT[key] : `Try ${TRY_TEXT[key]}`, key === shown ? 'primary' : 'secondary', async (btn) => {
+          clear(err);
+          if (answers.has(key)) { shown = key; render(out, answers.get(key)); drawTry(); return; }
+          btn.textContent = 'Reading…';
+          out.setAttribute('aria-busy', 'true');
+          try {
+            const blob = await ready();
+            if (!blob) return;
+            const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, key), () => uploadPhoto(kind, blob, true, null, key), btn);
+            if (answer) { answers.set(key, answer); shown = key; render(out, answer); }
+          } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { out.removeAttribute('aria-busy'); drawTry(); }
+        });
+        if (key === shown) b.setAttribute('aria-pressed', 'true');
+        row.append(b);
+      }
+      tryBox.append(h('p', { class: 'hint' }, `Showing: ${TRY_TEXT[shown]}. Try another AI on the same photo and keep the answer you like.`), row);
+    }
     const what = button('What will be sent?', 'secondary', async (btn) => {
       clear(err);
       try { const blob = await ready(); if (blob) await showSent(await uploadPhoto(kind, blob, true), { trigger: btn }); } catch (e) { showError(err, e); }
     });
     body.append(aiSwitch('photos'), h('div', { class: 'ai-photo-layout' },
       h('div', { class: 'ai-photo-side' }, picker.preview),
-      h('div', { class: 'ai-photo-main' }, intro, picker.el, h('div', { class: 'settings-actions' }, go, what), err, out)));
+      h('div', { class: 'ai-photo-main' }, intro, picker.el, h('div', { class: 'settings-actions' }, go, what), err, tryBox, out)));
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
     sheets.open(sheetEl, trigger, $('input[type="file"]', body));
   }

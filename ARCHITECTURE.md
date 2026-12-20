@@ -2828,6 +2828,14 @@ Code: `app/ai/route_choice.py`, the step in `routing._resolve_feature`, `Resolve
 screens `js/views/ai.js` (`routeChoicePart`, the one switch, `CLOUD_SENDS`). People and operators: `docs/ai.md`
 "Choosing the server's local or cloud AI yourself".
 
+**Try another AI** (owner, 2026-12-19). `POST /api/vision/label`, `/plate` and `/recipe` take `?ai=local|cloud`: that one photo
+is read by that AI of the server (`routing.resolve_feature(try_role=...)`, as a choice: never a fallback, the person's own key
+skipped). It is a 403 (`choice_not_allowed`) unless `route_choice.allowed`; the admin's `off` still wins. `POST /api/ai/consent`
+for a purpose also accepts the other AI then, so the cloud is agreed to before the photo leaves. The person's stored choice is
+unchanged. In the photo sheet (`js/views/ai.js` photoFlow) a row of buttons tries each AI `switchKeys` offers on the same
+photo and keeps every answer; only the answer shown has its own Save or Add. On the iPhone, `ai=device` reads it with the
+phone's own model only (`js/mock/ai.js`), and `ServerAPI.swift` lets `ai` through on the three routes.
+
 * **Two conditions, read on every resolution.** The instance setting `ai.person_route_choice` (env `AI_PERSON_ROUTE_CHOICE_ENABLED`,
   default **on** since owner, 2026-12-18: "any user should be able to pick what AI they use"; in `NO_SIGNIN_ENV_ONLY`) and the personal
   setting `ai.route_choice` (object `AiRouteChoice`: `photos`, `meal_ideas`, `describe`, `chat`, `recipes`, each `default` \| `local`
