@@ -192,15 +192,17 @@ async def read_label(request: Request, user: CurrentUser, background: Background
 
 @router.post("/plate")
 async def plate(request: Request, user: CurrentUser, background: BackgroundTasks, dry_run: bool = Query(False), ai: TryAi = None,
+                note: Annotated[str | None, Query(max_length=300)] = None,
                 conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    """What is on this plate: names and a rough weight, matched to the person's own foods (off by default)."""
+    """What is on this plate: names and a rough weight, matched to the person's own foods (off by default). ``note`` is what
+    the person adds about the meal ("brown rice, I ate half"); it goes to the model as data."""
     cfg, fallback = await _before_reading(request, conn, user, plate=True, dry_run=dry_run, try_role=ai)
     async with ai_slot(request, conn, user.id):
         image = await read_photo(request)
         search = F.search_function(conn, user.id)
-        prep = F.prepare_plate(cfg, image, search=search)
+        prep = F.prepare_plate(cfg, image, search=search, note=note)
         if fallback is not None:
-            prep.cloud = F.prepare_plate(fallback, image, search=search)
+            prep.cloud = F.prepare_plate(fallback, image, search=search, note=note)
         if dry_run:
             return await dry_run_of(conn, user, request, prep)
         result = await run_call(request, conn, user, prep, background, slot_held=True)

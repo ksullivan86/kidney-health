@@ -371,6 +371,26 @@ def test_the_plate_checklist_offers_the_persons_own_foods_only(vc):
     assert vc.get("/api/log", params={"date": "2026-10-05"}).json()["entries"] == []  # nothing logged without a tap
 
 
+def test_a_plate_photo_carries_the_persons_note(vc):
+    """Owner, 2026-12-20: "describe plate". A note about the meal goes to the model as data, and only when there is one."""
+    enable(vc, **{"ai.vision_plate_enabled": True})
+    ready(vc)
+
+    def text_of(provider: FakeProvider, index: int) -> str:
+        parts = provider.bodies()[index]["messages"][1]["content"]
+        return " ".join(p["text"] for p in parts if p["type"] == "text")
+
+    fake = FakeProvider([chat(PLATE_ANSWER), chat(PLATE_ANSWER)])
+    with attach(vc.app, fake):
+        assert photo(vc, "/api/vision/plate", PLATE_JPG, note="Brown rice, <b>I ate half</b>").status_code == 200
+        assert photo(vc, "/api/vision/plate", PLATE_JPG).status_code == 200
+    with_note, without = text_of(fake, 0), text_of(fake, 1)
+    assert '"note"' in with_note and "Brown rice" in with_note and "I ate half" in with_note
+    assert "<b>" not in with_note  # the data block cannot be closed from inside
+    assert "<data>" not in without and '"note":' not in without
+    assert photo(vc, "/api/vision/plate", PLATE_JPG, note="x" * 301).status_code == 400  # this app answers bad input with 400
+
+
 def test_one_persons_photo_activity_is_not_anothers(vc):
     sam = add_user(vc)
     ready(vc)

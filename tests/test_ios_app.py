@@ -455,10 +455,12 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
     assert 'Route("PATCH", "/push/v1/api/me/ai", bodyKeys: ["opt_in"])' in core
     # photos go only to the server's photo routes; the pantry's, like the lab report's, is read by its local AI only
     # the label route also takes a side: the front of a pack (design note 45); label, plate and recipe take ai ("Try another AI")
-    assert re.findall(r'Route\("POST", "([^"]+)", query: \["dry_run"(?:, "side")?(?:, "ai")?\], photo: true\)', core) == [
+    assert re.findall(r'Route\("POST", "([^"]+)", query: \["dry_run"(?:, "side")?(?:, "ai")?(?:, "note")?\], photo: true\)', core) == [
         "/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/recipe",
         "/push/v1/api/vision/pantry", "/push/v1/api/vision/receipt"]
     assert core.count('"ai"') == 3 and 'query: ["dry_run", "ai"], photo: true)' in core
+    # a plate photo also takes the person's note about the meal (owner, 2026-12-20: "describe plate")
+    assert core.count('"note"') == 1 and 'Route("POST", "/push/v1/api/vision/plate", query: ["dry_run", "ai", "note"], photo: true)' in core
     assert core.count('"side"') == 1 and 'Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side", "ai"], photo: true)' in core
     sync = CODE["KidneyHealth/Services/ServerSync.swift"]
     assert 'case "serverApi":' in sync

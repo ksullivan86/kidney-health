@@ -445,8 +445,9 @@ def image_part(image: CheckedImage) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(image.data).decode("ascii")
 
 
-def _vision_body(cfg: ProviderConfig, task: str, schema: Mapping[str, Any], name: str, image: CheckedImage) -> dict[str, Any]:
-    return build_body(cfg, system=prompts.task_system_prompt(), user_text=prompts.user_message(task, None, mode=cfg.structured, schema=schema),
+def _vision_body(cfg: ProviderConfig, task: str, schema: Mapping[str, Any], name: str, image: CheckedImage,
+                 data: Any | None = None) -> dict[str, Any]:
+    return build_body(cfg, system=prompts.task_system_prompt(), user_text=prompts.user_message(task, data, mode=cfg.structured, schema=schema),
                       images=[image_part(image)], schema=schema, schema_name=name, mode=cfg.structured, vision=True)
 
 
@@ -655,9 +656,12 @@ def prepare_read_lab_report_text(cfg: ProviderConfig, text: str, *, page: int | 
                     hidden_text={"page": page, "lines": len(lines), "characters": len(sent), "text_sha256": digest})
 
 
-def prepare_plate(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[[str], list[dict[str, Any]]]) -> Prepared:
+def prepare_plate(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[[str], list[dict[str, Any]]],
+                  note: str | None = None) -> Prepared:
+    """``note``: what the person adds about the meal (owner, 2026-12-20: "describe plate"), such as "brown rice, I ate half".
+    It goes to the model as data, cleaned like any typed text, and only when there is one."""
     schema = schemas.plate_schema()
-    body = _vision_body(cfg, "plate", schema, "plate_photo", image)
+    body = _vision_body(cfg, "plate", schema, "plate_photo", image, prompts.plate_data(note))
 
     def judge(answer: schemas.PlateAnswer) -> dict[str, Any]:
         if answer.status != "ok" or not answer.items:
