@@ -16,8 +16,21 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Add your shopping from photos.** Take or pick many photos at once. They are read one at a time, each with Try again
   and Retake, then everything found is in one list with its photo, how sure the AI was and the close matches.
 
+## 0.30.0 — 2026-12-20
+
+Receipts and prices, a recipe from a photo, and a Scan button that opens the camera straight away. One search on Add finds
+everything. The admin picks which AIs each feature may use, and the iPhone and iPad setup starts with your server.
+
+### Upgrading from 0.29 (read this first)
+
+Back up `kidney.db`, change the image tag to `:0.30`, and start it. Schema step 59 runs at the first start and only adds the
+food prices table. Nothing new is turned on for you. The new setting `AI_ROUTE_ALLOW` is optional: leave it unset and both
+local and cloud AI stay allowed for every feature.
+
 ### Fixed
 
+* **Ask knows what day it is.** It used to guess, so "what did I eat yesterday?" could look at a day months away. Ask is
+  now told today's date and yesterday's.
 * **The iPhone and iPad app use your server's AI even before you turn it on there.** Before, the app ignored the server's AI
   until AI was on for you on the server, so the Auto, Local and Cloud choice vanished, nothing could run, and Ask said your
   server had it off. Now **Use AI features** in the app turns it on on the server too.
@@ -70,11 +83,6 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Blood sugar is out of the way unless you use it.** Add shows it only when your profile has diabetes or you saved a
   reading. Anyone can start from Settings → Profile.
 * **The sync badge is amber when a change waits for your choice.** Red now means only that something could not be saved.
-
-### Fixed
-
-* **Ask knows what day it is.** It used to guess, so "what did I eat yesterday?" could look at a day months away. Ask is
-  now told today's date and yesterday's.
 
 ## 0.29.0 — 2026-12-19
 
