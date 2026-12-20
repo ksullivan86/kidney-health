@@ -19,6 +19,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 * **Retake** under a meal or label photo goes straight back to the camera.
 * **Weigh a food on the kitchen scale** on a meal photo fills in that food's servings.
+* **One search for everything.** The search box on Add finds foods, saved meals, recipes and pantry items, then USDA
+  results once you stop typing. Each result is tagged with where it came from. The Search USDA button is gone.
 * **The iPhone and iPad setup asks about your server first.** Connecting it brings your name and profile. Then come About
   you, backups and your other devices, and a step that explains each AI you can use, from the most private to the most
   accurate, and turns AI on only if you tap **Turn on AI**.

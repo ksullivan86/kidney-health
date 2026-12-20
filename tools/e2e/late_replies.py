@@ -80,7 +80,7 @@ def walk_usda(page: Any) -> None:
     page.click("#tab-add")
     held: list[Any] = []
     page.route("**/api/foods/usda/search*", lambda route: held.append(route))
-    page.click("#btn-usda")
+    page.evaluate("KH.views.add.openUsda(document.getElementById('food-search'))")  # the sheet behind "More from USDA"
     page.wait_for_selector("#sheet-usda[open]")
     page.fill("#usda-q", "apple")
     page.click("#usda-go")

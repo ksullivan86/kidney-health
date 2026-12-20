@@ -134,7 +134,7 @@ NetworkPolicy and the compose, Quadlet and `.env.example` comments name the same
 | `UVICORN_LIMIT_CONCURRENCY` | `512` | Most open connections; beyond it the server answers 503. A page load asks for about 120 files at once, so keep it well above that. Before 0.12.1 the image had 64, which a reverse proxy that opens one connection per request could hit: only the header showed. |
 | `AUTH_MODE` | `local` | `local` (accounts with passwords), `proxy` (identity from Authelia, Authentik or `tailscale serve`), `none` (no sign-in). See [Sign-in modes](#sign-in-modes). |
 | `SECRET_KEY_FILE` | auto-generated `/data/secret.key` with a warning | Encrypts stored API keys. One key per line, ≥ 32 characters. Every shipped profile mounts it from the engine's secret store, **outside** the data volume. |
-| `USDA_API_KEY_FILE` | unset | Enables "Search USDA" (free key: <https://fdc.nal.usda.gov/api-key-signup>; `DEMO_KEY` allows 30 requests per hour). |
+| `USDA_API_KEY_FILE` | unset | Adds USDA results to the food search (free key: <https://fdc.nal.usda.gov/api-key-signup>; `DEMO_KEY` allows 30 requests per hour). |
 | `ADMIN_USERNAME` + `ADMIN_PASSWORD_FILE` | unset | First run only: create the admin from a file instead of the setup code (GitOps). |
 | `TRUSTED_PROXY_USER_HEADER`, `TRUSTED_PROXY_SECRET_FILE` | unset | `AUTH_MODE=proxy`: the identity header (`Remote-User`) and the shared secret the proxy sends as `X-Proxy-Secret`. |
 | `ALLOW_INSECURE_HTTP` | automatic | Plain-HTTP sign-in from other machines is allowed while only one account exists, refused once there are two. |
