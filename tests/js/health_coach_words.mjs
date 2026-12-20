@@ -51,6 +51,10 @@ for (const [before, after] of [
   ['contact your care team or get urgent help.', 'contact your doctor or get urgent help.'],
   ['A record for you and your care team.', 'A record for you and your doctor.'],
   ['Nothing about a team here.', 'Nothing about a team here.'],
+  ['Lee wants to add you to their Care team and share their food log', 'Lee wants to add you as their health coach and share their food log'],
+  ['Add someone who already has an account here to your Care team', 'Add someone who already has an account here as your health coach'],
+  ['Change what they see or remove them from your Care team', 'Change what they see or remove them as your health coach'],
+  ['A person can make someone on their Care team a helper', 'A person can make someone among their health coaches a helper'],
 ]) ok(() => assert.equal(say(before), after));
 ok(() => assert.equal(say(say('your Care team')), 'your health coach', 'rewording twice changes nothing more'));
 
