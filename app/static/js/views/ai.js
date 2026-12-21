@@ -889,8 +889,8 @@
   // `feature` (photos, describe, meal_ideas, chat, recipes): the screen's own feature, the one its ticks change.
   function mountSwitch(box, feature = null) {
     if (!box || (MOCK && !DEVICE)) { if (box) box.hidden = true; return box; }
-    box.classList.add('ai-switch');
-    if (feature) box.dataset.feature = feature;
+    if (box.classList) box.classList.add('ai-switch'); // a sheet's stand-in element in the node tests has no classList
+    if (feature && box.dataset) box.dataset.feature = feature;
     box.hidden = true;
     switches.add(box);
     api.me().then((me) => drawSwitch(box, me), () => { box.hidden = true; });
