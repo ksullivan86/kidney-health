@@ -11,6 +11,10 @@
 // one, and a Saved photo button picks one from the library (also a saved barcode photo). That answer is
 // { ok: true, photo: "meal" | "label" | "barcode", jpeg } (base64 JPEG, long edge at most 1600 px, no location data); the page
 // reads it like a photo chosen there. Nothing is kept on the phone.
+//
+// Many in a row (owner, 2026-12-21: the pantry's bulk add): { kind: "scanBarcode", many: true } keeps the camera open. Every code
+// read is counted, Take photo adds a photo without closing it, and Done (or ✕, or swiping it away) answers once with everything:
+// { ok: true, many: true, codes: [{ code, format }], photos: [jpeg] }. The same code read again within a moment is the same read.
 import AVFoundation
 import PhotosUI
 import UIKit
@@ -31,6 +35,15 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     /// The longest edge of a photo sent to the page (js/views/ai.js prepareJpeg makes the same size).
     static let photoEdge: CGFloat = 1600
     private var savedKind = "barcode"
+    /// Many in a row: what was read and taken so far, and the line that counts it.
+    private var many = false
+    private var codes: [[String: Any]] = []
+    private var shots: [String] = []
+    private var lastRead: (code: String, at: Date)?
+    private weak var countLabel: UILabel?
+    /// At most this many photos in one go (each is a few hundred kilobytes on its way to the page).
+    static let maxPhotos = 20
+    static let maxCodes = 200
 
     /// Whether this iPhone can scan: a camera that can, and camera access allowed or not asked yet (scan() asks first).
     static var available: Bool {
@@ -50,7 +63,7 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         }
     }
 
-    func scan(photos: [String] = []) async -> [String: Any] {
+    func scan(photos: [String] = [], many: Bool = false) async -> [String: Any] {
         guard continuation == nil, !asking else { return Self.busy }
         if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined { // iOS asks with the Info.plist sentence, once
             asking = true
@@ -65,14 +78,21 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
                                                    qualityLevel: .balanced, recognizesMultipleItems: false,
                                                    isHighFrameRateTrackingEnabled: true, isHighlightingEnabled: true)
         controller.delegate = self
+        self.many = many
+        codes = []
+        shots = []
+        lastRead = nil
         // A plain X to leave the camera, a title and a line of help, so it is clear this is a code scanner and how to close it.
-        controller.title = "Scan a code"
+        controller.title = many ? "Scan many" : "Scan a code"
         controller.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in
-            self?.finish(["error": "cancelled"])
+            guard let self else { return }
+            self.many ? self.finishMany() : self.finish(["error": "cancelled"])
         })
-        controller.overlayContainerView.addSubview(Self.overlay(in: controller.overlayContainerView, photos: !photos.isEmpty))
+        let overlay = Self.overlay(in: controller.overlayContainerView, photos: !photos.isEmpty, many: many)
+        controller.overlayContainerView.addSubview(overlay)
+        countLabel = overlay.viewWithTag(Self.countTag) as? UILabel
         let wrapper = UINavigationController(rootViewController: controller)
-        controller.toolbarItems = toolbar(photos: photos, controller: controller, wrapper: wrapper)
+        controller.toolbarItems = many ? manyToolbar(controller: controller) : toolbar(photos: photos, controller: controller, wrapper: wrapper)
         wrapper.isToolbarHidden = false
         wrapper.presentationController?.delegate = self
         scanner = controller
@@ -89,7 +109,9 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     }
 
     /// The frame and the words over the camera picture. It takes no touches, so tapping a code still works.
-    private static func overlay(in container: UIView, photos: Bool) -> UIView {
+    private static let countTag = 4242
+
+    private static func overlay(in container: UIView, photos: Bool, many: Bool = false) -> UIView {
         let view = UIView(frame: container.bounds)
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.isUserInteractionEnabled = false
@@ -98,7 +120,9 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         frame.layer.borderWidth = 3
         frame.layer.cornerRadius = 14
         let label = UILabel()
-        label.text = photos
+        label.text = many
+            ? "Each barcode is counted as it is read. For something with no barcode, tap Take photo. Tap Done when you have them all."
+            : photos
             ? "A barcode is read by itself. For a meal or a label, tap its button below. Tap ✕ to stop."
             : "Hold the barcode or QR code inside the frame. Saved photo picks one from your photos."
         label.textColor = .white
@@ -111,9 +135,31 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         label.layer.shadowRadius = 3
         label.layer.shadowOffset = .zero
         label.isAccessibilityElement = false // the screen's title says it
-        for part in [frame, label] {
+        var parts: [UIView] = [frame, label]
+        let count = UILabel()
+        if many {
+            count.tag = countTag
+            count.text = "Nothing yet"
+            count.textColor = .white
+            count.font = .preferredFont(forTextStyle: .headline)
+            count.adjustsFontForContentSizeCategory = true
+            count.textAlignment = .center
+            count.layer.shadowColor = UIColor.black.cgColor
+            count.layer.shadowOpacity = 0.9
+            count.layer.shadowRadius = 3
+            count.layer.shadowOffset = .zero
+            parts.append(count)
+        }
+        for part in parts {
             part.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(part)
+        }
+        if many {
+            NSLayoutConstraint.activate([
+                count.bottomAnchor.constraint(equalTo: frame.topAnchor, constant: -12),
+                count.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+                count.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            ])
         }
         NSLayoutConstraint.activate([
             frame.centerXAnchor.constraint(equalTo: view.centerXAnchor),
@@ -155,6 +201,55 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
             items.append(item)
         }
         return items
+    }
+
+    /// Many in a row: Done, and Take photo, which keeps the camera open.
+    private func manyToolbar(controller: DataScannerViewController) -> [UIBarButtonItem] {
+        let done = UIBarButtonItem(title: "Done", primaryAction: UIAction { [weak self] _ in self?.finishMany() })
+        done.style = .done
+        let photo = UIBarButtonItem(title: "Take photo", image: UIImage(systemName: "camera"), primaryAction: UIAction { [weak self, weak controller] _ in
+            guard let controller else { return }
+            Task { @MainActor in await self?.addPhoto(with: controller) }
+        })
+        return [photo, UIBarButtonItem(systemItem: .flexibleSpace), done]
+    }
+
+    private func addPhoto(with controller: DataScannerViewController) async {
+        guard continuation != nil, many else { return }
+        guard shots.count < Self.maxPhotos else {
+            countLabel?.text = "That is \(Self.maxPhotos) photos. Tap Done, then add more after."
+            return
+        }
+        if let image = try? await controller.capturePhoto(), let jpeg = Self.jpeg(image) {
+            shots.append(jpeg)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            showCount()
+        } else {
+            countLabel?.text = "The photo could not be taken. Try again."
+        }
+    }
+
+    private func addCode(_ answer: [String: Any]) {
+        guard let code = answer["code"] as? String, codes.count < Self.maxCodes else { return }
+        if let last = lastRead, last.code == code, Date().timeIntervalSince(last.at) < 1.5 { return } // the same read again
+        lastRead = (code, Date())
+        codes.append(["code": code, "format": answer["format"] ?? "unknown"])
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        showCount()
+    }
+
+    private func showCount() {
+        let c = codes.count == 1 ? "1 code" : "\(codes.count) codes"
+        let p = shots.count == 1 ? "1 photo" : "\(shots.count) photos"
+        countLabel?.text = "\(c), \(p)"
+    }
+
+    private func finishMany() {
+        let answer: [String: Any] = ["ok": true, "many": true, "codes": codes, "photos": shots]
+        codes = []
+        shots = []
+        many = false
+        finish(answer)
     }
 
     private func takePhoto(_ kind: String, with controller: DataScannerViewController) async {
@@ -205,11 +300,13 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     }
 
     nonisolated func dataScanner(_ dataScanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
-        for item in items {
-            guard case .barcode(let code) = item,
-                  let answer = Self.answer(payload: code.payloadStringValue, symbology: code.observation.symbology) else { continue }
-            Task { @MainActor in self.finish(answer) }
-            return
+        let answers: [[String: Any]] = items.compactMap { item in
+            guard case .barcode(let code) = item else { return nil }
+            return Self.answer(payload: code.payloadStringValue, symbology: code.observation.symbology)
+        }
+        guard let first = answers.first else { return }
+        Task { @MainActor in
+            if self.many { for answer in answers { self.addCode(answer) } } else { self.finish(first) }
         }
     }
 
@@ -252,6 +349,6 @@ extension BarcodeScanner: PHPickerViewControllerDelegate {
 extension BarcodeScanner: UIAdaptivePresentationControllerDelegate {
     /// Swiping the scanner away is a cancel.
     nonisolated func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-        Task { @MainActor in self.finish(["error": "cancelled"]) }
+        Task { @MainActor in self.many ? self.finishMany() : self.finish(["error": "cancelled"]) }
     }
 }

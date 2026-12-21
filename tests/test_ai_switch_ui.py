@@ -1,5 +1,5 @@
-"""One switch for the AI: Auto | Local | Cloud (owner, 2026-12-18: "a similar option as Kitchen Wall to toggle between the cloud and
-local model"). The server side is in tests/test_ai_route_choice.py (an admin may always choose). These checks read the page's
+"""Which AIs to use: This device, Local and Cloud, each a tick of its own (owner, 2026-12-18 and 2026-12-21: any mix, not one of
+three). The server side is in tests/test_ai_route_choice.py (an admin may always choose). These checks read the page's
 files: where the switch is, what it sends, and that lab report photos are never part of it."""
 from __future__ import annotations
 
@@ -13,47 +13,55 @@ MOCK_AI = (ROOT / "app/static/js/mock/ai.js").read_text(encoding="utf-8")
 
 
 def _switch_code() -> str:
-    return AI[AI.index("// One switch for the AI: Auto | Local | Cloud"):AI.index("function aiSwitch(")]
+    return AI[AI.index("// Which AIs to use: tick any mix of This device, Local and Cloud"):AI.index("function aiSwitch(")]
 
 
-def test_the_switch_has_three_choices_and_sets_every_open_feature_at_once():
+def test_each_ai_is_a_tick_of_its_own_and_any_mix_can_be_picked():
+    """Owner, 2026-12-21: "why can I only selsect auto, local or cloud and not local and cloud or on device, local, and cloud".
+    Each AI is a checkbox; at least one stays ticked; Local and Cloud together is local first, then the cloud."""
     code = _switch_code()
-    for label in ("['Auto',", "['Local',", "['Cloud',"):
+    for label in ("device: ['This device',", "local: ['Local',", "cloud: ['Cloud',"):
         assert label in code
-    assert "return rc && rc.local && rc.cloud ? ['default', 'local', 'cloud'] : [];" in code  # the web app
-    assert "for (const key of keys)" in code
-    # a feature the admin keeps off that AI stays on Auto (owner, 2026-12-20)
-    assert "for (const f of rc.features) if (!f.admin_off) body[f.feature] = mayUse(f, key) ? key : 'default';" in code
+    assert "h('input', { type: 'checkbox', id, value: key, checked: ticked.has(key) })" in code
+    assert "type: 'radio'" not in code and "'Auto'" not in code
+    assert "if (!next.size) { input.checked = true; toast('Keep at least one AI ticked.', 'info'); return; }" in code
+    assert "body[f.feature] = may.length === 2 ? 'local_then_cloud' : may.length ? may[0] : 'default';" in code
+    assert "return rc && rc.local && rc.cloud ? ['local', 'cloud'] : [];" in code  # the web app
     assert "api.routeChoice(body)" in code
-    assert "labs" not in code  # never part of the switch
+    assert "labs" not in code  # never part of the ticks
 
 
-def test_the_switch_shows_only_when_both_ais_exist_and_never_in_the_demo():
+def test_the_ticks_show_only_when_there_is_a_choice_and_never_in_the_demo():
     code = _switch_code()
-    assert "box.hidden = !keys.length;" in code
-    assert "if (!box || (MOCK && !DEVICE))" in code  # never in the demo; in the iPhone app, see below
+    assert "box.hidden = !keys.length || (rc && !open.length);" in code
+    assert "if (!box || (MOCK && !DEVICE))" in code
 
 
-def test_the_iphone_app_adds_on_device_to_the_switch():
-    """Owner, 2026-12-19: "for the devices that have onboard Ai to have that as another toggle to choose from on device, local and
-    cloud model". Paired both ways, the switch offers Auto, On device (when Apple's model is there), and the server's Local and
-    Cloud when it has them. On device is "Use only this iPhone's AI"; any other choice ends it."""
+def test_the_iphone_app_adds_this_device_as_a_tick():
+    """Owner, 2026-12-19 and 2026-12-21: This device, Local and Cloud, any mix. This device alone is "Use only this iPhone's AI";
+    unticked, the phone's own AI is never asked (js/mock/ai.js no_device). Ask has no This device."""
     code = _switch_code()
-    assert "device: ['On device'," in code
     assert "if (!p || !p.both_ways) return [];" in code
-    assert "if (me.device && me.device.available) keys.push('device');" in code
-    assert "if (key === 'device') { await KH.mock.aiDevice.setOnly(true); return api.me(); }" in code
-    assert "const value = onDevice ? 'device'" in code
+    assert "if (me.device && me.device.available && (!feature || DEVICE_FEATURES.includes(feature))) keys.push('device');" in code
+    assert "const DEVICE_FEATURES = ['photos', 'describe', 'meal_ideas', 'recipes'];" in code
+    assert "await KH.mock.aiDevice.setChoice({ device_only: true, no_device: false })" in code
+    assert "await KH.mock.aiDevice.setChoice({ device_only: false, no_device: !ticked.has('device') })" in code
+    assert "if (st.available && api && choiceOf(api).no_device && !choiceOf(api).device_only) return { available: false, reason: 'device_off', photos: false };" in MOCK_AI
     phone = AI[AI.index("function phonePart(me)"):AI.index("function devicePart(me)")]
-    assert "switchKeys(me).length ? mountSwitch(h('div', { id: 'set-ai-switch' }))" in phone
+    assert "[mountSwitch(h('div', { id: 'set-ai-switch' })), routeChoicePart(me)]" in phone
     assert "check('Use only this iPhone\\'s AI', only," in phone  # kept for a phone with no choice to make
 
 
-def test_the_switch_is_on_settings_the_photo_and_describe_sheets_and_ask():
-    assert "aiSwitch('describe')," in AI and "aiSwitch('photos')," in AI  # Describe a meal and the photo sheets (label, plate)
+def test_every_ai_feature_has_its_own_ticks():
+    """Owner, 2026-12-21: "AI meal ideas has no AI toggle" and "why not AI assistant?". Every AI screen has the ticks for its own
+    feature, Ask in the iPhone app too, and Settings lists each feature with its own ticks under the ones that set them all."""
+    for feature in ("describe", "photos", "meal_ideas", "recipes"):
+        assert f"aiSwitch('{feature}')" in AI, feature
     assert "wrap.append(mountSwitch(box));" in AI  # Settings → AI features, at the top
     assert '<div id="ask-ai-switch" hidden></div>' in INDEX
-    assert "KH.ai.mountSwitch($('#ask-ai-switch'), 'chat')" in ASK
+    assert "if (available && KH.ai.mountSwitch) KH.ai.mountSwitch($('#ask-ai-switch'), 'chat');" in ASK
+    choice = AI[AI.index("function routeChoicePart(me)"):AI.index("async function preferencesField()")]
+    assert "row.append(mountSwitch(h('div', {}), f.feature));" in choice
     assert "refreshDayCaches, mountSwitch, aiSwitch," in AI
 
 
@@ -110,10 +118,8 @@ def test_cloud_says_what_each_feature_sends():
     assert "The whole photo goes as it is." in sends  # the privacy filter works on text only
     assert "Names, places and dates are taken out first." in sends
     assert "This sends the most about you." in sends
-    assert "const warn = value === 'cloud' && rc ? cloudWarning(rc, only) : null;" in code
-    assert "box.dataset.feature ? [box.dataset.feature]" in code
-    choice = AI[AI.index("function routeChoicePart(me)"):AI.index("async function preferencesField()")]
-    assert "if (f.choice === 'cloud')" in choice and "CLOUD_SENDS[f.feature]" in choice
+    assert "const warn = ticked.has('cloud') && rc ? cloudWarning(rc, only) : null;" in code
+    assert "const only = feature ? [feature] : open.map((f) => f.feature);" in code
 
 
 def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
@@ -127,11 +133,11 @@ def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
     assert "if (tryAi === 'device')" in MOCK_AI and "`ai=${qp('ai')}`" in MOCK_AI
 
 
-def test_the_switch_says_what_auto_means_and_which_features_the_admin_keeps_off_an_ai():
-    """Owner, 2026-12-20: "not sure what auto is doing there". Auto says the admin's pick in words, and a feature the admin keeps
-    off the cloud is named when Cloud is picked. Per feature, an AI the admin does not allow is not offered."""
+def test_the_ticks_say_the_order_and_which_features_the_admin_keeps_off_an_ai():
+    """Owner, 2026-12-20: "not sure what auto is doing there". The ticks say in words which AI is asked first, and a feature the
+    admin keeps off a ticked AI is named. Per feature, an AI the admin does not allow is not ticked."""
     code = _switch_code()
-    assert "value === 'default' ? autoText(rc)" in code
-    assert "Your admin keeps ${kept.map((f) => f.label).join(', ')} on Auto." in code
-    assert "!mayUse(by.get(f), 'cloud')" not in code and "mayUse(by.get(f), 'cloud')" in code  # no cloud warning for a blocked feature
-    assert "if (!mayUse(f, role)) continue; // the admin keeps this feature off that AI" in AI
+    assert "return `${order[0]} first, then ${order.slice(1).join(', then ')} when it can't answer.`;" in code
+    assert "Your admin keeps ${kept.map((f) => f.label).join(', ')} off some of these." in code
+    assert "mayUse(by.get(f), 'cloud')" in code  # no cloud warning for a blocked feature
+    assert "return (SERVER_SETS[used] || []).filter((role) => mayUse(f, role));" in code

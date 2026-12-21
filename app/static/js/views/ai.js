@@ -611,7 +611,8 @@
     const box = h('div', { class: 'ai-block' });
     const name = uid('ai-ideas-meal');
     const picker = mealPicker(name, meal);
-    body.append(h('p', { class: 'hint' }, "The app's rules choose the foods the AI may use and check every idea it returns; nothing is added until you tap Add to plan."), picker, box);
+    // Which AIs meal ideas use, right here (owner, 2026-12-21: "AI meal ideas has no AI toggle").
+    body.append(aiSwitch('meal_ideas'), h('p', { class: 'hint' }, "The app's rules choose the foods the AI may use and check every idea it returns; nothing is added until you tap Add to plan."), picker, box);
     const block = mountIdeas(box, { date, meal });
     picker.addEventListener('change', () => block.setMeal(segValue(picker, name)));
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
@@ -732,6 +733,7 @@
       try { await showSent(await api.recipes(reqBody(), true), { trigger: btn }); } catch (e) { showError(err, e); }
     });
     body.append(...[
+      aiSwitch('recipes'),
       h('p', { class: 'hint' }, change
         ? `The app sends the foods and amounts of “${name}” and where one serving does not fit. Its name, note, steps and link are never sent. Nothing is saved until you tap Save recipe.`
         : 'The app\'s rules choose the foods the AI may use, work out every number and fit each recipe to your targets. Nothing is saved until you tap Save recipe.'),
@@ -750,31 +752,33 @@
 
 
   // ---------------------------------------------------------------------------
-  // One switch for the AI: Auto | Local | Cloud (owner, 2026-12-18: "a similar option as Kitchen Wall")
+  // Which AIs to use: tick any mix of This device, Local and Cloud
   // ---------------------------------------------------------------------------
-  // It sets the person's choice (design note 32, PUT /api/me/ai/route-choice) for every feature at once: Auto is "default" (the
-  // admin's route, which can be "local, then cloud"), Local and Cloud pin the server's local or cloud AI. Shown only when the server
-  // offers the choice (everyone may, unless an admin turned the choice off) and both AIs exist. Lab report photos are never part of
-  // it: they stay on the local AI. Every switch on the page shows the same value after a change.
+  // Owner, 2026-12-21: "why can I only select auto, local or cloud and not local and cloud or on device, local, and cloud". Each AI
+  // is a tick of its own; at least one stays ticked. Local and Cloud together is the server's "local first, then the cloud when it
+  // can't answer" (PUT /api/me/ai/route-choice with local_then_cloud). In the iPhone app paired both ways, This device is Apple's
+  // AI on the phone: alone it is "Use only this iPhone's AI"; with the server's AIs it is asked when the server can't answer;
+  // unticked, the phone's own AI is never asked (js/mock/ai.js no_device). On a feature's own screen the ticks change that
+  // feature only; at the top of Settings → AI features they change every feature. Lab report photos are never part of it: they
+  // stay on the local AI.
   const SWITCH_TEXT = {
-    default: ['Auto', 'Your server\'s choice for each feature, usually your local AI first and the cloud only if it can\'t answer.'],
-    local: ['Local', 'Only your server\'s own AI. Nothing leaves your network.'],
-    cloud: ['Cloud', 'The cloud AI. Names, places and dates are taken out first. Lab report photos stay local.'],
-    device: ['On device', 'Apple\'s AI on this iPhone, iPad or Mac. Nothing you write leaves it. Features it cannot do are off.'],
+    device: ['This device', 'Apple\'s AI on this iPhone, iPad or Mac. Nothing you write leaves it.'],
+    local: ['Local', 'Your server\'s own AI. Nothing leaves your network.'],
+    cloud: ['Cloud', 'A company\'s AI outside your network. Names, places and dates are taken out first.'],
   };
-  // In the iPhone app paired both ways, the same switch also offers On device (owner, 2026-12-19: "the devices that have onboard AI
-  // ... another toggle to choose from on device, local and cloud"): it is "Use only this iPhone's AI" (js/mock/ai.js
-  // PUT /api/device/ai-choice). Auto, Local and Cloud are the server's choice, sent through the gateway, and end On device.
-  function switchKeys(me) {
+  // The features Apple's AI on the device can do (js/mock/ai.js deviceStatus): never Ask.
+  const DEVICE_FEATURES = ['photos', 'describe', 'meal_ideas', 'recipes'];
+  // The AIs this person can tick here, in order. Fewer than two: nothing to choose, so no ticks are shown.
+  function switchKeys(me, feature = null) {
     if (!(MOCK && DEVICE)) {
       const rc = me && me.enabled ? me.route_choice : null;
-      return rc && rc.local && rc.cloud ? ['default', 'local', 'cloud'] : [];
+      return rc && rc.local && rc.cloud ? ['local', 'cloud'] : [];
     }
     const p = me && me.phone;
     if (!p || !p.both_ways) return [];
     const rc = p.route_choice;
-    const keys = ['default'];
-    if (me.device && me.device.available) keys.push('device');
+    const keys = [];
+    if (me.device && me.device.available && (!feature || DEVICE_FEATURES.includes(feature))) keys.push('device');
     if (rc && rc.local) keys.push('local');
     if (rc && rc.cloud) keys.push('cloud');
     return keys.length > 1 ? keys : [];
@@ -783,15 +787,14 @@
   // Which of the server's AIs a feature may use (owner, 2026-12-20: the admin can keep a feature off the cloud). A server from
   // before this sends no list: both.
   const mayUse = (f, role) => !Array.isArray(f.allowed) || f.allowed.includes(role);
-  // What Auto means here, from the admin's route per feature (`auto`), in plain words.
+  // What Auto means, from the admin's route per feature (`auto`), in plain words (the per-feature list in Settings).
   const AUTO_WORDS = { local: 'your local AI', cloud: 'the cloud AI', local_then_cloud: 'your local AI first, then the cloud if it can\'t answer',
     any: 'the AI you chose above' };
-  function autoText(rc) {
-    const on = rc ? rc.features.filter((f) => !f.admin_off && f.auto) : [];
-    if (!on.length) return SWITCH_TEXT.default[1];
-    const words = [...new Set(on.map((f) => f.auto))];
-    if (words.length === 1) return `Your admin's pick: ${AUTO_WORDS[words[0]] || words[0]} for every feature.`;
-    return `Your admin's pick for each feature: ${on.map((f) => `${f.label}, ${AUTO_WORDS[f.auto] || f.auto}`).join('; ')}.`;
+  // The server's AIs a feature uses now, as ticks: what the person picked, or the admin's pick while they never picked.
+  const SERVER_SETS = { local: ['local'], cloud: ['cloud'], local_then_cloud: ['local', 'cloud'], any: ['local', 'cloud'] };
+  function serverSet(f) {
+    const used = f.choice && f.choice !== 'default' ? f.choice : f.auto;
+    return (SERVER_SETS[used] || []).filter((role) => mayUse(f, role));
   }
   // What each feature sends when it runs on the cloud AI (owner, 2026-12-18: "different warnings for the different things that
   // would be sent"). Kept true to app/ai/prompts.py (the R9 table), app/ai/recipes.py and the privacy filter, which works on text
@@ -813,46 +816,49 @@
     return note('caution', h('p', {}, h('b', {}, `Cloud sends this to ${where}, outside your network:`)),
       h('ul', { class: 'ai-cloud-sends' }, shown.map((f) => h('li', {}, h('b', {}, `${by.get(f).label}: `), CLOUD_SENDS[f]))));
   }
-  const switches = new Set();
-  function switchValue(rc) {
-    const open = rc.features.filter((f) => !f.admin_off);
-    if (!open.length) return null;
-    // A feature the admin keeps off an AI stays on Auto when the switch picks that AI, so it still counts as the same choice.
-    const fits = (key) => open.every((f) => f.choice === key || (key !== 'default' && !mayUse(f, key) && f.choice === 'default'));
-    return ['default', 'local', 'cloud'].find((key) => open.some((f) => f.choice === key) && fits(key)) || null; // set one by one: none
+  // The order the ticked AIs are asked in, in words.
+  function orderText(ticked) {
+    const order = ['local', 'cloud', 'device'].filter((k) => ticked.has(k)).map((k) => SWITCH_TEXT[k][0]);
+    if (order.length === 1) return `Only ${order[0]}. ${SWITCH_TEXT[[...ticked][0]][1]}`;
+    return `${order[0]} first, then ${order.slice(1).join(', then ')} when it can't answer.`;
   }
-  // The features the admin keeps off `key` (local or cloud): they stay on Auto when the switch picks it.
-  const keptOff = (rc, key) => (rc && ['local', 'cloud'].includes(key) ? rc.features.filter((f) => !f.admin_off && !mayUse(f, key)) : []);
+  const switches = new Set();
   function drawSwitch(box, me) {
     clear(box);
-    const keys = switchKeys(me);
-    box.hidden = !keys.length;
-    if (box.hidden) return;
+    const feature = box.dataset.feature || null;
+    const keys = switchKeys(me, feature);
     const rc = choiceOf(me);
-    const onDevice = MOCK && DEVICE && !!me.phone.device_only;
-    const value = onDevice ? 'device' : (rc ? switchValue(rc) : 'default');
-    const name = uid('ai-switch');
-    const group = h('div', { class: 'segmented meal-seg ai-switch-seg', role: 'radiogroup', 'aria-label': 'Which AI' });
-    const kept = keptOff(rc, value);
-    const hint = h('p', { class: 'hint ai-switch-hint' }, !value ? 'You chose a different AI for some features in Settings → AI.'
-      : value === 'default' ? autoText(rc) : SWITCH_TEXT[value][1],
-    kept.length ? ` Your admin keeps ${kept.map((f) => f.label).join(', ')} on Auto.` : '');
-    // One feature's warning on its own screen (Ask, a photo, Describe a meal); every feature's in Settings, where the switch sets them all.
-    const only = box.dataset.feature ? [box.dataset.feature] : (rc ? rc.features.map((f) => f.feature) : []);
-    const warn = value === 'cloud' && rc ? cloudWarning(rc, only) : null;
+    const open = rc ? rc.features.filter((f) => !f.admin_off && (!feature || f.feature === feature)) : [];
+    box.hidden = !keys.length || (rc && !open.length);
+    if (box.hidden) return;
+    const phone = MOCK && DEVICE ? me.phone : null;
+    // The server's AIs every feature here uses: on a feature's own screen, that feature's; at the top of Settings, the ones they
+    // share (none ticked when they differ: each feature's own ticks are listed below it).
+    const ticked = new Set();
+    const sets = open.map((f) => serverSet(f));
+    const same = sets.every((set) => set.join() === (sets[0] || []).join());
+    if (!(phone && phone.device_only) && same) for (const role of sets[0] || []) ticked.add(role);
+    if (keys.includes('device') && (phone.device_only || !phone.no_device)) ticked.add('device');
+    const group = h('div', { class: 'ai-ticks', role: 'group', 'aria-label': feature && rc ? `Which AI for ${open[0].label}` : 'Which AI' });
+    const kept = rc ? open.filter((f) => [...ticked].some((k) => k !== 'device' && !mayUse(f, k))) : [];
+    const hint = h('p', { class: 'hint ai-switch-hint' }, ticked.size ? orderText(ticked) : 'Your features use different AIs. Tick here to set them all.',
+      kept.length ? ` Your admin keeps ${kept.map((f) => f.label).join(', ')} off some of these.` : '');
+    const only = feature ? [feature] : open.map((f) => f.feature);
+    const warn = ticked.has('cloud') && rc ? cloudWarning(rc, only) : null;
     for (const key of keys) {
-      const id = uid(`${name}-${key}`);
-      const input = h('input', { type: 'radio', name, id, value: key, checked: key === value });
+      const id = uid(`ai-tick-${key}`);
+      const input = h('input', { type: 'checkbox', id, value: key, checked: ticked.has(key) });
       input.addEventListener('change', async () => {
-        if (!input.checked) return;
+        const next = new Set(ticked);
+        if (input.checked) next.add(key); else next.delete(key);
+        if (!next.size) { input.checked = true; toast('Keep at least one AI ticked.', 'info'); return; }
         for (const el of group.querySelectorAll('input')) el.disabled = true;
         try {
-          const next = await setChoice(key, rc, onDevice);
+          const now = await setChoice(next, rc, open, keys.includes('device'));
           forget();
-          toast(`AI: ${SWITCH_TEXT[key][0]}.`, 'ok');
-          for (const other of switches) if (other.isConnected) drawSwitch(other, next); else switches.delete(other);
+          toast(`AI: ${orderText(next)}`, 'ok');
+          for (const other of switches) if (other.isConnected) drawSwitch(other, now); else switches.delete(other);
           renderAddSlot();
-          if ($('#set-ai-slot')) renderSettings(); // the per-feature list in Settings → AI
         } catch (e) {
           if (!e.handled) toastError(e);
           drawSwitch(box, me);
@@ -863,17 +869,24 @@
     box.append(h('div', { class: 'ai-switch-row' }, h('span', { class: 'ai-switch-label' }, 'AI'), group), hint);
     if (warn) box.append(warn);
   }
-  // Set the switch to `key`: On device on the phone, or the server's choice for every feature the admin left on. The new GET
-  // /api/me/ai comes back, for every switch on the page.
-  async function setChoice(key, rc, onDevice) {
-    if (key === 'device') { await KH.mock.aiDevice.setOnly(true); return api.me(); }
-    if (!rc) { if (onDevice) await KH.mock.aiDevice.setOnly(false); return api.me(); } // Auto with no choice on the server
-    const body = {};
-    for (const f of rc.features) if (!f.admin_off) body[f.feature] = mayUse(f, key) ? key : 'default';
-    return api.routeChoice(body); // on the phone this also ends On device (js/mock/ai.js)
+  // Save the ticks: the server's AIs for each feature in `open` the admin left on, and on the phone whether its own AI is asked.
+  // A feature the admin keeps off a ticked AI uses the ones it may. The new GET /api/me/ai comes back, for every box on the page.
+  async function setChoice(ticked, rc, open, hasDevice) {
+    const server = ['local', 'cloud'].filter((k) => ticked.has(k));
+    if (!server.length) { await KH.mock.aiDevice.setChoice({ device_only: true, no_device: false }); return api.me(); }
+    if (rc && open.length) {
+      const body = {};
+      for (const f of open) {
+        const may = server.filter((role) => mayUse(f, role));
+        body[f.feature] = may.length === 2 ? 'local_then_cloud' : may.length ? may[0] : 'default';
+      }
+      await api.routeChoice(body); // on the phone this also ends "Use only this iPhone's AI" (js/mock/ai.js)
+    }
+    if (hasDevice) await KH.mock.aiDevice.setChoice({ device_only: false, no_device: !ticked.has('device') });
+    return api.me();
   }
   // A box that fills itself: KH.ai.aiSwitch() for a sheet, or KH.ai.mountSwitch(el) for a box already on the page.
-  // `feature` (photos, describe, chat): the screen's own feature, whose cloud warning it shows.
+  // `feature` (photos, describe, meal_ideas, chat, recipes): the screen's own feature, the one its ticks change.
   function mountSwitch(box, feature = null) {
     if (!box || (MOCK && !DEVICE)) { if (box) box.hidden = true; return box; }
     box.classList.add('ai-switch');
@@ -1533,9 +1546,10 @@
         + 'with the choices and consent you made there. Otherwise it uses your own AI key, then this iPhone\'s own AI, where they can. A lab report goes '
         + 'only to an AI on your own network or on this iPhone, never to a company\'s AI.'),
       whereList(p),
-      // The one switch (Auto, On device, Local, Cloud) when there is a choice to make; the old tick box when there is not.
-      switchKeys(me).length ? mountSwitch(h('div', { id: 'set-ai-switch' }))
-        : check('Use only this iPhone\'s AI', only, 'Nothing you write is sent to any AI, not your server\'s and not your own key. Features this iPhone\'s AI cannot do are off.'),
+      // The ticks (This device, Local, Cloud) when there is a choice to make, for every feature and then one by one; the old tick
+      // box when there is not.
+      ...(switchKeys(me).length ? [mountSwitch(h('div', { id: 'set-ai-switch' })), routeChoicePart(me)].filter(Boolean)
+        : [check('Use only this iPhone\'s AI', only, 'Nothing you write is sent to any AI, not your server\'s and not your own key. Features this iPhone\'s AI cannot do are off.')]),
       msg, err];
   }
   function devicePart(me) {
@@ -1753,51 +1767,30 @@
     return wrap;
   }
 
-  // Design note 32: a person picks, per feature, the server's local AI or its cloud AI. GET /api/me/ai sends `route_choice` only
-  // while the admin lets people choose (on unless turned off); the server checks again on every request and on
-  // PUT /api/me/ai/route-choice, so this only shows what the server says. Lab report photos are never listed.
-  const ROUTE_CHOICE_TEXT = { default: 'Auto', local: 'The server\'s local AI', cloud: 'The server\'s cloud AI' };
+  // Design note 32: a person picks, per feature, which AIs it uses: the same ticks as at the top, one row per feature (owner,
+  // 2026-12-21: any mix, not one of three). GET /api/me/ai sends `route_choice` only while the admin lets people choose (on unless
+  // turned off); the server checks again on every request and on PUT /api/me/ai/route-choice, so this only shows what the server
+  // says. Lab report photos are never listed.
   function routeChoicePart(me) {
-    const rc = me.route_choice;
+    const rc = choiceOf(me);
     if (!rc) return null;
     const box = h('div', { class: 'ai-route-choice', id: 'set-ai-route-choice' });
-    box.append(h('h3', { class: 'settings-subtitle' }, 'Choose which AI each feature uses'),
-      h('p', { class: 'hint' }, 'The local AI runs on your server\'s own network. The cloud AI is a company\'s service outside it: the '
-        + 'first time a feature sends something there, the app asks you first. Each feature sends different things, and each one set '
-        + 'to the cloud says what goes. Auto is what your admin picked. Lab report photos always stay on the local AI.'));
+    box.append(h('h3', { class: 'settings-subtitle' }, 'Choose the AIs for each feature'),
+      h('p', { class: 'hint' }, 'Tick one AI or more. With more than one, the first is asked and the next only when it can\'t answer. '
+        + 'The local AI runs on your server\'s own network. The cloud AI is a company\'s service outside it: the first time a feature '
+        + 'sends something there, the app asks you first. Lab report photos always stay on the local AI.'));
     if (rc.own_wins) box.append(note('caution', h('p', {}, 'You use your own AI provider, so these choices count only after you switch back to the server\'s AI above.')));
     if (!rc.local) box.append(h('p', { class: 'hint' }, 'This server has no local AI you can use, so you cannot choose it.'));
     if (!rc.cloud) box.append(h('p', { class: 'hint' }, 'This server has no cloud AI you can use, so you cannot choose it.'));
-    const err = formError();
     for (const f of rc.features) {
       if (f.admin_off) { box.append(h('p', {}, h('b', {}, `${f.label}: `), 'Switched off by your admin.')); continue; }
-      const id = uid('ai-choice');
-      const options = [['default', f.auto && AUTO_WORDS[f.auto] ? `Auto (${AUTO_WORDS[f.auto]})` : ROUTE_CHOICE_TEXT.default, true]];
-      for (const role of ['local', 'cloud']) {
-        const ai = rc[role];
-        if (!mayUse(f, role)) continue; // the admin keeps this feature off that AI
-        if (ai || f.choice === role) options.push([role, ai ? `${ROUTE_CHOICE_TEXT[role]} (${ai.host})` : `${ROUTE_CHOICE_TEXT[role]} (not set up now)`, !!ai]);
-      }
-      const sel = h('select', { id }, options.map(([value, text, usable]) => h('option', { value, selected: value === f.choice, disabled: !usable }, text)));
-      sel.addEventListener('change', async () => {
-        clear(err);
-        sel.disabled = true;
-        try {
-          await api.routeChoice({ [f.feature]: sel.value });
-          forget();
-          toast(`${f.label}: ${ROUTE_CHOICE_TEXT[sel.value]}.`, 'ok');
-          renderAddSlot();
-          await renderSettings(); // the "Where each AI feature runs" lines change too
-        } catch (e) {
-          sel.value = f.choice;
-          sel.disabled = false;
-          if (!e.handled) showError(err, e);
-        }
-      });
-      box.append(h('div', { class: 'field' }, h('label', { for: id }, f.label), sel));
-      if (f.choice === 'cloud') box.append(h('p', { class: 'hint ai-cloud-warn' }, `On the cloud: ${CLOUD_SENDS[f.feature]}`));
+      const allowedNow = ['local', 'cloud'].filter((role) => rc[role] && mayUse(f, role));
+      const row = h('div', { class: 'field ai-feature-ticks' }, h('b', {}, f.label));
+      if (allowedNow.length < 2 && !switchKeys(me, f.feature).length) {
+        row.append(h('p', { class: 'hint' }, allowedNow.length ? `Only ${SWITCH_TEXT[allowedNow[0]][0]}: your admin allows no other AI for this.` : 'No AI you can use.'));
+      } else row.append(mountSwitch(h('div', {}), f.feature));
+      box.append(row);
     }
-    box.append(err);
     return box;
   }
 

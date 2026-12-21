@@ -102,6 +102,7 @@
     not_ready: 'Apple\'s on-device AI is getting ready on this iPhone. Try again in a while.',
     no_app: 'The AI features need the iPhone app.',
     not_opted_in: 'Turn on AI features in Settings → AI features first.', // app/ai/config.py MESSAGES
+    device_off: 'You unticked This device in Settings → AI features, so this iPhone\'s own AI is not used.',
   };
   const ERROR_TEXT = { ai_failed: 'The AI request failed.', schema: 'The AI answer could not be used.' }; // app/ai/routes.py
   // app/vision.py says "Read it as a picture instead"; the phone cannot read a picture yet, so it says what can be done here.
@@ -215,7 +216,15 @@
   }
 
   // { available, reason, photos }: photos is whether this iPhone's model can read a photo (iOS 27, OnDeviceVision.swift).
+  // With This device unticked (owner, 2026-12-21: tick any mix of AIs), the phone's own AI is not asked: it answers as off.
   async function aiStatus() {
+    const st = await deviceAi();
+    const api = KH.mock.instance;
+    if (st.available && api && choiceOf(api).no_device && !choiceOf(api).device_only) return { available: false, reason: 'device_off', photos: false };
+    return st;
+  }
+  // Apple's AI on this phone as it is, whatever the person ticked (Settings shows the tick from this).
+  async function deviceAi() {
     const a = await KH.mock.device.lookup({ kind: 'aiStatus' });
     if (a && a.ok === true) {
       const on = a.available === true;
@@ -277,7 +286,7 @@
 
   // GET /api/me/ai in device mode: `enabled` is whether the iPhone's model can answer; `device` says why not, in plain words.
   async function meView(api) {
-    const st = await aiStatus();
+    const st = await deviceAi(); // the phone's AI as it is: This device can be ticked again
     const [ss, dev, rc] = await Promise.all([serverStatus(api, { fresh: true }), deviceStatus(api), serverChoice()]);
     const S = KH.mock.serverApi;
     const known = S ? S.status() : null;
@@ -295,7 +304,7 @@
       device: { available: st.available, reason: st.reason, message: st.reason ? UNAVAILABLE[st.reason] : null, provider: summary() },
       // Note 39 §6.1: the server's AI, when a token both ways is paired; and the person's choice to use only this iPhone's.
       phone: { server: known && known.state === 'both' ? known.server : null, both_ways: !!(known && known.state === 'both'),
-        device_only: choiceOf(api).device_only, server_ai: serverAi, where, labels: { ...ROUTES }, own_key: ownKey,
+        device_only: choiceOf(api).device_only, no_device: choiceOf(api).no_device, server_ai: serverAi, where, labels: { ...ROUTES }, own_key: ownKey,
         route_choice: rc, // the server's Auto | Local | Cloud for this person, read even with "On device" chosen, for the one switch
         ask: serverReason(api, ss, 'chat'), // why not, or null; the own key has no Ask (it reads the log on the server)
         photos: photosWhy && ownKey && !ownKey.photos ? 'own_photos_off' : photosWhy },
@@ -372,7 +381,7 @@
   const twoWay = () => { try { return !!(KH.mock.serverChanges && KH.mock.serverChanges.active()); } catch (e) { return false; } };
   const SERVER_GONE = 'Your server could not be reached, so this AI feature is not available right now. Try again later.';
   const STATUS_TTL_MS = 30000;
-  const choiceOf = (api) => ({ device_only: false, ...(api._aiPhone || {}) });
+  const choiceOf = (api) => ({ device_only: false, no_device: false, ...(api._aiPhone || {}) });
   let serverSeen = null; // { at, status } of the server's GET /api/ai/status, for the feature routes
   function forgetServer() { serverSeen = null; }
   // The server's AI status for this person, or null when its AI is not to be used now.
@@ -509,7 +518,9 @@
   route('PUT', '/api/device/ai-choice', function ({ body }) {
     if (!device()) fail(404, 'Not Found');
     if (!isDict(body) || typeof body.device_only !== 'boolean') KH.mock.failFields(['device_only: Input should be a valid boolean']);
-    this._aiPhone = { device_only: body.device_only };
+    if (body.no_device !== undefined && typeof body.no_device !== 'boolean') KH.mock.failFields(['no_device: Input should be a valid boolean']);
+    // no_device (owner, 2026-12-21): This device unticked, so the phone's own AI is never asked. Left out: kept as it was.
+    this._aiPhone = { device_only: body.device_only, no_device: body.no_device === undefined ? choiceOf(this).no_device : body.no_device };
     forgetServer();
     return choiceOf(this);
   });
@@ -1173,5 +1184,7 @@
   route('*', /^\/api\/(?:ai|vision)\//, function () { fail(404, 'Not Found'); });
   // Settings → AI features sets the phone's own choice through this (the route above, so the log is saved after it).
   const setOnly = (deviceOnly) => KH.mock.instance.request('PUT', '/api/device/ai-choice', { device_only: !!deviceOnly });
-  KH.mock.aiDevice = { PROVIDER, UNAVAILABLE, MAX_DEVICE_TEXT, setOnly, forgetServer };
+  const setChoice = ({ device_only: only, no_device: none }) => KH.mock.instance.request('PUT', '/api/device/ai-choice',
+    { device_only: !!only, no_device: !!none });
+  KH.mock.aiDevice = { PROVIDER, UNAVAILABLE, MAX_DEVICE_TEXT, setOnly, setChoice, forgetServer };
 })();

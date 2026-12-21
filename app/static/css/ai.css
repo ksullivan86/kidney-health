@@ -121,6 +121,17 @@
 .ai-switch { margin: 0 0 .75rem; }
 .ai-switch-row { display: flex; align-items: center; gap: .6rem; }
 .ai-switch-seg { max-width: 20rem; }
+/* Tick any mix of AIs (owner, 2026-12-21): each one a chip that stays on or off by itself. */
+.ai-ticks { display: flex; flex-wrap: wrap; gap: .4rem; position: relative; }
+.ai-ticks input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ai-ticks label { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.75rem; padding: .35rem .9rem; border: 1px solid var(--control-border);
+  border-radius: 999px; background: var(--surface); cursor: pointer; }
+.ai-ticks label::before { content: ""; width: 1rem; height: 1rem; border: 2px solid currentColor; border-radius: .25rem; }
+.ai-ticks input:checked + label { background: var(--accent-tint); color: var(--accent); border-color: var(--accent); }
+.ai-ticks input:checked + label::before { content: "✓"; display: grid; place-items: center; font-size: .75rem; font-weight: 700; }
+.ai-ticks input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ai-ticks input:disabled + label { opacity: .6; cursor: progress; }
+.ai-feature-ticks .ai-switch { margin: .3rem 0 0; }
 .ai-switch-label { font-weight: 600; }
 .ai-switch-hint { margin: .3rem 0 0; }
 .ai-switch .settings-note { margin-top: .5rem; }
