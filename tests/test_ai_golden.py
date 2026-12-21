@@ -402,8 +402,10 @@ def test_golden_case(path: Path, golden):
         sent = provider.chat_requests[0].content.decode("utf-8")
         for needle in expect.get("payload_includes", []):
             assert needle in sent, (case["id"], needle)
+        # The safety identifier is a random-looking HMAC: it may contain any digits by chance.
+        unhashed = re.sub(r'"safety_identifier":\s*"[0-9a-f]+"', '"safety_identifier":""', sent)
         for needle in expect.get("payload_excludes", []):
-            assert needle not in sent, (case["id"], needle)
+            assert needle not in unhashed, (case["id"], needle)
     recipes = result.get("recipes") or []
     if "recipes" in expect:
         assert len(recipes) == expect["recipes"], (case["id"], text[:800])
