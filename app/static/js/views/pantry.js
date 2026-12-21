@@ -189,7 +189,7 @@
     const walking = !!(draft && st.walk);
     const sub = walking ? `Item ${st.walk.at + 1} of ${st.walk.items.length}, from your ${st.walk.from || 'photo'}.${draft.opened ? ' One looked open: weigh it or type the grams left.' : ''}`
       : (note || (it.link_app === 'grocy' ? 'Brought in from Grocy.' : ''));
-    const { body, foot } = fillSheet(isNew ? (walking ? it.name : 'Add to the pantry') : it.name, sub);
+    const { body, foot } = fillSheet(isNew ? (walking ? it.name || 'Name this one' : 'Add to the pantry') : it.name, sub);
     let foodId = it.food_id;
 
     const name = h('input', { id: 'pantry-name', type: 'text', maxlength: '120', autocomplete: 'off', value: it.name });
@@ -423,14 +423,15 @@
         return;
       }
       const again = () => KH.scan.open({ trigger: scanBtn,
-        onPick: ({ code, food }) => {
+        onPick: ({ code, food, added = false }) => {
           if (code) {
             const row = addCode(code, 'unknown');
             if (row) { row.food = food || null; row.state = food ? 'found' : 'unknown'; }
           }
           status.textContent = `${bulk.codes.reduce((t, c) => t + c.count, 0)} scanned. Scan the next one, or close the scanner when you are done.`;
           draw();
-          setTimeout(again, 0); // the scanner opens again for the next code
+          // The scanner opens again for the next code, once it has finished closing (a new food added from its pack closed it earlier).
+          if (added) setTimeout(again, 0); else $('#sheet-scan').addEventListener('close', () => setTimeout(again, 0), { once: true });
         },
         onClose: () => { status.textContent = ''; draw(); },
       });
@@ -585,13 +586,13 @@
         items.forEach((it, i) => { if (boxes[i][0].checked) { it.place = p; tags[i].textContent = PLACE_LABEL[p]; n += 1; } });
         toast(n ? `${n} in the ${PLACE_LABEL[p].toLowerCase()}.` : 'Tick at least one.', n ? 'ok' : 'info');
       }, { id: `pantry-move-${p}` })));
-    const all = btn('Tick all', 'link-btn', () => {
+    const all = btn(items.every((it) => it.ticked) ? 'Untick all' : 'Tick all', 'link-btn', () => {
       const on = boxes.some(([b]) => !b.checked);
       for (const [b] of boxes) b.checked = on;
       all.textContent = on ? 'Untick all' : 'Tick all';
     });
     body.append(h('p', { class: 'hint' }, 'Tick some, then tap Fridge, Cupboard or Freezer to put them there. Add them now, or check each one first.'),
-      moveRow, all, h('div', { class: 'pantry-found' }, boxes.map(([, label]) => label)));
+      moveRow, h('p', {}, all), h('div', { class: 'pantry-found' }, boxes.map(([, label]) => label)));
     const draftOf = (it) => ({
       item: { name: it.name, place: it.place, barcode: it.barcode || null, food_id: foodOf(it),
         food_name: it.food_id ? it.name : (foodOf(it) && it.candidates[0] ? it.candidates[0].name : null),

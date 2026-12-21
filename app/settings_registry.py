@@ -869,7 +869,7 @@ register(
         scope="instance",
         env="AI_PERSON_ROUTE_CHOICE_ENABLED",
         label="Let people pick the server's local or cloud AI",
-        help="On by default. Everyone can choose Auto, Local or Cloud for their own AI features, and the app tells them what each "
+        help="On by default. Everyone can tick Local, Cloud or both for their own AI features, and the app tells them what each "
         "feature sends to the cloud. A feature you switched off stays off, and lab report photos always stay on the local AI. "
         "Off: everyone but admins uses your routing.",
     ),

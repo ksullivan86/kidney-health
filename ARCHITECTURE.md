@@ -2847,12 +2847,17 @@ phone's own model only (`js/mock/ai.js`), and `ServerAPI.swift` lets `ai` throug
   `js/views/ai.js` has one line per feature, true to the R9 table in `app/ai/prompts.py`, `app/ai/recipes.py` and the privacy filter
   (text only, so a photo goes as it is). With Cloud on, a screen's switch shows its own feature's line (`mountSwitch(box, feature)`:
   `photos`, `describe`, `chat`); Settings shows every open feature's; a feature set to `cloud` in the per-feature list shows its line.
-* **One switch** (`KH.ai.mountSwitch` / `aiSwitch` in `js/views/ai.js`): **AI: Auto | Local | Cloud** at the top of Settings → AI
-  features, on the photo and Describe a meal sheets and on Ask (`#ask-ai-switch`). Shown when `route_choice` has both roles; it
-  PUTs every feature that is not `admin_off` with `default`, `local` or `cloud`. Mixed choices show no button on.
-* **On device** (owner, 2026-12-19). In the iPhone app paired both ways the same switch reads **Auto | On device | Local |
-  Cloud**: On device shows when Apple's model is there, Local and Cloud when the server offers them. On device is "Use only this
-  iPhone's AI" (`PUT /api/device/ai-choice`, kept on the phone). Auto, Local and Cloud send the server's `PUT
+* **Ticks, any mix** (`KH.ai.mountSwitch` / `aiSwitch` in `js/views/ai.js`, owner 2026-12-21): **AI: Local, Cloud** (and **This
+  device** on the phone) as checkboxes, at least one ticked. At the top of Settings → AI features they set every feature that is
+  not `admin_off`; on a feature's own screen (`mountSwitch(box, feature)`: photos, describe, meal_ideas, recipes, chat) and in the
+  per-feature list they set that feature only. Both server AIs are the person's `local_then_cloud`
+  (`AiPersonRoute`, `route_choice.BOTH`): `_resolve_feature` then starts on the local AI with the cloud fallback, exactly as the
+  admin route; an admin who now allows one AI only gets that one. Untouched, the ticks show the admin's route (`auto`). Ask shows
+  its ticks in the iPhone app too.
+* **This device** (owner, 2026-12-19, 2026-12-21). In the iPhone app paired both ways the ticks add **This device** when Apple's
+  model is there (never for Ask). Alone it is "Use only this iPhone's AI" (`PUT /api/device/ai-choice` `device_only`, kept on
+  the phone); unticked, `no_device` makes the phone's own model answer as off (`device_off`), so it is never the fallback.
+  Local and Cloud send the server's `PUT
   /api/me/ai/route-choice` through the gateway and end On device; the phone reads the choice with `GET /api/me/ai`, both now on
   the gateway list (`app/app_gateway.py`, `ServerAPI.swift`). The person's own provider and key never are. Settings → AI features
   shows the switch in place of the tick box when there is a choice to make.
@@ -6656,6 +6661,17 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
   (the consent route accepts that host for photos too). `GET /api/ai/status` says `features.pantry_photo`. The answer lists foods
   seen with up to three of the person's own foods each; nothing is saved and the activity row keeps no content. The Pantry sheet
   walks through the ticked items one at a time. **Read a barcode photo** decodes on the device (`KH.scan.decodeFile`).
+* **Add many** (owner, 2026-12-21; `js/views/pantry.js` `showPhoto`). **Scan to add** opens it, scanner first. In the iPhone app
+  `KH.scan.scanMany()` asks the native scanner for `{ kind: "scanBarcode", many: true }`: the camera stays open, each code read is
+  counted (the same code within 1.5 s is one read), Take photo adds a photo, and Done, ✕ or swiping it away answers once with
+  `{ ok, many, codes, photos }` (at most 20 photos, 200 codes; `Phone/BarcodeScanner.swift`). In a browser `KH.scan.open({ onPick,
+  onClose })` opens again after each code, once the sheet has closed, until it is closed with nothing picked. Each code is looked
+  up once with `POST /api/foods/barcode`; a repeat counts as another pack. Photos are read as before. The list ticks everything,
+  a row of Fridge / Cupboard / Freezer puts the ticked ones there, and **Add now** POSTs each named one (a barcode already in the
+  pantry gets the packs added by PUT); unnamed ones open in the walk.
+* **The food is picked for you** (owner, 2026-12-21). A scanned product is its own food; a photo match marked sure or fairly
+  sure uses its first candidate; an item typed by hand takes the top `GET /api/foods?q=<name>&limit=1` result as the name is
+  typed, shown so it can be changed. Picking or unlinking a food by hand stops the guessing.
 * **Export and import** (note 41 §4). `export.json` → `pantry` (the items as stored, oldest first, without `user_id`, with
   `food_name`; their foods are in `custom_foods`, `linked_foods` or `builtin_foods`) and `pantry_links` (`[{app, base_url}]` only,
   never a key), and the archive gains `pantry.csv` (formula-escaped). The import (`ImportPantryItem`, `Importer.import_pantry`)
@@ -6956,7 +6972,7 @@ What the person paid for food, typed in or read from a receipt by the server's o
 
 * `/push/v1/about` says `ai.enabled` (AI on on the server) apart from `features.ai` (on for this person). `js/mock/server_api.js`
   reads it as `aiServer`; `js/mock/ai.js` asks the server's `/api/ai/status` and `/api/me/ai` whenever `aiServer` is on, so a
-  person not yet opted in there sees **Use AI features** unticked with the Auto | Local | Cloud switch, and the PATCH also goes
+  person not yet opted in there sees **Use AI features** unticked with the Local and Cloud ticks, and the PATCH also goes
   to the server. Ask's reason is then `not_opted_in`, not `server_off`.
 * `route_choice.local` and `.cloud` carry `photos` (the provider has a vision model). "Try another AI" offers a server AI for a
   photo only then. On the phone a 503 from that AI is shown in the server's words.

@@ -742,13 +742,15 @@ whether the person agreed); an answer adds `cloud_fallback` only after a fallbac
 pick the server's local or cloud AI** in Server settings, or set `AI_PERSON_ROUTE_CHOICE_ENABLED=false`. Admins keep the choice
 either way, because they already set every feature's route. The per-person tick of earlier versions is no longer needed.
 
-**One switch:** when the server has both a local and a cloud AI, everyone sees **AI: Auto | Local | Cloud** at the top of
-Settings → AI features, on the photo and Describe a meal screens, and on Ask. It sets every feature at once: Auto is
-**Auto**, Local and Cloud pin that AI. Lab report photos are never part of it. Settings → AI features also has
-**Choose which AI each feature uses**, one choice per feature.
+**Ticks, any mix** (owner, 2026-12-21): when the server has both a local and a cloud AI, everyone sees **AI: Local, Cloud** as
+two ticks. Both ticked is `local_then_cloud` for the person: the local AI first, the cloud AI when the local one is down or its
+answer fails the checks, as the admin route of that name. Each AI screen (photos, Describe a meal, AI meal ideas, AI recipes,
+Ask) has ticks for its own feature; the top of Settings → AI features sets every feature, and **Choose the AIs for each
+feature** lists each one. Until the person ticks, the ticks show the admin's route. Lab report photos are never part of it.
 
-In the iPhone app paired with the server, the switch adds **On device**: Apple's AI on the iPhone, iPad or Mac, so nothing you
-write leaves it. The server's choice is sent through the app's token, which can read and set it but never a person's own key.
+In the iPhone app paired with the server, the ticks add **This device**: Apple's AI on the iPhone, iPad or Mac, so nothing you
+write leaves it. Alone it is "Use only this iPhone's AI"; with the server's AIs it is asked when the server can't answer;
+unticked, the phone's own AI is not asked. The server's choice is sent through the app's token, which can read and set it but never a person's own key.
 
 **Try another AI.** On a label or plate photo, anyone who may pick their AI can read the same photo again with each AI on
 the switch and keep the answer they like. Each try is one AI call. The cloud AI asks for consent before the first photo goes

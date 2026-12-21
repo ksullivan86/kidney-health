@@ -14922,7 +14922,8 @@
                 "enum": [
                   "default",
                   "local",
-                  "cloud"
+                  "cloud",
+                  "local_then_cloud"
                 ],
                 "type": "string"
               },
@@ -14938,7 +14939,8 @@
                 "enum": [
                   "default",
                   "local",
-                  "cloud"
+                  "cloud",
+                  "local_then_cloud"
                 ],
                 "type": "string"
               },
@@ -14954,7 +14956,8 @@
                 "enum": [
                   "default",
                   "local",
-                  "cloud"
+                  "cloud",
+                  "local_then_cloud"
                 ],
                 "type": "string"
               },
@@ -14970,7 +14973,8 @@
                 "enum": [
                   "default",
                   "local",
-                  "cloud"
+                  "cloud",
+                  "local_then_cloud"
                 ],
                 "type": "string"
               },
@@ -14986,7 +14990,8 @@
                 "enum": [
                   "default",
                   "local",
-                  "cloud"
+                  "cloud",
+                  "local_then_cloud"
                 ],
                 "type": "string"
               },

@@ -399,6 +399,7 @@
     lookupTurn += 1; // a lookup still on its way answers nothing now
     stopCamera();
     // Pick mode closed with nothing picked (✕, Close): the Pantry's "scan many" ends there (owner, 2026-12-21).
+    if (dlg.open) return; // opened again already: this close was the one before
     const after = closed;
     closed = null;
     if (pick && after) { pick = null; after(); }

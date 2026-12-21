@@ -65,25 +65,22 @@ in your AI activity and count in your daily limit. Ask and lab report photos nev
 
 ### Choosing the AI yourself
 
-When the server has both an AI at home and a cloud AI, one switch picks for every feature at once: **AI: Auto | Local | Cloud**.
-It is at the top of **Settings → AI features**, on the photo and Describe a meal screens, and on the Ask screen.
+When the server has both an AI at home and a cloud AI, you tick the AIs you want: **AI: Local, Cloud**. Tick one or both.
 
-- **Auto**: what your admin chose for each feature. The line under the switch says what that is, for example "your local AI for
-  every feature".
-- **Local**: only the AI at home. Nothing leaves the home network.
-- **Cloud**: only the cloud AI.
-- **On device**, in the iPhone and iPad app: Apple's own AI on the device. Nothing you write leaves it. Features it can't do
-  are off. It shows when the device has Apple Intelligence.
+- **Local**: the AI at home. Nothing leaves the home network.
+- **Cloud**: a company's AI over the internet.
+- **This device**, in the iPhone and iPad app: Apple's own AI on the device. Nothing you write leaves it. It shows when the
+  device has Apple Intelligence. It never runs Ask.
 
-An admin always has the switch. Anyone else has it if the admin allows it. You can also choose feature by feature in
-**Settings → AI features** under **Choose which AI each feature uses**. For photos, meal ideas, describing a meal, Ask and AI recipes you pick:
+With more than one ticked, the first is asked and the next only when it can't answer. The line under the ticks says the order,
+for example "Local first, then Cloud when it can't answer". Until you tick, they show what your admin chose.
 
-- **Auto**: what your admin chose. The choice says which AI that is.
-- **The server's local AI**: the AI at home. What the feature sends stays on the home network.
-- **The server's cloud AI**: a company's AI over the internet.
+Every AI screen has its own ticks, for that feature only: photos, Describe a meal, AI meal ideas, AI recipes and Ask. At the top
+of **Settings → AI features** one row of ticks sets every feature at once, and under **Choose the AIs for each feature** each
+feature has its own row.
 
-Only an AI the server has is offered. Your admin can keep a feature off the cloud AI: then Cloud is not offered for it, and
-picking Cloud on the switch leaves that feature on Auto. Some things never change:
+An admin always has the ticks. Anyone else has them if the admin allows it. Only an AI the server has is offered. Your admin can
+keep a feature off the cloud AI: then that feature uses only the AI it may. Some things never change:
 
 - A feature your admin switched off stays off.
 - **Lab report photos** always stay on the AI at home. They are not in the list.

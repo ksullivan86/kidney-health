@@ -142,3 +142,10 @@
 .sure-medium .pantry-sure { color: var(--caution-text); }
 .sure-low .pantry-sure { color: var(--over-text); }
 .make-tabs { margin-bottom: 10px; }
+/* Add many (owner, 2026-12-21): put the ticked ones in the fridge, cupboard or freezer at once. */
+.pantry-move { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin: .25rem 0 .5rem; }
+.pantry-move-label { grid-column: 1 / -1; font-weight: 600; }
+.pantry-move .btn { width: 100%; }
+.pantry-place-tag { display: inline-block; width: fit-content; margin: .15rem 0; padding: .05rem .5rem; border-radius: 999px;
+  background: var(--accent-tint); color: var(--accent); font-size: .8rem; font-weight: 600; }
+.pantry-bulk-codes:empty { display: none; }

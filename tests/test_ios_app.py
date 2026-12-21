@@ -247,7 +247,7 @@ def test_the_barcode_scanner_reads_food_codes_only_and_leaves_the_rules_to_the_p
     for word in ("Keychain", "URLSession", "UserDefaults", "FileManager", ".save("):
         assert word not in scanner, word
     services = CODE["KidneyHealth/Services/FoodServices.swift"]
-    assert 'case "scanBarcode":' in services and "BarcodeScanner.shared.scan(photos: photos)" in services
+    assert 'case "scanBarcode":' in services and "BarcodeScanner.shared.scan(photos: photos, many: request[\"many\"] as? Bool == true)" in services
     # camera first (owner, 2026-12-20): the same camera takes a meal or label photo and picks a saved photo; nothing is kept
     assert "controller.capturePhoto()" in scanner and "PHPickerViewController" in scanner
     assert '"photo": kind, "jpeg": jpeg' in scanner and "Saved photo" in scanner

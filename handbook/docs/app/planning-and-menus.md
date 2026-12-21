@@ -349,7 +349,7 @@ stay in **Plan**.
 * **Use soon** at the top lists what is past its best-before date or reaches it in the next 3 days.
 * **−** and **+** take a pack off or add one. **To the list** puts the item on your shopping list.
 * **Edit** opens the item to change its name, packs and grams, or to remove it, which asks first.
-* **Scan to add**, **Add by hand** and **Add from a photo** add new items.
+* **Scan to add** and **Add by hand** add new items. **Scan to add** takes many barcodes and photos in a row.
 * In a household with more than one home, the buttons at the top pick the home.
 * A card shows the last price you paid for that food, the store and the day.
 
@@ -365,8 +365,8 @@ stay in **Plan**.
 
 A line whose price the AI could not find in the text is left out, and the screen says how many were.
 
-**Pantry** on **Add** still opens the quick pantry list. Link each item to a food so Make it can take what you use out of
-stock.
+**Pantry** on **Add** still opens the quick pantry list. Each item finds its own food from its barcode or its name, so Make it
+can take what you use out of stock.
 
 If you open another item while an earlier Add, Save or Remove is still being answered, that reply leaves your new draft in
 place. If an earlier save fails, the app says so without putting its error on the new item.

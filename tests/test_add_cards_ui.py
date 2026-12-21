@@ -82,7 +82,7 @@ def test_add_many_keeps_the_camera_open_for_codes_and_photos():
     assert "self.many ? self.finishMany() : self.finish([\"error\": \"cancelled\"])" in SWIFT_SCANNER  # ✕ and swiping keep what was read
     assert "KH.mock.device.lookup({ kind: 'scanBarcode', many: true })" in SCAN_JS
     assert "if (pick && after) { pick = null; after(); }" in SCAN_JS  # the browser's loop ends when the scanner is closed
-    assert "setTimeout(again, 0); // the scanner opens again for the next code" in PANTRY_JS
+    assert "$('#sheet-scan').addEventListener('close', () => setTimeout(again, 0), { once: true });" in PANTRY_JS
     assert "const scanBtn = btn('Scan to add', 'primary', () => showPhoto(), { id: 'pantry-scan-add', hidden: !canScan() });" in PANTRY_JS
     # the same product scanned twice is two packs, and is looked up once
     assert "if (same) { same.count += 1; return null; }" in PANTRY_JS

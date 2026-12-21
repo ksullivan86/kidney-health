@@ -156,10 +156,10 @@ The **Pantry** card on the **Add** tab keeps track of what is in your cupboard, 
 camera when your AI can read the photo. **Open pantry** shows the list. Type in **Search the pantry** to find an item on the
 full pantry page in **Kitchen**.
 
-1. Tap **Scan to add** and scan the pack's barcode. A product the app finds fills in its name and food, with one pack. A product
-   it does not find keeps the barcode, and you type the name. If the barcode is already in your pantry, that item opens with one
-   more pack. With no barcode, tap **Add by hand**, give it a name and link it to a food, such as rolled oats. Only linked items
-   are used by **Make it**.
+1. Tap **Scan to add** and scan the pack's barcode. A product the app finds fills in its name and food. A product it does not
+   find keeps the barcode, and you name it when you check it. With no barcode, tap **Add by hand** and type a name, such as
+   rolled oats. The app picks the closest food from the name and shows it, so you can change it. **Make it** uses that food to
+   take what you use out of stock.
 2. Say where it is kept and how many unopened packs you have, and the grams in a full pack, from the label. If a pack is open,
    enter the grams left in it.
    Under **More**, choose millilitres or pieces for things you count that way, such as milk or eggs. **Make it** only
@@ -182,19 +182,21 @@ or Tandoor** and enter the app's address and key.
 
 Only item names and amounts are sent. The key is kept locked on the server and never shown again.
 
-### Add your shopping from photos
+### Add your shopping in one go
 
-If your server has its own AI on your home network that can read photos, **Add to pantry** opens the camera. Lay your shopping
-on the table, or open the fridge, and take as many photos as you like.
+Lay your shopping on the table. **Add to pantry**, or **Scan to add** in the pantry, opens the scanner straight away.
 
-1. Say whether the photos are of the cupboard, the fridge or the freezer. Take more photos with **Take a photo**, or pick some
-   with **Choose saved photos**.
-2. Tap **Read the photos**. The first time, the app asks if you agree to send photos to your own AI. The photos are read one at
-   a time, and each one says what was found. **Try again** reads one that failed. **Retake** swaps a photo for a new one.
-3. Tap **Check**. Everything found is in one list, with its photo. A green edge means the AI was sure, amber fairly sure, and
-   red not sure. Close matches are listed under each one.
-4. Tick the things you want to add. Each one then opens in turn. Tap the food it is, check the number of packs, and weigh an
-   open one. Tap **Add and next**, or **Skip**.
+1. Scan each barcode. In the iPhone app the camera stays open: each code is counted as it is read, and the same product scanned
+   twice counts as two packs. For something with no barcode, tap **Take photo**. The camera stays open for the next one. Tap
+   **Done** when you have them all. In a browser, the scanner opens again after each code. Close it when you are done.
+2. Photos need your server's own AI on your home network. Tap **Read the photos**. The first time, the app asks if you agree to
+   send photos to your own AI. The photos are read one at a time. **Try again** reads one that failed. **Retake** swaps a photo
+   for a new one. You can also pick photos with **Choose saved photos**.
+3. Tap **Check**. Everything is in one list. A scanned product is marked **Sure**. For a photo, a green edge means the AI was
+   sure, amber fairly sure, and red not sure, with close matches under each one.
+4. Tick some, then tap **Fridge**, **Cupboard** or **Freezer** to put them there. Do the same for the rest.
+5. Tap **Add now** to add everything ticked at once. A product already in your pantry gets the packs added to it. Anything
+   without a name opens next so you can name it. Or tap **Check each one** to open them in turn.
 
 The photos go only to the AI on your own network, never to a cloud AI, because a shelf can show a medicine label with your
 name on it. Medicines are left out. The photos are not kept, and nothing is added until you tap.

@@ -305,7 +305,7 @@
       // Note 39 §6.1: the server's AI, when a token both ways is paired; and the person's choice to use only this iPhone's.
       phone: { server: known && known.state === 'both' ? known.server : null, both_ways: !!(known && known.state === 'both'),
         device_only: choiceOf(api).device_only, no_device: choiceOf(api).no_device, server_ai: serverAi, where, labels: { ...ROUTES }, own_key: ownKey,
-        route_choice: rc, // the server's Auto | Local | Cloud for this person, read even with "On device" chosen, for the one switch
+        route_choice: rc, // the server's choice for this person, read even with "This device" alone, for the ticks
         ask: serverReason(api, ss, 'chat'), // why not, or null; the own key has no Ask (it reads the log on the server)
         photos: photosWhy && ownKey && !ownKey.photos ? 'own_photos_off' : photosWhy },
     };

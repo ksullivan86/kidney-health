@@ -14,8 +14,20 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Make it has three groups and AI ideas.** Saved meals and recipes show as **Ready to make**, **Missing a few** or **Need to
   shop**, by what your pantry has. **AI ideas** makes new recipes from the foods you like, in the same three groups.
 
+* **Scan many things in a row into the pantry.** **Scan to add** keeps the camera open. In the iPhone app each barcode is counted
+  as it is read, and **Take photo** adds a photo of something with no barcode without closing the camera. Tap **Done** when you
+  have them all. In a browser the scanner opens again after each code.
+* **Put many things in the fridge, cupboard or freezer at once.** Tick them, then tap **Fridge**, **Cupboard** or **Freezer**.
+  **Add now** adds everything ticked in one go. A product already in your pantry gets the packs added to it.
+* **Pick any mix of AIs.** **This device**, **Local** and **Cloud** are each a tick of their own. With more than one, the first
+  is asked and the next only when it can't answer. Every AI screen has its own ticks: photos, Describe a meal, AI meal ideas,
+  AI recipes and Ask, in the iPhone app too.
+
 ### Changed
 
+* **Pantry items find their own food.** You no longer link each item to a food by hand. A scanned product is its own food, a
+  sure match from a photo is used, and an item you type picks the closest food from its name. You can still change it.
+* **The AI switch has no Auto.** It showed only one of Auto, Local or Cloud. Now you tick the AIs you want instead.
 * **Add has two cards.** **Plan a meal** holds Make it, Plan my day, AI meal ideas and Describe a meal. **Pantry** holds Add
   to pantry, which opens the camera first when the AI can read it, Open pantry and a pantry search.
 * **New food is a walk through the pack.** Barcode, front of the pack, label, then check and save, one step at a time. A known
