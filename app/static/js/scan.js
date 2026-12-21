@@ -395,7 +395,14 @@
   });
   $('#scan-camera-stop').addEventListener('click', () => { stopCamera('Camera stopped.'); $('#scan-camera').focus(); });
   $('#scan-camera-x').addEventListener('click', () => { chose = true; stopCamera('Camera closed. Use a saved photo below, or type the digits.'); focusSaved(); });
-  dlg.addEventListener('close', () => { lookupTurn += 1; stopCamera(); }); // a lookup still on its way answers nothing now
+  dlg.addEventListener('close', () => {
+    lookupTurn += 1; // a lookup still on its way answers nothing now
+    stopCamera();
+    // Pick mode closed with nothing picked (✕, Close): the Pantry's "scan many" ends there (owner, 2026-12-21).
+    const after = closed;
+    closed = null;
+    if (pick && after) { pick = null; after(); }
+  });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && live) stopCamera('The camera stopped while the app was in the background. Tap “Use the camera” to start it again.'); });
   window.addEventListener('pagehide', () => stopCamera());
   window.addEventListener('hashchange', () => { if (live) stopCamera(); });
@@ -590,9 +597,11 @@
   // ---------------------------------------------------------------------------
   // Opening the sheet
   // ---------------------------------------------------------------------------
-  function open({ trigger: from = null, onPick = null } = {}) {
+  let closed = null;
+  function open({ trigger: from = null, onPick = null, onClose = null } = {}) {
     trigger = from;
     pick = typeof onPick === 'function' ? onPick : null;
+    closed = pick && typeof onClose === 'function' ? onClose : null;
     $('#sheet-scan-title').textContent = pick ? 'Scan to add to the pantry' : 'Scan a barcode or QR code';
     lookupTurn += 1;
     stopCamera();
@@ -1056,6 +1065,23 @@
     if (guided) showStep(guide.first, { focus: false });
   }
 
-  KH.scan = { open, lookup, decodeFile, getDetector, decoder: () => decoderKind, liveSupported, stopCamera, attributionsOf,
+  // Many codes and photos in a row with Apple's scanner (owner, 2026-12-21: the Pantry's bulk add keeps the camera open):
+  // { codes: [{ code, format }], photos: [Blob] }, or null when this is not the iPhone app. Codes are product numbers already.
+  async function scanMany() {
+    if (!(await nativeScanAvailable())) return null;
+    const answer = await KH.mock.device.lookup({ kind: 'scanBarcode', many: true });
+    if (!answer || answer.ok !== true || answer.many !== true) {
+      if (answer && answer.error && answer.error !== 'cancelled') throw new Error(answer.message || 'The scanner could not be opened.');
+      return { codes: [], photos: [] };
+    }
+    const codes = [];
+    for (const c of Array.isArray(answer.codes) ? answer.codes : []) {
+      const code = c && typeof c.code === 'string' ? KH.gtin.fromScan(c.code) : null;
+      if (code) codes.push({ code, format: FORMATS.includes(c.format) ? c.format : 'unknown' });
+    }
+    const photos = (Array.isArray(answer.photos) ? answer.photos : []).map(jpegBlob).filter(Boolean);
+    return { codes, photos };
+  }
+  KH.scan = { open, scanMany, nativeScanAvailable, lookup, decodeFile, getDetector, decoder: () => decoderKind, liveSupported, stopCamera, attributionsOf,
     renderProvenance, quickOpened, guidePack, nameWithBrand, newTab, FORMATS };
 })();

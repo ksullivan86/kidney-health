@@ -126,7 +126,7 @@
     if (!items.length) {
       body.append(h('div', { class: 'card empty-state kp-empty' },
         h('p', {}, 'Your pantry is empty.'),
-        h('p', { class: 'muted' }, 'Add the things you use most, such as oats, milk or rice. Link each one to a food, and Make it and Cooked it take what you use out of stock.')));
+        h('p', { class: 'muted' }, 'Add the things you use most, such as oats, milk or rice. Make it and Cooked it take what you use out of stock.')));
       return;
     }
     // Use soon: at the top on the main view, so food gets eaten before it goes off.

@@ -24,7 +24,7 @@ def test_scan_and_search_come_before_the_suggestions() -> None:
 
 
 def test_the_scan_sheet_has_a_pick_mode_for_the_pantry() -> None:
-    assert "function open({ trigger: from = null, onPick = null } = {})" in SCAN
+    assert "function open({ trigger: from = null, onPick = null, onClose = null } = {})" in SCAN
     assert "if (pick) { const done = pick; pick = null; dlg.close(); done({ food, code:" in SCAN
     assert "'Use this barcode'" in SCAN  # not found: the digits alone can still go back
     assert "'Scan to add to the pantry'" in SCAN

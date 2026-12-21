@@ -111,11 +111,12 @@
     const { body, foot } = fillSheet('Pantry', 'What is in your cupboard, fridge and freezer. Make it takes what you use out of here.');
     body.append(h('p', { class: 'muted', role: 'status' }, 'Loading your pantry…'));
     st.walk = null;
-    const photoBtn = btn('Add from a photo', 'secondary', () => showPhoto(), { hidden: true });
-    const scanBtn = canScan() ? btn('Scan to add', 'primary', (e) => scanToAdd(e.currentTarget), { id: 'pantry-scan-add' }) : null;
-    foot.append(...[btn('Close', 'secondary', () => dlg.close()), photoBtn,
-      btn(scanBtn ? 'Add by hand' : 'Add an item', scanBtn ? 'secondary' : 'primary', () => showItem(null), { id: 'pantry-add-hand' }), scanBtn].filter(Boolean));
-    photoOffered().then((yes) => { if (yes && turn === st.turn) photoBtn.hidden = false; });
+    // Scanning is the way most things go in (owner, 2026-12-21), so it is first: one or many barcodes, and photos of the rest, in a
+    // row without going back here (Add many, below).
+    const scanBtn = btn('Scan to add', 'primary', () => showPhoto(), { id: 'pantry-scan-add', hidden: !canScan() });
+    foot.append(btn('Close', 'secondary', () => dlg.close()),
+      btn(canScan() ? 'Add by hand' : 'Add an item', canScan() ? 'secondary' : 'primary', () => showItem(null), { id: 'pantry-add-hand' }), scanBtn);
+    if (!canScan()) photoOffered().then((yes) => { if (yes && turn === st.turn) { scanBtn.textContent = 'Add from photos'; scanBtn.hidden = false; } });
     let items;
     let house = null;
     try { ({ items, household: house = null } = await request('GET', '/api/pantry')); } catch (e) {
@@ -136,7 +137,7 @@
     }
     linksSection(turn).then((section) => { if (section && turn === st.turn) body.append(section); });
     if (!items.length) {
-      body.append(h('p', { class: 'empty-state' }, 'Your pantry is empty. Add the things you use most, such as oats, milk or protein powder. Link each one to a food, and Make it takes what you use out of stock.'));
+      body.append(h('p', { class: 'empty-state' }, 'Your pantry is empty. Scan the things you use most, such as oats, milk or protein powder. Make it takes what you use out of stock.'));
       return;
     }
     const today = util.todayStr();
@@ -147,7 +148,7 @@
       for (const it of here) {
         const parts = [P.amountText(it)];
         if (it.best_before) parts.push(it.best_before < today ? `Best before ${dateText(it.best_before)}, now past` : `Best before ${dateText(it.best_before)}`);
-        if (!it.food_id) parts.push('Not linked to a food');
+        if (!it.food_id) parts.push('No food matched yet');
         list.append(h('li', {}, h('button', { type: 'button', class: 'make-row pantry-row', onclick: () => showItem(it) },
           h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.name), h('span', { class: 'make-row-sub' }, parts.join(' · '))))));
       }
@@ -206,17 +207,39 @@
       if (mine !== searchTurn) return;
       for (const f of found) {
         results.append(h('li', {}, btn(f.name, 'link-btn', () => {
-          foodId = f.id; foodShown.textContent = f.name; clear(results); search.value = '';
+          foodId = f.id; foodShown.textContent = f.name; clear(results); search.value = ''; auto = false;
           if (!name.value.trim()) name.value = f.name;
         })));
       }
       if (!found.length) results.append(h('li', { class: 'muted' }, 'No food by that name.'));
     });
-    const unlink = btn('Unlink', 'link-btn', () => { foodId = null; foodShown.textContent = 'None'; });
+    const unlink = btn('Unlink', 'link-btn', () => { foodId = null; foodShown.textContent = 'None'; auto = false; });
     const picks = h('ul', { class: 'pantry-results', role: 'list' });
     for (const f of (walking && draft.candidates) || []) {
-      picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { foodId = f.id; foodShown.textContent = f.name; })));
+      picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { foodId = f.id; foodShown.textContent = f.name; auto = false; })));
     }
+    // The food is picked from the name (owner, 2026-12-21: "why does it need to be linked? that seems like alot more work"): the
+    // closest match from the AI, or else the top food search result for the name, as you type. It shows, so a wrong one can be
+    // changed; once you pick or unlink one yourself, it is left alone.
+    let auto = !foodId;
+    let guessTurn = 0;
+    let guessTimer = null;
+    const guess = () => {
+      clearTimeout(guessTimer);
+      guessTimer = setTimeout(async () => {
+        const q = name.value.trim();
+        const mine = ++guessTurn;
+        if (!auto || q.length < 2) return;
+        let found;
+        try { found = (await KH.api.foods({ q, limit: 1 })).foods || []; } catch (e) { return; }
+        if (mine !== guessTurn || !auto || turn !== st.turn) return;
+        foodId = found.length ? found[0].id : null;
+        foodShown.textContent = found.length ? found[0].name : 'None';
+      }, 350);
+    };
+    if (auto && walking && draft.candidates && draft.candidates[0]) { foodId = draft.candidates[0].id; foodShown.textContent = draft.candidates[0].name; }
+    name.addEventListener('input', guess);
+    if (auto && !foodId) guess();
 
     const homeSel = manyHomes() ? h('select', { id: 'pantry-item-home' },
       st.homes.map((x) => h('option', { value: String(x.id), selected: x.id === (isNew ? st.home : it.home_id) }, x.name))) : null;
@@ -274,7 +297,7 @@
       field('pantry-name', 'Name', name),
       h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', unlink), search, results,
         picks.childNodes.length ? h('p', { class: 'hint' }, 'Foods of yours that match:') : null, picks.childNodes.length ? picks : null,
-        h('span', { class: 'hint' }, 'Link it to a food so Make it can take what you use.')),
+        h('span', { class: 'hint' }, 'Picked from the name. Change it if it is wrong. Make it uses it to take what you use out of stock.')),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Kept in'), placeSeg),
       field('pantry-packs', 'Unopened packs', packs),
       packField, openField,
@@ -333,40 +356,96 @@
     try { const s2 = await KH.ai.status(); return !!(s2 && s2.features && s2.features.pantry_photo); } catch (e) { return false; }
   }
 
-  // Bulk grocery scan (owner, 2026-12-20): lay the shopping on the table and take as many photos as you like, or pick saved ones.
-  // They are read one at a time, so a small AI on your own network copes. Each photo shows how it went, with Try again and Retake.
-  // Then one list of everything found, each with its photo, how sure the AI was and the close matches, to tick and go through.
-  const bulk = { photos: [], place: 'cupboard' };
-  function dropBulk() { for (const ph of bulk.photos) URL.revokeObjectURL(ph.url); bulk.photos = []; }
+  // Add many (owner, 2026-12-20 and 2026-12-21): lay the shopping on the table, then scan the barcodes and take photos of what has
+  // none, one after another. In the iPhone app Apple's camera stays open for all of it (KH.scan.scanMany): each code is counted as
+  // it is read and Take photo keeps the camera open. In a browser, the Scan sheet opens again after each code until you close it,
+  // and each photo is taken with the browser's camera. Codes are looked up at once; photos are read one at a time by the AI on your
+  // own network, so a small one copes. Then one list of everything, to tick, put in the fridge, cupboard or freezer in groups, and
+  // add in one go or one by one.
+  const bulk = { photos: [], codes: [], place: 'cupboard' };
+  function dropBulk() { for (const ph of bulk.photos) URL.revokeObjectURL(ph.url); bulk.photos = []; bulk.codes = []; }
   dlg.addEventListener('close', dropBulk);
+
+  // A code read in a batch: counted again when the same product is scanned twice (two packs), looked up once.
+  function addCode(code, format) {
+    const same = bulk.codes.find((c) => c.code.replace(/^0+/, '') === code.replace(/^0+/, ''));
+    if (same) { same.count += 1; return null; }
+    const row = { code, format, count: 1, state: 'looking', food: null };
+    bulk.codes.push(row);
+    return row;
+  }
+  async function lookUpCode(row) {
+    try {
+      const res = await request('POST', '/api/foods/barcode', { code: row.code, format: row.format });
+      row.food = res && res.food ? res.food : null;
+      row.state = row.food ? 'found' : 'unknown';
+    } catch (e) { row.state = 'unknown'; }
+  }
 
   function showPhoto() {
     const turn = ++st.turn;
     scaleStop();
-    const { body, foot } = fillSheet('Add from photos', 'Take photos of your shopping, a shelf, the fridge or the freezer. You check each thing before it is added.');
-    const placeSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-photo-place' },
-      P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-photo-place', id: `pantry-photo-place-${p}`, value: p, checked: p === bulk.place }),
-        h('label', { for: `pantry-photo-place-${p}` }, PLACE_LABEL[p])]));
-    placeSeg.addEventListener('change', () => { bulk.place = $('input[name="pantry-photo-place"]:checked', dlg).value; });
+    const { body, foot } = fillSheet('Add many', 'Scan the barcodes and take photos of the rest. You check everything before it is added.');
     const camera = h('input', { id: 'pantry-photo-file', class: 'sr-only', type: 'file', accept: 'image/*', capture: 'environment' });
     const saved = h('input', { id: 'pantry-photo-saved', class: 'sr-only', type: 'file', accept: 'image/*', multiple: true });
     const list = h('ul', { class: 'pantry-bulk', id: 'pantry-bulk', role: 'list' });
+    const codeList = h('ul', { class: 'pantry-bulk pantry-bulk-codes', id: 'pantry-bulk-codes', role: 'list' });
     const status = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    const photoPart = h('div', { class: 'pantry-bulk-photos', hidden: true });
+    let photos = false; // the server's own AI reads pantry photos (features.pantry_photo)
     let retake = null; // the photo a Retake replaces
-    const addFiles = (files) => {
-      for (const f of Array.from(files || [])) {
-        const ph = { file: f, url: URL.createObjectURL(f), jpeg: null, state: 'waiting', answer: null, error: '' };
-        if (retake) { const i = bulk.photos.indexOf(retake); URL.revokeObjectURL(retake.url); bulk.photos.splice(i < 0 ? bulk.photos.length : i, i < 0 ? 0 : 1, ph); retake = null; }
-        else bulk.photos.push(ph);
-      }
-      draw();
+    const addBlob = (blob) => {
+      const ph = { file: blob, url: URL.createObjectURL(blob), jpeg: null, state: 'waiting', answer: null, error: '' };
+      if (retake) { const i = bulk.photos.indexOf(retake); URL.revokeObjectURL(retake.url); bulk.photos.splice(i < 0 ? bulk.photos.length : i, i < 0 ? 0 : 1, ph); retake = null; }
+      else bulk.photos.push(ph);
     };
+    const addFiles = (files) => { for (const f of Array.from(files || [])) addBlob(f); draw(); };
     camera.addEventListener('change', () => { addFiles(camera.files); camera.value = ''; });
     saved.addEventListener('change', () => { addFiles(saved.files); saved.value = ''; });
+    const codesIn = async (codes) => {
+      const fresh = codes.map(({ code, format }) => addCode(code, format)).filter(Boolean);
+      draw();
+      for (const row of fresh) { await lookUpCode(row); if (turn === st.turn) draw(); }
+    };
+
+    // The camera: Apple's, open for codes and photos together, in the iPhone app; else the Scan sheet again and again.
+    let native = false;
+    const scanBtn = btn('Scan barcodes', 'primary', async () => {
+      error.hidden = true;
+      if (native) {
+        let got;
+        try { got = await KH.scan.scanMany(); } catch (e) { error.textContent = e.message; error.hidden = false; return; }
+        if (!got || turn !== st.turn) return;
+        for (const blob of got.photos) addBlob(blob);
+        draw();
+        await codesIn(got.codes);
+        return;
+      }
+      const again = () => KH.scan.open({ trigger: scanBtn,
+        onPick: ({ code, food }) => {
+          if (code) {
+            const row = addCode(code, 'unknown');
+            if (row) { row.food = food || null; row.state = food ? 'found' : 'unknown'; }
+          }
+          status.textContent = `${bulk.codes.reduce((t, c) => t + c.count, 0)} scanned. Scan the next one, or close the scanner when you are done.`;
+          draw();
+          setTimeout(again, 0); // the scanner opens again for the next code
+        },
+        onClose: () => { status.textContent = ''; draw(); },
+      });
+      again();
+    }, { id: 'pantry-scan-many' });
     const STATE_TEXT = { waiting: 'Not read yet', reading: 'Reading…', failed: 'Could not be read' };
     function draw() {
       clear(list);
+      clear(codeList);
+      for (const c of bulk.codes) {
+        const what = c.state === 'looking' ? 'Looking it up…' : c.food ? c.food.name : 'Not found: you can name it after';
+        codeList.append(h('li', { class: `pantry-bulk-row is-${c.state}` },
+          h('span', { class: 'pantry-bulk-text' }, h('b', {}, c.count > 1 ? `${what} ×${c.count}` : what), h('span', { class: 'hint' }, `Barcode ${c.code}`)),
+          h('span', { class: 'pantry-bulk-tools' }, btn('Remove', 'link-btn', () => { bulk.codes.splice(bulk.codes.indexOf(c), 1); draw(); }))));
+      }
       bulk.photos.forEach((ph, i) => {
         const n = ph.answer && ph.answer.items ? ph.answer.items.length : 0;
         const text = ph.state === 'done' ? (n ? `${n} ${n === 1 ? 'thing' : 'things'} found` : 'Nothing found') : STATE_TEXT[ph.state];
@@ -381,12 +460,13 @@
           h('span', { class: 'pantry-bulk-text' }, h('b', {}, `Photo ${i + 1}`), h('span', { class: 'hint' }, ph.state === 'failed' && ph.error ? `${text}: ${ph.error}` : text)),
           tools));
       });
-      const waiting = bulk.photos.filter((ph) => ph.state === 'waiting' || ph.state === 'failed').length;
-      const found = bulk.photos.reduce((t, ph) => t + (ph.state === 'done' && ph.answer && ph.answer.items ? ph.answer.items.length : 0), 0);
+      const waiting = photos ? bulk.photos.filter((ph) => ph.state === 'waiting' || ph.state === 'failed').length : 0;
+      const found = foundItems().length;
       readBtn.hidden = !waiting;
       readBtn.textContent = waiting === 1 ? 'Read the photo' : `Read ${waiting} photos`;
       reviewBtn.hidden = !found || reading;
       reviewBtn.textContent = found === 1 ? 'Check 1 thing' : `Check ${found} things`;
+      if (bulk.photos.length && !photos) { error.textContent = 'Photos need the AI on your own network, and it is not on for you. Scan the barcodes instead.'; error.hidden = false; }
     }
     let reading = false;
     async function readAll(only) {
@@ -426,61 +506,142 @@
     reviewBtn.hidden = true;
     const takeBtn = h('label', { class: 'btn secondary', for: camera.id }, 'Take a photo');
     const pickBtn = h('label', { class: 'btn secondary', for: saved.id }, 'Choose saved photos');
-    body.append(
-      h('fieldset', { class: 'field' }, h('legend', {}, 'These photos are of'), placeSeg),
-      h('div', { class: 'pantry-bulk-add' }, camera, takeBtn, saved, pickBtn),
-      list,
-      h('p', { class: 'hint' }, 'Photos go only to the AI on your own network, never to a cloud AI. They are not kept. Medicines are left out.'),
-      status, error);
+    photoPart.append(h('div', { class: 'pantry-bulk-add' }, camera, takeBtn, saved, pickBtn),
+      h('p', { class: 'hint' }, 'Photos go only to the AI on your own network, never to a cloud AI. They are not kept. Medicines are left out.'));
+    body.append(h('div', { class: 'pantry-bulk-add' }, canScan() ? scanBtn : ''), photoPart, codeList, list, status, error);
     foot.append(btn('Back', 'secondary', showList), readBtn, reviewBtn);
     draw();
-    if (!bulk.photos.length) setTimeout(() => camera.click(), 0); // the camera first (owner, 2026-12-20)
+    const nativeAsked = canScan() && KH.scan.nativeScanAvailable ? KH.scan.nativeScanAvailable() : Promise.resolve(false);
+    Promise.all([photoOffered(), nativeAsked]).then(([yes, nat]) => {
+      if (turn !== st.turn) return;
+      photos = yes;
+      native = nat;
+      // In the iPhone app the one camera takes the photos too; the browser's camera is only for photos.
+      scanBtn.textContent = native ? (photos ? 'Scan and take photos' : 'Scan barcodes') : 'Scan barcodes';
+      photoPart.hidden = !photos;
+      takeBtn.hidden = native;
+      draw();
+      // The camera first (owner, 2026-12-20): straight to it when nothing is here yet.
+      if (!bulk.photos.length && !bulk.codes.length) {
+        if (canScan() && (native || !photos)) scanBtn.click();
+        else if (photos) camera.click();
+      }
+    });
   }
 
-  // Everything found in this batch, in one list: its photo, how sure the AI was, and the close matches it found.
-  function showFoundMany() {
+  // Everything found in this batch: the scanned products (sure: the barcode says what it is) and what the photos show.
+  function foundItems() {
     const items = [];
-    for (const ph of bulk.photos) for (const it of (ph.answer && ph.answer.items) || []) items.push({ ...it, photo: ph.url });
-    showFound({ items, notice: 'Check each one before you add it.' }, bulk.place);
+    for (const c of bulk.codes) {
+      if (c.state === 'looking') continue;
+      items.push({ name: c.food ? c.food.name : '', food_id: c.food ? c.food.id : null, barcode: c.code, count: c.count,
+        confidence: c.food ? 'high' : null, candidates: c.food ? [c.food] : [], ticked: true, from: 'code' });
+    }
+    for (const ph of bulk.photos) for (const it of (ph.answer && ph.answer.items) || []) items.push({ ...it, photo: ph.url, from: 'photo' });
+    return items;
   }
+  function showFoundMany() {
+    showFound({ items: foundItems(), notice: 'Tick what to add, say where it goes, and add it.' }, bulk.place);
+  }
+
+  // The food a found thing is: a scanned product's, or the AI's best match when it was sure or fairly sure (owner, 2026-12-21:
+  // no linking by hand).
+  const foodOf = (it) => it.food_id || ((it.confidence === 'high' || it.confidence === 'medium') && it.candidates && it.candidates[0] ? it.candidates[0].id : null);
 
   function showFound(answer, place) {
     ++st.turn;
-    const { body, foot } = fillSheet('What the photos show', answer.notice || 'Check each one before you add it.');
-    const items = (answer && answer.items) || [];
+    const { body, foot } = fillSheet('What you scanned', answer.notice || 'Check each one before you add it.');
+    const items = ((answer && answer.items) || []).map((it) => ({ ...it, place: it.place || place }));
     if (!items.length) {
-      body.append(h('p', { class: 'empty-state' }, answer.message || 'No food was found in these photos.'));
-      foot.append(btn('Back', 'secondary', showList), btn('Try other photos', 'primary', showPhoto));
+      body.append(h('p', { class: 'empty-state' }, answer.message || 'Nothing was found.'));
+      foot.append(btn('Back', 'secondary', showList), btn('Try again', 'primary', showPhoto));
       return;
     }
     const SURE = { high: 'Sure', medium: 'Fairly sure', low: 'Not sure' };
+    const tags = [];
     const boxes = items.map((it, i) => {
       const box = h('input', { type: 'checkbox', id: `pantry-found-${i}`, checked: !!it.ticked });
       const bits = [];
       if (it.count) bits.push(it.count === 1 ? '1 seen' : `${it.count} seen`);
       if (it.opened) bits.push('one open');
-      const close = (it.candidates || []).slice(0, 3).map((f) => f.name).filter(Boolean);
+      if (it.barcode && it.from === 'code') bits.push(`barcode ${it.barcode}`);
+      const close = it.from === 'photo' ? (it.candidates || []).slice(0, 3).map((f) => f.name).filter(Boolean) : [];
       if (close.length) bits.push(`close matches: ${close.join(', ')}`);
       const sure = it.confidence && SURE[it.confidence];
+      const tag = h('span', { class: 'pantry-place-tag' }, PLACE_LABEL[it.place]);
+      tags.push(tag);
+      const name = it.name || 'Not found: name it when you check it';
       return [box, h('label', { class: `check pantry-found-row sure-${it.confidence || 'none'}`, for: box.id }, box,
         it.photo ? h('img', { class: 'pantry-found-img', src: it.photo, alt: '' }) : null,
-        h('span', { class: 'check-text' }, it.name, sure ? h('span', { class: 'pantry-sure' }, sure) : null,
+        h('span', { class: 'check-text' }, name, sure ? h('span', { class: 'pantry-sure' }, sure) : null, tag,
           bits.length ? h('span', { class: 'hint' }, bits.join(' · ')) : null))];
     });
-    body.append(h('p', { class: 'hint' }, 'Tick what you want to add. Each one opens in turn so you can pick the right food and fill in the amounts.'),
-      h('div', { class: 'pantry-found' }, boxes.map(([, label]) => label)));
-    const go = btn('Go through them', 'primary', () => {
-      const chosen = items.filter((_, i) => boxes[i][0].checked);
-      if (!chosen.length) { toast('Tick at least one.', 'info'); return; }
-      st.walk = { at: -1, added: 0, items: chosen.map((it) => ({
-        item: { name: it.name, place, packs: Math.max(0, Math.min(999, Math.round(Number(it.count) || 0) - (it.opened ? 1 : 0))) },
-        candidates: it.candidates || [], opened: !!it.opened,
-      })) };
-      dropBulk(); // the photos are done with
+    const chosen = () => items.filter((_, i) => boxes[i][0].checked);
+    // Put the ticked ones in one place at once (owner, 2026-12-21: "group select some for the fridge and other for the cupboard").
+    const moveRow = h('div', { class: 'pantry-move', id: 'pantry-move', role: 'group', 'aria-label': 'Put the ticked ones in' },
+      h('span', { class: 'pantry-move-label' }, 'Put the ticked ones in:'),
+      P.PLACES.map((p) => btn(PLACE_LABEL[p], 'secondary', () => {
+        let n = 0;
+        items.forEach((it, i) => { if (boxes[i][0].checked) { it.place = p; tags[i].textContent = PLACE_LABEL[p]; n += 1; } });
+        toast(n ? `${n} in the ${PLACE_LABEL[p].toLowerCase()}.` : 'Tick at least one.', n ? 'ok' : 'info');
+      }, { id: `pantry-move-${p}` })));
+    const all = btn('Tick all', 'link-btn', () => {
+      const on = boxes.some(([b]) => !b.checked);
+      for (const [b] of boxes) b.checked = on;
+      all.textContent = on ? 'Untick all' : 'Tick all';
+    });
+    body.append(h('p', { class: 'hint' }, 'Tick some, then tap Fridge, Cupboard or Freezer to put them there. Add them now, or check each one first.'),
+      moveRow, all, h('div', { class: 'pantry-found' }, boxes.map(([, label]) => label)));
+    const draftOf = (it) => ({
+      item: { name: it.name, place: it.place, barcode: it.barcode || null, food_id: foodOf(it),
+        food_name: it.food_id ? it.name : (foodOf(it) && it.candidates[0] ? it.candidates[0].name : null),
+        packs: Math.max(0, Math.min(999, Math.round(Number(it.count) || 0) - (it.opened ? 1 : 0))) },
+      candidates: it.candidates || [], opened: !!it.opened,
+    });
+    const go = btn('Check each one', 'secondary', () => {
+      const picked = chosen();
+      if (!picked.length) { toast('Tick at least one.', 'info'); return; }
+      st.walk = { at: -1, added: 0, from: 'scan', items: picked.map(draftOf) };
+      dropBulk(); // the photos and codes are done with
       nextInWalk();
     });
-    foot.append(btn('Back to the photos', 'secondary', showPhoto), go);
+    // Add them all at once: each one's name, its food, where it goes and how many. A product already in the pantry gets the packs
+    // added to it. Anything with no name yet is left for "Check each one".
+    const addNow = btn('Add now', 'primary', async (e) => {
+      const picked = chosen();
+      const named = picked.filter((it) => it.name);
+      if (!picked.length) { toast('Tick at least one.', 'info'); return; }
+      if (!named.length) { toast('Name these first: tap Check each one.', 'info'); return; }
+      e.currentTarget.disabled = true;
+      let added = 0;
+      const failed = [];
+      for (const it of named) {
+        const d = draftOf(it).item;
+        const same = d.barcode ? st.items.find((x) => x.barcode && x.barcode.replace(/^0+/, '') === d.barcode.replace(/^0+/, '')) : null;
+        try {
+          if (same) {
+            await request('PUT', `/api/pantry/${same.id}`, { ...pick(same), packs: Math.min(999, (same.packs || 0) + Math.max(1, d.packs)) });
+          } else {
+            const payload = { name: d.name, food_id: d.food_id, place: d.place, unit: 'g', packs: Math.max(1, d.packs), pack_g: null, open_g: null,
+              tare_g: null, best_before: null, barcode: d.barcode };
+            if (st.home != null) payload.home_id = st.home;
+            await request('POST', '/api/pantry', payload);
+          }
+          added += 1;
+        } catch (err) { failed.push(it.name); }
+      }
+      const left = picked.length - named.length;
+      toast([added ? `Added ${added}.` : '', failed.length ? `Not added: ${failed.join(', ')}.` : '', left ? `${left} still to name.` : ''].filter(Boolean).join(' '), failed.length ? 'info' : 'ok');
+      const unnamed = picked.filter((it) => !it.name);
+      if (unnamed.length) { st.walk = { at: -1, added, from: 'scan', items: unnamed.map(draftOf) }; dropBulk(); nextInWalk(); return; }
+      dropBulk();
+      done();
+    }, { id: 'pantry-add-now' });
+    foot.append(btn('Back', 'secondary', showPhoto), go, addNow);
   }
+  // The fields PUT /api/pantry/{id} takes, from an item as GET /api/pantry lists it.
+  const pick = (it) => ({ name: it.name, food_id: it.food_id, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
+    open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode, ...(it.home_id != null ? { home_id: it.home_id } : {}) });
 
   function nextInWalk() {
     if (!st.walk) { showList(); return; }
