@@ -1497,14 +1497,15 @@ def set_my_route_choice(body: RouteChoiceBody, request: Request, user: CurrentUs
             continue
         if state.store.get(conn, R.route_key(feature)) == "off":
             raise ApiProblem(409, f"{R.LABEL[feature]}: your admin has switched this off for everyone.", field=feature, reason="feature_off")
-        if choice not in RC.allowed_roles(conn, state.store, feature):
-            where = "local AI" if choice == "local" else "cloud AI"
-            raise ApiProblem(409, f"{R.LABEL[feature]}: your admin does not allow the {where} for this.", field=feature,
-                             reason="blocked_by_admin")
-        if offered.get(choice) is None:
-            where = "local AI" if choice == "local" else "cloud AI"
-            raise ApiProblem(400, f"{R.LABEL[feature]}: this server has no {where} you can use, so you cannot choose it.",
-                             field=feature, reason=f"no_{choice}_provider")
+        # Both AIs (local first, then cloud) need both: each is checked as if chosen alone.
+        for role in (RC.ROLES if choice == RC.BOTH else (choice,)):
+            where = "local AI" if role == "local" else "cloud AI"
+            if role not in RC.allowed_roles(conn, state.store, feature):
+                raise ApiProblem(409, f"{R.LABEL[feature]}: your admin does not allow the {where} for this.", field=feature,
+                                 reason="blocked_by_admin")
+            if offered.get(role) is None:
+                raise ApiProblem(400, f"{R.LABEL[feature]}: this server has no {where} you can use, so you cannot choose it.",
+                                 field=feature, reason=f"no_{role}_provider")
     RC.write(conn, state.store, user.id, changes, ip=request_ip(request))
     conn.commit()
     return me_view(request, conn, user)

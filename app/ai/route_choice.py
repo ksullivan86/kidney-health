@@ -26,7 +26,9 @@ SETTING = "ai.route_choice"
 # The features a person may choose for: every routed feature except the local-only lab report photos (routing.LOCAL_ONLY), which are
 # never offered, never stored (the setting has no field for them) and never read here.
 FEATURES: tuple[str, ...] = ("photos", "meal_ideas", "describe", "chat", "recipes")
-CHOICES: tuple[str, ...] = ("default", "local", "cloud")
+CHOICES: tuple[str, ...] = ("default", "local", "cloud", "local_then_cloud")
+# Both of the server's AIs, the local one first (owner, 2026-12-21): the cloud AI only when the local one cannot answer.
+BOTH = "local_then_cloud"
 ROLES: tuple[str, ...] = ("local", "cloud")
 
 NOT_ALLOWED = "Your admin has turned off choosing which of the server's AIs you use."
@@ -72,12 +74,16 @@ def stored(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> dict
 
 
 def choice_for(conn: sqlite3.Connection, store: SettingsStore, user_id: int, feature: str) -> str | None:
-    """``local`` or ``cloud`` when the person's choice counts for ``feature`` now, else None (the admin's route applies)."""
+    """``local``, ``cloud`` or ``local_then_cloud`` when the person's choice counts for ``feature`` now, else None (the admin's
+    route applies)."""
     if feature not in FEATURES or not allowed(conn, store, user_id):
         return None
     choice = stored(conn, store, user_id)[feature]
+    roles = allowed_roles(conn, store, feature)
+    if choice == BOTH:  # both picked, but the admin now allows only one: that one
+        return BOTH if set(roles) == set(ROLES) else roles[0]
     # A choice the admin no longer allows is kept and ignored: the person is back on Auto for that feature.
-    return choice if choice in allowed_roles(conn, store, feature) else None
+    return choice if choice in roles else None
 
 
 def write(conn: sqlite3.Connection, store: SettingsStore, user_id: int, changes: Mapping[str, str], *, ip: str | None) -> list[tuple[str, str, str]]:

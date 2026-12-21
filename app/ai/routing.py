@@ -250,9 +250,10 @@ def _resolve_feature(conn: sqlite3.Connection, store: SettingsStore, keyring: Ke
     if not can_use_shared:
         return K.Resolved(None, None, "not_allowed", feature=feature, route=route, chosen=chosen)
     # ``local_then_cloud`` starts on the local AI, exactly as ``local`` does (same reasons when there is none); the cloud AI is only
-    # looked up afterwards, as the second call's provider. A person's choice is one AI: never a fallback.
-    fallback_wanted = chosen is None and route == FALLBACK_ROUTE and feature in FALLBACK_FEATURES
-    role = chosen or ("local" if route == FALLBACK_ROUTE else route)
+    # looked up afterwards, as the second call's provider. A person who picked both gets the same (owner, 2026-12-21).
+    both = chosen == FALLBACK_ROUTE or (chosen is None and route == FALLBACK_ROUTE)
+    fallback_wanted = both and feature in FALLBACK_FEATURES
+    role = "local" if both else (chosen or route)
     row = role_row(conn, store, settings, role)
     if row is None:
         # A chosen AI that is gone leaves the feature off for this person: it never moves to the other AI on its own.

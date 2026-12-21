@@ -231,6 +231,24 @@ def test_a_chosen_feature_never_falls_back(tmp_path, foods_json):
         assert hosts.requests("litellm.lan") == []
 
 
+def test_a_person_may_pick_both_local_first_then_cloud(two):
+    """Owner, 2026-12-21: "local and cloud", not only one. The local AI first, the cloud AI when the local answer fails."""
+    c = two.client
+    agree_now(c)
+    switch(c)
+    r = choose(c, describe="local_then_cloud")
+    assert r.status_code == 200, r.text
+    assert r.json()["route_choice"]["choices"]["describe"] == "local_then_cloud"
+    agree_now(c)
+    route = where(c, "describe")
+    assert route["role"] == "local" and route["chosen"] == "local_then_cloud" and route["fallback"] is not None
+    # The admin allows only the local AI now: the person gets that one, never the cloud.
+    assert c.put("/api/admin/ai-routing", json={"describe": "local", "allow": {"describe": "local"}}).status_code == 200
+    route = where(c, "describe")
+    assert route["chosen"] == "local" and route["fallback"] is None
+    assert choose(c, describe="local_then_cloud").json()["reason"] == "blocked_by_admin"
+
+
 # --------------------------------------------------------------------------- #
 # What always stays: off, lab report photos, consent, the privacy filter, a person's own provider
 # --------------------------------------------------------------------------- #
