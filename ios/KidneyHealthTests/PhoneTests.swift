@@ -99,7 +99,13 @@ final class PhoneTests: XCTestCase {
             let answer = await ServerSync.answer("serverApi", bad)
             XCTAssertEqual(answer["error"] as? String, "refused", "\(bad)")
         }
-        for bad: [String: Any] in [["method": "POST", "path": "/push/v1/api/ai/parse-meal"],
+        // A delete, "Sync now" and answering a suggestion have no body: they go as far as looking for the server, and the server checks.
+        for bare in [["method": "DELETE", "path": "/push/v1/api/pantry/12"], ["method": "POST", "path": "/push/v1/api/devices/3/sync"]] {
+            let answer = await ServerSync.answer("serverApi", bare)
+            XCTAssertEqual(answer["error"] as? String, "not_paired", "\(bare)")
+        }
+        for bad: [String: Any] in [["method": "PATCH", "path": "/push/v1/api/me/ai"],
+                                   ["method": "POST", "path": "/push/v1/api/vision/label"],
                                    ["method": "POST", "path": "/push/v1/api/ai/parse-meal", "body": "[1]"],
                                    ["method": "GET", "path": "/push/v1/about", "body": "{}"],
                                    ["method": "POST", "path": "/push/v1/api/ai/parse-meal", "jpeg": "/9j/"],
