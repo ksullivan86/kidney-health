@@ -752,8 +752,14 @@ In the iPhone app paired with the server, the ticks add **This device**: Apple's
 write leaves it. Alone it is "Use only this iPhone's AI"; with the server's AIs it is asked when the server can't answer;
 unticked, the phone's own AI is not asked. The server's choice is sent through the app's token, which can read and set it but never a person's own key.
 
-**Try another AI.** On a label or plate photo, anyone who may pick their AI can read the same photo again with each AI on
-the switch and keep the answer they like. Each try is one AI call. The cloud AI asks for consent before the first photo goes
+**Settings turns the AIs on, a screen picks among them** (owner, 2026-12-22). The saved ticks are in Settings → AI features.
+A feature's own screen shows only the AIs turned on for it, all ticked, and its ticks are for that screen only. With one server
+AI ticked the request carries `?ai=local` or `?ai=cloud` (photos, `POST /api/ai/next-meal`, `/recipes`, `/parse-meal`, `/chat`);
+with all ticked it follows the saved choice. The admin's limits still apply (`blocked_by_admin`). On the iPhone, **This device**
+alone sends a photo with `?ai=device`.
+
+**Try another AI.** On a label or plate photo, anyone who may pick their AI can read the same photo again with each other AI
+ticked for it and keep the answer they like. The answer shown is named by the AI that gave it. Each try is one AI call. The cloud AI asks for consent before the first photo goes
 to it. Turning off the switch above also turns this off.
 
 **What Cloud sends.** When Cloud is on, each screen says what its feature sends, and Settings lists them all:

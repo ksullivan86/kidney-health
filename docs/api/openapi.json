@@ -21500,6 +21500,28 @@
               "title": "Dry Run",
               "type": "boolean"
             }
+          },
+          {
+            "description": "Send this one request to the server's local or cloud AI.",
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Send this one request to the server's local or cloud AI.",
+              "title": "Ai"
+            }
           }
         ],
         "requestBody": {
@@ -21705,6 +21727,28 @@
               "title": "Dry Run",
               "type": "boolean"
             }
+          },
+          {
+            "description": "Send this one request to the server's local or cloud AI.",
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Send this one request to the server's local or cloud AI.",
+              "title": "Ai"
+            }
           }
         ],
         "requestBody": {
@@ -21779,6 +21823,28 @@
               "default": false,
               "title": "Dry Run",
               "type": "boolean"
+            }
+          },
+          {
+            "description": "Send this one request to the server's local or cloud AI.",
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Send this one request to the server's local or cloud AI.",
+              "title": "Ai"
             }
           }
         ],
@@ -22060,6 +22126,28 @@
               "default": false,
               "title": "Dry Run",
               "type": "boolean"
+            }
+          },
+          {
+            "description": "Send this one request to the server's local or cloud AI.",
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Send this one request to the server's local or cloud AI.",
+              "title": "Ai"
             }
           }
         ],

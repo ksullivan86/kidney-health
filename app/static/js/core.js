@@ -684,7 +684,7 @@
   // Profile's "Lab results" button).
   // Ask is a tab too, but js/views/ask.js hides it unless the server's chat is available (arrow keys skip a hidden tab).
   // Trends has no tab since design note 53: Today's "See trends" opens it.
-  const TAB_VIEWS = ['today', 'add', 'plan', 'kitchen', 'ask', 'profile'];
+  const TAB_VIEWS = ['add', 'today', 'plan', 'kitchen', 'ask', 'profile']; // Add first (owner, 2026-12-22: the app opens on Add)
   const VIEWS = [...TAB_VIEWS, 'settings', 'trends', 'labs', 'visit', 'notes', 'admin']; // notes: design note 37 (js/views/notes.js)
   const viewLoaders = {};
   function registerView(name, onShow) { viewLoaders[name] = onShow; }

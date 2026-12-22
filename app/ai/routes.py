@@ -182,6 +182,11 @@ def daily_retention(conn: sqlite3.Connection, ctx: Any) -> None:
         log.info("AI activity retention: %s", result)
 
 
+# The AI the person picked on this screen, for this one request (owner, 2026-12-22: Settings turns each AI on or off, a screen
+# picks among them). Only while they may choose (design note 32); the admin's limits still apply.
+TryAi = Annotated[Literal["local", "cloud"] | None, Query(description="Send this one request to the server's local or cloud AI.")]
+
+
 def unavailable(reason: str) -> ApiProblem:
     return ApiProblem(503, K.MESSAGES.get(reason, "AI is not available."), reason=reason)
 
@@ -744,13 +749,14 @@ def _person(conn: sqlite3.Connection, state: AiState, user_id: int) -> dict[str,
                         guidance_context.explicit_preferences(conn, user_id, state.store))
 
 
-def _prepare_next_meal(request: Request, conn: sqlite3.Connection, user: User, body: NextMealBody) -> F.Prepared | dict[str, Any]:
+def _prepare_next_meal(request: Request, conn: sqlite3.Connection, user: User, body: NextMealBody,
+                    try_role: str | None = None) -> F.Prepared | dict[str, Any]:
     state = ai_state(request)
     day = guidance_api.parse_day(body.date)
     off = guidance_api.gate(conn, state.store, user.id, "plan" if body.mode == "plan" else None)
     if off is not None:
         return off
-    resolved = _resolve(request, conn, user, "meal_ideas")
+    resolved = _resolve(request, conn, user, "meal_ideas", try_role=try_role)
     if not resolved.ok:
         raise unavailable(resolved.reason or "not_configured")
     ctx = guidance_api.load_ctx(request, conn, user.id, day)
@@ -880,9 +886,9 @@ def _photos_allowed(conn: sqlite3.Connection, state: AiState, cfg: C.ProviderCon
 
 @router.post("/next-meal")
 async def next_meal(body: NextMealBody, request: Request, user: CurrentUser, background: BackgroundTasks,
-                    dry_run: bool = Query(False), conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+                    dry_run: bool = Query(False), ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """AI ideas, order, swap picks or plan picks for one meal, checked by the rules (R3, note 06 §4.13)."""
-    prep = await run_in_threadpool(_prepare_next_meal, request, conn, user, body)
+    prep = await run_in_threadpool(_prepare_next_meal, request, conn, user, body, ai)
     if isinstance(prep, dict):
         return prep
     if dry_run:
@@ -907,7 +913,8 @@ class RecipesBody(BaseModel):
     exclude_food_ids: list[Annotated[int, Field(ge=1, le=MAX_SQLITE_INT)]] = Field(default_factory=list, max_length=guidance_api.MAX_EXCLUDE)
 
 
-def _prepare_recipes(request: Request, conn: sqlite3.Connection, user: User, body: RecipesBody) -> F.Prepared | dict[str, Any]:
+def _prepare_recipes(request: Request, conn: sqlite3.Connection, user: User, body: RecipesBody,
+                    try_role: str | None = None) -> F.Prepared | dict[str, Any]:
     from ..guidance.recipes import Target, next_open_meal
     from ..meals import fetch_template, parse_items, recipe_fields
     from . import recipes as AR
@@ -921,7 +928,7 @@ def _prepare_recipes(request: Request, conn: sqlite3.Connection, user: User, bod
     off = guidance_api.gate(conn, state.store, user.id)
     if off is not None:
         return off
-    resolved = _resolve(request, conn, user, "recipes")
+    resolved = _resolve(request, conn, user, "recipes", try_role=try_role)
     if not resolved.ok:
         raise unavailable(resolved.reason or "not_configured")
     recipe: list[tuple[Any, float]] = []
@@ -962,10 +969,10 @@ def _prepare_recipes(request: Request, conn: sqlite3.Connection, user: User, bod
 
 @router.post("/recipes")
 async def ai_recipes(body: RecipesBody, request: Request, user: CurrentUser, background: BackgroundTasks,
-                     dry_run: bool = Query(False), conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+                     dry_run: bool = Query(False), ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """AI recipes (note 16 §8): up to two recipes for a meal, or one reworked recipe, checked and fitted by the app. Saves nothing:
     each card carries the exact body for ``POST /api/meals``."""
-    prep = await run_in_threadpool(_prepare_recipes, request, conn, user, body)
+    prep = await run_in_threadpool(_prepare_recipes, request, conn, user, body, ai)
     if isinstance(prep, dict):
         return prep
     if dry_run:
@@ -973,13 +980,14 @@ async def ai_recipes(body: RecipesBody, request: Request, user: CurrentUser, bac
     return await run_call(request, conn, user, prep, background)
 
 
-def _prepare_parse(request: Request, conn: sqlite3.Connection, user: User, body: ParseMealBody) -> F.Prepared | dict[str, Any]:
+def _prepare_parse(request: Request, conn: sqlite3.Connection, user: User, body: ParseMealBody,
+                    try_role: str | None = None) -> F.Prepared | dict[str, Any]:
     state = ai_state(request)
     prefs = guidance_context.load_prefs(conn, state.store, user.id)
     cards = F.prefilter(body.text, prefs.hypo_dose_g)  # G7, G8: before anything else, AI is not called
     if cards is not None:
         return cards
-    resolved = _resolve(request, conn, user, "describe")
+    resolved = _resolve(request, conn, user, "describe", try_role=try_role)
     if not resolved.ok:
         raise unavailable(resolved.reason or "not_configured")
     search = F.search_function(conn, user.id)
@@ -992,9 +1000,9 @@ def _prepare_parse(request: Request, conn: sqlite3.Connection, user: User, body:
 
 @router.post("/parse-meal")
 async def parse_meal(body: ParseMealBody, request: Request, user: CurrentUser, background: BackgroundTasks,
-                     dry_run: bool = Query(False), conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+                     dry_run: bool = Query(False), ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """"2 eggs, toast with butter": phrases with search terms; the person picks each match (R3)."""
-    prep = await run_in_threadpool(_prepare_parse, request, conn, user, body)
+    prep = await run_in_threadpool(_prepare_parse, request, conn, user, body, ai)
     if isinstance(prep, dict):
         return prep
     if dry_run:
@@ -1086,11 +1094,11 @@ def _chat_rules(request: Request, conn: sqlite3.Connection, user: User, text: st
     return _chat_answer(kind, answer, cards=cards)
 
 
-def _prepare_chat(request: Request, conn: sqlite3.Connection, user: User, body: ChatBody) -> F.Prepared:
+def _prepare_chat(request: Request, conn: sqlite3.Connection, user: User, body: ChatBody, try_role: str | None = None) -> F.Prepared:
     """The Ask request for the AI that serves Ask. With the route ``local_then_cloud`` the same conversation is also prepared for
     the cloud AI (``prep.cloud``), exactly as the route ``cloud`` would send it; :func:`run_chat` sends it only if the local AI is
     down at the first call. A conversation that does not fit the cloud AI's prompt budget has no fallback."""
-    resolved = _resolve(request, conn, user, "chat")
+    resolved = _resolve(request, conn, user, "chat", try_role=try_role)
     if not resolved.ok:
         raise unavailable(resolved.reason or "not_configured")
     assert resolved.cfg is not None
@@ -1261,13 +1269,13 @@ def _log_chat(prep: F.Prepared, outcome: Any, trust: str) -> None:
 
 @router.post("/chat", dependencies=[Depends(require_chat_enabled)])
 async def chat(body: ChatBody, request: Request, user: CurrentUser, background: BackgroundTasks,
-               dry_run: bool = Query(False), conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+               dry_run: bool = Query(False), ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """One message of the Ask conversation: the rules answer a low or an emergency without the model; otherwise the
     model looks up the app's own numbers with its read-only tools and its answer is checked in code before it is shown."""
     rules = await run_in_threadpool(_chat_rules, request, conn, user, body.messages[-1].text)
     if rules is not None:
         return rules
-    prep = await run_in_threadpool(_prepare_chat, request, conn, user, body)
+    prep = await run_in_threadpool(_prepare_chat, request, conn, user, body, ai)
     if dry_run:
         return prep.dry_run(request.app.version)
     trust = await run_in_threadpool(_trust_for, request, conn, user, body)

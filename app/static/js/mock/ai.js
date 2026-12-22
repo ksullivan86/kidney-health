@@ -297,6 +297,9 @@
     // The server has AI on but this person has not turned it on there: "Use AI features" shows unticked, and ticking it turns it on
     // on the server too (owner, 2026-12-20: the iPhone showed only "Use only this iPhone's AI" and "No AI feature can run").
     const serverOff = !!ss && ss.opted_in === false;
+    // And the other way (owner, 2026-12-22): turned on on the server is turned on here, so the tick does not show off while the
+    // server's AI answers.
+    if (ss && ss.opted_in === true && !prefs(api).opt_in) api._aiPrefs = { ...prefs(api), opt_in: true };
     return {
       ...OFF_VIEW(), enabled: st.available || serverAi || !!ownKey || !!ss, settings: serverOff ? { ...prefs(api), opt_in: false } : prefs(api),
       user_keys_allowed: false, daily_limit: null, remaining_today: null,

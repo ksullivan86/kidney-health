@@ -9,7 +9,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
-* **Add a menu photo to a meal photo.** Take a photo or a screenshot of the menu. The AI lists the dishes it can read, you tap
+* **Add a menu photo to a meal photo.** Take a photo, pick a saved one or use a screenshot of the menu. The AI lists the dishes it can read, you tap
   the one you had, and it goes into **Tell the AI more** for you to check.
 * **Make it has three groups and AI ideas.** Saved meals and recipes show as **Ready to make**, **Missing a few** or **Need to
   shop**, by what your pantry has. **AI ideas** makes new recipes from the foods you like, in the same three groups.
@@ -19,6 +19,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
   have them all. In a browser the scanner opens again after each code.
 * **Put many things in the fridge, cupboard or freezer at once.** Tick them, then tap **Fridge**, **Cupboard** or **Freezer**.
   **Add now** adds everything ticked in one go. A product already in your pantry gets the packs added to it.
+* **Turn AIs on in Settings, pick for each screen.** Settings → AI features turns each AI on or off. A photo, Describe a meal,
+  AI meal ideas, AI recipes and Ask show only the AIs that are on, and the ticks there are just for that screen. **Try another
+  AI** offers each ticked AI and names the AI whose answer you see.
+* **Weigh on the kitchen scale from a meal photo.** **Use the kitchen scale** puts the weight in **Tell the AI more**, even for
+  a food not in your list yet.
+* **The app opens on Add.** Add is the first tab and Today the second.
 * **Pick any mix of AIs.** **This device**, **Local** and **Cloud** are each a tick of their own. With more than one, the first
   is asked and the next only when it can't answer. Every AI screen has its own ticks: photos, Describe a meal, AI meal ideas,
   AI recipes and Ask, in the iPhone app too.
@@ -48,6 +54,8 @@ local and cloud AI stay allowed for every feature.
 
 ### Fixed
 
+* **Use AI features in the iPhone app shows on when your server's AI is on.** It no longer says the AI features are off on a
+  device that can't run Apple's AI while your server's AI works.
 * **Ask knows what day it is.** It used to guess, so "what did I eat yesterday?" could look at a day months away. Ask is
   now told today's date and yesterday's.
 * **The iPhone and iPad app use your server's AI even before you turn it on there.** Before, the app ignored the server's AI

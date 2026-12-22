@@ -37,7 +37,7 @@ def test_the_tab_the_view_and_the_files_are_in_the_shell():
     scripts = re.findall(r'<script src="([^"]+)"', INDEX)
     assert scripts.index("js/views/ask.js") > scripts.index("js/views/ai.js") > scripts.index("js/core.js")
     assert scripts.index("js/views/ask.js") < scripts.index("js/main.js")
-    assert "const TAB_VIEWS = ['today', 'add', 'plan', 'kitchen', 'ask', 'profile'];" in CORE_JS
+    assert "const TAB_VIEWS = ['add', 'today', 'plan', 'kitchen', 'ask', 'profile'];" in CORE_JS
     assert "KH.views.ask.refreshTab()" in MAIN_JS  # the tab follows the server's answer after sign-in
 
 
@@ -63,7 +63,7 @@ def test_model_text_is_never_put_into_the_page_as_html():
 
 def test_the_conversation_stays_in_the_page_and_goes_through_the_shared_ai_flow():
     assert "KH.ai.withConsent('chat'" in ASK_JS and "KH.ai.api.chat(body())" in ASK_JS and "KH.ai.api.chat(body(), true)" in ASK_JS
-    assert "chat: (b, dry) => request('POST', `/api/ai/chat${dry ? '?dry_run=true' : ''}`, b)," in AI_JS
+    assert "chat: (b, dry) => request('POST', `/api/ai/chat${pickQuery('chat', dry)}`, b)," in AI_JS
     # The conversation is never stored. Only Undo AI work keeps its undo data (ids and old values) for the day, in one block.
     kept = ASK_JS[ASK_JS.index("const WORK_PREFIX = 'kh.ask.work.';"):ASK_JS.index("function addWork(")]
     rest = ASK_JS.replace(kept, "")

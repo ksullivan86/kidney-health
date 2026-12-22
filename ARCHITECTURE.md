@@ -2854,6 +2854,12 @@ phone's own model only (`js/mock/ai.js`), and `ServerAPI.swift` lets `ai` throug
   (`AiPersonRoute`, `route_choice.BOTH`): `_resolve_feature` then starts on the local AI with the cloud fallback, exactly as the
   admin route; an admin who now allows one AI only gets that one. Untouched, the ticks show the admin's route (`auto`). Ask shows
   its ticks in the iPhone app too.
+* **A screen's pick** (owner, 2026-12-22; `drawPick`, `pickFor`, `pickQuery` in `js/views/ai.js`). Only Settings saves
+  (`mountSwitch(box, feature, { saves: true })` in the per-feature list, and the top row). A feature's screen shows the AIs on
+  for it in Settings (`screenKeys`: the saved set, plus This device on the phone; an AI whose provider has no vision model is
+  named, not offered, on photos) and keeps its ticks in memory. One server AI ticked: that request carries `?ai=`
+  (`TryAi` on the photo routes and on next-meal, recipes, parse-meal and chat, passed to `_resolve(try_role=)`). Try another AI
+  offers only the ticked AIs.
 * **This device** (owner, 2026-12-19, 2026-12-21). In the iPhone app paired both ways the ticks add **This device** when Apple's
   model is there (never for Ask). Alone it is "Use only this iPhone's AI" (`PUT /api/device/ai-choice` `device_only`, kept on
   the phone); unticked, `no_device` makes the phone's own model answer as off (`device_off`), so it is never the fallback.

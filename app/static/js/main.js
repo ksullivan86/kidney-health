@@ -43,7 +43,7 @@
       // The Ask tab appears only when the server's chat is available (opened at #ask without it, the view goes to Today).
       if (KH.views.ask && KH.views.ask.refreshTab) KH.views.ask.refreshTab().catch(() => false);
       const initial = view || location.hash.replace('#', '').split('/')[0];
-      router.show(router.VIEWS.includes(initial) ? initial : 'today');
+      router.show(router.VIEWS.includes(initial) ? initial : 'add'); // the app opens on Add (owner, 2026-12-22)
       // A "Add this day to my plan" link from the handbook, kept in memory while signing in (js/views/menuplan.js): shows
       // its confirmation sheet now; nothing is saved until the person presses "Add to plan".
       if (KH.menuPlan) KH.menuPlan.openPending().catch((e) => console.warn('Menu day:', e));

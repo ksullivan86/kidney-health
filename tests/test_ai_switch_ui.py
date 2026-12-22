@@ -61,7 +61,7 @@ def test_every_ai_feature_has_its_own_ticks():
     assert '<div id="ask-ai-switch" hidden></div>' in INDEX
     assert "if (available && KH.ai.mountSwitch) KH.ai.mountSwitch($('#ask-ai-switch'), 'chat');" in ASK
     choice = AI[AI.index("function routeChoicePart(me)"):AI.index("async function preferencesField()")]
-    assert "row.append(mountSwitch(h('div', {}), f.feature));" in choice
+    assert "row.append(mountSwitch(h('div', {}), f.feature, { saves: true }));" in choice  # Settings rows save
     assert "refreshDayCaches, mountSwitch, aiSwitch," in AI
 
 
@@ -126,7 +126,7 @@ def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
     # Owner, 2026-12-19: "i could try the on device then local and if i didnt like those then i could try the cloud model".
     assert "const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : ''," in AI
     flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
-    assert "offered = switchKeys(me).filter((k) => k !== 'default' && !(rc[k] && rc[k].photos === false));" in flow  # only the AIs this person may pick that read photos
+    assert "const offered = [...(picks.get('photos') || [])].filter((k) => !answers.has(k)" in flow  # only the AIs ticked for this photo
     assert "uploadPhoto(kind, blob, false, null, key, note)" in flow and "withConsent('photos'" in flow  # the cloud asks first
     assert "answers.set(key, answer)" in flow and "render(out, answers.get(key))" in flow  # each answer kept; nothing saved here
     assert "answers = new Map(); clear(tryBox)" in flow  # a new photo starts again
@@ -141,3 +141,37 @@ def test_the_ticks_say_the_order_and_which_features_the_admin_keeps_off_an_ai():
     assert "Your admin keeps ${kept.map((f) => f.label).join(', ')} off some of these." in code
     assert "mayUse(by.get(f), 'cloud')" in code  # no cloud warning for a blocked feature
     assert "return (SERVER_SETS[used] || []).filter((role) => mayUse(f, role));" in code
+
+
+def test_settings_turns_each_ai_on_and_a_screen_picks_among_them_for_here_only():
+    """Owner, 2026-12-22: "it should just be enabling them in settings and selecting the option to use in the scanner", and
+    "making sure only the ones checked may pass". A screen shows only the AIs on in Settings; its ticks are not saved; one ticked
+    AI sends that request to it; an AI that can't read photos is named, not offered."""
+    code = AI[AI.index("// ---- A screen's pick (owner, 2026-12-22)"):AI.index("function aiSwitch(")]
+    assert "if (feature && box.dataset.saves !== 'true') { drawPick(box, me, feature); return; }" in AI
+    assert "api.routeChoice" not in code  # a screen's ticks are never saved
+    assert "Settings → AI features turns each AI on or off." in code
+    assert "rc[k].photos === false" in code and "can't read photos" in code
+    assert "if (server.length === 1) return server[0];" in code
+    for call in ("pickQuery('meal_ideas', dry)", "pickQuery('recipes', dry)", "pickQuery('describe', dry)", "pickQuery('chat', dry)"):
+        assert call in AI
+    flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
+    assert "const ai = pickFor('photos');" in flow and "uploadPhoto(kind, blob, false, null, ai, note)" in flow
+    assert "uploadPhoto('menu', blob, false, null, ai)" in flow
+    assert "Showing the answer from ${TRY_TEXT[shown]}." in flow  # which AI answered
+
+
+def test_the_meal_photo_offers_the_scale_and_a_menu_screenshot():
+    """Owner, 2026-12-22: "there is no use scale option for the scan" and a menu photo should use only the dish you want."""
+    flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
+    assert "noteScale(noteInput)" in flow
+    assert "'Add a menu photo or screenshot'" in flow and "tap the one you\\'re having" in flow
+    scale = AI[AI.index("function noteScale(noteInput)"):AI.index("// What the Scan button offers")]
+    assert "KH.scale.bind({" in scale and "is in the note. Tap Read again." in scale
+
+
+def test_the_ai_tick_is_one_switch_and_matches_the_server():
+    """Owner, 2026-12-22: the tick looked like on-device only and said the AI features were off while the server's AI worked."""
+    assert "This device can\\'t run Apple\\'s on-device AI. Your server\\'s AI still works." in AI
+    assert "Turns AI on or off for you everywhere" in AI
+    assert "if (ss && ss.opted_in === true && !prefs(api).opt_in) api._aiPrefs = { ...prefs(api), opt_in: true };" in MOCK_AI

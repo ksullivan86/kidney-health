@@ -75,9 +75,16 @@ When the server has both an AI at home and a cloud AI, you tick the AIs you want
 With more than one ticked, the first is asked and the next only when it can't answer. The line under the ticks says the order,
 for example "Local first, then Cloud when it can't answer". Until you tick, they show what your admin chose.
 
-Every AI screen has its own ticks, for that feature only: photos, Describe a meal, AI meal ideas, AI recipes and Ask. At the top
-of **Settings → AI features** one row of ticks sets every feature at once, and under **Choose the AIs for each feature** each
-feature has its own row.
+**Settings → AI features** is where you turn each AI on or off. One row of ticks at the top sets every feature at once, and
+under **Choose the AIs for each feature** each feature has its own row.
+
+Each AI screen (photos, Describe a meal, AI meal ideas, AI recipes and Ask) shows only the AIs you turned on for it. Tick the
+ones to use there. That pick is just for that screen and is not saved, and only the ticked AIs are asked. On a photo,
+**Try another AI** offers each other ticked AI and says which AI gave the answer you see. An AI that can't read photos on your
+server is named under the ticks instead.
+
+**Use AI features** in the iPhone app turns AI on or off for you everywhere: your server's AI, your own key and the device's
+own AI.
 
 An admin always has the ticks. Anyone else has them if the admin allows it. Only an AI the server has is offered. Your admin can
 keep a feature off the cloud AI: then that feature uses only the AI it may. Some things never change:

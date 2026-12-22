@@ -249,6 +249,24 @@ def test_a_person_may_pick_both_local_first_then_cloud(two):
     assert choose(c, describe="local_then_cloud").json()["reason"] == "blocked_by_admin"
 
 
+def test_a_screen_may_pick_one_ai_for_one_request(two):
+    """Owner, 2026-12-22: Settings turns the AIs on; a screen picks among them for here only. ``?ai=local`` sends this one
+    request to the local AI and saves nothing; the admin's limit still applies."""
+    c = two.client
+    agree_now(c)
+    switch(c)
+    hosts = servers(gpu=[chat(PARSE)])
+    with attached(c.app, hosts):
+        r = describe_text(c, MEAL, ai="local")
+    assert r.status_code == 200, r.text
+    assert r.json()["provider"]["id"] == two.local and len(hosts.requests("gpu.lan")) == 1
+    assert c.get("/api/me/ai").json()["route_choice"]["choices"]["describe"] == "default"  # nothing saved
+    assert describe_text(c, MEAL, ai="device").status_code in (400, 422)
+    assert c.put("/api/admin/ai-routing", json={"describe": "cloud", "allow": {"describe": "cloud"}}).status_code == 200
+    blocked = describe_text(c, MEAL, ai="local")
+    assert blocked.status_code == 503 and blocked.json()["reason"] == "blocked_by_admin"
+
+
 # --------------------------------------------------------------------------- #
 # What always stays: off, lab report photos, consent, the privacy filter, a person's own provider
 # --------------------------------------------------------------------------- #

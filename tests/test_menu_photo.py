@@ -60,5 +60,5 @@ def test_the_text_fits_the_note():
 def test_the_meal_photo_offers_a_menu_photo_and_a_pick():
     from pathlib import Path
     js = (Path(__file__).resolve().parents[1] / "app" / "static" / "js" / "views" / "ai.js").read_text(encoding="utf-8")
-    assert "'Add a menu photo'" in js and "uploadPhoto('menu', blob, false)" in js
+    assert "'Add a menu photo or screenshot'" in js and "uploadPhoto('menu', blob, false, null, ai)" in js
     assert "if (dishes.length === 1) { use(dishes[0]); return; }" in js and "'Which one did you have?'" in js

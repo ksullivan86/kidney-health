@@ -109,10 +109,10 @@
     withdraw: (id, purpose) => request('DELETE', `/api/ai/consent/${id}?` + util.qs({ purpose })),
     audit: (before) => request('GET', '/api/ai/audit?' + util.qs({ before, limit: 20 })),
     deleteAudit: () => request('DELETE', '/api/ai/audit'),
-    nextMeal: (b, dry) => request('POST', `/api/ai/next-meal${dry ? '?dry_run=true' : ''}`, b),
-    recipes: (b, dry) => request('POST', `/api/ai/recipes${dry ? '?dry_run=true' : ''}`, b),
-    parseMeal: (b, dry) => request('POST', `/api/ai/parse-meal${dry ? '?dry_run=true' : ''}`, b),
-    chat: (b, dry) => request('POST', `/api/ai/chat${dry ? '?dry_run=true' : ''}`, b),
+    nextMeal: (b, dry) => request('POST', `/api/ai/next-meal${pickQuery('meal_ideas', dry)}`, b),
+    recipes: (b, dry) => request('POST', `/api/ai/recipes${pickQuery('recipes', dry)}`, b),
+    parseMeal: (b, dry) => request('POST', `/api/ai/parse-meal${pickQuery('describe', dry)}`, b),
+    chat: (b, dry) => request('POST', `/api/ai/chat${pickQuery('chat', dry)}`, b),
     providers: () => request('GET', '/api/admin/ai-providers'),
     createProvider: (b) => request('POST', '/api/admin/ai-providers', b),
     updateProvider: (id, b) => request('PUT', `/api/admin/ai-providers/${id}`, b),
@@ -826,6 +826,7 @@
   function drawSwitch(box, me) {
     clear(box);
     const feature = box.dataset.feature || null;
+    if (feature && box.dataset.saves !== 'true') { drawPick(box, me, feature); return; }
     const keys = switchKeys(me, feature);
     const rc = choiceOf(me);
     const open = rc ? rc.features.filter((f) => !f.admin_off && (!feature || f.feature === feature)) : [];
@@ -885,12 +886,80 @@
     if (hasDevice) await KH.mock.aiDevice.setChoice({ device_only: false, no_device: !ticked.has('device') });
     return api.me();
   }
+  // ---- A screen's pick (owner, 2026-12-22) ----------------------------------
+  // "it should just be enabling them in settings and selecting the option to use in the scanner". Settings → AI features turns
+  // each AI on or off for a feature (saved). A feature's own screen shows only the AIs turned on there and ticks the ones to use
+  // here; that pick is not saved. Only the ticked AIs are asked. All of them ticked: the order Settings gives (local first, then
+  // the cloud). One server AI: this request goes to it (?ai=local or ?ai=cloud). On the iPhone, This device alone sends a photo
+  // to the phone's own AI (?ai=device); the text features then keep the Settings order.
+  const picks = new Map(); // feature -> Set of ticked AIs on its screen now
+  const onKeys = new Map(); // feature -> the AIs turned on in Settings that can do it, as last drawn
+  const PICK_NOUN = { photos: 'this photo', describe: 'this meal', meal_ideas: 'these ideas', recipes: 'these recipes', chat: 'Ask' };
+  // The AIs turned on in Settings for `feature`, in order, and the ones on but unable to read photos.
+  function screenKeys(me, feature) {
+    const phone = MOCK && DEVICE ? me && me.phone : null;
+    const rc = MOCK && DEVICE ? (phone && phone.both_ways ? phone.route_choice : null) : (me && me.enabled ? me.route_choice : null);
+    const f = rc && rc.features ? rc.features.find((x) => x.feature === feature) : null;
+    let on = f && !f.admin_off && !(phone && phone.device_only) ? serverSet(f).filter((role) => rc[role]) : [];
+    if (MOCK && DEVICE && me.device && me.device.available && DEVICE_FEATURES.includes(feature) && phone && (phone.device_only || !phone.no_device)) on = [...on, 'device'];
+    const noPhotos = feature === 'photos' ? on.filter((k) => rc && rc[k] && rc[k].photos === false) : [];
+    return { rc, on: on.filter((k) => !noPhotos.includes(k)), noPhotos };
+  }
+  function drawPick(box, me, feature) {
+    const { rc, on, noPhotos } = screenKeys(me, feature);
+    onKeys.set(feature, on);
+    box.hidden = !on.length && !noPhotos.length;
+    if (box.hidden) return;
+    const picked = new Set((picks.has(feature) ? [...picks.get(feature)] : on).filter((k) => on.includes(k)));
+    if (!picked.size) for (const k of on) picked.add(k);
+    picks.set(feature, picked);
+    const where = 'Settings → AI features turns each AI on or off.';
+    const row = h('div', { class: 'ai-switch-row' }, h('span', { class: 'ai-switch-label' }, 'AI'));
+    if (on.length > 1) {
+      const group = h('div', { class: 'ai-ticks', role: 'group', 'aria-label': `Which AI for ${PICK_NOUN[feature] || 'this'}` });
+      for (const key of on) {
+        const id = uid(`ai-pick-${key}`);
+        const input = h('input', { type: 'checkbox', id, value: key, checked: picked.has(key) });
+        input.addEventListener('change', () => {
+          const next = new Set(picked);
+          if (input.checked) next.add(key); else next.delete(key);
+          if (!next.size) { input.checked = true; toast('Keep at least one AI ticked.', 'info'); return; }
+          picks.set(feature, next);
+          drawPick(box, me, feature);
+        });
+        group.append(input, h('label', { for: id }, SWITCH_TEXT[key][0]));
+      }
+      row.append(group);
+    } else if (on.length) row.append(h('span', {}, SWITCH_TEXT[on[0]][0]));
+    box.append(row, h('p', { class: 'hint ai-switch-hint' },
+      on.length > 1 ? `Just for ${PICK_NOUN[feature] || 'here'}: ${orderText(picked)} ${where}` : on.length ? `${SWITCH_TEXT[on[0]][1]} ${where}` : where));
+    if (noPhotos.length) {
+      box.append(h('p', { class: 'hint ai-switch-hint' }, `${noPhotos.map((k) => SWITCH_TEXT[k][0]).join(' and ')} is on in Settings but can't read photos `
+        + 'on your server yet. An admin can give it a photo model in Settings → AI setup.'));
+    }
+    if (picked.has('cloud') && rc) { const warn = cloudWarning(rc, [feature]); if (warn) box.append(warn); }
+  }
+  // The AI this screen's pick sends one request to, or null for the Settings order.
+  function pickFor(feature) {
+    const picked = picks.get(feature);
+    const on = onKeys.get(feature) || [];
+    if (!picked || picked.size >= on.length) return null;
+    const server = [...picked].filter((k) => k !== 'device');
+    if (server.length === 1) return server[0];
+    return !server.length && feature === 'photos' ? 'device' : null;
+  }
+  function pickQuery(feature, dry) {
+    const ai = pickFor(feature);
+    const params = [ai && ai !== 'device' ? `ai=${ai}` : '', dry ? 'dry_run=true' : ''].filter(Boolean).join('&');
+    return params ? `?${params}` : '';
+  }
   // A box that fills itself: KH.ai.aiSwitch() for a sheet, or KH.ai.mountSwitch(el) for a box already on the page.
   // `feature` (photos, describe, meal_ideas, chat, recipes): the screen's own feature, the one its ticks change.
-  function mountSwitch(box, feature = null) {
+  // `saves`: a feature's row in Settings, whose ticks are saved. Without it a feature's box is a screen's pick, for here only.
+  function mountSwitch(box, feature = null, { saves = false } = {}) {
     if (!box || (MOCK && !DEVICE)) { if (box) box.hidden = true; return box; }
     if (box.classList) box.classList.add('ai-switch'); // a sheet's stand-in element in the node tests has no classList
-    if (feature && box.dataset) box.dataset.feature = feature;
+    if (feature && box.dataset) { box.dataset.feature = feature; if (saves) box.dataset.saves = 'true'; else picks.delete(feature); }
     box.hidden = true;
     switches.add(box);
     api.me().then((me) => drawSwitch(box, me), () => { box.hidden = true; });
@@ -1071,7 +1140,8 @@
         menuStatus.textContent = 'Reading the menu…';
         try {
           const blob = await prepareJpeg(f);
-          const answer = await withConsent('photos', () => uploadPhoto('menu', blob, false), () => uploadPhoto('menu', blob, true), menuBtn);
+          const ai = pickFor('photos');
+          const answer = await withConsent('photos', () => uploadPhoto('menu', blob, false, null, ai), () => uploadPhoto('menu', blob, true, null, ai), menuBtn);
           if (!answer) { menuStatus.textContent = ''; return; }
           const dishes = answer.status === 'ok' && Array.isArray(answer.dishes) ? answer.dishes : [];
           if (!dishes.length) { menuStatus.textContent = answer.message || 'The menu could not be read.'; return; }
@@ -1091,10 +1161,13 @@
         } catch (e) { menuStatus.textContent = ''; if (!e.handled && !e.cancelled) showError(err, e); }
       });
     }
-    const menuBtn = menuInput ? h('label', { class: 'btn secondary', for: menuId, id: 'ai-menu-photo' }, 'Add a menu photo') : null;
+    const menuBtn = menuInput ? h('label', { class: 'btn secondary', for: menuId, id: 'ai-menu-photo' }, 'Add a menu photo or screenshot') : null;
     const noteField = noteInput ? h('div', { class: 'field' }, h('label', { for: noteId }, 'Tell the AI more (optional)'), noteInput,
       h('span', { class: 'hint', id: `${noteId}-hint` }, 'What the photo can\'t show: what a food is, how much, or what you left. Then tap Read again.'),
-      h('div', { class: 'ai-menu-photo' }, menuInput, menuBtn, menuStatus), menuPick) : null;
+      noteScale(noteInput),
+      h('div', { class: 'ai-menu-photo' }, menuInput, menuBtn, menuStatus), menuPick,
+      // Owner, 2026-12-22: a menu photo shows many dishes; only the one you pick is used.
+      h('p', { class: 'hint' }, 'A new photo, a saved one or a screenshot. The AI lists the dishes it reads; tap the one you\'re having and only that one goes in the note.')) : null;
     const ready = async () => {
       if (!file) { showError(err, 'Choose a photo first.'); return null; }
       if (!jpeg) jpeg = await prepareJpeg(file);
@@ -1108,8 +1181,12 @@
         const blob = await ready();
         if (!blob) return;
         const note = noteText();
-        const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, null, note), () => uploadPhoto(kind, blob, true, null, null, note), btn);
-        if (answer) { answers = new Map([['first', answer]]); shown = 'first'; render(out, answer); drawTry(); }
+        // The AI picked for this photo (none: the Settings order). Its answer is shown under its name.
+        const ai = pickFor('photos');
+        const ticked = [...(picks.get('photos') || [])];
+        const first = ai || (ticked.length === 1 ? ticked[0] : 'first');
+        const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, ai, note), () => uploadPhoto(kind, blob, true, null, ai, note), btn);
+        if (answer) { answers = new Map([[first, answer]]); shown = first; render(out, answer); drawTry(); }
       } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { btn.textContent = answers.size ? 'Read again' : buttonText; out.removeAttribute('aria-busy'); }
     });
     // "Try another AI" (owner, 2026-12-19): read the same photo with each AI the person may pick, compare the answers, and keep
@@ -1117,22 +1194,16 @@
     const tryBox = h('div', { class: 'ai-try', hidden: true });
     let answers = new Map();
     let shown = 'first';
-    let offered = null;
-    const TRY_TEXT = { first: 'First answer', device: 'On device', local: 'Local AI', cloud: 'Cloud AI' };
-    async function drawTry() {
-      if (offered === null) {
-        try {
-          // An AI of the server is offered for a photo only when it can read photos (it has a vision model).
-          const me = await api.me();
-          const rc = choiceOf(me) || {};
-          offered = switchKeys(me).filter((k) => k !== 'default' && !(rc[k] && rc[k].photos === false));
-        } catch (e) { offered = []; }
-      }
+    const TRY_TEXT = { first: 'Local, then cloud', device: 'This device', local: 'Local AI', cloud: 'Cloud AI' };
+    function drawTry() {
+      // Only the AIs ticked for this photo may read it (owner, 2026-12-22), and only those that can read photos.
+      const offered = [...(picks.get('photos') || [])].filter((k) => !answers.has(k) && !(k === 'local' && answers.has('first'))); // local answers first
+      const keys = [...answers.keys(), ...offered];
       clear(tryBox);
-      tryBox.hidden = !offered.length;
-      if (!offered.length) return;
+      tryBox.hidden = keys.length < 2;
+      if (tryBox.hidden) return;
       const row = h('div', { class: 'settings-actions ai-try-row', role: 'group', 'aria-label': 'Answers from each AI' });
-      for (const key of ['first', ...offered]) {
+      for (const key of keys) {
         const have = answers.has(key);
         const b = button(have ? TRY_TEXT[key] : `Try ${TRY_TEXT[key]}`, key === shown ? 'primary' : 'secondary', async (btn) => {
           clear(err);
@@ -1150,7 +1221,7 @@
         if (key === shown) b.setAttribute('aria-pressed', 'true');
         row.append(b);
       }
-      tryBox.append(h('p', { class: 'hint' }, `Showing: ${TRY_TEXT[shown]}. Try another AI on the same photo and keep the answer you like.`), row);
+      tryBox.append(h('p', { class: 'hint' }, `Showing the answer from ${TRY_TEXT[shown]}. Try another ticked AI on the same photo and keep the answer you like.`), row);
     }
     const what = button('What will be sent?', 'secondary', async (btn) => {
       clear(err);
@@ -1370,6 +1441,36 @@
     return box;
   }
 
+  // The kitchen scale for the meal photo's note (owner, 2026-12-22: "there is no use scale option for the scan"): weigh the food,
+  // even one not in your foods yet, and its weight goes into the note for the AI. Shown only when a scale answers.
+  function noteScale(noteInput) {
+    if (!KH.scale || typeof KH.scale.bind !== 'function') return '';
+    const p = uid('ai-note');
+    const box = h('div', { class: 'ai-plate-scale' },
+      h('button', { type: 'button', class: 'link-btn scale-open', id: `${p}-scale-open`, hidden: true }, 'Use the kitchen scale'),
+      h('div', { class: 'scale-panel', id: `${p}-scale`, hidden: true },
+        h('div', { class: 'scale-weight', id: `${p}-scale-weight`, 'aria-hidden': 'true' }, '– g'),
+        h('p', { class: 'scale-status', id: `${p}-scale-status`, role: 'status', 'aria-live': 'polite' }),
+        h('div', { class: 'scale-actions' },
+          h('button', { type: 'button', class: 'btn secondary', id: `${p}-scale-tare` }, 'Zero'),
+          h('button', { type: 'button', class: 'btn secondary', id: `${p}-scale-take`, hidden: true }, 'Take over'),
+          h('button', { type: 'button', class: 'btn secondary', id: `${p}-scale-done` }, 'Done'))));
+    queueMicrotask(() => {
+      if (!document.contains(box)) return;
+      const bound = KH.scale.bind({
+        dlg: sheetEl, field: noteInput, prefix: p,
+        put: (grams) => {
+          const said = `on the scale: ${Math.round(grams)} g`;
+          const before = noteInput.value.trim().replace(/;?\s*on the scale: \d+ g$/, '');
+          noteInput.value = (before ? `${before}; ${said}` : said).slice(0, PLATE_NOTE_CHARS);
+          return `${Math.round(grams)} g is in the note. Tap Read again.`;
+        },
+      });
+      if (bound) bound.sheetOpened();
+    });
+    return box;
+  }
+
   // What the Scan button offers besides the barcode: the same answer that drew the AI buttons, never a guess.
   async function photoOptions() {
     let st;
@@ -1574,8 +1675,13 @@
       } catch (e) { opt.checked = !opt.checked; if (!e.handled) showError(err, e); }
     });
     const p = me.phone || {};
-    return [h('p', {}, d.available ? DEVICE_TEXT : (d.message || 'Apple\'s on-device AI is not available on this iPhone.')),
-      check('Use AI features', opt, 'Off by default. The app\'s own rules always run first. The AI never gives insulin or medicine doses.'), msg, err,
+    // Owner, 2026-12-22: the tick read as "on-device AI only" and said the AI features were off while the server's AI worked. It is
+    // the one switch for this person's AI everywhere: the server's, their own key and this device's.
+    const noDevice = p.both_ways ? 'This device can\'t run Apple\'s on-device AI. Your server\'s AI still works.'
+      : (d.message || 'Apple\'s on-device AI is not available on this iPhone.');
+    return [h('p', {}, d.available ? DEVICE_TEXT : noDevice),
+      check('Use AI features', opt, 'Turns AI on or off for you everywhere: your server\'s AI, your own AI key and this device\'s AI. '
+        + 'The app\'s own rules always run first. The AI never gives insulin or medicine doses.'), msg, err,
       ...(p.both_ways ? phonePart(me) : [subtitle('Where each AI feature runs'), h('div', { id: 'set-ai-where-box' }, whereList(p))]), ...ownKeyPart(me)];
   }
 
@@ -1788,7 +1894,7 @@
       const row = h('div', { class: 'field ai-feature-ticks' }, h('b', {}, f.label));
       if (allowedNow.length < 2 && !switchKeys(me, f.feature).length) {
         row.append(h('p', { class: 'hint' }, allowedNow.length ? `Only ${SWITCH_TEXT[allowedNow[0]][0]}: your admin allows no other AI for this.` : 'No AI you can use.'));
-      } else row.append(mountSwitch(h('div', {}), f.feature));
+      } else row.append(mountSwitch(h('div', {}), f.feature, { saves: true }));
       box.append(row);
     }
     return box;
