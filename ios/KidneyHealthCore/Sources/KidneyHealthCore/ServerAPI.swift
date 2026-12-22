@@ -88,16 +88,18 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/me/ai"),
         Route("PUT", "/push/v1/api/me/ai/route-choice"),
         Route("POST", "/push/v1/api/ai/consent"),
-        Route("POST", "/push/v1/api/ai/next-meal", query: ["dry_run"]),
-        Route("POST", "/push/v1/api/ai/parse-meal", query: ["dry_run"]),
-        Route("POST", "/push/v1/api/ai/recipes", query: ["dry_run"]),
-        Route("POST", "/push/v1/api/ai/chat", query: ["dry_run"]),
+        Route("POST", "/push/v1/api/ai/next-meal", query: ["dry_run", "ai"]),
+        Route("POST", "/push/v1/api/ai/parse-meal", query: ["dry_run", "ai"]),
+        Route("POST", "/push/v1/api/ai/recipes", query: ["dry_run", "ai"]),
+        Route("POST", "/push/v1/api/ai/chat", query: ["dry_run", "ai"]),
         // Lab report text and photos: only the server's lab routes, which run on its local AI only (note 39 §6.2)
         Route("POST", "/push/v1/api/ai/read-lab-report-text", query: ["dry_run"]),
         Route("POST", "/push/v1/api/ai/read-lab-report", query: ["dry_run"], photo: true),
         Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side", "ai"], photo: true),
         Route("POST", "/push/v1/api/vision/plate", query: ["dry_run", "ai", "note"], photo: true),
         Route("POST", "/push/v1/api/vision/recipe", query: ["dry_run", "ai"], photo: true),
+        // A menu read with a meal photo: the photos route, like a plate
+        Route("POST", "/push/v1/api/vision/menu", query: ["dry_run", "ai"], photo: true),
         // A photo of the pantry (note 41 §8): only the server's route, which runs on its local AI only, like the lab routes
         Route("POST", "/push/v1/api/vision/pantry", query: ["dry_run"], photo: true),
         // A receipt (note 53 step 4): a photo or its text, only the server's routes, which run on its local AI only
@@ -176,10 +178,13 @@ public enum ServerAPI {
 
     /// The longest path the page may send, query included.
     public static let maxPath = 1024
+    /// The longest value of one query name: a meal photo's note (app/ai/prompts.py PLATE_NOTE_CHARS).
+    public static let maxQueryValue = 300
 
     /// The route for a method and a path as the page sends it (`/push/v1/api/foods/usda/search?q=rice`), with its query, or nil
     /// when it is not on the list. The path must be exactly a route's: no host, no fragment, no escapes; only the query may be
-    /// percent-encoded, and only with the names the route takes.
+    /// percent-encoded, and only with the names the route takes. The route answered carries the path as sent, with the row's id in
+    /// place of `{item_id}`, so `url(_:route:query:)` asks for that row.
     public static func route(method: String, path: String) -> (route: Route, query: [URLQueryItem])? {
         let plain = String(path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
         guard path.count <= maxPath, !plain.contains("%"), !path.contains("\\"), !path.contains("#"),
@@ -189,10 +194,10 @@ public enum ServerAPI {
         let items = parts.queryItems ?? []
         guard Set(items.map(\.name)).count == items.count else { return nil } // one value per name
         for item in items {
-            guard found.query.contains(item.name), let value = item.value, value.count <= 200 else { return nil }
+            guard found.query.contains(item.name), let value = item.value, value.count <= maxQueryValue else { return nil }
         }
         // The query goes on as the page encoded it (a "+" stays "%2B"), so the server reads the words the person typed.
-        return (found, parts.percentEncodedQueryItems ?? [])
+        return (Route(found.method, plain, query: found.query, photo: found.photo, bodyKeys: found.bodyKeys), parts.percentEncodedQueryItems ?? [])
     }
 
     /// The URL of a route on the paired server: the address's `https://host[:port][/prefix]`, then the route's path and query

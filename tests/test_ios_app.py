@@ -383,6 +383,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/ai/chat"),
         ("POST", "/push/v1/api/ai/read-lab-report-text"), ("POST", "/push/v1/api/ai/read-lab-report"),
         ("POST", "/push/v1/api/vision/label"), ("POST", "/push/v1/api/vision/plate"), ("POST", "/push/v1/api/vision/recipe"),
+        ("POST", "/push/v1/api/vision/menu"),
         ("POST", "/push/v1/api/vision/pantry"),  # a photo of the pantry: the server's local AI only (note 41 §8)
         ("POST", "/push/v1/api/vision/receipt"), ("POST", "/push/v1/api/ai/read-receipt-text"),  # a receipt: the same (note 53 step 4)
         # step 9: the server's recipe pages, Instacart and list app (never the list app's set-up)
@@ -460,7 +461,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
     # the label route also takes a side: the front of a pack (design note 45); label, plate and recipe take ai ("Try another AI")
     assert re.findall(r'Route\("POST", "([^"]+)", query: \["dry_run"(?:, "side")?(?:, "ai")?(?:, "note")?\], photo: true\)', core) == [
         "/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/recipe",
-        "/push/v1/api/vision/pantry", "/push/v1/api/vision/receipt"]
+        "/push/v1/api/vision/menu", "/push/v1/api/vision/pantry", "/push/v1/api/vision/receipt"]
     assert core.count('"ai"') == 3 and 'query: ["dry_run", "ai"], photo: true)' in core
     # a plate photo also takes the person's note about the meal (owner, 2026-12-20: "describe plate")
     assert core.count('"note"') == 1 and 'Route("POST", "/push/v1/api/vision/plate", query: ["dry_run", "ai", "note"], photo: true)' in core
@@ -505,3 +506,24 @@ def test_every_query_the_page_sends_to_the_servers_scale_is_on_the_iphones_list(
     mock = (ROOT / "app/static/js/mock/scale.js").read_text(encoding="utf-8")
     sent = set(re.findall(r"[?&](\w+)=", "".join(re.findall(r"'/api/scale[^']*'|`[^`]*scale=[^`]*`", mock))))
     assert sent == {"live", "scale"}, sent
+
+
+def test_the_iphones_list_has_every_route_of_the_gateway_and_sends_the_rows_id():
+    """Owner, 2026-12-22: saving a pantry item on the iPhone said "item_id: Input should be a valid integer". The app sent the list's
+    ``{item_id}`` in place of the id. A menu photo was refused, because the gateway had its route and the app's list did not."""
+    from app.app_gateway import ALLOWED
+
+    api = (IOS / "KidneyHealthCore/Sources/KidneyHealthCore/ServerAPI.swift").read_text(encoding="utf-8")
+    listed = {(m, p) for m, p in re.findall(r'Route\("([A-Z]+)", "/push/v1(/api[^"]*)"', api)}
+    # Not used from the phone's page: taking back a consent and voice are the web app's.
+    unused = {("DELETE", "/api/ai/consent/{provider_id}"), ("POST", "/api/ai/transcribe")}
+    for method, path in ALLOWED - unused:
+        # The app names each company and recipe app in place of {provider_id} and {app}.
+        pattern = re.compile(re.escape(path).replace(r"\{provider_id\}", "[a-z]+").replace(r"\{app\}", "[a-z]+"))
+        assert any(m == method and pattern.fullmatch(p) for m, p in listed), (method, path)
+    assert "return (Route(found.method, plain," in api
+    for route in ("ai/next-meal", "ai/parse-meal", "ai/recipes", "ai/chat"):
+        assert f'Route("POST", "/push/v1/api/{route}", query: ["dry_run", "ai"]),' in api
+    # A delete and "Sync now" have no body, and go.
+    sync = (IOS / "KidneyHealth/Services/ServerSync.swift").read_text(encoding="utf-8")
+    assert "} else if found.route.photo || found.route.bodyKeys != nil {" in sync

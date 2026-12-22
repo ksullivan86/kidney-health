@@ -73,8 +73,8 @@ enum ServerSync {
                   data.count <= maxPhoto, data.starts(with: [0xFF, 0xD8]) else { return ["error": "bad_request"] }
             body = data
             type = "image/jpeg"
-        } else if method != "GET" {
-            return ["error": "bad_request"] // every route on the list that is not a GET takes a body
+        } else if found.route.photo || found.route.bodyKeys != nil {
+            return ["error": "bad_request"] // these need a body; a delete or "Sync now" has none
         }
         var ifMatch: String?
         if let tag = request["ifMatch"] as? String {

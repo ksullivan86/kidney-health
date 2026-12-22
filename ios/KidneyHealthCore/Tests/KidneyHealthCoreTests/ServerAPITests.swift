@@ -111,7 +111,7 @@ final class ServerAPITests: XCTestCase {
         }
         XCTAssertEqual(ServerAPI.routes.filter(\.photo).map(\.path),
                        ["/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/recipe",
-                        "/push/v1/api/vision/pantry", "/push/v1/api/vision/receipt"])
+                        "/push/v1/api/vision/menu", "/push/v1/api/vision/pantry", "/push/v1/api/vision/receipt"])
         // recipes from the person's recipe app: a Mealie slug or a number; never a link's set-up, never anything but these four apps
         XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps"))
         XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/recipe-apps/mealie/recipes?q=rice")?.query.map(\.name), ["q"])
@@ -152,6 +152,15 @@ final class ServerAPITests: XCTestCase {
         XCTAssertEqual(ServerAPI.url("https://kidney.example.org", route: plus.route, query: plus.query)?.absoluteString,
                        "https://kidney.example.org/push/v1/api/foods/usda/search?q=a%2Bb%20c")
         XCTAssertNil(ServerAPI.url("http://kidney.example.org", route: ServerAPI.about))
+        // a row's id goes in the address (owner, 2026-12-22: "item_id: Input should be a valid integer" on every pantry save)
+        for (method, path) in [("PUT", "/push/v1/api/pantry/12"), ("DELETE", "/push/v1/api/me/notes/7"), ("GET", "/push/v1/api/foods/396"),
+                               ("GET", "/push/v1/api/recipe-apps/mealie/recipes/chicken-and-rice")] {
+            let row = ServerAPI.route(method: method, path: path)!
+            XCTAssertEqual(ServerAPI.url("https://kidney.example.org", route: row.route, query: row.query)?.absoluteString, "https://kidney.example.org" + path)
+        }
+        for path in ["ai/next-meal", "ai/parse-meal", "ai/recipes", "ai/chat", "vision/menu"] {
+            XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/\(path)?ai=cloud&dry_run=true"), path)
+        }
     }
 
     func testTheTokenKindComesFromAbout() async {

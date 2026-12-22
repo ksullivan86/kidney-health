@@ -54,6 +54,10 @@ local and cloud AI stay allowed for every feature.
 
 ### Fixed
 
+* **Changing a pantry item in the iPhone app works.** Save, + and − said "item_id: Input should be a valid integer", and Remove
+  did nothing. The same mistake stopped deleting a Care team note, answering a suggestion, opening a recipe from your recipe app
+  and syncing a device from the iPhone. All of them reach your server now.
+* **Add a menu photo works in the iPhone app.** The app refused to send it before.
 * **Use AI features in the iPhone app shows on when your server's AI is on.** It no longer says the AI features are off on a
   device that can't run Apple's AI while your server's AI works.
 * **Ask knows what day it is.** It used to guess, so "what did I eat yesterday?" could look at a day months away. Ask is
