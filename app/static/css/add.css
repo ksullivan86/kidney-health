@@ -88,6 +88,10 @@
 .pantry-results { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .make-take { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; }
 .pantry-links, .pantry-link-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pantry-list li { display: flex; align-items: center; gap: 4px; }
+.pantry-list .pantry-row { flex: 1 1 auto; min-width: 0; }
+.pantry-weigh { margin: 8px 0; gap: 8px; }
+.pantry-weigh-result { font-weight: 600; }
 .pantry-more { margin: 8px 0; }
 .pantry-more > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: var(--tap); display: flex; align-items: center; }
 .pantry-more[open] > summary { margin-bottom: 8px; }

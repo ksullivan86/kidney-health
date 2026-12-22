@@ -39,7 +39,7 @@ def test_it_opens_from_a_barcode_not_found_a_search_with_no_match_and_the_pantry
     pick = SCAN[SCAN.index("if (pick) { // the Pantry"):SCAN.index("return [addIt, keep];")]
     assert "onSaved: ({ food, pack }) => done({ food, code: digits || null, name: food.name, pack, added: true })" in pick
     assert "'Use this barcode'" in pick  # the number alone still goes back
-    assert "pack_g: pack.pack_g, unit: pack.unit" in PANTRY and "'The food is saved. Say where it is kept" in PANTRY
+    assert "row.pack = pack; row.state" in PANTRY
 
 
 def test_saving_without_logging_keeps_the_food_and_its_flags_and_writes_no_entry():

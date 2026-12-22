@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -401,6 +402,44 @@ def _string_list(value: Any, limit: int = MAX_TAGS) -> list[str]:
         if cleaned:
             out.append(cleaned.casefold())
     return out
+
+
+# The printed size of a whole pack, for the pantry (owner, 2026-12-22). Fixed, exact conversions (NIST Handbook 44, Appendix C).
+_PACK_UNITS: dict[str, tuple[str, float]] = {
+    **dict.fromkeys(("kg", "kilogram", "kilograms"), ("g", 1000.0)), **dict.fromkeys(("g", "gr", "gram", "grams"), ("g", 1.0)),
+    **dict.fromkeys(("l", "liter", "liters", "litre", "litres"), ("ml", 1000.0)), "dl": ("ml", 100.0), "cl": ("ml", 10.0), "ml": ("ml", 1.0),
+    "floz": ("ml", 29.5735295625), **dict.fromkeys(("oz", "ounce", "ounces"), ("g", 28.349523125)),
+    **dict.fromkeys(("lb", "lbs", "pound", "pounds"), ("g", 453.59237)),
+}
+_IMPERIAL = {"floz", "oz", "ounce", "ounces", "lb", "lbs", "pound", "pounds"}
+_PACK_RE = re.compile(r"(?:(?<![0-9.,])([0-9]{1,3}) ?[x*\u00d7] ?)?(?<![0-9.,])([0-9]{1,9}(?:[.,][0-9]{1,4})?) ?"
+                      r"(kilograms?|kg|grams?|gr|g|lit(?:er|re)s?|l|dl|cl|ml|fl\.? ?oz|ounces?|oz|pounds?|lbs?)(?![a-z])")
+MAX_PACK = 100_000.0  # grams or millilitres in one pack
+
+
+def pack_size(text: Any) -> dict[str, Any] | None:
+    """The whole pack's size in grams or millilitres from its printed size ("7.25 oz (205 g)", "6 x 330 ml", "1,5 L"), or None.
+    A metric size is taken before ounces or pounds. "330 ml x 6" is left for the person to type. Twin: ``KH.off.packSize``."""
+    if not isinstance(text, str):
+        return None
+    clean = text[:200].replace("\u00a0", " ").lower()
+    if re.search(r"[a-z)] ?[x*\u00d7] ?[0-9]", clean):
+        return None
+    found = []
+    for m in _PACK_RE.finditer(clean):
+        number, unit = m[2], re.sub(r"[ .]", "", m[3])
+        if unit in ("g", "ml") and re.fullmatch(r"[1-9][0-9]{0,2}[.,][0-9]{3}", number):
+            number = re.sub(r"[.,]", "", number)  # 1,000 g is a thousand grams
+        base, factor = _PACK_UNITS[unit]
+        found.append((unit, base, int(m[1] or 1) * float(number.replace(",", ".")) * factor))
+    if not found:
+        return None
+    pick = next((f for f in found if f[0] not in _IMPERIAL), found[0])
+    amount = pick[2]
+    if pick[0] in ("lb", "lbs", "pound", "pounds") and len(found) > 1 and found[1][0] in ("oz", "ounce", "ounces"):
+        amount += found[1][2]  # 1 lb 4 oz
+    amount = math.floor(amount * 10 + 0.5) / 10
+    return {"amount": amount, "unit": pick[1]} if 0 < amount <= MAX_PACK else None
 
 
 def trim_product(product: Mapping[str, Any]) -> dict[str, Any]:

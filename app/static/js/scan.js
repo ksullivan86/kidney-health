@@ -493,7 +493,8 @@
     const food = res.food;
     say(`Found ${food.name}.`);
     state.dayLoadedFor = null; // a new linked food may now show in search
-    if (pick) { const done = pick; pick = null; dlg.close(); done({ food, code: lastCode ? lastCode.code : null, name: food.name }); return; }
+    if (pick) { const done = pick; pick = null; dlg.close();
+      done({ food, code: lastCode ? lastCode.code : null, name: food.name, pack: res.pack ? { pack_g: res.pack.amount, unit: res.pack.unit } : null }); return; }
     const back = trigger && document.contains(trigger) ? trigger : $('#btn-scan');
     dlg.close();
     KH.views.add.openEntrySheet('add', { food, trigger: back });

@@ -347,7 +347,8 @@ stay in **Plan**.
 
 * Search it, sort it, or pick **Cupboard**, **Fridge**, **Freezer**, **Use soon**, **Running low** or **Not linked**.
 * **Use soon** at the top lists what is past its best-before date or reaches it in the next 3 days.
-* **−** and **+** take a pack off or add one. **To the list** puts the item on your shopping list.
+* **−** and **+** take a pack off or add one. **Weigh** tells how much is left in an open box
+  ([Weigh the box](logging.md#weigh-the-box-to-see-what-is-left)). **To the list** puts the item on your shopping list.
 * **Edit** opens the item to change its name, packs and grams, or to remove it, which asks first.
 * **Scan to add** and **Add by hand** add new items. **Scan to add** takes many barcodes and photos in a row.
 * In a household with more than one home, the buttons at the top pick the home.

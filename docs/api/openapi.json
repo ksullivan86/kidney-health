@@ -1420,6 +1420,16 @@
             "title": "Gtin",
             "type": "string"
           },
+          "pack": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "quality": {
             "items": {
               "$ref": "#/components/schemas/QualityNote"
@@ -10282,6 +10292,28 @@
           "model"
         ],
         "title": "OwnProviderBody",
+        "type": "object"
+      },
+      "PackSize": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "unit": {
+            "enum": [
+              "g",
+              "ml"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "title": "PackSize",
         "type": "object"
       },
       "PageIn": {

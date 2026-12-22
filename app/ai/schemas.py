@@ -189,12 +189,15 @@ def plate_schema() -> dict[str, Any]:
 
 def pantry_photo_schema() -> dict[str, Any]:
     """A photo of a shelf, fridge or freezer (design note 41 §8): the foods and drinks seen, with a short search name, how many
-    packs are seen and whether one is open. Never nutrients, weights or anything about medicines."""
+    packs are seen, whether one is open, and the net weight or volume printed on one pack. Never nutrients or anything about
+    medicines."""
     item = _object({
         "name": _str(),
         "search": _str(),
         "count": {"type": "integer"},
         "opened": {"type": "boolean"},
+        "net_amount": _nullable("number"),
+        "net_unit": {"type": "string", "enum": ["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "none"]},
         "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
     })
     return _object({"status": {"type": "string", "enum": ["ok", "no_food", "unsure"]}, "items": _array(item, hi=MAX_PANTRY_ITEMS)})
@@ -437,6 +440,8 @@ class PantryPhotoItem(BaseModel):
     search: ShortText
     count: Annotated[int, Field(ge=0, le=99)]
     opened: bool
+    net_amount: Annotated[float, Field(ge=0, le=100_000, allow_inf_nan=False)] | None = None  # 0 is read as "not printed"
+    net_unit: Literal["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "none"] = "none"
     confidence: Literal["low", "medium", "high"]
 
 

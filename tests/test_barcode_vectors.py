@@ -43,7 +43,7 @@ def test_demo_products_block_equals_the_generated_rows() -> None:
     assert m, "js/mock/barcode.js lost its DEMO_PRODUCTS markers"
     embedded = json.loads(m.group(1))
     doc = json.loads(VECTORS.read_text(encoding="utf-8"))
-    assert embedded == [{k: p[k] for k in ("fixture", "code", "format", "row")} for p in doc["demo_products"]]
+    assert embedded == [{k: p[k] for k in ("fixture", "code", "format", "row", "pack")} for p in doc["demo_products"]]
 
 
 def test_vectors_cover_every_rule_the_twins_implement() -> None:

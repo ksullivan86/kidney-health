@@ -70,6 +70,10 @@
           "potassium_unknown",
           "phosphorus_unknown"
         ]
+      },
+      "pack": {
+        "amount": 4258.6,
+        "unit": "ml"
       }
     },
     {
@@ -117,6 +121,10 @@
           "energy_mismatch",
           "phosphorus_unknown"
         ]
+      },
+      "pack": {
+        "amount": 205.5,
+        "unit": "g"
       }
     },
     {
@@ -159,6 +167,10 @@
           "potassium_unknown",
           "phosphorus_unknown"
         ]
+      },
+      "pack": {
+        "amount": 400.0,
+        "unit": "g"
       }
     }
   ];
@@ -176,6 +188,7 @@
   const PY_TRUE = new Set(['1', 'on', 't', 'true', 'y', 'yes']);
   const PY_FALSE = new Set(['0', 'off', 'f', 'false', 'n', 'no']);
   const BY_GTIN = new Map(DEMO_PRODUCTS.map((p) => [p.row.gtin, p.row]));
+  const PACK_BY_GTIN = new Map(DEMO_PRODUCTS.map((p) => [p.row.gtin, p.pack]));
 
   // BarcodeLookup: code (1–64 characters, not stripped), format, refresh (pydantic's lax bool); no other field.
   function lookupBody(body) {
@@ -209,9 +222,11 @@
       if (license.includes('CC0-1.0') && row.source !== 'usda') out.push(KH.off.usdaAttribution());
       return out;
     },
-    _barcodeResult(row, gtin14, source, attributions) {
+    // `pack`: the whole pack's printed size (barcode._pack_of), when this lookup has it.
+    _barcodeResult(row, gtin14, source, attributions, pack = null) {
       const food = this._foodView(row);
-      return { food, gtin: gtin14, source, attribution: attributions[0] || null, attributions, quality: food.quality };
+      return { food, gtin: gtin14, source, attribution: attributions[0] || null, attributions, quality: food.quality,
+        pack: pack || PACK_BY_GTIN.get(gtin14) || null };
     },
     // The person's own custom food with this barcode (newest first), else a shared food they already have.
     _barcodeLocal(gtin14) {
@@ -320,7 +335,7 @@
           contribute_url: contribute });
       }
       const stored = this._storeDemoProduct(KH.off.row(mapped, gtin14));
-      return this._barcodeResult(stored, gtin14, 'off', [KH.off.attribution(gtin14)]);
+      return this._barcodeResult(stored, gtin14, 'off', [KH.off.attribution(gtin14)], KH.off.packSize(KH.off.trimProduct(doc.product).quantity));
     },
   });
 
@@ -348,7 +363,7 @@
         const stored = this._storeServerFood(r.food);
         const attributions = Array.isArray(r.attributions) ? r.attributions : this._attributionsOfRow(stored);
         const kind = r.source === 'local' ? 'local' : stored.source === 'custom' ? 'local' : r.source || stored.source;
-        return this._barcodeResult(stored, gtin14, kind, attributions);
+        return this._barcodeResult(stored, gtin14, kind, attributions, M.isDict(r.pack) ? r.pack : null);
       });
     }
     this._takeBarcodeLookup();

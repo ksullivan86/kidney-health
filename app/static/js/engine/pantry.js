@@ -6,6 +6,11 @@
    * onHand(packs, packG, openG): grams on hand, or null when there are unopened packs of unknown size.
    * take(items, grams): which items give how much, in order: an open pack first, then the soonest best-before date, then the
      oldest item. Returns { changes: [{id, taken, packs, open_g}], unknown: [ids], short_g }; the items are not changed.
+   * fullBox(gross, packG): a full, unopened box on the scale. { tare } is what the packaging weighs: the weight less the food the
+     label says is in it. { problem: 'size' } with no pack size, { problem: 'light' } when it weighs less than the food should.
+   * openBox(item, gross): an opened box on the scale (owner, 2026-12-22). { left, packs, open_g, eaten, over }: the weight less the
+     packaging, and how much went since the last time. With no open pack counted, an unopened one was opened. `eaten` is null when
+     the packaging's weight or the amount before is not known. `over`: more than a full pack, so a number is wrong.
    * amountText(item): a short line such as "2 packs of 500 g, 320 g open". */
 (() => {
   'use strict';
@@ -56,6 +61,23 @@
     return { changes, unknown, short_g: gramsOf(Math.max(left, 0)) };
   }
 
+  function fullBox(gross, packG) {
+    const food = tenths(packG);
+    if (!food) return { problem: 'size' };
+    const box = tenths(gross) - food;
+    return box < 0 ? { problem: 'light' } : { tare: gramsOf(box) };
+  }
+  function openBox(item, gross) {
+    const box = tenths(item.tare_g);
+    const left = Math.max(0, tenths(gross) - (box || 0));
+    const size = tenths(item.pack_g);
+    let packs = Number(item.packs || 0);
+    let before = tenths(item.open_g);
+    if (before == null && packs > 0) { packs -= 1; before = size; }
+    return { left: gramsOf(left), packs, open_g: left > 0 ? gramsOf(left) : null,
+      eaten: box == null || before == null ? null : gramsOf(Math.max(0, before - left)), over: !!size && left > size * 1.1 };
+  }
+
   // An amount in the item's unit (schema step 44): grams, millilitres or pieces.
   function qty(n, unit) {
     const num = Number(n).toLocaleString('en-GB', { maximumFractionDigits: 1 });
@@ -69,9 +91,9 @@
       const unit = item.packs === 1 ? 'pack' : 'packs';
       parts.push(item.pack_g != null ? `${item.packs} ${unit} of ${qty(item.pack_g, u)}` : `${item.packs} ${unit}`);
     }
-    if (item.open_g != null) parts.push(`${qty(item.open_g, u)} open`);
+    if (item.open_g != null) parts.push(`${qty(item.open_g, u)} left in the open one`);
     return parts.length ? parts.join(', ') : 'None left';
   }
 
-  KH.pantry = { tenths, onHand, orderKey, take, amountText, qty, PLACES: ['cupboard', 'fridge', 'freezer'], UNITS: ['g', 'ml', 'pcs'] };
+  KH.pantry = { tenths, onHand, orderKey, take, fullBox, openBox, amountText, qty, PLACES: ['cupboard', 'fridge', 'freezer'], UNITS: ['g', 'ml', 'pcs'] };
 })();

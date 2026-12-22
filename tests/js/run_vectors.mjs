@@ -544,7 +544,8 @@ function barcodeVectors(KH) {
   for (const c of doc.quality_cases) expect(`quality_items(${JSON.stringify(c.codes)})`, KH.off.qualityItems(c.codes), c.items);
   // The demo's embedded rows are the generated ones (tests/test_barcode_vectors.py checks the file too).
   expect('js/mock/barcode.js DEMO_PRODUCTS', KH.mock.DEMO_PRODUCTS,
-    doc.demo_products.map((p) => ({ fixture: p.fixture, code: p.code, format: p.format, row: p.row })));
+    doc.demo_products.map((p) => ({ fixture: p.fixture, code: p.code, format: p.format, row: p.row, pack: p.pack })));
+  for (const c of doc.pack_cases) expect(`pack_size(${JSON.stringify(c.text)})`, KH.off.packSize(c.text), c.pack);
   const api = barcodeMock(KH);
   for (const p of doc.demo_products) {
     let got;

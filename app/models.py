@@ -368,6 +368,11 @@ class Attribution(BaseModel):
     license: str
 
 
+class PackSize(BaseModel):
+    amount: float
+    unit: Literal["g", "ml"]
+
+
 class BarcodeResult(BaseModel):
     food: Food
     gtin: str
@@ -375,6 +380,7 @@ class BarcodeResult(BaseModel):
     attribution: Attribution | None = None
     attributions: list[Attribution] = Field(default_factory=list)
     quality: list[QualityNote] = Field(default_factory=list)
+    pack: PackSize | None = None  # the printed size of a whole pack, for the pantry; null when the database has none
 
 
 # --------------------------------------------------------------------------- #

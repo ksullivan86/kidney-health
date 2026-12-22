@@ -94,7 +94,7 @@ def test_add_many_puts_ticked_things_in_one_place_and_adds_them_at_once():
     assert "items.forEach((it, i) => { if (boxes[i][0].checked) { it.place = p; tags[i].textContent = PLACE_LABEL[p]; n += 1; } });" in PANTRY_JS
     assert "const addNow = btn('Add now', 'primary'" in PANTRY_JS and "btn('Check each one', 'secondary'" in PANTRY_JS
     # a product already in the pantry gets the packs added, not a second row
-    assert "await request('PUT', `/api/pantry/${same.id}`, { ...pick(same), packs: Math.min(999, (same.packs || 0) + Math.max(1, d.packs)) });" in PANTRY_JS
+    assert "await request('PUT', `/api/pantry/${same.id}`, { ...pick(same), packs: Math.min(999, (same.packs || 0) + Math.max(1, d.packs))," in PANTRY_JS
 
 
 def test_a_pantry_item_picks_its_food_from_the_name():

@@ -447,6 +447,12 @@ def off_map_vectors() -> list[dict]:
 # --------------------------------------------------------------------------- #
 
 
+PACK_TEXTS = ("7.25 oz", "144 fl oz", "1 oz (28.3 g)", "16 oz/454 g", "120 g", "120g e", "1,5 L", "1.5 l", "6 x 330 ml", "6x33cl", "4 \u00d7 125 g (500 g)",
+              "330 ml x 6", "500 g (4 x 125 g)", "1,000 g", "1.000 g", "0,500 kg", "0.500 g", "1 lb 4 oz", "1 lb 4 oz (567 g)", "2 LBS", "12 FL. OZ.", "12 Fl.Oz",
+              "2 dl", "1 kilogram", "3 pounds", "2 litres", "10 tea bags", "12 gummies", "", "g", "0 g", "999999999 kg", "100000 g", "100001 g",
+              "1\u00a0kg", "\u0661\u0662 g", "1.2.3 g", "12 g5", "5 GRAMS", "3 l\u0130", "0.04 g", "0.05 g", None, 12, ["1 g"])
+
+
 def demo_products() -> list[dict]:
     from app import barcode
     from barcode_support import Replay, load
@@ -480,7 +486,7 @@ def demo_products() -> list[dict]:
                     stored["flags"] = json.loads(row["flags_json"])
                     stored["additives"] = json.loads(row["additives_json"])
                     stored["quality"] = json.loads(row["quality_json"])
-                    out.append({"fixture": name, "code": code, "format": fmt, "row": stored, "result": result})
+                    out.append({"fixture": name, "code": code, "format": fmt, "row": stored, "pack": result["pack"], "result": result})
     finally:
         barcode.off_transport, barcode.sleep = saved
         logging.disable(logging.NOTSET)
@@ -497,6 +503,7 @@ def build() -> dict:
         "textclean_cases": textclean_vectors(rng),
         "additive_cases": additive_vectors(rng),
         "quality_cases": quality_vectors(),
+        "pack_cases": [{"text": t, "pack": off.pack_size(t)} for t in PACK_TEXTS],
         "demo_products": demo_products(),
         "off_map_cases": off_map_vectors(),
     }

@@ -14,6 +14,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Make it has three groups and AI ideas.** Saved meals and recipes show as **Ready to make**, **Missing a few** or **Need to
   shop**, by what your pantry has. **AI ideas** makes new recipes from the foods you like, in the same three groups.
 
+* **Weigh the whole box to see what is left.** Weigh a full, unopened box once and the app works out what the packaging weighs.
+  After that, tap **Weigh** and put the box on the scale: the app says how much is left. After a snack it shows how much went, and
+  **Save and log it** puts that in your log. You can type the weight if the scale is not connected.
+* **Scanning adds the pack size.** A barcode or a photo fills in the grams in a full pack when it can. Items already in your
+  pantry get it from their barcode when you open them.
 * **Scan many things in a row into the pantry.** **Scan to add** keeps the camera open. In the iPhone app each barcode is counted
   as it is read, and **Take photo** adds a photo of something with no barcode without closing the camera. Tap **Done** when you
   have them all. In a browser the scanner opens again after each code.
@@ -54,6 +59,9 @@ local and cloud AI stay allowed for every feature.
 
 ### Fixed
 
+* **Kitchen → Pantry has the same scanner as Add,** for many barcodes and photos in a row.
+* **The Best before box fits the screen on an iPhone.** It ran off the right side and made the page slide.
+* **A product you scan and also photograph is added once.**
 * **Changing a pantry item in the iPhone app works.** Save, + and − said "item_id: Input should be a valid integer", and Remove
   did nothing. The same mistake stopped deleting a Care team note, answering a suggestion, opening a recipe from your recipe app
   and syncing a device from the iPhone. All of them reach your server now.

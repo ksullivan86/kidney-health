@@ -3,16 +3,19 @@
    1. The list: what is in the cupboard, fridge and freezer, with how much is left.
    2. One item: its name, the food it is (so Make it can take what it used), where it is kept, unopened packs and their size,
       the grams left in the open pack, the empty container's weight, a best-before date and a barcode. With a kitchen scale,
-      "Weigh it" fills in the open grams once the weight holds still: the weight less the container.
+      weighing fills in the open grams once the weight holds still: the weight less the box.
+   2b. Weigh the box (owner, 2026-12-22). A full, unopened box less the food the label says is in it is what the packaging weighs
+      (kept in tare_g). After that, the whole box on the scale says how much is left, and how much went since the last time, which
+      can go in the log. The weight can be typed too. Rules in js/engine/pantry.js (fullBox, openBox).
 
    3. Set up from a photo (design note 41 §8): offered only when the server says its own local AI can read one
       (GET /api/ai/status → features.pantry_photo). The person says where the photo is of, takes it, and gets a list to tick.
       Then each ticked item opens in turn as a new item ("Item 2 of 5"), with the foods that match it, the count seen, and
-      "Weigh it" for an open pack. Add and next, or Skip. Nothing is added without a tap. The photo is redrawn on the device
+      the box weighed. Add and next, or Skip. Nothing is added without a tap. The photo is redrawn on the device
       without camera data (KH.ai.prepareJpeg) and is not kept.
-   4. "Scan to add" (the first button) opens the Scan sheet in pick mode (KH.scan.open({ onPick })): a product it finds fills in the
-      name, the food and the barcode; one it does not find keeps the barcode. A barcode already in the pantry opens that item with
-      one more pack. "Scan" on an item fills in its barcode the same way. In the iPhone app the scan is Apple's own scanner.
+   4. "Scan to add" opens Add many, from here and from Kitchen → Pantry: the one scanner for many barcodes and photos in a row. A
+      product it finds fills in the name, the food, the barcode and the size of a pack; one it does not find keeps the barcode. A
+      barcode already in the pantry gets the packs added. "Scan" on an item fills in its barcode with the Scan sheet.
    4b. After a receipt is read (js/views/receipt.js), the lines the person ticked open in turn the same way ("Item 2 of 5, from
       your receipt"), with the food each line was linked to.
    5. Homes (design note 47): in a household with more than one home, a row of buttons picks the home shown. It opens on the home
@@ -79,7 +82,7 @@
     if (scale.mine) scaleReq('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
     scale.mine = false;
   }
-  async function weigh(statusEl, onSteady) {
+  async function weigh(statusEl, onSteady, ask = 'Put the box on the scale.') {
     scaleStop();
     scale.open = true;
     try { await scaleReq('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: false }); scale.mine = true; } catch (e) { scale.mine = false; }
@@ -96,7 +99,7 @@
         const r = KH.scaleEngine.steady(view.recent);
         if (r.grams == null) statusEl.textContent = 'Waiting for a reading…';
         else if (!r.steady) statusEl.textContent = `${r.grams.toFixed(1)} g. Hold still…`;
-        else if (!KH.scaleEngine.fillable(r.grams)) statusEl.textContent = 'Put the open pack on the scale.';
+        else if (!KH.scaleEngine.fillable(r.grams)) statusEl.textContent = ask;
         else { onSteady(r.grams); scaleStop(); return; }
       }
       scale.timer = setTimeout(poll, POLL_MS);
@@ -150,7 +153,8 @@
         if (it.best_before) parts.push(it.best_before < today ? `Best before ${dateText(it.best_before)}, now past` : `Best before ${dateText(it.best_before)}`);
         if (!it.food_id) parts.push('No food matched yet');
         list.append(h('li', {}, h('button', { type: 'button', class: 'make-row pantry-row', onclick: () => showItem(it) },
-          h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.name), h('span', { class: 'make-row-sub' }, parts.join(' · '))))));
+          h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.name), h('span', { class: 'make-row-sub' }, parts.join(' · ')))),
+          (it.unit || 'g') === 'g' ? btn('Weigh', 'link-btn', () => showWeigh(it), { 'aria-label': `Weigh ${it.name}` }) : ''));
       }
       body.append(h('h3', { class: 'make-h' }, PLACE_LABEL[place]), list);
     }
@@ -158,17 +162,17 @@
 
   // ---------------------------------------------------------------- scanning (KH.scan in pick mode)
   const canScan = () => !!(KH.scan && typeof KH.scan.open === 'function');
-  function scanToAdd(trigger) {
-    KH.scan.open({ trigger, onPick: ({ food, code, name, pack = null, added = false }) => {
-      const same = code ? st.items.find((it) => it.barcode && it.barcode.replace(/^0+/, '') === String(code).replace(/^0+/, '')) : null;
-      if (same) { if (!dlg.open) sheets.open(dlg, trigger || openBtn); showItem({ ...same, packs: Math.min(999, (same.packs || 0) + 1) }, null, 'You have this already. One more pack is counted: check it and tap Save.'); return; }
-      // `added`: the food was not in any database and was just added from its pack (js/scan.js), with the pack size when given.
-      const size = pack ? { pack_g: pack.pack_g, unit: pack.unit } : {};
-      if (!dlg.open) sheets.open(dlg, trigger || openBtn);
-      showItem(null, { item: { packs: 1, name: (food && food.name) || name || '', food_id: food ? food.id : null, food_name: food ? food.name : null, barcode: code || null, ...size } },
-        added ? 'The food is saved. Say where it is kept and how many packs, then tap Add.'
-          : food ? 'Found it. Say where it is kept and how many packs, then tap Add.' : 'Not found, but the barcode is kept. Give it a name.');
-    } });
+  const sameCode = (a, b) => !!a && !!b && String(a).replace(/^0+/, '') === String(b).replace(/^0+/, '');
+  // The printed size of the whole pack, as the pantry keeps it: { pack_g, unit }, or null (owner, 2026-12-22: "it should also add
+  // the weight"). `size` is { amount, unit } from a barcode or a photo.
+  const packFrom = (size) => (size && size.amount > 0 ? { pack_g: size.amount, unit: size.unit === 'ml' ? 'ml' : 'g' } : null);
+  async function barcodeLookup(code, format = 'unknown') {
+    let res = await request('POST', '/api/foods/barcode', { code, format });
+    // The iPhone answers a food it already has by itself, without the pack size: the server or Open Food Facts has that.
+    if (KH.flags && KH.flags.DEVICE && res && res.food && !res.pack && res.source !== 'local') {
+      try { res = await request('POST', '/api/foods/barcode', { code, format, refresh: true }); } catch (e) { /* the food is enough */ }
+    }
+    return res;
   }
 
   // ---------------------------------------------------------------- 2. one item
@@ -258,41 +262,67 @@
     const best = h('input', { id: 'pantry-best', type: 'date', value: it.best_before || '' });
     const barcode = h('input', { id: 'pantry-barcode', type: 'text', inputmode: 'numeric', maxlength: '14', autocomplete: 'off', value: it.barcode || '' });
     const codeStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
-    const codeBtn = canScan() ? btn('Scan', 'secondary', (e) => KH.scan.open({ trigger: e.currentTarget, onPick: ({ food, code }) => {
+    const codeBtn = canScan() ? btn('Scan', 'secondary', (e) => KH.scan.open({ trigger: e.currentTarget, onPick: ({ food, code, pack = null }) => {
+      if (pack && !packG.value.trim()) usePack(pack);
       if (code) { barcode.value = code; codeStatus.textContent = `Barcode ${code}.`; }
       if (food && !foodId) { foodId = food.id; foodShown.textContent = food.name; if (!name.value.trim()) name.value = food.name; }
     } }), { id: 'pantry-barcode-scan' }) : null;
     const weighStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
-    const weighBtn = btn('Weigh it', 'secondary', () => {
-      weighStatus.textContent = 'Put the open pack on the scale.';
-      weigh(weighStatus, (g) => {
-        const tare = numOrNull(tareG) || 0;
-        const net = Math.max(0, Math.round((g - tare) * 10) / 10);
-        openG.value = String(net);
-        weighStatus.textContent = tare ? `${g.toFixed(1)} g on the scale, less ${tare} g for the container: ${net} g.` : `${g.toFixed(1)} g.`;
-      });
-    }, { hidden: true });
+    // Weigh the box: with the kitchen scale, or with the weight typed in. A typed weight is used once.
+    const gross = numberInput('pantry-gross', null);
+    let typed = false;
+    let scaleHere = false;
+    gross.addEventListener('input', () => { typed = gross.value.trim() !== ''; });
+    const boxWeight = (then) => {
+      if (typed && Number(gross.value) > 0) { typed = false; scaleStop(); then(Number(gross.value)); return; }
+      if (!scaleHere) { weighStatus.textContent = 'Weigh the box and type its weight first.'; gross.focus(); return; }
+      weighStatus.textContent = 'Put the box on the scale.';
+      weigh(weighStatus, (g) => { if (turn !== st.turn) return; gross.value = String(Math.round(g * 10) / 10); then(g); });
+    };
+    const fullBtn = btn('It is full, not opened', 'secondary', () => boxWeight((g) => {
+      const got = P.fullBox(g, numOrNull(packG));
+      if (got.problem) { weighStatus.textContent = PROBLEM[got.problem]; if (got.problem === 'size') packG.focus(); return; }
+      tareG.value = String(got.tare);
+      if (!Number(packs.value)) packs.value = '1';
+      weighStatus.textContent = `${P.qty(g)}, less ${P.qty(numOrNull(packG))} of food: the empty box weighs ${P.qty(got.tare)}. Weigh it again any time to see what is left.`;
+    }), { id: 'pantry-weigh-full' });
+    const openedBtn = btn('It is open', 'secondary', () => boxWeight((g) => {
+      // A draft with an open pack seen has it left out of the unopened ones already.
+      const got = P.openBox({ packs: draft && draft.opened ? 0 : Number(packs.value || 0), pack_g: numOrNull(packG), open_g: numOrNull(openG), tare_g: numOrNull(tareG) }, g);
+      if (!(draft && draft.opened)) packs.value = String(got.packs);
+      openG.value = got.open_g == null ? '' : String(got.open_g);
+      weighStatus.textContent = leftText(got, g, numOrNull(tareG));
+    }), { id: 'pantry-weigh-open' });
+    const usePack = (pack) => {
+      packG.value = String(pack.pack_g);
+      const radio = $(`#pantry-unit-${pack.unit}`, unitSeg);
+      if (radio) radio.checked = true;
+      showUnit();
+    };
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
     const packField = field('pantry-pack-g', 'Grams in a full pack', packG, 'From the label. Leave it empty if you do not know.');
     const openField = field('pantry-open-g', 'Grams left in the open pack', openG, 'Leave it empty if none is open.');
-    const tareField = field('pantry-tare-g', 'Weight of the empty container, in grams', tareG, 'Taken off when you weigh the open pack.');
+    const tareField = field('pantry-tare-g', 'The empty box, in grams', tareG, 'Taken off each time you weigh it. Weigh a full one and the app works it out.');
+    const weighBox = h('fieldset', { class: 'field pantry-weigh', id: 'pantry-weigh' }, h('legend', {}, 'Weigh the box'),
+      h('span', { class: 'hint' }, 'Put the whole box on the scale, food and all.'),
+      h('div', { class: 'form-grid' }, field('pantry-gross', 'The whole box, in grams', gross), tareField),
+      h('div', { class: 'pantry-bulk-add' }, fullBtn, openedBtn), weighStatus);
     const unitHint = h('span', { class: 'hint', id: 'pantry-unit-hint' });
     const unitNow = () => ($('input[name="pantry-unit"]:checked', unitSeg) || {}).value || 'g';
     const showUnit = () => {
       const u = unitNow();
       $('label', packField).textContent = `${UNIT_LABEL[u]} in a full pack`;
       $('label', openField).textContent = `${UNIT_LABEL[u]} left in the open pack`;
-      tareField.hidden = u !== 'g';
+      weighBox.hidden = u !== 'g';
       unitHint.textContent = u === 'g' ? '' : 'Make it takes out only what is counted in grams. Change this one by hand.';
-      scaleAvailable().then((ok) => { weighBtn.hidden = !ok || unitNow() !== 'g'; });
+      scaleAvailable().then((ok) => { scaleHere = ok; });
     };
     unitSeg.addEventListener('change', showUnit);
 
-    const more = h('details', { class: 'pantry-more', id: 'pantry-more' }, h('summary', {}, 'More: grams or pieces, the container, the barcode'),
+    const more = h('details', { class: 'pantry-more', id: 'pantry-more' }, h('summary', {}, 'More: grams or pieces, the barcode'),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Counted in'), unitSeg, unitHint),
-      tareField,
       field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeStatus);
-    if ((it.unit && it.unit !== 'g') || it.tare_g) more.open = true;
+    if (it.unit && it.unit !== 'g') more.open = true;
     body.append(
       field('pantry-name', 'Name', name),
       h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', unlink), search, results,
@@ -301,7 +331,7 @@
       h('fieldset', { class: 'field' }, h('legend', {}, 'Kept in'), placeSeg),
       field('pantry-packs', 'Unopened packs', packs),
       packField, openField,
-      weighBtn, weighStatus,
+      weighBox,
       field('pantry-best', 'Best before', best),
       homeField || '',
       more,
@@ -347,7 +377,118 @@
     if (walking) foot.append(btn('Stop', 'secondary', () => endWalk()), btn('Skip', 'secondary', () => nextInWalk()), save);
     else foot.append(...[btn(st.fromPage ? 'Cancel' : 'Back', 'secondary', done), remove, save].filter(Boolean));
     showUnit();
+    // An item with a barcode and no pack size, such as one added before the app read it: the barcode's own is filled in to check.
+    if (it.barcode && it.pack_g == null) {
+      barcodeLookup(it.barcode).then((res) => {
+        const pack = packFrom(res && res.pack);
+        if (!pack || turn !== st.turn || packG.value.trim() || (it.open_g != null && pack.unit !== unitNow())) return;
+        usePack(pack);
+        $('.hint', packField).textContent = `From the barcode. Check it against the label, then tap ${isNew ? 'Add' : 'Save'}.`;
+      }).catch(() => {});
+    }
     if (isNew && !walking) name.focus();
+  }
+
+  const PROBLEM = { size: 'Type the grams in a full pack first, from the label. The app takes that off to find what the box weighs.',
+    light: 'That is less than the food in a full pack should weigh. Check the grams in a full pack, or it may be open.' };
+  function leftText(got, gross, box) {
+    const parts = [box == null ? `${P.qty(got.left)}, with the box. Type what the empty box weighs, or weigh a full one, and the app takes it off.`
+      : `${P.qty(gross)}, less ${P.qty(box)} for the box: ${got.left > 0 ? `${P.qty(got.left)} left` : 'none left'}.`];
+    if (got.over) parts.push('That is more than a full pack. Check the grams in a full pack and the weight of the empty box.');
+    return parts.join(' ');
+  }
+
+  // ---------------------------------------------------------------- 2b. weigh the box: what is left, and what you ate
+  // Straight from the list or the pantry page. Weighing again after a snack says how much went, to log if it was you.
+  async function showWeigh(item) {
+    const turn = ++st.turn;
+    scaleStop();
+    const { body, foot } = fillSheet(`Weigh ${item.name}`, P.amountText(item));
+    const gross = numberInput('pantry-w-gross', null);
+    const packG = numberInput('pantry-w-pack', item.pack_g);
+    const tareG = numberInput('pantry-w-tare', item.tare_g);
+    const status = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite', id: 'pantry-w-status' });
+    const result = h('p', { class: 'pantry-weigh-result', role: 'status', 'aria-live': 'polite', id: 'pantry-w-result' });
+    const eaten = numberInput('pantry-w-eaten', null);
+    const eatenField = field('pantry-w-eaten', 'Gone since last time, in grams', eaten, 'Change it if someone else had some.');
+    const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    const isOpen = item.open_g != null || item.tare_g != null || !(item.packs > 0);
+    const mode = h('div', { class: 'segmented meal-seg', id: 'pantry-w-mode', role: 'radiogroup', 'aria-label': 'The box is' },
+      [['open', 'Open'], ['full', 'Full, not opened']].map(([v, label]) => [
+        h('input', { type: 'radio', name: 'pantry-w-mode', id: `pantry-w-${v}`, value: v, checked: (v === 'open') === isOpen, onchange: () => draw() }),
+        h('label', { for: `pantry-w-${v}` }, label)]));
+    const packField = field('pantry-w-pack', 'Grams in a full pack', packG, 'From the label.');
+    const tareField = field('pantry-w-tare', 'The empty box, in grams', tareG, 'If you know it. Weigh a full one and the app works it out.');
+    const again = btn('Weigh again', 'secondary', () => read(), { hidden: true });
+    let change = null; // the fields to save
+    function draw() {
+      const full = $('#pantry-w-full', mode).checked;
+      const g = numOrNull(gross);
+      packField.hidden = !full;
+      tareField.hidden = full;
+      change = null;
+      let ate = null;
+      error.hidden = true;
+      if (!(g > 0)) result.textContent = '';
+      else if (full) {
+        const got = P.fullBox(g, numOrNull(packG));
+        result.textContent = got.problem ? PROBLEM[got.problem] : `The empty box weighs ${P.qty(got.tare)}. Next time, weigh it to see what is left.`;
+        if (!got.problem) change = { packs: Math.max(1, item.packs || 0), pack_g: numOrNull(packG), tare_g: got.tare };
+      } else {
+        const box = numOrNull(tareG);
+        const got = P.openBox({ ...item, tare_g: box }, g);
+        result.textContent = leftText(got, g, box);
+        change = { packs: got.packs, open_g: got.open_g, tare_g: box };
+        // With no box weight before, what was left then may have counted the box, so the difference is not only food.
+        const known = item.tare_g != null || item.open_g == null;
+        if (got.eaten > 0 && !got.over && known && item.food_id != null) ate = got.eaten;
+      }
+      eatenField.hidden = ate == null;
+      eaten.value = ate == null ? '' : String(ate);
+      logBtn.hidden = ate == null;
+      save.disabled = !change;
+      save.className = `btn ${ate == null ? 'primary' : 'secondary'}`;
+    }
+    function read() {
+      status.textContent = 'Put the whole box on the scale, food and all.';
+      weigh(status, (g) => { if (turn !== st.turn) return; gross.value = String(Math.round(g * 10) / 10); status.textContent = ''; draw(); }, 'Put the box on the scale.');
+    }
+    gross.addEventListener('input', () => { scaleStop(); status.textContent = ''; draw(); });
+    for (const input of [packG, tareG]) input.addEventListener('input', draw);
+    async function keep(log) {
+      const grams = log ? numOrNull(eaten) : null;
+      let saved = false;
+      if (log && !(grams > 0)) { error.textContent = 'Type how many grams you ate.'; error.hidden = false; eaten.focus(); return; }
+      save.disabled = true; logBtn.disabled = true;
+      try {
+        await request('PUT', `/api/pantry/${item.id}`, { ...pick(item), ...change });
+        saved = true;
+        if (log) {
+          const meal = util.defaultMealForNow();
+          await KH.api.addEntry({ date: util.todayStr(), meal, food_id: item.food_id, grams, status: 'eaten' });
+          if (KH.state) {
+            KH.state.dayLoadedFor = null; KH.state.trends = null; KH.state.summary = null;
+            if (KH.state.view === 'today' && KH.views.today) KH.views.today.loadDay();
+          }
+          toast(`Logged ${P.qty(grams)} of ${item.food_name || item.name} for ${KH.rules.MEAL_LABEL[meal].toLowerCase()}, today.`, 'ok');
+        } else toast(`Saved ${item.name}.`, 'ok');
+        if (turn === st.turn) done();
+      } catch (err) {
+        if (turn !== st.turn) { if (!(err && err.handled)) toastError(err); return; }
+        save.disabled = false; logBtn.disabled = false;
+        error.textContent = `${saved ? 'The pantry is saved, but this could not be logged. ' : ''}${(err && (err.detail || err.message)) || 'This could not be saved.'}`;
+        error.hidden = false;
+      }
+    }
+    const save = btn('Save', 'primary', () => keep(false), { id: 'pantry-w-save' });
+    const logBtn = btn('Save and log it', 'primary', () => keep(true), { id: 'pantry-w-log', hidden: true });
+    body.append(mode, status, field('pantry-w-gross', 'The whole box, in grams', gross), packField, tareField, again, result, eatenField, error);
+    foot.append(btn(st.fromPage ? 'Cancel' : 'Back', 'secondary', done), save, logBtn);
+    draw();
+    const ok = await scaleAvailable();
+    if (turn !== st.turn) return;
+    again.hidden = !ok;
+    if (ok && !gross.value) read(); else if (!ok) status.textContent = 'Weigh the whole box, food and all, and type the weight.';
   }
 
   // ---------------------------------------------------------------- 3. set up from a photo (local AI only)
@@ -370,14 +511,15 @@
   function addCode(code, format) {
     const same = bulk.codes.find((c) => c.code.replace(/^0+/, '') === code.replace(/^0+/, ''));
     if (same) { same.count += 1; return null; }
-    const row = { code, format, count: 1, state: 'looking', food: null };
+    const row = { code, format, count: 1, state: 'looking', food: null, pack: null };
     bulk.codes.push(row);
     return row;
   }
   async function lookUpCode(row) {
     try {
-      const res = await request('POST', '/api/foods/barcode', { code: row.code, format: row.format });
+      const res = await barcodeLookup(row.code, row.format);
       row.food = res && res.food ? res.food : null;
+      row.pack = packFrom(res && res.pack);
       row.state = row.food ? 'found' : 'unknown';
     } catch (e) { row.state = 'unknown'; }
   }
@@ -385,6 +527,8 @@
   function showPhoto() {
     const turn = ++st.turn;
     scaleStop();
+    // Opened straight from Add, the list was never loaded: it says which things are in the pantry already.
+    if (!st.items.length) request('GET', '/api/pantry').then((r) => { if (!st.items.length) st.items = (r.items || []).filter((x) => st.home == null || x.home_id === st.home); }).catch(() => {});
     const { body, foot } = fillSheet('Add many', 'Scan the barcodes and take photos of the rest. You check everything before it is added.');
     const camera = h('input', { id: 'pantry-photo-file', class: 'sr-only', type: 'file', accept: 'image/*', capture: 'environment' });
     const saved = h('input', { id: 'pantry-photo-saved', class: 'sr-only', type: 'file', accept: 'image/*', multiple: true });
@@ -423,10 +567,10 @@
         return;
       }
       const again = () => KH.scan.open({ trigger: scanBtn,
-        onPick: ({ code, food, added = false }) => {
+        onPick: ({ code, food, pack = null, added = false }) => {
           if (code) {
             const row = addCode(code, 'unknown');
-            if (row) { row.food = food || null; row.state = food ? 'found' : 'unknown'; }
+            if (row) { row.food = food || null; row.pack = pack; row.state = food ? 'found' : 'unknown'; }
           }
           status.textContent = `${bulk.codes.reduce((t, c) => t + c.count, 0)} scanned. Scan the next one, or close the scanner when you are done.`;
           draw();
@@ -444,7 +588,7 @@
       for (const c of bulk.codes) {
         const what = c.state === 'looking' ? 'Looking it up…' : c.food ? c.food.name : 'Not found: you can name it after';
         codeList.append(h('li', { class: `pantry-bulk-row is-${c.state}` },
-          h('span', { class: 'pantry-bulk-text' }, h('b', {}, c.count > 1 ? `${what} ×${c.count}` : what), h('span', { class: 'hint' }, `Barcode ${c.code}`)),
+          h('span', { class: 'pantry-bulk-text' }, h('b', {}, c.count > 1 ? `${what} ×${c.count}` : what), h('span', { class: 'hint' }, `${c.pack ? `${P.qty(c.pack.pack_g, c.pack.unit)} · ` : ''}Barcode ${c.code}`)),
           h('span', { class: 'pantry-bulk-tools' }, btn('Remove', 'link-btn', () => { bulk.codes.splice(bulk.codes.indexOf(c), 1); draw(); }))));
       }
       bulk.photos.forEach((ph, i) => {
@@ -536,9 +680,14 @@
     for (const c of bulk.codes) {
       if (c.state === 'looking') continue;
       items.push({ name: c.food ? c.food.name : '', food_id: c.food ? c.food.id : null, barcode: c.code, count: c.count,
-        confidence: c.food ? 'high' : null, candidates: c.food ? [c.food] : [], ticked: true, from: 'code' });
+        confidence: c.food ? 'high' : null, candidates: c.food ? [c.food] : [], ticked: true, pack: c.pack, from: 'code' });
     }
-    for (const ph of bulk.photos) for (const it of (ph.answer && ph.answer.items) || []) items.push({ ...it, photo: ph.url, from: 'photo' });
+    for (const ph of bulk.photos) for (const it of (ph.answer && ph.answer.items) || []) {
+      const found = { ...it, pack: packFrom(it.pack), photo: ph.url, from: 'photo' };
+      // The same product scanned and in a photo is one thing (owner, 2026-12-22: it was added twice).
+      const scanned = items.find((x) => x.from === 'code' && x.food_id != null && x.food_id === foodOf(found));
+      if (scanned) { scanned.photo = scanned.photo || found.photo; scanned.pack = scanned.pack || found.pack; } else items.push(found);
+    }
     return items;
   }
   function showFoundMany() {
@@ -548,6 +697,11 @@
   // The food a found thing is: a scanned product's, or the AI's best match when it was sure or fairly sure (owner, 2026-12-21:
   // no linking by hand).
   const foodOf = (it) => it.food_id || ((it.confidence === 'high' || it.confidence === 'medium') && it.candidates && it.candidates[0] ? it.candidates[0].id : null);
+
+  // The item already in the pantry that a found thing is: the same barcode, or for a photo the same food when that is one product
+  // (it has a barcode) or has the same name.
+  const inPantry = (it) => st.items.find((x) => sameCode(x.barcode, it.barcode)
+    || (!it.barcode && foodOf(it) != null && x.food_id === foodOf(it) && (x.barcode || x.name.toLowerCase() === String(it.name).toLowerCase()))) || null;
 
   function showFound(answer, place) {
     ++st.turn;
@@ -565,6 +719,8 @@
       const bits = [];
       if (it.count) bits.push(it.count === 1 ? '1 seen' : `${it.count} seen`);
       if (it.opened) bits.push('one open');
+      if (inPantry(it)) bits.push('in your pantry already, so the packs are added to it');
+      if (it.pack) bits.push(`${P.qty(it.pack.pack_g, it.pack.unit)} each`);
       if (it.barcode && it.from === 'code') bits.push(`barcode ${it.barcode}`);
       const close = it.from === 'photo' ? (it.candidates || []).slice(0, 3).map((f) => f.name).filter(Boolean) : [];
       if (close.length) bits.push(`close matches: ${close.join(', ')}`);
@@ -596,7 +752,7 @@
     const draftOf = (it) => ({
       item: { name: it.name, place: it.place, barcode: it.barcode || null, food_id: foodOf(it),
         food_name: it.food_id ? it.name : (foodOf(it) && it.candidates[0] ? it.candidates[0].name : null),
-        packs: Math.max(0, Math.min(999, Math.round(Number(it.count) || 0) - (it.opened ? 1 : 0))) },
+        packs: Math.max(0, Math.min(999, Math.round(Number(it.count) || 0) - (it.opened ? 1 : 0))), ...(it.pack || {}) },
       candidates: it.candidates || [], opened: !!it.opened,
     });
     const go = btn('Check each one', 'secondary', () => {
@@ -618,12 +774,13 @@
       const failed = [];
       for (const it of named) {
         const d = draftOf(it).item;
-        const same = d.barcode ? st.items.find((x) => x.barcode && x.barcode.replace(/^0+/, '') === d.barcode.replace(/^0+/, '')) : null;
+        const same = inPantry({ ...it, ...d });
         try {
           if (same) {
-            await request('PUT', `/api/pantry/${same.id}`, { ...pick(same), packs: Math.min(999, (same.packs || 0) + Math.max(1, d.packs)) });
+            await request('PUT', `/api/pantry/${same.id}`, { ...pick(same), packs: Math.min(999, (same.packs || 0) + Math.max(1, d.packs)),
+              ...(same.pack_g == null && d.pack_g && (same.open_g == null || same.unit === d.unit) ? { pack_g: d.pack_g, unit: d.unit } : {}) });
           } else {
-            const payload = { name: d.name, food_id: d.food_id, place: d.place, unit: 'g', packs: Math.max(1, d.packs), pack_g: null, open_g: null,
+            const payload = { name: d.name, food_id: d.food_id, place: d.place, unit: d.unit || 'g', packs: Math.max(1, d.packs), pack_g: d.pack_g || null, open_g: null,
               tare_g: null, best_before: null, barcode: d.barcode };
             if (st.home != null) payload.home_id = st.home;
             await request('POST', '/api/pantry', payload);
@@ -782,12 +939,13 @@
     open: (trigger) => { st.fromPage = false; showList(); sheets.open(dlg, trigger || openBtn); }, matching, use, photoOffered, canScan,
     edit: (item, trigger, home, items) => fromPage(trigger, home, items, () => showItem(item)),
     add: (trigger, home, items) => fromPage(trigger, home, items, () => showItem(null)),
-    photo: (trigger, home, items) => fromPage(trigger, home, items, () => showPhoto()),
+    weigh: (item, trigger, home, items) => fromPage(trigger, home, items, () => showWeigh(item)),
+    // The one scanner (owner, 2026-12-22): Add many, the same from Add and from the Kitchen.
+    scan: (trigger, home, items) => fromPage(trigger, home, items, () => showPhoto()),
     // From a receipt (js/views/receipt.js): each ticked line opens in turn as a new item, as after a photo.
     receipt: (trigger, home, items, drafts) => fromPage(trigger, home, items, () => {
       st.walk = { at: -1, added: 0, from: 'receipt', items: drafts.map((d) => ({ item: d.item, candidates: d.candidates || [], opened: false })) };
       nextInWalk();
     }),
-    scan: (trigger, home, items) => { st.fromPage = true; st.items = items || st.items; if (home !== undefined) st.home = home; scanToAdd(trigger); },
   };
 })();

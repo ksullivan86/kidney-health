@@ -295,6 +295,32 @@
     }
     return out;
   }
+  // off.pack_size: the whole pack's size in grams or millilitres from its printed size, or null.
+  const PACK_UNITS = { floz: ['ml', 29.5735295625], dl: ['ml', 100], cl: ['ml', 10], ml: ['ml', 1] };
+  for (const [names, to] of [['kg kilogram kilograms', ['g', 1000]], ['g gr gram grams', ['g', 1]], ['l liter liters litre litres', ['ml', 1000]],
+    ['oz ounce ounces', ['g', 28.349523125]], ['lb lbs pound pounds', ['g', 453.59237]]]) for (const n of names.split(' ')) PACK_UNITS[n] = to;
+  const OUNCES = ['oz', 'ounce', 'ounces'];
+  const POUNDS = ['lb', 'lbs', 'pound', 'pounds'];
+  const PACK_RE = /(?:(?<![0-9.,])([0-9]{1,3}) ?[x*\u00d7] ?)?(?<![0-9.,])([0-9]{1,9}(?:[.,][0-9]{1,4})?) ?(kilograms?|kg|grams?|gr|g|lit(?:er|re)s?|l|dl|cl|ml|fl\.? ?oz|ounces?|oz|pounds?|lbs?)(?![a-z])/g;
+  const MAX_PACK = 100000;
+  function packSize(text) {
+    if (typeof text !== 'string') return null;
+    const clean = [...text].slice(0, 200).join('').replaceAll('\u00a0', ' ').toLowerCase();
+    if (/[a-z)] ?[x*\u00d7] ?[0-9]/.test(clean)) return null;
+    const found = [...clean.matchAll(PACK_RE)].map((m) => {
+      let number = m[2];
+      const unit = m[3].replace(/[ .]/g, '');
+      if ((unit === 'g' || unit === 'ml') && /^[1-9][0-9]{0,2}[.,][0-9]{3}$/.test(number)) number = number.replace(/[.,]/, '');
+      const [base, factor] = PACK_UNITS[unit];
+      return { unit, base, amount: Number(m[1] || 1) * Number(number.replace(',', '.')) * factor };
+    });
+    if (!found.length) return null;
+    const pick = found.find((f) => f.unit !== 'floz' && !OUNCES.includes(f.unit) && !POUNDS.includes(f.unit)) || found[0];
+    let amount = pick.amount;
+    if (POUNDS.includes(pick.unit) && found.length > 1 && OUNCES.includes(found[1].unit)) amount += found[1].amount;
+    amount = Math.floor(amount * 10 + 0.5) / 10;
+    return amount > 0 && amount <= MAX_PACK ? { amount, unit: pick.base } : null;
+  }
   // off.trim_product: the copy the server caches, and what map_product reads.
   function trimProduct(product) {
     const out = {};
@@ -554,5 +580,5 @@
   KH.off = { LICENSE, ATTRIBUTION_TEXT, LICENSE_URL, HOME_URL, PRODUCT_PAGE_PREFIX, CONTRIBUTE_URL, USDA_LICENSE, USDA_HOME_URL,
     USDA_ATTRIBUTION_TEXT, METHOD_URL, QUALITY_MESSAGES, productPage, attribution, usdaAttribution, qualityItems, safeHttpsUrl,
     WEIGHT_UNKNOWN_CODES, WEIGHT_UNKNOWN_DETAIL, weightKnown, py, finiteNumber, trimProduct, parseNutritionV35, isLiquid,
-    mapProduct, foodKwargs, row, FIELDS };
+    mapProduct, foodKwargs, row, packSize, FIELDS };
 })();

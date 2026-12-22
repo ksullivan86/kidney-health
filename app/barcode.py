@@ -309,7 +309,7 @@ def providers_available(conn: sqlite3.Connection, request: Request, user: Any) -
 def _trim_usda_record(record: Mapping[str, Any]) -> dict[str, Any]:
     """The cached copy of a FoodData Central record: only what :func:`app.foods.map_usda_record` reads."""
     keep = ("description", "brandOwner", "brandName", "foodCategory", "brandedFoodCategory", "gtinUpc", "ingredients",
-            "servingSize", "servingSizeUnit", "householdServingFullText", "labelNutrients", "foodPortions", "dataType")
+            "servingSize", "servingSizeUnit", "householdServingFullText", "labelNutrients", "foodPortions", "dataType", "packageWeight")
     out = {k: record[k] for k in keep if k in record}
     nutrients = []
     for item in record.get("foodNutrients") or []:
@@ -529,7 +529,18 @@ class Ctx:
 def _result(conn: sqlite3.Connection, food_id: int, gtin14: str, source: str, attributions: list[dict[str, str]]) -> dict[str, Any]:
     food = foods.row_to_food(foods.fetch_food(conn, food_id))
     return {"food": food, "gtin": gtin14, "source": source, "attribution": attributions[0] if attributions else None,
-            "attributions": attributions, "quality": food["quality"]}
+            "attributions": attributions, "quality": food["quality"], "pack": _pack_of(conn, gtin14)}
+
+
+def _pack_of(conn: sqlite3.Connection, gtin14: str) -> dict[str, Any] | None:
+    """The whole pack's printed size, from the cached answers: Open Food Facts ``quantity``, then FoodData Central ``packageWeight``."""
+    off_row = cache_get(conn, gtin14, "off")
+    size = off.pack_size((off_row.payload or {}).get("quantity")) if off_row is not None else None
+    if size is None:
+        usda_row = cache_get(conn, gtin14, "usda")
+        record = (usda_row.payload or {}).get("record") if usda_row is not None else None
+        size = off.pack_size(record.get("packageWeight")) if isinstance(record, dict) else None
+    return size
 
 
 def _attributions_of_row(row: sqlite3.Row) -> list[dict[str, str]]:

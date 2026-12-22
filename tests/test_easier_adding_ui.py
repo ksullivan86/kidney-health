@@ -25,14 +25,14 @@ def test_scan_and_search_come_before_the_suggestions() -> None:
 
 def test_the_scan_sheet_has_a_pick_mode_for_the_pantry() -> None:
     assert "function open({ trigger: from = null, onPick = null, onClose = null } = {})" in SCAN
-    assert "if (pick) { const done = pick; pick = null; dlg.close(); done({ food, code:" in SCAN
+    assert "done({ food, code: lastCode ? lastCode.code : null, name: food.name, pack: res.pack ?" in SCAN
     assert "'Use this barcode'" in SCAN  # not found: the digits alone can still go back
     assert "'Scan to add to the pantry'" in SCAN
 
 
 def test_the_pantry_starts_from_a_scan_and_folds_the_details() -> None:
     assert "btn('Scan to add', 'primary'" in PANTRY and "'Add by hand'" in PANTRY
-    assert "You have this already. One more pack is counted" in PANTRY
+    assert "scanToAdd" not in PANTRY  # one scanner, Add many, from Add and from the Kitchen (owner, 2026-12-22)
     assert "Read a barcode photo" not in PANTRY
     assert "h('details', { class: 'pantry-more', id: 'pantry-more' }" in PANTRY
 

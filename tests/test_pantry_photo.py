@@ -67,6 +67,18 @@ def test_a_shelf_photo_gives_a_list_with_the_persons_own_foods_and_saves_nothing
     assert shelf.client.get("/api/ai/status").json()["features"]["pantry_photo"] is True
 
 
+def test_a_printed_net_weight_comes_back_in_grams_or_millilitres(shelf):
+    """Owner, 2026-12-22: adding to the pantry from a photo should also add the weight."""
+    ready(shelf.client, {shelf.local: ("photos",)})
+    answer = {"status": "ok", "items": [item("Mac and cheese", "mac") | {"net_amount": 7.25, "net_unit": "oz"},
+                                        item("Milk", "milk") | {"net_amount": 1.5, "net_unit": "l"},
+                                        item("Rice", "rice") | {"net_amount": 0, "net_unit": "g"},
+                                        item("Beans", "beans") | {"net_amount": None, "net_unit": "none"}]}
+    r, _, _ = run(shelf, answer)
+    assert r.status_code == 200, r.text
+    assert [i["pack"] for i in r.json()["items"]] == [{"amount": 205.5, "unit": "g"}, {"amount": 1500.0, "unit": "ml"}, None, None]
+
+
 def test_the_cloud_route_for_photos_still_sends_a_shelf_only_to_the_local_ai(shelf):
     assert route(shelf.client, photos="cloud").status_code == 200
     ready(shelf.client, {shelf.local: ("photos",), shelf.cloud: ("photos",)})
@@ -166,9 +178,11 @@ def test_prepare_refuses_a_provider_that_is_not_pinned_to_the_private_network():
     assert prep.purpose == "photos" and prep.keep_response is False and prep.local_only and prep.feature == "pantry_photo"
 
 
-def test_the_prompt_leaves_out_medicines_and_asks_for_no_weights_or_nutrients():
+def test_the_prompt_leaves_out_medicines_and_copies_a_printed_weight_only():
     line = prompts.TASK_LINES["pantry_photo"]
-    assert "Leave out medicines" in line and "prescription label" in line and "Do not estimate weights or nutrients" in line
+    assert "Leave out medicines" in line and "prescription label" in line and "Never estimate a weight" in line
+    assert "copied as printed" in line
     assert "dose" not in line.lower() and "insulin" not in line.lower()
     schema = schemas.pantry_photo_schema()
-    assert set(schema["properties"]["items"]["items"]["properties"]) == {"name", "search", "count", "opened", "confidence"}
+    assert set(schema["properties"]["items"]["items"]["properties"]) == {"name", "search", "count", "opened", "confidence",
+                                                                                "net_amount", "net_unit"}

@@ -570,6 +570,15 @@ _NET_TO_BASE = {"g": ("g", 1.0), "kg": ("g", 1000.0), "oz": ("g", 28.349523125),
 MAX_PACK = 100_000.0  # grams or millilitres in one pack: above this the amount is left for the person to type
 
 
+def pack_amount(net_amount: float | None, net_unit: str) -> tuple[float | None, str | None]:
+    """A printed net amount in grams or millilitres, or (None, None) when there is none to use."""
+    if net_amount is None or net_unit not in _NET_TO_BASE:
+        return None, None
+    unit, factor = _NET_TO_BASE[net_unit]
+    amount = round(float(net_amount) * factor, 1)
+    return (amount, unit) if 0 < amount <= MAX_PACK else (None, None)
+
+
 def front_draft(answer: schemas.FrontAnswer) -> dict[str, Any]:
     """The front of a pack as the person will check it (design note 45): the name, the brand, and the pack size in grams or
     millilitres. The model copies what is printed; the conversion from ounces or pounds is done here. Nothing is saved."""
@@ -580,12 +589,7 @@ def front_draft(answer: schemas.FrontAnswer) -> dict[str, Any]:
     name = clean_text(answer.product_name, max_len=200)
     brand = clean_text(answer.brand, max_len=200)
     text = clean_text(answer.net_text, max_len=120)
-    amount = unit = None
-    if answer.net_amount is not None and answer.net_unit in _NET_TO_BASE:
-        unit, factor = _NET_TO_BASE[answer.net_unit]
-        amount = round(float(answer.net_amount) * factor, 1)
-        if not 0 < amount <= MAX_PACK:
-            amount = unit = None
+    amount, unit = pack_amount(answer.net_amount, answer.net_unit)
     front = {"name": name or "", "brand": brand, "pack_text": text, "pack_amount": amount, "pack_unit": unit, "count": answer.count}
     from_photo = [k for k in ("name", "brand", "pack_text", "pack_amount", "count") if front[k] not in (None, "")]
     return {"status": "ok", "front": front, "from_photo": from_photo, "needs": [] if front["name"] else ["name"],
@@ -792,7 +796,9 @@ def prepare_pantry_photo(cfg: ProviderConfig, image: CheckedImage, *, search: Ca
             seen.add(name.casefold())
             candidates = [{"id": f.get("id"), "name": f.get("name"), "brand": f.get("brand"), "serving_g": f.get("serving_g")}
                           for f in search(query)[:3]]
+            amount, unit = pack_amount(item.net_amount, item.net_unit)
             items.append({"name": name, "search": query, "count": item.count, "opened": item.opened, "confidence": item.confidence,
+                          "pack": {"amount": amount, "unit": unit} if amount is not None else None,
                           "ticked": item.confidence != "low", "candidates": candidates})
         return {"status": "ok", "items": items, "dropped": dropped, "notice": PANTRY_PHOTO_NOTICE}
 

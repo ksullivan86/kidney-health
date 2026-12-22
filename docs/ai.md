@@ -357,10 +357,11 @@ leaves your device, and how far to trust it.
 
 ### Pantry photos
 
-*Add → Pantry → Add from a photo*, shown only when your admin has a **local AI** that can read photos, photos are switched on,
+*Add → Add to pantry*, or *Kitchen → Pantry → Scan to add*: photos are offered only when your admin has a **local AI** that can read photos, photos are switched on,
 and you have turned on **Use AI features**. A shelf can show a medicine label with your name, so this photo goes only to the
 local AI, even when other photos go to a cloud AI, and never to your own provider. You agree to send photos to that host the
-first time. The AI lists the foods it sees and leaves out medicines; it gives no weights or nutrients. You tick what to add and
+first time. The AI lists the foods it sees and leaves out medicines; it copies the net weight printed on a pack when
+it can read it, and never guesses a weight or nutrients. You tick what to add and
 check each one. The photo and the answer are not kept ([design note 41 §8](dev/research/41-pantry.md)).
 
 ### Lab report photos

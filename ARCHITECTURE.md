@@ -6634,7 +6634,12 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
 
 * **Screens** (`js/views/pantry.js`, `#btn-pantry` on Add, `#sheet-pantry`). A list by place, and one screen per item: name, the
   food it is, place, unopened packs and their size, grams in the open pack, the empty container's weight, best before and barcode.
-  With a kitchen scale, **Weigh it** fills in the open grams once the weight holds still, less the container.
+  **Weigh** puts the whole box on the scale, or takes a typed weight. A full, unopened box less `pack_g` is what the packaging
+  weighs, kept in `tare_g`; after that a weighing gives `open_g` and how much went since the last one, which **Save and log it**
+  logs with `POST /api/log` (`fullBox` and `openBox` in `js/engine/pantry.js`, `tests/js/pantry_box.test.mjs`). `POST
+  /api/foods/barcode` answers `pack` (`{amount, unit}`, g or ml, or null): the whole pack's printed size from the cached Open Food
+  Facts `quantity` or FoodData Central `packageWeight` (`off.pack_size`, twin `KH.off.packSize`). A pantry photo's items carry the
+  same `pack` when the AI could copy it. There is one scanner, Add many, from Add and from the Kitchen.
   Each item editor captures its turn: a completed Add, Save or Remove returns to the list only if that editor is still current.
   A late failure is announced without placing its error on a new item draft.
 * **Taking stock out** (`app/pantry.py take`, twin `js/engine/pantry.js`). An open pack first, then the soonest best-before date,
@@ -6688,7 +6693,7 @@ What is in the cupboard, fridge and freezer, so Make it can take what a meal use
   `js/mock/import.js` (`tests/data/export_vectors.json`, `tests/data/import_vectors.json`).
 * **A photo in the iPhone app** (`js/mock/ai.js`). Paired both ways, the photo goes through the gateway to the server's own
   `POST /api/vision/pantry`, and only there: never to the person's own AI key and never to Apple's model, so the local-only rule
-  holds on the phone too. **Add from a photo** shows exactly when the server's `GET /api/ai/status` says `features.pantry_photo`
+  holds on the phone too. The scanner takes photos exactly when the server's `GET /api/ai/status` says `features.pantry_photo`
   (and "Use only this iPhone's AI" is off). The consent question is the server's, answered through the gateway. Each matching
   food is the server's; the phone names it by its own food of the same name and brand, and leaves out one it does not have.
 * **Not yet**: the demo and the iPhone app with no server do not offer setting up from a photo.

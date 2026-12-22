@@ -156,7 +156,7 @@ The **Pantry** card on the **Add** tab keeps track of what is in your cupboard, 
 camera when your AI can read the photo. **Open pantry** shows the list. Type in **Search the pantry** to find an item on the
 full pantry page in **Kitchen**.
 
-1. Tap **Scan to add** and scan the pack's barcode. A product the app finds fills in its name and food. A product it does not
+1. Tap **Scan to add** and scan the pack's barcode. A product the app finds fills in its name, food and pack size. A product it does not
    find keeps the barcode, and you name it when you check it. With no barcode, tap **Add by hand** and type a name, such as
    rolled oats. The app picks the closest food from the name and shows it, so you can change it. **Make it** uses that food to
    take what you use out of stock.
@@ -164,8 +164,23 @@ full pantry page in **Kitchen**.
    enter the grams left in it.
    Under **More**, choose millilitres or pieces for things you count that way, such as milk or eggs. **Make it** only
    takes out what is counted in grams, so change the others by hand.
-3. With a kitchen scale, tap **Weigh it** and put the open pack on the scale. Enter the weight of the empty container once, and
-   the app takes it off each time.
+
+### Weigh the box to see what is left
+
+The app can learn what a box, jar or bag weighs, so you can weigh the whole thing without emptying it. Use the kitchen scale, or
+type the weight.
+
+1. Check **Grams in a full pack**. A scan fills it in when the food database has it. If not, copy it from the label.
+2. Tap **Weigh** on the item, choose **Full, not opened** and put the full box on the scale. The app takes the food off and
+   keeps what the empty box weighs. Tap **Save**.
+3. Later, put the opened box on the scale and tap **Weigh**. The app takes the box off and says how much is left.
+
+This works for snacks too. Eat from the box, then weigh it. **Gone since last time** shows how much went. If you ate it, tap
+**Save and log it**. If someone else had some, change the number first, or tap **Save** to only update the pantry.
+
+If you forgot to weigh a full box, type what the empty box weighs once it is empty, or weigh the next full one.
+
+### When you cook
 
 When you finish **Make it**, leave **Take it out of the pantry** ticked. After you tap **Log it**, the grams you used come out of
 stock: from the open pack first, then from the pack with the soonest best-before date. The pantry is a count of what is on your
@@ -196,7 +211,8 @@ Lay your shopping on the table. **Add to pantry**, or **Scan to add** in the pan
    sure, amber fairly sure, and red not sure, with close matches under each one.
 4. Tick some, then tap **Fridge**, **Cupboard** or **Freezer** to put them there. Do the same for the rest.
 5. Tap **Add now** to add everything ticked at once. A product already in your pantry gets the packs added to it. Anything
-   without a name opens next so you can name it. Or tap **Check each one** to open them in turn.
+   without a name opens next so you can name it. The pack size is added when the barcode has one, or when the AI could read it
+   on the pack. Or tap **Check each one** to open them in turn.
 
 The photos go only to the AI on your own network, never to a cloud AI, because a shelf can show a medicine label with your
 name on it. Medicines are left out. The photos are not kept, and nothing is added until you tap.
@@ -207,9 +223,9 @@ In the iPhone app paired with your server, the pantry is the one on your server,
 list. Things you added on the phone before pairing are moved there. Grocy and Tandoor work from the phone too, once you have
 linked them in the web app. With no server, the pantry stays on your phone.
 
-**Add from a photo** shows in the iPhone app when it is paired with a server that offers it. The photo goes to your server's AI on
-your network, and nowhere else: not to your own AI key, and not to the iPhone's own AI. With no server, there is no **Add from a
-photo**.
+**Take photo** in the scanner shows in the iPhone app when it is paired with a server that offers it. The photo goes to your server's AI on
+your network, and nowhere else: not to your own AI key, and not to the iPhone's own AI. With no server, you can
+still scan barcodes.
 
 ### Share the pantry with your household
 

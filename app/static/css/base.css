@@ -412,6 +412,9 @@ input[type="text"], input[type="number"], input[type="search"], input[type="date
   width: 100%; min-height: var(--tap); padding: 8px 12px; border-radius: var(--radius-sm);
   border: 1px solid var(--control-border); background: var(--surface); color: var(--text);
 }
+/* iPhone: a date field is as wide as its own text and padding unless told not to be, so it ran off the side of a sheet. */
+input[type="date"] { min-width: 0; max-width: 100%; }
+@supports (-webkit-touch-callout: none) { input[type="date"] { -webkit-appearance: none; appearance: none; } }
 /* :focus-within: the calendar button inside a date or time field takes the focus without the field matching :focus. */
 input:focus, input:focus-within, select:focus { outline: 3px solid var(--focus); outline-offset: 0; border-color: transparent; }
 input::placeholder, textarea::placeholder { color: var(--text-3); opacity: 1; }

@@ -4,9 +4,11 @@
    * a search box, a sort, and chips: where it is kept, Use soon (best before within USE_SOON_DAYS days, or past it),
      Running low and Not linked to a food;
    * a "Use soon" strip at the top, so food is eaten before it goes off;
-   * a card for each item with its amount, best-before date, the food it is linked to, and buttons: one pack fewer or more,
-     Put it on a shopping list, and Edit (the pantry sheet opens at the item; Remove there asks first);
-   * Scan to add, Add by hand and Add from a photo, which open the pantry sheet at that step and close it when done;
+   * a card for each item with its amount, what the empty box weighs, best-before date, the food it is linked to, and buttons: one
+     pack fewer or more, Weigh (the box on the scale says what is left), Put it on a shopping list, and Edit (the pantry sheet opens
+     at the item; Remove there asks first);
+   * Scan to add (the same scanner as in Add, for barcodes and photos) and Add by hand, which open the pantry sheet at that step and
+     close it when done;
    * Add a receipt (js/views/receipt.js), when the server's own AI can read one, and the last price paid on each linked item's card
      (GET /api/prices/latest, design note 53 steps 3 and 4);
    * in a household with several homes, buttons to pick the home shown.
@@ -88,10 +90,10 @@
     const S = sheet();
     const box = clear(els.actions);
     if (!S) return;
-    const photo = h('button', { class: 'btn secondary', type: 'button', hidden: true, onclick: (e) => S.photo(e.currentTarget, homeArg(), here()) }, 'Add from a photo');
-    box.append(photo, h('button', { class: 'btn secondary', type: 'button', id: 'kp-add', onclick: (e) => S.add(e.currentTarget, homeArg(), here()) }, 'Add by hand'));
-    if (S.canScan()) box.append(h('button', { class: 'btn primary', type: 'button', id: 'kp-scan', onclick: (e) => S.scan(e.currentTarget, homeArg(), here()) }, 'Scan to add'));
-    S.photoOffered().then((yes) => { photo.hidden = !yes; }).catch(() => {});
+    box.append(h('button', { class: 'btn secondary', type: 'button', id: 'kp-add', onclick: (e) => S.add(e.currentTarget, homeArg(), here()) }, 'Add by hand'));
+    const scan = h('button', { class: 'btn primary', type: 'button', id: 'kp-scan', hidden: !S.canScan(), onclick: (e) => S.scan(e.currentTarget, homeArg(), here()) }, 'Scan to add');
+    box.append(scan);
+    if (!S.canScan()) S.photoOffered().then((yes) => { if (yes) { scan.textContent = 'Add from photos'; scan.hidden = false; } }).catch(() => {});
     const RC = KH.views && KH.views.receipt;
     if (RC) {
       const receipt = h('button', { class: 'btn secondary', type: 'button', id: 'kp-receipt', hidden: true, onclick: (e) => RC.open(e.currentTarget, homeArg(), here()) }, 'Add a receipt');
@@ -181,12 +183,15 @@
     const foot = h('div', { class: 'kp-card-foot' },
       h('div', { class: 'kp-packs', role: 'group', 'aria-label': `Packs of ${it.name}` }, fewer, h('span', { class: 'kp-packs-n' }, `${it.packs || 0} ${it.packs === 1 ? 'pack' : 'packs'}`), more),
       my.lists.length ? h('button', { class: 'btn secondary', type: 'button', onclick: (e) => toList(it, e.currentTarget) }, 'To the list') : null,
+      (it.unit || 'g') === 'g' ? h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Weigh ${it.name}`,
+        onclick: (e) => { const S = sheet(); if (S) S.weigh(it, e.currentTarget, homeArg(), here()); } }, 'Weigh') : null,
       editBtn);
     return h('article', { class: `card kp-card place-${it.place}${past ? ' past' : ''}` },
       h('div', { class: 'kp-card-top' }, h('h4', { class: 'kp-name' }, it.name), ...badges),
       h('p', { class: 'kp-amount' }, P.amountText(it)),
       priceText(it) ? h('p', { class: 'muted small kp-price' }, priceText(it)) : null,
-      h('p', { class: 'muted small' }, [it.food_name ? `Food: ${it.food_name}` : 'Not linked to a food', it.best_before && !past && !soon ? `best before ${dateText(it.best_before)}` : '']
+      h('p', { class: 'muted small' }, [it.food_name ? `Food: ${it.food_name}` : 'Not linked to a food', it.best_before && !past && !soon ? `best before ${dateText(it.best_before)}` : '',
+        it.tare_g != null ? `empty box ${P.qty(it.tare_g)}` : '']
         .filter(Boolean).join(' · ')),
       foot);
   }
