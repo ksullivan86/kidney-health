@@ -229,7 +229,8 @@ Top-level keys:
 * `textclean_cases`: `{value: string, max_len: int, keep_newlines: bool, result: string | null}`.
 * `additive_cases`: `{tags: [string] | null, text: string | int | null, name: string | float | null, result: {flags, findings, kidney_notes, additives, notes}}`.
 * `quality_cases`: `{codes: [string], items: [{code: string, message: string}]}`, Open Food Facts data-quality tags and the notes they give.
-* `demo_products`: `{fixture: string, code: string, format: string, row: object, result: object}`. `row` is the stored product. `result` is the server's whole answer to `POST /api/foods/barcode`, with the food id removed.
+* `pack_cases`: `{text: any, pack: {amount: number, unit: "g" | "ml"} | null}`, a pack's printed size and what the pantry reads from it.
+* `demo_products`: `{fixture: string, code: string, format: string, row: object, pack: object | null, result: object}`. `row` is the stored product. `result` is the server's whole answer to `POST /api/foods/barcode`, with the food id removed.
 * `off_map_cases`: `{id: string, gtin14: string, json: string, trimmed: object, mapped: object, row: object}`. `json` is an Open Food Facts
   answer as text, as the iPhone app hands it to the page. `trimmed`, `mapped` and `row` are what `KH.off.trimProduct`, `mapProduct` and `row`
   must give, from the server's `app/off.py`.

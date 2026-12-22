@@ -299,9 +299,10 @@
   const PACK_UNITS = { floz: ['ml', 29.5735295625], dl: ['ml', 100], cl: ['ml', 10], ml: ['ml', 1] };
   for (const [names, to] of [['kg kilogram kilograms', ['g', 1000]], ['g gr gram grams', ['g', 1]], ['l liter liters litre litres', ['ml', 1000]],
     ['oz ounce ounces', ['g', 28.349523125]], ['lb lbs pound pounds', ['g', 453.59237]]]) for (const n of names.split(' ')) PACK_UNITS[n] = to;
+  Object.assign(PACK_UNITS, { kgm: ['g', 1000], grm: ['g', 1], ltr: ['ml', 1000], mlt: ['ml', 1], oza: ['ml', 29.5735295625], onz: ['g', 28.349523125], lbr: ['g', 453.59237] });
   const OUNCES = ['oz', 'ounce', 'ounces'];
   const POUNDS = ['lb', 'lbs', 'pound', 'pounds'];
-  const PACK_RE = /(?:(?<![0-9.,])([0-9]{1,3}) ?[x*\u00d7] ?)?(?<![0-9.,])([0-9]{1,9}(?:[.,][0-9]{1,4})?) ?(kilograms?|kg|grams?|gr|g|lit(?:er|re)s?|l|dl|cl|ml|fl\.? ?oz|ounces?|oz|pounds?|lbs?)(?![a-z])/g;
+  const PACK_RE = /(?:(?<![0-9.,])([0-9]{1,3}) ?[x*\u00d7] ?)?(?<![0-9.,])([0-9]{1,9}(?:[.,][0-9]{1,4})?) ?(kgm|grm|ltr|mlt|oza|onz|lbr|kilograms?|kg|grams?|gr|g|lit(?:er|re)s?|l|dl|cl|ml|fl\.? ?oz|ounces?|oz|pounds?|lbs?)(?![a-z])/g;
   const MAX_PACK = 100000;
   function packSize(text) {
     if (typeof text !== 'string') return null;
@@ -315,7 +316,7 @@
       return { unit, base, amount: Number(m[1] || 1) * Number(number.replace(',', '.')) * factor };
     });
     if (!found.length) return null;
-    const pick = found.find((f) => f.unit !== 'floz' && !OUNCES.includes(f.unit) && !POUNDS.includes(f.unit)) || found[0];
+    const pick = found.find((f) => !['floz', 'oza', 'onz', 'lbr'].includes(f.unit) && !OUNCES.includes(f.unit) && !POUNDS.includes(f.unit)) || found[0];
     let amount = pick.amount;
     if (POUNDS.includes(pick.unit) && found.length > 1 && OUNCES.includes(found[1].unit)) amount += found[1].amount;
     amount = Math.floor(amount * 10 + 0.5) / 10;

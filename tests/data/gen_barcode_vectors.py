@@ -450,7 +450,7 @@ def off_map_vectors() -> list[dict]:
 PACK_TEXTS = ("7.25 oz", "144 fl oz", "1 oz (28.3 g)", "16 oz/454 g", "120 g", "120g e", "1,5 L", "1.5 l", "6 x 330 ml", "6x33cl", "4 \u00d7 125 g (500 g)",
               "330 ml x 6", "500 g (4 x 125 g)", "1,000 g", "1.000 g", "0,500 kg", "0.500 g", "1 lb 4 oz", "1 lb 4 oz (567 g)", "2 LBS", "12 FL. OZ.", "12 Fl.Oz",
               "2 dl", "1 kilogram", "3 pounds", "2 litres", "10 tea bags", "12 gummies", "", "g", "0 g", "999999999 kg", "100000 g", "100001 g",
-              "1\u00a0kg", "\u0661\u0662 g", "1.2.3 g", "12 g5", "5 GRAMS", "3 l\u0130", "0.04 g", "0.05 g", None, 12, ["1 g"])
+              "1\u00a0kg", "\u0661\u0662 g", "1.2.3 g", "12 g5", "5 GRAMS", "3 l\u0130", "0.04 g", "0.05 g", "144.0 OZA", "8 ONZ", "240.0 GRM", "1 LTR", "1.5 oz/42 g", None, 12, ["1 g"])
 
 
 def demo_products() -> list[dict]:

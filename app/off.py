@@ -404,16 +404,19 @@ def _string_list(value: Any, limit: int = MAX_TAGS) -> list[str]:
     return out
 
 
-# The printed size of a whole pack, for the pantry (owner, 2026-12-22). Fixed, exact conversions (NIST Handbook 44, Appendix C).
+# The printed size of a whole pack, for the pantry (owner, 2026-12-22). FoodData Central writes some units as UN/ECE Recommendation 20
+# codes ("144.0 OZA" is US fluid ounces, ONZ is ounces). Fixed, exact conversions (NIST Handbook 44, Appendix C).
 _PACK_UNITS: dict[str, tuple[str, float]] = {
     **dict.fromkeys(("kg", "kilogram", "kilograms"), ("g", 1000.0)), **dict.fromkeys(("g", "gr", "gram", "grams"), ("g", 1.0)),
     **dict.fromkeys(("l", "liter", "liters", "litre", "litres"), ("ml", 1000.0)), "dl": ("ml", 100.0), "cl": ("ml", 10.0), "ml": ("ml", 1.0),
     "floz": ("ml", 29.5735295625), **dict.fromkeys(("oz", "ounce", "ounces"), ("g", 28.349523125)),
     **dict.fromkeys(("lb", "lbs", "pound", "pounds"), ("g", 453.59237)),
+    "kgm": ("g", 1000.0), "grm": ("g", 1.0), "ltr": ("ml", 1000.0), "mlt": ("ml", 1.0), "oza": ("ml", 29.5735295625),
+    "onz": ("g", 28.349523125), "lbr": ("g", 453.59237),
 }
-_IMPERIAL = {"floz", "oz", "ounce", "ounces", "lb", "lbs", "pound", "pounds"}
+_IMPERIAL = {"oza", "onz", "lbr", "floz", "oz", "ounce", "ounces", "lb", "lbs", "pound", "pounds"}
 _PACK_RE = re.compile(r"(?:(?<![0-9.,])([0-9]{1,3}) ?[x*\u00d7] ?)?(?<![0-9.,])([0-9]{1,9}(?:[.,][0-9]{1,4})?) ?"
-                      r"(kilograms?|kg|grams?|gr|g|lit(?:er|re)s?|l|dl|cl|ml|fl\.? ?oz|ounces?|oz|pounds?|lbs?)(?![a-z])")
+                      r"(kgm|grm|ltr|mlt|oza|onz|lbr|kilograms?|kg|grams?|gr|g|lit(?:er|re)s?|l|dl|cl|ml|fl\.? ?oz|ounces?|oz|pounds?|lbs?)(?![a-z])")
 MAX_PACK = 100_000.0  # grams or millilitres in one pack
 
 

@@ -2083,6 +2083,11 @@
     {"text":"3 l\u0130","pack":null},
     {"text":"0.04 g","pack":null},
     {"text":"0.05 g","pack":{"amount":0.1,"unit":"g"}},
+    {"text":"144.0 OZA","pack":{"amount":4258.6,"unit":"ml"}},
+    {"text":"8 ONZ","pack":{"amount":226.8,"unit":"g"}},
+    {"text":"240.0 GRM","pack":{"amount":240.0,"unit":"g"}},
+    {"text":"1 LTR","pack":{"amount":1000.0,"unit":"ml"}},
+    {"text":"1.5 oz/42 g","pack":{"amount":42.0,"unit":"g"}},
     {"text":null,"pack":null},
     {"text":12,"pack":null},
     {"text":["1 g"],"pack":null}
