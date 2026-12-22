@@ -22,7 +22,7 @@ def test_the_buttons_start_hidden_and_follow_the_servers_answer():
 
 
 def test_the_request_goes_through_the_consent_flow_of_its_own_feature():
-    assert "recipes: (b, dry) => request('POST', `/api/ai/recipes${dry ? '?dry_run=true' : ''}`, b)" in AI
+    assert "recipes: (b, dry) => request('POST', `/api/ai/recipes${pickQuery('recipes', dry)}`, b)" in AI
     assert "withConsent('text', () => api.recipes(b), () => api.recipes(b, true), btn, 'recipes')" in AI
     assert "showSent(await api.recipes(reqBody(), true)" in AI  # "What will be sent?"
     assert "openRecipes" in AI.split("KH.ai = {", 1)[1]

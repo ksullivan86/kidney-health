@@ -37,7 +37,7 @@ def _calls() -> set[tuple[str, str]]:
     raw += re.findall(r"request\('(GET|POST|PUT|PATCH|DELETE)', '([^']+)'", AI_JS)
     calls = set()
     for method, path in raw:
-        path = re.sub(r"\$\{dry[^}]*\}", "", path).split("?")[0]  # the ?dry_run=true suffix
+        path = re.sub(r"\$\{(dry|pickQuery\()[^}]*\}", "", path).split("?")[0]  # the ?dry_run=true and ?ai= suffix
         calls.add((method, re.sub(r"\$\{[^}]+\}", "{id}", path)))
     if "fetch(`/api/vision/${kind}" in AI_JS:  # photos: the raw JPEG upload
         calls |= {("POST", "/api/vision/label"), ("POST", "/api/vision/plate")}
