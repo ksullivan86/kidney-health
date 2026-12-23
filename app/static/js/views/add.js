@@ -686,7 +686,7 @@
     const P = KH.views.pantry;
     if (!P) return;
     const trigger = e.currentTarget;
-    if (P.canScan() || await P.photoOffered()) P.photo(trigger); else P.add(trigger); // scan first (owner, 2026-12-21)
+    if (P.canScan() || await P.photoOffered()) P.scan(trigger); else P.add(trigger); // scan first (owner, 2026-12-21)
   });
   $('#add-pantry-find').addEventListener('submit', (e) => {
     e.preventDefault();

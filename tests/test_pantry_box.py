@@ -1,6 +1,7 @@
 """The pantry keeps what the box weighs, a scan brings the pack size, and the Kitchen uses the same scanner (owner, 2026-12-22)."""
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -34,3 +35,19 @@ def test_a_scan_or_a_photo_adds_the_pack_size() -> None:
 def test_a_date_field_stays_inside_its_sheet() -> None:
     css = (ROOT / "app/static/css/base.css").read_text(encoding="utf-8")
     assert 'input[type="date"] { min-width: 0; max-width: 100%; }' in css
+
+
+def test_every_screen_calls_a_pantry_function_that_exists() -> None:
+    """Owner, 2026-12-23: Add to pantry on the Add page did nothing. It called a function that was renamed."""
+    offered = PANTRY[PANTRY.index("KH.views.pantry = {"):]
+    called = set()
+    for path in (ROOT / "app/static/js").rglob("*.js"):
+        text = path.read_text(encoding="utf-8")
+        called |= set(re.findall(r"KH\.views\.pantry\.(\w+)\(", text))
+        if re.search(r"const P = KH\.views\.pantry;", text):
+            called |= set(re.findall(r"\bP\.(canScan|photoOffered|photo|scan|add|edit|open|weigh)\(", text))
+        if path.name == "pantry_page.js":
+            called |= set(re.findall(r"\bS\.(\w+)\(", text))
+    assert {"scan", "add", "edit", "weigh"} <= called
+    for name in called:
+        assert re.search(rf"\b{name}(:|,| \}})", offered), name

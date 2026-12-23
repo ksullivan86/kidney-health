@@ -527,8 +527,8 @@
   function showPhoto() {
     const turn = ++st.turn;
     scaleStop();
-    // Opened straight from Add, the list was never loaded: it says which things are in the pantry already.
-    if (!st.items.length) request('GET', '/api/pantry').then((r) => { if (!st.items.length) st.items = (r.items || []).filter((x) => st.home == null || x.home_id === st.home); }).catch(() => {});
+    // What is in the pantry now, so a thing you have already gets its packs added to the right number (Add never loads the list).
+    request('GET', '/api/pantry').then((r) => { if (turn === st.turn) st.items = (r.items || []).filter((x) => st.home == null || x.home_id === st.home); }).catch(() => {});
     const { body, foot } = fillSheet('Add many', 'Scan the barcodes and take photos of the rest. You check everything before it is added.');
     const camera = h('input', { id: 'pantry-photo-file', class: 'sr-only', type: 'file', accept: 'image/*', capture: 'environment' });
     const saved = h('input', { id: 'pantry-photo-saved', class: 'sr-only', type: 'file', accept: 'image/*', multiple: true });

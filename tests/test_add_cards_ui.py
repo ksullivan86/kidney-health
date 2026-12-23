@@ -33,7 +33,7 @@ def test_pantry_card_adds_opens_and_searches():
 def test_pantry_card_wiring():
     assert "$('#add-plan-open').addEventListener('click', () => router.show('plan'))" in ADD_JS
     # Add to pantry opens the scanner first (and photos when the AI can read them), like the icon's quick action.
-    assert "if (P.canScan() || await P.photoOffered()) P.photo(trigger); else P.add(trigger);" in ADD_JS
+    assert "if (P.canScan() || await P.photoOffered()) P.scan(trigger); else P.add(trigger);" in ADD_JS
     # Search goes to the Kitchen's pantry page with the words already in its search box.
     assert "KH.views.kitchen.go('pantry')" in ADD_JS and "$('#kp-q')" in ADD_JS
 

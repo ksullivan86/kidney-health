@@ -124,7 +124,7 @@
       meal: () => { router.show('add'); const b = $('#btn-scan'); if (b) b.click(); },
       receipt: async () => { router.show('kitchen'); if (KH.views.receipt) await KH.views.receipt.open(null); },
       recipe: async () => { router.show('kitchen'); const o = KH.ai ? await KH.ai.photoOptions() : {}; KH.recipeImportView.open({ photo: !!o.recipe }); },
-      pantry: async () => { router.show('kitchen'); const P = KH.views.pantry; if (P.canScan() || await P.photoOffered()) P.photo(); else P.add(); },
+      pantry: async () => { router.show('kitchen'); const P = KH.views.pantry; if (P.canScan() || await P.photoOffered()) P.scan(); else P.add(); },
     };
     KH.quickAction = async (name) => {
       const action = DEVICE && Object.prototype.hasOwnProperty.call(QUICK_ACTIONS, name) ? QUICK_ACTIONS[name] : null;

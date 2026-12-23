@@ -59,6 +59,7 @@ local and cloud AI stay allowed for every feature.
 
 ### Fixed
 
+* **Add to pantry on the Add page opens the scanner again.** So does the Add to pantry shortcut on the iPhone.
 * **Kitchen → Pantry has the same scanner as Add,** for many barcodes and photos in a row.
 * **The Best before box fits the screen on an iPhone.** It ran off the right side and made the page slide.
 * **A product you scan and also photograph is added once.**
