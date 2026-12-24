@@ -7,6 +7,16 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.32.0 — 2026-12-24
+
+The iPhone app does more with no server: Ask works, and iCloud keeps your own devices the same. You can reply to a note from your Care team,
+hear about new ones, and suggest a food swap.
+
+### Upgrading from 0.31 (read this first)
+
+Back up `kidney.db`, change the image tag to `:0.32`, and start it. Schema steps 64 and 65 run at the first start. They add columns and
+tables for replies to notes and for food swaps. Emails and notifications about new notes stay off until each person ticks them.
+
 ### Added
 
 * **Reply to a note.** Tap **Reply** under a note from your Care team. Only the person who wrote it sees your answer. You can change it
