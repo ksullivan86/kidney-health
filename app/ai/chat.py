@@ -362,7 +362,7 @@ def text_policy(text: str) -> str:
 
     cleaned = _LEARN_PATH.sub(keep, cleaned)
     cleaned = _LINK.sub("", _EMAIL_ADDRESS.sub("", cleaned))  # addresses first: "me@example.com" is not a link with "me@" left over
-    cleaned = re.sub(r"(\d+)", lambda m: kept[int(m.group(1))], cleaned)
+    cleaned = re.sub(r"(\d+)", lambda m: kept[int(m.group(1))] if int(m.group(1)) < len(kept) else "", cleaned)
     cleaned = re.sub(r"[ \t]{2,}", " ", _SPACE_BEFORE_PUNCT.sub(r"\1", cleaned)).strip()
     return cut_at_sentence(cleaned, MAX_ANSWER_CHARS)
 
