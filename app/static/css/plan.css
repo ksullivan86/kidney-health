@@ -137,6 +137,7 @@
 .ri-found li:last-child .ri-found-btn { border-bottom: 0; }
 .ri-found-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text-2); }
 .ri-found-wait { color: var(--accent); font-weight: 600; }
+#sheet-recipe-import .search-row input { flex: 1 1 auto; min-width: 0; }
 .ri-lines { margin: 8px 0; }
 .ri-line { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .ri-line:last-child { border-bottom: 0; }

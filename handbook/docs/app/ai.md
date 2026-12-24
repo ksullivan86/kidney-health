@@ -147,6 +147,7 @@ default at once ([design note 32][NOTE32]).
 | Your targets and today's totals and status | Your weight, height, exact age or dates |
 | Up to 40 candidate foods with their numbers (48 for AI recipes) | Entry notes, other people's data |
 | For **AI recipes**: the foods and amounts of a recipe you rework, and where one serving does not fit | The recipe's name, note, steps or link |
+| When you tap **Read it with AI** on a recipe page: the words of that page | Anything about you |
 | Your food preferences, if you wrote any (up to 200 characters) | Anything when you have not opted in |
 | The foods and food groups **you** marked *More like this*, *Less often* or *Not for me*, by name, to meal ideas and **Ask** only | What the app learned from your log; anything for describe a meal, photos or lab report photos |
 | Age in 10-year bands and sex, **only if you tick "share age and sex"** | |
