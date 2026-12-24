@@ -58,7 +58,7 @@
     'kitchen/recipes': { title: 'Recipes', intro: 'Your recipe book.', items: [
       { t: 'Move around the Kitchen', at: '.kx-switch', b: '[[Recipes]], [[Shopping]] and [[Pantry]] each have their own page.' },
       { t: 'Write a recipe', at: '#recipes-new', b: '[[New recipe]] opens a full page for the foods, steps, photo and notes.' },
-      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From a web page or text]] reads a link or text you paste. You check each ingredient before it is saved.' },
+      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From the web, a link or text]] finds a recipe on the web when your server can search, or reads a link or text you paste. You check each ingredient before it is saved.' },
       { t: 'Get a new idea', at: '#btn-ai-recipes', needs: '#ai-recipes-row', b: '[[Suggest recipes with AI]] makes recipes from foods you like. Nothing is saved until you save it.' },
       { t: 'Find one', at: '#recipes-chips', b: 'Search by name, tap a tag, or pick [[Favourites]], [[Want to try]] or [[I can make now]].' },
       { t: 'Cook one', b: 'Open a recipe and tap [[Cook]]. It shows one step at a time in large text.' },

@@ -46,7 +46,8 @@ MAX_MESSAGES = 20
 MAX_MESSAGE_CHARS = 2000
 MAX_TOOL_CALLS = 6
 MAX_ANSWER_CHARS = 1200
-CHAT_TOOLS: tuple[str, ...] = ("get_today", "search_foods", "check_meal", "find_meals", "get_pantry", "plan_days", "find_recipes")  # read-only (note 50)
+CHAT_TOOLS: tuple[str, ...] = ("get_today", "search_foods", "check_meal", "find_meals", "get_pantry", "plan_days", "find_recipes",
+                               "find_web_recipes")  # read-only (note 50)
 PREFERENCE_TOOL = "set_food_preference"  # a taste (note 09 §4.8): always a card, whatever the trust setting
 FEEDBACK_TOOL = "file_feedback"  # a problem or an idea for the server's admin (note 51): always a card, whatever the trust setting
 LIST_TOOL = "add_to_list"  # things for a shopping list (note 53 §10): always a card, whatever the trust setting
@@ -550,6 +551,15 @@ def numbers_view(runs: Sequence["ToolRun"]) -> list[dict[str, Any]]:
 # --------------------------------------------------------------------------- #
 # Rule-based answers (no model call)
 # --------------------------------------------------------------------------- #
+
+
+def web_recipes_view(runs: Sequence["ToolRun"]) -> list[dict[str, str]]:
+    """The recipe pages this message's last web search found, for the screen's buttons. The links are the app's own, from the
+    search; a link the model writes is still never shown (:func:`text_policy`)."""
+    for run in reversed(runs):
+        if run.tool == "find_web_recipes" and run.result is not None:
+            return [{k: str(r.get(k) or "") for k in ("title", "url", "site")} for r in run.result.get("web_recipes") or []]
+    return []
 
 
 def safety_outcome(result: Mapping[str, Any]) -> tuple[str, str, list[dict[str, Any]]] | None:

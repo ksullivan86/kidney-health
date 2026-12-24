@@ -13,10 +13,15 @@
    ingredient lines and steps (POST /api/vision/recipe, nothing saved); the lines are then read like pasted ingredients
    (POST /api/recipe-import/text), so every amount and food match is the app's own, and step 2 checks each one.
 
+   Recipe search (owner, 2026-12-24): when GET /api/recipe-import says `search`, a few words find recipe pages on the web
+   (POST /api/recipe-import/search; the server searches, never the browser). A tapped result is read like a pasted link. A page with
+   no recipe data can be read by AI from its words (POST /api/ai/read-recipe), offered with the AI ticks when the status says
+   features.recipe_text; its lines are then read like pasted ingredients.
+
    KH.recipeImportView.openDraft({ trigger, draft, onSaved }) starts at step 2 with a recipe read from the person's recipe app
    (Make it, design note 42; GET /api/recipe-apps/{app}/recipes/{id}).
 
-   KH.recipeImportView.open({ trigger, onSaved }) (KH.recipeImport is the parser, js/engine/recipe_import.js). The demo answers any link with its sample page (js/mock/lists.js).
+   KH.recipeImportView.open({ trigger, onSaved, url }) (`url`: read this page at once, a recipe Ask found) (KH.recipeImport is the parser, js/engine/recipe_import.js). The demo answers any link with its sample page (js/mock/lists.js).
    In the iPhone app (device mode) `read_on` says who reads the page: 'phone' (the iPhone app fetches it and this page reads it,
    with no server) or 'server' (the paired server); the words on the sheet say which, and that nothing else leaves the phone.
    All text goes in with h() children (textContent), never as HTML. */
@@ -30,6 +35,7 @@
 
   const A = {
     info: () => request('GET', '/api/recipe-import', undefined, { noQueue: true }),
+    search: (q) => request('POST', '/api/recipe-import/search', { q }, { noQueue: true }),
     page: (url) => request('POST', '/api/recipe-import/page', { url }, { noQueue: true }),
     text: (body) => request('POST', '/api/recipe-import/text', body, { noQueue: true }),
   };
@@ -45,7 +51,7 @@
   function goButton(text, disabled = false) { const b = $('#recipe-import-go'); b.textContent = text; b.disabled = disabled; }
 
   // `photo`: opened from Scan → Recipe, so the photo field shows and has focus at once.
-  async function open({ trigger, onSaved, photo = false } = {}) {
+  async function open({ trigger, onSaved, photo = false, url = '' } = {}) {
     const session = st = { step: 'source', info: null, draft: null, rows: [], onSaved: onSaved || null, busy: false, turn: 0, fromApp: false };
     clear($('#recipe-import-body')).append(h('p', { class: 'muted' }, 'Loading…'));
     $('#recipe-import-back').hidden = true;
@@ -56,7 +62,8 @@
     if (!current(session)) return;
     showSource();
     if (photo) { $('#ri-photo-box').hidden = false; $('#ri-photo').focus(); return; }
-    (st.info.web ? $('#ri-url') : $('#ri-text')).focus();
+    if (url && st.info.web) { $('#ri-url').value = url; readPage(url, $('#ri-read-page')); return; }
+    (st.info.search ? $('#ri-find') : st.info.web ? $('#ri-url') : $('#ri-text')).focus();
   }
 
   /** Straight to step 2 with a draft read from the person's recipe app (Make it, design note 42). There is no step 1 to go
@@ -74,10 +81,11 @@
     st.turn += 1;
     st.step = 'source';
     $('#recipe-import-back').hidden = true;
-    $('#sheet-recipe-import-sub').textContent = 'From a recipe page, or from ingredients you paste.';
+    $('#sheet-recipe-import-sub').textContent = st.info.search ? 'Find one on the web, or use a link or ingredients you paste.' : 'From a recipe page, or from ingredients you paste.';
     const body = clear($('#recipe-import-body'));
     const onPhone = st.info.read_on === 'phone';
     const here = KH.flags && KH.flags.DEVICE === true ? 'this iPhone' : 'this server';
+    if (st.info.search) body.append(findBox());
     if (st.info.web) {
       const url = h('input', { id: 'ri-url', type: 'url', inputmode: 'url', maxlength: 900, autocomplete: 'off', placeholder: 'https://…',
         'aria-describedby': 'ri-url-hint' });
@@ -90,6 +98,7 @@
           : st.info.read_on === 'server'
             ? 'Your server opens the page and reads its recipe data. Only the link is sent. The page itself is not kept.'
             : 'This server opens the page and reads its recipe data. Nothing about you is sent. The page itself is not kept.')),
+      h('div', { id: 'ri-ai-box', hidden: true }),
       h('p', { class: 'muted' }, 'Or paste the ingredients:'));
     } else {
       body.append(h('p', { class: 'hint', id: 'ri-no-web' }, KH.flags && KH.flags.DEVICE === true
@@ -117,16 +126,101 @@
     goButton('Read ingredients');
   }
 
-  async function readPage(url, btn) {
+  // ---------------------------------------------------------------------------
+  // Find a recipe on the web
+  // ---------------------------------------------------------------------------
+  function findBox() {
+    const q = h('input', { id: 'ri-find', type: 'search', maxlength: 100, autocomplete: 'off', enterkeyhint: 'search', placeholder: 'For example: turkey chili', 'aria-describedby': 'ri-find-hint' });
+    const go = h('button', { class: 'btn primary', type: 'button', id: 'ri-find-go' }, 'Find');
+    const found = h('div', { id: 'ri-found', role: 'status' });
+    go.addEventListener('click', () => findRecipes(q.value.trim(), go, found));
+    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); findRecipes(q.value.trim(), go, found); } });
+    return h('div', { class: 'field' }, h('label', { for: 'ri-find' }, 'Find a recipe on the web'), h('div', { class: 'search-row' }, q, go),
+      h('span', { class: 'hint', id: 'ri-find-hint' }, 'Your server searches. Only these words are sent to the web.'), found);
+  }
+
+  async function findRecipes(words, btn, found) {
+    if (words.length < 2) { toast('Type what you want to cook', 'error'); $('#ri-find').focus(); return; }
+    if (st.busy) return;
+    const session = st, turn = st.turn;
+    st.busy = true; btn.disabled = true; btn.textContent = 'Finding…';
+    clear(found).append(h('p', { class: 'muted' }, 'Searching…'));
+    try {
+      const { recipes } = await A.search(words);
+      if (!current(session, turn)) return;
+      clear(found);
+      if (!recipes.length) { found.append(h('p', { class: 'hint' }, 'No recipes were found. Try other words.')); return; }
+      found.append(h('ul', { class: 'list ri-found', 'aria-label': 'Recipes found' }, ...recipes.map((r) => {
+        const open = h('button', { type: 'button', class: 'ri-found-btn' }, h('b', {}, r.title), h('span', { class: 'muted small' }, r.site),
+          r.text ? h('span', { class: 'small ri-found-text' }, r.text) : null);
+        open.addEventListener('click', () => { if (st.busy) return; $('#ri-url').value = r.url; readPage(r.url, $('#ri-read-page'), open); });
+        return h('li', {}, open);
+      })));
+    } catch (err) {
+      if (current(session, turn)) { clear(found); if (!err.handled) toastError(err); }
+    } finally { session.busy = false; btn.disabled = false; btn.textContent = 'Find'; }
+  }
+
+  // A page with no recipe data: AI can copy the ingredients and steps from its words. The person picks which AI and presses the button.
+  async function offerAi(url, session, turn) {
+    const status = KH.ai ? await KH.ai.status().catch(() => null) : null;
+    const box = $('#ri-ai-box');
+    if (!current(session, turn) || !box) return false;
+    if (!(status && status.enabled && status.available && status.features && status.features.recipe_text)) return false;
+    const read = h('button', { class: 'btn primary', type: 'button', id: 'ri-ai-read' }, 'Read it with AI');
+    read.addEventListener('click', () => readWithAi(url, read));
+    clear(box).append(h('p', { class: 'notice' }, 'The app could not find the recipe on this page by itself. AI can read the page and copy the ingredients and steps.'),
+      KH.ai.aiSwitch('recipes'), h('div', { class: 'settings-actions' }, read));
+    box.hidden = false;
+    box.scrollIntoView({ block: 'nearest' });
+    read.focus();
+    return true;
+  }
+
+  // What the AI copied (a photo or a page), read like pasted ingredients: the amounts and food matches are the app's own.
+  async function draftOfCopied(recipe) {
+    const body = { text: recipe.lines.join('\n'), name: recipe.name || null };
+    if (recipe.servings_made > 0 && recipe.servings_made <= 100) body.servings = recipe.servings_made;
+    const draft = await A.text(body);
+    return { ...draft, steps: recipe.steps || [], steps_cut: !!recipe.steps_cut, lines_cut: draft.lines_cut || !!recipe.lines_cut };
+  }
+
+  async function readWithAi(url, btn) {
+    if (st.busy) return;
+    const session = st, turn = st.turn;
+    st.busy = true; btn.disabled = true; btn.textContent = 'Reading… this can take a minute';
+    try {
+      const answer = await KH.ai.withConsent('text', () => KH.ai.api.readRecipe(url), () => KH.ai.api.readRecipe(url, true), btn, 'recipes');
+      if (!answer || !current(session, turn)) return; // the person said no to the consent sheet
+      const recipe = answer.recipe;
+      if (answer.status !== 'ok' || !recipe || !recipe.lines.length) { toast(answer.message || 'No recipe was found on this page.', 'error'); return; }
+      const draft = await draftOfCopied(recipe);
+      if (current(session, turn)) showReview({ ...draft, source_url: url, notice: answer.notice || draft.notice });
+    } catch (err) { if (current(session, turn) && !err.handled) toastError(err); } finally {
+      session.busy = false; btn.disabled = false; btn.textContent = 'Read it with AI';
+      if (current(session) && st.step === 'review') update();
+    }
+  }
+
+  // `row`: the search result the person tapped, which says that its page is being read.
+  async function readPage(url, btn, row = null) {
     if (!url) { toast('Paste the link of a recipe page', 'error'); $('#ri-url').focus(); return; }
     if (st.busy) return;
     const session = st, turn = st.turn;
     st.busy = true; btn.disabled = true; btn.textContent = 'Reading…';
+    $('#ri-ai-box').hidden = true;
+    const wait = row ? h('span', { class: 'ri-found-wait', role: 'status' }, 'Reading the page…') : null;
+    if (wait) row.append(wait);
     try {
       const draft = await A.page(url);
       if (current(session, turn)) showReview(draft);
-    } catch (err) { if (current(session, turn) && !err.handled) toastError(err); } finally {
+    } catch (err) {
+      if (!current(session, turn) || err.handled) return;
+      if (err.data && err.data.code === 'no_recipe' && err.data.readable && (await offerAi(url, session, turn))) return;
+      if (current(session, turn)) toastError(err);
+    } finally {
       session.busy = false; btn.disabled = false; btn.textContent = 'Read the page';
+      if (wait) wait.remove();
       if (current(session) && st.step === 'review') update();
     }
   }
@@ -142,12 +236,9 @@
       if (!answer || !current(session, turn)) return; // the person said no to the consent sheet
       const recipe = answer.recipe;
       if (answer.status !== 'ok' || !recipe || !recipe.lines.length) { toast(answer.message || 'No recipe was found in this photo.', 'error'); return; }
-      const body = { text: recipe.lines.join('\n'), name: recipe.name || null };
-      if (recipe.servings_made > 0 && recipe.servings_made <= 100) body.servings = recipe.servings_made;
-      const draft = await A.text(body);
+      const draft = await draftOfCopied(recipe);
       if (!current(session, turn)) return;
-      showReview({ ...draft, steps: recipe.steps || [], steps_cut: !!recipe.steps_cut, lines_cut: draft.lines_cut || !!recipe.lines_cut,
-        from_photo: true, notice: answer.notice || draft.notice });
+      showReview({ ...draft, from_photo: true, notice: answer.notice || draft.notice });
     } catch (err) { if (current(session, turn) && !err.handled) toastError(err); } finally {
       session.busy = false; btn.disabled = false; btn.textContent = 'Read the photo';
       if (current(session) && st.step === 'review') update();

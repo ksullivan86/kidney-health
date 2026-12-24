@@ -102,5 +102,5 @@ def test_the_import_sheet_offers_the_photo_and_reads_it_like_pasted_ingredients(
     assert "if (o.recipe && st.turn === turn && st.step === 'source') photoBox.hidden = false;" in view
     read = view[view.index("async function readPhoto"):view.index("async function readText")]
     assert "KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('recipe', blob, false)" in read
-    assert "const draft = await A.text(body);" in read  # the app's own reading of each line
+    assert "await draftOfCopied(recipe)" in read and "const draft = await A.text(body);" in view  # the app's own reading of each line
     assert "from_photo: true" in read and "'From your photo'" in view

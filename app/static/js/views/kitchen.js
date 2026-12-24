@@ -96,7 +96,7 @@
     for (const l of my.lists) els.rail.append(railLink(`lists/${l.id}`, l.name, l.open != null ? l.open : null));
     els.rail.append(h('h3', { class: 'kx-rail-h' }, 'Pantry'), railLink('pantry', 'Pantry'));
     els.rail.append(h('h3', { class: 'kx-rail-h' }, 'Bring in'),
-      h('a', { class: 'kx-link', href: '#kitchen/recipes', onclick: (e) => { e.preventDefault(); const b = $('#btn-import-recipe'); if (b) b.click(); } }, h('span', {}, 'From a web page or text')));
+      h('a', { class: 'kx-link', href: '#kitchen/recipes', onclick: (e) => { e.preventDefault(); const b = $('#btn-import-recipe'); if (b) b.click(); } }, h('span', {}, 'From the web, a link or text')));
   }
   // On a phone the recipe title is a picker with the same places.
   function drawPick() {

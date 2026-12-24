@@ -130,6 +130,13 @@
 .entry-added-by { color: var(--text-2); }
 
 /* Import a recipe (design note 30; js/views/recipe_import.js): one ingredient line to check. */
+.ri-found { margin: 8px 0; max-height: 45vh; overflow-y: auto; }
+.ri-found-btn { display: grid; gap: 2px; width: 100%; min-height: var(--tap); padding: 10px 4px; border: 0; border-bottom: 1px solid var(--border);
+  background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ri-found-btn:hover { background: var(--surface-2); }
+.ri-found li:last-child .ri-found-btn { border-bottom: 0; }
+.ri-found-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text-2); }
+.ri-found-wait { color: var(--accent); font-weight: 600; }
 .ri-lines { margin: 8px 0; }
 .ri-line { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .ri-line:last-child { border-bottom: 0; }

@@ -44,6 +44,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 from . import activity as activity_module
 from . import body as body_module
+from . import carb_marks
 from . import labs as labs_module
 from . import log as log_module
 from . import meals as meals_module
@@ -864,6 +865,7 @@ def _check_share(share_id: int, request: Request, user: User, conn: sqlite3.Conn
     if owner is None or not owner.is_active or not user.is_active:
         raise ApiProblem(404, NOT_SHARED)
     _note_view(conn, row, share_id, user, owner, area)
+    carb_marks.use_person(conn, owner.id)  # the page is about the owner, not the person looking
     return owner, row
 
 

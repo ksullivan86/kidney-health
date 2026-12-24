@@ -28,7 +28,7 @@ from test_mcp import call_raw, food_id, rpc, set_targets
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = "set_food_preference"
-READ_TOOLS = {"get_today", "search_foods", "check_meal", "safety_check", "find_meals", "get_pantry", "plan_days", "find_recipes"}
+READ_TOOLS = {"get_today", "search_foods", "check_meal", "safety_check", "find_meals", "get_pantry", "plan_days", "find_recipes", "find_web_recipes"}
 KEY = "taste-key-0001"
 _keys = iter(range(10_000))
 

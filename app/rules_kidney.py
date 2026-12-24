@@ -18,7 +18,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
 
-from . import brand
+from . import brand, carb_marks
 from .nutrient_core import MEALS, NUTRIENT_BY_KEY, _fmt, round_value, target_bounds
 
 # Returned with every potassium suggestion (contract requirement); the note texts live in
@@ -225,7 +225,8 @@ def _general_warnings(nutrients: Mapping[str, float | None], flags: Iterable[str
         warnings.append({"nutrient": key, "level": "high", "value": shown, "flag": None,
                          "message": f"High {NUTRIENT_BY_KEY[key].label.lower()}: {_fmt(key, float(raw))} {NUTRIENT_BY_KEY[key].unit} {scope}"
                                     " (20% or more of the Daily Value)"})
-    warnings += [w for w in food_warnings(nutrients, flags, None, scope=scope, kidney=True) if w["nutrient"] == "carbs_g"]
+    if carb_marks.shown():  # only for a person with diabetes (owner, 2026-12-24)
+        warnings += [w for w in food_warnings(nutrients, flags, None, scope=scope, kidney=True) if w["nutrient"] == "carbs_g"]
     warnings.sort(key=lambda w: 0 if w["level"] == "high" else 1)
     return warnings
 

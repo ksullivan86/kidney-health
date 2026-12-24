@@ -153,9 +153,19 @@
       dlg.close();
       KH.ai.openRecipes({ trigger: openBtn, pantry, onSaved: () => KH.loadMeals(true).catch(() => {}) });
     });
-    box.append(saved, ideas);
+    // "Find on the web" (owner, 2026-12-24): the recipe search of Kitchen, Recipes, when the server has one.
+    const web = h('button', { type: 'button', class: 'seg', 'aria-pressed': 'false', id: 'make-web' }, 'Find on the web');
+    web.addEventListener('click', () => {
+      dlg.close();
+      KH.recipeImportView.open({ trigger: openBtn, onSaved: () => KH.views.make.open(openBtn) });
+    });
+    ideas.hidden = true;
+    web.hidden = true;
+    box.append(saved, ideas, web);
     box.hidden = true;
-    if (KH.ai && KH.ai.status) KH.ai.status().then((s) => { box.hidden = !(s && s.enabled && s.available && s.features && s.features.recipes); }).catch(() => {});
+    const show = (tab) => { tab.hidden = false; box.hidden = false; };
+    if (KH.ai && KH.ai.status) KH.ai.status().then((s) => { if (s && s.enabled && s.available && s.features && s.features.recipes) show(ideas); }).catch(() => {});
+    KH.request('GET', '/api/recipe-import', undefined, { noQueue: true }).then((i) => { if (i && i.search) show(web); }).catch(() => {});
     return box;
   }
 

@@ -6493,6 +6493,10 @@
             "title": "Max Lines",
             "type": "integer"
           },
+          "search": {
+            "title": "Search",
+            "type": "boolean"
+          },
           "web": {
             "title": "Web",
             "type": "boolean"
@@ -6500,6 +6504,7 @@
         },
         "required": [
           "web",
+          "search",
           "max_lines",
           "estimate"
         ],
@@ -13802,6 +13807,22 @@
         "title": "RangeSummary",
         "type": "object"
       },
+      "ReadRecipeBody": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "maxLength": 900,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "ReadRecipeBody",
+        "type": "object"
+      },
       "Reason": {
         "additionalProperties": false,
         "properties": {
@@ -15359,6 +15380,21 @@
           "message"
         ],
         "title": "SafetyAlert",
+        "type": "object"
+      },
+      "SearchIn": {
+        "properties": {
+          "q": {
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "SearchIn",
         "type": "object"
       },
       "SendIn": {
@@ -18134,6 +18170,50 @@
           "message"
         ],
         "title": "Warning",
+        "type": "object"
+      },
+      "WebRecipe": {
+        "properties": {
+          "site": {
+            "title": "Site",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "site",
+          "text"
+        ],
+        "title": "WebRecipe",
+        "type": "object"
+      },
+      "WebRecipes": {
+        "properties": {
+          "recipes": {
+            "items": {
+              "$ref": "#/components/schemas/WebRecipe"
+            },
+            "title": "Recipes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recipes"
+        ],
+        "title": "WebRecipes",
         "type": "object"
       },
       "WeightAlarmCheck": {
@@ -22223,6 +22303,97 @@
         "summary": "Read Receipt Text",
         "tags": [
           "vision"
+        ]
+      }
+    },
+    "/api/ai/read-recipe": {
+      "post": {
+        "description": "A recipe page with no recipe data the app can read: the owner's reader service opens it and the AI copies the ingredients and\nsteps from its words. ``{status, recipe}`` as a recipe photo gives; nothing is saved and the page is not kept.",
+        "operationId": "ai_read_recipe",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dry Run",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Send this one request to the server's local or cloud AI.",
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Send this one request to the server's local or cloud AI.",
+              "title": "Ai"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadRecipeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Read Recipe",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read Recipe",
+        "tags": [
+          "ai"
         ]
       }
     },
@@ -34528,6 +34699,57 @@
           }
         ],
         "summary": "From Page",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipe-import/search": {
+      "post": {
+        "operationId": "recipes_search_web",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebRecipes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Search Web",
         "tags": [
           "recipes"
         ]

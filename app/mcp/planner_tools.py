@@ -365,6 +365,7 @@ def add_plan(call: Call, args: AddPlanArgs) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 
 MAX_APP_RECIPES = 10
+MAX_WEB_RECIPES = 5
 
 
 class RecipesArgs(_Args):
@@ -397,6 +398,29 @@ def find_recipes(call: Call, args: RecipesArgs) -> dict[str, Any]:
     notes.append("To use one, the person opens it in Make it, then From a recipe app, checks the foods and saves it. "
                  "You cannot import it for them.")
     return finish({"recipes": out[:MAX_APP_RECIPES * 2], "notes": notes})
+
+
+class WebRecipesArgs(_Args):
+    query: str = Field(min_length=2, max_length=100)
+
+
+WEB_RECIPES_OFF = "Finding recipes on the web is not set up on this server."
+WEB_RECIPES_NOTE = ("The app shows these to the person as buttons. They tap one to read it, check the foods and see the numbers for one "
+                    "serving. You have not read the recipes: do not say what is in one or that it fits their day.")
+
+
+def find_web_recipes(call: Call, args: WebRecipesArgs) -> dict[str, Any]:
+    """Recipe pages on the web (owner, 2026-12-24), through the server owner's search service. Titles, sites and links only."""
+    from ..auth.errors import ApiProblem
+    from ..recipe_import import api as RI
+
+    if not RI.search_enabled(call.request, call.conn):
+        return finish({"web_recipes": [], "notes": [WEB_RECIPES_OFF]})
+    try:
+        found = RI.run_search(call.request, call.conn, call.user.id, args.query)
+    except ApiProblem as problem:
+        return finish({"web_recipes": [], "notes": [str(problem.detail)]})
+    return finish({"web_recipes": found[:MAX_WEB_RECIPES], "notes": [WEB_RECIPES_NOTE] if found else ["Nothing was found. Try other words."]})
 
 
 PLANNER_TOOLS: tuple[Tool, ...] = (
@@ -471,5 +495,14 @@ PLANNER_TOOLS: tuple[Tool, ...] = (
         {"type": "object", "additionalProperties": False,
          "properties": {"query": {"type": "string", "maxLength": 100}}},
         RecipesArgs, find_recipes, hints={"readOnlyHint": True, "openWorldHint": True},  # it asks the recipe apps
+    ),
+    Tool(
+        "find_web_recipes", "Recipes on the web",
+        "Searches the web for recipe pages. query is a few plain food words, such as \"lentil soup low sodium\"; never put "
+        "anything about the person in it (no name, illness or number). Titles, sites and links only; nothing is "
+        "opened, imported or saved.",
+        {"type": "object", "additionalProperties": False, "required": ["query"],
+         "properties": {"query": {"type": "string", "minLength": 2, "maxLength": 100}}},
+        WebRecipesArgs, find_web_recipes, hints={"readOnlyHint": True, "openWorldHint": True},
     ),
 )

@@ -3,6 +3,8 @@
 * ``GET /api/recipe-import``: always ``200``; whether pages can be read here (``recipes.import_enabled``) and the limits.
 * ``POST /api/recipe-import/page`` ``{url}``: the server reads the page (:mod:`.fetch`), takes its schema.org ``Recipe`` data
   (:mod:`.parse`) and returns a draft. ``404`` while the switch is off; at most 20 pages an hour per person.
+* ``POST /api/recipe-import/search`` ``{q}``: recipe pages on the web for a few words (:mod:`.search`). ``404`` without a search
+  service; at most 40 searches an hour per person. The person taps one, and it is read like a link they paste.
 * ``POST /api/recipe-import/text`` ``{text, name?, servings?}``: the same draft from pasted ingredient lines; no network.
 
 A draft is never saved here: each ingredient line comes back with up to three foods from the person's own food search and the
@@ -27,6 +29,7 @@ from ..foods import search_foods
 from ..models import MAX_RECIPE_SERVINGS, Number, SOURCE_URL_MAX
 from . import parse as P
 from .fetch import MESSAGES, PageError, RecipeFetcher, check_page_url
+from .search import MAX_QUERY_CHARS, RecipeSearch, SEARCH_FAILED, SearchError
 
 router = APIRouter(prefix="/api/recipe-import", tags=["recipes"])
 
@@ -35,6 +38,8 @@ MATCHES_PER_LINE = 3
 MAX_PASTE_CHARS = 20_000
 PAGES_PER_HOUR = 20
 register_limit("recipe_page", PAGES_PER_HOUR, 3600, "You have read many recipe pages this hour. Try again later, or paste the ingredients.")
+SEARCHES_PER_HOUR = 40
+register_limit("recipe_search", SEARCHES_PER_HOUR, 3600, "You have searched for many recipes this hour. Try again later.")
 
 CHECK_TEXT = "Check each food the app chose, and fix it if it is wrong. Nothing is saved until you press Save."
 ESTIMATE_TEXT = ("These numbers are estimates. Recipe sites rarely list potassium or phosphorus, so the app works them out from its "
@@ -52,6 +57,23 @@ FOOD_KEYS = ("id", "name", "brand", "category", "source", "serving_desc", "servi
 
 class PageIn(BaseModel):
     url: str = Field(min_length=1, max_length=SOURCE_URL_MAX)
+
+
+class SearchIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    q: str = Field(min_length=2, max_length=MAX_QUERY_CHARS)
+
+
+class WebRecipe(BaseModel):
+    title: str
+    url: str
+    site: str
+    text: str
+
+
+class WebRecipes(BaseModel):
+    recipes: list[WebRecipe]
 
 
 class TextIn(BaseModel):
@@ -110,6 +132,7 @@ class Draft(BaseModel):
 
 class ImportInfo(BaseModel):
     web: bool  # the server reads recipe pages (RECIPE_IMPORT_ENABLED)
+    search: bool  # and finds them from a few words (RECIPE_SEARCH_URL)
     max_lines: int
     estimate: str
 
@@ -128,6 +151,27 @@ def fetcher_of(request: Request) -> RecipeFetcher:
     if fetcher is None:
         fetcher = request.app.state.recipe_fetcher = RecipeFetcher()
     return fetcher
+
+
+def search_of(request: Request) -> RecipeSearch:
+    found = getattr(request.app.state, "recipe_search", None)
+    return found if found is not None else RecipeSearch()
+
+
+def search_enabled(request: Request, conn: sqlite3.Connection) -> bool:
+    return web_enabled(request, conn) and search_of(request).can_search
+
+
+def _recipe_in(page: str) -> dict[str, Any] | None:
+    for block in P.ld_json_blocks(page):
+        recipe = P.find_recipe(block)
+        if recipe is not None:
+            return recipe
+    return None
+
+
+# Why the app's own look at a page can fail while the reader service still gets it: the site turned the app away or was slow.
+READER_MAY_HELP = ("http_error", "unreachable", "timeout", "too_large")
 
 
 def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any]) -> list[dict[str, Any]]:
@@ -169,7 +213,7 @@ def draft_of_lines(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any
 
 @router.get("", response_model=ImportInfo)
 def info(request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    return {"web": web_enabled(request, conn), "max_lines": P.MAX_LINES, "estimate": ESTIMATE_TEXT}
+    return {"web": web_enabled(request, conn), "search": search_enabled(request, conn), "max_lines": P.MAX_LINES, "estimate": ESTIMATE_TEXT}
 
 
 @router.post("/page", response_model=Draft)
@@ -184,19 +228,42 @@ def from_page(body: PageIn, request: Request, user: CurrentUser, conn: sqlite3.C
     auth_context(request).limits.take("recipe_page", user.id)
     if conn.in_transaction:
         conn.commit()  # no write is held open while the page loads
-    try:
-        page = fetcher_of(request).fetch(url)
-    except PageError as exc:
-        raise ApiProblem(422, MESSAGES[exc.code], code=exc.code) from None
+    reader = search_of(request)
+    failed: PageError | None = None
     recipe = None
-    for block in P.ld_json_blocks(page):
-        recipe = P.find_recipe(block)
-        if recipe is not None:
-            break
-    del page  # never kept
+    try:
+        recipe = _recipe_in(fetcher_of(request).fetch(url))  # the page itself is never kept
+    except PageError as exc:
+        failed = exc
+        if not reader.can_read or exc.code not in READER_MAY_HELP:
+            raise ApiProblem(422, MESSAGES[exc.code], code=exc.code) from None
+    if failed is not None:  # the owner's reader service opens the page instead
+        try:
+            recipe = _recipe_in(reader.read(url)[0])
+        except PageError as exc:
+            raise ApiProblem(422, MESSAGES[exc.code], code=exc.code) from None
     if recipe is None:
-        raise ApiProblem(422, NO_RECIPE_TEXT, code="no_recipe")
+        # "no_recipe" with a reader: the screen may ask the AI to copy the recipe from the page's words (POST /api/ai/read-recipe).
+        raise ApiProblem(422, NO_RECIPE_TEXT, code="no_recipe", readable=reader.can_read)
     return draft(conn, user.id, P.recipe_from_jsonld(recipe), url)
+
+
+@router.post("/search", response_model=WebRecipes)
+def search_web(body: SearchIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    if not search_enabled(request, conn):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return {"recipes": run_search(request, conn, user.id, body.q)}
+
+
+def run_search(request: Request, conn: sqlite3.Connection, user_id: int, words: str) -> list[dict[str, str]]:
+    """One search for this person, with their limit (Ask's ``find_web_recipes`` uses it too)."""
+    auth_context(request).limits.take("recipe_search", user_id)
+    if conn.in_transaction:
+        conn.commit()  # no write is held open while the search runs
+    try:
+        return search_of(request).search(words)
+    except SearchError:
+        raise ApiProblem(502, SEARCH_FAILED, code="search_failed") from None
 
 
 @router.post("/text", response_model=Draft)

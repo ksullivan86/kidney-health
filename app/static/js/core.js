@@ -488,9 +488,14 @@
   // An entry saved by an older version of the app has no version: it is still handed on (the outbox checks it against the
   // server before sending), just without If-Match.
   const conditionOn = (base) => (base && typeof base === 'object' ? (typeof base.version === 'string' ? { ifMatch: base.version, base } : { base }) : {});
+  // A change of diabetes changes the marks on foods and saved meals (rules.setCarbMarks), so the kept meals are read again.
+  function noteCarbMarks(p) {
+    if (KH.rules.setCarbMarks && KH.rules.setCarbMarks(p && p.diabetes !== 'none')) invalidateMeals();
+    return p;
+  }
   const api = {
-    profile: () => request('GET', '/api/profile'),
-    saveProfile: (b) => request('PUT', '/api/profile', b),
+    profile: () => request('GET', '/api/profile').then(noteCarbMarks),
+    saveProfile: (b) => request('PUT', '/api/profile', b).then(noteCarbMarks),
     suggested: () => request('GET', '/api/profile/suggested-targets'),
     // lab results and kidney function (ARCHITECTURE.md "M2 API: targets and labs")
     labs: (params = {}) => request('GET', '/api/labs?' + qs(params)),

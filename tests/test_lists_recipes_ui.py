@@ -51,7 +51,7 @@ def test_the_key_box_is_write_only_and_the_words_say_what_is_sent() -> None:
 
 def test_plan_has_the_send_and_import_buttons() -> None:
     assert '<button class="btn secondary" type="button" id="shopping-send" hidden>Send to list app</button>' in INDEX
-    assert '<button class="btn secondary" type="button" id="btn-import-recipe">From a web page or text</button>' in INDEX
+    assert '<button class="btn secondary" type="button" id="btn-import-recipe">From the web, a link or text</button>' in INDEX
     assert "KH.listSync.planButton($('#shopping-send'), items.length > 0)" in PLAN
     assert "KH.recipeImportView.open({ trigger: e.currentTarget, onSaved: afterAiSave })" in PLAN
     for sheet in ('id="sheet-list-send"', 'id="sheet-recipe-import"'):
@@ -83,7 +83,8 @@ def test_no_html_no_network_from_the_browser() -> None:
         assert "XMLHttpRequest" not in text and "location.assign" not in text
     assert set(re.findall(r"'(/api/[^']+)'", LISTS)) == {"/api/list-sync", "/api/list-sync/test", "/api/list-sync/preview",
                                                           "/api/list-sync/send"}
-    assert set(re.findall(r"'(/api/[^']+)'", IMPORT)) == {"/api/recipe-import", "/api/recipe-import/page", "/api/recipe-import/text"}
+    assert set(re.findall(r"'(/api/[^']+)'", IMPORT)) == {"/api/recipe-import", "/api/recipe-import/page", "/api/recipe-import/text",
+                                                          "/api/recipe-import/search"}
 
 
 @node

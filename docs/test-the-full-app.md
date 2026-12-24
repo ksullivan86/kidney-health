@@ -90,7 +90,7 @@ Go to **Plan** and find **Plan several days…**. Plan a week.
 * Press **Open in Kitchen** for the shopping list. Could you take it to the store? Try **Copy list** or **Share list**.
 * If you plan days by mistake, can you clear them again?
 
-**Import a recipe.** In **Kitchen → Recipes**, press **From a web page or text**. Paste a few ingredient lines from a recipe you like, one on
+**Import a recipe.** In **Kitchen → Recipes**, press **From the web, a link or text**. Paste a few ingredient lines from a recipe you like, one on
 each line (for example `1 lb chicken breast`, `2 cups cooked white rice`, `1 tsp dried thyme`), give it a name and how many
 servings it makes, and press **Read ingredients**. If the server can read recipe pages, try a recipe page's link instead.
 

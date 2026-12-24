@@ -338,9 +338,26 @@
     this._currentUser();
     if (DEVICE) {
       return pageReader().then(({ who, info }) => (who === 'server' ? { ...info, read_on: 'server' }
-        : { web: who === 'phone', max_lines: R.MAX_LINES, estimate: ESTIMATE_TEXT, read_on: who === 'phone' ? 'phone' : null }));
+        : { web: who === 'phone', search: false, max_lines: R.MAX_LINES, estimate: ESTIMATE_TEXT, read_on: who === 'phone' ? 'phone' : null }));
     }
-    return { web: true, max_lines: R.MAX_LINES, estimate: ESTIMATE_TEXT };
+    return { web: true, search: true, max_lines: R.MAX_LINES, estimate: ESTIMATE_TEXT };
+  });
+  // Recipes on the web: the paired server searches; the demo always finds its one sample page.
+  const SAMPLE_FOUND = [{ title: 'Lemon garlic chicken with rice', url: 'https://recipes.example/lemon-garlic-chicken', site: 'recipes.example',
+    text: 'A sample recipe for the demo. The installed app searches the web.' }];
+  route('POST', '/api/recipe-import/search', function ({ body }) {
+    this._currentUser();
+    const c = new Check(body);
+    c.str('q', { required: true, min: 2, max: 100, nullable: false });
+    const b = c.done();
+    if (!DEVICE) return { recipes: SAMPLE_FOUND };
+    return (async () => {
+      const res = await M.serverApi.call('POST', '/api/recipe-import/search', { body: { q: b.q } });
+      if (res.offline || res.error) fail(503, UNREACHABLE);
+      if (res.status >= 400) M.serverApi.failWith(res);
+      if (!isDict(res.json) || !Array.isArray(res.json.recipes)) fail(502, 'Your server gave an answer the app could not read.');
+      return { recipes: res.json.recipes };
+    })();
   });
   route('POST', '/api/recipe-import/page', function ({ body }) {
     this._currentUser();

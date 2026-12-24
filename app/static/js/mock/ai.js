@@ -379,7 +379,7 @@
   // Device mode with a server: the choice of AI (note 39 §6.1)
   // ---------------------------------------------------------------------------
   const FEATURE_ROUTE = { next_meal: 'meal_ideas', parse_meal: 'describe', label: 'photos', plate: 'photos', chat: 'chat', voice: 'chat',
-    lab_report: 'labs', lab_report_text: 'labs', recipes: 'recipes', recipe_steps: 'recipes' };
+    lab_report: 'labs', lab_report_text: 'labs', recipes: 'recipes', recipe_steps: 'recipes', recipe_text: 'recipes' };
   // Ask needs this phone in step with the server both ways (see the top).
   const twoWay = () => { try { return !!(KH.mock.serverChanges && KH.mock.serverChanges.active()); } catch (e) { return false; } };
   const SERVER_GONE = 'Your server could not be reached, so this AI feature is not available right now. Try again later.';
@@ -1053,6 +1053,18 @@
     }
     return out;
   }
+
+  // A web page with no recipe data, read by the server's AI (app/ai/routes.py read_recipe): the server opens the page.
+  route('POST', '/api/ai/read-recipe', function ({ body, qp }) {
+    if (!device()) fail(404, 'Not Found');
+    const c = new Check(body); // ReadRecipeBody
+    extraKeys(c, body, ['url']);
+    c.str('url', { required: true, min: 1, max: 900, nullable: false });
+    return viaServer(this, 'recipes', 'POST', `/api/ai/read-recipe${query(qp)}`, { body: c.done() }, { raw: true }).then((got) => {
+      if (got.value !== undefined) return got.value;
+      return fail(503, SERVER_GONE, { reason: 'server_unreachable' });
+    });
+  });
 
   // Describe a meal (app/ai/routes.py parse_meal; app/ai/features.py prepare_parse_meal), device mode only.
   route('POST', '/api/ai/parse-meal', function ({ body, qp }) {

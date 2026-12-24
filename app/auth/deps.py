@@ -34,6 +34,7 @@ from typing import Annotated, Any
 
 from fastapi import Depends, Request
 
+from .. import carb_marks
 from ..db import get_db
 from . import housekeeping, proxy, sessions, totp
 from .context import AuthContext, auth_context
@@ -131,6 +132,7 @@ def current_user(request: Request, conn: Annotated[sqlite3.Connection, Depends(g
     if user.must_change_password and (request.method.upper(), request.url.path) not in PASSWORD_CHANGE_EXEMPT:
         raise password_change_required()
     request.state.user = user
+    carb_marks.use_person(conn, user.id)
     return user
 
 

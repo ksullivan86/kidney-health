@@ -95,3 +95,50 @@ def test_a_general_profile_with_no_diabetes_choice_reads_as_no_diabetes(client, 
     assert "!(KH.brand && KH.brand.edition === 'general') && (p.ckd_stage_chosen === false" in today
     ai = (ROOT / "app" / "static" / "js" / "views" / "ai.js").read_text(encoding="utf-8")
     assert "id: 'ai-turn-on', onclick: turnOn }, 'Turn on AI')" in ai and "await api.updateMe({ opt_in: true })" in ai
+
+
+def _carb_marks(client) -> set[str]:
+    foods = client.get("/api/foods", params={"q": "banana"}).json()["foods"]
+    assert foods
+    return {w["nutrient"] for f in foods for w in f["warnings"]}
+
+
+def test_carb_marks_are_only_for_people_with_diabetes(client, general):
+    """Owner, 2026-12-24: without diabetes, carbs stay a number and an optional goal, with no red or yellow mark."""
+    assert "carbs_g" not in _carb_marks(client)  # not said yet reads as no diabetes
+    client.put("/api/profile", json={"diabetes": "type1"})
+    assert "carbs_g" in _carb_marks(client)
+    client.put("/api/profile", json={"diabetes": "none"})
+    assert "carbs_g" not in _carb_marks(client)
+
+
+def test_kidney_health_keeps_its_carb_marks(client, monkeypatch):
+    monkeypatch.setattr(brand, "EDITION", "kidney")
+    client.put("/api/profile", json={"diabetes": "none"})
+    assert "carbs_g" in _carb_marks(client)
+
+
+def test_a_care_team_page_uses_its_owners_diabetes(client, general):
+    """The marks follow the person the page is about: ``_check_share`` fills the holder in again with the owner."""
+    from app import carb_marks, sharing
+    import inspect
+
+    assert "carb_marks.use_person(conn, owner.id)" in inspect.getsource(sharing._check_share)
+    assert carb_marks.shown() is True  # outside a request
+
+
+def test_the_browser_twin_hides_carb_marks():
+    script = r"""
+const fs = require('fs'); const vm = require('vm');
+const ctx = vm.createContext({ console }); vm.runInContext('globalThis.window = globalThis;', ctx);
+vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx);
+const R = ctx.KH.rules; const n = { carbs_g: 45, sodium_mg: 900 };
+const keys = (kidney) => R.evaluateWarnings(n, [], '', true, kidney).map((w) => w.nutrient);
+const out = { on: keys(false) }; out.changed = R.setCarbMarks(false); out.off = keys(false); out.kidney = keys(true);
+process.stdout.write(JSON.stringify(out));
+"""
+    r = subprocess.run(["node", "-e", script, str(ROOT / "app/static/js/engine/rules.js")], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert "carbs_g" in out["on"] and out["changed"] is True
+    assert out["off"] == ["sodium_mg"] and "carbs_g" in out["kidney"]

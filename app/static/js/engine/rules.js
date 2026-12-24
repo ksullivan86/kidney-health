@@ -320,6 +320,10 @@
   const GENERAL_WARNING_ORDER = ['sodium_mg', 'sat_fat_g'];
   // The twin of brand.EDITION, here so the rules work without js/engine/brand.js (tests/test_brand.py keeps them equal).
   const EDITION = 'kidney';
+  // Red and yellow marks for carbohydrate in the general edition: only for a person with diabetes (owner, 2026-12-24; the twin of
+  // app/carb_marks.py). js/core.js sets it from the profile; until then the marks are shown.
+  let carbMarks = true;
+  function setCarbMarks(on) { const changed = carbMarks !== !!on; carbMarks = !!on; return changed; } // true when it changed
   function evaluateWarnings(nutrients, flags = [], kidneyNotes = '', scope = 'per serving', kidney = null) {
     if (scope === true) scope = 'per serving';
     else if (scope === false) scope = 'in this entry';
@@ -333,7 +337,7 @@
         out.push({ nutrient: key, level: 'high', value: shown, flag: null,
           message: `High ${NUT[key].label.toLowerCase()}: ${pyFmt(key, Number(raw))} ${NUT[key].unit} ${scope} (20% or more of the Daily Value)` });
       }
-      out.push(...evaluateWarnings(nutrients, flags, '', scope, true).filter((w) => w.nutrient === 'carbs_g'));
+      if (carbMarks) out.push(...evaluateWarnings(nutrients, flags, '', scope, true).filter((w) => w.nutrient === 'carbs_g'));
       out.sort((a, b) => (a.level === 'high' ? 0 : 1) - (b.level === 'high' ? 0 : 1));
       return out;
     }
@@ -507,7 +511,7 @@
   KH.rules = {
     // registry
     NUTRIENTS, NUT, NUTRIENT_KEYS, TARGET_KEYS, MEALS, MEAL_KEYS, MEAL_LABEL, CKD_STAGES, DIALYSIS_MODES, DIABETES_TYPES,
-    FLAGS, FLAG, ASSESSMENT, ROLE_WORD, THRESHOLDS, WARNING_ORDER, HIGH_GI_MIN_CARBS_G, POTASSIUM_ADDITIVE_MESSAGE, EDITION, KIDNEY_ONLY_WARNINGS, GENERAL_HIGH_MIN, GENERAL_WARNING_ORDER,
+    FLAGS, FLAG, ASSESSMENT, ROLE_WORD, THRESHOLDS, WARNING_ORDER, HIGH_GI_MIN_CARBS_G, POTASSIUM_ADDITIVE_MESSAGE, EDITION, setCarbMarks, KIDNEY_ONLY_WARNINGS, GENERAL_HIGH_MIN, GENERAL_WARNING_ORDER,
     // display formatting
     isInt, roundVal, fmtNum, fmtWithUnit, fmtServings, pct,
     // Python-compatible numbers

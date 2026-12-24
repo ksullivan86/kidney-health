@@ -864,6 +864,7 @@ def status_view(request: Request, conn: sqlite3.Connection, user: User) -> dict[
                      "chat": chat_on, "voice": voice is not None, "lab_report": lab_report,
                      "lab_report_text": lab_report_text, "pantry_photo": pantry_photo, "receipt_photo": pantry_photo,
                      "recipe_photo": on("photos") and photos,
+                     "recipe_text": on("recipes") and _reads_pages(request, conn),
                      "receipt_text": receipt_text, "recipes": on("recipes"),
                      "recipe_steps": on("recipes") and bool(state.store.get(conn, "ai.recipe_steps"))},
         "voice": voice,
@@ -980,6 +981,61 @@ async def ai_recipes(body: RecipesBody, request: Request, user: CurrentUser, bac
     return await run_call(request, conn, user, prep, background)
 
 
+def _reads_pages(request: Request, conn: sqlite3.Connection) -> bool:
+    from ..recipe_import import api as RI
+
+    return RI.web_enabled(request, conn) and RI.search_of(request).can_read
+
+
+class ReadRecipeBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=900)]
+
+
+def _prepare_read_recipe(request: Request, conn: sqlite3.Connection, user: User, url: str, try_role: str | None, dry_run: bool) -> F.Prepared:
+    from ..recipe_import import api as RI
+    from ..recipe_import.fetch import MESSAGES, PageError, check_page_url
+
+    reader = RI.search_of(request)
+    if not _reads_pages(request, conn):
+        raise HTTPException(status_code=404, detail="Not Found")
+    try:
+        check_page_url(url)
+    except PageError as exc:
+        raise ApiProblem(400, MESSAGES[exc.code], code=exc.code) from None
+    resolved = _resolve(request, conn, user, "recipes", try_role=try_role)
+    if not resolved.ok:
+        raise unavailable(resolved.reason or "not_configured")
+    if dry_run:
+        words = "(the words of the recipe page)"
+    else:
+        auth_context(request).limits.take("recipe_page", user.id)
+        if conn.in_transaction:
+            conn.commit()  # no write is held open while the page loads
+        try:
+            words = reader.read(url)[1]
+        except PageError as exc:
+            raise ApiProblem(422, MESSAGES[exc.code], code=exc.code) from None
+
+    def build(cfg: C.ProviderConfig) -> F.Prepared:
+        return F.prepare_recipe_text(cfg, words)
+
+    return _with_cloud(resolved, build(resolved.cfg), build)  # type: ignore[arg-type]
+
+
+@router.post("/read-recipe")
+async def read_recipe(body: ReadRecipeBody, request: Request, user: CurrentUser, background: BackgroundTasks,
+                      dry_run: bool = Query(False), ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """A recipe page with no recipe data the app can read: the owner's reader service opens it and the AI copies the ingredients and
+    steps from its words. ``{status, recipe}`` as a recipe photo gives; nothing is saved and the page is not kept."""
+    prep = await run_in_threadpool(_prepare_read_recipe, request, conn, user, body.url, ai, dry_run)
+    if dry_run:
+        return await dry_run_of(conn, user, request, prep)
+    result = await run_call(request, conn, user, prep, background)
+    result.setdefault("recipe", None)
+    return result
+
+
 def _prepare_parse(request: Request, conn: sqlite3.Connection, user: User, body: ParseMealBody,
                     try_role: str | None = None) -> F.Prepared | dict[str, Any]:
     state = ai_state(request)
@@ -1068,7 +1124,7 @@ class ChatBody(BaseModel):
 def _chat_answer(kind: str, text: str | None, *, cards: Any = (), numbers: Any = (), notes: Any = (),
                  cfg: C.ProviderConfig | None = None, model: str = "", model_calls: int = 0, tool_calls: int = 0,
                  audit_id: int | None = None, trust: str | None = None, pending_save: dict[str, Any] | None = None,
-                 saved: Any = (), questions: Any = ()) -> dict[str, Any]:
+                 saved: Any = (), questions: Any = (), web_recipes: Any = ()) -> dict[str, Any]:
     """The Ask answer (V9: where it came from). ``label`` says the AI wrote it and the app checked it; for the
     app's own rules (a low, an emergency) it says the AI was not asked."""
     if cfg is None:
@@ -1080,7 +1136,8 @@ def _chat_answer(kind: str, text: str | None, *, cards: Any = (), numbers: Any =
     return {"feature": "chat", "kind": kind, "text": text, "cards": list(cards), "numbers": list(numbers), "notes": list(notes),
             "label": label, "provider": provider, "ai_called": cfg is not None, "model_calls": model_calls,
             "tool_calls": tool_calls, "prompt_version": PROMPT_VERSION, "audit_id": audit_id,
-            "trust": trust, "pending_save": pending_save, "saved": list(saved), "questions": list(questions)}
+            "trust": trust, "pending_save": pending_save, "saved": list(saved), "questions": list(questions),
+            "web_recipes": list(web_recipes)}
 
 
 def _chat_rules(request: Request, conn: sqlite3.Connection, user: User, text: str) -> dict[str, Any] | None:
@@ -1252,7 +1309,7 @@ async def run_chat(request: Request, conn: sqlite3.Connection, user: User, prep:
     answer = _chat_answer(outcome.kind, text, numbers=CH.numbers_view(outcome.runs), notes=outcome.notes, cfg=prep.cfg,
                         model=prep.model, model_calls=outcome.model_calls, tool_calls=outcome.tool_calls,
                         audit_id=outcome.audit_id, trust=trust, pending_save=outcome.pending, saved=outcome.saves,
-                        questions=shown_questions)
+                        questions=shown_questions, web_recipes=CH.web_recipes_view(outcome.runs))
     if down:  # the cloud AI was not asked: say why, and let the page offer the consent
         assert cloud is not None
         answer["cloud_fallback"] = _fallback_view(prep, cloud, asked=False, answered=False, reason=skipped,

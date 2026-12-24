@@ -109,6 +109,8 @@ public enum ServerAPI {
         // person's own list app, with the server's keys
         Route("GET", "/push/v1/api/recipe-import"),
         Route("POST", "/push/v1/api/recipe-import/page"),
+        Route("POST", "/push/v1/api/recipe-import/search"),
+        Route("POST", "/push/v1/api/ai/read-recipe", query: ["dry_run", "ai"]),
         Route("GET", "/push/v1/api/instacart"),
         Route("POST", "/push/v1/api/instacart/preview"),
         Route("POST", "/push/v1/api/instacart/send"),

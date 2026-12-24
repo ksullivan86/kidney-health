@@ -387,7 +387,8 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/vision/pantry"),  # a photo of the pantry: the server's local AI only (note 41 §8)
         ("POST", "/push/v1/api/vision/receipt"), ("POST", "/push/v1/api/ai/read-receipt-text"),  # a receipt: the same (note 53 step 4)
         # step 9: the server's recipe pages, Instacart and list app (never the list app's set-up)
-        ("GET", "/push/v1/api/recipe-import"), ("POST", "/push/v1/api/recipe-import/page"),
+        ("GET", "/push/v1/api/recipe-import"), ("POST", "/push/v1/api/recipe-import/page"), ("POST", "/push/v1/api/recipe-import/search"),
+        ("POST", "/push/v1/api/ai/read-recipe"),
         ("GET", "/push/v1/api/instacart"), ("POST", "/push/v1/api/instacart/preview"), ("POST", "/push/v1/api/instacart/send"),
         ("GET", "/push/v1/api/list-sync"), ("POST", "/push/v1/api/list-sync/preview"), ("POST", "/push/v1/api/list-sync/send"),
         # the pantry is the server's while paired; Grocy and Tandoor are used here but set up in the web app only
@@ -463,7 +464,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
     assert re.findall(r'Route\("POST", "([^"]+)", query: \["dry_run"(?:, "side")?(?:, "ai")?(?:, "note")?\], photo: true\)', core) == [
         "/push/v1/api/ai/read-lab-report", "/push/v1/api/vision/label", "/push/v1/api/vision/plate", "/push/v1/api/vision/recipe",
         "/push/v1/api/vision/menu", "/push/v1/api/vision/pantry", "/push/v1/api/vision/receipt"]
-    assert core.count('"ai"') == 8 and 'query: ["dry_run", "ai"], photo: true)' in core
+    assert core.count('"ai"') == 9 and 'query: ["dry_run", "ai"], photo: true)' in core
     # a plate photo also takes the person's note about the meal (owner, 2026-12-20: "describe plate")
     assert core.count('"note"') == 1 and 'Route("POST", "/push/v1/api/vision/plate", query: ["dry_run", "ai", "note"], photo: true)' in core
     assert core.count('"side"') == 1 and 'Route("POST", "/push/v1/api/vision/label", query: ["dry_run", "side", "ai"], photo: true)' in core

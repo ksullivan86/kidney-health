@@ -42,6 +42,9 @@ Keys (defaults in brackets):
 * Your own list app (design note 30): ``LIST_SYNC_ALLOWED_HOSTS`` [empty]: the private host names, addresses and networks (CIDR)
   a person's Grocy, KitchenOwl or Mealie may be on (``Settings.list_sync_allowed_hosts``). Env only, like every outbound allowlist.
   The switches ``LIST_SYNC_ENABLED`` and ``RECIPE_IMPORT_ENABLED`` are settings (``lists.sync_enabled``, ``recipes.import_enabled``).
+* Finding recipes on the web (``app/recipe_import/search.py``): ``RECIPE_SEARCH_URL`` [empty], a SearXNG server with JSON answers
+  on, and ``RECIPE_READER_URL`` [empty], a Firecrawl server that opens pages the app cannot read by itself. Env only; both may be
+  on the home network. They work only while ``RECIPE_IMPORT_ENABLED`` is on.
 * The kitchen scale (ROADMAP "A kitchen scale"): ``KITCHEN_SCALE_URL`` [empty]: the address of a Wi-Fi scale on the
   home network: ``ws://192.168.1.40/snapshot`` for a Half Decent Scale, or ``http://192.168.1.41`` for a home-made scale
   running ESPHome (``Settings.kitchen_scale_url``). Env only, like every outbound
@@ -418,6 +421,23 @@ class WithingsEnv:
 
 
 _WITHINGS_CLIENT_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+
+
+def load_service_url(env: Mapping[str, str], name: str) -> str:
+    """``RECIPE_SEARCH_URL`` / ``RECIPE_READER_URL``: ``http(s)://`` and a host (a port and a path allowed), checked at start."""
+    raw = (env.get(name) or "").strip().rstrip("/")
+    if not raw:
+        return ""
+    try:
+        parts = urlsplit(raw)
+        _ = parts.port
+    except ValueError:
+        raise ConfigError(f"{name} is not a valid address. Use one such as https://search.example.com.") from None
+    if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
+        raise ConfigError(f"{name} must start with http:// or https:// and name a host, such as https://search.example.com.")
+    if parts.username or parts.password or parts.query or parts.fragment:
+        raise ConfigError(f"{name} takes no user name, password, ? or #.")
+    return raw
 
 
 def load_kitchen_scale_url(env: Mapping[str, str]) -> str:
@@ -984,6 +1004,9 @@ class Settings:
     whoop: WhoopEnv = field(default_factory=WhoopEnv, repr=False)
     # Your own list app (design note 30): private hosts, addresses and networks a list app may be on (LIST_SYNC_ALLOWED_HOSTS).
     list_sync_allowed_hosts: tuple[str, ...] = ()
+    # Finding recipes on the web (app/recipe_import/search.py): a SearXNG server, and a Firecrawl server that reads pages.
+    recipe_search_url: str = ""
+    recipe_reader_url: str = ""
     # The kitchen scale on the home network (KITCHEN_SCALE_URL); none for Settings built in code.
     kitchen_scale_url: str = ""
     # Every scale, (name, address), the KITCHEN_SCALE_URL one first (KITCHEN_SCALE_NAME, KITCHEN_SCALES); empty in code.
@@ -1392,6 +1415,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         oidc=load_oidc_env(env),
         withings=load_withings_env(env),
         whoop=load_whoop_env(env),
+        recipe_search_url=load_service_url(env, "RECIPE_SEARCH_URL"),
+        recipe_reader_url=load_service_url(env, "RECIPE_READER_URL"),
         list_sync_allowed_hosts=tuple(h.lower() for h in _split_list(env.get("LIST_SYNC_ALLOWED_HOSTS"))),
         kitchen_scale_url=load_kitchen_scale_url(env),
         kitchen_scales=load_kitchen_scales(env),

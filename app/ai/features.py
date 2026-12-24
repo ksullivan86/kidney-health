@@ -771,6 +771,37 @@ def prepare_recipe_photo(cfg: ProviderConfig, image: CheckedImage) -> Prepared:
                     judge=recipe_photo_judge, purpose="photos", vision=True, images=[image])
 
 
+RECIPE_TEXT_NOTICE = "Copied by AI from the web page. Check each line against the page."
+NOT_RECIPE_PAGE = "This page does not look like a recipe. Try another one, or paste the ingredients."
+PAGE_UNSURE = "The AI could not find the recipe on this page. Try another one, or paste the ingredients."
+
+
+def recipe_text_judge(answer: schemas.RecipePhotoAnswer) -> dict[str, Any]:
+    out = recipe_photo_judge(answer)
+    out["notice"] = RECIPE_TEXT_NOTICE
+    if out["status"] != "ok":
+        out["message"] = NOT_RECIPE_PAGE if out["status"] == "not_recipe" else PAGE_UNSURE
+    return out
+
+
+def prepare_recipe_text(cfg: ProviderConfig, words: str) -> Prepared:
+    """The words of a public recipe page (:mod:`app.recipe_import.search`), copied like a photo of one. Nothing about the person goes."""
+    schema = schemas.recipe_photo_schema()
+    data = prompts.recipe_text_data(words)
+    while True:
+        body = build_body(cfg, system=prompts.task_system_prompt(),
+                          user_text=prompts.user_message("recipe_text", data, mode=cfg.structured, schema=schema),
+                          schema=schema, schema_name="recipe_text", mode=cfg.structured)
+        if _fits(cfg, body) or len(data["page"]) <= 10:
+            break
+        data["page"] = data["page"][: len(data["page"]) * 3 // 4]  # the end of a long page is comments
+    if cfg.preset_def.temperature is not None:
+        body["temperature"] = 0.0  # copying
+    return Prepared(feature="recipe_text", cfg=cfg, body=with_estimate_room(cfg, body),
+                    validator=schemas.model_validator_for(schemas.RecipePhotoAnswer), judge=recipe_text_judge, purpose="text",
+                    keep_response=False)
+
+
 MENU_PHOTO_NOTICE = "Copied by AI from your menu photo. Check the note, then read the meal photo."
 NOT_MENU = "This photo does not look like a menu. Take a photo or a screenshot of the dish on the menu."
 MENU_UNSURE = "The AI could not read this menu. Try a sharper photo, or type what the menu says."

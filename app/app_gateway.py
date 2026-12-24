@@ -119,6 +119,8 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     # Instacart, and sending it to the person's own list app. Setting up the list app (its address and key) stays in the web app.
     ("GET", "/api/recipe-import"),
     ("POST", "/api/recipe-import/page"),
+    ("POST", "/api/recipe-import/search"),
+    ("POST", "/api/ai/read-recipe"),
     ("GET", "/api/instacart"),
     ("POST", "/api/instacart/preview"),
     ("POST", "/api/instacart/send"),

@@ -154,6 +154,18 @@
     return box;
   }
 
+  // Recipe pages Ask found (find_web_recipes): each opens in Bring in a recipe, where the person checks every line before saving.
+  function webRecipes(rows) {
+    if (!Array.isArray(rows) || !rows.length) return null;
+    return h('section', { class: 'ask-numbers', 'aria-label': 'Recipes from the web' }, h('h3', {}, 'From the web'),
+      h('ul', { class: 'list ri-found' }, ...rows.map((r) => {
+        const open = h('button', { type: 'button', class: 'ri-found-btn' }, h('b', {}, r.title), h('span', { class: 'muted small' }, r.site));
+        open.addEventListener('click', () => KH.recipeImportView.open({ trigger: open, url: r.url,
+          onSaved: async () => { await KH.loadMeals(true); if (KH.views.kitchen) KH.views.kitchen.renderRecipes(); } }));
+        return h('li', {}, open);
+      })));
+  }
+
   function answerBubble(answer, entry) {
     const box = h('div', { class: `ask-msg assistant kind-${answer.kind}` });
     const text = () => h('p', { class: 'ask-text' }, who('assistant'), ...textNodes(answer.text || ''));
@@ -171,6 +183,8 @@
     for (const note of answer.notes || []) box.append(h('p', { class: 'hint ask-note-line' }, note));
     const numbers = numbersBlock(answer.numbers);
     if (numbers) box.append(numbers);
+    const found = webRecipes(answer.web_recipes);
+    if (found) box.append(found);
     if (answer.label && answer.label.notice && answer.kind === 'answer') box.append(h('p', { class: 'hint ask-label' }, answer.label.notice));
     return box;
   }

@@ -17,7 +17,7 @@ from typing import Any, AsyncIterator
 from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 
-from . import brand
+from . import brand, carb_marks
 from . import auth, crypto, foods, log as log_router, mail, meals, profile, pwa, security
 from . import making  # schema step 40: /api/meals/{id}/photo and /make-order (design note 40, Make it)
 from . import pantry  # schema step 41: /api/pantry (design note 41)
@@ -59,6 +59,7 @@ from .list_sync import api as list_sync_api  # schema step 32: your own list app
 from .list_sync.apps import HostAllowlist, Net as ListSyncNet
 from .recipe_import import api as recipe_import_api  # design note 30: a recipe from a web page or pasted ingredients
 from .recipe_import.fetch import RecipeFetcher
+from .recipe_import.search import RecipeSearch
 from . import github_issues  # design note 51: an accepted report as a GitHub issue
 from . import instacart as instacart_api  # design note 33: open the shopping list at Instacart (/api/instacart)
 from . import reminders, webpush  # schema step 35: reminders by phone notification (/api/reminders, design note 35)
@@ -193,6 +194,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Design note 30: how list sync and recipe pages reach out (tests swap in fakes behind the real checked transport).
     app.state.list_sync_net = ListSyncNet(HostAllowlist.parse(settings.list_sync_allowed_hosts))
     app.state.recipe_fetcher = RecipeFetcher()
+    app.state.recipe_search = RecipeSearch(settings.recipe_search_url, settings.recipe_reader_url)
     app.state.instacart = instacart_api.InstacartClient(settings.instacart.base_url)
     app.state.github_issues = github_issues.GithubIssues(settings.github_issues.token, settings.github_issues.repo)
     app.state.webpush = webpush.Sender(None, timeout_s=settings.reminders.timeout_s)  # design note 35 (tests swap in a fake push service)
@@ -201,6 +203,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     auth_ctx = auth.install(app, settings, store)  # /api/auth, /api/me, /api/admin + error handler
 
     # Middleware: added innermost first (security.install adds the outer stack last).
+    app.add_middleware(carb_marks.Middleware)  # whether carbohydrate gets a red or yellow mark for this request's person
     app.add_middleware(app_gateway.GatewayMiddleware)  # design note 39 §5.2: /push/v1/api/<path> runs /api/<path> for an app:sync token
     pwa.setup(app, settings)  # GET /sw.js (before the static mount) + gzip for static files
     learn = handbook.setup(app, settings)  # the built handbook, or None (/learn is then 404)

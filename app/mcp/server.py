@@ -40,7 +40,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
-from .. import brand
+from .. import brand, carb_marks
 from ..auth import api_tokens
 from ..auth.context import auth_context
 from ..auth.errors import ApiProblem
@@ -194,6 +194,7 @@ async def mcp_post(request: Request, conn: sqlite3.Connection = Depends(get_db))
     if not await run_in_threadpool(api_tokens.is_enabled, conn, ctx):
         return _not_found()
     user = await run_in_threadpool(api_tokens.authenticate, request, conn, api_tokens.READ)
+    carb_marks.use_person(conn, user.id)
     ctx.limits.take(RATE_LIMIT, f"token:{request.state.api_token.id}")
 
     try:
