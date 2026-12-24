@@ -192,11 +192,11 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   const forget = () => KH.mock.aiDevice.forgetServer();
   const me = await api.request('PATCH', '/api/me/ai', { opt_in: true });
   ok(() => assert.deepEqual(JSON.parse(gateway('/push/v1/api/me/ai')[0].body), { opt_in: true }), 'the AI switch goes to the server too, alone');
-  ok(() => assert.deepEqual([me.phone.both_ways, me.phone.where.describe, me.phone.where.labs, me.phone.where.chat], [true, 'server', 'server', null]),
-    'Settings: where each feature runs (Ask waits for two-way sync, which this server does not offer)');
+  ok(() => assert.deepEqual([me.phone.both_ways, me.phone.where.describe, me.phone.where.labs, me.phone.where.chat], [true, 'server', 'server', 'iphone']),
+    'Settings: where each feature runs (Ask runs on the phone: this server does not offer two-way sync)');
   const st = await api.request('GET', '/api/ai/status');
   ok(() => assert.deepEqual([st.features.parse_meal, st.features.next_meal, st.features.label, st.features.chat, st.features.voice],
-    [true, true, true, false, false]), 'the server\'s features, without Ask and voice');
+    [true, true, true, true, false]), 'the server\'s features and Ask on the phone, without voice');
   ok(() => assert.equal(st.routes.describe.runs_on_phone, 'server'));
   ok(() => assert.equal(st.consent.text.host, 'ai.home.lan'), 'the server\'s consent');
   const builtin = api._foods.find((f) => f.source === 'builtin' && f.fdc_id != null && /egg/i.test(f.name));
@@ -245,7 +245,7 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   ok(() => assert.equal(got.provider.label, 'Apple\'s on-device model'), 'only the iPhone');
   ok(() => assert.equal(gateway('/push/v1/api/ai/parse-meal').length, before), 'the server was not asked');
   const st2 = await api.request('GET', '/api/ai/status');
-  ok(() => assert.deepEqual([st2.features.next_meal, st2.features.parse_meal, st2.features.chat], [true, true, false]), 'only the iPhone\'s features');
+  ok(() => assert.deepEqual([st2.features.next_meal, st2.features.parse_meal, st2.features.chat], [true, true, true]), 'only the iPhone\'s features');
   const ideasBefore = gateway('/push/v1/api/ai/next-meal').length;
   const ideas = await api.request('POST', '/api/ai/next-meal', { date: D, meal: 'lunch' }); // meal ideas on the iPhone's model (note 39 §6.6)
   ok(() => assert.ok(ideas.status === 'no_targets' || ideas.provider.label === 'Apple\'s on-device model', JSON.stringify(ideas).slice(0, 200)));
