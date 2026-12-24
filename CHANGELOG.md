@@ -7,6 +7,18 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.31.0 — 2026-12-24
+
+Meal prep and cooking together, recipes found on the web, and nutrition for any meal from a photo, on a list or not. Every page has
+a **?** that explains it, recipes look better on a phone, and the app was checked twice for bugs and once for security.
+
+### Upgrading from 0.30 (read this first)
+
+Back up `kidney.db`, change the image tag to `:0.31`, and start it. Schema steps 60 to 63 run at the first start. They add the tables
+for meal prep and cooking together, one column for the household's menu, and a new kind of reminder. If your server has a cloud AI, meal
+photos can now use it, for people who pick Cloud. `AI_CLOUD_VISION_MODEL=off` keeps photos away from it. Finding recipes on the web is
+off until you set `RECIPE_SEARCH_URL` and `RECIPE_IMPORT_ENABLED=true`.
+
 ### Added
 
 * **What the house is cooking.** **Plan** now shows your household's meals for the week, the same plan a Kitchen Wall shows. Pick a dish
