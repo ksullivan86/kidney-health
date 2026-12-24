@@ -162,13 +162,18 @@ def test_the_project_signs_for_the_owners_team_and_has_an_icon():
     assert png[24] == 8 and png[25] == 2  # 8-bit RGB: App Store Connect refuses an icon with an alpha channel
 
 
-def test_testflight_runs_by_hand_from_main_with_the_key_only_where_it_is_used():
+def test_testflight_runs_by_hand_or_monthly_from_main_with_the_key_only_where_it_is_used():
     text = TESTFLIGHT.read_text(encoding="utf-8")
     code = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
     on = code[code.index("\non:\n"):code.index("\npermissions:")]
     assert re.search(r"^on:\n  workflow_dispatch:\n", on.lstrip("\n"))  # never on a push or a pull request
-    assert "push" not in on and "pull_request" not in on and "schedule" not in on
-    assert "if: github.ref == 'refs/heads/main'" in code and "environment: release" in code
+    assert "push" not in on and "pull_request" not in on
+    # a fresh build each month: tries until the 7th, only while the month has none, and only the last try shows as failed
+    assert re.findall(r'cron: "(.+?)"', on) == ["23 17-23/2 1-6 * *", "23 17 7 * *"]
+    assert "!cancelled() && github.ref == 'refs/heads/main'" in code and "needs.due.outputs.platforms != '[]'" in code
+    assert "github.event.schedule != '23 17 7 * *'" in code
+    assert code.count("scripts/testflight_due.py") == 1
+    assert "environment: release" in code
     assert f'TEAM_ID: "{TEAM_ID}"' in code
     # the key is read by the two steps that need it and nowhere else
     assert code.count("${{ secrets.") == 6 and set(re.findall(r"secrets\.(\w+)", code)) == {"ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8"}

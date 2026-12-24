@@ -94,7 +94,7 @@ How a sync works:
 ## Putting it on an iPhone (TestFlight)
 
 The `TestFlight` workflow (`.github/workflows/testflight.yml`) builds the app with Xcode 27.2 on GitHub's Mac runner, signs it and uploads it to
-TestFlight. No Mac is needed. It runs only when someone starts it from main, under the `release` environment.
+TestFlight. No Mac is needed. It runs when someone starts it from main, and by itself once a month.
 
 Signing is Apple's cloud signing: `xcodebuild` signs in with an App Store Connect API key and makes the certificate and profile
 itself, so none are stored. The project's team is `579992SASJ`.
@@ -111,7 +111,10 @@ Once, in Apple's websites:
    file, with its BEGIN and END lines).
 
 Each time: Actions → TestFlight → Run workflow. The build number is the run number. Apple takes 5 to 30 minutes to process a build,
-then it appears in the TestFlight app for internal testers. A build lasts 90 days.
+then it appears in the TestFlight app for internal testers.
+
+**Every month by itself.** A build lasts 90 days, so on the 1st the workflow makes a fresh one. When GitHub has no free Mac it tries
+again, up to four times a day until the 7th. GitHub stops schedules in a public repository after 60 days with no commits. It skips the month if you already made a build since the 1st.
 
 Each run uses a new Mac, and Xcode makes an "Apple Development" certificate there to archive the app. The last step removes it
 again (`scripts/asc_ci_certs.py`), because Apple allows only a few. Runs before build 11 left theirs behind, and build 10 failed

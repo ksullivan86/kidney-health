@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Added
+
+* **A fresh TestFlight build every month.** A test build stops opening after 90 days. The workflow now makes a new one on the 1st
+  and tries again until the 7th if no Mac is free.
+
 ## 0.32.0 — 2026-12-24
 
 The iPhone app does more with no server: Ask works, and iCloud keeps your own devices the same. You can reply to a note from your Care team,

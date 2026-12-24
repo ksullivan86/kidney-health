@@ -1,7 +1,13 @@
 # Build the iPhone app, sign it and upload it to TestFlight (design note 15 §4.4, step 3).
 #
-# Started by hand only (Actions -> TestFlight -> Run workflow), from main. The job uses the "release"
+# Started by hand (Actions -> TestFlight -> Run workflow), from main, or by the schedule. The job uses the "release"
 # environment, so it waits for a person to approve it when that environment has required reviewers.
+#
+# A build stops opening 90 days after its upload, so there is a fresh one every month: on the 1st, 17:23 UTC (9:23 AM Pacific in
+# winter, an hour later in summer). GitHub often has no free Mac, so it tries four times
+# a day for a week.
+# The "due" job skips the try once this month has its build, one made by hand included (scripts/testflight_due.py). A try that finds
+# no Mac is quiet. Only the last one, on the 7th, shows as failed.
 #
 # Signing is Apple's cloud signing: xcodebuild signs in with the App Store Connect API key and makes
 # the distribution certificate and profile it needs. No certificate or profile is stored anywhere.
@@ -29,6 +35,9 @@ on:
         description: Remove the development certificates that earlier runs left behind (made through the API key only)
         type: boolean
         default: false
+  schedule:
+    - cron: "23 17-23/2 1-6 * *"
+    - cron: "23 17 7 * *"   # the last try: this one shows when it fails
 
 permissions: {}
 
@@ -37,9 +46,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  due:
+    name: is this month's build still to make?
+    if: github.event_name == 'schedule' && github.repository == 'ksullivan86/kidney-health'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read   # this workflow's runs since the 1st
+    outputs:
+      platforms: ${{ steps.due.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/testflight_due.py 'iOS=build, sign, upload to TestFlight' >> "$GITHUB_OUTPUT"
+
   upload:
     name: build, sign, upload to TestFlight
-    if: github.ref == 'refs/heads/main'
+    needs: due
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main'
+      && (github.event_name == 'workflow_dispatch' || (needs.due.result == 'success' && needs.due.outputs.platforms != '[]'))
+    continue-on-error: ${{ github.event_name == 'schedule' && github.event.schedule != '23 17 7 * *' }}
     # Xcode 27 builds with the iOS 27 SDK, which App Store Connect requires from April 2027. GitHub's "xcode-27" runner image
     # (macOS 27, arm64) is a public preview: actions/runner-images issue 14404.
     runs-on: xcode-27
