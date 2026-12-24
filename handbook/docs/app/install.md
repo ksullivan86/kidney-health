@@ -127,7 +127,11 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   include your log), and **AI features**. The AI step lists the AIs you can use. On device is the most private and gives
   simpler answers. Your server's local AI stays on your network. Its cloud AI usually answers best, and what it sends leaves
   your network. Nothing is turned on until you tap **Turn on AI**. You can run the setup again in **Settings → This device**.
-- It starts empty. Everything you log stays on the iPhone.
+- It starts empty. Everything you log stays on the iPhone unless you connect a server or turn on iCloud sync.
+- **iCloud sync** keeps your own iPhones and iPads the same without a server. Turn it on in **Settings → This device → iCloud** on
+  each one. Your food log, foods, saved meals, recipes, **Journal** notes and settings sync. Weight, blood pressure, lab results, symptoms,
+  your profile and goals stay on each device, because Apple does not let apps keep health information in iCloud. If you change the
+  same entry on two devices, the app shows both and you choose. While a server is connected, the server does this work.
 - After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. With a
   large log, the copy is made every few minutes and when you leave the app. If you ever
   need your data back, open the app's **Settings → Account → Your data → Import from a file** and choose that copy.

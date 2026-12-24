@@ -12,6 +12,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Ask without a server.** On an iPhone, iPad or Mac, Ask now works with no server. It uses Apple's AI on the device, your own key from
   an AI company, or the address of an AI you run, which you type in **Keys and services**. It reads the log on your device, checks every
   answer the way the server does, and shows a card before it saves anything. Tick the AIs to use on the Ask screen.
+* **iCloud sync, without a server.** Your food log, foods, saved meals, recipes, Journal notes and settings stay the same on your own
+  iPhones and iPads. Turn it on in **Settings → This device → iCloud**, or during setup, on each device. Weight, blood pressure, lab
+  results, symptoms, your profile, goals and **No grapefruit** stay on each device, because Apple does not let apps keep health information in iCloud.
 
 ### Fixed
 

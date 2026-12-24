@@ -69,7 +69,8 @@ tells you to hold back on treating a low blood sugar.
 
 * **Household** shares a pantry and shopping lists with the people you live with. **Care team** lets someone you invite see your
   log or plan your meals, and you choose what they may do.
-* **iPhone and iPad app.** It works with your server or with no server at all. It is in testing through TestFlight
+* **iPhone and iPad app.** It works with your server or with no server at all. iCloud sync keeps
+  your food log and settings the same on your own devices. It is in testing through TestFlight
   ([ios/README.md](ios/README.md)).
 * **Works offline.** Food you log without a connection is sent when you're back online.
 * **Your data is yours.** Export everything as a zip file, move it to another server, or delete your account.
