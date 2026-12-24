@@ -25,7 +25,7 @@ public enum CloudRules {
     /// The settings that may go, the same list as KEYS on the page. Never the profile's health answers, targets, the weight alarm, the
     /// blood pressure goal, the carbs that treat a low, a key or an address.
     static let settings: Set<String> = [
-        "user.units.weight", "user.units.height", "user.units.labs", "ui.glucose_unit", "ui.theme", "ui.read_aloud", "ui.layout.today",
+        "user.units.weight", "user.units.height", "user.units.labs", "ui.sugar_unit", "ui.theme", "ui.read_aloud", "ui.layout.today",
         "food.scan_prefer_camera", "food.off_consent", "guidance.enabled", "guidance.carb_tolerance_g", "guidance.show_plan_builder",
         "guidance.show_insights", "guidance.ai_enrich", "guidance.learn_from_log", "guidance.groups", "guidance.plan_repeat_meals",
         "guidance.plan_snack", "ai.opt_in", "ai.provider", "ai.share_age_sex", "ai.preferences", "ai.trust", "ai.device",

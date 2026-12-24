@@ -76,7 +76,7 @@
     const isDefault = order.every((id, i) => id === p.cards[i].id) && !hidden.length;
     write(page, isDefault ? { order: [], hidden: [] } : { order, hidden });
     apply(page);
-    KH.prefChanged();
+    if (KH.prefChanged) KH.prefChanged();
   }
 
   function drawPanel(page) {

@@ -1970,7 +1970,7 @@
   // The same log on the person's own devices through iCloud (design note 58; js/mock/icloud_sync.js). Shown only where the app can
   // use iCloud, and while no server is paired, since a server keeps the devices in step itself.
   const ICLOUD_GOES = 'Your food log, your own foods, your saved meals and recipes, the notes in your Journal, and your settings go to your iCloud, '
-    + 'encrypted, and to your other iPhones and iPads where you turn this on.';
+    + 'encrypted, and to your other devices where you turn this on.';
   const ICLOUD_STAYS = `Weight, blood pressure, ${KH.brand && KH.brand.edition === 'general' ? '' : 'lab results, '}symptoms, mood, energy, sleep, your profile and goals, and food marked as treating a low stay on this iPhone. `
     + 'Apple does not let apps keep health information in iCloud. Keys and passwords stay here too.';
   function icloudBlock(stops) {

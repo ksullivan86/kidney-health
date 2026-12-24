@@ -201,7 +201,7 @@
           on.hidden = s.on; on.disabled = false;
         }, 'welcome-icloud');
         on.hidden = I.status().on;
-        offer = [h('p', {}, 'iCloud sync keeps your food log, foods, saved meals, recipes, Journal notes and settings the same on your own iPhones and iPads. Weight, blood pressure, symptoms '
+        offer = [h('p', {}, 'iCloud sync keeps your food log, foods, saved meals, recipes, Journal notes and settings the same on all your own devices. Weight, blood pressure, symptoms '
           + 'and other health information stay on each device, because Apple does not let apps keep it in iCloud.'), on, said];
       }
     }

@@ -104,7 +104,7 @@
     'user.units.weight': whole('user.units.weight'),
     'user.units.height': whole('user.units.height'),
     'user.units.labs': whole('user.units.labs'),
-    'ui.glucose_unit': page('kh.glucoseUnit', ['mmol']),
+    'ui.sugar_unit': page('kh.glucoseUnit', ['mmol']),
     'ui.theme': { page: true, get: THEME.get, set: (api, v) => { if (!THEME.set(api, v)) return false; if (KH.theme && KH.theme.apply) KH.theme.apply(v || 'auto'); return true; } },
     'ui.read_aloud': page('kh.ask.readAloud', ['1']),
     'ui.layout.today': layout('today'),
