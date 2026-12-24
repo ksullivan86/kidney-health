@@ -16,7 +16,6 @@ from typing import Any, Iterator
 import pytest
 from starlette.requests import Request
 
-from app import brand
 from app.ai import chat as CH
 from app.ai import chat_save as CS
 from app.auth.models import load_user
