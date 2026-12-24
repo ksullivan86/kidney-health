@@ -17,7 +17,7 @@ DESCRIPTION = "cooks: a pot several people of a household fill together"
 
 DDL = """
 CREATE TABLE IF NOT EXISTS cooks (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   household_id INTEGER REFERENCES households(id) ON DELETE SET NULL,
   name TEXT NOT NULL,

@@ -17,7 +17,13 @@
     const c = new Check(body);
     c.str('name', { required: true, min: 1, max: NAME_MAX, nullable: false });
     c.num('meal_id', { int: true, ge: 1, maxId: true });
-    only(c, ['name', 'meal_id']);
+    if (c.has('items') && body.items !== null) c.models('items', (ic) => {
+      ic.num('food_id', { required: true, ge: 1, int: true, nullable: false, maxId: true });
+      ic.num('servings', { required: true, gt: 0, le: MAX_SERVINGS, nullable: false });
+      only(ic, ['food_id', 'servings']);
+    });
+    if (c.out.items && c.out.items.length > MAX_ITEMS) c.err('items', `List should have at most ${MAX_ITEMS} items after validation, not ${c.out.items.length}`);
+    only(c, ['name', 'meal_id', 'items']);
     return c.done();
   }
   function itemBody(body) {
@@ -68,12 +74,14 @@
   });
   route('POST', '/api/cooks', function ({ body }) {
     const b = cookBody(body);
-    let items = [];
+    let listed = [];
     if (b.meal_id != null) {
       const meal = this._templates.find((t) => t.id === b.meal_id);
       if (!meal) fail(404, 'That recipe was not found.');
-      items = meal.items.slice(0, MAX_ITEMS).map((it, i) => ({ id: i + 1, food_id: it.food_id, servings: Number(it.servings), by: null }));
+      listed = meal.items.slice(0, MAX_ITEMS);
     }
+    if (b.items) { for (const it of b.items) this._foodOr404(it.food_id); listed = b.items; }
+    const items = listed.map((it, i) => ({ id: i + 1, food_id: it.food_id, servings: Number(it.servings), by: null }));
     if (this._cookMine().length >= MAX_COOKS) fail(409, `You can cook at most ${MAX_COOKS} pots at once. Finish or remove one first.`);
     const st = this._cookState();
     const now = this._stamp();

@@ -16,7 +16,7 @@
   if (!dlg || !KH.make) return;
   sheets.setup(dlg);
 
-  const POLL_MS = 3000;
+  const POLL_MS = KH.flags && KH.flags.DEVICE ? 10000 : 3000; // the iPhone app shares 600 requests an hour with its sync
   const st = { turn: 0, timer: null };
 
   const make = () => KH.views.make;

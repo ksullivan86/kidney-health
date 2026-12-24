@@ -23,7 +23,8 @@ public enum ServerAPI {
         }
 
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
-        public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}", "{feedback_id}"]
+        public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}", "{feedback_id}",
+                                                         "{batch_id}", "{prep_id}", "{cook_id}"]
 
         /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
         /// (a Mealie recipe is named by its slug).
@@ -129,6 +130,26 @@ public enum ServerAPI {
         Route("POST", "/push/v1/api/pantry/links/tandoor/test"),
         Route("POST", "/push/v1/api/pantry/links/grocy/import"),
         Route("POST", "/push/v1/api/pantry/links/tandoor/on-hand"),
+        // Batches, preps and pots (notes 43, 56 and 57): the server's while paired both ways, as for the pantry.
+        Route("GET", "/push/v1/api/batches"),
+        Route("POST", "/push/v1/api/batches"),
+        Route("PUT", "/push/v1/api/batches/{batch_id}"),
+        Route("DELETE", "/push/v1/api/batches/{batch_id}"),
+        Route("POST", "/push/v1/api/batches/{batch_id}/serve"),
+        Route("GET", "/push/v1/api/preps"),
+        Route("POST", "/push/v1/api/preps"),
+        Route("PUT", "/push/v1/api/preps/{prep_id}"),
+        Route("DELETE", "/push/v1/api/preps/{prep_id}"),
+        Route("POST", "/push/v1/api/preps/{prep_id}/plan"),
+        Route("POST", "/push/v1/api/preps/{prep_id}/eat"),
+        Route("GET", "/push/v1/api/cooks"),
+        Route("POST", "/push/v1/api/cooks"),
+        Route("GET", "/push/v1/api/cooks/{cook_id}"),
+        Route("DELETE", "/push/v1/api/cooks/{cook_id}"),
+        Route("POST", "/push/v1/api/cooks/{cook_id}/items"),
+        Route("PUT", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
+        Route("DELETE", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
+        Route("POST", "/push/v1/api/cooks/{cook_id}/finish"),
         // Report a problem or suggest something (note 51): what the person typed, their own list and the roadmap.
         Route("GET", "/push/v1/api/feedback"),
         Route("POST", "/push/v1/api/feedback"),

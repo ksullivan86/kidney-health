@@ -12,6 +12,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Cook together.** Several people in a household fill one pot, each from their own phone. Start it in **Kitchen → Prep** or from a
   recipe. Everyone sees what is still to add and who added what. The finished pot becomes a batch, and each person logs a bowl.
   Batches now show in **Kitchen → Prep** too.
+* **One kitchen on the iPhone and the web.** An iPhone paired with your server now shows the server's batches, meal prep and pots, so
+  people in one household can cook together from their iPhones. Batches already on the phone move to the server once.
 * **Better on Android.** Share a recipe page from Chrome and it opens in **Kitchen**, ready to read. Weigh with a Bluetooth scale: connect
   it in **Settings → Kitchen scales**, also in Chrome or Edge on a computer. After a few visits the app offers an **Install app** button.
 * **Meal prep.** **Kitchen → Prep** makes several containers of a recipe at once. Pick how many, and what goes in now and what waits

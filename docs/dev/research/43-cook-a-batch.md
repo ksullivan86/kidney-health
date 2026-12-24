@@ -62,14 +62,11 @@ a person, and at most 50 kg in one.
 
 ## 6. Where a batch lives
 
-A batch stays where it was made, like a saved meal's photo. The server keeps the web app's batches. The demo and the iPhone app
-keep their own (`js/mock/batches.js`). Batches are not synced between the iPhone app and the server and are not in the export
-yet. The entries logged from a batch are ordinary entries, so they sync and export as always.
+A batch stays where it was made, like a saved meal's photo. The server keeps the web app's batches. A paired iPhone uses the
+server's too ([note 57](57-cook-together.md) §5). The demo, and an iPhone with no server, keep their own (`js/mock/batches.js`).
+Batches are not in the export yet. The entries logged from a batch are ordinary entries, so they sync and export as always.
 
 ## 7. Later
 
-* **A batch for the household.** Today a batch belongs to one person, and only they can log a bowl from it. Sharing one pot
-  between accounts needs a rule for foods only one of them may use.
 * **The pantry.** A batch in the fridge or freezer could show in the pantry with its date.
-* **Sync and export**, with the iPhone app.
-* **Start a batch without a saved meal**, adding foods by search as they go in the pot.
+* **The export.**

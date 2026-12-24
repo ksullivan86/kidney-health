@@ -68,7 +68,10 @@ def script() -> list[dict[str, Any]]:
     add("a food that is not there", POST, f"{C}/1/items", {"food_id": 999999, "servings": 1})
     add("a pot that is not there", GET, f"{C}/99")
     add("an item that is not there", PUT, f"{C}/1/items/99", {"servings": 1})
-    for name, body in [("no name", {}), ("a name too long", {"name": "x" * 121}), ("a bad recipe id", {"name": "x", "meal_id": 0}), ("an extra field", {"name": "x", "x": 1})]:
+    add("a pot with its own list", POST, C, {"name": "Salad", "items": [{"food_id": f1, "servings": 0.5}, {"food_id": f2, "servings": 1}]})
+    add("a list with a food that is not there", POST, C, {"name": "Salad", "items": [{"food_id": 999999, "servings": 1}]})
+    add("remove the salad", DELETE, f"{C}/3")
+    for name, body in [("a bad list", {"name": "x", "items": [{"food_id": f1}]}), ("no name", {}), ("a name too long", {"name": "x" * 121}), ("a bad recipe id", {"name": "x", "meal_id": 0}), ("an extra field", {"name": "x", "x": 1})]:
         add(f"POST: {name}", POST, C, body)
     for name, body in [("no food", {"servings": 1}), ("0 servings", {"food_id": f1, "servings": 0}), ("too many servings", {"food_id": f1, "servings": 1001}),
                        ("an extra field", {"food_id": f1, "servings": 1, "by": 1})]:
@@ -78,9 +81,9 @@ def script() -> list[dict[str, Any]]:
     for name, body in [("no weight", {}), ("0 g", {"total_g": 0}), ("too heavy", {"total_g": 50001}), ("an extra field", {"total_g": 1, "name": "x"})]:
         add(f"finish: {name}", POST, f"{C}/1/finish", body)
     add("a second pot, still empty", POST, C, {"name": "Rice"})
-    add("nothing in it", POST, f"{C}/3/finish", {"total_g": 100})
-    add("remove it", DELETE, f"{C}/3")
-    add("it stays removed", DELETE, f"{C}/3")
+    add("nothing in it", POST, f"{C}/4/finish", {"total_g": 100})
+    add("remove it", DELETE, f"{C}/4")
+    add("it stays removed", DELETE, f"{C}/4")
     add("finish the soup, without the broth nobody added", POST, f"{C}/2/finish", {"total_g": 400})
     add("finish the stew", POST, f"{C}/1/finish", {"total_g": 1234.56})
     add("the pot is gone", GET, C)

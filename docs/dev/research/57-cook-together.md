@@ -31,3 +31,12 @@
 ## 4. Data and API
 
 Schema step 61 and the routes are in ARCHITECTURE.md, "Cook together". At most 10 pots a person or household, and 100 foods a pot.
+
+## 5. The iPhone app
+
+While it is paired both ways, the phone uses the server's pots, batches and preps, as it does the server's pantry. That is what lets
+a household cook together from iPhones. Without a server the phone keeps its own, and only its owner can add.
+
+* A food is found on the other side by its name. One that is only on the server still shows, and can be cooked and logged.
+* What the phone kept before it was paired is sent once.
+* An open pot asks every 10 seconds on the iPhone, because the app may ask its server only 600 times an hour.
