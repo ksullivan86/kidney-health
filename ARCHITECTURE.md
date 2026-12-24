@@ -6621,6 +6621,11 @@ People on one server who share one pantry and its batches. Each keeps their own 
   else an owner, else a member, who can use the app now). The token belongs to the household: it survives its maker leaving and
   goes with the household. Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
   changes never reach anyone's Grocy. `last_used_at` is written at most every 5 minutes.
+* **The menu** (schema step 62, `household_members.menu`; `app/menu.py`; note 44 §7). `GET /push/v1/kitchen/menu` lists the saved
+  meals and recipes of each person who shows theirs, grouped by what the pantry of today's home has; `menu/{meal_id}/photo` is a
+  dish's photo. `PUT /api/household/menu` `{"show"}` is the person's own choice; with none, an owner's are shown and a member's are
+  not. It has names, amounts, steps, links and photos, never nutrition, ratings or notes. The wall's `POST plan` takes any dish on
+  it; the app's route still takes only the person's own. `menu.stock`, `group` and `picture` are twins of `js/engine/make.js`.
 * **A token set by the server** (schema step 47, `kitchen_tokens.from_server`; `kitchen.sync_server_token`). The operator may give
   a `khk_` token in `KITCHEN_WALL_TOKEN_FILE` (file only), with `KITCHEN_WALL_HOUSEHOLD` (by name, case ignored; may be left out
   when there is one household) and `KITCHEN_WALL_CAN_CHANGE` [false], so one secret-store value sets up both apps. At each start

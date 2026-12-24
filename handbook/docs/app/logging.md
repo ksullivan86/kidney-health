@@ -281,6 +281,9 @@ If your household has a Kitchen Wall screen, an owner can connect it in **Settin
 leave **Let it change the pantry and plan** ticked, it can also add to the pantry and mark a planned meal cooked, which takes its
 food out of the pantry. The wall never sees anyone's food log, profile or lab results. The admin has to turn Kitchen Wall on first.
 
+The wall can also show a menu: the dishes you can make now, the ones missing a thing or two, and the ones that need a shop. Each
+person decides with **Show my recipes on the menu** in the same place. It starts on for the household's owners and off for others.
+
 ### More than one home
 
 If your household cooks in more than one place, such as a house and a lake cabin, each place can have its own pantry.

@@ -24,12 +24,14 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from . import menu
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
+from .auth.models import User
 from .db import get_db, utcnow
 from .foods import fetch_food
 from .household import NOT_IN_ONE, _available, food_or_404, household_of
-from .meals import parse_items, recipe_fields
+from .meals import fetch_template, parse_items, recipe_fields
 from .models import Meal, validate_date
 from .pantry import UseResult, use_stock
 
@@ -169,9 +171,15 @@ def list_plan(request: Request, user: CurrentUser, start: str = Query(), end: st
 @router.post("", response_model=PlanRow, status_code=201)
 def add_to_plan(body: PlanIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    hid = _household_or_404(conn, user.id)
+    return plan_one(conn, user, _household_or_404(conn, user.id), body)
+
+
+def plan_one(conn: sqlite3.Connection, user: User, hid: int, body: PlanIn, *, from_menu: bool = False) -> dict[str, Any]:
+    """Plan a food or one of ``user``'s saved meals; with ``from_menu`` (a Kitchen Wall), also a dish the household shows on its menu."""
     if body.meal_id is not None:
-        found = conn.execute("SELECT id, name FROM meal_templates WHERE id = ? AND user_id = ?", (body.meal_id, user.id)).fetchone()
+        found = fetch_template(conn, user.id, body.meal_id)
+        if found is None and from_menu:
+            found = menu.meal_on_menu(conn, hid, body.meal_id)
         if found is None:
             raise ApiProblem(404, "That saved meal was not found.")
         name = found["name"]

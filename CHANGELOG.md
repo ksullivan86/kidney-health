@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **A menu for Kitchen Wall.** The wall can list the household's saved meals and recipes by what the pantry has, and plan one with a
+  tap. It gets names, ingredients, steps and photos, and no nutrition. **Show my recipes on the menu** in **Settings → Household**
+  is each person's own choice. It starts on for the household's owners and off for everyone else. Schema step 62 adds one column.
 * **Cook together.** Several people in a household fill one pot, each from their own phone. Start it in **Kitchen → Prep** or from a
   recipe. Everyone sees what is still to add and who added what. The finished pot becomes a batch, and each person logs a bowl.
   Batches now show in **Kitchen → Prep** too.

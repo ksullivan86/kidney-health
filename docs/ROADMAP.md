@@ -176,7 +176,7 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   family's wall screen, reads and changes the pantry and the meal plan. Both apps get it. Built: a household that shares one
   pantry and its batches, each person keeping their own log; amounts in ml and pieces; the household's meal plan (no screen in
   the app yet); the household's Kitchen Wall token and the wall's routes, including "cooked"
-  ([kitchen-wall.md](kitchen-wall.md)). Next: the change feed for the pantry and plan.
+  ([kitchen-wall.md](kitchen-wall.md)); the change feed; the menu, by what the pantry has.
 * **A kitchen scale that fills in the grams (the owner's, 2026-12-08).** You weigh the food, the app shows the live weight, and you
   tap to use it. Exact grams make potassium, phosphate and carbohydrate counts more accurate. Both apps need it
   ([two-apps.md](dev/two-apps.md)).
