@@ -124,10 +124,11 @@ def note_letter(to: str, place: str, link: str | None) -> Letter:
     """There is a new note, and nothing about it: no name, no text, no health word (app/note_alerts.py). ``place`` is
     the server's name when the admin changed it, else "your food log": the default name can say "Kidney"."""
     place = _one_line(place)
+    section = "Health coach" if brand.EDITION == "general" else "Care team"  # what Settings calls it in each app
     return Letter(to, f"You have a new note in {place}", (
         f"You have a new note in {place}.\n\n"
         + (f"Open the app to read it:\n\n{link}\n\n" if link else "Open the app to read it.\n\n")
-        + "You get at most one of these emails a day. To stop them, open Settings, then Care team, and turn off email for new notes.\n"
+        + f"You get at most one of these emails a day. To stop them, open Settings, then {section}, and turn off email for new notes.\n"
     ))
 
 

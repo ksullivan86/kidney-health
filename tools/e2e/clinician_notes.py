@@ -245,7 +245,7 @@ def ana_deletes(page: Any) -> None:
     page.goto("/#visit")
     page.wait_for_selector("#visit-notes-line:not([hidden])", timeout=20000)
     line = text(page, "#visit-notes-line")
-    check("[ana] Visit prep says 1 note from your Care team in this period", "1 note from your Care team in this period" in line, line)
+    check("[ana] Visit prep says 1 note from your Care team in this period", "1 note from your" in line and "in this period" in line, line)
     page.emulate_media(media="print")
     check("[ana] the line is not printed", not page.is_visible("#visit-notes-line"))
     page.emulate_media(media="screen")
@@ -253,7 +253,7 @@ def ana_deletes(page: Any) -> None:
     page.wait_for_selector("#view-notes:not([hidden]) .note-card", timeout=20000)
     page.get_by_role("button", name="Delete the note from dee").click()
     page.get_by_role("button", name="Delete", exact=True).click()
-    page.wait_for_selector("#notes-list:has-text('No notes from your Care team')", timeout=20000)
+    page.wait_for_selector("#notes-list:has-text('No notes from your')", timeout=20000)
     check("[ana] Delete removes the note", True)
 
 

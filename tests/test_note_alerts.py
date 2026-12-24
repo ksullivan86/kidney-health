@@ -199,3 +199,9 @@ def test_who_is_never_told(pair, smtp, fake_clock, how):
 def test_a_letter_without_an_address_for_the_server_has_no_link():
     assert "http" not in mail.note_letter("a@example.org", "Our kitchen", None).body
     assert mail.note_letter("a@example.org", "Our\nkitchen", None).subject == "You have a new note in Our kitchen"
+
+
+def test_the_letter_names_the_section_as_settings_does(monkeypatch):
+    for edition, section in (("kidney", "Care team"), ("general", "Health coach")):
+        monkeypatch.setattr(mail.brand, "EDITION", edition)
+        assert f"open Settings, then {section}," in mail.note_letter("a@example.org", "your food log", None).body
