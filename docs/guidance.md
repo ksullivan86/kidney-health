@@ -221,7 +221,8 @@ Chromium by `tools/e2e/prefs.py`.
 * **Settings → Meal guidance → Your food preferences.** *How I eat* (`guidance.eating_pattern`) is *Everything*, *Pescatarian*
   or *Vegetarian*. What fits, swaps, plans, usual and starter meals and AI ideas then leave out foods with meat, or with meat and
   fish. `app/guidance/pattern.py` goes by the food's name and group, because most foods have no list of ingredients. Gelatin counts
-  as meat. The person's own saved meals, search and the log do not change, and neither do the foods for treating a low. The foods under *More like this*, *Less often* and *Not for me*, each
+  as meat. The person's own saved meals, search and the log do not change, and neither do the foods for treating a low. *No grapefruit* (`guidance.no_grapefruit`) leaves out grapefruit, pomelo, tangelo and Seville orange
+  the same way, for people whose medicine does not mix with them (FDA). The foods under *More like this*, *Less often* and *Not for me*, each
   row with *Remove* (*Suggest again* for "Not for me"), the same menu to change it, and a count against the limits (1,000 in
   all, 500 "Not for me"). *Kinds of food*: one radio group per category with *None*, *Like*, *Less often* and *Never suggest*
   (it replaces the old "Never suggest" checkboxes); each choice saves the whole `guidance` object, and one choice per kind

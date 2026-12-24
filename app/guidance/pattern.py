@@ -19,6 +19,8 @@ if TYPE_CHECKING:
 EVERYTHING, PESCATARIAN, VEGETARIAN = "everything", "pescatarian", "vegetarian"
 WORDS = {PESCATARIAN: "Pescatarian: no meat or poultry; fish is fine.", VEGETARIAN: "Vegetarian: no meat, poultry or fish."}  # for the AI
 
+NO_GRAPEFRUIT = "No grapefruit, pomelo, tangelo or Seville orange: it does not mix with a medicine."  # for the AI; ``guidance.no_grapefruit``
+
 _MEAT_GROUP, _FISH_GROUP = "Meat, Poultry & Eggs", "Fish & Seafood"
 _FLAGS = re.ASCII
 # A name with one of these is made without meat or fish.
@@ -43,6 +45,9 @@ _FISH = re.compile(
     r"swordfish|mahi|sea bass|shrimps?|prawns?|crab|lobster|clams?|oysters?|scallops?|mussels?|squid|calamari|octopus|eel|caviar|surimi|crayfish|"
     r"crawfish|ceviche|worcestershire|caesar)\b", _FLAGS)
 
+
+# Grapefruit, and the fruits the FDA says may act like it with some medicines (handbook source FDAgrapefruit).
+_GRAPEFRUIT = re.compile(r"\b(grape ?fruits?|pomelos?|pummelos?|tangelos?|minneolas?|(seville|sour|bitter) oranges?|oranges?, (seville|sour|bitter)|marmalade)\b", _FLAGS)
 
 # When a food is usually eaten (note 06 F10). Many people eat otherwise, so this only moves a food down a little, and what the
 # person's own log shows comes first (``score.py``).
@@ -96,8 +101,13 @@ def fits(pattern: str, name: str, category: str | None) -> bool:
     return "meat" not in found and (pattern == PESCATARIAN or "fish" not in found)
 
 
-def skipped_ids(pattern: str, foods: "Iterable[FoodVec]") -> frozenset[int]:
-    """The foods that suggestions leave out for this way of eating. Never one for treating a low."""
-    if pattern not in (PESCATARIAN, VEGETARIAN):
+def grapefruit(name: str) -> bool:
+    """Whether the name is grapefruit or a fruit that may act like it with some medicines."""
+    return bool(_GRAPEFRUIT.search(name.lower()))
+
+
+def skipped_ids(pattern: str, no_grapefruit: bool, foods: "Iterable[FoodVec]") -> frozenset[int]:
+    """The foods that suggestions leave out for how this person eats. Never one for treating a low."""
+    if pattern not in (PESCATARIAN, VEGETARIAN) and not no_grapefruit:
         return frozenset()
-    return frozenset(f.id for f in foods if not f.hypo and not fits(pattern, f.name, f.category))
+    return frozenset(f.id for f in foods if not f.hypo and (not fits(pattern, f.name, f.category) or (no_grapefruit and grapefruit(f.name))))

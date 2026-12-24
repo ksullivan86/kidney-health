@@ -50,6 +50,7 @@ def test_the_browser_twin_says_the_same() -> None:
     got = json.loads(out.stdout)
     assert got["words"] == P.WORDS
     assert got["holds"] == [sorted(P.holds(n, c)) for n, c in cases]
+    assert got["no"] == P.NO_GRAPEFRUIT and got["grapefruit"] == [P.grapefruit(n) for n, _ in cases]
     assert got["typical"] == [P.typical(n, c) for n, c in cases]
     assert got["out"] == [[P.out_of_place(n, c, m) for n, c in cases] for m in ("breakfast", "lunch", "dinner", "snack")]
     assert got["fits"] == [[P.fits(p, n, c) for n, c in cases] for p in EATS]
@@ -65,3 +66,11 @@ def test_when_a_food_is_usually_eaten(name: str, category: str | None, want: str
     assert P.typical(name, category) == want
     assert [P.out_of_place(name, category, m) for m in ("breakfast", "lunch", "dinner", "snack")] == {
         "main": [True, False, False, True], "breakfast": [False, True, True, False], None: [False] * 4}[want]
+
+
+def test_grapefruit_and_what_may_act_like_it() -> None:
+    """FDA (handbook source FDAgrapefruit): Seville oranges, pomelos and tangelos may do the same as grapefruit."""
+    yes = ("Grapefruit, raw", "Grapefruit juice, white", "Pomelo", "Tangelo, raw", "Orange, Seville", "Orange marmalade")
+    assert all(P.grapefruit(n) for n in yes)
+    assert not any(P.grapefruit(n) for n in ("Grapes, red", "Orange, raw", "Orange juice", "Tangerine", "Lemon juice"))
+    assert [n for n, _ in BUILTIN if P.grapefruit(n)] == ["Grapefruit, raw"]

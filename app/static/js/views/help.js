@@ -66,7 +66,8 @@
     ] },
     'kitchen/recipe': { title: 'One recipe', intro: 'Cook it, shop for it or change it.', items: [
       { t: 'Change how much it makes', b: 'Change the servings and every amount changes with them.' },
-      { t: 'Cook', b: '[[Cook]] shows one step at a time. It can weigh each food on the kitchen scale, and a step that names a time has a timer.' },
+      { t: 'Find your way on a phone', b: '[[Ingredients]], [[Steps]] and [[More]] show one part at a time. More has the numbers for one serving and when you cooked it.' },
+      { t: 'Cook', b: '[[Start cooking]] shows one step at a time. It can weigh each food on the kitchen scale, and a step that names a time has a timer.' },
       { t: 'Cook with others', b: '[[Cook together]] puts this recipe in a pot that everyone in your household can add to.' },
       { t: 'Make several at once', b: '[[Meal prep]] splits it over containers for the days ahead.' },
       { t: 'When you are done', b: '[[Cooked it]] keeps the day, and can take what you used out of the pantry.' },

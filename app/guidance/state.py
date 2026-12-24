@@ -111,6 +111,7 @@ class Prefs:
     exclude_food_ids: frozenset[int] = frozenset()
     exclude_categories: frozenset[str] = frozenset()
     eating_pattern: str = "everything"  # app/guidance/pattern.py; context.load adds the foods it leaves out to exclude_food_ids
+    no_grapefruit: bool = False  # the same way
     food_pref: Mapping[int, str] = field(default_factory=dict)
     like_categories: frozenset[str] = frozenset()
     less_categories: frozenset[str] = frozenset()
