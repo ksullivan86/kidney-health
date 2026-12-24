@@ -12,6 +12,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **What the house is cooking.** **Plan** now shows your household's meals for the week, the same plan a Kitchen Wall shows. Pick a dish
   by what the pantry has, tap **Mark cooked** to take its food out of the pantry, and **Log my share** to log what you ate. It works on an
   iPhone paired with your server too.
+* **The pantry shows what is ready to eat.** Batches and prepped containers are at the top of **Kitchen → Pantry**. Tap one to log it.
+* **Suggestions suit the meal.** Pasta and steak rank lower at breakfast, and cereal ranks lower at dinner, unless that is when you eat them.
 * **More for meal prep.** Print a label for each container from a browser. Prep one food by itself, such as rice for the week. Add a
   **Meal prep** reminder in **Settings → Reminders**, also on the iPhone. Schema step 63 allows the new kind of reminder.
 * **Batches and meal prep are in your export.** The import skips them, as it does shopping lists.

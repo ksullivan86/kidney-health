@@ -137,7 +137,7 @@ at 1, ½, 1½ or 2 servings (drinks and extras 1 or ½):
    38 meat and fish portions are "red" per serving and would otherwise never be suggested; other foods
    by renal rating: green +3, yellow +1, red −3), habit and variety, a quadratic cost for using up each
    room, a bonus for filling the carb gap with starch, fruit or vegetables (never sweets or drinks),
-   the food group the meal is missing, the protein aim, the meal slot the person usually eats it in,
+   the food group the meal is missing, the protein aim, the meal slot the person usually eats it in (or, with no habit, whether its name says it suits the meal),
    and penalties for several high-potassium portions in one meal or day (AKF/UW: avoid several
    high-potassium foods a day), and the food-preference term (below). Rounded to 2 decimals before any comparison.
 3. **Selection**: best portion per food, sorted by score, then less potassium, phosphorus, sodium,
@@ -558,7 +558,7 @@ Generated from `app/guidance/rules.py` (the same data as `GET /api/guidance/rule
 `python3 scripts/guidance_rules_doc.py`; `tests/guidance/test_docs.py` fails when it is stale.
 
 <!-- rules-table:start -->
-Rules version **2026-12-24.1** (hash `54536da321d8b074`).
+Rules version **2026-12-24.2** (hash `2bdb5f30e42e78ed`).
 
 | Name | Value | Basis |
 |---|---|---|
@@ -597,6 +597,7 @@ Rules version **2026-12-24.1** (hash `54536da321d8b074`).
 | `POOL_PER_ROLE` | `200` | Foods per role pre-ranked for the plan builder (admin: GUIDANCE_POOL_PER_ROLE; F8) |
 | `POOL_PER_ROLE_RANGE` | `[20, 2000]` | Allowed range of the pool size |
 | `FAMILIAR_MARGIN` | `3.0` | A saved, usual or starter meal wins if it scores at least the best built meal minus this |
+| `OUT_OF_PLACE` | `1.5` | Taken off a food that is unusual for the meal, such as pasta at breakfast, unless the person eats it then (F10) |
 | `SLOT_HABIT_BONUS` | `1.0` | Bonus for a food eaten in this meal slot on enough recent days (F10: no pasta at breakfast) |
 | `SLOT_HABIT_MIN_DAYS` | `2` | Days in the last 14 a food must have been eaten in the slot for the bonus |
 | `OFTEN_MIN_DAYS` | `2` | Days in the last 14 for "You often have this" |

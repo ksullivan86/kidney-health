@@ -89,6 +89,7 @@
       { t: 'Add by scanning', at: '#kp-scan', b: '[[Scan to add]] keeps going, so you can scan many packs in a row. When you check them, pick fridge, cupboard or freezer.' },
       { t: 'Add by hand', at: '#kp-add', b: '[[Add by hand]] is for things with no barcode. Type a name and the app picks the closest food.' },
       { t: 'See what is left in a box', b: 'Tap [[Weigh]] on an item. Weigh the full box once. After that the scale tells you what is left, and you can log what you ate.' },
+      { t: 'See what is ready to eat', b: 'Batches and prepped containers show at the top. Tap one to log it in Prep.' },
       { t: 'Use food before it goes off', b: 'Give an item a best before date and it shows under [[Use soon]] in time.' },
       { t: 'Save prices from a receipt', b: '[[Add a receipt]] reads a receipt when your server\'s own AI is on. You check each line first.' },
       { t: 'Let cooking update it', b: 'When you finish [[Make it]] or [[Cooked it]], the app can take out what you used.' },

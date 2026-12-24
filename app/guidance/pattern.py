@@ -1,4 +1,4 @@
-"""How a person eats: everything, no meat (pescatarian), or no meat and no fish (vegetarian). Note 06 §4.14; ``guidance.eating_pattern``.
+"""What a food's name and group say. How a person eats: everything, no meat (pescatarian), or no meat and no fish (vegetarian). Note 06 §4.14; ``guidance.eating_pattern``.
 
 There is no list of ingredients for most foods, so :func:`holds` goes by the food's name and group. It can be wrong for a dish whose
 name does not say what is in it, and it is never an allergy filter. A food for treating a low is never left out (``skipped_ids``):
@@ -42,6 +42,38 @@ _FISH = re.compile(
     r"\b(fish|seafood|salmon|lox|tuna|cod|tilapia|haddock|pollock|flounder|halibut|trout|catfish|mackerel|sardines?|anchov(y|ies)|herring|snapper|"
     r"swordfish|mahi|sea bass|shrimps?|prawns?|crab|lobster|clams?|oysters?|scallops?|mussels?|squid|calamari|octopus|eel|caviar|surimi|crayfish|"
     r"crawfish|ceviche|worcestershire|caesar)\b", _FLAGS)
+
+
+# When a food is usually eaten (note 06 F10). Many people eat otherwise, so this only moves a food down a little, and what the
+# person's own log shows comes first (``score.py``).
+BREAKFAST, MAIN = "breakfast", "main"
+_BREAKFAST = re.compile(r"\b(cereals?|oatmeal|porridge|granola|muesli|cream of wheat|grits|pancakes?|waffles?|french toast|breakfast|overnight oats)\b", _FLAGS)
+_NEITHER = re.compile(r"\b(cookies?|buns?|syrup|sauce|jerky|bars?)\b", _FLAGS)
+_ANY_TIME = re.compile(
+    r"\b(breakfast|eggs?|omelets?|omelettes?|frittata|bacon|sausages?|ham|lox|smoked salmon|quiche|hash browns?|cakes?|cereals?|crackers?|crisps?|milk|pudding|broth|bouillon)\b", _FLAGS)
+_EGG_ROLL = re.compile(r"\begg (rolls?|noodles?)\b", _FLAGS)
+_MAIN = re.compile(
+    r"\b(soups?|stews?|chili|chowder|ramen|noodles?|pasta|spaghetti|macaroni|lasagna|ravioli|pizza|burgers?|hamburgers?|cheeseburgers?|hot ?dogs?|nuggets?|tacos?|burritos?|nachos|enchiladas?|curry|stir[- ]fry|casserole|pot pie|egg rolls?|sushi|meatloaf|meatballs?|rice|couscous|french fries|onion rings?|coleslaw|potato salad|sandwich|sub sandwich)\b", _FLAGS)
+
+
+@lru_cache(maxsize=8192)
+def typical(name: str, category: str | None) -> str | None:
+    """``breakfast`` for a food mostly eaten then, ``main`` for one mostly eaten at lunch or dinner, else None."""
+    text = name.lower()
+    if _NEITHER.search(text):
+        return None
+    if _BREAKFAST.search(text):
+        return BREAKFAST
+    if _ANY_TIME.search(_EGG_ROLL.sub(" noodles ", text)):
+        return None
+    return MAIN if _MAIN.search(text) or category in (_MEAT_GROUP, _FISH_GROUP) else None
+
+
+def out_of_place(name: str, category: str | None, meal: str) -> bool:
+    """Whether the food is an unusual idea for this meal: pasta or steak at breakfast or as a snack, cereal at lunch or dinner."""
+    early = meal in ("breakfast", "snack")
+    when = typical(name, category)
+    return early if when == MAIN else not early if when == BREAKFAST else False
 
 
 @lru_cache(maxsize=8192)

@@ -424,6 +424,8 @@
 .kp-soon-item span { font-size: .85rem; color: var(--caution-text); }
 .kp-soon-item.past { border-color: var(--over); }
 .kp-soon-item.past span { color: var(--over-text); }
+.kp-ready .kp-soon-item:not(.past) { border-color: var(--border); }
+.kp-ready .kp-soon-item:not(.past) span { color: var(--muted); }
 .kp-place-h { margin: 16px 0 6px; font-size: 1.05rem; }
 .kp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
 .kp-card { display: flex; flex-direction: column; gap: 4px; height: 100%; margin: 0; border-left: 5px solid var(--border); }

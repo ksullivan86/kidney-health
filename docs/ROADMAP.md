@@ -91,7 +91,6 @@ apps, a Health export, lab PDFs on the local model); the clinician review below.
 
 ## Meal guidance (note 06)
 
-* Curated `typical_meals` tags on foods (breakfast foods at breakfast) beyond the slot-habit bonus — note 06 F10 ("deferred to v0.4").
 * AI-written insights (v0.3 insights are rule-only; insights and low-treatment options are never sent to AI) — note 06 §3.6 and §4.13.
 * Dialysis-day eating patterns beyond the interdialytic allowance — note 06 §5 R12 ("revisit in v0.4").
 * An offline MILP experiment to measure how far the beam-search plans are from optimal — note 06 §3.1 option C ("could be an offline experiment"). The v0.3.0 review measured the beam against the exhaustive oracle of `tests/guidance/test_planner.py` on 160 seeded days: median 0.10 and at most 0.52 below it (the test bounds 40 days at 0.5).
@@ -168,7 +167,7 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   are in 0.27.0. Still to try: the links against running copies of those apps.
 * **Cook a batch (the owner's, 2026-12-13; [note 43](dev/research/43-cook-a-batch.md)).** Built: a pot made with Make it is saved
   as a batch, and each bowl is logged by weight as its share of every food. A household can share its batches (below). A paired
-  iPhone uses the server's. Next: a batch in the pantry.
+  iPhone uses the server's.
 * **The Kitchen Wall link (the owner's, 2026-12-14; [note 44](dev/research/44-kitchen-wall-link.md)).** Kitchen Wall, the
   family's wall screen, reads and changes the pantry and the meal plan. Both apps get it. Built: a household that shares one
   pantry and its batches, each person keeping their own log; amounts in ml and pieces; the household's meal plan, on Plan
