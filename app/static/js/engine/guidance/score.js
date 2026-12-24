@@ -240,7 +240,7 @@
         const level = R.renalLevel(ak, ap, ana, f.additive);
         base = level === 'green' ? 3.0 : level === 'yellow' ? 1.0 : -3.0;
       }
-      if (R.GENERAL) base += R.goodSourceTerm(f, q);
+      if (R.GENERAL) base += R.goodSourceTerm([[f, q]]);
       const stat = this.static(f);
       const pref = this.pref(f);  // after every hard filter: a preference only reorders what already passed
       const unknownPen = R.UNKNOWN_PENALTY * unknown.length;
@@ -264,7 +264,7 @@
       if (proteinRole && this.aim != null && apr != null) {
         const a = this.aim;
         proteinTerm = 1.5 * (apr < a ? apr : a) / a;
-        if (apr > a) { const d = (apr - a) / a; proteinTerm -= Math.min(2.0, d * d); }
+        if (apr > a && !(R.GENERAL && this.room.protein.maximum == null)) { const d = (apr - a) / a; proteinTerm -= Math.min(2.0, d * d); }
       }
       const habit = this.slotHabit(f) ? R.SLOT_HABIT_BONUS : 0.0;
       let highK = 0.0;
@@ -410,12 +410,18 @@
         s -= 6.0 * Math.max(0.0, -dev) + 0.5 * Math.min(2.0, up * up);
       } else {
         const aMin = Math.max(room.protein.aim_min, R.PROTEIN_AIM_FLOOR_G);
-        s -= 4.0 * Math.max(0.0, (aMin - totalP) / aMin) + 1.5 * Math.min(2.0, dev * dev);
+        s -= 4.0 * Math.max(0.0, (aMin - totalP) / aMin);
+        // In the general edition a protein target with no maximum is an amount to reach: more is fine.
+        if (!(R.GENERAL && room.protein.maximum == null && dev > 0)) s -= 1.5 * Math.min(2.0, dev * dev);
       }
     }
+    if (room.energy_aim != null && room.energy_aim > 0) {
+      const off = (tot[R.KCAL] - room.energy_aim) / room.energy_aim;
+      s -= off < 0 ? R.GENERAL_ENERGY_SHORT * -off : R.GENERAL_ENERGY_OVER * Math.min(2.0, off * off);
+    }
     let hasProtein = false, hasVeg = false;
+    if (R.GENERAL) s += R.goodSourceTerm(items);
     for (const [f, q] of items) {
-      if (R.GENERAL) s += R.goodSourceTerm(f, q);
       if (isPoor(f, q)) s -= 2.0;
       if (f.additive) s -= 1.0;
       if (today.food_ids.has(f.id)) s -= 1.0;

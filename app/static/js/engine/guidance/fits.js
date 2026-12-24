@@ -104,7 +104,7 @@
       for (const [key, [good]] of Object.entries(R.GOOD_SOURCE)) {
         const v = amounts[key];
         if (v != null && v >= good) {
-          candidates.push(['good_source', M.reasonText('good_source', { nutrient: KH.rules.NUTRIENT[key].label.toLowerCase(), amount: M.withUnit(key, v) }), null]);
+          candidates.push(['good_source', M.reasonText('good_source', { nutrient: KH.rules.NUT[key].label.toLowerCase(), amount: M.withUnit(key, v) }), null]);
         }
       }
     }

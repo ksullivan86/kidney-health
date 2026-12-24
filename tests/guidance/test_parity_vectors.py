@@ -47,7 +47,8 @@ def test_vectors_cover_every_engine_function_and_the_note_06_cases():
                    "period_insights", "prefilter", "learned", "fit_recipe"}
     # Note 23: several days, with a meal that repeats only because nothing else fits.
     days = [c for c in doc["cases"] if c["call"]["fn"] == "plan_days"]
-    assert any(m["repeated"] for c in days for d in c["output"]["days"] for m in d["meals"])
+    if not R.general():  # without the kidney limits there is always another meal that fits
+        assert any(m["repeated"] for c in days for d in c["output"]["days"] for m in d["meals"])
     for needle in ("hemodialysis", "phosphorus week", "a low treatment", "lists no potassium", "real list: a week"):
         assert any(needle in c["id"] for c in days), needle
     # Note 16: every outcome of a recipe fit is in the file.

@@ -555,7 +555,7 @@ Generated from `app/guidance/rules.py` (the same data as `GET /api/guidance/rule
 `python3 scripts/guidance_rules_doc.py`; `tests/guidance/test_docs.py` fails when it is stale.
 
 <!-- rules-table:start -->
-Rules version **2026-12-24.1** (hash `6c592e30ee669fa1`).
+Rules version **2026-12-24.1** (hash `54536da321d8b074`).
 
 | Name | Value | Basis |
 |---|---|---|
@@ -677,6 +677,9 @@ Rules version **2026-12-24.1** (hash `6c592e30ee669fa1`).
 | `GOOD_SOURCE_BONUS` | `[0.5, 1.0]` | Feed Me only: points for a good source and for high |
 | `GENERAL_SAT_FAT_HIGH_G` | `4.0` | Feed Me only: saturated fat that is high a serving (20 % of the 20 g Daily Value) |
 | `GENERAL_SAT_FAT_PENALTY` | `1.0` | Feed Me only: score cost of a portion high in saturated fat |
+| `GENERAL_ENERGY_SHORT` | `6.0` | Feed Me only: score cost of a planned meal with none of its share of the calories left today |
+| `GENERAL_ENERGY_OVER` | `3.0` | Feed Me only: score cost of a planned meal with twice its share of the calories |
+| `GENERAL_PORTION_MAX` | `2.0` | Feed Me only: how far a planned portion grows toward the calorie goal (servings) |
 | `RENAL_MEDIUM` | `{"potassium_mg": 101.0, "phosphorus_mg": 101.0, "sodium_mg": 141.0}` | Per-portion "medium" thresholds of the renal rating (the app's warnings, ARCHITECTURE) |
 | `RENAL_HIGH` | `{"potassium_mg": 200.0, "phosphorus_mg": 150.0, "sodium_mg": 400.0}` | Per-portion "high" thresholds (above this, rounded to whole mg) |
 <!-- rules-table:end -->

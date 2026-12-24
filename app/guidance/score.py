@@ -372,7 +372,7 @@ class Scorer:
             level = renal_level(ak, ap, ana, f.additive)
             base = 3.0 if level == "green" else 1.0 if level == "yellow" else -3.0
         if self.general:
-            base += good_source_term(f, q)
+            base += good_source_term(((f, q),))
         static = self.static(f)
         pref = self.pref(f)  # after every hard filter: a preference only reorders what already passed (note 09 §4.5)
         unknown_pen = R.UNKNOWN_PENALTY * len(unknown)
@@ -409,7 +409,7 @@ class Scorer:
         if protein_role and self.aim is not None and apr is not None:
             a_ = self.aim
             protein_term = 1.5 * (apr if apr < a_ else a_) / a_
-            if apr > a_:
+            if apr > a_ and not (self.general and self.room.protein.maximum is None):
                 d = (apr - a_) / a_
                 protein_term -= min(2.0, d * d)
         habit = R.SLOT_HABIT_BONUS if self.slot_habit(f) else 0.0
@@ -641,12 +641,17 @@ def score_meal(items: Sequence[MealItem], room: Room, today: TodayStats, dialysi
             s -= 6.0 * max(0.0, -dev) + 0.5 * min(2.0, over * over)  # x * x, not ** 2: libm pow may differ by 1 ulp
         else:
             a_min = max(room.protein.aim_min, R.PROTEIN_AIM_FLOOR_G)
-            s -= 4.0 * max(0.0, (a_min - total_p) / a_min) + 1.5 * min(2.0, dev * dev)
+            s -= 4.0 * max(0.0, (a_min - total_p) / a_min)
+            # In the general edition a protein target with no maximum is an amount to reach: more is fine.
+            if not (R.general() and room.protein.maximum is None and dev > 0):
+                s -= 1.5 * min(2.0, dev * dev)
+    if room.energy_aim is not None and room.energy_aim > 0:
+        off = (totals[R.KCAL] - room.energy_aim) / room.energy_aim
+        s -= R.GENERAL_ENERGY_SHORT * -off if off < 0 else R.GENERAL_ENERGY_OVER * min(2.0, off * off)
     has_protein = has_veg = False
-    general = R.general()
+    if R.general():
+        s += good_source_term(items)
     for f, q in items:
-        if general:
-            s += good_source_term(f, q)
         if is_poor(f, q):
             s -= 2.0
         if f.additive:

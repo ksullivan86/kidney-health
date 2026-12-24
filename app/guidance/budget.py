@@ -82,6 +82,8 @@ class Room:
     # room): one suggested food never tips a day that is not over into "over" (§6.7). +inf when the
     # day is already over (nothing new to protect) or the nutrient has no target.
     day_left: Mapping[str, float] = field(default_factory=dict)
+    # The general edition: this meal's share of the calories left today (None: no calorie goal, or the kidney edition).
+    energy_aim: float | None = None
 
     def room_of(self, key: str) -> float:
         item = self.nutrients.get(key)
@@ -309,6 +311,11 @@ def meal_room(ctx: GuidanceContext, meal: str, open_meals: Sequence[str] | None 
         aim_min = max(0.0, p_min - proj_protein) * share_factor if p_min is not None else 0.0
         protein = ProteinRoom(aim=aim, aim_min=aim_min, projected=proj_protein, minimum=p_min, maximum=p_max)
 
+    energy_aim: float | None = None
+    kcal_goal = R.target_max(targets.get(R.KCAL)) if general else None
+    if kcal_goal is not None:
+        energy_aim = max(0.0, kcal_goal - totals.projected.get(R.KCAL, 0.0)) * share_factor
+
     groups = totals.meal_groups.get(meal, frozenset())
     return Room(
         meal=meal,
@@ -321,4 +328,5 @@ def meal_room(ctx: GuidanceContext, meal: str, open_meals: Sequence[str] | None 
         day_high_k=totals.day_high_k,
         usage_weight=weights,
         day_left=day_left,
+        energy_aim=energy_aim,
     )

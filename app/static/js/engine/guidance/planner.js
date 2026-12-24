@@ -101,8 +101,25 @@
     return rank(unique.values());
   }
 
+  // The general edition with no carbohydrate goal: grow the portions by ¼ serving, the one that helps the score most first.
+  function growToEnergy(start, room, today, dialysis, counter, relaxed, pref) {
+    let b = start;
+    for (;;) {
+      let best = b;
+      b.items.forEach(([f, q], i) => {
+        if (q + 0.25 > R.GENERAL_PORTION_MAX + 1e-9) return;
+        const items = [...b.items.slice(0, i), [f, q + 0.25], ...b.items.slice(i + 1)];
+        if (!(relaxed || S.checkMeal(items, room, 'built').ok)) return;
+        const score = S.scoreMeal(items, room, today, dialysis, 1.0, counter, null, pref);
+        if (score > best.score + 1e-9) best = built(items, score, sumK(items));
+      });
+      if (best === b) return b;
+      b = best;
+    }
+  }
+
   function fineTune(b, room, today, dialysis, counter, relaxed, pref = null) {
-    if (room.carbs == null) return b;
+    if (room.carbs == null) return room.energy_aim == null ? b : growToEnergy(b, room, today, dialysis, counter, relaxed, pref);
     const idx = b.items.findIndex(([f]) => f.role === 'starch' && f.carbs);
     if (idx < 0) return b;
     const [f, q0] = b.items[idx];

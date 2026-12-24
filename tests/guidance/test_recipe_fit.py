@@ -16,12 +16,11 @@ from app.guidance.score import check_meal
 from fixtures import context, foods
 from test_api_guidance import DAY, food_id, real, set_targets  # noqa: F401  (real is a fixture)
 
-FS = foods()
 DINNER = Target("meal", "dinner")
 
 
 def fit(items: list[tuple[int, float]], n: float | None = 4, target: Target = DINNER, **ctx: Any) -> dict[str, Any]:
-    return fit_recipe(context(**ctx), [(FS[i], q) for i, q in items], n, target)
+    return fit_recipe(context(**ctx), [(foods()[i], q) for i, q in items], n, target)
 
 
 def texts(result: dict[str, Any]) -> list[str]:
@@ -36,11 +35,11 @@ def test_the_recipe_kind_allows_small_shares_ingredients_and_low_treatments_but_
     from app.guidance.budget import meal_room
 
     room = meal_room(ctx, "dinner")
-    small = [(FS[1], 0.1), (FS[5], 0.1)]
+    small = [(foods()[1], 0.1), (foods()[5], 0.1)]
     assert not check_meal(small, room, kind="saved").ok and check_meal(small, room, kind="saved").reason == "portion_out_of_range"
     assert check_meal(small, room, kind="recipe").ok
-    assert check_meal([(FS[12], 0.5)], room, kind="recipe").ok  # a juice the person put in their own recipe
-    assert check_meal([(FS[7], 3.5)], room, kind="recipe").reason == "portion_out_of_range"
+    assert check_meal([(foods()[12], 0.5)], room, kind="recipe").ok  # a juice the person put in their own recipe
+    assert check_meal([(foods()[7], 3.5)], room, kind="recipe").reason == "portion_out_of_range"
 
 
 # --------------------------------------------------------------------------- fit_recipe
@@ -109,7 +108,7 @@ def test_the_day_target_has_no_carbohydrate_check():
 def test_unknown_values_stay_unknown():
     from fixtures import food
 
-    fs = dict(FS)
+    fs = dict(foods())
     fs[20] = food((20, "Mystery soup", "Soups", "1 cup (240 g)", 240, 10, 2, None, None, None, 0, ()))
     r = fit_recipe(context(food_map=fs), [(fs[20], 4)], 4, DINNER)
     assert r["before"]["per_serving"]["potassium_mg"] is None and r["before"]["unknown"]["potassium_mg"] == 1
@@ -119,8 +118,8 @@ def _without(fid: int, **missing: None) -> dict[int, Any]:
     """The fixture foods with one food that does not list some values (``potassium_mg=None``)."""
     from app.guidance.vectors import make_food
 
-    f = FS[fid]
-    fs = dict(FS)
+    f = foods()[fid]
+    fs = dict(foods())
     fs[fid] = make_food(id=f.id, name=f.name, category=f.category, serving_desc=f.serving_desc, serving_g=f.serving_g,
                         nutrients={**f.nutrients, **missing}, flags=f.flags, source="builtin")
     return fs
@@ -169,8 +168,8 @@ def test_the_fit_is_deterministic():
 def test_shares_divide_by_the_servings_and_the_fraction():
     from app.guidance.recipes import Item
 
-    items = [Item(FS[1], 4.0, 4.0)]
-    assert shares(items, 4.0, 0.5) == [(FS[1], 0.5)]
+    items = [Item(foods()[1], 4.0, 4.0)]
+    assert shares(items, 4.0, 0.5) == [(foods()[1], 0.5)]
 
 
 # --------------------------------------------------------------------------- the route

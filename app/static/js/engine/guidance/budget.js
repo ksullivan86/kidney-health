@@ -191,11 +191,15 @@
       protein = { aim, aim_min: aimMin, projected: projProtein, minimum: pMin, maximum: pMax };
     }
 
+    let energyAim = null; // the general edition: this meal's share of the calories left today
+    const kcalGoal = R.GENERAL ? R.targetMax(targets[R.KCAL]) : null;
+    if (kcalGoal != null) energyAim = Math.max(0.0, kcalGoal - (totals.projected[R.KCAL] || 0.0)) * shareFactor;
+
     const groups = totals.meal_groups[meal] || new Set();
     return {
       meal, open_meals: slots, nutrients, carbs, protein,
       meal_has: { protein: groups.has('protein'), starch: groups.has('starch'), veg_fruit: groups.has('veg_fruit') },
-      meal_high_k: totals.meal_high_k[meal] || 0, day_high_k: totals.day_high_k, usage_weight: weights, day_left: dayLeft,
+      meal_high_k: totals.meal_high_k[meal] || 0, day_high_k: totals.day_high_k, usage_weight: weights, day_left: dayLeft, energy_aim: energyAim,
     };
   }
   function roomOf(room, key) { const item = room.nutrients[key]; return item == null ? INF : item.room; }

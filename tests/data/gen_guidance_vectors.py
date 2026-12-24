@@ -521,6 +521,10 @@ def cases() -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
         ("repair near the potassium limit", base_input(day=[entry(1, 13, "breakfast", override={"potassium_mg": 2400.0})],
                                                        history=[], saved_meals=[]), {"fn": "plan_day"}),
         ("real list: stage 4 empty day", real_input(), {"fn": "plan_day"}),
+        ("real list: no diabetes, amounts to reach and a calorie goal", real_input(diabetes="none", history=[], targets={
+            "calories_kcal": 2400, "protein_g": {"min": 56}, "fiber_g": {"min": 34}, "sodium_mg": 2300, "potassium_mg": {"min": 3400},
+            "phosphorus_mg": {"min": 700, "max": 4000}, "calcium_mg": {"min": 1000, "max": 2500}, "fluid_ml": {"min": 3000}}),
+         {"fn": "plan_day"}),
         ("real list: hemodialysis with combos", real_input(targets=HD, dialysis="hemodialysis", combos=[
             {"id": "starter-dinner", "name": "Starter dinner: chicken, rice and green beans", "meal": "dinner",
              "items": [[rid("Chicken breast, roasted, skinless"), 0.66], [rid("Rice, white, long-grain, cooked"), 0.67],

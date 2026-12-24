@@ -13,6 +13,7 @@ every portion from ¼ to 3 servings.
 """
 from __future__ import annotations
 
+import math
 import sqlite3
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
@@ -55,15 +56,15 @@ def is_high(key: str, value: float | None) -> bool:
     return value is not None and value >= R.RENAL_HIGH_CUT[key]
 
 
-def good_source_term(f: "FoodVec", q: float) -> float:
-    """The general edition's part of the score: fiber and potassium up, a lot of saturated fat down."""
+def good_source_term(items: Iterable[tuple["FoodVec", float]]) -> float:
+    """The general edition's part of a food's or a meal's score, from its totals: fiber and potassium up, a lot of saturated
+    fat down. Counted once for the meal, so three plates of beans do not beat a mixed meal."""
     s = 0.0
     for key, (good, high) in R.GOOD_SOURCE.items():
-        v = f.nutrients.get(key)
-        if v is not None and v * q >= good:
-            s += R.GOOD_SOURCE_BONUS[1] if v * q >= high else R.GOOD_SOURCE_BONUS[0]
-    fat = f.nutrients.get("sat_fat_g")
-    if fat is not None and fat * q >= R.GENERAL_SAT_FAT_HIGH_G:
+        v = math.fsum((f.nutrients.get(key) or 0.0) * q for f, q in items)
+        if v >= good:
+            s += R.GOOD_SOURCE_BONUS[1] if v >= high else R.GOOD_SOURCE_BONUS[0]
+    if math.fsum((f.nutrients.get("sat_fat_g") or 0.0) * q for f, q in items) >= R.GENERAL_SAT_FAT_HIGH_G:
         s -= R.GENERAL_SAT_FAT_PENALTY
     return s
 

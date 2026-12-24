@@ -223,11 +223,31 @@ def beam_build(room: Room, scorer: Scorer, today: TodayStats, dialysis: bool, st
     return _rank(unique.values())
 
 
+def _grow_to_energy(b: Built, room: Room, today: TodayStats, dialysis: bool, counter: Counter, relaxed: bool,
+                    pref: PrefTerms | None) -> Built:
+    """The general edition with no carbohydrate goal: grow the portions by ¼ serving, the one that helps the score most first,
+    until the meal has its share of the calories or nothing helps."""
+    while True:
+        best = b
+        for i, (f, q) in enumerate(b.items):
+            if q + 0.25 > R.GENERAL_PORTION_MAX + 1e-9:
+                continue
+            items = b.items[:i] + ((f, q + 0.25),) + b.items[i + 1:]
+            if not (relaxed or check_meal(items, room, "built").ok):
+                continue
+            score = score_meal(items, room, today, dialysis, counter=counter, pref=pref)
+            if score > best.score + 1e-9:
+                best = Built(items, score, _k(items))
+        if best is b:
+            return b
+        b = best
+
+
 def fine_tune(b: Built, room: Room, today: TodayStats, dialysis: bool, counter: Counter, relaxed: bool,
               pref: PrefTerms | None = None) -> Built:
     """Move the starch portion over ¼–3 servings to bring carbohydrate closest to the meal's goal."""
     if room.carbs is None:
-        return b
+        return b if room.energy_aim is None else _grow_to_energy(b, room, today, dialysis, counter, relaxed, pref)
     idx = next((i for i, (f, _) in enumerate(b.items) if f.role == "starch" and f.carbs), None)
     if idx is None:
         return b

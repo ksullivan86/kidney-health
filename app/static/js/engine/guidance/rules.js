@@ -24,7 +24,7 @@
   const RULES_VERSION = '2026-12-24.1';
   // rules.rules_hash() of this RULES_VERSION (sha256 over the sorted JSON of the rules table, first 16 hex
   // digits). The runner checks it against the vectors and tests/test_guidance_ui.py against the server.
-  const RULES_HASH = '6c592e30ee669fa1';
+  const RULES_HASH = '54536da321d8b074';
 
   const MAIN_MEALS = ['breakfast', 'lunch', 'dinner'];
   const SNACK = 'snack';
@@ -344,14 +344,16 @@
   const GOOD_SOURCE_BONUS = [0.5, 1.0];
   const GENERAL_SAT_FAT_HIGH_G = 4.0;
   const GENERAL_SAT_FAT_PENALTY = 1.0;
-  function goodSourceTerm(f, q) {
+  const GENERAL_ENERGY_SHORT = 6.0, GENERAL_ENERGY_OVER = 3.0;
+  const GENERAL_PORTION_MAX = 2.0; // how far a planned portion grows toward the calorie goal
+  function goodSourceTerm(items) {
+    const total = (key) => KH.rules.pyFsum(items.map(([f, q]) => (f.nutrients[key] || 0.0) * q));
     let s = 0.0;
     for (const [key, [good, high]] of Object.entries(GOOD_SOURCE)) {
-      const v = f.nutrients[key];
-      if (v != null && v * q >= good) s += v * q >= high ? GOOD_SOURCE_BONUS[1] : GOOD_SOURCE_BONUS[0];
+      const v = total(key);
+      if (v >= good) s += v >= high ? GOOD_SOURCE_BONUS[1] : GOOD_SOURCE_BONUS[0];
     }
-    const fat = f.nutrients.sat_fat_g;
-    if (fat != null && fat * q >= GENERAL_SAT_FAT_HIGH_G) s -= GENERAL_SAT_FAT_PENALTY;
+    if (total('sat_fat_g') >= GENERAL_SAT_FAT_HIGH_G) s -= GENERAL_SAT_FAT_PENALTY;
     return s;
   }
   function renalLevel(k, p, na, additive) {
@@ -583,6 +585,9 @@
     ['GOOD_SOURCE_BONUS', 'Feed Me only: points for a good source and for high'],
     ['GENERAL_SAT_FAT_HIGH_G', 'Feed Me only: saturated fat that is high a serving (20 % of the 20 g Daily Value)'],
     ['GENERAL_SAT_FAT_PENALTY', 'Feed Me only: score cost of a portion high in saturated fat'],
+    ['GENERAL_ENERGY_SHORT', 'Feed Me only: score cost of a planned meal with none of its share of the calories left today'],
+    ['GENERAL_ENERGY_OVER', 'Feed Me only: score cost of a planned meal with twice its share of the calories'],
+    ['GENERAL_PORTION_MAX', 'Feed Me only: how far a planned portion grows toward the calorie goal (servings)'],
     ['RENAL_MEDIUM', 'Per-portion "medium" thresholds of the renal rating (the app\'s warnings, ARCHITECTURE)'],
     ['RENAL_HIGH', 'Per-portion "high" thresholds (above this, rounded to whole mg)'],
   ];
@@ -604,7 +609,8 @@
     ENERGY_DENSE_MAX, ENERGY_NOTE_FOODS, PROTEIN_TOPUP_STEP, PROTEIN_TOPUP_STEPS, REPAIR_STEP, REPAIR_STEPS, RECIPE_FLOOR,
     RECIPE_MAX_LOWER_STEPS, RECIPE_MAX_SWAPS, RECIPE_SERVING_FRACTIONS, RECIPE_MAX_ITEMS, RECIPE_POT_MAX_SERVINGS, VARIANT_MAX,
     PLAN_DAYS_MAX, PLAN_DAYS_AI_MAX, PLAN_DAYS_CEILING, PLAN_REPEAT_DAYS, PLAN_RECENT_FOOD_PENALTY, UNKNOWN_PENALTY, FREE_FOOD_CARBS_G, HIGH_GI_PENALTY_MIN_CARBS_G, FILLS_CARBS_MIN_G, LOW_K_REASON_MG, LOW_P_REASON_MG,
-    MAX_NAME_CHARS, SEASONING_MAX_G, GOOD_SOURCE, GOOD_SOURCE_BONUS, GENERAL_SAT_FAT_HIGH_G, GENERAL_SAT_FAT_PENALTY, RENAL_MEDIUM, RENAL_HIGH,
+    MAX_NAME_CHARS, SEASONING_MAX_G, GOOD_SOURCE, GOOD_SOURCE_BONUS, GENERAL_SAT_FAT_HIGH_G, GENERAL_SAT_FAT_PENALTY, GENERAL_ENERGY_SHORT, GENERAL_ENERGY_OVER, GENERAL_PORTION_MAX,
+    RENAL_MEDIUM, RENAL_HIGH,
   };
   function plain(v) { return JSON.parse(JSON.stringify(v)); }
   function rulesTable() { return Object.fromEntries(RULE_DOCS.map(([name]) => [name, plain(CONSTANTS[name])])); }
@@ -618,7 +624,7 @@
     RULE_DOCS,
     jsRound, roundTo, roundScore, roundToQuarter, ceilToStep, clamp, casefold, cmpStr, cmp, sortBy, maxBy, minBy, pySum,
     familyOf, addDays, daysBetween, weekday, roleOf, groupOf, portionsFor, textHasAny, isDict, targetMax, targetMin,
-    GENERAL, GOOD_SOURCE, goodSourceTerm, isWholeUnitServing, hypoPortionStep, renalLevel, isHigh, proteinQuality, makeFood, dayEntry, historyEntry, scaledValues,
+    GENERAL, GOOD_SOURCE, goodSourceTerm, GENERAL_ENERGY_SHORT, GENERAL_ENERGY_OVER, GENERAL_PORTION_MAX, isWholeUnitServing, hypoPortionStep, renalLevel, isHigh, proteinQuality, makeFood, dayEntry, historyEntry, scaledValues,
     virtualEntry, makeContext, withDay, rulesTable, ruleNotes, usualMealKey,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

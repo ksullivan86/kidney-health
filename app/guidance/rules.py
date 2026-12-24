@@ -179,6 +179,10 @@ GOOD_SOURCE: dict[str, tuple[float, float]] = {"fiber_g": (2.8, 5.6), K: (470.0,
 GOOD_SOURCE_BONUS: tuple[float, float] = (0.5, 1.0)
 GENERAL_SAT_FAT_HIGH_G = 4.0
 GENERAL_SAT_FAT_PENALTY = 1.0
+# A planned meal in the general edition also aims at its share of the calories left today.
+GENERAL_ENERGY_SHORT = 6.0
+GENERAL_ENERGY_OVER = 3.0
+GENERAL_PORTION_MAX = 2.0  # how far a planned portion grows toward the calorie goal
 
 
 def general() -> bool:
@@ -507,6 +511,9 @@ RULE_DOCS: tuple[tuple[str, str], ...] = (
     ("GOOD_SOURCE_BONUS", "Feed Me only: points for a good source and for high"),
     ("GENERAL_SAT_FAT_HIGH_G", "Feed Me only: saturated fat that is high a serving (20 % of the 20 g Daily Value)"),
     ("GENERAL_SAT_FAT_PENALTY", "Feed Me only: score cost of a portion high in saturated fat"),
+    ("GENERAL_ENERGY_SHORT", "Feed Me only: score cost of a planned meal with none of its share of the calories left today"),
+    ("GENERAL_ENERGY_OVER", "Feed Me only: score cost of a planned meal with twice its share of the calories"),
+    ("GENERAL_PORTION_MAX", "Feed Me only: how far a planned portion grows toward the calorie goal (servings)"),
     ("RENAL_MEDIUM", "Per-portion \"medium\" thresholds of the renal rating (the app's warnings, ARCHITECTURE)"),
     ("RENAL_HIGH", "Per-portion \"high\" thresholds (above this, rounded to whole mg)"),
 )

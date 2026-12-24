@@ -31,8 +31,8 @@ def test_the_general_edition_does_not_mark_food_down_for_potassium_or_phosphorus
     assert not is_high(R.K, 900) and not is_high(R.P, 900) and is_high(R.NA, 900)
     f = food(flags=("avoid_ckd", "phosphate_additive"), potassium_mg=950, fiber_g=6)
     assert not f.avoid and not f.additive
-    assert good_source_term(f, 1.0) == 2 * R.GOOD_SOURCE_BONUS[1]
-    assert good_source_term(food(sat_fat_g=5), 1.0) == -R.GENERAL_SAT_FAT_PENALTY
+    assert good_source_term([(f, 1.0)]) == 2 * R.GOOD_SOURCE_BONUS[1]
+    assert good_source_term([(food(sat_fat_g=5), 1.0)]) == -R.GENERAL_SAT_FAT_PENALTY
 
 
 def test_the_kidney_edition_keeps_its_rules(monkeypatch):
@@ -67,6 +67,22 @@ def test_the_profile_form_keeps_amounts_to_reach_apart_from_limits():
 
 def test_a_meal_has_no_carbohydrate_warning_without_diabetes():
     assert "if (mealCarbs && perMeal && day.meals && day.meals[meal]) {" in js("core.js")
+
+
+def test_a_day_plan_in_the_general_edition_reaches_the_calorie_goal(monkeypatch):
+    from app.guidance import planner
+
+    from .guidance import fixtures as fx
+
+    monkeypatch.setattr(brand, "EDITION", "general")
+    foods = fx.real_foods()
+    goals = {"calories_kcal": 2400, "protein_g": {"min": 56}, "sodium_mg": 2300, "potassium_mg": {"min": 3400}, "fiber_g": {"min": 34}}
+    plan = planner.plan_day(fx.context(food_map=foods, targets=goals, dialysis="none", diabetes="none", day=(), history=(), saved=()))
+    by_id = {f.id: f for f in foods.values()}
+    items = [(by_id[i["food_id"]], i["servings"]) for m in plan["meals"] for i in m["items"]]
+    assert 0.9 * 2400 <= sum(f.kcal * q for f, q in items) <= 1.1 * 2400
+    assert all(q <= R.GENERAL_PORTION_MAX for _, q in items)
+    assert sum(f.na * q for f, q in items) <= 2300
 
 
 # ---- trends
