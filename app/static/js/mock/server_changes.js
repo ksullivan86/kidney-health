@@ -229,11 +229,13 @@
     if (!q) return;
     const mark = { c: cid, s: 'sent' };
     if (kind !== 'food' || row.source === 'custom') row.client_id = cid; // one ID for the row everywhere (note 39 §8.2)
+    if (ctx.icloud) { q.rows[kind][row.id] = { c: cid }; return; } // from iCloud (note 58): no server has it, so step 4 may still send it
     if (from) mark.f = from; // a USDA or Open Food Facts food the server has: step 4 names it by its own keys
     q.rows[kind][row.id] = mark;
     try { const v = M.serverSync._versionNow(ctx.api, kind, row, mark); if (v) mark.v = v; } catch (e) { /* kept without */ }
   }
   function refreshMark(ctx, kind, row) {
+    if (ctx.icloud) return; // step 4's marks say what the server has, nothing about iCloud
     const mark = markOf(ctx.api, kind, row);
     if (!mark) return;
     mark.s = 'sent'; delete mark.d; delete mark.t; delete mark.g; delete mark.w;
@@ -272,7 +274,7 @@
     if (kind === 'entry') {
       const food = resolveFood(ctx, server.food, server);
       row = api._insertEntry({ date: s.date, meal: s.meal, food, servings: s.servings, grams: s.grams, note: s.note, status: s.status,
-        createdAt: server.created_at || null, purpose: s.purpose, clientId: cid });
+        createdAt: server.created_at || null, purpose: s.purpose, clientId: cid, groupId: server.group_id || null, groupName: server.group_name || null });
       Object.assign(row, { food_name: s.food_name, nutrients: s.nutrients, updated_at: server.updated_at || row.updated_at });
     } else if (kind === 'food') {
       row = api._food(api._insertFood({ ...s, source: 'custom' }));
@@ -569,11 +571,11 @@
     }
 
     if (!rs) { // no agreed version yet (§8.7, and a row step 4 just sent): compare with what step 1 remembered when it was sent
-      const mark = row ? markOf(api, kind, row) : null;
+      const mark = row && !ctx.icloud ? markOf(api, kind, row) : null;
       const sent = mark && mark.s === 'sent' && mark.v ? mark : null;
       const phoneChanged = () => (here ? M.serverSync._versionNow(api, kind, row, mark) !== sent.v : true);
       if (put) {
-        if (!row && deletedHere(api, kind, c.id)) {
+        if (!row && !ctx.icloud && deletedHere(api, kind, c.id)) {
           forgetMark(api, kind, c.id);
           if (!first) { st.rows[kind][c.id] = { b: c.version }; ctx.changed += 1; return; } // deleted here since step 4 sent it: the delete is sent
           takeServer(ctx, kind, c.id, c.row, c.version); // the first sync: the server's copy is shown until the person chooses
@@ -600,7 +602,7 @@
         addItem(ctx, { type: 'differ', kind, id: c.id, server: c.row, sv: c.version, mine, name: nameOf(kind, c.row) });
         return;
       }
-      if (!row || !here) { if (row) removeRow(ctx, kind, c.id); forgetMark(api, kind, c.id); return; }
+      if (!row || !here) { if (row) removeRow(ctx, kind, c.id); if (!ctx.icloud) forgetMark(api, kind, c.id); return; }
       if (sent && !phoneChanged()) { removeRow(ctx, kind, c.id); return; }
       addItem(ctx, { type: 'deleted_there', kind, id: c.id, server: null, sv: null, mine: snapshot(kind, row), name: nameOf(kind, row) });
       return;
@@ -862,12 +864,11 @@
   // ---- the person's choices on a card ----
   // 'server': "Keep the saved one" / "Keep your server's" / "Keep it" / "Delete it here".
   // 'mine': "Use mine" / "Keep this iPhone's" / "Delete it there".
-  async function decide(key, choice) {
-    const api = M.instance;
-    const st = stateOf(api);
+  // Settles one card in `ctx`; false when there is none. iCloud sync (js/mock/icloud_sync.js) uses the same rules.
+  function settle(ctx, key, choice) {
+    const { api, st } = ctx;
     const item = st.items.find((x) => x.key === key);
-    if (!item || (choice !== 'server' && choice !== 'mine')) return status();
-    const ctx = context(api);
+    if (!item || (choice !== 'server' && choice !== 'mine')) return false;
     const { kind, id } = item;
     if (choice === 'server') {
       if (item.type === 'deleted_there') { removeRow(ctx, kind, id); delete st.rows[kind][id]; } else if (item.server) takeServer(ctx, kind, id, item.server, item.sv);
@@ -890,6 +891,11 @@
       st.rows[kind][id] = { b: item.sv };
     }
     dropItem(st, kind, id);
+    return true;
+  }
+  async function decide(key, choice) {
+    const api = M.instance;
+    if (!settle(context(api), key, choice)) return status();
     changedRows += 1;
     await save(api, true);
     emit();
@@ -947,6 +953,8 @@
     gate, afterSend, active, status, decide, choose, clearNotices, takeChanged, mealsReady, needsReview,
     _touched() { changedRows += 1; emit(); }, // js/mock/server_account.js copied the server's profile or settings: the views redraw
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    // The rules for one row, shared with iCloud sync (js/mock/icloud_sync.js), which keeps a state of the same shape of its own.
+    engine: { blank, indexOf, present, versionOf, viewOf, applyChange, settle, removeRow, lines, nameOf, keyOf, itemOf, WHAT },
     // for the tests: the pure parts
     _blank: blank, _applyChange: (api, c, opts) => { const ctx = context(api); ctx.foods = (opts && opts.foods) || []; applyChange(ctx, c, opts || {}); return ctx; },
     _waiting: (api) => waiting(context(api)).map((w) => w.change), _editBody: editBody, _lines: lines, _versionOf: versionOf,

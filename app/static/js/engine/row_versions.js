@@ -6,7 +6,7 @@
    the change feed shows it. Written without TextEncoder so it also runs where the page has none.
 
    Pure, no I/O. Parity: tests/data/row_version_vectors.json (tests/data/gen_row_version_vectors.py), replayed by
-   `node tests/js/run_vectors.mjs`. Exposes KH.rowVersions = { version, matches, canonicalText, KINDS, FIELDS, ITEM_FIELDS,
+   `node tests/js/run_vectors.mjs`. Exposes KH.rowVersions = { version, digest, matches, canonicalText, KINDS, FIELDS, ITEM_FIELDS,
    ENTRY_FIELDS, NUTRIENT_KEYS }. */
 (() => {
   'use strict';
@@ -92,5 +92,5 @@
     return false;
   }
 
-  KH.rowVersions = { version, matches, canonicalText, KINDS, FIELDS, ITEM_FIELDS, ENTRY_FIELDS, NUTRIENT_KEYS };
+  KH.rowVersions = { version, digest: fnv, matches, canonicalText, KINDS, FIELDS, ITEM_FIELDS, ENTRY_FIELDS, NUTRIENT_KEYS };
 })();

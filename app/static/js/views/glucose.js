@@ -28,7 +28,7 @@
   const UNIT_KEY = 'kh.glucoseUnit';
   const LOW_PAGE = '/learn/t1d/treating-a-low/';
   const unit = () => { try { return localStorage.getItem(UNIT_KEY) === 'mmol' ? 'mmol' : 'mg'; } catch (e) { return 'mg'; } };
-  const setUnit = (u) => { try { localStorage.setItem(UNIT_KEY, u); } catch (e) { /* private mode: the choice lasts this page */ } };
+  const setUnit = (u) => { try { localStorage.setItem(UNIT_KEY, u); } catch (e) { /* private mode: the choice lasts this page */ } KH.prefChanged(); };
   const live = (text) => { const el = $('#glucose-live'); if (el) el.textContent = text; };
   const message = (text) => h('p', { class: 'glucose-empty' }, text);
   const valueText = (r) => G.shown(r, unit());

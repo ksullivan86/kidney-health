@@ -146,6 +146,8 @@ const SHELL_URLS = [
   '/js/mock/server_api.js',
   '/js/mock/server_sync.js',
   '/js/mock/server_changes.js',
+  '/js/mock/icloud_settings.js',
+  '/js/mock/icloud_sync.js',
   '/js/mock/server_kitchen.js',
   '/js/mock/server_account.js',
   '/js/mock/server_care.js',
