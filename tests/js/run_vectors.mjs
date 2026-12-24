@@ -547,6 +547,7 @@ function barcodeVectors(KH) {
   expect('js/mock/barcode.js DEMO_PRODUCTS', KH.mock.DEMO_PRODUCTS,
     doc.demo_products.map((p) => ({ fixture: p.fixture, code: p.code, format: p.format, row: p.row, pack: p.pack })));
   for (const c of doc.pack_cases) expect(`pack_size(${JSON.stringify(c.text)})`, KH.off.packSize(c.text), c.pack);
+  KH.rules.setCarbMarks(false); // the person of these requests has no diabetes (general edition only)
   const api = barcodeMock(KH);
   for (const p of doc.demo_products) {
     let got;
@@ -1539,6 +1540,7 @@ function entryVersionVectors() {
   for (const c of doc.cases) expect(`version of "${c.name}"`, KH.mock.entryVersion(c.entry), c.version);
   for (const c of doc.match_cases) expect(`If-Match "${c.header}" (${c.name})`, KH.mock.versionMatches(c.header, c.version), c.expected);
   const shown = (v) => (v && typeof v === 'object' && 'version' in v && 'nutrients' in v ? Object.fromEntries(VERSION_SHOWN.filter((k) => k in v).map((k) => [k, v[k]])) : v);
+  KH.rules.setCarbMarks(false); // the person of these requests has no diabetes (general edition only)
   const api = newDemo(KH);
   api._entries = []; api._nextEntryId = 1; // the script counts entry ids from 1
   const raw = [];
