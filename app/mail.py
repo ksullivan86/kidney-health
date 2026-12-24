@@ -1,4 +1,4 @@
-"""Email for password resets (design note 34): the three plain-text emails and how they are sent.
+"""Email: password resets (design note 34), "you have a new note" (design note 37 phase 2b), and how they are sent.
 
 The server sends email only to the mail server the person who runs it set (``SMTP_HOST``, env only), never to a host taken from
 a request, so this is not the SSRF-checked HTTP transport of :mod:`app.egress`. Only the recipient comes from a person, and it is
@@ -11,7 +11,7 @@ thread for long.
 
 The log says only ``email sent`` or ``email failed: <error class>``: never the password, the address, the text or the link.
 
-The emails hold no health data and no name beyond the user name.
+The emails hold no health data and no name beyond the user name. The one about a new note holds no name at all.
 """
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ def check_sender(raw: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# The three emails
+# The emails
 # --------------------------------------------------------------------------- #
 
 
@@ -117,6 +117,17 @@ def test_letter(to: str, username: str, instance: str) -> Letter:
     return Letter(to, f"Test email from {place}", (
         f"This is a test email from {place}, sent by {name} from Server administration.\n\n"
         "If you can read it, email for password resets works.\n"
+    ))
+
+
+def note_letter(to: str, place: str, link: str | None) -> Letter:
+    """There is a new note, and nothing about it: no name, no text, no health word (app/note_alerts.py). ``place`` is
+    the server's name when the admin changed it, else "your food log": the default name can say "Kidney"."""
+    place = _one_line(place)
+    return Letter(to, f"You have a new note in {place}", (
+        f"You have a new note in {place}.\n\n"
+        + (f"Open the app to read it:\n\n{link}\n\n" if link else "Open the app to read it.\n\n")
+        + "You get at most one of these emails a day. To stop them, open Settings, then Care team, and turn off email for new notes.\n"
     ))
 
 

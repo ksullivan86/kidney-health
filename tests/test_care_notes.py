@@ -27,6 +27,7 @@ from test_sharing import db as open_db
 ROOT = Path(__file__).resolve().parents[1]
 TODAY = date.today().isoformat()
 NOW = "2026-11-12T08:00:00.000000Z"
+OFF = {"enabled": False, "unread": 0, "notes": [], "new_replies": []}
 
 
 def notes_switch(admin: TestClient, on: bool = True) -> None:
@@ -69,7 +70,7 @@ def mine(client: TestClient) -> dict[str, Any]:
 def test_notes_are_off_by_default_and_need_both_switches(two_clients):
     ana, sam = two_clients
     switch(ana)
-    assert mine(ana) == {"enabled": False, "unread": 0, "notes": []}
+    assert mine(ana) == OFF
     assert ana.get("/api/me/shares").json()["notes"] is False
     r = ana.post("/api/me/shares/invite", json={"username": "sam", "areas": ["labs"], "role": "clinician"})
     assert r.status_code == 400 and r.json()["detail"] == sharing.NOTES_OFF
@@ -84,7 +85,7 @@ def test_notes_are_off_by_default_and_need_both_switches(two_clients):
     for on_sharing, on_notes in ((True, False), (False, True)):
         switch(ana, on_sharing)
         notes_switch(ana, on_notes)
-        assert mine(ana) == {"enabled": False, "unread": 0, "notes": []}
+        assert mine(ana) == OFF
         for r in (sam.post(f"/api/shared/{sid}/notes", json={"body": "Hello"}), sam.get(f"/api/shared/{sid}/notes"),
                   sam.put(f"/api/shared/{sid}/notes/{note['id']}", json={"body": "Hi"}, headers=tag(note)),
                   sam.delete(f"/api/shared/{sid}/notes/{note['id']}"),
@@ -298,7 +299,7 @@ def test_the_export_holds_the_persons_notes_only(team):
         his = export_data(conn, uid(sam), app_version="test")["care_notes"]
     assert his == []
     assert [(n["from"], n["body"], n["area"], n["date"]) for n in hers] == [("sam", "Soup night was a good choice", "labs", TODAY)]
-    assert set(hers[0]) == {"date", "area", "from", "body", "created_at", "edited_at", "read_at"}
+    assert set(hers[0]) == {"date", "area", "from", "body", "created_at", "edited_at", "read_at", "replies"}
     from app import data_import
 
     assert "care_notes" in data_import.SKIPPED_SECTIONS
@@ -326,7 +327,10 @@ def test_no_admin_route_and_no_ai_reads_notes(team):
 
     paths = {p for _, p, _ in _walk(ana.app.routes)}
     assert {p for p in paths if "notes" in p} == {"/api/me/notes", "/api/me/notes/{note_id}", "/api/me/notes/{note_id}/read",
-                                                 "/api/shared/{share_id}/notes", "/api/shared/{share_id}/notes/{note_id}"}
+                                                 "/api/me/notes/{note_id}/replies",
+                                                 "/api/me/notes/{note_id}/replies/{reply_id}", "/api/me/notes/alerts",
+                                                 "/api/shared/{share_id}/notes", "/api/shared/{share_id}/notes/{note_id}",
+                                                 "/api/shared/{share_id}/notes/{note_id}/replies/{reply_id}/read"}
     for package in ("ai", "mcp", "guidance"):
         for source in (ROOT / "app" / package).rglob("*.py"):
             assert "care_notes" not in source.read_text(encoding="utf-8"), source
@@ -336,7 +340,7 @@ def test_no_admin_route_and_no_ai_reads_notes(team):
 def test_no_sign_in_mode_has_no_notes(tmp_path, foods_json):
     with TestClient(create_app(make_settings(tmp_path, foods_json, auth_mode="none"))) as c:
         c.patch("/api/admin/settings", json={"sharing.enabled": True, "care_notes.enabled": True})
-        assert c.get("/api/me/notes").json() == {"enabled": False, "unread": 0, "notes": []}
+        assert c.get("/api/me/notes").json() == OFF
         assert c.post("/api/shared/1/notes", json={"body": "Hi"}).status_code == 404
         assert c.delete("/api/me/notes/1").status_code == 404
 
@@ -452,6 +456,7 @@ def test_the_activity_list_names_the_note_events():
     settings = (ROOT / "app" / "static" / "js" / "views" / "settings.js").read_text(encoding="utf-8")
     labels = settings[settings.index("const ACTION_LABEL = {"):settings.index("};", settings.index("const ACTION_LABEL = {"))]
     actions = sorted(a for a in ACTIONS if a.startswith("care_note."))
-    assert actions == ["care_note.deleted", "care_note.edited", "care_note.withdrawn", "care_note.written"]
-    for action in actions:
+    assert actions == ["care_note.deleted", "care_note.edited", "care_note.replied", "care_note.reply_deleted", "care_note.withdrawn",
+                       "care_note.written"]
+    for action in [*actions, "note_alerts.changed"]:
         assert action in USER_VISIBLE_ACTIONS and f"'{action}':" in labels, action

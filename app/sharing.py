@@ -246,9 +246,14 @@ def enabled(conn: sqlite3.Connection, request: Request) -> bool:
     return ctx.settings.auth_mode != "none" and bool(ctx.store.get(conn, SWITCH))
 
 
-def notes_enabled(conn: sqlite3.Connection, request: Request) -> bool:
+def notes_on(conn: sqlite3.Connection, settings: Any, store: Any) -> bool:
     """Notes from the Care team (design note 37) need the Care team on and their own switch, ``care_notes.enabled``."""
-    return enabled(conn, request) and bool(auth_context(request).store.get(conn, NOTES_SWITCH))
+    return settings.auth_mode != "none" and bool(store.get(conn, SWITCH)) and bool(store.get(conn, NOTES_SWITCH))
+
+
+def notes_enabled(conn: sqlite3.Connection, request: Request) -> bool:
+    ctx = auth_context(request)
+    return notes_on(conn, ctx.settings, ctx.store)
 
 
 def _no_notes_unless_on(conn: sqlite3.Connection, request: Request, switches: dict[str, bool]) -> None:

@@ -47,8 +47,9 @@ def test_the_safety_words_are_the_same_everywhere() -> None:
 
 def test_permission_is_asked_only_from_the_button() -> None:
     assert VIEW.count("Notification.requestPermission()") == 1
-    turn_on = VIEW[VIEW.index("async function turnOn"):VIEW.index("async function turnOff")]
+    turn_on = VIEW[VIEW.index("async function subscribeHere"):VIEW.index("async function here()")]
     assert "Notification.requestPermission()" in turn_on and "// The permission prompt comes only from this tap." in turn_on
+    assert VIEW.count("subscribeHere(res, ") == 3  # its own button, and the tick for new notes (js/views/notes.js), each from a tap
     assert "pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(res.public_key) })" in turn_on
 
 
@@ -62,7 +63,7 @@ def test_no_html_no_outside_calls_and_the_demo_never_subscribes() -> None:
     for text in (VIEW, MOCK):
         assert "innerHTML" not in text and "insertAdjacentHTML" not in text and "fetch(" not in text
     assert set(re.findall(r"'(/api/[^']+)'", VIEW)) == {"/api/reminders", "/api/reminders/subscriptions", "/api/reminders/test"}
-    turn_on = VIEW[VIEW.index("async function turnOn"):VIEW.index("async function turnOff")]
+    turn_on = VIEW[VIEW.index("async function subscribeHere"):VIEW.index("async function here()")]
     assert turn_on.index("if (MOCK) {") < turn_on.index("Notification.requestPermission()")
     assert "pushManager." not in MOCK and "Notification." not in MOCK
 

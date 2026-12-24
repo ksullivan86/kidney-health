@@ -44,6 +44,9 @@
   const NOTE_WORD = (word) => `Please leave out "${word}". Notes are about food: never insulin, doses, medicines or lab results, and never call `
     + 'food "safe" or "bad".';
   const LOW_FOOD = (food, name) => `${food} is for treating a low. Suggestions leave those out: how to treat a low stays ${name}'s choice.`;
+  const SWAP_LOW = (food, name) => `${food} is planned for treating a low. Suggestions leave those alone: how to treat a low stays ${name}'s choice.`;
+  const SWAP_NOT_THERE = (name) => `That food is not in ${name}'s plan for that meal any more. Open the day again.`;
+  const SWAP_GONE = (food) => `${food} is not in your plan for that meal any more, so there is nothing to swap. You can say no thanks instead.`;
   const TOO_MANY_OPEN = (name) => `${name} already has ${MAX_OPEN_PER_SHARE} suggestions from you waiting for an answer. Wait for an answer first.`;
   const TOO_MANY_TODAY = `You have sent ${MAX_PER_DAY} suggestions in the last 24 hours, the most allowed. Try again tomorrow.`;
   // app/guidance/messages.py BANNED_PATTERN, word for word (tests/data/care_vectors.json compares the source).
@@ -78,6 +81,8 @@
   });
   const switchesOf = (x) => Object.fromEntries(SWITCHES.map((k) => [k, !!x[k]]));
 
+  const swapView = (sg) => (sg.swap ? { name: sg.swap.name, serving_desc: sg.swap.serving_desc ?? null, servings: Number(sg.swap.servings) } : null);
+
   Object.assign(MockApi.prototype, {
     _care() {
       if (this._careState) return this._careState;
@@ -102,7 +107,7 @@
         // wrote each one, withdrawn or not, for the daily limit.
         notes: [{ id: 60, to: 'me', share_id: 5, author_name: 'Dee', author_removed: false, area: 'food', about_date: day(-2),
           body: 'Your potassium was lower on the days you swapped the potato for rice. Keep that up, and bring your next lab results to the visit.',
-          version: 1, created_at: iso(-1), edited_at: null, read_at: null }],
+          version: 1, created_at: iso(-1), edited_at: null, read_at: null, replies: [] }],
         written: [],
         worlds: {},
       };
@@ -159,9 +164,11 @@
     _helperName() { const u = this._currentUser(); return (u.display_name || '').trim() || u.username; },
     // sharing.note_change: the count on your own share list is sample data; a helper's changes in Ana's world are not counted.
     // care_suggestions.fit_for: the suggestion added to that day's planned food, worked out by the demo's own day twin.
-    _careFit(world, date, meal, items) {
+    // `without`: the planned entry a swap would replace, left out of the day.
+    _careFit(world, date, meal, items, without = null) {
       return this._asPerson(world, () => {
         const temp = [];
+        const at = without ? this._entries.indexOf(without) : -1;
         for (const it of items) {
           const food = this._food(it.food_id);
           if (!food || !this._foodVisible(food)) continue;
@@ -169,10 +176,12 @@
             status: 'planned', nutrients: scaleNutrients(food.nutrients, Number(it.servings)), purpose: null, client_id: null,
             created_at: '9999-12-31T00:00:00.000000Z', updated_at: '9999-12-31T00:00:00.000000Z' });
         }
+        if (at >= 0) this._entries.splice(at, 1);
         this._entries.push(...temp);
         let summary;
         try { summary = this.handle('GET', `/api/log?date=${date}`); } finally {
           for (const row of temp) this._entries.splice(this._entries.indexOf(row), 1);
+          if (at >= 0) this._entries.splice(at, 0, without);
         }
         const totals = emptyTotals();
         const unknown = {};
@@ -186,6 +195,12 @@
         return { food_id: it.food_id, name: it.name, serving_desc: it.serving_desc ?? null, servings: Number(it.servings), available: !!(food && this._foodVisible(food)) };
       }));
     },
+    // care_suggestions._swap_entry: the planned food a swap would replace, if it is still there as it was.
+    _careSwapEntry(sg) {
+      if (!sg.swap) return null;
+      return this._entries.find((e) => e.id === sg.swap.entry_id && e.status === 'planned' && e.purpose !== 'hypo' && e.date === sg.date
+        && e.meal === sg.meal && e.food_id === sg.swap.food_id) || null;
+    },
     _careExpire() {
       const now = new Date().toISOString();
       for (const sg of this._careSuggestions()) {
@@ -195,13 +210,13 @@
       }
     },
     _sentView(sg, world) {
-      return { id: sg.id, date: sg.date, meal: sg.meal, items: this._careItemViews(world, sg.items), note: sg.note, created_at: sg.created_at,
+      return { id: sg.id, date: sg.date, meal: sg.meal, items: this._careItemViews(world, sg.items), note: sg.note, swap: swapView(sg), created_at: sg.created_at,
         expires_at: sg.expires_at, answer: sg.answer || 'open', answered_at: sg.answered_at };
     },
     // account.export_data: the person's suggestions (care_suggestions.export_rows)
     _careExport() {
       return this._careSuggestions().filter((sg) => sg.to === 'me').map((sg) => ({ date: sg.date, meal: sg.meal, from: sg.from_name, note: sg.note,
-        items: sg.items.map((it) => ({ name: it.name, servings: Number(it.servings) })), created_at: sg.created_at, answer: sg.answer || 'open',
+        items: sg.items.map((it) => ({ name: it.name, servings: Number(it.servings) })), swap: swapView(sg), created_at: sg.created_at, answer: sg.answer || 'open',
         answered_at: sg.answered_at }));
     },
   });
@@ -403,7 +418,7 @@
   route('POST', /^\/api\/shared\/(\d+)\/suggestions$/, function ({ ids, body }) {
     const p = this._careShare(ids[0], 'food', ['may_suggest']);
     const b = body && typeof body === 'object' ? body : {};
-    const extra = Object.keys(b).filter((k) => !['date', 'meal', 'items', 'note'].includes(k));
+    const extra = Object.keys(b).filter((k) => !['date', 'meal', 'items', 'note', 'swap_entry_id'].includes(k));
     if (extra.length) fail(400, `${extra[0]}: Extra inputs are not permitted`);
     const c = new M.Check(b);
     c.date('date'); c.choice('meal', KH.rules.MEAL_KEYS, { required: true });
@@ -422,15 +437,23 @@
       if ((food.flags || []).includes('hypo_treatment')) fail(400, LOW_FOOD(food.name, p.name));
       return { food_id: food.id, servings: Number(it.servings), name: food.name, serving_desc: food.serving_desc };
     }));
+    let old = null;
+    if (b.swap_entry_id != null) {
+      old = w.entries.find((e) => e.id === b.swap_entry_id) || null;
+      if (old && old.purpose === 'hypo') fail(400, SWAP_LOW(old.food_name, p.name));
+      if (!old || old.status !== 'planned' || old.date !== v.date || old.meal !== v.meal) fail(409, SWAP_NOT_THERE(p.name));
+    }
+    const was = old ? this._asPerson(w, () => { const f = this._food(old.food_id); return f && this._foodVisible(f) ? f : null; }) : null;
     const all = this._careSuggestions();
     this._careExpire();
     if (all.filter((sg) => sg.share_id === p.id && sg.to !== 'me' && !sg.answer).length >= MAX_OPEN_PER_SHARE) fail(409, TOO_MANY_OPEN(p.name));
     const since = new Date(Date.now() - DAY_MS).toISOString();
     if (all.filter((sg) => sg.to !== 'me' && sg.created_at > since).length >= MAX_PER_DAY) fail(429, TOO_MANY_TODAY);
     const sg = { id: this._care().nextId++, share_id: p.id, to: 'ana', date: v.date, meal: v.meal, items, note: v.note || null, created_at: iso(0),
-      expires_at: iso(SUGGEST_DAYS), answer: null, answered_at: null };
+      expires_at: iso(SUGGEST_DAYS), answer: null, answered_at: null,
+      swap: old ? { entry_id: old.id, food_id: old.food_id, name: old.food_name, servings: old.servings, serving_desc: was ? was.serving_desc : null } : null };
     all.push(sg);
-    return { ...this._sentView(sg, w), fit: this._careFit(w, sg.date, sg.meal, sg.items) };
+    return { ...this._sentView(sg, w), fit: this._careFit(w, sg.date, sg.meal, sg.items, old) };
   });
   route('GET', /^\/api\/shared\/(\d+)\/suggestions$/, function ({ ids }) {
     const p = this._careShare(ids[0], null);
@@ -442,8 +465,11 @@
   mineRoute('GET', '/api/me/suggestions', function () {
     this._currentUser();
     const me = { entries: this._entries, profile: this._profile, templates: this._templates };
-    return { enabled: true, suggestions: mine(this).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id)).map((sg) => ({
-      ...this._sentView(sg, me), share_id: sg.share_id, from_name: sg.from_name, fit: this._careFit(me, sg.date, sg.meal, sg.items) })) };
+    return { enabled: true, suggestions: mine(this).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id)).map((sg) => {
+      const old = this._careSwapEntry(sg);
+      return { ...this._sentView(sg, me), swap: sg.swap ? { ...swapView(sg), planned: !!old } : null, share_id: sg.share_id, from_name: sg.from_name,
+        fit: this._careFit(me, sg.date, sg.meal, sg.items, old) };
+    }) };
   });
   mineRoute('POST', /^\/api\/me\/suggestions\/(\d+)\/(accept|decline)$/, function ({ ids }) {
     this._currentUser();
@@ -451,15 +477,19 @@
     if (!sg) fail(404, NO_SUGGESTION);
     const now = new Date().toISOString();
     if (ids[1] === 'decline') { sg.answer = 'declined'; sg.answered_at = now; return null; }
+    const old = this._careSwapEntry(sg);
+    if (sg.swap && !old) fail(409, SWAP_GONE(sg.swap.name || 'That food'));
+    const group = old ? { group_id: old.group_id ?? null, group_name: old.group_name ?? null, group_meal_id: old.group_meal_id ?? null } : {};
     const rows = [];
     let skipped = 0;
     for (const it of sg.items) {
       const food = this._food(it.food_id);
       if (!food || !this._foodVisible(food)) { skipped += 1; continue; }
       rows.push(this._insertEntry({ date: sg.date, meal: sg.meal, food, servings: Number(it.servings), status: 'planned',
-        purpose: (food.flags || []).includes('hypo_treatment') ? 'hypo' : null }));
+        purpose: (food.flags || []).includes('hypo_treatment') ? 'hypo' : null, ...group }));
     }
     if (!rows.length) fail(409, NONE_LEFT);
+    if (old) this._entries.splice(this._entries.indexOf(old), 1);
     sg.answer = 'accepted'; sg.answered_at = now;
     return { entries: rows.map((r) => this._entryView(r)), skipped };
   });
@@ -486,6 +516,17 @@
     changed: 'This note was changed since you opened it.',
     send_version: "Send the note's version in If-Match.",
     notes_off: 'Notes are turned off on this server. Your admin can turn them on.',
+    reply_refused: `Replies cannot be about lows, insulin or doses. Talk to ${name} directly about those.`,
+    reply_low: `Replies cannot be about lows, insulin or doses. Talk to ${name} directly about those. If you are low now, treat it first.`,
+    reply_empty: 'Write the reply first.',
+    reply_too_long: 'A reply can be at most 1,000 characters.',
+    replies_today: `You have sent ${NOTE_MAX_PER_DAY} replies to ${name} in the last 24 hours, the most allowed. Try again tomorrow.`,
+    replies_kept: `You have ${NOTE_MAX_KEPT} notes and replies. Delete old ones first.`,
+    reply_read: `${name} has read this reply. Write a new one instead.`,
+    read_first: 'Read the note first.',
+    not_reached: `${name} can no longer read your replies here. Talk to them directly.`,
+    no_address: 'Add and confirm your email in Settings → Account first.',
+    no_devices: 'Turn on notifications on this device first.',
   });
   /** care_notes.clean_body: line endings made \n and the ends trimmed (Python's str.strip: whitespace). */
   const cleanBody = (text) => String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
@@ -498,6 +539,15 @@
     if (KH.guidanceEngine.mentionsLow(body) || DOSING.test(KH.aiguard.fold(body))) return T.refused;
     return null;
   }
+  /** care_notes.reply_problem: the same checks for a reply, in words for the person. */
+  function replyProblem(text, author) {
+    const T = NOTE_TEXTS_FOR(author);
+    const body = cleanBody(text);
+    if (!body) return T.reply_empty;
+    if (body.length > NOTE_MAX_BODY) return T.reply_too_long;
+    if (KH.guidanceEngine.mentionsLow(body)) return T.reply_low;
+    return DOSING.test(KH.aiguard.fold(body)) ? T.reply_refused : null;
+  }
   /** care_notes.day_problem: a day at most a year back and not after tomorrow (UTC `today`, YYYY-MM-DD). */
   function dayProblem(date, today) {
     if (date == null) return null;
@@ -509,10 +559,12 @@
     const tag = t.trim();
     return tag === '*' || (!/^w\//i.test(tag) && tag.replace(/^"|"$/g, '') === String(version));
   });
-  const forMeView = (n) => ({ id: n.id, from: { name: n.author_name, removed: !!n.author_removed }, area: n.area, date: n.about_date, body: n.body,
-    version: n.version, created_at: n.created_at, edited_at: n.edited_at, read_at: n.read_at });
+  const replyView = (r) => ({ id: r.id, body: r.body, version: r.version, created_at: r.created_at, edited_at: r.edited_at, read_at: r.read_at });
+  const repliesOf = (n) => (n.replies || []).map(replyView);
+  const forMeView = (api, n) => ({ id: n.id, from: { name: n.author_name, removed: !!n.author_removed }, area: n.area, date: n.about_date, body: n.body,
+    version: n.version, created_at: n.created_at, edited_at: n.edited_at, read_at: n.read_at, can_reply: api._canReply(n), replies: repliesOf(n) });
   const sentView = (n) => ({ id: n.id, area: n.area, date: n.about_date, body: n.body, version: n.version, created_at: n.created_at,
-    edited_at: n.edited_at, read_at: n.read_at });
+    edited_at: n.edited_at, read_at: n.read_at, replies: repliesOf(n) });
   const NOTE_KEYS = ['body', 'area', 'date'];
   function noteBody(api, b, p, partial) {
     if (!b || typeof b !== 'object' || Array.isArray(b)) fail(400, 'body: Input should be a valid dictionary');
@@ -532,6 +584,20 @@
   }
   Object.assign(MockApi.prototype, {
     _notes() { return this._care().notes; },
+    // care_notes._REACHES: the writer is on your Care team now, with notes on.
+    _canReply(n) { return !n.author_removed && this._care().mine.some((x) => x.id === n.share_id && x.may_note && x.active !== false); },
+    // One of your notes, and one of your replies to it.
+    _myNote(id) {
+      const n = this._notes().find((x) => x.id === Number(id) && x.to === 'me');
+      if (!n) fail(404, NOTE_TEXTS_FOR('').no_note);
+      return n;
+    },
+    _myReply(id, replyId) {
+      const n = this._myNote(id);
+      const r = (n.replies || []).find((x) => x.id === Number(replyId));
+      if (!r) fail(404, NOTE_TEXTS_FOR('').no_note);
+      return [n, r];
+    },
     _authorNote(p, id) {
       const n = this._notes().find((x) => x.id === Number(id) && x.to === p.username);
       if (!n) fail(404, NOT_SHARED);
@@ -540,7 +606,8 @@
     // account.export_data: the person's notes (care_notes.export_rows)
     _careNotesExport() {
       return this._notes().filter((n) => n.to === 'me').slice().sort((a, b) => a.id - b.id).map((n) => ({ date: n.about_date, area: n.area,
-        from: n.author_name, body: n.body, created_at: n.created_at, edited_at: n.edited_at, read_at: n.read_at }));
+        from: n.author_name, body: n.body, created_at: n.created_at, edited_at: n.edited_at, read_at: n.read_at,
+        replies: (n.replies || []).map((r) => ({ body: r.body, created_at: r.created_at, edited_at: r.edited_at, read_at: r.read_at })) }));
     },
   });
   mineRoute('GET', '/api/me/notes', function ({ query }) {
@@ -550,7 +617,9 @@
     const before = query.get('before') == null ? null : Number(query.get('before'));
     const all = this._notes().filter((n) => n.to === 'me').sort((a, b) => b.id - a.id);
     return { enabled: true, unread: all.filter((n) => !n.read_at).length,
-      notes: all.filter((n) => before == null || n.id < before).slice(0, limit).map(forMeView) };
+      notes: all.filter((n) => before == null || n.id < before).slice(0, limit).map((n) => forMeView(this, n)),
+      new_replies: this._care().people.filter((p) => p.may_note).map((p) => ({ share_id: p.id, name: p.name,
+        count: this._notes().filter((n) => n.to === p.username).flatMap((n) => n.replies || []).filter((r) => !r.read_at).length })).filter((x) => x.count) };
   });
   mineRoute('POST', /^\/api\/me\/notes\/(\d+)\/read$/, function ({ ids, header }) {
     this._currentUser();
@@ -559,7 +628,7 @@
     const n = this._notes().find((x) => x.id === Number(ids[0]) && x.to === 'me');
     if (!n) fail(404, T.no_note);
     if (n.read_at) return null;
-    if (!noteMatches(header('If-Match'), n.version)) fail(412, T.changed, { current: forMeView(n) });
+    if (!noteMatches(header('If-Match'), n.version)) fail(412, T.changed, { current: forMeView(this, n) });
     n.read_at = new Date().toISOString();
     return null;
   });
@@ -569,6 +638,92 @@
     if (!s.notes.some((x) => x.id === Number(ids[0]) && x.to === 'me')) fail(404, NOTE_TEXTS_FOR('').no_note);
     s.notes = s.notes.filter((x) => !(x.id === Number(ids[0]) && x.to === 'me'));
     return null;
+  });
+  // ---- your replies to a note ----
+  function replyBody(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'body: Input should be a valid dictionary');
+    const extra = Object.keys(body).filter((k) => k !== 'body');
+    if (extra.length) fail(400, `${extra[0]}: Extra inputs are not permitted`);
+    if (typeof body.body !== 'string') fail(400, 'body: Field required');
+    return cleanBody(body.body);
+  }
+  function checkReply(api, n, text) {
+    if (!api._canReply(n)) fail(409, NOTE_TEXTS_FOR(n.author_name).not_reached);
+    const why = replyProblem(text, n.author_name);
+    if (why) fail(400, why);
+  }
+  mineRoute('POST', /^\/api\/me\/notes\/(\d+)\/replies$/, function ({ ids, body }) {
+    this._currentUser();
+    const text = replyBody(body);
+    const n = this._myNote(ids[0]);
+    const T = NOTE_TEXTS_FOR(n.author_name);
+    checkReply(this, n, text);
+    if (!n.read_at) fail(409, T.read_first);
+    const s = this._care();
+    const since = new Date(Date.now() - DAY_MS).toISOString();
+    s.replied = (s.replied || []).filter((x) => x.at > since);
+    if (s.replied.filter((x) => x.share_id === n.share_id).length >= NOTE_MAX_PER_DAY) fail(429, T.replies_today);
+    if (s.notes.filter((x) => x.to === 'me').reduce((sum, x) => sum + 1 + (x.replies || []).length, 0) >= NOTE_MAX_KEPT) fail(409, T.replies_kept);
+    const now = new Date().toISOString();
+    const r = { id: s.nextId++, body: text, version: 1, created_at: now, edited_at: null, read_at: null };
+    n.replies = [...(n.replies || []), r];
+    s.replied.push({ share_id: n.share_id, at: now });
+    return replyView(r);
+  });
+  mineRoute('PUT', /^\/api\/me\/notes\/(\d+)\/replies\/(\d+)$/, function ({ ids, body, header }) {
+    this._currentUser();
+    const text = replyBody(body);
+    if (header('If-Match') == null) fail(428, NOTE_TEXTS_FOR('').send_version);
+    const [n, r] = this._myReply(ids[0], ids[1]);
+    const T = NOTE_TEXTS_FOR(n.author_name);
+    if (r.read_at) fail(409, T.reply_read);
+    if (!noteMatches(header('If-Match'), r.version)) fail(412, T.changed, { current: replyView(r) });
+    checkReply(this, n, text);
+    if (text !== r.body) Object.assign(r, { body: text, version: r.version + 1, edited_at: new Date().toISOString() });
+    return replyView(r);
+  });
+  mineRoute('DELETE', /^\/api\/me\/notes\/(\d+)\/replies\/(\d+)$/, function ({ ids }) {
+    this._currentUser();
+    const [n, r] = this._myReply(ids[0], ids[1]);
+    n.replies = n.replies.filter((x) => x !== r);
+    return null;
+  });
+  route('POST', /^\/api\/shared\/(\d+)\/notes\/(\d+)\/replies\/(\d+)\/read$/, function ({ ids, header }) {
+    const p = this._careShare(ids[0], null, ['may_note']);
+    const T = NOTE_TEXTS_FOR(p.name);
+    if (header('If-Match') == null) fail(428, T.send_version);
+    const r = (this._authorNote(p, ids[1]).replies || []).find((x) => x.id === Number(ids[2]));
+    if (!r) fail(404, NOT_SHARED);
+    if (r.read_at) return null;
+    if (!noteMatches(header('If-Match'), r.version)) fail(412, T.changed, { current: replyView(r) });
+    r.read_at = new Date().toISOString();
+    return null;
+  });
+
+  // ---- "you have a new note" by email or notification (app/note_alerts.py): the choice only; the demo sends nothing ----
+  function alertsView(api) {
+    const u = api._currentUser();
+    const on = api._care().alerts || {};
+    const phone = !!(KH.flags && KH.flags.DEVICE); // the iPhone app has no server of its own to send from
+    const address = !!(u.email && u.email_confirmed_at);
+    return { enabled: !phone, email: { on: !!on.email, available: address, reason: address ? null : 'no_address' },
+      push: { on: !!on.push, available: true, devices: api._remindersState().devices.length } };
+  }
+  route('GET', '/api/me/notes/alerts', function () { return alertsView(this); });
+  route('PUT', '/api/me/notes/alerts', function ({ body }) {
+    const view = alertsView(this);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'body: Input should be a valid dictionary');
+    for (const [k, v] of Object.entries(body)) {
+      if (k !== 'email' && k !== 'push') fail(400, `${k}: Extra inputs are not permitted`);
+      if (v != null && typeof v !== 'boolean') fail(400, `${k}: Input should be a valid boolean`);
+    }
+    if (!view.enabled) fail(404, 'Not Found');
+    const T = NOTE_TEXTS_FOR('');
+    if (body.email && !view.email.available) fail(409, T.no_address);
+    if (body.push && !view.push.devices) fail(409, T.no_devices);
+    const s = this._care();
+    s.alerts = { email: body.email ?? view.email.on, push: body.push ?? view.push.on };
+    return alertsView(this);
   });
   route('POST', /^\/api\/shared\/(\d+)\/notes$/, function ({ ids, body }) {
     const p = this._careShare(ids[0], null, ['may_note']);
@@ -580,7 +735,7 @@
     if (s.notes.filter((n) => n.to === p.username).length >= NOTE_MAX_KEPT) fail(409, T.too_many_kept);
     const now = new Date().toISOString();
     const n = { id: s.nextId++, to: p.username, share_id: p.id, author_name: this._helperName(), author_removed: false, area: body.area ?? null,
-      about_date: body.date ?? null, body: text, version: 1, created_at: now, edited_at: null, read_at: null };
+      about_date: body.date ?? null, body: text, version: 1, created_at: now, edited_at: null, read_at: null, replies: [] };
     s.notes.push(n);
     s.written.push({ to: p.username, at: now });
     return sentView(n);
@@ -616,7 +771,8 @@
 
   M.care = { AREAS, ROLES, SWITCHES, PRESETS, SUGGEST_DAYS, MAX_OPEN_PER_SHARE, MAX_PER_DAY, MAX_NOTE, MAX_ITEMS, BANNED_SOURCE, roleOf, noteProblem,
     texts: { not_shared: NOT_SHARED, low_treatment: LOW_TREATMENT('Ana'), not_your_eaten: NOT_YOUR_EATEN, no_suggestion: NO_SUGGESTION,
-      none_left: NONE_LEFT, too_many_open: TOO_MANY_OPEN('Ana'), too_many_today: TOO_MANY_TODAY, low_food: LOW_FOOD('Glucose tablets', 'Ana') },
+      none_left: NONE_LEFT, too_many_open: TOO_MANY_OPEN('Ana'), too_many_today: TOO_MANY_TODAY, low_food: LOW_FOOD('Glucose tablets', 'Ana'),
+      swap_low: SWAP_LOW('Glucose tablets', 'Ana'), swap_not_there: SWAP_NOT_THERE('Ana'), swap_gone: SWAP_GONE('Potato') },
     notes: { MAX_BODY: NOTE_MAX_BODY, MAX_PER_DAY: NOTE_MAX_PER_DAY, MAX_KEPT: NOTE_MAX_KEPT, MAX_PAGE: NOTE_MAX_PAGE, MAX_DAYS_BACK: NOTE_MAX_DAYS_BACK,
-      DOSING_SOURCE, cleanBody, problem: notesProblem, dayProblem, texts: NOTE_TEXTS_FOR('Ana') } };
+      DOSING_SOURCE, cleanBody, problem: notesProblem, replyProblem, dayProblem, texts: NOTE_TEXTS_FOR('Ana') } };
 })();

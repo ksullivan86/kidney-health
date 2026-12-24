@@ -1,4 +1,5 @@
-"""Notes from the Care team (design note 37 phase 1; ARCHITECTURE.md "Notes from the Care team"; schema step 36).
+"""Notes from the Care team and the person's replies (design note 37 phases 1 and 2a; ARCHITECTURE.md "Notes from the Care team";
+schema steps 36 and 64).
 
 Someone on a person's Care team whose share has ``may_note`` on (the **Clinician** preset, or any mix with that switch) writes a
 short note for the person. The person reads it in their own app, can delete it, and sees every note written, edited or withdrawn
@@ -10,6 +11,11 @@ in their activity. A note is plain text, never an order: it changes no data. Onl
   same ``404``. The author may edit or withdraw a note only while it is unread.
 * ``/api/me/notes``: the person's list (``200`` with ``enabled: false`` while notes are off, so Today never sees a failed
   request), marking a note read (``If-Match``: the version shown) and deleting one.
+* ``/api/me/notes/{note_id}/replies``: the person answers a note they have read, while its author can still read the answer
+  (:data:`_REACHES`). A reply is a row of the same table with ``reply_to`` set, whose author is its owner. It has a note's checks
+  and limits. Only the note's author sees it, under the note, and marks it read. Every query for notes says ``reply_to IS NULL``.
+
+"You have a new note" by email or notification is :mod:`app.note_alerts`.
 
 The text check refuses a note about lows (``hypo.mentions_low``) and a short list of dosing words; nothing else (design note 37
 §7 and §12 decision 6). Writes run under ``BEGIN IMMEDIATE`` so a read and an edit at the same moment cannot both win, and the
@@ -60,6 +66,15 @@ BAD_DAY = "Choose a day in the last year, not in the future."
 NO_NOTE = "That note is not here any more."
 CHANGED = "This note was changed since you opened it."
 SEND_VERSION = "Send the note's version in If-Match."
+REPLY_REFUSED = "Replies cannot be about lows, insulin or doses. Talk to {} directly about those."
+REPLY_LOW = REPLY_REFUSED + " If you are low now, treat it first."
+REPLY_EMPTY = "Write the reply first."
+REPLY_TOO_LONG = f"A reply can be at most {MAX_BODY:,} characters."
+REPLIES_TODAY = f"You have sent {MAX_PER_DAY} replies to {{}} in the last 24 hours, the most allowed. Try again tomorrow."
+REPLIES_KEPT = f"You have {MAX_KEPT} notes and replies. Delete old ones first."
+REPLY_READ = "{} has read this reply. Write a new one instead."
+READ_FIRST = "Read the note first."
+NOT_REACHED = "{} can no longer read your replies here. Talk to them directly."
 
 shared_router = APIRouter(prefix="/api/shared", tags=["shared"], dependencies=[Depends(current_user)])
 me_router = APIRouter(prefix="/api/me/notes", tags=["me"], dependencies=[Depends(current_user)])
@@ -107,6 +122,22 @@ class NoteUpdate(BaseModel):
         return None if v is None else validate_date(v)
 
 
+class ReplyBody(BaseModel):
+    """``POST`` and ``PUT /api/me/notes/{id}/replies``: the text only."""
+
+    model_config = ConfigDict(extra="forbid")
+    body: str = Field(max_length=MAX_BODY * 4)
+
+
+class Reply(BaseModel):
+    id: int
+    body: str
+    version: int
+    created_at: str
+    edited_at: str | None
+    read_at: str | None  # when the note's author read it
+
+
 class NoteFrom(BaseModel):
     name: str
     removed: bool  # the author's account was deleted; the person keeps the note
@@ -122,14 +153,23 @@ class NoteForMe(BaseModel):
     created_at: str
     edited_at: str | None
     read_at: str | None
+    can_reply: bool  # the author can still read an answer here
+    replies: list[Reply]
 
     model_config = ConfigDict(populate_by_name=True)
+
+
+class NewReplies(BaseModel):
+    share_id: int
+    name: str
+    count: int
 
 
 class NotesForMe(BaseModel):
     enabled: bool
     unread: int
     notes: list[NoteForMe]
+    new_replies: list[NewReplies]  # unread answers to notes you wrote, for each person
 
 
 class SentNote(BaseModel):
@@ -141,6 +181,7 @@ class SentNote(BaseModel):
     created_at: str
     edited_at: str | None
     read_at: str | None
+    replies: list[Reply]  # the person's answers, oldest first
 
 
 class SentNotes(BaseModel):
@@ -170,6 +211,18 @@ def note_problem(text: str | None, person: str) -> str | None:
     return None
 
 
+def reply_problem(text: str | None, author: str) -> str | None:
+    """Why a reply to ``author`` cannot be sent, or None: the checks of :func:`note_problem`, in words for the person."""
+    body = clean_body(text)
+    if not body:
+        return REPLY_EMPTY
+    if len(body) > MAX_BODY:
+        return REPLY_TOO_LONG
+    if hypo.mentions_low(body):
+        return REPLY_LOW.format(author)
+    return REPLY_REFUSED.format(author) if DOSING_PATTERN.search(guard.fold(body)) else None
+
+
 def day_problem(day: str | None, today: str) -> str | None:
     """A note's day must be a real date at most a year back and not in the future. ``today`` is the server's UTC date; a day
     one later is allowed, since the author may be in a time zone ahead of UTC."""
@@ -196,15 +249,58 @@ def _matches(header: str | None, version: int) -> bool:
     return False
 
 
-def for_me_item(row: sqlite3.Row) -> dict[str, Any]:
-    return {"id": int(row["id"]), "from": {"name": row["author_name"], "removed": row["author_user_id"] is None},
-            "area": row["area"], "date": row["about_date"], "body": row["body"], "version": int(row["version"]),
-            "created_at": row["created_at"], "edited_at": row["edited_at"], "read_at": row["read_at"]}
+def reply_item(row: sqlite3.Row) -> dict[str, Any]:
+    return {k: row[k] for k in ("id", "body", "version", "created_at", "edited_at", "read_at")}
 
 
-def sent_item(row: sqlite3.Row) -> dict[str, Any]:
-    return {"id": int(row["id"]), "area": row["area"], "date": row["about_date"], "body": row["body"],
-            "version": int(row["version"]), "created_at": row["created_at"], "edited_at": row["edited_at"], "read_at": row["read_at"]}
+# The note ``n``'s author can read an answer: a share from its owner to them, active now, with notes on.
+_REACHES = """EXISTS (SELECT 1 FROM shares s JOIN users a ON a.id = s.grantee_user_id
+  WHERE s.owner_user_id = n.owner_user_id AND s.grantee_user_id = n.author_user_id AND s.may_note = 1 AND s.accepted_at IS NOT NULL
+  AND s.ended_at IS NULL AND (s.ends_at IS NULL OR s.ends_at > :now) AND a.status = 'active')"""
+_NOTES = f"SELECT n.*, {_REACHES} AS can_reply FROM care_notes n WHERE n.reply_to IS NULL"
+
+
+def _replies(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> dict[int, list[dict[str, Any]]]:
+    """The replies to these notes, oldest first."""
+    out: dict[int, list[dict[str, Any]]] = {int(r["id"]): [] for r in rows}
+    ids = list(out)
+    for at in range(0, len(ids), 500):  # under SQLite's oldest limit of 999 variables
+        part = ids[at:at + 500]
+        marks = ", ".join("?" for _ in part)
+        for r in conn.execute(f"SELECT * FROM care_notes WHERE reply_to IN ({marks}) ORDER BY id", part):
+            out[int(r["reply_to"])].append(reply_item(r))
+    return out
+
+
+def for_me_items(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
+    replies = _replies(conn, rows)
+    return [{"id": int(r["id"]), "from": {"name": r["author_name"], "removed": r["author_user_id"] is None}, "area": r["area"],
+             "date": r["about_date"], "body": r["body"], "version": int(r["version"]), "created_at": r["created_at"],
+             "edited_at": r["edited_at"], "read_at": r["read_at"], "can_reply": bool(r["can_reply"]), "replies": replies[int(r["id"])]}
+            for r in rows]
+
+
+def sent_items(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
+    replies = _replies(conn, rows)
+    return [{"id": int(r["id"]), "area": r["area"], "date": r["about_date"], "body": r["body"], "version": int(r["version"]),
+             "created_at": r["created_at"], "edited_at": r["edited_at"], "read_at": r["read_at"], "replies": replies[int(r["id"])]}
+            for r in rows]
+
+
+def sent_item(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
+    return sent_items(conn, [row])[0]
+
+
+def _new_replies(conn: sqlite3.Connection, user_id: int, now: str) -> list[dict[str, Any]]:
+    """Unread answers to the notes this person wrote, for each share they can still read them through."""
+    rows = conn.execute(
+        "SELECT s.id AS share_id, COALESCE(NULLIF(TRIM(o.display_name), ''), o.username) AS name, COUNT(*) AS count "
+        "FROM care_notes n JOIN care_notes r ON r.reply_to = n.id AND r.read_at IS NULL "
+        "JOIN shares s ON s.owner_user_id = n.owner_user_id AND s.grantee_user_id = n.author_user_id AND s.may_note = 1 "
+        "AND s.accepted_at IS NOT NULL AND s.ended_at IS NULL AND (s.ends_at IS NULL OR s.ends_at > ?) "
+        "JOIN users o ON o.id = n.owner_user_id AND o.status = 'active' "
+        "WHERE n.author_user_id = ? AND n.reply_to IS NULL GROUP BY s.id ORDER BY s.id", (now, int(user_id))).fetchall()
+    return [dict(r) for r in rows]
 
 
 def _author_name(user: User) -> str:
@@ -219,8 +315,8 @@ def _available(request: Request, conn: sqlite3.Connection) -> None:
 
 def _authors_note(conn: sqlite3.Connection, care: sharing.CareShare, note_id: int) -> sqlite3.Row:
     """The note ``note_id`` the signed-in person wrote for this share's owner, through any share; else the one ``404``."""
-    row = conn.execute("SELECT * FROM care_notes WHERE id = ? AND owner_user_id = ? AND author_user_id = ?",
-                       (note_id, care.owner.id, care.helper.id)).fetchone()
+    row = conn.execute("SELECT * FROM care_notes WHERE id = ? AND owner_user_id = ? AND author_user_id = ? "
+                       "AND reply_to IS NULL", (note_id, care.owner.id, care.helper.id)).fetchone()
     if row is None:
         raise ApiProblem(404, sharing.NOT_SHARED)
     return row
@@ -284,16 +380,16 @@ def write_note(share_id: sharing.ShareId, body: NoteCreate, care: sharing.Noter,
         return note_id
 
     note_id = _write(insert)(conn)
-    return sent_item(conn.execute("SELECT * FROM care_notes WHERE id = ?", (note_id,)).fetchone())
+    return sent_item(conn, conn.execute("SELECT * FROM care_notes WHERE id = ?", (note_id,)).fetchone())
 
 
 @shared_router.get("/{share_id}/notes", response_model=SentNotes)
 def written_notes(share_id: sharing.ShareId, care: sharing.Noter, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    """The notes you wrote for this person, through any share, newest first, with ``read_at``. A note the person deleted is gone
+    """The notes you wrote for this person, through any share, newest first, with ``read_at`` and their ``replies``. A note the person deleted is gone
     from here too."""
-    rows = conn.execute("SELECT * FROM care_notes WHERE owner_user_id = ? AND author_user_id = ? ORDER BY created_at DESC, id DESC "
-                        "LIMIT ?", (care.owner.id, care.helper.id, MAX_KEPT)).fetchall()
-    return {"notes": [sent_item(r) for r in rows]}
+    rows = conn.execute("SELECT * FROM care_notes WHERE owner_user_id = ? AND author_user_id = ? AND reply_to IS NULL "
+                        "ORDER BY created_at DESC, id DESC LIMIT ?", (care.owner.id, care.helper.id, MAX_KEPT)).fetchall()
+    return {"notes": sent_items(conn, rows)}
 
 
 @shared_router.put("/{share_id}/notes/{note_id}", response_model=SentNote, responses=ANSWERS)
@@ -322,7 +418,7 @@ def edit_note(share_id: sharing.ShareId, note_id: NoteId, body: NoteUpdate, care
         if row["read_at"] is not None:
             raise ApiProblem(409, ALREADY_READ.format(care.owner_name))
         if not _matches(if_match, int(row["version"])):
-            raise ApiProblem(412, CHANGED, current=sent_item(row))
+            raise ApiProblem(412, CHANGED, current=sent_item(conn, row))
         new = {"body": text if text is not None else row["body"], "area": sent["area"] if "area" in sent else row["area"],
                "about_date": sent["date"] if "date" in sent else row["about_date"]}
         if new == {"body": row["body"], "area": row["area"], "about_date": row["about_date"]}:
@@ -332,7 +428,7 @@ def edit_note(share_id: sharing.ShareId, note_id: NoteId, body: NoteUpdate, care
         audit(conn, care.helper.id, "care_note.edited", "user", care.owner.id, share=care.share_id, note=note_id)
 
     _write(change)(conn)
-    return sent_item(conn.execute("SELECT * FROM care_notes WHERE id = ?", (note_id,)).fetchone())
+    return sent_item(conn, conn.execute("SELECT * FROM care_notes WHERE id = ?", (note_id,)).fetchone())
 
 
 @shared_router.delete("/{share_id}/notes/{note_id}", status_code=204, response_class=Response, responses={412: ANSWERS[412]})
@@ -346,11 +442,34 @@ def withdraw_note(share_id: sharing.ShareId, note_id: NoteId, care: sharing.Note
         if row["read_at"] is not None:
             raise ApiProblem(409, ALREADY_READ.format(care.owner_name))
         if if_match is not None and not _matches(if_match, int(row["version"])):
-            raise ApiProblem(412, CHANGED, current=sent_item(row))
+            raise ApiProblem(412, CHANGED, current=sent_item(conn, row))
         conn.execute("DELETE FROM care_notes WHERE id = ? AND read_at IS NULL", (note_id,))
         audit(conn, care.helper.id, "care_note.withdrawn", "user", care.owner.id, share=care.share_id, note=note_id)
 
     _write(remove)(conn)
+    return Response(status_code=204)
+
+
+@shared_router.post("/{share_id}/notes/{note_id}/replies/{reply_id}/read", status_code=204, response_class=Response, responses=ANSWERS)
+def read_reply(share_id: sharing.ShareId, note_id: NoteId, reply_id: NoteId, care: sharing.Noter, if_match: IfMatch = None,
+               conn: sqlite3.Connection = Depends(get_db)) -> Response:
+    """Mark the person's reply to a note you wrote read, with the version you were shown (``412`` when they changed it since).
+    Already read is ``204``."""
+    if if_match is None:
+        raise ApiProblem(428, SEND_VERSION)
+
+    def mark(conn: sqlite3.Connection) -> None:
+        _authors_note(conn, care, note_id)
+        row = conn.execute("SELECT * FROM care_notes WHERE id = ? AND reply_to = ?", (reply_id, note_id)).fetchone()
+        if row is None:
+            raise ApiProblem(404, sharing.NOT_SHARED)
+        if row["read_at"] is not None:
+            return
+        if not _matches(if_match, int(row["version"])):
+            raise ApiProblem(412, CHANGED, current=reply_item(row))
+        conn.execute("UPDATE care_notes SET read_at = ? WHERE id = ? AND read_at IS NULL", (clock.now_iso(), reply_id))
+
+    _write(mark)(conn)
     return Response(status_code=204)
 
 
@@ -364,18 +483,22 @@ def my_notes(request: Request, user: CurrentUser, conn: sqlite3.Connection = Dep
              before: int | None = Query(None, ge=1, le=MAX_SQLITE_INT),
              limit: int = Query(MAX_PAGE, ge=1, le=MAX_PAGE)) -> dict[str, Any]:
     """Notes from your Care team, newest first, at most 50 a page (``before``: the last ``id`` of the page you have). ``unread``
-    counts all your unread notes. While notes are off: ``enabled: false``, no notes."""
+    counts all your unread notes. ``new_replies`` counts the unread answers to notes you wrote for others. While notes are off:
+    ``enabled: false``, no notes."""
     if not sharing.notes_enabled(conn, request):
-        return {"enabled": False, "unread": 0, "notes": []}
+        return {"enabled": False, "unread": 0, "notes": [], "new_replies": []}
     sharing.expire(conn)
-    rows = conn.execute("SELECT * FROM care_notes WHERE owner_user_id = ? AND (? IS NULL OR id < ?) ORDER BY id DESC LIMIT ?",
-                        (user.id, before, before, limit)).fetchall()
-    unread = conn.execute("SELECT COUNT(*) FROM care_notes WHERE owner_user_id = ? AND read_at IS NULL", (user.id,)).fetchone()[0]
-    return {"enabled": True, "unread": int(unread), "notes": [for_me_item(r) for r in rows]}
+    now = clock.now_iso()
+    rows = conn.execute(_NOTES + " AND n.owner_user_id = :me AND (:before IS NULL OR n.id < :before) ORDER BY n.id DESC LIMIT :limit",
+                        {"now": now, "me": user.id, "before": before, "limit": limit}).fetchall()
+    unread = conn.execute("SELECT COUNT(*) FROM care_notes WHERE owner_user_id = ? AND read_at IS NULL AND reply_to IS NULL",
+                          (user.id,)).fetchone()[0]
+    return {"enabled": True, "unread": int(unread), "notes": for_me_items(conn, rows), "new_replies": _new_replies(conn, user.id, now)}
 
 
 def _my_note(conn: sqlite3.Connection, user: User, note_id: int) -> sqlite3.Row:
-    row = conn.execute("SELECT * FROM care_notes WHERE id = ? AND owner_user_id = ?", (note_id, user.id)).fetchone()
+    row = conn.execute(_NOTES + " AND n.id = :id AND n.owner_user_id = :me",
+                       {"now": clock.now_iso(), "id": note_id, "me": user.id}).fetchone()
     if row is None:
         raise ApiProblem(404, NO_NOTE)
     return row
@@ -396,7 +519,7 @@ def read_note(note_id: NoteId, request: Request, user: CurrentUser, if_match: If
         if row["read_at"] is not None:
             return
         if not _matches(if_match, int(row["version"])):
-            raise ApiProblem(412, CHANGED, current=for_me_item(row))
+            raise ApiProblem(412, CHANGED, current=for_me_items(conn, [row])[0])
         conn.execute("UPDATE care_notes SET read_at = ? WHERE id = ? AND read_at IS NULL", (clock.now_iso(), note_id))
 
     _write(mark)(conn)
@@ -405,7 +528,7 @@ def read_note(note_id: NoteId, request: Request, user: CurrentUser, if_match: If
 
 @me_router.delete("/{note_id}", status_code=204, response_class=Response)
 def delete_note(note_id: NoteId, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
-    """Delete a note, read or not. It is gone for both of you. Audit ``care_note.deleted`` (your own, without the text). Not
+    """Delete a note, read or not, and your replies to it. It is gone for both of you. Audit ``care_note.deleted`` (your own, without the text). Not
     yours is ``404``."""
     _available(request, conn)
 
@@ -419,9 +542,105 @@ def delete_note(note_id: NoteId, request: Request, user: CurrentUser, conn: sqli
     return Response(status_code=204)
 
 
+def _my_reply(conn: sqlite3.Connection, user: User, note_id: int, reply_id: int) -> tuple[sqlite3.Row, sqlite3.Row]:
+    """(the note, your reply to it), else ``404``."""
+    note = _my_note(conn, user, note_id)
+    row = conn.execute("SELECT * FROM care_notes WHERE id = ? AND reply_to = ? AND owner_user_id = ?",
+                       (reply_id, note_id, user.id)).fetchone()
+    if row is None:
+        raise ApiProblem(404, NO_NOTE)
+    return note, row
+
+
+def _check_reply(note: sqlite3.Row, text: str) -> None:
+    if not note["can_reply"]:
+        raise ApiProblem(409, NOT_REACHED.format(note["author_name"]))
+    problem = reply_problem(text, note["author_name"])
+    if problem:
+        raise ApiProblem(400, problem)
+
+
+@me_router.post("/{note_id}/replies", response_model=Reply, status_code=201)
+def write_reply(note_id: NoteId, body: ReplyBody, request: Request, user: CurrentUser,
+                conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """Answer a note you have read. Only the person who wrote the note sees it. ``409`` when you have not read the note, or when its
+    writer can no longer read answers here. The text check is that of a note (``400``). At most 10 replies to one person in
+    24 hours (``429``); notes and replies count together toward the 500 kept (``409``). Audit ``care_note.replied`` in the
+    writer's activity, never the text."""
+    _available(request, conn)
+    text = clean_body(body.body)
+
+    def insert(conn: sqlite3.Connection) -> int:
+        note = _my_note(conn, user, note_id)
+        _check_reply(note, text)
+        if note["read_at"] is None:
+            raise ApiProblem(409, READ_FIRST)
+        moment = clock.now()
+        now = clock.iso(moment)
+        author = int(note["author_user_id"])
+        # Counted from the activity rows, so a deleted reply still counts toward the day.
+        recent = conn.execute("SELECT COUNT(*) FROM audit_log WHERE action = 'care_note.replied' AND actor_user_id = ? "
+                              "AND target_type = 'user' AND target_id = ? AND json_extract(details_json, '$.at') > ?",
+                              (user.id, str(author), clock.iso(moment - timedelta(days=1)))).fetchone()[0]
+        if recent >= MAX_PER_DAY:
+            raise ApiProblem(429, REPLIES_TODAY.format(note["author_name"]))
+        kept = conn.execute("SELECT COUNT(*) FROM care_notes WHERE owner_user_id = ?", (user.id,)).fetchone()[0]
+        if kept >= MAX_KEPT:
+            raise ApiProblem(409, REPLIES_KEPT)
+        cur = conn.execute("INSERT INTO care_notes (owner_user_id, author_user_id, share_id, author_name, body, created_at, reply_to) "
+                           "VALUES (?, ?, ?, ?, ?, ?, ?)", (user.id, user.id, note["share_id"], _author_name(user), text, now, note_id))
+        reply_id = int(cur.lastrowid or 0)
+        audit(conn, user.id, "care_note.replied", "user", author, note=note_id, reply=reply_id, at=now)
+        return reply_id
+
+    reply_id = _write(insert)(conn)
+    return reply_item(conn.execute("SELECT * FROM care_notes WHERE id = ?", (reply_id,)).fetchone())
+
+
+@me_router.put("/{note_id}/replies/{reply_id}", response_model=Reply, responses=ANSWERS)
+def edit_reply(note_id: NoteId, reply_id: NoteId, body: ReplyBody, request: Request, user: CurrentUser, if_match: IfMatch = None,
+               conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """Change a reply while it is unread (``409`` once read: write a new one). ``If-Match`` is the version you were shown."""
+    _available(request, conn)
+    text = clean_body(body.body)
+    if if_match is None:
+        raise ApiProblem(428, SEND_VERSION)
+
+    def change(conn: sqlite3.Connection) -> None:
+        note, row = _my_reply(conn, user, note_id, reply_id)
+        if row["read_at"] is not None:
+            raise ApiProblem(409, REPLY_READ.format(note["author_name"]))
+        if not _matches(if_match, int(row["version"])):
+            raise ApiProblem(412, CHANGED, current=reply_item(row))
+        _check_reply(note, text)
+        if text != row["body"]:
+            conn.execute("UPDATE care_notes SET body = ?, version = version + 1, edited_at = ? WHERE id = ? AND read_at IS NULL",
+                         (text, clock.now_iso(), reply_id))
+
+    _write(change)(conn)
+    return reply_item(conn.execute("SELECT * FROM care_notes WHERE id = ?", (reply_id,)).fetchone())
+
+
+@me_router.delete("/{note_id}/replies/{reply_id}", status_code=204, response_class=Response)
+def delete_reply(note_id: NoteId, reply_id: NoteId, request: Request, user: CurrentUser,
+                 conn: sqlite3.Connection = Depends(get_db)) -> Response:
+    """Delete a reply, read or not. It is gone for both of you. Audit ``care_note.reply_deleted`` (your own, without the text)."""
+    _available(request, conn)
+
+    def remove(conn: sqlite3.Connection) -> None:
+        _, row = _my_reply(conn, user, note_id, reply_id)
+        conn.execute("DELETE FROM care_notes WHERE id = ?", (reply_id,))
+        audit(conn, user.id, "care_note.reply_deleted", "care_note", reply_id, ip=request_ip(request), read=row["read_at"] is not None)
+
+    _write(remove)(conn)
+    return Response(status_code=204)
+
+
 def export_rows(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
-    """The person's notes for ``export.json`` (``care_notes``): ``date, area, from, body, created_at, edited_at, read_at``. The
-    author's own export holds none of them (they are about someone else), and the import reads nothing from it."""
-    rows = conn.execute("SELECT * FROM care_notes WHERE owner_user_id = ? ORDER BY id", (int(user_id),)).fetchall()
+    """The person's notes for ``export.json`` (``care_notes``): ``date, area, from, body, created_at, edited_at, read_at``
+    and the person's ``replies``. The author's own export holds none of them (they are about someone else), and the import reads nothing from it."""
+    rows = conn.execute("SELECT * FROM care_notes WHERE owner_user_id = ? AND reply_to IS NULL ORDER BY id", (int(user_id),)).fetchall()
+    replies = _replies(conn, rows)
     return [{"date": r["about_date"], "area": r["area"], "from": r["author_name"], "body": r["body"], "created_at": r["created_at"],
-             "edited_at": r["edited_at"], "read_at": r["read_at"]} for r in rows]
+             "edited_at": r["edited_at"], "read_at": r["read_at"],
+             "replies": [{k: x[k] for k in ("body", "created_at", "edited_at", "read_at")} for x in replies[int(r["id"])]]} for r in rows]

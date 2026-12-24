@@ -315,7 +315,7 @@ def test_no_thanks_and_what_the_suggester_sees(team):
     assert sam.post(f"/api/me/suggestions/{sent['id']}/accept").status_code == 404  # the suggester cannot answer it
     assert ana.post(f"/api/me/suggestions/{sent['id']}/decline").status_code == 204
     got = sam.get(f"/api/shared/{sid}/suggestions").json()["suggestions"][0]
-    assert got["answer"] == "declined" and set(got) == {"id", "date", "meal", "items", "note", "created_at", "expires_at", "answer",
+    assert got["answer"] == "declined" and set(got) == {"id", "date", "meal", "items", "note", "swap", "created_at", "expires_at", "answer",
                                                          "answered_at", "fit"}
     assert ana.get("/api/log", params={"date": TOMORROW}).json()["entries"] == []
     assert audit_rows(ana, "suggestion.declined")
@@ -462,7 +462,7 @@ def test_suggestions_are_in_the_persons_export_only(team):
         theirs = export_data(conn, uid(sam), app_version="test")["care_suggestions"]
     assert theirs == []
     assert [(s["from"], s["note"], s["answer"], s["items"][0]["name"]) for s in mine] == [("sam", "Soup night", "open", "Apple, raw, with skin")]
-    assert set(mine[0]) == {"date", "meal", "from", "note", "items", "created_at", "answer", "answered_at"}
+    assert set(mine[0]) == {"date", "meal", "from", "note", "items", "swap", "created_at", "answer", "answered_at"}
 
 
 # --------------------------------------------------------------------------- the isolation matrix of the new routes

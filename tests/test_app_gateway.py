@@ -320,6 +320,8 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/foods"), ("GET", "/api/foods/{food_id}"),
         # the Care team's notes and suggestions for the person (owner, 2026-11-26); never sharing itself
         ("GET", "/api/me/notes"), ("POST", "/api/me/notes/{note_id}/read"), ("DELETE", "/api/me/notes/{note_id}"),
+        ("POST", "/api/me/notes/{note_id}/replies"), ("PUT", "/api/me/notes/{note_id}/replies/{reply_id}"),
+        ("DELETE", "/api/me/notes/{note_id}/replies/{reply_id}"),
         ("GET", "/api/me/suggestions"), ("POST", "/api/me/suggestions/{suggestion_id}/accept"),
         ("POST", "/api/me/suggestions/{suggestion_id}/decline"),
         # report a problem or suggest something (note 51): the person's own side only, never the admin's
@@ -875,7 +877,7 @@ def test_the_phone_reads_marks_read_and_deletes_the_persons_own_notes(care):
     from test_care_notes import notes_switch
 
     notes_switch(ana, False)
-    assert call(ana.app, token, "GET", f"{GATEWAY}/me/notes").json() == {"enabled": False, "unread": 0, "notes": []}
+    assert call(ana.app, token, "GET", f"{GATEWAY}/me/notes").json() == {"enabled": False, "unread": 0, "notes": [], "new_replies": []}
     assert call(ana.app, token, "DELETE", f"{GATEWAY}/me/notes/{first['id']}").status_code == 404
 
 

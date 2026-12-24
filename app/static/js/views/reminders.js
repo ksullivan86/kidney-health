@@ -239,26 +239,53 @@
     return box;
   }
 
+  /** Turn notifications on for this device: null when they are on, else why not. Call it straight from a tap. */
+  async function subscribeHere(res, here) {
+    if (MOCK) {
+      const fake = { endpoint: `https://web.push.apple.com/demo-${Date.now()}`, keys: { p256dh: 'BDemoKeyNotUsed', auth: 'demo' } };
+      demoDevice = (await A.addDevice(fake)).id;
+      toast('Demo: notifications count as on. Nothing is ever sent.', 'ok');
+      return null;
+    }
+    // The permission prompt comes only from this tap.
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') return permission === 'denied' ? BLOCKED : 'Notifications were not allowed. Tap again to try.';
+    const reg = await registration();
+    if (!reg || !reg.pushManager) return NO_PUSH;
+    let sub = here.sub || await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(res.public_key) });
+    await A.addDevice(sub.toJSON());
+    toast('Notifications are on for this device.', 'ok');
+    return null;
+  }
+
+  /** This device, for another setting that sends notifications (js/views/notes.js): `on()`, and `turnOn()` as subscribeHere, which
+      also says why a browser cannot. Null when the server has notifications off. */
+  async function here() {
+    let res;
+    try { res = await A.get(); } catch (e) { return null; }
+    if (!res.enabled || !res.can_use) return null;
+    let device = await thisDevice(res);
+    return {
+      on: () => !!device.device,
+      turnOn: async () => {
+        if (!MOCK && isIOS() && !standalone()) return IOS_HOME;
+        if (!MOCK && !pushSupported()) return NO_PUSH;
+        try {
+          const why = await subscribeHere(res, device);
+          if (!why) device = { ...device, device: device.device || {} };
+          return why;
+        } catch (err) { return `Could not turn notifications on: ${(err && (err.detail || err.message)) || 'unknown error'}`; }
+      },
+    };
+  }
+
   async function turnOn(body, res, here, btn, msg) {
     if (btn.disabled) return;
     btn.disabled = true;
     try {
-      if (MOCK) {
-        const fake = { endpoint: `https://web.push.apple.com/demo-${Date.now()}`, keys: { p256dh: 'BDemoKeyNotUsed', auth: 'demo' } };
-        demoDevice = (await A.addDevice(fake)).id;
-        toast('Demo: notifications count as on. Nothing is ever sent.', 'ok');
-        await render(body, '#set-reminders-test');
-        return;
-      }
-      // The permission prompt comes only from this tap.
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') { msg.textContent = permission === 'denied' ? BLOCKED : 'Notifications were not allowed. Tap the button again to try.'; return; }
-      const reg = await registration();
-      if (!reg || !reg.pushManager) { msg.textContent = NO_PUSH; return; }
-      let sub = here.sub || await reg.pushManager.getSubscription();
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(res.public_key) });
-      await A.addDevice(sub.toJSON());
-      toast('Notifications are on for this device.', 'ok');
+      const why = await subscribeHere(res, here);
+      if (why) { msg.textContent = why; return; }
       await render(body, '#set-reminders-test');
     } catch (err) {
       if (err && err.status) { if (!err.handled) toastError(err); } else msg.textContent = `Could not turn notifications on: ${(err && err.message) || 'unknown error'}`;
@@ -395,5 +422,5 @@
     return box;
   }
 
-  KH.reminders = { render, daysText, ERRORS, SAFETY, PHONE_ONLY, PHONE_DENIED };
+  KH.reminders = { render, here, daysText, ERRORS, SAFETY, PHONE_ONLY, PHONE_DENIED };
 })();

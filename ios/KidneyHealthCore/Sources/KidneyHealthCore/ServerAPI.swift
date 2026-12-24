@@ -23,7 +23,7 @@ public enum ServerAPI {
         }
 
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
-        public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}", "{feedback_id}",
+        public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{reply_id}", "{suggestion_id}", "{item_id}", "{feedback_id}",
                                                          "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}"]
 
         /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
@@ -201,6 +201,10 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/me/notes", query: ["before", "limit"]),
         Route("POST", "/push/v1/api/me/notes/{note_id}/read"),
         Route("DELETE", "/push/v1/api/me/notes/{note_id}"),
+        // answer a note, change the answer while it is unread (If-Match), delete it (note 37 phase 2a)
+        Route("POST", "/push/v1/api/me/notes/{note_id}/replies"),
+        Route("PUT", "/push/v1/api/me/notes/{note_id}/replies/{reply_id}"),
+        Route("DELETE", "/push/v1/api/me/notes/{note_id}/replies/{reply_id}"),
         Route("GET", "/push/v1/api/me/suggestions"),
         Route("POST", "/push/v1/api/me/suggestions/{suggestion_id}/accept"),
         Route("POST", "/push/v1/api/me/suggestions/{suggestion_id}/decline"),

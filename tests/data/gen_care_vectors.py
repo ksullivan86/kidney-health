@@ -12,7 +12,7 @@ Produced by the server's own code, ``app/sharing.py`` and ``app/care_suggestions
 * ``role_cases``: every mix of the four switches and the role it shows (``custom`` when it matches no preset);
 * ``note_cases``: a suggestion's note and why it is refused (null when it may be sent), for a person named Ana;
 * ``care_notes``: notes from the Care team (design note 37, ``app/care_notes.py``): the limits, the fixed sentences, the dosing
-  words, ``text_cases`` (a note's text and why it is refused) and ``day_cases`` (a note's day against a fixed today).
+  words, ``text_cases`` (a text and why it is refused as a note and as a reply) and ``day_cases`` (a note's day against a fixed today).
 """
 from __future__ import annotations
 
@@ -29,6 +29,8 @@ sys.path.insert(0, str(ROOT))
 
 from app import care_notes as N  # noqa: E402
 from app import care_suggestions as C  # noqa: E402
+from app import note_alerts as A  # noqa: E402
+from app import reminders as R  # noqa: E402
 from app import sharing as S  # noqa: E402
 from app.guidance.messages import BANNED_PATTERN  # noqa: E402
 
@@ -64,7 +66,9 @@ def build() -> dict[str, Any]:
             "max_note": C.MAX_NOTE, "max_items": C.MAX_ITEMS, "banned_pattern": BANNED_PATTERN.pattern,
             "texts": {"not_shared": S.NOT_SHARED, "low_treatment": S.LOW_TREATMENT.format("Ana"), "not_your_eaten": S.NOT_YOUR_EATEN,
                       "no_suggestion": C.NO_SUGGESTION, "none_left": C.NONE_LEFT, "too_many_open": C.TOO_MANY_OPEN.format("Ana"),
-                      "too_many_today": C.TOO_MANY_TODAY, "low_food": C.LOW_FOOD.format("Glucose tablets", "Ana")},
+                      "too_many_today": C.TOO_MANY_TODAY, "low_food": C.LOW_FOOD.format("Glucose tablets", "Ana"),
+                      "swap_low": C.SWAP_LOW.format("Glucose tablets", "Ana"), "swap_not_there": C.SWAP_NOT_THERE.format("Ana"),
+                      "swap_gone": C.SWAP_GONE.format("Potato")},
         },
         "role_cases": roles,
         "note_cases": [{"note": note, "problem": C.note_problem(note, "Ana")} for note in NOTES],
@@ -75,8 +79,15 @@ def build() -> dict[str, Any]:
                                     "too_many_today": N.TOO_MANY_TODAY.format("Ana"), "too_many_kept": N.TOO_MANY_KEPT.format("Ana"),
                                     "already_read": N.ALREADY_READ.format("Ana"), "area_not_shared": N.AREA_NOT_SHARED.format("Ana"),
                                     "bad_day": N.BAD_DAY, "no_note": N.NO_NOTE, "changed": N.CHANGED, "send_version": N.SEND_VERSION,
-                                    "notes_off": S.NOTES_OFF}},
-            "text_cases": [{"text": t, "clean": N.clean_body(t), "problem": N.note_problem(t, "Ana")} for t in NOTE_TEXTS],
+                                    "notes_off": S.NOTES_OFF,
+                                    "reply_refused": N.REPLY_REFUSED.format("Ana"), "reply_low": N.REPLY_LOW.format("Ana"),
+                                    "reply_empty": N.REPLY_EMPTY, "reply_too_long": N.REPLY_TOO_LONG,
+                                    "replies_today": N.REPLIES_TODAY.format("Ana"), "replies_kept": N.REPLIES_KEPT,
+                                    "reply_read": N.REPLY_READ.format("Ana"), "read_first": N.READ_FIRST,
+                                    "not_reached": N.NOT_REACHED.format("Ana"), "no_address": A.NO_ADDRESS,
+                                    "no_devices": R.NO_DEVICES}},
+            "text_cases": [{"text": t, "clean": N.clean_body(t), "problem": N.note_problem(t, "Ana"),
+                            "reply_problem": N.reply_problem(t, "Ana")} for t in NOTE_TEXTS],
             "day_cases": [{"today": DAY_TODAY, "date": d, "problem": N.day_problem(d, DAY_TODAY)} for d in DAYS],
         },
     }

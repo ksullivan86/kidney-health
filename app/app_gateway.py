@@ -200,6 +200,10 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/me/notes"),
     ("POST", "/api/me/notes/{note_id}/read"),
     ("DELETE", "/api/me/notes/{note_id}"),
+    # Answer a note (note 37 phase 2a). How new notes are told, by email or browser notification, stays in the web app.
+    ("POST", "/api/me/notes/{note_id}/replies"),
+    ("PUT", "/api/me/notes/{note_id}/replies/{reply_id}"),
+    ("DELETE", "/api/me/notes/{note_id}/replies/{reply_id}"),
     ("GET", "/api/me/suggestions"),
     ("POST", "/api/me/suggestions/{suggestion_id}/accept"),
     ("POST", "/api/me/suggestions/{suggestion_id}/decline"),

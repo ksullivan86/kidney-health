@@ -10,7 +10,8 @@ import { makePage, deferred, settle } from './fake_page.mjs';
 const source = readFileSync(new URL('../../app/static/js/views/notes.js', import.meta.url), 'utf8');
 
 const note = (id, extra = {}) => ({ id, from: { name: 'Dee', removed: false }, area: null, date: null, body: `Note ${id}`, version: 1,
-  created_at: '2026-11-10T14:05:00.000000Z', edited_at: null, read_at: null, ...extra });
+  created_at: '2026-11-10T14:05:00.000000Z', edited_at: null, read_at: null, can_reply: true, replies: [], ...extra });
+const reply = (id, extra = {}) => ({ id, body: `Reply ${id}`, version: 1, created_at: '2026-11-11T14:05:00.000000Z', edited_at: null, read_at: null, ...extra });
 
 function setup() {
   const page = makePage();
@@ -181,4 +182,82 @@ test('Visit prep: a screen-only line counts the notes of the period, and none on
   await s.N.visitLine({ start: '2026-10-30', end: '2026-11-12' }, true);
   assert.equal(line.hidden, true);
   assert.equal(s.requests.filter((r) => !r.done).length, 0);
+});
+
+test('Reply uses the same sheet with only the text; a reply can be changed while unread and deleted', async () => {
+  const s = setup();
+  s.N.openOwn('today');
+  const list = s.page.$('#notes-list');
+  s.next('GET', '/api/me/notes').resolve({ enabled: true, unread: 0, notes: [note(5, { read_at: 'x', replies: [reply(6), reply(7, { read_at: '2026-11-12T10:00:00Z' })] }),
+    note(4, { read_at: 'x', can_reply: false })] });
+  await settle();
+  const cards = s.page.find(list, (e) => e.tag === 'article');
+  assert.match(s.page.text(cards[0]), /You replied.*Not read yet.*Reply 6.*Read on Nov 12, 2026.*Reply 7/);
+  assert.equal(s.page.button(cards[1], 'Reply'), null);
+  assert.equal(s.page.find(cards[0], (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Change your reply').length, 1);
+  s.page.button(cards[0], 'Reply').click();
+  assert.equal(s.page.$('#sheet-note').open, true);
+  assert.equal(s.page.$('#note-about').hidden, true);
+  assert.equal(s.page.$('#note-send').textContent, 'Send to Dee');
+  assert.match(s.page.$('#note-what').textContent, /For anything urgent/);
+  s.page.$('#note-body').value = ' Thank you ';
+  s.page.$('#note-send').click();
+  const sent = s.next('POST', '/api/me/notes/5/replies');
+  assert.deepEqual(JSON.parse(JSON.stringify(sent.body)), { body: 'Thank you' });
+  sent.resolve(reply(8));
+  await settle();
+  assert.ok(s.toasts.includes('Reply sent to Dee'));
+  s.next('GET', '/api/me/notes').resolve({ enabled: true, unread: 0, notes: [note(5, { read_at: 'x', replies: [reply(8)] })] });
+  await settle();
+  s.page.find(list, (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Change your reply')[0].click();
+  assert.equal(s.page.$('#note-body').value, 'Reply 8');
+  s.page.$('#note-body').value = 'Changed';
+  s.page.$('#note-send').click();
+  assert.equal(s.next('PUT', '/api/me/notes/5/replies/8').opts.ifMatch, '1');
+  s.page.find(list, (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Delete your reply')[0].click();
+  await settle();
+  s.next('DELETE', '/api/me/notes/5/replies/8');
+});
+
+test('the writer hears of a reply on Today, reads it there, and it is marked read with its version', async () => {
+  const s = setup();
+  const box = s.page.$('#today-notes');
+  s.N.todayCard();
+  s.next('GET', '/api/me/notes').resolve({ enabled: true, unread: 0, notes: [], new_replies: [{ share_id: 3, name: 'Ana', count: 1 }] });
+  await settle();
+  assert.equal(box.hidden, false);
+  assert.match(s.page.text(box), /1 new reply from Ana/);
+  s.page.button(box, 'Read').click();
+  s.next('GET', '/api/shared').resolve({ people: [{ id: 3, name: 'Ana', areas: ['food'] }] });
+  await settle();
+  s.next('GET', '/api/shared/3/notes').resolve({ notes: [note(8, { read_at: 'x', replies: [reply(9)] })] });
+  await settle();
+  assert.match(s.page.text(s.page.$('#notes-list')), /Ana replied.*Reply 9/);
+  assert.equal(s.next('POST', '/api/shared/3/notes/8/replies/9/read').opts.ifMatch, '1');
+});
+
+test('Tell me about new notes: hidden when the server has neither way, email needs an address, the notification tick turns this device on', async () => {
+  const s = setup();
+  const off = s.N.alertsBlock();
+  s.next('GET', '/api/me/notes/alerts').resolve({ enabled: true, email: { on: false, available: false, reason: 'off' }, push: { on: false, available: false, devices: 0 } });
+  assert.equal(await off, null);
+  let turned = 0;
+  s.KH.reminders = { here: async () => ({ on: () => false, turnOn: async () => { turned += 1; return turned === 1 ? 'Notifications are blocked.' : null; } }) };
+  const waiting = s.N.alertsBlock();
+  s.next('GET', '/api/me/notes/alerts').resolve({ enabled: true, email: { on: false, available: false, reason: 'no_address' }, push: { on: false, available: true, devices: 0 } });
+  const block = await waiting;
+  const boxes = s.page.find(block, (e) => e.tag === 'input');
+  assert.equal(boxes[0].disabled, true);
+  assert.match(s.page.text(block), /confirm your address in Settings/);
+  boxes[1].checked = true; boxes[1].fire('change');
+  await settle();
+  assert.equal(boxes[1].checked, false);
+  assert.match(s.page.text(block), /Notifications are blocked/);
+  boxes[1].checked = true; boxes[1].fire('change');
+  await settle();
+  const put = s.next('PUT', '/api/me/notes/alerts');
+  assert.deepEqual(JSON.parse(JSON.stringify(put.body)), { push: true });
+  put.resolve({ enabled: true, email: { on: false, available: false, reason: 'no_address' }, push: { on: true, available: true, devices: 1 } });
+  await settle();
+  assert.equal(boxes[1].checked, true);
 });

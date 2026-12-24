@@ -104,12 +104,17 @@ final class ServerAPITests: XCTestCase {
         XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/me/notes?before=12&limit=50")?.query.map(\.name), ["before", "limit"])
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/me/notes/12/read"))
         XCTAssertNotNil(ServerAPI.route(method: "DELETE", path: "/push/v1/api/me/notes/12"))
+        XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/me/notes/12/replies"))
+        XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/me/notes/12/replies/13"))
+        XCTAssertNotNil(ServerAPI.route(method: "DELETE", path: "/push/v1/api/me/notes/12/replies/13"))
         XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/me/suggestions"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/me/suggestions/3/accept"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/me/suggestions/3/decline"))
         for (method, path) in [
             ("GET", "/push/v1/api/me/notes?q=x"), ("POST", "/push/v1/api/me/notes/x/read"), ("PUT", "/push/v1/api/me/notes/12"),
             ("POST", "/push/v1/api/me/notes"), ("DELETE", "/push/v1/api/me/notes/12/read"), ("GET", "/push/v1/api/me/shares"),
+            ("POST", "/push/v1/api/me/notes/12/replies/13"), ("PUT", "/push/v1/api/me/notes/12/replies/x"), ("GET", "/push/v1/api/me/notes/alerts"),
+            ("PUT", "/push/v1/api/me/notes/alerts"), ("POST", "/push/v1/api/shared/1/notes/2/replies/3/read"),
             ("GET", "/push/v1/api/shared"), ("POST", "/push/v1/api/shared/1/notes"), ("POST", "/push/v1/api/me/suggestions/3"),
             ("POST", "/push/v1/api/me/suggestions/-3/accept"), ("GET", "/push/v1/api/me/suggestions/3/accept"),
         ] {

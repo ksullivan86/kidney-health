@@ -107,6 +107,9 @@ ACTIONS: set[str] = {
     "care_note.edited",
     "care_note.withdrawn",
     "care_note.deleted",
+    "care_note.replied",  # the person's answer to a note (design note 37 phase 2a); never the text
+    "care_note.reply_deleted",
+    "note_alerts.changed",  # "you have a new note" by email or notification (app/note_alerts.py): which, never the address
     "oidc.linked",  # sign-in with a provider (design note 24; app/auth/oidc_api.py, admin_api.py)
     "oidc.unlinked",
     "device.connected",  # connected devices (design note 27; app/devices/)
@@ -190,6 +193,9 @@ USER_VISIBLE_ACTIONS = frozenset(
         "care_note.edited",
         "care_note.withdrawn",
         "care_note.deleted",
+        "care_note.replied",
+        "care_note.reply_deleted",
+        "note_alerts.changed",
         "oidc.linked",
         "oidc.unlinked",
         "device.connected",

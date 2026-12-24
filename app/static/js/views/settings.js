@@ -893,10 +893,12 @@
     'care.invited': 'Care team invite sent', 'care.invite_cancelled': 'Care team invite cancelled', 'care.invite_answered': 'Someone answered your Care team invite',
     'care.role_changed': 'Care team role changed', 'care.plan_changed': 'Your Care helper changed your plan',
     'care.switches_changed': 'Care team switches changed', 'care.food_logged': 'Someone on your Care team logged food you ate',
-    'suggestion.sent': 'A meal suggestion from your Care team', 'suggestion.accepted': 'You added a suggestion to your plan',
+    'suggestion.sent': 'A suggestion from your Care team', 'suggestion.accepted': 'You added a suggestion to your plan',
     'suggestion.declined': 'You said no thanks to a suggestion', 'suggestion.expired': 'A suggestion expired after 14 days',
     'care_note.written': 'A note from your Care team', 'care_note.edited': 'A note from your Care team was changed before you read it',
     'care_note.withdrawn': 'A note from your Care team was taken back before you read it', 'care_note.deleted': 'You deleted a note from your Care team',
+    'care_note.replied': 'A reply to a note you wrote', 'care_note.reply_deleted': 'You deleted your reply to a note',
+    'note_alerts.changed': 'How you hear about new notes changed',
     'oidc.linked': 'Sign-in provider linked', 'oidc.unlinked': 'Sign-in provider link removed',
     'device.connected': 'Device connected', 'device.disconnected': 'Device disconnected', 'device.sync_failed': 'Device sync stopped working',
     'activity.extra_on': 'Active-day calories turned on', 'activity.extra_off': 'Active-day calories turned off',
@@ -1008,6 +1010,10 @@
     }
     if (ev.action === 'share.viewed' && d.area && KH.sharing) return `looked at ${KH.sharing.areasText([d.area])}`;
     if (ev.action.startsWith('care_note.') && d.area && KH.sharing) return `about ${KH.sharing.areasText([d.area])}`;
+    if (ev.action === 'note_alerts.changed') {
+      return [['email', 'email'], ['push', 'notifications']].filter(([k]) => k in d).map(([k, what]) => `${what} ${d[k] ? 'on' : 'off'}`).join(', ');
+    }
+    if (ev.action === 'suggestion.accepted' && d.swap) return 'a food swap';
     if (ev.action === 'suggestion.accepted' && d.skipped) return `${d.skipped} ${d.skipped === 1 ? 'food was' : 'foods were'} left out`;
     if (d.links_revoked) return d.links_revoked === 1 ? '1 open link revoked' : `${d.links_revoked} open links revoked`;
     return '';

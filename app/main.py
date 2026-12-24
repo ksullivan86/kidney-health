@@ -53,6 +53,7 @@ from . import data_import  # POST /api/me/import: the person's own export.json (
 from . import meta  # design note 14 change 4: GET /api/meta (versions, capabilities, the nutrient registry)
 from . import care_suggestions  # schema step 31: suggestions from the Care team (/api/shared/{id}/suggestions, /api/me/suggestions)
 from . import care_notes  # schema step 36: notes from the Care team (/api/shared/{id}/notes, /api/me/notes)
+from . import note_alerts  # schema step 64: "you have a new note" by email or notification (/api/me/notes/alerts)
 from .scale import api as scale_api  # the kitchen scale: /api/scale (KITCHEN_SCALE_URL)
 from . import sharing  # schema step 24: read-only sharing with a caregiver or dietitian (/api/me/shares, /api/shared)
 from . import feedback, test_accounts  # schema step 28: test accounts, Send feedback (/api/feedback, /api/admin/feedback)
@@ -164,13 +165,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         devices_task = asyncio.create_task(devices_sync.loop(app))
         # Design note 35: send reminders once a minute, only while REMINDERS_ENABLED is on.
         reminders_task = asyncio.create_task(reminders.loop(app)) if settings.reminders.enabled else None
+        # Design note 37 phases 2b and 2c: tell people about new notes, only while there is email or notifications to do it with.
+        alerts_task = asyncio.create_task(note_alerts.loop(app)) if settings.reminders.enabled or settings.email.enabled else None
         try:
             yield
         finally:
             for hub in [getattr(app.state, "kitchen_scale", None), *getattr(app.state, "kitchen_scale_more", {}).values()]:
                 if hub is not None:
                     hub.stop()
-            for task in (devices_task, reminders_task):
+            for task in (devices_task, reminders_task, alerts_task):
                 if task is None:
                     continue
                 task.cancel()
@@ -259,6 +262,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(care_suggestions.me_router)
     app.include_router(care_notes.shared_router)  # schema step 36: notes from the Care team (note 37)
     app.include_router(care_notes.me_router)
+    app.include_router(note_alerts.router)
     app.include_router(feedback.router)
     app.include_router(feedback.admin_router)
     app.include_router(devices_api.router)

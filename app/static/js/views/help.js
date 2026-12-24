@@ -54,6 +54,7 @@
       { t: 'Repeat a day', at: '#btn-copy-day', b: '[[Copy day…]] copies one day\'s food to another day.' },
       { t: 'Save meals and combos', at: '#saved-meals-heading', b: '[[New meal or combo]] keeps foods you eat together. [[Add to a day]] puts one in your plan, and [[Fit to my targets]] adjusts the portions.' },
       { t: 'Plan for the house', at: '#plan-house-h', needs: '#plan-house', b: '[[What the house is cooking]] is your household\'s plan. Tap [[Mark cooked]] to take the food out of the pantry, and [[Log my share]] to log what you ate.' },
+      { t: 'Suggest a swap for someone', b: 'When someone lets you suggest meals, pick their name at the top. Next to a food they planned, tap [[Suggest a swap]]. Their plan changes only if they tap [[Swap it]].' },
       { t: 'Shop for the plan', at: '#plan-open-shopping', b: '[[Open in Kitchen]] shows everything the week needs.' },
     ] },
     'kitchen/recipes': { title: 'Recipes', intro: 'Your recipe book.', items: [
@@ -142,6 +143,8 @@
     ] },
     notes: { title: 'Notes', intro: 'Notes from the people you invited to your Care team.', items: [
       { t: 'Read them', at: '#notes-list', b: 'Newest first. A note can be about one day, and you can tap it to open that day.' },
+      { t: 'Reply', b: '[[Reply]] sends an answer to the person who wrote the note. Nobody else sees it. You can change it until they read it.' },
+      { t: 'Hear about new notes', b: 'In Settings, under [[Care team]], tick email or notifications. You get at most one of each a day.' },
       { t: 'Choose who may write', b: 'In Settings, under [[Care team]], open a person to say what they may see and do.' },
     ] },
     settings: { title: 'Settings', intro: 'Everything here is optional. The buttons at the top jump to each part.', items: [

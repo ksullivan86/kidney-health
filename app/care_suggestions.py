@@ -14,6 +14,11 @@ the suggester.
   ``200`` with ``enabled: false`` while sharing is off, so the Plan tab never sees a failed request.
 * ``POST /api/me/suggestions/{id}/accept`` / ``decline``.
 
+**A food swap** (schema step 65) is the same thing with ``swap_entry_id``: one planned food on that day and meal that the suggested
+foods would replace. Its ``fit`` is the day without that food. When the person takes it, the planned food goes and the new ones
+come in one step; until then nothing changes. A planned food for treating a low can never be swapped, and a food that has been
+eaten, moved, changed or removed since is not touched (``409``).
+
 Expiry and the end of a share are handled by :func:`app.sharing.expire_suggestions`, which every sharing route runs.
 """
 from __future__ import annotations
@@ -57,6 +62,9 @@ NOTE_LOW = "Notes cannot be about lows. How to treat a low stays {}'s choice."
 NOTE_WORD = ('Please leave out "{}". Notes are about food: never insulin, doses, medicines or lab results, and never call '
              'food "safe" or "bad".')
 LOW_FOOD = "{} is for treating a low. Suggestions leave those out: how to treat a low stays {}'s choice."
+SWAP_LOW = "{} is planned for treating a low. Suggestions leave those alone: how to treat a low stays {}'s choice."
+SWAP_NOT_THERE = "That food is not in {}'s plan for that meal any more. Open the day again."
+SWAP_GONE = "{} is not in your plan for that meal any more, so there is nothing to swap. You can say no thanks instead."
 TOO_MANY_OPEN = f"{{}} already has {MAX_OPEN_PER_SHARE} suggestions from you waiting for an answer. Wait for an answer first."
 TOO_MANY_TODAY = f"You have sent {MAX_PER_DAY} suggestions in the last 24 hours, the most allowed. Try again tomorrow."
 
@@ -86,6 +94,7 @@ class SuggestionCreate(BaseModel):
     meal: Meal
     items: list[SuggestionItemIn] = Field(min_length=1, max_length=MAX_ITEMS)
     note: str | None = Field(default=None, max_length=MAX_NOTE)
+    swap_entry_id: int | None = Field(default=None, ge=1, le=MAX_SQLITE_INT)  # the planned food these foods would replace
 
     @field_validator("date")
     @classmethod
@@ -99,6 +108,18 @@ class SuggestionItem(BaseModel):
     serving_desc: str | None = None
     servings: float
     available: bool  # the person can still use this food; Add leaves it out when not
+
+
+class SwapFor(BaseModel):
+    """The planned food a suggested swap would replace, as it was when it was sent."""
+
+    name: str
+    serving_desc: str | None = None
+    servings: float
+
+
+class SwapForMe(SwapFor):
+    planned: bool  # still in your plan for that meal; if not, there is nothing to swap
 
 
 class SuggestionFit(BaseModel):
@@ -116,6 +137,7 @@ class SentSuggestion(BaseModel):
     meal: Meal
     items: list[SuggestionItem]
     note: str | None
+    swap: SwapFor | None = None
     created_at: str
     expires_at: str
     answer: Answer
@@ -135,6 +157,7 @@ class SuggestionForMe(BaseModel):
     meal: Meal
     items: list[SuggestionItem]
     note: str | None
+    swap: SwapForMe | None = None
     created_at: str
     expires_at: str
     fit: SuggestionFit
@@ -175,6 +198,29 @@ def _items(raw: str) -> list[dict[str, Any]]:
     return [i for i in got if isinstance(i, dict)] if isinstance(got, list) else []
 
 
+def _swap(row: sqlite3.Row) -> dict[str, Any] | None:
+    """The swapped food of a suggestion ``{entry_id, food_id, name, servings, serving_desc}``, or None for a meal suggestion."""
+    try:
+        got = json.loads(row["swap_json"]) if row["swap_json"] else None
+    except (ValueError, RecursionError):
+        return None
+    return got if isinstance(got, dict) else None
+
+
+def _swap_view(swap: dict[str, Any] | None) -> dict[str, Any] | None:
+    return None if swap is None else {"name": str(swap.get("name") or ""), "serving_desc": swap.get("serving_desc"),
+                                      "servings": float(swap.get("servings") or 0)}
+
+
+def _swap_entry(conn: sqlite3.Connection, row: sqlite3.Row, swap: dict[str, Any]) -> sqlite3.Row | None:
+    """The person's planned entry a swap would replace, or None once it was eaten, moved, removed or made another food."""
+    entry = log_module.fetch_entry(conn, int(row["owner_user_id"]), int(swap.get("entry_id") or 0))
+    if (entry is None or entry["status"] != "planned" or entry["purpose"] == log_module.HYPO_PURPOSE or entry["date"] != row["date"]
+            or entry["meal"] != row["meal"] or entry["food_id"] != swap.get("food_id")):
+        return None
+    return entry
+
+
 def _answer(row: sqlite3.Row) -> str:
     return row["answer"] or "open"
 
@@ -190,9 +236,10 @@ def item_views(conn: sqlite3.Connection, owner_id: int, raw: str) -> list[dict[s
 
 
 def fit_for(conn: sqlite3.Connection, request: Request, owner_id: int, day: str, meal: str, raw_items: str, *,
-            activity_extra: bool) -> dict[str, Any]:
+            activity_extra: bool, without: int | None = None) -> dict[str, Any]:
     """The suggestion's foods added to ``day``'s planned food, against the person's targets, as Today counts a day (design note
-    29 §5). ``activity_extra`` as in :func:`app.log.day_summary` (off for a suggester without the activity area)."""
+    29 §5). ``activity_extra`` as in :func:`app.log.day_summary` (off for a suggester without the activity area).
+    ``without``: the planned entry a swap would replace, left out of the day."""
     profile = get_profile(conn, owner_id)
     if activity_extra:
         targets, _ = activity_module.day_extra(conn, owner_id, day, profile["targets"])
@@ -203,7 +250,7 @@ def fit_for(conn: sqlite3.Connection, request: Request, owner_id: int, day: str,
         if food is not None:
             added.append({"status": "planned", "meal": meal, "purpose": None,
                           **scale_nutrients(raw_nutrients(food), float(item.get("servings") or 0))})
-    rows = log_module.fetch_entries(conn, owner_id, day, day)
+    rows = [r for r in log_module.fetch_entries(conn, owner_id, day, day) if without is None or int(r["id"]) != without]
     figures = log_module.day_figures([*rows, *added], profile, log_module.carb_tolerance_for(conn, request, owner_id))
     totals: dict[str, float] = empty_totals()
     unknown: dict[str, int] = {}
@@ -215,7 +262,7 @@ def fit_for(conn: sqlite3.Connection, request: Request, owner_id: int, day: str,
 
 def sent_item(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
     return {"id": int(row["id"]), "date": row["date"], "meal": row["meal"], "items": item_views(conn, int(row["owner_user_id"]), row["items_json"]),
-            "note": row["note"], "created_at": row["created_at"], "expires_at": row["expires_at"], "answer": _answer(row),
+            "note": row["note"], "swap": _swap_view(_swap(row)), "created_at": row["created_at"], "expires_at": row["expires_at"], "answer": _answer(row),
             "answered_at": row["answered_at"]}
 
 
@@ -245,7 +292,8 @@ def send_suggestion(share_id: sharing.ShareId, body: SuggestionCreate, request: 
                     conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """Suggest a meal for the person (``may_suggest`` on, checked now). The foods must be ones the person can use (``404``) and
     none may be for treating a low (``400``); the note is checked like AI text (``400`` with the reason). At most 10 open per
-    share (``409``) and 20 sent in 24 hours (``429``). The answer has ``fit``: the person's day with it, against their targets.
+    share (``409``) and 20 sent in 24 hours (``429``). ``swap_entry_id`` makes it a food swap: a planned food of the person on that
+    ``date`` and ``meal`` (``409`` when it is not there any more), never one for treating a low (``400``). The answer has ``fit``: the person's day with it, against their targets.
     It never stops a suggestion: the person decides."""
     problem = note_problem(body.note, care.owner_name)
     if problem:
@@ -258,6 +306,16 @@ def send_suggestion(share_id: sharing.ShareId, body: SuggestionCreate, request: 
         if log_module.resolve_purpose(food, None) == log_module.HYPO_PURPOSE:
             raise ApiProblem(400, LOW_FOOD.format(food["name"], care.owner_name))
         items.append({"food_id": int(food["id"]), "servings": item.servings, "name": food["name"], "serving_desc": food["serving_desc"]})
+    swap = None
+    if body.swap_entry_id is not None:
+        entry = log_module.fetch_entry(conn, care.owner.id, body.swap_entry_id)
+        if entry is not None and entry["purpose"] == log_module.HYPO_PURPOSE:
+            raise ApiProblem(400, SWAP_LOW.format(entry["food_name"], care.owner_name))
+        if entry is None or entry["status"] != "planned" or entry["date"] != body.date or entry["meal"] != body.meal:
+            raise ApiProblem(409, SWAP_NOT_THERE.format(care.owner_name))
+        old = fetch_user_food(conn, care.owner.id, int(entry["food_id"])) if entry["food_id"] is not None else None
+        swap = {"entry_id": int(entry["id"]), "food_id": entry["food_id"], "name": entry["food_name"], "servings": entry["servings"],
+                "serving_desc": old["serving_desc"] if old is not None else None}
     moment = clock.now()
     now = clock.iso(moment)
     begin_immediate(conn)  # the counts and the insert see the same rows
@@ -271,19 +329,21 @@ def send_suggestion(share_id: sharing.ShareId, body: SuggestionCreate, request: 
         if recent >= MAX_PER_DAY:
             raise ApiProblem(429, TOO_MANY_TODAY)
         cur = conn.execute("INSERT INTO care_suggestions (share_id, owner_user_id, from_user_id, date, meal, items_json, note, "
-                           "created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                           "created_at, expires_at, swap_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                            (care.share_id, care.owner.id, care.helper.id, body.date, body.meal, json.dumps(items), body.note or None,
-                            now, clock.iso(moment + timedelta(days=SUGGEST_DAYS))))
+                            now, clock.iso(moment + timedelta(days=SUGGEST_DAYS)), json.dumps(swap) if swap else None))
         suggestion_id = int(cur.lastrowid or 0)
         audit(conn, care.helper.id, "suggestion.sent", "user", care.owner.id, ip=request_ip(request), share=care.share_id,
-              suggestion=suggestion_id, date=body.date, meal=body.meal, foods=len(items), note=bool(body.note))
+              suggestion=suggestion_id, date=body.date, meal=body.meal, foods=len(items), note=bool(body.note),
+              swap=swap is not None)
         conn.commit()
     except BaseException:
         conn.rollback()
         raise
     row = conn.execute("SELECT * FROM care_suggestions WHERE id = ?", (suggestion_id,)).fetchone()
     return {**sent_item(conn, row), "fit": fit_for(conn, request, care.owner.id, body.date, body.meal, row["items_json"],
-                                                   activity_extra=sharing.shares_activity(conn, care.share_id))}
+                                                   activity_extra=sharing.shares_activity(conn, care.share_id),
+                                                   without=body.swap_entry_id)}
 
 
 @shared_router.get("/{share_id}/suggestions", response_model=SentList)
@@ -311,8 +371,12 @@ def my_suggestions(request: Request, user: CurrentUser, conn: sqlite3.Connection
     rows = conn.execute(_FOR_ME + " ORDER BY c.date, c.id", (user.id, clock.now_iso())).fetchall()
     out = []
     for row in rows:
-        out.append({**sent_item(conn, row), "share_id": int(row["share_id"]), "from_name": row["from_name"],
-                    "fit": fit_for(conn, request, user.id, row["date"], row["meal"], row["items_json"], activity_extra=True)})
+        swap = _swap(row)
+        entry = _swap_entry(conn, row, swap) if swap else None
+        view = {**(_swap_view(swap) or {}), "planned": entry is not None} if swap else None
+        out.append({**sent_item(conn, row), "swap": view, "share_id": int(row["share_id"]), "from_name": row["from_name"],
+                    "fit": fit_for(conn, request, user.id, row["date"], row["meal"], row["items_json"], activity_extra=True,
+                                   without=int(entry["id"]) if entry is not None else None)})
     return {"enabled": True, "suggestions": out}
 
 
@@ -326,12 +390,19 @@ def _available(request: Request, conn: sqlite3.Connection) -> None:
 def accept_suggestion(suggestion_id: SuggestionId, request: Request, user: CurrentUser,
                       conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """Add a suggestion to your plan: one planned entry for each food you can still use (``skipped`` counts the others). They are
-    your own entries, which you can change like any other. ``409`` when none of the foods is left. Not yours, answered, expired
+    your own entries, which you can change like any other. A swap also takes the planned food it replaces out of your plan; ``409``
+    when that food is not there any more, and nothing changes. ``409`` when none of the foods is left. Not yours, answered, expired
     or from a share that ended is ``404``."""
     _available(request, conn)
     begin_immediate(conn)
     try:
         row = _open_for_me(conn, user.id, suggestion_id)
+        swap = _swap(row)
+        old = _swap_entry(conn, row, swap) if swap else None
+        if swap and old is None:
+            raise ApiProblem(409, SWAP_GONE.format(swap.get("name") or "That food"))
+        # A food swapped inside a saved meal stays in that meal.
+        group = {k: old[k] for k in ("group_id", "group_name", "group_meal_id")} if old is not None else {}
         created: list[int] = []
         skipped = 0
         for item in _items(row["items_json"]):
@@ -341,12 +412,14 @@ def accept_suggestion(suggestion_id: SuggestionId, request: Request, user: Curre
                 continue
             created.append(log_module.insert_entry(conn, user_id=user.id, date=row["date"], meal=row["meal"], food=food,
                                                    servings=float(item.get("servings") or 1), grams=None, note=None, status="planned",
-                                                   purpose=log_module.resolve_purpose(food, None)))
+                                                   purpose=log_module.resolve_purpose(food, None), **group))
         if not created:
             raise ApiProblem(409, NONE_LEFT)
+        if old is not None:
+            conn.execute("DELETE FROM log_entries WHERE id = ? AND user_id = ? AND status = 'planned'", (int(old["id"]), user.id))
         conn.execute("UPDATE care_suggestions SET answer = 'accepted', answered_at = ? WHERE id = ?", (clock.now_iso(), suggestion_id))
         audit(conn, user.id, "suggestion.accepted", "care_suggestion", suggestion_id, ip=request_ip(request),
-              share=int(row["share_id"]), added=len(created), skipped=skipped)
+              share=int(row["share_id"]), added=len(created), skipped=skipped, swap=old is not None)
         conn.commit()
     except BaseException:
         conn.rollback()
@@ -379,5 +452,6 @@ def export_rows(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
                         "JOIN users f ON f.id = c.from_user_id WHERE c.owner_user_id = ? ORDER BY c.id", (int(user_id),)).fetchall()
     return [{"date": r["date"], "meal": r["meal"], "from": r["from_name"], "note": r["note"],
              "items": [{"name": str(i.get("name") or ""), "servings": float(i.get("servings") or 0)} for i in _items(r["items_json"])],
-             "created_at": r["created_at"], "answer": _answer(r), "answered_at": r["answered_at"]} for r in rows]
+             "swap": _swap_view(_swap(r)), "created_at": r["created_at"], "answer": _answer(r), "answered_at": r["answered_at"]}
+            for r in rows]
 

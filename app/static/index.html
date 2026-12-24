@@ -2670,7 +2670,7 @@
 
 <!-- ===================== RE-AUTHENTICATION (js/views/auth.js): sensitive actions answer reauth_required ===================== -->
 <!-- Write or change a note for someone whose Care team you are on (design note 37; js/views/notes.js). Plain text, at most 1,000
-     characters. It never changes their data. -->
+     characters. It never changes their data. The same sheet answers a note you were sent; then only the text shows. -->
 <dialog id="sheet-note" class="sheet" aria-labelledby="sheet-note-title" aria-describedby="note-what">
   <div class="sheet-form">
     <div class="sheet-head">
@@ -2683,7 +2683,7 @@
     </div>
     <div class="sheet-body">
       <p class="hint" id="note-what"></p>
-      <div class="form-grid">
+      <div class="form-grid" id="note-about">
         <div class="field">
           <label for="note-area">About</label>
           <select id="note-area"></select>
@@ -2694,7 +2694,7 @@
         </div>
       </div>
       <div class="field">
-        <label for="note-body">Note</label>
+        <label for="note-body" id="note-body-label">Note</label>
         <textarea id="note-body" rows="6" maxlength="1000" aria-describedby="note-count"></textarea>
         <p class="hint" id="note-count" aria-live="polite"></p>
       </div>

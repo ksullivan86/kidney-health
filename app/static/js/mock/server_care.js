@@ -6,6 +6,7 @@
        GET    /api/me/notes?before=&limit=                    the notes, newest first
        POST   /api/me/notes/{id}/read   with If-Match          marked read with the version on screen (412: it changed, read again)
        DELETE /api/me/notes/{id}                               gone for both
+       POST   /api/me/notes/{id}/replies                       your answer to a note; PUT (If-Match) changes it, DELETE removes it
        GET    /api/me/suggestions                              the suggestions waiting for an answer, with the fit worked out there
        POST   /api/me/suggestions/{id}/accept | decline        added to the plan on the server, or no thanks
    js/mock/care.js asks `answer` first on each of those routes. Rules:
@@ -41,10 +42,10 @@
   }
 
   // One request to the server's route: its JSON (null for 204), or its error as the page's own.
-  async function viaServer(k, method, path, { ifMatch } = {}) {
+  async function viaServer(k, method, path, { ifMatch, body } = {}) {
     if (k.state === 'add_only' || k.state === 'old_server') M.fail(409, NEEDS_BOTH_WAYS);
     const S = M.serverApi;
-    const res = await S.call(method, path, ifMatch ? { ifMatch } : {});
+    const res = await S.call(method, path, { ...(ifMatch ? { ifMatch } : {}), ...(body === undefined ? {} : { body }) });
     if (res.offline) M.fail(503, UNREACHABLE);
     if (res.error === 'refused') M.fail(503, REFUSED);
     if (res.error) M.fail(503, UNREACHABLE);
@@ -58,6 +59,9 @@
     ['GET', /^\/api\/me\/notes$/, 'notes'],
     ['POST', /^\/api\/me\/notes\/(\d{1,18})\/read$/, 'read'],
     ['DELETE', /^\/api\/me\/notes\/(\d{1,18})$/, 'delete'],
+    ['POST', /^\/api\/me\/notes\/(\d{1,18})\/replies$/, 'reply'],
+    ['PUT', /^\/api\/me\/notes\/(\d{1,18})\/replies\/(\d{1,18})$/, 'edit_reply'],
+    ['DELETE', /^\/api\/me\/notes\/(\d{1,18})\/replies\/(\d{1,18})$/, 'delete_reply'],
     ['GET', /^\/api\/me\/suggestions$/, 'suggestions'],
     ['POST', /^\/api\/me\/suggestions\/(\d{1,18})\/(accept|decline)$/, 'answer'],
   ];
@@ -77,6 +81,11 @@
     }
     if (what === 'read') return viaServer(k, 'POST', `/api/me/notes/${ids[0]}/read`, { ifMatch: ctx.header('If-Match') || undefined });
     if (what === 'delete') return viaServer(k, 'DELETE', `/api/me/notes/${ids[0]}`);
+    if (what === 'reply') return viaServer(k, 'POST', `/api/me/notes/${ids[0]}/replies`, { body: ctx.body });
+    if (what === 'edit_reply') {
+      return viaServer(k, 'PUT', `/api/me/notes/${ids[0]}/replies/${ids[1]}`, { body: ctx.body, ifMatch: ctx.header('If-Match') || undefined });
+    }
+    if (what === 'delete_reply') return viaServer(k, 'DELETE', `/api/me/notes/${ids[0]}/replies/${ids[1]}`);
     if (what === 'suggestions') return viaServer(k, 'GET', '/api/me/suggestions');
     if (ids[1] === 'decline') return viaServer(k, 'POST', `/api/me/suggestions/${ids[0]}/decline`);
     if (!(M.serverChanges && M.serverChanges.active(api))) M.fail(409, NEEDS_SYNC);

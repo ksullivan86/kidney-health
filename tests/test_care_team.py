@@ -37,6 +37,7 @@ WRITE_CHECKS = {
     ("post", "/api/shared/{share_id}/notes"): sharing.care_noter,  # design note 37 §9: notes write only care_notes rows
     ("put", "/api/shared/{share_id}/notes/{note_id}"): sharing.care_noter,
     ("delete", "/api/shared/{share_id}/notes/{note_id}"): sharing.care_noter,
+    ("post", "/api/shared/{share_id}/notes/{note_id}/replies/{reply_id}/read"): sharing.care_noter,  # sets read_at only
 }
 READ_CHECKS = {
     ("get", "/api/shared/{share_id}/foods"): sharing.care_food_search,

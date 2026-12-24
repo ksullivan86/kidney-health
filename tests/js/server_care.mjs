@@ -78,7 +78,7 @@ async function standIn() {
     const log = [];
     const p = await page({ bridge: (req) => { log.push(req); return req.kind === 'serverInfo' ? { ok: true, paired: false } : { error: 'not_paired' }; } });
     const notes = await p.api.request('GET', '/api/me/notes');
-    ok(() => assert.deepEqual(plain(notes), { enabled: true, unread: 0, notes: [] }), 'N1 no server: the phone\'s own empty notes');
+    ok(() => assert.deepEqual(plain(notes), { enabled: true, unread: 0, notes: [], new_replies: [] }), 'N1 no server: the phone\'s own empty notes');
     const sgs = await p.api.request('GET', '/api/me/suggestions');
     ok(() => assert.deepEqual(plain(sgs), { enabled: true, suggestions: [] }), 'N1 and suggestions');
     const team = await p.api.request('GET', '/api/device/care-team');
@@ -95,6 +95,10 @@ async function standIn() {
       'POST /push/v1/api/me/notes/41/read': (req) => (req.ifMatch === '"2"' ? { status: 204, json: '' }
         : { status: 412, json: { detail: 'This note was changed since you opened it.', current: { ...NOTE, version: 3 } } }),
       'DELETE /push/v1/api/me/notes/41': () => ({ status: 204, json: '' }),
+      'POST /push/v1/api/me/notes/41/replies': (req) => ({ status: 201, json: { id: 42, body: JSON.parse(req.body).body, version: 1, created_at: 'x', edited_at: null, read_at: null } }),
+      'PUT /push/v1/api/me/notes/41/replies/42': (req) => (req.ifMatch === '"1"' ? { status: 200, json: { id: 42, body: JSON.parse(req.body).body, version: 2 } }
+        : { status: 428, json: { detail: "Send the note's version in If-Match." } }),
+      'DELETE /push/v1/api/me/notes/41/replies/42': () => ({ status: 204, json: '' }),
       'GET /push/v1/api/me/suggestions': () => ({ status: 200, json: { enabled: true, suggestions: [{ id: 7, share_id: 1, from_name: 'Jo', date: '2026-11-27',
         meal: 'dinner', items: [{ food_id: 900, name: 'Rice', servings: 1, serving_desc: '1 cup', available: true }], note: null, fit: null,
         created_at: 'x', expires_at: 'y', answer: 'open' }] } }),
@@ -121,10 +125,18 @@ async function standIn() {
     const read = log.filter((r) => r.kind === 'serverApi' && r.path === '/push/v1/api/me/notes/41/read');
     ok(() => assert.deepEqual(read.map((r) => [r.method, r.ifMatch]), [['POST', '"1"'], ['POST', '"2"']]), 'N2 marking read carries the version shown');
     ok(() => assert.equal(read.some((r) => 'body' in r), false), 'N2 with no body');
+    const reply = await api.request('POST', '/api/me/notes/41/replies', { body: 'My answer to Dee' });
+    ok(() => assert.deepEqual([reply.id, reply.body], [42, 'My answer to Dee']), 'N2 a reply goes to the server');
+    const changed = await api.request('PUT', '/api/me/notes/41/replies/42', { body: 'My second answer to Dee' }, { 'If-Match': '"1"' });
+    ok(() => assert.equal(changed.version, 2), 'N2 a change carries the version shown');
+    await api.request('DELETE', '/api/me/notes/41/replies/42');
     await api.request('DELETE', '/api/me/notes/41');
+    const alerts = await api.request('GET', '/api/me/notes/alerts');
+    ok(() => assert.equal(alerts.enabled, false), 'N2 how you hear about notes is set in the web app');
     ok(() => assert.equal(api._care().notes.length, 0), 'N2 nothing kept in the phone\'s Care team');
     const all = await kept(p);
     ok(() => assert.ok(all.includes('"current"') || all.length > 2000, 'the saved log was read'), 'N2 the check reads the saved log');
+    ok(() => assert.equal(all.includes('answer to Dee'), false), 'N2 no reply text either');
     ok(() => assert.equal(all.includes(NOTE.body), false), 'N2 no note text in the saved log or the export');
     const sg = await api.request('GET', '/api/me/suggestions');
     ok(() => assert.deepEqual([sg.suggestions.length, sg.suggestions[0].from_name], [1, 'Jo']), 'N2 the server\'s suggestions');

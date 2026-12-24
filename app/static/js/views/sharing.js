@@ -48,7 +48,7 @@
     clinician: { may_plan: false, may_log: false, may_use_saved_meals: false, may_suggest: false, may_note: true },
   };
   const SWITCH_LABEL = { may_plan: 'Plan my meals and use my shopping list', may_log: 'Log food I ate', may_use_saved_meals: 'Use my saved meals',
-    may_suggest: 'Suggest meals for me to add', may_note: 'Write notes for me' };
+    may_suggest: 'Suggest meals and swaps for me', may_note: 'Write notes for me' };
   const SWITCH_NOUN = { may_plan: 'planning', may_log: 'logging food', may_use_saved_meals: 'saved meals', may_suggest: 'suggestions',
     may_note: 'notes' };
   const NEEDS_FOOD = 'Planning, logging, saved meals and suggestions need your food log.';
@@ -253,7 +253,9 @@
     if (notesOn && KH.notes) {
       const read = h('button', { class: 'btn secondary', type: 'button', id: 'set-care-notes' }, 'Notes from your Care team');
       read.addEventListener('click', () => KH.notes.openOwn('settings'));
-      body.append(h('div', { class: 'settings-actions' }, read));
+      const alerts = h('div', {}); // how you hear about new notes; filled when the server has said what it can do
+      body.append(h('div', { class: 'settings-actions' }, read), alerts);
+      KH.notes.alertsBlock().then((block) => { if (block) alerts.append(block); }).catch((e) => console.warn('Note alerts:', e));
     }
 
     if (invites.length) body.append(invitesForMe(body, invites));

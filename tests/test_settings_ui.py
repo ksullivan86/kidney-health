@@ -350,7 +350,7 @@ def test_only_the_reminders_block_talks_about_reminders() -> None:
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip().startswith("//"):
                 continue
-            assert not re.search(r"\b(reminders?|push notifications?)\b", line, re.I), f"{path.relative_to(ROOT)}: {line.strip()}"
+            assert not re.search(r"(?<!KH\.)\b(reminders?|push notifications?)\b", line, re.I), f"{path.relative_to(ROOT)}: {line.strip()}"
 
 
 def test_this_device_says_once_whether_the_app_is_installed_and_works_offline() -> None:

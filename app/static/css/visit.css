@@ -172,12 +172,17 @@
 .note-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note-under { margin: 0; }
 .note-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.note-reply { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin-left: 12px; padding-left: 12px; border-left: 2px solid var(--border); }
+.note-reply.note-new { border-left: 4px solid var(--accent); }
+.note-reply + .note-card-actions { margin-top: 8px; }
+.note-alerts { margin-top: 12px; border: 0; padding: 0; }
 .note-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .visit-notes-line { margin: 6px 0 0; }
 .visit-notes-line .link-btn { padding: 0; }
 .today-notes { margin: 0 0 12px; }
 .today-notes-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; border-left: 4px solid var(--accent); }
 .today-notes-text { font-weight: 600; overflow-wrap: anywhere; }
+.today-notes-card + .today-notes-card { margin-top: 8px; }
 #sheet-note textarea { width: 100%; min-height: 8rem; resize: vertical; }
 @media print {
   .note-actions, .visit-notes-line, .today-notes, #view-notes { display: none !important; }

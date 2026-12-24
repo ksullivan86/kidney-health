@@ -123,7 +123,8 @@
   /** One suggestion you sent, in words: "Nov 3, dinner: Apple, Rice · waiting for an answer". */
   function sentLine(sg) {
     const foods = (sg.items || []).map((it) => it.name).join(', ');
-    return `${fmtMonthDay(sg.date)}, ${(MEAL_LABEL[sg.meal] || sg.meal).toLowerCase()}: ${foods} · ${ANSWER_TEXT[sg.answer] || sg.answer}`;
+    const answer = sg.swap && sg.answer === 'accepted' ? 'swapped in their plan' : ANSWER_TEXT[sg.answer] || sg.answer;
+    return `${fmtMonthDay(sg.date)}, ${(MEAL_LABEL[sg.meal] || sg.meal).toLowerCase()}: ${foods}${sg.swap ? ` instead of ${sg.swap.name}` : ''} · ${answer}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -339,8 +340,64 @@
       });
       actions.append(eat);
     }
+    if (planned && p.may_suggest) {
+      const swap = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Suggest a swap for ${e.food_name}` }, 'Suggest a swap');
+      swap.addEventListener('click', () => {
+        const open = $('#care-swap');
+        if (open) open.remove(); // one at a time
+        const form = swapForm(e, rt, p, swap);
+        li.after(form);
+        $('#care-swap-q').focus();
+      });
+      actions.append(swap);
+    }
     if (actions.children.length) li.append(actions);
     return li;
+  }
+
+  /** Suggest another food for one planned food (may_suggest). The person sees it on their Plan tab; their plan changes only if they
+      tap Swap it. */
+  function swapForm(e, rt, p, opener) {
+    let chosen = null;
+    const picked = h('p', { class: 'hint', id: 'care-swap-picked', role: 'status' }, 'No food chosen yet.');
+    const servings = h('input', { id: 'care-swap-servings', type: 'number', min: '0.25', max: '1000', step: '0.25', inputmode: 'decimal', value: '1' });
+    const search = foodSearch(rt, p, 'care-swap', (f) => { chosen = f; picked.textContent = `Chosen: ${f.name}`; servings.focus(); });
+    const note = h('textarea', { id: 'care-swap-note', rows: '2', maxlength: String(NOTE_MAX) });
+    const err = h('div', { class: 'form-error', role: 'alert', hidden: true });
+    const send = h('button', { class: 'btn primary', type: 'submit', id: 'care-swap-send' }, `Send to ${nameOf(p)}`);
+    const cancel = h('button', { class: 'btn secondary', type: 'button' }, 'Cancel');
+    const form = h('form', { class: 'settings-form care-swap', novalidate: true },
+      h('p', {}, `Suggest a swap for ${e.food_name}`),
+      h('p', { class: 'hint' }, `${nameOf(p)} decides. Their plan stays the same until they tap Swap it.`),
+      ...search.nodes, picked,
+      h('label', { class: 'label', for: 'care-swap-servings' }, 'Servings'), servings,
+      h('label', { class: 'label', for: 'care-swap-note' }, 'A note (optional)'), note, err,
+      h('div', { class: 'settings-actions' }, send, cancel));
+    const row = h('li', { id: 'care-swap' }, form);
+    cancel.addEventListener('click', () => { row.remove(); opener.focus(); });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (send.disabled) return;
+      const n = Number(servings.value);
+      if (!chosen) { toast('Choose a food first.'); search.q.focus(); return; }
+      if (!(n > 0 && n <= 1000)) { toast('Type a number of servings above 0.'); return; }
+      send.disabled = true;
+      err.hidden = true;
+      try {
+        const sg = await rt.suggest({ date: e.date, meal: e.meal, items: [{ food_id: chosen.id, servings: n }], note: note.value.trim() || null, swap_entry_id: e.id });
+        toast(`Sent to ${nameOf(p)}`, 'ok');
+        const lines = fitLines(sg.fit);
+        const done = h('div', { role: 'status', tabindex: '-1' }, h('p', { class: 'visit-body-sub' }, `How ${nameOf(p)}'s day looks with ${chosen.name}`),
+          h('ul', { class: 'visit-body-list' }, lines.length ? lines.map((l) => h('li', {}, l)) : [h('li', {}, `${nameOf(p)} has no targets set.`)]));
+        clear(row).append(done);
+        done.focus();
+        const sent = $('#care-sent');
+        if (sent) drawSent(rt, p, sent);
+      } catch (e2) {
+        gone(e2, () => { err.textContent = failText(e2, p); err.hidden = false; });
+      } finally { send.disabled = false; }
+    });
+    return row;
   }
 
   /** A search of the foods the person can use, for Add food and Suggest a meal. `onPick(food)` gets the chosen food. */

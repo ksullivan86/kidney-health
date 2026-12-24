@@ -65,7 +65,10 @@
    "none_left": "None of these foods is on your list any more, so nothing was added. You can say no thanks instead.",
    "too_many_open": "Ana already has 10 suggestions from you waiting for an answer. Wait for an answer first.",
    "too_many_today": "You have sent 20 suggestions in the last 24 hours, the most allowed. Try again tomorrow.",
-   "low_food": "Glucose tablets is for treating a low. Suggestions leave those out: how to treat a low stays Ana's choice."
+   "low_food": "Glucose tablets is for treating a low. Suggestions leave those out: how to treat a low stays Ana's choice.",
+   "swap_low": "Glucose tablets is planned for treating a low. Suggestions leave those alone: how to treat a low stays Ana's choice.",
+   "swap_not_there": "That food is not in Ana's plan for that meal any more. Open the day again.",
+   "swap_gone": "Potato is not in your plan for that meal any more, so there is nothing to swap. You can say no thanks instead."
   }
  },
  "role_cases": [
@@ -484,139 +487,176 @@
     "no_note": "That note is not here any more.",
     "changed": "This note was changed since you opened it.",
     "send_version": "Send the note's version in If-Match.",
-    "notes_off": "Notes are turned off on this server. Your admin can turn them on."
+    "notes_off": "Notes are turned off on this server. Your admin can turn them on.",
+    "reply_refused": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_low": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those. If you are low now, treat it first.",
+    "reply_empty": "Write the reply first.",
+    "reply_too_long": "A reply can be at most 1,000 characters.",
+    "replies_today": "You have sent 10 replies to Ana in the last 24 hours, the most allowed. Try again tomorrow.",
+    "replies_kept": "You have 500 notes and replies. Delete old ones first.",
+    "reply_read": "Ana has read this reply. Write a new one instead.",
+    "read_first": "Read the note first.",
+    "not_reached": "Ana can no longer read your replies here. Talk to them directly.",
+    "no_address": "Add and confirm your email in Settings → Account first.",
+    "no_devices": "Turn on notifications on this device first."
    }
   },
   "text_cases": [
    {
     "text": null,
     "clean": "",
-    "problem": "Write the note first."
+    "problem": "Write the note first.",
+    "reply_problem": "Write the reply first."
    },
    {
     "text": "",
     "clean": "",
-    "problem": "Write the note first."
+    "problem": "Write the note first.",
+    "reply_problem": "Write the reply first."
    },
    {
     "text": "   ",
     "clean": "",
-    "problem": "Write the note first."
+    "problem": "Write the note first.",
+    "reply_problem": "Write the reply first."
    },
    {
     "text": "Your potassium was lower on the days you swapped the potato for rice. Keep that up.",
     "clean": "Your potassium was lower on the days you swapped the potato for rice. Keep that up.",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "Your lab results look steadier. Let's talk about supplements at the visit.",
     "clean": "Your lab results look steadier. Let's talk about supplements at the visit.",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "This snack is safe on dialysis days.",
     "clean": "This snack is safe on dialysis days.",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "Low-sodium soup is a good swap.",
     "clean": "Low-sodium soup is a good swap.",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "Take 2 units before lunch",
     "clean": "Take 2 units before lunch",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "Your insulin to carb ratio",
     "clean": "Your insulin to carb ratio",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "One dose of the binder",
     "clean": "One dose of the binder",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "If you feel shaky, treat it first",
     "clean": "If you feel shaky, treat it first",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those. If you are low now, treat it first."
    },
    {
     "text": "I'm low",
     "clean": "I'm low",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those. If you are low now, treat it first."
    },
    {
     "text": "Sugar was 3.2 earlier",
     "clean": "Sugar was 3.2 earlier",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those. If you are low now, treat it first."
    },
    {
     "text": "Dosing is for your diabetes team",
     "clean": "Dosing is for your diabetes team",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "A bolus before meals",
     "clean": "A bolus before meals",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "Basal rates",
     "clean": "Basal rates",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "Your pump settings",
     "clean": "Your pump settings",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "A correction at night",
     "clean": "A correction at night",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "ｉｎｓｕｌｉｎ in full-width letters",
     "clean": "ｉｎｓｕｌｉｎ in full-width letters",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    },
    {
     "text": "  Trimmed at both ends  ",
     "clean": "Trimmed at both ends",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "clean": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "clean": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "problem": "A note can be at most 1,000 characters."
+    "problem": "A note can be at most 1,000 characters.",
+    "reply_problem": "A reply can be at most 1,000 characters."
    },
    {
     "text": " bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ",
     "clean": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "Line one\r\nLine two",
     "clean": "Line one\nLine two",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "Phosphorus 5.8 last month, down from 6.4",
     "clean": "Phosphorus 5.8 last month, down from 6.4",
-    "problem": null
+    "problem": null,
+    "reply_problem": null
    },
    {
     "text": "Community units for meals",
     "clean": "Community units for meals",
-    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those."
+    "problem": "Notes cannot be about lows, insulin or doses. Talk to Ana directly about those.",
+    "reply_problem": "Replies cannot be about lows, insulin or doses. Talk to Ana directly about those."
    }
   ],
   "day_cases": [
