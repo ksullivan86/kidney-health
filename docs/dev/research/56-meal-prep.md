@@ -36,9 +36,9 @@ are the ones made, less those eaten and those thrown out.
 
 ## 5. Data and API
 
-Schema step 60 and the routes are in ARCHITECTURE.md, "Meal prep". Preps stay where they were made, like batches: the iPhone app
-keeps its own, and the entries sync.
+Schema step 60 and the routes are in ARCHITECTURE.md, "Meal prep". A paired iPhone uses the server's preps
+([note 57](57-cook-together.md) §5). Without a server it keeps its own.
 
 ## 6. Later
 
-Labels, a reminder on the prep day, prepping one part that several meals use, and the same containers on a paired iPhone.
+Labels, a reminder on the prep day, and prepping one part that several meals use.

@@ -300,6 +300,11 @@
             "title": "Instacart",
             "type": "boolean"
           },
+          "kitchen": {
+            "description": "The person's batches, preps and pots are on this server: the phone uses them instead of its own.",
+            "title": "Kitchen",
+            "type": "boolean"
+          },
           "list_sync": {
             "title": "List Sync",
             "type": "boolean"
@@ -339,6 +344,7 @@
           "instacart",
           "list_sync",
           "pantry",
+          "kitchen",
           "pantry_links",
           "recipe_apps"
         ],
@@ -19465,6 +19471,21 @@
       "app__cooks__CookIn": {
         "additionalProperties": false,
         "properties": {
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CookItemIn"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
           "meal_id": {
             "anyOf": [
               {

@@ -1429,6 +1429,134 @@
    }
   },
   {
+   "name": "a pot with its own list",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "Salad",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 0.5
+     },
+     {
+      "food_id": "{{food:2}}",
+      "servings": 1
+     }
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 3,
+     "name": "Salad",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 0.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 20.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 73,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "id": 1,
+       "added": false,
+       "by": null
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 1.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 250.0,
+        "protein_g": 26.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": false,
+       "by": null
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "a list with a food that is not there",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "Salad",
+    "items": [
+     {
+      "food_id": 999999,
+      "servings": 1
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "food 999999 not found"
+   }
+  },
+  {
+   "name": "remove the salad",
+   "method": "DELETE",
+   "path": "/api/cooks/3",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "POST: a bad list",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}"
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.servings: Field required"
+   }
+  },
+  {
    "name": "POST: no name",
    "method": "POST",
    "path": "/api/cooks",
@@ -1638,7 +1766,7 @@
    "answer": {
     "ok": true,
     "body": {
-     "id": 3,
+     "id": 4,
      "name": "Rice",
      "meal_id": null,
      "items": [],
@@ -1650,7 +1778,7 @@
   {
    "name": "nothing in it",
    "method": "POST",
-   "path": "/api/cooks/3/finish",
+   "path": "/api/cooks/4/finish",
    "body": {
     "total_g": 100
    },
@@ -1663,7 +1791,7 @@
   {
    "name": "remove it",
    "method": "DELETE",
-   "path": "/api/cooks/3",
+   "path": "/api/cooks/4",
    "answer": {
     "ok": true,
     "body": null
@@ -1672,7 +1800,7 @@
   {
    "name": "it stays removed",
    "method": "DELETE",
-   "path": "/api/cooks/3",
+   "path": "/api/cooks/4",
    "answer": {
     "ok": false,
     "status": 404,

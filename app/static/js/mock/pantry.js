@@ -189,6 +189,7 @@
   }
   async function onServer(api, id) {
     if (id == null) return null;
+    if (id < 0) return -id; // a food of the server that is not on this phone (js/mock/server_kitchen.js)
     if (onServerIds.has(id)) return onServerIds.get(id);
     const food = api._food(id);
     if (!food) return null;
@@ -200,6 +201,7 @@
     hereIds.set(same[0].id, id);
     return same[0].id;
   }
+  if (DEVICE) M.phoneServer = { has: serverHas, via: viaServer, here, onServer }; // js/mock/server_kitchen.js
   function shown(api, item) {
     if (!isDict(item)) return item;
     return { ...item, food_id: here(api, item.food_id, item.food_name) };

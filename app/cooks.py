@@ -1,7 +1,8 @@
 """Cook together: one pot that several people of a household fill from their own devices (design note 57; schema step 61, ``cooks``).
 
 * ``GET /api/cooks`` → ``{"cooks": [...], "shared"}``, newest first. ``shared``: the person is in a household, so others see them too.
-* ``POST /api/cooks`` ``{"name", "meal_id"?}`` → the new pot (201). With a saved meal, its foods are listed as still to add.
+* ``POST /api/cooks`` ``{"name", "meal_id"?, "items"?}`` → the new pot (201). With a saved meal, its foods are listed as
+  still to add. ``items`` (``[{"food_id", "servings"}]``) lists them by name instead, for the iPhone app, whose saved meals have other ids.
 * ``GET /api/cooks/{id}`` → one pot. A screen that is open asks again every few seconds.
 * ``POST /api/cooks/{id}/items`` ``{"food_id", "servings"}`` → a food put in that was not on the list (201).
 * ``PUT /api/cooks/{id}/items/{item}`` ``{"servings", "adding"?}``. ``adding``: put in a food that is still to add; 409 when someone
@@ -45,18 +46,19 @@ MAX_ITEMS = 100
 NAME_MAX = 120
 
 
-class CookIn(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    name: str = Field(min_length=1, max_length=NAME_MAX)
-    meal_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
-
-
 class CookItemIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     food_id: int = Field(ge=1, le=2**63 - 1)
     servings: float = Field(gt=0, le=MAX_SERVINGS, allow_inf_nan=False)
+
+
+class CookIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=NAME_MAX)
+    meal_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
+    items: list[CookItemIn] | None = Field(default=None, max_length=MAX_ITEMS)
 
 
 class CookItemChange(BaseModel):
@@ -160,13 +162,17 @@ def list_cooks(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) ->
 
 @router.post("", response_model=Cook, status_code=201)
 def create_cook(body: CookIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    items: list[dict[str, Any]] = []
+    listed: list[dict[str, Any]] = []
     if body.meal_id is not None:
         meal = conn.execute("SELECT items_json FROM meal_templates WHERE id = ? AND user_id = ?", (body.meal_id, user.id)).fetchone()
         if meal is None:
             raise ApiProblem(404, "That recipe was not found.")
-        items = [{"id": n, "food_id": i["food_id"], "servings": i["servings"], "by": None}
-                 for n, i in enumerate(parse_items(meal["items_json"])[:MAX_ITEMS], start=1)]
+        listed = parse_items(meal["items_json"])[:MAX_ITEMS]
+    if body.items is not None:
+        listed = [i.model_dump() for i in body.items]
+        for i in listed:
+            get_food_or_404(conn, user.id, i["food_id"])
+    items = [{"id": n, "food_id": i["food_id"], "servings": i["servings"], "by": None} for n, i in enumerate(listed, start=1)]
     begin_immediate(conn)
     where, params, household_id = scope(conn, user.id)
     if conn.execute(f"SELECT COUNT(*) FROM cooks WHERE {where}", params).fetchone()[0] >= MAX_COOKS:

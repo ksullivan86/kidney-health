@@ -178,6 +178,8 @@ Several people can fill one pot, each from their own phone. The app shows who ad
    To correct one, tap **Change**.
 5. When it is done, tap **Everything is in**, enter the water in grams, and tap **Save the batch**.
 
+The iPhone app shows the same pots while it is paired with your server.
+
 Nothing is logged yet. The pot is now under **Batches** on the same page. Each person taps **Log a bowl** and weighs their own.
 
 ## Keep track of your pantry

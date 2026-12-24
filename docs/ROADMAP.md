@@ -136,7 +136,7 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   It shows once the iCloud capability is on the App ID. Later: weight and blood pressure through Apple Health, which Apple does allow,
   and the pantry, shopping lists and meal prep.
 * **Meal prep: what is left.** Built ([note 56](dev/research/56-meal-prep.md)). Later: labels to print, a reminder on the prep day,
-  prepping a single food or part that several meals use, and the same containers on a paired iPhone and its server.
+  and prepping a single food or part that several meals use.
 * **Ask in the iPhone and iPad app without a server** (the owner, 2026-12-20; both apps). Ask with Apple's on-device AI,
   your own AI key, or a local or cloud AI you point the app at, when no server is paired.
 * **Health-data imports: what is left.** A run on real files, because the samples are hand-written: a real Health export from an iPhone, chosen as the `export.zip` itself in Safari on the phone and in a desktop browser ([note 11](dev/research/11-reading-a-zip-in-the-browser.md): the tests build their own archives, so this is the only check on what Apple's archiver writes), and real C-CDA downloads from at least two patient portals (MyChart and one more) — look at what the headline says a real file skips and add a LOINC code only after the lookup in [`targets-and-labs.md`](targets-and-labs.md#in-the-app) (the owner; [`maintainers.md`](maintainers.md)). Not built: reading `export.xml`'s `ClinicalRecord` entries instead of the `clinical-records/` folder, and a "pick a folder" chooser (iOS Safari offers files only). ~~The organizer's `effectiveTime` for a result a portal puts only there~~: done, waiting for the next release. ~~Sending more than 1,000 rows in several requests~~: done, waiting for the next release. Open: the R2.1 definition page of the entries-optional results template (`…2.3`) could not be fetched, so that OID rests on HL7's own example and a second source.
@@ -170,8 +170,8 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   KitchenOwl and Grocy recipes in the menu, each ingredient checked ([note 42](dev/research/42-recipe-apps.md)). All four parts
   are in 0.27.0. Still to try: the links against running copies of those apps.
 * **Cook a batch (the owner's, 2026-12-13; [note 43](dev/research/43-cook-a-batch.md)).** Built: a pot made with Make it is saved
-  as a batch, and each bowl is logged by weight as its share of every food. A household can share its batches (below). Next: a
-  batch in the pantry, sync with the iPhone app and the export.
+  as a batch, and each bowl is logged by weight as its share of every food. A household can share its batches (below). A paired
+  iPhone uses the server's. Next: a batch in the pantry, and the export.
 * **The Kitchen Wall link (the owner's, 2026-12-14; [note 44](dev/research/44-kitchen-wall-link.md)).** Kitchen Wall, the
   family's wall screen, reads and changes the pantry and the meal plan. Both apps get it. Built: a household that shares one
   pantry and its batches, each person keeping their own log; amounts in ml and pieces; the household's meal plan (no screen in

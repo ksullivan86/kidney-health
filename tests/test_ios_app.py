@@ -396,6 +396,26 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("DELETE", "/push/v1/api/pantry/{item_id}"), ("POST", "/push/v1/api/pantry/use"), ("GET", "/push/v1/api/pantry/links"),
         ("POST", "/push/v1/api/pantry/links/grocy/test"), ("POST", "/push/v1/api/pantry/links/tandoor/test"),
         ("POST", "/push/v1/api/pantry/links/grocy/import"), ("POST", "/push/v1/api/pantry/links/tandoor/on-hand"),
+        # batches, preps and pots are the server's while paired (notes 43, 56 and 57)
+        ("GET", "/push/v1/api/batches"),
+        ("POST", "/push/v1/api/batches"),
+        ("PUT", "/push/v1/api/batches/{batch_id}"),
+        ("DELETE", "/push/v1/api/batches/{batch_id}"),
+        ("POST", "/push/v1/api/batches/{batch_id}/serve"),
+        ("GET", "/push/v1/api/preps"),
+        ("POST", "/push/v1/api/preps"),
+        ("PUT", "/push/v1/api/preps/{prep_id}"),
+        ("DELETE", "/push/v1/api/preps/{prep_id}"),
+        ("POST", "/push/v1/api/preps/{prep_id}/plan"),
+        ("POST", "/push/v1/api/preps/{prep_id}/eat"),
+        ("GET", "/push/v1/api/cooks"),
+        ("POST", "/push/v1/api/cooks"),
+        ("GET", "/push/v1/api/cooks/{cook_id}"),
+        ("DELETE", "/push/v1/api/cooks/{cook_id}"),
+        ("POST", "/push/v1/api/cooks/{cook_id}/items"),
+        ("PUT", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
+        ("DELETE", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
+        ("POST", "/push/v1/api/cooks/{cook_id}/finish"),
         # report a problem or suggest something (note 51): the person's own side only
         ("GET", "/push/v1/api/feedback"), ("POST", "/push/v1/api/feedback"), ("GET", "/push/v1/api/feedback/roadmap"),
         ("POST", "/push/v1/api/feedback/{feedback_id}/vote"), ("DELETE", "/push/v1/api/feedback/{feedback_id}/vote"),
@@ -420,12 +440,13 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/me/suggestions/{suggestion_id}/decline"),
     ]
     # a path placeholder is a row's id: digits only, matched segment by segment
-    assert 'idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}", "{feedback_id}"]' in core
+    ids = re.search(r"idSegments: Set<Substring> = \[([^\]]+)\]", core)
+    assert ids and re.findall(r'"\{(\w+)\}"', ids[1]) == ["food_id", "note_id", "suggestion_id", "item_id", "feedback_id", "batch_id", "prep_id", "cook_id"]
     assert 'if Route.idSegments.contains(w)' in core and '$0.matches(plain)' in core
     # a recipe's id in the person's recipe app is a Mealie slug or a number: letters, digits, - and _, at most 100
     assert 'slugSegments: Set<Substring> = ["{recipe_id}"]' in core and "(1...100).contains(g.count)" in core
     assert set(re.findall(r"\{[a-z_]+\}", "".join(p for _, p in listed))) == {"{food_id}", "{note_id}", "{suggestion_id}", "{item_id}",
-                                                                              "{recipe_id}", "{feedback_id}"}
+                                                                              "{recipe_id}", "{feedback_id}", "{batch_id}", "{prep_id}", "{cook_id}"}
     from app.recipe_apps import RECIPE_ID
 
     assert RECIPE_ID == r"^[A-Za-z0-9_-]{1,100}$"  # the server's own rule for the same segment

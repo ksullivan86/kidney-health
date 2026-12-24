@@ -139,6 +139,26 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/pantry/links/{app}/test"),
     ("POST", "/api/pantry/links/grocy/import"),
     ("POST", "/api/pantry/links/tandoor/on-hand"),
+    # Batches, preps and pots (notes 43, 56 and 57): the server's while paired both ways, so a household cooks together from phones.
+    ("GET", "/api/batches"),
+    ("POST", "/api/batches"),
+    ("PUT", "/api/batches/{batch_id}"),
+    ("DELETE", "/api/batches/{batch_id}"),
+    ("POST", "/api/batches/{batch_id}/serve"),
+    ("GET", "/api/preps"),
+    ("POST", "/api/preps"),
+    ("PUT", "/api/preps/{prep_id}"),
+    ("DELETE", "/api/preps/{prep_id}"),
+    ("POST", "/api/preps/{prep_id}/plan"),
+    ("POST", "/api/preps/{prep_id}/eat"),
+    ("GET", "/api/cooks"),
+    ("POST", "/api/cooks"),
+    ("GET", "/api/cooks/{cook_id}"),
+    ("DELETE", "/api/cooks/{cook_id}"),
+    ("POST", "/api/cooks/{cook_id}/items"),
+    ("PUT", "/api/cooks/{cook_id}/items/{item_id}"),
+    ("DELETE", "/api/cooks/{cook_id}/items/{item_id}"),
+    ("POST", "/api/cooks/{cook_id}/finish"),
     # Recipes from the person's own recipe app (note 42): the apps they linked, a search and one recipe as a draft. Nothing is
     # saved by these; the phone saves the recipe as its own saved meal. The links themselves are set up in the web app only.
     ("GET", "/api/recipe-apps"),
@@ -429,6 +449,7 @@ class AboutServices(BaseModel):
     instacart: bool
     list_sync: bool
     pantry: bool = Field(description="The person's pantry is on this server (`/api/pantry`): the phone uses it instead of its own.")
+    kitchen: bool = Field(description="The person's batches, preps and pots are on this server: the phone uses them instead of its own.")
     pantry_links: bool = Field(description="Links to the person's own Grocy and Tandoor may be used (`lists.sync_enabled`).")
     recipe_apps: bool = Field(description="Recipes may be read from the person's own recipe app (`/api/recipe-apps`, "
                                           "`lists.sync_enabled`).")
@@ -496,7 +517,7 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
         "services": {"usda_search": usda, "barcode": caps["barcode"], "barcode_off": caps["barcode_off"],
                      "barcode_usda": caps["barcode_usda"], "recipe_import": recipe_import_api.web_enabled(request, conn),
                      "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn),
-                     "pantry": True, "pantry_links": list_sync_api.enabled(request, conn),
+                     "pantry": True, "kitchen": True, "pantry_links": list_sync_api.enabled(request, conn),
                      "recipe_apps": list_sync_api.enabled(request, conn)},
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},

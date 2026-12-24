@@ -1,0 +1,119 @@
+/* Kidney Diet Log — device mode only: the iPhone app paired both ways uses the server's batches, preps and pots (design notes 43, 56
+   and 57), as it does the server's pantry (js/mock/pantry.js). So a pot started on the web shows on the phone, and people in one
+   household cook together from their phones.
+
+   While the server says `services.kitchen` in GET /push/v1/about, /api/batches, /api/preps and /api/cooks go through its gateway
+   (app/app_gateway.py). With no server, or an older one, the phone's own answer (js/mock/batches.js, preps.js, cooks.js).
+
+   * Foods have different ids on the phone and the server, so each is found by its name (M.phoneServer). A server food that is not on
+     this phone is shown under its server id made negative, and goes back as that food. A food made here is sent before it is used.
+   * Saved meals have different ids too. A row's picture comes from the saved meal of the same name on this phone.
+   * Bowls and containers are logged on the server. The phone then sends and reads the changes, so Today shows them at once.
+   * What the phone kept from before it was paired is sent once, then removed here. No DOM. */
+(() => {
+  'use strict';
+  const KH = window.KH;
+  const M = KH.mock;
+  if (!KH.flags || KH.flags.DEVICE !== true || !M || !M.phoneServer) return;
+  const { fail, isDict } = M;
+  const P = M.phoneServer;
+  const KITCHEN = /^\/api\/(?:batches|preps|cooks)/;
+  const LOGS = /\/(?:serve|plan|eat)$/;
+  const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+  // Everything made on this phone sent, and the server's changes read. One that is running is waited for, then it runs again.
+  async function inStep() {
+    const S = M.serverSync;
+    if (!S) return;
+    for (let i = 0; i < 40 && S.status().running; i += 1) await wait(250);
+    await S.sendNow();
+  }
+
+  async function foodThere(api, id) {
+    let there = await P.onServer(api, id);
+    if (there == null && api._food(id)) { await inStep(); there = await P.onServer(api, id); }
+    if (there == null) {
+      const food = api._food(id);
+      fail(409, food ? `${food.name} is not on your server yet. Check Settings → This device → Your server.` : `food ${id} not found`);
+    }
+    return there;
+  }
+  async function outgoing(api, path, body) {
+    if (!isDict(body)) return body;
+    const out = { ...body };
+    if (out.meal_id != null) {
+      const meal = api._templates.find((t) => t.id === Number(out.meal_id));
+      delete out.meal_id; // the server's saved meals have other ids
+      if (path === '/api/cooks') {
+        if (!meal) fail(404, 'That recipe was not found.');
+        out.items = meal.items.map((it) => ({ food_id: it.food_id, servings: Number(it.servings) }));
+      }
+    }
+    if (out.food_id != null) out.food_id = await foodThere(api, out.food_id);
+    if (Array.isArray(out.items)) {
+      const items = [];
+      for (const it of out.items) items.push(isDict(it) && it.food_id != null ? { ...it, food_id: await foodThere(api, it.food_id) } : it);
+      out.items = items;
+    }
+    return out;
+  }
+
+  function shown(api, row) {
+    if (!isDict(row) || !Array.isArray(row.items)) return row;
+    const meal = api._templates.find((t) => t.name === row.name);
+    return { ...row, meal_id: meal ? meal.id : null,
+      items: row.items.map((it) => ({ ...it, food_id: P.here(api, it.food_id, it.food_name) ?? -it.food_id })) };
+  }
+  function answer(api, json) {
+    if (!isDict(json)) return json;
+    const out = shown(api, json);
+    for (const key of ['batches', 'preps', 'cooks']) if (Array.isArray(out[key])) out[key] = out[key].map((r) => shown(api, r));
+    for (const key of ['batch', 'prep']) if (isDict(out[key])) out[key] = shown(api, out[key]);
+    return out;
+  }
+
+  // What this phone kept from before it was paired. A row the server refuses stays here, and the rest go on.
+  async function sendOwn(api) {
+    const one = async (state, row, send) => {
+      try { await send(); } catch (e) { if (!e || e.status === 503) throw e; return; }
+      state.rows.splice(state.rows.indexOf(row), 1);
+      if (M.onWrite) M.onWrite(api, 'POST', '/api/batches');
+    };
+    const post = async (path, body) => (await P.via('POST', path, await outgoing(api, path, body))).json;
+    for (const r of [...api._batchMine()]) {
+      await one(api._batchState(), r, async () => {
+        const made = await post('/api/batches', { name: r.name, items: r.items, total_g: r.total_g });
+        if (r.left_g !== r.total_g) await P.via('PUT', `/api/batches/${made.id}`, { name: r.name, total_g: r.total_g, left_g: r.left_g });
+      });
+    }
+    for (const r of [...api._prepMine()]) { // what was eaten is in the log already, so only the containers that are left go
+      const left = r.made_at == null ? r.containers : api._prepView(r).left;
+      await one(api._prepState(), r, async () => {
+        if (left > 0) await post('/api/preps', { name: r.name, items: r.items, containers: left, meal: r.meal, place: r.place, prep_on: r.prep_on, best_before: r.best_before, made: r.made_at != null });
+      });
+    }
+    for (const r of [...api._cookMine()]) {
+      await one(api._cookState(), r, async () => {
+        const made = await post('/api/cooks', { name: r.name, items: r.items.filter((it) => it.by == null).map((it) => ({ food_id: it.food_id, servings: it.servings })) });
+        for (const it of r.items) if (it.by != null) await post(`/api/cooks/${made.id}/items`, { food_id: it.food_id, servings: it.servings });
+      });
+    }
+  }
+  let sending = null; // one at a time: the Prep page asks for all three lists at once
+  const sendOnce = (api) => sending || (sending = sendOwn(api).finally(() => { sending = null; }));
+
+  async function server(api, { method, path, body }) {
+    if (method === 'GET') await sendOnce(api);
+    if (LOGS.test(path)) await inStep(); // a plan ticked off on this phone counts before the containers are counted there
+    const sent = body == null ? undefined : await outgoing(api, path, body);
+    const res = await P.via(method, path, sent);
+    if (LOGS.test(path)) await inStep();
+    return res.status === 204 ? null : answer(api, res.json);
+  }
+
+  for (const r of M.routes) {
+    if (!KITCHEN.test(r.pattern.source.replace(/^\^|\\/g, ''))) continue;
+    const local = r.handler;
+    r.handler = function (args) { return P.has('kitchen').then((yes) => (yes ? server(this, args) : local.call(this, args))); };
+  }
+})();

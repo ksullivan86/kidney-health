@@ -6575,7 +6575,8 @@ A pot of soup or stew that bowls are logged from by weight.
 * **Data** (schema step 42, `batches`). Scoped by `user.id`, or by the household (below); not-yours is 404; a new batch may only
   name foods the person may use. At most 50 batches a person or household. Routes: `GET`, `POST /api/batches`, `PUT`, `DELETE /api/batches/{id}`,
   `POST /api/batches/{id}/serve`. The demo's twin is `js/mock/batches.js`.
-* **Not yet**: sync with the iPhone app, and the export. The entries logged from a batch are
+* **The iPhone app** uses the server's batches while it is paired both ways ("Cook together" below).
+* **Not yet**: the export. The entries logged from a batch are
   ordinary entries and do sync and export.
 
 ## A household (design note 44 §2.1)
@@ -6671,7 +6672,7 @@ Several containers of one recipe, made at once and eaten one at a time.
   is planned for that day and meal marks that plan eaten; with `amounts`, what was in it takes the plan's place.
 * **Scope.** `household.scope`, as for batches: a household shares the containers and sees counts; `days` lists only the viewer's own.
   Someone who leaves hands their preps on with copies of their foods. At most 50 a person or household.
-* The demo's twin is `js/mock/preps.js` (`tests/data/prep_vectors.json`). Not yet: sync with the iPhone app, and the export.
+* The demo's twin is `js/mock/preps.js` (`tests/data/prep_vectors.json`). Not yet: the export.
 
 ## Cook together (design note 57)
 
@@ -6687,6 +6688,11 @@ One pot that several people in a household fill from their own devices. It ends 
   when nothing is in it). Each change is one row in one transaction, so people do not overwrite each other.
 * **Scope.** `household.scope`, as for batches. `by` is shown as You, a member's name, or null for someone who left.
 * The demo's twin is `js/mock/cooks.js` (`tests/data/cook_vectors.json`).
+* **The iPhone app** (`js/mock/server_kitchen.js`). Paired both ways with a server whose `GET /push/v1/about` says `services.kitchen`, the
+  phone uses the server's batches, preps and pots through the gateway. Foods are matched by name, as for the pantry. A server food that
+  is not on the phone is shown under its server id made negative, and goes back as that food. A food made on the phone is sent first.
+  After a bowl or a container is logged, the phone runs its sync, so Today shows it. What it kept before pairing is sent once.
+  Offline, the page says the server cannot be reached. `tests/js/server_kitchen.mjs` runs it against the real routes.
 
 ## The pantry (design note 41)
 
