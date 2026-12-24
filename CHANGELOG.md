@@ -74,6 +74,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **Settings after making a household.** The homes list could fail to load the first time. It now loads.
 * **Security audit.** Two weak packages were updated. A recipe page can no longer send the page reader on to a home address. A number
   too big for the database now gives "not found" instead of a server error.
 * USDA foods, recipes and saved meals in the search results use the full width, and results come right under the search box.
