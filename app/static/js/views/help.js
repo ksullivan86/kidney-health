@@ -114,6 +114,7 @@
     ask: { title: 'Ask AI', intro: 'Ask about your food in your own words.', items: [
       { t: 'Things to try', at: '#ask-composer', b: '"What can I have for lunch?", "Plan my week", or "Put milk and eggs on my list".' },
       { t: 'It asks before it saves', at: '#ask-trust', b: 'When Ask wants to save something it shows you a card first. You can choose to let it save food by itself.' },
+      { t: 'Which AI answers', at: '#ask-ai-switch', b: 'Tick the AIs to use here. In the iPhone and iPad app, Ask can use Apple\'s AI on the device or your own AI, with no server.' },
       { t: 'Undo', at: '#ask-undo-all', b: '[[Undo AI work]] takes back everything Ask saved today.' },
       { t: 'Start over', at: '#ask-new', b: '[[New conversation]] clears the chat.' },
       { t: 'What it will not do', b: 'It never gives insulin or medicine doses. It can be wrong, so check what matters.' },

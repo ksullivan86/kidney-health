@@ -56,6 +56,7 @@ CARD_ONLY_TOOLS: tuple[str, ...] = (PREFERENCE_TOOL, FEEDBACK_TOOL, LIST_TOOL, E
 SAVE_TOOLS: tuple[str, ...] = ("log_food", "save_recipe", "add_idea", "add_plan", PREFERENCE_TOOL, FEEDBACK_TOOL, LIST_TOOL,
                                ENTRY_TOOL)  # saving: run only through ``run_save``
 OFFERED_TOOLS: tuple[str, ...] = CHAT_TOOLS + SAVE_TOOLS
+SERVER_TOOLS = frozenset({"find_recipes", "find_web_recipes", FEEDBACK_TOOL})  # not offered by the app with no server (note 58)
 MAX_SAVES = 2  # save calls the model may make for one message
 MAX_NUMBER_GROUPS = 4
 MAX_FOODS_SHOWN = 5
@@ -129,11 +130,11 @@ def fit_history(history: list[dict[str, str]], fits: Callable[[list[dict[str, st
     return window or None
 
 
-def tools_text(tools: Mapping[str, Mapping[str, Any]]) -> str:
+def tools_text(tools: Mapping[str, Mapping[str, Any]], names: Sequence[str] = OFFERED_TOOLS) -> str:
     """``- name: note`` and its argument schema, for the system prompt. ``tools`` maps a name to its input schema. The
     saving tools' ``request_key`` is left out: the app makes the key for each save, the model never chooses one."""
     lines = []
-    for name in OFFERED_TOOLS:
+    for name in names:
         schema = _plain_schema(tools[name])
         if isinstance(schema, dict) and isinstance(schema.get("properties"), dict):
             schema["properties"].pop("request_key", None)

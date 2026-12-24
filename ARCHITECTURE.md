@@ -6258,15 +6258,16 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     that name, and an idea or card naming a food the phone lacks is left out (`dropped: not_on_this_iphone`); server row ids
     (`entry_id`, `meal_id`) are never kept; a safety answer is never cut. Requests drop `exclude_food_ids` (the phone's ids).
     Photos go from `KH.ai.uploadPhoto` to the in-page API, which sends them as `jpeg`.
-  * **Ask on the phone** (`POST /api/ai/chat` in `js/mock/ai.js`): the server's AI only, and only while the phone syncs both ways
-    (`M.serverChanges.active()`), since the assistant reads the person's log on the server. Waiting phone rows are sent first (5 s at
+  * **Ask on the phone** (`POST /api/ai/chat` in `js/mock/ai.js`): the server's AI first, while the phone syncs both ways
+    (`M.serverChanges.active()`), since the assistant reads the person's log on the server. When it cannot answer, or there is no
+    server, Ask runs on the device (**Ask without a server**, below). Waiting phone rows are sent first (5 s at
     most). The page always sends `trust: "ask"`, which the server honours whatever the person stored (`chat_save.effective_trust`),
     so the server writes nothing and answers with a card. The card's foods are renamed to the phone's ids (`M.serverApi.foodHere`:
     the built-in food of that name, else the one food of that name, else the one with that brand); a card that names a food the
     phone lacks becomes a question. Save on the card posts to the phone's own routes with the server's `client_id`, and step 4 sends
     the row up once. The rule-based low and emergency answers pass untouched. An older server that saved at once: the `saved`
     cards lose Undo (`undo: null, on_server: true`) and a sync follows. Voice is the phone's own (below). `GET /api/me/ai` → `phone.ask` and
-    `phone.photos` give why the server's AI cannot run Ask or photos now (`not_paired`, `not_both_ways`, `offline`, `device_only`,
+    `phone.photos` give why Ask or photos cannot run now, and `phone.ask_server` why the server's AI cannot run Ask (`turn_on`: AI features are off here; `not_paired`, `not_both_ways`, `offline`, `device_only`,
     `not_synced`, `not_opted_in`, `server_off`); the Ask tab is always shown on the phone and words the reason (`js/views/ask.js`),
     and the Add screen says where a meal photo comes from when Scan offers no plate photo (`js/views/ai.js`). The phone never
     shows the web demo's Ask text.
@@ -6291,7 +6292,25 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     has no name or birth field, and a request whose data holds the profile's name or birth month is not sent to the own key
     (`identityIn`): it goes to the iPhone's model or answers 503 `identity`. Lab text and lab photos never reach `viaOwnKey`.
     `GET /api/me/ai` → `phone.own_key` and `phone.where` (`server`, `own`, `iphone`); `phone.photos` adds `own_photos_off`.
-  * **Not on the own key**: Ask (its tools read the log on the server), lab reports, voice.
+  * **A typed address** (design note 58): provider `custom`, an AI the person runs or pays for. `AIAddress` (KidneyHealthCore) accepts
+    HTTPS, and plain HTTP only for a private IP address, a `.local` name or a name with no dots; the ATS exceptions in
+    `KidneyHealth-Info.plist` are the same ranges. The key is optional, and a saved key is dropped when the provider or the typed host
+    changes. `ownAIStatus` adds `local`. It does every task the keys do, with the schema in the message.
+  * **Not on the person's own AI**: lab reports, voice.
+* **Ask without a server (design note 58)**. The app's own rules first (a low, an emergency: no AI, even with AI off), then the
+  person's own AI, then Apple's model. `?only=` names the ticked AIs (`local`, `cloud`, `own`, `device`). Only an AI that cannot be
+  reached at its first call passes the message on.
+  * **Twins**: `js/engine/askjudge.js` (`app/ai/chat.py`: history, the step loop, the dose and number checks, the figures shown) and
+    `js/engine/askfood.js` (`app/mcp/measures.py`, `app/guidance/taste.py`), pinned by `tests/data/ask_vectors.json`;
+    `js/mock/ask_here.js` (the tools and cards), compared with the server call by call in `tests/test_ask_here.py`.
+  * **`js/mock/ask_run.js`**: `ChatBody`'s checks, one message with one AI, the answer in the shape of `_chat_answer`. `trust` is always
+    `ask`, so a save is a card. `find_recipes`, `find_web_recipes` and `file_feedback` need a server and are not offered
+    (`chat.SERVER_TOOLS`; `prompts.chat_system_here`).
+  * **The person's own AI**: `{kind: 'ownAI', task: 'chat', messages, condition, person, date}`. The app checks each part (`AskRequest`) and
+    adds the system message from `ai-prompts.json` `own_key.chat`. Consent purpose `chat`. The name and birth month check (`identityIn`)
+    covers every message and result, at every step.
+  * **Apple's model**: `{kind: 'ai', task: 'chat', text, condition}` with `prompts.CHAT_SHORT_PROMPT`. `text` is at most 5,000 characters;
+    results are cut by whole parts (`shortResult`). The flat reply (`AskReply`) becomes a step in `fromShort`.
 * **More on the phone's own AIs (design note 39 §6.6, §6.7)**. Meal ideas, AI order, AI swaps and AI day plans (the four modes of
   `POST /api/ai/next-meal`) and AI recipes (cooking steps off) run on the own key and on the iPhone's model in the same order; on
   iOS 27 the iPhone's model also reads a label or plate photo, after the own key.
@@ -6303,7 +6322,7 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     `guard.judge_rerank`, `judge_swap`, `judge_plan`, `prompts.swap_extra`, `plan_extra` and the V2 checks of `RerankAnswer`,
     `SwapAnswer` and `PlanAnswer`.
   * **The page** (`js/mock/ai.js` `mealIdeasHere`, `recipesHere`): the server's route checks and guidance gate, the candidates,
-    trimmed lowest-ranked first until the data block fits (`DATA_CHARS`: 80,000 characters for the own key, 5,000 for the iPhone's
+    trimmed lowest-ranked first until the data block fits (`DATA_CHARS`: 60,000 characters for the own key, 5,000 for the iPhone's
     model), then the server's judge. Requests: `{kind: 'ownAI', task: 'next_meal' | 'recipes', text, condition, ids}`,
     `{kind: 'ownAI', task: 'rerank' | 'swap' | 'plan', text, condition}` (no ids: the answer names refs and meals) and
     `{kind: 'ai', task, text, condition}`; `condition` is `prompts.condition_text` of the person block. Swap and plan candidates are

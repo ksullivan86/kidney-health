@@ -36,6 +36,7 @@ Run the commands from the repository root.
 | `ai_device_vectors.json` | `python3 tests/data/gen_ai_device_vectors.py` |
 | `ai_meal_vectors.json` | `python3 tests/data/gen_ai_meal_vectors.py` |
 | `apple_health_vectors.json` | `node tests/js/gen_apple_health_vectors.mjs` |
+| `ask_vectors.json` | `python3 tests/data/gen_ask_vectors.py` |
 | `barcode_vectors.json` | `python3 tests/data/gen_barcode_vectors.py` |
 | `batch_vectors.json` | `python3 tests/data/gen_batch_vectors.py` |
 | `body_vectors.json` | `python3 tests/data/gen_body_vectors.py` |
@@ -105,6 +106,14 @@ What a replayer must get right:
 * Only whole, positive numbers count as days; `true`, fractions, 0 and nulls do not.
 * The extra is never negative, is rounded half up to 10 kcal with whole-number arithmetic, and never passes the ceiling.
 * Only the calorie target changes; both ends of a range move by the same amount.
+
+## ask_vectors.json
+
+Ask with no server (design note 58): the checks on every answer and the step loop.
+
+* Server: `app/ai/chat.py`, `app/mcp/measures.py` and `app/guidance/taste.py`.
+* Browser twins: `app/static/js/engine/askjudge.js` and `askfood.js`, used by `app/static/js/mock/ask_here.js` and `ask_run.js`.
+* Made by `tests/data/gen_ask_vectors.py`; `--check` says whether the file is current.
 
 ## ai_meal_vectors.json
 

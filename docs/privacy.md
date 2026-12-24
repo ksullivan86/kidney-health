@@ -290,16 +290,18 @@ from **Arrange** (which cards come first and which are hidden, nothing else). Th
   the phone. It never sees the key of your list app. It sees only your own data, never as an
   admin, and the activity list shows "The iPhone app read your data" once a day. Revoke the token in Settings → Phone shortcuts and it
   stops at once ([push.md](push.md#the-iphone-app-both-ways)).
-* **Your own AI key on the iPhone app**, if you add one in Keys and services (no server needed). The app then sends the AI company
-  you chose (OpenAI, OpenRouter or Nous Portal) only what the feature needs: the words of a meal you describe, cleaned as the
+* **Your own AI on the iPhone app**, if you add one in Keys and services (no server needed). The app then sends the AI company
+  you chose (OpenAI, OpenRouter or Nous Portal), or the AI at the address you typed, only what the feature needs: the words of a meal you describe, cleaned as the
   server cleans them, and, only if you turn photos on, the photo of a meal or a label, redrawn without location data. For meal
   ideas, AI order, AI swaps, AI day plans and AI recipes it sends what your server would send its AI: the foods the app's rules chose (names and amounts), your
   targets, today's totals, the week's average, your kidney stage, dialysis and diabetes type, your AI preferences and the foods you
   marked, and your age band and sex only if you agreed to share them. A swap also sends the food being swapped and the app's
   swaps for it; a day plan sends the plan's options (meal names, foods and amounts). It never sends a lab report, your name or your date of birth.
-  A request that holds your name or birth month is not sent. Apple's AI on the iPhone gets the same for these features and, on
+  With **Ask** it sends the most: your questions, the conversation, your kidney stage, dialysis and diabetes type, the foods you
+  marked, and whatever Ask looks up to answer, such as your targets, a day's totals, your pantry or your saved meals.
+  A request that holds your name or birth month is not sent. An address outside your home network must use HTTPS. Apple's AI on the iPhone gets the same for these features and, on
   iOS 27, a photo of a meal or a label; it runs on the phone and sends nothing. The key stays in the iPhone's Keychain, the server never sees it, and nothing about the request or the answer
-  is kept. The company receives what is sent, under its own terms.
+  is kept. The company, or whoever runs the AI at your address, receives what is sent, under its own terms.
 * **Admins** manage accounts but have no screen or API that shows another person's log, foods or
   profile. However:
   * the person who runs the server can technically read the database file and its backups;

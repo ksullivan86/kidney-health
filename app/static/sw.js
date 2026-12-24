@@ -139,6 +139,7 @@ const SHELL_URLS = [
   '/js/mock/handbook.js',
   '/js/mock/meta.js',
   '/js/mock/ask_here.js',
+  '/js/mock/ask_run.js',
   '/js/mock/ai.js',
   '/js/mock/export.js',
   '/js/mock/import.js',

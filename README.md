@@ -77,7 +77,8 @@ tells you to hold back on treating a low blood sugar.
 Not sure what a page does? Tap the **?** at the top. It explains the page you are on and can show you where each thing is.
 
 AI features are there if you want them, and off until an admin turns them on. They include an **Ask** chat, meal and recipe
-ideas, and reading photos, receipts and lab reports. You can keep the AI on your own home network. See [docs/ai.md](docs/ai.md).
+ideas, and reading photos, receipts and lab reports. You can keep the AI on your own home network. On an iPhone or iPad, Ask also
+works with no server, on Apple's AI or one you choose. See [docs/ai.md](docs/ai.md).
 
 ## Run it yourself
 

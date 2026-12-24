@@ -268,6 +268,7 @@
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Bluetooth reads the weight from your kitchen scale while you add a food. Nothing else is read or sent.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID unlocks the app when you turn on its lock.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads barcodes and takes photos of food labels. Nothing leaves this iPhone or iPad unless you send it.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Only if you type the address of an AI at home, or your server is at home: the app talks to that one address on your network.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone hears the question you speak to Ask. The words are worked out on this iPhone or iPad and the sound is not kept.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is turned into words on this iPhone or iPad, so you can speak your question to Ask. Nothing is sent.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "The app reads your weight and blood pressure from Health and sends them to your own Kidney Health server. When you tap Fill in from Apple Health, it also reads your birth month, sex and height once, for your profile. It reads nothing else.";
@@ -306,6 +307,7 @@
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Bluetooth reads the weight from your kitchen scale while you add a food. Nothing else is read or sent.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID unlocks the app when you turn on its lock.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads barcodes and takes photos of food labels. Nothing leaves this iPhone or iPad unless you send it.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Only if you type the address of an AI at home, or your server is at home: the app talks to that one address on your network.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone hears the question you speak to Ask. The words are worked out on this iPhone or iPad and the sound is not kept.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is turned into words on this iPhone or iPad, so you can speak your question to Ask. Nothing is sent.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "The app reads your weight and blood pressure from Health and sends them to your own Kidney Health server. When you tap Fill in from Apple Health, it also reads your birth month, sex and height once, for your profile. It reads nothing else.";

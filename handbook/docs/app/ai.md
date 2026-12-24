@@ -70,7 +70,8 @@ When the server has both an AI at home and a cloud AI, you tick the AIs you want
 - **Local**: the AI at home. Nothing leaves the home network.
 - **Cloud**: a company's AI over the internet.
 - **This device**, in the iPhone and iPad app: Apple's own AI on the device. Nothing you write leaves it. It shows when the
-  device has Apple Intelligence. It never runs Ask.
+  device has Apple Intelligence.
+- **Your own AI**, on the Ask screen in the app: the one you added in **Keys and services**.
 
 With more than one ticked, the first is asked and the next only when it can't answer. The line under the ticks says the order,
 for example "Local first, then Cloud when it can't answer". Until you tick, they show what your admin chose.
@@ -426,19 +427,20 @@ How to set it up is in the [assistant guide][ASSISTANT-DOC] for whoever runs you
 The iPhone app can use AI in three ways. For each feature it uses the first one that can answer:
 
 1. **Your server's AI**, when the app is paired with your server both ways and your server offers the feature.
-2. **Your own AI key** from OpenAI, OpenRouter or Nous Portal, added in **Keys and services**. No server is needed. It describes
-   a meal, gives meal ideas, AI order, AI swaps, AI day plans and AI recipes, and reads photos of a meal or a label only if you
+2. **Your own AI**, added in **Keys and services**: a key from OpenAI, OpenRouter or Nous Portal, or the address of an AI you
+   run. No server is needed. It answers in Ask, describes a meal, gives meal ideas, AI order, AI swaps, AI day plans and AI recipes, and reads photos of a meal or a label only if you
    turn that on.
-3. **Apple's AI on the iPhone**, on phones with Apple Intelligence. It describes a meal, gives meal ideas, AI order, AI swaps, AI
+3. **Apple's AI on the iPhone**, on phones with Apple Intelligence. It answers in Ask, describes a meal, gives meal ideas, AI order, AI swaps, AI
    day plans and AI recipes, and reads the text of a lab report PDF. On iOS 27 it also reads a photo of your plate or of a label. It is small, so its meal ideas
-   and recipes choose from fewer of your foods.
+   and recipes choose from fewer of your foods, and it answers short questions best.
 
 **Settings → AI features** lists which one each feature uses now. Lab reports, and anything with your name or date of birth,
-go only to your own server's local AI or to the iPhone's own AI, never to your own key. Ask needs your server. AI swaps and AI
+go only to your own server's local AI or to the iPhone's own AI, never to your own AI. With no server, Ask reads the log on
+your device. It cannot look for recipes on the web there. AI swaps and AI
 day plans never use your server's AI, even when it is paired: they work on the iPhone's own log, so they use your own key or
 Apple's AI on the iPhone. AI recipes on the phone never include cooking steps written by AI. The same safety
 rules apply on every path: the app checks every answer, and a low, an emergency or a dose question gets the app's own card
-without asking any AI. How to add your key is in [Install the app](install.md#your-own-ai-key-on-the-iphone).
+without asking any AI. How to add your key is in [Install the app](install.md#your-own-ai-on-the-iphone).
 
 ## If something goes wrong
 

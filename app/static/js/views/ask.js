@@ -4,11 +4,11 @@
      AI on and set up, the person opted in, and the admin switch "Ask" on). In the demo and the preview the tab
      is there too, with a note that the chat works in the installed app with an AI provider: the demo never
      contacts a provider and has no mock answers.
-   * The iPhone app (device mode, design note 39): the tab is always there. Ask runs on the paired server's AI, through
-     js/mock/ai.js, while the phone syncs both ways with that server; otherwise the screen says why and what to do
-     (GET /api/me/ai → phone.ask, PHONE_TEXT below). It never shows the demo's text. On the phone the assistant always
-     asks before it saves, and Save goes through the phone's own routes (then sync sends it to the server). Voice
-     is worked out on the iPhone itself (js/views/ask-voice.js).
+   * The iPhone and iPad app (device mode): the tab is always there. Ask runs on the paired server's AI while the phone syncs
+     both ways with that server; else on the person's own AI or Apple's on-device model, over the log on this device (js/mock/ai.js,
+     design note 58). When none can, the screen says why and what to do (GET /api/me/ai → phone.ask, PHONE_TEXT below). It
+     never shows the demo's text. On the phone the assistant always asks before it saves, and Save goes through the phone's own
+     routes (then sync sends it to the server). Voice is worked out on the iPhone itself (js/views/ask-voice.js).
    * The conversation lives in this page only (the server stores no transcript): "New conversation", reloading
      or signing out forgets it. Each send posts the last 20 messages to POST /api/ai/chat.
    * Every answer is the server's checked answer: its text is set with textContent, never as HTML; a low or an
@@ -39,27 +39,28 @@
   const KH = window.KH;
   const { $, h, clear, toast, toastError, router, state } = KH;
   const { MOCK } = KH.flags;
-  const DEVICE = !!KH.flags.DEVICE; // the iPhone app: Ask through the paired server (js/mock/ai.js)
+  const DEVICE = !!KH.flags.DEVICE; // the iPhone and iPad app: Ask on the server's AI or on this device (js/mock/ai.js)
 
   const MAX_SENT = 20; // the server's limit on the messages of one request
   const MAX_CHARS = 2000;
   const NOTE_LINE = 'Answers are written by an AI language model and can be wrong. Every number is the app\'s own. Not medical advice.';
   const DEMO_TEXT = 'The AI assistant works in the installed app, with an AI your admin sets up. This preview has no AI, so there is nothing to ask here.';
-  // The iPhone app, when Ask cannot run now (js/mock/ai.js serverReason).
-  const ASK_NEEDS = `Ask uses your ${(KH.brand && KH.brand.name) || 'Kidney Health'} server's AI.`;
-  // Ask reads your log on the server with the server's own tools and checks every answer there, so neither your own AI key nor this
-  // iPhone's own AI can answer it (design note 39 §6.6).
-  const OWN_KEY_ASK = 'Your own AI key and this iPhone\'s own AI help with describing a meal, meal ideas and recipes, but Ask needs the server, because it reads your log there and checks every answer.';
+  // The app on an iPhone, iPad or Mac, when Ask cannot run now (js/mock/ai.js meView: phone.ask). Any one of three AIs is enough.
+  const APP = (KH.brand && KH.brand.name) || 'Kidney Health';
+  const ASK_KEYS = 'Settings → This device → Apple Health and server → Keys and services';
+  const ASK_NEEDS = `Ask needs an AI: Apple's AI on this device, your own AI, or your ${APP} server's.`;
+  const ASK_ADD = `Turn on Apple Intelligence in this device's own Settings, or add your own AI in ${ASK_KEYS}: a key from an AI company, or the address of an AI you run.`;
   const PHONE_TEXT = {
-    not_paired: `${ASK_NEEDS} ${OWN_KEY_ASK} If you have a ${(KH.brand && KH.brand.name) || 'Kidney Health'} server, connect this iPhone to it with a token for the iPhone app, both ways, in Settings → This device → Apple Health and server.`,
-    not_both_ways: `${ASK_NEEDS} This iPhone's token only sends your log. Make a token for the iPhone app, both ways, and pair again in Settings → This device → Apple Health and server.`,
-    offline: `${ASK_NEEDS} Your server could not be reached just now. Try again later.`,
-    device_only: `${ASK_NEEDS} You chose to use only this iPhone's AI in Settings → AI features, so Ask is off.`,
-    not_synced: `${ASK_NEEDS} It works once this iPhone syncs both ways with your server. Check Settings → This device.`,
+    turn_on: 'Ask is ready to use, but AI features are off. Turn them on in Settings → AI features.',
+    not_paired: `${ASK_NEEDS} ${ASK_ADD}`,
+    not_both_ways: `${ASK_NEEDS} ${ASK_ADD} To use your server's AI: this device's token only sends your log, so pair this device again with a token for the iPhone app, both ways, in Settings → This device.`,
+    offline: `${ASK_NEEDS} Your server could not be reached just now. Try again later. ${ASK_ADD}`,
+    device_only: `${ASK_NEEDS} You chose to use only this device's AI in Settings → AI features, and it cannot answer just now.`,
+    not_synced: `${ASK_NEEDS} Your server's AI answers once this device syncs both ways with it. Check Settings → This device. ${ASK_ADD}`,
     not_opted_in: `${ASK_NEEDS} AI features are off for you on your server. Turn them on in Settings → AI features.`,
-    server_off: `${ASK_NEEDS} Your server has Ask off. Your server's admin can turn it on.`,
+    server_off: `${ASK_NEEDS} Your server has Ask off. Your server's admin can turn it on. ${ASK_ADD}`,
   };
-  const PHONE_TRUST = 'On this iPhone the AI assistant always asks before it saves. Nothing is saved until you press Save.';
+  const PHONE_TRUST = 'On this device the AI assistant always asks before it saves. Nothing is saved until you press Save.';
   const LEARN_PATH = /\/learn\/[A-Za-z0-9_\-/#]*[A-Za-z0-9_\-/#]/g;
 
   const thread = []; // what the server gets back as `messages`: { role: 'user' | 'assistant', text }
@@ -92,7 +93,7 @@
     } catch (err) { /* the tab stays out of the way when the status cannot be read */ }
     const whereEl = $('#ask-where');
     if (whereEl) { whereEl.textContent = available && where ? where : ''; whereEl.hidden = !(available && where); }
-    // Which AIs Ask uses, in the iPhone app too (owner, 2026-12-21: "why not AI assistant?"); never This device: it has no Ask.
+    // Which AIs Ask uses, in the iPhone app too (owner, 2026-12-21: "why not AI assistant?").
     if (available && KH.ai.mountSwitch) KH.ai.mountSwitch($('#ask-ai-switch'), 'chat');
     if (KH.askVoice) KH.askVoice.sync(available); // js/views/ask-voice.js: the microphone and read aloud follow the same answer
     if (DEVICE) {

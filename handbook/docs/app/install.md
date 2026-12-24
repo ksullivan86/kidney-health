@@ -154,7 +154,7 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
     change it there too.
   - **Keys and services**: look up more foods with your own free USDA key, or barcodes on Open Food Facts. Each is off until you
     turn it on, and sends only the words you type or the barcode you scan.
-  - **Your own AI key**, also in Keys and services: no server is needed. See [Your own AI key](#your-own-ai-key-on-the-iphone).
+  - **Your own AI**, also in Keys and services: no server is needed. See [Your own AI](#your-own-ai-on-the-iphone).
   - **Lock with Face ID or passcode**: off unless you turn it on. When it is on, the app is hidden as soon as you leave it, also in
     the app switcher, and asks for Face ID or your passcode when you come back. If you remove the iPhone's passcode, the lock turns
     itself off and the app tells you.
@@ -217,8 +217,8 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   your own key included. With no choice to make, it is the tick box **Use only this iPhone's AI**.
 - An answer from your server is shown as it is. If it says to treat a low or to get help now, the app does not ask another AI.
 - A lab report goes only to an AI on your own network or on the iPhone, never to a company's AI.
-- **Ask**, the AI assistant, works on the phone when your server's admin has turned it on. It uses your server's AI, so it needs
-  a connection and a phone that syncs both ways. On the phone it always asks before it saves: tap **Save** on the card and the
+- **Ask**, the AI assistant, uses your server's AI when the phone syncs both ways and your admin has turned Ask on. Otherwise it uses
+  your own AI or Apple's AI on the phone, and reads the log on the phone. On the phone it always asks before it saves: tap **Save** on the card and the
   entry is saved on the phone, then sent to your server. You can also talk to Ask: the iPhone turns your words into text
   itself and sends no sound ([Talking to Ask](ai.md#talking-to-ask-optional)). When Ask cannot be used, the Ask tab says why and what to do.
 - **Meal photo**, on the **Scan** camera on the Add screen, names the foods in a photo of your meal. It uses your server's AI, then your own AI key
@@ -241,33 +241,36 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   On other iPhones these buttons appear only with your server's AI or your own key, and everything else works. AI swaps and AI
   day plans never go to your server's AI: they need your own key or Apple's AI on the phone.
 
-### Your own AI key on the iPhone
+### Your own AI on the iPhone
 
-You can use AI features with a key of your own from an AI company, with no server at all.
+You can use AI features with no server at all: with a key from an AI company, or with an AI you run at home.
 
 1. Open **Settings → Keys and services** (the first button at the top of Settings).
-2. Under **Your own AI key**, choose **OpenAI**, **OpenRouter** or **Nous Portal**.
-3. Enter the model's name as the company writes it, and paste your key. Tap **Save the key**. The key is kept on this iPhone only
-   and is not shown again. **Test the key** sends one short fixed question to check it.
+2. Under **Your own AI**, choose **OpenAI**, **OpenRouter**, **Nous Portal** or **An address I type**. For an address, type
+   where your AI answers, like `192.168.1.20:11434`. An address outside your home must start with `https://`.
+3. Enter the model's name exactly as the company or your AI writes it, and paste your key. An AI at home may not need one. Tap
+   **Save**. The first time, the iPhone asks whether the app may use your local network. The key is kept on this iPhone only
+   and is not shown again. **Test it** sends one short fixed question to check it.
 4. In the app, turn on **Settings → AI features → Use AI features**. The first time you use it, the app shows where it will send
    your request and asks you to agree.
 
 What it does:
 
-- **Describe a meal**, **AI meal ideas**, **AI order**, **AI swaps**, **AI day plans** and **AI recipes** use your own key. If you
-  have a server, your server's AI is used first, and your own key only when your server cannot be reached or does not offer it.
+- **Describe a meal**, **AI meal ideas**, **AI order**, **AI swaps**, **AI day plans** and **AI recipes** use your own AI. If you
+  have a server, your server's AI is used first, and your own AI only when your server cannot be reached or does not offer it.
   AI swaps and AI day plans skip your server's AI: they work on the iPhone's own log. These features send the foods the app's
   rules chose, your targets and today's totals, as your server would. They never send your name or date of birth.
-- **Photos of a meal or a label** go to your own key only if you turn on **Also send meal and label photos to this AI**. It is off
+- **Photos of a meal or a label** go to your own AI only if you turn on **Also send meal and label photos to this AI**. It is off
   at first.
 - **Lab reports, and anything with your name or date of birth, are never sent to it.** If you type your name in a meal
   description, the app does not send it.
-- **Ask** still needs your server, because it reads your log there and checks every answer.
+- **Ask** sends your questions and what it looks up in your log to answer them, such as your targets and today's totals. This sends
+  the most about you. It cannot look for recipes on the web without your server.
 - The app checks every answer the same way your server would. A low, an emergency or a question about a dose gets the app's own
   card, and the AI is not asked. The AI never gives insulin or medicine doses.
-- Nothing about your questions or the answers is kept on the phone. The company receives what is sent, under its own terms.
-- **Remove the key** deletes it from the phone. **Use only this iPhone's AI** in Settings → AI features also stops the app from
-  using your key.
+- Nothing about your questions or the answers is kept on the phone. The company, or whoever runs the AI, receives what is sent.
+- **Remove your own AI** deletes it from the phone. **Use only this iPhone's AI** in Settings → AI features also stops the app from
+  using it.
 
 ## Updates
 

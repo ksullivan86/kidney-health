@@ -45,7 +45,7 @@
   // The privacy filter (note 31): on for every AI that is not the local one, with no switch. The server does the filtering;
   // "What will be sent?" shows its result and this line says what it does.
   // The person's own AI key on the iPhone app (js/mock/ai.js): the phone has no privacy filter, so it sends only what the feature needs.
-  const OWN_KEY_CONSENT_TEXT = 'This goes with your own key. Only what this feature needs is sent: the words you typed, or the photo. '
+  const OWN_KEY_CONSENT_TEXT = (consent) => `${consent.custom ? 'This goes to the AI address you typed' : 'This goes with your own key'}. Only what this feature needs is sent. `
     + 'Lab reports, and anything with your name or date of birth, are never sent to it.';
   const PRIVACY_FILTER_TEXT = 'Before anything leaves, a privacy filter takes names, places, dates, phone numbers, e-mail addresses '
     + 'and record numbers out of the text and puts them back in the answer. It reads text only, not photos.';
@@ -388,12 +388,12 @@
     const notice = consent.purpose === 'labs' && Array.isArray(consent.notice) ? consent.notice : null;
     body.append(...[ // an absent part is null: leave it out (append(null) would write the word "null")
       notice ? h('div', { class: 'ai-consent-notice' }, notice.map((line) => h('p', {}, line)))
-        : voice ? null : h('p', {}, `To use AI for this, ${consent.own_key ? 'this iPhone' : 'the server'} sends ${PURPOSE_TEXT[consent.purpose] || 'data'} to `, h('strong', {}, consent.provider_label),
+        : voice ? null : h('p', {}, `To use AI for this, ${consent.own_key ? 'this device' : 'the server'} sends ${PURPOSE_TEXT[consent.purpose] || 'data'} to `, h('strong', {}, consent.provider_label),
           ' at ', h('strong', { class: 'ai-host' }, consent.host), consent.local ? ', which runs on your own network.' : '.'),
       consent.as_fallback ? h('p', { class: 'hint' }, `This is the cloud AI your admin set as the fallback. ${consent.rule || ''}`) : null,
       note('caution', h('p', {}, consent.policy)),
       !consent.local && !voice && !notice && !consent.own_key ? h('p', { class: 'hint ai-privacy-filter' }, PRIVACY_FILTER_TEXT) : null,
-      consent.own_key ? h('p', { class: 'hint ai-own-key' }, OWN_KEY_CONSENT_TEXT) : null,
+      consent.own_key ? h('p', { class: 'hint ai-own-key' }, OWN_KEY_CONSENT_TEXT(consent)) : null,
       fb ? h('div', { class: 'ai-consent-fallback' },
         h('p', {}, 'Only if the local AI is down or its answer fails the app\'s checks, the same request goes a second time to ', h('strong', {}, fb.provider_label),
           ' at ', h('strong', { class: 'ai-host' }, fb.host), ', outside your network.'),
@@ -766,9 +766,10 @@
     device: ['This device', 'Apple\'s AI on this iPhone, iPad or Mac. Nothing you write leaves it.'],
     local: ['Local', 'Your server\'s own AI. Nothing leaves your network.'],
     cloud: ['Cloud', 'A company\'s AI outside your network. Names, places and dates are taken out first.'],
+    own: ['Your own AI', 'The AI you set up in Keys and services, with your own key or an address you typed.'],
   };
-  // The features Apple's AI on the device can do (js/mock/ai.js deviceStatus): never Ask.
-  const DEVICE_FEATURES = ['photos', 'describe', 'meal_ideas', 'recipes'];
+  // The features Apple's AI on the device can do (js/mock/ai.js deviceStatus).
+  const DEVICE_FEATURES = ['photos', 'describe', 'meal_ideas', 'recipes', 'chat'];
   // The AIs this person can tick here, in order. Fewer than two: nothing to choose, so no ticks are shown.
   function switchKeys(me, feature = null) {
     if (!(MOCK && DEVICE)) {
@@ -819,7 +820,7 @@
   }
   // The order the ticked AIs are asked in, in words.
   function orderText(ticked) {
-    const order = ['local', 'cloud', 'device'].filter((k) => ticked.has(k)).map((k) => SWITCH_TEXT[k][0]);
+    const order = ['local', 'cloud', 'own', 'device'].filter((k) => ticked.has(k)).map((k) => SWITCH_TEXT[k][0]);
     if (order.length === 1) return `Only ${order[0]}. ${SWITCH_TEXT[[...ticked][0]][1]}`;
     return `${order[0]} first, then ${order.slice(1).join(', then ')} when it can't answer.`;
   }
@@ -902,6 +903,10 @@
     const rc = MOCK && DEVICE ? (phone && phone.both_ways ? phone.route_choice : null) : (me && me.enabled ? me.route_choice : null);
     const f = rc && rc.features ? rc.features.find((x) => x.feature === feature) : null;
     let on = f && !f.admin_off && !(phone && phone.device_only) ? serverSet(f).filter((role) => rc[role]) : [];
+    if (phone && feature === 'chat') { // Ask on this device: the server's AIs only while they can answer it, and the person's own AI
+      if (phone.ask_server) on = [];
+      if (phone.own_key && !phone.device_only) on = [...on, 'own'];
+    }
     if (MOCK && DEVICE && me.device && me.device.available && DEVICE_FEATURES.includes(feature) && phone && (phone.device_only || !phone.no_device)) on = [...on, 'device'];
     const noPhotos = feature === 'photos' ? on.filter((k) => rc && rc[k] && rc[k].photos === false) : [];
     return { rc, on: on.filter((k) => !noPhotos.includes(k)), noPhotos };
@@ -938,6 +943,10 @@
       box.append(h('p', { class: 'hint ai-switch-hint' }, `${noPhotos.map((k) => SWITCH_TEXT[k][0]).join(' and ')} is on in Settings but can't read photos `
         + 'on your server yet. An admin can give it a photo model in Settings → AI setup.'));
     }
+    const mine = MOCK && DEVICE && picked.has('own') ? me.phone.own_key : null;
+    if (mine && !mine.local) {
+      box.append(note('caution', h('p', {}, h('b', {}, `Your own AI sends this to ${mine.custom ? mine.host : `${mine.label} (${mine.host})`}: `), CLOUD_SENDS[feature])));
+    }
     if (picked.has('cloud') && rc) { const warn = cloudWarning(rc, [feature]); if (warn) box.append(warn); }
   }
   // The AI this screen's pick sends one request to, or null for the Settings order.
@@ -950,6 +959,10 @@
     return !server.length && feature === 'photos' ? 'device' : null;
   }
   function pickQuery(feature, dry) {
+    const some = picks.get(feature);
+    if (MOCK && DEVICE && feature === 'chat' && some && some.size < (onKeys.get(feature) || []).length) { // Ask takes any mix (js/mock/ai.js askOnly)
+      return `?only=${[...some].join(',')}${dry ? '&dry_run=true' : ''}`;
+    }
     const ai = pickFor(feature);
     const params = [ai && ai !== 'device' ? `ai=${ai}` : '', dry ? 'dry_run=true' : ''].filter(Boolean).join('&');
     return params ? `?${params}` : '';
@@ -1694,11 +1707,11 @@
   // Design note 39 §6.1: with a token both ways, the server's AI runs what it can; this iPhone's runs the rest. The person may
   // choose to use only this iPhone's AI.
   const WHERE_TEXT = { server: 'your server\'s AI', iphone: 'this iPhone\'s AI', own: 'your own key' };
-  const whereText = (w, p) => (w === 'own' && p.own_key ? `your own key with ${p.own_key.label}` : WHERE_TEXT[w]);
+  const whereText = (w, p) => (w === 'own' && p.own_key ? (p.own_key.custom ? `your own AI at ${p.own_key.host}` : `your own key with ${p.own_key.label}`) : WHERE_TEXT[w]);
   // Where each feature runs now (server, own key, this iPhone), for anyone: with a server, an own key, or neither.
   function whereList(p) {
     const rows = Object.entries(p.where || {}).filter(([, w]) => w).map(([f, w]) => h('li', {}, `${(p.labels || {})[f] || f}: ${whereText(w, p)}`));
-    if (!rows.length) return h('p', { class: 'hint' }, 'No AI feature can run just now. Add your own key in Keys and services, or turn on Apple Intelligence in the iPhone\'s Settings.');
+    if (!rows.length) return h('p', { class: 'hint' }, 'No AI feature can run just now. Add your own AI in Keys and services, or turn on Apple Intelligence in this device\'s Settings.');
     const list = h('ul', { class: 'list', id: 'set-ai-where' }, ...rows);
     // AI swaps and AI day plans use this iPhone's own log, so they never go to the server (js/mock/ai.js PHONE_ONLY_MODES).
     return (p.where || {}).meal_ideas !== 'server' ? list : h('div', {}, list, h('p', { class: 'hint', id: 'set-ai-swap-plan' },
@@ -1708,12 +1721,13 @@
   function ownKeyPart(me) {
     const p = me.phone || {};
     const k = p.own_key;
-    return [subtitle('Your own AI key'),
+    const uses = k && `Ask, describing a meal, meal ideas and AI recipes${k.photos ? ', and photos of a meal or a label,' : ''} can use `
+      + `${k.custom ? `the AI at ${k.host}` : `${k.label} (${k.host}) with your own key`}${p.both_ways ? ' when your server\'s AI cannot' : ''}.`;
+    return [subtitle('Your own AI'),
       h('p', { id: 'set-ai-own-key' }, k
-        ? `Describing a meal, meal ideas and AI recipes${k.photos ? ', and photos of a meal or a label,' : ''} can use ${k.label} (${k.host}) with your own key`
-          + `${p.both_ways ? ' when your server\'s AI cannot' : ''}. Lab reports, and anything with your name or date of birth, are never sent to it.`
-          + `${k.photos ? '' : ' Photos are not sent to it unless you turn that on.'} Ask needs your server.`
-        : `You can add your own key from OpenAI, OpenRouter or Nous Portal in ${OWN_KEY_PLACE}. No server is needed.`)];
+        ? `${uses} Lab reports, and anything with your name or date of birth, are never sent to it.`
+          + `${k.photos ? '' : ' Photos are not sent to it unless you turn that on.'} Change it in ${OWN_KEY_PLACE}.`
+        : `You can add your own key from OpenAI, OpenRouter or Nous Portal, or type the address of an AI you run, in ${OWN_KEY_PLACE}. No server is needed.`)];
   }
   function phonePart(me) {
     const p = me.phone;
@@ -1733,7 +1747,7 @@
     });
     return [subtitle('Your server\'s AI'),
       h('p', {}, `This iPhone is paired with ${p.server} both ways. A feature uses your server's AI when your server can be reached and offers it, `
-        + 'with the choices and consent you made there. Otherwise it uses your own AI key, then this iPhone\'s own AI, where they can. A lab report goes '
+        + 'with the choices and consent you made there. Otherwise it uses your own AI, then this device\'s own AI, where they can. A lab report goes '
         + 'only to an AI on your own network or on this iPhone, never to a company\'s AI.'),
       whereList(p),
       // The ticks (This device, Local, Cloud) when there is a choice to make, for every feature and then one by one; the old tick

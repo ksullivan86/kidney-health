@@ -96,7 +96,7 @@ def test_ai_prompts_json_is_the_servers_prompt(tmp_path) -> None:
     doc = json.loads((tmp_path / "ai-prompts.json").read_text(encoding="utf-8"))
     assert set(doc) == {"system", "systems", "conditions", "tasks", "own_key"}  # own_key: test_phone_own_key.py
     assert set(doc["tasks"]) == {"parse_meal", "read_lab_report_text", "read_label", "plate", "next_meal", "recipes", "rerank", "swap",
-                                 "plan"}  # note 39 §6.6
+                                 "plan", "chat"}  # note 39 §6.6, note 58
     assert doc["system"] == prompts.task_system_prompt()
     for name, task in doc["tasks"].items():
         assert set(task) == {"template", "system", "image"}
@@ -106,9 +106,12 @@ def test_ai_prompts_json_is_the_servers_prompt(tmp_path) -> None:
     assert prompts.condition_text(person) in doc["conditions"] and prompts.condition_text(None) in doc["conditions"]
     assert doc["systems"]["meal"].replace("[[CONDITION]]", prompts.condition_text(person)) == prompts.system_prompt(person)
     assert doc["systems"]["recipe"].replace("[[CONDITION]]", prompts.condition_text(person)) == prompts.recipe_system_prompt(person, steps=False)
-    assert all(c.startswith("chronic kidney disease") for c in doc["conditions"])
+    # every way a profile can be worded, "no kidney disease" too (the app refuses a condition that is not in the list)
+    assert set(doc["conditions"]) == {prompts.condition_text({"ckd_stage": s, "dialysis": d, "diabetes": t})
+                                      for s in (None, "none", *prompts.CKD_STAGES) for d in (None, "none", *prompts.DIALYSIS_TEXT)
+                                      for t in (None, "none", "other", *prompts.DIABETES_TEXT)}
     for name, key, system in (("next_meal", "ideas", "meal"), ("recipes", "recipes_suggest", "recipe"), ("rerank", "rerank", "meal"),
-                              ("swap", "swap", "meal"), ("plan", "plan", "meal")):
+                              ("swap", "swap", "meal"), ("plan", "plan", "meal"), ("chat", "ask_short", "chat")):
         data = {"candidates": [], "meal": "lunch"}
         payload = prompts.data_block(data)[len("<data>\n"):-len("\n</data>")]
         assert doc["tasks"][name]["system"] == system
@@ -131,7 +134,7 @@ def test_ai_prompts_json_is_the_servers_prompt(tmp_path) -> None:
 def test_the_device_ai_never_offers_more_than_its_tasks() -> None:
     mock = (ROOT / "app" / "static" / "js" / "mock" / "ai.js").read_text(encoding="utf-8")
     tasks = set(re.findall(r"ask\('([a-z_]+)'", mock)) | set(re.findall(r"onPhone\(api, '[a-z_]+', '([a-z_]+)'", mock))
-    assert tasks == {"parse_meal", "read_lab_report_text", "recipes"}  # and photos through photoOnDevice (note 39 §6.6)
+    assert tasks == {"parse_meal", "read_lab_report_text", "recipes", "chat"}  # and photos through photoOnDevice (note 39 §6.6)
     # meal ideas, AI order, AI swaps and AI day plans: one call, its task named by the mode (phone-ai-more2)
     assert "onPhone(api, 'meal_ideas', task, build, dry)" in mock and "const task = b.mode === 'ideas' ? 'next_meal' : b.mode;" in mock
     assert "localStorage" not in mock and "indexedDB" not in mock  # nothing about a prompt or reply is kept

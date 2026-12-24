@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Ask without a server.** On an iPhone, iPad or Mac, Ask now works with no server. It uses Apple's AI on the device, your own key from
+  an AI company, or the address of an AI you run, which you type in **Keys and services**. It reads the log on your device, checks every
+  answer the way the server does, and shows a card before it saves anything. Tick the AIs to use on the Ask screen.
 * **Cook together.** Several people in a household fill one pot, each from their own phone. Start it in **Kitchen → Prep** or from a
   recipe. Everyone sees what is still to add and who added what. The finished pot becomes a batch, and each person logs a bowl.
   Batches now show in **Kitchen → Prep** too.
@@ -71,6 +74,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **AI on the iPhone for people without kidney disease.** Meal ideas, AI recipes and day plans always failed on your own key and on
+  Apple's AI when the profile said no kidney disease.
+* **What will be sent.** The sheet that asks before your own key is used now shows the request. It could not before.
 * **Security audit.** Two weak packages were updated. A recipe page can no longer send the page reader on to a home address. A number
   too big for the database now gives "not found" instead of a server error.
 * USDA foods, recipes and saved meals in the search results use the full width, and results come right under the search box.

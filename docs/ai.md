@@ -756,7 +756,8 @@ unticked, the phone's own AI is not asked. The server's choice is sent through t
 A feature's own screen shows only the AIs turned on for it, all ticked, and its ticks are for that screen only. With one server
 AI ticked the request carries `?ai=local` or `?ai=cloud` (photos, `POST /api/ai/next-meal`, `/recipes`, `/parse-meal`, `/chat`);
 with all ticked it follows the saved choice. The admin's limits still apply (`blocked_by_admin`). On the iPhone, **This device**
-alone sends a photo with `?ai=device`.
+alone sends a photo with `?ai=device`. Ask in the app also offers **Your own AI** and sends the ticked mix as `?only=`
+([design note 58](dev/research/58-ask-without-a-server.md)).
 
 **Try another AI.** On a label or plate photo, anyone who may pick their AI can read the same photo again with each other AI
 ticked for it and keep the answer they like. The answer shown is named by the AI that gave it. Each try is one AI call. The cloud AI asks for consent before the first photo goes

@@ -88,7 +88,7 @@ const item = (text, search, amount, unit) => ({ text, search, amount, unit });
 const parse = (api, text, q = '') => api.request('POST', `/api/ai/parse-meal${q}`, { text, meal: 'lunch' });
 const agree = (api, purpose) => api.request('POST', '/api/ai/consent', { provider_id: -1, purpose, skip_preview: true });
 
-// 1. No server ever set up: the own key alone runs describe a meal, with the server's checks; Settings and Ask say so.
+// 1. No server ever set up: the own key alone runs describe a meal, with the server's checks; so does Ask.
 const P1 = await page({ provider: () => ({ content: meal([item('2 eggs', 'egg', 2, 'piece'), item('www.x.com', 'rice', 1, 'cup')]) }) });
 {
   const { api, sent } = P1;
@@ -100,12 +100,12 @@ const P1 = await page({ provider: () => ({ content: meal([item('2 eggs', 'egg', 
   me = await api.request('PATCH', '/api/me/ai', { opt_in: true });
   ok(() => assert.deepEqual([me.phone.where.describe, me.phone.where.photos, me.phone.where.labs], ['own', null, null]), 'where each feature runs');
   ok(() => assert.deepEqual(plain(me.phone.own_key), { label: 'OpenAI', host: 'api.openai.com', model: 'gpt-6-luna', photos: false }));
-  ok(() => assert.equal(me.phone.ask, 'not_paired'), 'Ask stays the server\'s');
+  ok(() => assert.equal(me.phone.ask, null), 'Ask runs on it too (design note 58)');
   ok(() => assert.equal(me.phone.photos, 'own_photos_off'), 'the photo line says how to turn photos on');
   ok(() => assert.equal(sent('serverApi').length, 0), 'no server was asked anything');
   const st = await api.request('GET', '/api/ai/status');
   ok(() => assert.deepEqual([st.features.parse_meal, st.features.label, st.features.plate, st.features.lab_report_text, st.features.chat, st.features.next_meal],
-    [true, false, false, false, false, true]), 'describe a meal and meal ideas (note 39 §6.6); no photos, labs or Ask');
+    [true, false, false, false, true, true]), 'describe a meal, meal ideas and Ask; no photos or labs');
   ok(() => assert.equal(st.routes.describe.runs_on.host, 'api.openai.com'));
   // the consent sheet first, naming the provider and its host
   await fails(parse(api, '2 eggs'), 409, (e) => e.extra.consent_required === true && e.extra.consent.host === 'api.openai.com'

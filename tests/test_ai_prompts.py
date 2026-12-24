@@ -366,6 +366,7 @@ def _fingerprint() -> str:
         "blocklist": guard.BLOCKLIST.pattern, "reasons": guard.REASON_TEXT, "themes": guard.THEME_TITLE,
         "refused": guard.REFUSED_TEXT, "notice": guard.NOTICE, "lowered": [guard.PORTION_LOWERED_TEXT, guard.PORTIONS_LOWERED_TEXT],
         # The Ask chat (assistant step 2): its prompt, tool notes, step protocol, the answer checks and their fixed texts.
+        "chat_here": [prompts.chat_system_template_here(), prompts.CHAT_SHORT_PROMPT, prompts.TODAY_LINE],  # with no server (note 58)
         "chat_prompt": prompts.CHAT_SYSTEM_PROMPT, "chat_tools": dict(prompts.CHAT_TOOL_NOTES),
         "chat_messages": [prompts.CHAT_TOOL_RESULT, prompts.CHAT_TOOL_ERROR, prompts.CHAT_NO_CALLS_LEFT,
                           prompts.CHAT_UNKNOWN_TOOL, prompts.CHAT_TOOL_FAILED],
