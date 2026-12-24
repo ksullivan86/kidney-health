@@ -356,8 +356,7 @@
     if (goal == null) return null;
     const day = dayWith(ctx, plans);
     if (day.some((e) => e.nutrients[R.KCAL] == null)) return null;
-    let kcal = 0;
-    for (const e of day) kcal += e.nutrients[R.KCAL] || 0.0;
+    const kcal = KH.rules.pyFsum(day.map((e) => e.nutrients[R.KCAL] || 0.0));
     if (kcal >= R.ENERGY_NOTE_FRACTION * goal) return null;
     let foods = [];
     for (const f of ctx.foods.values()) {

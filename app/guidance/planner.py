@@ -17,6 +17,7 @@ that is too low in calories (R2: restriction-only ranking drives under-eating).
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 from datetime import date as _date, timedelta
 from typing import Any, Iterable, Mapping, Sequence
@@ -550,7 +551,7 @@ def _energy_note(ctx: GuidanceContext, plans: Sequence[SlotPlan]) -> dict[str, A
     day = _day_with(ctx, plans)
     if any(e.nutrients.get(R.KCAL) is None for e in day):
         return None  # computed only when every entry and planned item carries calories
-    kcal = sum(e.nutrients.get(R.KCAL) or 0.0 for e in day)
+    kcal = math.fsum(e.nutrients.get(R.KCAL) or 0.0 for e in day)
     if kcal >= R.ENERGY_NOTE_FRACTION * goal:
         return None
     foods = [
