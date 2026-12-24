@@ -119,7 +119,7 @@
   }
   const carbsOf = (nutrients) => { const n = Number(nutrients.carbs_g || 0); return Number.isFinite(n) ? n : 0; };
   // Whether this person has carbohydrate goals per meal (log.has_meal_carb_goals): not with "no diabetes".
-  const mealCarbsApply = (api) => (api._profile.diabetes || 'type1') !== 'none';
+  const mealCarbsApply = (api) => (api._profileView().diabetes || 'type1') !== 'none';
   function carbGoals(targets) {
     const [, perMeal] = targetBounds(targets.carbs_per_meal_g);
     const [, snack] = targetBounds(targets.carbs_per_snack_g);
@@ -148,7 +148,7 @@
         + `more than tolerance_g above its goal.${set ? '' : ' No per-meal carbohydrate goal is set yet (the person sets it in Profile).'}` };
   }
   function dialysisInfo(api, day) {
-    const p = api._profile;
+    const p = api._profileView();
     const mode = p.dialysis || 'none';
     if (mode === 'none') return null;
     if (mode !== 'hemodialysis') return { type: mode };
@@ -173,7 +173,8 @@
       targets_set: Object.keys(day.status).length > 0, nutrients: nutrientViews(day, day.counts.planned > 0), alerts: plainAlerts(day.alerts),
       alerts_if_planned_food_is_eaten: plainAlerts(day.projected_alerts), pattern_alerts: day.pattern_alerts };
     if (!result.targets_set) result.note = 'No targets are set yet: the person sets them in the app (Profile).';
-    if (api._profile.about_tolerance_pct) result.about_tolerance_pct = api._profile.about_tolerance_pct;
+    const tolerance = api._profileView().about_tolerance_pct;
+    if (tolerance) result.about_tolerance_pct = tolerance;
     if (mealCarbsApply(api)) {
       const low = {};
       for (const e of day.entries) if (e.status !== 'planned' && e.purpose === 'hypo') low[e.meal] = (low[e.meal] || 0) + carbsOf(e.nutrients);
@@ -432,7 +433,7 @@
         + 'unresolved are not in the totals.');
     }
     if (virtual.length) {
-      const profile = { ...api._profile, targets: api._profileView().targets };
+      const profile = { ...api._profile, ...api._profileView() };
       const window_ = api._fetchEntries({ start: day >= today ? addDays(day, -6) : day, end: day });
       const dayRows = window_.filter((r) => r.date === day);
       const figures = M.dayFigures(profile, [...dayRows, ...virtual], api._carbTolerance());
