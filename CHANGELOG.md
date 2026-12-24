@@ -15,6 +15,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
   only that you have a new note. Both start off. Email needs `EMAIL_ENABLED`, and notifications need `REMINDERS_ENABLED`.
 * **Suggest a food swap.** Someone who may suggest meals can now suggest another food for one you planned. Your plan changes only when
   you tap **Swap it**. Schema step 65.
+* **iCloud sync, without a server.** Your food log, foods, saved meals, recipes, Journal notes and settings stay the same on your own
+  iPhones and iPads. Turn it on in **Settings → This device → iCloud**, or during setup, on each device. Weight, blood pressure, lab
+  results, symptoms, your profile, goals and **No grapefruit** stay on each device, because Apple does not let apps keep health information in iCloud.
 
 ## 0.31.0 — 2026-12-24
 
