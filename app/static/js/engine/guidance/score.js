@@ -266,7 +266,7 @@
         proteinTerm = 1.5 * (apr < a ? apr : a) / a;
         if (apr > a && !(R.GENERAL && this.room.protein.maximum == null)) { const d = (apr - a) / a; proteinTerm -= Math.min(2.0, d * d); }
       }
-      const habit = this.slotHabit(f) ? R.SLOT_HABIT_BONUS : 0.0;
+      const habit = this.slotHabit(f) ? R.SLOT_HABIT_BONUS : GE.pattern.outOfPlace(f.name, f.category, this.meal) ? -R.OUT_OF_PLACE : 0.0;
       let highK = 0.0;
       if (ak != null && ak > R.HIGH_K_ENTRY_MG && !R.GENERAL) {
         if (this.meal_high_k > 0) highK -= 2.0;

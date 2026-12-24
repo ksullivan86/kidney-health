@@ -67,6 +67,7 @@ def walk(p: Watched, screens: list[str], shopping: bool) -> None:
             p.shot(name)
         if name == "plan" and shopping:
             page = p.page
+            page.goto("/#kitchen/lists")
             page.wait_for_selector("#shopping-instacart:not([hidden])", timeout=30000)
             page.click("#shopping-instacart")
             page.wait_for_selector("#instacart-items li", timeout=20000)

@@ -29,7 +29,7 @@ def test_every_page_has_help() -> None:
 def test_the_help_names_a_button_or_card_the_app_has(name: str) -> None:
     # Whole text only: between tags in the page, or a whole quoted string in a script.
     escaped = re.escape(name.replace("&", "AND")).replace("AND", "(?:&|&amp;)")
-    assert re.search(rf"(?:>|'|\"|`)\s*(?:\+ )?{escaped}\s*(?:<|'|\"|`)", APP), name
+    assert re.search(rf"(?:>|'|\"|`)\s*(?:[+▶] )?{escaped}\s*(?:<|'|\"|`)", APP), name
 
 
 @pytest.mark.parametrize("part", sorted(set(re.findall(r"(?:at|needs): '([#.][\w-]+)'", TOPICS))))
