@@ -76,6 +76,13 @@ def test_the_header_makes_room_for_six_tabs_and_four_icons_without_scrolling_sid
     assert ".sync-badge-long { display: none; }" in block(DEVICE, "@media (max-width: 999.98px)")
 
 
+def test_a_phone_with_no_connection_keeps_the_whole_header_on_the_screen() -> None:
+    """The "Offline" badge made the page 401 px wide on a 375 px phone: Settings was cut off, and so was every sheet."""
+    phone = block(BASE, "@media (max-width: 479.98px) {\n  .topbar-inner")
+    assert "flex-wrap: wrap" in phone, "a second row, never a wider page"
+    assert "#sync-badge:not([hidden]) ~ #theme-toggle { display: none; }" in phone
+
+
 def test_the_plan_days_badge_wraps_inside_its_day() -> None:
     assert "flex-wrap: wrap" in rule(PLAN, ".plan-day-head")
 

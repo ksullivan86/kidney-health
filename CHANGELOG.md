@@ -87,6 +87,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **A phone with no connection.** The "Offline" badge pushed Settings off the edge of the screen, and part of every sheet with it. The
+  whole header fits again. The light and dark switch steps aside while the badge shows. It is in **Settings → Preferences** too.
+* **A new lab result and unsaved changes.** Profile now offers to review your suggested targets even while it holds changes you have not saved.
+* **"null" on the AI quality card.** Server administration showed the word while AI was switched off.
 * **Settings after making a household.** The homes list could fail to load the first time. It now loads.
 * **Security audit.** Two weak packages were updated. A recipe page can no longer send the page reader on to a home address. A number
   too big for the database now gives "not found" instead of a server error.

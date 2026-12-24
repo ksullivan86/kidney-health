@@ -64,7 +64,7 @@
     const wrap = h('div', { class: 'ai-quality', id: 'ai-quality' });
     const body = h('div', { class: 'ai-quality-body' });
     const msg = h('p', { class: 'status-msg', role: 'status', 'aria-live': 'polite' });
-    function draw(d) { clear(body).append(d.enabled ? folderPart(d.reports) : null, listPart(d)); } // with AI off the folder is not read: say nothing about it
+    function draw(d) { clear(body).append(d.enabled ? folderPart(d.reports) : '', listPart(d)); } // with AI off the folder is not read: say nothing about it
     draw(data);
     wrap.append(
       h('h3', { class: 'settings-subtitle' }, 'How well each AI is doing'),
