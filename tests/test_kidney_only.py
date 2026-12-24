@@ -149,7 +149,7 @@ def test_the_not_medical_advice_note_follows_the_profile():
     settings = (STATIC / "js" / "views" / "settings.js").read_text(encoding="utf-8")
     assert "const kidneyOnly = () => !!(state.profile && state.profile.diabetes === 'none');" in settings
     about = settings[settings.index("function renderAbout"):]
-    about = about[:about.index("subtitle('Learn: the patient handbook')")]
+    about = about[:about.index("'Learn: the patient handbook'")]
     assert "nephrologist or renal dietitian${kidneyOnly() ? '' : ', and insulin decisions from your diabetes care team'}." in about
     # Settings opened before the profile was loaded draws About again once it is
     assert "await KH.loadProfile(); renderPrefs(); if (kidneyOnly()) renderAbout();" in settings
