@@ -403,6 +403,7 @@ def prepare_parse_meal(cfg: ProviderConfig, text: str, *, search: Callable[[str]
     schema = schemas.parse_meal_schema()
     body = build_body(cfg, system=prompts.task_system_prompt(), user_text=prompts.user_message("parse_meal", data, mode=cfg.structured, schema=schema),
                       schema=schema, schema_name="kidney_parse_meal", mode=cfg.structured)
+    body = with_estimate_room(cfg, body)
 
     def judge(answer: schemas.ParseMealAnswer) -> dict[str, Any]:
         if answer.status == "refused":
@@ -417,7 +418,8 @@ def prepare_parse_meal(cfg: ProviderConfig, text: str, *, search: Callable[[str]
             matches = []
             for food in search(query)[:3]:
                 matches.append({"food": food, "servings": servings_for(item.amount, item.unit, food)})
-            items.append({"text": label_text, "search": query, "amount": item.amount, "unit": item.unit, "matches": matches})
+            items.append({"text": label_text, "search": query, "amount": item.amount, "unit": item.unit, "matches": matches,
+                          "estimate": estimate_draft(query, item.grams_estimate, item.nutrition)})
         return {"status": "ok", "items": items, "dropped": dropped,
                 "notice": "AI split your text into foods; pick the right match for each one. Nothing is logged until you add it."}
 
@@ -434,11 +436,51 @@ SODIUM_PER_SALT = 1000.0 / 2.5  # mg sodium per g salt (EU labels give salt; sod
 LABEL_NOTICE = "Read by AI from your photo. Check every number against the label before saving."
 PLATE_BANNER = ("AI estimate from a photo. In studies, portion estimates were off by about a third and too small for big "
                 "plates. Weigh or measure when it matters, and do not dose insulin from this alone.")
+ESTIMATE_BRAND = "AI estimate"  # shown with the food wherever it is listed
 ATWATER = {"carbs_g": 4.0, "protein_g": 4.0, "fat_g": 9.0}
+PHOTO_TOKENS = 3_000  # one photo at the app's largest size, rounded up
+ESTIMATE_MAX_TOKENS = 3_000  # eight dishes with eleven numbers each
 ENERGY_TOLERANCE = 0.20
 ENERGY_SLACK_KCAL = 20.0
 # Per-serving values above these are implausible on a real label (mg).
 MG_CEILINGS = {"sodium_mg": 10_000.0, "potassium_mg": 6_000.0, "phosphorus_mg": 3_000.0, "calcium_mg": 3_000.0}
+
+
+def estimate_draft(name: str, grams: float | None, nutrition: schemas.NutritionEstimate | None) -> dict[str, Any]:
+    """The AI's estimate of one dish as a food the person can add when no food in their list fits (owner, 2026-12-24): the whole
+    portion is one serving. Numbers that cannot be true are left out as unknown, never corrected. Without a weight or without
+    calories the person fills in the rest."""
+    grams = float(grams) if grams else None
+    values: dict[str, float | None] = nutrition.model_dump() if nutrition is not None else dict.fromkeys(schemas.LABEL_NUTRIENTS)
+    for key, ceiling in MG_CEILINGS.items():
+        if values[key] is not None and values[key] > ceiling:  # type: ignore[operator]
+            values[key] = None
+    if grams:
+        if (values["calories_kcal"] or 0.0) > 9.0 * grams:  # pure fat is 9 kcal a gram (the Atwater factor above)
+            values["calories_kcal"] = None
+        for key in ("protein_g", "fat_g", "sat_fat_g", "carbs_g", "fiber_g", "sugar_g"):
+            if (values[key] or 0.0) > grams:
+                values[key] = None
+    for part, whole in (("sat_fat_g", "fat_g"), ("fiber_g", "carbs_g"), ("sugar_g", "carbs_g")):
+        if values[part] is not None and values[whole] is not None and values[part] > values[whole]:  # type: ignore[operator]
+            values[part] = None
+    nutrients: dict[str, float | None] = {k: None if v is None else round(float(v), 1) for k, v in values.items()}
+    nutrients["fluid_ml"] = None
+    whole_g = round(grams) if grams else None
+    return {"name": name, "brand": ESTIMATE_BRAND, "serving_desc": f"1 portion (about {whole_g} g)" if whole_g else "1 portion",
+            "serving_g": whole_g or None, "nutrients": nutrients, "checks": label_checks(values, grams)}
+
+
+def with_estimate_room(cfg: ProviderConfig, body: dict[str, Any]) -> dict[str, Any]:
+    """Room for the nutrition estimates in the answer, when the model's window has it."""
+    field = cfg.preset_def.token_field
+    # A photo counts as a picture (PHOTO_TOKENS), not by the length of its base64 text.
+    parts = [m["content"] for m in body["messages"]]
+    texts = [p if isinstance(p, str) else "".join(x.get("text", "") for x in p) for p in parts]
+    asked = int(sum(map(len, texts)) * TOKENS_PER_CHAR) + (PHOTO_TOKENS if any(not isinstance(p, str) for p in parts) else 0)
+    if body[field] < ESTIMATE_MAX_TOKENS and asked + ESTIMATE_MAX_TOKENS <= cfg.context_tokens:
+        body[field] = ESTIMATE_MAX_TOKENS
+    return body
 
 
 def image_part(image: CheckedImage) -> str:
@@ -665,7 +707,7 @@ def prepare_plate(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[
     """``note``: what the person adds about the meal (owner, 2026-12-20: "describe plate"), such as "brown rice, I ate half".
     It goes to the model as data, cleaned like any typed text, and only when there is one."""
     schema = schemas.plate_schema()
-    body = _vision_body(cfg, "plate", schema, "plate_photo", image, prompts.plate_data(note))
+    body = with_estimate_room(cfg, _vision_body(cfg, "plate", schema, "plate_photo", image, prompts.plate_data(note)))
 
     def judge(answer: schemas.PlateAnswer) -> dict[str, Any]:
         if answer.status != "ok" or not answer.items:
@@ -685,9 +727,10 @@ def prepare_plate(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[
                 candidates.append({"food": food, "servings": servings})
             items.append({"name": name, "search": query, "grams_estimate": None if grams is None else round(grams),
                           "portion_text": None if grams is None else f"about {round(grams):d} g", "confidence": item.confidence,
-                          "ticked": item.confidence != "low", "candidates": candidates})
+                          "ticked": item.confidence != "low", "candidates": candidates,
+                          "estimate": estimate_draft(name, grams, item.nutrition)})
         return {"status": "ok", "items": items, "dropped": dropped, "banner": PLATE_BANNER,
-                "notice": "AI estimate from a photo. Check each food and amount; entries are added as planned."}
+                "notice": "AI estimate from a photo. Check each food and amount before you add it."}
 
     return Prepared(feature="plate", cfg=cfg, body=body, validator=schemas.model_validator_for(schemas.PlateAnswer),
                     judge=judge, purpose="photos", vision=True, images=[image])

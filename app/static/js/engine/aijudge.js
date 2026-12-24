@@ -285,17 +285,21 @@
   const MAX_NAME_CHARS = 80;
   const MAX_LAB_ROWS = 60;
   const MAX_LAB_TEXT = 120;
+  // The same, but `nutrition` and `grams_estimate` may be missing: an AI that gives no estimate still names the foods.
+  const keysWith = (o, keys, extra) => isDict(o) && keys.every((k) => Object.prototype.hasOwnProperty.call(o, k)) && Object.keys(o).every((k) => keys.includes(k) || extra.includes(k));
   const sameKeys = (o, keys) => isDict(o) && Object.keys(o).length === keys.length && keys.every((k) => Object.prototype.hasOwnProperty.call(o, k));
   const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
   const shortText = (v, max) => typeof v === 'string' && cpLength(v) <= max;
 
   // { ok: true, answer: {status, items}, malformed: [index...] } or { ok: false } when the answer's shape does not fit.
+  const gramsOk = (v) => v == null || (isNumber(v) && v >= 0 && v <= 5000);
+  const nutritionOk = (n) => n == null || (isDict(n) && LABEL_NUTRIENTS.every((k) => n[k] == null || (isNumber(n[k]) && n[k] >= 0 && n[k] <= 1000000)));
   function checkParseMeal(raw) {
     if (!sameKeys(raw, ['status', 'items']) || !['ok', 'refused'].includes(raw.status) || !Array.isArray(raw.items)
       || raw.items.length > MAX_PARSE_ITEMS) return { ok: false };
     const malformed = [];
     raw.items.forEach((it, index) => {
-      const good = sameKeys(it, ['text', 'search', 'amount', 'unit']) && shortText(it.text, MAX_TEXT_CHARS) && shortText(it.search, MAX_TEXT_CHARS)
+      const good = keysWith(it, ['text', 'search', 'amount', 'unit'], ['grams_estimate', 'nutrition']) && gramsOk(it.grams_estimate) && nutritionOk(it.nutrition) && shortText(it.text, MAX_TEXT_CHARS) && shortText(it.search, MAX_TEXT_CHARS)
         && (it.amount === null || (isNumber(it.amount) && it.amount >= 0 && it.amount <= 1000000)) && UNITS.includes(it.unit);
       if (!good) malformed.push(index);
     });
@@ -310,7 +314,7 @@
     return { ok: true, answer: { status: raw.status, rows }, malformed: raw.rows.length - rows.length };
   }
 
-  const PROMPT_VERSION = '2026-12-22.1'; // prompts.PROMPT_VERSION: the prompts in ai-prompts.json and the checks in this file
+  const PROMPT_VERSION = '2026-12-24.1'; // prompts.PROMPT_VERSION: the prompts in ai-prompts.json and the checks in this file
   const REFUSED_TEXT = 'This is outside what the app\'s AI helps with. Your care team can answer it.'; // guard.REFUSED_TEXT
   const PARSE_NOTICE = 'AI split your text into foods; pick the right match for each one. Nothing is logged until you add it.';
   // prepare_parse_meal's judge. `search(query)` is the person's own food search; `malformed` the indexes checkParseMeal left out.
@@ -323,7 +327,7 @@
       const [query, why2] = namePolicy(item.search, MAX_NAME_CHARS);
       if (labelText === null || query === null) { dropped.push({ index, reason: `text_policy:${why || why2}` }); return; }
       const matches = search(query).slice(0, 3).map((food) => ({ food, servings: servingsFor(item.amount, item.unit, food) }));
-      items.push({ text: labelText, search: query, amount: item.amount, unit: item.unit, matches });
+      items.push({ text: labelText, search: query, amount: item.amount, unit: item.unit, matches, estimate: estimateDraft(query, item.grams_estimate, item.nutrition) });
     });
     return { status: 'ok', items, dropped, notice: PARSE_NOTICE };
   }
@@ -389,7 +393,7 @@
       || raw.items.length > MAX_PLATE_ITEMS) return { ok: false };
     const malformed = [];
     raw.items.forEach((it, index) => {
-      const good = sameKeys(it, ['name', 'search', 'grams_estimate', 'confidence']) && shortText(it.name, MAX_TEXT_CHARS)
+      const good = keysWith(it, ['name', 'search', 'grams_estimate', 'confidence'], ['nutrition']) && nutritionOk(it.nutrition) && shortText(it.name, MAX_TEXT_CHARS)
         && shortText(it.search, MAX_TEXT_CHARS) && (it.grams_estimate === null || (isNumber(it.grams_estimate) && it.grams_estimate >= 0 && it.grams_estimate <= 5000))
         && ['low', 'medium', 'high'].includes(it.confidence);
       if (!good) malformed.push(index);
@@ -404,7 +408,7 @@
   const LABEL_NOTICE = 'Read by AI from your photo. Check every number against the label before saving.';
   const PLATE_BANNER = 'AI estimate from a photo. In studies, portion estimates were off by about a third and too small for big '
     + 'plates. Weigh or measure when it matters, and do not dose insulin from this alone.';
-  const PLATE_NOTICE = 'AI estimate from a photo. Check each food and amount; entries are added as planned.';
+  const PLATE_NOTICE = 'AI estimate from a photo. Check each food and amount before you add it.';
   const ATWATER = [['carbs_g', 4.0], ['protein_g', 4.0], ['fat_g', 9.0]];
   const MG_CEILINGS = [['sodium_mg', 10000.0], ['potassium_mg', 6000.0], ['phosphorus_mg', 3000.0], ['calcium_mg', 3000.0]];
   const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -428,6 +432,25 @@
       if (v != null && v > ceiling) checks.push({ code: `implausible:${key}`, message: `${capital(key.split('_')[0])} looks too high for one serving; check mg against g.` });
     }
     return checks;
+  }
+  // features.estimate_draft: the AI's estimate of one dish as a food the person can add; one portion is one serving.
+  const ESTIMATE_BRAND = 'AI estimate';
+  function estimateDraft(name, gramsIn, nutrition) {
+    const grams = gramsIn || null;
+    const values = Object.fromEntries(LABEL_NUTRIENTS.map((k) => [k, nutrition && nutrition[k] != null ? nutrition[k] : null]));
+    for (const [key, ceiling] of MG_CEILINGS) if (values[key] !== null && values[key] > ceiling) values[key] = null;
+    if (grams) {
+      if ((values.calories_kcal || 0) > 9.0 * grams) values.calories_kcal = null;
+      for (const key of ['protein_g', 'fat_g', 'sat_fat_g', 'carbs_g', 'fiber_g', 'sugar_g']) if ((values[key] || 0) > grams) values[key] = null;
+    }
+    for (const [part, whole] of [['sat_fat_g', 'fat_g'], ['fiber_g', 'carbs_g'], ['sugar_g', 'carbs_g']]) {
+      if (values[part] !== null && values[whole] !== null && values[part] > values[whole]) values[part] = null;
+    }
+    const nutrients = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v === null ? null : KH.rules.pyRound(Number(v), 1)]));
+    nutrients.fluid_ml = null;
+    const whole = grams ? roundHalfEven(grams) : 0;
+    return { name, brand: ESTIMATE_BRAND, serving_desc: whole ? `1 portion (about ${whole} g)` : '1 portion', serving_g: whole || null,
+      nutrients, checks: labelChecks(values, grams) };
   }
   function labelDraft(answer) {
     if (answer.status !== 'ok') {
@@ -507,7 +530,7 @@
       const candidates = search(query).slice(0, 3).map((food) => ({ food, servings: grams ? servingsFor(grams, 'g', food) : null }));
       const whole = grams === null ? null : roundHalfEven(grams);
       items.push({ name, search: query, grams_estimate: whole, portion_text: grams === null ? null : `about ${whole} g`,
-        confidence: item.confidence, ticked: item.confidence !== 'low', candidates });
+        confidence: item.confidence, ticked: item.confidence !== 'low', candidates, estimate: estimateDraft(name, grams, item.nutrition) });
     });
     return { status: 'ok', items, dropped, banner: PLATE_BANNER, notice: PLATE_NOTICE };
   }

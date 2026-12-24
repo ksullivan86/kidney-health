@@ -9,6 +9,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Add any meal from a photo, with its nutrition.** A dish that is not in your foods, such as a restaurant meal, now comes with
+  an **AI estimate** of its calories and nutrients. You can change every number, and adding it saves it as one of your foods.
+  **Describe a meal** does the same.
+* **Estimate a dish from the search.** When a search does not find what you ate, tap **Estimate "…" with AI**.
 * **How to use this page.** The **?** at the top of every page explains what you can do there. **Show me** takes you to each
   part and marks it. **Help for another page** has the rest. On a phone the ? is where the book was, and the handbook opens
   from its last button.
@@ -39,6 +43,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Changed
 
+* **Meal photos are added as eaten,** not planned. Meals for a later day are still planned.
+* **Photos can use the cloud AI set on the server** without a separate photo model. `AI_CLOUD_VISION_MODEL=off` keeps them away.
 * **Pantry items find their own food.** You no longer link each item to a food by hand. A scanned product is its own food, a
   sure match from a photo is used, and an item you type picks the closest food from its name. You can still change it.
 * **The AI switch has no Auto.** It showed only one of Auto, Local or Cloud. Now you tick the AIs you want instead.
@@ -51,6 +57,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* USDA foods, recipes and saved meals in the search results use the full width, and results come right under the search box.
+  USDA foods that share only a word or two with a long search are left out.
+* The server's table of which AI each feature uses fits a phone, and says once what is fixed in the server's settings file.
 * **Suggested targets save without a kidney stage.** With "No kidney disease" chosen, **Suggest targets** then **Save profile**
   failed. Potassium, phosphorus and fluid also changed from amounts to reach into limits. They now have an "at least" and an
   "at most" box.

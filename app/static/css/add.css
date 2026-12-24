@@ -101,7 +101,7 @@
 
 /* While a search is typed, its results come right under the search box and the buttons. The ideas and the saved meals come
    back when the search box is cleared. */
-#view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts { display: none; }
+#view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts, #view-add.searching .add-card { display: none; }
 .quick-pick { display: block; margin-top: 6px; font-size: 0.9rem; color: var(--text-2); }
 /* Left some (js/views/left.js, design note 52) */
 .left-some { gap: 6px; }
@@ -153,3 +153,5 @@
 .pantry-place-tag { display: inline-block; width: fit-content; margin: .15rem 0; padding: .05rem .5rem; border-radius: 999px;
   background: var(--accent-tint); color: var(--accent); font-size: .8rem; font-weight: 600; }
 .pantry-bulk-codes:empty { display: none; }
+.results-estimate { margin-top: 12px; }
+.results-estimate .btn { width: 100%; padding-block: 10px; }

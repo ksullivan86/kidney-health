@@ -275,7 +275,7 @@ def _sync_slot(conn: sqlite3.Connection, env: EnvSlot, keyring: Keyring | None) 
     base = parse_base_url(env.base_url or preset.base_url or "").url
     values = {
         "preset": preset.name, "label": preset.label, "base_url": base,
-        "model": env.model or preset.default_model or "", "vision_model": env.vision_model or None,
+        "model": env.model or preset.default_model or "", "vision_model": _env_vision(env, preset),
         "timeout_s": env.timeout_s, "max_tokens": env.max_tokens, "context_tokens": env.context_tokens,
         "structured": env.structured, "reasoning_effort": env.reasoning_effort,
         "upstream": env.upstream if preset.can_proxy else None,  # a cloud preset names its own company
@@ -304,6 +304,16 @@ def _sync_slot(conn: sqlite3.Connection, env: EnvSlot, keyring: Keyring | None) 
     if probe is not None and fingerprint is not None and probe.get("key_fp") != fingerprint:
         clear_probe(conn, int(row["id"]))
     return int(row["id"])
+
+
+def _env_vision(env: EnvSlot, preset: Any) -> str | None:
+    """The model that reads photos. The cloud companies' models read photos themselves, so ``AI_CLOUD_VISION_MODEL`` is only needed
+    for another one, or ``off`` for none (owner, 2026-12-24: Cloud was missing on meal photos). A local AI names its own."""
+    if env.vision_model:
+        return None if env.vision_model.strip().lower() == "off" else env.vision_model
+    if env.slot != "cloud" or not preset.photos_by_default:
+        return None
+    return env.model or preset.default_model or None
 
 
 def env_row(conn: sqlite3.Connection, slot: str) -> sqlite3.Row | None:

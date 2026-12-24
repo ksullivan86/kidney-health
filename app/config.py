@@ -93,7 +93,7 @@ Keys (defaults in brackets):
   settings-registry keys with env locks. ``app/ai/config.py`` checks the values at start-up.
 * A second server-defined provider, always the cloud AI (:class:`AiCloudEnv`, ``Settings.ai.cloud``):
   ``AI_CLOUD_PROVIDER``, ``AI_CLOUD_BASE_URL``, ``AI_CLOUD_API_KEY[_FILE]``, ``AI_CLOUD_MODEL``,
-  ``AI_CLOUD_VISION_MODEL``, ``AI_CLOUD_TIMEOUT_S``, ``AI_CLOUD_MAX_TOKENS`` [1500], ``AI_CLOUD_CONTEXT_TOKENS``
+  ``AI_CLOUD_VISION_MODEL`` [the same model; ``off`` for none], ``AI_CLOUD_TIMEOUT_S``, ``AI_CLOUD_MAX_TOKENS`` [1500], ``AI_CLOUD_CONTEXT_TOKENS``
   [32768], ``AI_CLOUD_STRUCTURED_OUTPUT`` [auto], ``AI_CLOUD_REASONING_EFFORT`` and ``AI_CLOUD_UPSTREAM`` (the
   company a proxy forwards to; required when the preset is not a cloud one). Read like their ``AI_*`` twins.
 * Speech to text for the Ask microphone (assistant step 2, part B; ``app/ai/stt.py``), also in :class:`AiEnv`:

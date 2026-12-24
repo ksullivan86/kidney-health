@@ -197,6 +197,10 @@ struct MealItem {
     @Guide(description: "The amount, if the person gave one")
     var amount: Double?
     var unit: MealUnit
+    @Guide(description: "Your best guess of the weight of the whole portion in grams")
+    var grams_estimate: Double?
+    @Guide(description: "Your best estimate of the nutrition of the whole portion, not per 100 g; null when you cannot judge a value")
+    var nutrition: LabelValues
 }
 
 @available(iOS 26.0, *)
@@ -209,7 +213,8 @@ struct MealAnswer {
     var json: [String: Any] {
         ["status": status.rawValue,
          "items": items.map { item in
-             ["text": item.text, "search": item.search, "amount": jsonValue(item.amount), "unit": item.unit.rawValue]
+             ["text": item.text, "search": item.search, "amount": jsonValue(item.amount), "unit": item.unit.rawValue,
+              "grams_estimate": jsonValue(item.grams_estimate), "nutrition": item.nutrition.json]
          }]
     }
 }
@@ -351,8 +356,10 @@ struct PlateItem {
     var name: String
     @Guide(description: "A short generic name a food list would use, such as 'rice' or 'green beans'")
     var search: String
-    @Guide(description: "A rough weight in grams, if you can judge it")
+    @Guide(description: "Your best guess of the weight of the whole portion in grams")
     var grams_estimate: Double?
+    @Guide(description: "Your best estimate of the nutrition of the whole portion, not per 100 g; null when you cannot judge a value")
+    var nutrition: LabelValues
     var confidence: PlateConfidence
 }
 
@@ -366,7 +373,8 @@ struct PlateReply {
     var json: [String: Any] {
         ["status": status.rawValue,
          "items": items.map { item in
-             ["name": item.name, "search": item.search, "grams_estimate": jsonValue(item.grams_estimate), "confidence": item.confidence.rawValue]
+             ["name": item.name, "search": item.search, "grams_estimate": jsonValue(item.grams_estimate), "nutrition": item.nutrition.json,
+              "confidence": item.confidence.rawValue]
          }]
     }
 }

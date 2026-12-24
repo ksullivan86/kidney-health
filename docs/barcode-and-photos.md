@@ -323,14 +323,16 @@ show a name, a date of birth and record numbers, so it is read **only by the loc
 
 ### Meal photo
 
-* The AI names the foods it sees and guesses a weight and how sure it is. It **never** gives nutrient
-  numbers: each name is matched to foods in **your** food list (three at most), and the servings are
-  worked out from the guessed weight.
+* The AI names the foods it sees, guesses a weight and says how sure it is. Each name is matched to foods in **your** food
+  list (three at most), and the servings are worked out from the guessed weight.
+* Every food also has an **AI estimate** of its nutrition. It is used when nothing in your list matches, such as a restaurant
+  meal, and you can pick it for any food. You can change the name, the weight and every number. Adding it saves it as one of
+  your foods with the brand "AI estimate".
 * A fixed banner says: *"AI estimate from a photo. In studies, portion estimates were off by about a
   third and too small for big plates. Weigh or measure when it matters, and do not dose insulin from
   this alone."* (Fridolfsson et al. 2025, mean absolute error about 36 % for weight; note 03 F8.)
 * Items the AI is unsure about start unticked. Nothing is logged until you tap **Add**; entries are
-  added as **planned** by default.
+  added as **eaten** for today or an earlier day, and **planned** for a later one. You can change that before adding.
 * **Tell the AI more** (optional, up to 300 characters) goes with the photo as data, for example "brown rice, I ate half"
   (`POST /api/vision/plate?note=`). It goes to your server's AI only; your own AI key and the iPhone's own AI read the photo
   without it.

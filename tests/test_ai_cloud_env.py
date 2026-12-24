@@ -310,12 +310,22 @@ def test_two_locked_rows_are_made_one_for_each_variable(tmp_path, foods_json):
 
 
 def test_the_cloud_values_are_the_ones_written(tmp_path, foods_json):
-    cloud = cloud_env(timeout_s=90.0, max_tokens=2000, context_tokens=65536, structured="json_object", reasoning_effort="low", vision_model=None)
+    cloud = cloud_env(timeout_s=90.0, max_tokens=2000, context_tokens=65536, structured="json_object", reasoning_effort="low", vision_model="off")
     settings = both(tmp_path, foods_json, cloud=cloud)
     start(settings)
     row = rows(settings)["cloud"]
     assert (row["timeout_s"], row["max_tokens"], row["context_tokens"], row["structured"], row["reasoning_effort"], row["vision_model"]) == (
         90.0, 2000, 65536, "json_object", "low", None)
+
+
+def test_photos_use_the_cloud_model_when_no_photo_model_is_named(tmp_path, foods_json):
+    """Owner, 2026-12-24: "there is no cloud option in the meal photo add". The cloud AI had no AI_CLOUD_VISION_MODEL, so the app
+    left Cloud out of every photo screen. The local AI still names its own photo model."""
+    settings = both(tmp_path, foods_json, vision_model=None, cloud=cloud_env(vision_model=None))
+    start(settings)
+    stored = rows(settings)
+    assert stored["cloud"]["vision_model"] == stored["cloud"]["model"] == "claude-sonnet"
+    assert stored["main"]["vision_model"] is None
 
 
 def test_a_restart_with_the_same_environment_changes_nothing(tmp_path, foods_json):

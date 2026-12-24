@@ -476,7 +476,7 @@ def overview(conn: sqlite3.Connection, store: SettingsStore, settings: Settings,
     for row in K.shared_rows(conn):
         providers.append({"id": int(row["id"]), "label": row["label"], "host": parse_base_url(row["base_url"]).display_host,
                           "private": is_private(row, policy), "role": role_of(conn, store, settings, row),
-                          "photos": bool(row["vision_model"]), "usable": K.usable(row), "locked": bool(row["locked"]),
+                          "model": row["model"], "photos": bool(row["vision_model"]), "usable": K.usable(row), "locked": bool(row["locked"]),
                           "env": K.env_var(row)})
     return {
         "features": features, "roles": roles, "providers": providers, "env_role": settings.ai.provider_role,

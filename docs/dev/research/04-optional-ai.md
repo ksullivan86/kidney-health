@@ -276,6 +276,10 @@ Studies show LLMs are **unreliable at renal nutrient numbers**:
 Hence: **AI may read printed numbers off a label, and may name a food it sees. It never estimates
 nutrients.** Numbers come from the food database or from the label, confirmed by the person.
 
+*Changed 2026-12-24 by the owner:* a dish in no food list, such as a restaurant meal, could not be logged at all. A meal photo
+and a described meal now also carry an estimate, marked "AI estimate", that the person can change before it is saved. A match
+from the food list still comes first.
+
 ### F8. Timeouts, context size, streaming
 
 * **Cold start.** A local model can take tens of seconds to load (Ollama unloads after

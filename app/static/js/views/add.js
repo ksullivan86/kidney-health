@@ -78,6 +78,7 @@
   async function runSearch() {
     const reqId = ++searchRequest;
     const q = searchInput.value.trim();
+    for (const old of document.querySelectorAll('.results-estimate')) old.remove();
     state.query = q;
     // While a search is typed, its results come right under the search box: the ideas and the saved meals step aside (css/add.css).
     $('#view-add').classList.toggle('searching', !!q);
@@ -85,7 +86,7 @@
       const res = await api.foods({ q, category: state.category, limit: 25 });
       if (reqId !== searchRequest) return;
       renderResults(res.foods || []);
-      if (q && !state.category) { searchEverywhere(q, reqId, res.foods || []); usdaLater(q, reqId, res.foods || []); }
+      if (q && !state.category) { searchEverywhere(q, reqId, res.foods || []); usdaLater(q, reqId, res.foods || []); offerEstimate(q, reqId); }
       // Offline, js/offline.js searches the foods this device has seen.
       if (res.offline) resultsCount.textContent = `Offline: ${resultsCount.textContent ? `${resultsCount.textContent} ` : ''}saved on this device`;
     } catch (e) { if (reqId === searchRequest) renderSearchFailed(e); }
@@ -165,6 +166,20 @@
   }
   // USDA FoodData Central, once typing stops (each search counts against the server's USDA key). A server with no USDA key, or
   // over its limit, just adds nothing; the USDA sheet says why.
+  const searchWords = (q) => [...new Set(q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !['and', 'the', 'with', 'for'].includes(w)))]
+    .map((w) => (w.length > 4 ? w.replace(/(es|s)$/, '') : w));
+  // A dish that is in no list, such as a restaurant meal (owner, 2026-12-24): the AI estimates it from its name. Shown under the
+  // results when Describe a meal is on.
+  async function offerEstimate(q, reqId) {
+    if (!KH.ai || q.length < 3) return;
+    let on = false;
+    try { const st = await KH.ai.status(); on = !!(st && st.available && st.features && st.features.parse_meal); } catch (e) { return; }
+    if (!on || reqId !== searchRequest ) return;
+    for (const old of document.querySelectorAll('.results-estimate')) old.remove();
+    const b = h('button', { class: 'btn secondary', type: 'button', id: 'results-estimate' }, `Estimate “${q}” with AI`);
+    b.addEventListener('click', () => KH.ai.openDescribe({ say: q, trigger: b }));
+    resultsEl.after(h('div', { class: 'results-estimate' }, b));
+  }
   let usdaTimer = null;
   let usdaOff = false; // the server said it has no USDA key: not asked again until the app is opened again
   function usdaLater(q, reqId, foods) {
@@ -175,7 +190,12 @@
       try { res = await api.usdaSearch(q); } catch (e) { if (e.status === 503 && !KH.flags.DEVICE) usdaOff = true; return; }
       if (reqId !== searchRequest) return;
       const known = new Set(foods.map((f) => f.fdc_id).filter(Boolean));
-      const found = (res.foods || []).filter((f) => !known.has(f.fdc_id)).slice(0, 8);
+      // USDA also answers with foods that share one word ("Squash, raw" for a turkey and squash chili). Only foods with more than
+      // half of the words are shown, the closest first.
+      const words = searchWords(q);
+      const share = (f) => { const t = `${f.description} ${f.brand || ''}`.toLowerCase(); return words.filter((w) => t.includes(w)).length / (words.length || 1); };
+      const found = (res.foods || []).filter((f) => !known.has(f.fdc_id)).map((f) => ({ f, s: share(f) })).filter((x) => x.s > 0.5)
+        .sort((a, b) => b.s - a.s).map((x) => x.f).slice(0, 8);
       if (!found.length) return;
       const empty = resultsEl.querySelector('.empty-state');
       if (empty) empty.remove();

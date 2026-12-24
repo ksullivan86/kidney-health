@@ -30,7 +30,7 @@ def test_every_row_is_tagged_with_its_source():
 
 def test_meals_recipes_and_pantry_come_first_and_usda_waits_for_typing_to_stop():
     run = ADD[ADD.index("async function runSearch()"):ADD.index("searchInput.addEventListener('input'")]
-    assert "if (q && !state.category) { searchEverywhere(q, reqId, res.foods || []); usdaLater(q, reqId, res.foods || []); }" in run
+    assert "if (q && !state.category) { searchEverywhere(q, reqId, res.foods || []); usdaLater(q, reqId, res.foods || []); offerEstimate(q, reqId); }" in run
     every = ADD[ADD.index("async function searchEverywhere("):ADD.index("let usdaTimer = null;")]
     assert "if (reqId !== searchRequest) return;" in every  # an older search never adds to a newer list
     assert "resultsEl.prepend(...rows);" in every
@@ -38,3 +38,15 @@ def test_meals_recipes_and_pantry_come_first_and_usda_waits_for_typing_to_stop()
     assert "q.length < 3" in later and "}, 700);" in later  # one USDA request per pause, not per key
     assert "if (e.status === 503 && !KH.flags.DEVICE) usdaOff = true; return; }" in later  # a server without a USDA key adds nothing and shows no error
     assert "!known.has(f.fdc_id)" in later  # a USDA food already in the list is not shown twice
+    assert "x.s > 0.5" in later  # "Squash, raw" is no answer to "turkey and butternut squash chili"
+
+
+def test_a_row_without_a_colour_mark_uses_the_whole_width():
+    """Owner's screenshot, 2026-12-24: a USDA result was squeezed into the narrow column of the colour mark, one word a line."""
+    css = (ROOT / "app/static/css/base.css").read_text()
+    assert ".row-main:first-child { grid-column: 1 / -1; }" in css
+
+
+def test_a_dish_that_is_not_found_can_be_estimated():
+    offer = ADD[ADD.index("async function offerEstimate("):ADD.index("let usdaTimer = null;")]
+    assert "st.features.parse_meal" in offer and "KH.ai.openDescribe({ say: q, trigger: b })" in offer

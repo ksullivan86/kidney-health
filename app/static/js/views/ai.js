@@ -970,10 +970,11 @@
   // ---------------------------------------------------------------------------
   // Describe a meal
   // ---------------------------------------------------------------------------
-  function openDescribe({ date = state.date, meal = state.addMealHint || util.defaultMealForNow(), trigger = null } = {}) {
-    const { body, foot } = fillSheet(sheetEl, 'Describe a meal', 'AI splits what you write into foods; you pick each match from your food list.');
+  function openDescribe({ date = state.date, meal = state.addMealHint || util.defaultMealForNow(), trigger = null, say = '' } = {}) {
+    const { body, foot } = fillSheet(sheetEl, 'Describe a meal', 'AI splits what you write into foods and estimates the ones not in your list.');
     const textId = uid('ai-text');
     const text = h('textarea', { id: textId, rows: '3', maxlength: '300', placeholder: 'e.g. 2 eggs, toast with butter, tea' });
+    if (say) text.value = String(say).slice(0, 300);
     const mealName = uid('ai-describe-meal');
     const statusName = uid('ai-describe-status');
     const err = formError();
@@ -987,7 +988,9 @@
       btn.textContent = 'Asking…';
       try {
         const answer = await withConsent('text', () => api.parseMeal(payload()), () => api.parseMeal(payload(), true), btn, 'describe');
-        if (answer) renderParsed(out, answer, () => ({ date, meal: segValue(body, mealName), status: segValue(body, statusName) }));
+        if (!answer) return;
+        renderParsed(out, answer, () => ({ date, meal: segValue(body, mealName), status: segValue(body, statusName) }));
+        if (out.scrollIntoView) out.scrollIntoView({ block: 'start', behavior: 'smooth' }); // the answer is below the form
       } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { btn.textContent = 'Find foods'; }
     });
     const what = button('What will be sent?', 'secondary', async (btn) => {
@@ -1003,6 +1006,8 @@
       statusPicker(statusName, util.defaultStatusFor(date)), h('div', { class: 'settings-actions' }, find, what), err, out);
     foot.append(h('span', { class: 'spacer' }), closeButton(sheetEl));
     sheets.open(sheetEl, trigger, text);
+    counter.textContent = `${text.value.length} / 300`;
+    if (say) find.click(); // from a search (js/views/add.js): the person already said what they want
   }
   function renderParsed(out, answer, where) {
     clear(out);
@@ -1024,14 +1029,29 @@
           h('span', { class: 'hint' }, `${m.food.serving_desc}${m.servings ? ` · about ${m.servings} serving${m.servings === 1 ? '' : 's'}` : ''}`))));
       });
       const noneId = uid('ai-m');
-      choices.append(h('label', { class: 'check', for: noneId }, h('input', { type: 'radio', name, id: noneId, value: '', checked: !item.matches.length }),
-        h('span', { class: 'check-text' }, item.matches.length ? 'None of these' : 'Not in your foods yet')));
-      if (!item.matches.length) choices.append(searchButton(item.text));
+      const estId = uid('ai-m');
+      const est = h('input', { type: 'radio', name, id: estId, value: 'estimate', checked: !item.matches.length });
+      est.addEventListener('change', () => { servings.value = '1'; });
+      choices.append(h('label', { class: 'check', for: estId }, est, h('span', { class: 'check-text' }, 'AI estimate',
+        h('span', { class: 'hint' }, item.matches.length ? 'Use this when none of the foods above is right' : 'Not in your foods yet: the AI worked out the numbers'))));
+      choices.append(h('label', { class: 'check', for: noneId }, h('input', { type: 'radio', name, id: noneId, value: '' }),
+        h('span', { class: 'check-text' }, 'Leave this out')));
+      const numbers = h('p', { class: 'ai-numbers', role: 'status' });
+      const estimate = estimateBox(item.estimate || { name: item.text, nutrients: {} }, () => draw());
+      const draw = () => {
+        const picked = segValue(choices, name);
+        const m = item.matches.find((x) => String(x.food.id) === picked);
+        estimate.el.hidden = picked !== 'estimate';
+        numbers.textContent = !picked ? '' : `${numbersText(m ? m.food.nutrients : estimate.values(), Number(servings.value))}${m ? '' : ' · AI estimate'}`;
+      };
+      choices.addEventListener('change', () => queueMicrotask(draw));
+      servings.addEventListener('input', draw);
       if (item.matches[0] && item.matches[0].servings) servings.value = String(item.matches[0].servings);
       const words = UNIT_TEXT[item.unit];
       const unit = item.amount != null ? ` (${item.amount}${words ? ` ${item.amount === 1 ? words[0] : words[1]}` : ''})` : '';
-      const fs = h('fieldset', { class: 'ai-parse-item field' }, h('legend', {}, `${item.text}${unit}`), choices, field('Servings', servings));
-      rows.push({ fs, name, servings });
+      const fs = h('fieldset', { class: 'ai-parse-item field' }, h('legend', {}, `${item.text}${unit}`), choices, field('Servings', servings), numbers, estimate.el);
+      draw();
+      rows.push({ fs, name, servings, estimate });
       out.append(fs);
     }
     const err = formError();
@@ -1044,7 +1064,9 @@
         if (!picked) continue;
         const s = Number(r.servings.value);
         if (!(s > 0 && s <= 20)) { showError(err, 'Servings must be between 0.25 and 20.'); r.servings.focus(); return; }
-        entries.push({ date: w.date, meal: w.meal, food_id: Number(picked), servings: s, status: w.status || 'eaten' });
+        const id = picked === 'estimate' ? (await r.estimate.save() || {}).id : Number(picked);
+        if (!id) return;
+        entries.push({ date: w.date, meal: w.meal, food_id: id, servings: s, status: w.status || 'eaten' });
       }
       if (!entries.length) { showError(err, 'Pick at least one food.'); return; }
       await api.logBatch(entries);
@@ -1333,10 +1355,64 @@
 
   function openPlate({ trigger = null, photo = null } = {}) {
     photoFlow({
-      kind: 'plate', title: 'Meal photo', sub: 'AI names the foods; the numbers come from your food list.', buttonText: 'Find the foods', trigger, photo, noteBox: true,
+      kind: 'plate', title: 'Meal photo', sub: 'AI names each food and estimates its nutrition. Check it, then add it.', buttonText: 'Find the foods', trigger, photo, noteBox: true,
       intro: h('div', { class: 'settings-note caution ai-plate-banner', role: 'note' }, h('p', {}, h('strong', {}, 'AI estimate from a photo. In studies, portion estimates were off by about a third and too small for big plates. Weigh or measure when it matters, and do not dose insulin from this alone.'))),
       render: renderPlate,
     });
+  }
+  // The AI's own estimate of a dish (owner, 2026-12-24: "if I am eating out its not going to be there. also it needs to give
+  // nutrition values"). It is one choice next to the matches from the food list, marked "AI estimate", and every number can be
+  // changed. Adding it saves it as one of your foods, so it is there next time. With no numbers from the AI they can be typed.
+  const EST_LINE = ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg', ...(ui && ui.GENERAL ? [] : ['potassium_mg', 'phosphorus_mg'])];
+  const EST_FIELDS = NUTRIENTS.filter((n) => n.key !== 'fluid_ml');
+  function numbersText(nutrients, servings) {
+    return EST_LINE.map((k) => {
+      const v = nutrients ? nutrients[k] : null;
+      const n = NUT[k];
+      const amount = v == null ? null : `${fmtNum(v * (servings > 0 ? servings : 1), k)} ${n.unit}`;
+      if (k === 'calories_kcal') return amount || 'Calories not known';
+      return `${n.short || n.label} ${amount || 'not known'}`;
+    }).join(' · ');
+  }
+  function estimateBox(draft, onChange) {
+    const d = draft || { name: '', serving_desc: '1 portion', serving_g: null, nutrients: {}, checks: [] };
+    const has = d.nutrients && d.nutrients.calories_kcal != null && d.serving_g;
+    const name = h('input', { id: uid('ai-e-name'), type: 'text', maxlength: '120', value: d.name || '' });
+    const grams = h('input', { id: uid('ai-e-g'), type: 'number', inputmode: 'decimal', min: '1', max: '5000', step: 'any', value: d.serving_g == null ? '' : String(d.serving_g) });
+    const nut = {};
+    const grid = h('div', { class: 'form-grid nutrient-inputs' });
+    for (const n of EST_FIELDS) {
+      const v = d.nutrients ? d.nutrients[n.key] : null;
+      nut[n.key] = h('input', { id: uid(`ai-e-${n.key}`), type: 'number', inputmode: 'decimal', min: '0', step: 'any', value: v == null ? '' : String(v), placeholder: 'not known' });
+      grid.append(field(`${n.label} (${n.unit})`, nut[n.key]));
+    }
+    const values = () => Object.fromEntries(EST_FIELDS.map((n) => { const v = nut[n.key].value.trim(); return [n.key, v === '' ? null : Number(v)]; }));
+    const checks = (d.checks || []).map((c) => h('li', {}, c.message));
+    const el = h('details', { class: 'ai-estimate' }, h('summary', {}, has ? 'Change the name, weight or numbers' : 'Fill in the numbers'),
+      h('p', { class: 'hint' }, 'For the whole portion. These are guesses, and AI is furthest off on sodium and potassium. Leave a box empty when you do not know.'),
+      checks.length ? h('ul', { class: 'ai-checks' }, checks) : '',
+      h('div', { class: 'form-grid' }, h('div', { class: 'span-2' }, field('Name', name)), field('Total weight (g)', grams)), grid);
+    if (!has) el.open = true;
+    el.addEventListener('input', () => onChange());
+    let saved = null; // { key, food }: a second try after a failed save does not make the food twice
+    return {
+      el, values,
+      one: () => Number(grams.value) || 0,
+      // The saved food, or null when a box has to be filled in first (it is then marked and focused).
+      save: async () => {
+        el.open = el.open || !name.value.trim() || !(Number(grams.value) > 0);
+        if (!name.value.trim()) { KH.forms.fieldError(name, 'Enter a name.'); name.focus(); return null; }
+        if (!(Number(grams.value) > 0)) { KH.forms.fieldError(grams, 'Enter about how much it weighed, in grams.'); grams.focus(); return null; }
+        const bad = EST_FIELDS.find((n) => nut[n.key].value.trim() !== '' && !(Number(nut[n.key].value) >= 0));
+        if (bad) { el.open = true; KH.forms.fieldError(nut[bad.key], 'Enter a number, or leave it empty.'); nut[bad.key].focus(); return null; }
+        const g = Number(grams.value);
+        const body = { name: name.value.trim(), brand: d.brand || 'AI estimate', serving_desc: `1 portion (about ${Math.round(g)} g)`, serving_g: g,
+          nutrients: { ...values(), fluid_ml: null }, flags: [] };
+        const key = JSON.stringify(body);
+        if (!saved || saved.key !== key) saved = { key, food: await api.createFood(body) };
+        return saved.food;
+      },
+    };
   }
   // A food the AI named that is not in the person's food list: one tap closes the sheet and searches for it in Add
   // (owner, 2026-12-18: the plate photo said "Tick at least one food" for a ticked food with no match).
@@ -1361,15 +1437,28 @@
     if (answer.banner && banner) banner.textContent = answer.banner; // the server's wording, shown once
     const rows = [];
     for (const item of answer.items || []) {
-      const tick = h('input', { type: 'checkbox', id: uid('ai-p-tick'), checked: item.ticked && item.candidates.length > 0, disabled: !item.candidates.length });
-      const select = h('select', { id: uid('ai-p-food') }, item.candidates.map((c) => h('option', { value: String(c.food.id) }, `${c.food.name} (${c.food.serving_desc})`)));
+      const tick = h('input', { type: 'checkbox', id: uid('ai-p-tick'), checked: item.ticked || !item.candidates.length });
+      const select = h('select', { id: uid('ai-p-food') }, item.candidates.map((c) => h('option', { value: String(c.food.id) }, `${c.food.name} (${c.food.serving_desc})`)),
+        h('option', { value: 'estimate' }, `AI estimate: ${item.name}`));
       const servings = h('input', { id: uid('ai-p-serv'), type: 'number', inputmode: 'decimal', min: '0.25', max: '20', step: '0.25', value: String((item.candidates[0] && item.candidates[0].servings) || 1) });
-      select.addEventListener('change', () => { const c = item.candidates[select.selectedIndex]; if (c && c.servings) servings.value = String(c.servings); });
+      const numbers = h('p', { class: 'ai-numbers', role: 'status' });
+      const row = { tick, select, servings, item };
+      row.picked = () => (select.value === 'estimate' ? null : item.candidates[select.selectedIndex].food);
+      row.estimate = estimateBox(item.estimate || { name: item.name, serving_g: item.grams_estimate, nutrients: {} }, () => draw());
+      row.one = () => (row.picked() ? Number(row.picked().serving_g) : row.estimate.one());
+      const draw = () => {
+        const f = row.picked();
+        row.estimate.el.hidden = !!f;
+        numbers.textContent = `${numbersText(f ? f.nutrients : row.estimate.values(), Number(servings.value))}${f ? '' : ' · AI estimate'}`;
+      };
+      select.addEventListener('change', () => { const c = item.candidates[select.selectedIndex]; servings.value = String((c && c.servings) || 1); draw(); });
+      servings.addEventListener('input', draw);
       const head = check(`${item.name}${item.portion_text ? ` · ${item.portion_text}` : ''}`, tick, `AI was ${CONFIDENCE_TEXT[item.confidence] || item.confidence}`);
       const box = h('div', { class: 'ai-parse-item' }, head,
-        item.candidates.length ? h('div', { class: 'form-grid' }, field('Food', select), field('Servings', servings))
-          : h('div', {}, h('p', { class: 'muted small' }, 'Not in your foods yet, so it can\'t be added from here.'), searchButton(item.name)));
-      rows.push({ tick, select, servings, item });
+        h('div', { class: 'form-grid' }, item.candidates.length ? h('div', { class: 'span-2' }, field('Food', select)) : null, field('Servings', servings)), numbers, row.estimate.el,
+        item.candidates.length ? null : searchButton(item.name));
+      draw();
+      rows.push(row);
       out.append(box);
     }
     const scaleBox = plateScale(rows);
@@ -1383,30 +1472,27 @@
       const st = segValue(out, statusName);
       const entries = [];
       for (const r of rows) {
-        if (!r.tick.checked || !r.item.candidates.length) continue;
+        if (!r.tick.checked) continue;
         const s = Number(r.servings.value);
         if (!(s > 0 && s <= 20)) { showError(err, 'Servings must be between 0.25 and 20.'); r.servings.focus(); return; }
-        entries.push({ date: state.date, meal, food_id: Number(r.select.value), servings: s, status: st });
+        const food = r.picked() || await r.estimate.save();
+        if (!food) return;
+        entries.push({ date: state.date, meal, food_id: food.id, servings: s, status: st });
       }
-      if (!entries.length) {
-        showError(err, rows.some((r) => r.item.candidates.length)
-          ? 'Tick at least one food.'
-          : 'None of these foods is in your list yet. Tap Search for each one to add it.');
-        return;
-      }
+      if (!entries.length) { showError(err, 'Tick at least one food.'); return; }
       await api.logBatch(entries);
       refreshDayCaches();
       btn.textContent = `Added ${entries.length}`;
       toast(`Added ${entries.length} ${entries.length === 1 ? 'food' : 'foods'}${st === 'planned' ? ' as planned. Mark them eaten on Today' : ''}`);
     });
-    out.append(mealPicker(mealName, state.addMealHint || util.defaultMealForNow()), statusPicker(statusName, 'planned'), err,
+    out.append(mealPicker(mealName, state.addMealHint || util.defaultMealForNow()), statusPicker(statusName, util.defaultStatusFor(state.date)), err,
       h('div', { class: 'settings-actions' }, add));
   }
 
   // The kitchen scale on a meal photo (owner, 2026-12-20: "the option to use the scale"): put one food on the scale and its weight
   // fills in that food's servings, from the matched food's serving weight. Shown only when a scale answers (js/views/scale.js).
   function plateScale(rows) {
-    const weighable = rows.filter((r) => r.item.candidates.length);
+    const weighable = rows;
     if (!weighable.length || !KH.scale || typeof KH.scale.bind !== 'function') return null;
     const p = uid('ai-plate');
     const which = h('select', { id: `${p}-which` }, weighable.map((r, i) => h('option', { value: String(i) }, r.item.name)));
@@ -1428,12 +1514,12 @@
         dlg: sheetEl, field: r0().servings, prefix: p,
         put: (grams) => {
           const r = r0();
-          const c = r.item.candidates[r.select.selectedIndex];
-          const one = c && c.food ? Number(c.food.serving_g) : 0;
+          const one = r.one();
           if (!(one > 0)) return null;
           const n = Math.round((grams / one) * 100) / 100;
           if (!(n >= 0.25 && n <= 20)) return null;
           r.servings.value = String(n);
+          r.servings.dispatchEvent(new Event('input')); // its numbers follow
           r.tick.checked = true;
           return `${grams.toFixed(1)} g of ${r.item.name} is ${n} ${n === 1 ? 'serving' : 'servings'}. Filled in.`;
         },

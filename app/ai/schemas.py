@@ -136,12 +136,20 @@ def plan_schema(slots: Sequence[str], max_index: int) -> dict[str, Any]:
     return _head({"picks": _array(entry, hi=len(MEAL_SLOTS))})
 
 
+def nutrition_schema() -> dict[str, Any]:
+    """The AI's own estimate for the whole portion (owner, 2026-12-24): used only for a dish that is in no food list, such as a
+    restaurant meal, and always marked "AI estimate"."""
+    return _object({k: _nullable("number") for k in LABEL_NUTRIENTS})
+
+
 def parse_meal_schema() -> dict[str, Any]:
     item = _object({
         "text": _str(),
         "search": _str(),
         "amount": _nullable("number"),
         "unit": {"type": "string", "enum": list(UNITS)},
+        "grams_estimate": _nullable("number"),
+        "nutrition": nutrition_schema(),
     })
     return _object({"items": _array(item, hi=MAX_PARSE_ITEMS), "status": {"type": "string", "enum": ["ok", "refused"]}})
 
@@ -177,11 +185,12 @@ def read_front_schema() -> dict[str, Any]:
 
 
 def plate_schema() -> dict[str, Any]:
-    """Note 03 R9 (names and a gram estimate; never nutrients) with note 04's ``search`` term."""
+    """Note 03 R9 (names and a gram estimate) with note 04's ``search`` term, and the nutrition estimate of :func:`nutrition_schema`."""
     item = _object({
         "name": _str(),
         "search": _str(),
         "grams_estimate": _nullable("number"),
+        "nutrition": nutrition_schema(),
         "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
     })
     return _object({"status": {"type": "string", "enum": ["ok", "no_food", "unsure"]}, "items": _array(item, hi=MAX_PLATE_ITEMS)})
@@ -358,12 +367,30 @@ class PlanAnswer(BaseModel):
     picks: Annotated[list[PlanPick], Field(max_length=4)]
 
 
+class NutritionEstimate(BaseModel):
+    """A value the model left out is unknown, never zero."""
+    model_config = ConfigDict(extra="ignore", strict=False)  # one extra nutrient must not lose the whole photo
+    calories_kcal: Number | None = None
+    protein_g: Number | None = None
+    fat_g: Number | None = None
+    sat_fat_g: Number | None = None
+    carbs_g: Number | None = None
+    fiber_g: Number | None = None
+    sugar_g: Number | None = None
+    sodium_mg: Number | None = None
+    potassium_mg: Number | None = None
+    phosphorus_mg: Number | None = None
+    calcium_mg: Number | None = None
+
+
 class ParsedItem(BaseModel):
     model_config = _FORBID
     text: ShortText
     search: ShortText
     amount: Number | None
     unit: Literal["serving", "g", "ml", "cup", "tbsp", "tsp", "slice", "piece", "oz", "fl_oz", "none"]
+    grams_estimate: Annotated[float, Field(ge=0, le=5000, allow_inf_nan=False)] | None = None
+    nutrition: NutritionEstimate | None = None
 
 
 class ParseMealAnswer(BaseModel):
@@ -425,6 +452,7 @@ class PlateItem(BaseModel):
     name: ShortText
     search: ShortText
     grams_estimate: Annotated[float, Field(ge=0, le=5000, allow_inf_nan=False)] | None
+    nutrition: NutritionEstimate | None = None
     confidence: Literal["low", "medium", "high"]
 
 

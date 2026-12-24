@@ -74,7 +74,7 @@ def test_a_label_with_no_name_on_it_does_not_wipe_the_name_from_the_front():
 def test_a_search_puts_its_results_under_the_search_box():
     assert "$('#view-add').classList.toggle('searching', !!q);" in ADD
     css = (STATIC / "css" / "add.css").read_text(encoding="utf-8")
-    assert "#view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts { display: none; }" in css
+    assert "#view-add.searching #guidance-fits, #view-add.searching #saved-shortcuts, #view-add.searching .add-card { display: none; }" in css
 
 
 def test_the_photo_buttons_open_the_camera_with_a_saved_photo_as_the_other_way():

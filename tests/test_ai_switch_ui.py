@@ -65,14 +65,18 @@ def test_every_ai_feature_has_its_own_ticks():
     assert "refreshDayCaches, mountSwitch, aiSwitch," in AI
 
 
-def test_a_food_not_in_the_list_offers_a_search_instead_of_a_tick():
-    """Owner's screenshot, 2026-12-18: the plate photo ticked "shredded chicken" with no match, then said "Tick at least one
-    food". A food with no match cannot be ticked; a button searches for it in Add, and the message says why nothing was added."""
+def test_a_food_not_in_the_list_can_be_added_with_the_ai_estimate():
+    """Owner, 2026-12-24: "why ... does it need to already be added ... if I am eating out its not going to be there. also it needs
+    to give nutrition values". Every food can be ticked; the AI estimate is one of the choices and its numbers can be changed."""
     plate = AI[AI.index("function renderPlate("):AI.index("// The Add view's AI buttons")]
-    assert "disabled: !item.candidates.length" in plate and "searchButton(item.name)" in plate
-    assert "None of these foods is in your list yet. Tap Search for each one to add it." in plate
+    assert "disabled: !item.candidates.length" not in plate and "in your list yet" not in plate
+    assert "`AI estimate: ${item.name}`" in plate and "r.picked() || await r.estimate.save()" in plate
+    assert "util.defaultStatusFor(state.date)" in plate  # a photo of a meal is of a meal eaten, unless the day is ahead
     parsed = AI[AI.index("function renderParsed("):AI.index("function renderPlate(")]
-    assert "searchButton(item.text)" in parsed
+    assert "value: 'estimate', checked: !item.matches.length" in parsed
+    box = AI[AI.index("function estimateBox("):AI.index("function searchButton(name)")]
+    assert "api.createFood(body)" in box and "brand: d.brand || 'AI estimate'" in box
+    assert "saved.key !== key" in box  # trying again does not make the food twice
     helper = AI[AI.index("function searchButton(name)"):AI.index("function renderPlate(")]
     assert "q.value = name;" in helper and "new Event('input'" in helper and "KH.router.show('add')" in helper
 

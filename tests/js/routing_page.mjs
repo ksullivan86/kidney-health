@@ -134,7 +134,7 @@ const out = {};
     warnings: warningsOf(asBefore),
   };
   const lockedRoot = R.adminPart(data({ locked: { photos: 'AI_ROUTE_PHOTOS' } }), null);
-  out.locked = { disabled: box(lockedRoot, 'photos', 'local').disabled && autoSel(lockedRoot, 'photos').disabled, other: box(lockedRoot, 'chat', 'local').disabled, note: text(lockedRoot).includes('Set by the server (AI_ROUTE_PHOTOS)') };
+  out.locked = { disabled: box(lockedRoot, 'photos', 'local').disabled && autoSel(lockedRoot, 'photos').disabled, other: box(lockedRoot, 'chat', 'local').disabled, note: text(lockedRoot).includes('take these lines out of that file and restart the server: AI_ROUTE_PHOTOS.') };
   const readonly = R.adminPart(data({ writable: false }), null);
   out.readonly = {
     radio: box(readonly, 'photos', 'local').disabled, select: selects(readonly)[0].disabled,

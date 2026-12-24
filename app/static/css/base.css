@@ -344,6 +344,7 @@ svg { display: inline-block; vertical-align: middle; }
 }
 .row-btn:hover { background: var(--surface-2); }
 .row-main { min-width: 0; }
+.row-main:first-child { grid-column: 1 / -1; } /* a row with no colour mark (a recipe, a USDA result): its text takes the whole row */
 .row-title { font-weight: 600; overflow-wrap: anywhere; }
 .row-sub { color: var(--text-2); font-size: 0.85rem; }
 .row-nums { color: var(--text-2); font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; max-width: 320px; }

@@ -110,6 +110,14 @@
     };
     const startAllow = (f) => { const m = f.may_use || ['local', 'cloud']; return m.length === 2 ? 'both' : m[0]; };
     const isLabs = (f) => f.feature === 'labs' || (!!f.allowed && !f.allowed.includes('cloud')); // lab report photos: local or off
+    // Rows the server's own settings file fixes cannot be changed here: say so once, by name, and offer no button that does nothing.
+    const fixed = data.features.filter((f) => f.locked_by_env);
+    const allFixed = data.features.every((f) => f.locked_by_env || isLabs(f));
+    if (fixed.length) {
+      wrap.append(note('caution', h('p', {}, allFixed ? 'These choices are fixed in your server\'s settings file, so they cannot be changed here. '
+        : 'Some of these choices are fixed in your server\'s settings file and cannot be changed here. ',
+      `To change them on this page, take these lines out of that file and restart the server: ${fixed.map((f) => f.locked_by_env).join(', ')}.`)));
+    }
     const table = h('table', { class: 'ai-routing-table' });
     table.append(h('caption', { class: 'sr-only' }, 'Which AI does each feature use?'));
     table.append(h('thead', {}, h('tr', {}, ...['Feature', 'Local AI', 'Cloud AI', 'Auto uses'].map((t) => h('th', { scope: 'col' }, t)))));
@@ -135,10 +143,10 @@
       state[f.feature] = { local: on && may.includes('local'), cloud: on && !isLabs(f) && may.includes('cloud'),
         auto: ['local', 'cloud', 'off'].includes(f.route) ? 'local' : f.route };
       if (on && f.route === 'cloud' && !may.includes('cloud')) state[f.feature].cloud = true; // stored before the ticks existed
-      boxes[f.feature] = { autoCell: h('td') };
+      boxes[f.feature] = { autoCell: h('td', { class: 'ai-route-uses' }) };
       const row = h('tr', {}, h('th', { scope: 'row' }, f.label,
         isLabs(f) ? h('span', { class: 'hint ai-route-lock' }, 'Local or off, never sent to a cloud AI') : null,
-        f.locked_by_env ? h('span', { class: 'hint ai-route-lock' }, `Set by the server (${f.locked_by_env})`) : null));
+        f.locked_by_env && !allFixed ? h('span', { class: 'hint ai-route-lock' }, 'Fixed in the server\'s settings file') : null));
       for (const role of ['local', 'cloud']) {
         if (role === 'cloud' && isLabs(f)) {
           row.append(h('td', { class: 'ai-route-na' }, h('span', { 'aria-hidden': 'true' }, '–'), h('span', { class: 'sr-only' }, `${f.label}: never the cloud AI`)));
@@ -157,7 +165,7 @@
     table.append(body);
     // Every feature at once (owner, 2026-12-14). It only changes the table; nothing is saved until Save. Lab report photos and rows
     // the server's environment sets are left alone.
-    if (data.writable) {
+    if (data.writable && !allFixed) {
       const all = h('div', { class: 'settings-actions ai-route-all', role: 'group', 'aria-label': 'Set every feature at once' });
       const said = h('div', { class: 'hint ai-route-all-said', role: 'status', 'aria-live': 'polite' });
       const setAll = (local, cloud, word) => {
@@ -167,6 +175,7 @@
           const b = boxes[f.feature];
           if (!b.local || b.local.disabled) { left += 1; continue; }
           Object.assign(state[f.feature], { local, cloud });
+          if (local && cloud && (f.allowed || []).includes(FALLBACK)) state[f.feature].auto = FALLBACK; // both means both are used, on every screen
           b.local.checked = local;
           b.cloud.checked = cloud;
           drawAuto(f);
@@ -184,11 +193,13 @@
       wrap.append(h('p', { class: 'ai-route-all-h' }, h('b', {}, 'All features:')), all, said);
     }
     wrap.append(table);
-    wrap.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Auto uses: '),
+    const how = h('details', { class: 'ai-route-how' }, h('summary', {}, 'How this works'));
+    wrap.append(how);
+    how.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Auto uses: '),
       'what a feature uses for people who have not picked an AI. Anyone can pick another ticked AI in Settings → AI features, '
       + 'and is told what goes to the cloud before anything is sent. Untick Cloud AI to keep a feature off the cloud for everyone.'));
     if (data.features.some((f) => (f.allowed || []).includes(FALLBACK))) {
-      wrap.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Local, then cloud: '), FALLBACK_RULE,
+      how.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Local, then cloud: '), FALLBACK_RULE,
         ' Only people who agreed to send that to the cloud host are affected. Ask moves to the cloud AI only when the local AI is'
         + ' down as a message starts. Lab report photos cannot use it.'));
     }
@@ -201,7 +212,7 @@
       for (const p of data.providers) {
         if (role === 'local' && !p.private) continue; // only a provider on the private network can be the local AI
         if (p.role && p.role !== role) continue; // already holds the other role
-        sel.append(h('option', { value: String(p.id), selected: data.roles[role] && data.roles[role].id === p.id }, `${p.label} (${p.host})`));
+        sel.append(h('option', { value: String(p.id), selected: data.roles[role] && data.roles[role].id === p.id }, `${p.model ? `${p.model} · ` : ''}${p.label} (${p.host})`)); // the model tells two providers behind one proxy apart
       }
       const fromCloudVar = role === 'cloud' && !!data.env_cloud; // AI_CLOUD_PROVIDER is always the cloud AI
       const fixed = data.env_role === role || fromCloudVar;

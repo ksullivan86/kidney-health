@@ -38,6 +38,8 @@
 
 /* Describe a meal, plate checklist */
 .ai-parse-item { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ai-numbers { margin: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.ai-estimate > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; color: var(--accent); }
 .ai-parse-item legend { font-weight: 600; color: var(--text); font-size: 0.95rem; overflow-wrap: anywhere; }
 .ai-choices { display: flex; flex-direction: column; gap: 2px; }
 
@@ -85,6 +87,16 @@
 .ai-routing-table td { text-align: center; }
 .ai-routing-table input[type="checkbox"] { width: 20px; height: 20px; }
 .ai-routing-table select { min-width: 0; max-width: 100%; }
+/* On a phone the last column goes under its feature, so its words are not cut to "Loca". */
+@media (max-width: 480px) {
+  .ai-routing-table tr { display: grid; grid-template-columns: 1fr 56px 56px; align-items: center; border-bottom: 1px solid var(--border); }
+  .ai-routing-table th, .ai-routing-table td { border-bottom: 0; }
+  .ai-routing-table thead th:last-child { display: none; }
+  .ai-routing-table td.ai-route-uses { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding-top: 0; text-align: left; }
+  .ai-routing-table td.ai-route-uses::before { content: 'Auto uses:'; color: var(--text-2); white-space: nowrap; }
+  .ai-routing-table td.ai-route-uses select { flex: 1; }
+}
+.ai-route-how > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; color: var(--accent); }
 .ai-route-auto { color: var(--text); }
 .ai-route-lock { display: block; font-weight: 400; }
 .ai-route-rule { margin: 0; }

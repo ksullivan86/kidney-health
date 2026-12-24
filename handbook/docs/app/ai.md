@@ -102,10 +102,10 @@ default at once ([design note 32][NOTE32]).
 
 | AI can | AI cannot |
 |---|---|
-| Pick and order meal ideas, using **only** foods the rules already allowed | Invent a food or a nutrient number: every number comes from the app's food list |
+| Pick and order meal ideas, using **only** foods the rules already allowed | Add a food or a number to a meal idea: those come from the app's food list |
 | Split "describe a meal" text into search words; you pick each match | Save anything on its own, unless you chose to trust it in **Ask** (below): you tap **Add to plan** or **Save** and the normal rules run again |
-| Copy printed numbers from a label photo into a draft food you check, marked "from photo" | Estimate nutrients from a plate photo: it gives food **names** and a rough weight; the numbers come from your food list |
-| Name foods it sees on a plate photo | Give doses, answer medical questions, or tell you what your lab results mean |
+| Copy printed numbers from a label photo into a draft food you check, marked "from photo" | Measure your food: a number marked **AI estimate** is a guess, and it is often furthest off for sodium and potassium |
+| Name the foods in a meal photo and estimate the nutrition of a dish that is not in your list, such as a restaurant meal. You can change every number before you add it | Give doses, answer medical questions, or tell you what your lab results mean |
 | Copy the printed results from a photo of a lab report, or the text of its PDF, into rows you check, on the AI at home only | Say whether a result is normal, high or low, save a result on its own, or read a report on a company's AI |
 | In **Ask**, answer a short question after looking up your own numbers in the app | Make up a number: the app checks every number in an answer before you see it |
 | Put together a recipe from foods the rules allowed ([Recipes from AI](planning-and-menus.md#recipes-from-ai-optional)) | Set the numbers or the title: the app works them out and fits the recipe to your targets |

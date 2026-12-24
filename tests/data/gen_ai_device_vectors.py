@@ -149,6 +149,13 @@ def search(query: str) -> list[dict[str, Any]]:
     return [f for f in FOODS if all(w in f["name"].lower() for w in words)]
 
 
+# An answer's own nutrition estimate (features.estimate_draft): a whole one, one with gaps, one with values no food has.
+STEW = {"calories_kcal": 310, "protein_g": 22.45, "fat_g": 13, "sat_fat_g": 4, "carbs_g": 24, "fiber_g": 4, "sugar_g": 6, "sodium_mg": 780,
+        "potassium_mg": 690, "phosphorus_mg": 230, "calcium_mg": None}
+GAPS = {"calories_kcal": 90, "carbs_g": None, "sodium_mg": 0}
+WRONG = {"calories_kcal": 90000, "protein_g": 900, "carbs_g": 20, "sodium_mg": 500000, "magnesium_mg": 3}
+
+
 def parse_meal_cases() -> list[dict[str, Any]]:
     def item(text: str, search_term: str, amount: Any, unit: str) -> dict[str, Any]:
         return {"text": text, "search": search_term, "amount": amount, "unit": unit}
@@ -165,15 +172,20 @@ def parse_meal_cases() -> list[dict[str, Any]]:
         {"status": "ok", "items": []},
         {"status": "ok", "items": [item("rice", "rice", 400, "g"), item("rice", "rice", 1, "serving"), item("pizza", "pizza", 1, "slice"),
                                    item("egg", "egg", 3, "serving"), item("ins​ulin pen", "pen", 1, "piece")]},
+        {"status": "ok", "items": [{**item("beef stew", "stew", 1, "cup"), "grams_estimate": 300, "nutrition": STEW},
+                                   {**item("egg", "egg", 1, "piece"), "grams_estimate": None, "nutrition": GAPS},
+                                   {**item("soup", "soup", 1, "cup"), "grams_estimate": 0, "nutrition": WRONG},
+                                   {**item("pie", "pie", 1, "slice"), "grams_estimate": 120.5, "nutrition": None}]},
     ]
     out = []
-    real = features.build_body
+    real, room = features.build_body, features.with_estimate_room
     features.build_body = lambda *args, **kwargs: {}  # the request body is not what these cases check
+    features.with_estimate_room = lambda cfg, body: body
     try:
         cfg = SimpleNamespace(structured="json_schema")
         prep = features.prepare_parse_meal(cfg, "x", search=search)  # type: ignore[arg-type]
     finally:
-        features.build_body = real
+        features.build_body, features.with_estimate_room = real, room
     for answer in answers:
         parsed = schemas.ParseMealAnswer.model_validate(answer)
         out.append({"answer": answer, "output": prep.judge(parsed)})
@@ -310,16 +322,20 @@ def plate_cases() -> list[dict[str, Any]]:
                                    item("Butter", "butter", None, "low"), item("Toast", "toast", 0, "medium")]},
         {"status": "ok", "items": [item("insulin pen", "pen", 10, "high"), item("rice", "www.rice.com", 50, "high"),
                                    item("Chicken", "chicken", 2.5, "high"), item("Milk", "milk", 3.5, "low")]},
+        {"status": "ok", "items": [{**item("Meat and vegetable stew", "stew", 300, "medium"), "nutrition": STEW},
+                                   {**item("White rice", "rice", 150, "medium"), "nutrition": GAPS},
+                                   {**item("Soup", "soup", None, "low"), "nutrition": WRONG}]},
         {"status": "no_food", "items": []},
         {"status": "unsure", "items": [item("rice", "rice", 100, "low")]},
         {"status": "ok", "items": []},
     ]
-    real = features.build_body
+    real, room = features.build_body, features.with_estimate_room
     features.build_body = lambda *args, **kwargs: {}  # the request body is not what these cases check
+    features.with_estimate_room = lambda cfg, body: body
     try:
         prep = features.prepare_plate(SimpleNamespace(structured="json_schema"), SimpleNamespace(data=b""), search=search)  # type: ignore[arg-type]
     finally:
-        features.build_body = real
+        features.build_body, features.with_estimate_room = real, room
     return [{"answer": a, "output": prep.judge(schemas.PlateAnswer.model_validate(a))} for a in answers]
 
 
