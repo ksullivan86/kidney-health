@@ -341,6 +341,7 @@ def run_viewport(browser: Any, server: khserver.Server, shots: Path, name: str, 
         check(area, "Settings → About links to the handbook", about.get_attribute("href") == "/learn/")
         if phone:
             page.click("#help-open")
+        page.wait_for_load_state("networkidle")  # Settings has its answers; leaving earlier would cut them off
         with page.expect_navigation():
             page.click("#sheet-help a[href='/learn/']" if phone else "#learn-link")
         page.wait_for_load_state("networkidle")
