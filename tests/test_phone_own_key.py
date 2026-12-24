@@ -47,6 +47,7 @@ def _swift_case(provider: str, prop: str) -> str:
 def test_the_providers_are_the_servers_own_key_presets() -> None:
     cases = dict(re.findall(r"case (\w+)(?: = \"(\w+)\")?\n", CODE[CODE.index("enum OwnAIProvider"):CODE.index("var id: String")]))
     names = {swift: (raw or swift) for swift, raw in cases.items()}
+    assert names.pop("custom") == "custom"  # an address the person types, which has no preset (AIAddress; tests/test_ask_run.py)
     assert set(names.values()) == set(presets.USER_PRESETS) == {"openai", "openrouter", "nous_portal"}
     for swift, name in names.items():
         p = presets.get(name)
@@ -63,7 +64,7 @@ def test_the_providers_are_the_servers_own_key_presets() -> None:
     assert 'var tokenField: String { self == .openai ? "max_completion_tokens" : "max_tokens" }' in CODE
     assert presets.get("openai").token_field == "max_completion_tokens"
     assert {n for n in presets.USER_PRESETS if presets.get(n).token_field == "max_tokens"} == {"openrouter", "nous_portal"}
-    assert "var schemaInRequest: Bool { self != .nousPortal }" in CODE
+    assert "var schemaInRequest: Bool { self == .openai || self == .openrouter }" in CODE
     assert presets.get("nous_portal").default_structured == "prompt"
     assert all(presets.get(n).default_structured == "json_schema" for n in ("openai", "openrouter"))
     assert 'var temperature: Double? { self == .openai ? nil : 0.2 }' in CODE
@@ -140,10 +141,16 @@ def test_the_own_key_prompts_are_the_servers(tmp_path) -> None:
 def test_the_app_talks_only_to_the_fixed_hosts_with_the_keychain_key_and_logs_nothing() -> None:
     assert 'static let tasks: Set<String> = ["parse_meal", "read_label", "plate", "next_meal", "recipes", "rerank", "swap", "plan"]' in CODE
     assert 'static let photoTasks: Set<String> = ["read_label", "plate"]' in CODE
-    for word in ("lab_report", "read_lab_", "lab report", "transcri", "chat"):
-        assert word not in CODE.lower().replace("/chat/completions", ""), word  # no lab task, no Ask, no voice
-    assert "http://" not in OWN and 'parts.scheme = "https"' in CODE and "parts.host = provider.host" in CODE
-    assert "http.url?.host == provider.host" in CODE  # the answer came from the fixed host
+    for word in ("lab_report", "read_lab_", "lab report", "transcri"):
+        assert word not in CODE.lower(), word  # no lab task, no voice
+    # a fixed HTTPS host, or the address the person typed, which AIAddress checks (KidneyHealthCore, AIAddressTests)
+    endpoint = CODE[CODE.index("private func endpoint("):CODE.index("private func send(")]
+    assert "guard let host = provider.host else { return address?.url }" in endpoint
+    assert "http://" not in OWN and 'parts.scheme = "https"' in endpoint and "parts.host = host" in endpoint
+    assert "try? AIAddress(typedAddress)" in CODE and "guard let url = endpoint(provider)" in CODE
+    assert "http.url?.host == url.host" in CODE  # the answer came from that host
+    # a key saved for one place is never sent to another
+    assert "if !keepsKey(provider: provider, address: typed) {" in CODE and "Keychain.delete(.ownAIKey)" in CODE
     assert "URLSessionTransport.makeSession(" in CODE and "URLSession(" not in CODE  # no cookies, no cache, no redirects
     assert "Keychain.read(.ownAIKey)" in CODE and 'forHTTPHeaderField: "Authorization"' in CODE
     assert re.search(r"defaults\.set\([^)]*key\b", CODE) is None  # the key never goes to UserDefaults
@@ -151,7 +158,7 @@ def test_the_app_talks_only_to_the_fixed_hosts_with_the_keychain_key_and_logs_no
         assert word not in CODE, word
     # the page never sees the key: status names only these
     status = CODE[CODE.index("func status()"):CODE.index("static func isPlausibleKey")]
-    assert set(re.findall(r'"(\w+)": ', status)) == {"ok", "set", "provider", "label", "host", "model", "photos"}
+    assert set(re.findall(r'"(\w+)": ', status)) == {"ok", "set", "provider", "label", "host", "model", "photos", "local"}
     # photos only with the switch on, and the switch is off until the person turns it on
     assert 'guard !photo || photosOn else { return Self.problem("photos_off") }' in CODE
     assert 'photosOn = defaults.bool(forKey: "ownAI.photos")' in CODE
@@ -187,3 +194,14 @@ def test_the_page_and_the_phone_agree_on_the_own_key_text_limit() -> None:
     own = PAGE[PAGE.index("async function viaOwnKey("):PAGE.index("async function aiStatus(")]
     assert "payload.text.length > OWN_MAX_TEXT) fail(413, OWN_TOO_LONG" in own
     assert "if (skipped === 'too_long') fail(413, OWN_TOO_LONG, { reason: 'too_long' });" in PAGE
+
+
+def test_plain_http_is_allowed_only_at_home() -> None:
+    """The ATS exceptions are the private ranges AIAddress lets through, and never a general one (design note 59)."""
+    import plistlib
+
+    ats = plistlib.loads((ROOT / "ios" / "KidneyHealth-Info.plist").read_bytes())["NSAppTransportSecurity"]
+    ranges = {"10.0.0.0/8", "100.64.0.0/10", "172.16.0.0/12", "192.168.0.0/16", "fd00::/8"}
+    assert ats == {"NSAllowsLocalNetworking": True, "NSExceptionDomains": {r: {"NSExceptionAllowsInsecureHTTPLoads": True} for r in ranges}}
+    core = (ROOT / "ios" / "KidneyHealthCore" / "Sources" / "KidneyHealthCore" / "AIAddress.swift").read_text(encoding="utf-8")
+    assert "case (10, _), (127, _), (192, 168), (172, 16...31), (100, 64...127): return true" in core and "v6[0] == 0xfd" in core

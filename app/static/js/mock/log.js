@@ -433,28 +433,34 @@
           unknown_entries: current.reduce((n, d) => n + unknownOn(d, key), 0),
           unknown_days: current.filter((d) => unknownOn(d, key) > 0).length };
       }
-      let interdialytic = null;
-      if (interval) {
-        const nut = {};
-        for (const key of INTERDIALYTIC_KEYS) {
-          const target = summaryTarget(targets[key]);
-          if (target == null) continue;
-          const window = [];
-          let missing = 0;
-          for (let d = interval.since; d <= interval.end; d = addDays(d, 1)) { window.push(val(d, key)); missing += unknownOn(d, key); }
-          const total = pyFsum(window);
-          const limit = target * interval.days;
-          const fraction = pyRound(total / limit, 2);
-          nut[key] = { total: roundValue(key, total), limit: roundValue(key, limit), fraction, level: statusLevel(fraction, wf), unknown_entries: missing };
-        }
-        interdialytic = { since: interval.since, days: interval.days, next: interval.next, nutrients: nut };
-      }
+      const interdialytic = interval ? this._interdialyticBlock(interval, dayTotals, dayUnknown) : null;
       const notes = KH.rules.EDITION === 'general' ? [NOTE_GENERAL] : [NOTE_DAILY, NOTE_WEEKLY, NOTE_CARBS];
       if (KH.rules.EDITION !== 'general' && p.dialysis === 'hemodialysis') {
         if (interval) { notes.push(NOTE_INTERDIALYTIC); if (interval.capped) notes.push(NOTE_CAPPED); }
         else if (!(p.dialysis_days || []).length) notes.push(NOTE_NO_DIALYSIS_DAYS);
       }
       return { start: s, end: e, days, logged_days: current.length, nutrients, goals, interdialytic, notes };
+    },
+    // periods.interdialytic_block: what was eaten since the last session, against the daily limit times the days.
+    _interdialyticBlock(interval, dayTotals, dayUnknown) {
+      const p = this._profile;
+      const nutrients = {};
+      for (const key of INTERDIALYTIC_KEYS) {
+        const target = summaryTarget(p.targets[key]);
+        if (target == null) continue;
+        const window = [];
+        let missing = 0;
+        for (let d = interval.since; d <= interval.end; d = addDays(d, 1)) {
+          const v = Number((dayTotals[d] || {})[key] || 0);
+          window.push(Number.isFinite(v) ? v : 0);
+          missing += Number((dayUnknown[d] || {})[key] || 0);
+        }
+        const total = pyFsum(window);
+        const limit = target * interval.days;
+        const fraction = pyRound(total / limit, 2);
+        nutrients[key] = { total: roundValue(key, total), limit: roundValue(key, limit), fraction, level: statusLevel(fraction, p.warn_fraction), unknown_entries: missing };
+      }
+      return { since: interval.since, days: interval.days, next: interval.next, nutrients };
     },
     _interdialyticInterval(end, dialysisDays) {
       const weekdays = new Set((dialysisDays || []).map(Number).filter((d) => d >= 0 && d <= 6));
@@ -758,5 +764,5 @@
   // day with the entries still waiting to sync with the same twin of app/log.py the demo uses.
   function dayFigures(profile, rows, carbToleranceG = 0) { return MockApi.prototype._dayFigures.call({ _profile: profile }, rows, carbToleranceG); }
 
-  Object.assign(M, { afterLeftover, LEFT_NEEDS_WEIGHT, LEFT_TOO_MUCH, csvCell, CSV_COLUMNS, resolvePurpose, dayFigures, patternAlerts, patternInputs, dayPatternAlerts, entryVersion, versionMatches, VERSION_FIELDS });
+  Object.assign(M, { NOTE_INTERDIALYTIC, NOTE_NO_DIALYSIS_DAYS, NOTE_CAPPED, afterLeftover, LEFT_NEEDS_WEIGHT, LEFT_TOO_MUCH, csvCell, CSV_COLUMNS, resolvePurpose, dayFigures, patternAlerts, patternInputs, dayPatternAlerts, entryVersion, versionMatches, VERSION_FIELDS });
 })();

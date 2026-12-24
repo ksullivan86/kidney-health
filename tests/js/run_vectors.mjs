@@ -151,6 +151,7 @@ const RECIPE_ENGINE = 'app/static/js/engine/recipe_import.js';
 const LISTS_RECIPES_VECTORS = join(ROOT, 'tests', 'data', 'lists_recipes_vectors.json');
 const SEARCH_RANK_VECTORS = join(ROOT, 'tests', 'data', 'search_rank_vectors.json');
 const AI_DEVICE_VECTORS = join(ROOT, 'tests', 'data', 'ai_device_vectors.json');
+const ASK_VECTORS = join(ROOT, 'tests', 'data', 'ask_vectors.json');
 
 function loadEngine() {
   const context = vm.createContext({ console });
@@ -2052,6 +2053,76 @@ function aiDeviceVectors() {
     + `${n('label_cases')} label and ${n('plate_cases')} plate cases`];
 }
 
+// Ask without a server (design note 59): app/static/js/engine/askjudge.js and askfood.js against tests/data/ask_vectors.json
+// (app/ai/chat.py, app/mcp/measures.py and app/guidance/taste.py; tests/data/gen_ask_vectors.py). Async: the loop awaits its tools.
+async function askVectors() {
+  const KH = loadDemo();
+  const A = KH.askJudge;
+  const food = KH.askFood;
+  const doc = JSON.parse(readFileSync(ASK_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  for (const [key, want] of Object.entries(doc.constants)) if (key !== 'MAX_CHAT_ANSWER') expect(`constant ${key}`, A[key], want);
+  expect('tools', { chat: A.CHAT_TOOLS, save: A.SAVE_TOOLS }, doc.tools);
+  expect('texts', A.TEXT, doc.texts);
+  expect('prompts', A.PROMPT, doc.prompts);
+  expect('sources', A.SOURCES, doc.sources);
+  expect('not figures', [...A.NOT_FIGURES].sort(), doc.not_figures);
+  for (const c of doc.policy_cases) expect(`policy ${JSON.stringify(c.text)}`, A.textPolicy(c.text), c.output);
+  const plainNumber = ([neg, n, places]) => {
+    const digits = String(n).padStart(places + 1, '0');
+    return `${neg ? '-' : ''}${places ? `${digits.slice(0, -places)}.${digits.slice(-places)}` : digits}`;
+  };
+  for (const c of doc.quantity_cases) {
+    expect(`quantities ${JSON.stringify(c.text)}`, A.quantities(c.text).map(([token, value, decimals]) => [token, plainNumber(value), decimals]), c.output);
+  }
+  for (const c of doc.answer_cases) expect(`answer ${JSON.stringify(c.raw)}`, A.checkAnswer(c.raw, c.results, c.person, c.newest), c.output);
+  for (const c of doc.fmt_cases) expect(`fmt ${c.value}`, A.fmt(c.value), c.output);
+  for (const c of doc.history_cases) expect('history', A.historyMessages(c.messages), c.output);
+  for (const c of doc.numbers_cases) expect(`numbers ${c.runs.map((r) => r.tool)}`, A.numbersView(c.runs), c.output);
+  for (const c of doc.step_cases) {
+    const got = A.checkStep(c.data);
+    expect(`step ${JSON.stringify(c.data)}`.slice(0, 200), got.error ? null : got, c.output);
+  }
+  for (const c of doc.safety_cases) {
+    expect(`safety ${c.text}`, A.isSafetyText(c.text), c.output);
+    const found = A.safetyOutcome(c.text, 15);
+    expect(`safety outcome ${c.text}`, found && [found.kind, found.cards.length], c.emergency ? ['get_help_now', c.low ? 2 : 1] : c.low ? ['treat_low', 1] : null);
+  }
+  for (const c of doc.loop_cases) {
+    const sent = [];
+    const replies = [...c.replies];
+    const answers = [...c.tools];
+    const out = await A.converse(A.historyMessages([{ role: 'user', text: c.newest }]), {
+      personTexts: [c.newest], newest: c.newest, fits: (messages) => messages.length <= (c.max_messages || 99),
+      complete: async (messages) => { sent.push(messages); const r = replies.shift(); return r.error ? { status: 'error', error: r.error } : { step: A.checkStep(r) }; },
+      runTool: async () => answers.shift(), propose: async () => answers.shift(),
+    });
+    const { refused, ...rest } = out;
+    expect(`loop sent ${JSON.stringify(c.replies)}`, sent, c.sent);
+    expect(`loop ${JSON.stringify(c.replies)}`, rest, c.output);
+  }
+  for (const c of doc.split_cases) expect(`split ${JSON.stringify(c.text)}`, food.splitAmount(c.text), c.output);
+  for (const c of doc.quantity_text_cases) expect(`quantity ${JSON.stringify(c.text)}`, food.parseQuantity(c.text), c.output);
+  for (const c of doc.measure_cases) {
+    expect(`measures ${JSON.stringify(c.desc)}`, Object.fromEntries([...food.foodMeasures(c.desc)].map(([k, m]) => [k, [m.servings, m.label]])), c.output);
+  }
+  for (const c of doc.unit_cases) expect(`unit ${c.unit} of ${c.name}`, food.servingsPerUnit(c.unit, food.foodMeasures(c.desc), c.name), c.output);
+  for (const c of doc.word_cases) {
+    expect(`word ${c.word}`, [food.singular(c.word), food.wordKey(c.word)], c.output);
+    expect(`search words ${c.word}`, food.searchWords(c.word), c.search);
+  }
+  for (const c of doc.taste_cases) expect(`taste ${c.name}`, food.foodTastes(c.name, c.category, c.nutrients), c.output);
+  for (const c of doc.meal_taste_cases) expect(`meal taste ${JSON.stringify(c.items)}`, food.mealTastes(c.items), c.output);
+  const n = (k) => doc[k].length;
+  return [checks, failures, `${n('policy_cases')} policy, ${n('answer_cases')} answer, ${n('loop_cases')} loop, ${n('measure_cases')} measure and `
+    + `${n('taste_cases')} taste cases`];
+}
+
 function report(name, file, [checks, failures, summary]) {
   if (failures.length) {
     for (const f of failures.slice(0, 20)) console.error(`MISMATCH ${f.label}\n   js:     ${JSON.stringify(f.got)}\n   python: ${JSON.stringify(f.want)}`);
@@ -2161,7 +2232,8 @@ function main() {
   return status;
 }
 
-// main() runs the synchronous groups; the Apple Health group needs streams and SHA-256, which are asynchronous (and is not part of --guidance FILE).
+// main() runs the synchronous groups; Apple Health (streams, SHA-256) and Ask (the loop) are asynchronous, and not part of --guidance FILE.
 const status = main();
 process.exitCode = process.argv.includes('--guidance') ? status
-  : status | report('apple health', 'tests/data/apple_health_vectors.json vs app/static/js/engine/apple_health.js', await appleHealthVectors());
+  : status | report('apple health', 'tests/data/apple_health_vectors.json vs app/static/js/engine/apple_health.js', await appleHealthVectors())
+    | report('ask', 'tests/data/ask_vectors.json vs app/static/js/engine/askjudge.js + askfood.js', await askVectors());

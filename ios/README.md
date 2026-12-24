@@ -36,7 +36,7 @@ and it can send new weights and blood pressure readings from Apple Health to you
 * Settings → This device → **Apple Health and server** opens the app's own settings, described below. **Keys and services**,
   the first chip in Settings, opens them straight at Keys and services (the page's `keys` message). There:
   * **Keys and services** (`Services/`): USDA FoodData Central with the person's own key and Open Food Facts, each off until turned
-    on. The page asks the app through its `bridge` handler; the app fetches from fixed hosts and the page maps the answer with the
+    on, and the person's own AI: a key, or a typed address (`AIAddress`; HTTPS, or plain HTTP at home only). The page asks the app through its `bridge` handler; the app fetches from fixed hosts and the page maps the answer with the
     server's rules.
   * **Health in this phone's log** (`Phone/LocalLog.swift`): once Health is allowed, new weights and readings go into the log on the
     phone when the app is open, with the server's rules and source keys. A weight or reading you delete or change in Health

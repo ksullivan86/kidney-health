@@ -34,10 +34,11 @@ const on = () => ({ enabled: true, available: true, features: { chat: true, voic
   routes: { chat: { text: 'Runs on your local AI (ai.home.lan).' } }, phone: { ask: null } });
 
 const WORDS = {
-  not_paired: /Ask uses your Kidney Health server's AI\. Your own AI key and this iPhone's own AI help with describing a meal, meal ideas and recipes, but Ask needs the server, because it reads your log there and checks every answer\. If you have a Kidney Health server, connect this iPhone/,
+  turn_on: /AI features are off\. Turn them on in Settings/,
+  not_paired: /Ask needs an AI: Apple's AI on this device, your own AI, or your Kidney Health server's\..*Keys and services: a key from an AI company, or the address of an AI you run\./,
   not_both_ways: /only sends your log/,
   offline: /could not be reached/,
-  device_only: /only this iPhone's AI/,
+  device_only: /only this device's AI/,
   not_synced: /syncs both ways/,
   not_opted_in: /AI features are off for you on your server/,
   server_off: /Your server has Ask off/,

@@ -35,10 +35,10 @@
    foods in an answer are kept on this phone and named by its own ids (M.serverApi.localize); an idea that names a food this phone
    does not have is left out.
 
-   ASK ON THE PHONE (the chat, POST /api/ai/chat). Only the server's AI, and only while this phone syncs both ways with it
-   (js/mock/server_changes.js active()): the assistant reads the person's log on the server, so the two must be in step. The iPhone's
-   own model has no chat. The server runs everything as for the web app: its rules answer a low or an emergency without the model,
-   its checks withhold dose talk, its consent sheet is the same. One source of truth for saves: the phone always sends `trust: 'ask'`,
+   ASK ON THE PHONE (the chat, POST /api/ai/chat). The server's AI first, while this phone syncs both ways with it
+   (js/mock/server_changes.js active()): the assistant reads the person's log on the server, so the two must be in step. The server
+   runs everything as for the web app. When it cannot answer, or there is no server, the person's own AI answers and then Apple's
+   on-device model, over this device's own data (js/mock/ask_run.js, design note 59), with the same rules, tools and checks. One source of truth for saves: the phone always sends `trust: 'ask'`,
    so the server writes nothing and answers with a card; Save on the card goes through this phone's own routes (POST /api/log/batch,
    /api/meals, a food preference), with the card's foods named by this phone's ids and the server's client_id kept on each entry, and
    step 4 then sends the new rows to the server like any other. A card that names a food this phone does not have becomes a question
@@ -52,14 +52,13 @@
    too. Only an unreachable provider (or one that is down) moves on; a refusal or a checked answer is shown as it is. The server's
    prefilter runs before the own key is asked, and the server's checks run on its answer (js/engine/aijudge.js). Lab reports never
    go to it, and a request whose data holds the profile's name or birth month is not sent to it (identityIn). The consent sheet
-   names the provider and host before the first call; the consent is kept with the log. Ask stays the server's: it reads the log
-   there. Nothing about a prompt or a reply is kept.
+   names the provider and host before the first call; the consent is kept with the log. Nothing about a prompt or a reply is kept.
    MORE ON THE PHONE'S OWN AIs (the owner, 2026-11-25; design note 39 §6.6). Meal ideas (mode "ideas" only) and AI recipes run on
    the own key and on the iPhone's own model too, in the same order, with the server's candidates, data block and checks
    (js/engine/aimeal.js, pinned by tests/data/ai_meal_vectors.json) and cooking steps off. The page names the person's condition in
    the server's own words and, for the own key, the candidate ids; the iPhone's model gets fewer candidates (DATA_CHARS) because its
    window is small. On iOS 27 the iPhone's model also reads a label or plate photo (photoOnDevice; aiStatus.photos), after the own
-   key. Ask stays the server's: it reads the log with the server's tools and the server checks every answer, which no twin here does.
+   key.
    AI ORDER, AI SWAPS AND AI DAY PLANS (the owner, 2026-11-26; phone-ai-more2). The modes rerank, swap and plan of POST
    /api/ai/next-meal run like meal ideas, with the server's candidates, rule swaps, plan options, data block and judges (twins in
    js/engine/aimeal.js). AI order goes to the server first; its rows carry the food's name, so the phone finds the same food in its
@@ -112,36 +111,42 @@
   const ROUTES = { photos: 'Photos (labels and plates)', meal_ideas: 'Meal ideas', describe: 'Describe a meal', chat: 'Ask',
     labs: 'Lab report photos', recipes: 'Recipes' }; // app/ai/routing.py LABEL
   const PURPOSE = { photos: 'photos', meal_ideas: 'text', describe: 'text', chat: 'chat', labs: 'labs', recipes: 'text' };
-  const ON_DEVICE = ['describe', 'labs', 'meal_ideas', 'recipes']; // and photos on iOS 27 (onDevice below)
+  const ON_DEVICE = ['describe', 'labs', 'meal_ideas', 'recipes', 'chat']; // and photos on iOS 27 (onDevice below)
 
   // ---------------------------------------------------------------------------
   // The person's own AI key (owner, 2026-11-25; design note 39 §6.5), with or without a server
   // ---------------------------------------------------------------------------
   // The iPhone app holds the key (Keychain) and talks to the provider's fixed host (ios/.../OwnAI.swift); the page only asks
-  // { kind: 'ownAIStatus' } → { ok, set, provider, label, host, model, photos } and { kind: 'ownAI', task, text | jpeg } →
+  // { kind: 'ownAIStatus' } → { ok, set, provider, label, host, model, photos, local } and { kind: 'ownAI', task, text | jpeg } →
   // { ok, content, refusal } or { error, message }. The app builds the request from the server's own prompts and schemas
-  // (ai-prompts.json "own_key") and knows three tasks only. Lab reports never go to it, and the page never sends it anything that
+  // (ai-prompts.json "own_key") and knows a fixed list of tasks. Provider "custom" is an AI address the person typed (design note 59): a
+  // model at home, or a service that takes the same requests; `local` says the address is on the person's own network. Lab reports never go to it, and the page never sends it anything that
   // holds the person's name or birth month (identityIn below): such a request goes to this iPhone's own model or nowhere.
   const OWN_ID = -1; // the own key's provider id in consent requests (the server's are positive, Apple's model is 0)
-  const OWN_ROUTES = ['describe', 'meal_ideas', 'recipes', 'photos']; // photos only with the person's photo switch on
+  const OWN_ROUTES = ['describe', 'meal_ideas', 'recipes', 'chat', 'photos']; // photos only with the person's photo switch on
   const OWN_POLICY = { // app/ai/presets.py POLICY_LINES (tests/test_phone_own_key.py compares them)
     openai: 'OpenAI does not use API data for training; it keeps abuse-monitoring logs for up to 30 days.',
     openrouter: 'OpenRouter routes the request only to model providers that do not collect data.',
     nous_portal: 'Nous Research\'s API receives the request; read their privacy policy before agreeing.',
+    custom: 'Goes to the server you entered; whoever runs that server can read what is sent.', // presets.py user_custom
   };
-  const OWN_ERROR = 'Your own AI key could not answer. Try again later.';
-  const OWN_IDENTITY = 'This has your name or date of birth in it, so it was not sent to your own AI key. Take them out and try again.';
+  const ownLabel = (own) => (own.provider === 'custom' ? 'Your own AI' : `${own.label} (your own key)`);
+  const ownPlace = (own) => (own.provider === 'custom' ? own.host : `https://${own.host}`); // a typed address may be http at home
+  const ownWith = (own) => (own.provider === 'custom' ? 'at the address you typed' : 'with your own key');
+  const OWN_ERROR = 'Your own AI could not answer. Try again later.';
+  const OWN_IDENTITY = 'This has your name or date of birth in it, so it was not sent to your own AI. Take them out and try again.';
   const OWN_GONE = 'Your AI provider could not be reached, so this AI feature is not available right now. Try again later.';
   async function ownStatus(api) {
     if (choiceOf(api).device_only) return null; // "Use only this iPhone's AI" skips the own key too
     const a = await KH.mock.device.lookup({ kind: 'ownAIStatus' });
     if (!a || a.ok !== true || a.set !== true || !OWN_POLICY[a.provider]) return null;
-    return { provider: a.provider, label: String(a.label || ''), host: String(a.host || ''), model: String(a.model || ''), photos: a.photos === true };
+    return { provider: a.provider, label: String(a.label || ''), host: String(a.host || ''), model: String(a.model || ''), photos: a.photos === true,
+      local: a.provider === 'custom' && a.local === true };
   }
   const ownRuns = (own, featureRoute) => !!own && OWN_ROUTES.includes(featureRoute) && (featureRoute !== 'photos' || own.photos);
   function ownSummary(own) {
-    return { id: OWN_ID, label: `${own.label} (your own key)`, model: own.model, host: own.host, vision_model: null, scope: 'user',
-      kind: 'cloud', policy: OWN_POLICY[own.provider], own_key: true };
+    return { id: OWN_ID, label: ownLabel(own), model: own.model, host: own.host, vision_model: null, scope: 'user',
+      kind: own.local ? 'local' : 'cloud', policy: OWN_POLICY[own.provider], own_key: true };
   }
   const ownConsents = (api) => ({ ...(api._aiOwnConsent || {}) }); // { purpose: { provider, host, at } }, kept with the log
   function ownConsent(api, own, purpose) {
@@ -149,13 +154,13 @@
     return c && c.provider === own.provider && c.host === own.host ? { host: own.host, policy_version: 'own', skip_preview: true, at: c.at } : null;
   }
   function ownConsentRequest(own, purpose) {
-    return { provider_id: OWN_ID, provider_label: `${own.label} (your own key)`, host: own.host, purpose, policy: OWN_POLICY[own.provider],
-      policy_version: 'own', kind: 'cloud', upstream: null, local: false, own_key: true };
+    return { provider_id: OWN_ID, provider_label: ownLabel(own), host: own.host, purpose, policy: OWN_POLICY[own.provider],
+      policy_version: 'own', kind: own.local ? 'local' : 'cloud', upstream: null, local: own.local, own_key: true, custom: own.provider === 'custom' };
   }
   function ownRouteView(api, feature, own, optedIn) {
     return { feature, label: ROUTES[feature], purpose: PURPOSE[feature], route: 'cloud', role: null, chosen: false, available: optedIn,
       reason: optedIn ? null : 'not_opted_in', message: optedIn ? null : UNAVAILABLE.not_opted_in,
-      text: `Goes to ${own.label} (${own.host}) with your own key.`, runs_on: ownSummary(own), runs_on_phone: 'own', fallback: null,
+      text: own.provider === 'custom' ? `Goes to your own AI at ${own.host}.` : `Goes to ${own.label} (${own.host}) with your own key.`, runs_on: ownSummary(own), runs_on_phone: 'own', fallback: null,
       consent: ownConsent(api, own, PURPOSE[feature]) };
   }
   // Does `text` hold the person's name or birth month? Then it never goes to the own key (CLAUDE.md, the owner's rule).
@@ -190,15 +195,15 @@
     if (typeof payload.text === 'string' && payload.text.length > OWN_MAX_TEXT) fail(413, OWN_TOO_LONG, { reason: 'too_long' });
     if (!prefs(api).opt_in) unavailable('not_opted_in');
     const purpose = PURPOSE[featureRoute];
-    if (!ownConsent(api, own, purpose)) {
+    if (!dry && !ownConsent(api, own, purpose)) { // a dry run sends nothing: the consent sheet's "What will be sent?" asks for one
       fail(409, 'Agree to send this to the AI provider first.', { consent_required: true, consent: ownConsentRequest(own, purpose) });
     }
     if (dry) {
-      return { value: { dry_run: true, device: true, own_key: true, feature: task, mode: null, destination: `https://${own.host}`, host: own.host,
-        provider: { id: OWN_ID, label: `${own.label} (your own key)`, preset: own.provider, scope: 'user', local: false },
+      return { value: { dry_run: true, device: true, own_key: true, feature: task, mode: null, destination: ownPlace(own), host: own.host,
+        provider: { id: OWN_ID, label: ownLabel(own), preset: own.provider, scope: 'user', local: false },
         method: 'POST', headers: { Authorization: 'Bearer [your key, not shown]' }, body: payload.text != null ? { task, data: payload.text } : { task },
         image_bytes: payload.jpeg ? Math.floor((payload.jpeg.length * 3) / 4) : 0, images: [],
-        message: `This iPhone sends this to ${own.label} at ${own.host} with your own key, with the app's fixed instructions. Your name and date of birth are never sent.` } };
+        message: `This iPhone sends this to ${own.label} at ${own.host} ${ownWith(own)}, with the app's fixed instructions. Your name and date of birth are never sent.` } };
     }
     const res = await KH.mock.device.lookup({ kind: 'ownAI', task, ...payload });
     if (!res || res.ok !== true) {
@@ -207,7 +212,7 @@
       if (code === 'rate_limited') fail(429, res.message || OWN_ERROR, { reason: 'rate_limited' });
       fail(502, (res && res.message) || OWN_ERROR, { reason: code || 'ai_failed', audit_id: null });
     }
-    const provider = { id: OWN_ID, label: `${own.label} (your own key)`, model: own.model, host: own.host };
+    const provider = { id: OWN_ID, label: ownLabel(own), model: own.model, host: own.host };
     const done = (verdict) => ({ ...verdict, repaired: false, retried: false, trimmed: 0, feature: task, mode: null, provider,
       prompt_version: J().PROMPT_VERSION, audit_id: null, cached: false, notes: [] });
     if (typeof res.refusal === 'string' && res.refusal) return { value: done({ status: 'refused', message: J().REFUSED_TEXT }) };
@@ -309,7 +314,9 @@
       phone: { server: known && known.state === 'both' ? known.server : null, both_ways: !!(known && known.state === 'both'),
         device_only: choiceOf(api).device_only, no_device: choiceOf(api).no_device, server_ai: serverAi, where, labels: { ...ROUTES }, own_key: ownKey,
         route_choice: rc, // the server's choice for this person, read even with "This device" alone, for the ticks
-        ask: serverReason(api, ss, 'chat'), // why not, or null; the own key has no Ask (it reads the log on the server)
+        // Why Ask cannot run, or null. `ask_server`: why the server's AI cannot answer it, so its ticks stay off the Ask screen.
+        ask: where.chat ? null : (st.available || ownKey) && !prefs(api).opt_in ? 'turn_on' : serverReason(api, ss, 'chat'),
+        ask_server: serverReason(api, ss, 'chat'),
         photos: photosWhy && ownKey && !ownKey.photos ? 'own_photos_off' : photosWhy },
     };
   }
@@ -366,12 +373,12 @@
       message: optedIn ? null : UNAVAILABLE.not_opted_in, provider: own ? ownSummary(own) : summary(),
       consent: { text: ownText ? ownConsent(api, own, 'text') : phone ? { ...CONSENT } : null,
         photos: ownPhotos ? ownConsent(api, own, 'photos') : phonePhotos ? { ...CONSENT } : null,
-        chat: null, labs: phone ? { ...CONSENT } : null, voice: null },
+        chat: ownRuns(own, 'chat') && optedIn ? ownConsent(api, own, 'chat') : phone ? { ...CONSENT } : null, labs: phone ? { ...CONSENT } : null, voice: null },
       routing: { mode: 'routed' }, routes, policy_version: 'device', daily_limit: null, remaining_today: null,
-      features: { next_meal: ownText || phone, parse_meal: ownText || phone, label: ownPhotos || phonePhotos, plate: ownPhotos || phonePhotos, chat: false, voice: false, lab_report: false,
+      features: { next_meal: ownText || phone, parse_meal: ownText || phone, label: ownPhotos || phonePhotos, plate: ownPhotos || phonePhotos, chat: ownText || phone, voice: false, lab_report: false,
         lab_report_text: phone, recipes: ownText || phone, recipe_steps: false },
       voice: null, trust: { setting: 'ask', allowed: false, effective: 'ask' }, prompt_version: J().PROMPT_VERSION, device: true,
-      own_key: own ? { label: own.label, host: own.host, model: own.model, photos: own.photos } : null,
+      own_key: own ? { label: own.label, host: own.host, model: own.model, photos: own.photos, ...(own.provider === 'custom' ? { custom: true, local: own.local } : {}) } : null,
     };
   }
 
@@ -532,7 +539,7 @@
     if (!device()) fail(404, 'Not Found');
     if (isDict(body) && body.provider_id === OWN_ID) { // the person's own key: kept with the log on this phone
       return ownStatus(this).then((own) => {
-        if (!own || !['text', 'photos'].includes(body.purpose)) fail(404, 'Not Found');
+        if (!own || !['text', 'photos', 'chat'].includes(body.purpose)) fail(404, 'Not Found');
         const at = new Date().toISOString();
         this._aiOwnConsent = { ...ownConsents(this), [body.purpose]: { provider: own.provider, host: own.host, at } };
         return { provider_id: OWN_ID, purpose: body.purpose, host: own.host, policy_version: 'own', skip_preview: body.skip_preview !== false, at };
@@ -631,7 +638,7 @@
   // 5,000 characters: with the fixed parts that leaves room for about eight candidates. Fewer candidates, the same checks.
   const DATA_CHARS = { own: 60000, iphone: 5000 };
   const OWN_MAX_TEXT = DATA_CHARS.own;
-  const OWN_TOO_LONG = 'This is too long to send to your own AI key. It can take at most 60,000 characters. Try again with less.';
+  const OWN_TOO_LONG = 'This is too long to send to your own AI. It can take at most 60,000 characters. Try again with less.';
   const CONTEXT_TOO_SMALL = 'The AI provider\'s prompt budget (AI_CONTEXT_TOKENS) is too small for this request.';
   // AI swaps and AI day plans run on this iPhone's own list: the request names this phone's entries and foods, and a day plan names
   // its saved meals by their ids here. The server's ids differ, so these two never go to the server (phone-ai-more2).
@@ -654,16 +661,16 @@
     if (ai.kind === 'own') {
       if (!req) return { skip: 'too_long' };
       if (identityIn(api, req.text)) return { skip: 'identity' };
-      if (!ownConsent(api, ai.own, 'text')) {
+      if (!dry && !ownConsent(api, ai.own, 'text')) {
         fail(409, 'Agree to send this to the AI provider first.', { consent_required: true, consent: ownConsentRequest(ai.own, 'text') });
       }
-      const provider = { id: OWN_ID, label: `${ai.own.label} (your own key)`, model: ai.own.model, host: ai.own.host };
+      const provider = { id: OWN_ID, label: ownLabel(ai.own), model: ai.own.model, host: ai.own.host };
       if (dry) {
-        return { dry: { dry_run: true, device: true, own_key: true, feature: task, mode: null, destination: `https://${ai.own.host}`, host: ai.own.host,
+        return { dry: { dry_run: true, device: true, own_key: true, feature: task, mode: null, destination: ownPlace(ai.own), host: ai.own.host,
           provider: { id: OWN_ID, label: provider.label, preset: ai.own.provider, scope: 'user', local: false }, method: 'POST',
           headers: { Authorization: 'Bearer [your key, not shown]' }, body: { task, data: req.text, condition: req.condition, ...(req.ids ? { ids: req.ids } : {}) },
           image_bytes: 0, images: [], trimmed_candidates: req.trimmed,
-          message: `This iPhone sends this to ${ai.own.label} at ${ai.own.host} with your own key, with the app's fixed instructions. Your name and date of birth are never sent.` } };
+          message: `This iPhone sends this to ${ai.own.label} at ${ai.own.host} ${ownWith(ai.own)}, with the app's fixed instructions. Your name and date of birth are never sent.` } };
       }
       const res = await KH.mock.device.lookup({ kind: 'ownAI', task, text: req.text, condition: req.condition, ...(req.ids ? { ids: req.ids } : {}) });
       if (!res || res.ok !== true) {
@@ -970,24 +977,106 @@
     return answer(task, got.verdict || check(got.answer));
   }
 
-  // Ask (app/ai/routes.py chat): the server's AI only, with this phone's rows in step (see the top).
+  // Ask (app/ai/routes.py chat): the server's AI with this phone's rows in step; else the person's own AI, then Apple's model, on
+  // this device's own data (js/mock/ask_run.js, design note 59). `only` names the AIs ticked on the Ask screen: any of local, cloud,
+  // own and device. Without it every AI turned on may answer, in that order.
   const ASK_OFF = 'Ask is not available from your server just now.';
+  const ASK_NONE = 'None of the AIs you ticked can answer just now. Tick another one, or try again later.';
+  const ASK_IDENTITY = 'Your question, or something Ask looked up in your log, has your name or date of birth in it, so it was not sent to your own AI. Ask it another way.';
   const SEND_FIRST_MS = 5000;
+  const ASK_AIS = ['local', 'cloud', 'own', 'device'];
+  function askOnly(value) {
+    if (value == null || value === '') return new Set(ASK_AIS);
+    const picked = String(value).split(',');
+    if (picked.some((k) => !ASK_AIS.includes(k))) fail(400, 'only: choose from local, cloud, own and device.');
+    return new Set(picked);
+  }
   route('POST', '/api/ai/chat', function ({ body, qp }) {
     if (!device()) fail(404, 'Not Found');
     const dry = qp('dry_run') === 'true';
+    const only = askOnly(qp('only'));
+    const roles = ['local', 'cloud'].filter((k) => only.has(k));
     const sent = isDict(body) ? { ...body, trust: 'ask' } : body; // the server saves nothing: Save on the card saves here
+    const parts = [roles.length === 1 ? `ai=${roles[0]}` : '', dry ? 'dry_run=true' : ''].filter(Boolean);
+    const toServer = () => viaServer(this, 'chat', 'POST', `/api/ai/chat${parts.length ? `?${parts.join('&')}` : ''}`, { body: sent }, { raw: true });
     // This phone's newest rows go first, so the assistant reads the log the person sees (waited for a few seconds at most).
     const S = KH.mock.serverSync;
-    const first = S && !dry && S.status().waiting > 0
+    const first = roles.length && S && !dry && S.status().waiting > 0
       ? Promise.race([S.run().catch(() => null), new Promise((r) => { const t = setTimeout(r, SEND_FIRST_MS); if (t && t.unref) t.unref(); })])
       : Promise.resolve();
-    return first.then(() => viaServer(this, 'chat', 'POST', `/api/ai/chat${query(qp)}`, { body: sent }, { raw: true })).then((got) => {
-      if (got.value !== undefined) return chatForPhone(this, got.value);
-      if (got.skip === 'unreachable') fail(503, SERVER_GONE, { reason: 'server_unreachable' });
-      return fail(503, ASK_OFF, { reason: 'not_available' });
-    });
+    return first.then(() => (roles.length ? toServer() : { skip: 'not_ticked' }))
+      .then((got) => (got.value !== undefined ? chatForPhone(this, got.value) : askHere(this, body, only, dry, got.skip)));
   });
+  // One message on this device. The rules answer a low or an emergency before any AI is looked for, so they work with none.
+  async function askHere(api, body, only, dry, serverSkip) {
+    const b = KH.mock.askRun.checkBody(body);
+    const ruled = KH.mock.askRun.rules(api, b.messages[b.messages.length - 1].text);
+    if (ruled) return ruled;
+    const ais = (await phoneAis(api, 'chat')).filter((ai) => only.has(ai.kind === 'own' ? 'own' : 'device'));
+    if (!ais.length) {
+      if (serverSkip === 'unreachable') fail(503, SERVER_GONE, { reason: 'server_unreachable' });
+      fail(503, serverSkip === 'not_ticked' ? ASK_NONE : ASK_OFF, { reason: 'not_available' });
+    }
+    if (!prefs(api).opt_in) unavailable('not_opted_in');
+    const person = personHere(api);
+    let skipped = null;
+    for (const ai of ais) {
+      const send = ai.kind === 'own' ? askOwn(api, ai.own, person, dry) : askApple(person, dry);
+      const provider = ai.kind === 'own' ? { id: OWN_ID, label: ownLabel(ai.own), model: ai.own.model, host: ai.own.host } : { ...PROVIDER };
+      try {
+        return await KH.mock.askRun.run(api, b, { kind: ai.kind, local: ai.kind === 'own' && ai.own.local, provider, send }, person);
+      } catch (e) {
+        if (e instanceof DryRun) return e.view;
+        if (!(e instanceof NextAi)) throw e;
+        skipped = e.reason;
+      }
+    }
+    if (skipped === 'identity') fail(503, ASK_IDENTITY, { reason: 'identity' });
+    return fail(503, OWN_GONE, { reason: 'own_unreachable' });
+  }
+  // Move on to the next AI: only before the first answer, as on the server. A conversation is not finished on another AI.
+  class NextAi extends Error { constructor(reason) { super(reason); this.reason = reason; } }
+  class DryRun extends Error { constructor(view) { super('dry run'); this.view = view; } }
+  // The person's own AI: the bridge's "chat" task. The app adds the rules, the tools, the person block and today's date.
+  function askOwn(api, own, person, dry) {
+    const purpose = PURPOSE.chat;
+    return async ({ messages }, index) => {
+      const request = { task: 'chat', messages, condition: KH.aiMeal.conditionText(person), person: J().dataPayload(person), date: KH.util.todayStr() };
+      if (identityIn(api, `${messages.map((m) => m.content).join('\n')}\n${request.person}`)) {
+        if (index === 0) throw new NextAi('identity');
+        fail(503, ASK_IDENTITY, { reason: 'identity' });
+      }
+      if (!dry && !ownConsent(api, own, purpose)) {
+        fail(409, 'Agree to send this to the AI provider first.', { consent_required: true, consent: ownConsentRequest(own, purpose) });
+      }
+      if (dry) {
+        throw new DryRun({ dry_run: true, device: true, own_key: true, feature: 'chat', mode: null, destination: ownPlace(own), host: own.host,
+          provider: { id: OWN_ID, label: ownLabel(own), preset: own.provider, scope: 'user', local: own.local }, method: 'POST',
+          headers: { Authorization: 'Bearer [your key, not shown]' }, body: request, image_bytes: 0, images: [],
+          message: `This iPhone sends this to ${own.label} at ${own.host} ${ownWith(own)}, with the app's fixed instructions. When it looks something up, `
+            + 'the app\'s answer goes too. Your name and date of birth are never sent.' });
+      }
+      const res = await KH.mock.device.lookup({ kind: 'ownAI', ...request });
+      if (res && res.ok === true) return typeof res.refusal === 'string' && res.refusal ? { refused: true } : { content: res.content };
+      const code = res && res.error;
+      if (['offline', 'not_available', 'own_off', 'no_app'].includes(code)) {
+        if (index === 0) throw new NextAi('unreachable');
+        fail(503, OWN_GONE, { reason: 'own_unreachable' });
+      }
+      if (code === 'rate_limited') fail(429, res.message || OWN_ERROR, { reason: 'rate_limited' });
+      return fail(502, (res && res.message) || OWN_ERROR, { reason: code || 'ai_failed', audit_id: null });
+    };
+  }
+  // Apple's on-device model: the short form. Nothing leaves this device.
+  function askApple(person, dry) {
+    return async ({ text }) => {
+      const condition = KH.aiMeal.conditionText(person);
+      if (dry) throw new DryRun({ ...dryRun('chat', 'chat', text), body: { kind: 'ai', task: 'chat', text, condition } });
+      const got = await ask('chat', text, { condition });
+      if (!got.verdict) return { answer: got.answer };
+      return got.verdict.status === 'refused' ? { refused: true } : { error: 'ai_failed' };
+    };
+  }
   const NOT_HERE = (name) => `"${name}" is not on this iPhone yet, so nothing was saved. Sync this iPhone with your server in Settings → This device, then ask again.`;
   // The server's food (a card item or target: name, brand) as this phone's food id, or null.
   function phoneFood(api, item) {

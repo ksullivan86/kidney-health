@@ -188,14 +188,13 @@ had been "stay local", so photos go to the person's own key only behind a separa
 Decided and built:
 
 * **Providers**: only the server's presets a person may use with their own key (`app/ai/presets.py`, `user_allowed`): OpenAI,
-  OpenRouter and Nous Portal, each with its one fixed HTTPS host. All three take the OpenAI Chat Completions format. A custom
-  address is not offered on the phone.
+  OpenRouter and Nous Portal, each with its one fixed HTTPS host. All three take the OpenAI Chat Completions format. A typed
+  address came later ([note 59](59-ask-without-a-server.md)).
 * **The order** per feature: the server's AI (§6.1, unchanged) → the own key → the iPhone's own model → no AI. It works with no
   server ever paired. "Use only this iPhone's AI" skips the own key too. Only an unreachable or failing provider moves on.
   A safety answer and a checked answer are shown as they are.
 * **Features**: describe a meal; label and plate photos only with the photo switch on. Never lab text or lab photos, never a
-  request whose data holds the profile's name or birth month, never voice. **Ask stays server-only**: its tools read the log on
-  the server, and the Ask tab says so. Meal ideas and AI recipes came later (§6.6).
+  request whose data holds the profile's name or birth month, never voice. Ask was server-only until [note 59](59-ask-without-a-server.md). Meal ideas and AI recipes came later (§6.6).
 * **Same prompts and checks as the server**: the app builds the request from `ai-prompts.json` `own_key` (the server's messages and
   schemas, `response_format` json_schema where the preset enforces it), the page runs the server's prefilter before asking and its
   judges on every answer (`js/engine/aijudge.js`, vectors), and shows the server's consent sheet before the first call.
@@ -225,7 +224,7 @@ Built:
   block is cut to 5,000 characters by dropping the lowest-ranked candidates, as the server trims for its own budget; that leaves
   about eight foods. Only mode "ideas" at first; AI order, AI swaps and AI day plans followed on 2026-11-26 (§6.7). Recipes never
   carry cooking steps from AI on the phone (the server's default too).
-* **Ask stays the server's.** Its answers are free text. The server reads the log with its own tools, checks every answer for dose
+* **Ask stayed the server's** until 2026-12-24, when its checks and tools got twins ([note 59](59-ask-without-a-server.md)). Why it waited: its answers are free text. The server reads the log with its own tools, checks every answer for dose
   talk and numbers, and turns saves into cards; none of that has a twin on the phone. A reduced Ask on a small model would write
   about a person's numbers with none of those checks, so it was not built. The Ask tab says so.
 

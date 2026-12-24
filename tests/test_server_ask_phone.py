@@ -123,6 +123,7 @@ def test_the_phone_never_shows_the_demo_text_and_says_why_ask_is_off():
     ask = (STATIC / "js" / "views" / "ask.js").read_text(encoding="utf-8")
     assert "if (MOCK && !DEVICE) { notice(DEMO_TEXT); return; }" in ask  # the demo's text only outside the phone
     assert ask.count("DEMO_TEXT") == 2  # its definition and that one use
+    assert "\n    turn_on: 'Ask is ready to use, but AI features are off." in ask
     for reason in ("not_paired", "not_both_ways", "offline", "device_only", "not_synced", "not_opted_in", "server_off"):
         assert re.search(rf"\n    {reason}: `\$\{{ASK_NEEDS\}} ", ask), reason
     assert "Settings → This device → Apple Health and server" in ask
@@ -132,12 +133,14 @@ def test_the_phone_never_shows_the_demo_text_and_says_why_ask_is_off():
     assert "A photo of your meal or of a label needs your ${(KH.brand && KH.brand.name) || 'Kidney Health'} server's AI, your own AI key with photos turned on, or Apple's on-device AI on iOS 27." in ai
 
 
-def test_ask_on_the_phone_uses_only_the_servers_chat_route_and_never_trusts():
+def test_ask_on_the_phone_asks_the_server_first_and_never_trusts():
     code = (STATIC / "js" / "mock" / "ai.js").read_text(encoding="utf-8")
     chat = code[code.index("route('POST', '/api/ai/chat'"):code.index("const NOT_HERE")]
     assert "{ ...body, trust: 'ask' }" in chat
-    assert "viaServer(this, 'chat', 'POST', `/api/ai/chat${query(qp)}`" in chat
-    assert "lookup(" not in chat and "ask(" not in chat.replace("ask'", "")  # the iPhone's own model is never asked
+    assert "viaServer(this, 'chat', 'POST', `/api/ai/chat${" in chat
+    # With no server: the app's own rules answer before any AI is looked for (design note 59; tests/js/ask_run.mjs runs it).
+    here = chat[chat.index("async function askHere("):]
+    assert here.index("askRun.rules(") < here.index("phoneAis(") < here.index("askRun.run(")
     assert "features.voice = false;" in code
     # the server's low and emergency answers are passed on untouched
     assert "answer.kind === 'treat_low' || answer.kind === 'get_help_now') return answer;" in code

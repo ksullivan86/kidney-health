@@ -96,7 +96,20 @@ def own_key_prompts() -> dict:
             entry[mode] = message[: -len(block)] + "<data>\n" + AI_PROMPT_PLACEHOLDER + "\n</data>"
         tasks[task] = entry
     return {"prompt_version": prompts.PROMPT_VERSION, "system": prompts.task_system_prompt(), "max_tokens": config.DEFAULT_MAX_TOKENS,
-            "tasks": tasks}
+            "tasks": tasks, "chat": chat_prompt()}
+
+
+def chat_prompt() -> dict:
+    """Ask on the person's own AI (design note 59): the server's Ask rules and tools without the three that need a server. The app
+    fills in the person's condition, the person block and the date (OwnAI.swift), and sends the conversation after it."""
+    from app.ai import chat, chat_save, config, prompts, schemas
+
+    names = [name for name in chat.OFFERED_TOOLS if name not in chat.SERVER_TOOLS]
+    system = prompts.chat_system_here(chat.tools_text(chat_save.tool_schemas(), names), schemas.chat_step_schema(names))
+    for place in ("[[CONDITION]]", "{person}", "{today}", "{weekday}", "{yesterday}"):
+        if system.count(place) != 1:
+            raise SystemExit(f"app/ai/prompts.py: chat_system_here must hold {place} once")
+    return {"system": system, "max_tokens": config.DEFAULT_MAX_TOKENS}
 
 
 def render() -> str:

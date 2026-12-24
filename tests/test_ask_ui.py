@@ -100,10 +100,9 @@ def test_the_demo_shows_the_tab_with_a_note_and_never_a_mock_answer():
     assert "if (MOCK && !DEVICE) { notice(DEMO_TEXT); return; }" in ASK_JS
     assert "els.composer.hidden = !!text;" in ASK_JS  # no input in the demo
     assert "chat_enabled: false" in MOCK_AI  # the demo is a server with the chat off (and no trusted saves)
-    # js/mock/ai.js answers the chat only in device mode, through the paired server (tests/test_server_ask_phone.py); in the demo
-    # it is 404, like every other /api/ai/* route on a server with AI off. The iPhone's own model has no chat.
+    # js/mock/ai.js answers the chat only in device mode (tests/test_server_ask_phone.py, tests/test_ask_run.py); in the demo
+    # it is 404, like every other /api/ai/* route on a server with AI off.
     assert "route('POST', '/api/ai/chat', function ({ body, qp }) {\n    if (!device()) fail(404, 'Not Found');" in MOCK_AI
-    assert "ask('chat'" not in MOCK_AI and "chat: false, voice: false" in MOCK_AI
     assert re.search(r"route\('\*', /\^\\/api\\/\(\?:ai\|vision\)\\//", MOCK_AI)
 
 

@@ -1,5 +1,5 @@
 // Apple's on-device language model for some tasks of the web app (design note 38, step 5, §5.6; note 39 §6.6): describe a meal,
-// read a lab report's text, meal ideas, AI order, AI swaps, AI day plans, AI recipes, and on iOS 27 a photo of a plate or a label
+// read a lab report's text, meal ideas, AI order, AI swaps, AI day plans, AI recipes, Ask in a short form (note 59), and on iOS 27 a photo of a plate or a label
 // (OnDeviceVision.swift). Everything
 // runs on the phone: nothing is sent anywhere, so lab text and photos may use it (CLAUDE.md: lab reports go to a local model only).
 // Nothing is stored: no prompt, no reply.
@@ -17,11 +17,11 @@ import FoundationModels
 enum OnDeviceAI {
     /// The tasks the page may ask for. Any other is refused.
     static let tasks: Set<String> = ["parse_meal", "read_lab_report_text", "next_meal", "recipes", "read_label", "plate", "rerank", "swap",
-                                     "plan"]
+                                     "plan", "chat"]
     /// Tasks that take a photo (a JPEG the page made) in place of text: iOS 27 and a build with OnDeviceVision only.
     static let photoTasks: Set<String> = ["read_label", "plate"]
     /// Tasks whose instructions name the person's condition (one of ai-prompts.json "conditions", never free text).
-    static let conditionTasks: Set<String> = ["next_meal", "recipes", "rerank", "swap", "plan"]
+    static let conditionTasks: Set<String> = ["next_meal", "recipes", "rerank", "swap", "plan", "chat"]
     /// Text longer than this does not fit the on-device model's context (about 4,096 tokens) with its instructions. The page
     /// answers 413 itself above the same size (js/mock/ai.js MAX_DEVICE_TEXT) and trims meal and recipe candidates to fit
     /// (DEVICE_DATA_CHARS), so this only guards the app.
@@ -111,6 +111,9 @@ enum OnDeviceAI {
                     return ["ok": true, "answer": reply.content.json]
                 case "plan":
                     let reply = try await session.respond(to: message, generating: PlanReply.self)
+                    return ["ok": true, "answer": reply.content.json]
+                case "chat": // Ask in its short form (design note 59): one step at a time, the page runs the tool
+                    let reply = try await session.respond(to: message, generating: AskReply.self)
                     return ["ok": true, "answer": reply.content.json]
                 default: // a photo: read_label or plate
                     let answer = try await OnDeviceVision.answer(session, task: task, message: message, jpeg: jpeg ?? "")
@@ -539,5 +542,71 @@ struct PlanReply {
     var refusal: IdeasRefusal
 
     var json: [String: Any] { ["picks": picks.map(\.json), "status": status.rawValue, "refusal": refusal.rawValue] }
+}
+
+// MARK: - Ask in its short form (design note 59; app/ai/prompts.py CHAT_SHORT_PROMPT). One flat step, which the page turns into a call
+// of its own tool (js/mock/ask_run.js fromShort) or checks as an answer. Nothing here saves anything: the page shows a card first.
+
+@available(iOS 26.0, *)
+@Generable
+enum AskStep: String {
+    case answer, get_today, search_foods, check_meal, find_meals, get_pantry, plan_days, log_food, save_recipe, add_idea, add_plan, add_to_list, change_entry
+}
+
+@available(iOS 26.0, *)
+@Generable
+enum AskStatus: String {
+    case eaten, planned
+}
+
+@available(iOS 26.0, *)
+@Generable
+enum AskTaste: String {
+    case savory, sweet, fruity
+}
+
+@available(iOS 26.0, *)
+@Generable
+struct AskFood {
+    @Guide(description: "The food's name, short")
+    var name: String
+    @Guide(description: "The amount, if the person gave one")
+    var amount: Double?
+    @Guide(description: "serving, g, or another unit the person used")
+    var unit: String?
+
+    var json: [String: Any] { ["name": name, "amount": jsonValue(amount), "unit": jsonValue(unit)] }
+}
+
+@available(iOS 26.0, *)
+@Generable
+struct AskReply {
+    @Guide(description: "The one tool to use now, or answer")
+    var step: AskStep
+    @Guide(description: "Only for answer: what the person reads")
+    var answer: String?
+    @Guide(description: "Only for search_foods: the food to find")
+    var query: String?
+    @Guide(description: "The foods, for a tool that takes foods", .maximumCount(8))
+    var foods: [AskFood]
+    var meal: MealSlot?
+    @Guide(description: "A day as YYYY-MM-DD, if it is not today")
+    var date: String?
+    var status: AskStatus?
+    var taste: AskTaste?
+    @Guide(description: "The idea or plan id, exactly as the result gave it")
+    var id: String?
+    @Guide(description: "The name of the recipe, idea, list or logged food")
+    var name: String?
+    @Guide(description: "Only for save_recipe: how many servings it makes")
+    var servings: Double?
+    @Guide(description: "Only for plan_days: how many days, 1 to 7")
+    var days: Int?
+
+    var json: [String: Any] {
+        ["step": step.rawValue, "answer": jsonValue(answer), "query": jsonValue(query), "foods": foods.map(\.json), "meal": jsonValue(meal?.rawValue),
+         "date": jsonValue(date), "status": jsonValue(status?.rawValue), "taste": jsonValue(taste?.rawValue), "id": jsonValue(id),
+         "name": jsonValue(name), "servings": jsonValue(servings), "days": jsonValue(days)]
+    }
 }
 #endif

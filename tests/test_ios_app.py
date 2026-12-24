@@ -89,7 +89,8 @@ def test_no_code_names_another_health_type(word):
 def test_no_third_party_packages_and_only_apple_frameworks():
     assert "XCRemoteSwiftPackageReference" not in PROJECT
     allowed = {"AppIntents", "AuthenticationServices", "AVFoundation", "CloudKit", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "PhotosUI", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
-               "PackageDescription", "KidneyHealthCore", "KidneyHealth"}
+               "PackageDescription", "KidneyHealthCore", "KidneyHealth",
+               "Darwin", "Glibc"}  # the C library, to read an IP address (AIAddress)
     for name, text in SWIFT.items():
         for module in re.findall(r"^(?:@testable )?import (\w+)", text, re.M):
             assert module in allowed, (name, module)
@@ -116,6 +117,11 @@ def test_the_app_opens_only_its_pairing_links_and_asks_before_it_saves():
     from app import brand
 
     info = plistlib.loads((IOS / "KidneyHealth-Info.plist").read_bytes())
+    # Plain HTTP only to the home network, for an AI address the person types (design note 59): the ranges AIAddress calls local.
+    ats = info.pop("NSAppTransportSecurity")
+    insecure = {"NSExceptionAllowsInsecureHTTPLoads": True}
+    assert ats == {"NSAllowsLocalNetworking": True, "NSExceptionDomains": {
+        r: insecure for r in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fd00::/8")}}
     assert info == {"ITSAppUsesNonExemptEncryption": False,  # only standard HTTPS, so no export questions in App Store Connect
                     "KHICloudContainer": ICLOUD_CONTAINER,
                     "UIFileSharingEnabled": True, "LSSupportsOpeningDocumentsInPlace": True,  # the safety copy shows in Files
@@ -325,7 +331,7 @@ def test_the_iphones_own_ai_does_narrow_tasks_and_keeps_nothing():
     is stored; the instructions are the server's own (ai-prompts.json, built from app/ai/prompts.py), never written twice."""
     ai = APP["KidneyHealth/Services/OnDeviceAI.swift"]
     assert ('static let tasks: Set<String> = ["parse_meal", "read_lab_report_text", "next_meal", "recipes", "read_label", "plate", "rerank", "swap",\n'
-            '                                     "plan"]') in ai
+            '                                     "plan", "chat"]') in ai
     for word in ("URLSession", "UserDefaults", "FileManager.default.create", ".write(to:", "Keychain"):
         assert word not in ai, word  # no network, and no prompt or reply is kept
     assert "ai-prompts.json" in ai and "TASK_SYSTEM_PROMPT" not in ai.replace("TASK_SYSTEM_PROMPT, verbatim", "")

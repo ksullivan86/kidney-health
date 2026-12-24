@@ -242,8 +242,8 @@ def device_flag_js(*, local_handbook: bool = False) -> str:
 AI_PROMPTS = "ai-prompts.json"
 AI_PROMPT_PLACEHOLDER = "{text}"
 # The tasks the iPhone app's model does (design note 38 §5.6; note 39 §6.6): the bridge's task name -> (app/ai/prompts.py
-# TASK_LINES key, the system message: "task" (TASK_SYSTEM_PROMPT), "meal" (the meal ideas rules) or "recipe" (the AI recipes
-# rules without steps), a photo task). A photo task has no data block: the photo goes beside the message (iOS 27 only).
+# TASK_LINES key, the system message: "task" (TASK_SYSTEM_PROMPT), "meal" (the meal ideas rules) "recipe" (the AI recipes rules
+# without steps) or "chat" (Ask in its short form), a photo task). A photo task has no data block: the photo goes beside the message (iOS 27 only).
 AI_DEVICE_TASKS = {
     "parse_meal": ("parse_meal", "task", False),
     "read_lab_report_text": ("lab_report_text", "task", False),
@@ -254,6 +254,7 @@ AI_DEVICE_TASKS = {
     "rerank": ("rerank", "meal", False),  # AI order, AI swaps and AI day plans (phone-ai-more2): the meal ideas rules
     "swap": ("swap", "meal", False),
     "plan": ("plan", "meal", False),
+    "chat": ("ask_short", "chat", False),  # Ask in its short form (design note 59)
 }
 CONDITION = "[[CONDITION]]"
 PDFJS = "vendor/pdfjs-dist-6.4.299"
@@ -271,7 +272,7 @@ def recipe_system_template(prompts) -> str:
 def ai_prompts() -> dict:
     """``ai-prompts.json``: what the iPhone app gives Apple's on-device model, taken from ``app/ai/prompts.py``.
 
-    ``system`` is ``TASK_SYSTEM_PROMPT``; ``systems`` holds the meal ideas and AI recipes rules with ``[[CONDITION]]`` left in, and
+    ``system`` is ``TASK_SYSTEM_PROMPT``; ``systems`` holds the meal ideas, AI recipes and short Ask rules with ``[[CONDITION]]`` left in, and
     ``conditions`` every text ``prompts.condition_text`` can give, so the app only ever puts in one of those (the page names it).
     Each task's ``template`` is the user message ``prompts.user_message`` builds for a provider that enforces the answer's schema
     itself (mode ``json_schema``: no schema line, because guided generation enforces the shape), with the data block's JSON
@@ -294,12 +295,12 @@ def ai_prompts() -> dict:
             raise SystemExit(f"app/ai/prompts.py: the {key} message is not a task line and one data block")
         template = message[: -len(block)] + "<data>\n" + AI_PROMPT_PLACEHOLDER + "\n</data>"
         tasks[task] = {"template": template, "system": system, "image": False}
-    systems = {"meal": prompts.SYSTEM_PROMPT, "recipe": recipe_system_template(prompts)}
+    systems = {"meal": prompts.SYSTEM_PROMPT, "recipe": recipe_system_template(prompts), "chat": prompts.CHAT_SHORT_PROMPT}
     for text in systems.values():
         if text.count(CONDITION) != 1:
-            raise SystemExit("app/ai/prompts.py: the meal and recipe system messages must hold [[CONDITION]] once")
+            raise SystemExit("app/ai/prompts.py: the meal, recipe and short Ask system messages must hold [[CONDITION]] once")
     conditions = sorted({prompts.condition_text({"ckd_stage": stage, "dialysis": dialysis, "diabetes": diabetes})
-                         for stage in (None, *prompts.CKD_STAGES) for dialysis in (None, "none", *prompts.DIALYSIS_TEXT)
+                         for stage in (None, "none", *prompts.CKD_STAGES) for dialysis in (None, "none", *prompts.DIALYSIS_TEXT)
                          for diabetes in (None, "none", "other", *prompts.DIABETES_TEXT)})
     return {"system": prompts.task_system_prompt(), "systems": systems, "conditions": conditions, "tasks": tasks,
             "own_key": own_key_prompts()}

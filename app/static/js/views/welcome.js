@@ -252,7 +252,7 @@
       h('ul', { class: 'welcome-ai-levels' }, ...levels.map(([t, d]) => h('li', {}, h('b', {}, `${t}: `), d))),
       said, switchBox,
     ] : [
-      h('p', {}, 'No AI is available here yet. This iPhone has no AI of its own, and no server with AI is connected. You can add your own AI key later in Settings → AI features.'),
+      h('p', {}, 'No AI is available here yet. This iPhone has no AI of its own, and no server with AI is connected. You can add your own AI later in Settings → Keys and services.'),
     ], actions(button('Back', 'secondary', stepBackups), turnOn, next)));
   }
 

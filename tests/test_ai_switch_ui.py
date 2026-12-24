@@ -39,11 +39,11 @@ def test_the_ticks_show_only_when_there_is_a_choice_and_never_in_the_demo():
 
 def test_the_iphone_app_adds_this_device_as_a_tick():
     """Owner, 2026-12-19 and 2026-12-21: This device, Local and Cloud, any mix. This device alone is "Use only this iPhone's AI";
-    unticked, the phone's own AI is never asked (js/mock/ai.js no_device). Ask has no This device."""
+    unticked, the phone's own AI is never asked (js/mock/ai.js no_device)."""
     code = _switch_code()
     assert "if (!p || !p.both_ways) return [];" in code
     assert "if (me.device && me.device.available && (!feature || DEVICE_FEATURES.includes(feature))) keys.push('device');" in code
-    assert "const DEVICE_FEATURES = ['photos', 'describe', 'meal_ideas', 'recipes'];" in code
+    assert "const DEVICE_FEATURES = ['photos', 'describe', 'meal_ideas', 'recipes', 'chat'];" in code
     assert "await KH.mock.aiDevice.setChoice({ device_only: true, no_device: false })" in code
     assert "await KH.mock.aiDevice.setChoice({ device_only: false, no_device: !ticked.has('device') })" in code
     assert "if (st.available && api && choiceOf(api).no_device && !choiceOf(api).device_only) return { available: false, reason: 'device_off', photos: false };" in MOCK_AI

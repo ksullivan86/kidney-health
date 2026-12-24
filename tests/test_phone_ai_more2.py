@@ -69,7 +69,7 @@ def test_the_iphone_answer_shapes_are_the_servers_schemas() -> None:
     assert "case breakfast, lunch, dinner, snack" in ON_DEVICE and tuple(schemas.MEAL_SLOTS) == ("breakfast", "lunch", "dinner", "snack")
     for mode, struct in (("rerank", "RerankReply"), ("swap", "SwapReply"), ("plan", "PlanReply")):
         assert f'case "{mode}":\n                    let reply = try await session.respond(to: message, generating: {struct}.self)' in ON_DEVICE
-    assert 'static let conditionTasks: Set<String> = ["next_meal", "recipes", "rerank", "swap", "plan"]' in ON_DEVICE
+    assert 'static let conditionTasks: Set<String> = ["next_meal", "recipes", "rerank", "swap", "plan", "chat"]' in ON_DEVICE
     code = _code(ON_DEVICE).lower()
     for word in ("insulin", "dose", "dosing", "bolus", "urlsession", "userdefaults"):
         assert word not in code, word  # never a dosing task; nothing leaves the phone or is kept

@@ -153,6 +153,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [56 Meal prep](dev/research/56-meal-prep.md)
 * [57 Cook together](dev/research/57-cook-together.md)
 * [58 iCloud sync](dev/research/58-icloud-sync.md)
+* [59 Ask without a server](dev/research/59-ask-without-a-server.md)
 
 ## Research behind the numbers
 

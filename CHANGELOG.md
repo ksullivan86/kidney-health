@@ -15,9 +15,18 @@ the API. Security fixes are released as patch versions of the newest minor versi
   only that you have a new note. Both start off. Email needs `EMAIL_ENABLED`, and notifications need `REMINDERS_ENABLED`.
 * **Suggest a food swap.** Someone who may suggest meals can now suggest another food for one you planned. Your plan changes only when
   you tap **Swap it**. Schema step 65.
+* **Ask without a server.** On an iPhone, iPad or Mac, Ask now works with no server. It uses Apple's AI on the device, your own key from
+  an AI company, or the address of an AI you run, which you type in **Keys and services**. It reads the log on your device, checks every
+  answer the way the server does, and shows a card before it saves anything. Tick the AIs to use on the Ask screen.
 * **iCloud sync, without a server.** Your food log, foods, saved meals, recipes, Journal notes and settings stay the same on your own
   iPhones and iPads. Turn it on in **Settings → This device → iCloud**, or during setup, on each device. Weight, blood pressure, lab
   results, symptoms, your profile, goals and **No grapefruit** stay on each device, because Apple does not let apps keep health information in iCloud.
+
+### Fixed
+
+* **AI on the iPhone for people without kidney disease.** Meal ideas, AI recipes and day plans always failed on your own key and on
+  Apple's AI when the profile said no kidney disease.
+* **What will be sent.** The sheet that asks before your own key is used now shows the request. It could not before.
 
 ## 0.31.0 — 2026-12-24
 

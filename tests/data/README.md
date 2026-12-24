@@ -36,6 +36,7 @@ Run the commands from the repository root.
 | `ai_device_vectors.json` | `python3 tests/data/gen_ai_device_vectors.py` |
 | `ai_meal_vectors.json` | `python3 tests/data/gen_ai_meal_vectors.py` |
 | `apple_health_vectors.json` | `node tests/js/gen_apple_health_vectors.mjs` |
+| `ask_vectors.json` | `python3 tests/data/gen_ask_vectors.py` |
 | `barcode_vectors.json` | `python3 tests/data/gen_barcode_vectors.py` |
 | `batch_vectors.json` | `python3 tests/data/gen_batch_vectors.py` |
 | `body_vectors.json` | `python3 tests/data/gen_body_vectors.py` |
@@ -105,6 +106,39 @@ What a replayer must get right:
 * Only whole, positive numbers count as days; `true`, fractions, 0 and nulls do not.
 * The extra is never negative, is rounded half up to 10 kcal with whole-number arithmetic, and never passes the ceiling.
 * Only the calorie target changes; both ends of a range move by the same amount.
+
+## ask_vectors.json
+
+Ask with no server (design note 59): the checks on every answer and the step loop.
+
+* Server: `app/ai/chat.py`, `app/mcp/measures.py` and `app/guidance/taste.py`.
+* Browser twins: `app/static/js/engine/askjudge.js` and `askfood.js`, used by `app/static/js/mock/ask_here.js` and `ask_run.js`.
+* Made by `tests/data/gen_ask_vectors.py`; `--check` says whether the file is current.
+
+Top-level keys:
+
+* `constants`: the limits and unit lists both sides must share.
+* `tools`: the names of the tools each form of Ask offers.
+* `texts`: the fixed sentences the app puts in place of an answer.
+* `prompts`: the words the loop sends back to the AI.
+* `sources`: the regular expressions of the rules, as the server has them.
+* `not_figures`: keys whose numbers are never shown as figures.
+* `policy_cases`: a text, and what the dose rules leave of it.
+* `quantity_cases`: a text, and the amounts found in it.
+* `answer_cases`: an AI's answer with the results it had, and what is shown.
+* `fmt_cases`: how a number is written.
+* `history_cases`: the earlier messages, and what is kept of them.
+* `numbers_cases`: tool results, and the figures shown under the answer.
+* `step_cases`: one reply of the AI, read as a step.
+* `safety_cases`: a message, and the card a low or an emergency gets.
+* `loop_cases`: whole messages with written replies.
+* `split_cases`: "2 cups rice" split into amount, unit and food.
+* `quantity_text_cases`: an amount written as text.
+* `measure_cases`: a food's serving words, and the measures read from them.
+* `unit_cases`: a unit and a food, and how much one of it is.
+* `word_cases`: the words of a food name.
+* `taste_cases`: a food, and its tastes.
+* `meal_taste_cases`: a meal, and its tastes.
 
 ## ai_meal_vectors.json
 

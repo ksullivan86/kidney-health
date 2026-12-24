@@ -13,6 +13,8 @@ struct KeysView: View {
     @State private var ownProvider: OwnAIProvider = .openai
     @State private var ownModel = ""
     @State private var ownKey = ""
+    @State private var ownAddress = ""
+    @State private var ownRemoving = false
     @State private var ownMessage: String?
     @State private var ownTesting = false
     @ObservedObject private var devices = Devices.shared
@@ -72,8 +74,8 @@ struct KeysView: View {
             }
             Section {
                 Text(own.ready
-                     ? "Using \(own.provider?.label ?? "your provider") with your own key. Your server's AI is used first when this iPhone is paired with one both ways."
-                     : "Add a key from an AI company to use AI features with no server. Your server's AI is used first when this iPhone is paired with one both ways.")
+                     ? "Using \(ownUsing). Your server's AI is used first when this device is paired with one both ways."
+                     : "Add your own AI to use Ask and the other AI features with no server: a key from an AI company, or the address of an AI you run. Your server's AI is used first when this device is paired with one both ways.")
                 Picker("Provider", selection: $ownProvider) {
                     ForEach(OwnAIProvider.allCases) { provider in
                         Text(provider.label).tag(provider)
@@ -82,20 +84,26 @@ struct KeysView: View {
                 .onChange(of: ownProvider) { _, provider in
                     if provider != own.provider { ownModel = provider.defaultModel ?? "" }
                 }
-                TextField("Model, as \(ownProvider.label) names it", text: $ownModel)
+                if ownProvider == .custom {
+                    TextField("Address, like 192.168.1.20:11434", text: $ownAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                }
+                TextField(ownProvider == .custom ? "Model, as your AI names it" : "Model, as \(ownProvider.label) names it", text: $ownModel)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                SecureField(own.hasKey && own.provider == ownProvider ? "A key is saved" : "Paste your key", text: $ownKey)
+                SecureField(ownKeySaved ? "A key is saved" : ownProvider == .custom ? "Key, if your AI needs one" : "Paste your key", text: $ownKey)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button(own.hasKey ? "Save" : "Save the key") {
-                    ownMessage = own.save(provider: ownProvider, model: ownModel, key: ownKey)
-                        ?? "Saved. The key is kept on this iPhone only and is not shown again."
+                Button("Save") {
+                    ownMessage = own.save(provider: ownProvider, model: ownModel, key: ownKey, address: ownAddress)
+                        ?? (own.hasKey ? "Saved. The key is kept on this device only and is not shown again." : "Saved.")
                     ownKey = ""
                 }
-                .disabled(ownModel.isEmpty || (ownKey.isEmpty && !(own.hasKey && own.provider == ownProvider)))
+                .disabled(ownModel.isEmpty || (ownProvider == .custom ? ownAddress.isEmpty : ownKey.isEmpty && !ownKeySaved))
                 if own.ready {
-                    Button(ownTesting ? "Testing…" : "Test the key") {
+                    Button(ownTesting ? "Testing…" : "Test it") {
                         ownTesting = true
                         Task {
                             ownMessage = await own.test()
@@ -104,23 +112,27 @@ struct KeysView: View {
                     }
                     .disabled(ownTesting)
                     Toggle("Also send meal and label photos to this AI", isOn: Binding(get: { own.photosOn }, set: { own.setPhotos($0) }))
-                    Button("Remove the key", role: .destructive) {
-                        own.remove()
-                        ownMessage = "The key was removed from this iPhone."
-                    }
+                    Button("Remove your own AI", role: .destructive) { ownRemoving = true }
+                        .confirmationDialog("Remove your own AI from this device?", isPresented: $ownRemoving, titleVisibility: .visible) {
+                            Button("Remove", role: .destructive) {
+                                own.remove()
+                                ownMessage = "Your own AI was removed from this device."
+                            }
+                        }
                 }
                 if let ownMessage {
                     Text(ownMessage)
                 }
             } header: {
-                Text("Your own AI key")
+                Text("Your own AI")
             } footer: {
-                Text("Talks only to \(ownProvider.host). It is used for describing a meal, and for photos of a meal or a label only if you turn that on. Lab reports, and anything with your name or date of birth, are never sent to it. They stay on this iPhone or your own server. Turn AI features on in Settings → AI features in the app. \(ownProvider.policy)")
+                Text("Talks only to \(ownProvider.host ?? "the address you type"). It is used for Ask, describing a meal, meal ideas and recipes, and for photos of a meal or a label only if you turn that on. Ask sends your questions and what it looks up in your log. Lab reports, and anything with your name or date of birth, are never sent to it. They stay on this device or your own server.\(ownProvider == .custom ? " An address outside your home network must start with https://. An AI at home needs room for about 16,000 tokens to answer in Ask." : "") Turn AI features on in Settings → AI features in the app. \(ownProvider.policy)")
             }
             .onAppear {
                 if let saved = own.provider {
                     ownProvider = saved
                     ownModel = own.model
+                    ownAddress = own.typedAddress
                 } else if ownModel.isEmpty {
                     ownModel = ownProvider.defaultModel ?? ""
                 }
@@ -130,6 +142,13 @@ struct KeysView: View {
             }
         }
         .navigationTitle("Keys and services")
+    }
+
+    private var ownKeySaved: Bool { own.keepsKey(provider: ownProvider, address: ownAddress) }
+
+    private var ownUsing: String {
+        own.provider == .custom ? "your own AI at \(own.status()["host"] as? String ?? "the address you typed")"
+            : "\(own.provider?.label ?? "your provider") with your own key"
     }
 
     /// Withings and Whoop on this iPhone with the person's own developer app (owner, 2026-11-26). The secret is kept in the
