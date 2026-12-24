@@ -41,7 +41,7 @@ def test_the_settings_that_may_go_are_the_same_list_and_hold_no_health_setting()
     assert keys == allowed and len(keys) > 20
     prefixes = re.search(r"const PREFIXES = \[([^\]]*)\]", page).group(1).replace("'", '"')
     assert f"settingPrefixes = [{prefixes}]" in RULES
-    for name in ("hypo", "bp_goal", "weight_alarm", "target", "ckd", "dialysis", "diabetes", "key", "token", "url"):
+    for name in ("hypo", "grapefruit", "bp_goal", "weight_alarm", "target", "ckd", "dialysis", "diabetes", "key", "token", "url"):
         assert not [k for k in keys if name in k], name
 
 
@@ -56,7 +56,7 @@ def test_every_personal_setting_was_decided():
     personal = {k for k, d in REGISTRY.items() if d.scope in ("user", "user_default")} - stay - server - kept_by_the_page
     for key in personal:
         if key == "guidance":
-            fields = set(REGISTRY[key].model.model_fields) - {"hypo_dose_g"}
+            fields = set(REGISTRY[key].model.model_fields) - {"hypo_dose_g", "no_grapefruit"}  # health: a low, a medicine
         elif key == "ai":
             fields = set(REGISTRY[key].model.model_fields)
         else:

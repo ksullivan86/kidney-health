@@ -8,7 +8,8 @@
    "hide:<learned meal>". Foods and meals are named by what they are, never by this device's own numbers.
 
    What stays on each device: keys and passwords; the server's address; the app lock; and health information, which Apple bars from
-   iCloud: the profile, targets, the weight alarm, the blood pressure goal and the carbs that treat a low. KEYS is the whole list;
+   iCloud: the profile, targets, the weight alarm, the blood pressure goal, the carbs that treat a low and
+   "No grapefruit", which tells of a medicine. KEYS is the whole list;
    the app holds the same one (CloudRules.swift) and refuses a record with anything else.
 
    Exposes KH.mock.icloudSettings = { KEYS, PREFIXES, known, gather, merge, record, waiting, unsent, sent, blank }.  No DOM. */
