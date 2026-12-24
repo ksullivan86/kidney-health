@@ -24,7 +24,8 @@ JSON_KEYS = {"format", "version", "exported_at", "app_version", "user", "profile
              "care_notes",  # notes from the Care team (schema step 36)
              "pantry", "pantry_links",  # the pantry and its Grocy and Tandoor addresses (schema step 41)
              "glucose_readings",  # the blood sugar log (schema step 54)
-             "shopping_lists", "recipe_book", "food_prices"}  # shopping lists (schema step 55), recipe details (step 56), prices (step 59)
+             "shopping_lists", "recipe_book", "food_prices",  # shopping lists (schema step 55), recipe details (step 56), prices (step 59)
+             "batches", "preps"}  # cooked pots (step 42) and meal prep (step 60)
 
 
 def fill(client: TestClient) -> dict:
@@ -139,3 +140,19 @@ def test_app_connections_use_secure_delete():
     assert conn.execute("PRAGMA secure_delete").fetchone()[0] == 2  # FAST
     assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1  # NORMAL: fewer disk syncs in WAL mode
     conn.close()
+
+
+def test_batches_and_preps_are_in_the_export_and_only_the_persons_own(two_clients: tuple[TestClient, TestClient]) -> None:
+    a, b = two_clients
+    food = a.get("/api/foods", params={"q": "banana"}).json()["foods"][0]
+    items = [{"food_id": food["id"], "servings": 1}]
+    assert a.post("/api/batches", json={"name": "Stew", "items": items, "total_g": 900}).status_code == 201
+    assert a.post("/api/preps", json={"name": "Jars", "containers": 3, "items": [{**items[0], "later": True}]}).status_code == 201
+    doc = json.loads(read_zip(a.get("/api/me/export.zip"))["export.json"])
+    assert [(x["name"], x["total_g"], x["left_g"]) for x in doc["batches"]] == [("Stew", 900.0, 900.0)]
+    assert doc["batches"][0]["items"] == [{"food_id": food["id"], "food_name": food["name"], "servings": 1.0}]
+    assert doc["preps"][0]["containers"] == 3 and doc["preps"][0]["items"][0]["later"] is True
+    assert food["id"] in {f["id"] for f in doc["builtin_foods"]}
+    assert "user_id" not in doc["batches"][0] and "household_id" not in doc["preps"][0]
+    other = json.loads(read_zip(b.get("/api/me/export.zip"))["export.json"])
+    assert other["batches"] == [] and other["preps"] == []

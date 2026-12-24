@@ -15377,7 +15377,8 @@
             "enum": [
               "log_meal",
               "plan_tomorrow",
-              "weigh_in"
+              "weigh_in",
+              "meal_prep"
             ],
             "title": "Kind",
             "type": "string"
@@ -15543,7 +15544,8 @@
                 "enum": [
                   "log_meal",
                   "plan_tomorrow",
-                  "weigh_in"
+                  "weigh_in",
+                  "meal_prep"
                 ],
                 "type": "string"
               },

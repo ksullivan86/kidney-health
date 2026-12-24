@@ -5970,7 +5970,7 @@ Built 2026-11-07, not yet released. Schema step 34. A person adds an email in Se
 ## Reminders by phone notification (design note 35)
 
 Built 2026-11-12, not yet released. Schema step 35. A person turns on notifications on each phone or computer in Settings →
-Reminders and sets times to log a meal, plan tomorrow or log their weight. Off unless the operator sets `REMINDERS_ENABLED`.
+Reminders and sets times to log a meal, plan tomorrow, log their weight or prep meals (`meal_prep`, schema step 63). Off unless the operator sets `REMINDERS_ENABLED`.
 **Reminders are a convenience. Do not rely on them for low blood sugar; use your CGM's alerts.** There is no kind about lows,
 insulin, medicines or glucose (a CHECK on `reminders.kind`), never dosing, and the words are generic.
 
@@ -5992,7 +5992,7 @@ insulin, medicines or glucose (a CHECK on `reminders.kind`), never dosing, and t
   `busy`, `rejected`, `bad_answer`, `blocked`, `timeout`, `unreachable`.
 * **The message**: Declarative Web Push `{"web_push": 8030, "notification": {title, body, navigate, lang: "en"}}`. `title` is the
   instance name when the admin changed it, else "Food log" (the default "Kidney Health" names a condition). `body`: "Time to log
-  breakfast." / lunch / dinner / "Time to log a snack.", "Time to plan tomorrow's meals.", "Time to log your weight.", the test
+  breakfast." / lunch / dinner / "Time to log a snack.", "Time to plan tomorrow's meals.", "Time to log your weight.", "Time to prep your meals.", the test
   "This is a test. Your reminders will look like this.". `navigate`: `<PUBLIC_URL>/#add`, `#plan`, `#today`, `#settings`.
 * **The loop** (`app/reminders.py` `loop`, started in the lifespan only when on): 20 s after start, then at each minute. `run_due`
   finds enabled reminders of active, non-test people who have a device; `is_due`: the reminder's day bit in its time zone, and the

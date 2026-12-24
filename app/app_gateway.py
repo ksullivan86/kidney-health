@@ -159,7 +159,7 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("PUT", "/api/cooks/{cook_id}/items/{item_id}"),
     ("DELETE", "/api/cooks/{cook_id}/items/{item_id}"),
     ("POST", "/api/cooks/{cook_id}/finish"),
-    # What the household is cooking (note 44 §8)
+    # What the household is cooking (note 44 §7)
     ("GET", "/api/household/menu"),
     ("GET", "/api/household/plan"),
     ("POST", "/api/household/plan"),

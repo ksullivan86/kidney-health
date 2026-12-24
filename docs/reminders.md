@@ -62,7 +62,7 @@ Settings → Reminders, shown only when the server has it on:
 * the safety words above;
 * **This device**: Turn on notifications on this device (the browser asks for permission only after this tap), Send a test,
   Turn off on this device;
-* **Your reminders**: up to 10, each with what (log breakfast, lunch, dinner or a snack, plan tomorrow, log your weight), a time
+* **Your reminders**: up to 10, each with what (log breakfast, lunch, dinner or a snack, plan tomorrow, log your weight, meal prep), a time
   and days. The time is in the phone's time zone when the reminder is saved;
 * **Devices with notifications on**: each one with Remove, and a short note when the last send did not work.
 

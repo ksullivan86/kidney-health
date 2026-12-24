@@ -20,7 +20,7 @@
 
   const DAYS_AHEAD = 7;
   const MAX_PENDING = 60;
-  const SCREENS = { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today' }; // app/reminders.py PAGES
+  const SCREENS = { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today', meal_prep: 'kitchen/prep' }; // app/reminders.py PAGES
   const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
   const NO_APP = 'Update the app to use reminders.';
 

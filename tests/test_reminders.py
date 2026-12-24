@@ -141,7 +141,7 @@ def test_on_makes_a_key_and_shows_only_the_public_half(on: TestClient) -> None:
     body = on.get("/api/reminders").json()
     assert body["enabled"] is True and body["can_use"] is True
     assert len(webpush.b64url_decode(body["public_key"])) == 65
-    assert [k["kind"] for k in body["kinds"]] == ["log_meal", "plan_tomorrow", "weigh_in"]
+    assert [k["kind"] for k in body["kinds"]] == ["log_meal", "plan_tomorrow", "weigh_in", "meal_prep"]
     pem = path.read_text()
     secret_line = pem.splitlines()[1]
     assert secret_line not in json.dumps(body)

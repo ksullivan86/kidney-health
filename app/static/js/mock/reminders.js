@@ -14,9 +14,9 @@
 
   const MAX_REMINDERS = 10;
   const MAX_DEVICES = 5;
-  const KINDS = ['log_meal', 'plan_tomorrow', 'weigh_in'];
+  const KINDS = ['log_meal', 'plan_tomorrow', 'weigh_in', 'meal_prep'];
   const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
-  const KIND_LABELS = { log_meal: 'Log a meal', plan_tomorrow: 'Plan tomorrow', weigh_in: 'Log your weight' };
+  const KIND_LABELS = { log_meal: 'Log a meal', plan_tomorrow: 'Plan tomorrow', weigh_in: 'Log your weight', meal_prep: 'Meal prep' };
   const TEXTS = {
     safety: "Reminders are a convenience. Do not rely on them for low blood sugar; use your CGM's alerts.",
     too_many_reminders: `You have ${MAX_REMINDERS} reminders, the most there can be. Remove one first.`,
@@ -47,7 +47,7 @@
     try { new Intl.DateTimeFormat('en-US', { timeZone: name }); return true; } catch (e) { return false; }
   }
   function check(kind, meal, time, days, zone) {
-    if (!KINDS.includes(kind)) fail(400, "kind: Input should be 'log_meal', 'plan_tomorrow' or 'weigh_in'");
+    if (!KINDS.includes(kind)) fail(400, "kind: Input should be 'log_meal', 'plan_tomorrow', 'weigh_in' or 'meal_prep'");
     if (meal != null && !MEALS.includes(meal)) fail(400, "meal: Input should be 'breakfast', 'lunch', 'dinner' or 'snack'");
     if (kind === 'log_meal' && meal == null) fail(400, TEXTS.meal_needed, { field: 'meal' });
     if (kind !== 'log_meal' && meal != null) fail(400, TEXTS.meal_not_here, { field: 'meal' });

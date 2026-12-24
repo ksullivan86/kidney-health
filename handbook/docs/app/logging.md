@@ -156,12 +156,15 @@ Make a few containers at once, then grab one each day. It works well for overnig
 add the milk on the day.
 
 1. Open **Kitchen → Prep** and tap **New prep**. You can also tap **Meal prep** on a recipe's page.
-2. Pick the recipe and how many containers. For each food, choose **Now** or **On the day**.
+2. Pick a recipe, or search for one food such as rice. Then choose how many containers. For each food, choose **Now** or **On the day**.
 3. Tap **Prep now**. To do it another day, tap **Save for later**.
 4. Tap **Weigh each container** to use a kitchen scale. Put the container on, tap **Zero**, add the food and tap **Next**. Without a
    scale, tick each food off.
 5. Tap **They are ready**. Choose where you keep them, a best before date if you want one, and whether to put one a day on your plan.
-6. When you eat one, tap **Eat one**. The app shows what to add, then logs it.
+6. To print labels, open the prep and tap **Print labels**. This works in a browser, not in the iPhone app.
+7. When you eat one, tap **Eat one**. The app shows what to add, then logs it.
+
+For a nudge on prep day, add a **Meal prep** reminder under Settings → Reminders.
 
 The app counts what is left. People who share your pantry share the containers, and each person's log stays their own. The app does
 not say how long food keeps, so set a date you trust.

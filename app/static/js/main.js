@@ -136,11 +136,12 @@
       return true;
     };
     // A reminder tapped on the iPhone (design note 35 §7, Phone/LocalReminders.swift) opens its screen once the page has started.
-    const REMINDER_SCREENS = ['add', 'plan', 'today', 'settings'];
+    const REMINDER_SCREENS = ['add', 'plan', 'today', 'settings', 'kitchen/prep'];
     KH.openScreen = async (name) => {
       if (!DEVICE || !REMINDER_SCREENS.includes(name)) return false;
       await started;
-      router.show(name);
+      router.show(name.split('/')[0]);
+      if (name === 'kitchen/prep') KH.views.kitchen.go('prep');
       return true;
     };
 

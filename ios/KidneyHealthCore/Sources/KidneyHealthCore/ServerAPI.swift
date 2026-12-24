@@ -150,7 +150,7 @@ public enum ServerAPI {
         Route("PUT", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
         Route("DELETE", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
         Route("POST", "/push/v1/api/cooks/{cook_id}/finish"),
-        // What the household is cooking (note 44 §8)
+        // What the household is cooking (note 44 §7)
         Route("GET", "/push/v1/api/household/menu"),
         Route("GET", "/push/v1/api/household/plan", query: ["start", "end"]),
         Route("POST", "/push/v1/api/household/plan"),

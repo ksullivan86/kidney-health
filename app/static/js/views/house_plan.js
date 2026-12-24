@@ -1,4 +1,4 @@
-/* Kidney Diet Log — Plan: what the household is cooking this week (design note 44 §8). The same plan a Kitchen Wall shows.
+/* Kidney Diet Log — Plan: what the household is cooking this week (design note 44 §7). The same plan a Kitchen Wall shows.
 
    A card under the week's grid, shown only to people in a household, for the week Plan shows:
    * Each planned meal by day, who planned it and whether it was cooked. "Log my share" puts what you ate in your own log.
