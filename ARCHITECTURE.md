@@ -7076,9 +7076,23 @@ rule and have no field.
 
 `js/views/welcome.js` now has five steps, in the owner's order: welcome and "Do you have a server?" (pairing, then
 `serverAccount.pull` and `loadProfile` so About you starts with the server's profile), About you, Backups and your other
-devices (iCloud backups include the log; the server is what keeps several devices in step; the app has no iCloud sync of its
-own), AI (one line per AI this device can use, privacy against accuracy; `PATCH /api/me/ai {opt_in: true}` only on **Turn on
+devices (iCloud backups include the log; the server, or iCloud sync without one, keeps several devices in step), AI (one line per AI this device can use, privacy against accuracy; `PATCH /api/me/ai {opt_in: true}` only on **Turn on
 AI**, then the one switch), and Done. The sample data is a button on the first step.
+
+## iCloud sync (design note 58)
+
+Device mode only, off until the person turns it on, and resting while a server is paired. `js/mock/icloud_sync.js` owns the rules
+and keeps its state with the log in `_icloudSync`. It decides row by row with the server sync's own code
+(`KH.mock.serverChanges.engine`: `applyChange`, `settle`), so conflicts and cards work the same way.
+`ios/KidneyHealth/Services/CloudSync.swift` carries four bridge messages (`icloudStatus`, `icloudFetch`, `icloudSave`, `icloudErase`)
+to one zone, `FoodLog`, of the person's private CloudKit database. `CloudRules.swift` checks every save again.
+
+* **What goes:** the person's own foods, saved meals and recipes, and food log entries. **What never goes:** weight, blood pressure, labs,
+  symptoms, the profile, targets, and any entry with a `purpose` (a treated low). Apple's rules forbid health information in iCloud.
+* A record is `<kind>-<client_id>` with two encrypted fields, `rowVersion` and `rowData`. A save names the version it was made on and
+  is refused as a conflict when iCloud holds another. A delete empties the record and keeps it.
+* The app offers it only when Info.plist has `KHICloudContainer`, which goes in together with the iCloud entitlement.
+* Another Apple Account, or a copy deleted elsewhere, turns it off and keeps the log. A quiet sync writes nothing to the device.
 
 ## One search on Add (2026-12-20)
 

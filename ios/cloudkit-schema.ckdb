@@ -1,0 +1,9 @@
+DEFINE SCHEMA
+
+    RECORD TYPE FoodLogRow (
+        rowData    ENCRYPTED STRING,
+        rowVersion ENCRYPTED STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_creator"
+    );

@@ -132,9 +132,9 @@ apps, a Health export, lab PDFs on the local model); the clinician review below.
 
 Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a browser-only CKD tracker on GitHub Pages that imports Apple Health blood pressure, lab CSVs and patient-portal C-CDA files). Each needs a design note in `docs/dev/research/` before it is built; sizes are rough.
 
-* **iCloud sync between your own Apple devices, without a server** (the owner, 2026-12-20; both apps). Today the server keeps
-  devices in step and an iCloud backup holds the log. Large: CloudKit in the iPhone app, conflicts like the server sync, and
-  the iCloud capability on both App IDs.
+* **iCloud sync: what is left.** The food log, foods, saved meals and recipes are built ([note 58](dev/research/58-icloud-sync.md)).
+  It shows once the iCloud capability is on the App ID. Later: weight and blood pressure through Apple Health, which Apple does allow,
+  and the pantry, shopping lists and meal prep.
 * **Meal prep: what is left.** Built ([note 56](dev/research/56-meal-prep.md)). Later: labels to print, a reminder on the prep day,
   prepping a single food or part that several meals use, and the same containers on a paired iPhone and its server.
 * **Ask in the iPhone and iPad app without a server** (the owner, 2026-12-20; both apps). Ask with Apple's on-device AI,

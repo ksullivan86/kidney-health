@@ -65,8 +65,8 @@
           askFor = now;
           if (KH.views.ask && KH.views.ask.refreshTab) KH.views.ask.refreshTab().catch(() => false);
         });
-        KH.mock.serverChanges.subscribe(() => {
-          if (!KH.mock.serverChanges.takeChanged()) return;
+        for (const S of [C, KH.mock.icloud].filter(Boolean)) S.subscribe(() => { // and rows from the person's other devices (iCloud)
+          if (!S.takeChanged()) return;
           state.dayLoadedFor = null; state.plan = null; state.trends = null; state.summary = null;
           if (state.view === 'today' && KH.views.today && typeof KH.views.today.loadDay === 'function') KH.views.today.loadDay();
         });

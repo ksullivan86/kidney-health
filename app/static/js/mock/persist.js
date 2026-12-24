@@ -546,9 +546,9 @@
   // A POST that only asks (the import's dry run changes nothing) is not a reason to save.
   // The kitchen scale (js/mock/scale.js) keeps nothing: weighing never writes to the phone's storage.
   const ASKS_ONLY = /^\/api\/(?:me\/import\?(?:[^#]*&)?dry_run=(?:1|true|yes|on|t|y)(?:&|$)|scale(?:\/|$|\?))/i;
-  // The sync's own bookkeeping (js/mock/server_sync.js, server_changes.js, server_account.js): saved, but it is no change of the
+  // The sync's own bookkeeping (js/mock/server_sync.js, server_changes.js, server_account.js, icloud_sync.js): saved, but it is no change of the
   // person's data, so it makes no safety copy and does not start another sync. They save with '<path>/data' when it is one.
-  const BOOKKEEPING = /^\/api\/device\/server-(?:sync|changes|account)$/;
+  const BOOKKEEPING = /^\/api\/device\/(?:server-(?:sync|changes|account)|icloud)$/;
   M.onWrite = (api, method, path) => { if (st.on && api === M.instance && !ASKS_ONLY.test(path)) scheduleSave(!BOOKKEEPING.test(path)); };
   M.local = {
     DB_NAME, STORE, KEY, FORMAT, SCHEMA, SAVE_DELAY_MS,

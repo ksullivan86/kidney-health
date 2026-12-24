@@ -180,19 +180,39 @@
     actions(button('Next', 'primary', stepAbout, 'welcome-connected-next'))));
   }
 
-  // Backups and your other devices (owner, 2026-12-20: "then do the i cloud sync"). The app has no sync of its own through iCloud:
-  // an iCloud backup of this iPhone includes the log, and the server is what keeps several devices in step.
+  // Backups and your other devices (owner, 2026-12-20: "then do the i cloud sync"): an iCloud backup includes the log. A paired
+  // server keeps several devices in step; without one, iCloud sync can (js/mock/icloud_sync.js, design note 58).
   async function stepBackups() {
     stopWatching();
     let paired = false;
     try { const k = KH.mock && KH.mock.serverApi ? await KH.mock.serverApi.check() : null; paired = !!(k && k.state === 'both'); } catch (e) { paired = false; }
+    const I = (KH.mock && KH.mock.icloud) || null;
+    let offer = null;
+    if (I && !paired) {
+      let can = false;
+      try { can = (await I.check()).available; } catch (e) { can = false; }
+      if (can) {
+        const said = h('p', { class: 'status-msg', role: 'status', id: 'welcome-icloud-status' }, I.status().on ? 'iCloud sync is on.' : '');
+        const on = button('Turn on iCloud sync', 'secondary', async () => {
+          on.disabled = true;
+          said.textContent = 'Turning on…';
+          const s = await I.turnOn();
+          said.textContent = s.on ? 'iCloud sync is on.' : s.message;
+          on.hidden = s.on; on.disabled = false;
+        }, 'welcome-icloud');
+        on.hidden = I.status().on;
+        offer = [h('p', {}, 'iCloud sync keeps your food log, foods, saved meals and recipes the same on your own iPhones and iPads. Weight, blood pressure, symptoms '
+          + 'and other health information stay on each device, because Apple does not let apps keep it in iCloud.'), on, said];
+      }
+    }
     show(step(3, 'Backups and your other devices', [
       h('ul', {},
         h('li', {}, 'Your iCloud backup of this iPhone includes your log. To lock it with a key only your devices have, turn on Advanced Data Protection in iPhone Settings → your name → iCloud.'),
         h('li', {}, 'After each change the app also saves a copy in the Files app, under On My iPhone.'),
         h('li', {}, paired
           ? 'Your server keeps your log the same on this iPhone, your other iPhones, iPads and Macs, and the web app.'
-          : `To use the same log on another iPhone, iPad or Mac, connect each of them to a ${appName()} server. You can do it later in Settings → This device.`))],
+          : `To keep everything the same on another iPhone, iPad or Mac, connect each of them to a ${appName()} server. You can do it later in Settings → This device.`)),
+      ...(offer || [])],
     actions(button('Back', 'secondary', stepAbout), button('Next', 'primary', stepAi, 'welcome-backup-next'))));
   }
 

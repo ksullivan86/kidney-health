@@ -145,6 +145,8 @@ final class FoodServices: ObservableObject {
             return ["ok": true]
         case "serverInfo", "serverSyncCheck", "serverSync", "serverApi": // the person's own server (ServerSync.swift)
             return await ServerSync.answer(kind, request)
+        case "icloudStatus", "icloudFetch", "icloudSave", "icloudErase": // the person's own devices through iCloud (CloudSync.swift)
+            return await CloudSync.shared.answer(kind, request)
         case "deviceStatus", "deviceConnect", "deviceFetch", "deviceDisconnect", "serverPage": // Withings and Whoop (Devices.swift)
             return await Devices.shared.answer(kind, request)
         case "usdaSearch":

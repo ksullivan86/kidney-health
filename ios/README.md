@@ -50,6 +50,15 @@ and it can send new weights and blood pressure readings from Apple Health to you
   `WebShell/Presenter.swift`. It waits for a screen that is still closing and checks that the new one showed. If it did not, the
   page gets `busy` instead of waiting forever.
 
+## iCloud sync
+
+`Services/CloudSync.swift` keeps the food log the same on a person's own devices, with no server
+([design note 58](../docs/dev/research/58-icloud-sync.md)). The page owns the rules. `CloudRules` in the package refuses anything
+that is not food, because Apple forbids health information in iCloud.
+
+It is off until the app has the iCloud capability. `cloudkit-schema.ckdb` is the record type to import in the CloudKit Console.
+TestFlight builds use the Production database, so the schema must be deployed there first.
+
 ## Apple Health and your server
 
 What is here:
