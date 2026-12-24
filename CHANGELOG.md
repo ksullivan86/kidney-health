@@ -7,6 +7,15 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Added
+
+* **Reply to a note.** Tap **Reply** under a note from your Care team. Only the person who wrote it sees your answer. You can change it
+  until they read it, and delete it any time. It works in the iPhone app too, once your server has this version. Schema step 64.
+* **Hear about new notes.** In **Settings → Care team**, tick email, notifications or both. You get at most one of each a day. It says
+  only that you have a new note. Both start off. Email needs `EMAIL_ENABLED`, and notifications need `REMINDERS_ENABLED`.
+* **Suggest a food swap.** Someone who may suggest meals can now suggest another food for one you planned. Your plan changes only when
+  you tap **Swap it**. Schema step 65.
+
 ## 0.31.0 — 2026-12-24
 
 Meal prep and cooking together, recipes found on the web, and nutrition for any meal from a photo, on a list or not. Every page has
@@ -21,12 +30,6 @@ off until you set `RECIPE_SEARCH_URL` and `RECIPE_IMPORT_ENABLED=true`.
 
 ### Added
 
-* **Reply to a note.** Tap **Reply** under a note from your Care team. Only the person who wrote it sees your answer. You can change it
-  until they read it, and delete it any time. It works in the iPhone app too, once your server has this version. Schema step 64.
-* **Hear about new notes.** In **Settings → Care team**, tick email, notifications or both. You get at most one of each a day. It says
-  only that you have a new note. Both start off. Email needs `EMAIL_ENABLED`, and notifications need `REMINDERS_ENABLED`.
-* **Suggest a food swap.** Someone who may suggest meals can now suggest another food for one you planned. Your plan changes only when
-  you tap **Swap it**. Schema step 65.
 * **What the house is cooking.** **Plan** now shows your household's meals for the week, the same plan a Kitchen Wall shows. Pick a dish
   by what the pantry has, tap **Mark cooked** to take its food out of the pantry, and **Log my share** to log what you ate. It works on an
   iPhone paired with your server too.
