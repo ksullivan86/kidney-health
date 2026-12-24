@@ -2269,6 +2269,6 @@
   whenShown('view-admin', () => { renderAdmin().catch(toastError); });
   whenShown('view-add', () => { renderAddSlot().catch((e) => console.warn(e)); });
 
-  KH.ai = { photoAi: () => pickFor('photos'), status, forget, cardEl, confirmTrust, refreshDayCaches, mountSwitch, aiSwitch, photoOptions, askConsent, openIdeas, openRecipes, mountIdeas, openDescribe, openLabel, openPlate, renderSettings, renderAdmin, renderAddSlot, withConsent, showSent, api, prepareJpeg, preferencesField,
+  KH.ai = { status, forget, cardEl, confirmTrust, refreshDayCaches, mountSwitch, aiSwitch, photoOptions, askConsent, openIdeas, openRecipes, mountIdeas, openDescribe, openLabel, openPlate, renderSettings, renderAdmin, renderAddSlot, withConsent, showSent, api, prepareJpeg, preferencesField, photoAi: () => pickFor('photos'),
     uploadPhoto, readLabText, fallbackNotes, droppedNotes }; // uploadPhoto, fallbackNotes: js/scan.js reads a label photo into Quick add; readLabText: js/views/lab_photo.js
 })();
