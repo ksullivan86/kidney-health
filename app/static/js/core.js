@@ -48,6 +48,19 @@
   // should be a coach or heath coach"). The screens keep one wording; main.js rewords every text shown with these rules, in order, so
   // the longer phrases go first. A lowercase "care team" in advice means your clinicians: Feed Me says "doctor" there.
   const TEAM_WORDS = GENERAL ? [
+    [/\bRemove (.+?) from your Care team\b/g, 'Remove $1 as your health coach'],
+    [/\bnot on anyone's Care team\b/g, "not anyone's health coach"],
+    [/\bLeave (.+?)'s Care team\b/g, "Stop being $1's health coach"],
+    [/\bYou left (.+?)'s Care team\b/g, "You are no longer $1's health coach"],
+    [/\bYou joined (.+?)'s Care team\b/g, "You are now $1's health coach"],
+    [/\bon (\S+)'s Care team\b/g, "among $1's health coaches"],
+    [/\(a Care helper on Sam’s Care team\)/g, '(a Care helper who coaches Sam)'],
+    [/\bYour Care team has (\d+) people\b/g, 'You have $1 health coaches'],
+    [/\bEnd your whole Care team, its links and invites, and every Care team you are on\?/g, 'Remove all your health coaches, their links and invites, and stop coaching others?'],
+    [/\bEnd (.+?)'s whole Care team, its links and invites, and every Care team they are on\?/g, "Remove all of $1's health coaches, their links and invites, and stop them coaching others?"],
+    [/\bEnd Care team\b/g, 'End health coaching'],
+    [/\bYour Care team was ended\b/g, 'Your health coaching was ended'],
+    [/\bCare team ended for\b/g, 'Health coaching ended for'],
     [/Care teams you are on/g, 'People you coach'],
     [/whose Care team you are on/g, 'you coach'],
     [/people on your Care team/g, 'your health coaches'],
