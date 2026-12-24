@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **iCloud sync, without a server.** Your food log, foods, saved meals, recipes, Journal notes and settings stay the same on your own
+  iPhones and iPads. Turn it on in **Settings → This device → iCloud**, or during setup, on each device. Weight, blood pressure, lab
+  results, symptoms, your profile and goals stay on each device, because Apple does not let apps keep health information in iCloud.
 * **Cook together.** Several people in a household fill one pot, each from their own phone. Start it in **Kitchen → Prep** or from a
   recipe. Everyone sees what is still to add and who added what. The finished pot becomes a batch, and each person logs a bowl.
   Batches now show in **Kitchen → Prep** too.

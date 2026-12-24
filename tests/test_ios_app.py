@@ -24,12 +24,18 @@ APP = {name: text for name, text in SWIFT.items() if name.startswith("KidneyHeal
 pytestmark = pytest.mark.safety
 
 
-def test_the_entitlements_are_health_reading_and_background_delivery_only():
+ICLOUD_CONTAINER = "iCloud.io.github.ksullivan86.kidneyhealth"  # the person's own iCloud, for iCloud sync (design note 58)
+
+
+def test_the_entitlements_are_health_reading_background_delivery_and_one_icloud_container():
     entitlements = plistlib.loads((IOS / "KidneyHealth.entitlements").read_bytes())
     assert entitlements == {
         "com.apple.developer.healthkit": True,
         "com.apple.developer.healthkit.access": [],  # no clinical health records
         "com.apple.developer.healthkit.background-delivery": True,
+        "com.apple.developer.icloud-container-environment": "Production",
+        "com.apple.developer.icloud-container-identifiers": [ICLOUD_CONTAINER],
+        "com.apple.developer.icloud-services": ["CloudKit"],  # no iCloud Drive documents
     }
 
 
@@ -111,6 +117,7 @@ def test_the_app_opens_only_its_pairing_links_and_asks_before_it_saves():
 
     info = plistlib.loads((IOS / "KidneyHealth-Info.plist").read_bytes())
     assert info == {"ITSAppUsesNonExemptEncryption": False,  # only standard HTTPS, so no export questions in App Store Connect
+                    "KHICloudContainer": ICLOUD_CONTAINER,
                     "UIFileSharingEnabled": True, "LSSupportsOpeningDocumentsInPlace": True,  # the safety copy shows in Files
                     "CFBundleURLTypes": [{"CFBundleTypeRole": "Viewer", "CFBundleURLName": "io.github.ksullivan86.kidneyhealth.pair",
                                                               "CFBundleURLSchemes": [brand.PAIRING_SCHEME]}]}

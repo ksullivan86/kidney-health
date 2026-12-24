@@ -9,7 +9,7 @@ reviewed_by: ""
 reviewed_on: null
 last_checked: 2026-12-07
 fact_checked: 2026-10-05
-sources: [NOTE01, NOTE02, NOTE03, NOTE04, NOTE31, NOTE07, ARCH, GDPR, NOTE34, NOTE24, NOTE27, NOTE28, NOTE30, NOTE33, NOTE35]
+sources: [NOTE01, NOTE02, NOTE03, NOTE04, NOTE31, NOTE07, ARCH, GDPR, NOTE34, NOTE24, NOTE27, NOTE28, NOTE30, NOTE33, NOTE35, NOTE58]
 ---
 
 # Privacy and your data
@@ -76,6 +76,7 @@ also wait until you set them up or agree ([design note 01][NOTE01]):
 | **Send** to your shopping list app | each food's name and amount | your own Grocy, KitchenOwl or Mealie ([design note 30][NOTE30]) |
 | **Open in Instacart** | each food's name and amount, after you check the list | Instacart ([design note 33][NOTE33]) |
 | A recipe from a web page | a request for the link you pasted | that web site |
+| iCloud sync on the iPhone app, after you turn it on | your food log, foods, saved meals, recipes, **Journal** notes and settings, encrypted; never weight, blood pressure, lab results, symptoms, your profile or goals | your own iCloud; Apple holds the key unless you turn on Advanced Data Protection ([design note 58][NOTE58]) |
 | Reminders on your phone or computer | one encrypted message such as "Time to log lunch.", no health data | your device's push service: Apple, Google, Mozilla or Microsoft ([design note 35][NOTE35]) |
 
 The handbook (**Learn**) loads nothing from the internet either.
@@ -143,7 +144,8 @@ imported", to your activity list.
 
 The iPhone app has no account to delete. To remove everything from the phone, use **Settings → This device → Start over with an
 empty log**, and tap **Remove them** when the app asks about your token and keys. Start over keeps your safety copies in the
-Files app, under On My iPhone; delete them there. Data on your own server is deleted there, in the web app.
+Files app, under On My iPhone; delete them there. If you use iCloud sync, first tap **Delete the iCloud copy** in
+**Settings → This device → iCloud**. Data on your own server is deleted there, in the web app.
 
 Limits: the last admin cannot delete their own account until someone else is an admin. Copies in the
 admin's backups remain until those backups expire. The automatic backup made when a server upgrades to
