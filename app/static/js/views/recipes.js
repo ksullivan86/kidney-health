@@ -275,7 +275,8 @@
     planBtn.addEventListener('click', (e) => plan() && plan().openApplySheet({ mealId: r.id, trigger: e.currentTarget }));
     const editBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Edit');
     editBtn.addEventListener('click', () => edit(r.id));
-    const actions = h('div', { class: 'recipe-actions' }, cookBtn, planBtn, editBtn);
+    const prepBtn = h('button', { class: 'btn secondary', type: 'button', onclick: (e) => KH.views.preps.fromRecipe(r.id, e.currentTarget) }, 'Meal prep');
+    const actions = h('div', { class: 'recipe-actions' }, cookBtn, planBtn, prepBtn, editBtn);
     side.append(actions);
 
     // servings and units

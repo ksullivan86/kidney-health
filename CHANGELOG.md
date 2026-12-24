@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Meal prep.** **Kitchen → Prep** makes several containers of a recipe at once. Pick how many, and what goes in now and what waits
+  for the day, such as the milk for overnight oats. **Weigh each container** takes you through them on a kitchen scale. The app
+  counts what is left, puts one a day on your plan if you like, and **Eat one** logs it. A household shares the containers.
 * **Find a recipe on the web.** Type what you want to cook in **Kitchen → Recipes → From the web, a link or text**, or in **Make it
   → Find on the web**, and tap a result. You check each ingredient before it is saved. You can ask the AI assistant to find one too.
   The server owner sets `RECIPE_SEARCH_URL` to a SearXNG server, and `RECIPE_READER_URL` to a Firecrawl server if they have one.

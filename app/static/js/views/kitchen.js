@@ -1,7 +1,7 @@
 /* Kidney Diet Log — the Kitchen tab (design note 53 §1, rebuilt by design note 55).
 
    The Kitchen has its own menu. On a wide screen (an iPad, a computer) a sidebar lists every place; on a phone the switch at the
-   top picks Recipes, Shopping or Pantry, and the picker in the recipe title picks which recipes. Each place has its own address,
+   top picks Recipes, Shopping, Pantry or Prep, and the picker in the recipe title picks which recipes. Each place has its own address,
    so Back works:
      #kitchen/recipes            all recipes          #kitchen/recipes/fav     favourites
      #kitchen/recipes/cooked     cooked lately        #kitchen/recipes/can     what the pantry holds everything for
@@ -10,6 +10,7 @@
      #kitchen/new, edit/<id>     the recipe editor (js/views/recipe_edit.js)
      #kitchen/lists[/<id>]       shopping lists (js/views/shopping.js), then "What the plan needs" (js/views/plan.js)
      #kitchen/pantry             the pantry summary and its sheet (js/views/pantry.js)
+     #kitchen/prep               meal prep (js/views/preps.js)
    Nothing is stored here. Text only, built with h(). */
 (() => {
   'use strict';
@@ -22,7 +23,7 @@
     ['recipes/can', 'I can make now'],
   ];
   const plan = () => KH.views && KH.views.plan;
-  const els = { rail: $('#kx-rail'), pick: $('#kx-pick'), library: $('#kx-library'), recipe: $('#kx-recipe'), edit: $('#kx-edit'), shop: $('#kx-shop'), pantry: $('#kx-pantry') };
+  const els = { rail: $('#kx-rail'), pick: $('#kx-pick'), library: $('#kx-library'), recipe: $('#kx-recipe'), edit: $('#kx-edit'), shop: $('#kx-shop'), pantry: $('#kx-pantry'), prep: $('#kx-prep') };
   const my = { place: 'recipes', lists: [], collections: [], counts: {}, pantryTurn: 0 };
   // Every recipe place: the fixed ones, then the person's collections.
   const recipePlaces = () => [...RECIPE_PLACES, ...my.collections.map((c) => [`recipes/c/${c.id}`, c.name])];
@@ -34,7 +35,7 @@
     return rest || null;
   }
   const section = (place) => (place.startsWith('recipe/') ? 'recipe' : place === 'new' || place.startsWith('edit/') ? 'edit'
-    : place.startsWith('lists') ? 'lists' : place === 'pantry' ? 'pantry' : 'recipes');
+    : place.startsWith('lists') ? 'lists' : ['pantry', 'prep'].includes(place) ? place : 'recipes');
 
   // Go to a place. `push` adds it to the history so Back returns; the first show of the tab replaces instead, and so does
   // `replace` (after saving a recipe, Back skips the editor).
@@ -55,6 +56,7 @@
     if (els.edit) els.edit.hidden = sec !== 'edit';
     els.shop.hidden = sec !== 'lists';
     els.pantry.hidden = sec !== 'pantry';
+    els.prep.hidden = sec !== 'prep';
     for (const b of $$('.kx-switch .seg')) {
       const on = b.dataset.kx === (sec === 'recipe' || sec === 'edit' ? 'recipes' : sec);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -71,6 +73,7 @@
       if (plan()) plan().loadShopping();
     }
     if (sec === 'pantry') loadPantry();
+    if (sec === 'prep' && KH.views.preps) KH.views.preps.load();
     window.scrollTo({ top: 0 });
   }
 
@@ -95,6 +98,7 @@
     if (!my.lists.length) els.rail.append(railLink('lists', 'Shopping lists'));
     for (const l of my.lists) els.rail.append(railLink(`lists/${l.id}`, l.name, l.open != null ? l.open : null));
     els.rail.append(h('h3', { class: 'kx-rail-h' }, 'Pantry'), railLink('pantry', 'Pantry'));
+    els.rail.append(h('h3', { class: 'kx-rail-h' }, 'Prep'), railLink('prep', 'Meal prep'));
     els.rail.append(h('h3', { class: 'kx-rail-h' }, 'Bring in'),
       h('a', { class: 'kx-link', href: '#kitchen/recipes', onclick: (e) => { e.preventDefault(); const b = $('#btn-import-recipe'); if (b) b.click(); } }, h('span', {}, 'From the web, a link or text')));
   }

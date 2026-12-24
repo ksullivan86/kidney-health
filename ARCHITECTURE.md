@@ -6647,6 +6647,22 @@ People on one server who share one pantry and its batches. Each keeps their own 
   (`js/views/pantry.js`). The wall has `GET homes`, `GET days` and `PUT days` (a token that may change). Not yet: shopping by home and the iPhone screens
   (note 47 §7).
 
+## Meal prep (design note 56)
+
+Several containers of one recipe, made at once and eaten one at a time.
+
+* **Screens** (`js/views/preps.js`, `#kitchen/prep`, `#sheet-prep`). Ready to eat, To prep and Used up. New prep picks a recipe, the
+  number of containers, and for each food now or on the day (`KH.make.forLater` guesses). Filling can be ticked off or weighed.
+* **Data** (schema step 60). `preps`: `items_json` is what one container holds, `[{food_id, servings, later}]`; `containers` (1 to
+  60), `gone`, `made_at` (NULL while still to prep), `prep_on`, `best_before`, `place`, `meal`. `prep_uses`: one container on one
+  person's day, with the `client_id` of each log entry. Planned or eaten is read from those entries, so nothing is counted twice.
+* **Routes** (`app/preps.py`). `GET`, `POST /api/preps`; `PUT`, `DELETE /api/preps/{id}`; `POST /api/preps/{id}/plan` `{dates, meal}`
+  (409 when fewer are free); `POST /api/preps/{id}/eat` `{date, meal, amounts?}` (409 when not prepped or none left). Eating one that
+  is planned for that day and meal marks that plan eaten; with `amounts`, what was in it takes the plan's place.
+* **Scope.** `household.scope`, as for batches: a household shares the containers and sees counts; `days` lists only the viewer's own.
+  Someone who leaves hands their preps on with copies of their foods. At most 50 a person or household.
+* The demo's twin is `js/mock/preps.js` (`tests/data/prep_vectors.json`). Not yet: sync with the iPhone app, and the export.
+
 ## The pantry (design note 41)
 
 What is in the cupboard, fridge and freezer, so Make it can take what a meal used out of stock.
@@ -6900,7 +6916,7 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
 
 * **Menu and addresses.** `js/views/kitchen.js` draws a sidebar at 900 px and wider, and the switch and picker on a phone.
   Places: `#kitchen/recipes[/fav|want|cooked|can|c/<id>]`, `#kitchen/recipe/<id>`, `#kitchen/new`, `#kitchen/edit/<id>`,
-  `#kitchen/lists[/<id>]`, `#kitchen/pantry`. The router keeps the part after the slash; Back uses `pushState` and `popstate`.
+  `#kitchen/lists[/<id>]`, `#kitchen/pantry`, `#kitchen/prep`. The router keeps the part after the slash; Back uses `pushState` and `popstate`.
 * **Recipe data (step 57).** `recipe_details` gains `notes ≤ 2000`, `want_to_try` and `lines_json` (one
   `{section ≤ 40, note ≤ 80}` per food, by position). `recipe_collections (id, user_id, name ≤ 40, position)` and
   `recipe_collection_meals (collection_id, meal_id, user_id)`, both cascading with the account. Routes:

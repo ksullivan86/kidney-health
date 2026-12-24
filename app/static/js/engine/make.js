@@ -9,6 +9,7 @@
      it does not name follow in the app's order. Each step keeps `index`, its place in meal.items, which is what
      POST /api/meals/{id}/apply takes `amounts` in.
    * picture(name) and mealPicture(meal): the file name of a drawing in img/make/, for a food or a saved meal with no photo.
+   * forLater(meal, item): whether Meal prep leaves the food for the day the container is eaten.
    * targetGrams(item), servingsFor(grams, item): grams of the saved amount, and servings for a weighed amount (3 decimals). */
 (() => {
   'use strict';
@@ -162,5 +163,12 @@
     return missing <= 2 && missing * 2 <= counted ? 'few' : 'shop';
   }
 
-  KH.make = { kindOf, groupOf, steps, picture, mealPicture, targetGrams, servingsFor, stock, stockGroup };
+  // Meal prep (design note 56): does this food wait for the day the container is eaten? A guess the person can change. The milk,
+  // yogurt and ice of oats in a jar or of a shake do; what is cooked together stays together.
+  function forLater(meal, item) {
+    if (kindOf(meal) !== 'blend' && mealPicture(meal) !== 'oats-jar') return false;
+    return ['liquid', 'creamy', 'ice'].includes(groupOf(item && item.food_name));
+  }
+
+  KH.make = { forLater, kindOf, groupOf, steps, picture, mealPicture, targetGrams, servingsFor, stock, stockGroup };
 })();

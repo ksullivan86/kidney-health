@@ -155,3 +155,23 @@
 .pantry-bulk-codes:empty { display: none; }
 .results-estimate { margin-top: 12px; }
 .results-estimate .btn { width: 100%; padding-block: 10px; }
+
+/* Meal prep (js/views/preps.js) */
+.prep-h { display: block; }
+.prep-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 10px; }
+.prep-card { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.prep-open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.prep-card > .btn { flex: none; }
+.prep-img { width: 64px; height: 64px; flex: none; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
+.prep-name { font-weight: 700; overflow-wrap: anywhere; }
+.prep-past { font-size: 0.82rem; color: var(--caution-text); }
+.prep-stepper { display: flex; gap: 8px; align-items: center; }
+.prep-stepper .btn { min-width: var(--tap); font-size: 1.2rem; }
+.prep-stepper input { width: 5rem; text-align: center; font-size: 1.1rem; }
+.prep-food-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 4px; }
+.prep-amount { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.prep-amount input { width: 4.75rem; }
+.prep-amount input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+.prep-tick { cursor: pointer; }
+.prep-tick input { width: 24px; height: 24px; flex: none; }
+.prep-tick:has(input:checked) .make-row-main { opacity: 0.6; text-decoration: line-through; }

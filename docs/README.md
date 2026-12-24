@@ -150,6 +150,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [53 The Kitchen: pantry, recipes, shopping lists and prices](dev/research/53-kitchen.md)
 * [54 Blood sugar](dev/research/54-blood-sugar.md)
 * [55 The Kitchen, rebuilt](dev/research/55-kitchen-redesign.md)
+* [56 Meal prep](dev/research/56-meal-prep.md)
 
 ## Research behind the numbers
 

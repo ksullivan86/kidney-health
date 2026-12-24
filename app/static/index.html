@@ -654,6 +654,7 @@
         <button type="button" class="seg" data-kx="recipes" aria-pressed="true">Recipes</button>
         <button type="button" class="seg" data-kx="lists">Shopping</button>
         <button type="button" class="seg" data-kx="pantry">Pantry</button>
+        <button type="button" class="seg" data-kx="prep">Prep</button>
       </div>
     </div>
     <div class="kx-layout">
@@ -812,6 +813,14 @@
           </div>
           <div class="lists-chips" id="kp-chips" role="group" aria-label="Show only"></div>
           <div id="kp-body" aria-live="polite"></div>
+        </section>
+        <!-- Meal prep (js/views/preps.js, design note 56) -->
+        <section class="kx-place" id="kx-prep" aria-labelledby="prep-h" hidden>
+          <div class="kx-head">
+            <div class="kx-title"><h2 id="prep-h" class="kx-h prep-h">Meal prep</h2></div>
+            <div class="kx-head-actions"><button class="btn primary" type="button" id="prep-new">New prep</button></div>
+          </div>
+          <div id="prep-body" aria-live="polite"></div>
         </section>
       </div>
     </div>
@@ -3056,6 +3065,21 @@
     <div class="sheet-foot"></div>
   </form>
 </dialog>
+<dialog id="sheet-prep" class="sheet make-sheet prep-sheet" aria-labelledby="sheet-prep-title">
+  <form method="dialog" class="sheet-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-prep-title" class="sheet-title">Meal prep</h2>
+        <div class="sheet-sub"></div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body"></div>
+    <div class="sheet-foot"></div>
+  </form>
+</dialog>
 <!-- One recipe (js/views/recipes.js, design note 53 step 8): servings, pantry marks, steps with timers, and cook mode. -->
 <dialog id="sheet-recipe" class="sheet recipe-sheet" aria-labelledby="sheet-recipe-title">
   <form method="dialog" class="sheet-form" novalidate>
@@ -3274,6 +3298,7 @@
 <script src="js/views/scale.js"></script>
 <script src="js/views/left.js"></script>
 <script src="js/views/make.js"></script>
+<script src="js/views/preps.js"></script>
 <script src="js/views/pantry.js"></script>
 <script src="js/views/receipt.js"></script>
 <script src="js/views/plan.js"></script>

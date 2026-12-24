@@ -150,6 +150,22 @@ from the app's own food list, not from your recipe app.
 In the iPhone app paired with your server, this works too once you have linked your recipe app in the web app. Your server reads
 the recipe, and the phone matches each ingredient to a food on your phone. With no server, the button does not show.
 
+## Prep meals ahead
+
+Make a few containers at once, then grab one each day. It works well for overnight oats: weigh the dry food into five jars now, and
+add the milk on the day.
+
+1. Open **Kitchen → Prep** and tap **New prep**. You can also tap **Meal prep** on a recipe's page.
+2. Pick the recipe and how many containers. For each food, choose **Now** or **On the day**.
+3. Tap **Prep now**. To do it another day, tap **Save for later**.
+4. Tap **Weigh each container** to use a kitchen scale. Put the container on, tap **Zero**, add the food and tap **Next**. Without a
+   scale, tick each food off.
+5. Tap **They are ready**. Choose where you keep them, a best before date if you want one, and whether to put one a day on your plan.
+6. When you eat one, tap **Eat one**. The app shows what to add, then logs it.
+
+The app counts what is left. People who share your pantry share the containers, and each person's log stays their own. The app does
+not say how long food keeps, so set a date you trust.
+
 ## Keep track of your pantry
 
 The **Pantry** card on the **Add** tab keeps track of what is in your cupboard, fridge and freezer. **Add to pantry** opens the

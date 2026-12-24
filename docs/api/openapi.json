@@ -3854,6 +3854,53 @@
         "title": "Draft",
         "type": "object"
       },
+      "EatIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amounts": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amounts"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "meal"
+        ],
+        "title": "EatIn",
+        "type": "object"
+      },
       "EgfrResult": {
         "properties": {
           "category": {
@@ -12029,70 +12076,6 @@
         "title": "PlanDaysResponse",
         "type": "object"
       },
-      "PlanIn": {
-        "additionalProperties": false,
-        "properties": {
-          "date": {
-            "title": "Date",
-            "type": "string"
-          },
-          "food_id": {
-            "anyOf": [
-              {
-                "maximum": 9.223372036854776e+18,
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Food Id"
-          },
-          "meal": {
-            "enum": [
-              "breakfast",
-              "lunch",
-              "dinner",
-              "snack"
-            ],
-            "title": "Meal",
-            "type": "string"
-          },
-          "meal_id": {
-            "anyOf": [
-              {
-                "maximum": 9.223372036854776e+18,
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Meal Id"
-          },
-          "note": {
-            "default": "",
-            "maxLength": 200,
-            "title": "Note",
-            "type": "string"
-          },
-          "servings": {
-            "default": 1.0,
-            "exclusiveMinimum": 0.0,
-            "maximum": 50.0,
-            "title": "Servings",
-            "type": "number"
-          }
-        },
-        "required": [
-          "date",
-          "meal"
-        ],
-        "title": "PlanIn",
-        "type": "object"
-      },
       "PlanList": {
         "properties": {
           "plan": {
@@ -12628,6 +12611,541 @@
           "learn_from_log"
         ],
         "title": "PreferenceList",
+        "type": "object"
+      },
+      "Prep": {
+        "properties": {
+          "best_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Before"
+          },
+          "containers": {
+            "title": "Containers",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PrepDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "eaten": {
+            "title": "Eaten",
+            "type": "integer"
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrepItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kidney_rating": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Kidney Rating",
+            "type": "string"
+          },
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "made_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made At"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "meal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "integer"
+          },
+          "prep_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prep On"
+          },
+          "totals": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Totals",
+            "type": "object"
+          },
+          "unknown": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Unknown",
+            "type": "object"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "meal_id",
+          "items",
+          "containers",
+          "gone",
+          "eaten",
+          "planned",
+          "left",
+          "meal",
+          "place",
+          "prep_on",
+          "best_before",
+          "made_at",
+          "totals",
+          "unknown",
+          "kidney_rating",
+          "days",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Prep",
+        "type": "object"
+      },
+      "PrepChange": {
+        "additionalProperties": false,
+        "properties": {
+          "best_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Before"
+          },
+          "containers": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Containers",
+            "type": "integer"
+          },
+          "gone": {
+            "default": 0,
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Gone",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrepItemIn"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "made": {
+            "default": false,
+            "title": "Made",
+            "type": "boolean"
+          },
+          "meal": {
+            "default": "breakfast",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "place": {
+            "default": "fridge",
+            "enum": [
+              "fridge",
+              "freezer",
+              "cupboard"
+            ],
+            "title": "Place",
+            "type": "string"
+          },
+          "prep_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prep On"
+          }
+        },
+        "required": [
+          "name",
+          "items",
+          "containers"
+        ],
+        "title": "PrepChange",
+        "type": "object"
+      },
+      "PrepDay": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "eaten"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "meal",
+          "status"
+        ],
+        "title": "PrepDay",
+        "type": "object"
+      },
+      "PrepIn": {
+        "additionalProperties": false,
+        "properties": {
+          "best_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Before"
+          },
+          "containers": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Containers",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrepItemIn"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "made": {
+            "default": false,
+            "title": "Made",
+            "type": "boolean"
+          },
+          "meal": {
+            "default": "breakfast",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "meal_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Id"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "place": {
+            "default": "fridge",
+            "enum": [
+              "fridge",
+              "freezer",
+              "cupboard"
+            ],
+            "title": "Place",
+            "type": "string"
+          },
+          "prep_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prep On"
+          }
+        },
+        "required": [
+          "name",
+          "items",
+          "containers"
+        ],
+        "title": "PrepIn",
+        "type": "object"
+      },
+      "PrepItem": {
+        "properties": {
+          "food_id": {
+            "title": "Food Id",
+            "type": "integer"
+          },
+          "food_name": {
+            "title": "Food Name",
+            "type": "string"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "kidney_rating": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Kidney Rating",
+            "type": "string"
+          },
+          "later": {
+            "title": "Later",
+            "type": "boolean"
+          },
+          "nutrients": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Nutrients",
+            "type": "object"
+          },
+          "serving_desc": {
+            "title": "Serving Desc",
+            "type": "string"
+          },
+          "serving_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serving G"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Servings"
+          }
+        },
+        "required": [
+          "food_id",
+          "food_name",
+          "servings",
+          "serving_desc",
+          "nutrients",
+          "kidney_rating",
+          "hidden",
+          "later"
+        ],
+        "title": "PrepItem",
+        "type": "object"
+      },
+      "PrepItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "food_id": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Food Id",
+            "type": "integer"
+          },
+          "later": {
+            "default": false,
+            "title": "Later",
+            "type": "boolean"
+          },
+          "servings": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000.0,
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "required": [
+          "food_id",
+          "servings"
+        ],
+        "title": "PrepItemIn",
+        "type": "object"
+      },
+      "PrepList": {
+        "properties": {
+          "preps": {
+            "items": {
+              "$ref": "#/components/schemas/Prep"
+            },
+            "title": "Preps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "preps"
+        ],
+        "title": "PrepList",
+        "type": "object"
+      },
+      "PrepResult": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "prep": {
+            "$ref": "#/components/schemas/Prep"
+          }
+        },
+        "required": [
+          "entries",
+          "prep"
+        ],
+        "title": "PrepResult",
         "type": "object"
       },
       "PreviewItem": {
@@ -18826,6 +19344,70 @@
         "title": "SyncCounts",
         "type": "object"
       },
+      "app__household_plan__PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "food_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "meal_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Id"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          },
+          "servings": {
+            "default": 1.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 50.0,
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "meal"
+        ],
+        "title": "PlanIn",
+        "type": "object"
+      },
       "app__instacart__PreviewOut": {
         "properties": {
           "items": {
@@ -19219,6 +19801,36 @@
           "link"
         ],
         "title": "TestOut",
+        "type": "object"
+      },
+      "app__preps__PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "dates": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 31,
+            "minItems": 1,
+            "title": "Dates",
+            "type": "array"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dates",
+          "meal"
+        ],
+        "title": "PlanIn",
         "type": "object"
       }
     },
@@ -28233,7 +28845,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PlanIn"
+                "$ref": "#/components/schemas/app__household_plan__PlanIn"
               }
             }
           },
@@ -34107,6 +34719,328 @@
         "summary": "Shopping List",
         "tags": [
           "plan"
+        ]
+      }
+    },
+    "/api/preps": {
+      "get": {
+        "operationId": "preps_list_preps",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrepList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Preps",
+        "tags": [
+          "preps"
+        ]
+      },
+      "post": {
+        "operationId": "preps_create_prep",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrepIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prep"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Prep",
+        "tags": [
+          "preps"
+        ]
+      }
+    },
+    "/api/preps/{prep_id}": {
+      "delete": {
+        "operationId": "preps_delete_prep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prep_id",
+            "required": true,
+            "schema": {
+              "title": "Prep Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Prep",
+        "tags": [
+          "preps"
+        ]
+      },
+      "put": {
+        "operationId": "preps_change_prep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prep_id",
+            "required": true,
+            "schema": {
+              "title": "Prep Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrepChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prep"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change Prep",
+        "tags": [
+          "preps"
+        ]
+      }
+    },
+    "/api/preps/{prep_id}/eat": {
+      "post": {
+        "operationId": "preps_eat_prep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prep_id",
+            "required": true,
+            "schema": {
+              "title": "Prep Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrepResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Eat Prep",
+        "tags": [
+          "preps"
+        ]
+      }
+    },
+    "/api/preps/{prep_id}/plan": {
+      "post": {
+        "operationId": "preps_plan_prep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prep_id",
+            "required": true,
+            "schema": {
+              "title": "Prep Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__preps__PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrepResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Plan Prep",
+        "tags": [
+          "preps"
         ]
       }
     },
@@ -40943,7 +41877,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PlanIn"
+                "$ref": "#/components/schemas/app__household_plan__PlanIn"
               }
             }
           },
