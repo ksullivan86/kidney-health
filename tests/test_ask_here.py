@@ -255,3 +255,15 @@ def test_pressing_save_twice_adds_the_food_once():
     save = {"method": "POST", "path": "/api/log/batch", "body": {"entries": entries}}
     first, again = on_the_device([*SETUP, save, save], [])["setup"][-2:]
     assert [r["result"] for r in first["results"]] == ["created", "created"] and [r["result"] for r in again["results"]] == ["existing", "existing"]
+
+
+def test_how_the_person_eats_shapes_both_the_same_way(tmp_path):
+    """Vegetarian (design note 06): the ideas, the plan and a dish the AI made up leave out meat and fish, here as on the server."""
+    setup = [*SETUP, {"method": "PATCH", "path": "/api/me/settings", "body": {"guidance": {"eating_pattern": "vegetarian"}}}]
+    calls = [call("find_meals", meal="dinner"), call("plan_days", start=DAY, days=2), call("search_foods", query="chicken"), call("get_pantry"),
+             call("add_idea", idea=f"foods:{IDS[CHICKEN]}x1", meal="lunch"), call("log_food", items=[item("chicken 200 g")], meal="lunch")]
+    here = on_the_device(setup, calls)["calls"]
+    with a_server(tmp_path, setup) as client:
+        for case, answer in zip(calls, here):
+            compare(client, case, answer)
+    assert here[0]["result"]["ideas"] and CHICKEN not in json.dumps(here[0]["result"]["ideas"]) and CHICKEN not in json.dumps(here[1])
