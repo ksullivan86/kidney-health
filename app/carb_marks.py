@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import sqlite3
 from contextvars import ContextVar
-
-from starlette.types import ASGIApp, Receive, Scope, Send
+from typing import TYPE_CHECKING
 
 from . import brand
+
+if TYPE_CHECKING:  # the handbook check reads the food rules without the web packages installed
+    from starlette.types import ASGIApp, Receive, Scope, Send
 
 # A one-item list made per request: a thread of the same request works on a copy of the context but on this same list.
 _holder: ContextVar[list[bool] | None] = ContextVar("carb_marks", default=None)
