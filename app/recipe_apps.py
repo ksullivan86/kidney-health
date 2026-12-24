@@ -49,7 +49,7 @@ READS_PER_HOUR = 120
 register_limit("recipe_app", READS_PER_HOUR, 3600, "You have read your recipe app many times this hour. Try again later.")
 
 HELP_TEXT = ("To bring in recipes, link your Mealie, KitchenOwl or Grocy in Settings → Shopping list app, "
-             "or your Tandoor or Grocy in Pantry → Linked apps.")
+             "or your Tandoor or Grocy with Link Grocy or Tandoor in the Pantry.")
 ERROR_TEXT = {k: v.replace("The list app", "Your recipe app").replace("the list app", "your recipe app")
               for k, v in lists.ERROR_TEXT.items()}
 NO_RECIPE_TEXT = "That recipe has no ingredients the app can read."

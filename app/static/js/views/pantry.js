@@ -188,7 +188,7 @@
     const turn = ++st.turn;
     scaleStop();
     const isNew = !item;
-    const blank = { name: '', food_id: null, food_name: null, place: 'cupboard', packs: 0, pack_g: null, open_g: null, tare_g: null, best_before: null, barcode: null };
+    const blank = { name: '', food_id: null, food_name: null, place: 'cupboard', packs: 1, pack_g: null, open_g: null, tare_g: null, best_before: null, barcode: null };
     const it = item || { ...blank, ...(draft ? draft.item : {}) };
     const walking = !!(draft && st.walk);
     const sub = walking ? `Item ${st.walk.at + 1} of ${st.walk.items.length}, from your ${st.walk.from || 'photo'}.${draft.opened ? ' One looked open: weigh it or type the grams left.' : ''}`
@@ -198,6 +198,7 @@
 
     const name = h('input', { id: 'pantry-name', type: 'text', maxlength: '120', autocomplete: 'off', value: it.name });
     const foodShown = h('span', { class: 'pantry-food' }, it.food_name || (foodId ? 'A food you can no longer see' : 'None'));
+    const showFood = (id, text) => { foodId = id; foodShown.textContent = text; unlink.hidden = !id; };
     const search = h('input', { id: 'pantry-food', type: 'search', autocomplete: 'off', placeholder: 'Search your foods' });
     const results = h('ul', { class: 'pantry-results', role: 'list' });
     let searchTurn = 0;
@@ -211,16 +212,17 @@
       if (mine !== searchTurn) return;
       for (const f of found) {
         results.append(h('li', {}, btn(f.name, 'link-btn', () => {
-          foodId = f.id; foodShown.textContent = f.name; clear(results); search.value = ''; auto = false;
+          showFood(f.id, f.name); clear(results); search.value = ''; auto = false;
           if (!name.value.trim()) name.value = f.name;
         })));
       }
       if (!found.length) results.append(h('li', { class: 'muted' }, 'No food by that name.'));
     });
-    const unlink = btn('Unlink', 'link-btn', () => { foodId = null; foodShown.textContent = 'None'; auto = false; });
+    const unlink = btn('Unlink', 'link-btn', () => { showFood(null, 'None'); auto = false; });
+    unlink.hidden = !foodId;
     const picks = h('ul', { class: 'pantry-results', role: 'list' });
     for (const f of (walking && draft.candidates) || []) {
-      picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { foodId = f.id; foodShown.textContent = f.name; auto = false; })));
+      picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { showFood(f.id, f.name); auto = false; })));
     }
     // The food is picked from the name (owner, 2026-12-21: "why does it need to be linked? that seems like alot more work"): the
     // closest match from the AI, or else the top food search result for the name, as you type. It shows, so a wrong one can be
@@ -237,11 +239,10 @@
         let found;
         try { found = (await KH.api.foods({ q, limit: 1 })).foods || []; } catch (e) { return; }
         if (mine !== guessTurn || !auto || turn !== st.turn) return;
-        foodId = found.length ? found[0].id : null;
-        foodShown.textContent = found.length ? found[0].name : 'None';
+        if (found.length) showFood(found[0].id, found[0].name); else showFood(null, 'None');
       }, 350);
     };
-    if (auto && walking && draft.candidates && draft.candidates[0]) { foodId = draft.candidates[0].id; foodShown.textContent = draft.candidates[0].name; }
+    if (auto && walking && draft.candidates && draft.candidates[0]) showFood(draft.candidates[0].id, draft.candidates[0].name);
     name.addEventListener('input', guess);
     if (auto && !foodId) guess();
 

@@ -264,7 +264,8 @@
     const back = h('a', { class: 'recipe-back', href: '#kitchen/recipes', onclick: (e) => { e.preventDefault(); history.length > 1 ? history.back() : kitchen().go('recipes'); } }, '‹ Recipes');
     const side = h('div', { class: 'recipe-side' });
     const main = h('div', { class: 'recipe-main' });
-    page.append(back, h('div', { class: 'recipe-layout' }, side, main));
+    const titleRow = h('div', { class: 'recipe-title-row' }); // above both columns, so a phone shows the name first
+    page.append(back, titleRow, h('div', { class: 'recipe-layout' }, side, main));
 
     // photo and the main buttons
     side.append(h('div', { class: `recipe-hero ${tone(r.id)}` }, picture(r, 'recipe-hero-img')));
@@ -302,7 +303,7 @@
     const fav = h('button', { class: 'recipe-fav-btn', type: 'button', 'aria-pressed': r.favourite ? 'true' : 'false',
       'aria-label': r.favourite ? 'Favourite. Press to remove.' : 'Make it a favourite' }, r.favourite ? '★' : '☆');
     fav.addEventListener('click', () => change({ favourite: !r.favourite }));
-    main.append(h('div', { class: 'recipe-title-row' }, h('h2', { class: 'recipe-title', id: 'kx-recipe-h', tabindex: '-1' }, r.name), fav));
+    titleRow.append(h('h2', { class: 'recipe-title', id: 'kx-recipe-h', tabindex: '-1' }, r.name), fav);
     const rate = h('div', { class: 'recipe-stars', role: 'group', 'aria-label': 'Rating' });
     for (let n = 1; n <= 5; n += 1) {
       rate.append(h('button', { class: 'recipe-star', type: 'button', 'aria-pressed': r.rating === n ? 'true' : 'false',

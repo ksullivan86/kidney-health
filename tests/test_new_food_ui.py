@@ -53,7 +53,7 @@ def test_the_front_photo_goes_to_the_label_route_with_side_front_and_only_when_a
     assert "kind === 'front' ? '/api/vision/label?side=front'" in AI
     assert "dry ? 'dry_run=true' : ''" in AI and "${base.includes('?') ? '&' : '?'}${params}" in AI
     fn = SCAN[SCAN.index("async function renderFrontAi"):SCAN.index("function guidePack")]
-    assert "KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('front', blob, false), () => KH.ai.uploadPhoto('front', blob, true), btn)" in fn
+    assert "readWithPick('front', blob, btn)" in fn and "KH.ai.aiSwitch('photos')" in fn  # its own AI ticks (owner, 2026-12-21)
     assert "'What will be sent?'" in fn
     change = SCAN[SCAN.index("frontInput.addEventListener('change'"):SCAN.index("$('#q-front-remove')")]
     assert "uploadPhoto" not in change  # choosing a photo sends nothing
@@ -67,7 +67,8 @@ def test_the_iphone_app_passes_the_side_on_and_never_asks_its_own_models_for_the
 
 
 def test_a_label_with_no_name_on_it_does_not_wipe_the_name_from_the_front():
-    assert "if (d.name || !$('#q-name').value.trim()) fill($('#q-name'), d.name, 'name');" in SCAN
+    fill = SCAN[SCAN.index("A name typed, or read from the front of the pack, stays"):]
+    assert "if (!$('#q-name').value.trim() || (d.name && " in fill[:300]  # a name that is there already is kept
 
 
 def test_a_search_puts_its_results_under_the_search_box():

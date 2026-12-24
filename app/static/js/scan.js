@@ -785,7 +785,7 @@
       try {
         const blob = await jpeg();
         if (!blob) return;
-        const answer = await KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('label', blob, false), () => KH.ai.uploadPhoto('label', blob, true), btn);
+        const answer = await readWithPick('label', blob, btn);
         // The photo was removed, replaced, or Quick add closed meanwhile: this answer is for a photo that is gone, and the
         // person may have typed the numbers since. It fills nothing.
         if (answer && turn === photo.turn) fillFromLabel(answer, out);
@@ -803,9 +803,15 @@
         if (sent && turn === photo.turn) await KH.ai.showSent(sent, { trigger: btn });
       } catch (e) { if (!e.handled && turn === photo.turn) err.append(h('p', {}, e.detail || e.message)); }
     });
-    aiBox.append(h('p', { class: 'hint' }, `AI (${st.provider ? st.provider.label : 'your AI service'}) can copy the numbers from this photo into the form. Check each one before saving.`),
+    aiBox.append(h('p', { class: 'hint' }, 'AI can copy the numbers from this photo into the form. Check each one before saving.'), KH.ai.aiSwitch('photos'),
       h('div', { class: 'settings-actions' }, read, what), err, out);
     aiBox.hidden = false;
+  }
+
+  // One reading of a photo by the AI ticked above the button (KH.ai.photoAi: none picked means the order in Settings).
+  function readWithPick(kind, blob, btn) {
+    const ai = KH.ai.photoAi();
+    return KH.ai.withConsent('photos', () => KH.ai.uploadPhoto(kind, blob, false, null, ai), () => KH.ai.uploadPhoto(kind, blob, true, null, ai), btn);
   }
 
   // Local first, cloud only when the local answer fails (privacy tier 3): the plain line saying which AI answered after a fallback.
@@ -836,8 +842,8 @@
       if (label) label.append(' ', tag);
       input.addEventListener('input', () => { input.classList.remove('from-photo'); tag.remove(); }, { once: true });
     };
-    // A label often has no product name on it: the name typed, or read from the front of the pack, stays.
-    if (d.name || !$('#q-name').value.trim()) fill($('#q-name'), d.name, 'name');
+    // A name typed, or read from the front of the pack, stays: the label seldom has the brand.
+    if (!$('#q-name').value.trim() || (d.name && $('#q-name').classList.contains('from-photo') && !frontName.value.trim())) fill($('#q-name'), d.name, 'name');
     fill($('#q-serving-desc'), d.serving_desc, 'serving_desc');
     fill($('#q-serving-g'), d.serving_g, 'serving_g');
     for (const key of Object.keys(NUT)) {
@@ -1011,7 +1017,7 @@
       try {
         const blob = await jpeg();
         if (!blob) return;
-        const answer = await KH.ai.withConsent('photos', () => KH.ai.uploadPhoto('front', blob, false), () => KH.ai.uploadPhoto('front', blob, true), btn);
+        const answer = await readWithPick('front', blob, btn);
         if (answer && turn === front.turn) fillFromFront(answer, out); // an answer for a photo that is gone fills nothing
       } catch (e) {
         if (turn !== front.turn) return;
@@ -1027,7 +1033,7 @@
         if (sent && turn === front.turn) await KH.ai.showSent(sent, { trigger: btn });
       } catch (e) { if (!e.handled && turn === front.turn) err.append(h('p', {}, e.detail || e.message)); }
     });
-    frontAi.append(h('p', { class: 'hint' }, `AI (${st.provider ? st.provider.label : 'your AI service'}) can copy the name and the pack size from this photo. Check them before you go on.`),
+    frontAi.append(h('p', { class: 'hint' }, 'AI can copy the name and the pack size from this photo. Check them before you go on.'), KH.ai.aiSwitch('photos'),
       h('div', { class: 'settings-actions' }, read, what), err, out);
     frontAi.hidden = false;
   }

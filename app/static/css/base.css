@@ -183,7 +183,9 @@ svg { display: inline-block; vertical-align: middle; }
 @container brand (max-width: 279.98px) {
   .brand:has(#brand-pill:not([hidden])) .brand-name { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
 }
-@media (max-width: 349.98px) { .topbar-inner { gap: 4px; padding: 0 8px; } }
+@media (max-width: 349.98px) { .topbar-inner { gap: 4px; padding: 0 8px; flex-wrap: wrap; justify-content: flex-end; } } /* a second row before a sideways scroll */
+/* An admin in the demo has the pill and every header button; the theme is in Settings → Preferences too. */
+@media (max-width: 399.98px) { .brand:has(#brand-pill:not([hidden])) ~ #theme-toggle { display: none; } }
 .brand-pill {
   flex: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   padding: 2px 8px; border-radius: 999px; background: var(--accent-tint); color: var(--accent);

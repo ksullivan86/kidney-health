@@ -163,9 +163,10 @@ def true_reasons(items: Sequence[tuple[FoodVec, float]], room: Room, often: Iter
             return item.room > 0 and totals[key] <= 0.5 * item.room
         return True
 
-    if low(R.K):
+    kidney = not R.general()  # in the general edition potassium and phosphorus are goals, so "low" is no reason
+    if kidney and low(R.K):
         out.add("low_potassium")
-    if low(R.P):
+    if kidney and low(R.P):
         out.add("low_phosphorus")
     if low(R.NA):
         out.add("low_sodium")

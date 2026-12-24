@@ -21,10 +21,10 @@
   const GE = KH.guidanceEngine || (KH.guidanceEngine = {});
   const { NUTRIENT_KEYS } = KH.rules;
 
-  const RULES_VERSION = '2026-10-30.2';
+  const RULES_VERSION = '2026-12-24.1';
   // rules.rules_hash() of this RULES_VERSION (sha256 over the sorted JSON of the rules table, first 16 hex
   // digits). The runner checks it against the vectors and tests/test_guidance_ui.py against the server.
-  const RULES_HASH = '6ea926817a5688ac';
+  const RULES_HASH = '6c592e30ee669fa1';
 
   const MAIN_MEALS = ['breakfast', 'lunch', 'dinner'];
   const SNACK = 'snack';
@@ -291,6 +291,8 @@
   // -------------------------------------------------------------------------
   // Roles, eligibility helpers, targets
   // -------------------------------------------------------------------------
+  // A vegetable or fruit eaten in bites smaller than this is a seasoning (a garlic clove, a chilli), not a meal's vegetable.
+  const SEASONING_MAX_G = 15.0;
   function roleOf(category, carbs, protein, override = null) {
     if (ROLES.includes(override)) return override;
     const cat = category || '';
@@ -336,16 +338,33 @@
   // -------------------------------------------------------------------------
   // Food vectors (vectors.py)
   // -------------------------------------------------------------------------
+  // The general edition (Feed Me): no potassium, phosphorus, additive or star fruit rule (rules.general and GOOD_SOURCE).
+  const GENERAL = KH.rules.EDITION === 'general';
+  const GOOD_SOURCE = { fiber_g: [2.8, 5.6], [K]: [470.0, 940.0] };
+  const GOOD_SOURCE_BONUS = [0.5, 1.0];
+  const GENERAL_SAT_FAT_HIGH_G = 4.0;
+  const GENERAL_SAT_FAT_PENALTY = 1.0;
+  function goodSourceTerm(f, q) {
+    let s = 0.0;
+    for (const [key, [good, high]] of Object.entries(GOOD_SOURCE)) {
+      const v = f.nutrients[key];
+      if (v != null && v * q >= good) s += v * q >= high ? GOOD_SOURCE_BONUS[1] : GOOD_SOURCE_BONUS[0];
+    }
+    const fat = f.nutrients.sat_fat_g;
+    if (fat != null && fat * q >= GENERAL_SAT_FAT_HIGH_G) s -= GENERAL_SAT_FAT_PENALTY;
+    return s;
+  }
   function renalLevel(k, p, na, additive) {
+    if (GENERAL) { k = null; p = null; additive = false; }  // no kidney disease: only sodium counts
     if (additive) return 'red';
     if ((k != null && k >= RENAL_HIGH_CUT[K]) || (p != null && p >= RENAL_HIGH_CUT[P]) || (na != null && na >= RENAL_HIGH_CUT[NA])) return 'red';
     if ((k != null && k >= RENAL_MEDIUM_CUT[K]) || (p != null && p >= RENAL_MEDIUM_CUT[P]) || (na != null && na >= RENAL_MEDIUM_CUT[NA])) return 'yellow';
     return 'green';
   }
-  function isHigh(key, value) { return value != null && value >= RENAL_HIGH_CUT[key]; }
+  function isHigh(key, value) { return !(GENERAL && key !== NA) && value != null && value >= RENAL_HIGH_CUT[key]; }
   function proteinQuality(proteinG, potassiumMg, phosphorusMg) {
     const out = { p_per_g: null, k_per_g: null, p_grade: null, k_grade: null };
-    if (proteinG == null || proteinG < PROTEIN_ROLE_MIN_G) return out;
+    if (proteinG == null || proteinG < PROTEIN_ROLE_MIN_G || GENERAL) return out;
     if (phosphorusMg != null) {
       const ratio = phosphorusMg / proteinG;
       out.p_per_g = ratio;
@@ -368,14 +387,15 @@
     }
     const flagSet = new Set((flags || []).map(String));
     const carbs = values.carbs_g, protein = values.protein_g;
-    const r = roleOf(category, carbs, protein, role);
-    const additive = flagSet.has('phosphate_additive');
+    let r = roleOf(category, carbs, protein, role);
+    if (r === 'veg_fruit' && Number(serving_g) > 0 && Number(serving_g) < SEASONING_MAX_G) r = 'extra';
+    const additive = !GENERAL && flagSet.has('phosphate_additive');
     return {
       id: Number(id), name: String(name), category, source, fdc_id, serving_desc: String(serving_desc), serving_g: Number(serving_g),
       flags: flagSet, kidney_notes, hidden: !!hidden, nutrients: values, role: r, group: groupOf(r), family: familyOf(name),
       name_fold: casefold(name), carbs, protein, k: values[K], p: values[P], na: values[NA], fluid: values[FLUID], kcal: values[KCAL],
       additive, processed: flagSet.has('processed'), high_gi: flagSet.has('high_gi'), hypo: flagSet.has('hypo_treatment'),
-      avoid: flagSet.has('avoid_ckd'), ingredient: flagSet.has(INGREDIENT_FLAG), alcohol: flagSet.has(ALCOHOL_FLAG),
+      avoid: !GENERAL && flagSet.has('avoid_ckd'), ingredient: flagSet.has(INGREDIENT_FLAG), alcohol: flagSet.has(ALCOHOL_FLAG),
       supplies: category === SUPPLIES_CATEGORY,
       beverage: category === BEVERAGES, level1: renalLevel(values[K], values[P], values[NA], additive),
     };
@@ -558,6 +578,11 @@
     ['LOW_K_REASON_MG', '"Low in potassium" at or below this portion amount'],
     ['LOW_P_REASON_MG', '"Low in phosphorus" at or below this portion amount'],
     ['MAX_NAME_CHARS', 'Food names in sentences are cut to this length (custom names are untrusted text)'],
+    ['SEASONING_MAX_G', "A vegetable whose serving weighs less than this is a seasoning (a garlic clove), never a meal's vegetable"],
+    ['GOOD_SOURCE', 'Feed Me only: a good source (10 % of the Daily Value) and high (20 %) a serving (21 CFR 101.54)'],
+    ['GOOD_SOURCE_BONUS', 'Feed Me only: points for a good source and for high'],
+    ['GENERAL_SAT_FAT_HIGH_G', 'Feed Me only: saturated fat that is high a serving (20 % of the 20 g Daily Value)'],
+    ['GENERAL_SAT_FAT_PENALTY', 'Feed Me only: score cost of a portion high in saturated fat'],
     ['RENAL_MEDIUM', 'Per-portion "medium" thresholds of the renal rating (the app\'s warnings, ARCHITECTURE)'],
     ['RENAL_HIGH', 'Per-portion "high" thresholds (above this, rounded to whole mg)'],
   ];
@@ -579,7 +604,7 @@
     ENERGY_DENSE_MAX, ENERGY_NOTE_FOODS, PROTEIN_TOPUP_STEP, PROTEIN_TOPUP_STEPS, REPAIR_STEP, REPAIR_STEPS, RECIPE_FLOOR,
     RECIPE_MAX_LOWER_STEPS, RECIPE_MAX_SWAPS, RECIPE_SERVING_FRACTIONS, RECIPE_MAX_ITEMS, RECIPE_POT_MAX_SERVINGS, VARIANT_MAX,
     PLAN_DAYS_MAX, PLAN_DAYS_AI_MAX, PLAN_DAYS_CEILING, PLAN_REPEAT_DAYS, PLAN_RECENT_FOOD_PENALTY, UNKNOWN_PENALTY, FREE_FOOD_CARBS_G, HIGH_GI_PENALTY_MIN_CARBS_G, FILLS_CARBS_MIN_G, LOW_K_REASON_MG, LOW_P_REASON_MG,
-    MAX_NAME_CHARS, RENAL_MEDIUM, RENAL_HIGH,
+    MAX_NAME_CHARS, SEASONING_MAX_G, GOOD_SOURCE, GOOD_SOURCE_BONUS, GENERAL_SAT_FAT_HIGH_G, GENERAL_SAT_FAT_PENALTY, RENAL_MEDIUM, RENAL_HIGH,
   };
   function plain(v) { return JSON.parse(JSON.stringify(v)); }
   function rulesTable() { return Object.fromEntries(RULE_DOCS.map(([name]) => [name, plain(CONSTANTS[name])])); }
@@ -593,7 +618,7 @@
     RULE_DOCS,
     jsRound, roundTo, roundScore, roundToQuarter, ceilToStep, clamp, casefold, cmpStr, cmp, sortBy, maxBy, minBy, pySum,
     familyOf, addDays, daysBetween, weekday, roleOf, groupOf, portionsFor, textHasAny, isDict, targetMax, targetMin,
-    isWholeUnitServing, hypoPortionStep, renalLevel, isHigh, proteinQuality, makeFood, dayEntry, historyEntry, scaledValues,
+    GENERAL, GOOD_SOURCE, goodSourceTerm, isWholeUnitServing, hypoPortionStep, renalLevel, isHigh, proteinQuality, makeFood, dayEntry, historyEntry, scaledValues,
     virtualEntry, makeContext, withDay, rulesTable, ruleNotes, usualMealKey,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

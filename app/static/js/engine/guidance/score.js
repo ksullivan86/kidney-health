@@ -224,12 +224,12 @@
       let base;
       if (proteinRole && apr != null && apr >= R.PROTEIN_ROLE_MIN_G) {
         base = 1.0;
-        if (ap != null) {
+        if (ap != null && !R.GENERAL) {
           const ratio = ap / apr;
           if (ratio <= P_GOOD) base += 1.0;
           else if (ratio >= P_POOR) base -= 1.5;
         }
-        if (ak != null) {
+        if (ak != null && !R.GENERAL) {
           const ratio = ak / apr;
           if (ratio <= K_GOOD) base += 0.5;
           else if (ratio >= K_POOR) base -= 1.0;
@@ -240,6 +240,7 @@
         const level = R.renalLevel(ak, ap, ana, f.additive);
         base = level === 'green' ? 3.0 : level === 'yellow' ? 1.0 : -3.0;
       }
+      if (R.GENERAL) base += R.goodSourceTerm(f, q);
       const stat = this.static(f);
       const pref = this.pref(f);  // after every hard filter: a preference only reorders what already passed
       const unknownPen = R.UNKNOWN_PENALTY * unknown.length;
@@ -267,7 +268,7 @@
       }
       const habit = this.slotHabit(f) ? R.SLOT_HABIT_BONUS : 0.0;
       let highK = 0.0;
-      if (ak != null && ak > R.HIGH_K_ENTRY_MG) {
+      if (ak != null && ak > R.HIGH_K_ENTRY_MG && !R.GENERAL) {
         if (this.meal_high_k > 0) highK -= 2.0;
         if (this.day_high_k >= 2) highK -= 1.0;
       }
@@ -414,6 +415,7 @@
     }
     let hasProtein = false, hasVeg = false;
     for (const [f, q] of items) {
+      if (R.GENERAL) s += R.goodSourceTerm(f, q);
       if (isPoor(f, q)) s -= 2.0;
       if (f.additive) s -= 1.0;
       if (today.food_ids.has(f.id)) s -= 1.0;

@@ -67,7 +67,7 @@ def test_next_meal_without_targets_says_so(real):
     assert r.status_code == 200
     body = r.json()
     assert body == {"status": "no_targets", "rules_version": R.RULES_VERSION,
-                    "message": "Set your targets in Profile first; guidance compares foods with the targets your care team gave you."}
+                    "message": "Set your targets in Profile first, so the app has something to compare foods with."}
 
 
 def test_next_meal_answers_with_the_contract_shape(real):
@@ -83,7 +83,7 @@ def test_next_meal_answers_with_the_contract_shape(real):
     assert body["room"]["potassium_mg"]["cap"] == 750 and body["room"]["fluid_ml"] is None
     assert body["room_text"].startswith("Left for dinner: ")
     assert body["ai"] == {"available": False, "provider_label": None}
-    assert body["notes"] == ["Suggestions compare foods with the targets your care team set. They are not medical advice."]
+    assert body["notes"] == ["Suggestions compare foods with the targets in your Profile. They are not medical advice."]
     foods = body["foods"]
     assert 1 <= len(foods) <= R.DEFAULT_LIMIT
     for f in foods:

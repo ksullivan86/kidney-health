@@ -248,7 +248,7 @@ def day_insights(ctx: GuidanceContext) -> dict[str, Any]:
                                {"count": len(high)}, (), ["potassium"]))
         # Phosphate additives.
         additive = [e for e in eaten if "phosphate_additive" in e.flags]
-        if additive:
+        if additive and not R.general():
             names = _named(additive)
             n = len(names)
             out.append(insight("day.additives", "info", R.P,
@@ -485,7 +485,7 @@ def period_insights(profile: Profile, prefs: Prefs, start: str, end: str, entrie
                            {"count": len(hypo)}, (), ["treating-a-low"]))
     # Phosphate additives.
     additive_days = [d for d in logged if any("phosphate_additive" in e.flags for e in days[d])]
-    if len(additive_days) >= 2:
+    if len(additive_days) >= 2 and not R.general():
         counts: "OrderedDict[Any, list[Any]]" = OrderedDict()
         for d in logged:
             for e in days[d]:

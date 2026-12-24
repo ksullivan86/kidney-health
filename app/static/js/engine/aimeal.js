@@ -304,8 +304,8 @@
       if (item != null) return item.room > 0 && totals[key] <= 0.5 * item.room;
       return true;
     };
-    if (low(R.K)) out.add('low_potassium');
-    if (low(R.P)) out.add('low_phosphorus');
+    if (!R.GENERAL && low(R.K)) out.add('low_potassium');
+    if (!R.GENERAL && low(R.P)) out.add('low_phosphorus');
     if (low(R.NA)) out.add('low_sodium');
     if (room.carbs != null && !unknown.has(R.CARBS)) {
       if (Math.abs(room.carbs.in_meal + totals[R.CARBS] - room.carbs.goal) <= room.carbs.tolerance) out.add('fits_carb_goal');

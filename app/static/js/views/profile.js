@@ -70,6 +70,7 @@
       for (const id of ['#pf-stage', '#pf-dialysis']) $(id).closest('.field').hidden = true;
       $('#pf-transplant-field').hidden = true;
       $('#pf-kidney-h').textContent = 'Diabetes';
+      $('#pf-hyperk').closest('.check').hidden = true;
     }
     const onDialysis = dialysis !== 'none';
     $('#pf-weight-label').textContent = weightLabel(onDialysis);
@@ -89,6 +90,7 @@
   }
   $('#pf-dialysis').addEventListener('change', syncConditionalFields);
   $('#pf-diabetes').addEventListener('change', syncConditionalFields);
+  $('#pf-stage').addEventListener('change', () => showMinimums());
   $('#pf-transplant-date').addEventListener('input', syncConditionalFields);
   function selectedDialysisDays() { return $$('#pf-dialysis-days input:checked').map((c) => Number(c.dataset.weekday)).sort(); }
   function setMaxDates() {
@@ -323,6 +325,20 @@
       const v = targets[inp.dataset.targetGoal];
       inp.value = v == null ? '' : typeof v === 'object' ? (v.min ?? v.max ?? '') : v;
     }
+    showMinimums();
+  }
+  // Without kidney disease the suggestion gives amounts to reach (potassium, phosphorus, fluid) and not limits, so these have a
+  // minimum box too. With kidney disease the box shows only when a minimum is saved, so it is never lost.
+  const GOAL_KEYS = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml']);
+  const noKidneyDisease = () => !!(KH.brand && KH.brand.edition === 'general') || $('#pf-stage').value === 'none';
+  function showMinimums() {
+    for (const key of GOAL_KEYS) {
+      const min = $(`input[data-range-min="${key}"]`);
+      const on = noKidneyDisease() || min.value !== '';
+      const field = min.closest('.field');
+      for (const el of $$('.goal-min', field)) el.hidden = !on;
+      $(`input[data-range-max="${key}"]`).placeholder = on ? 'at most' : 'not tracked';
+    }
   }
   class FormProblem extends Error { constructor(message, input) { super(message); this.detail = message; this.input = input; } }
   function readTargets() {
@@ -335,6 +351,7 @@
       const lo = numOrNull(minInp.value), hi = numOrNull(maxInp.value);
       if (lo == null && hi == null) targets[key] = null;
       else if (lo == null) targets[key] = hi;
+      else if (hi == null && (noKidneyDisease() || GOAL_KEYS.has(key))) targets[key] = { min: lo };
       else if (hi == null) throw new FormProblem(`${label} needs a maximum when a minimum is set`, maxInp);
       else if (lo > hi) throw new FormProblem(`${label} minimum must not exceed the maximum`, minInp);
       else targets[key] = { min: lo, max: hi };
@@ -449,6 +466,7 @@
   // ---------------------------------------------------------------------------
   function settingText(p) {
     const mode = { hemodialysis: 'on hemodialysis', peritoneal: 'on peritoneal dialysis' }[p.dialysis] || 'without dialysis';
+    if (KH.brand && KH.brand.edition === 'general') return 'your age, sex and size';
     if (p.ckd_stage === 'none') return 'no kidney disease';
     return `CKD stage ${p.ckd_stage} ${mode}`;
   }

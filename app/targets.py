@@ -646,9 +646,9 @@ def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
     phosphorus = {"min": p_row["rda"], "max": p_row["ul"]}
     b.apply("PH-G", R.NOTES["PH-G"].format(min=phosphorus["min"], max=phosphorus["max"]))
     b.apply("NA-G", R.NOTES["NA-G"])
-    calcium: int | dict[str, int]
-    if age is None:
-        calcium = R.CALCIUM_MG
+    calcium: dict[str, int]
+    if age is None:  # the upper limit depends on age, so there is only the amount to reach
+        calcium = {"min": R.CALCIUM_MG}
         b.apply("CA-0", R.NOTES["CA-0"])
     else:
         rda, ul = calcium_dri(age, inputs.sex)

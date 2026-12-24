@@ -294,6 +294,7 @@
   .kx-pick { display: none; }
   .kx-h { display: block; }
 }
+#recipes-new { white-space: nowrap; }
 .kx-new { margin: 2px 4px 8px; }
 .kx-rail-h { margin: 14px 10px 4px; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .kx-link { display: flex; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: var(--radius-sm); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }

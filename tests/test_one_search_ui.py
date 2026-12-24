@@ -36,5 +36,5 @@ def test_meals_recipes_and_pantry_come_first_and_usda_waits_for_typing_to_stop()
     assert "resultsEl.prepend(...rows);" in every
     later = ADD[ADD.index("function usdaLater("):ADD.index("function foodRow(f)")]
     assert "q.length < 3" in later and "}, 700);" in later  # one USDA request per pause, not per key
-    assert "catch (e) { return; }" in later  # a server without a USDA key adds nothing and shows no error
+    assert "if (e.status === 503 && !KH.flags.DEVICE) usdaOff = true; return; }" in later  # a server without a USDA key adds nothing and shows no error
     assert "!known.has(f.fdc_id)" in later  # a USDA food already in the list is not shown twice

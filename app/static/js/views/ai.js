@@ -1186,7 +1186,7 @@
         const ticked = [...(picks.get('photos') || [])];
         const first = ai || (ticked.length === 1 ? ticked[0] : 'first');
         const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, ai, note), () => uploadPhoto(kind, blob, true, null, ai, note), btn);
-        if (answer) { answers = new Map([[first, answer]]); shown = first; render(out, answer); drawTry(); }
+        if (answer) { answers = new Map([[first, answer]]); shown = first; render(out, answer); drawTry(); showAnswer(); }
       } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { btn.textContent = answers.size ? 'Read again' : buttonText; out.removeAttribute('aria-busy'); }
     });
     // "Try another AI" (owner, 2026-12-19): read the same photo with each AI the person may pick, compare the answers, and keep
@@ -1194,6 +1194,8 @@
     const tryBox = h('div', { class: 'ai-try', hidden: true });
     let answers = new Map();
     let shown = 'first';
+    // On a phone the answer is below the photo and the note: bring it into view.
+    const showAnswer = () => { try { (tryBox.hidden ? out : tryBox).scrollIntoView({ block: 'start' }); } catch (e) { /* old browsers */ } };
     const TRY_TEXT = { first: 'Local, then cloud', device: 'This device', local: 'Local AI', cloud: 'Cloud AI' };
     function drawTry() {
       // Only the AIs ticked for this photo may read it (owner, 2026-12-22), and only those that can read photos.
@@ -1215,7 +1217,7 @@
             if (!blob) return;
             const note = noteText();
             const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, key, note), () => uploadPhoto(kind, blob, true, null, key, note), btn);
-            if (answer) { answers.set(key, answer); shown = key; render(out, answer); }
+            if (answer) { answers.set(key, answer); shown = key; render(out, answer); showAnswer(); }
           } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { out.removeAttribute('aria-busy'); drawTry(); }
         });
         if (key === shown) b.setAttribute('aria-pressed', 'true');
@@ -1395,7 +1397,7 @@
       await api.logBatch(entries);
       refreshDayCaches();
       btn.textContent = `Added ${entries.length}`;
-      toast(`Added ${entries.length} ${entries.length === 1 ? 'food' : 'foods'}`);
+      toast(`Added ${entries.length} ${entries.length === 1 ? 'food' : 'foods'}${st === 'planned' ? ' as planned. Mark them eaten on Today' : ''}`);
     });
     out.append(mealPicker(mealName, state.addMealHint || util.defaultMealForNow()), statusPicker(statusName, 'planned'), err,
       h('div', { class: 'settings-actions' }, add));
@@ -2267,6 +2269,6 @@
   whenShown('view-admin', () => { renderAdmin().catch(toastError); });
   whenShown('view-add', () => { renderAddSlot().catch((e) => console.warn(e)); });
 
-  KH.ai = { status, forget, cardEl, confirmTrust, refreshDayCaches, mountSwitch, aiSwitch, photoOptions, askConsent, openIdeas, openRecipes, mountIdeas, openDescribe, openLabel, openPlate, renderSettings, renderAdmin, renderAddSlot, withConsent, showSent, api, prepareJpeg, preferencesField,
+  KH.ai = { photoAi: () => pickFor('photos'), status, forget, cardEl, confirmTrust, refreshDayCaches, mountSwitch, aiSwitch, photoOptions, askConsent, openIdeas, openRecipes, mountIdeas, openDescribe, openLabel, openPlate, renderSettings, renderAdmin, renderAddSlot, withConsent, showSent, api, prepareJpeg, preferencesField,
     uploadPhoto, readLabText, fallbackNotes, droppedNotes }; // uploadPhoto, fallbackNotes: js/scan.js reads a label photo into Quick add; readLabText: js/views/lab_photo.js
 })();

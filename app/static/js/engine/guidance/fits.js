@@ -98,8 +98,16 @@
       candidates.push(['fills_carbs', M.reasonText('fills_carbs', { meal, after: M.fmtG(after), goal: M.fmtG(room.carbs.goal) }), REASON_TOPIC.fills_carbs]);
     }
     const ak = amounts[R.K], ap = amounts[R.P];
-    if (ak != null && ak <= R.LOW_K_REASON_MG) candidates.push(['low_potassium', M.reasonText('low_potassium', { k: M.fmtInt(ak) }), REASON_TOPIC.low_potassium]);
-    if (ap != null && ap <= R.LOW_P_REASON_MG) candidates.push(['low_phosphorus', M.reasonText('low_phosphorus', { p: M.fmtInt(ap) }), REASON_TOPIC.low_phosphorus]);
+    if (!R.GENERAL && ak != null && ak <= R.LOW_K_REASON_MG) candidates.push(['low_potassium', M.reasonText('low_potassium', { k: M.fmtInt(ak) }), REASON_TOPIC.low_potassium]);
+    if (!R.GENERAL && ap != null && ap <= R.LOW_P_REASON_MG) candidates.push(['low_phosphorus', M.reasonText('low_phosphorus', { p: M.fmtInt(ap) }), REASON_TOPIC.low_phosphorus]);
+    if (R.GENERAL) {
+      for (const [key, [good]] of Object.entries(R.GOOD_SOURCE)) {
+        const v = amounts[key];
+        if (v != null && v >= good) {
+          candidates.push(['good_source', M.reasonText('good_source', { nutrient: KH.rules.NUTRIENT[key].label.toLowerCase(), amount: M.withUnit(key, v) }), null]);
+        }
+      }
+    }
     const apr = amounts[R.PROTEIN];
     const quality = R.proteinQuality(apr, ak, ap);
     if (R.PROTEIN_ROLES.has(f.role) && quality.p_grade === 'good') {

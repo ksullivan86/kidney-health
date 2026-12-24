@@ -197,7 +197,9 @@
     let home = null;
     const day = util.todayStr();
     try {
-      const days = await request('GET', `/api/household/days?start=${day}&end=${day}`, undefined, { noQueue: true });
+      // Only a household has homes, and so a home for the day.
+      const first = await request('GET', '/api/pantry', undefined, { noQueue: true });
+      const days = first.household && await request('GET', `/api/household/days?start=${day}&end=${day}`, undefined, { noQueue: true });
       home = days && days.days && days.days[0] ? days.days[0].home_id : null;
     } catch (e) { home = null; }
     if (turn !== st.turn) return;

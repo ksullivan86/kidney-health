@@ -53,6 +53,7 @@ ITEM_NOT_FOUND = "That item was not found on this list."
 AISLES = ("produce", "bakery", "meat", "dairy", "frozen", "pantry", "drinks", "household", "other")
 AISLE_WORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("frozen", ("frozen", "ice cream")),
+    ("pantry", ("peanut butter", "almond butter", "nut butter", "cream of ", "coconut milk", "baking ")),
     ("produce", ("apple", "banana", "berry", "berries", "lettuce", "spinach", "kale", "onion", "garlic", "potato", "tomato",
                  "carrot", "pepper", "cucumber", "zucchini", "broccoli", "cauliflower", "celery", "lemon", "lime", "orange",
                  "grape", "melon", "avocado", "mushroom", "herb", "cilantro", "parsley", "basil", "ginger", "salad", "fruit",

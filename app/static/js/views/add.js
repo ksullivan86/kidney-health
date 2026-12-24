@@ -166,12 +166,13 @@
   // USDA FoodData Central, once typing stops (each search counts against the server's USDA key). A server with no USDA key, or
   // over its limit, just adds nothing; the USDA sheet says why.
   let usdaTimer = null;
+  let usdaOff = false; // the server said it has no USDA key: not asked again until the app is opened again
   function usdaLater(q, reqId, foods) {
     clearTimeout(usdaTimer);
-    if (q.length < 3 || (MOCK && !KH.flags.DEVICE)) return;
+    if (usdaOff || q.length < 3 || (MOCK && !KH.flags.DEVICE)) return;
     usdaTimer = setTimeout(async () => {
       let res;
-      try { res = await api.usdaSearch(q); } catch (e) { return; }
+      try { res = await api.usdaSearch(q); } catch (e) { if (e.status === 503 && !KH.flags.DEVICE) usdaOff = true; return; }
       if (reqId !== searchRequest) return;
       const known = new Set(foods.map((f) => f.fdc_id).filter(Boolean));
       const found = (res.foods || []).filter((f) => !known.has(f.fdc_id)).slice(0, 8);
@@ -201,7 +202,7 @@
       h('div', { class: 'row-main' },
         h('div', { class: 'row-title' }, f.name, f.brand ? h('span', { class: 'row-sub' }, ` (${f.brand})`) : null,
           f.source ? tagPill(SOURCE_TAG[f.source] || f.source) : null),
-        h('div', { class: 'row-sub' }, f.serving_desc, f.flags && f.flags.includes('hypo_treatment') ? ' · hypo treatment' : '')),
+        h('div', { class: 'row-sub' }, f.serving_desc, f.flags && f.flags.includes('hypo_treatment') ? ' · for treating a low' : '')),
       nums);
     btn.addEventListener('click', () => openEntrySheet('add', { food: f, trigger: btn }));
     return btn;
@@ -614,6 +615,7 @@
     }
     const flags = $('#quick-flags');
     for (const f of FLAGS) {
+      if (KH.ui.GENERAL && KH.ui.KIDNEY_FLAGS.has(f.key)) continue;
       const id = `qf-${f.key}`;
       flags.append(h('label', { class: 'check', for: id },
         h('input', { type: 'checkbox', id, 'data-flag': f.key }),

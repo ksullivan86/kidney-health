@@ -28,6 +28,7 @@
   const NOTE_WEEKLY = 'Phosphorus and protein are judged on the weekly average: blood phosphate and nutritional status '
     + 'reflect weeks of intake, so an average above target matters more than one high day.';
   const NOTE_CARBS = 'Carbohydrate is counted per meal and per day for insulin; its weekly average is informational.';
+  const NOTE_GENERAL = 'Each number is set against your own goals and limits in Profile. An average counts only the days with food logged.';
   const NOTE_INTERDIALYTIC = 'Between hemodialysis sessions potassium, sodium and fluid accumulate until the next session; '
     + "the 'since last dialysis' totals cover the current interval (the long weekend gap is the one to watch).";
   const NOTE_NO_DIALYSIS_DAYS = 'Set your dialysis days in the profile to see potassium, sodium and fluid totals since your last session.';
@@ -399,9 +400,20 @@
       for (let d = s; d <= e; d = addDays(d, 1)) if (dayTotals[d]) current.push(d);
       for (let d = addDays(s, -days); d <= addDays(s, -1); d = addDays(d, 1)) if (dayTotals[d]) previous.push(d);
       const nutrients = {};
+      const goals = {};
       for (const key of NUTRIENT_KEYS) {
         const target = summaryTarget(targets[key]);
-        if (target == null) continue;
+        if (target == null) {
+          const goal = targetBounds(targets[key])[0];
+          if (goal != null && goal > 0) {
+            const reached = current.map((d) => val(d, key));
+            const mean = avg(reached);
+            goals[key] = { target: roundValue(key, goal), average: mean == null ? null : roundValue(key, mean),
+              fraction: mean == null ? null : pyRound(mean / goal, 2), days_reached: reached.filter((v) => v >= goal).length,
+              unknown_days: current.filter((d) => unknownOn(d, key) > 0).length };
+          }
+          continue;
+        }
         // periods.summarize_period (v0.3.1): an "about" target is over only above the person's tolerance.
         const limitAt = overAt(key, targetBounds(targets[key])[0], target, p.about_tolerance_pct || 0);
         const values = current.map((d) => [d, val(d, key)]);
@@ -437,12 +449,12 @@
         }
         interdialytic = { since: interval.since, days: interval.days, next: interval.next, nutrients: nut };
       }
-      const notes = [NOTE_DAILY, NOTE_WEEKLY, NOTE_CARBS];
-      if (p.dialysis === 'hemodialysis') {
+      const notes = KH.rules.EDITION === 'general' ? [NOTE_GENERAL] : [NOTE_DAILY, NOTE_WEEKLY, NOTE_CARBS];
+      if (KH.rules.EDITION !== 'general' && p.dialysis === 'hemodialysis') {
         if (interval) { notes.push(NOTE_INTERDIALYTIC); if (interval.capped) notes.push(NOTE_CAPPED); }
         else if (!(p.dialysis_days || []).length) notes.push(NOTE_NO_DIALYSIS_DAYS);
       }
-      return { start: s, end: e, days, logged_days: current.length, nutrients, interdialytic, notes };
+      return { start: s, end: e, days, logged_days: current.length, nutrients, goals, interdialytic, notes };
     },
     _interdialyticInterval(end, dialysisDays) {
       const weekdays = new Set((dialysisDays || []).map(Number).filter((d) => d >= 0 && d <= 6));

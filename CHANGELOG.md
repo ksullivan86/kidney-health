@@ -51,6 +51,18 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **Suggested targets save without a kidney stage.** With "No kidney disease" chosen, **Suggest targets** then **Save profile**
+  failed. Potassium, phosphorus and fluid also changed from amounts to reach into limits. They now have an "at least" and an
+  "at most" box.
+* **No carbohydrate warning per meal without diabetes.** Adding a food could warn about a meal goal the app does not show.
+* **Trends shows amounts to reach.** The period summary left out goals such as fiber. It now says how close you came and on how many days.
+* **New food has its own AI ticks,** and reading the label no longer replaces the name read from the front of the pack.
+* **A meal photo's answer scrolls into view** on a phone. Foods added as planned say so.
+* **Pantry:** an item added by hand starts with one pack, not "None left", and **Unlink** shows only when a food is linked.
+* **A recipe's name is at the top of its page** on phones and tablets.
+* **Shopping:** peanut butter and cream of wheat are no longer under dairy.
+* **A garlic clove is no longer the vegetable a meal is missing** in the meal ideas.
+* **The header fits small phones** in the demo.
 * **Add to pantry on the Add page opens the scanner again.** So does the Add to pantry shortcut on the iPhone.
 * **Kitchen → Pantry has the same scanner as Add,** for many barcodes and photos in a row.
 * **The Best before box fits the screen on an iPhone.** It ran off the right side and made the page slide.

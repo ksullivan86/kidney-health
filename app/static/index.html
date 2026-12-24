@@ -1120,21 +1120,39 @@
         <div id="suggest-notes" class="notes suggest-result" tabindex="-1" hidden></div>
         <p class="sr-only" id="suggest-live" aria-live="polite"></p>
         <div class="form-grid targets-grid">
-          <div class="field">
-            <label for="tg-potassium_mg">Potassium (mg)</label>
-            <input id="tg-potassium_mg" data-target="potassium_mg" type="number" inputmode="numeric" min="0" step="50" placeholder="not tracked">
+          <div class="field range-field" role="group" aria-label="Potassium (mg)">
+            <span class="label" aria-hidden="true">Potassium (mg)</span>
+            <div class="range-inputs">
+              <label class="sr-only goal-min" for="tg-potassium_mg-min" hidden>Potassium (mg), at least</label>
+              <input id="tg-potassium_mg-min" class="goal-min" data-range-min="potassium_mg" type="number" inputmode="numeric" min="0" step="50" placeholder="at least" hidden>
+              <span class="goal-min" aria-hidden="true" hidden>to</span>
+              <label class="sr-only" for="tg-potassium_mg">Potassium (mg), at most</label>
+              <input id="tg-potassium_mg" data-range-max="potassium_mg" type="number" inputmode="numeric" min="0" step="50" placeholder="not tracked">
+            </div>
           </div>
-          <div class="field">
-            <label for="tg-phosphorus_mg">Phosphorus (mg)</label>
-            <input id="tg-phosphorus_mg" data-target="phosphorus_mg" type="number" inputmode="numeric" min="0" step="50" placeholder="not tracked">
+          <div class="field range-field" role="group" aria-label="Phosphorus (mg)">
+            <span class="label" aria-hidden="true">Phosphorus (mg)</span>
+            <div class="range-inputs">
+              <label class="sr-only goal-min" for="tg-phosphorus_mg-min" hidden>Phosphorus (mg), at least</label>
+              <input id="tg-phosphorus_mg-min" class="goal-min" data-range-min="phosphorus_mg" type="number" inputmode="numeric" min="0" step="50" placeholder="at least" hidden>
+              <span class="goal-min" aria-hidden="true" hidden>to</span>
+              <label class="sr-only" for="tg-phosphorus_mg">Phosphorus (mg), at most</label>
+              <input id="tg-phosphorus_mg" data-range-max="phosphorus_mg" type="number" inputmode="numeric" min="0" step="50" placeholder="not tracked">
+            </div>
           </div>
           <div class="field">
             <label for="tg-sodium_mg">Sodium (mg)</label>
             <input id="tg-sodium_mg" data-target="sodium_mg" type="number" inputmode="numeric" min="0" step="50" placeholder="not tracked">
           </div>
-          <div class="field">
-            <label for="tg-fluid_ml">Fluid (mL)</label>
-            <input id="tg-fluid_ml" data-target="fluid_ml" type="number" inputmode="numeric" min="0" step="50" placeholder="not tracked">
+          <div class="field range-field" role="group" aria-label="Fluid (mL)">
+            <span class="label" aria-hidden="true">Fluid (mL)</span>
+            <div class="range-inputs">
+              <label class="sr-only goal-min" for="tg-fluid_ml-min" hidden>Fluid (mL), at least</label>
+              <input id="tg-fluid_ml-min" class="goal-min" data-range-min="fluid_ml" type="number" inputmode="numeric" min="0" step="50" placeholder="at least" hidden>
+              <span class="goal-min" aria-hidden="true" hidden>to</span>
+              <label class="sr-only" for="tg-fluid_ml">Fluid (mL), at most</label>
+              <input id="tg-fluid_ml" data-range-max="fluid_ml" type="number" inputmode="numeric" min="0" step="50" placeholder="not tracked">
+            </div>
           </div>
           <div class="field span-2 range-field" role="group" aria-labelledby="tg-protein-label">
             <span class="label" id="tg-protein-label">Protein (g), minimum to maximum</span>
@@ -1170,7 +1188,7 @@
             <span class="hint" id="tg-fiber-hint">A goal to reach, never "over".</span>
           </div>
           <div class="field span-2 range-field" role="group" aria-labelledby="tg-calcium-label">
-            <span class="label" id="tg-calcium-label">Calcium (mg, including binders), minimum to maximum</span>
+            <span class="label" id="tg-calcium-label" data-general-text="Calcium (mg), minimum to maximum">Calcium (mg, including binders), minimum to maximum</span>
             <div class="range-inputs">
               <label class="sr-only" for="tg-calcium_min">Calcium minimum (mg)</label>
               <input id="tg-calcium_min" data-range-min="calcium_mg" type="number" inputmode="numeric" min="0" step="50" placeholder="min (optional)">

@@ -14,6 +14,7 @@ import math
 from datetime import date, timedelta
 from typing import Any, Iterable, Mapping
 
+from . import brand
 from .nutrients import NUTRIENT_BY_KEY, NUTRIENT_KEYS, _fmt, over_at, round_value, status_level, target_bounds
 
 # How a nutrient is judged over a period (ARCHITECTURE.md "Why periods matter").
@@ -47,6 +48,8 @@ NOTE_WEEKLY = (
     "reflect weeks of intake, so an average above target matters more than one high day."
 )
 NOTE_CARBS = "Carbohydrate is counted per meal and per day for insulin; its weekly average is informational."
+# The general edition (Feed Me) has no kidney limits to explain.
+NOTE_GENERAL = "Each number is set against your own goals and limits in Profile. An average counts only the days with food logged."
 NOTE_INTERDIALYTIC = (
     "Between hemodialysis sessions potassium, sodium and fluid accumulate until the next session; "
     "the 'since last dialysis' totals cover the current interval (the long weekend gap is the one to watch)."
@@ -157,7 +160,8 @@ def summarize_period(
     ``day_unknown`` maps a date to ``{key: entries without a value}`` (a day total skips them).
 
     Returns ``{"start", "end", "days", "logged_days", "nutrients": {...}}`` with one
-    item per nutrient that has a numeric target (see ARCHITECTURE.md ``PeriodSummary``);
+    item per nutrient that has a numeric target (see ARCHITECTURE.md ``PeriodSummary``), and
+    ``goals`` with one per nutrient that has only an amount to reach ("at least 29 g of fiber");
     ``unknown_entries`` / ``unknown_days`` say how many eaten entries (on how many logged days of
     the period) the totals and averages miss. An "about" target (minimum = maximum) is ``over``, and a day counts
     in ``days_over``, only above the person's ``about_tolerance_pct`` (as on Today).
@@ -171,9 +175,21 @@ def summarize_period(
     logged_days = len(current)
 
     nutrients: dict[str, dict[str, Any]] = {}
+    goals: dict[str, dict[str, Any]] = {}
     for key in NUTRIENT_KEYS:
         target = summary_target(key, targets.get(key))
         if target is None:
+            goal, _ = target_bounds(targets.get(key))
+            if goal is not None and math.isfinite(goal) and goal > 0:  # "at least" only: reached, never over
+                reached = [_value(day_totals, d, key) for d in current]
+                mean = _average(reached)
+                goals[key] = {
+                    "target": round_value(key, goal),
+                    "average": None if mean is None else round_value(key, mean),
+                    "fraction": None if mean is None else round(mean / goal, 2),
+                    "days_reached": sum(1 for v in reached if v >= goal),
+                    "unknown_days": sum(1 for d in current if (unknown.get(d) or {}).get(key)),
+                }
             continue
         lo, _ = target_bounds(targets.get(key))
         limit_at = over_at(key, lo, target, about_tolerance_pct)
@@ -208,6 +224,7 @@ def summarize_period(
         "days": days,
         "logged_days": logged_days,
         "nutrients": nutrients,
+        "goals": goals,
     }
 
 
@@ -290,6 +307,8 @@ def interdialytic_block(
 
 def summary_notes(dialysis: str, dialysis_days: Iterable[int] | None, interval: Mapping[str, Any] | None) -> list[str]:
     """The explanatory sentences shown once under the summary card."""
+    if brand.EDITION == "general":
+        return [NOTE_GENERAL]
     notes = [NOTE_DAILY, NOTE_WEEKLY, NOTE_CARBS]
     if dialysis == "hemodialysis":
         if interval is not None:

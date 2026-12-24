@@ -32,6 +32,8 @@ function setup({ slowJpeg = false } = {}) {
         const d = deferred(); jpegs.push({ file, ...d }); return d.promise;
       },
       withConsent: (purpose, run) => run(),
+      photoAi: () => null,
+      aiSwitch: () => page.document.createElement('div'),
       uploadPhoto: (kind, blob) => { const d = deferred(); uploads.push({ blob, ...d }); return d.promise; },
       showSent: async () => {},
     },

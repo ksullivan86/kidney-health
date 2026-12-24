@@ -13,6 +13,7 @@
     frozen: 'Frozen', pantry: 'Cupboard', drinks: 'Drinks', household: 'Household', other: 'Other' };
   const AISLE_WORDS = [
     ['frozen', ['frozen', 'ice cream']],
+    ['pantry', ['peanut butter', 'almond butter', 'nut butter', 'cream of ', 'coconut milk', 'baking ']],
     ['produce', ['apple', 'banana', 'berry', 'berries', 'lettuce', 'spinach', 'kale', 'onion', 'garlic', 'potato', 'tomato',
       'carrot', 'pepper', 'cucumber', 'zucchini', 'broccoli', 'cauliflower', 'celery', 'lemon', 'lime', 'orange',
       'grape', 'melon', 'avocado', 'mushroom', 'herb', 'cilantro', 'parsley', 'basil', 'ginger', 'salad', 'fruit',

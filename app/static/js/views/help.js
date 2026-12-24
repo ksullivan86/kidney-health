@@ -50,7 +50,7 @@
     plan: { title: 'Plan', intro: 'Plan meals ahead, for one day or a whole week.', items: [
       { t: 'Move between weeks', at: '#week-label', b: 'Use the arrows. The bars show each day\'s total, eaten and planned together. Tap a day to open it.' },
       { t: 'Plan one day', at: '#btn-plan-day', b: '[[Plan a day…]] suggests foods for every meal. Swap what you do not like, then add it.' },
-      { t: 'Plan several days', at: '#btn-plan-days', b: '[[Plan several days…]] fills up to 7 days at once. You check it before it is saved.' },
+      { t: 'Plan several days', at: '#btn-plan-days', b: '[[Plan several days…]] fills several days at once. You check it before it is saved.' },
       { t: 'Repeat a day', at: '#btn-copy-day', b: '[[Copy day…]] copies one day\'s food to another day.' },
       { t: 'Save meals and combos', at: '#saved-meals-heading', b: '[[New meal or combo]] keeps foods you eat together. [[Add to a day]] puts one in your plan, and [[Fit to my targets]] adjusts the portions.' },
       { t: 'Shop for the plan', at: '#plan-open-shopping', b: '[[Open in Kitchen]] shows everything the week needs.' },

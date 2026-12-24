@@ -10924,6 +10924,64 @@
         "title": "PatternAlert",
         "type": "object"
       },
+      "PeriodGoal": {
+        "description": "A nutrient with only an amount to reach (\"at least\"): never over.",
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "days_reached": {
+            "title": "Days Reached",
+            "type": "integer"
+          },
+          "fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fraction"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Target"
+          },
+          "unknown_days": {
+            "default": 0,
+            "title": "Unknown Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "target",
+          "average",
+          "fraction",
+          "days_reached"
+        ],
+        "title": "PeriodGoal",
+        "type": "object"
+      },
       "PeriodInsightsResponse": {
         "additionalProperties": false,
         "properties": {
@@ -11134,6 +11192,13 @@
             "title": "End",
             "type": "string"
           },
+          "goals": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PeriodGoal"
+            },
+            "title": "Goals",
+            "type": "object"
+          },
           "interdialytic": {
             "anyOf": [
               {
@@ -11173,6 +11238,7 @@
           "days",
           "logged_days",
           "nutrients",
+          "goals",
           "interdialytic",
           "notes"
         ],

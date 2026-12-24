@@ -69,7 +69,7 @@ def test_note_06_example_strings():
     assert M.room_line("dinner", {"potassium_mg": {"room": 750}, "phosphorus_mg": {"room": 167}, "sodium_mg": {"room": 600},
                                   "fluid_ml": None, "carbs_g": {"gap": 60, "goal": 60}}) == (
         "Left for dinner: 750 mg potassium · 167 mg phosphorus · 600 mg sodium · 60 g carbs to reach 60 g")
-    assert M.DISCLAIMER == "Suggestions compare foods with the targets your care team set. They are not medical advice."
+    assert M.DISCLAIMER == "Suggestions compare foods with the targets in your Profile. They are not medical advice."
 
 
 def test_a_value_that_is_not_listed_is_never_0_or_a_question_mark():

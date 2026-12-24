@@ -145,8 +145,10 @@
       return;
     }
     $('#period-sub').textContent = `${fmtRange(sum.start, sum.end)} · ${sum.logged_days} of ${sum.days} days logged`;
-    const keys = Object.keys(sum.nutrients || {}).filter((k) => NUT[k]).sort((a, b) => TREND_ORDER.indexOf(a) - TREND_ORDER.indexOf(b));
-    if (!keys.length) {
+    const inOrder = (map) => Object.keys(map || {}).filter((k) => NUT[k]).sort((a, b) => TREND_ORDER.indexOf(a) - TREND_ORDER.indexOf(b));
+    const keys = inOrder(sum.nutrients);
+    const goalKeys = inOrder(sum.goals);
+    if (!keys.length && !goalKeys.length) {
       body.append(h('p', { class: 'empty-state' }, T.source ? 'No targets set yet.' : 'No targets set yet. Set targets in Profile to see a summary.'));
       return;
     }
@@ -186,6 +188,23 @@
       else if (nt.average != null) foot.append(h('span', { class: 'period-change' }, `no data in the previous ${sum.days} days`));
       row.append(foot);
       if (unkText) row.append(h('div', { class: 'period-foot not-listed' }, `${unkText[0].toUpperCase()}${unkText.slice(1)}: the average may be higher.`));
+      grid.append(row);
+    }
+    // Amounts to reach ("at least"): how close the average came and on how many days. Going past one is never "over".
+    for (const key of goalKeys) {
+      const g = sum.goals[key];
+      const n = NUT[key];
+      const missing = Number(g.unknown_days || 0);
+      const avgText = g.average == null ? '—' : atLeast(fmtNum(g.average, key), missing);
+      const days = `reached on ${g.days_reached} of ${sum.logged_days} ${sum.logged_days === 1 ? 'day' : 'days'}`;
+      const row = h('div', { class: 'period-row', role: 'group',
+        'aria-label': `${n.label}: average ${g.average == null ? 'no data' : atLeastWords(fmtNum(g.average, key), missing)} of a goal of ${fmtNum(g.target, key)} ${n.unit} per day, ${days}` });
+      row.append(h('div', { class: 'period-top' }, h('div', { class: 'period-name' }, n.label, h('span', { class: 'strip-tag weekly' }, 'goal')),
+        g.average == null ? h('span', { class: 'muted small' }, 'no data') : null));
+      row.append(h('div', { class: 'period-nums tabular' }, h('b', {}, avgText), h('span', { class: 'muted' }, ` / at least ${fmtNum(g.target, key)} ${n.unit} per day`)));
+      row.append(h('div', { class: 'strip-track' }, h('div', { class: 'strip-fill', style: `width:${Math.round(Math.max(0, Math.min(1, g.fraction || 0)) * 100)}%` })));
+      row.append(h('div', { class: 'period-foot' }, [g.average == null ? null : `${atLeast(String(pct(g.fraction)), missing)} % of goal`, days,
+        missing ? `${missing} ${missing === 1 ? 'day' : 'days'} not complete` : null].filter(Boolean).join(' · ')));
       grid.append(row);
     }
     body.append(grid);

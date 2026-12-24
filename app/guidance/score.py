@@ -22,7 +22,7 @@ from typing import Iterable, Mapping, Sequence
 from . import rules as R
 from .budget import INF, Room
 from .state import GuidanceContext
-from .vectors import FoodVec, is_high, protein_quality, renal_level
+from .vectors import FoodVec, good_source_term, is_high, protein_quality, renal_level
 
 MealItem = tuple[FoodVec, float]
 
@@ -275,6 +275,7 @@ class Scorer:
         self.aim = (max(room.protein.aim, R.PROTEIN_AIM_FLOOR_G) if room.protein is not None else None)
         self.meal_high_k = room.meal_high_k
         self.day_high_k = room.day_high_k
+        self.general = R.general()
         self._static: dict[int, float] = {}
         self._pref: dict[int, float] = {}
 
@@ -351,13 +352,13 @@ class Scorer:
         # base
         if protein_role and apr is not None and apr >= R.PROTEIN_ROLE_MIN_G:
             base = 1.0
-            if ap is not None:
+            if ap is not None and not self.general:
                 ratio = ap / apr
                 if ratio <= _P_GOOD:
                     base += 1.0
                 elif ratio >= _P_POOR:
                     base -= 1.5
-            if ak is not None:
+            if ak is not None and not self.general:
                 ratio = ak / apr
                 if ratio <= _K_GOOD:
                     base += 0.5
@@ -370,6 +371,8 @@ class Scorer:
         else:
             level = renal_level(ak, ap, ana, f.additive)
             base = 3.0 if level == "green" else 1.0 if level == "yellow" else -3.0
+        if self.general:
+            base += good_source_term(f, q)
         static = self.static(f)
         pref = self.pref(f)  # after every hard filter: a preference only reorders what already passed (note 09 §4.5)
         unknown_pen = R.UNKNOWN_PENALTY * len(unknown)
@@ -411,7 +414,7 @@ class Scorer:
                 protein_term -= min(2.0, d * d)
         habit = R.SLOT_HABIT_BONUS if self.slot_habit(f) else 0.0
         high_k = 0.0
-        if ak is not None and ak > R.HIGH_K_ENTRY_MG:
+        if ak is not None and ak > R.HIGH_K_ENTRY_MG and not self.general:
             if self.meal_high_k > 0:
                 high_k -= 2.0
             if self.day_high_k >= 2:
@@ -640,7 +643,10 @@ def score_meal(items: Sequence[MealItem], room: Room, today: TodayStats, dialysi
             a_min = max(room.protein.aim_min, R.PROTEIN_AIM_FLOOR_G)
             s -= 4.0 * max(0.0, (a_min - total_p) / a_min) + 1.5 * min(2.0, dev * dev)
     has_protein = has_veg = False
+    general = R.general()
     for f, q in items:
+        if general:
+            s += good_source_term(f, q)
         if is_poor(f, q):
             s -= 2.0
         if f.additive:

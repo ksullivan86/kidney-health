@@ -760,6 +760,16 @@ class PeriodNutrient(BaseModel):
     unknown_days: int = 0  # logged days of the period with at least one such entry
 
 
+class PeriodGoal(BaseModel):
+    """A nutrient with only an amount to reach ("at least"): never over."""
+
+    target: Number
+    average: Number | None
+    fraction: float | None
+    days_reached: int
+    unknown_days: int = 0
+
+
 class InterdialyticNutrient(BaseModel):
     total: Number
     limit: Number
@@ -781,6 +791,7 @@ class PeriodSummary(BaseModel):
     days: int
     logged_days: int
     nutrients: dict[str, PeriodNutrient]
+    goals: dict[str, PeriodGoal]
     interdialytic: Interdialytic | None
     notes: list[str]
 

@@ -61,7 +61,7 @@ def test_tv_f4_returned_order_and_portions():
     assert result["room"]["fluid_ml"] is None
     assert result["room"]["carbs_g"] == {"goal": 60, "in_meal": 0, "gap": 60, "tolerance": 10, "hypo_excluded_g": 0, "unknown": 0}
     assert result["room"]["protein_g"] == {"aim": 9.3, "aim_min": 4.7}
-    assert result["notes"] == ["Suggestions compare foods with the targets your care team set. They are not medical advice."]
+    assert result["notes"] == ["Suggestions compare foods with the targets in your Profile. They are not medical advice."]
 
 
 def test_tv_f5_f6_reasons_and_texts():

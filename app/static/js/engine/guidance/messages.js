@@ -14,9 +14,9 @@
   const R = GE.R;
   const { NUT, halfUp } = KH.rules;
 
-  const DISCLAIMER = 'Suggestions compare foods with the targets your care team set. They are not medical advice.';
+  const DISCLAIMER = 'Suggestions compare foods with the targets in your Profile. They are not medical advice.';
   const AI_FALLBACK = "The AI ideas did not fit your targets today, so these are the app's own.";
-  const NO_TARGETS = 'Set your targets in Profile first; guidance compares foods with the targets your care team gave you.';
+  const NO_TARGETS = 'Set your targets in Profile first, so the app has something to compare foods with.';
   const DISABLED = 'Meal guidance is switched off on this server.';
   const NEEDS_CONNECTION = 'Guidance needs a connection to your server.';
 
@@ -118,6 +118,7 @@
     fills_carbs: (v) => `Brings ${v.meal} to ${v.after} of your ${v.goal} g carbs`,
     low_potassium: (v) => `Low in potassium (${v.k} mg)`,
     low_phosphorus: (v) => `Low in phosphorus (${v.p} mg)`,
+    good_source: (v) => `Good source of ${v.nutrient} (${v.amount})`,
     protein_quality: (v) => `${v.protein} g protein with little phosphorus (${v.ratio} mg per g)`,
     you_like: () => 'You said you like this.',
     you_eat_often: () => 'You often have this',
@@ -231,6 +232,10 @@
   }
   function usualMealName(meal, shortNames) { return `Your usual ${meal}: ${joinAnd([...shortNames])}`; }
   function energyNoteText(kcal, goal) {
+    if (R.GENERAL) {
+      return `This plan has about ${fmtInt(kcal)} kcal of your ${fmtInt(goal)} kcal goal. To get closer, have a bigger `
+        + 'portion or a snack, or add one of these.';
+    }
     return `This plan has about ${fmtInt(kcal)} kcal of your ${fmtInt(goal)} kcal goal. Close the gap with fat, such `
       + 'as olive oil or unsalted butter on food, or a measured extra starch, not with more meat, which adds '
       + 'protein and phosphorus.';

@@ -410,8 +410,8 @@
     const phosphorus = { min: pRow.rda, max: pRow.ul };
     apply('PH-G', pyFormat(NOTES['PH-G'], { min: phosphorus.min, max: phosphorus.max }));
     apply('NA-G', NOTES['NA-G']);
-    let calcium;
-    if (age === null) { calcium = CALCIUM_MG; apply('CA-0', NOTES['CA-0']); }
+    let calcium; // without an age the upper limit is not known: only the amount to reach
+    if (age === null) { calcium = { min: CALCIUM_MG }; apply('CA-0', NOTES['CA-0']); }
     else { const [rda, ul] = calciumDri(age, inputs.sex); calcium = { min: rda, max: ul }; apply('CA-3', pyFormat(NOTES['CA-3'], { rda, ul })); }
     const fluid = { min: bySex(band(FLUID_AI, bandAge), inputs.sex) };
     apply('F-G', pyFormat(NOTES['F-G'], { min: fluid.min }));

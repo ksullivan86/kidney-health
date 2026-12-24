@@ -26,7 +26,9 @@ import re
 from functools import lru_cache
 from typing import Any, Iterable, Mapping
 
-RULES_VERSION = "2026-10-30.2"
+from .. import brand
+
+RULES_VERSION = "2026-12-24.1"
 
 MAIN_MEALS: tuple[str, ...] = ("breakfast", "lunch", "dinner")
 SNACK = "snack"
@@ -169,6 +171,20 @@ MAX_NAME_CHARS = 60  # untrusted (custom) names are truncated in insight text
 RENAL_MEDIUM: dict[str, float] = {K: 101.0, P: 101.0, NA: 141.0}
 RENAL_HIGH: dict[str, float] = {K: 200.0, P: 150.0, NA: 400.0}
 
+# The general edition (Feed Me) ranks foods for people without kidney disease: no potassium, phosphorus, additive or star
+# fruit rule. A food that is a "good source" of fiber or potassium goes up, one high in saturated fat goes down, by the
+# FDA's label rules: 10 % of the Daily Value a serving is a good source and 20 % is high (21 CFR 101.54; Daily Values
+# fiber 28 g, potassium 4,700 mg, saturated fat 20 g, sodium 2,300 mg).
+GOOD_SOURCE: dict[str, tuple[float, float]] = {"fiber_g": (2.8, 5.6), K: (470.0, 940.0)}
+GOOD_SOURCE_BONUS: tuple[float, float] = (0.5, 1.0)
+GENERAL_SAT_FAT_HIGH_G = 4.0
+GENERAL_SAT_FAT_PENALTY = 1.0
+
+
+def general() -> bool:
+    """The general edition. Read when called, so a test can switch ``brand.EDITION``."""
+    return brand.EDITION == "general"
+
 ROLES: tuple[str, ...] = ("protein", "mixed", "starch", "veg_fruit", "drink", "extra")
 GROUP_OF_ROLE: dict[str, str] = {
     "protein": "protein", "mixed": "protein", "starch": "starch", "veg_fruit": "veg_fruit",
@@ -287,6 +303,10 @@ def family_of(name: str | None) -> str:
         elif word:
             break
     return "".join(word)
+
+
+# A vegetable or fruit eaten in bites smaller than this is a seasoning (a garlic clove, a chilli), not a meal's vegetable.
+SEASONING_MAX_G = 15.0
 
 
 def role_of(category: str | None, carbs: float | None, protein: float | None, override: str | None = None) -> str:
@@ -482,6 +502,11 @@ RULE_DOCS: tuple[tuple[str, str], ...] = (
     ("LOW_K_REASON_MG", "\"Low in potassium\" at or below this portion amount"),
     ("LOW_P_REASON_MG", "\"Low in phosphorus\" at or below this portion amount"),
     ("MAX_NAME_CHARS", "Food names in sentences are cut to this length (custom names are untrusted text)"),
+    ("SEASONING_MAX_G", "A vegetable whose serving weighs less than this is a seasoning (a garlic clove), never a meal's vegetable"),
+    ("GOOD_SOURCE", "Feed Me only: a good source (10 % of the Daily Value) and high (20 %) a serving (21 CFR 101.54)"),
+    ("GOOD_SOURCE_BONUS", "Feed Me only: points for a good source and for high"),
+    ("GENERAL_SAT_FAT_HIGH_G", "Feed Me only: saturated fat that is high a serving (20 % of the 20 g Daily Value)"),
+    ("GENERAL_SAT_FAT_PENALTY", "Feed Me only: score cost of a portion high in saturated fat"),
     ("RENAL_MEDIUM", "Per-portion \"medium\" thresholds of the renal rating (the app's warnings, ARCHITECTURE)"),
     ("RENAL_HIGH", "Per-portion \"high\" thresholds (above this, rounded to whole mg)"),
 )

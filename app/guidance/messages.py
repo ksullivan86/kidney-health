@@ -21,10 +21,10 @@ from typing import Iterable, Mapping, Sequence
 from ..nutrients import NUTRIENT_BY_KEY, _half_up
 from . import rules as R
 
-DISCLAIMER = "Suggestions compare foods with the targets your care team set. They are not medical advice."
+DISCLAIMER = "Suggestions compare foods with the targets in your Profile. They are not medical advice."
 AI_FALLBACK = "The AI ideas did not fit your targets today, so these are the app's own."
 NO_TARGETS = (
-    "Set your targets in Profile first; guidance compares foods with the targets your care team gave you."
+    "Set your targets in Profile first, so the app has something to compare foods with."
 )
 DISABLED = "Meal guidance is switched off on this server."
 NEEDS_CONNECTION = "Guidance needs a connection to your server."
@@ -199,6 +199,7 @@ def reason_text(code: str, **v: object) -> str:
         "fills_carbs": "Brings {meal} to {after} of your {goal} g carbs",
         "low_potassium": "Low in potassium ({k} mg)",
         "low_phosphorus": "Low in phosphorus ({p} mg)",
+        "good_source": "Good source of {nutrient} ({amount})",
         "protein_quality": "{protein} g protein with little phosphorus ({ratio} mg per g)",
         "you_like": "You said you like this.",
         "you_eat_often": "You often have this",
@@ -386,6 +387,9 @@ def usual_meal_name(meal: str, short_names: Sequence[str]) -> str:
 
 
 def energy_note_text(kcal: float, goal: float) -> str:
+    if R.general():
+        return (f"This plan has about {fmt_int(kcal)} kcal of your {fmt_int(goal)} kcal goal. To get closer, have a bigger "
+                "portion or a snack, or add one of these.")
     return (f"This plan has about {fmt_int(kcal)} kcal of your {fmt_int(goal)} kcal goal. Close the gap with fat, such "
             "as olive oil or unsalted butter on food, or a measured extra starch, not with more meat, which adds "
             "protein and phosphorus.")

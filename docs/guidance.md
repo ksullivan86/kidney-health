@@ -82,6 +82,9 @@ contributors in ARCHITECTURE.md, "M2 API: guidance" → "Frontend". The app (`js
 shows the server's texts word for word and keeps the last answer of each kind in memory for the
 offline message; nothing is written to browser storage.
 
+Feed Me uses the same engine without the kidney rules. Potassium and phosphorus do not lower a food's score there. Good sources of
+fiber and potassium go up, and portions high in saturated fat go down.
+
 ## The room left for a meal
 
 Guidance first works out how much potassium, phosphorus, sodium and fluid are left for the meal
@@ -552,7 +555,7 @@ Generated from `app/guidance/rules.py` (the same data as `GET /api/guidance/rule
 `python3 scripts/guidance_rules_doc.py`; `tests/guidance/test_docs.py` fails when it is stale.
 
 <!-- rules-table:start -->
-Rules version **2026-10-30.2** (hash `6ea926817a5688ac`).
+Rules version **2026-12-24.1** (hash `6c592e30ee669fa1`).
 
 | Name | Value | Basis |
 |---|---|---|
@@ -669,6 +672,11 @@ Rules version **2026-10-30.2** (hash `6ea926817a5688ac`).
 | `LOW_K_REASON_MG` | `100.0` | "Low in potassium" at or below this portion amount |
 | `LOW_P_REASON_MG` | `50.0` | "Low in phosphorus" at or below this portion amount |
 | `MAX_NAME_CHARS` | `60` | Food names in sentences are cut to this length (custom names are untrusted text) |
+| `SEASONING_MAX_G` | `15.0` | A vegetable whose serving weighs less than this is a seasoning (a garlic clove), never a meal's vegetable |
+| `GOOD_SOURCE` | `{"fiber_g": [2.8, 5.6], "potassium_mg": [470.0, 940.0]}` | Feed Me only: a good source (10 % of the Daily Value) and high (20 %) a serving (21 CFR 101.54) |
+| `GOOD_SOURCE_BONUS` | `[0.5, 1.0]` | Feed Me only: points for a good source and for high |
+| `GENERAL_SAT_FAT_HIGH_G` | `4.0` | Feed Me only: saturated fat that is high a serving (20 % of the 20 g Daily Value) |
+| `GENERAL_SAT_FAT_PENALTY` | `1.0` | Feed Me only: score cost of a portion high in saturated fat |
 | `RENAL_MEDIUM` | `{"potassium_mg": 101.0, "phosphorus_mg": 101.0, "sodium_mg": 141.0}` | Per-portion "medium" thresholds of the renal rating (the app's warnings, ARCHITECTURE) |
 | `RENAL_HIGH` | `{"potassium_mg": 200.0, "phosphorus_mg": 150.0, "sodium_mg": 400.0}` | Per-portion "high" thresholds (above this, rounded to whole mg) |
 <!-- rules-table:end -->

@@ -653,6 +653,9 @@ PeriodSummary = {
       "assessment": "daily"                        // "daily" (K, Na, fluid, carbs) or "weekly_average" (P, protein, calories, calcium)
     }, ...
   },
+  "goals": {                                      // targets with only a minimum (never "over")
+    "fiber_g": {"target": 29, "average": 24, "fraction": 0.83, "days_reached": 2, "unknown_days": 0}
+  },
   "interdialytic": null,                          // or, when dialysis == hemodialysis and dialysis_days non-empty:
   // { "since": "2026-10-03", "days": 3, "next": "2026-10-06",
   //   "nutrients": { "potassium_mg": {"total": 7200, "limit": 7500, "fraction": 0.96, "level": "caution"},
@@ -7044,3 +7047,16 @@ by itself, and nothing is read or stored.
 * `needs` leaves an item out while its part is hidden. `kidney`, `generalOnly` and `general` hold what differs in the general
   edition. "Care team" and "iPhone" are reworded by `js/main.js` as on every other screen.
 * Below 820 px the ? takes the place of the book (`#learn-link`) in the header, and the sheet's last button opens the handbook.
+
+## Meal guidance in the general edition (Feed Me)
+
+`rules.general()` (`R.GENERAL` in the browser) reads `brand.EDITION` when it is called. In the general edition:
+
+* Potassium, phosphorus, phosphate additives and the "avoid with kidney disease" flag do not lower a food's score, and no reason
+  says "Low in potassium" or "Low in phosphorus". Sodium still counts.
+* A good source of fiber or potassium goes up and a portion high in saturated fat goes down (`GOOD_SOURCE`,
+  `GENERAL_SAT_FAT_HIGH_G`; FDA label rules, 21 CFR 101.54). The reason is "Good source of fiber (6 g)".
+* A potassium or phosphorus target with a minimum is a goal, so it takes no room from a meal. A plain limit the person typed still does.
+* The energy note, the additive insights and the notes under the Trends summary leave out their kidney text.
+
+The AI reason codes follow the same rule (`app/ai/guard.py` `true_reasons`, `js/engine/aimeal.js` `trueReasons`).

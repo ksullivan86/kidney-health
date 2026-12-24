@@ -36,6 +36,9 @@ def renal_level(k: float | None, p: float | None, na: float | None, additive: bo
     Equals the rating of ``food_warnings()`` restricted to potassium, phosphorus, sodium and the
     additive flag (property test over every builtin food × portions ¼…3).
     """
+    if R.general():  # no kidney disease: only sodium counts
+        k = p = None
+        additive = False
     if additive:
         return "red"
     if (k is not None and k >= _K_HIGH) or (p is not None and p >= _P_HIGH) or (na is not None and na >= _NA_HIGH):
@@ -47,7 +50,22 @@ def renal_level(k: float | None, p: float | None, na: float | None, additive: bo
 
 def is_high(key: str, value: float | None) -> bool:
     """The portion is above the per-serving "high" threshold for ``key`` (rounded like the warnings)."""
+    if key != R.NA and R.general():
+        return False
     return value is not None and value >= R.RENAL_HIGH_CUT[key]
+
+
+def good_source_term(f: "FoodVec", q: float) -> float:
+    """The general edition's part of the score: fiber and potassium up, a lot of saturated fat down."""
+    s = 0.0
+    for key, (good, high) in R.GOOD_SOURCE.items():
+        v = f.nutrients.get(key)
+        if v is not None and v * q >= good:
+            s += R.GOOD_SOURCE_BONUS[1] if v * q >= high else R.GOOD_SOURCE_BONUS[0]
+    fat = f.nutrients.get("sat_fat_g")
+    if fat is not None and fat * q >= R.GENERAL_SAT_FAT_HIGH_G:
+        s -= R.GENERAL_SAT_FAT_PENALTY
+    return s
 
 
 
@@ -113,7 +131,10 @@ def make_food(
     flag_set = frozenset(str(f) for f in (flags or ()))
     carbs, protein = values["carbs_g"], values["protein_g"]
     role = R.role_of(category, carbs, protein, role_override)
-    additive = "phosphate_additive" in flag_set
+    if role == "veg_fruit" and 0 < float(serving_g) < R.SEASONING_MAX_G:
+        role = "extra"
+    kidney = not R.general()
+    additive = kidney and "phosphate_additive" in flag_set
     return FoodVec(
         id=int(id),
         name=str(name),
@@ -141,7 +162,7 @@ def make_food(
         processed="processed" in flag_set,
         high_gi="high_gi" in flag_set,
         hypo="hypo_treatment" in flag_set,
-        avoid="avoid_ckd" in flag_set,
+        avoid=kidney and "avoid_ckd" in flag_set,
         ingredient=R.INGREDIENT_FLAG in flag_set,
         alcohol=R.ALCOHOL_FLAG in flag_set,
         supplies=category == R.SUPPLIES_CATEGORY,
@@ -158,7 +179,7 @@ def protein_quality(protein_g: float | None, potassium_mg: float | None, phospho
     (not a protein portion) or the mineral is unknown.
     """
     out: dict[str, Any] = {"p_per_g": None, "k_per_g": None, "p_grade": None, "k_grade": None}
-    if protein_g is None or protein_g < R.PROTEIN_ROLE_MIN_G:
+    if protein_g is None or protein_g < R.PROTEIN_ROLE_MIN_G or R.general():
         return out
     if phosphorus_mg is not None:
         ratio = phosphorus_mg / protein_g

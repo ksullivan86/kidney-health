@@ -182,7 +182,7 @@
           { count: high.length }, [], ['potassium']));
       }
       const additive = eaten.filter((e) => e.flags.has('phosphate_additive'));
-      if (additive.length) {
+      if (additive.length && !R.GENERAL) {
         const names = named(additive);
         const n = names.length;
         out.push(insight('day.additives', 'info', R.P,
@@ -386,7 +386,7 @@
         { count: hypo.length }, [], ['treating-a-low']));
     }
     const additiveDays = logged.filter((d) => days.get(d).some((e) => e.flags.has('phosphate_additive')));
-    if (additiveDays.length >= 2) {
+    if (additiveDays.length >= 2 && !R.GENERAL) {
       const counts = new Map();
       for (const d of logged) {
         for (const e of days.get(d)) {

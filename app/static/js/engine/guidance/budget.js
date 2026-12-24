@@ -142,6 +142,8 @@
     for (const key of R.ROOM_KEYS) {
       const target = R.targetMax(targets[key]);
       if (target == null) continue;
+      // The general edition's potassium and phosphorus ranges are goals with the safe upper limit: nothing to share out.
+      if (R.GENERAL && (key === R.K || key === R.P) && R.targetMin(targets[key]) != null) continue;
       let basis = 'day';
       let allowance;
       if (key === R.P) {

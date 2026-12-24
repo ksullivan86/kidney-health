@@ -71,8 +71,8 @@
     for (const [re, words] of rules) out = out.replace(re, words);
     return out;
   }
-  // Food flags about kidney disease: the general edition does not show them. Additives and low-potassium fruit stay as plain facts.
-  const KIDNEY_FLAGS = new Set(['avoid_ckd']);
+  // Food flags about kidney disease: the general edition does not show them. Additives stay as plain facts.
+  const KIDNEY_FLAGS = new Set(['avoid_ckd', 'low_potassium_fruit']);
   const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // 0 = Monday, as in the contract
   const WEEKDAYS_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const RATING_LABEL = GENERAL ? {
@@ -930,7 +930,9 @@
     }
     const snackGoal = meal === 'snack' && day.targets && typeof day.targets.carbs_per_snack_g === 'number' ? day.targets.carbs_per_snack_g : null;
     const perMeal = snackGoal != null ? snackGoal : day.targets && typeof day.targets.carbs_per_meal_g === 'number' ? day.targets.carbs_per_meal_g : null;
-    if (perMeal && day.meals && day.meals[meal]) {
+    // Without diabetes a meal has no carbohydrate goal (as on Today); a saved one stays hidden in Profile.
+    const mealCarbs = !(state.profile && state.profile.diabetes === 'none');
+    if (mealCarbs && perMeal && day.meals && day.meals[meal]) {
       let mealBase = day.meals[meal].carbs_g || 0;
       if (planned && day.planned_meals && day.planned_meals[meal]) mealBase += day.planned_meals[meal].carbs_g || 0;
       // Entries that treated a low are left out of the meal's carbohydrate (rules_kidney.meal_carb_alerts, v0.3.1);

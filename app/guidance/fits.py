@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
-from ..nutrients import food_warnings, round_nutrients, round_value
+from ..nutrients import NUTRIENT_BY_KEY, food_warnings, round_nutrients, round_value
 from . import messages as M
 from . import rules as R
 from . import topics as T
@@ -201,10 +201,17 @@ def reasons_for(ev: Evaluation, scorer: Scorer, room: Room, standard: Evaluation
         candidates.append(("fills_carbs", M.reason_text("fills_carbs", meal=meal, after=M.fmt_g(after),
                                                        goal=M.fmt_g(room.carbs.goal)), _REASON_TOPIC["fills_carbs"]))
     ak, ap = amounts.get(R.K), amounts.get(R.P)
-    if ak is not None and ak <= R.LOW_K_REASON_MG:
+    kidney = not R.general()
+    if kidney and ak is not None and ak <= R.LOW_K_REASON_MG:
         candidates.append(("low_potassium", M.reason_text("low_potassium", k=M.fmt_int(ak)), _REASON_TOPIC["low_potassium"]))
-    if ap is not None and ap <= R.LOW_P_REASON_MG:
+    if kidney and ap is not None and ap <= R.LOW_P_REASON_MG:
         candidates.append(("low_phosphorus", M.reason_text("low_phosphorus", p=M.fmt_int(ap)), _REASON_TOPIC["low_phosphorus"]))
+    if not kidney:
+        for key, (good, _) in R.GOOD_SOURCE.items():
+            v = amounts.get(key)
+            if v is not None and v >= good:
+                candidates.append(("good_source", M.reason_text("good_source", nutrient=NUTRIENT_BY_KEY[key].label.lower(),
+                                                                amount=M.with_unit(key, v)), None))
     apr = amounts.get(R.PROTEIN)
     quality = protein_quality(apr, ak, ap)
     if f.role in R.PROTEIN_ROLES and quality["p_grade"] == "good":

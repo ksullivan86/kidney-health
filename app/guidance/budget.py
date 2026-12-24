@@ -255,9 +255,13 @@ def meal_room(ctx: GuidanceContext, meal: str, open_meals: Sequence[str] | None 
     nutrients: dict[str, NutrientRoom] = {}
     weights: dict[str, float] = {}
     day_left: dict[str, float] = {}
+    general = R.general()
     for key in R.ROOM_KEYS:
         target = R.target_max(targets.get(key))
         if target is None:
+            continue
+        # The general edition's potassium and phosphorus ranges are goals with the safe upper limit: nothing to share out.
+        if general and key in (R.K, R.P) and R.target_min(targets.get(key)) is not None:
             continue
         basis = "day"
         if key == R.P:

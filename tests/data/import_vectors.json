@@ -59237,7 +59237,7 @@
    "answer": {
     "status": 200,
     "body": {
-     "rules_version": "2026-10-30.2",
+     "rules_version": "2026-12-24.1",
      "foods": [
       {
        "name": "Banana, raw",
@@ -59259,7 +59259,7 @@
    "answer": {
     "status": 200,
     "body": {
-     "rules_version": "2026-10-30.2",
+     "rules_version": "2026-12-24.1",
      "limit": 1000,
      "not_for_me_limit": 500,
      "foods": [
