@@ -26,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool
 from . import brand, mail, reminders, sharing, webpush
 from .audit import audit
 from .auth import clock
-from .auth.context import auth_context, request_ip
+from .auth.context import request_ip
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import connect, get_db

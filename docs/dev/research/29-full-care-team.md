@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted and built, 2026-10-31. Schema step **31**. |
+| Status | Accepted and built, 2026-10-31. Schema step **31**. A food swap as a suggestion was added 2026-12-24, schema step **65**. |
 | Owner's words | "0.18 full Care team: Caregiver role that logs eaten food, per-person permission switches, helpers using saved meals, fold in note 21 coach suggestions." Roles are **presets over switches**. Writes are checked on the server, entries say "Added by <name>", a helper never changes targets, labs, profile or medicines, and never touches a low treatment. The name is **Care team** everywhere. |
 | Builds on | Note 19 (shares, `shared_owner`), note 25 (the Care team, Viewer and Care helper, `care_helper`, "Planning for"), note 21 (suggestions; its §8 defaults are taken as they are). |
 | Scope | Switches per person; a third preset, **Caregiver**, who logs eaten food; saved meals for helpers when the person allows it; suggestions from anyone on the Care team the person allows. |

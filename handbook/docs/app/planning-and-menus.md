@@ -339,6 +339,10 @@ already be there: choose **Review the plan** before making another plan.
 
 **Suggestions for you.** When someone on your Care team suggests a meal, it waits at the top of your own Plan tab with what it
 adds to that day. **Add to my plan** adds it as planned food of your own; **No thanks** says no. Nothing changes until you choose.
+They can also suggest a swap for a food you planned. **Swap it** puts the new food in its place.
+
+**Suggest a swap for someone else.** Under **Planning for**, tap **Suggest a swap** next to a food they planned, pick a food and send it.
+Their plan stays the same until they tap **Swap it**.
 
 ## Kitchen
 

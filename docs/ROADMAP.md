@@ -40,8 +40,7 @@ and password reset by email (0.23.0). Candidates, for the owner to choose:
   ([note 36](dev/research/36-lab-pdf-text.md)). Left for the owner: a live run on real portal PDFs and the local model.
 * **A name detector on top of the privacy filter** (adds packages and a model to the image; the owner's choice): "Privacy
   tiers" below. Small to medium.
-* **Clinician accounts with notes, phase 2**: replies, notifications by email or Web Push, attachments ("Ideas from the owner"
-  below). Phase 1 is built.
+* **Clinician accounts with notes, phase 2d**: attachments ("Ideas from the owner" below). The rest is built.
 * **Kroger next to Instacart**: checked 2026-11-12 and not recommended for now. Kroger has no list link; its Cart API puts exact
   products into the person's own Kroger cart after they sign in, so each food needs a product search and a pick, the searches and
   the cart are tied to their loyalty account, and the server would hold a long-lived token for it. The owner would register a
@@ -247,8 +246,8 @@ the owner's choice since it adds packages and a model to the image (note 31 §5 
 * **Learn my food preferences: what is left.** Built in 0.4.0 ([note 09](dev/research/09-food-preferences.md), [`guidance.md`](guidance.md)): the preference profile a person edits, signals learned by the app's code, changes proposed from Ask, and the bounded ranking term. Not built, on purpose or for lack of data: cuisines, a diet pattern and cooking effort or prep time as preferences (they need per-food data the built-in list does not have; vegetarian and pescatarian patterns are under "Meal guidance" above), and an allergy filter (ingredient data cannot guarantee it; the app never claims one). The owner's live Ask run for the prompt that added tastes is in the Optional AI section.
 * **Recipes that fit your targets (the owner, 2026-10-27; [note 16](dev/research/16-recipes-that-fit.md)).** Phases 0 to 2 shipped in 0.7.0 and phase 3 (AI) in 0.8.0. A recipe is a saved meal with a count of servings and optional steps. The app's own engine fits it to a meal (lower amounts, swap a food, a smaller serving) and lists every change, with no AI. An optional AI feature, `recipes`, proposes or reworks a recipe from rule-made candidates and the app does every number; its steps are the one free text and stay off until the owner's live run. About 4.5–6.5M tokens without AI and 3–4M more for the AI (note 16 §13); the decisions are in [§15](dev/research/16-recipes-that-fit.md#15-decisions-for-the-owner).
 * ~~**Suggestions from a caregiver or coach (the owner, 2026-10-29; [note 21](dev/research/21-suggestions-from-a-caregiver.md)).**~~
-  Built with the full Care team ([note 29](dev/research/29-full-care-team.md) §5), with note 21 §8's defaults. Still later: a
-  food swap as a suggestion, and coach mode (note 21 §6).
+  Built with the full Care team ([note 29](dev/research/29-full-care-team.md) §5), with note 21 §8's defaults. A food swap
+  as a suggestion is built too (schema step 65). Still later: coach mode (note 21 §6).
 * **The shopping list outside the app (the owner, 2026-10-29; [note 22](dev/research/22-shopping-lists-and-ordering.md)).**
   Share or copy the list to any app is built (Plan → Shopping list). Sending it to the person's own Grocy, KitchenOwl or Mealie is
   built for 0.19 ([note 30](dev/research/30-list-sync-and-recipe-import.md), [`list-sync.md`](list-sync.md); off until
@@ -258,9 +257,9 @@ the owner's choice since it adds packages and a model to the image (note 31 §5 
   production key (the owner), and Kroger (Ralphs, Food 4 Less), only if practical.
 * **Clinician accounts with notes (large).** Builds on "Read-only sharing with a caregiver or dietitian" above. Design: [note 37](dev/research/37-clinician-accounts.md).
   * **Phase 1, built (unreleased, schema step 36):** the share switch `may_note` and the **Clinician** preset (a Viewer who may write notes), the server switch `CARE_NOTES_ENABLED` (off), notes the person reads in their own app (the Notes list, a Today card, a screen-only line on Visit prep), Write a note from Open and Trends, edit and withdraw only while unread, the text check for lows and dosing words, the limits, the hourly look rows, the activity rows, the export, the demo and a Chromium walk. The note's defaults were kept.
-  * **Phase 2a, replies:** the person answers a note (same table with `reply_to`, same limits and checks).
-  * **Phase 2b, email:** an opt-in "you have a new note" letter, at most one a day, no name or health data, only with `EMAIL_ENABLED` and a confirmed address.
-  * **Phase 2c, Web Push:** one more opt-in kind once the Web Push reminders are in, the same generic text, never about lows.
+  * **Phase 2a, replies: built** (schema step 64). The person answers a note, with the same limits and checks.
+  * **Phase 2b, email: built.** An opt-in "you have a new note" letter, at most one a day, no name or health data, only with `EMAIL_ENABLED` and a confirmed address.
+  * **Phase 2c, Web Push: built.** The same words as a notification, opt-in, at most one a day.
   * **Phase 2d, attachments:** a PDF or photo with a note. Not recommended until asked.
 * **Direct patient-portal connection (SMART on FHIR, large; probably not).** Each EHR vendor (Epic, Oracle Health) requires registering the app and an OAuth flow per health system; for a self-hosted app each operator would have to register their own instance. The file imports above cover most of the value. This route covers MyChart (Epic's patient portal) and other EHR portals; the lab companies Quest and Labcorp are not EHRs and, as far as we know, offer no open patient API (check before designing), but their portals download PDF reports (the PDF item above) and results usually reach the doctor's EHR too. Paid aggregators (for example 1upHealth or Health Gorilla) would route health data through a third party, against the self-hosted design.
 

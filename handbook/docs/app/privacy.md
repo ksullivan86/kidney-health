@@ -49,7 +49,7 @@ or delete it.
     - An admin can issue a password-reset link for your account and so could sign in as you. It cannot
       be done quietly: your devices are signed out, you see "Your password was reset by an admin on …"
       when you next sign in, and it shows in your activity.
-- **Your email**, if you add one for password resets, is seen only by you. The admin sees only whether you confirmed one. The
+- **Your email**, if you add one for password resets or new notes, is seen only by you. The admin sees only whether you confirmed one. The
   emails hold your user name and a link, never health data ([design note 34][NOTE34]).
 - **Backups** made by the admin contain everyone's data until they expire.
 
@@ -71,12 +71,12 @@ also wait until you set them up or agree ([design note 01][NOTE01]):
 | Speaking to **Ask** (you agree first) | one recording, up to a minute; it is turned into text and not kept | the speech-to-text server your admin set up ([Optional AI](ai.md#talking-to-ask-optional)) |
 | Breached-password check | 5 characters of a scrambled form of your new password, never the password | Have I Been Pwned |
 | Sign in with Google or another provider | the one-time sign-in code; the provider knows you signed in | that provider ([design note 24][NOTE24]) |
-| Email for password resets | your user name and a link, never health data | your admin's mail server, then your email provider ([design note 34][NOTE34]) |
+| Email for password resets and new notes | a link, and your user name for a password reset; never health data | your admin's mail server, then your email provider ([design note 34][NOTE34]) |
 | Withings or Whoop, after you connect it | nothing about you; the server fetches your readings | Withings or Whoop ([design note 27][NOTE27]; [design note 28][NOTE28]) |
 | **Send** to your shopping list app | each food's name and amount | your own Grocy, KitchenOwl or Mealie ([design note 30][NOTE30]) |
 | **Open in Instacart** | each food's name and amount, after you check the list | Instacart ([design note 33][NOTE33]) |
 | A recipe from a web page | a request for the link you pasted | that web site |
-| Reminders on your phone or computer | one encrypted message such as "Time to log lunch.", no health data | your device's push service: Apple, Google, Mozilla or Microsoft ([design note 35][NOTE35]) |
+| Reminders and new notes on your phone or computer | one encrypted message such as "Time to log lunch." or "You have a new note.", no health data | your device's push service: Apple, Google, Mozilla or Microsoft ([design note 35][NOTE35]) |
 
 The handbook (**Learn**) loads nothing from the internet either.
 

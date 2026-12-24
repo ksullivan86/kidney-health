@@ -44,8 +44,9 @@ app/api_version.py          API_VERSION, the integer that is raised on a breakin
 app/meta.py                 GET /api/meta: versions, what the signed-in person can use now, the nutrient registry, the meals
 app/brand.py                the brand strings in one place: names, cookie names, token prefixes, CSRF value, DB filename, export format, user agents, HKDF labels ("Brand strings")
 app/sharing.py              the Care team: share links, user name invites, roles and switches, /api/me/shares, /api/shared, the reads and the helpers' planned and eaten food and saved meals ("Sharing", "Care team")
-app/care_suggestions.py     meal suggestions from the Care team: /api/shared/{id}/suggestions, /api/me/suggestions ("Care team", note 29)
-app/care_notes.py           notes from the Care team: /api/shared/{id}/notes, /api/me/notes ("Notes from the Care team", note 37)
+app/care_suggestions.py     meal and swap suggestions from the Care team: /api/shared/{id}/suggestions, /api/me/suggestions ("Care team", note 29)
+app/care_notes.py           notes from the Care team and replies: /api/shared/{id}/notes, /api/me/notes ("Notes from the Care team", note 37)
+app/note_alerts.py          "you have a new note" by email or notification: /api/me/notes/alerts and its loop ("Notes from the Care team", note 37)
 app/pairing.py              the iPhone app's pairing link in the QR code of a new device token: link() and the reference parse() ("Pairing the iPhone app")
 scripts/gen_openapi.py      writes / --check docs/api/openapi.json, the checked-in OpenAPI document (docs/api/README.md)
 app/config.py               settings from env and *_FILE secrets (v0.3: the full list is at its top; deploy/.env.example)
@@ -890,6 +891,8 @@ Move schema evolution into `app/migrations/` with one module per step, applied i
 | 38 | `m038_change_feed.py` | the iPhone app syncs both ways (note 39 §8.2, §8.4, step 5) | `client_id` on `foods` (owned rows), `meal_templates`, `lab_results`, `symptoms`, `weights` and `blood_pressures`, unique per person; tables `sync_changes` and `sync_purged` and their triggers ("The change feed" below). |
 | 39 | `m039_log_food_index.py` | faster food search (perf) | Index `log_user_food_created` on `log_entries(user_id, food_id, created_at)`, so food search's "last logged" order reads the index alone instead of the whole log. No table or value changes; on a large log the first start takes a moment to build it. |
 | 23 | `m023_passkeys.py` | passkeys (note 18) | `passkeys` (one row per passkey: `credential_id` BLOB, unique, 1 to 1,023 bytes; `public_key`, the COSE key as sent; `alg`; `user_handle`, 32 random bytes shared by one person's passkeys; `sign_count`; `name`; `backed_up`; `created_at`; `last_used_at`). `ON DELETE CASCADE`. Nothing is sealed: a public key is not a secret. Nobody has a passkey after the upgrade. |
+| 64 | `m064_note_replies.py` | replies to notes and note alerts (note 37 §11) | `care_notes` is rebuilt with `reply_to` (the note a reply answers, `ON DELETE CASCADE`); a reply's author is its owner, a note's never is. New table `note_alerts`, one row per person who chose: `email` and `push` (0/1), and for each the next time it may go out and the last time it looked. |
+| 65 | `m065_swap_suggestions.py` | a food swap as a suggestion | `care_suggestions.swap_json`: `{entry_id, food_id, name, servings, serving_desc}` of the planned food a swap would replace, NULL for a meal. |
 
 ## Backend file ownership
 
@@ -915,8 +918,8 @@ Move schema evolution into `app/migrations/` with one module per step, applied i
 | iPhone app writes eaten food to Apple Health (owner, 2026-12-17) | `KHDevice.eatenEntries` in `app/static/js/mock/device.js`, `ios/KidneyHealthCore/Sources/KidneyHealthCore/HealthWrite.swift` (the nutrient list, meal times, tags, what to change), `ios/KidneyHealth/HealthWriter.swift` (one switch per nutrient, off at first; last 7 days; only the app's own food is read back or deleted; runs on open and after each save), **Send to Apple Health** in `ContentView.swift`; tests `HealthWriteTests.swift`, `tests/test_ios_app.py`, section 5b of `tests/js/device_mode.mjs` |
 | iPhone app pairing (design note 15 §4.3) | `app/pairing.py`, `pair_url` in `create_my_token` (`app/auth/api_tokens.py`), `brand.PAIRING_SCHEME`, `pushPairBox` in `js/views/settings.js` with `KH.twoStep.qrSvg`, `ios/KidneyHealthCore/Sources/KidneyHealthCore/Pairing.swift`, `ios/KidneyHealth-Info.plist`, `.onOpenURL` and the pairing alert in `ios/KidneyHealth/ContentView.swift`; tests `tests/test_pairing.py`, `tests/data/pairing_vectors.json`, `PairingVectorTests.swift` |
 | Read-only sharing (design note 19) | `app/sharing.py` (`/api/me/shares`, `/api/shared`, the `shared_owner(area)` check), `app/migrations/m024_shares.py`, `app/migrations/m025_share_time_limit.py`, `sharing.enabled` (`app/settings_registry.py`, `js/engine/settings.js`), the `share.*` audit actions, `shares` and `DELETE /api/admin/users/{id}/shares` in `app/auth/admin_api.py`; screens: `js/views/sharing.js` (Settings block, the `#/share/<code>` sheet, `KH.sharing.reads`), the shared mode of `js/views/visit.js`, the People badge and End sharing in `js/views/settings.js`, the demo's answers in `js/mock/auth.js`; tests `tests/test_sharing.py`, `tests/test_migration_m024.py`, `tests/test_migration_m025.py`, `tests/test_sharing_ui.py`, `tools/e2e/sharing.py` |
-| The full Care team (design note 29) | `app/sharing.py` (switches, `PRESETS`, `role_of`, `PUT /api/me/shares/{id}/switches`, the `care_*` checks, eaten food, saved meals), `app/care_suggestions.py`, `app/migrations/m031_care_team_full.py`, `meals.apply_template`, export key `care_suggestions`; screens: the switches in `js/views/sharing.js`, `js/views/careplan.js`, `js/views/suggestions.js` (`#plan-suggestions`); demo `js/mock/care.js`; tests `tests/test_care_team_full.py`, `tests/test_migration_m031.py`, `tests/data/care_vectors.json` (`gen_care_vectors.py`), `tests/js/care_demo.mjs`, `tools/e2e/sharing.py` |
-| Notes from the Care team (design note 37) | `app/care_notes.py`, `app/sharing.py` (`may_note`, the `clinician` preset, `care_noter`, `notes_enabled`, hourly looks), `app/migrations/m036_care_notes.py`, setting `care_notes.enabled`, export key `care_notes`; screens: `js/views/notes.js` (`#notes`, the Today card, the Visit prep line, `#sheet-note`), the Clinician role and switch in `js/views/sharing.js`; demo `js/mock/care.js`; the iPhone app `js/mock/server_care.js` (tests `tests/js/server_care.mjs`, `tests/test_server_care_phone.py`, `care_walk` in `tools/e2e/device_mode.py`); tests `tests/test_care_notes.py`, `tests/test_care_notes_ui.py`, `tests/js/notes_ui.test.mjs`, `tests/js/care_notes_demo.test.mjs`, `tests/data/care_vectors.json` (`care_notes`), `tools/e2e/clinician_notes.py` |
+| The full Care team (design note 29) | `app/sharing.py` (switches, `PRESETS`, `role_of`, `PUT /api/me/shares/{id}/switches`, the `care_*` checks, eaten food, saved meals), `app/care_suggestions.py`, `app/migrations/m031_care_team_full.py`, `meals.apply_template`, export key `care_suggestions`; screens: the switches in `js/views/sharing.js`, `js/views/careplan.js`, `js/views/suggestions.js` (`#plan-suggestions`); demo `js/mock/care.js`; tests `tests/test_care_team_full.py`, `tests/test_care_swaps.py`, `tests/test_migration_m031.py`, `tests/data/care_vectors.json` (`gen_care_vectors.py`), `tests/js/care_demo.mjs`, `tools/e2e/sharing.py` |
+| Notes from the Care team (design note 37) | `app/care_notes.py`, `app/sharing.py` (`may_note`, the `clinician` preset, `care_noter`, `notes_enabled`, hourly looks), `app/migrations/m036_care_notes.py`, replies and alerts `app/note_alerts.py`, `app/migrations/m064_note_replies.py`, `mail.note_letter`, setting `care_notes.enabled`, export key `care_notes`; screens: `js/views/notes.js` (`#notes`, the Today card, the Visit prep line, `#sheet-note`), the Clinician role and switch in `js/views/sharing.js`; demo `js/mock/care.js`; the iPhone app `js/mock/server_care.js` (tests `tests/js/server_care.mjs`, `tests/test_server_care_phone.py`, `care_walk` in `tools/e2e/device_mode.py`); tests `tests/test_care_notes.py`, `tests/test_note_replies.py`, `tests/test_note_alerts.py`, `tests/test_care_notes_ui.py`, `tests/js/notes_ui.test.mjs`, `tests/js/care_notes_demo.test.mjs`, `tests/data/care_vectors.json` (`care_notes`), `tools/e2e/clinician_notes.py` |
 | The Care team (design note 25) | `app/sharing.py` (`role`, `POST /api/me/shares/invite`, `DELETE /api/me/shares/invites/{id}`, `PUT /api/me/shares/{id}/role`, `POST /api/shared/invites/{id}/accept\|decline`, the `care_helper` check and the Care helper routes), `app/migrations/m027_care_team.py`, `added_by` in `app/log.py` and `Entry`, the `care.*` audit actions; screens: Settings → Care team (`#set-care`, `js/views/sharing.js`), Profile → Open Care team, "Added by" in `js/views/today.js`, Planning for on the Plan tab (`js/views/careplan.js`), the demo's sample Care team in `js/mock/care.js`; tests `tests/test_care_team.py`, `tests/test_care_team_ui.py`, `tests/js/care_demo.mjs`, `tools/e2e/sharing.py` |
 | Two-step sign-in (design note 17) | `app/auth/totp.py` (RFC 6238, recovery codes, storage), `app/auth/totp_api.py` (`/api/me/totp*`), `_second_step` and the reset-link rule in `app/auth/routes.py`, `LoginBody.code` and `TotpCodeBody` in `app/auth/schemas.py`, `DELETE /api/admin/users/{id}/totp` and `two_step` in `app/auth/admin_api.py`, `remove-two-step` in `app/admin.py`, the `totp.*` audit actions, `totp_factors.secret_enc` in `crypto.ENCRYPTED_COLUMNS`, `app/migrations/m022_totp.py`; screens: `js/views/two_step.js` (Settings block, QR code from the vendored `qrcode-generator`), the code field of `#form-login` and the totp_required answers in `js/views/auth.js`, the People badge and removal in `js/views/settings.js`, the demo's answers in `js/mock/auth.js`; tests `tests/test_totp.py`, `tests/test_migration_m022.py`, `tests/test_two_step_ui.py`, `tools/e2e/two_step.py` |
 | Passkeys (design note 18) | `app/auth/webauthn.py` (the WebAuthn checks for a Relying Party, a CBOR reader and COSE keys, on `cryptography` only), `app/auth/passkeys.py` (storage, the in-memory challenges), `app/auth/passkeys_api.py` (`/api/me/passkeys*`, `/api/auth/passkey*`), `passkey_challenges` in `app/auth/context.py`, `passkeys` in `GET /api/auth/status`, `DELETE /api/admin/users/{id}/passkeys` and `passkeys` in `app/auth/admin_api.py`, `remove-passkeys` in `app/admin.py`, the `passkey.*` audit actions, `app/migrations/m023_passkeys.py`; screens: `js/views/passkeys.js` (Settings block, `KH.passkeys.signIn`), the passkey button of `#form-login` in `index.html` and `js/views/auth.js`, the People badge and removal in `js/views/settings.js`, the demo's answers in `js/mock/auth.js`; tests `tests/test_webauthn.py` (with `tests/data/webauthn_w3c_vectors.json`), `tests/webauthn_support.py`, `tests/test_passkeys.py`, `tests/test_migration_m023.py`, `tests/test_passkeys_ui.py`, `tools/e2e/passkeys.py` |
@@ -1361,12 +1364,17 @@ optional HIBP check (`PASSWORD_BREACH_CHECK`, off by default; the k-anonymity ra
 | `DELETE /api/me/shares/invites/{id}` | user | → 204: cancels a waiting invite; audit `care.invite_cancelled`; 404 if not yours, answered or lapsed |
 | `PUT /api/me/shares/{id}/role` | user | `{role}` (`viewer`, `care_helper`, `caregiver`) → the share as `GET /api/me/shares` lists it; sets the four switches to the preset (note 29 §2); a role that plans or logs adds `food`; audit `care.role_changed`; 404 if not yours or ended |
 | `PUT /api/me/shares/{id}/switches` | user | `{areas?, may_plan?, may_log?, may_use_saved_meals?, may_suggest?}` (strict booleans; only what is sent changes) → the share; any switch on adds `food`; `role` is worked out (`custom` when no preset matches); audit `care.switches_changed`; 404 if not yours or ended |
-| `GET /api/me/suggestions` | user | → `{enabled, suggestions: [{id, share_id, from_name, date, meal, items: [{food_id, name, serving_desc, servings, available}], note, created_at, expires_at, answer, answered_at, fit: {totals, unknown, day_status}}]}`, the open ones, oldest day first; `enabled: false` and `[]` while sharing is off (never 404, so the Plan tab never fails a request) |
-| `POST /api/me/suggestions/{id}/accept` | user | → `{entries, skipped}`: one planned entry of the person's own per food they can still use; 409 when none is left; audit `suggestion.accepted`; 404 if not yours or not open |
+| `GET /api/me/suggestions` | user | → `{enabled, suggestions: [{id, share_id, from_name, date, meal, items: [{food_id, name, serving_desc, servings, available}], note, swap, created_at, expires_at, answer, answered_at, fit: {totals, unknown, day_status}}]}`, the open ones, oldest day first; `swap` is null, or `{name, serving_desc, servings, planned}` for a food swap; `enabled: false` and `[]` while sharing is off (never 404, so the Plan tab never fails a request) |
+| `POST /api/me/suggestions/{id}/accept` | user | → `{entries, skipped}`: one planned entry of the person's own per food they can still use; a swap also deletes the planned food it replaces, in the same step; 409 when none is left or the swapped food is not planned there any more; audit `suggestion.accepted`; 404 if not yours or not open |
 | `POST /api/me/suggestions/{id}/decline` | user | → 204; audit `suggestion.declined`; 404 if not yours or not open |
-| `GET /api/me/notes?before=&limit=` | user | → `{enabled, unread, notes: [{id, from: {name, removed}, area, date, body, version, created_at, edited_at, read_at}]}`: notes from your Care team, newest first, at most 50 a page (`before`: the last `id` you have); `enabled: false`, `unread: 0` and `[]` while notes or sharing are off and in `AUTH_MODE=none` (never 404, so Today never fails a request) |
+| `GET /api/me/notes?before=&limit=` | user | → `{enabled, unread, notes: [{id, from: {name, removed}, area, date, body, version, created_at, edited_at, read_at, can_reply, replies: [{id, body, version, created_at, edited_at, read_at}]}], new_replies: [{share_id, name, count}]}`: notes from your Care team, newest first, at most 50 a page (`before`: the last `id` you have); `can_reply`: the writer can still read an answer; `new_replies`: unread answers to notes you wrote; `enabled: false`, `unread: 0` and `[]` while notes or sharing are off and in `AUTH_MODE=none` (never 404, so Today never fails a request) |
 | `POST /api/me/notes/{id}/read` | user | `If-Match: "<version>"` (428 without) → 204; already read is 204; a version that is not the note's now is 412 `{detail, current}`; no audit row |
-| `DELETE /api/me/notes/{id}` | user | → 204, read or not; gone for the author too; audit `care_note.deleted` (target the note, no text); 404 if not yours |
+| `DELETE /api/me/notes/{id}` | user | → 204, read or not, with your replies to it; gone for the author too; audit `care_note.deleted` (target the note, no text); 404 if not yours |
+| `POST /api/me/notes/{id}/replies` | user | `{body}` → 201 the reply. 400: empty, over 1,000 characters, or the text check; 409 before you read the note, when its writer cannot read answers now, or at 500 notes and replies; 429 at 10 replies to one person in 24 hours; audit `care_note.replied` (target the writer, no text) |
+| `PUT /api/me/notes/{id}/replies/{reply_id}` | user | `If-Match` (428, 412) `{body}` → the reply; only while unread (409) |
+| `DELETE /api/me/notes/{id}/replies/{reply_id}` | user | → 204, read or not; audit `care_note.reply_deleted` |
+| `GET /api/me/notes/alerts` | user | → `{enabled, email: {on, available, reason}, push: {on, available, devices}}`; `reason` is `off` (the server has no email), `no_address` or null |
+| `PUT /api/me/notes/alerts` | user | `{email?, push?}` → the same; turning one on needs it available (409); audit `note_alerts.changed`; 404 while notes are off and for test accounts |
 | `GET /api/me/sessions` | user | → `{sessions: [{id, created_at, last_seen_at, expires_at, user_agent, ip_prefix, current}]}` |
 | `DELETE /api/me/sessions/{id}` | user | → 204 (404 if not one of yours) |
 | `POST /api/me/sessions/revoke-others` | user *(re-auth)* | → `{revoked: n}` |
@@ -4904,8 +4912,8 @@ the helper checks the current plan before generating another preview. No automat
 | `DELETE /api/shared/{id}/log/{entry}` | see below | → 204 |
 | `GET /api/shared/{id}/meals` | saved meals | as `GET /api/meals` for the person |
 | `POST /api/shared/{id}/meals/{meal_id}/apply` | saved meals, and plan or log by `status` | as `POST /api/meals/{id}/apply` (`meals.apply_template`), each entry with `added_by` |
-| `POST /api/shared/{id}/suggestions` | suggest | `{date, meal, items: [{food_id, servings}] (1–30), note? (≤ 280)}` → 201 the suggestion with `fit`; 400 a food for treating a low or a note the AI text checks refuse; 404 a food the person cannot use; 409 at 10 open for this share; 429 at 20 sent in 24 hours by this person; audit `suggestion.sent` (no note text) |
-| `GET /api/shared/{id}/suggestions` | any active share | → `{suggestions: [{id, date, meal, items, note, created_at, expires_at, answer, answered_at}]}` (`answer` `open`, `accepted`, `declined`, `expired`, `ended`; never a reason), newest first, at most 50 |
+| `POST /api/shared/{id}/suggestions` | suggest | `{date, meal, items: [{food_id, servings}] (1–30), note? (≤ 280), swap_entry_id?}` → 201 the suggestion with `fit` (without the swapped food); 409 when `swap_entry_id` is not a planned food on that day and meal; 400 when it is planned for a low; 400 a food for treating a low or a note the AI text checks refuse; 404 a food the person cannot use; 409 at 10 open for this share; 429 at 20 sent in 24 hours by this person; audit `suggestion.sent` (no note text) |
+| `GET /api/shared/{id}/suggestions` | any active share | → `{suggestions: [{id, date, meal, items, note, swap, created_at, expires_at, answer, answered_at}]}` (`answer` `open`, `accepted`, `declined`, `expired`, `ended`; never a reason), newest first, at most 50 |
 
 * **The checks.** `care_helper` (plan or log), `care_planner` (plan), `care_food_search` (plan, log or suggest), `care_saved_meals` and
   `care_suggester` run `_check_share` with the `food` area and their switches, on every request; a switch that is off is the one
@@ -4921,21 +4929,25 @@ the helper checks the current plan before generating another preview. No automat
   of the person's own (no `added_by`) through `log.insert_entry`; foods no longer visible are skipped. `sharing.expire_suggestions`,
   run by `expire()`, closes open suggestions after 14 days (`expired`, audit `suggestion.expired` with no actor) and those of an
   ended share (`ended`). Turning `may_suggest` off keeps open ones.
+* **A food swap** (schema step 65) is a suggestion with `swap_entry_id`, one planned food of the person. It keeps the food's name and
+  amount as they were. Nothing changes until the person taps **Swap it**; then the planned food goes and the new one comes in one
+  transaction, in the same saved meal if it was in one. A food eaten, moved or changed since is left alone (409). A food planned for
+  a low can never be swapped.
 * **Activity.** `care.switches_changed` and `care.role_changed` (the owner's own, target the share); `care.food_logged` once a UTC day
   per helper at their first eaten entry, like `care.plan_changed`; `shares.helper_changes` gains `logged`. `suggestion.sent` and
   `suggestion.expired` target the owner; `suggestion.accepted` and `suggestion.declined` are the owner's own (target the suggestion).
-* **Export.** `care_suggestions` in the person's `export.json` (`date, meal, from, note, items: [{name, servings}], created_at,
+* **Export.** `care_suggestions` in the person's `export.json` (`date, meal, from, note, items: [{name, servings}], swap, created_at,
   answer, answered_at`); `data_import.SKIPPED_SECTIONS` skips it.
 * **Screens.** Settings → Care team: a role select (with a disabled **Custom** shown when it applies) and **What <name> may see and
   do**, one checkbox per area and switch, each saved at once; turning on a switch without the food log asks first.
   `js/views/careplan.js` shows a person under **Planning for** when any of plan, log or suggest is on, and draws only what the
-  switches allow (Mark eaten, Add as eaten, saved meals, Suggest a meal and Suggestions you sent); opening a person reads the
+  switches allow (Mark eaten, Add as eaten, saved meals, Suggest a meal, Suggest a swap next to a planned food, and Suggestions you sent); opening a person reads the
   switches again, and a 404 reloads them. `js/views/suggestions.js` draws `#plan-suggestions` above the person's own plan.
 * **Demo.** `js/mock/care.js` answers every route above: Jordan (plans and suggests) has sent you one suggestion, and Ana's share
   has all four switches on with one saved meal. `KH.mock.care` is checked against `tests/data/care_vectors.json` (roles, limits,
   sentences and the note check).
 
-### Notes from the Care team (`app/care_notes.py`, `app/sharing.py`, design note 37 phase 1)
+### Notes from the Care team (`app/care_notes.py`, `app/sharing.py`, design note 37 phases 1 to 2c)
 
 Someone on a person's Care team can write short notes for them when the share has `may_note` on. The **Clinician** preset is a
 Viewer plus `may_note` (`sharing.PRESETS["clinician"]`); `may_note` with any other switch is Custom. `may_note` does not add the
@@ -4947,15 +4959,25 @@ never an account role: it does not touch `users.role` and grants nothing outside
 
 | Method and path | Needs | Body → response |
 |---|---|---|
-| `POST /api/shared/{id}/notes` | `may_note` | `{body, area?, date?}` (`extra="forbid"`) → 201 `{id, area, date, body, version, created_at, edited_at, read_at}`. 400: empty, over 1,000 characters after trimming, the text check, an area the person does not share with you now, a day more than 365 days back or after tomorrow (UTC). 429 at 10 notes in 24 hours by this author for this person (counted from `care_note.written`, so withdrawn notes count); 409 at 500 kept for the person. Audit `care_note.written` |
-| `GET /api/shared/{id}/notes` | `may_note` | → `{notes: [...]}`: what you wrote for this person through any share, newest first, with `read_at` |
+| `POST /api/shared/{id}/notes` | `may_note` | `{body, area?, date?}` (`extra="forbid"`) → 201 `{id, area, date, body, version, created_at, edited_at, read_at, replies}`. 400: empty, over 1,000 characters after trimming, the text check, an area the person does not share with you now, a day more than 365 days back or after tomorrow (UTC). 429 at 10 notes in 24 hours by this author for this person (counted from `care_note.written`, so withdrawn notes count); 409 at 500 kept for the person. Audit `care_note.written` |
+| `GET /api/shared/{id}/notes` | `may_note` | → `{notes: [...]}`: what you wrote for this person through any share, newest first, with `read_at` and the person's `replies` |
+| `POST /api/shared/{id}/notes/{note_id}/replies/{reply_id}/read` | `may_note`, the author | `If-Match` (428, 412) → 204; marks the person's reply read |
 | `PUT /api/shared/{id}/notes/{note_id}` | `may_note`, the author | `If-Match` (428 without, 412 changed) `{body?, area?, date?}` → the note, `version` + 1 and `edited_at` when something changed; read is 409 `"<name> has read this note. Write a new one instead."`; audit `care_note.edited` |
 | `DELETE /api/shared/{id}/notes/{note_id}` | `may_note`, the author | optional `If-Match`; unread only → 204, read is 409; the row is deleted; audit `care_note.withdrawn` |
 
 * **One check.** `sharing.care_noter` answers 404 while notes are off, then runs `_check_share` with `may_note` and no area, on
   every request. A note is looked up `WHERE id = ? AND owner_user_id = <the share's owner> AND author_user_id = <signed-in person>`;
   anything else is the one 404 `"Not shared with you."`. Writes run under `BEGIN IMMEDIATE`. `tests/test_care_team.py` lists the
-  four routes with `care_noter` and checks each goes through it.
+  routes with `care_noter` and checks each goes through it.
+* **Replies** (schema step 64). The person answers a note they have read, while its writer can still read answers: an active share
+  with `may_note` on. A reply is a row of `care_notes` with `reply_to`; every query for notes says `reply_to IS NULL`. It has a note's
+  checks and limits (`reply_problem`). One about a low also says "If you are low now, treat it first." The person changes it while
+  unread and deletes it any time; the writer sees it under the note. Deleting the note deletes its replies.
+* **Alerts** (`app/note_alerts.py`). Two ticks in Settings → Care team, both off at first: email needs `EMAIL_ENABLED` and a
+  confirmed address; a notification needs `REMINDERS_ENABLED` and a device with notifications on. A loop looks every five minutes and
+  writes only when something goes out. Each way tells a person at most once in 24 hours, claimed before it is sent; a failed send is
+  tried again after an hour. The words are fixed ("You have a new note."), with a link to the app: no name, no text, nothing about
+  health. The same alert tells a writer about a reply.
 * **Who sees a note.** The person and its author only: no other Care team member, no admin route, no AI. `app/ai`, `app/mcp` and
   `app/guidance` never name `care_notes` (`tests/test_care_notes.py` reads their sources). When the share ends, the author reaches
   none of it; the person keeps the note. Deleting the author's account keeps the note with `author_name` (`from.removed: true`,
@@ -4970,19 +4992,20 @@ never an account role: it does not touch `users.role` and grants nothing outside
   (`shares.view_hours` keeps the hour and its areas); a read with no area (the profile, the notes) counts once a day as before.
   The person's list shows `last_viewed_area` ("last looked today 14:05 at lab results"). Shares without notes keep one row a day.
 * **Activity.** `care_note.written`, `care_note.edited` and `care_note.withdrawn` target the person (written by the author, no
-  `ip_prefix`); `care_note.deleted` is the person's own. All are in `USER_VISIBLE_ACTIONS`; none holds the text. Reading writes no
+  `ip_prefix`); `care_note.replied` targets the note's writer; `care_note.deleted`, `care_note.reply_deleted` and `note_alerts.changed` are the person's own. All are in `USER_VISIBLE_ACTIONS`; none holds the text. Reading writes no
   row. `care.switches_changed` and `care.role_changed` name `may_note`.
-* **Export.** `care_notes` in the person's `export.json` (`date, area, from, body, created_at, edited_at, read_at`); the author's
+* **Export.** `care_notes` in the person's `export.json` (`date, area, from, body, created_at, edited_at, read_at, replies`); the author's
   export has none; `data_import.SKIPPED_SECTIONS` and the demo skip it.
 * **Screens.** `js/views/notes.js`: `#notes` (no tab) lists the person's notes with who, when, what it is about (a link to the day
   or to Labs), the text and Delete; showing a note marks it read, and a 412 loads the list again. The Today card (`#today-notes`,
-  under the day's alerts) shows "1 new note from Dee" with Read while there are unread notes. Visit prep shows a screen-only line,
+  under the day's alerts) shows "1 new note from Dee" or "1 new reply from Ana" with Read while there are unread ones. Reply uses
+  `#sheet-note` with only the text. Visit prep shows a screen-only line,
   "2 notes from your Care team in this period"; notes are never printed. For the author, Open (Visit prep) and Trends have
   **Write a note** (`#sheet-note`, the day and area in view filled in, 1,000 characters with a counter), and Settings → Care team
   → Care teams you are on has **Notes** (what you wrote, "Read on …" or "Not read yet", Edit and Withdraw while unread).
   Settings → Care team offers the Clinician role and **Write notes for me** while notes are on.
 * **The iPhone app** (owner, 2026-11-26): paired both ways, the person's notes and suggestions are the server's, through the gateway
-  (`js/mock/server_care.js`, "Device mode"); nothing of a note is kept on the phone. Writing notes stays in the web app.
+  (`js/mock/server_care.js`, "Device mode"); nothing of a note is kept on the phone. Replies work there too. Writing notes and choosing alerts stay in the web app.
 * **Demo.** `js/mock/care.js`: Dee, a Clinician, has written you one unread note about your food two days ago; Ana's share lets
   you write notes. Every route above is answered. The limits, sentences, the text check and the day check are in
   `tests/data/care_vectors.json` (`care_notes`) and replayed by `node tests/js/run_vectors.mjs`.
@@ -5082,7 +5105,7 @@ Code `app/app_gateway.py`, `GatewayCaller` in `app/auth/deps.py`, `app:sync` in 
   `/api/recipe-import/text` (the phone reads pasted text itself); since the owner's decision of 2026-11-26 also the person's notes and
   suggestions from the Care team: `GET /api/me/notes`, `POST /api/me/notes/{note_id}/read` (with `If-Match`), `DELETE
   /api/me/notes/{note_id}`, `GET /api/me/suggestions` and `POST /api/me/suggestions/{suggestion_id}/accept` and `/decline` (each finds a
-  row only by the owner's id; writing a note and sharing itself stay in the web app); and Connected devices (owner, 2026-11-26):
+  row only by the owner's id; also the three reply routes (`POST`, `PUT`, `DELETE /api/me/notes/{note_id}/replies…`); writing a note and sharing itself stay in the web app); and Connected devices (owner, 2026-11-26):
   `GET /api/devices`, `POST /api/devices/{provider_id}/sync`, `DELETE /api/devices/{provider_id}`, `GET /api/activity` and
   `PUT /api/activity/extra`, never `POST /api/devices/{provider_id}/start` or the way back (in `NEVER`: they are tied to the browser
   session that started them). `NEVER_PREFIXES` and `NEVER` name what may never be added (sign-in, admin, tokens, sessions, keys and providers,
@@ -6215,7 +6238,7 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
 * **The Care team, paired both ways** (owner, 2026-11-26; `js/mock/server_care.js`). `js/mock/care.js` registers the person's own
   notes and suggestions routes with `mineRoute`, which asks `M.serverCare.answer` first. Not paired: the phone's own answer, as
   before (an empty start has no Care team). Paired: always the server's, through the gateway (`GET /api/me/notes` with `before` and
-  `limit` only; `POST …/read` with the page's `If-Match`; `DELETE`; `GET /api/me/suggestions`; accept, decline), never kept: no note
+  `limit` only; `POST …/read` with the page's `If-Match`; `DELETE`; the reply routes; `GET /api/me/suggestions`; accept, decline), never kept: no note
   text in the saved log, the safety copy or the export, and nothing reaches `js/mock/ai.js`. No answer → `503` "Your server cannot be
   reached right now…"; a token that only adds (or an old server) → `409` saying a token both ways is needed. Accept needs
   `M.serverChanges.active()` (else `409`): the server makes the planned entries, a sync runs at once, and the answer names this phone's

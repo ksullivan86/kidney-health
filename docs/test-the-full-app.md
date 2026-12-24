@@ -153,7 +153,7 @@ On a second phone or a computer, open the same address and sign in as **tester-h
 Sam and Jo stay on the same two phones. Sam chooses what Jo may do; Jo tries it.
 
 * As **tester**, open **Settings → Care team → What Jo may see and do**. Tick **Log food I ate**. Does the role now say
-  **Caregiver**? Then tick **Use my saved meals** and **Suggest meals for me to add**. The role should now say **Custom**.
+  **Caregiver**? Then tick **Use my saved meals** and **Suggest meals and swaps for me**. The role should now say **Custom**.
   Is it clear what each switch does?
 * As **tester-helper**, open the **Plan** tab and choose Sam under **Planning for**. Does the banner say that what Jo adds
   goes into Sam's food log?

@@ -4177,6 +4177,40 @@
         "title": "EgfrResult",
         "type": "object"
       },
+      "EmailAlert": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "on": {
+            "title": "On",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "off",
+                  "no_address"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "on",
+          "available",
+          "reason"
+        ],
+        "title": "EmailAlert",
+        "type": "object"
+      },
       "EmailBody": {
         "description": "``PUT /api/me/email`` (design note 34). Checked by :func:`app.mail.check_address`.",
         "properties": {
@@ -9779,6 +9813,29 @@
         "title": "NewInvite",
         "type": "object"
       },
+      "NewReplies": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share_id": {
+            "title": "Share Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "share_id",
+          "name",
+          "count"
+        ],
+        "title": "NewReplies",
+        "type": "object"
+      },
       "NewToken": {
         "properties": {
           "item": {
@@ -10070,6 +10127,56 @@
         "title": "NotForMeList",
         "type": "object"
       },
+      "NoteAlerts": {
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailAlert"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "push": {
+            "$ref": "#/components/schemas/PushAlert"
+          }
+        },
+        "required": [
+          "enabled",
+          "email",
+          "push"
+        ],
+        "title": "NoteAlerts",
+        "type": "object"
+      },
+      "NoteAlertsPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "push": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Push"
+          }
+        },
+        "title": "NoteAlertsPatch",
+        "type": "object"
+      },
       "NoteCreate": {
         "additionalProperties": false,
         "description": "``POST /api/shared/{id}/notes``: the text, and what it is about (an area the person shares, a day), both optional.",
@@ -10139,6 +10246,10 @@
             "title": "Body",
             "type": "string"
           },
+          "can_reply": {
+            "title": "Can Reply",
+            "type": "boolean"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -10183,6 +10294,13 @@
             ],
             "title": "Read At"
           },
+          "replies": {
+            "items": {
+              "$ref": "#/components/schemas/Reply"
+            },
+            "title": "Replies",
+            "type": "array"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
@@ -10197,7 +10315,9 @@
           "version",
           "created_at",
           "edited_at",
-          "read_at"
+          "read_at",
+          "can_reply",
+          "replies"
         ],
         "title": "NoteForMe",
         "type": "object"
@@ -10275,6 +10395,13 @@
             "title": "Enabled",
             "type": "boolean"
           },
+          "new_replies": {
+            "items": {
+              "$ref": "#/components/schemas/NewReplies"
+            },
+            "title": "New Replies",
+            "type": "array"
+          },
           "notes": {
             "items": {
               "$ref": "#/components/schemas/NoteForMe"
@@ -10290,7 +10417,8 @@
         "required": [
           "enabled",
           "unread",
-          "notes"
+          "notes",
+          "new_replies"
         ],
         "title": "NotesForMe",
         "type": "object"
@@ -14290,6 +14418,29 @@
         "title": "PushAdded",
         "type": "object"
       },
+      "PushAlert": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "devices": {
+            "title": "Devices",
+            "type": "integer"
+          },
+          "on": {
+            "title": "On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on",
+          "available",
+          "devices"
+        ],
+        "title": "PushAlert",
+        "type": "object"
+      },
       "PushCheck": {
         "description": "The answer of ``GET /push/v1/check``: the token works here. Nothing about the person is in it.",
         "properties": {
@@ -15776,6 +15927,74 @@
         "title": "RepeatOkMeal",
         "type": "object"
       },
+      "Reply": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "version",
+          "created_at",
+          "edited_at",
+          "read_at"
+        ],
+        "title": "Reply",
+        "type": "object"
+      },
+      "ReplyBody": {
+        "additionalProperties": false,
+        "description": "``POST`` and ``PUT /api/me/notes/{id}/replies``: the text only.",
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "ReplyBody",
+        "type": "object"
+      },
       "ResetBody": {
         "properties": {
           "password": {
@@ -16301,6 +16520,13 @@
             ],
             "title": "Read At"
           },
+          "replies": {
+            "items": {
+              "$ref": "#/components/schemas/Reply"
+            },
+            "title": "Replies",
+            "type": "array"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
@@ -16314,7 +16540,8 @@
           "version",
           "created_at",
           "edited_at",
-          "read_at"
+          "read_at",
+          "replies"
         ],
         "title": "SentNote",
         "type": "object"
@@ -16412,6 +16639,16 @@
               }
             ],
             "title": "Note"
+          },
+          "swap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SwapFor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -17141,6 +17378,19 @@
               }
             ],
             "title": "Note"
+          },
+          "swap_entry_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swap Entry Id"
           }
         },
         "required": [
@@ -17248,6 +17498,16 @@
           "share_id": {
             "title": "Share Id",
             "type": "integer"
+          },
+          "swap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SwapForMe"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -17416,6 +17676,70 @@
           "nutrients"
         ],
         "title": "SwapFood",
+        "type": "object"
+      },
+      "SwapFor": {
+        "description": "The planned food a suggested swap would replace, as it was when it was sent.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "serving_desc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serving Desc"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "servings"
+        ],
+        "title": "SwapFor",
+        "type": "object"
+      },
+      "SwapForMe": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "boolean"
+          },
+          "serving_desc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serving Desc"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "servings",
+          "planned"
+        ],
+        "title": "SwapForMe",
         "type": "object"
       },
       "SwapIdea": {
@@ -32656,7 +32980,7 @@
     },
     "/api/me/notes": {
       "get": {
-        "description": "Notes from your Care team, newest first, at most 50 a page (``before``: the last ``id`` of the page you have). ``unread``\ncounts all your unread notes. While notes are off: ``enabled: false``, no notes.",
+        "description": "Notes from your Care team, newest first, at most 50 a page (``before``: the last ``id`` of the page you have). ``unread``\ncounts all your unread notes. ``new_replies`` counts the unread answers to notes you wrote for others. While notes are off:\n``enabled: false``, no notes.",
         "operationId": "me_my_notes",
         "parameters": [
           {
@@ -32725,9 +33049,95 @@
         ]
       }
     },
+    "/api/me/notes/alerts": {
+      "get": {
+        "description": "How you are told about new notes, and what this server can do. Never the address.",
+        "operationId": "me_my_note_alerts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteAlerts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "My Note Alerts",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "description": "Turn either way on or off; only what is sent changes. Turning one on needs it to be available (``409`` with what is\nmissing). Turning it off always works. Notes that came before are not told. Audit ``note_alerts.changed``.",
+        "operationId": "me_set_note_alerts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteAlertsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteAlerts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set Note Alerts",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/me/notes/{note_id}": {
       "delete": {
-        "description": "Delete a note, read or not. It is gone for both of you. Audit ``care_note.deleted`` (your own, without the text). Not\nyours is ``404``.",
+        "description": "Delete a note, read or not, and your replies to it. It is gone for both of you. Audit ``care_note.deleted`` (your own, without the text). Not\nyours is ``404``.",
         "operationId": "me_delete_note",
         "parameters": [
           {
@@ -32857,6 +33267,248 @@
           }
         ],
         "summary": "Read Note",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/notes/{note_id}/replies": {
+      "post": {
+        "description": "Answer a note you have read. Only the person who wrote the note sees it. ``409`` when you have not read the note, or when its\nwriter can no longer read answers here. The text check is that of a note (``400``). At most 10 replies to one person in\n24 hours (``429``); notes and replies count together toward the 500 kept (``409``). Audit ``care_note.replied`` in the\nwriter's activity, never the text.",
+        "operationId": "me_write_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Note Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Write Reply",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/notes/{note_id}/replies/{reply_id}": {
+      "delete": {
+        "description": "Delete a reply, read or not. It is gone for both of you. Audit ``care_note.reply_deleted`` (your own, without the text).",
+        "operationId": "me_delete_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Note Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reply_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Reply Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Reply",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "description": "Change a reply while it is unread (``409`` once read: write a new one). ``If-Match`` is the version you were shown.",
+        "operationId": "me_edit_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Note Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reply_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Reply Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The note's `version`, quoted: \"<version>\". When it is not the note's version now the answer is 412 and nothing changes.",
+            "in": "header",
+            "name": "if-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The note's `version`, quoted: \"<version>\". When it is not the note's version now the answer is 412 and nothing changes.",
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryConflictProblem"
+                }
+              }
+            },
+            "description": "If-Match is not the note's version now: it was changed since it was shown. Body: {detail, current}."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "If-Match is missing."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Edit Reply",
         "tags": [
           "me"
         ]
@@ -33963,7 +34615,7 @@
     },
     "/api/me/suggestions/{suggestion_id}/accept": {
       "post": {
-        "description": "Add a suggestion to your plan: one planned entry for each food you can still use (``skipped`` counts the others). They are\nyour own entries, which you can change like any other. ``409`` when none of the foods is left. Not yours, answered, expired\nor from a share that ended is ``404``.",
+        "description": "Add a suggestion to your plan: one planned entry for each food you can still use (``skipped`` counts the others). They are\nyour own entries, which you can change like any other. A swap also takes the planned food it replaces out of your plan; ``409``\nwhen that food is not there any more, and nothing changes. ``409`` when none of the foods is left. Not yours, answered, expired\nor from a share that ended is ``404``.",
         "operationId": "me_accept_suggestion",
         "parameters": [
           {
@@ -39725,7 +40377,7 @@
     },
     "/api/shared/{share_id}/notes": {
       "get": {
-        "description": "The notes you wrote for this person, through any share, newest first, with ``read_at``. A note the person deleted is gone\nfrom here too.",
+        "description": "The notes you wrote for this person, through any share, newest first, with ``read_at`` and their ``replies``. A note the person deleted is gone\nfrom here too.",
         "operationId": "shared_written_notes",
         "parameters": [
           {
@@ -40058,6 +40710,117 @@
         ]
       }
     },
+    "/api/shared/{share_id}/notes/{note_id}/replies/{reply_id}/read": {
+      "post": {
+        "description": "Mark the person's reply to a note you wrote read, with the version you were shown (``412`` when they changed it since).\nAlready read is ``204``.",
+        "operationId": "shared_read_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "share_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Share Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Note Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reply_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Reply Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The note's `version`, quoted: \"<version>\". When it is not the note's version now the answer is 412 and nothing changes.",
+            "in": "header",
+            "name": "if-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The note's `version`, quoted: \"<version>\". When it is not the note's version now the answer is 412 and nothing changes.",
+              "title": "If-Match"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryConflictProblem"
+                }
+              }
+            },
+            "description": "If-Match is not the note's version now: it was changed since it was shown. Body: {detail, current}."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "If-Match is missing."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read Reply",
+        "tags": [
+          "shared"
+        ]
+      }
+    },
     "/api/shared/{share_id}/plan/shopping": {
       "get": {
         "description": "The person's shopping list, as ``GET /api/plan/shopping`` answers it to them. Ticks stay on the helper's device.",
@@ -40255,7 +41018,7 @@
         ]
       },
       "post": {
-        "description": "Suggest a meal for the person (``may_suggest`` on, checked now). The foods must be ones the person can use (``404``) and\nnone may be for treating a low (``400``); the note is checked like AI text (``400`` with the reason). At most 10 open per\nshare (``409``) and 20 sent in 24 hours (``429``). The answer has ``fit``: the person's day with it, against their targets.\nIt never stops a suggestion: the person decides.",
+        "description": "Suggest a meal for the person (``may_suggest`` on, checked now). The foods must be ones the person can use (``404``) and\nnone may be for treating a low (``400``); the note is checked like AI text (``400`` with the reason). At most 10 open per\nshare (``409``) and 20 sent in 24 hours (``429``). ``swap_entry_id`` makes it a food swap: a planned food of the person on that\n``date`` and ``meal`` (``409`` when it is not there any more), never one for treating a low (``400``). The answer has ``fit``: the person's day with it, against their targets.\nIt never stops a suggestion: the person decides.",
         "operationId": "shared_send_suggestion",
         "parameters": [
           {

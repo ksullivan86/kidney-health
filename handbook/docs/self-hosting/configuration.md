@@ -82,12 +82,12 @@ the app with a message that names the variable; it never starts half-configured
 | Variable | Default | Purpose |
 |---|---|---|
 | `SHARING_ENABLED` | `false` | The Care team (also **Server administration → Server settings**): each person may let family or a dietitian with an account here see their log or help plan meals. While off, nobody sees anyone else's data ([Care team](../app/settings-and-keys.md#sharing)). |
-| `CARE_NOTES_ENABLED` | `false` | Lets someone on a person's Care team write short notes for them (also **Server administration → Server settings**). Needs the Care team on. Notes never change any data. |
+| `CARE_NOTES_ENABLED` | `false` | Lets someone on a person's Care team write short notes for them (also **Server administration → Server settings**). Needs the Care team on. Notes never change any data. People can be told about new notes by email when `EMAIL_ENABLED` is on, and by notification when `REMINDERS_ENABLED` is on. |
 
 ## Email for password resets {#email}
 
 Off by default. When on, people can add an email in **Settings → Account**, confirm it, and then use **Forgot your password?**
-on the sign-in page. The link works once, for 1 hour ([design note 34][NOTE34]). Without email, an admin makes reset links as
+on the sign-in page. The link works once, for 1 hour ([design note 34][NOTE34]). People can also ask for an email when they have a new note. Without email, an admin makes reset links as
 before. The server sends mail only to the mail server you set here.
 
 | Variable | Default | Purpose |

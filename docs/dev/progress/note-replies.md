@@ -1,4 +1,4 @@
-Status: in progress
+Status: complete
 
 # Replies to notes, note alerts and food swaps (design note 37 phases 2a to 2c; design notes 21 and 29)
 

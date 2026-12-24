@@ -289,7 +289,8 @@ phone, the person makes a new token and pairs again.
    | `GET /api/devices`, `POST /api/devices/{provider_id}/sync`, `DELETE /api/devices/{provider_id}` | Withings and Whoop on the server: the person's status, Sync now and Disconnect. Connecting is not on the list (below) |
    | `GET /api/activity`, `PUT /api/activity/extra` | the Whoop days for Trends, and the active-day calorie setting |
    | `GET /api/me/notes`, `POST /api/me/notes/{note_id}/read`, `DELETE /api/me/notes/{note_id}` | notes from the person's Care team: read them, mark one read with the version shown (`If-Match`), delete one |
-   | `GET /api/me/suggestions`, `POST /api/me/suggestions/{suggestion_id}/accept`, `/decline` | meal suggestions from the Care team: add one to the plan, or say no thanks |
+   | `POST /api/me/notes/{note_id}/replies`, `PUT`, `DELETE /api/me/notes/{note_id}/replies/{reply_id}` | answer a note, change the answer while it is unread, delete it |
+   | `GET /api/me/suggestions`, `POST /api/me/suggestions/{suggestion_id}/accept`, `/decline` | meal and swap suggestions from the Care team: add one to the plan, or say no thanks |
 
    Each service works only while it is on for this server (`RECIPE_IMPORT_ENABLED`, `INSTACART_ENABLED` with its key,
    `LIST_SYNC_ENABLED`); otherwise its route answers as it does for the web app. The list app is set up only in the web app: its

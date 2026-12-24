@@ -135,7 +135,7 @@ So if a switch is grayed out with "Set by the server", only the person who runs 
 ## Email for password resets {#email}
 
 If your admin has turned email on, you can add an email address in **Settings → Account → Email for password resets**. It is
-optional. The app uses it for one thing only: to send you a link if you forget your password ([design note 34][NOTE34]).
+optional. The app uses it to send you a link if you forget your password, and to tell you about new notes if you ask for that ([design note 34][NOTE34]).
 
 1. Type your address and tap **Save and send a link**. The app asks for your password again.
 2. Open the email and its link within 24 hours. The address then shows as confirmed.
@@ -261,7 +261,7 @@ There are four roles. A role is a quick way to set what someone may do:
 - A **Clinician** can look, like a Viewer, and write notes for you. Your admin must turn notes on first. "Clinician" is your
   word for them: the app does not check who someone is.
 
-Two more things are off unless you turn them on for someone: **Use my saved meals** and **Suggest meals for me to add**. A
+Two more things are off unless you turn them on for someone: **Use my saved meals** and **Suggest meals and swaps for me**. A
 coach or dietitian can be a Viewer who may suggest meals. When the switches match no role, the role says **Custom**.
 
 Nobody on your Care team ever changes your targets, labs, profile, medicines or settings. Nobody changes, removes or moves a low
@@ -292,10 +292,11 @@ food log, they also see the note you wrote on each entry.
   Changes sent at the same time are all counted, with one daily entry per helper for planning and one for logging food.
 - A share with an end date stops by itself on that day.
 
-**Suggestions from your Care team.** If you turned on **Suggest meals for me to add** for someone, their suggestions wait at the
+**Suggestions from your Care team.** If you turned on **Suggest meals and swaps for me** for someone, their suggestions wait at the
 top of your **Plan** tab. Each one shows who sent it, the day and meal, the foods, what it adds to that day against your targets,
 and their note. **Add to my plan** adds it as planned food of your own, which you can change like any other. **No thanks** says
-no. They see which one you chose, never why. A suggestion goes away by itself after 14 days. Suggestions never hold a food for
+no. They see which one you chose, never why. A **swap** says which
+planned food it would replace. **Swap it** puts the new food in its place. A suggestion goes away by itself after 14 days. Suggestions never hold a food for
 treating a low, and a note about lows, insulin, doses, medicines or lab results cannot be sent. Turning the switch off keeps
 what was already sent; removing the person closes them.
 
@@ -305,15 +306,22 @@ your Care team** in Settings → Care team and on Visit prep.
 
 - Each note shows who wrote it, when, what it is about (tap it to open that day, or your lab results) and the text.
 - Opening a note marks it read. The writer then sees that you read it.
-- **Delete** removes a note for good, for both of you.
+- **Reply** sends an answer to the person who wrote the note. Nobody else sees it. You can change it until they read it, and delete
+  it any time.
+- **Delete** removes a note for good, for both of you, with your replies to it.
 - A note is a message, not a medical record. It never changes your targets, labs, medicines or log. Notes cannot be about lows,
   insulin or doses: talk to your care team about those. For anything urgent, call your care team.
 - Only you and the writer see a note. Other people on your Care team do not, and neither does the AI.
 - While someone may write notes, your activity shows each part they looked at, once an hour.
 
+**Hear about new notes.** Under **Tell me about new notes** in Settings → Care team, tick email, notifications or both. Both start
+off, and a tick shows only when your server can send that way. You get at most one of each a day. It says that you have a new note
+and nothing else: no name and nothing about your health. Email goes to the address you confirmed under
+[Email for password resets](#email). If you write notes for someone, the same ticks tell you about their replies.
+
 **In the iPhone app.** A Care team lives on a server, so the iPhone app shows yours only when it is paired with your server by a
 token **both ways** ([The iPhone app](install.md#with-a-token-both-ways)). Then Today shows new notes, the Plan tab shows
-suggestions, and you can read, delete and answer them as in the web app. **Settings → Care team** lists who is on your Care team
+suggestions, and you can read, delete and answer them as in the web app. You choose how to hear about new notes in the web app. **Settings → Care team** lists who is on your Care team
 and whose Care team you are on, but you change it in your server's web app. Notes are read from your server each time and are not
 kept on the phone. When your server cannot be reached, the app says so. Without a server there is no Care team in the app.
 

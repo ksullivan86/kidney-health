@@ -291,7 +291,7 @@ time under **What they may see and do** in their Care team list. Each change is 
 * A **Care helper** can also plan meals for the person and use their shopping list.
 * A **Caregiver** can also log food the person ate, mark planned food as eaten, and fix or remove eaten food they added
   themselves.
-* Two more switches are off unless the person turns them on: **Use my saved meals** and **Suggest meals for me to add**. A
+* Two more switches are off unless the person turns them on: **Use my saved meals** and **Suggest meals and swaps for me**. A
   Viewer may have the suggestions switch too, for a coach or dietitian.
 * A **Clinician** can look, like a Viewer, and write notes for the person. This needs notes turned on (below). "Clinician" is
   the name the person chose for someone: the app does not check who someone is.
@@ -336,7 +336,8 @@ plan** returns to yours. What shows follows the switches:
 * With saved meals on: the person's saved meals, each with **Add to plan** and **Add as eaten**. **Plan several days** can use
   them. A helper never changes or deletes a saved meal.
 * With suggestions on: **Suggest a meal** (a day, a meal, foods and a note of up to 280 characters). The answer shows how it fits
-  the person's day. **Suggestions you sent** shows what the person chose, never why.
+  the person's day. **Suggest a swap**, next to a food they planned, suggests another food in its place. **Suggestions you sent**
+  shows what the person chose, never why.
 * A low treatment says only the person changes it. **Clear planned days** leaves planned low treatments and eaten food.
 
 Clear planned days uses the dates shown in its confirmation, even if the date fields change before the helper confirms.
@@ -345,7 +346,7 @@ helper makes another preview. An unanswered request may already have saved food,
 * Changes for someone else need a connection: they never wait on the device, and they never go to the helper's own log.
 
 **Suggestions, for the person.** Suggestions wait at the top of the Plan tab. Each card shows who sent it, the foods, what it
-adds to that day against the person's targets, and the note. **Add to my plan** adds planned food of their own; **No thanks**
+adds to that day against the person's targets, and the note. **Add to my plan** adds planned food of their own; A swap says which planned food it would replace, and its button is **Swap it**. **No thanks**
 says no. A suggestion goes away by itself after 14 days. A suggestion never holds a food for treating a low, and a note about
 lows, insulin, doses, medicines or lab results is refused. Turning suggestions off keeps the ones already sent; removing the
 person closes them. At most 10 wait from one person, and one person sends at most 20 a day. Suggestions are in the person's
@@ -360,10 +361,16 @@ invite someone, or turn on **Write notes for me** for anyone on their Care team.
 * A note about lows, insulin or doses is refused. Nothing else is: a dietitian can write about food and lab results.
 * The person sees "1 new note from Dee" on Today, and all notes under **Notes from your Care team** (also in Settings → Care team
   and on Visit prep). Opening a note marks it read. The person can delete any note; it is gone for both.
+* The person can **Reply** to a note while the writer may still write to them. Only the writer sees the reply, on their own Today and
+  under the note. The person can change it until it is read, and delete it any time. The limits are the same as for notes.
 * The writer sees their notes under **Notes** in **Care teams you are on**, each "Read on …" or "Not read yet". They can change or
   withdraw a note only before it is read. After that, a correction is a new note.
 * Only the person and the writer see a note. Other Care team members, admins and the AI never do. Visit prep does not print notes.
 * A note gives no orders and changes nothing: no targets, labs, medicines or log. It is not a medical record. A clinic keeps its own.
+* **Tell me about new notes** (Settings → Care team) sends an email or a notification when there is a new note or reply. Both start
+  off. Each says only "You have a new note" with a link, at most once a day. Email needs `EMAIL_ENABLED` and an address the person
+  confirmed under **Email for password resets**, so people who only sign in through a provider use notifications. Notifications
+  need `REMINDERS_ENABLED`.
 * At most 10 notes a day from one writer to one person, and 500 kept for one person.
 * For a share with notes on, the person's activity shows each part looked at, once an hour, and the Care team list says what was
   looked at last. Notes written, changed, withdrawn or deleted show in the activity too, never their text.
@@ -496,7 +503,7 @@ it directly. `python -m app.admin list-users` shows every account.
 Off by default. When you set up a mail server, people can add an email in **Settings → Account → Email for password resets**,
 confirm it with the link it gets (24 hours), and then use **Forgot your password?** on the sign-in page. The link they get works
 once, for 1 hour, and works like an admin's reset link: it signs them out everywhere, removes their passkeys and provider links and keeps two-step
-sign-in. Design note: [`dev/research/34-password-reset-by-email.md`](dev/research/34-password-reset-by-email.md).
+sign-in. The same address gets "you have a new note" emails if the person asks for them ([Care team](#care-team)). Design note: [`dev/research/34-password-reset-by-email.md`](dev/research/34-password-reset-by-email.md).
 
 ```sh
 EMAIL_ENABLED=true

@@ -66,6 +66,8 @@ import test_migration_m032
 import test_reminders
 import test_migration_m035
 import test_care_notes
+import test_note_alerts
+import test_note_replies
 import test_app_sync
 import test_migration_m037
 import test_migration_m038
@@ -187,7 +189,11 @@ MATRIX: dict[str, tuple[str, ...]] = {
     "care_notes": ("test_care_notes.test_a_note_is_only_ever_seen_by_the_person_and_its_author",  # step 36 (note 37)
                    "test_care_notes.test_every_note_route_is_the_same_404_when_it_is_not_yours_now",
                    "test_care_notes.test_deleting_the_authors_account_keeps_the_note_for_the_person",
-                   "test_care_notes.test_step_36_runs_on_a_database_at_step_34_or_35"),
+                   "test_care_notes.test_step_36_runs_on_a_database_at_step_34_or_35",
+                   "test_note_replies.test_a_reply_is_only_for_the_notes_writer",  # replies, step 64
+                   "test_note_replies.test_the_persons_account_takes_notes_and_replies_with_it"),
+    "note_alerts": ("test_note_alerts.test_off_until_asked_and_what_each_way_needs",  # step 64: only yes or no, and when
+                    "test_note_alerts.test_who_is_never_told"),
     "feedback": ("test_test_accounts.test_feedback_is_for_everyone_and_admins_read_it",  # step 28 (note 26), everyone step 52 (note 51)
                  "test_test_accounts.test_reset_deletes_what_they_made_and_starts_again",
                  "test_feedback_roadmap.test_anyone_sends_a_problem_or_an_idea_and_sees_only_their_own"),
@@ -263,6 +269,7 @@ MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_f
            "test_care_team_full": test_care_team_full, "test_migration_m031": test_migration_m031,
            "test_list_sync": test_list_sync, "test_migration_m032": test_migration_m032,
            "test_reminders": test_reminders, "test_migration_m035": test_migration_m035, "test_care_notes": test_care_notes,
+           "test_note_replies": test_note_replies, "test_note_alerts": test_note_alerts,
            "test_app_sync": test_app_sync, "test_migration_m037": test_migration_m037, "test_migration_m038": test_migration_m038,
            "test_sync_feed": test_sync_feed, "test_making": test_making,
            "test_batches": test_batches, "test_preps": test_preps, "test_migration_m060": test_migration_m060, "test_cooks": test_cooks, "test_migration_m061": test_migration_m061, "test_migration_m042": test_migration_m042, "test_pantry": test_pantry, "test_pantry_links": test_pantry_links, "test_recipe_apps": test_recipe_apps,
