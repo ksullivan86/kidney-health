@@ -22,7 +22,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from .context import AuthContext
-from .errors import ApiProblem, api_problem_handler
+from .errors import ApiProblem, api_problem_handler, number_too_big_handler
 
 if TYPE_CHECKING:  # pragma: no cover
     from fastapi import FastAPI
@@ -43,6 +43,7 @@ def install(app: "FastAPI", settings: "Settings", store: "SettingsStore") -> Aut
     app.state.oidc_providers = {c.id: c for c in clients if c.enabled}
     app.state.oidc = clients[0] if clients else oidc.OidcClient(settings.oidc, settings.public_origin, flows=flows)
     app.add_exception_handler(ApiProblem, api_problem_handler)
+    app.add_exception_handler(OverflowError, number_too_big_handler)
     app.include_router(routes.router)
     app.include_router(me.router)
     app.include_router(totp_api.router)

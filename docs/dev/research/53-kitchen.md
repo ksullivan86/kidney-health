@@ -138,5 +138,5 @@ Crouton, Mealie, Tandoor, Samsung Food (recipes) and AnyList, OurGroceries, Brin
 
 * 2026-12-19: test receipts first from Whole Foods, Safeway, Trader Joe's, Costco, Amazon and Target. Online supplement orders
   come later.
-* 2026-12-19: the lab runs Grocy (grocy.sullyss.win), KitchenOwl (kitchenowl.sullyss.win), Mealie (mealie.sullyss.win) and
-  Tandoor (recipes.sullyss.win), all reachable from the food apps' host (homelab, lab-messages 2026-12-19-0700).
+* 2026-12-19: the lab runs Grocy, KitchenOwl, Mealie and
+  Tandoor, all reachable from the food apps' host (homelab, lab-messages 2026-12-19-0700).

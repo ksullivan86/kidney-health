@@ -39,6 +39,7 @@
     if (Object.prototype.hasOwnProperty.call(WORDS, t)) return WORDS[t];
     let total = 0;
     for (const part of t.replace(/([½¼¾⅓⅔])/g, ' $1').split(/\s+/).filter(Boolean)) {
+      if (part.length > 12) return null; // no recipe names a number this long
       if (FRACTIONS[part] != null) total += FRACTIONS[part];
       else if (part.includes('/')) {
         const [top, bottom] = part.split('/');

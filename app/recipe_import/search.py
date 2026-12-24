@@ -166,5 +166,10 @@ class RecipeSearch:
         data = answer.get("data") if isinstance(answer, dict) else None
         if not isinstance(data, dict):
             raise PageError("unreachable")
+        # The reader follows redirects itself. When it says it ended somewhere else, that address must be public too.
+        about = data.get("metadata")
+        ended = about.get("url") if isinstance(about, dict) else None
+        if isinstance(ended, str) and ended != url:
+            self._public(ended)
         html, markdown = data.get("rawHtml"), data.get("markdown")
         return html if isinstance(html, str) else "", page_text(markdown if isinstance(markdown, str) else "")

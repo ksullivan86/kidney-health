@@ -129,6 +129,8 @@ def number_of(text: str) -> float | None:
         return _WORDS[t]
     total = 0.0
     for part in t.replace("½", " ½").replace("¼", " ¼").replace("¾", " ¾").replace("⅓", " ⅓").replace("⅔", " ⅔").split():
+        if len(part) > 12:
+            return None  # no recipe names a number this long, and it could not be counted with
         if part in _FRACTIONS:
             total += _FRACTIONS[part]
         elif "/" in part:

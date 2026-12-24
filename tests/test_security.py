@@ -503,3 +503,10 @@ def test_split_host_header():
     assert security.split_host_header("[::1]x") is None
     assert security.split_host_header("a:b:c") is None
     assert security.split_host_header("") is None
+
+
+@pytest.mark.parametrize("path", ["/api/prices/{n}", "/api/recipes/collections/{n}", "/api/household/invites/{n}"])
+def test_an_id_too_big_for_the_database_is_404(client, path):
+    """Found by the 2026-12-24 security audit: it was a server error."""
+    assert client.delete(path.format(n=10**30)).status_code == 404
+    assert client.get("/api/me/activity", params={"before": 10**30}).status_code in (400, 404)

@@ -38,7 +38,8 @@ STEPS = ["Bake 20 to 25 minutes.", "Simmer for 1 hour 30 minutes, then rest 10 m
          "Boil 1½ hours", "Rest a minute", "Stir 3-4 mins", "Microwave 90 seconds", "Cook 5 m", "Preheat the oven to 350 F",
          "Heat for half an hour", "1 hour and 15 minutes", "Step 1 mix", "Fry 2 MINUTES each side, then 30 secs more",
          "Chill 0 minutes", "Leave 3/0 hours", "Bake 2–3 hours", "Prove 1 hr 20 min", "Cook 10 min, 10 min, 10 min, 10 min, 10 min, 10 min, 10 min",
-         "Wait 100 hours", "", "Steep two minutes and a half", "ten seconds then thirty seconds"]
+         "Wait 100 hours", "", "Steep two minutes and a half", "ten seconds then thirty seconds",
+         "Bake " + "9" * 40 + " minutes", "Bake " + "9" * 40 + "/1 minutes, then 5 min"]
 TAGS = [["Dinner", " soup  pot ", "dinner", "", "x" * 30], ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"],
         ["Vegan\tquick", "VEGAN quick"], []]
 NUMBERS = ["1", "1.5", "1 1/2", "1/2", "½", "1½", "a", "half an", "Twenty", "3/0", "x"]

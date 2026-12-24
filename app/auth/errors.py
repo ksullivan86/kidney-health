@@ -71,3 +71,11 @@ def _human(seconds: int) -> str:
 async def api_problem_handler(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, ApiProblem)
     return exc.response()
+
+
+async def number_too_big_handler(request: Request, exc: Exception) -> JSONResponse:
+    """An id or a number in the request that is larger than the database can hold names nothing: 404, not a server error. Any
+    other overflow is a mistake in the app and stays one."""
+    if "SQLite" not in str(exc):
+        raise exc
+    return ApiProblem(404, "Not Found").response()

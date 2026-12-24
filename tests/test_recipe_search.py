@@ -43,6 +43,7 @@ class Services:
         self.calls: list[tuple[str, str, Any]] = []
         self.found: Any = FOUND
         self.status = 200
+        self.ended = URL  # where the reader says it ended after redirects
         self.html = page_html(recipe_jsonld())
         self.markdown = "# Chili\nIngredients\n- 1 lb turkey\n- 1 cup beans"
 
@@ -53,7 +54,8 @@ class Services:
             self.calls.append((host, parts.path, {k: v[0] for k, v in parse_qs(parts.query).items()}))
             return httpx2.Response(self.status, json=self.found)
         self.calls.append((host, parts.path, json.loads(request.content)))
-        return httpx2.Response(self.status, json={"success": True, "data": {"rawHtml": self.html, "markdown": self.markdown}})
+        return httpx2.Response(self.status, json={"success": True, "data": {"rawHtml": self.html, "markdown": self.markdown,
+                                                                                      "metadata": {"url": self.ended}}})
 
     def to(self, host: str) -> list[tuple[str, str, Any]]:
         return [c for c in self.calls if c[0] == host]
@@ -161,6 +163,16 @@ def test_a_home_address_never_goes_to_the_reader(client: TestClient) -> None:
     with pytest.raises(S.PageError) as caught:  # and the reader's own check, for a name that looked public the first time
         client.app.state.recipe_search.read("http://printer.lan/")
     assert caught.value.code == "blocked" and services.calls == []
+
+
+def test_a_reader_sent_on_to_a_home_address_is_refused(client: TestClient) -> None:
+    services = turn_on(client)
+    services.ended = "http://printer.lan/admin"
+    with pytest.raises(S.PageError) as caught:
+        client.app.state.recipe_search.read(URL)
+    assert caught.value.code == "blocked"
+    services.ended = "https://recipes.example.com/chili-2"
+    assert "1 lb turkey" in client.app.state.recipe_search.read(URL)[1]
 
 
 def test_no_recipe_data_says_whether_ai_may_read_the_words(client: TestClient) -> None:

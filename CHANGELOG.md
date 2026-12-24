@@ -61,6 +61,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **Security audit.** Two weak packages were updated. A recipe page can no longer send the page reader on to a home address. A number
+  too big for the database now gives "not found" instead of a server error.
 * USDA foods, recipes and saved meals in the search results use the full width, and results come right under the search box.
   USDA foods that share only a word or two with a long search are left out.
 * The server's table of which AI each feature uses fits a phone, and says once what is fixed in the server's settings file.
