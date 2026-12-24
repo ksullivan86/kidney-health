@@ -201,7 +201,7 @@
     // Meal guidance (note 06 §4.14; note 09 §4.2; app/settings_registry.py GuidancePreferences). Food preferences are not here:
     // they are rows of food_preferences (PUT/DELETE /api/guidance/preferences/{food_id}, aliases /not-for-me/{food_id}).
     { key: 'guidance', type: 'object', model: 'GuidancePreferences', scope: 'user', env: null,
-      default: { enabled: true, carb_tolerance_g: 10, hypo_dose_g: 15, exclude_categories: [], eating_pattern: 'everything', show_plan_builder: true, show_insights: true, ai_enrich: false,
+      default: { enabled: true, carb_tolerance_g: 10, hypo_dose_g: 15, exclude_categories: [], eating_pattern: 'everything', no_grapefruit: false, show_plan_builder: true, show_insights: true, ai_enrich: false,
         learn_from_log: true, like_categories: [], less_categories: [], hidden_usual_meals: [], plan_repeat_meals: [], plan_snack: false,
         repeat_ok_foods: [], repeat_ok_meals: [] },
       fields: [
@@ -210,6 +210,7 @@
         { name: 'hypo_dose_g', type: 'int', min: 5, max: 30, default: 15 },
         { name: 'exclude_categories', type: 'list', item: { type: 'str', minLength: 1, maxLength: 100 }, maxItems: 50, unique: true, default: [] },
         { name: 'eating_pattern', type: 'choice', options: ['everything', 'pescatarian', 'vegetarian'], default: 'everything' },
+        { name: 'no_grapefruit', type: 'bool', default: false },
         { name: 'show_plan_builder', type: 'bool', default: true },
         { name: 'show_insights', type: 'bool', default: true },
         { name: 'ai_enrich', type: 'bool', default: false },

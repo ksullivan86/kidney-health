@@ -253,6 +253,7 @@ def visit_pass(browser: Any, admin: Any, base: str, out: Path, width: int, heigh
     page.click("#visit-q-add")
     check(f"[{tag}] Add with nothing typed says what to do and adds nothing", "Write a question first" in page.inner_text("#visit-q-error") and page.locator("#visit-q-list li").count() == 2)
     page.locator("#visit-q-list li").nth(1).get_by_role("button", name="Remove").click()
+    page.locator("#visit-q-list li").nth(1).get_by_role("button", name="Remove", exact=True).click()  # every remove asks first
     check(f"[{tag}] a question can be removed", page.locator("#visit-q-list li").count() == 1)
     boxes = page.locator("#visit-checklist input[type=checkbox]")
     check(f"[{tag}] the handbook's six checklist items are there to tick", boxes.count() == 6)

@@ -21,6 +21,7 @@ from typing import Iterable, Mapping, Sequence
 
 from . import rules as R
 from .budget import INF, Room
+from .pattern import out_of_place
 from .state import GuidanceContext
 from .vectors import FoodVec, good_source_term, is_high, protein_quality, renal_level
 
@@ -412,7 +413,7 @@ class Scorer:
             if apr > a_ and not (self.general and self.room.protein.maximum is None):
                 d = (apr - a_) / a_
                 protein_term -= min(2.0, d * d)
-        habit = R.SLOT_HABIT_BONUS if self.slot_habit(f) else 0.0
+        habit = R.SLOT_HABIT_BONUS if self.slot_habit(f) else -R.OUT_OF_PLACE if out_of_place(f.name, f.category, self.meal) else 0.0
         high_k = 0.0
         if ak is not None and ak > R.HIGH_K_ENTRY_MG and not self.general:
             if self.meal_high_k > 0:

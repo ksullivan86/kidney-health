@@ -4,6 +4,7 @@
    * a search box, a sort, and chips: where it is kept, Use soon (best before within USE_SOON_DAYS days, or past it),
      Running low and Not linked to a food;
    * a "Use soon" strip at the top, so food is eaten before it goes off;
+   * Ready to eat: the batches and meal prep that are left (js/views/preps.js). They are not pantry items; a tap opens Kitchen → Prep;
    * a card for each item with its amount, what the empty box weighs, best-before date, the food it is linked to, and buttons: one
      pack fewer or more, Weigh (the box on the scale says what is left), Put it on a shopping list, and Edit (the pantry sheet opens
      at the item; Remove there asks first);
@@ -26,7 +27,7 @@
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
   const els = { sub: $('#kitchen-pantry-sub'), actions: $('#kp-actions'), homes: $('#kp-homes'), q: $('#kp-q'), sort: $('#kp-sort'),
     chips: $('#kp-chips'), body: $('#kp-body') };
-  const my = { turn: 0, items: [], house: null, homes: [], home: null, chip: '', q: '', lists: [], prices: {} };
+  const my = { turn: 0, items: [], house: null, homes: [], home: null, chip: '', q: '', lists: [], prices: {}, ready: [] };
   const sheet = () => (KH.views && KH.views.pantry) || null;
 
   // ---- rules for this page ----------------------------------------------------------------------------------------------
@@ -79,7 +80,12 @@
     if (turn !== my.turn) return;
     request('GET', '/api/shopping-lists', undefined, { noQueue: true }).then((l) => { my.lists = l.lists || []; }).catch(() => { my.lists = []; });
     try { my.prices = (await request('GET', '/api/prices/latest', undefined, { noQueue: true })).foods || {}; } catch (e) { my.prices = {}; }
+    const ask = (path, key) => request('GET', path, undefined, { noQueue: true }).then((r) => r[key] || []).catch(() => []);
+    const [batches, preps] = await Promise.all([ask('/api/batches', 'batches'), ask('/api/preps', 'preps')]);
     if (turn !== my.turn) return;
+    my.ready = [...preps.filter((p) => p.made_at != null && p.left > 0).map((p) => ({ name: p.name, best_before: p.best_before,
+      sub: [`${p.left} of ${p.containers} left`, PLACE_LABEL[p.place], p.best_before ? `best before ${dateText(p.best_before)}` : ''].filter(Boolean).join(' · ') })),
+    ...batches.filter((b) => b.left_g > 0).map((b) => ({ name: b.name, sub: `Batch · ${P.qty(b.left_g)} left` }))];
     draw();
   }
   const many = () => my.homes.length > 1;
@@ -124,8 +130,17 @@
         onclick: () => { my.chip = my.chip === key ? '' : key; draw(); } }, n != null ? `${label} (${n})` : label));
     }
 
+    const words = my.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const has = (text) => words.every((w) => text.toLowerCase().includes(w));
     const body = clear(els.body);
+    const ready = my.chip ? [] : my.ready.filter((r) => has(r.name));
+    if (ready.length) {
+      body.append(h('section', { class: 'card kp-soon kp-ready', 'aria-labelledby': 'kp-ready-h' }, h('h3', { class: 'recipe-h', id: 'kp-ready-h' }, 'Ready to eat'),
+        h('ul', { class: 'kp-soon-list' }, ...ready.map((r) => h('li', {}, h('button', { class: `kp-soon-item${isPast(r) ? ' past' : ''}`, type: 'button', 'aria-label': `Open ${r.name} in Prep`,
+          onclick: () => KH.views.kitchen.go('prep') }, h('b', {}, r.name), h('span', {}, r.sub)))))));
+    }
     if (!items.length) {
+      if (ready.length) return;
       body.append(h('div', { class: 'card empty-state kp-empty' },
         h('p', {}, 'Your pantry is empty.'),
         h('p', { class: 'muted' }, 'Add the things you use most, such as oats, milk or rice. Make it and Cooked it take what you use out of stock.')));
@@ -142,11 +157,10 @@
     }
 
     const chipFn = (CHIPS.find(([k]) => k === my.chip) || CHIPS[0])[2];
-    const words = my.q.toLowerCase().split(/\s+/).filter(Boolean);
     const shown = items.filter(chipFn)
-      .filter((it) => words.every((w) => `${it.name} ${it.food_name || ''}`.toLowerCase().includes(w)))
+      .filter((it) => has(`${it.name} ${it.food_name || ''}`))
       .sort(SORTS[els.sort.value] || SORTS.place);
-    if (!shown.length) { body.append(h('p', { class: 'empty-state' }, 'Nothing matches. Try All.')); return; }
+    if (!shown.length) { if (!ready.length) body.append(h('p', { class: 'empty-state' }, 'Nothing matches. Try All.')); return; }
     if ((els.sort.value || 'place') === 'place') {
       for (const place of P.PLACES) {
         const group = shown.filter((it) => it.place === place);

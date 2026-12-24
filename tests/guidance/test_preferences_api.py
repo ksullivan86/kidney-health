@@ -586,3 +586,17 @@ def test_the_ai_is_told_how_the_person_eats(tmp_path):
     block = prompts.person_block(profile, {"preferences": "no olives"}, date(2026, 12, 24), {"eating_pattern": "vegetarian"})
     assert block["preferences"] == "Vegetarian: no meat, poultry or fish. no olives"
     assert prompts.person_block(profile, {}, date(2026, 12, 24), {"likes": []})["preferences"] is None
+
+
+def test_no_grapefruit_leaves_it_out_of_suggestions_and_tells_the_ai(real):
+    from datetime import date
+
+    from app.ai import prompts
+
+    set_targets(real)
+    before = real.get("/api/guidance/hypo-options").json()
+    assert patch_guidance(real, no_grapefruit=True).status_code == 200
+    assert not any(pattern.grapefruit(n) for n in suggested(real))
+    assert real.get("/api/guidance/hypo-options").json() == before  # a low comes first
+    block = prompts.person_block({"diabetes": "none"}, {}, date(2026, 12, 24), {"no_grapefruit": True})
+    assert block["preferences"] == pattern.NO_GRAPEFRUIT

@@ -28,7 +28,7 @@ GUIDANCE = {"enabled": True, "carb_tolerance_g": 15, "hypo_dose_g": 20, "exclude
             "show_plan_builder": True, "show_insights": False, "ai_enrich": False, "learn_from_log": False,
             "like_categories": ["Fruits"], "less_categories": ["Dairy & Alternatives"], "hidden_usual_meals": ["dinner:5x4,9x2"]}
 # Read back, the setting also carries the planning choices at their defaults (0.12.1).
-GUIDANCE_READ = {**GUIDANCE, "eating_pattern": "everything", "plan_repeat_meals": [], "plan_snack": False, "repeat_ok_foods": [], "repeat_ok_meals": []}
+GUIDANCE_READ = {**GUIDANCE, "eating_pattern": "everything", "no_grapefruit": False, "plan_repeat_meals": [], "plan_snack": False, "repeat_ok_foods": [], "repeat_ok_meals": []}
 # Tables a person's rows live in; "what is stored" below compares them as a whole.
 DATA_TABLES = ("log_entries", "foods", "meal_templates", "lab_results", "food_preferences", "user_food_links",
                "user_profiles", "user_settings", "audit_log")

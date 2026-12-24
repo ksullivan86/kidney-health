@@ -615,7 +615,7 @@ def section_live(hx: Harness, state: dict[str, Any], pw: Any) -> None:
             scan_sheet(page)  # the camera starts by itself (the default)
             wait_js(page, "document.querySelector('#scan-status').textContent.includes('did not show a picture')", 9000)
             check(area, "a camera with no picture closes after 4 s and points to the photo button",
-                  page.is_hidden("#scan-viewfinder") and page.evaluate("document.activeElement && document.activeElement.id") == "scan-file")
+                  page.is_hidden("#scan-viewfinder") and page.evaluate("document.activeElement && document.activeElement.id") == "scan-saved-barcode")
         finally:
             no_problems(area + " / watchdog", watch)
             ctx.close()
@@ -1773,6 +1773,7 @@ def layout_problems(page: Page, root: str) -> list[str]:
         if (style.visibility === 'hidden' || style.display === 'none') continue;
         if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') continue; // links in running text
         if (el.type === 'checkbox' || el.type === 'radio') continue; // their labels are the targets
+        if (el.classList.contains('sr-only')) continue; // a file field that a button opens
         if (r.height < 43.5) out.push(`${el.tagName.toLowerCase()}#${el.id || ''}.${el.className || ''} is ${Math.round(r.height)} px tall`);
         if (el.tagName === 'BUTTON' && el.scrollWidth > el.clientWidth + 1) out.push(`button "${el.textContent.trim()}" is cut off (${el.scrollWidth} > ${el.clientWidth})`);
       }

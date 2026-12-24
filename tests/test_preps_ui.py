@@ -48,3 +48,8 @@ def test_what_waits_for_the_day():
     """
     out = subprocess.run(["node", "-e", script, str(STATIC / "js/engine/make.js")], capture_output=True, text=True, check=True, timeout=30)
     assert json.loads(out.stdout) == [True, True, False, True, False, False, False]
+
+
+def test_the_pantry_lists_what_is_ready_to_eat():
+    page = (STATIC / "js" / "views" / "pantry_page.js").read_text(encoding="utf-8")
+    assert "ask('/api/batches', 'batches'), ask('/api/preps', 'preps')" in page and "'Ready to eat'" in page

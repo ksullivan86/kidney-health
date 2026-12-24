@@ -21,7 +21,7 @@ final class CloudRulesTests: XCTestCase {
             CloudRules.allows(name: "settings", data: data("{\"set\":{\"\(key)\":\(value)}}"))
         }
         for key in ["user.units.weight", "ui.theme", "like:b1234", "guidance.groups"] { XCTAssertTrue(set(key), key) }
-        for key in ["body.weight_alarm", "body.bp_goal", "guidance.hypo_dose_g", "guidance", "profile.ckd_stage", "profile.weight_kg", "profile.targets", "ai.key"] {
+        for key in ["body.weight_alarm", "body.bp_goal", "guidance.hypo_dose_g", "guidance.no_grapefruit", "guidance", "profile.ckd_stage", "profile.weight_kg", "profile.targets", "ai.key"] {
             XCTAssertFalse(set(key), key)
         }
         XCTAssertTrue(set("ui.theme", "{\"v\":null,\"at\":\"2026-12-24T00:00:00.000Z\"}"))
