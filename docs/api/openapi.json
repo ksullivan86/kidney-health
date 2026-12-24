@@ -15795,6 +15795,7 @@
         "properties": {
           "ckd_stage": {
             "enum": [
+              "none",
               "1",
               "2",
               "3a",

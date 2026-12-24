@@ -339,7 +339,7 @@
           confirmText: 'Leave',
           onConfirm: async () => { await A.stop(p.id); toast(`You left ${p.name || p.username}'s Care team`, 'ok'); await load(body, null, '#set-shared-h'); return true; },
         }));
-        actions.append(open, trends, notes, plan, stop);
+        actions.append(...[open, trends, notes, plan, stop].filter(Boolean)); // append(null) would write the word "null"
         ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, whoText(p)),
           h('span', { class: 'row-sub' }, personLine(p))), actions));
       }

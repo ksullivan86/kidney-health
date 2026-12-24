@@ -76,6 +76,17 @@
     const out = { days: summary.days, loggedDays: summary.logged_days, rows: [], withoutTarget: [] };
     for (const key of NUTRIENT_ORDER) {
       const nt = summary.nutrients && summary.nutrients[key];
+      const goal = !nt && summary.goals && summary.goals[key]; // an amount to reach ("at least"), never "over"
+      if (goal) {
+        const missing = Number(goal.unknown_days || 0);
+        out.rows.push({
+          key, label: NUT[key].label, unit: NUT[key].unit, text: averageText(goal, (v) => fmtNum(v, key)), target: fmtNum(goal.target, key),
+          role: 'goal', judged: 'goal', percent: goal.average == null || (missing && Number(goal.average) === 0) ? null : pct(goal.fraction),
+          atLeast: missing > 0 && Number(goal.average) > 0, daysOver: 0, daysReached: Number(goal.days_reached || 0), level: null,
+          unknownDays: missing, unknownEntries: null,
+        });
+        continue;
+      }
       if (!nt) { if (key !== 'fluid_ml') out.withoutTarget.push(NUT[key].label); continue; }
       const unknownDays = Number(nt.unknown_days || 0);
       const unknownEntries = Number(nt.unknown_entries || 0);

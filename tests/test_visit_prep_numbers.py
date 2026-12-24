@@ -80,6 +80,17 @@ def test_a_target_that_is_not_set_is_named_and_fluid_only_appears_when_tracked(c
     assert got["withoutTarget"] == ["Phosphorus", "Protein"]  # fluid is not listed as missing: it is optional
 
 
+def test_a_goal_with_only_a_minimum_is_shown_and_not_called_missing(client):
+    client.put("/api/profile", json={"weight_kg": 70, "targets": {"potassium_mg": 4500, "protein_g": {"min": 56}, "sodium_mg": 2000}})
+    log_food(client, "banana", "breakfast", 1, "2026-10-01")
+    sm = summary(client)
+    got = node({"summary": sm})["averages"]
+    row = {r["key"]: r for r in got["rows"]}["protein_g"]
+    assert (row["judged"], row["target"], row["daysReached"], row["daysOver"], row["level"]) == ("goal", "56", 0, 0, None)
+    assert row["text"] == js_number(sm["goals"]["protein_g"]["average"], "protein_g")
+    assert got["withoutTarget"] == ["Phosphorus"]
+
+
 def test_foods_that_do_not_list_a_value_are_at_least_or_not_listed_never_zero(client):
     client.put("/api/profile", json={"weight_kg": 70, "targets": {"potassium_mg": 2500, "phosphorus_mg": 1000, "sodium_mg": 2000}})
     mystery = client.post("/api/foods", json={"name": "Mystery bar", "serving_desc": "1 bar", "serving_g": 50,

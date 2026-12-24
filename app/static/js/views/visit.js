@@ -94,21 +94,22 @@
     for (const r of a.rows) {
       const nothing = r.text === 'No entries' || r.text === 'Not listed';
       const judged = r.judged === 'weekly_average';
+      const goal = r.judged === 'goal'; // an amount to reach, never "over"
       const facts = [];
       if (r.percent != null) facts.push(`${r.atLeast ? '≥ ' : ''}${r.percent} % of ${r.role === 'goal' ? 'goal' : 'target'}`);
-      facts.push(plural(r.daysOver, 'day over', 'days over'));
+      facts.push(goal ? `reached on ${r.daysReached} of ${plural(a.loggedDays, 'day', 'days')}` : plural(r.daysOver, 'day over', 'days over'));
       const row = h('li', { class: `visit-avg-row level-${r.level || 'ok'}` },
         h('div', { class: 'visit-avg-top' },
           h('span', { class: 'visit-avg-name' }, r.label),
-          h('span', { class: `strip-tag ${judged ? 'weekly' : 'daily'}` }, judged ? 'judged on the average' : 'judged day by day')),
-        h('div', { class: 'visit-avg-nums tabular' }, h('b', {}, r.text), h('span', { class: 'muted' }, ` / ${r.target} ${r.unit} per day`)),
+          h('span', { class: `strip-tag ${judged || goal ? 'weekly' : 'daily'}` }, goal ? 'goal' : judged ? 'judged on the average' : 'judged day by day')),
+        h('div', { class: 'visit-avg-nums tabular' }, h('b', {}, r.text), h('span', { class: 'muted' }, ` / ${goal ? 'at least ' : ''}${r.target} ${r.unit} per day`)),
         h('div', { class: 'visit-avg-foot' }, nothing ? null : facts.join(' · '), r.level && !nothing ? [' ', levelPill(r.level, LEVEL_TEXT[r.level])] : null));
       if (r.unknownDays) {
         const days = plural(r.unknownDays, 'day', 'days');
-        const foods = plural(r.unknownEntries, 'food', 'foods');
+        const foods = r.unknownEntries == null ? '' : ` (${plural(r.unknownEntries, 'food', 'foods')})`;
         row.append(h('div', { class: 'visit-avg-foot not-listed' }, r.text === 'Not listed'
-          ? `${days} with foods that do not list ${lower(r.label)} (${foods}): there is no average to show.`
-          : `${days} with foods that do not list ${lower(r.label)} (${foods}): the average may be higher.`));
+          ? `${days} with foods that do not list ${lower(r.label)}${foods}: there is no average to show.`
+          : `${days} with foods that do not list ${lower(r.label)}${foods}: the average may be higher.`));
       }
       list.append(row);
     }

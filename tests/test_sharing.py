@@ -259,6 +259,14 @@ def test_the_shared_profile_holds_only_what_the_pages_need(people):
     assert got.json()["name"] == "admin" and got.json()["targets"] == ana.get("/api/profile").json()["targets"]
 
 
+def test_a_person_without_kidney_disease_can_be_shared_too(people):
+    """Stage "none" answered 500 (bug audit, 2026-12-24)."""
+    ana, sam, _ = people
+    assert ana.put("/api/profile", json={"ckd_stage": "none"}).status_code == 200
+    got = sam.get(f"/api/shared/{share(ana, sam)}/profile")
+    assert got.status_code == 200 and got.json()["ckd_stage"] == "none"
+
+
 @pytest.mark.parametrize("shared_path,own_path,area", SAME)
 def test_an_area_that_was_not_shared_is_404(people, shared_path, own_path, area):
     ana, sam, _ = people

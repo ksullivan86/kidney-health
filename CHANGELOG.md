@@ -54,6 +54,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Suggested targets save without a kidney stage.** With "No kidney disease" chosen, **Suggest targets** then **Save profile**
   failed. Potassium, phosphorus and fluid also changed from amounts to reach into limits. They now have an "at least" and an
   "at most" box.
+* **Sharing works without kidney disease.** The page of a person with "No kidney disease" failed to load for the people they
+  share with. One row in Settings also showed the word "null".
+* **The visit summary shows amounts to reach.** It said no target was set for goals such as protein or potassium.
 * **No carbohydrate warning per meal without diabetes.** Adding a food could warn about a meal goal the app does not show.
 * **Trends shows amounts to reach.** The period summary left out goals such as fiber. It now says how close you came and on how many days.
 * **New food has its own AI ticks,** and reading the label no longer replaces the name read from the front of the pack.

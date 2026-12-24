@@ -110,3 +110,9 @@ def test_a_photo_answer_scrolls_into_view_and_planned_foods_say_so():
 def test_a_recipe_page_starts_with_its_name():
     recipes = js("views/recipes.js")
     assert "page.append(back, titleRow, h('div', { class: 'recipe-layout' }, side, main));" in recipes
+
+
+# ---- sharing
+def test_a_care_team_row_leaves_out_the_buttons_it_does_not_have():
+    js = (JS / "views/sharing.js").read_text(encoding="utf-8")
+    assert "actions.append(...[open, trends, notes, plan, stop].filter(Boolean))" in js  # append(null) writes the word "null"

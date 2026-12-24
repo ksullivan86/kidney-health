@@ -62,13 +62,9 @@ from .foods import MAX_SEARCH_QUERY_CHARS, search_foods
 from .guidance import api as guidance_api
 from .guidance.models import GuidanceUnavailable, PlanDaysRequest, PlanDaysResponse
 from .models import (
-    MAX_GRAMS,
-    MAX_LOG_BATCH,
-    MAX_SERVINGS,
     Analyte,
     BloodPressureList,
     BodySummary,
-    CkdStage,
     ClearPlanned,
     ClearPlannedResult,
     DaySummary,
@@ -80,12 +76,16 @@ from .models import (
     LogBatchResult,
     LogCreate,
     LogUpdate,
+    MAX_GRAMS,
+    MAX_LOG_BATCH,
+    MAX_SERVINGS,
     Meal,
     MealApply,
     MealApplyResult,
     MealList,
     Number,
     PeriodSummary,
+    ProfileStage,
     RangeSummary,
     ShoppingList,
     SymptomList,
@@ -222,7 +222,7 @@ class SharedProfile(BaseModel):
     """What the shared pages need from the owner's profile, and nothing more (no date of birth, no notes, no flags)."""
 
     name: str
-    ckd_stage: CkdStage
+    ckd_stage: ProfileStage
     dialysis: Dialysis
     diabetes: Diabetes
     dialysis_days: list[int]
