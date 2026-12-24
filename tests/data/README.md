@@ -276,6 +276,19 @@ Top-level keys:
 * `script`: one request script (see "Request scripts" below), with the pantry's markers for foods. `client_id` and `group_id` are
   `<id>`, because each side makes its own, and `made_at` is `<ts>`.
 
+## cook_vectors.json
+
+Cook together: every pot route (design note 57).
+
+* Server: `app/cooks.py`.
+* Browser twin: the demo routes `app/static/js/mock/cooks.js`.
+* Made by `tests/data/gen_cook_vectors.py`.
+
+Top-level keys:
+
+* `script`: one request script (see "Request scripts" below), with the pantry's markers for foods. `client_id` and `group_id` are
+  `<id>`, because each side makes its own, and `made_at` is `<ts>`.
+
 ## body_vectors.json
 
 Weight and blood pressure: units, the weight-gain alarm, 7-day averages against a goal, the six-month change, red-flag readings, the API shape of a row, and every body route.

@@ -95,11 +95,11 @@ def household_of(conn: sqlite3.Connection, user_id: int) -> int | None:
     return int(row["household_id"]) if row is not None else None
 
 
-_COOKED = ("batches", "preps")  # tables whose rows name foods in items_json (steps 42 and 60)
+_COOKED = ("batches", "preps", "cooks")  # tables whose rows name foods in items_json (steps 42, 60 and 61)
 
 
 def scope(conn: sqlite3.Connection, user_id: int, alias: str = "") -> tuple[str, tuple[int, ...], int | None]:
-    """``(condition, params, household_id)``: the rows of ``pantry_items``, ``batches`` or ``preps`` the person may see and change.
+    """``(condition, params, household_id)``: the rows of ``pantry_items``, ``batches``, ``preps`` or ``cooks`` the person may see and change.
 
     In a household, the household's rows. Otherwise the person's own rows that are in no household."""
     col = f"{alias}." if alias else ""
@@ -110,7 +110,7 @@ def scope(conn: sqlite3.Connection, user_id: int, alias: str = "") -> tuple[str,
 
 
 def shared_food_ids(conn: sqlite3.Connection, household_id: int) -> set[int]:
-    """Every food a row of the household's pantry, batches, preps or meal plan names."""
+    """Every food a row of the household's pantry, batches, preps, pots or meal plan names."""
     ids = {int(r[0]) for r in conn.execute(
         "SELECT DISTINCT food_id FROM pantry_items WHERE household_id = ? AND food_id IS NOT NULL", (household_id,))}
     if table_exists(conn, "household_plan"):
@@ -344,13 +344,14 @@ def _owner(conn: sqlite3.Connection, user_id: int) -> int:
 
 
 def _move_mine(conn: sqlite3.Connection, user_id: int, household_id: int) -> None:
-    """Move the person's own pantry items, batches and preps into the household, if they fit."""
+    """Move the person's own pantry items, batches, preps and pots into the household, if they fit."""
     from .batches import MAX_BATCHES
+    from .cooks import MAX_COOKS
     from .preps import MAX_PREPS
     from .pantry import MAX_ITEMS
 
     for table, most, label in (("pantry_items", MAX_ITEMS, "pantry items"), ("batches", MAX_BATCHES, "batches"),
-                               ("preps", MAX_PREPS, "preps")):
+                               ("preps", MAX_PREPS, "preps"), ("cooks", MAX_COOKS, "pots")):
         if not table_exists(conn, table):
             continue
         have = _count(conn, table, "household_id = ?", (household_id,))

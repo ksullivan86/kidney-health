@@ -30,6 +30,8 @@ import test_data_import
 import test_making
 import test_batches
 import test_migration_m060
+import test_migration_m061
+import test_cooks
 import test_preps
 import test_migration_m042
 import test_household
@@ -111,6 +113,9 @@ MATRIX: dict[str, tuple[str, ...]] = {
               "test_migration_m060.test_a_step_59_database_gains_the_tables_and_they_cascade"),
     "prep_uses": ("test_preps.test_a_household_shares_the_containers_but_not_the_log",
                   "test_migration_m060.test_a_step_59_database_gains_the_tables_and_they_cascade"),
+    "cooks": ("test_cooks.test_someone_elses_pot_is_not_found",  # Cook together, step 61 (note 57)
+              "test_cooks.test_a_household_fills_one_pot", "test_cooks.test_leaving_hands_the_pot_on_and_hides_the_name",
+              "test_migration_m061.test_a_step_60_database_gains_the_table_and_it_cascades"),
     "pantry_items": ("test_pantry.test_someone_elses_item_is_not_found",  # the pantry, step 41 (note 41)
                      "test_pantry.test_an_item_may_only_name_a_food_you_may_use",
                      "test_household.test_another_household_never_sees_or_changes_ours",  # shared in a household, step 43
@@ -260,7 +265,7 @@ MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_f
            "test_reminders": test_reminders, "test_migration_m035": test_migration_m035, "test_care_notes": test_care_notes,
            "test_app_sync": test_app_sync, "test_migration_m037": test_migration_m037, "test_migration_m038": test_migration_m038,
            "test_sync_feed": test_sync_feed, "test_making": test_making,
-           "test_batches": test_batches, "test_preps": test_preps, "test_migration_m060": test_migration_m060, "test_migration_m042": test_migration_m042, "test_pantry": test_pantry, "test_pantry_links": test_pantry_links, "test_recipe_apps": test_recipe_apps,
+           "test_batches": test_batches, "test_preps": test_preps, "test_migration_m060": test_migration_m060, "test_cooks": test_cooks, "test_migration_m061": test_migration_m061, "test_migration_m042": test_migration_m042, "test_pantry": test_pantry, "test_pantry_links": test_pantry_links, "test_recipe_apps": test_recipe_apps,
            "test_migration_m041": test_migration_m041, "test_household": test_household, "test_migration_m043": test_migration_m043}
 
 

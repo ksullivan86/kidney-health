@@ -1,0 +1,2119 @@
+{
+ "script": [
+  {
+   "name": "make food 1",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 1,
+   "body": {
+    "name": "Onion (pot vectors)",
+    "category": "other",
+    "serving_desc": "100 g",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 40,
+     "potassium_mg": 146
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "make food 2",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 2,
+   "body": {
+    "name": "Beef (pot vectors)",
+    "category": "other",
+    "serving_desc": "100 g",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 250,
+     "protein_g": 26
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "make food 3",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 3,
+   "body": {
+    "name": "Broth (pot vectors)",
+    "category": "other",
+    "serving_desc": "100 g",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 5,
+     "sodium_mg": 300
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "no pots",
+   "method": "GET",
+   "path": "/api/cooks",
+   "answer": {
+    "ok": true,
+    "body": {
+     "cooks": [],
+     "shared": false
+    }
+   }
+  },
+  {
+   "name": "an empty pot",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "  Stew "
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "a recipe that is not there",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "Stew",
+    "meal_id": 999999
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That recipe was not found."
+   }
+  },
+  {
+   "name": "a recipe",
+   "method": "POST",
+   "path": "/api/meals",
+   "body": {
+    "name": "Broth and onion",
+    "items": [
+     {
+      "food_id": "{{food:3}}",
+      "servings": 2
+     },
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1.5
+     }
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Broth and onion",
+     "note": null,
+     "meal_hint": null,
+     "items": [
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Broth (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 10.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 600,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 1.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 60.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 219,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      }
+     ],
+     "totals": {
+      "calories_kcal": 70.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 600,
+      "potassium_mg": 219,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "servings_made": null,
+     "steps": null,
+     "source_url": null,
+     "per_serving": {
+      "calories_kcal": 70.0,
+      "protein_g": null,
+      "fat_g": null,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 600,
+      "potassium_mg": 219,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "protein_g": 2,
+      "fat_g": 2,
+      "sat_fat_g": 2,
+      "carbs_g": 2,
+      "fiber_g": 2,
+      "sugar_g": 2,
+      "potassium_mg": 1,
+      "phosphorus_mg": 2,
+      "calcium_mg": 2,
+      "sodium_mg": 1
+     },
+     "photo": null,
+     "make_order": null,
+     "kidney_rating": "red",
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "a pot of it, nothing in yet",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "Soup",
+    "meal_id": 1
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Soup",
+     "meal_id": 1,
+     "items": [
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Broth (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 10.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 600,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": false,
+       "by": null
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 1.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 60.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 219,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": false,
+       "by": null
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the onion is in",
+   "method": "PUT",
+   "path": "/api/cooks/2/items/2",
+   "body": {
+    "servings": 1.6,
+    "adding": true
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Soup",
+     "meal_id": 1,
+     "items": [
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Broth (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 10.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 600,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": false,
+       "by": null
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 1.6,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 64.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 234,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "onion goes in",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": "{{food:1}}",
+    "servings": 2
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 292,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "beef goes in",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": "{{food:2}}",
+    "servings": 4.5
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 292,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 4.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1125.0,
+        "protein_g": 117.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "more onion",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": "{{food:1}}",
+    "servings": 0.5
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 292,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 4.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1125.0,
+        "protein_g": 117.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 0.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 20.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 73,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "id": 3,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "broth goes in",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": "{{food:3}}",
+    "servings": 6
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 292,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 4.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1125.0,
+        "protein_g": 117.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 0.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 20.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 73,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "id": 3,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Broth (pot vectors)",
+       "servings": 6.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 30.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 1800,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 4,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the beef weighed less",
+   "method": "PUT",
+   "path": "/api/cooks/1/items/2",
+   "body": {
+    "servings": 4.2
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 292,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 4.2,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1050.0,
+        "protein_g": 109.2,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 0.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 20.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 73,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "id": 3,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Broth (pot vectors)",
+       "servings": 6.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 30.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 1800,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 4,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the beef is in already",
+   "method": "PUT",
+   "path": "/api/cooks/1/items/2",
+   "body": {
+    "servings": 4,
+    "adding": true
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "You already added this."
+   }
+  },
+  {
+   "name": "the broth comes off",
+   "method": "DELETE",
+   "path": "/api/cooks/1/items/4",
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 292,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 4.2,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1050.0,
+        "protein_g": 109.2,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 0.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 20.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 73,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "id": 3,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "it is gone",
+   "method": "DELETE",
+   "path": "/api/cooks/1/items/4",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That is no longer on the list."
+   }
+  },
+  {
+   "name": "broth again, with a new id",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": "{{food:3}}",
+    "servings": 5
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 292,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 4.2,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1050.0,
+        "protein_g": 109.2,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 0.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 20.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 73,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "id": 3,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Broth (pot vectors)",
+       "servings": 5.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 25.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 1500,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 5,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "one pot",
+   "method": "GET",
+   "path": "/api/cooks/1",
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 80.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 292,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 1,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 4.2,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1050.0,
+        "protein_g": 109.2,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 2,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 0.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 20.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 73,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "id": 3,
+       "added": true,
+       "by": "You"
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Broth (pot vectors)",
+       "servings": 5.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 25.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 1500,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false,
+       "id": 5,
+       "added": true,
+       "by": "You"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "all pots",
+   "method": "GET",
+   "path": "/api/cooks",
+   "answer": {
+    "ok": true,
+    "body": {
+     "cooks": [
+      {
+       "id": 2,
+       "name": "Soup",
+       "meal_id": 1,
+       "items": [
+        {
+         "food_id": "{{food:3}}",
+         "food_name": "Broth (pot vectors)",
+         "servings": 2.0,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 10.0,
+          "protein_g": null,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 600,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false,
+         "id": 1,
+         "added": false,
+         "by": null
+        },
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Onion (pot vectors)",
+         "servings": 1.6,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 64.0,
+          "protein_g": null,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": 234,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false,
+         "id": 2,
+         "added": true,
+         "by": "You"
+        }
+       ],
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Stew",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Onion (pot vectors)",
+         "servings": 2.0,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 80.0,
+          "protein_g": null,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": 292,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false,
+         "id": 1,
+         "added": true,
+         "by": "You"
+        },
+        {
+         "food_id": "{{food:2}}",
+         "food_name": "Beef (pot vectors)",
+         "servings": 4.2,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 1050.0,
+          "protein_g": 109.2,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false,
+         "id": 2,
+         "added": true,
+         "by": "You"
+        },
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Onion (pot vectors)",
+         "servings": 0.5,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 20.0,
+          "protein_g": null,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": 73,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "green",
+         "hidden": false,
+         "id": 3,
+         "added": true,
+         "by": "You"
+        },
+        {
+         "food_id": "{{food:3}}",
+         "food_name": "Broth (pot vectors)",
+         "servings": 5.0,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 25.0,
+          "protein_g": null,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 1500,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false,
+         "id": 5,
+         "added": true,
+         "by": "You"
+        }
+       ],
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "shared": false
+    }
+   }
+  },
+  {
+   "name": "a food that is not there",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": 999999,
+    "servings": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "food 999999 not found"
+   }
+  },
+  {
+   "name": "a pot that is not there",
+   "method": "GET",
+   "path": "/api/cooks/99",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That pot was not found. Someone may have finished it."
+   }
+  },
+  {
+   "name": "an item that is not there",
+   "method": "PUT",
+   "path": "/api/cooks/1/items/99",
+   "body": {
+    "servings": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That is no longer on the list."
+   }
+  },
+  {
+   "name": "POST: no name",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {},
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Field required"
+   }
+  },
+  {
+   "name": "POST: a name too long",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at most 120 characters"
+   }
+  },
+  {
+   "name": "POST: a bad recipe id",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "x",
+    "meal_id": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "meal_id: Input should be greater than or equal to 1"
+   }
+  },
+  {
+   "name": "POST: an extra field",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "x",
+    "x": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "item: no food",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "servings": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "food_id: Field required"
+   }
+  },
+  {
+   "name": "item: 0 servings",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": "{{food:1}}",
+    "servings": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "servings: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "item: too many servings",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": "{{food:1}}",
+    "servings": 1001
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "servings: Input should be less than or equal to 1000"
+   }
+  },
+  {
+   "name": "item: an extra field",
+   "method": "POST",
+   "path": "/api/cooks/1/items",
+   "body": {
+    "food_id": "{{food:1}}",
+    "servings": 1,
+    "by": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "by: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "change: no servings",
+   "method": "PUT",
+   "path": "/api/cooks/1/items/1",
+   "body": {
+    "adding": true
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "servings: Field required"
+   }
+  },
+  {
+   "name": "change: adding is not yes or no",
+   "method": "PUT",
+   "path": "/api/cooks/1/items/1",
+   "body": {
+    "servings": 1,
+    "adding": "maybe"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "adding: Input should be a valid boolean, unable to interpret input"
+   }
+  },
+  {
+   "name": "change: an extra field",
+   "method": "PUT",
+   "path": "/api/cooks/1/items/1",
+   "body": {
+    "servings": 1,
+    "food_id": "{{food:1}}"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "food_id: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "finish: no weight",
+   "method": "POST",
+   "path": "/api/cooks/1/finish",
+   "body": {},
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Field required"
+   }
+  },
+  {
+   "name": "finish: 0 g",
+   "method": "POST",
+   "path": "/api/cooks/1/finish",
+   "body": {
+    "total_g": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Input should be greater than or equal to 0.1"
+   }
+  },
+  {
+   "name": "finish: too heavy",
+   "method": "POST",
+   "path": "/api/cooks/1/finish",
+   "body": {
+    "total_g": 50001
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "total_g: Input should be less than or equal to 50000"
+   }
+  },
+  {
+   "name": "finish: an extra field",
+   "method": "POST",
+   "path": "/api/cooks/1/finish",
+   "body": {
+    "total_g": 1,
+    "name": "x"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "a second pot, still empty",
+   "method": "POST",
+   "path": "/api/cooks",
+   "body": {
+    "name": "Rice"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 3,
+     "name": "Rice",
+     "meal_id": null,
+     "items": [],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "nothing in it",
+   "method": "POST",
+   "path": "/api/cooks/3/finish",
+   "body": {
+    "total_g": 100
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "Nothing is in the pot yet."
+   }
+  },
+  {
+   "name": "remove it",
+   "method": "DELETE",
+   "path": "/api/cooks/3",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "it stays removed",
+   "method": "DELETE",
+   "path": "/api/cooks/3",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That pot was not found. Someone may have finished it."
+   }
+  },
+  {
+   "name": "finish the soup, without the broth nobody added",
+   "method": "POST",
+   "path": "/api/cooks/2/finish",
+   "body": {
+    "total_g": 400
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Soup",
+     "meal_id": 1,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 1.6,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 64.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 234,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      }
+     ],
+     "total_g": 400.0,
+     "left_g": 400.0,
+     "totals": {
+      "calories_kcal": 64.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 0,
+      "potassium_mg": 234,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "per_100g": {
+      "calories_kcal": 16.0,
+      "protein_g": null,
+      "fat_g": null,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": null,
+      "potassium_mg": 58,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "protein_g": 1,
+      "fat_g": 1,
+      "sat_fat_g": 1,
+      "carbs_g": 1,
+      "fiber_g": 1,
+      "sugar_g": 1,
+      "sodium_mg": 1,
+      "phosphorus_mg": 1,
+      "calcium_mg": 1
+     },
+     "kidney_rating": "red",
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "finish the stew",
+   "method": "POST",
+   "path": "/api/cooks/1/finish",
+   "body": {
+    "total_g": 1234.56
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Stew",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Onion (pot vectors)",
+       "servings": 2.5,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 100.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 365,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Beef (pot vectors)",
+       "servings": 4.2,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 1050.0,
+        "protein_g": 109.2,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Broth (pot vectors)",
+       "servings": 5.0,
+       "serving_desc": "100 g",
+       "serving_g": 100.0,
+       "nutrients": {
+        "calories_kcal": 25.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 1500,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "red",
+       "hidden": false
+      }
+     ],
+     "total_g": 1234.6,
+     "left_g": 1234.6,
+     "totals": {
+      "calories_kcal": 1175.0,
+      "protein_g": 109.2,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 1500,
+      "potassium_mg": 365,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "per_100g": {
+      "calories_kcal": 95.2,
+      "protein_g": 8.8,
+      "fat_g": null,
+      "sat_fat_g": null,
+      "carbs_g": null,
+      "fiber_g": null,
+      "sugar_g": null,
+      "sodium_mg": 121,
+      "potassium_mg": 30,
+      "phosphorus_mg": null,
+      "calcium_mg": null,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "protein_g": 2,
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "sodium_mg": 2,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "potassium_mg": 2
+     },
+     "kidney_rating": "red",
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the pot is gone",
+   "method": "GET",
+   "path": "/api/cooks",
+   "answer": {
+    "ok": true,
+    "body": {
+     "cooks": [],
+     "shared": false
+    }
+   }
+  },
+  {
+   "name": "it is a batch",
+   "method": "GET",
+   "path": "/api/batches",
+   "answer": {
+    "ok": true,
+    "body": {
+     "batches": [
+      {
+       "id": 2,
+       "name": "Stew",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Onion (pot vectors)",
+         "servings": 2.5,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 100.0,
+          "protein_g": null,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": 365,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        },
+        {
+         "food_id": "{{food:2}}",
+         "food_name": "Beef (pot vectors)",
+         "servings": 4.2,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 1050.0,
+          "protein_g": 109.2,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        },
+        {
+         "food_id": "{{food:3}}",
+         "food_name": "Broth (pot vectors)",
+         "servings": 5.0,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 25.0,
+          "protein_g": null,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 1500,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        }
+       ],
+       "total_g": 1234.6,
+       "left_g": 1234.6,
+       "totals": {
+        "calories_kcal": 1175.0,
+        "protein_g": 109.2,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 1500,
+        "potassium_mg": 365,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "per_100g": {
+        "calories_kcal": 95.2,
+        "protein_g": 8.8,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 121,
+        "potassium_mg": 30,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "protein_g": 2,
+        "fat_g": 3,
+        "sat_fat_g": 3,
+        "carbs_g": 3,
+        "fiber_g": 3,
+        "sugar_g": 3,
+        "sodium_mg": 2,
+        "phosphorus_mg": 3,
+        "calcium_mg": 3,
+        "potassium_mg": 2
+       },
+       "kidney_rating": "red",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Soup",
+       "meal_id": 1,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Onion (pot vectors)",
+         "servings": 1.6,
+         "serving_desc": "100 g",
+         "serving_g": 100.0,
+         "nutrients": {
+          "calories_kcal": 64.0,
+          "protein_g": null,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": 234,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "red",
+         "hidden": false
+        }
+       ],
+       "total_g": 400.0,
+       "left_g": 400.0,
+       "totals": {
+        "calories_kcal": 64.0,
+        "protein_g": 0.0,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 0,
+        "potassium_mg": 234,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "per_100g": {
+        "calories_kcal": 16.0,
+        "protein_g": null,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 58,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "protein_g": 1,
+        "fat_g": 1,
+        "sat_fat_g": 1,
+        "carbs_g": 1,
+        "fiber_g": 1,
+        "sugar_g": 1,
+        "sodium_mg": 1,
+        "phosphorus_mg": 1,
+        "calcium_mg": 1
+       },
+       "kidney_rating": "red",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
