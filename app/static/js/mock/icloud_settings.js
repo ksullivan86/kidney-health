@@ -117,6 +117,7 @@
     'guidance.ai_enrich': guidance('ai_enrich'),
     'guidance.learn_from_log': guidance('learn_from_log'),
     'guidance.groups': guidance('exclude_categories', 'like_categories', 'less_categories'), // one group can be in only one of them
+    'guidance.eating_pattern': guidance('eating_pattern'),
     'guidance.plan_repeat_meals': guidance('plan_repeat_meals'),
     'guidance.plan_snack': guidance('plan_snack'),
     'ai.opt_in': ai('opt_in'),

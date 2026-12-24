@@ -129,6 +129,15 @@ async function real() {
   const mine = await req('POST', `/api/batches/${done.id}/serve`, { grams: 200, date: today, meal: 'dinner', status: 'eaten' });
   same(mine.entries.length, 3, 'a bowl of it');
   same((await log(today)).length, 6, 'with the food that only the server had');
+
+  // What the household is cooking: the web's recipe, planned from the phone, and a share of it in this phone's log.
+  const stew = await web('POST', '/api/meals', { name: 'Webs stew', servings_made: 4, items: [{ food_id: syrup.id, servings: 8 }] });
+  same((await req('GET', '/api/household/menu')).menu.map((d) => [d.name, d.meal_id === stew.id]), [['Test porridge', false], ['Webs stew', true]], 'the household menu: my own dish and theirs');
+  const row = await req('POST', '/api/household/plan', { date: today, meal: 'snack', meal_id: stew.id, servings: 4 });
+  same((await req('GET', `/api/household/plan?start=${today}&end=${day(6)}`)).plan.map((r) => [r.name, r.servings]), [['Webs stew', 4]], 'the house plan');
+  await req('POST', `/api/household/plan/${row.id}/eat`, { servings: 1.5 });
+  same((await log(today)).slice(-1), [['Webs own syrup', 3, 'eaten']], 'my share is on Today');
+  await req('DELETE', `/api/household/plan/${row.id}`);
   await req('DELETE', `/api/preps/${preps[0].id}`);
   same((await req('GET', '/api/preps')).preps, [], 'removed on the server');
 }

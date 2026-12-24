@@ -39,6 +39,11 @@ are the ones made, less those eaten and those thrown out.
 Schema step 60 and the routes are in ARCHITECTURE.md, "Meal prep". A paired iPhone uses the server's preps
 ([note 57](57-cook-together.md) §5). Without a server it keeps its own.
 
-## 6. Later
+## 6. Labels, a reminder and one food
 
-Labels, a reminder on the prep day, and prepping one part that several meals use.
+* **Print labels** makes one for each container that is left: its name, the day it was made, best before, and what to add on the day.
+  It prints from a browser. The iPhone app cannot print a page.
+* **A reminder.** `meal_prep` is a kind of reminder (schema step 63, `app/reminders.py`): "Time to prep your meals." on the days and
+  time the person picks. It opens Kitchen → Prep.
+* **One food.** The search under **New prep** also finds single foods, such as rice for the week.
+* **The export** has the preps a person made (`preps`). The import skips them, as it does shopping lists.

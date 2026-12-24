@@ -51,7 +51,7 @@ TICK_S = 60
 FIRST_TICK_S = 20
 TESTS_PER_HOUR = 5
 ALL_DAYS = 127
-KINDS = ("log_meal", "plan_tomorrow", "weigh_in")
+KINDS = ("log_meal", "plan_tomorrow", "weigh_in", "meal_prep")
 MEALS = ("breakfast", "lunch", "dinner", "snack")
 DEFAULT_TITLE = "Food log"
 SAFETY = "Reminders are a convenience. Do not rely on them for low blood sugar; use your CGM's alerts."
@@ -78,9 +78,10 @@ BODIES = {
     ("log_meal", "snack"): "Time to log a snack.",
     ("plan_tomorrow", None): "Time to plan tomorrow's meals.",
     ("weigh_in", None): "Time to log your weight.",
+    ("meal_prep", None): "Time to prep your meals.",
 }
-PAGES = {"log_meal": "add", "plan_tomorrow": "plan", "weigh_in": "today"}
-KIND_LABELS = {"log_meal": "Log a meal", "plan_tomorrow": "Plan tomorrow", "weigh_in": "Log your weight"}
+PAGES = {"log_meal": "add", "plan_tomorrow": "plan", "weigh_in": "today", "meal_prep": "kitchen/prep"}
+KIND_LABELS = {"log_meal": "Log a meal", "plan_tomorrow": "Plan tomorrow", "weigh_in": "Log your weight", "meal_prep": "Meal prep"}
 
 
 # --------------------------------------------------------------------------- #
@@ -89,7 +90,7 @@ KIND_LABELS = {"log_meal": "Log a meal", "plan_tomorrow": "Plan tomorrow", "weig
 
 
 class ReminderIn(BaseModel):
-    kind: Literal["log_meal", "plan_tomorrow", "weigh_in"]
+    kind: Literal["log_meal", "plan_tomorrow", "weigh_in", "meal_prep"]
     meal: Literal["breakfast", "lunch", "dinner", "snack"] | None = None
     time: str = Field(max_length=5)
     days: int = Field(default=ALL_DAYS, ge=0, le=ALL_DAYS)
@@ -98,7 +99,7 @@ class ReminderIn(BaseModel):
 
 
 class ReminderPatch(BaseModel):
-    kind: Literal["log_meal", "plan_tomorrow", "weigh_in"] | None = None
+    kind: Literal["log_meal", "plan_tomorrow", "weigh_in", "meal_prep"] | None = None
     meal: Literal["breakfast", "lunch", "dinner", "snack"] | None = None
     time: str | None = Field(default=None, max_length=5)
     days: int | None = Field(default=None, ge=0, le=ALL_DAYS)

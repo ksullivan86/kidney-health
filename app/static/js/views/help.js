@@ -53,6 +53,7 @@
       { t: 'Plan several days', at: '#btn-plan-days', b: '[[Plan several days…]] fills several days at once. You check it before it is saved.' },
       { t: 'Repeat a day', at: '#btn-copy-day', b: '[[Copy day…]] copies one day\'s food to another day.' },
       { t: 'Save meals and combos', at: '#saved-meals-heading', b: '[[New meal or combo]] keeps foods you eat together. [[Add to a day]] puts one in your plan, and [[Fit to my targets]] adjusts the portions.' },
+      { t: 'Plan for the house', at: '#plan-house-h', needs: '#plan-house', b: '[[What the house is cooking]] is your household\'s plan. Tap [[Mark cooked]] to take the food out of the pantry, and [[Log my share]] to log what you ate.' },
       { t: 'Shop for the plan', at: '#plan-open-shopping', b: '[[Open in Kitchen]] shows everything the week needs.' },
     ] },
     'kitchen/recipes': { title: 'Recipes', intro: 'Your recipe book.', items: [
@@ -94,11 +95,12 @@
       { t: 'Share it', b: 'People in one household can share a pantry. Set that up in Settings, under [[Household]].' },
     ] },
     'kitchen/prep': { title: 'Meal prep', intro: 'Make a few meals at once, then grab one each day.', items: [
-      { t: 'Start a prep', at: '#prep-new', b: '[[New prep]] asks for a recipe, how many containers, and what goes in each.' },
+      { t: 'Start a prep', at: '#prep-new', b: '[[New prep]] asks for a recipe or one food, how many containers, and what goes in each.' },
       { t: 'Leave something for the day', b: 'Tap [[On the day]] for milk or anything that should go in fresh. Everything else stays on [[Now]].' },
       { t: 'Weigh each container', b: 'With a kitchen scale, [[Weigh each container]] takes you through one container at a time. Put it on, tap [[Zero]], then add each food.' },
       { t: 'Cook with others', at: '#cook-new', b: '[[Cook together]] starts one pot. Everyone in your household opens it on their own phone, taps [[Add]] and weighs or types what they put in. Tap [[Everything is in]] when it is done.' },
       { t: 'Log a bowl', b: 'A finished pot is under [[Batches]]. Tap [[Log a bowl]] and weigh yours.' },
+      { t: 'Labels', b: 'Open a prep and tap [[Print labels]] in a browser. The iPhone app cannot print them.' },
       { t: 'Prep it another day', b: '[[Save for later]] keeps it under [[To prep]]. Tap [[Start]] when you are ready.' },
       { t: 'Eat one', b: '[[Eat one]] shows what to add, then logs that container. If it is on your plan, marking it [[Eaten]] on Today counts too.' },
       { t: 'Put them on your plan', b: 'When they are ready, tick [[Put one a day on my plan]] and pick the first day.' },

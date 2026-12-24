@@ -116,6 +116,9 @@ def shared_food_ids(conn: sqlite3.Connection, household_id: int) -> set[int]:
     if table_exists(conn, "household_plan"):
         ids.update(int(r[0]) for r in conn.execute(
             "SELECT DISTINCT food_id FROM household_plan WHERE household_id = ? AND food_id IS NOT NULL", (household_id,)))
+        for (raw,) in conn.execute("""SELECT items_json FROM meal_templates WHERE id IN (
+                                          SELECT meal_id FROM household_plan WHERE household_id = ? AND meal_id IS NOT NULL)""", (household_id,)):
+            ids.update(_item_food_ids(raw))  # a planned meal: each person logs their own share of its foods
     for table in _COOKED:
         if table_exists(conn, table):
             for (raw,) in conn.execute(f"SELECT items_json FROM {table} WHERE household_id = ?", (household_id,)):

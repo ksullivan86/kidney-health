@@ -90,3 +90,19 @@ As built (schema step 45, `app/kitchen.py`):
 4. The pantry and plan routes for the wall, and "cooked".
 5. The change feed kinds.
 6. Docs, and a short guide for the Kitchen Wall side. The Kitchen Wall thread builds the wall's screens against it.
+
+## 7. The menu (the owner's, 2026-12-24)
+
+The owner asked to see Feed Me's menu on Kitchen Wall. The menu is the one in Make it: the saved meals and recipes, as ready to make,
+missing a few or need to shop. As built (`app/menu.py`, schema step 62):
+
+* `GET menu` lists the dishes of everyone in the household who shows theirs, looked up in the pantry of today's home.
+  `GET menu/{meal_id}/photo` is a dish's photo. A read-only token is enough.
+* **Whose recipes.** Saved meals belong to one person, so each person decides (`household_members.menu`,
+  `PUT /api/household/menu`). Until they choose, an owner's are shown, because an owner connects the wall, and nobody else's are.
+* **What it shows.** Names, ingredients and amounts, steps, the link and the photo. No nutrition, rating or note.
+* `POST plan`, from the wall or the app, takes your own dishes and any dish on the menu.
+* **In the app.** Plan shows **What the house is cooking** for the week (`js/views/house_plan.js`): plan a dish from the same menu
+  (`GET /api/household/menu`, with your own dishes too), mark a meal cooked, and log your share
+  (`POST /api/household/plan/{id}/eat`). A share goes only in the log of the person who taps it. A paired iPhone uses the server's.
+* The menu is not in the change feed. It depends on every pantry item and recipe, so the wall reads it when someone opens it.

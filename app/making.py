@@ -108,8 +108,13 @@ def _upsert(conn: sqlite3.Connection, user_id: int, meal_id: int, **fields: Any)
 @router.get("/{meal_id}/photo", response_model=PhotoOut)
 def get_photo(meal_id: int, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _meal_or_404(conn, user.id, meal_id)
+    return photo_of(conn, user.id, meal_id)
+
+
+def photo_of(conn: sqlite3.Connection, user_id: int, meal_id: int) -> dict[str, Any]:
+    """The photo of ``user_id``'s saved meal. The caller has checked who may see it."""
     row = conn.execute("SELECT photo, photo_sha FROM meal_making WHERE meal_id = ? AND user_id = ? AND photo IS NOT NULL",
-                       (meal_id, user.id)).fetchone()
+                       (meal_id, user_id)).fetchone()
     if row is None:
         raise ApiProblem(404, "This saved meal has no photo.")
     return {"jpeg": base64.b64encode(row["photo"]).decode("ascii"), "sha": row["photo_sha"][:16]}

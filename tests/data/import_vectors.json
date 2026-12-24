@@ -42,7 +42,9 @@
    "pantry_links",
    "shopping_lists",
    "recipe_book",
-   "food_prices"
+   "food_prices",
+   "batches",
+   "preps"
   ],
   "max_depth": 32
  },

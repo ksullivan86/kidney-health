@@ -1,8 +1,12 @@
 # Connect a Kitchen Wall
 
-Kitchen Wall is a screen in the kitchen. It can show a household's pantry and meal plan, add to the pantry, and mark a planned meal
+Kitchen Wall is a screen in the kitchen. It can show a household's pantry, meal plan and menu, add to the pantry, and mark a planned meal
 cooked so its food comes out of the pantry. This page is for the person who sets it up and for whoever builds the wall's side.
 The plan behind it is [design note 44](dev/research/44-kitchen-wall-link.md).
+
+The menu is the dishes people can pick from, by what the pantry has: ready to make, missing one or two things, or a shop first.
+Each person decides whether their saved meals and recipes are on it, with **Show my recipes on the menu** in **Settings →
+Household**. It starts on for the household's owners and off for everyone else.
 
 The wall never sees anyone's food log, profile, lab results or notes, and it writes to no one's log. Each person still logs what
 they ate in their own app.
@@ -62,13 +66,15 @@ All paths are under `/push/v1/kitchen/`. The bodies and answers are the same as 
 | `DELETE pantry/{id}` | Remove an item. | `DELETE /api/pantry/{id}` |
 | `POST pantry/use` | Take grams of foods out of stock. | `POST /api/pantry/use` |
 | `GET plan?start=&end=` | The meal plan for up to 62 days. | `GET /api/household/plan` |
-| `POST plan` | Plan a food or a saved meal for a day and meal. | `POST /api/household/plan` |
+| `POST plan` | Plan a food, a saved meal or a dish on the menu for a day and meal. | `POST /api/household/plan` |
 | `PUT plan/{id}` | Move or change a planned meal. | `PUT /api/household/plan/{id}` |
 | `DELETE plan/{id}` | Remove a planned meal. | `DELETE /api/household/plan/{id}` |
 | `POST plan/cooked` | `{"date", "meal"}`: mark that meal cooked and take its grams out of the pantry. | `POST /api/household/plan/cooked` |
 | `GET homes` | The household's homes, in order, and the one it is at today. | `GET /api/household/homes` |
 | `GET days?start=&end=` | Which home the household is at on each day, up to 62 days. | `GET /api/household/days` |
 | `PUT days` | `{"start", "end", "home_id"}`: say where the household is on those days. | `PUT /api/household/days` |
+| `GET menu` | The dishes people of the household show, by what the pantry has. | |
+| `GET menu/{meal_id}/photo` | A dish's photo: `{"jpeg": base64, "sha"}`. | `GET /api/meals/{id}/photo` |
 | `GET changes?after=&limit=` | What changed in the pantry and the plan since the last read. | |
 
 Things to know:
@@ -77,6 +83,12 @@ Things to know:
   `home`; `GET pantry?home_id=` lists one home. `POST pantry/use` takes an optional `date` and, like `plan/cooked`, takes food only
   from the home the household is at on that date. Homes are added in the app; the wall reads them with `GET homes` and reads or sets
   the days with `days`. Homes and days are not in `changes`: read them again when you refresh.
+* **Menu.** Each dish has `meal_id`, `name`, `by` (whose recipe), `meal_hint`, `ingredients`, `servings_made`, `steps`,
+  `source_url`, a `picture` to draw (`plate`, `bowl`, `smoothie` or `oats-jar`) and `photo`, which changes when the photo does.
+  `group` is `ready`, `few` (one or two things missing, and at most half of the dish) or `shop`, and `missing` names what is not
+  there. The pantry is the one of the home the household is at today. With nothing in it, `has_pantry` is `false` and `group` is
+  null. To plan a dish, send its `meal_id` to `POST plan`. The menu has no nutrition. It is not in `changes`: read it when someone
+  opens it. A server from before the menu answers `404`.
 * **Units.** A pantry item has `unit`: `g`, `ml` or `pcs`. `pack_g` and `open_g` count that unit. Only `g` items come out of stock
   by weight; change the others with `PUT pantry/{id}`.
 * **Cooked.** A planned food takes its servings times the food's serving in grams. A planned saved meal takes each of its foods,

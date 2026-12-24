@@ -3,6 +3,7 @@
 food-group choices, the limits, two people, the loader's inputs and ``explicit_preferences``."""
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
@@ -10,7 +11,7 @@ from typing import Iterator
 
 import pytest
 from app import db
-from app.guidance import context as C
+from app.guidance import context as C, pattern
 from app.guidance import rules as R
 from app.settings_store import SettingsStore
 from conftest import HTTPS_URL, TestClient, add_user, insert_users, make_settings, sign_in
@@ -537,3 +538,51 @@ def test_explicit_preferences_lists_names_the_newest_first_capped_at_ten_and_nev
 def test_the_default_limits_are_the_decided_ones():
     assert (C.MAX_FOOD_PREFERENCES, C.MAX_NOT_FOR_ME) == (1000, 500)
     assert C.PREFERENCE_VALUES == ("like", "less", "not_for_me", "neutral") and C.PREFERENCE_SOURCES == ("person", "ask", "assistant")
+
+
+# --------------------------------------------------------------------------- #
+# How I eat (app/guidance/pattern.py)
+# --------------------------------------------------------------------------- #
+
+
+def suggested(client) -> set[str]:
+    """Every food named by What fits (each main meal) and by the plan for a day."""
+    out: set[str] = set()
+    for meal in ("breakfast", "lunch", "dinner"):
+        body = client.get("/api/guidance/next-meal", params={"date": DAY, "meal": meal, "limit": 20}).json()
+        out |= {f["name"] for f in body["foods"]}
+    plan = client.post("/api/guidance/plan-day", json={"date": DAY})
+    assert plan.status_code == 200, plan.text
+    return out | {i["name"] for m in plan.json()["meals"] for i in m["items"]}
+
+
+def test_a_vegetarian_gets_no_meat_or_fish_and_a_pescatarian_gets_no_meat(real):
+    set_targets(real)
+    groups = {f["name"]: f["category"] for f in json.loads((ROOT / "data" / "foods.json").read_text(encoding="utf-8"))["foods"]}
+    seen = {}
+    for eats in ("everything", "pescatarian", "vegetarian"):
+        assert patch_guidance(real, eating_pattern=eats).status_code == 200
+        seen[eats] = suggested(real)
+        assert seen[eats] and all(pattern.fits(eats, n, groups.get(n)) for n in seen[eats])
+    assert any("meat" in pattern.holds(n, groups.get(n)) for n in seen["everything"])  # the list has some to leave out
+    assert patch_guidance(real, eating_pattern="vegan").status_code == 400
+    assert real.get("/api/foods", params={"q": "chicken breast"}).json()["foods"]  # search does not change
+
+
+@pytest.mark.safety
+def test_how_a_person_eats_never_hides_a_food_for_a_low(real):
+    """Gummy bears hold gelatin. The Treating a low options are the same for everyone."""
+    before = real.get("/api/guidance/hypo-options").json()
+    assert patch_guidance(real, eating_pattern="vegetarian").status_code == 200
+    assert real.get("/api/guidance/hypo-options").json() == before
+
+
+def test_the_ai_is_told_how_the_person_eats(tmp_path):
+    from datetime import date
+
+    from app.ai import prompts
+
+    profile = {"ckd_stage": "3b", "dialysis": "none", "diabetes": "type1"}
+    block = prompts.person_block(profile, {"preferences": "no olives"}, date(2026, 12, 24), {"eating_pattern": "vegetarian"})
+    assert block["preferences"] == "Vegetarian: no meat, poultry or fish. no olives"
+    assert prompts.person_block(profile, {}, date(2026, 12, 24), {"likes": []})["preferences"] is None

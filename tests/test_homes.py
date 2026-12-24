@@ -1,8 +1,10 @@
 """Homes: one household, a pantry in each home, and where the household is each day (design note 47; schema step 48)."""
 from __future__ import annotations
 
+from app import homes as homes_module
+
 from conftest import DAY, TestClient, add_user
-from test_household import code, food, join, make
+from test_household import code, db, food, join, make
 from test_household_plan import plan
 
 DAY2 = "2026-10-06"
@@ -171,3 +173,34 @@ def test_the_last_one_out_keeps_the_items_without_a_home(client: TestClient) -> 
     stock(client, "Rice", food(client, "Rice"), 100, home_id=lake)
     assert client.post("/api/household/leave").status_code == 204
     assert on_hand(client) == [("Rice", None, 100.0)]
+
+
+def test_two_requests_can_make_the_first_home_at_once(two_clients: tuple[TestClient, TestClient]) -> None:
+    """Settings asks for the homes and the days together, and a new household has no home yet."""
+    owner, _ = two_clients
+    make(owner)
+
+    class SecondRequest:
+        """A connection whose first look for a home comes just before another request makes it."""
+
+        def __init__(self) -> None:
+            self.conn, self.other = db(owner), db(owner)
+            self.looks = 0
+
+        def execute(self, sql: str, args: tuple = ()):
+            if sql.startswith("SELECT id FROM homes"):
+                self.looks += 1
+                if self.looks == 1:
+                    found = self.conn.execute(sql, args)
+                    rows = found.fetchall()
+                    assert rows == []
+                    homes_module.main_home(self.other, args[0])
+                    self.other.commit()
+                    return self.conn.execute("SELECT id FROM homes WHERE 0")
+            return self.conn.execute(sql, args)
+
+    both = SecondRequest()
+    hid = both.conn.execute("SELECT id FROM households").fetchone()[0]
+    first = homes_module.main_home(both, hid)  # type: ignore[arg-type]
+    both.conn.commit()
+    assert first == homes_module.main_home(both.other, hid) and both.conn.execute("SELECT COUNT(*) FROM homes").fetchone()[0] == 1

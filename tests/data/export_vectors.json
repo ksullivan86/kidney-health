@@ -17,12 +17,12 @@
  "doc": {
   "format": "kidney-health-export",
   "version": 1,
-  "exported_at": "2026-12-24T02:18:28.723265Z",
+  "exported_at": "2026-12-24T09:15:09.526210Z",
   "app_version": "0.30.0",
   "user": {
    "username": "admin",
    "display_name": "",
-   "created_at": "2026-12-24T02:18:27.976839Z",
+   "created_at": "2026-12-24T09:15:08.955778Z",
    "email": null,
    "email_confirmed_at": null
   },
@@ -52,7 +52,7 @@
    "pd_dialysate_kcal": null,
    "ckd_stage_chosen": false,
    "diabetes_chosen": false,
-   "updated_at": "2026-12-24T02:18:28.723309Z"
+   "updated_at": "2026-12-24T09:15:09.526251Z"
   },
   "settings": {},
   "log_entries": [
@@ -98,7 +98,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "db73bda5-ff7d-4016-bd4a-b84287d80d97",
+    "client_id": "d650762f-f7af-42b5-93bd-526d256197a2",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -151,7 +151,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "60fe9acb-6640-4aa0-b464-104129c53d27",
+    "client_id": "f6472e3e-370b-4a7a-a61c-d42c6884520e",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -189,7 +189,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": "hypo",
-    "client_id": "96576db8-6a1f-4f49-92f1-516480ad76c5",
+    "client_id": "4754419f-d717-49d5-81cc-bafae23ee860",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -227,7 +227,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": null,
-    "client_id": "5df2dbce-3740-4609-b5d9-c6cbec454ce2",
+    "client_id": "924d2fa3-56bd-4a57-977b-3b65caa9025d",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -303,7 +303,7 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "5d1cde42-3705-41a1-b1b0-3a13746d7eb5"
+    "client_id": "0fc14887-4161-45c6-9056-3b7e0f5a9f64"
    },
    {
     "id": 397,
@@ -341,7 +341,7 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "8387e210-eb7c-4a72-b8ed-8463f39d0917"
+    "client_id": "252b619d-f285-43a0-bed2-73e8ac0353b9"
    },
    {
     "id": 398,
@@ -385,14 +385,14 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "f839a317-e730-4aaa-82ef-fa67cfd89264"
+    "client_id": "a76566ee-1d02-4bf2-a9bb-cb001684cd6e"
    }
   ],
   "linked_foods": [],
   "meal_templates": [
    {
     "id": 1,
-    "client_id": "1a50bf59-9e44-4aeb-88d0-f431180cba38",
+    "client_id": "10125478-80f5-4e3e-9a37-e63b1f75521e",
     "name": "@SUM(1+1) lunch",
     "note": "for work, packed",
     "meal_hint": null,
@@ -513,7 +513,7 @@
    },
    {
     "id": 2,
-    "client_id": "5f1965c0-f743-42d7-b6c3-df911e24cc45",
+    "client_id": "4c4ed653-73e9-4cdf-a1f8-d27d1518924d",
     "name": "Just tea",
     "note": null,
     "meal_hint": null,
@@ -600,7 +600,7 @@
     "taken_on": "2026-10-05",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "8603043e-4a79-4dda-8eff-9aef915d0422"
+    "client_id": "fe92e5fd-e1f5-48ad-bac1-ce8cf854da02"
    },
    {
     "id": 2,
@@ -612,7 +612,7 @@
     "taken_on": "2026-10-06",
     "note": "=fasting, early",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "ac9fde35-58a0-4a62-a33e-49d333b79b5f"
+    "client_id": "afb485a7-673d-42ff-9e1b-b9e1200c1fd5"
    },
    {
     "id": 3,
@@ -624,7 +624,7 @@
     "taken_on": "2026-10-07",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "fa05f302-029b-4c00-9c1f-bb8594240163"
+    "client_id": "283c7a1c-f5e9-483e-9565-e6aa38e6e845"
    }
   ],
   "symptoms": [
@@ -636,7 +636,7 @@
     "severity": 1,
     "note": "after dialysis",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "8f05b224-5d44-422e-99e2-3533f0a58b47"
+    "client_id": "aff61bac-6a7b-43da-90da-908de73bb0a8"
    },
    {
     "id": 2,
@@ -646,7 +646,7 @@
     "severity": 2,
     "note": "line one\nline two",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "5cf50d6c-d486-45d3-80f2-61b60f1f1dc2"
+    "client_id": "b3676b07-53d4-4f8d-a566-3a2486039379"
    }
   ],
   "weights": [
@@ -661,7 +661,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "8ef52593-9313-402d-9150-6a87e7f09540"
+    "client_id": "326cab85-ae4e-4aa3-9a5b-ff8a6b0eeee0"
    },
    {
     "id": 2,
@@ -674,7 +674,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "9bac5901-0e6b-4b90-9678-37734ab47d94"
+    "client_id": "82e1a9f7-6b9f-473a-833f-c3fc4f9e8e8d"
    }
   ],
   "blood_pressures": [
@@ -691,7 +691,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "a95e11dd-b5f2-44b5-8274-726feb724050"
+    "client_id": "e9352b49-f302-425e-86a0-ec338392b495"
    },
    {
     "id": 2,
@@ -706,14 +706,14 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "9c9653b2-b483-45cc-a8f4-6081b7f9a892"
+    "client_id": "30eb5103-de7a-4c42-a98b-d9e094001713"
    }
   ],
   "ai_audit": [],
   "activity": [
    {
     "id": 2,
-    "at": "2026-12-24T02:18:28.290920Z",
+    "at": "2026-12-24T09:15:09.213024Z",
     "actor_user_id": 1,
     "ip_prefix": null,
     "action": "login.succeeded",
@@ -817,6 +817,8 @@
    "collections": []
   },
   "food_prices": [],
+  "batches": [],
+  "preps": [],
   "pantry": [
    {
     "id": 1,

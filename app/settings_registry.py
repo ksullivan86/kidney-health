@@ -461,6 +461,7 @@ class GuidancePreferences(BaseModel):
     carb_tolerance_g: Annotated[int, Field(ge=5, le=20)] = 10  # "How close to my meal carb goal counts as on target"
     hypo_dose_g: Annotated[int, Field(ge=5, le=30)] = 15  # "Carbs I take to treat a low (from my diabetes team)"
     exclude_categories: Annotated[list[CategoryName], Field(max_length=50)] = []  # "Never suggest"
+    eating_pattern: Literal["everything", "pescatarian", "vegetarian"] = "everything"  # "How I eat" (app/guidance/pattern.py)
     show_plan_builder: bool = True
     show_insights: bool = True
     ai_enrich: bool = False  # note 04: AI may re-rank and explain the rule results (opt-in)

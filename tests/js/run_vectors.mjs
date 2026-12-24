@@ -110,7 +110,7 @@ const TARGETS_ENGINE = ['app/static/js/engine/rules.js', 'app/static/js/engine/k
 const TARGETS_VECTORS = join(ROOT, 'tests', 'data', 'targets_vectors.json');
 const KIDNEY_VECTORS = join(ROOT, 'tests', 'data', 'kidney_function_vectors.json');
 // Load order matters (each part uses the ones before it); index.html lists them in the same order.
-const GUIDANCE_PARTS = ['rules', 'messages', 'budget', 'score', 'fits', 'swaps', 'planner', 'insights', 'hypo', 'recipes'];
+const GUIDANCE_PARTS = ['rules', 'pattern', 'messages', 'budget', 'score', 'fits', 'swaps', 'planner', 'insights', 'hypo', 'recipes'];
 const GUIDANCE_ENGINE = ['app/static/js/engine/rules.js', ...GUIDANCE_PARTS.map((p) => `app/static/js/engine/guidance/${p}.js`)];
 const GUIDANCE_VECTORS = join(ROOT, 'tests', 'data', 'guidance_vectors.json');
 const BARCODE_ENGINE = ['rules', 'textclean', 'gtin', 'additives', 'off', 'usda'].map((p) => `app/static/js/engine/${p}.js`);

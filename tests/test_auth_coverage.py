@@ -227,7 +227,8 @@ KITCHEN_ROUTES = {("get", "/push/v1/kitchen/about"), ("get", "/push/v1/kitchen/p
                   ("post", "/push/v1/kitchen/pantry/use"), ("get", "/push/v1/kitchen/plan"), ("post", "/push/v1/kitchen/plan"),
                   ("put", "/push/v1/kitchen/plan/{row_id}"), ("delete", "/push/v1/kitchen/plan/{row_id}"),
                   ("post", "/push/v1/kitchen/plan/cooked"), ("get", "/push/v1/kitchen/changes"),
-                  ("get", "/push/v1/kitchen/homes"), ("get", "/push/v1/kitchen/days"), ("put", "/push/v1/kitchen/days")}
+                  ("get", "/push/v1/kitchen/homes"), ("get", "/push/v1/kitchen/days"), ("put", "/push/v1/kitchen/days"),
+                  ("get", "/push/v1/kitchen/menu"), ("get", "/push/v1/kitchen/menu/{meal_id}/photo")}
 
 
 def test_the_bearer_routes_are_the_only_write_routes_outside_the_api(anon_client):

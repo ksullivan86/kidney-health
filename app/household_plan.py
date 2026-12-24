@@ -8,8 +8,10 @@
   that meal's planned rows cooked and takes their grams out of the pantry, once (409 when they all were already).
 
 Only people in a household have one: anyone else gets 404, and a row of another household is 404. Anyone in the household may
-add, move or remove a row. A planned saved meal must be one of the person's own; a planned food must be one they may use, or one
-their household already names. Nothing here is in anyone's log: each person logs their own share of what was cooked.
+add, move or remove a row. A planned saved meal must be one of the person's own or on the household's menu (``app/menu.py``); a planned
+food must be one they may use, or one their household already names. The plan is in nobody's log:
+
+* ``POST /api/household/plan/{id}/eat`` ``{"servings"}`` puts the person's own share in their own log, on the planned day and meal.
 
 **Cooked** (note 44 §4.2): a planned food is its servings times the food's serving in grams. A planned saved meal is each of its
 foods, scaled by the planned servings over the servings the meal makes (1 for a plain saved meal). The grams come out of the
@@ -24,14 +26,16 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from . import menu
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, utcnow
 from .foods import fetch_food
-from .household import NOT_IN_ONE, _available, food_or_404, household_of
-from .meals import parse_items, recipe_fields
+from .household import NOT_IN_ONE, _available, food_for, food_or_404, household_of
+from .meals import fetch_template, parse_items, recipe_fields
 from .models import Meal, validate_date
 from .pantry import UseResult, use_stock
+from .preps import log_together
 
 router = APIRouter(prefix="/api/household/plan", tags=["household"], dependencies=[Depends(current_user)])
 
@@ -109,6 +113,15 @@ class PlanList(BaseModel):
     plan: list[PlanRow]
 
 
+class EatIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    servings: float = Field(default=1.0, gt=0, le=MAX_SERVINGS, allow_inf_nan=False)
+
+
+class EatResult(BaseModel):
+    logged: list[int]
+
+
 class CookResult(BaseModel):
     cooked: list[int]
     pantry: UseResult
@@ -171,7 +184,8 @@ def add_to_plan(body: PlanIn, request: Request, user: CurrentUser, conn: sqlite3
     _available(request)
     hid = _household_or_404(conn, user.id)
     if body.meal_id is not None:
-        found = conn.execute("SELECT id, name FROM meal_templates WHERE id = ? AND user_id = ?", (body.meal_id, user.id)).fetchone()
+        # their own, or one the household shows on its menu (app/menu.py)
+        found = fetch_template(conn, user.id, body.meal_id) or menu.meal_on_menu(conn, hid, body.meal_id)
         if found is None:
             raise ApiProblem(404, "That saved meal was not found.")
         name = found["name"]
@@ -250,6 +264,28 @@ def cook(conn: sqlite3.Connection, user_id: int, household_id: int, day: str, me
     lines = grams_of_rows(conn, todo)
     result = use_stock(conn, user_id, lines, day) if lines else {"used": [], "missing": [], "unknown": [], "short": [], "grocy": None}
     return {"cooked": ids, "pantry": result}
+
+
+@router.post("/{row_id}/eat", response_model=EatResult, status_code=201)
+def eat(row_id: int, body: EatIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """``servings`` of a planned meal in the person's own log, on its day and meal. Nobody else's log changes, nor the plan."""
+    _available(request)
+    hid = _household_or_404(conn, user.id)
+    row = _row_or_404(conn, hid, row_id)
+    template = None
+    if row["food_id"] is not None:
+        amounts = [(int(row["food_id"]), 1.0)]
+    else:
+        template = conn.execute("SELECT * FROM meal_templates WHERE id = ?", (row["meal_id"],)).fetchone()
+        makes = (recipe_fields(template)[0] or 1.0) if template is not None else 1.0
+        amounts = [(int(i["food_id"]), float(i["servings"]) / makes) for i in parse_items(template["items_json"])] if template is not None else []
+    used = [(food_for(conn, user.id, food_id), round(servings * body.servings, 4)) for food_id, servings in amounts]
+    if not used or any(food is None for food, _ in used):
+        raise ApiProblem(409, "This meal or one of its foods was deleted, so it can't be logged from here.", reason="plan_gone")
+    ids, _ = log_together(conn, user.id, row["name"], [(f, s) for f, s in used if f is not None and s > 0], date=row["date"], meal=row["meal"],
+                          status="eaten", group_meal_id=row["meal_id"] if template is not None and template["user_id"] == user.id else None)
+    conn.commit()
+    return {"logged": ids}
 
 
 @router.post("/cooked", response_model=CookResult)

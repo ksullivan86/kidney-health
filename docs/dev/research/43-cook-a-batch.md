@@ -64,9 +64,8 @@ a person, and at most 50 kg in one.
 
 A batch stays where it was made, like a saved meal's photo. The server keeps the web app's batches. A paired iPhone uses the
 server's too ([note 57](57-cook-together.md) §5). The demo, and an iPhone with no server, keep their own (`js/mock/batches.js`).
-Batches are not in the export yet. The entries logged from a batch are ordinary entries, so they sync and export as always.
+The export has the batches a person made (`batches`); the import skips them. The entries logged from a batch are ordinary entries, so they sync and export as always.
 
 ## 7. Later
 
 * **The pantry.** A batch in the fridge or freezer could show in the pantry with its date.
-* **The export.**

@@ -17,7 +17,7 @@
      "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
      "activity", "food_preferences", "ai_usage", "ai_consents", "ai_provider", "builtin_foods", "activity_days",
      "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links",
-     "glucose_readings", "shopping_lists", "recipe_book", "food_prices"}
+     "glucose_readings", "shopping_lists", "recipe_book", "food_prices", "batches", "preps"}
 
 ``activity_days``, ``activity_workouts`` and ``activity_extra`` (schema step 30; design note 28) are the person's Whoop days
 ``[{date, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes, sleep_performance_pct, finished, source}]``, workouts
@@ -204,8 +204,8 @@ def _linked_foods(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]
 
 
 def _builtin_foods(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
-    """``[{id, name, fdc_id}]`` of the built-in foods the person's entries, saved meals, food preferences and pantry use, so
-    another server can find the same built-in food by its FoodData Central id."""
+    """``[{id, name, fdc_id}]`` of the built-in foods the person's entries, saved meals, food preferences, pantry, batches and preps use,
+    so another server can find the same built-in food by its FoodData Central id."""
     from .meals import parse_items
 
     uid = int(user_id)
@@ -218,6 +218,10 @@ def _builtin_foods(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any
         ids.update(r[0] for r in conn.execute("SELECT food_id FROM food_preferences WHERE user_id = ?", (uid,)))
     if table_exists(conn, "pantry_items"):
         ids.update(r[0] for r in conn.execute("SELECT food_id FROM pantry_items WHERE user_id = ? AND food_id IS NOT NULL", (uid,)))
+    for made in ("batches", "preps"):
+        if table_exists(conn, made):
+            for r in conn.execute(f"SELECT items_json FROM {made} WHERE user_id = ?", (uid,)):
+                ids.update(item["food_id"] for item in parse_items(r[0]))
     out: list[dict[str, Any]] = []
     wanted = sorted(ids)
     for start in range(0, len(wanted), 500):
@@ -346,9 +350,28 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "shopping_lists": shopping_lists.export_rows(conn, uid),  # schema step 55 (note 53): the lists the person made; the import skips it
         "recipe_book": recipes.export_rows(conn, uid),  # schema step 56 (note 53 step 8): details and cooked days; the import skips it
         "food_prices": prices.export_rows(conn, uid),  # schema step 59 (note 53 step 3): what the person paid; the import skips it
+        "batches": _made(conn, uid, "batches", ("total_g", "left_g")),  # schema step 42 (note 43); the import skips them
+        "preps": _made(conn, uid, "preps", ("containers", "gone", "meal", "place", "prep_on", "best_before", "made_at")),  # step 60 (note 56); so too
         "pantry": pantry.export_rows(conn, uid),  # schema step 41 (note 41 §4)
         "pantry_links": pantry.export_links(conn, uid),  # the addresses only, never a key; the import skips it
     }
+
+
+def _made(conn: sqlite3.Connection, uid: int, table: str, columns: tuple[str, ...]) -> list[dict[str, Any]]:
+    """The batches or preps the person made, oldest first, each with its foods. A food they may not see has no id or name."""
+    if not table_exists(conn, table):
+        return []
+    rows = conn.execute(f"SELECT * FROM {table} WHERE user_id = ? ORDER BY id", (uid,)).fetchall()
+    names = {r["id"]: r["name"] for r in conn.execute(
+        f"""SELECT id, name FROM foods WHERE (owner_user_id IS NULL OR owner_user_id = ?) AND id IN
+            (SELECT json_extract(j.value, '$.food_id') FROM {table} t, json_each(t.items_json) j WHERE t.user_id = ?)""", (uid, uid))}
+    out = []
+    for row in rows:
+        items = [{"food_id": it["food_id"] if it["food_id"] in names else None, "food_name": names.get(it["food_id"]), "servings": it["servings"],
+                  **({"later": bool(it.get("later"))} if table == "preps" else {})} for it in json.loads(row["items_json"])]
+        out.append({"id": int(row["id"]), "name": row["name"], "meal_id": row["meal_id"], "items": items, **{c: row[c] for c in columns},
+                    "created_at": row["created_at"], "updated_at": row["updated_at"]})
+    return out
 
 
 def _reminders(conn: sqlite3.Connection, uid: int) -> list[dict[str, Any]]:

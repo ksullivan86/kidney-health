@@ -48,6 +48,7 @@ def test_the_kitchen_wall_block() -> None:
     assert "It never sees anyone\\'s food log, profile or lab results." in VIEW
     assert "It is not shown again." in VIEW and "if (owner && res.enabled) {" in VIEW
     assert "The wall that uses it stops working at once." in VIEW
+    assert "request('PUT', '/api/household/menu', { show }" in VIEW and "'Show my recipes on the menu'" in VIEW  # each person's own choice
     for action in ("kitchen_token.created", "kitchen_token.removed", "kitchen.changed"):
         assert f"'{action}':" in SETTINGS
 

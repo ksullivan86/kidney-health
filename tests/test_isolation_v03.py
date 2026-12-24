@@ -345,7 +345,7 @@ def test_guidance_preferences_are_per_person(pair):
     assert [f["food_id"] for f in a.get("/api/guidance/not-for-me").json()["foods"]] == [banana]
     a_setting = a.get("/api/me/settings").json()["settings"]["guidance"]
     b_setting = b.get("/api/me/settings").json()["settings"]["guidance"]
-    assert a_setting["value"] == GUIDANCE_A and a_setting["source"] == "user"
+    assert a_setting["value"] == {**GUIDANCE_A, "eating_pattern": "everything"} and a_setting["source"] == "user"
     assert b_setting["source"] != "user" and b_setting["value"]["exclude_categories"] == []
     b.put("/api/profile", json={"targets": ai_tests.TARGETS})
     r = b.get("/api/guidance/next-meal", params={"meal": "lunch", "date": DAY, "explain": "true"}).json()

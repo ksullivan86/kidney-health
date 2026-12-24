@@ -156,12 +156,15 @@ Make a few containers at once, then grab one each day. It works well for overnig
 add the milk on the day.
 
 1. Open **Kitchen → Prep** and tap **New prep**. You can also tap **Meal prep** on a recipe's page.
-2. Pick the recipe and how many containers. For each food, choose **Now** or **On the day**.
+2. Pick a recipe, or search for one food such as rice. Then choose how many containers. For each food, choose **Now** or **On the day**.
 3. Tap **Prep now**. To do it another day, tap **Save for later**.
 4. Tap **Weigh each container** to use a kitchen scale. Put the container on, tap **Zero**, add the food and tap **Next**. Without a
    scale, tick each food off.
 5. Tap **They are ready**. Choose where you keep them, a best before date if you want one, and whether to put one a day on your plan.
-6. When you eat one, tap **Eat one**. The app shows what to add, then logs it.
+6. To print labels, open the prep and tap **Print labels**. This works in a browser, not in the iPhone app.
+7. When you eat one, tap **Eat one**. The app shows what to add, then logs it.
+
+For a nudge on prep day, add a **Meal prep** reminder under Settings → Reminders.
 
 The app counts what is left. People who share your pantry share the containers, and each person's log stays their own. The app does
 not say how long food keeps, so set a date you trust.
@@ -280,6 +283,18 @@ If your household has a Kitchen Wall screen, an owner can connect it in **Settin
 **Make a token** and copy the token into the wall's settings. The wall can show the pantry and the household's meal plan. If you
 leave **Let it change the pantry and plan** ticked, it can also add to the pantry and mark a planned meal cooked, which takes its
 food out of the pantry. The wall never sees anyone's food log, profile or lab results. The admin has to turn Kitchen Wall on first.
+
+The wall can also show a menu: the dishes you can make now, the ones missing a thing or two, and the ones that need a shop. Each
+person decides with **Show my recipes on the menu** in the same place. It starts on for the household's owners and off for others.
+
+### What the house is cooking
+
+**Plan** shows your household's meals for the week under your own. Tap **Plan a meal for the house** and pick a dish. The list says
+what you can make now and what is missing from the pantry. Anyone in the household can add or remove a meal, in the app or on a
+Kitchen Wall.
+
+After dinner, **Mark cooked** takes the food out of the pantry once. **Log my share** puts the portions you ate in your own log. It never
+changes anyone else's.
 
 ### More than one home
 

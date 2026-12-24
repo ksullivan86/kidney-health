@@ -1481,6 +1481,10 @@
   // ---------------------------------------------------------------------------
   // The sentence of note 09 §4.10, word for word. It is the one place that says what taste is not: a preference is never a safety filter.
   const TASTE_NOTE = 'Less often and Not for me are about taste. They are not an allergy filter: the app cannot tell whether a food contains an allergen, so check labels.';
+  const EATING_PATTERNS = [['everything', 'Everything'], ['pescatarian', 'Pescatarian: fish, but no meat or poultry'],
+    ['vegetarian', 'Vegetarian: no meat, poultry or fish']];
+  const EATING_HINT = 'Suggestions, plans and AI ideas leave the rest out. The app goes by a food\'s name, so check labels. '
+    + 'You can still search for and log anything, and foods for treating a low always show.';
   const LEARN_OFF_HINT = 'Off: suggestions use only your limits and variety, not what you usually eat.';
   const LEARNED_SHOWN = 5; // learned items per kind before "Show more"
   const LEARNED_KINDS = [
@@ -1692,6 +1696,26 @@
       h('p', { class: 'hint g-prefs-intro' }, 'Tell the app what you like. It only changes the order of foods that already fit your limits: it never makes a food fit.'),
       h('p', { class: 'g-taste-note', role: 'note' }, TASTE_NOTE));
     if (v.enabled === false) root.append(h('p', { class: 'hint' }, 'Meal guidance is switched off above, so these choices change nothing until you switch it on.'));
+
+    // ---- how I eat: everything, pescatarian, vegetarian --------------------------------------------------
+    const eatsOut = pair('set-g-eating-pattern');
+    const eats = h('fieldset', { class: 'field', id: 'set-g-eating-pattern', 'aria-describedby': 'set-g-eating-pattern-hint' }, h('legend', {}, 'How I eat'));
+    let eatsNow = v.eating_pattern || 'everything';
+    for (const [value, label] of EATING_PATTERNS) {
+      const input = h('input', { type: 'radio', name: 'set-g-eating-pattern', id: `set-g-eats-${value}`, value });
+      input.checked = value === eatsNow;
+      input.disabled = locked;
+      input.addEventListener('change', async () => {
+        const radios = $$('input', eats);
+        for (const r of radios) r.disabled = true;
+        if (await save({ eating_pattern: value }, input, eatsOut)) eatsNow = value;
+        else for (const r of radios) r.checked = r.value === eatsNow;
+        for (const r of radios) r.disabled = locked;
+      });
+      eats.append(h('label', { class: 'check', for: input.id }, input, h('span', { class: 'check-text' }, label)));
+    }
+    eats.append(h('span', { class: 'hint', id: 'set-g-eating-pattern-hint' }, EATING_HINT));
+    root.append(eats, eatsOut.msg, eatsOut.err);
 
     // ---- foods: More like this, Less often, Not for me --------------------------------------------------
     const foodsBox = h('div', { class: 'g-pref-foods' }, loadingNote('Loading…'));

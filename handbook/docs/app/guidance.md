@@ -174,6 +174,7 @@ In **Settings → Meal guidance**:
 | Show insights on Today and Trends | on | hides the insight notes when off |
 | How close to my meal carb goal counts as on target | 10 g | 5–20 g; ask your diabetes team |
 | Carbs I take to treat a low | 15 g | 5–30 g, from your diabetes team; sizes the low-treatment options |
+| How I eat | Everything | **Pescatarian** leaves meat and poultry out of suggestions, plans and AI ideas; **Vegetarian** leaves out fish too. The app goes by a food's name, so check labels. You can still log anything, and foods for treating a low always show |
 | Kinds of food: None, Like, Less often, Never suggest | None | one choice for each food category, for example Fish & Seafood. **Never suggest** leaves the whole kind out of suggestions (it stays searchable and loggable); **Like** and **Less often** only change the order |
 | Let AI re-order and explain suggestions | off | shown when your server offers AI; see below |
 | Learn from my log | on | when off, suggestions use only your limits and variety, not what you usually eat |
