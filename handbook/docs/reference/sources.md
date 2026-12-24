@@ -608,6 +608,8 @@ Pages cite these by id, for example `[KDIGO 2024 CKD guideline][K24]`. The list 
   Licence: PolyForm Noncommercial 1.0.0 (project). Checked 2026-11-21.
 - **NOTE39**: kidney-health design note 39: the iPhone app with a server, both ways. <https://github.com/ksullivan86/kidney-health/blob/main/docs/dev/research/39-iphone-app-with-a-server.md>  
   Licence: PolyForm Noncommercial 1.0.0 (project). Checked 2026-11-24.
+- **NOTE58**: kidney-health design note 58: iCloud sync without a server. <https://github.com/ksullivan86/kidney-health/blob/main/docs/dev/research/58-icloud-sync.md>  
+  Licence: PolyForm Noncommercial 1.0.0 (project). Checked 2026-12-24.
 - **DEPLOY**: kidney-health project. docs/deployment.md: Podman, Quadlet and Kubernetes. <https://github.com/ksullivan86/kidney-health/blob/main/docs/deployment.md>  
   Licence: PolyForm Noncommercial 1.0.0 (project). Checked 2026-10-05.
 - **ASSISTANT-DOC**: kidney-health project. docs/assistant.md: the assistant (access tokens, the MCP server, connecting Open WebUI or a Hermes Agent profile, the system prompt, honest limits). <https://github.com/ksullivan86/kidney-health/blob/main/docs/assistant.md>  
