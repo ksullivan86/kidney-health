@@ -100,7 +100,7 @@
     const target = v.target || {};
     return { unit: v.unit, eaten: v.eaten.value, planned: (v.planned || {}).value, max: target.max, min: target.min, left: vs.left, over_by: vs.over_by };
   }
-  const LEFT_OUT = new Set(['source', 'reminder', 'note', 'units', 'alternatives', 'brand', 'how_matched', 'category', 'saved']);
+  const LEFT_OUT = new Set(['source', 'note', 'units', 'alternatives', 'brand', 'how_matched', 'category', 'saved']);
   function prune(value, rows, depth) {
     if (Array.isArray(value)) {
       if (!depth) return undefined;
