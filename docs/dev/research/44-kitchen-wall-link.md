@@ -101,5 +101,8 @@ missing a few or need to shop. As built (`app/menu.py`, schema step 62):
 * **Whose recipes.** Saved meals belong to one person, so each person decides (`household_members.menu`,
   `PUT /api/household/menu`). Until they choose, an owner's are shown, because an owner connects the wall, and nobody else's are.
 * **What it shows.** Names, ingredients and amounts, steps, the link and the photo. No nutrition, rating or note.
-* `POST plan` from the wall takes any dish on the menu. The app's own `POST /api/household/plan` still takes only your own.
+* `POST plan`, from the wall or the app, takes your own dishes and any dish on the menu.
+* **In the app.** Plan shows **What the house is cooking** for the week (`js/views/house_plan.js`): plan a dish from the same menu
+  (`GET /api/household/menu`, with your own dishes too), mark a meal cooked, and log your share
+  (`POST /api/household/plan/{id}/eat`). A share goes only in the log of the person who taps it. A paired iPhone uses the server's.
 * The menu is not in the change feed. It depends on every pantry item and recipe, so the wall reads it when someone opens it.

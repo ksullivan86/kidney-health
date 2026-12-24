@@ -447,8 +447,7 @@ def wall_plan(request: Request, caller: WallCaller, start: str = Query(), end: s
 @router.post("/plan", response_model=household_plan.PlanRow, status_code=201, summary="Plan a food, a saved meal or a dish on the menu for a day")
 def wall_plan_add(body: household_plan.PlanIn, request: Request, caller: WallWriter,
                   conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    _available(request)
-    row = household_plan.plan_one(conn, caller.user, caller.household_id, body, from_menu=True)
+    row = household_plan.add_to_plan(body=body, request=request, user=caller.user, conn=conn)
     _changed(conn, caller, request, "plan_added")
     return row
 

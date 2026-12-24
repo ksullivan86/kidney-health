@@ -6607,7 +6607,9 @@ People on one server who share one pantry and its batches. Each keeps their own 
   a date, a meal, and a saved meal of the person who plans it or a food they may use, with servings and a note. `GET` takes a
   range of up to 62 days; `POST`, `PUT /{id}` (date, meal, servings, note) and `DELETE /{id}` are open to everyone in the household.
   It is not anyone's log. A row keeps the name it was planned with, and says `gone` when its saved meal or food was deleted, or
-  when the person whose saved meal it was left. No screen in the app yet: Kitchen Wall reads and writes it (note 44 §4).
+  when the person whose saved meal it was left. Plan shows it as **What the house is cooking** (`js/views/house_plan.js`), and so
+  does Kitchen Wall (note 44 §4). `GET /api/household/menu` lists the dishes to pick. `POST /{id}/eat` `{"servings"}` logs the
+  person's own share, in their own log only; the foods of a planned meal may be used by everyone in the household for that.
   `POST /cooked` `{"date", "meal"}` marks that meal's rows cooked and takes their grams out of the pantry, once (409 after):
   a food is servings times its serving in grams; a saved meal is each of its foods scaled by planned servings over the servings it
   makes. Nothing goes in anyone's log.
@@ -6625,8 +6627,8 @@ People on one server who share one pantry and its batches. Each keeps their own 
 * **The menu** (schema step 62, `household_members.menu`; `app/menu.py`; note 44 §7). `GET /push/v1/kitchen/menu` lists the saved
   meals and recipes of each person who shows theirs, grouped by what the pantry of today's home has; `menu/{meal_id}/photo` is a
   dish's photo. `PUT /api/household/menu` `{"show"}` is the person's own choice; with none, an owner's are shown and a member's are
-  not. It has names, amounts, steps, links and photos, never nutrition, ratings or notes. The wall's `POST plan` takes any dish on
-  it; the app's route still takes only the person's own. `menu.stock`, `group` and `picture` are twins of `js/engine/make.js`.
+  not. It has names, amounts, steps, links and photos, never nutrition, ratings or notes. `POST plan`, from the wall or the app, takes
+  any dish on it. `menu.stock`, `group` and `picture` are twins of `js/engine/make.js`.
 * **A token set by the server** (schema step 47, `kitchen_tokens.from_server`; `kitchen.sync_server_token`). The operator may give
   a `khk_` token in `KITCHEN_WALL_TOKEN_FILE` (file only), with `KITCHEN_WALL_HOUSEHOLD` (by name, case ignored; may be left out
   when there is one household) and `KITCHEN_WALL_CAN_CHANGE` [false], so one secret-store value sets up both apps. At each start

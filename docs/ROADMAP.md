@@ -173,8 +173,8 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   iPhone uses the server's. Next: a batch in the pantry, and the export.
 * **The Kitchen Wall link (the owner's, 2026-12-14; [note 44](dev/research/44-kitchen-wall-link.md)).** Kitchen Wall, the
   family's wall screen, reads and changes the pantry and the meal plan. Both apps get it. Built: a household that shares one
-  pantry and its batches, each person keeping their own log; amounts in ml and pieces; the household's meal plan (no screen in
-  the app yet); the household's Kitchen Wall token and the wall's routes, including "cooked"
+  pantry and its batches, each person keeping their own log; amounts in ml and pieces; the household's meal plan, on Plan
+  and on the wall; the household's Kitchen Wall token and the wall's routes, including "cooked"
   ([kitchen-wall.md](kitchen-wall.md)); the change feed; the menu, by what the pantry has.
 * **A kitchen scale that fills in the grams (the owner's, 2026-12-08).** You weigh the food, the app shows the live weight, and you
   tap to use it. Exact grams make potassium, phosphate and carbohydrate counts more accurate. Both apps need it

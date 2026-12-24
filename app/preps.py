@@ -227,6 +227,23 @@ def _items_json(items: list[PrepItemIn]) -> str:
     return json.dumps([{"food_id": i.food_id, "servings": float(i.servings), "later": i.later} for i in items])
 
 
+def log_together(conn: sqlite3.Connection, user_id: int, name: str, used: list[tuple[sqlite3.Row, float]], *, date: str, meal: str,
+                 status: str, group_meal_id: int | None = None) -> tuple[list[int], list[str]]:
+    """Log foods as one item called ``name``. The entries' ids and client ids. The caller commits."""
+    group = str(uuid.uuid4()) if len(used) > 1 else None
+    ids, client_ids = [], []
+    for food, servings in used:
+        client_ids.append(str(uuid.uuid4()))
+        ids.append(insert_entry(
+            conn, user_id=user_id, date=date, meal=meal, food=food, servings=servings, grams=None,
+            note=None if group else f"From {name}", status=status, client_id=client_ids[-1],
+            purpose=resolve_purpose(food, None),  # a food for treating a low stays marked as one, as with a saved meal
+            group_id=group, group_name=name[:GROUP_NAME_MAX].strip() if group else None,
+            group_meal_id=group_meal_id if group else None,
+        ))
+    return ids, client_ids
+
+
 def _log_container(conn: sqlite3.Connection, user_id: int, row: sqlite3.Row, *, date: str, meal: str, status: str,
                    amounts: list[float | None] | None = None) -> list[int]:
     """One container in the person's log, as one item named after the prep, and its ``prep_uses`` row. The caller commits."""
@@ -241,17 +258,8 @@ def _log_container(conn: sqlite3.Connection, user_id: int, row: sqlite3.Row, *, 
     foods = [food_for(conn, user_id, item["food_id"]) for item, _ in used]  # the person's own, or named by their household
     if any(food is None for food in foods):  # checked before anything is logged
         raise ApiProblem(404, FOOD_GONE)
-    group = str(uuid.uuid4()) if len(used) > 1 else None
-    ids, client_ids = [], []
-    for (_, servings), food in zip(used, foods):
-        client_ids.append(str(uuid.uuid4()))
-        ids.append(insert_entry(
-            conn, user_id=user_id, date=date, meal=meal, food=food, servings=servings, grams=None,
-            note=None if group else f"From {row['name']}", status=status, client_id=client_ids[-1],
-            purpose=resolve_purpose(food, None),  # a food for treating a low stays marked as one, as with a saved meal
-            group_id=group, group_name=row["name"][:GROUP_NAME_MAX].strip() if group else None,
-            group_meal_id=row["meal_id"] if group and row["user_id"] == user_id else None,
-        ))
+    ids, client_ids = log_together(conn, user_id, row["name"], [(food, a) for (_, a), food in zip(used, foods)], date=date, meal=meal, status=status,
+                                   group_meal_id=row["meal_id"] if row["user_id"] == user_id else None)
     conn.execute("INSERT INTO prep_uses (prep_id, user_id, date, meal, entries_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                  (row["id"], user_id, date, meal, json.dumps(client_ids), utcnow()))
     return ids

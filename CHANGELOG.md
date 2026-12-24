@@ -9,6 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **What the house is cooking.** **Plan** now shows your household's meals for the week, the same plan a Kitchen Wall shows. Pick a dish
+  by what the pantry has, tap **Mark cooked** to take its food out of the pantry, and **Log my share** to log what you ate. It works on an
+  iPhone paired with your server too.
 * **Vegetarian or pescatarian suggestions.** Pick **How I eat** in **Settings → Meal guidance**. What fits, swaps, plans and AI ideas then
   leave out meat, or meat and fish. The app goes by a food's name, so check labels. You can still log anything.
 * **A menu for Kitchen Wall.** The wall can list the household's saved meals and recipes by what the pantry has, and plan one with a

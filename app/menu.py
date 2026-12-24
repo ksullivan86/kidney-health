@@ -3,6 +3,7 @@
 It is the menu of Make it (``js/views/make.js``), for a whole household: the saved meals and recipes of each person who shows theirs.
 A Kitchen Wall reads it (:mod:`app.kitchen`, ``GET /push/v1/kitchen/menu``) and any of these dishes may go on the household's plan.
 
+* ``GET /api/household/menu`` → the same menu in the app, with the person's own dishes too when they do not show them.
 * ``PUT /api/household/menu`` ``{"show"}`` → 204: the person's own choice to show their recipes. Until they choose, an owner's are
   shown and anyone else's are not (:func:`shows`).
 
@@ -132,12 +133,14 @@ def meal_on_menu(conn: sqlite3.Connection, household_id: int, meal_id: int) -> s
         return None
 
 
-def menu_of(conn: sqlite3.Connection, user_id: int, household_id: int) -> dict[str, Any]:
-    """The menu, as ``user_id`` (a member) reads the pantry: ready dishes first, then the fewest missing, then by name."""
+def menu_of(conn: sqlite3.Connection, user_id: int, household_id: int, *, own: bool = False) -> dict[str, Any]:
+    """The menu, as ``user_id`` (a member) reads the pantry: ready dishes first, then the fewest missing, then by name. With ``own``,
+    their dishes are in it whatever they chose to show."""
     rows = conn.execute(
         f"""SELECT t.*, COALESCE(NULLIF(u.display_name, ''), u.username) AS by_name FROM meal_templates t
             JOIN household_members m ON m.user_id = t.user_id JOIN users u ON u.id = t.user_id
-            WHERE m.household_id = ? AND {_SHOWN} ORDER BY t.updated_at DESC, t.id DESC LIMIT ?""", (household_id, MAX_MEALS)).fetchall()
+            WHERE m.household_id = ? AND ({_SHOWN} OR (? AND t.user_id = ?)) ORDER BY t.updated_at DESC, t.id DESC LIMIT ?""",
+        (household_id, own, user_id, MAX_MEALS)).fetchall()
     home = homes.home_on(conn, household_id, homes.today_local())
     pantry = pantry_items(conn, user_id, home)
     by = {int(r["id"]): r["by_name"] for r in rows}
@@ -159,6 +162,17 @@ def menu_of(conn: sqlite3.Connection, user_id: int, household_id: int) -> dict[s
         })
     out.sort(key=lambda m: (GROUPS.index(m["group"]) if m["group"] else 0, len(m["missing"]), m["name"].casefold(), m["meal_id"]))
     return {"menu": out, "home_id": home, "has_pantry": bool(pantry)}
+
+
+@router.get("", response_model=Menu)
+def read_menu(request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    hid = household_of(conn, user.id)
+    if hid is None:
+        raise ApiProblem(404, NOT_IN_ONE)
+    out = menu_of(conn, user.id, hid, own=True)
+    conn.commit()  # homes.main_home may have made "Home"
+    return out
 
 
 @router.put("", status_code=204, response_class=Response)

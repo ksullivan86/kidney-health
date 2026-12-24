@@ -306,6 +306,12 @@ def test_the_allow_list_is_pinned(anon_client):
         ("PUT", "/api/cooks/{cook_id}/items/{item_id}"),
         ("DELETE", "/api/cooks/{cook_id}/items/{item_id}"),
         ("POST", "/api/cooks/{cook_id}/finish"),
+        ("GET", "/api/household/menu"),
+        ("GET", "/api/household/plan"),
+        ("POST", "/api/household/plan"),
+        ("DELETE", "/api/household/plan/{row_id}"),
+        ("POST", "/api/household/plan/cooked"),
+        ("POST", "/api/household/plan/{row_id}/eat"),
         # recipes from the person's recipe app (note 42): read only; the phone saves the meal itself
         ("GET", "/api/recipe-apps"), ("GET", "/api/recipe-apps/{app}/recipes"), ("GET", "/api/recipe-apps/{app}/recipes/{recipe_id}"),
         # step 8: the profile, targets, account settings and food preferences, which the server owns; one food and the food search

@@ -4052,51 +4052,20 @@
         "title": "Draft",
         "type": "object"
       },
-      "EatIn": {
-        "additionalProperties": false,
+      "EatResult": {
         "properties": {
-          "amounts": {
-            "anyOf": [
-              {
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "maxItems": 100,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Amounts"
-          },
-          "date": {
-            "title": "Date",
-            "type": "string"
-          },
-          "meal": {
-            "enum": [
-              "breakfast",
-              "lunch",
-              "dinner",
-              "snack"
-            ],
-            "title": "Meal",
-            "type": "string"
+          "logged": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Logged",
+            "type": "array"
           }
         },
         "required": [
-          "date",
-          "meal"
+          "logged"
         ],
-        "title": "EatIn",
+        "title": "EatResult",
         "type": "object"
       },
       "EgfrResult": {
@@ -19739,6 +19708,20 @@
         "title": "CookIn",
         "type": "object"
       },
+      "app__household_plan__EatIn": {
+        "additionalProperties": false,
+        "properties": {
+          "servings": {
+            "default": 1.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 50.0,
+            "title": "Servings",
+            "type": "number"
+          }
+        },
+        "title": "EatIn",
+        "type": "object"
+      },
       "app__household_plan__PlanIn": {
         "additionalProperties": false,
         "properties": {
@@ -20231,6 +20214,53 @@
           "link"
         ],
         "title": "TestOut",
+        "type": "object"
+      },
+      "app__preps__EatIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amounts": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amounts"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "meal"
+        ],
+        "title": "EatIn",
         "type": "object"
       },
       "app__preps__PlanIn": {
@@ -29723,6 +29753,39 @@
       }
     },
     "/api/household/menu": {
+      "get": {
+        "operationId": "household_read_menu",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Menu"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read Menu",
+        "tags": [
+          "household"
+        ]
+      },
       "put": {
         "operationId": "household_show_mine",
         "requestBody": {
@@ -30027,6 +30090,72 @@
           }
         ],
         "summary": "Change Plan",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/plan/{row_id}/eat": {
+      "post": {
+        "description": "``servings`` of a planned meal in the person's own log, on its day and meal. Nobody else's log changes, nor the plan.",
+        "operationId": "household_eat",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "title": "Row Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__household_plan__EatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EatResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Eat",
         "tags": [
           "household"
         ]
@@ -35916,7 +36045,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EatIn"
+                "$ref": "#/components/schemas/app__preps__EatIn"
               }
             }
           },

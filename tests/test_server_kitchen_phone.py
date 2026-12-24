@@ -20,7 +20,7 @@ from test_server_changes_phone import ROOT, App
 
 SCRIPT = str(ROOT / "tests" / "js" / "server_kitchen.mjs")
 IDS = [(re.compile(rf"^(/push/v1/api/{kind})/\d{{1,18}}(?=/|$)"), rf"\1/{{{one}_id}}") for kind, one in (("batches", "batch"), ("preps", "prep"), ("cooks", "cook"))]
-IDS += [(re.compile(r"/items/\d{1,18}$"), "/items/{item_id}")]
+IDS += [(re.compile(r"/items/\d{1,18}$"), "/items/{item_id}"), (re.compile(r"^(/push/v1/api/household/plan)/\d{1,18}(?=/|$)"), r"\1/{row_id}")]
 
 
 class PhoneApp(App):
@@ -64,6 +64,7 @@ def test_a_household_cooks_together_from_a_phone_and_the_web(https_client) -> No
     for route in ("POST /push/v1/api/preps/{prep_id}/eat", "POST /push/v1/api/batches/{batch_id}/serve", "PUT /push/v1/api/cooks/{cook_id}/items/{item_id}",
                   "POST /push/v1/api/cooks/{cook_id}/finish"):
         assert route in app.carried, route
+    assert "POST /push/v1/api/household/plan/{row_id}/eat" in app.carried
     # Each person's log is their own: the owner ate nothing.
     assert sum(len(admin.get(f"/api/log?date={d}").json()["entries"]) for d in app_days()) == 0
 
