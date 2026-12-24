@@ -49,6 +49,7 @@
     ['log_meal:snack', 'Log a snack', 'log_meal', 'snack'],
     ['plan_tomorrow', 'Plan tomorrow', 'plan_tomorrow', null],
     ['weigh_in', 'Log your weight', 'weigh_in', null],
+    ['meal_prep', 'Meal prep', 'meal_prep', null],
   ];
   const ERRORS = {
     gone: 'This device stopped taking notifications.',

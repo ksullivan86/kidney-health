@@ -82,6 +82,17 @@
       for (const t of this._templates) for (const it of t.items) used.add(it.food_id);
       for (const p of prefs) used.add(p.food_id);
       for (const it of pantry) if (it.food_id != null) used.add(it.food_id);
+      // batches and preps (schema steps 42 and 60, app/account.py _made); the import skips them
+      const made = (rows, cols, later) => rows.slice().sort(byId).map((r) => ({ id: r.id, name: r.name, meal_id: r.meal_id,
+        items: r.items.map((it) => {
+          const f = this._food(it.food_id);
+          const food = f && this._foodVisible(f) ? f : null;
+          if (food) used.add(food.id);
+          return { food_id: food ? food.id : null, food_name: food ? food.name : null, servings: it.servings, ...(later ? { later: !!it.later } : {}) };
+        }),
+        ...Object.fromEntries(cols.map((c) => [c, r[c] ?? null])), created_at: r.created_at, updated_at: r.updated_at }));
+      const batches = made(this._batchMine ? this._batchMine() : [], ['total_g', 'left_g'], false);
+      const preps = made(this._prepMine ? this._prepMine() : [], ['containers', 'gone', 'meal', 'place', 'prep_on', 'best_before', 'made_at'], true);
       const builtin = [...used].map((id) => this._food(id)).filter((f) => f && f.source === 'builtin').sort(byId)
         .map((f) => ({ id: f.id, name: f.name, fdc_id: f.fdc_id }));
       const a = this._authState();
@@ -140,6 +151,8 @@
         food_prices: (this._pricesOf ? this._pricesOf(uid) : []).slice().sort((a, b) => (a.bought_on < b.bought_on ? -1 : a.bought_on > b.bought_on ? 1 : a.id - b.id))
           .map((r) => ({ food_id: r.food_id, name: r.name, price_cents: r.price_cents, amount: r.amount, unit: r.unit, store: r.store,
             bought_on: r.bought_on, source: r.source })),
+        batches,
+        preps,
         pantry,
         pantry_links: [], // the demo has no Grocy or Tandoor; a server writes [{app, base_url}], never a key
       };

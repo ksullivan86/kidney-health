@@ -2067,7 +2067,7 @@ nothing. `preference` is validated by the API (`like`, `less`, `not_for_me`, `ne
 one clear), `guidance.plan_days_ai_max` (instance, 31, 1–90, env `PLAN_DAYS_AI_MAX`: the cap for a plan whose ideas come from
 AI, never above `plan_days_max`; the several-days plan uses no AI yet, design note 23 §12.1), and the person's object
 `guidance` (scope `user`): `{enabled: true,
-carb_tolerance_g: 10 (5–20), hypo_dose_g: 15 (5–30), exclude_categories: [] (≤ 50), show_plan_builder:
+carb_tolerance_g: 10 (5–20), hypo_dose_g: 15 (5–30), exclude_categories: [] (≤ 50), eating_pattern: everything | pescatarian | vegetarian, show_plan_builder:
 true, show_insights: true, ai_enrich: false, learn_from_log: true, like_categories: [] (≤ 50),
 less_categories: [] (≤ 50), hidden_usual_meals: [] (≤ 50 usual-meal keys of at most 400 characters),
 plan_repeat_meals: [] (≤ 4 meals), plan_snack: false, repeat_ok_foods: [] (≤ 200 food ids), repeat_ok_meals: [] (≤ 100 saved
@@ -2229,7 +2229,8 @@ note 06 §4.12's 200 ms p95 in Chromium with 4× CPU throttling (numbers in `doc
   foods under **More like this**, **Less often** and **Not for me** (a row each with **Remove** / **Suggest again**, the "⋯" menu
   and the counts against 1,000 and 500), **Kinds of food** (a radio group per category: *None*, *Like*, *Less often*, *Never
   suggest*; each change saves the whole `guidance` object with `PATCH /api/me/settings`, `like_categories`, `less_categories` and
-  `exclude_categories`; this replaces the old "Never suggest" checkboxes), the **Learn from my log** switch ("Off: suggestions use
+  `exclude_categories`; this replaces the old "Never suggest" checkboxes), **How I eat** (`eating_pattern`; `app/guidance/pattern.py`
+  finds meat and fish by a food's name and group, and the loader adds those foods to the ones left out, never one for a low), the **Learn from my log** switch ("Off: suggestions use
   only your limits and variety, not what you usually eat."), **Learned from your log** (items by kind with their `reason` and
   effect; a food has **Keep** (`PUT like`, or `less` when the effect is `less`) and **Stop using this** (`PUT neutral`); a usual
   meal has **Save as a meal** (`KH.views.plan.openMealEditor(null, trigger, draft)`: the foods and servings are read from the
@@ -5969,7 +5970,7 @@ Built 2026-11-07, not yet released. Schema step 34. A person adds an email in Se
 ## Reminders by phone notification (design note 35)
 
 Built 2026-11-12, not yet released. Schema step 35. A person turns on notifications on each phone or computer in Settings →
-Reminders and sets times to log a meal, plan tomorrow or log their weight. Off unless the operator sets `REMINDERS_ENABLED`.
+Reminders and sets times to log a meal, plan tomorrow, log their weight or prep meals (`meal_prep`, schema step 63). Off unless the operator sets `REMINDERS_ENABLED`.
 **Reminders are a convenience. Do not rely on them for low blood sugar; use your CGM's alerts.** There is no kind about lows,
 insulin, medicines or glucose (a CHECK on `reminders.kind`), never dosing, and the words are generic.
 
@@ -5991,7 +5992,7 @@ insulin, medicines or glucose (a CHECK on `reminders.kind`), never dosing, and t
   `busy`, `rejected`, `bad_answer`, `blocked`, `timeout`, `unreachable`.
 * **The message**: Declarative Web Push `{"web_push": 8030, "notification": {title, body, navigate, lang: "en"}}`. `title` is the
   instance name when the admin changed it, else "Food log" (the default "Kidney Health" names a condition). `body`: "Time to log
-  breakfast." / lunch / dinner / "Time to log a snack.", "Time to plan tomorrow's meals.", "Time to log your weight.", the test
+  breakfast." / lunch / dinner / "Time to log a snack.", "Time to plan tomorrow's meals.", "Time to log your weight.", "Time to prep your meals.", the test
   "This is a test. Your reminders will look like this.". `navigate`: `<PUBLIC_URL>/#add`, `#plan`, `#today`, `#settings`.
 * **The loop** (`app/reminders.py` `loop`, started in the lifespan only when on): 20 s after start, then at each minute. `run_due`
   finds enabled reminders of active, non-test people who have a device; `is_due`: the reminder's day bit in its time zone, and the
@@ -6625,7 +6626,9 @@ People on one server who share one pantry and its batches. Each keeps their own 
   a date, a meal, and a saved meal of the person who plans it or a food they may use, with servings and a note. `GET` takes a
   range of up to 62 days; `POST`, `PUT /{id}` (date, meal, servings, note) and `DELETE /{id}` are open to everyone in the household.
   It is not anyone's log. A row keeps the name it was planned with, and says `gone` when its saved meal or food was deleted, or
-  when the person whose saved meal it was left. No screen in the app yet: Kitchen Wall reads and writes it (note 44 §4).
+  when the person whose saved meal it was left. Plan shows it as **What the house is cooking** (`js/views/house_plan.js`), and so
+  does Kitchen Wall (note 44 §4). `GET /api/household/menu` lists the dishes to pick. `POST /{id}/eat` `{"servings"}` logs the
+  person's own share, in their own log only; the foods of a planned meal may be used by everyone in the household for that.
   `POST /cooked` `{"date", "meal"}` marks that meal's rows cooked and takes their grams out of the pantry, once (409 after):
   a food is servings times its serving in grams; a saved meal is each of its foods scaled by planned servings over the servings it
   makes. Nothing goes in anyone's log.
@@ -6640,6 +6643,11 @@ People on one server who share one pantry and its batches. Each keeps their own 
   else an owner, else a member, who can use the app now). The token belongs to the household: it survives its maker leaving and
   goes with the household. Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
   changes never reach anyone's Grocy. `last_used_at` is written at most every 5 minutes.
+* **The menu** (schema step 62, `household_members.menu`; `app/menu.py`; note 44 §7). `GET /push/v1/kitchen/menu` lists the saved
+  meals and recipes of each person who shows theirs, grouped by what the pantry of today's home has; `menu/{meal_id}/photo` is a
+  dish's photo. `PUT /api/household/menu` `{"show"}` is the person's own choice; with none, an owner's are shown and a member's are
+  not. It has names, amounts, steps, links and photos, never nutrition, ratings or notes. `POST plan`, from the wall or the app, takes
+  any dish on it. `menu.stock`, `group` and `picture` are twins of `js/engine/make.js`.
 * **A token set by the server** (schema step 47, `kitchen_tokens.from_server`; `kitchen.sync_server_token`). The operator may give
   a `khk_` token in `KITCHEN_WALL_TOKEN_FILE` (file only), with `KITCHEN_WALL_HOUSEHOLD` (by name, case ignored; may be left out
   when there is one household) and `KITCHEN_WALL_CAN_CHANGE` [false], so one secret-store value sets up both apps. At each start

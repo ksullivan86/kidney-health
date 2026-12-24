@@ -18,6 +18,7 @@ next start. This way one value in a secret store sets up both apps, with no step
 
 * ``GET about`` → the household's name, whether the token may change things, and the units.
 * ``GET pantry``, ``POST pantry``, ``PUT pantry/{id}``, ``DELETE pantry/{id}``, ``POST pantry/use``: as ``/api/pantry``.
+* ``GET menu``, ``GET menu/{id}/photo``: the dishes people of the household show, by what the pantry holds (:mod:`app.menu`).
 * ``GET plan?start&end``, ``POST plan``, ``PUT plan/{id}``, ``DELETE plan/{id}``, ``POST plan/cooked``: as ``/api/household/plan``.
 * ``GET changes?after&limit``: what changed in the pantry and the plan since the cursor ``after`` (schema step 46). Answers
   ``{"changes": [{"kind": "pantry" | "plan", "id", "op": "put", "row": {…}} | {"kind", "id", "op": "delete"}], "next", "more"}``,
@@ -53,7 +54,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
-from . import brand, homes, household_plan, pantry
+from . import brand, homes, household_plan, making, menu, pantry
 from .api_version import API_VERSION
 from .audit import audit
 from .auth import clock, housekeeping
@@ -85,6 +86,7 @@ NOT_FOUND = "That Kitchen Wall token was not found."
 FULL = f"A household can have at most {MAX_TOKENS} Kitchen Wall tokens. Remove one first."
 FROM_SERVER = "This Kitchen Wall token is set by the server. Ask your admin to change or remove KITCHEN_WALL_TOKEN_FILE."
 SERVER_NAME = "Set by the server"
+NO_STORE = {"Cache-Control": "no-store"}
 
 
 def hash_token(token: str) -> str:
@@ -263,6 +265,7 @@ class TokenItem(BaseModel):
 class TokenList(BaseModel):
     enabled: bool = Field(description="The admin has turned Kitchen Wall on (`kitchen.enabled`).")
     tokens: list[TokenItem]
+    menu: bool = Field(description="The person's own recipes are on the menu a wall shows (`PUT /api/household/menu`).")
 
 
 class NewToken(BaseModel):
@@ -286,7 +289,7 @@ def list_tokens(request: Request, user: CurrentUser, conn: sqlite3.Connection = 
     hid = household_of(conn, user.id)
     if hid is None:
         raise ApiProblem(404, "You are not in a household.")
-    return {"enabled": enabled(conn, request), "tokens": _items(conn, hid)}
+    return {"enabled": enabled(conn, request), "tokens": _items(conn, hid), "menu": menu.shows(conn, user.id)}
 
 
 @tokens_router.post("", response_model=NewToken, status_code=201)
@@ -415,13 +418,33 @@ def wall_set_days(body: homes.DaysIn, request: Request, caller: WallWriter, conn
     return out
 
 
+@router.get("/menu", response_model=menu.Menu, summary="The dishes to pick from, by what the pantry holds")
+def wall_menu(request: Request, response: Response, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """The saved meals and recipes of the people who show theirs: names, ingredients, steps and links. Never nutrition or notes."""
+    _available(request)
+    response.headers.update(NO_STORE)
+    out = menu.menu_of(conn, caller.user.id, caller.household_id)
+    conn.commit()  # homes.main_home may have made "Home"
+    return out
+
+
+@router.get("/menu/{meal_id}/photo", response_model=making.PhotoOut, summary="The photo of a dish on the menu")
+def wall_menu_photo(meal_id: int, request: Request, response: Response, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    response.headers.update(NO_STORE)
+    row = menu.meal_on_menu(conn, caller.household_id, meal_id)
+    if row is None:
+        raise ApiProblem(404, "That dish is not on the menu.")
+    return making.photo_of(conn, int(row["user_id"]), int(row["id"]))
+
+
 @router.get("/plan", response_model=household_plan.PlanList, summary="The household's meal plan for some days")
 def wall_plan(request: Request, caller: WallCaller, start: str = Query(), end: str = Query(),
               conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     return household_plan.list_plan(request=request, user=caller.user, start=start, end=end, conn=conn)
 
 
-@router.post("/plan", response_model=household_plan.PlanRow, status_code=201, summary="Plan a food or saved meal for a day")
+@router.post("/plan", response_model=household_plan.PlanRow, status_code=201, summary="Plan a food, a saved meal or a dish on the menu for a day")
 def wall_plan_add(body: household_plan.PlanIn, request: Request, caller: WallWriter,
                   conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     row = household_plan.add_to_plan(body=body, request=request, user=caller.user, conn=conn)
@@ -462,7 +485,6 @@ MAX_PAGE = 200
 TOMBSTONE_DAYS = 180
 _CURSOR_RE = re.compile(r"^(0|[1-9][0-9]{0,18})$")
 RESYNC = "This Kitchen Wall has not asked for too long. Read everything again from the start."
-NO_STORE = {"Cache-Control": "no-store"}
 
 
 class Change(BaseModel):

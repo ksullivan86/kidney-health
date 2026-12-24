@@ -47,7 +47,7 @@ def test_off_by_default_no_token_can_be_made_or_used(two_clients, monkeypatch):
     owner, _ = two_clients
     assert owner.get("/api/admin/settings").json()["settings"]["kitchen.enabled"]["value"] is False
     make(owner)
-    assert owner.get("/api/household/kitchen-tokens").json() == {"enabled": False, "tokens": []}
+    assert owner.get("/api/household/kitchen-tokens").json() == {"enabled": False, "tokens": [], "menu": True}
     r = owner.post("/api/household/kitchen-tokens", json={"name": "Kitchen"})
     assert r.status_code == 403 and r.json()["detail"] == kitchen.SWITCHED_OFF
     switch(owner)

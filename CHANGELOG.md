@@ -12,6 +12,17 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **Ask without a server.** On an iPhone, iPad or Mac, Ask now works with no server. It uses Apple's AI on the device, your own key from
   an AI company, or the address of an AI you run, which you type in **Keys and services**. It reads the log on your device, checks every
   answer the way the server does, and shows a card before it saves anything. Tick the AIs to use on the Ask screen.
+* **What the house is cooking.** **Plan** now shows your household's meals for the week, the same plan a Kitchen Wall shows. Pick a dish
+  by what the pantry has, tap **Mark cooked** to take its food out of the pantry, and **Log my share** to log what you ate. It works on an
+  iPhone paired with your server too.
+* **More for meal prep.** Print a label for each container from a browser. Prep one food by itself, such as rice for the week. Add a
+  **Meal prep** reminder in **Settings → Reminders**, also on the iPhone. Schema step 63 allows the new kind of reminder.
+* **Batches and meal prep are in your export.** The import skips them, as it does shopping lists.
+* **Vegetarian or pescatarian suggestions.** Pick **How I eat** in **Settings → Meal guidance**. What fits, swaps, plans and AI ideas then
+  leave out meat, or meat and fish. The app goes by a food's name, so check labels. You can still log anything.
+* **A menu for Kitchen Wall.** The wall can list the household's saved meals and recipes by what the pantry has, and plan one with a
+  tap. It gets names, ingredients, steps and photos, and no nutrition. **Show my recipes on the menu** in **Settings → Household**
+  is each person's own choice. It starts on for the household's owners and off for everyone else. Schema step 62 adds one column.
 * **Cook together.** Several people in a household fill one pot, each from their own phone. Start it in **Kitchen → Prep** or from a
   recipe. Everyone sees what is still to add and who added what. The finished pot becomes a batch, and each person logs a bowl.
   Batches now show in **Kitchen → Prep** too.
@@ -77,6 +88,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **AI on the iPhone for people without kidney disease.** Meal ideas, AI recipes and day plans always failed on your own key and on
   Apple's AI when the profile said no kidney disease.
 * **What will be sent.** The sheet that asks before your own key is used now shows the request. It could not before.
+* **Settings after making a household.** The homes list could fail to load the first time. It now loads.
 * **Security audit.** Two weak packages were updated. A recipe page can no longer send the page reader on to a home address. A number
   too big for the database now gives "not found" instead of a server error.
 * USDA foods, recipes and saved meals in the search results use the full width, and results come right under the search box.

@@ -66,6 +66,7 @@
     if (weekLabel.textContent !== weekText) weekLabel.textContent = weekText;
     $('#week-range').textContent = fmtRange(start, end);
     $('#week-this').hidden = start === thisWeek;
+    if (KH.views.housePlan) KH.views.housePlan.load(start, end);
     planGridEl.style.opacity = state.plan ? '0.6' : '';
     const [rangeRes, mealsRes] = await Promise.allSettled([api.range(start, end), KH.loadMeals(true)]);
     if (reqId !== planRequest) return;

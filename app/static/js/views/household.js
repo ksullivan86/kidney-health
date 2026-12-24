@@ -31,6 +31,7 @@
     remove: (id) => request('DELETE', `/api/household/members/${encodeURIComponent(id)}`, undefined, { noQueue: true }),
     walls: () => request('GET', '/api/household/kitchen-tokens', undefined, { noQueue: true }),
     makeWall: (body) => request('POST', '/api/household/kitchen-tokens', body, { noQueue: true }),
+    showMenu: (show) => request('PUT', '/api/household/menu', { show }, { noQueue: true }),
     removeWall: (id) => request('DELETE', `/api/household/kitchen-tokens/${encodeURIComponent(id)}`, undefined, { noQueue: true }),
     homes: () => request('GET', '/api/household/homes', undefined, { noQueue: true }),
     addHome: (body) => request('POST', '/api/household/homes', body, { noQueue: true }),
@@ -237,8 +238,17 @@
       return;
     }
     const parts = [h('h4', { class: 'settings-minor', id: 'set-house-kitchen-h' }, 'Kitchen Wall'),
-      h('p', {}, 'A Kitchen Wall can show this household\'s pantry and meal plan, and mark a planned meal cooked. It never sees anyone\'s food log, profile or lab results.')];
+      h('p', {}, 'A Kitchen Wall can show this household\'s pantry, meal plan and menu, and mark a planned meal cooked. It never sees anyone\'s food log, profile or lab results.')];
     if (!res.enabled) parts.push(h('p', { class: 'hint' }, 'Kitchen Wall is turned off on this server, so these tokens do not work now.'));
+    const mine = h('input', { type: 'checkbox', id: 'set-house-menu' });
+    mine.checked = res.menu === true;
+    mine.addEventListener('change', async () => {
+      const show = mine.checked;
+      mine.disabled = true;
+      try { await A.showMenu(show); toast(show ? 'Your recipes are on the menu' : 'Your recipes are off the menu', 'ok'); } catch (err) { mine.checked = !show; if (!err.handled) toastError(err); } finally { mine.disabled = false; }
+    });
+    parts.push(h('label', { class: 'check', for: 'set-house-menu' }, mine, h('span', { class: 'check-text' }, 'Show my recipes on the menu')),
+      h('p', { class: 'hint' }, 'The menu lists dishes by what the pantry has. It shows their names, ingredients, steps and photos, and no nutrition.'));
     if (res.tokens.length) {
       const ul = h('ul', { class: 'list device-list', id: 'set-house-walls', 'aria-labelledby': 'set-house-kitchen-h' });
       for (const t of res.tokens) {

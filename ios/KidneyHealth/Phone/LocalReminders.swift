@@ -30,10 +30,12 @@ final class LocalReminders: NSObject, UNUserNotificationCenterDelegate {
         "log_meal:snack": "Time to log a snack.",
         "plan_tomorrow": "Time to plan tomorrow's meals.",
         "weigh_in": "Time to log your weight.",
+        "meal_prep": "Time to prep your meals.",
     ]
     /// The screen each kind opens (app/reminders.py PAGES); the test opens Settings.
-    static let screens: [String: String] = ["log_meal": "add", "plan_tomorrow": "plan", "weigh_in": "today"]
-    static let allowedScreens: Set<String> = ["add", "plan", "today", "settings"]
+    static let screens: [String: String] = ["log_meal": "add", "plan_tomorrow": "plan", "weigh_in": "today",
+                                            "meal_prep": "kitchen/prep"]
+    static let allowedScreens: Set<String> = ["add", "plan", "today", "settings", "kitchen/prep"]
 
     private var center: UNUserNotificationCenter { UNUserNotificationCenter.current() }
     private var pendingScreen: String?

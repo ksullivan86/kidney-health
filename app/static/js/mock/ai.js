@@ -618,7 +618,7 @@
       return out.slice(0, 10);
     };
     const tastes = { likes: names('like', 'like_categories'), less_often: names('less', 'less_categories'),
-      not_for_me: names('not_for_me', 'exclude_categories') };
+      not_for_me: names('not_for_me', 'exclude_categories'), eating_pattern: s.eating_pattern };
     return KH.aiMeal.personBlock(api._profileView(), prefs(api), KH.util.todayStr(), tastes);
   }
   function guidanceCtx(api, day, options) {

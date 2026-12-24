@@ -24,7 +24,7 @@ public enum ServerAPI {
 
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
         public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{suggestion_id}", "{item_id}", "{feedback_id}",
-                                                         "{batch_id}", "{prep_id}", "{cook_id}"]
+                                                         "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}"]
 
         /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
         /// (a Mealie recipe is named by its slug).
@@ -150,6 +150,13 @@ public enum ServerAPI {
         Route("PUT", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
         Route("DELETE", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
         Route("POST", "/push/v1/api/cooks/{cook_id}/finish"),
+        // What the household is cooking (note 44 §7)
+        Route("GET", "/push/v1/api/household/menu"),
+        Route("GET", "/push/v1/api/household/plan", query: ["start", "end"]),
+        Route("POST", "/push/v1/api/household/plan"),
+        Route("DELETE", "/push/v1/api/household/plan/{row_id}"),
+        Route("POST", "/push/v1/api/household/plan/cooked"),
+        Route("POST", "/push/v1/api/household/plan/{row_id}/eat"),
         // Report a problem or suggest something (note 51): what the person typed, their own list and the roadmap.
         Route("GET", "/push/v1/api/feedback"),
         Route("POST", "/push/v1/api/feedback"),

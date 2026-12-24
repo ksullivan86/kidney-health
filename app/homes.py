@@ -103,12 +103,14 @@ def main_home(conn: sqlite3.Connection, household_id: int) -> int | None:
     """The id of the household's first home, made as "Home" when it has none (the caller commits). None before step 48."""
     if not _ready(conn):
         return None
-    row = conn.execute("SELECT id FROM homes WHERE household_id = ? ORDER BY position, id LIMIT 1", (household_id,)).fetchone()
-    if row is not None:
-        return int(row[0])
-    now = utcnow()
-    return int(conn.execute("INSERT INTO homes (household_id, name, position, created_at, updated_at) VALUES (?, ?, 0, ?, ?)",
-                            (household_id, MAIN_NAME, now, now)).lastrowid)
+    first = "SELECT id FROM homes WHERE household_id = ? ORDER BY position, id LIMIT 1"
+    row = conn.execute(first, (household_id,)).fetchone()
+    if row is None:  # another request may make it at the same moment (a page asks for homes and days at once): then use that one
+        now = utcnow()
+        conn.execute("""INSERT INTO homes (household_id, name, position, created_at, updated_at) VALUES (?, ?, 0, ?, ?)
+                        ON CONFLICT DO NOTHING""", (household_id, MAIN_NAME, now, now))
+        row = conn.execute(first, (household_id,)).fetchone()
+    return int(row[0])
 
 
 def home_on(conn: sqlite3.Connection, household_id: int, day: str) -> int | None:
