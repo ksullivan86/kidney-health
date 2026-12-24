@@ -41,6 +41,31 @@ _CLEARED_ENV = (
 
 MARKER = ".kidney-health-e2e"
 
+# The app opens on Add (owner, 2026-12-22), and most walks begin on Today. An address with no screen in it is given "#today".
+OPEN_ON_TODAY = "if (location.pathname === '/' && !location.hash) history.replaceState(null, '', location.search + '#today');"
+
+
+def _open_on_today() -> None:
+    try:
+        from playwright.sync_api import Browser
+    except ImportError:  # the tools that need no browser
+        return
+    if getattr(Browser, "_kh_today", False):
+        return
+    for name in ("new_context", "new_page"):
+        made = getattr(Browser, name)
+
+        def wrapped(self: Any, *args: Any, _made: Any = made, **kwargs: Any) -> Any:
+            got = _made(self, *args, **kwargs)
+            got.add_init_script(OPEN_ON_TODAY)
+            return got
+
+        setattr(Browser, name, wrapped)
+    Browser._kh_today = True
+
+
+_open_on_today()
+
 
 def free_dir(path: Path) -> Path:
     """Empty ``path`` (created if missing) for a harness run.

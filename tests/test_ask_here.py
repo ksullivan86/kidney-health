@@ -258,7 +258,7 @@ def test_pressing_save_twice_adds_the_food_once():
 
 def test_how_the_person_eats_shapes_both_the_same_way(tmp_path):
     """Vegetarian (design note 06): the ideas, the plan and a dish the AI made up leave out meat and fish, here as on the server."""
-    setup = [*SETUP, {"method": "PATCH", "path": "/api/me/settings", "body": {"guidance": {"eating_pattern": "vegetarian"}}}]
+    setup = [*SETUP, {"method": "PATCH", "path": "/api/me/settings", "body": {"guidance": {"eating_pattern": "vegetarian", "no_grapefruit": True}}}]
     calls = [call("find_meals", meal="dinner"), call("plan_days", start=DAY, days=2), call("search_foods", query="chicken"), call("get_pantry"),
              call("add_idea", idea=f"foods:{IDS[CHICKEN]}x1", meal="lunch"), call("log_food", items=[item("chicken 200 g")], meal="lunch")]
     here = on_the_device(setup, calls)["calls"]

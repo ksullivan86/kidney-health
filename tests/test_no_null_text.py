@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "app" / "static" / "js"
-CALL = re.compile(r"(?<![\w.])([A-Za-z_$][\w$.]*)\.append\(")
+CALL = re.compile(r"[\w$)\]]\.(?:append|prepend|replaceChildren|replaceWith|before|after)\(")  # also after a call, as in clear(box).append(
 
 
 def top_level_args(text: str, start: int) -> list[str]:

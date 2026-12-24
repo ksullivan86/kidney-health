@@ -36,9 +36,10 @@ def test_tv_f3_scores_to_two_decimals():
     scorer, _ = scorer_for(fx.context())
     fs = fx.context().foods
     expected = {(1, 1.0): 6.13, (4, 1.0): 5.04, (3, 0.5): 4.80, (5, 1.0): 4.59, (7, 1.0): 4.34, (11, 0.5): 0.66,
-                (6, 0.5): -3.05, (2, 0.5): -3.53, (8, 0.5): -6.64, (13, 0.5): -0.58, (14, 0.5): -0.03}
+                (6, 0.5): -3.05, (2, 0.5): -3.53, (8, 0.5): -6.64, (13, 0.5): -2.08, (14, 0.5): -0.03}
     for (fid, q), score in expected.items():
         assert scorer.evaluate(fs[fid], q).score == score, (fid, q)
+    # (13 is named "Breakfast block", so it loses 1.5 at dinner)
     # …and those are each food's best portion
     for fid, q in [(1, 1.0), (4, 1.0), (3, 0.5), (6, 0.5), (2, 0.5), (8, 0.5), (13, 0.5), (14, 0.5)]:
         from app.guidance import rules as R

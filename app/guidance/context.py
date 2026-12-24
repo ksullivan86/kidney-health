@@ -126,6 +126,7 @@ def load_prefs(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> 
         exclude_food_ids=never,
         exclude_categories=frozenset(setting_value(settings, "exclude_categories", ()) or ()),
         eating_pattern=str(setting_value(settings, "eating_pattern", pattern.EVERYTHING)),
+        no_grapefruit=bool(setting_value(settings, "no_grapefruit", False)),
         food_pref=soft,
         like_categories=frozenset(setting_value(settings, "like_categories", ()) or ()),
         less_categories=frozenset(setting_value(settings, "less_categories", ()) or ()),
@@ -163,7 +164,8 @@ def explicit_preferences(conn: sqlite3.Connection, user_id: int, store: Settings
         return out[:EXPLICIT_PER_LIST]
 
     eats = setting_value(settings, "eating_pattern", pattern.EVERYTHING)
-    return {**({} if eats == pattern.EVERYTHING else {"eating_pattern": eats}), "likes": names("like", "like_categories"), "less_often": names("less", "less_categories"),
+    return {**({} if eats == pattern.EVERYTHING else {"eating_pattern": eats}), **({"no_grapefruit": True} if setting_value(settings, "no_grapefruit", False) else {}),
+            "likes": names("like", "like_categories"), "less_often": names("less", "less_categories"),
             "not_for_me": names(PREFERENCE_NOT_FOR_ME, "exclude_categories")}
 
 
@@ -454,7 +456,7 @@ def load(conn: sqlite3.Connection, user_id: int, day: str, *, store: SettingsSto
         history60 = all_history if options.history60 else ()
     combos = resolve_combos(foods, read_combos()) if options.combos else ()
     prefs = load_prefs(conn, store, user_id)
-    skipped = pattern.skipped_ids(prefs.eating_pattern, foods.values())
+    skipped = pattern.skipped_ids(prefs.eating_pattern, prefs.no_grapefruit, foods.values())
     if skipped:  # left out of suggestions as "Not for me" foods are
         prefs = replace(prefs, exclude_food_ids=prefs.exclude_food_ids | skipped)
     planned30: tuple[PlannedEntry, ...] = ()

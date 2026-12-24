@@ -205,7 +205,7 @@ def today_pass(browser: Any, admin: Any, base: str, out: Path, width: int, heigh
     page.wait_for_selector("#symptoms-add", state="visible", timeout=30000)
     page.wait_for_selector("#symptoms-today-body .symptoms-empty:not(#symptoms-today-loading), #symptoms-today-body .sym-list", timeout=20000)
     if not mock:
-        check(f"[{tag}] Today has the Symptoms card, empty to begin with", "No symptoms recorded for this day" in page.inner_text("#symptoms-today-body"),
+        check(f"[{tag}] Today has the Symptoms card, empty to begin with", "Nothing in the journal for this day" in page.inner_text("#symptoms-today-body"),
               page.inner_text("#symptoms-today-body"))
     height = page.evaluate("document.querySelector('#symptoms-add').getBoundingClientRect().height")
     check(f"[{tag}] the Add button is at least 44 px tall (a tap target)", height >= 44, str(height))
@@ -215,7 +215,7 @@ def today_pass(browser: Any, admin: Any, base: str, out: Path, width: int, heigh
     page.wait_for_selector("#sheet-symptom[open]", timeout=10000)
     page.click("#symptom-save")
     check(f"[{tag}] saving with nothing chosen says what to choose and writes nothing",
-          "Choose which symptom" in page.inner_text("#symptom-error") and len(watch.writes) == before, page.inner_text("#symptom-error"))
+          "Choose what it is" in page.inner_text("#symptom-error") and len(watch.writes) == before, page.inner_text("#symptom-error"))
     page.select_option("#symptom-kind", "swelling")
     flag = page.inner_text("#symptom-flag")
     check(f"[{tag}] choosing swelling shows the handbook's line in the sheet", "new swelling of the legs, ankles or face" in flag and "Call your care team today" in flag, flag)

@@ -2067,7 +2067,7 @@ nothing. `preference` is validated by the API (`like`, `less`, `not_for_me`, `ne
 one clear), `guidance.plan_days_ai_max` (instance, 31, 1–90, env `PLAN_DAYS_AI_MAX`: the cap for a plan whose ideas come from
 AI, never above `plan_days_max`; the several-days plan uses no AI yet, design note 23 §12.1), and the person's object
 `guidance` (scope `user`): `{enabled: true,
-carb_tolerance_g: 10 (5–20), hypo_dose_g: 15 (5–30), exclude_categories: [] (≤ 50), eating_pattern: everything | pescatarian | vegetarian, show_plan_builder:
+carb_tolerance_g: 10 (5–20), hypo_dose_g: 15 (5–30), exclude_categories: [] (≤ 50), eating_pattern: everything | pescatarian | vegetarian, no_grapefruit: false, show_plan_builder:
 true, show_insights: true, ai_enrich: false, learn_from_log: true, like_categories: [] (≤ 50),
 less_categories: [] (≤ 50), hidden_usual_meals: [] (≤ 50 usual-meal keys of at most 400 characters),
 plan_repeat_meals: [] (≤ 4 meals), plan_snack: false, repeat_ok_foods: [] (≤ 200 food ids), repeat_ok_meals: [] (≤ 100 saved

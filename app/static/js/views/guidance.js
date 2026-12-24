@@ -1715,7 +1715,13 @@
       eats.append(h('label', { class: 'check', for: input.id }, input, h('span', { class: 'check-text' }, label)));
     }
     eats.append(h('span', { class: 'hint', id: 'set-g-eating-pattern-hint' }, EATING_HINT));
-    root.append(eats, eatsOut.msg, eatsOut.err);
+    const fruit = h('input', { type: 'checkbox', id: 'set-g-no-grapefruit', 'aria-describedby': 'set-g-no-grapefruit-hint' });
+    fruit.checked = !!v.no_grapefruit;
+    fruit.disabled = locked;
+    fruit.addEventListener('change', async () => { if (!await save({ no_grapefruit: fruit.checked }, fruit, eatsOut)) fruit.checked = !fruit.checked; });
+    root.append(eats, h('label', { class: 'check', for: fruit.id }, fruit, h('span', { class: 'check-text' }, 'No grapefruit')),
+      h('p', { class: 'hint', id: 'set-g-no-grapefruit-hint' }, 'Grapefruit does not mix with some medicines. Pomelo, tangelo and Seville orange can act the same way. Ask your pharmacist if that includes yours.'),
+      eatsOut.msg, eatsOut.err);
 
     // ---- foods: More like this, Less often, Not for me --------------------------------------------------
     const foodsBox = h('div', { class: 'g-pref-foods' }, loadingNote('Loading…'));

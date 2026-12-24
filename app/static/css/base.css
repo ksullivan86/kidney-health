@@ -186,6 +186,11 @@ svg { display: inline-block; vertical-align: middle; }
 @media (max-width: 349.98px) { .topbar-inner { gap: 4px; padding: 0 8px; flex-wrap: wrap; justify-content: flex-end; } } /* a second row before a sideways scroll */
 /* An admin in the demo has the pill and every header button; the theme is in Settings → Preferences too. */
 @media (max-width: 399.98px) { .brand:has(#brand-pill:not([hidden])) ~ #theme-toggle { display: none; } }
+/* The "Offline" badge needs that room as well. A second row, never a wider page, if it still does not fit. */
+@media (max-width: 479.98px) {
+  .topbar-inner { flex-wrap: wrap; justify-content: flex-end; }
+  #sync-badge:not([hidden]) ~ #theme-toggle { display: none; }
+}
 .brand-pill {
   flex: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   padding: 2px 8px; border-radius: 999px; background: var(--accent-tint); color: var(--accent);

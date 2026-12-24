@@ -6,8 +6,9 @@
    2. A recipe page (#kitchen/recipe/<id>): photo, name, favourite, stars, description, prep, cook and servings; Start cooking,
       Plan it, Cooked it and Edit; servings − and +, grams or ounces; the ingredients with Have and Need marks, ticked off with a
       tap; put what is missing on a list; the steps, each with a tick box, its timers and the foods it uses; what one serving holds;
-      times and tags; when it was cooked.
-   3. Cook mode, full screen in #sheet-recipe: one step at a time in big text with the foods it uses and its timers, Back and Next,
+      times and tags; when it was cooked. On a phone the photo comes first and fills the width, and Ingredients, Steps and More are
+      three buttons that show one part at a time (my.part), so a recipe is not one long scroll.
+   3. Cook mode, full screen in #sheet-recipe on every device: one step at a time in big text with the foods it uses and its timers, Back and Next,
       swipe or the arrow keys, and the screen kept on. On an iPad or computer every step is beside it. Timers keep running when
       you move between steps; each says when it is done.
    4. Weighing, in cook mode, when a kitchen scale is set up. It walks through the foods the way Make it does for a smoothie
@@ -37,7 +38,7 @@
   const dlg = $('#sheet-recipe');
   if (dlg) sheets.setup(dlg);
   const my = { place: 'all', chip: '', tag: '', q: '', turn: 0, all: [], found: null, open: null, servings: null, cook: null,
-    ticks: new Set(), done: new Set(), ounces: false };
+    ticks: new Set(), done: new Set(), ounces: false, part: 'foods' };
   const STATUS = { have: 'Have', some: 'Some', missing: 'Need' };
   const PLACE_TITLE = { all: 'All recipes', fav: 'Favourites', want: 'Want to try', cooked: 'Cooked lately', can: 'I can make now' };
   const PICS = 'img/make/';
@@ -252,7 +253,7 @@
         h('button', { class: 'btn secondary', type: 'button', onclick: () => kitchen() && kitchen().go('recipes') }, 'All recipes'));
       return;
     }
-    if (!my.open || my.open.recipe.id !== d.recipe.id) { my.ticks = new Set(); my.done = new Set(); }
+    if (!my.open || my.open.recipe.id !== d.recipe.id) { my.ticks = new Set(); my.done = new Set(); my.part = 'foods'; }
     my.open = d;
     my.servings = d.servings;
     drawPage(d);
@@ -277,8 +278,9 @@
     editBtn.addEventListener('click', () => edit(r.id));
     const prepBtn = h('button', { class: 'btn secondary', type: 'button', onclick: (e) => KH.views.preps.fromRecipe(r.id, e.currentTarget) }, 'Meal prep');
     const togetherBtn = h('button', { class: 'btn secondary', type: 'button', onclick: (e) => KH.views.cook.fromRecipe(r, e.currentTarget).catch(toastError) }, 'Cook together');
-    const actions = h('div', { class: 'recipe-actions' }, cookBtn, planBtn, prepBtn, togetherBtn, editBtn);
-    side.append(actions);
+    side.append(h('div', { class: 'recipe-actions' }, cookBtn, planBtn, prepBtn, togetherBtn, editBtn), partSwitch(page));
+    const foods = h('div', { class: 'recipe-part part-foods' });
+    side.append(foods);
 
     // servings and units
     const minus = h('button', { class: 'btn secondary recipe-step-btn', type: 'button', 'aria-label': 'Fewer servings' }, '−');
@@ -293,13 +295,13 @@
     const unit = h('div', { class: 'segmented small-seg recipe-units', role: 'group', 'aria-label': 'Weights in' },
       h('button', { type: 'button', class: 'seg', 'aria-pressed': my.ounces ? 'false' : 'true', onclick: () => { my.ounces = false; drawPage(d); } }, 'g'),
       h('button', { type: 'button', class: 'seg', 'aria-pressed': my.ounces ? 'true' : 'false', onclick: () => { my.ounces = true; drawPage(d); } }, 'oz'));
-    side.append(h('div', { class: 'recipe-servings-row' }, h('span', {}, 'Servings'), minus, count, plus, unit));
+    foods.append(h('div', { class: 'recipe-servings-row' }, h('span', {}, 'Servings'), minus, count, plus, unit));
 
     // ingredients
     const have = d.ingredients.filter((i) => i.status === 'have').length;
-    side.append(h('h3', { class: 'recipe-h' }, 'Ingredients', d.ingredients.length ? h('span', { class: 'recipe-h-sub' }, ` · ${have} of ${d.ingredients.length} in the pantry`) : null));
-    side.append(ingredientList(d, d.ingredients.map((_, i) => i)));
-    if (d.ingredients.some((i) => i.status !== 'have')) side.append(listPicker(d));
+    foods.append(h('h3', { class: 'recipe-h' }, 'Ingredients', d.ingredients.length ? h('span', { class: 'recipe-h-sub' }, ` · ${have} of ${d.ingredients.length} in the pantry`) : null));
+    foods.append(ingredientList(d, d.ingredients.map((_, i) => i)));
+    if (d.ingredients.some((i) => i.status !== 'have')) foods.append(listPicker(d));
 
     // title and facts
     const fav = h('button', { class: 'recipe-fav-btn', type: 'button', 'aria-pressed': r.favourite ? 'true' : 'false',
@@ -313,21 +315,25 @@
     }
     const meta = [r.cooked_count ? (r.cooked_count === 1 ? 'Cooked once' : `Cooked ${r.cooked_count} times`) : 'Not cooked yet',
       r.last_cooked ? `last on ${KH.util.fmtDateShort(r.last_cooked)}` : ''].filter(Boolean).join(', ');
-    main.append(h('div', { class: 'recipe-meta' }, rate, h('span', { class: 'muted' }, meta),
+    const about = h('div', { class: 'recipe-about' });
+    main.append(about);
+    about.append(h('div', { class: 'recipe-meta' }, rate, h('span', { class: 'muted' }, meta),
       d.source_url ? h('a', { href: d.source_url, rel: 'noopener noreferrer', target: '_blank', class: 'recipe-source' }, `From ${new URL(d.source_url).hostname}`) : null));
-    if (d.note) main.append(h('p', { class: 'recipe-desc' }, d.note));
-    if (r.want_to_try) main.append(h('p', { class: 'recipe-want' }, 'On your Want to try list.'));
+    if (d.note) about.append(h('p', { class: 'recipe-desc' }, d.note));
+    if (r.want_to_try) about.append(h('p', { class: 'recipe-want' }, 'On your Want to try list.'));
     const facts = h('div', { class: 'recipe-facts' });
     const fact = (label, value) => facts.append(h('div', { class: 'recipe-fact' }, h('span', { class: 'muted small' }, label), h('b', {}, value)));
     if (r.prep_min) fact('Prep', minutes(r.prep_min));
     if (r.cook_min) fact('Cook', minutes(r.cook_min));
     if (r.servings_made != null) fact('Makes', `${num(r.servings_made)} ${r.servings_made === 1 ? 'serving' : 'servings'}`);
     if ((r.tags || []).length) facts.append(h('div', { class: 'recipe-fact recipe-tags' }, ...(r.tags || []).map((t) => h('span', { class: 'recipe-tag' }, t))));
-    if (facts.childNodes.length) main.append(facts);
+    if (facts.childNodes.length) about.append(facts);
 
     // steps
+    const steps = h('div', { class: 'recipe-part part-steps' });
+    main.append(steps);
     if (d.steps.length) {
-      main.append(h('h3', { class: 'recipe-h' }, 'Steps'));
+      steps.append(h('h3', { class: 'recipe-h' }, 'Steps'));
       const ol = h('ol', { class: 'recipe-steps' });
       d.steps.forEach((s, i) => {
         const uses = R.stepFoods(s.text, d.ingredients.map((x) => x.name)).map((k) => d.ingredients[k]);
@@ -347,12 +353,14 @@
         });
         ol.append(li);
       });
-      main.append(ol);
+      steps.append(ol);
     } else {
-      main.append(h('p', { class: 'hint' }, 'No steps yet. Press Edit to add them, then Start cooking walks you through.'));
+      steps.append(h('p', { class: 'hint' }, 'No steps yet. Press Edit to add them, then Start cooking walks you through.'));
     }
     main.append(timerBar());
-    if (d.notes) main.append(h('div', { class: 'card recipe-notes' }, h('h3', { class: 'recipe-h' }, 'My notes'), ...d.notes.split('\n\n').map((p) => h('p', {}, p))));
+    const more = h('div', { class: 'recipe-part part-more' });
+    main.append(more);
+    if (d.notes) more.append(h('div', { class: 'card recipe-notes' }, h('h3', { class: 'recipe-h' }, 'My notes'), ...d.notes.split('\n\n').map((p) => h('p', {}, p))));
 
     // what one serving holds, and the history
     const lower = h('div', { class: 'recipe-lower' });
@@ -367,8 +375,23 @@
     cookedBtn.addEventListener('click', () => askCooked(cookedHost, cookedBtn));
     hist.append(cookedHost);
     lower.append(hist);
-    main.append(lower);
+    more.append(lower);
     drawTimers();
+  }
+
+  // Ingredients, Steps or More: shown on a phone only (plan.css), where one part shows at a time. `page` carries the choice.
+  function partSwitch(page) {
+    const seg = h('div', { class: 'segmented recipe-parts', role: 'group', 'aria-label': 'Part of the recipe' });
+    const pick = (part) => {
+      my.part = part;
+      page.dataset.part = part;
+      for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.part === part ? 'true' : 'false');
+    };
+    for (const [part, label] of [['foods', 'Ingredients'], ['steps', 'Steps'], ['more', 'More']]) {
+      seg.append(h('button', { type: 'button', class: 'seg', 'data-part': part, onclick: () => pick(part) }, label));
+    }
+    pick(my.part);
+    return seg;
   }
 
   // One serving, from the saved meal's own totals (the same numbers Plan shows).

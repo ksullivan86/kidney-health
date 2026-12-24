@@ -68,7 +68,7 @@ def test_a_step_shows_the_foods_it_uses() -> None:
 def test_ipad_and_computer_get_two_columns_and_a_full_screen_cook_mode() -> None:
     css = (STATIC / "css" / "plan.css").read_text(encoding="utf-8")
     wide = css[css.index("@media (min-width: 900px) {\n  #sheet-recipe"):]
-    assert ".recipe-layout { display: grid;" in wide and "#sheet-recipe.cooking { width: 100vw;" in wide and ".cook-all { display: flex; }" in wide
+    assert "@media (min-width: 700px) {\n  .recipe-layout { display: grid;" in css and ".cook-all { display: flex; }" in wide
     assert "dlg.classList.add('cooking')" in VIEW and "classList.remove('cooking')" in VIEW
     assert "'ArrowRight'" in VIEW and "'ArrowLeft'" in VIEW and "touchend" in VIEW  # swipe and keys move between steps
     assert "'aria-current': k === i ? 'step' : null" in VIEW and "role: 'progressbar'" in VIEW
@@ -147,3 +147,12 @@ def test_the_pantry_has_a_full_page_and_keeps_the_quick_sheet() -> None:
     # Edit opens the sheet at the item, where Remove asks first; from the page the sheet closes when done
     assert "S.edit(it, trigger" in PANTRY_PAGE and "const done = () => { if (st.fromPage) dlg.close(); else showList(); };" in PANTRY_SHEET
     assert "innerHTML" not in PANTRY_PAGE
+
+
+def test_a_phone_shows_one_part_of_a_recipe_at_a_time_and_cooks_full_screen():
+    js = (STATIC / "js" / "views" / "recipes.js").read_text(encoding="utf-8")
+    css = (STATIC / "css" / "plan.css").read_text(encoding="utf-8")
+    for part, label in (("foods", "Ingredients"), ("steps", "Steps"), ("more", "More")):
+        assert f"['{part}', '{label}']" in js and f"recipe-part part-{part}" in js
+        assert f'.recipe-page[data-part="{part}"] .part-{part}' in css
+    assert "\n#sheet-recipe.cooking { width: 100vw;" in css  # not only on a wide screen

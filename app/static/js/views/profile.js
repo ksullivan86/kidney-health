@@ -845,6 +845,7 @@
     loadWeightUnit();
     KH.loadProfile().then(() => {
       if (!unsaved) renderProfile(); // changes that are not saved yet stay in the form
+      else { renderTargetsReview(); renderTargetsStale(); } // but a new lab result still offers its review
       // "Review suggested targets" in the Labs view: suggest once the saved profile is in the form.
       if (state.profileAutoSuggest) { state.profileAutoSuggest = false; suggestTargetsIntoForm({ from: '#btn-suggest' }); }
     }).catch(toastError);

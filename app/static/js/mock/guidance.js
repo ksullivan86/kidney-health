@@ -238,7 +238,7 @@
       // "Planned but not eaten" (note 09 §4.4): the entries still planned on the last 30 days, and the eaten rows of the same days
       // only when something is planned and the 60 days were not loaded (context.load).
       const prefs = this._guidancePrefs();
-      prefs.exclude_food_ids.push(...GE.pattern.skippedIds((this._guidanceSetting('guidance') || {}).eating_pattern, foods.values()));
+      prefs.exclude_food_ids.push(...GE.pattern.skippedIds((this._guidanceSetting('guidance') || {}).eating_pattern, (this._guidanceSetting('guidance') || {}).no_grapefruit, foods.values()));
       let planned30 = [], eaten30 = null;
       if (prefs.learn_from_log && (history || history60)) {
         const start30 = R.addDays(day, -R.SKIP_WINDOW_DAYS), yesterday = R.addDays(day, -1);

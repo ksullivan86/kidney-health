@@ -150,7 +150,7 @@ HELPERS_JS = r"""
   };
   const hiddenText = (el) => !!el.closest('script, style, template, title, .sr-only, .skip-link:not(:focus), option')
     || (() => { for (let a = el; a && a.nodeType === 1; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.clip && cs.clip !== 'auto') return true; if (cs.clipPath && cs.clipPath !== 'none') return true; } return false; })();
-  const INTERACTIVE = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role=button], [role=link], [role=tab], [role=checkbox], [role=radio], [role=switch], [contenteditable="true"]';
+  const INTERACTIVE = 'a[href], button, input:not([type=hidden]):not(.sr-only[tabindex="-1"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role=button], [role=link], [role=tab], [role=checkbox], [role=radio], [role=switch], [contenteditable="true"]';
   const inScope = (el, scope) => !scope || scope.contains(el);
   window.__a11y = { id, vis, describe, parse, blend, ratio, bgOf, hiddenText, INTERACTIVE, inScope };
 }
@@ -240,7 +240,7 @@ LIVE_JS = r"""
   const missing = [];
   const want = ['#toast', '#sync-live'];
   for (const sel of want) { const el = document.querySelector(sel); if (!el) missing.push(sel + ' is missing'); else if (!live(el)) missing.push(sel + ' is not a live region'); }
-  for (const el of document.querySelectorAll('.status-msg, .form-error, .auth-error, [id$="-status"], [id$="-live"]'))
+  for (const el of document.querySelectorAll('.status-msg, .form-error, .auth-error, [id$="-status"], [id$="-live"]:not([role=note])'))
     if (!el.matches('.segmented, fieldset, [role=radiogroup], [role=group]') && !el.querySelector('input, button, select') && !live(el)) missing.push(A.describe(el) + ' shows messages but is not a live region');
   const count = document.querySelectorAll('[aria-live], [role=status], [role=alert]').length;
   return { missing, count };
@@ -675,14 +675,14 @@ class Walk:
 
     def tablist(self) -> None:
         page = self.page
-        page.focus("#tab-today")
+        page.focus("#tab-add")
         page.keyboard.press("ArrowRight")
         page.wait_for_timeout(150)
         moved = page.evaluate("() => document.activeElement && document.activeElement.id")
         page.keyboard.press("ArrowLeft")
         page.wait_for_timeout(150)
         back = page.evaluate("() => document.activeElement && document.activeElement.id")
-        check(f"{self.cfg} tab bar: the arrow keys move between the tabs", moved == "tab-add" and back == "tab-today", "reach")
+        check(f"{self.cfg} tab bar: the arrow keys move between the tabs", moved == "tab-today" and back == "tab-add", "reach")
 
     # ---- large text
     def large(self, where: str, scope: str | None) -> None:
@@ -703,7 +703,7 @@ def show(page: Any, base: str, view: str) -> None:
     page.wait_for_selector(f"#view-{view}:not([hidden])", timeout=20000)
     ready = {
         "today": "#status-bars > *", "add": "#food-search", "plan": "#saved-meals li", "trends": "#view-trends .card",
-        "profile": "#view-profile input", "settings": "#view-settings .card",
+        "profile": "#view-profile input", "settings": "#view-settings .card:visible",
     }[view]
     page.wait_for_selector(ready, timeout=20000)
     try:

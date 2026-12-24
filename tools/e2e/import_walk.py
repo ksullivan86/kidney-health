@@ -292,7 +292,7 @@ def export_as_alice(browser: Any, base: str, files: Path) -> Path:
         with zipfile.ZipFile(files / "no-export.zip", "w", zipfile.ZIP_DEFLATED) as other:
             other.writestr("log.csv", "date,meal\n")
             other.writestr("README.txt", "this zip is not an export of this app")
-        check("[export] the zip holds export.json and the CSV files", names == ["README.txt", "activity.csv", "blood_pressure.csv", "export.json", "foods.csv", "labs.csv", "log.csv", "meals.csv", "symptoms.csv", "weights.csv", "workouts.csv"], str(names))
+        check("[export] the zip holds export.json and the CSV files", names == ["README.txt", "activity.csv", "blood_pressure.csv", "blood_sugar.csv", "export.json", "foods.csv", "labs.csv", "log.csv", "meals.csv", "pantry.csv", "symptoms.csv", "weights.csv", "workouts.csv"], str(names))
         doc = json.loads(raw)
         check("[export] export.json holds A's records", (doc["format"], doc["version"]) == ("kidney-health-export", 1)
               and (len(doc["log_entries"]), len(doc["custom_foods"]), len(doc["meal_templates"]), len(doc["lab_results"]), len(doc["symptoms"]),

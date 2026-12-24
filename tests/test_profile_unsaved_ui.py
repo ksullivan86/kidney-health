@@ -25,6 +25,7 @@ def test_unsaved_changes_are_marked_and_kept_when_profile_opens_again():
     assert "setUnsaved(true)" in js[fill:fill + 200]
     # the saved values are filled in again only when nothing waits to be saved; a save or a fresh load clears the mark
     assert "if (!unsaved) renderProfile();" in js
+    assert "else { renderTargetsReview(); renderTargetsStale(); }" in js  # a new lab result still offers its review
     render = js[js.index("function renderProfile()"):js.index("let unsaved = false")]
     assert "setUnsaved(false)" in render
 
