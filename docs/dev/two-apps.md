@@ -30,15 +30,17 @@ There will be a second app: a food and health log for health-minded people in ge
    has.
 3. **The general app merges `upstream/main` after every Kidney Health release,** and at least once a month. Its CHANGELOG says
    which Kidney Health version it includes.
-4. **The general app lists what it removed or changed from the base in `UPSTREAM.md`.** Merges then stay mechanical. When Kidney
+4. **The general app has its own short handbook.** Its pages are listed in `GENERAL_PAGES` in `app/guidance/topics.py`. A page
+   added or removed there needs the same change in that list. The app leaves out links to pages the list does not have.
+5. **The general app lists what it removed or changed from the base in `UPSTREAM.md`.** Merges then stay mechanical. When Kidney
    Health changes a file the general app removed, the merge stops with a conflict. Keep the file removed, then ask whether the
    change was a shared fix that belongs somewhere the general app still has. If it was, carry it over in the same merge.
-5. **A shared fix found in the general app goes back to the base.** Make it here too, in the same session, or open a pull request
+6. **A shared fix found in the general app goes back to the base.** Make it here too, in the same session, or open a pull request
    here with it. Never leave a shared fix in one app only.
-6. **Audits cover both apps.** Every audit of Kidney Health also checks the general app for the same problem, and every audit of
+7. **Audits cover both apps.** Every audit of Kidney Health also checks the general app for the same problem, and every audit of
    the general app also checks Kidney Health. The report names both and says what was found in each. A fix in shared code is made
    here and merged down. A fix in general-only code stays there.
-7. **The rules are the same.** The general app's `CLAUDE.md` starts as a copy of this repository's. It keeps every rule on health
+8. **The rules are the same.** The general app's `CLAUDE.md` starts as a copy of this repository's. It keeps every rule on health
    data, safety, security, privacy, parity, tests, migrations and plain writing. It may add rules, but it never drops one.
 
 ## What carries over, and what comes out

@@ -202,3 +202,28 @@ def test_titles_match_the_pages() -> None:
             if key == "home":
                 continue  # the start page's title is "Start here"; the link names the whole handbook
             assert title and title.group(1) == entry["title"], (group, key, title and title.group(1), entry["title"])
+
+
+# --------------------------------------------------------------------------- the general edition's short guide
+def test_the_general_edition_links_only_to_its_own_guide(monkeypatch) -> None:
+    from app import brand
+
+    monkeypatch.setattr(brand, "EDITION", "general")
+    pages = topics.guide_pages()
+    links = topics.app_links()
+    assert pages and set(links) == set(topics.APP_LINKS)
+    for entries in links.values():
+        for entry in entries.values():
+            assert pages[entry["path"]] == entry["title"]
+    # What keeps a person safe is always there.
+    assert links["pages"]["get_help_now"]["path"] == "get-help-now/" and links["pages"]["treating_a_low"]["path"] == "t1d/treating-a-low/"
+    assert "avoid_ckd" not in links["flags"] and "potassium_mg" not in links["nutrients"]
+
+
+def test_the_kidney_edition_keeps_every_link() -> None:
+    assert topics.guide_pages() is None and topics.app_links() is topics.APP_LINKS
+
+
+def test_the_page_leaves_out_links_to_pages_the_guide_does_not_have() -> None:
+    learn = (REPO / "app" / "static" / "js" / "learn.js").read_text(encoding="utf-8")
+    assert "if (info.pages && !has(info.pages, p.split(/[?#]/)[0])) return null;" in learn

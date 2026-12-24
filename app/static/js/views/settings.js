@@ -2841,7 +2841,7 @@
         h('li', {}, 'This device keeps the app itself and the handbook pages you have opened, and, for offline use, a copy of your recent days, your profile and the foods you have seen, plus entries waiting to sync. Signing out clears that copy (it asks first when something has not synced).')),
       subtitle('Not medical advice'),
       h('p', {}, `Targets and limits in this app must come from your nephrologist or renal dietitian${kidneyOnly() ? '' : ', and insulin decisions from your diabetes care team'}. Food warnings are general renal-diet conventions, not a prescription.`),
-      subtitle('Learn: the patient handbook'),
+      subtitle(KH.brand.edition === 'general' ? 'Learn: the handbook' : 'Learn: the patient handbook'),
       handbookAbout(),
       subtitle('Data sources'),
       dataSources(),
@@ -2878,7 +2878,9 @@
   function handbookAbout() {
     const L = KH.learn;
     const url = L ? L.href('') : null;
-    const intro = h('p', {}, 'What to eat at each stage, lab results explained, treating a low, sick days, and when to get help now: '
+    const intro = h('p', {}, KH.brand.edition === 'general'
+      ? 'When to get help now, treating a low, reading labels, using the app and running it yourself. Education, not medical advice.'
+      : 'What to eat at each stage, lab results explained, treating a low, sick days, and when to get help now: '
       + 'written for people with kidney disease and type 1 diabetes and their families, with sources. Education, not medical advice.');
     if (!url) {
       return h('div', {}, intro, h('p', { class: 'hint' }, MOCK

@@ -15,6 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from .. import brand
+
 LEARN_PREFIX = "/learn/"
 
 # slug -> (path under /learn/, title). Titles equal the handbook pages' front-matter titles.
@@ -101,6 +103,33 @@ APP_LINKS: dict[str, dict[str, dict[str, str]]] = {
         "ai": _named("app/ai/", "Optional AI"),  # Settings → AI features, "How AI help is set up" (v0.3.1)
     },
 }
+
+
+# The general edition (Feed Me) has a short guide in place of the kidney handbook: these pages, path -> title. A link to any other
+# page is left out there, on the server (app_links) and in the page (js/learn.js, which gets this table as `pages`).
+GENERAL_PAGES: dict[str, str] = {
+    "": f"{brand.NAME} Handbook",
+    "get-help-now/": "Get help now",
+    "t1d/treating-a-low/": "Treating a low",
+    "eat/carb-counting/": "Counting carbs",
+    "eat/label-reading/": "Reading food labels",
+    "eat/sodium/": "Sodium",
+    "self-hosting/troubleshooting/": "Troubleshooting",
+}
+
+
+def guide_pages() -> dict[str, str] | None:
+    """The pages of this edition's guide, or None when it is the whole handbook."""
+    return GENERAL_PAGES if brand.EDITION == "general" else None
+
+
+def app_links() -> dict[str, dict[str, dict[str, str]]]:
+    """``APP_LINKS`` for this edition: only pages it has, under the titles they have there."""
+    pages = guide_pages()
+    if pages is None:
+        return APP_LINKS
+    return {group: {key: _named(e["path"], pages[e["path"]]) for key, e in entries.items() if e["path"] in pages}
+            for group, entries in APP_LINKS.items()}
 
 
 @dataclass(frozen=True)

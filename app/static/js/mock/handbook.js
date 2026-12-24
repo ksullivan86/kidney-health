@@ -24,7 +24,7 @@
     try {
       const local = d.local === true;
       const pub = local && typeof d.public === 'string' ? d.public : null;
-      return { url: new URL(d.url, window.location.href).href, links: d.links, local, public: pub };
+      return { url: new URL(d.url, window.location.href).href, links: d.links, pages: d.pages || null, local, public: pub };
     } catch (_) {
       return null;
     }
@@ -32,8 +32,8 @@
 
   route('GET', '/api/handbook', function () {
     const pages = pagesHandbook();
-    if (pages && pages.local) return { available: true, url: pages.url, public_url: pages.public, links: pages.links };
-    if (pages) return { available: false, url: pages.url, public_url: pages.url, links: pages.links };
-    return { available: false, url: null, public_url: null, links: { nutrients: {}, flags: {}, pages: {} } };
+    if (pages && pages.local) return { available: true, url: pages.url, public_url: pages.public, links: pages.links, pages: pages.pages };
+    if (pages) return { available: false, url: pages.url, public_url: pages.url, links: pages.links, pages: pages.pages };
+    return { available: false, url: null, public_url: null, links: { nutrients: {}, flags: {}, pages: {} }, pages: null };
   });
 })();

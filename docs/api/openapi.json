@@ -5825,6 +5825,20 @@
             "title": "Links",
             "type": "object"
           },
+          "pages": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
           "public_url": {
             "anyOf": [
               {

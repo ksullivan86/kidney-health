@@ -281,7 +281,7 @@
   function learnLink(page) {
     const target = KH.learn && page && page.url ? KH.learn.href(page.url) : null;
     if (!target) return null;
-    return h('a', { class: 'learn-more', href: target, target: '_blank', rel: 'noopener' }, `Learn: ${page.title}`, h('span', { class: 'sr-only' }, ' (opens in a new tab)'));
+    return h('a', { class: 'learn-more', href: target, target: '_blank', rel: 'noopener' }, `Learn: ${KH.learn.title(page)}`, h('span', { class: 'sr-only' }, ' (opens in a new tab)'));
   }
   // `unknown` lists the keys some food does not list: "≥" or "not listed", never an exact number or 0.
   function nutrientLine(values, keys, unknown = []) {

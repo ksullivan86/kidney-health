@@ -3709,11 +3709,14 @@ Containerfiles, `js/learn.js`. People-facing: `handbook/docs/app/index.md`,
  "public_url": null,                  // HANDBOOK_PUBLIC_URL (http(s), normalised to end with "/"), for Settings → About
  "links": {"nutrients": {"potassium_mg": {"path": "eat/potassium/", "title": "Potassium"}, …},
            "flags": {"phosphate_additive": {…}, "avoid_ckd": {…}, "high_gi": {…}, "hypo_treatment": {…}, "potassium_additive": {…}},
-           "pages": {"home": {"path": "", …}, "targets": {…}, "first_setup": {…}, "get_help_now": {…}, "blood_potassium": {…}, "treating_a_low": {…}}}}
+           "pages": {"home": {"path": "", …}, "targets": {…}, "first_setup": {…}, "get_help_now": {…}, "blood_potassium": {…}, "treating_a_low": {…}}},
+ "pages": null}                       // general edition: every page its short handbook has, {path: title}
 ```
 
 `links` is `app/handbook.py` `LINKS`, built from `app/guidance/topics.py` (`TOPIC_PAGES`,
-`NUTRIENT_TOPIC`: the one slug table). Paths are relative to `url` and end with `/`. Demo mode
+`NUTRIENT_TOPIC`: the one slug table). The general edition (Feed Me) has a short handbook instead:
+`GENERAL_PAGES` lists its pages, `links` keeps only those, and `href()` answers `null` for any other page, so a
+link to a kidney page is left out. **Get help now** and **Treating a low** are always in it. Paths are relative to `url` and end with `/`. Demo mode
 (`js/mock/handbook.js`): `available: false, url: null` (no Learn links in the preview).
 
 ### Frontend (`js/learn.js`, `KH.learn`)

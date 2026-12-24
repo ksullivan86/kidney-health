@@ -214,7 +214,7 @@ def test_pages_demo_links_into_the_published_handbook(pages_demo: Path) -> None:
     flag = (pages_demo / "preview-flag.js").read_text(encoding="utf-8")
     assert "\nwindow.KDL_PREVIEW = true;\n" in flag
     m = re.search(r"^window\.KDL_DEMO_HANDBOOK = (\{.*\});$", flag, re.M)
-    assert m and json.loads(m.group(1)) == {"url": "../", "links": LINKS}  # the server's own table
+    assert m and json.loads(m.group(1)) == {"url": "../", "links": LINKS, "pages": None}  # the server's own table
     mock = (STATIC / "js" / "mock" / "handbook.js").read_text(encoding="utf-8")
     assert "window.KDL_DEMO_HANDBOOK" in mock and "new URL(d.url, window.location.href).href" in mock
     # The fragment preview sets no handbook: there, the demo shows no Learn links.

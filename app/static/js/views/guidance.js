@@ -180,7 +180,7 @@
       const href = KH.learn ? KH.learn.href(p.url) : null;
       if (!href) continue;
       out.push(h('a', { class: 'learn-more', href, target: '_blank', rel: 'noopener' },
-        `Learn: ${p.title}`, h('span', { class: 'sr-only' }, ' (opens in a new tab)')));
+        `Learn: ${KH.learn.title(p)}`, h('span', { class: 'sr-only' }, ' (opens in a new tab)')));
     }
     return out.length ? h('p', { class: 'g-learn' }, ...out.flatMap((a, i) => (i ? [' ', a] : [a]))) : null;
   }

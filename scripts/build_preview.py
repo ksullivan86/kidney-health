@@ -189,10 +189,10 @@ def pages_flag_js() -> str:
     ``GET /api/handbook`` like a server with a public handbook copy, with the server's own link table)."""
     sys.path.insert(0, str(ROOT))
     try:
-        from app.guidance.topics import APP_LINKS  # pure data: the build needs no server packages
+        from app.guidance.topics import app_links, guide_pages  # pure data: the build needs no server packages
     finally:
         sys.path.pop(0)
-    handbook = json.dumps({"url": PAGES_HANDBOOK, "links": APP_LINKS}, ensure_ascii=False, sort_keys=True)
+    handbook = json.dumps({"url": PAGES_HANDBOOK, "links": app_links(), "pages": guide_pages()}, ensure_ascii=False, sort_keys=True)
     return (
         "/* Written by scripts/build_preview.py --pages: the GitHub Pages demo runs against the in-page demo API\n"
         "   (js/mock/*), and its Learn links go to the published handbook next to it. */\n"
@@ -225,11 +225,11 @@ def device_flag_js(*, local_handbook: bool = False) -> str:
     (``learn/``, :func:`pack_handbook`), or else the published handbook, in Safari."""
     sys.path.insert(0, str(ROOT))
     try:
-        from app.guidance.topics import APP_LINKS
+        from app.guidance.topics import app_links, guide_pages
     finally:
         sys.path.pop(0)
     where = {"url": f"{HANDBOOK_DIR}/", "local": True, "public": DEVICE_HANDBOOK} if local_handbook else {"url": DEVICE_HANDBOOK}
-    handbook = json.dumps({**where, "links": APP_LINKS}, ensure_ascii=False, sort_keys=True)
+    handbook = json.dumps({**where, "links": app_links(), "pages": guide_pages()}, ensure_ascii=False, sort_keys=True)
     return (
         "/* Written by scripts/build_preview.py --device: the app inside the iPhone app runs against the in-page API\n"
         "   (js/mock/*) with no server, starts empty and keeps its data on the phone (design note 38). */\n"

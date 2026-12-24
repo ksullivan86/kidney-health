@@ -51,7 +51,7 @@ from starlette.types import Scope
 from . import brand
 from .auth.deps import current_user
 from .config import Settings
-from .guidance.topics import APP_LINKS
+from .guidance.topics import APP_LINKS, app_links, guide_pages
 
 log = logging.getLogger(f"{brand.LOGGER_NAME}.handbook")
 
@@ -338,6 +338,7 @@ class HandbookInfo(BaseModel):
     url: str | None  # where the Learn entry points: "/learn/", HANDBOOK_PUBLIC_URL, or None (hide it)
     public_url: str | None  # HANDBOOK_PUBLIC_URL (always ends in "/"), shown in Settings → About
     links: dict[str, dict[str, HandbookLink]]
+    pages: dict[str, str] | None = None  # every page (path -> title) when the guide is the short general one; None: the whole handbook
 
 
 def info(site: HandbookSite | None, settings: Settings) -> dict[str, Any]:
@@ -347,7 +348,8 @@ def info(site: HandbookSite | None, settings: Settings) -> dict[str, Any]:
         "available": site is not None,
         "url": LEARN_PREFIX if site is not None else public,
         "public_url": public,
-        "links": LINKS,
+        "links": app_links(),
+        "pages": guide_pages(),
     }
 
 

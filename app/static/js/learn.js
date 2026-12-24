@@ -47,7 +47,15 @@
     let p = String(path);
     if (p === '/learn' || p.startsWith('/learn/')) p = p.replace(/^\/learn\/?/, '');
     if (p.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(p) || p.split(/[?#]/)[0].split('/').includes('..')) return null;
+    if (info.pages && !has(info.pages, p.split(/[?#]/)[0])) return null; // the general edition's short guide has no such page
     return base + p;
+  }
+  const has = (table, key) => Object.prototype.hasOwnProperty.call(table, key);
+
+  // The title of a page the server names ({title, url}): the short guide's own title when it has one.
+  function title(page) {
+    const path = String(page.url || '').replace(/^\/learn\//, '').split(/[?#]/)[0];
+    return info && info.pages && has(info.pages, path) ? info.pages[path] : page.title;
   }
 
   function entry(group, key) {
@@ -83,6 +91,7 @@
     if (!el) return;
     const target = href('');
     if (target) el.setAttribute('href', target);
+    if (info && info.pages) el.title = 'Learn: the handbook'; // the general edition's is not a patient handbook
     el.hidden = !target;
   }
 
@@ -91,6 +100,7 @@
     href,
     link,
     forWarning,
+    title,
     info: () => info,
     available: () => !!(info && info.available),
     publicUrl: () => (info && info.public_url) || null,
