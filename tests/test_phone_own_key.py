@@ -96,7 +96,7 @@ def test_the_pack_step_needs_no_app_dependencies() -> None:
         elif isinstance(node, ast.ImportFrom) and node.module:
             modules.update(f"{node.module}.{alias.name}" for alias in node.names)
     app_modules = {m for m in modules if m.startswith("app.")}
-    assert app_modules == {"app.ai.prompts", "app.guidance.topics.APP_LINKS"}, app_modules  # both need only the standard library
+    assert app_modules == {"app.ai.prompts", "app.guidance.topics.app_links", "app.guidance.topics.guide_pages"}, app_modules  # all need only the standard library
 
 
 def test_the_own_key_prompts_are_the_servers(tmp_path) -> None:
