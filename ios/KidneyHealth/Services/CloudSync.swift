@@ -25,8 +25,12 @@ final class CloudSync {
     private var zoneReady = false
 
     init() {
+        #if targetEnvironment(simulator)
+        container = nil // the simulator's builds are not signed, so they have no entitlement
+        #else
         let name = Bundle.main.object(forInfoDictionaryKey: "KHICloudContainer") as? String
         container = name.flatMap { $0.hasPrefix("iCloud.") ? CKContainer(identifier: $0) : nil }
+        #endif
     }
 
     func answer(_ kind: String, _ request: [String: Any]) async -> [String: Any] {
