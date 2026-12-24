@@ -323,7 +323,7 @@
       body.append(h('div', { class: 'make-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(queue.length), 'aria-valuenow': String(at + 1), 'aria-label': 'Steps done' },
         h('span', { class: 'make-progress-bar', style: `width: ${Math.round(((at + 1) / queue.length) * 100)}%` })),
       make().picture(`img/make/${KH.make.picture(it.food_name)}.svg`, '', 'make-step-img'),
-      first ? h('p', { class: 'make-plan' }, 'Put the container on the scale and tap ', h('strong', {}, 'Zero'), '.') : null,
+      first ? h('p', { class: 'make-plan' }, 'Put the container on the scale and tap ', h('strong', {}, 'Zero'), '.') : '',
       h('p', { class: 'make-plan' }, 'Add ', h('strong', {}, grams(target))),
       h('div', { class: 'scale-panel make-scale' }, weightEl, statusEl, h('div', { class: 'scale-actions' }, zero)),
       h('div', { class: 'field make-amount' }, h('label', { for: 'prep-weighed' }, 'Grams put in'), input));
