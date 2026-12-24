@@ -54,6 +54,10 @@
       <span class="brand-pill" id="brand-pill" hidden>Preview</span>
     </div>
 
+    <!-- "How to use this page" (js/views/help.js): the features of the page the person is on. On a phone the handbook opens from its sheet. -->
+    <button id="help-open" class="icon-btn" type="button" aria-label="How to use this page" title="How to use this page" data-signed-in hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1-1.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
+    </button>
     <!-- The patient handbook (/learn, or its public copy). js/learn.js shows it once the server says
          where the handbook is; same window: the handbook links back to the food log. -->
     <a id="learn-link" class="icon-btn learn-link" href="/learn/" title="Learn: the patient handbook" hidden>
@@ -3002,6 +3006,22 @@
   </form>
 </dialog>
 
+<!-- ===================== HOW TO USE THIS PAGE (js/views/help.js fills it) ===================== -->
+<dialog id="sheet-help" class="sheet" aria-labelledby="sheet-help-title" aria-describedby="sheet-help-sub">
+  <form method="dialog" class="sheet-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-help-title" class="sheet-title" tabindex="-1">How to use this page</h2>
+        <div class="sheet-sub" id="sheet-help-sub"></div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body"></div>
+  </form>
+</dialog>
+
 <!-- ===================== AI SHEETS (js/views/ai.js fills them) ===================== -->
 <dialog id="sheet-make" class="sheet make-sheet" aria-labelledby="sheet-make-title">
   <form method="dialog" class="sheet-form" novalidate>
@@ -3283,6 +3303,7 @@
 <script src="js/views/ask-voice.js"></script>
 <script src="js/views/demo_local.js"></script>
 <script src="js/views/welcome.js"></script>
+<script src="js/views/help.js"></script>
 <!-- Design note 26: Send feedback and Server administration → Test accounts and Feedback. Not in the preview (no accounts there). -->
 <script src="js/views/feedback.js" data-preview="omit" data-device="keep"></script>
 <script src="js/views/server_review.js"></script>

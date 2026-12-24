@@ -189,6 +189,7 @@ const SHELL_URLS = [
   '/js/views/jumpbar.js',
   '/js/views/recipe_import.js',
   '/js/views/feedback.js',
+  '/js/views/help.js',
   '/js/views/server_review.js',
   '/js/views/ai.js',
   '/js/views/ai_routing.js',

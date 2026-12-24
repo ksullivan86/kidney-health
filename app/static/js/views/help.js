@@ -1,0 +1,225 @@
+/* Kidney Diet Log — "How to use this page" (owner, 2026-12-23: each page should show people how to use its features).
+
+   The ? button in the header (#help-open) opens one sheet about the page the person is on. Nothing pops up by itself.
+   * TOPICS holds the words, one list per page. The Kitchen has one per place (recipes, one recipe, the editor, shopping, pantry).
+   * [[Double brackets]] mark the name of a button or a card as the screen shows it. They are drawn bold, and tests/test_help_ui.py
+     checks that each name is still in the app, so the help can't go stale when a button is renamed.
+   * `at` is the part of the page an item is about. When it is on screen the item has a "Show me" button, which closes the sheet,
+     scrolls there and marks it for a moment.
+   * `needs` leaves an item out while that part is hidden (a feature that is off). `kidney` items are not in the general edition.
+   * "Help for another page" opens the other lists, and the link to the handbook is at the end when there is one.
+
+   Text only, built with h(). Nothing is read or stored. */
+(() => {
+  'use strict';
+  const KH = window.KH;
+  const { $, h, clear, state, router, sheets } = KH;
+  const sheet = $('#sheet-help');
+  if (!sheet) return;
+
+  const GENERAL = !!(KH.brand && KH.brand.edition === 'general');
+  const DEVICE = !!(KH.flags && KH.flags.DEVICE);
+
+  const TOPICS = {
+    add: { title: 'Add', intro: 'Log what you eat and drink here.', items: [
+      { t: 'Find a food', at: '#food-search', b: 'Type a word or two, such as "white rice". One search looks through foods, your saved meals, recipes and pantry. Tap a result, set the amount, then tap [[Add to meal]].' },
+      { t: 'Use the camera', at: '#btn-scan', b: '[[Scan]] opens the camera. Point it at a barcode and it reads by itself. With photo AI on, you can also take a photo of your meal or of a nutrition label. To use a photo you already have, close the camera with the X.' },
+      { t: 'Weigh it', b: 'With a kitchen scale set up, [[Use the kitchen scale]] shows when you set the amount. The weight fills in when it holds still.' },
+      { t: 'Add a food the app does not know', at: '#btn-quick', b: '[[New food]] walks you through the pack: barcode, front, label, then check. You can also type it all in.' },
+      { t: 'Make a meal step by step', at: '#btn-make', b: '[[Make it]] shows your saved meals and recipes, sorted by what your pantry has. It takes you through one ingredient at a time, then logs the meal.' },
+      { t: 'Plan the rest of your day', at: '#add-plan-open', b: '[[Plan my day]] suggests foods for the meals you have left. Nothing goes in your plan until you say so.' },
+      { t: 'Put food in the pantry', at: '#add-pantry-card', b: '[[Add to pantry]] adds what you bought. It does not log it as eaten.' },
+      { t: 'See what fits', at: '#guidance-fits', b: 'Under [[What fits now]], pick a meal to see foods that fit what is left of your day.' },
+      { t: 'Reuse a meal', at: '#saved-shortcuts', b: 'Tap one under [[Meals & combos]] to log the whole meal at once.' },
+      { t: 'What the colors mean', at: '#results-heading', b: 'Green, yellow and red rate one serving of a food for a kidney diet. Open the food to see why.',
+        general: 'Green means nothing to watch. Yellow and red mean more sodium or carbs in one serving. Open the food to see why.' },
+    ] },
+    today: { title: 'Today', intro: 'See how your day adds up, and change what you logged.', items: [
+      { t: 'Change the day', at: '#date-label', b: 'Use the arrows, or tap the date to pick one.' },
+      { t: 'Read the bars', at: '#status-card', b: '[[Daily status]] shows how much you have had against each target. The striped part is food you planned but have not eaten yet.' },
+      { t: 'Change or delete a food', at: '#meals', b: 'Tap the food. You can change the amount, the meal or the day, or delete it. [[Left some]] takes off what you did not eat.' },
+      { t: 'Mark planned food as eaten', at: '#meals', b: 'Tap [[Eaten]] next to a planned food, or [[Mark all eaten]] for the whole meal.' },
+      { t: 'Treat a low blood sugar', at: '#guidance-today', b: '[[Treating a low]] shows what to take. It works offline. Treat the low first and log it later.' },
+      { t: 'Get ideas', at: '#guidance-today', b: '[[Plan the rest of my day]] and [[What fits]] suggest foods that suit what is left of your targets.' },
+      { t: 'Save a meal you eat often', at: '#meals', b: 'Tap [[Save as meal]] under a meal. Next time you can add it in one tap.' },
+      { t: 'Write in your journal', at: '#symptoms-today', b: 'Under [[Journal]], note a symptom, your mood, energy or sleep, or anything about the day.' },
+      { t: 'Log weight and blood pressure', at: '#body-today', b: 'Use [[Add weight]] and [[Add blood pressure]].' },
+      { t: 'See how you are doing over time', at: '#week-strip-trends', b: '[[See Trends]] opens charts and the page to print for a visit.' },
+      { t: 'Put the cards in your order', at: '#today-arrange', b: '[[Arrange]] moves cards up or down and hides the ones you do not use.' },
+    ] },
+    plan: { title: 'Plan', intro: 'Plan meals ahead, for one day or a whole week.', items: [
+      { t: 'Move between weeks', at: '#week-label', b: 'Use the arrows. The bars show each day\'s total, eaten and planned together. Tap a day to open it.' },
+      { t: 'Plan one day', at: '#btn-plan-day', b: '[[Plan a day…]] suggests foods for every meal. Swap what you do not like, then add it.' },
+      { t: 'Plan several days', at: '#btn-plan-days', b: '[[Plan several days…]] fills up to 7 days at once. You check it before it is saved.' },
+      { t: 'Repeat a day', at: '#btn-copy-day', b: '[[Copy day…]] copies one day\'s food to another day.' },
+      { t: 'Save meals and combos', at: '#saved-meals-heading', b: '[[New meal or combo]] keeps foods you eat together. [[Add to a day]] puts one in your plan, and [[Fit to my targets]] adjusts the portions.' },
+      { t: 'Shop for the plan', at: '#plan-open-shopping', b: '[[Open in Kitchen]] shows everything the week needs.' },
+    ] },
+    'kitchen/recipes': { title: 'Recipes', intro: 'Your recipe book.', items: [
+      { t: 'Move around the Kitchen', at: '.kx-switch', b: '[[Recipes]], [[Shopping]] and [[Pantry]] each have their own page.' },
+      { t: 'Write a recipe', at: '#recipes-new', b: '[[New recipe]] opens a full page for the foods, steps, photo and notes.' },
+      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From a web page or text]] reads a link or text you paste. You check each ingredient before it is saved.' },
+      { t: 'Get a new idea', at: '#btn-ai-recipes', needs: '#ai-recipes-row', b: '[[Suggest recipes with AI]] makes recipes from foods you like. Nothing is saved until you save it.' },
+      { t: 'Find one', at: '#recipes-chips', b: 'Search by name, tap a tag, or pick [[Favourites]], [[Want to try]] or [[I can make now]].' },
+      { t: 'Cook one', b: 'Open a recipe and tap [[Cook]]. It shows one step at a time in large text.' },
+    ] },
+    'kitchen/recipe': { title: 'One recipe', intro: 'Cook it, shop for it or change it.', items: [
+      { t: 'Change how much it makes', b: 'Change the servings and every amount changes with them.' },
+      { t: 'Cook', b: '[[Cook]] shows one step at a time. It can weigh each food on the kitchen scale, and a step that names a time has a timer.' },
+      { t: 'When you are done', b: '[[Cooked it]] keeps the day, and can take what you used out of the pantry.' },
+      { t: 'Buy what is missing', b: 'The page shows what your pantry has. You can put the rest on a shopping list.' },
+    ] },
+    'kitchen/edit': { title: 'Writing a recipe', intro: 'Only the name is needed to start. You can come back and add more.', items: [
+      { t: 'Add the foods', b: 'Under [[Ingredients]], search for a food and set the amount. The app works out the numbers per serving from these.' },
+      { t: 'Set the servings', b: '[[Makes (servings)]] divides the whole recipe into portions.' },
+      { t: 'Write the steps', b: 'Write a time in a step, such as "simmer 20 minutes", and cooking shows a timer for it.' },
+      { t: 'Save it', b: 'Nothing is kept until you tap [[Save recipe]].' },
+    ] },
+    'kitchen/lists': { title: 'Shopping', intro: 'Lists for the store, for you or your household.', items: [
+      { t: 'Add something', at: '#lists-add', b: 'Type the item and the amount, then tap [[Add]]. Adding the same thing twice joins the amounts.' },
+      { t: 'In the store', at: '#kitchen-lists', b: 'Tick things off as you go. [[Put ticked in the pantry]] then puts them away.' },
+      { t: 'Keep more than one list', at: '#lists-new', b: '[[New list]] makes another, such as Costco run. A household list is seen by everyone in your household.' },
+      { t: 'Fill the list quickly', at: '#shop-again', b: '[[Buy again]], [[Running low in the pantry]] and [[From a recipe]] add things with a tap. Each shows once it has something to offer.' },
+      { t: 'Shop for your plan', at: '#shopping-heading', b: '[[What the plan needs]] adds up the week. [[Add to my list]] puts what your pantry does not have on your list.' },
+    ] },
+    'kitchen/pantry': { title: 'Pantry', intro: 'Keep track of the food you have at home.', items: [
+      { t: 'Add by scanning', at: '#kp-scan', b: '[[Scan to add]] keeps going, so you can scan many packs in a row. When you check them, pick fridge, cupboard or freezer.' },
+      { t: 'Add by hand', at: '#kp-add', b: '[[Add by hand]] is for things with no barcode. Type a name and the app picks the closest food.' },
+      { t: 'See what is left in a box', b: 'Tap [[Weigh]] on an item. Weigh the full box once. After that the scale tells you what is left, and you can log what you ate.' },
+      { t: 'Use food before it goes off', b: 'Give an item a best before date and it shows under [[Use soon]] in time.' },
+      { t: 'Save prices from a receipt', b: '[[Add a receipt]] reads a receipt when your server\'s own AI is on. You check each line first.' },
+      { t: 'Let cooking update it', b: 'When you finish [[Make it]] or [[Cooked it]], the app can take out what you used.' },
+      { t: 'Share it', b: 'People in one household can share a pantry. Set that up in Settings, under [[Household]].' },
+    ] },
+    trends: { title: 'Trends', intro: 'Look back over days and weeks.', items: [
+      { t: 'Pick how far back', at: '#trends-title', b: 'Choose 7, 14 or 30 days.' },
+      { t: 'Read the charts', at: '#charts', b: 'Each bar is one day and the dashed line is your target. [[Show as table]] lists the numbers.' },
+      { t: 'Get ready for a visit', at: '#visit-open', b: '[[Get ready for a visit: one printable page]] puts your averages, results and questions on one page.' },
+      { t: 'Share the numbers', at: '#export-csv', b: '[[Export CSV]] saves a file a dietitian can open in a spreadsheet.' },
+      { t: 'Bring in older readings', at: '#body-trends', b: '[[Import from Apple Health]] adds weights and blood pressure you recorded before.' },
+    ] },
+    ask: { title: 'Ask AI', intro: 'Ask about your food in your own words.', items: [
+      { t: 'Things to try', at: '#ask-composer', b: '"What can I have for lunch?", "Plan my week", or "Put milk and eggs on my list".' },
+      { t: 'It asks before it saves', at: '#ask-trust', b: 'When Ask wants to save something it shows you a card first. You can choose to let it save food by itself.' },
+      { t: 'Undo', at: '#ask-undo-all', b: '[[Undo AI work]] takes back everything Ask saved today.' },
+      { t: 'Start over', at: '#ask-new', b: '[[New conversation]] clears the chat.' },
+      { t: 'What it will not do', b: 'It never gives insulin or medicine doses. It can be wrong, so check what matters.' },
+    ] },
+    profile: { title: 'Profile', intro: 'Tell the app about you, so its targets suit you.', items: [
+      { t: 'Fill in about you', at: '#pf-about-h', b: 'Age, height, weight and activity are used to suggest targets. Leave out what you do not want to say.' },
+      { t: 'Kidneys and diabetes', at: '#pf-kidney-h', kidney: true, b: 'Your CKD stage and dialysis change the suggested limits. Family members with healthy kidneys can pick [[No kidney disease]].' },
+      { t: 'Diabetes', at: '#pf-kidney-h', generalOnly: true, b: 'If you have diabetes, choose the type here. Blood sugar logging then shows on Add and Today.' },
+      { t: 'Get suggested targets', at: '#btn-suggest', b: '[[Suggest targets]] fills in starting numbers and says where each comes from. The numbers your care team gives you always come first, so type over them.' },
+      { t: 'Turn off a target', at: '#pf-targets-h', b: 'Leave a target empty and the app does not track you against it.' },
+      { t: 'Add lab results', at: '#pf-open-labs', b: '[[Lab results]] keeps your blood and urine tests.', general: '[[Lab results]] keeps your HbA1c results.' },
+      { t: 'Save', at: '#btn-save-profile', b: 'Nothing changes until you tap [[Save profile]].' },
+    ] },
+    labs: { title: 'Lab results', intro: 'Keep your test results in one place.', items: [
+      { t: 'Type one in', at: '#lab-add-h', b: 'Pick the test, enter the result, the unit and the date, then tap [[Save result]].' },
+      { t: 'Bring in many', at: '#lab-import', b: 'Use a spreadsheet, a file from Apple Health or one from your patient portal. You check each row before it is saved.' },
+      { t: 'Read a report', at: '#lab-photo', needs: '#lab-photo', b: '[[Read a lab report photo or PDF]] uses only the AI on your own network.' },
+      { t: 'What it means for your kidneys', at: '#kf-h', kidney: true, b: '[[Kidney function]] shows your eGFR and the stage it points to. Your care team decides your stage.' },
+    ] },
+    visit: { title: 'Visit prep', intro: 'Make one page to take to an appointment.', items: [
+      { t: 'Pick the time it covers', at: '#visit-periods', b: 'Choose 2 weeks, 4 weeks or 3 months.' },
+      { t: 'Write your questions', at: '#visit-q-h', b: 'Add them under [[My questions]] as you think of them. They are printed too.' },
+      { t: 'Print it', at: '#visit-print', b: '[[Print / Save as PDF]] prints the page or saves it to send.' },
+    ] },
+    notes: { title: 'Notes', intro: 'Notes from the people you invited to your Care team.', items: [
+      { t: 'Read them', at: '#notes-list', b: 'Newest first. A note can be about one day, and you can tap it to open that day.' },
+      { t: 'Choose who may write', b: 'In Settings, under [[Care team]], open a person to say what they may see and do.' },
+    ] },
+    settings: { title: 'Settings', intro: 'Everything here is optional. The buttons at the top jump to each part.', items: [
+      { t: 'Put the app on your iPhone', at: '#set-iphone', needs: '#set-iphone', web: true, b: '[[Connect the iPhone app]] shows a code to scan. Nothing to type.' },
+      { t: 'Use a kitchen scale', at: '#set-scales', b: '[[Kitchen scales]] lists the scales the app can use.' },
+      { t: 'Share with family or a helper', at: '#set-care', b: 'Invite someone under [[Care team]]. You choose what they may see and do.' },
+      { t: 'Share a pantry', at: '#set-household', needs: '#set-household', b: '[[Household]] shares a pantry and lists with the people you live with.' },
+      { t: 'Turn AI on or off', at: '#set-ai', b: 'Under [[AI features]], tick the AIs you want. Cloud AI sends more outside your home, and the page says what.' },
+      { t: 'Get reminders', at: '#set-reminders', needs: '#set-reminders', b: '[[Reminders]] sends a notification at times you pick.' },
+      { t: 'Take your data with you', at: '#set-export', b: '[[Export my data (.zip)]] saves everything you logged.' },
+      { t: 'Run the server', at: '#set-admin-link', needs: '#set-admin-link', b: 'Admins add people and set up AI in [[Open server administration]].' },
+    ] },
+    admin: { title: 'Server administration', intro: 'For the person who runs the server.', items: [
+      { t: 'Add people', at: '#set-admin', b: 'Make an invite link and send it to the person. You can\'t read anyone\'s log.' },
+      { t: 'Set up AI', at: '#set-admin-ai', b: 'Under [[AI providers]], add a local or cloud AI, then pick which ones each feature may use.' },
+      { t: 'Back up first', b: 'Back up the database before each update. The deployment guide has the command.' },
+    ] },
+    app: { title: 'Finding your way', intro: 'What the buttons on every page do.', items: [
+      { t: 'The tabs', b: '[[Add]] logs food. [[Today]] shows your day. [[Plan]] is for later days. [[Kitchen]] has recipes, shopping and the pantry. [[Profile]] holds your details and targets.' },
+      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server.' },
+      { t: 'The sun or moon', at: '#theme-toggle', b: 'Switches between light and dark.' },
+      { t: 'The gear', at: '#settings-open', b: 'Opens [[Settings]].' },
+      { t: 'No connection?', b: 'You can still log food. A badge at the top shows what is waiting, and it is sent when you are back online.' },
+    ] },
+  };
+
+  // The topic for where the person is.
+  function currentKey() {
+    if (state.view !== 'kitchen') return TOPICS[state.view] ? state.view : 'app';
+    const place = KH.views.kitchen ? KH.views.kitchen.place() : 'recipes';
+    if (place.startsWith('recipe/')) return 'kitchen/recipe';
+    if (place === 'new' || place.startsWith('edit/')) return 'kitchen/edit';
+    if (place.startsWith('lists')) return 'kitchen/lists';
+    return place === 'pantry' ? 'kitchen/pantry' : 'kitchen/recipes';
+  }
+
+  const onScreen = (el) => !!el && el.getClientRects().length > 0;
+  function wanted(item) {
+    if (item.kidney && GENERAL) return false;
+    if (item.generalOnly && !GENERAL) return false;
+    if (item.web && DEVICE) return false;
+    const part = item.needs ? $(item.needs) : null;
+    return !item.needs || (!!part && !part.hidden);
+  }
+  // "Tap [[Scan]]" → text with the name in bold.
+  const words = (text) => text.split(/\[\[(.+?)\]\]/).map((part, i) => (i % 2 ? h('b', {}, part) : part));
+
+  function showPart(el) {
+    sheet.addEventListener('close', () => {
+      const bar = $('.topbar');
+      const under = (bar ? bar.getBoundingClientRect().bottom : 0) + 72; // the header and the "On this page" row
+      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - under) });
+      if (!el.matches('a, button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+      el.classList.add('help-spot');
+      setTimeout(() => el.classList.remove('help-spot'), 3000);
+    }, { once: true });
+    sheet.close();
+  }
+
+  function draw(key) {
+    const topic = TOPICS[key];
+    const here = key === currentKey() || key === 'app';
+    $('#sheet-help-title').textContent = topic.title;
+    $('#sheet-help-sub').textContent = topic.intro;
+    const list = h('ul', { class: 'help-list' });
+    for (const item of topic.items.filter(wanted)) {
+      const part = here && item.at ? $(item.at) : null;
+      list.append(h('li', { class: 'help-item' },
+        h('h3', { class: 'help-item-title' }, item.t),
+        h('p', {}, ...words(GENERAL && item.general ? item.general : item.b)),
+        onScreen(part) ? h('button', { class: 'link-btn', type: 'button', 'aria-label': `Show me: ${item.t}`, onclick: () => showPart(part) }, 'Show me') : null));
+    }
+    const pick = h('select', { id: 'help-pick', onchange: (e) => { draw(e.target.value); $('#help-pick').focus(); } });
+    for (const [k, t] of Object.entries(TOPICS)) {
+      if (k === 'ask' && $('#tab-ask').hidden) continue;
+      if (k === 'admin' && $('#admin-open').hidden) continue;
+      pick.append(h('option', { value: k }, t.title));
+    }
+    pick.value = key;
+    const book = KH.learn ? KH.learn.href('') : null;
+    const body = clear($('#sheet-help .sheet-body'));
+    body.append(list, h('div', { class: 'field' }, h('label', { for: 'help-pick' }, 'Help for another page'), pick));
+    if (book) body.append(h('p', {}, h('a', { class: 'btn secondary', href: book }, 'Open the handbook')));
+    body.scrollTop = 0;
+  }
+
+  function open(trigger) {
+    draw(currentKey());
+    sheets.open(sheet, trigger, $('#sheet-help-title'));
+  }
+  $('#help-open').addEventListener('click', (e) => open(e.currentTarget));
+  sheets.setup(sheet);
+
+  KH.help = { open, TOPICS, currentKey };
+})();

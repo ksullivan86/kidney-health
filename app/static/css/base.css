@@ -282,6 +282,14 @@ svg { display: inline-block; vertical-align: middle; }
 .learn-link .learn-text {
   position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
+/* How to use this page (js/views/help.js). Below 820 px the ? takes the place of the book in the header, and its sheet opens the handbook. */
+@media (max-width: 819.98px) { body:has(#help-open:not([hidden])) .learn-link { display: none; } }
+.help-list { list-style: none; margin: 0 0 16px; padding: 0; }
+.help-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.help-item-title { margin: 0; font-size: 1rem; }
+.help-item p { margin: 2px 0 0; line-height: 1.5; }
+.help-item .link-btn { padding: 0; }
+.help-spot { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
 /* Report a problem or suggest something (design notes 26 and 51): an icon like the gear; the word is for screen readers and the tooltip. */
 .feedback-open .feedback-text {
   position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
@@ -309,9 +317,10 @@ svg { display: inline-block; vertical-align: middle; }
   .jumpbar { margin: -20px -24px 0; padding: 6px 24px; }
 }
 
-/* Six tabs and four icons need about 810 px beside the logo and the Preview pill. Below 880 px only the open tab keeps its word;
-   the others are icons (still named for screen readers) so the header never runs past the window. */
-@media (min-width: 720px) and (max-width: 879.98px) {
+/* Six tabs and six icons need about 970 px beside the logo and the Preview pill, a little more than the page below. Under that only
+   the open tab keeps its word; the others are icons (still named for screen readers) so the header never runs past the window. */
+@media (min-width: 1000px) { .topbar-inner { max-width: 1000px; } }
+@media (min-width: 720px) and (max-width: 999.98px) {
   .tab:not([aria-selected="true"]) > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 

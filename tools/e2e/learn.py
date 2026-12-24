@@ -313,9 +313,11 @@ def run_viewport(browser: Any, server: khserver.Server, shots: Path, name: str, 
         page.fill("#login-username", USERNAME)
         page.fill("#login-password", DEFAULT_PASSWORD)
         page.click("#login-submit")
-        page.wait_for_selector("#learn-link", state="visible")
-        learn = page.get_by_role("link", name="Learn", exact=True)
-        check(area, "the header's Learn entry is a link named 'Learn'", learn.count() == 1)
+        page.wait_for_selector("#learn-link:not([hidden])", state="attached")
+        phone = width < 820  # on a phone the header has "How to use this page" in the book's place, and its sheet opens the handbook
+        if not phone:
+            learn = page.get_by_role("link", name="Learn", exact=True)
+            check(area, "the header's Learn entry is a link named 'Learn'", learn.count() == 1)
         check(area, "the Learn entry points at /learn/", page.get_attribute("#learn-link", "href") == "/learn/")
         page.screenshot(path=str(shots / f"{name}-7-app.png"))
         # A food warning links to its handbook page, in a new tab (an entry being typed is kept).
@@ -337,8 +339,10 @@ def run_viewport(browser: Any, server: khserver.Server, shots: Path, name: str, 
         about = page.get_by_role("link", name="Open the handbook")
         about.wait_for(state="attached")
         check(area, "Settings → About links to the handbook", about.get_attribute("href") == "/learn/")
+        if phone:
+            page.click("#help-open")
         with page.expect_navigation():
-            page.click("#learn-link")
+            page.click("#sheet-help a[href='/learn/']" if phone else "#learn-link")
         page.wait_for_load_state("networkidle")
         check(area, "the Learn entry opens the handbook in the same window",
               urlsplit(page.url).path == "/learn/" and len(context.pages) == 1, page.url)

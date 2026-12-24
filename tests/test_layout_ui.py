@@ -66,9 +66,9 @@ def test_the_app_name_is_whole_or_hidden_never_cut_to_a_letter() -> None:
 
 
 def test_the_header_makes_room_for_six_tabs_and_four_icons_without_scrolling_sideways() -> None:
-    """Between 720 and 880 px the six tab words and the four icons did not fit: the page scrolled sideways. Only the open tab keeps its
+    """Between 720 and 1000 px the six tab words and the six icons did not fit: the page scrolled sideways. Only the open tab keeps its
     word there; the others are icons that a screen reader still names."""
-    narrow = block(BASE, "@media (min-width: 720px) and (max-width: 879.98px)")
+    narrow = block(BASE, "@media (min-width: 720px) and (max-width: 999.98px)")
     assert '.tab:not([aria-selected="true"]) > span' in narrow and "clip: rect(0 0 0 0)" in narrow
     assert "display: none" not in narrow
     assert "max-width: 959.98px" not in BASE, "the old rule that hid the app name up to 960 px is gone"
