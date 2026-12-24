@@ -131,6 +131,7 @@ const SHELL_URLS = [
   '/js/mock/scale.js',
   '/js/mock/pantry.js',
   '/js/mock/batches.js',
+  '/js/mock/preps.js',
   '/js/mock/reminders.js',
   '/js/mock/handbook.js',
   '/js/mock/meta.js',

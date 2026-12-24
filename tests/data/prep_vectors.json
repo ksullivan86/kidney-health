@@ -1,0 +1,4222 @@
+{
+ "script": [
+  {
+   "name": "make food 1",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 1,
+   "body": {
+    "name": "Oats (prep vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (40 g)",
+    "serving_g": 40,
+    "nutrients": {
+     "calories_kcal": 150,
+     "protein_g": 5,
+     "potassium_mg": 140
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "make food 2",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 2,
+   "body": {
+    "name": "Powder (prep vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (30 g)",
+    "serving_g": 30,
+    "nutrients": {
+     "calories_kcal": 120,
+     "protein_g": 24
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "make food 3",
+   "method": "POST",
+   "path": "/api/foods",
+   "food": 3,
+   "body": {
+    "name": "Milk (prep vectors)",
+    "category": "other",
+    "serving_desc": "1 serving (240 g)",
+    "serving_g": 240,
+    "nutrients": {
+     "calories_kcal": 30,
+     "protein_g": 1,
+     "sodium_mg": 170
+    }
+   },
+   "answer": {
+    "ok": true
+   }
+  },
+  {
+   "name": "no preps",
+   "method": "GET",
+   "path": "/api/preps",
+   "answer": {
+    "ok": true,
+    "body": {
+     "preps": []
+    }
+   }
+  },
+  {
+   "name": "three jars, not made yet",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "  Overnight oats ",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1.25
+     },
+     {
+      "food_id": "{{food:2}}",
+      "servings": 1,
+      "later": false
+     },
+     {
+      "food_id": "{{food:3}}",
+      "servings": 0.5,
+      "later": true
+     }
+    ],
+    "containers": 3,
+    "prep_on": "2026-12-13",
+    "meal_id": 999
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Overnight oats",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "serving_desc": "1 serving (40 g)",
+       "serving_g": 40.0,
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "yellow",
+       "hidden": false,
+       "later": false
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "serving_desc": "1 serving (30 g)",
+       "serving_g": 30.0,
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "yellow",
+       "hidden": false,
+       "later": false
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "serving_desc": "1 serving (240 g)",
+       "serving_g": 240.0,
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "later": true
+      }
+     ],
+     "containers": 3,
+     "gone": 0,
+     "eaten": 0,
+     "planned": 0,
+     "left": 3,
+     "meal": "breakfast",
+     "place": "fridge",
+     "prep_on": "2026-12-13",
+     "best_before": null,
+     "made_at": null,
+     "totals": {
+      "calories_kcal": 322.5,
+      "protein_g": 30.8,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 85,
+      "potassium_mg": 175,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "sodium_mg": 2,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "potassium_mg": 2
+     },
+     "kidney_rating": "yellow",
+     "days": [],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "not prepped yet",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "breakfast"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "This is not prepped yet."
+   }
+  },
+  {
+   "name": "one a day for two days",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "dates": [
+     "2026-12-14",
+     "2026-12-13",
+     "2026-12-13"
+    ],
+    "meal": "breakfast"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 1,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "grams": null,
+       "note": null,
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 175,
+         "flag": null,
+         "message": "Moderate potassium: 175 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "932ee3c6492b2d0d",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 2,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "grams": null,
+       "note": null,
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 24.0,
+         "flag": null,
+         "message": "Moderate protein: 24 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "60dfe10bd9ce4066",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 3,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "grams": null,
+       "note": null,
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "6d3ed72d2eed8399",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 4,
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "grams": null,
+       "note": null,
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 175,
+         "flag": null,
+         "message": "Moderate potassium: 175 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "b18c161557f41aec",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 5,
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "grams": null,
+       "note": null,
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 24.0,
+         "flag": null,
+         "message": "Moderate protein: 24 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "862317846808d483",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 6,
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "grams": null,
+       "note": null,
+       "status": "planned",
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "9a3f3fe4b8fbc10e",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      }
+     ],
+     "prep": {
+      "id": 1,
+      "name": "Overnight oats",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Oats (prep vectors)",
+        "servings": 1.25,
+        "serving_desc": "1 serving (40 g)",
+        "serving_g": 40.0,
+        "nutrients": {
+         "calories_kcal": 187.5,
+         "protein_g": 6.3,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": 175,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       },
+       {
+        "food_id": "{{food:2}}",
+        "food_name": "Powder (prep vectors)",
+        "servings": 1.0,
+        "serving_desc": "1 serving (30 g)",
+        "serving_g": 30.0,
+        "nutrients": {
+         "calories_kcal": 120.0,
+         "protein_g": 24.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       },
+       {
+        "food_id": "{{food:3}}",
+        "food_name": "Milk (prep vectors)",
+        "servings": 0.5,
+        "serving_desc": "1 serving (240 g)",
+        "serving_g": 240.0,
+        "nutrients": {
+         "calories_kcal": 15.0,
+         "protein_g": 0.5,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 85,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "green",
+        "hidden": false,
+        "later": true
+       }
+      ],
+      "containers": 3,
+      "gone": 0,
+      "eaten": 0,
+      "planned": 2,
+      "left": 3,
+      "meal": "breakfast",
+      "place": "fridge",
+      "prep_on": "2026-12-13",
+      "best_before": null,
+      "made_at": null,
+      "totals": {
+       "calories_kcal": 322.5,
+       "protein_g": 30.8,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 85,
+       "potassium_mg": 175,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "sodium_mg": 2,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "potassium_mg": 2
+      },
+      "kidney_rating": "yellow",
+      "days": [
+       {
+        "date": "2026-12-13",
+        "meal": "breakfast",
+        "status": "planned"
+       },
+       {
+        "date": "2026-12-14",
+        "meal": "breakfast",
+        "status": "planned"
+       }
+      ],
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "one more than is free",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "dates": [
+     "2026-12-15",
+     "2026-12-16"
+    ],
+    "meal": "breakfast"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "1 of the containers is free to plan."
+   }
+  },
+  {
+   "name": "made",
+   "method": "PUT",
+   "path": "/api/preps/1",
+   "body": {
+    "name": "Overnight oats",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1.25
+     },
+     {
+      "food_id": "{{food:2}}",
+      "servings": 1,
+      "later": false
+     },
+     {
+      "food_id": "{{food:3}}",
+      "servings": 0.5,
+      "later": true
+     }
+    ],
+    "containers": 3,
+    "made": true,
+    "best_before": "2026-12-18",
+    "gone": 0
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Overnight oats",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "serving_desc": "1 serving (40 g)",
+       "serving_g": 40.0,
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "yellow",
+       "hidden": false,
+       "later": false
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "serving_desc": "1 serving (30 g)",
+       "serving_g": 30.0,
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "yellow",
+       "hidden": false,
+       "later": false
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "serving_desc": "1 serving (240 g)",
+       "serving_g": 240.0,
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "later": true
+      }
+     ],
+     "containers": 3,
+     "gone": 0,
+     "eaten": 0,
+     "planned": 2,
+     "left": 3,
+     "meal": "breakfast",
+     "place": "fridge",
+     "prep_on": null,
+     "best_before": "2026-12-18",
+     "made_at": "<ts>",
+     "totals": {
+      "calories_kcal": 322.5,
+      "protein_g": 30.8,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 85,
+      "potassium_mg": 175,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "sodium_mg": 2,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "potassium_mg": 2
+     },
+     "kidney_rating": "yellow",
+     "days": [
+      {
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "status": "planned"
+      },
+      {
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "status": "planned"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "eat the planned one",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "breakfast"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 1,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 175,
+         "flag": null,
+         "message": "Moderate potassium: 175 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "6095b90343947c5e",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 2,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 24.0,
+         "flag": null,
+         "message": "Moderate protein: 24 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "ad7dbbbc9e5335cb",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 3,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "18ecfb5106460f56",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      }
+     ],
+     "prep": {
+      "id": 1,
+      "name": "Overnight oats",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Oats (prep vectors)",
+        "servings": 1.25,
+        "serving_desc": "1 serving (40 g)",
+        "serving_g": 40.0,
+        "nutrients": {
+         "calories_kcal": 187.5,
+         "protein_g": 6.3,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": 175,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       },
+       {
+        "food_id": "{{food:2}}",
+        "food_name": "Powder (prep vectors)",
+        "servings": 1.0,
+        "serving_desc": "1 serving (30 g)",
+        "serving_g": 30.0,
+        "nutrients": {
+         "calories_kcal": 120.0,
+         "protein_g": 24.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       },
+       {
+        "food_id": "{{food:3}}",
+        "food_name": "Milk (prep vectors)",
+        "servings": 0.5,
+        "serving_desc": "1 serving (240 g)",
+        "serving_g": 240.0,
+        "nutrients": {
+         "calories_kcal": 15.0,
+         "protein_g": 0.5,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 85,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "green",
+        "hidden": false,
+        "later": true
+       }
+      ],
+      "containers": 3,
+      "gone": 0,
+      "eaten": 1,
+      "planned": 1,
+      "left": 2,
+      "meal": "breakfast",
+      "place": "fridge",
+      "prep_on": null,
+      "best_before": "2026-12-18",
+      "made_at": "<ts>",
+      "totals": {
+       "calories_kcal": 322.5,
+       "protein_g": 30.8,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 85,
+       "potassium_mg": 175,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "sodium_mg": 2,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "potassium_mg": 2
+      },
+      "kidney_rating": "yellow",
+      "days": [
+       {
+        "date": "2026-12-13",
+        "meal": "breakfast",
+        "status": "eaten"
+       },
+       {
+        "date": "2026-12-14",
+        "meal": "breakfast",
+        "status": "planned"
+       }
+      ],
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "the day holds it once",
+   "method": "GET",
+   "path": "/api/log?date=2026-12-13",
+   "answer": {
+    "ok": true,
+    "body": {
+     "date": "2026-12-13",
+     "entries": [
+      {
+       "id": 1,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 175,
+         "flag": null,
+         "message": "Moderate potassium: 175 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "6095b90343947c5e",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 2,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 24.0,
+         "flag": null,
+         "message": "Moderate protein: 24 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "ad7dbbbc9e5335cb",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 3,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "18ecfb5106460f56",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      }
+     ],
+     "totals": {
+      "calories_kcal": 322.5,
+      "protein_g": 30.8,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 85,
+      "potassium_mg": 175,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "planned_totals": {
+      "calories_kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 0,
+      "potassium_mg": 0,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "projected_totals": {
+      "calories_kcal": 322.5,
+      "protein_g": 30.8,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 85,
+      "potassium_mg": 175,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "targets": {},
+     "status": {},
+     "projected_status": {},
+     "meals": {
+      "breakfast": {
+       "calories_kcal": 322.5,
+       "protein_g": 30.8,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 85,
+       "potassium_mg": 175,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "lunch": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "dinner": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "snack": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      }
+     },
+     "planned_meals": {
+      "breakfast": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "lunch": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "dinner": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "snack": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      }
+     },
+     "alerts": [],
+     "projected_alerts": [],
+     "counts": {
+      "eaten": 3,
+      "planned": 0
+     },
+     "unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "sodium_mg": 2,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "potassium_mg": 2
+     },
+     "planned_unknown": {},
+     "projected_unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "sodium_mg": 2,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "potassium_mg": 2
+     },
+     "meal_unknown": {
+      "breakfast": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "sodium_mg": 2,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "potassium_mg": 2
+      },
+      "lunch": {},
+      "dinner": {},
+      "snack": {}
+     },
+     "planned_meal_unknown": {
+      "breakfast": {},
+      "lunch": {},
+      "dinner": {},
+      "snack": {}
+     },
+     "carb_tolerance_g": 10.0,
+     "pattern_alerts": [],
+     "calorie_extra": null
+    }
+   }
+  },
+  {
+   "name": "eat the next one, with more milk",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-14",
+    "meal": "breakfast",
+    "amounts": [
+     1.25,
+     null,
+     0.75
+    ]
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 7,
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 175,
+         "flag": null,
+         "message": "Moderate potassium: 175 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "92b4392b8b8a3ad7",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 8,
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.75,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 22.5,
+        "protein_g": 0.8,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 128,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "26e2c8b7094df4bc",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      }
+     ],
+     "prep": {
+      "id": 1,
+      "name": "Overnight oats",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Oats (prep vectors)",
+        "servings": 1.25,
+        "serving_desc": "1 serving (40 g)",
+        "serving_g": 40.0,
+        "nutrients": {
+         "calories_kcal": 187.5,
+         "protein_g": 6.3,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": 175,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       },
+       {
+        "food_id": "{{food:2}}",
+        "food_name": "Powder (prep vectors)",
+        "servings": 1.0,
+        "serving_desc": "1 serving (30 g)",
+        "serving_g": 30.0,
+        "nutrients": {
+         "calories_kcal": 120.0,
+         "protein_g": 24.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       },
+       {
+        "food_id": "{{food:3}}",
+        "food_name": "Milk (prep vectors)",
+        "servings": 0.5,
+        "serving_desc": "1 serving (240 g)",
+        "serving_g": 240.0,
+        "nutrients": {
+         "calories_kcal": 15.0,
+         "protein_g": 0.5,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 85,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "green",
+        "hidden": false,
+        "later": true
+       }
+      ],
+      "containers": 3,
+      "gone": 0,
+      "eaten": 2,
+      "planned": 0,
+      "left": 1,
+      "meal": "breakfast",
+      "place": "fridge",
+      "prep_on": null,
+      "best_before": "2026-12-18",
+      "made_at": "<ts>",
+      "totals": {
+       "calories_kcal": 322.5,
+       "protein_g": 30.8,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 85,
+       "potassium_mg": 175,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "sodium_mg": 2,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "potassium_mg": 2
+      },
+      "kidney_rating": "yellow",
+      "days": [
+       {
+        "date": "2026-12-13",
+        "meal": "breakfast",
+        "status": "eaten"
+       },
+       {
+        "date": "2026-12-14",
+        "meal": "breakfast",
+        "status": "eaten"
+       }
+      ],
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "the next day holds what was in it",
+   "method": "GET",
+   "path": "/api/log?date=2026-12-14",
+   "answer": {
+    "ok": true,
+    "body": {
+     "date": "2026-12-14",
+     "entries": [
+      {
+       "id": 7,
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 175,
+         "flag": null,
+         "message": "Moderate potassium: 175 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "92b4392b8b8a3ad7",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 8,
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.75,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 22.5,
+        "protein_g": 0.8,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 128,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "26e2c8b7094df4bc",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      }
+     ],
+     "totals": {
+      "calories_kcal": 210.0,
+      "protein_g": 7.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 128,
+      "potassium_mg": 175,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "planned_totals": {
+      "calories_kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 0,
+      "potassium_mg": 0,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "projected_totals": {
+      "calories_kcal": 210.0,
+      "protein_g": 7.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 128,
+      "potassium_mg": 175,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "targets": {},
+     "status": {},
+     "projected_status": {},
+     "meals": {
+      "breakfast": {
+       "calories_kcal": 210.0,
+       "protein_g": 7.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 128,
+       "potassium_mg": 175,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "lunch": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "dinner": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "snack": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      }
+     },
+     "planned_meals": {
+      "breakfast": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "lunch": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "dinner": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "snack": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      }
+     },
+     "alerts": [],
+     "projected_alerts": [],
+     "counts": {
+      "eaten": 2,
+      "planned": 0
+     },
+     "unknown": {
+      "fat_g": 2,
+      "sat_fat_g": 2,
+      "carbs_g": 2,
+      "fiber_g": 2,
+      "sugar_g": 2,
+      "sodium_mg": 1,
+      "phosphorus_mg": 2,
+      "calcium_mg": 2,
+      "potassium_mg": 1
+     },
+     "planned_unknown": {},
+     "projected_unknown": {
+      "fat_g": 2,
+      "sat_fat_g": 2,
+      "carbs_g": 2,
+      "fiber_g": 2,
+      "sugar_g": 2,
+      "sodium_mg": 1,
+      "phosphorus_mg": 2,
+      "calcium_mg": 2,
+      "potassium_mg": 1
+     },
+     "meal_unknown": {
+      "breakfast": {
+       "fat_g": 2,
+       "sat_fat_g": 2,
+       "carbs_g": 2,
+       "fiber_g": 2,
+       "sugar_g": 2,
+       "sodium_mg": 1,
+       "phosphorus_mg": 2,
+       "calcium_mg": 2,
+       "potassium_mg": 1
+      },
+      "lunch": {},
+      "dinner": {},
+      "snack": {}
+     },
+     "planned_meal_unknown": {
+      "breakfast": {},
+      "lunch": {},
+      "dinner": {},
+      "snack": {}
+     },
+     "carb_tolerance_g": 10.0,
+     "pattern_alerts": [],
+     "calorie_extra": null
+    }
+   }
+  },
+  {
+   "name": "eat the last one unplanned",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-14",
+    "meal": "snack"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 9,
+       "date": "2026-12-14",
+       "meal": "snack",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 175,
+         "flag": null,
+         "message": "Moderate potassium: 175 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "e8a1743e906d1b94",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 10,
+       "date": "2026-12-14",
+       "meal": "snack",
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 24.0,
+         "flag": null,
+         "message": "Moderate protein: 24 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "8bc86c642fc555ad",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 11,
+       "date": "2026-12-14",
+       "meal": "snack",
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "e9847855a7bb1bac",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      }
+     ],
+     "prep": {
+      "id": 1,
+      "name": "Overnight oats",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Oats (prep vectors)",
+        "servings": 1.25,
+        "serving_desc": "1 serving (40 g)",
+        "serving_g": 40.0,
+        "nutrients": {
+         "calories_kcal": 187.5,
+         "protein_g": 6.3,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": 175,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       },
+       {
+        "food_id": "{{food:2}}",
+        "food_name": "Powder (prep vectors)",
+        "servings": 1.0,
+        "serving_desc": "1 serving (30 g)",
+        "serving_g": 30.0,
+        "nutrients": {
+         "calories_kcal": 120.0,
+         "protein_g": 24.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       },
+       {
+        "food_id": "{{food:3}}",
+        "food_name": "Milk (prep vectors)",
+        "servings": 0.5,
+        "serving_desc": "1 serving (240 g)",
+        "serving_g": 240.0,
+        "nutrients": {
+         "calories_kcal": 15.0,
+         "protein_g": 0.5,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": 85,
+         "potassium_mg": null,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "green",
+        "hidden": false,
+        "later": true
+       }
+      ],
+      "containers": 3,
+      "gone": 0,
+      "eaten": 3,
+      "planned": 0,
+      "left": 0,
+      "meal": "breakfast",
+      "place": "fridge",
+      "prep_on": null,
+      "best_before": "2026-12-18",
+      "made_at": "<ts>",
+      "totals": {
+       "calories_kcal": 322.5,
+       "protein_g": 30.8,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 85,
+       "potassium_mg": 175,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "sodium_mg": 2,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "potassium_mg": 2
+      },
+      "kidney_rating": "yellow",
+      "days": [
+       {
+        "date": "2026-12-13",
+        "meal": "breakfast",
+        "status": "eaten"
+       },
+       {
+        "date": "2026-12-14",
+        "meal": "breakfast",
+        "status": "eaten"
+       },
+       {
+        "date": "2026-12-14",
+        "meal": "snack",
+        "status": "eaten"
+       }
+      ],
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "none left",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-14",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "There are no containers left."
+   }
+  },
+  {
+   "name": "none free",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "dates": [
+     "2026-12-13"
+    ],
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "None of the containers are free to plan."
+   }
+  },
+  {
+   "name": "more jars, one thrown out",
+   "method": "PUT",
+   "path": "/api/preps/1",
+   "body": {
+    "name": "Oats",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1.25
+     },
+     {
+      "food_id": "{{food:2}}",
+      "servings": 1,
+      "later": false
+     },
+     {
+      "food_id": "{{food:3}}",
+      "servings": 0.5,
+      "later": true
+     }
+    ],
+    "containers": 6,
+    "gone": 1,
+    "made": true,
+    "place": "freezer",
+    "meal": "snack"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "name": "Oats",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "serving_desc": "1 serving (40 g)",
+       "serving_g": 40.0,
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "yellow",
+       "hidden": false,
+       "later": false
+      },
+      {
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "serving_desc": "1 serving (30 g)",
+       "serving_g": 30.0,
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "yellow",
+       "hidden": false,
+       "later": false
+      },
+      {
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "serving_desc": "1 serving (240 g)",
+       "serving_g": 240.0,
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "green",
+       "hidden": false,
+       "later": true
+      }
+     ],
+     "containers": 6,
+     "gone": 1,
+     "eaten": 3,
+     "planned": 0,
+     "left": 2,
+     "meal": "snack",
+     "place": "freezer",
+     "prep_on": null,
+     "best_before": null,
+     "made_at": "<ts>",
+     "totals": {
+      "calories_kcal": 322.5,
+      "protein_g": 30.8,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 85,
+      "potassium_mg": 175,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "fat_g": 3,
+      "sat_fat_g": 3,
+      "carbs_g": 3,
+      "fiber_g": 3,
+      "sugar_g": 3,
+      "sodium_mg": 2,
+      "phosphorus_mg": 3,
+      "calcium_mg": 3,
+      "potassium_mg": 2
+     },
+     "kidney_rating": "yellow",
+     "days": [
+      {
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "status": "eaten"
+      },
+      {
+       "date": "2026-12-14",
+       "meal": "breakfast",
+       "status": "eaten"
+      },
+      {
+       "date": "2026-12-14",
+       "meal": "snack",
+       "status": "eaten"
+      }
+     ],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "a prep of one food",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "Rice",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 2,
+    "made": true,
+    "place": "cupboard",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Rice",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.0,
+       "serving_desc": "1 serving (40 g)",
+       "serving_g": 40.0,
+       "nutrients": {
+        "calories_kcal": 150.0,
+        "protein_g": 5.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 140,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "yellow",
+       "hidden": false,
+       "later": false
+      }
+     ],
+     "containers": 2,
+     "gone": 0,
+     "eaten": 0,
+     "planned": 0,
+     "left": 2,
+     "meal": "dinner",
+     "place": "cupboard",
+     "prep_on": null,
+     "best_before": null,
+     "made_at": "<ts>",
+     "totals": {
+      "calories_kcal": 150.0,
+      "protein_g": 5.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 0,
+      "potassium_mg": 140,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "fat_g": 1,
+      "sat_fat_g": 1,
+      "carbs_g": 1,
+      "fiber_g": 1,
+      "sugar_g": 1,
+      "sodium_mg": 1,
+      "phosphorus_mg": 1,
+      "calcium_mg": 1
+     },
+     "kidney_rating": "yellow",
+     "days": [],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "its entry says where it came from",
+   "method": "POST",
+   "path": "/api/preps/2/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "entries": [
+      {
+       "id": 12,
+       "date": "2026-12-13",
+       "meal": "dinner",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.0,
+       "grams": null,
+       "note": "From Rice",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 150.0,
+        "protein_g": 5.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 140,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 140,
+         "flag": null,
+         "message": "Moderate potassium: 140 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "378843f6161db801",
+       "added_by": null,
+       "group_id": null,
+       "group_name": null,
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      }
+     ],
+     "prep": {
+      "id": 2,
+      "name": "Rice",
+      "meal_id": null,
+      "items": [
+       {
+        "food_id": "{{food:1}}",
+        "food_name": "Oats (prep vectors)",
+        "servings": 1.0,
+        "serving_desc": "1 serving (40 g)",
+        "serving_g": 40.0,
+        "nutrients": {
+         "calories_kcal": 150.0,
+         "protein_g": 5.0,
+         "fat_g": null,
+         "sat_fat_g": null,
+         "carbs_g": null,
+         "fiber_g": null,
+         "sugar_g": null,
+         "sodium_mg": null,
+         "potassium_mg": 140,
+         "phosphorus_mg": null,
+         "calcium_mg": null,
+         "fluid_ml": 0
+        },
+        "kidney_rating": "yellow",
+        "hidden": false,
+        "later": false
+       }
+      ],
+      "containers": 2,
+      "gone": 0,
+      "eaten": 1,
+      "planned": 0,
+      "left": 1,
+      "meal": "dinner",
+      "place": "cupboard",
+      "prep_on": null,
+      "best_before": null,
+      "made_at": "<ts>",
+      "totals": {
+       "calories_kcal": 150.0,
+       "protein_g": 5.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 140,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "unknown": {
+       "fat_g": 1,
+       "sat_fat_g": 1,
+       "carbs_g": 1,
+       "fiber_g": 1,
+       "sugar_g": 1,
+       "sodium_mg": 1,
+       "phosphorus_mg": 1,
+       "calcium_mg": 1
+      },
+      "kidney_rating": "yellow",
+      "days": [
+       {
+        "date": "2026-12-13",
+        "meal": "dinner",
+        "status": "eaten"
+       }
+      ],
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    }
+   }
+  },
+  {
+   "name": "too few amounts",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "lunch",
+    "amounts": [
+     1
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "amounts must have one value for each of the 3 items"
+   }
+  },
+  {
+   "name": "every amount left out",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "lunch",
+    "amounts": [
+     0,
+     null,
+     0
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "amounts leave out every item"
+   }
+  },
+  {
+   "name": "the list, newest first",
+   "method": "GET",
+   "path": "/api/preps",
+   "answer": {
+    "ok": true,
+    "body": {
+     "preps": [
+      {
+       "id": 2,
+       "name": "Rice",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Oats (prep vectors)",
+         "servings": 1.0,
+         "serving_desc": "1 serving (40 g)",
+         "serving_g": 40.0,
+         "nutrients": {
+          "calories_kcal": 150.0,
+          "protein_g": 5.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": 140,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "yellow",
+         "hidden": false,
+         "later": false
+        }
+       ],
+       "containers": 2,
+       "gone": 0,
+       "eaten": 1,
+       "planned": 0,
+       "left": 1,
+       "meal": "dinner",
+       "place": "cupboard",
+       "prep_on": null,
+       "best_before": null,
+       "made_at": "<ts>",
+       "totals": {
+        "calories_kcal": 150.0,
+        "protein_g": 5.0,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 0,
+        "potassium_mg": 140,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "fat_g": 1,
+        "sat_fat_g": 1,
+        "carbs_g": 1,
+        "fiber_g": 1,
+        "sugar_g": 1,
+        "sodium_mg": 1,
+        "phosphorus_mg": 1,
+        "calcium_mg": 1
+       },
+       "kidney_rating": "yellow",
+       "days": [
+        {
+         "date": "2026-12-13",
+         "meal": "dinner",
+         "status": "eaten"
+        }
+       ],
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Oats",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Oats (prep vectors)",
+         "servings": 1.25,
+         "serving_desc": "1 serving (40 g)",
+         "serving_g": 40.0,
+         "nutrients": {
+          "calories_kcal": 187.5,
+          "protein_g": 6.3,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": 175,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "yellow",
+         "hidden": false,
+         "later": false
+        },
+        {
+         "food_id": "{{food:2}}",
+         "food_name": "Powder (prep vectors)",
+         "servings": 1.0,
+         "serving_desc": "1 serving (30 g)",
+         "serving_g": 30.0,
+         "nutrients": {
+          "calories_kcal": 120.0,
+          "protein_g": 24.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "yellow",
+         "hidden": false,
+         "later": false
+        },
+        {
+         "food_id": "{{food:3}}",
+         "food_name": "Milk (prep vectors)",
+         "servings": 0.5,
+         "serving_desc": "1 serving (240 g)",
+         "serving_g": 240.0,
+         "nutrients": {
+          "calories_kcal": 15.0,
+          "protein_g": 0.5,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 85,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "green",
+         "hidden": false,
+         "later": true
+        }
+       ],
+       "containers": 6,
+       "gone": 1,
+       "eaten": 3,
+       "planned": 0,
+       "left": 2,
+       "meal": "snack",
+       "place": "freezer",
+       "prep_on": null,
+       "best_before": null,
+       "made_at": "<ts>",
+       "totals": {
+        "calories_kcal": 322.5,
+        "protein_g": 30.8,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 85,
+        "potassium_mg": 175,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "fat_g": 3,
+        "sat_fat_g": 3,
+        "carbs_g": 3,
+        "fiber_g": 3,
+        "sugar_g": 3,
+        "sodium_mg": 2,
+        "phosphorus_mg": 3,
+        "calcium_mg": 3,
+        "potassium_mg": 2
+       },
+       "kidney_rating": "yellow",
+       "days": [
+        {
+         "date": "2026-12-13",
+         "meal": "breakfast",
+         "status": "eaten"
+        },
+        {
+         "date": "2026-12-14",
+         "meal": "breakfast",
+         "status": "eaten"
+        },
+        {
+         "date": "2026-12-14",
+         "meal": "snack",
+         "status": "eaten"
+        }
+       ],
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "change a prep that is not there",
+   "method": "PUT",
+   "path": "/api/preps/99",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That prep was not found."
+   }
+  },
+  {
+   "name": "plan a prep that is not there",
+   "method": "POST",
+   "path": "/api/preps/99/plan",
+   "body": {
+    "dates": [
+     "2026-12-13"
+    ],
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That prep was not found."
+   }
+  },
+  {
+   "name": "eat from a prep that is not there",
+   "method": "POST",
+   "path": "/api/preps/99/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "dinner"
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That prep was not found."
+   }
+  },
+  {
+   "name": "a food that is not there",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": 999999,
+      "servings": 1
+     }
+    ],
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "food 999999 not found"
+   }
+  },
+  {
+   "name": "POST: no name",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Field required"
+   }
+  },
+  {
+   "name": "POST: a name too long",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at most 120 characters"
+   }
+  },
+  {
+   "name": "POST: no items",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: Field required"
+   }
+  },
+  {
+   "name": "POST: an empty list",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [],
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items: List should have at least 1 item after validation, not 0"
+   }
+  },
+  {
+   "name": "POST: 0 servings",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 0
+     }
+    ],
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.servings: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "POST: later is not yes or no",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1,
+      "later": "maybe"
+     }
+    ],
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.later: Input should be a valid boolean, unable to interpret input"
+   }
+  },
+  {
+   "name": "POST: an item with an extra field",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1,
+      "x": 1
+     }
+    ],
+    "containers": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "items.0.x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "POST: no containers",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "containers: Field required"
+   }
+  },
+  {
+   "name": "POST: 0 containers",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "containers: Input should be greater than or equal to 1"
+   }
+  },
+  {
+   "name": "POST: 61 containers",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 61
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "containers: Input should be less than or equal to 60"
+   }
+  },
+  {
+   "name": "POST: half a container",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1.5
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "containers: Input should be a valid integer, got a number with a fractional part"
+   }
+  },
+  {
+   "name": "POST: an unknown meal",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "meal": "tea"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "meal: Input should be 'breakfast', 'lunch', 'dinner' or 'snack'"
+   }
+  },
+  {
+   "name": "POST: an unknown place",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "place": "shelf"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "place: Input should be 'fridge', 'freezer' or 'cupboard'"
+   }
+  },
+  {
+   "name": "POST: a date not on the calendar",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "prep_on": "2026-02-30"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "prep_on: date is not a valid calendar date"
+   }
+  },
+  {
+   "name": "POST: made is not yes or no",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "made": "maybe"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "made: Input should be a valid boolean, unable to interpret input"
+   }
+  },
+  {
+   "name": "POST: gone is for a change",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "gone": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "gone: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "POST: nothing",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {},
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: Field required; items: Field required; containers: Field required"
+   }
+  },
+  {
+   "name": "PUT: a meal id",
+   "method": "PUT",
+   "path": "/api/preps/1",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "meal_id": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "meal_id: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "PUT: gone below 0",
+   "method": "PUT",
+   "path": "/api/preps/1",
+   "body": {
+    "name": "x",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "gone": -1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "gone: Input should be greater than or equal to 0"
+   }
+  },
+  {
+   "name": "plan: no dates",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "meal": "lunch"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "dates: Field required"
+   }
+  },
+  {
+   "name": "plan: an empty list",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "dates": [],
+    "meal": "lunch"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "dates: List should have at least 1 item after validation, not 0"
+   }
+  },
+  {
+   "name": "plan: a bad date",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "dates": [
+     "soon"
+    ],
+    "meal": "lunch"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "dates: date must be formatted YYYY-MM-DD"
+   }
+  },
+  {
+   "name": "plan: too many dates",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "dates": [
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13",
+     "2026-12-13"
+    ],
+    "meal": "lunch"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "dates: List should have at most 31 items after validation, not 32"
+   }
+  },
+  {
+   "name": "plan: no meal",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "dates": [
+     "2026-12-13"
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "meal: Field required"
+   }
+  },
+  {
+   "name": "plan: an extra field",
+   "method": "POST",
+   "path": "/api/preps/1/plan",
+   "body": {
+    "dates": [
+     "2026-12-13"
+    ],
+    "meal": "lunch",
+    "x": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "eat: no date",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "meal": "lunch"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "date: Field required"
+   }
+  },
+  {
+   "name": "eat: an unknown meal",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "tea"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "meal: Input should be 'breakfast', 'lunch', 'dinner' or 'snack'"
+   }
+  },
+  {
+   "name": "eat: amounts not a list",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "lunch",
+    "amounts": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "amounts: Input should be a valid list"
+   }
+  },
+  {
+   "name": "eat: an amount below 0",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "lunch",
+    "amounts": [
+     -1,
+     1,
+     1
+    ]
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "amounts: each amount must be from 0 to 1000 servings"
+   }
+  },
+  {
+   "name": "eat: an extra field",
+   "method": "POST",
+   "path": "/api/preps/1/eat",
+   "body": {
+    "date": "2026-12-13",
+    "meal": "lunch",
+    "x": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "remove the rice",
+   "method": "DELETE",
+   "path": "/api/preps/2",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "remove it again",
+   "method": "DELETE",
+   "path": "/api/preps/2",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That prep was not found."
+   }
+  },
+  {
+   "name": "what was logged from it stays",
+   "method": "GET",
+   "path": "/api/log?date=2026-12-13",
+   "answer": {
+    "ok": true,
+    "body": {
+     "date": "2026-12-13",
+     "entries": [
+      {
+       "id": 1,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.25,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 187.5,
+        "protein_g": 6.3,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 175,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 175,
+         "flag": null,
+         "message": "Moderate potassium: 175 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "6095b90343947c5e",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 2,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:2}}",
+       "food_name": "Powder (prep vectors)",
+       "servings": 1.0,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 120.0,
+        "protein_g": 24.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "protein_g",
+         "level": "medium",
+         "value": 24.0,
+         "flag": null,
+         "message": "Moderate protein: 24 g in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "ad7dbbbc9e5335cb",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 3,
+       "date": "2026-12-13",
+       "meal": "breakfast",
+       "food_id": "{{food:3}}",
+       "food_name": "Milk (prep vectors)",
+       "servings": 0.5,
+       "grams": null,
+       "note": null,
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 15.0,
+        "protein_g": 0.5,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": 85,
+        "potassium_mg": null,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [],
+       "kidney_rating": "green",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "18ecfb5106460f56",
+       "added_by": null,
+       "group_id": "<id>",
+       "group_name": "Overnight oats",
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      },
+      {
+       "id": 12,
+       "date": "2026-12-13",
+       "meal": "dinner",
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.0,
+       "grams": null,
+       "note": "From Rice",
+       "status": "eaten",
+       "nutrients": {
+        "calories_kcal": 150.0,
+        "protein_g": 5.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 140,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "warnings": [
+        {
+         "nutrient": "potassium_mg",
+         "level": "medium",
+         "value": 140,
+         "flag": null,
+         "message": "Moderate potassium: 140 mg in this entry"
+        }
+       ],
+       "kidney_rating": "yellow",
+       "purpose": null,
+       "client_id": "<id>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "version": "378843f6161db801",
+       "added_by": null,
+       "group_id": null,
+       "group_name": null,
+       "group_meal_id": null,
+       "weighed_g": null,
+       "left_g": null,
+       "left_food_id": null,
+       "left_food_name": null
+      }
+     ],
+     "totals": {
+      "calories_kcal": 472.5,
+      "protein_g": 35.8,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 85,
+      "potassium_mg": 315,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "planned_totals": {
+      "calories_kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 0,
+      "potassium_mg": 0,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "projected_totals": {
+      "calories_kcal": 472.5,
+      "protein_g": 35.8,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 85,
+      "potassium_mg": 315,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "targets": {},
+     "status": {},
+     "projected_status": {},
+     "meals": {
+      "breakfast": {
+       "calories_kcal": 322.5,
+       "protein_g": 30.8,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 85,
+       "potassium_mg": 175,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "lunch": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "dinner": {
+       "calories_kcal": 150.0,
+       "protein_g": 5.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 140,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "snack": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      }
+     },
+     "planned_meals": {
+      "breakfast": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "lunch": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "dinner": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      },
+      "snack": {
+       "calories_kcal": 0.0,
+       "protein_g": 0.0,
+       "fat_g": 0.0,
+       "sat_fat_g": 0.0,
+       "carbs_g": 0.0,
+       "fiber_g": 0.0,
+       "sugar_g": 0.0,
+       "sodium_mg": 0,
+       "potassium_mg": 0,
+       "phosphorus_mg": 0,
+       "calcium_mg": 0,
+       "fluid_ml": 0
+      }
+     },
+     "alerts": [],
+     "projected_alerts": [],
+     "counts": {
+      "eaten": 4,
+      "planned": 0
+     },
+     "unknown": {
+      "fat_g": 4,
+      "sat_fat_g": 4,
+      "carbs_g": 4,
+      "fiber_g": 4,
+      "sugar_g": 4,
+      "sodium_mg": 3,
+      "phosphorus_mg": 4,
+      "calcium_mg": 4,
+      "potassium_mg": 2
+     },
+     "planned_unknown": {},
+     "projected_unknown": {
+      "fat_g": 4,
+      "sat_fat_g": 4,
+      "carbs_g": 4,
+      "fiber_g": 4,
+      "sugar_g": 4,
+      "sodium_mg": 3,
+      "phosphorus_mg": 4,
+      "calcium_mg": 4,
+      "potassium_mg": 2
+     },
+     "meal_unknown": {
+      "breakfast": {
+       "fat_g": 3,
+       "sat_fat_g": 3,
+       "carbs_g": 3,
+       "fiber_g": 3,
+       "sugar_g": 3,
+       "sodium_mg": 2,
+       "phosphorus_mg": 3,
+       "calcium_mg": 3,
+       "potassium_mg": 2
+      },
+      "lunch": {},
+      "dinner": {
+       "fat_g": 1,
+       "sat_fat_g": 1,
+       "carbs_g": 1,
+       "fiber_g": 1,
+       "sugar_g": 1,
+       "sodium_mg": 1,
+       "phosphorus_mg": 1,
+       "calcium_mg": 1
+      },
+      "snack": {}
+     },
+     "planned_meal_unknown": {
+      "breakfast": {},
+      "lunch": {},
+      "dinner": {},
+      "snack": {}
+     },
+     "carb_tolerance_g": 10.0,
+     "pattern_alerts": [],
+     "calorie_extra": null
+    }
+   }
+  },
+  {
+   "name": "the list at the end",
+   "method": "GET",
+   "path": "/api/preps",
+   "answer": {
+    "ok": true,
+    "body": {
+     "preps": [
+      {
+       "id": 1,
+       "name": "Oats",
+       "meal_id": null,
+       "items": [
+        {
+         "food_id": "{{food:1}}",
+         "food_name": "Oats (prep vectors)",
+         "servings": 1.25,
+         "serving_desc": "1 serving (40 g)",
+         "serving_g": 40.0,
+         "nutrients": {
+          "calories_kcal": 187.5,
+          "protein_g": 6.3,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": 175,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "yellow",
+         "hidden": false,
+         "later": false
+        },
+        {
+         "food_id": "{{food:2}}",
+         "food_name": "Powder (prep vectors)",
+         "servings": 1.0,
+         "serving_desc": "1 serving (30 g)",
+         "serving_g": 30.0,
+         "nutrients": {
+          "calories_kcal": 120.0,
+          "protein_g": 24.0,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "yellow",
+         "hidden": false,
+         "later": false
+        },
+        {
+         "food_id": "{{food:3}}",
+         "food_name": "Milk (prep vectors)",
+         "servings": 0.5,
+         "serving_desc": "1 serving (240 g)",
+         "serving_g": 240.0,
+         "nutrients": {
+          "calories_kcal": 15.0,
+          "protein_g": 0.5,
+          "fat_g": null,
+          "sat_fat_g": null,
+          "carbs_g": null,
+          "fiber_g": null,
+          "sugar_g": null,
+          "sodium_mg": 85,
+          "potassium_mg": null,
+          "phosphorus_mg": null,
+          "calcium_mg": null,
+          "fluid_ml": 0
+         },
+         "kidney_rating": "green",
+         "hidden": false,
+         "later": true
+        }
+       ],
+       "containers": 6,
+       "gone": 1,
+       "eaten": 3,
+       "planned": 0,
+       "left": 2,
+       "meal": "snack",
+       "place": "freezer",
+       "prep_on": null,
+       "best_before": null,
+       "made_at": "<ts>",
+       "totals": {
+        "calories_kcal": 322.5,
+        "protein_g": 30.8,
+        "fat_g": 0.0,
+        "sat_fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 85,
+        "potassium_mg": 175,
+        "phosphorus_mg": 0,
+        "calcium_mg": 0,
+        "fluid_ml": 0
+       },
+       "unknown": {
+        "fat_g": 3,
+        "sat_fat_g": 3,
+        "carbs_g": 3,
+        "fiber_g": 3,
+        "sugar_g": 3,
+        "sodium_mg": 2,
+        "phosphorus_mg": 3,
+        "calcium_mg": 3,
+        "potassium_mg": 2
+       },
+       "kidney_rating": "yellow",
+       "days": [
+        {
+         "date": "2026-12-13",
+         "meal": "breakfast",
+         "status": "eaten"
+        },
+        {
+         "date": "2026-12-14",
+         "meal": "breakfast",
+         "status": "eaten"
+        },
+        {
+         "date": "2026-12-14",
+         "meal": "snack",
+         "status": "eaten"
+        }
+       ],
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
