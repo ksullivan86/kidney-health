@@ -670,5 +670,5 @@
     return this._repeatOkList();
   });
 
-  Object.assign(M, { GUIDANCE_COMBOS: COMBOS });
+  Object.assign(M, { GUIDANCE_COMBOS: COMBOS, MAX_NOT_FOR_ME, MAX_FOOD_PREFERENCES });
 })();

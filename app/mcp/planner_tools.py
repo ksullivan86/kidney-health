@@ -251,7 +251,10 @@ def _parse_plan(text: str) -> tuple[str, int, int, list[str] | None]:
     if not _PLAN.match(text):
         raise ToolError("Use a plan id exactly as plan_days gave it.")
     _, start, days, variant, meals = text.split(":")
-    _check_date(start)
+    try:
+        _check_date(start)
+    except ValueError:
+        raise ToolError("Use a plan id exactly as plan_days gave it.") from None
     return start, int(days), int(variant), None if meals == "all" else meals.split(",")
 
 
