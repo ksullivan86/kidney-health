@@ -7097,6 +7097,12 @@ to one zone, `FoodLog`, of the person's private CloudKit database. `CloudRules.s
   symptoms, the profile, targets, and any entry with a `purpose` (a treated low). Apple's rules forbid health information in iCloud.
 * A record is `<kind>-<client_id>` with two encrypted fields, `rowVersion` and `rowData`. A save names the version it was made on and
   is refused as a conflict when iCloud holds another. A delete empties the record and keeps it.
+* The Journal's notes go as records named `note-…`. Its symptoms, mood, energy and sleep stay.
+* `js/mock/icloud_settings.js` keeps the settings in one record, `settings`: `{ set: { key: { v, at } } }`. Each setting is merged on its
+  own and the last change wins, so there are no cards. Its `KEYS` is the whole list of what goes, and `CloudRules.settings` is the same
+  list in the app. `tests/test_icloud_sync.py` fails when a new personal setting is on neither list. Food likes, "OK to repeat" and
+  "Not this meal" name foods by what they are, never by a device's row numbers. The weight alarm, blood pressure goal, carbs for a
+  low, keys and passwords stay.
 * The app offers it only when Info.plist has `KHICloudContainer`, which goes in together with the iCloud entitlement.
 * Another Apple Account, or a copy deleted elsewhere, turns it off and keeps the log. A quiet sync writes nothing to the device.
 

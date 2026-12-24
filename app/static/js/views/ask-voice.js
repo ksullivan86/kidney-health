@@ -62,7 +62,7 @@
     els.line.classList.toggle('ask-voice-problem', tone === 'problem');
   }
   function stored() { try { return localStorage.getItem(READ_KEY) === '1'; } catch (e) { return false; } }
-  function store(on) { try { if (on) localStorage.setItem(READ_KEY, '1'); else localStorage.removeItem(READ_KEY); } catch (e) { /* storage unavailable */ } }
+  function store(on) { try { if (on) localStorage.setItem(READ_KEY, '1'); else localStorage.removeItem(READ_KEY); } catch (e) { /* storage unavailable */ } KH.prefChanged(); }
 
   function micIcon() {
     const svg = s('svg', { class: 'ask-mic-icon', viewBox: '0 0 24 24', focusable: 'false', 'aria-hidden': 'true' });

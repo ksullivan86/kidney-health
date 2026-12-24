@@ -3,7 +3,7 @@
 //
 // * Only the person's private database is used, in one zone. Nobody else can read it, the developer included.
 // * What a record holds goes into CloudKit's encrypted fields. Only its kind and random ID, and when it was saved, are not.
-// * CloudRules refuses anything but foods, saved meals and the food log. Health information never goes to iCloud.
+// * CloudRules refuses anything but foods, saved meals, the food log, the Journal's notes and the settings it lists. Health information never goes to iCloud.
 // * A save is made on the version the page saw. When another device was first, the page hears "conflict" and nothing is written.
 // * A deleted row stays as an empty record, so every device learns of it. "Erase" removes the whole zone.
 //

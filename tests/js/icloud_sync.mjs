@@ -75,6 +75,8 @@ async function device(c, opts = {}) {
   const global = new KH.constructor.constructor('return globalThis')();
   const own = new KH.constructor.constructor('t', 'return JSON.parse(t)'); // answers are objects of the page, as WebKit makes them
   global.webkit = { messageHandlers: { bridge: { postMessage: async (req) => own(JSON.stringify(c.handle(plain(req), p))) } } };
+  p.kept = opts.kept || new Map(); // the page's own storage
+  global.localStorage = { getItem: (k) => (p.kept.has(k) ? p.kept.get(k) : null), setItem: (k, v) => { p.kept.set(k, String(v)); }, removeItem: (k) => { p.kept.delete(k); } };
   if (opts.on) await p.I.turnOn();
   p.sync = () => p.I.run({ force: true });
   return p;
@@ -94,7 +96,7 @@ const row = (p, r) => p.api._entry(r.id);
   await a.api.request('POST', '/api/meals', { name: 'Usual', items: [{ food_id: pudding.id, servings: 1 }, { food_id: banana(a).id, servings: 2 }] });
   // health readings and a low treatment: never
   await a.api.request('POST', '/api/labs', { analyte: 'potassium', value: 5.1, unit: 'mmol/L', taken_on: D });
-  await a.api.request('POST', '/api/symptoms', { date: D, symptom: 'itching', severity: 2 });
+  for (const symptom of ['itching', 'mood', 'energy', 'sleep']) await a.api.request('POST', '/api/symptoms', { date: D, symptom, severity: 2, note: 'private words' });
   await a.api.request('POST', '/api/body/weights', { date: D, time: '07:15', kg: 70.2, context: 'morning' });
   await a.api.request('POST', '/api/body/blood-pressure', { date: D, time: '07:20', systolic: 122, diastolic: 78, context: 'morning' });
   const low = row(a, await log(a, { meal: 'snack', purpose: 'hypo' }));
@@ -104,7 +106,7 @@ const row = (p, r) => p.api._entry(r.id);
   eq([s.on, s.outcome, s.waiting], [true, 'done', 0], 'on and up to date');
   eq(c.sent.map((x) => x.name.split('-')[0]).sort(), ['entry', 'entry', 'food', 'meal'], 'only food goes');
   yes(!c.sent.some((x) => x.name.includes(low.client_id)), 'a low treatment stays on this device');
-  yes(!/hypo|itching|systolic|\\"kg|purpose|analyte/.test(JSON.stringify(c.sent)), 'and nothing about health is in what was sent');
+  yes(!/hypo|itching|mood|private words|systolic|\\"kg|purpose|analyte/.test(JSON.stringify(c.sent)), 'and nothing about health is in what was sent');
 
   const b = await device(c, { on: true });
   eq(b.api._entries.length, 2, 'both entries');
@@ -284,6 +286,113 @@ for (const [answer, outcome] of [[{ error: 'offline' }, 'offline'], [{ error: 'w
   c.zone.set(id(2), { name: id(2), version: '0'.repeat(16), data: '{"v":2,"row":{}}', seq: ++c.seq });
   s = await b.sync();
   eq([s.outcome, b.api._icloudSync.cursor], ['newer', at], 'read again after the update');
+}
+
+// 14. The Journal's notes: the same on both, edited and deleted. A note turned into a symptom leaves iCloud and stays where it was written.
+{
+  const c = cloud();
+  const a = await device(c);
+  const n = await a.api.request('POST', '/api/symptoms', { date: D, symptom: 'note', severity: 1, note: 'Ate out with friends' });
+  await a.I.turnOn();
+  const b = await device(c, { on: true });
+  const notes = (p) => p.api._symptomsState().map((r) => [r.symptom, r.note]);
+  eq(notes(b), [['note', 'Ate out with friends']], 'the note');
+  eq(b.I.status().waiting, 0, 'nothing to send back');
+  await b.api.request('PUT', `/api/symptoms/${b.api._symptomsState()[0].id}`, { date: D, symptom: 'note', severity: 1, note: 'Ate out' });
+  await b.sync(); await a.sync();
+  eq(notes(a), [['note', 'Ate out']], 'the edit');
+  await a.api.request('PUT', `/api/symptoms/${n.id}`, { date: D, symptom: 'nausea', severity: 2, note: 'after eating' });
+  await a.sync(); await b.sync(); await a.sync();
+  eq([notes(a), notes(b), c.live('note').length], [[['nausea', 'after eating']], [], 0], 'now a symptom: here only');
+  yes(!/nausea|after eating/.test(JSON.stringify(c.sent)), 'and it never left');
+}
+
+// 15. Settings: each on its own, the last change wins, and health settings stay.
+{
+  const c = cloud();
+  const [a, b] = [await device(c), await device(c)];
+  const set = (p, body) => p.api.request('PATCH', '/api/me/settings', body);
+  const get = async (p, key) => (await p.api.request('GET', '/api/me/settings')).settings[key].value;
+  const mine = (p) => p.api._settingsState().users[p.api._currentUser().id];
+  await set(a, { 'user.units.weight': 'kg', 'body.weight_alarm': { amount_kg: 2, over: 'days', days: 1 }, 'body.bp_goal': { systolic: 130, diastolic: 80 },
+    guidance: { carb_tolerance_g: 15, hypo_dose_g: 20, less_categories: ['Fruit'] } });
+  await set(b, { 'user.units.weight': 'lb', 'user.units.height': 'cm' });
+  await a.api.request('PUT', '/api/profile', { ckd_stage: '4', weight_kg: 71.5, week_start: 'sunday', name: 'Sam', targets: { sodium_mg: 1800 } });
+  a.kept.set('kdl-theme', 'dark');
+  const [pudding, soup] = [await a.api.request('POST', '/api/foods', { name: 'Pudding', serving_desc: '1 bowl', serving_g: 150, nutrients: {} }), banana(a)];
+  await a.api.request('PUT', `/api/guidance/preferences/${pudding.id}`, { preference: 'like' });
+  await a.api.request('PUT', `/api/guidance/preferences/${soup.id}`, { preference: 'not_for_me' });
+  const usual = `lunch:${[soup.id, pudding.id].sort((x, y) => x - y).map((i) => `${i}x4`).join(',')}`;
+  await set(a, { guidance: { ...(await get(a, 'guidance')), repeat_ok_foods: [soup.id], hidden_usual_meals: [usual] } });
+  await b.api.request('POST', '/api/foods', { name: 'First', serving_desc: '1', serving_g: 10, nutrients: {} }); // so the ids differ
+  await a.I.turnOn(); await b.I.turnOn();
+
+  eq([await get(b, 'user.units.weight'), await get(b, 'user.units.height')], ['kg', 'cm'], 'what iCloud has, and what only this one had');
+  const theirs = b.api._foods.find((f) => f.name === 'Pudding');
+  yes(theirs.id !== pudding.id, 'another number here');
+  eq([b.api._foodPreferences().get(theirs.id).preference, b.api._foodPreferences().get(banana(b).id).preference], ['like', 'not_for_me'], 'food likes');
+  const g = await get(b, 'guidance');
+  eq([g.carb_tolerance_g, g.less_categories, g.repeat_ok_foods], [15, ['Fruit'], [banana(b).id]], 'meal guidance');
+  eq(g.hidden_usual_meals, [`lunch:${[banana(b).id, theirs.id].sort((x, y) => x - y).map((i) => `${i}x4`).join(',')}`], 'Not this meal, by the numbers here');
+  eq(b.kept.get('kdl-theme'), 'dark', 'the theme');
+  eq([b.api._profile.week_start, b.api._profile.name], ['sunday', 'Sam'], 'the week and the name');
+  // what stays
+  eq([g.hypo_dose_g, mine(b)['body.weight_alarm'], mine(b)['body.bp_goal']], [15, null, null], 'health settings stay');
+  const pb = await b.api.request('GET', '/api/profile');
+  eq([pb.weight_kg, pb.ckd_stage === '4', Object.keys(pb.targets).length], [null, false, 0], 'the profile and targets stay');
+  yes(!/hypo_dose|weight_alarm|bp_goal|weight_kg|71\.5|1800|ckd|targets/.test(JSON.stringify(c.sent)), 'and never left');
+  await a.sync();
+  eq(await get(a, 'user.units.height'), 'cm', 'back to the first');
+  const n = c.sent.length;
+  await a.sync(); await b.sync(); await a.sync();
+  eq([c.sent.length, a.I.status().waiting, b.I.status().waiting], [n, 0, 0], 'then quiet');
+
+  // different settings changed on both: both kept. The same one: the later change.
+  await set(a, { 'user.units.labs': 'si', guidance: { ...(await get(a, 'guidance')), carb_tolerance_g: 12 } });
+  a.kept.delete('kdl-theme');
+  await a.sync();
+  await new Promise((r) => setTimeout(r, 5));
+  await set(b, { 'user.units.height': 'ft_in', guidance: { ...(await get(b, 'guidance')), carb_tolerance_g: 18 } });
+  await b.api.request('DELETE', `/api/guidance/preferences/${theirs.id}`);
+  await b.sync(); await a.sync();
+  for (const p of [a, b]) {
+    eq([await get(p, 'user.units.labs'), await get(p, 'user.units.height'), (await get(p, 'guidance')).carb_tolerance_g], ['si', 'ft_in', 18], 'the same on both');
+    yes(!p.kept.has('kdl-theme'), 'back to "Match device" on both');
+  }
+  yes(!a.api._foodPreferences().has(pudding.id), 'a like taken away');
+  eq([a.I.status().review, b.I.status().review], [0, 0], 'never a question');
+
+  // the system emptied the page's storage: put back, not taken for a choice
+  b.kept.set('kdl-theme', 'light');
+  await b.sync(); await a.sync();
+  a.kept.clear();
+  await a.sync(); await b.sync();
+  eq([a.kept.get('kdl-theme'), b.kept.get('kdl-theme')], ['light', 'light'], 'the theme is put back');
+
+  // a setting this app does not know, or may not hold, is passed over
+  const rec = c.zone.get('settings');
+  const d = JSON.parse(rec.data);
+  d.row.set['body.bp_goal'] = { v: { systolic: 100, diastolic: 60 }, at: '2099-01-01T00:00:00.000Z' };
+  d.row.set['user.units.weight'] = { v: 'stone', at: '2099-01-01T00:00:00.000Z' };
+  Object.assign(rec, { data: JSON.stringify(d), version: 'a'.repeat(16), seq: ++c.seq });
+  await a.sync();
+  eq([await get(a, 'user.units.weight'), mine(a)['body.bp_goal'].systolic, a.I.status().outcome], ['kg', 130, 'done'], 'passed over');
+}
+
+// 16. A mark on a food this device does not have waits for the food.
+{
+  const c = cloud();
+  const a = await device(c);
+  const usda = a.api._storeServerFood({ name: 'Oats', source: 'usda', fdc_id: 999001, serving_desc: '100 g', serving_g: 100, nutrients: {} });
+  await a.api.request('PUT', `/api/guidance/preferences/${usda.id}`, { preference: 'like' });
+  await a.I.turnOn();
+  const b = await device(c, { on: true });
+  await b.sync(); await b.sync(); await a.sync();
+  yes(a.api._foodPreferences().has(usda.id), 'not taken for a like taken away');
+  await log(a, { food_id: usda.id });
+  await a.sync(); await b.sync(); await b.sync();
+  const there = b.api._foods.find((f) => f.fdc_id === 999001 && f.source === 'usda');
+  eq(b.api._foodPreferences().get(there.id).preference, 'like', 'set once the food is here');
 }
 
 console.log(`icloud_sync: ${checks} checks passed`);

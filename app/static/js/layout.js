@@ -3,7 +3,7 @@
 
    KH.layout.setup({ page, container, cards: [{ id, label, keep }], button }) makes the cards inside `container` movable:
    * "Arrange" (`button`) opens a list of the cards with Up, Down and a Show box, and Reset.
-   * The order and the hidden cards are kept on this device for the signed-in person (like the theme), and in memory when the
+   * The order and the hidden cards are kept on this device, and by iCloud sync on the person's others, for the signed-in person (like the theme), and in memory when the
      browser keeps nothing.
    * A card with `keep: true` can move but not be hidden. Today's Meal ideas holds Treating a low, so it is always there.
    * A card the saved order does not name, such as one added since the layout was saved, keeps its place after the card it follows by default.
@@ -76,6 +76,7 @@
     const isDefault = order.every((id, i) => id === p.cards[i].id) && !hidden.length;
     write(page, isDefault ? { order: [], hidden: [] } : { order, hidden });
     apply(page);
+    KH.prefChanged();
   }
 
   function drawPanel(page) {
@@ -115,7 +116,7 @@
     });
     KH.clear(p.panel).append(
       h('div', { class: 'card-head' }, h('h2', { class: 'card-title', id: `layout-h-${page}` }, 'Arrange this page')),
-      h('p', { class: 'muted small' }, 'Move cards up or down, or hide the ones you don’t use. This is saved on this device.'),
+      h('p', { class: 'muted small' }, `Move cards up or down, or hide the ones you don’t use. ${KH.mock && KH.mock.icloud && KH.mock.icloud.status().on ? 'iCloud keeps this the same on your devices.' : 'This is saved on this device.'}`),
       list,
       h('div', { class: 'layout-actions' },
         h('button', { type: 'button', class: 'btn secondary', id: `layout-reset-${page}`, onclick: () => save(page, p.cards.map((c) => c.id), []) }, 'Reset'),
@@ -145,5 +146,9 @@
     apply(page);
   }
 
-  KH.layout = { setup, apply, orderFor, hiddenFor, read };
+  // For iCloud sync (js/mock/icloud_settings.js): whether it is known whose layout this is, and a layout chosen on another device.
+  const ready = () => who() !== 'anon';
+  function put(page, v) { write(page, v); apply(page); }
+
+  KH.layout = { setup, apply, orderFor, hiddenFor, read, ready, put };
 })();

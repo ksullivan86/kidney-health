@@ -1,4 +1,4 @@
-// Only food goes to iCloud, and nothing is overwritten there (design note 58).
+// Only food, notes and settings go to iCloud, and nothing is overwritten there (design note 58).
 import XCTest
 @testable import KidneyHealthCore
 
@@ -10,10 +10,24 @@ final class CloudRulesTests: XCTestCase {
     private func data(_ row: String, foods: String = "[]") -> String { "{\"v\":1,\"row\":\(row),\"foods\":\(foods)}" }
 
     func testOnlyFoodKindsHaveAName() {
-        for kind in ["food", "meal", "entry"] { XCTAssertTrue(CloudRules.isName("\(kind)-\(id)")) }
+        for kind in ["food", "meal", "entry", "note"] { XCTAssertTrue(CloudRules.isName("\(kind)-\(id)")) }
         for name in ["weight-\(id)", "reading-\(id)", "lab-\(id)", "symptom-\(id)", "profile-\(id)", "entry-1", "entry-\(id.uppercased())", id, ""] {
             XCTAssertFalse(CloudRules.isName(name), name)
         }
+    }
+
+    func testOnlyTheListedSettingsMayGo() {
+        func set(_ key: String, _ value: String = "{\"v\":\"kg\",\"at\":\"\"}") -> Bool {
+            CloudRules.allows(name: "settings", data: data("{\"set\":{\"\(key)\":\(value)}}"))
+        }
+        for key in ["user.units.weight", "ui.theme", "like:b1234", "guidance.groups"] { XCTAssertTrue(set(key), key) }
+        for key in ["body.weight_alarm", "body.bp_goal", "guidance.hypo_dose_g", "guidance", "profile.ckd_stage", "profile.weight_kg", "profile.targets", "ai.key"] {
+            XCTAssertFalse(set(key), key)
+        }
+        XCTAssertTrue(set("ui.theme", "{\"v\":null,\"at\":\"2026-12-24T00:00:00.000Z\"}"))
+        XCTAssertFalse(set("ui.theme", "{\"v\":\"dark\",\"at\":\"\",\"kg\":70}"))
+        XCTAssertFalse(CloudRules.allows(name: "settings", data: data("{\"set\":{},\"kg\":70}")))
+        XCTAssertFalse(CloudRules.allows(name: "note-\(id)", data: data("{\"date\":\"2026-12-24\",\"note\":\"x\",\"symptom\":\"itching\"}")))
     }
 
     func testAnEntryThatTreatedALowIsRefused() {
