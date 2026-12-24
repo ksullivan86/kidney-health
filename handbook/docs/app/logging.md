@@ -166,6 +166,20 @@ add the milk on the day.
 The app counts what is left. People who share your pantry share the containers, and each person's log stays their own. The app does
 not say how long food keeps, so set a date you trust.
 
+## Cook together
+
+Several people can fill one pot, each from their own phone. The app shows who added what.
+
+1. Share a household first, in **Settings → Household**. Without one, only you can add.
+2. Open **Kitchen → Prep** and tap **Cook together**. Pick a recipe, or name an empty pot. You can also tap **Cook together** on a
+   recipe's page.
+3. The others open **Kitchen → Prep** and tap **Open** next to the pot.
+4. Tap **Add** next to a food, weigh it or type it, and tap **It is in**. **Add something else** is for a food that is not listed.
+   To correct one, tap **Change**.
+5. When it is done, tap **Everything is in**, enter the water in grams, and tap **Save the batch**.
+
+Nothing is logged yet. The pot is now under **Batches** on the same page. Each person taps **Log a bowl** and weighs their own.
+
 ## Keep track of your pantry
 
 The **Pantry** card on the **Add** tab keeps track of what is in your cupboard, fridge and freezer. **Add to pantry** opens the

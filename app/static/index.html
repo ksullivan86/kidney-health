@@ -818,7 +818,7 @@
         <section class="kx-place" id="kx-prep" aria-labelledby="prep-h" hidden>
           <div class="kx-head">
             <div class="kx-title"><h2 id="prep-h" class="kx-h prep-h">Meal prep</h2></div>
-            <div class="kx-head-actions"><button class="btn primary" type="button" id="prep-new">New prep</button></div>
+            <div class="kx-head-actions"><button class="btn secondary" type="button" id="cook-new">Cook together</button><button class="btn primary" type="button" id="prep-new">New prep</button></div>
           </div>
           <div id="prep-body" aria-live="polite"></div>
         </section>
@@ -3070,6 +3070,22 @@
     <div class="sheet-head">
       <div>
         <h2 id="sheet-prep-title" class="sheet-title">Meal prep</h2>
+        <div class="sheet-sub"></div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body"></div>
+    <div class="sheet-foot"></div>
+  </form>
+</dialog>
+<!-- Cook together (js/views/cook.js, design note 57): one pot that several people add to. -->
+<dialog id="sheet-cook" class="sheet make-sheet cook-sheet" aria-labelledby="sheet-cook-title">
+  <form method="dialog" class="sheet-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-cook-title" class="sheet-title">Cook together</h2>
         <div class="sheet-sub"></div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">

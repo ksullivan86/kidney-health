@@ -742,7 +742,7 @@
     }).then((url) => { if (url) { img.src = url; img.alt = `Your photo of ${name}`; img.hidden = false; } }, () => {});
     return img;
   }
-  KH.views.make = { open: (trigger) => { showMenu(); sheets.open(dlg, trigger || openBtn); }, thumb, picture, image: mealImage,
+  KH.views.make = { openBatch: (batch, trigger) => { showBatch(batch); if (!dlg.open) sheets.open(dlg, trigger || openBtn); }, open: (trigger) => { showMenu(); sheets.open(dlg, trigger || openBtn); }, thumb, picture, image: mealImage,
     // The kitchen scale, for Meal prep (js/views/preps.js): start(onReading) polls until stop().
     scale: { check: scaleCheck, tare: scaleTare, stop: scaleStop, start: async (onReading) => { scale.onReading = onReading; await scaleStart(); } } };
 })();

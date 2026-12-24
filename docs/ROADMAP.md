@@ -135,9 +135,6 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
 * **iCloud sync between your own Apple devices, without a server** (the owner, 2026-12-20; both apps). Today the server keeps
   devices in step and an iCloud backup holds the log. Large: CloudKit in the iPhone app, conflicts like the server sync, and
   the iCloud capability on both App IDs.
-* **Cook together** (the owner, 2026-12-20; both apps). Several people in a household build one recipe or batch, such as a
-  soup, at the same time from their own devices. Each adds what they put in, typed or weighed on the scale, and every
-  ingredient shows who added it, so nobody has to pass a phone around. Builds on Cook a batch and households.
 * **Meal prep: what is left.** Built ([note 56](dev/research/56-meal-prep.md)). Later: labels to print, a reminder on the prep day,
   prepping a single food or part that several meals use, and the same containers on a paired iPhone and its server.
 * **Ask in the iPhone and iPad app without a server** (the owner, 2026-12-20; both apps). Ask with Apple's on-device AI,

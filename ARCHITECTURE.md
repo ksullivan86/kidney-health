@@ -6673,6 +6673,21 @@ Several containers of one recipe, made at once and eaten one at a time.
   Someone who leaves hands their preps on with copies of their foods. At most 50 a person or household.
 * The demo's twin is `js/mock/preps.js` (`tests/data/prep_vectors.json`). Not yet: sync with the iPhone app, and the export.
 
+## Cook together (design note 57)
+
+One pot that several people in a household fill from their own devices. It ends as a batch.
+
+* **Screens** (`js/views/cook.js`, `#sheet-cook`). Start, the pot, one food, find a food, everything is in. Kitchen → Prep lists the
+  pots under Cooking now, and the batches with Log a bowl. An open pot is read again every 3 seconds while it is on the screen.
+* **Data** (schema step 61). `cooks`: `items_json` is `[{id, food_id, servings, by}]`; `by` is the user who put it in, or NULL while it
+  is still to add. `next_item` gives each row an id that is not used twice.
+* **Routes** (`app/cooks.py`). `GET /api/cooks` gives `{cooks, shared}`; `POST /api/cooks` `{name, meal_id?}`; `GET`, `DELETE
+  /api/cooks/{id}`; `POST /api/cooks/{id}/items` `{food_id, servings}`; `PUT /api/cooks/{id}/items/{item}` `{servings, adding?}` (409 when
+  `adding` and someone already did); `DELETE` the same; `POST /api/cooks/{id}/finish` `{total_g}` makes the batch and removes the pot (422
+  when nothing is in it). Each change is one row in one transaction, so people do not overwrite each other.
+* **Scope.** `household.scope`, as for batches. `by` is shown as You, a member's name, or null for someone who left.
+* The demo's twin is `js/mock/cooks.js` (`tests/data/cook_vectors.json`).
+
 ## The pantry (design note 41)
 
 What is in the cupboard, fridge and freezer, so Make it can take what a meal used out of stock.

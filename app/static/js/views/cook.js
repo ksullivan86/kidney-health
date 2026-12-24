@@ -17,7 +17,7 @@
   sheets.setup(dlg);
 
   const POLL_MS = 3000;
-  const st = { turn: 0, timer: null, shared: false };
+  const st = { turn: 0, timer: null };
 
   const make = () => KH.views.make;
   const round1 = (n) => Math.round(n * 10) / 10;
@@ -41,13 +41,12 @@
     body.scrollTop = 0;
     return { body, foot: clear($('.sheet-foot', dlg)), turn };
   }
-  function show(trigger) { if (!dlg.open) sheets.open(dlg, trigger, $('[data-close]', dlg)); }
+  function show(trigger) { if (!dlg.open) sheets.open(dlg, trigger || $('#cook-new'), $('[data-close]', dlg)); }
   async function press(button, work) {
     if (button.disabled) return;
     button.disabled = true;
     try { await work(); } catch (e) { toastError(e); } finally { button.disabled = false; }
   }
-  const changed = () => { if (KH.views.preps) KH.views.preps.load(); };
 
   // ---------------------------------------------------------------- 1. start
   function start(trigger) {
@@ -56,12 +55,11 @@
     const empty = btn('Start an empty pot', 'primary', (e) => press(e.currentTarget, async () => {
       if (!name.value.trim()) { name.focus(); toast('Give the pot a name.', 'error'); return; }
       open(await ask('POST', '/api/cooks', { name: name.value.trim() }));
-      changed();
     }));
     const alone = h('p', { class: 'muted', hidden: true }, 'You are not in a household, so only you can add for now. To cook with others, open Settings → Household.');
     const grid = h('ul', { class: 'make-grid', role: 'list' });
     const recipes = h('div', { hidden: true }, h('h3', { class: 'make-h' }, 'Or start from a recipe'), grid);
-    body.append(alone, h('div', { class: 'field' }, h('label', { for: 'cook-name' }, 'What are you making?'), h('div', { class: 'search-row' }, name, empty)), recipes);
+    body.append(alone, h('div', { class: 'field' }, h('label', { for: 'cook-name' }, 'What are you making?'), h('div', { class: 'cook-start' }, name, empty)), recipes);
     foot.append(btn('Close', 'secondary', () => dlg.close()));
     show(trigger);
     ask('GET', '/api/cooks').then((r) => { if (turn === st.turn) alone.hidden = r.shared; }, () => {});
@@ -74,7 +72,7 @@
       recipes.hidden = !grid.children.length;
     }, () => {});
   }
-  async function fromMeal(meal) { open(await ask('POST', '/api/cooks', { name: meal.name, meal_id: meal.id })); changed(); }
+  async function fromMeal(meal) { open(await ask('POST', '/api/cooks', { name: meal.name, meal_id: meal.id })); }
 
   // ---------------------------------------------------------------- 2. the pot
   function open(cook, trigger) {
@@ -85,10 +83,11 @@
     const draw = (next) => {
       cook = next;
       const key = JSON.stringify([next.updated_at, next.items]);
-      if (key === shown || $('.confirm-inline', live)) return; // nothing new, or a question is waiting for its answer
+      if (key === shown) return;
       shown = key;
       const todo = next.items.filter((it) => !it.added);
       const added = next.items.filter((it) => it.added);
+      const focused = live.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') || document.activeElement.id : null;
       const total = added.reduce((a, it) => a + (weight(it) || 0), 0);
       $('.sheet-sub', dlg).textContent = added.length ? `${grams(total)} in the pot` : 'Nothing is in the pot yet';
       $('.sheet-sub', dlg).hidden = false;
@@ -103,15 +102,16 @@
         added.length ? h('ul', { class: 'make-list' }, added.map((it) => row(it, btn('Change', 'secondary', () => put(cook, it), { 'aria-label': `Change ${it.food_name}` })))) : null,
       ].filter(Boolean));
       done.disabled = !added.length;
+      if (focused) { const el = [...live.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.id) === focused); if (el) el.focus(); }
     };
     const done = btn('Everything is in', 'primary', () => finish(cook));
     const remove = h('div', { class: 'make-photo-row' });
     remove.append(btn('Remove this pot', 'link-btn', (e) => KH.confirm.inline(remove, e.currentTarget, { message: `Remove ${cook.name} for everyone? Nothing was logged.`, confirmText: 'Remove pot',
-      onConfirm: async () => { await ask('DELETE', url(cook)); dlg.close(); changed(); return true; } })));
+      onConfirm: async () => { await ask('DELETE', url(cook)); dlg.close(); return true; } })));
     body.append(remove);
     foot.append(btn('Close', 'secondary', () => dlg.close()), done);
     draw(cook);
-    if (trigger) show(trigger);
+    show(trigger);
     // What the others add. A pot someone finished or removed closes here too.
     const poll = async () => {
       st.timer = null;
@@ -119,7 +119,7 @@
       if (document.visibilityState !== 'hidden') {
         try { const next = await ask('GET', url(cook)); if (turn === st.turn) draw(next); } catch (e) {
           if (turn !== st.turn) return;
-          if (e && e.status === 404) { dlg.close(); toast(`${cook.name} is finished. Look under Batches.`, 'ok'); changed(); return; }
+          if (e && e.status === 404) { dlg.close(); toast(`${cook.name} is finished. Look under Batches.`, 'ok'); return; }
         }
       }
       if (turn === st.turn && dlg.open) st.timer = setTimeout(poll, POLL_MS);
@@ -136,7 +136,7 @@
     const input = h('input', { id: 'cook-amount', type: 'number', inputmode: 'decimal', min: '0', step: byWeight ? '0.1' : '0.25', value: isNew && byWeight ? '' : String(start0) });
     const scaleBox = h('div', {});
     body.append(make().picture(`img/make/${KH.make.picture(it.food_name)}.svg`, '', 'make-step-img'),
-      isNew || it.added ? null : h('p', { class: 'make-plan' }, 'The recipe says ', h('strong', {}, amount(it))), scaleBox,
+      isNew || it.added ? '' : h('p', { class: 'make-plan' }, 'The recipe says ', h('strong', {}, amount(it))), scaleBox,
       h('div', { class: 'field make-amount' }, h('label', { for: 'cook-amount' }, byWeight ? 'Grams put in' : 'Servings put in'), input));
     if (it.added) {
       const box = h('div', { class: 'make-photo-row' });
@@ -154,7 +154,7 @@
       } catch (err) {
         if (!err || (err.status !== 409 && err.status !== 404)) throw err;
         toastError(err); // someone was first, or the pot is finished
-        try { open(await ask('GET', url(cook))); } catch (gone) { dlg.close(); changed(); }
+        try { open(await ask('GET', url(cook))); } catch (gone) { dlg.close(); }
       }
     })));
     if (byWeight && !it.added) weigh(scaleBox, it.food_name, input, turn);
@@ -233,7 +233,7 @@
     const take = h('input', { type: 'checkbox', id: 'cook-take', checked: true });
     const takeRow = h('p', { class: 'make-take', hidden: true }, take, h('label', { for: 'cook-take' }, 'Take it out of the pantry'));
     if (lines.length) KH.views.pantry.matching(lines.map((l) => l.food_id)).then((items) => { if (items && turn === st.turn) takeRow.hidden = false; });
-    body.append(...[left.length ? h('p', { class: 'form-warning' }, `Nobody added: ${left.map((it) => it.food_name).join(', ')}. It is left out.`) : null,
+    body.append(...[left.length ? h('p', { class: 'prep-past' }, `Nobody added: ${left.map((it) => it.food_name).join(', ')}. It is left out.`) : null,
       h('p', {}, `What you added weighs ${grams(known)}.`),
       h('div', { class: 'field' }, h('label', { for: 'cook-extra' }, 'Water and anything else not in the list, in grams'), extra,
         h('p', { class: 'muted make-hint' }, noWeight.length ? `The app has no weight for: ${noWeight.join(', ')}. Add their weight here too.` : 'Water has weight but no calories, so the app needs it to work out a bowl.')),
@@ -245,13 +245,13 @@
       if (!takeRow.hidden && take.checked) { try { note = await KH.views.pantry.use(lines); } catch (err) { note = 'The pantry could not be updated.'; } }
       dlg.close();
       toast(`${batch.name} is a batch now. Nothing is logged yet.${note ? ` ${note}` : ''}`, 'ok');
-      changed();
       make().openBatch(batch);
     })));
   }
 
-  dlg.addEventListener('close', () => { st.turn += 1; if (st.timer) { clearTimeout(st.timer); st.timer = null; } make().scale.stop(); });
+  dlg.addEventListener('close', () => { st.turn += 1; if (st.timer) { clearTimeout(st.timer); st.timer = null; } make().scale.stop(); KH.views.preps.load(); });
+  $('#cook-new').addEventListener('click', (e) => start(e.currentTarget));
   KH.views = KH.views || {};
   KH.views.cook = { start, open: (cook, trigger) => open(cook, trigger),
-    fromRecipe: async (meal, trigger) => { await fromMeal(meal); show(trigger); } };
+    fromRecipe: async (meal, trigger) => { open(await ask('POST', '/api/cooks', { name: meal.name, meal_id: meal.id }), trigger); } };
 })();

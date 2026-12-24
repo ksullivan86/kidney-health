@@ -276,7 +276,8 @@
     const editBtn = h('button', { class: 'btn secondary', type: 'button' }, 'Edit');
     editBtn.addEventListener('click', () => edit(r.id));
     const prepBtn = h('button', { class: 'btn secondary', type: 'button', onclick: (e) => KH.views.preps.fromRecipe(r.id, e.currentTarget) }, 'Meal prep');
-    const actions = h('div', { class: 'recipe-actions' }, cookBtn, planBtn, prepBtn, editBtn);
+    const togetherBtn = h('button', { class: 'btn secondary', type: 'button', onclick: (e) => KH.views.cook.fromRecipe(r, e.currentTarget).catch(toastError) }, 'Cook together');
+    const actions = h('div', { class: 'recipe-actions' }, cookBtn, planBtn, prepBtn, togetherBtn, editBtn);
     side.append(actions);
 
     // servings and units

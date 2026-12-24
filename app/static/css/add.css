@@ -160,6 +160,10 @@
 .prep-h { display: block; }
 .prep-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 10px; }
 .prep-card { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.cook-start { display: flex; flex-wrap: wrap; gap: 8px; }
+.cook-start input { flex: 1 1 220px; }
+.cook-sheet #cook-more { margin-top: 10px; }
+.prep-list span.prep-open { cursor: default; }
 .prep-open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .prep-card > .btn { flex: none; }
 .prep-img { width: 64px; height: 64px; flex: none; object-fit: cover; border-radius: 12px; background: var(--surface-2); }

@@ -66,6 +66,7 @@
     'kitchen/recipe': { title: 'One recipe', intro: 'Cook it, shop for it or change it.', items: [
       { t: 'Change how much it makes', b: 'Change the servings and every amount changes with them.' },
       { t: 'Cook', b: '[[Cook]] shows one step at a time. It can weigh each food on the kitchen scale, and a step that names a time has a timer.' },
+      { t: 'Cook with others', b: '[[Cook together]] puts this recipe in a pot that everyone in your household can add to.' },
       { t: 'Make several at once', b: '[[Meal prep]] splits it over containers for the days ahead.' },
       { t: 'When you are done', b: '[[Cooked it]] keeps the day, and can take what you used out of the pantry.' },
       { t: 'Buy what is missing', b: 'The page shows what your pantry has. You can put the rest on a shopping list.' },
@@ -96,6 +97,8 @@
       { t: 'Start a prep', at: '#prep-new', b: '[[New prep]] asks for a recipe, how many containers, and what goes in each.' },
       { t: 'Leave something for the day', b: 'Tap [[On the day]] for milk or anything that should go in fresh. Everything else stays on [[Now]].' },
       { t: 'Weigh each container', b: 'With a kitchen scale, [[Weigh each container]] takes you through one container at a time. Put it on, tap [[Zero]], then add each food.' },
+      { t: 'Cook with others', at: '#cook-new', b: '[[Cook together]] starts one pot. Everyone in your household opens it on their own phone, taps [[Add]] and weighs or types what they put in. Tap [[Everything is in]] when it is done.' },
+      { t: 'Log a bowl', b: 'A finished pot is under [[Batches]]. Tap [[Log a bowl]] and weigh yours.' },
       { t: 'Prep it another day', b: '[[Save for later]] keeps it under [[To prep]]. Tap [[Start]] when you are ready.' },
       { t: 'Eat one', b: '[[Eat one]] shows what to add, then logs that container. If it is on your plan, marking it [[Eaten]] on Today counts too.' },
       { t: 'Put them on your plan', b: 'When they are ready, tick [[Put one a day on my plan]] and pick the first day.' },

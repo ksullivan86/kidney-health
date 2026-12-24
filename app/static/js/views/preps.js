@@ -9,6 +9,8 @@
      and which days to eat it.
    * Eat one: what to add today, then Log it. That container is logged as eaten, or the one planned for that meal is.
 
+   The page also lists what is cooking with others now (js/views/cook.js) and the batches a pot was saved as.
+
    How many are left comes from the log, so Eaten, a change or a delete on Today is all it takes. Text only, built with h(). */
 (() => {
   'use strict';
@@ -25,7 +27,7 @@
   const PLACE = Object.fromEntries(PLACES);
   const MAX_CONTAINERS = 60;
   const MAX_DATES = 31;
-  const st = { preps: [], meals: [], turn: 0, load: 0 };
+  const st = { preps: [], cooks: [], batches: [], meals: [], turn: 0, load: 0 };
 
   // ---------------------------------------------------------------- helpers
   const make = () => KH.views.make;
@@ -99,10 +101,14 @@
   async function load() {
     const turn = ++st.load;
     try {
-      const [out, meals] = await Promise.all([request('GET', '/api/preps', undefined, { noQueue: true }), KH.loadMeals().catch(() => [])]);
+      const get = (path) => request('GET', path, undefined, { noQueue: true });
+      const [out, meals, cooks, batches] = await Promise.all([get('/api/preps'), KH.loadMeals().catch(() => []),
+        get('/api/cooks').catch(() => ({ cooks: [] })), get('/api/batches').catch(() => ({ batches: [] }))]);
       if (turn !== st.load) return;
       st.preps = out.preps;
       st.meals = meals || [];
+      st.cooks = cooks.cooks;
+      st.batches = batches.batches.filter((b) => b.left_g > 0);
       draw();
     } catch (e) {
       if (turn !== st.load) return;
@@ -137,7 +143,15 @@
     const todo = st.preps.filter((p) => p.made_at == null).sort((a, b) => ((a.prep_on || '9') < (b.prep_on || '9') ? -1 : 1));
     const used = st.preps.filter((p) => p.made_at != null && p.left === 0);
     const open = (go, prep) => (e) => { go(prep); show(e.currentTarget); };
-    if (!st.preps.length) {
+    const pots = (title, list, sub, label, go) => {
+      if (list.length) body.append(h('h3', { class: 'make-h' }, title), h('ul', { class: 'prep-list', role: 'list' }, list.map((x) => h('li', { class: 'prep-card' },
+        h('span', { class: 'prep-open' }, make().image(st.meals.find((m) => m.id === x.meal_id) || { id: 0, name: x.name }, 'prep-img'),
+          h('span', { class: 'make-row-main' }, h('span', { class: 'prep-name' }, x.name), h('span', { class: 'make-row-sub' }, sub(x)))),
+        btn(label, 'primary', (e) => go(x, e.currentTarget), { 'aria-label': `${label}: ${x.name}` })))));
+    };
+    pots('Cooking now', st.cooks, (c) => { const n = c.items.filter((it) => it.added).length; return `${n} of ${c.items.length} in the pot`; }, 'Open', (c, t) => KH.views.cook.open(c, t));
+    pots('Batches', st.batches, (b) => `${grams(b.left_g)} left of ${grams(b.total_g)}`, 'Log a bowl', (b, t) => make().openBatch(b, t));
+    if (!st.preps.length && !st.cooks.length && !st.batches.length) {
       body.append(h('div', { class: 'empty-state' },
         h('p', {}, 'Make a few meals at once, then grab one each day.'),
         h('p', {}, 'For overnight oats, weigh the oats and powder into five jars now, and add the milk on the day. The app counts what is left and logs each jar when you eat it.')));
