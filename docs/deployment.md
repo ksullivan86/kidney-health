@@ -721,19 +721,32 @@ older one.
   **track `:0.30`** (patch releases, no breaking changes) with Quadlet `AutoUpdate=registry` and
   `podman-auto-update.timer`. Do not track `:latest` or `:edge` on a machine you care about: `:edge`
   follows every merge to `main`.
-* Before a minor upgrade (for example 0.23 → 0.24): take a backup, read the release notes, then change the tag. The minor
-  tag does not move to the next minor on its own: a host that tracks `:0.30` stays on 0.30.x until you change it to `:0.30`.
-  The steps are in [From v0.26 to v0.27](#from-v026-to-v027), [From v0.25 to v0.26](#from-v025-to-v026), [From v0.24 to v0.25](#from-v024-to-v025), [From v0.23 to v0.24](#from-v023-to-v024), [From v0.22 to v0.23](#from-v022-to-v023), [From v0.21 to v0.22](#from-v021-to-v022), [From v0.20 to v0.21](#from-v020-to-v021), [From v0.19 to v0.20](#from-v019-to-v020), [From v0.18 to v0.19](#from-v018-to-v019), [From v0.17 to v0.18](#from-v017-to-v018), [From v0.16 to v0.17](#from-v016-to-v017), [From v0.15 to v0.16](#from-v015-to-v016), [From v0.14 to v0.15](#from-v014-to-v015), [From v0.13 to v0.14](#from-v013-to-v014), [From v0.12 to v0.13](#from-v012-to-v013), [From v0.11 to v0.12](#from-v011-to-v012), [From v0.10 to v0.11](#from-v010-to-v011), [From v0.9 to v0.10](#from-v09-to-v010), [From v0.8 to v0.9](#from-v08-to-v09), [From v0.7 to v0.8](#from-v07-to-v08), [From v0.6 to v0.7](#from-v06-to-v07), [From v0.5 to v0.6](#from-v05-to-v06), [From v0.4 to v0.5](#from-v04-to-v05) and [From v0.3 to v0.4](#from-v03-to-v04).
+* Before a minor upgrade (for example 0.29 → 0.30): take a backup, read the release notes, then change the tag. The minor
+  tag does not move to the next minor on its own: a host that tracks `:0.29` stays on 0.29.x until you change it to `:0.30`.
+  Each step has its own section below, newest first.
 * Never mount the Podman or Docker socket into an "updater" container ([`security.md` §7](security.md#7-never-mount-the-container-engines-socket)).
+
+### From v0.27, v0.28 or v0.29 to v0.30
+
+Read **Upgrading from 0.27**, **0.28** and **0.29** in [CHANGELOG.md](../CHANGELOG.md) first, from the version you run.
+
+1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.30.0.db`, or your backup tool).
+   Schema steps 42 to 59 run at the first start. They add tables and columns. Step 58 also changes what happens to ticked
+   shopping items: clearing them keeps them, off the list, for **Buy again**.
+2. **Change the tag** to `:0.30` (or a digest from the 0.30.0 release notes, checked with `scripts/verify-image.sh 0.30.0`).
+   The shipped files already say `:0.30`.
+3. **Nothing new is switched on.** Kitchen Wall stays off until `KITCHEN_ENABLED=true`, and `AI_ROUTE_ALLOW` is optional. If
+   your reverse proxy lists the paths it passes on, add `/push/v1/kitchen/`.
+4. **Coming from 0.26 or older**, also follow [From v0.26 to v0.27](#from-v026-to-v027) and the sections after it.
 
 ### From v0.26 to v0.27
 
 Read **Upgrading from 0.26** in [CHANGELOG.md](../CHANGELOG.md#0270--2026-12-11) first.
 
-1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.30.0.db`, or your backup tool).
+1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.27.0.db`, or your backup tool).
    Schema steps 40 and 41 run at the first start. They only add tables.
-2. **Change the tag** from `:0.29` to `:0.30` (or a digest from the 0.30.0 release notes, checked with
-   `scripts/verify-image.sh 0.30.0`). The shipped files already say `:0.30`.
+2. **Change the tag** from `:0.26` to `:0.27` (or a digest from the 0.27.0 release notes, checked with
+   `scripts/verify-image.sh 0.27.0`). The shipped files already say `:0.27`.
 3. **Nothing new is switched on.** One new optional setting, `KITCHEN_SCALE_URL`, for a Wi-Fi kitchen scale.
 4. **Coming from 0.25 or older**, also follow [From v0.25 to v0.26](#from-v025-to-v026) and the sections after it.
 
@@ -962,14 +975,14 @@ Read **Upgrading from 0.9** in [CHANGELOG.md](../CHANGELOG.md#0100--2026-10-29) 
 
 ### From v0.8 to v0.9
 
-A host on 0.8 goes straight to the current release: back up, change the tag to `:0.21` and follow this section and
+A host on 0.8 goes straight to the current release: back up, change the tag to `:0.30` and follow this section and
 [From v0.9 to v0.10](#from-v09-to-v010), [From v0.10 to v0.11](#from-v010-to-v011), [From v0.11 to v0.12](#from-v011-to-v012) and [From v0.12 to v0.13](#from-v012-to-v013). Schema steps 22 to 26 run at the first start.
 
 Read **Upgrading from 0.8** in [CHANGELOG.md](../CHANGELOG.md#090--2026-10-29) first.
 
 1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.9.0.db`, or your backup tool).
    Schema steps 22 (two-step sign-in) and 23 (passkeys) run at the first start. They add tables and change nothing that is there.
-2. **Change the tag** from `:0.8` to the current one (`:0.21`), as above.
+2. **Change the tag** from `:0.8` to the current one (`:0.30`), as above.
 3. **Nothing new is switched on.** Two-step sign-in and passkeys are each person's choice. "Admins must use two-step sign-in"
    is off until you turn it on (`AUTH_REQUIRE_TWO_STEP_ADMINS=true`, or the switch in Server settings).
 4. **For passkeys, set `PUBLIC_URL`** to the address people open. Browsers make passkeys only for a name over HTTPS, never for an
@@ -979,14 +992,14 @@ Read **Upgrading from 0.8** in [CHANGELOG.md](../CHANGELOG.md#090--2026-10-29) f
 
 ### From v0.7 to v0.8
 
-A host on 0.7 goes straight to the current release: back up, change the tag to `:0.21` and follow this section,
+A host on 0.7 goes straight to the current release: back up, change the tag to `:0.30` and follow this section,
 [From v0.8 to v0.9](#from-v08-to-v09), [From v0.9 to v0.10](#from-v09-to-v010), [From v0.10 to v0.11](#from-v010-to-v011), [From v0.11 to v0.12](#from-v011-to-v012) and [From v0.12 to v0.13](#from-v012-to-v013). Schema steps 22 to 26 run at the first start.
 
 Read **Upgrading from 0.7** in [CHANGELOG.md](../CHANGELOG.md#080--2026-10-28) first.
 
 1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.8.0.db`, or your backup tool).
    There is no schema step in this release, but a backup before every upgrade is the habit to keep.
-2. **Change the tag** from `:0.7` to the current one (`:0.21`), as above.
+2. **Change the tag** from `:0.7` to the current one (`:0.30`), as above.
 3. **Nothing new is switched on.** AI recipes are a new AI feature, `recipes`. It runs on the local AI by default
    (`AI_ROUTE_RECIPES=local`) and only for people who agree to Meal data. Cooking steps written by AI stay off until you set
    `AI_RECIPE_STEPS=true`, after a live run of `scripts/ai_eval.py`.
@@ -995,7 +1008,7 @@ Read **Upgrading from 0.7** in [CHANGELOG.md](../CHANGELOG.md#080--2026-10-28) f
 
 ### From v0.6 to v0.7
 
-A host on 0.6 goes straight to the current release: back up, change the tag to `:0.21` and follow this section and
+A host on 0.6 goes straight to the current release: back up, change the tag to `:0.30` and follow this section and
 [From v0.7 to v0.8](#from-v07-to-v08). Schema step 21 runs at the first start.
 
 Read **Upgrading from 0.6** in [CHANGELOG.md](../CHANGELOG.md#070--2026-10-27) first.
@@ -1003,20 +1016,20 @@ Read **Upgrading from 0.6** in [CHANGELOG.md](../CHANGELOG.md#070--2026-10-27) f
 1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.7.0.db`, or your backup tool).
    The first start runs schema step 21: three columns on saved meals for recipes. A recipe that Ask or an assistant saved
    gets its servings and link copied from its note; no note changes.
-2. **Change the tag** from `:0.6` to the current one (`:0.21`), as above.
+2. **Change the tag** from `:0.6` to the current one (`:0.30`), as above.
 3. **Nothing new is switched on, and nothing needs a setting.** Recipes and "Fit to my targets" are part of meal guidance.
    Nothing is sent to an AI.
 
 ### From v0.5 to v0.6
 
-A host on 0.5 goes straight to the current release: back up, change the tag to `:0.21` and follow this section and
+A host on 0.5 goes straight to the current release: back up, change the tag to `:0.30` and follow this section and
 the newer sections above. Schema steps 20 and 21 run in one start.
 
 Read **Upgrading from 0.5** in [CHANGELOG.md](../CHANGELOG.md#060--2026-10-27) first.
 
 1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.6.0.db`, or your backup tool).
    The first start runs schema step 20: two columns on the AI provider list. The provider you have now keeps every setting.
-2. **Change the tag** from `:0.5` to the current one (`:0.21`), as above.
+2. **Change the tag** from `:0.5` to the current one (`:0.30`), as above.
 3. **Nothing new is switched on.** `AI_CLOUD_PROVIDER` and `AI_EVAL_REPORTS_DIR` do nothing until you set them.
 4. **If you ever ran with `AUTH_MODE=none`:** a start with a different `AUTH_MODE` than the last one revokes every assistant and
    phone-shortcut token. People make new ones in Settings.
@@ -1025,7 +1038,7 @@ Read **Upgrading from 0.5** in [CHANGELOG.md](../CHANGELOG.md#060--2026-10-27) f
 
 ### From v0.4 to v0.5
 
-A host on 0.4 goes straight to the current release: back up, change the tag to `:0.21` and follow this section and
+A host on 0.4 goes straight to the current release: back up, change the tag to `:0.30` and follow this section and
 the newer ones above. The schema steps of both upgrades run in one start.
 
 Read **Upgrading from 0.4** in [CHANGELOG.md](../CHANGELOG.md#050--2026-10-22) first; it lists every new setting.
@@ -1045,7 +1058,7 @@ Read **Upgrading from 0.4** in [CHANGELOG.md](../CHANGELOG.md#050--2026-10-22) f
 
 ### From v0.3 to v0.4
 
-A host on 0.3 goes straight to the current release: take the backup, change the tag to the current one (`:0.21`) and follow this
+A host on 0.3 goes straight to the current release: take the backup, change the tag to the current one (`:0.30`) and follow this
 section and the newer ones above. The schema steps of both upgrades run in one start.
 
 Read **Upgrading from 0.3** in [CHANGELOG.md](../CHANGELOG.md#040--2026-10-22) first; it lists every new setting.
@@ -1053,8 +1066,8 @@ Read **Upgrading from 0.3** in [CHANGELOG.md](../CHANGELOG.md#040--2026-10-22) f
 1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.4.0.db`, or your backup tool).
    The first start runs schema steps 8 to 17 in one go, each in its own transaction; there is no automatic copy as there was for
    0.3, and a backup restores into the same or a newer version, never an older one.
-2. **Change the tag** from `:0.3` to the current one (`:0.21`, or a digest from the latest release notes, checked with
-   `scripts/verify-image.sh 0.21.1`) in your Quadlet unit, compose file or Kubernetes overlay. The shipped files say `:0.21`.
+2. **Change the tag** from `:0.3` to the current one (`:0.30`, or a digest from the latest release notes, checked with
+   `scripts/verify-image.sh 0.30.0`) in your Quadlet unit, compose file or Kubernetes overlay. The shipped files say `:0.30`.
    The image now runs Python 3.15 on the same Chainguard base.
 3. **Nothing new is switched on.** Assistant access, Ask, voice input, trusted saves and the cloud fallback are off until an admin
    turns them on; an upgraded server that already had a shared AI provider keeps every AI feature on the old rule (`any`) until an
@@ -1099,7 +1112,7 @@ Upgrading from v0.2 now goes straight to the current release: do the steps below
    * Set **`PUBLIC_URL`** (or `ALLOWED_HOSTS`) if people use a host name: unknown host names now get
      `400 Unknown host`. IP addresses and `localhost` keep working.
    * `--forwarded-allow-ips=*` is gone: list your proxy in `TRUSTED_PROXIES` ([`security.md` §4](security.md#4-proxy-trust-trusted_proxies-per-topology)).
-   * Tags: `:latest` now means "newest release", not "main"; `main` builds are `:edge`. Track the minor tag (`:0.21` now).
+   * Tags: `:latest` now means "newest release", not "main"; `main` builds are `:edge`. Track the minor tag (`:0.30` now).
    * `--userns=keep-id` is no longer recommended (see [User namespaces](#user-namespaces-keep-the-default)).
 4. **Accounts.** On first start the existing log becomes the admin's (user 1). If you used
    `APP_PASSWORD`, it becomes that admin's password (you are asked to change it if it is shorter

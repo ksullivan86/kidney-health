@@ -30,6 +30,7 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "docs" / "screenshots"
 WIDTH, HEIGHT = 390, 844
 HEADER = 64  # the sticky top bar, so a section scrolled to the top is not hidden under it
+BARS = 122  # the header and the "On this page" row
 
 
 def serve(site: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
@@ -52,8 +53,8 @@ def open_demo(browser: Any, base: str, scheme: str) -> Any:
     return page
 
 
-def scroll_to(page: Any, locator: Any) -> None:
-    locator.first.evaluate(f"(el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - {HEADER})")
+def scroll_to(page: Any, locator: Any, header: int = BARS) -> None:
+    locator.first.evaluate(f"(el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - {header})")
     page.wait_for_timeout(400)
 
 
@@ -70,6 +71,7 @@ def shrink(path: Path) -> None:
 def take(out: Path, browser: Any, base: str) -> list[Path]:
     shots = []
     page = open_demo(browser, base, "light")
+    page.click("#tab-today")  # the app opens on Add
     page.wait_for_timeout(800)
     shots.append(out / "today.png")
     page.screenshot(path=str(shots[-1]))
@@ -77,7 +79,7 @@ def take(out: Path, browser: Any, base: str) -> list[Path]:
     page.click("#tab-add")
     page.click("label[for=gfm-dinner]")
     page.wait_for_selector("#guidance-fits-body button:has-text('Add')")
-    page.wait_for_timeout(400)
+    scroll_to(page, page.locator("#guidance-fits"), HEADER)
     shots.append(out / "what-fits.png")
     page.screenshot(path=str(shots[-1]))
 

@@ -17,7 +17,7 @@ using the app; the pages below are for the people who run, maintain and check it
 ## Running a server
 
 * [Deployment](deployment.md): rootless Podman (Quadlet), compose, rootless Docker, Kubernetes; every
-  setting; first run; backups, restore and upgrades (from v0.4, v0.3 and v0.2); troubleshooting.
+  setting; first run; backups, restore and upgrades; troubleshooting.
 * [HTTPS](https.md): HTTPS for a homelab (own domain + Caddy, Tailscale, a private CA, cert-manager), so
   phones can install the app.
 * [Security guide](security.md): threat model, the defaults and why, `TRUSTED_PROXIES` per topology,
@@ -121,7 +121,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [24 Sign in with another account (OpenID Connect)](dev/research/24-oidc-sign-in.md)
 * [25 Care team: invites by user name and a Care helper](dev/research/25-care-team.md)
 * [26 Test accounts and Send feedback](dev/research/26-test-accounts.md)
-* [27 Withings and Whoop and Withings](dev/research/27-connected-devices.md)
+* [27 Withings and Whoop](dev/research/27-connected-devices.md)
 * [28 Whoop, activity and recovery](dev/research/28-whoop-activity.md)
 * [29 The full Care team](dev/research/29-full-care-team.md)
 * [30 Your own list app, and recipes from a web page](dev/research/30-list-sync-and-recipe-import.md)
@@ -138,11 +138,18 @@ using the app; the pages below are for the people who run, maintain and check it
 * [41 The pantry](dev/research/41-pantry.md)
 * [42 Meals from recipe apps](dev/research/42-recipe-apps.md)
 * [43 Cook a batch: a pot that bowls are logged from by weight](dev/research/43-cook-a-batch.md)
-* [44 The Kitchen Wall link (planned)](dev/research/44-kitchen-wall-link.md)
+* [44 The Kitchen Wall link](dev/research/44-kitchen-wall-link.md)
 * [45 A new food from its pack](dev/research/45-new-food-from-its-pack.md)
 * [46 A person with no kidney disease, and the general edition](dev/research/46-no-kidney-disease.md)
 * [47 Homes: a pantry in each, one meal plan](dev/research/47-homes.md)
 * [48 Food warnings for everyone in the general edition](dev/research/48-general-warnings.md)
+* [49 A shake or a burger is one item in the log](dev/research/49-one-item-meals.md)
+* [50 Ask helps decide what to eat and plans](dev/research/50-ask-plans-meals.md)
+* [51 Report a problem, suggest something, and the roadmap](dev/research/51-feedback.md)
+* [52 Left some: take off what you did not eat](dev/research/52-left-some.md)
+* [53 The Kitchen: pantry, recipes, shopping lists and prices](dev/research/53-kitchen.md)
+* [54 Blood sugar](dev/research/54-blood-sugar.md)
+* [55 The Kitchen, rebuilt](dev/research/55-kitchen-redesign.md)
 
 ## Research behind the numbers
 

@@ -130,8 +130,8 @@ The plain **New food** button opens the same form without the steps:
 4. Type or paste the **ingredients** so the app can set the additive flags.
 5. Save. The new food keeps the barcode, so the next scan finds it at once.
 
-**Optional: Read a label (AI).** If your admin switched on AI with photos and you opted in, tap **Scan** on
-**Add**, then **Nutrition label**, or **Read the label for me (AI)** under the photo in New food, sends the photo to
+**Optional: let AI read the label.** If your admin switched on AI with photos and you opted in, tap **Scan** on
+**Add**, then **Label photo**, or **Read the label for me (AI)** under the photo in New food, sends the photo to
 the AI ([Optional AI](ai.md)). Your phone first redraws it, which
 removes the location and camera data, and the server removes any that remain. The AI only copies printed
 numbers and leaves missing ones empty; the app works out sodium from salt and marks values it estimated

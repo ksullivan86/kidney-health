@@ -38,34 +38,46 @@ tells you to hold back on treating a low blood sugar.
 
 ## What it does
 
-* **Food log.** Add food by searching about 400 common foods, scanning a barcode, copying a nutrition
-  label or making your own. Each food gets a green, yellow or red rating before you save it, with a
-  link that explains why.
-* **Your targets.** Fill in your profile and the app suggests starting targets from published
-  guidelines. Every number has a "Why this number?" note. Nothing is saved until you say so, and you
-  can change anything to match what your care team told you.
-* **Daily totals and warnings.** Today shows how close you are to each limit, including the food you
-  have planned but not eaten yet.
-* **Meal help.** "What fits now" lists foods that fit what is left of your day. It can suggest swaps
-  with less potassium, phosphorus or sodium, plan the rest of the day, and it learns what you like.
-  This part works without AI.
-* **Treating a low.** A card with what to take for a low blood sugar, which also works offline.
-* **Lab results.** Enter results in US or SI units and see your eGFR and kidney stage. You can also
-  bring them in from a spreadsheet, the iPhone Health app, a patient portal file, or a photo or PDF
-  of a report.
-* **Weight and blood pressure.** Log them, bring them in from the iPhone Health app or send them from
-  a phone shortcut, see them on charts, and keep the alarm and goal your care team gave you. A very
-  high reading shows the handbook's advice on when to call 911.
-* **Symptoms and visit prep.** Note symptoms as they happen, then print one page with your averages,
-  latest labs, symptoms and questions to take to your next appointment.
-* **Works offline.** Install it on your phone's home screen. Food you log without a connection is
-  saved and sent when you're back online.
-* **Your data is yours.** Export everything as a zip file (JSON and CSV your dietitian can open),
-  move it to another server, or delete your account.
+**Log what you eat**
 
-AI features are there if you want them, and off until an admin turns them on. They include an
-**Ask** chat, meal ideas, and reading label photos and lab report PDFs. You can choose to keep the AI on your own home
-network. See [docs/ai.md](docs/ai.md).
+* **One search** finds foods, your saved meals, recipes and pantry. About 400 common foods are built in, and you can add USDA
+  foods and your own. Each food gets a green, yellow or red rating, with a link that explains why.
+* **Scan** opens the camera for a barcode. With AI on, it also reads a photo of your meal or a nutrition label.
+* **Weigh it** on a kitchen scale and the grams fill in.
+* **Today** shows how close you are to each limit, including food you planned but have not eaten yet.
+* **Treating a low** shows what to take for a low blood sugar. It works offline.
+
+**Decide what to eat**
+
+* **What fits now** lists foods that fit what is left of your day. It can suggest swaps, and it learns what you like.
+* **Plan** a day or a week, repeat a day, and save meals you eat often.
+* **Kitchen** holds your recipes, shopping lists and pantry. Bring in a recipe from a web page, cook it one step at a time, and
+  let the app take what you used out of the pantry.
+* **Make it** walks you through a meal one ingredient at a time and logs it.
+
+**Look after your health**
+
+* **Your targets.** Fill in your profile and the app suggests starting targets from published guidelines. Every number has a
+  "Why this number?" note. Nothing is saved until you say so, and you can change anything to match what your care team told you.
+* **Lab results** in US or SI units, with your eGFR and kidney stage. Type them in, or bring them from a spreadsheet, Apple
+  Health or a patient portal file.
+* **Weight, blood pressure, blood sugar and a journal**, with charts. A very high blood pressure shows the handbook's advice on
+  when to call 911.
+* **Visit prep** prints one page with your averages, labs, symptoms and questions for your next appointment.
+
+**Share it, or keep it to yourself**
+
+* **Household** shares a pantry and shopping lists with the people you live with. **Care team** lets someone you invite see your
+  log or plan your meals, and you choose what they may do.
+* **iPhone and iPad app.** It works with your server or with no server at all. It is in testing through TestFlight
+  ([ios/README.md](ios/README.md)).
+* **Works offline.** Food you log without a connection is sent when you're back online.
+* **Your data is yours.** Export everything as a zip file, move it to another server, or delete your account.
+
+Not sure what a page does? Tap the **?** at the top. It explains the page you are on and can show you where each thing is.
+
+AI features are there if you want them, and off until an admin turns them on. They include an **Ask** chat, meal and recipe
+ideas, and reading photos, receipts and lab reports. You can keep the AI on your own home network. See [docs/ai.md](docs/ai.md).
 
 ## Run it yourself
 
@@ -124,39 +136,11 @@ running a local AI model next to the app. See [docs/deployment.md](docs/deployme
 
 ### Upgrading
 
-**From 0.28, 0.27, 0.26, 0.25, 0.24, 0.23, 0.22, 0.21, 0.20, 0.19, 0.18, 0.17, 0.16, 0.15, 0.14, 0.13, 0.12, 0.11 or 0.10:** back up `kidney.db` first
-(`podman exec kidney-health python -m app.admin backup /data/before-0.30.0.db`), change the image tag
-to `:0.30`, and start it. The first start updates the database if your version needs it. Nothing new is turned on for you.
-What changed: [CHANGELOG.md](CHANGELOG.md#upgrading-from-027-read-this-first).
+1. Back up first: `podman exec kidney-health python -m app.admin backup /data/before-0.30.0.db`
+2. Change the image tag to `:0.30` and start it. The database updates itself.
 
-**From 0.9, 0.8, 0.7, 0.6, 0.5, 0.4 or 0.3:** do the same with the tag `:0.30`, and read the notes for each step:
-[0.3 to 0.4](CHANGELOG.md#upgrading-from-03-read-this-first),
-[0.4 to 0.5](CHANGELOG.md#upgrading-from-04-read-this-first),
-[0.5 to 0.6](CHANGELOG.md#upgrading-from-05-read-this-first),
-[0.6 to 0.7](CHANGELOG.md#upgrading-from-06-or-05-read-this-first),
-[0.7 to 0.8](CHANGELOG.md#upgrading-from-07-read-this-first),
-[0.8 to 0.9](CHANGELOG.md#upgrading-from-08-read-this-first),
-[0.9 to 0.10](CHANGELOG.md#upgrading-from-09-read-this-first),
-[0.10 to 0.11](CHANGELOG.md#upgrading-from-010-read-this-first),
-[0.11 to 0.12](CHANGELOG.md#upgrading-from-011-read-this-first),
-[0.12 to 0.13](CHANGELOG.md#upgrading-from-012-read-this-first),
-[0.13 to 0.14](CHANGELOG.md#upgrading-from-013-read-this-first),
-[0.14 to 0.15](CHANGELOG.md#upgrading-from-014-read-this-first),
-[0.15 to 0.16](CHANGELOG.md#upgrading-from-015-read-this-first),
-[0.16 to 0.17](CHANGELOG.md#upgrading-from-016-read-this-first),
-[0.17 to 0.18](CHANGELOG.md#upgrading-from-017-read-this-first),
-[0.18 to 0.19](CHANGELOG.md#upgrading-from-018-read-this-first),
-[0.19 to 0.20](CHANGELOG.md#upgrading-from-019-read-this-first),
-[0.20 to 0.21](CHANGELOG.md#upgrading-from-020-read-this-first),
-[0.21 to 0.22](CHANGELOG.md#upgrading-from-021-read-this-first),
-[0.22 to 0.23](CHANGELOG.md#upgrading-from-022-read-this-first),
-[0.23 to 0.24](CHANGELOG.md#upgrading-from-023-read-this-first),
-[0.24 to 0.25](CHANGELOG.md#upgrading-from-024-read-this-first),
-[0.25 to 0.26](CHANGELOG.md#upgrading-from-025-read-this-first),
-[0.26 to 0.27](CHANGELOG.md#upgrading-from-026-read-this-first),
-[0.27 to 0.28](CHANGELOG.md#upgrading-from-027-read-this-first),
-[0.28 to 0.29](CHANGELOG.md#upgrading-from-028-read-this-first) and
-[0.29 to 0.30](CHANGELOG.md#upgrading-from-029-read-this-first). The database updates all run in one start.
+This works from any version since 0.3, in one step. Nothing new is turned on for you. Read the
+"Upgrading from" notes in [CHANGELOG.md](CHANGELOG.md) for the versions you skip.
 
 **From 0.2:** if your server updates itself (the old Quadlet file with `Image=...:latest` and
 `AutoUpdate=registry`), replace that file with the one in `deploy/quadlet/` before the next update,

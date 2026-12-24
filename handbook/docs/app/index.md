@@ -49,9 +49,9 @@ that server is called the **admin** in these pages. There is also an iPhone app 
 | Take numbers to your dietitian | **Trends** → **Export CSV** | [Reports for your care team](reports-for-your-team.md) |
 | See, export or delete your data | **Settings** → **Account** | [Privacy and your data](privacy.md) |
 
-The screens at the bottom of the app are **Today**, **Add**, **Plan**, **Kitchen** and **Profile**, and **Ask AI**
-when your admin has turned it on. **Trends** opens from **See Trends** on **Today** ([architecture contract][ARCH]). This handbook opens from the **Learn** entry (the book icon) at the top of
-the app and from **Settings → About & privacy**, at `/learn/` on the same server; warnings and notes in the
+The screens at the bottom of the app are **Add**, **Today**, **Plan**, **Kitchen** and **Profile**, and **Ask AI**
+when your admin has turned it on. **Trends** opens from **See Trends** on **Today** ([architecture contract][ARCH]). The **?** at the top of every page explains that page, and its **Show me** buttons take you to each part.
+This handbook opens from the book icon at the top of the app, from **Open the handbook** under the **?**, and from **Settings → About & privacy**, at `/learn/` on the same server; warnings and notes in the
 app link to the page that explains them.
 
 ## What it does not do

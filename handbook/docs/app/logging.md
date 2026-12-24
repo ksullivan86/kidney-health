@@ -217,7 +217,7 @@ Lay your shopping on the table. **Add to pantry**, or **Scan to add** in the pan
 The photos go only to the AI on your own network, never to a cloud AI, because a shelf can show a medicine label with your
 name on it. Medicines are left out. The photos are not kept, and nothing is added until you tap.
 
-**Read a barcode photo** on any item reads the barcode on your device. That photo is not sent anywhere.
+Barcodes are read on your device. No picture is sent anywhere for one.
 
 In the iPhone app paired with your server, the pantry is the one on your server, so the phone and the web app show the same
 list. Things you added on the phone before pairing are moved there. Grocy and Tandoor work from the phone too, once you have

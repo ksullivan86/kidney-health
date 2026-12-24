@@ -194,11 +194,11 @@ own provider fails, the app never sends your data to the shared one instead
 
 ## Where to find it
 
-When AI is on for you, the **Add** screen shows **AI meal ideas** and **Describe a meal (AI)**, with the number of shared AI calls left
+When AI is on for you, the **Add** screen shows **AI meal ideas** and **Describe a meal**, with the number of shared AI calls left
 today. **Scan** on the same screen opens the camera, with **Label photo** and, if your admin allows it, **Meal photo**. Each AI idea shows its foods with their warnings, the totals, what is left of your day after it,
 and **Add to plan**. If no AI idea fits your targets, the app shows its own ideas instead. **Other ideas** asks again
 without the foods it has already suggested, so you get different ones. Each ask counts as one AI call. If your admin
-has switched on **Ask**, a tab called **Ask** is there too.
+has switched on **Ask**, a tab called **Ask AI** is there too.
 
 **Try another AI.** After a label or plate photo is read, buttons under it let you read the same photo with each AI you may
 pick: **On device** (in the iPhone app), **Local AI** and **Cloud AI**. Each answer is kept, so you can switch between them and

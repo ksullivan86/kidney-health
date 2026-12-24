@@ -276,8 +276,8 @@ assistant's wider save; if that save fails, its food additions and links roll ba
 
 ## Photos
 
-Two optional photo features use the AI layer ([`ai.md`](ai.md)): **Read a label** turns a photo of a
-nutrition label into a draft custom food, and **Plate photo** names the foods on a plate. Both are off
+Two optional photo features use the AI layer ([`ai.md`](ai.md)): **Label photo** turns a photo of a
+nutrition label into a draft custom food, and **Meal photo** names the foods on a plate. Both are off
 unless your admin set up an AI provider with a vision model; plate photos are also off by default
 (`ai.vision_plate_enabled`). The barcode **photo** above is different: it is read on your device and
 never uploaded. A third photo feature, **Read a lab report photo or PDF** (Labs view), is different again: a report can
@@ -303,9 +303,9 @@ show a name, a date of birth and record numbers, so it is read **only by the loc
 * A Hermes agent receives photos only if the admin allowed it (`AI_VISION_ALLOW_AGENT`) **and** its tool
   check passes right before each photo (text printed on a package could try to instruct an agent).
 
-### Read a label
+### Label photo
 
-1. In **Add**, tap **Scan**, then **Nutrition label**, and take or pick a photo of the Nutrition Facts panel (and
+1. In **Add**, tap **Scan**, then **Label photo**, or close the camera and pick a photo of the Nutrition Facts panel (and
    the ingredient list, if it fits).
 2. The AI copies the printed values only (`null` for anything not printed). The server then:
    * scales a per-100 g or per-100 ml label to one serving when the serving weight is printed (or keeps
@@ -321,7 +321,7 @@ show a name, a date of birth and record numbers, so it is read **only by the loc
    label.** Nothing is saved until you tap **Save**; saving is the ordinary "add a custom food", which
    scans the ingredient text **you confirmed** for phosphate and potassium additives.
 
-### Plate photo
+### Meal photo
 
 * The AI names the foods it sees and guesses a weight and how sure it is. It **never** gives nutrient
   numbers: each name is matched to foods in **your** food list (three at most), and the servings are

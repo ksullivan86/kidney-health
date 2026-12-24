@@ -251,9 +251,9 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   to that, and only when the local AI's answer did not pass the app's checks; the answer says which AI gave it, and when
   the cloud AI was asked it adds: *The local AI's answer did not pass the app's checks, so the cloud AI (api.openai.com)
   answered.*
-* **Choosing the server's local or cloud AI.** Unless your admin turned it off, Settings → AI features has **Choose which AI
-  each feature uses**: for photos, meal ideas, describing a meal, Ask and recipes you pick **Auto** (your admin's
-  choice), **The server's local AI** or **The server's cloud AI**. Only an AI the server has is offered. A feature your admin
+* **Choosing the server's local or cloud AI.** Unless your admin turned it off, Settings → AI features has a tick for each
+  AI the server has: **Local** and **Cloud**, for all features at once or one by one under **Choose the AIs for each feature**.
+  With both ticked, the local AI is asked first. Until you tick, your admin's choice counts. A feature your admin
   switched off stays off, and lab report photos always stay on the local AI. The first time a feature sends something to the
   cloud AI, the consent sheet asks you first. Each feature set to the cloud says what it sends there. If you use your own
   provider, that still wins. The line for the feature then ends *You chose this.*

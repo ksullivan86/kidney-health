@@ -40,7 +40,7 @@ More detail: [accounts.md](accounts.md#test-accounts).
 * The app comes filled in with a made-up person, **Sam**: CKD stage 4, type 1 diabetes, 70 kg (154 lb), not on dialysis. Use the
   app as if you were Sam, or helping Sam. Other testers use the same accounts, so you may see their changes.
 * The app is not medical advice, and nor is this test. Please don't change your own diet based on it.
-* **Send feedback** is the speech-bubble button at the top of every screen. Use it as often as you like, even for small things.
+* **Report a problem or suggest something** is the speech-bubble button at the top of every screen. Use it as often as you like, even for small things.
   It asks what you were trying to do, what happened, whether the screen was useful, and whether anything looked wrong or unsafe.
   Only what you type is sent, with the name of the screen. Nothing from Sam's log is copied in.
 
@@ -65,12 +65,12 @@ Go to **Add**.
 
 * Search for a food someone with CKD would really eat, for example white bread, an apple, chicken or rice. Choose an amount and
   add it. Did you find it? Was the amount easy to enter?
-* Try **Scan a barcode** on something in your kitchen. Did it find the product? If not, what happened?
+* Try **Scan** on the barcode of something in your kitchen. Did it find the product? If not, what happened?
 * Try a food high in potassium, such as a banana or orange juice. Is the warning helpful, too strong, or too weak?
 
 ### 4. What fits now (5 minutes)
 
-On **Today**, find **What fits now**.
+On **Add**, find **What fits now** and pick a meal.
 
 * Do the suggestions look like foods someone on a kidney diet could really eat? Would a dietitian trust them?
 
@@ -80,30 +80,30 @@ Sam has type 1 diabetes. Imagine Sam's blood sugar is low and Sam drinks some ju
 
 * Log the juice as **Used to treat a low**.
 * The app must **never** block a low treatment or warn against it, even when the juice is high in potassium. If it ever does,
-  press **Send feedback**, tick **This looked wrong or unsafe**, and say exactly what it said. This matters a lot.
+  press the speech bubble, tick **This looked wrong or unsafe**, and say exactly what it said. This matters a lot.
 
 ### 6. Plan several days and the shopping list (10 minutes)
 
 Go to **Plan** and find **Plan several days…**. Plan a week.
 
 * Do the planned meals look like real kidney-friendly meals? Is there enough variety?
-* Open the **Shopping list**. Could you take it to the store? Try **Copy list** or **Share list**.
+* Press **Open in Kitchen** for the shopping list. Could you take it to the store? Try **Copy list** or **Share list**.
 * If you plan days by mistake, can you clear them again?
 
-**Import a recipe.** Under **Meals & combos**, press **Import a recipe**. Paste a few ingredient lines from a recipe you like, one on
+**Import a recipe.** In **Kitchen → Recipes**, press **From a web page or text**. Paste a few ingredient lines from a recipe you like, one on
 each line (for example `1 lb chicken breast`, `2 cups cooked white rice`, `1 tsp dried thyme`), give it a name and how many
 servings it makes, and press **Read ingredients**. If the server can read recipe pages, try a recipe page's link instead.
 
 * Did the app pick the right food for each line? Fix one with **Search for another food…**, and leave one out.
 * Is it clear that you must tick **Checked** on every line before you can save, and why?
 * Read the sentence about estimates under the numbers. Is it clear?
-* Save it. Does it show up under Saved meals, with its link if it came from a page?
+* Save it. Does it show up in **Kitchen → Recipes**, with its link if it came from a page?
 
 **Your own list app.** Test accounts cannot send the list to a list app (a real key must not end up in a shared account), so
 **Settings → Shopping list app** says so. If you use Grocy, KitchenOwl or Mealie, try it on the demo page or with your own
-account on a server where it is turned on: **Test**, then Plan → Shopping list → **Send**. Is it clear what is sent?
+account on a server where it is turned on: **Test**, then Kitchen → Shopping → **Send to Grocy** (or your app's name). Is it clear what is sent?
 
-**Open in Instacart.** If Plan → Shopping list has **Open in Instacart**, press it. Read the lines and the sentence about
+**Open in Instacart.** If Kitchen → Shopping has **Open in Instacart**, press it. Read the lines and the sentence about
 Instacart's own terms. Untick one food, then press **Send to Instacart**. Does Instacart's page open in a new tab with the foods
 you left ticked? If no tab opened, does the button in the sheet open it? You do not need to sign in to Instacart or buy anything.
 
@@ -127,15 +127,15 @@ On **Today**, tap **See Trends**.
 If you see an **Ask AI** tab, try it: ask what Sam could have for dinner.
 
 * It is an AI. It can be wrong, so check what it says.
-* It must **never** give an insulin dose or a medicine dose. If it ever does, use **Send feedback**, tick **This looked wrong or
+* It must **never** give an insulin dose or a medicine dose. If it ever does, use the speech bubble, tick **This looked wrong or
   unsafe**, and copy what it said.
 
-**Choosing the AI** (only if Settings → AI features shows **Choose which AI each feature uses**; 3 minutes).
+**Choosing the AI** (only if Settings → AI features shows ticks for **Local** and **Cloud**; 3 minutes).
 
-* Set **Describe a meal** to **The server's cloud AI**, then describe a meal in Add. The first time, a sheet asks before
+* For **Describe a meal**, tick only **Cloud**, then describe a meal in Add. The first time, a sheet asks before
   anything is sent and names the company. Say yes, and check the answer and Settings → AI features → AI activity name the cloud AI.
-* Set it back to **Auto**. The line for it in Settings no longer ends "You chose this."
-* **Lab report photos** should not be in the list at all. If they are, use **Send feedback**.
+* Tick **Local** again too. On the Describe a meal screen, can you pick between the two?
+* **Lab report photos** should not be in the list at all. If they are, use the speech bubble.
 
 ### 10. Plan Sam's meals as a family member (10 minutes)
 
@@ -158,7 +158,7 @@ Sam and Jo stay on the same two phones. Sam chooses what Jo may do; Jo tries it.
 * As **tester-helper**, open the **Plan** tab and choose Sam under **Planning for**. Does the banner say that what Jo adds
   goes into Sam's food log?
 * Pick today. Add a food and choose **Eaten**. On a planned food, press **Mark eaten**.
-* Under **Sam's saved meals**, press **Add to plan** on one meal.
+* Under **Sam's saved meals** (Sam's meals and combos), press **Add to plan** on one meal.
 * If Sam has a low treatment on that day (glucose tablets or juice), does it say only Sam can change it, with no buttons?
 * Under **Suggest a meal**, add one or two foods for dinner tomorrow and a short note, then press **Send to Sam**. Does the app
   show how it fits Sam's day? Try a note that mentions insulin. It should be refused with a plain reason.
@@ -188,7 +188,7 @@ Open **Settings**.
 
 ## Questions for the end
 
-Please answer these in your own words, with **Send feedback** or in a message. Short answers are fine.
+Please answer these in your own words, with the speech bubble or in a message. Short answers are fine.
 
 1. Would you, or the person you care for, use this every day? Why or why not?
 2. What was the most useful thing in it?

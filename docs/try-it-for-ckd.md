@@ -21,8 +21,8 @@ things. "I didn't know what this word meant" is just as useful as "this number i
 
 ## The walk-through
 
-The app has tabs along the bottom (or the side on a big screen): **Today**, **Add**, **Plan**, **Kitchen** and **Profile**. **Trends** opens from **See Trends** at the bottom of **Today**.
-**Settings** is the gear at the top.
+The app has tabs along the bottom (or the side on a big screen): **Add**, **Today**, **Plan**, **Kitchen** and **Profile**. **Trends** opens from **See Trends** at the bottom of **Today**.
+**Settings** is the gear at the top, and **?** explains the page you are on.
 
 ### 1. First look (5 minutes)
 
@@ -46,7 +46,7 @@ chicken, or rice. Choose an amount and add it to a meal.
 
 ### 3. "What fits now" (5 minutes)
 
-On **Today**, find **What fits now**.
+On **Add**, find **What fits now** and pick a meal.
 
 * Do the suggestions look like foods someone on a kidney diet could really eat?
 * Would you trust them? Would a dietitian?
@@ -66,7 +66,7 @@ Go to **Plan** and find **Plan several days…**. Plan a week.
 
 * Do the planned meals look like real kidney-friendly meals?
 * Is there enough variety, or too much? Can you choose which meals may repeat, like the same breakfast every day?
-* Open the shopping list. Is it something you could take to the store or send to someone? Try **Copy list** or **Share list**.
+* Press **Open in Kitchen** for the shopping list. Is it something you could take to the store or send to someone? Try **Copy list** or **Share list**.
 * If you plan days by mistake, can you clear them again?
 * At the top of Plan you may see a meal suggested by Jordan, from Sam's Care team. Is it clear what **Add to my plan** and
   **No thanks** do?
@@ -93,9 +93,11 @@ On **Today**, tap **See Trends**.
 
 ### 8. Learn (5 minutes)
 
-Look for the links to the handbook (the **Learn** pages, about potassium, phosphorus, label reading and more).
+Look for the links to the handbook (the **Learn** pages, about potassium, phosphorus, label reading and more). On a phone, tap
+**?** at the top, then **Open the handbook**.
 
 * Is the writing easy to follow?
+* Did the **?** on each page tell you what you needed? What was missing?
 * Is anything wrong, out of date, or different from what your care team told you?
 
 ### 9. Your data (2 minutes)
