@@ -105,16 +105,46 @@ APP_LINKS: dict[str, dict[str, dict[str, str]]] = {
 }
 
 
+HEALTH_NUMBERS = "health-numbers/"  # the general edition's page on salt, sugar, fibre and the rest
+
 # The general edition (Feed Me) has a short guide in place of the kidney handbook: these pages, path -> title. A link to any other
 # page is left out there, on the server (app_links) and in the page (js/learn.js, which gets this table as `pages`).
 GENERAL_PAGES: dict[str, str] = {
     "": f"{brand.NAME} Handbook",
     "get-help-now/": "Get help now",
     "t1d/treating-a-low/": "Treating a low",
-    "eat/carb-counting/": "Counting carbs",
-    "eat/label-reading/": "Reading food labels",
-    "eat/sodium/": "Sodium",
+    HEALTH_NUMBERS: "Health numbers",
+    "app/ai/": "Optional AI",
+    "app/barcode-and-photo/": "Barcodes and label photos",
+    "app/blood-sugar/": "Blood sugar",
+    "app/first-setup/": "First setup",
+    "app/guidance/": "Meal guidance",
+    "app/": "Using the app",
+    "app/install/": "Install the app on your phone",
+    "app/logging/": "Logging food",
+    "app/planning-and-menus/": "Planning meals",
+    "app/privacy/": "Privacy and your data",
+    "app/reports-for-your-team/": "Reports for your doctor",
+    "app/settings-and-keys/": "Settings and keys",
+    "app/targets-and-warnings/": "Targets and warnings",
+    "app/weight-and-blood-pressure/": "Weight and blood pressure",
+    "self-hosting/backups/": "Backups",
+    "self-hosting/building-the-handbook/": "Building the handbook",
+    "self-hosting/configuration/": "Configuration",
+    "self-hosting/docker-rootless/": "Rootless Docker",
+    "self-hosting/https/": "HTTPS for phones",
+    "self-hosting/": "Self-hosting",
+    "self-hosting/kubernetes/": "Kubernetes",
+    "self-hosting/network-allowlist/": "Network allowlist",
+    "self-hosting/podman-rootless/": "Rootless Podman",
+    "self-hosting/security/": "Security",
     "self-hosting/troubleshooting/": "Troubleshooting",
+    "self-hosting/upgrades/": "Upgrades",
+    "self-hosting/users-and-keys/": "Users and keys",
+    "reference/about/": "About this handbook",
+    "reference/units/": "Units and conversions",
+    "reference/sources/": "Sources",
+    "reference/licences/": "Licences",
 }
 
 
@@ -128,8 +158,10 @@ def app_links() -> dict[str, dict[str, dict[str, str]]]:
     pages = guide_pages()
     if pages is None:
         return APP_LINKS
-    return {group: {key: _named(e["path"], pages[e["path"]]) for key, e in entries.items() if e["path"] in pages}
-            for group, entries in APP_LINKS.items()}
+    links = {group: {key: _named(e["path"], pages[e["path"]]) for key, e in entries.items() if e["path"] in pages}
+             for group, entries in APP_LINKS.items()}
+    links["nutrients"]["sodium_mg"] = _named(HEALTH_NUMBERS, pages[HEALTH_NUMBERS])  # the one nutrient this edition warns about
+    return links
 
 
 @dataclass(frozen=True)
