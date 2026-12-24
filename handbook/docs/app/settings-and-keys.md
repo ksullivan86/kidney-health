@@ -156,7 +156,7 @@ other devices and removes your passkeys and links to a sign-in provider. Two-ste
 ## Reminders {#reminders}
 
 If your admin has turned reminders on, **Settings → Reminders** can send a notification to your phone or computer at a time you
-choose: "Time to log lunch.", "Time to plan tomorrow's meals." or "Time to log your weight." ([design note 35][NOTE35]).
+choose: "Time to log lunch.", "Time to plan tomorrow's meals.", "Time to log your weight." or "Time to prep your meals." ([design note 35][NOTE35]).
 
 !!! warning "Not for low blood sugar"
     Reminders are a convenience. Do not rely on them for low blood sugar; use your CGM's alerts. A notification can come late

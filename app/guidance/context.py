@@ -22,7 +22,7 @@ import math
 import sqlite3
 import threading
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date as _date, timedelta
 from pathlib import Path
 from typing import Any, Iterable, Mapping
@@ -36,7 +36,7 @@ from ..nutrients import NUTRIENT_KEYS
 from ..activity import day_extra
 from ..profile import get_profile
 from ..settings_store import SettingsStore, default_store
-from . import rules as R
+from . import pattern, rules as R
 from .state import Combo, DayEntry, GuidanceContext, HistoryEntry, PlannedEntry, Prefs, Profile, SavedMeal, Tunables
 from .vectors import FoodVec, build_vectors, food_from_row
 
@@ -125,6 +125,7 @@ def load_prefs(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> 
         hypo_dose_g=float(setting_value(settings, "hypo_dose_g", R.HYPO_DOSE_G)),
         exclude_food_ids=never,
         exclude_categories=frozenset(setting_value(settings, "exclude_categories", ()) or ()),
+        eating_pattern=str(setting_value(settings, "eating_pattern", pattern.EVERYTHING)),
         food_pref=soft,
         like_categories=frozenset(setting_value(settings, "like_categories", ()) or ()),
         less_categories=frozenset(setting_value(settings, "less_categories", ()) or ()),
@@ -136,14 +137,15 @@ def load_prefs(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> 
     )
 
 
-def explicit_preferences(conn: sqlite3.Connection, user_id: int, store: SettingsStore | None = None) -> dict[str, list[str]]:
+def explicit_preferences(conn: sqlite3.Connection, user_id: int, store: SettingsStore | None = None) -> dict[str, Any]:
     """What the person has said about taste, by name, for the optional AI (note 09 §4.7; part C).
 
     ``{"likes": [...], "less_often": [...], "not_for_me": [...]}``: the names of the foods the person marked (``like``,
     ``less``, ``not_for_me``) followed by the names of the food groups they liked, wanted less often or never want
     (``like_categories``, ``less_categories``, ``exclude_categories``). Foods come most recently changed first, groups in
     the reverse of the order they were added (a group has no time of its own); each list holds at most 10 names. Only
-    what the person chose: a ``neutral`` row, a learned signal and a hidden usual meal are never in it."""
+    what the person chose: a ``neutral`` row, a learned signal and a hidden usual meal are never in it. ``eating_pattern`` is there only when
+    it is not everything."""
     rows = conn.execute(
         """SELECT p.preference, f.name FROM food_preferences p JOIN foods f ON f.id = p.food_id
            WHERE p.user_id = ? AND p.preference IN ('like', 'less', 'not_for_me')
@@ -160,7 +162,8 @@ def explicit_preferences(conn: sqlite3.Connection, user_id: int, store: Settings
         out += [g for g in groups(setting) if g not in out]
         return out[:EXPLICIT_PER_LIST]
 
-    return {"likes": names("like", "like_categories"), "less_often": names("less", "less_categories"),
+    eats = setting_value(settings, "eating_pattern", pattern.EVERYTHING)
+    return {**({} if eats == pattern.EVERYTHING else {"eating_pattern": eats}), "likes": names("like", "like_categories"), "less_often": names("less", "less_categories"),
             "not_for_me": names(PREFERENCE_NOT_FOR_ME, "exclude_categories")}
 
 
@@ -451,6 +454,9 @@ def load(conn: sqlite3.Connection, user_id: int, day: str, *, store: SettingsSto
         history60 = all_history if options.history60 else ()
     combos = resolve_combos(foods, read_combos()) if options.combos else ()
     prefs = load_prefs(conn, store, user_id)
+    skipped = pattern.skipped_ids(prefs.eating_pattern, foods.values())
+    if skipped:  # left out of suggestions as "Not for me" foods are
+        prefs = replace(prefs, exclude_food_ids=prefs.exclude_food_ids | skipped)
     planned30: tuple[PlannedEntry, ...] = ()
     eaten30: tuple[HistoryEntry, ...] | None = None
     if prefs.learn_from_log and (options.history or options.history60):

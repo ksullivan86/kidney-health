@@ -45,14 +45,22 @@ def test_plan_a_meal_for_the_household(two_clients: tuple[TestClient, TestClient
     assert [r["name"] for r in listed(owner)] == ["Beef stew"]
 
 
-def test_only_your_own_saved_meal_and_a_food_you_may_use(two_clients: tuple[TestClient, TestClient]) -> None:
+def test_a_dish_on_the_menu_and_a_food_you_may_use(two_clients: tuple[TestClient, TestClient]) -> None:
     owner, sam = two_clients
     make(owner)
     join(sam, code(owner))
     owners_food = food(owner, "Owner's soup")
     owners_meal = saved_meal(owner, "Owner's stew", owners_food)
+    assert owner.put("/api/household/menu", json={"show": False}).status_code == 204
+    assert sam.get("/api/household/menu").json()["menu"] == []
     assert sam.post("/api/household/plan", json={"date": DAY, "meal": "dinner", "meal_id": owners_meal}).status_code == 404
     assert sam.post("/api/household/plan", json={"date": DAY, "meal": "dinner", "food_id": owners_food}).status_code == 404
+    assert owner.put("/api/household/menu", json={"show": True}).status_code == 204
+    assert [m["meal_id"] for m in sam.get("/api/household/menu").json()["menu"]] == [owners_meal]
+    row = sam.post("/api/household/plan", json={"date": DAY, "meal": "dinner", "meal_id": owners_meal, "servings": 4})
+    assert row.status_code == 201
+    assert sam.delete(f"/api/household/plan/{row.json()['id']}").status_code == 204
+    assert sam.get(f"/api/foods/{owners_food}").status_code == 404
     owner.post("/api/pantry", json={"name": "Soup", "food_id": owners_food})  # now the household names it
     assert sam.post("/api/household/plan", json={"date": DAY, "meal": "dinner", "food_id": owners_food}).status_code == 201
 
@@ -113,3 +121,36 @@ def test_pantry_amounts_in_millilitres_and_pieces(client: TestClient) -> None:
     assert client.get("/api/pantry").json()["items"][1]["open_g"] == 400  # left as it is
     changed = client.put(f"/api/pantry/{eggs['id']}", json={"name": "Eggs", "unit": "pcs", "open_g": 4})
     assert changed.json()["open_g"] == 4.0 and changed.json()["unit"] == "pcs"
+
+
+def test_each_person_logs_their_own_share(two_clients: tuple[TestClient, TestClient]) -> None:
+    owner, sam = two_clients
+    make(owner)
+    join(sam, code(owner))
+    beef, peas = food(owner, "Owner's beef"), food(owner, "Owner's peas")
+    stew = owner.post("/api/meals", json={"name": "Stew", "servings_made": 4,
+                                          "items": [{"food_id": beef, "servings": 8}, {"food_id": peas, "servings": 2}]}).json()["id"]
+    row = owner.post("/api/household/plan", json={"date": DAY, "meal": "dinner", "meal_id": stew, "servings": 4}).json()["id"]
+    assert sam.post(f"/api/household/plan/{row}/eat", json={"servings": 0}).status_code == 400
+    eaten = sam.post(f"/api/household/plan/{row}/eat", json={"servings": 1.5})
+    assert eaten.status_code == 201 and len(eaten.json()["logged"]) == 2
+    log = sam.get("/api/log", params={"date": DAY}).json()["entries"]
+    assert [(e["food_name"], e["servings"], e["meal"], e["status"]) for e in log] == \
+        [("Owner's beef", 3, "dinner", "eaten"), ("Owner's peas", 0.75, "dinner", "eaten")]
+    assert owner.get("/api/log", params={"date": DAY}).json()["entries"] == []  # nobody else's log
+    assert owner.get("/api/household/plan", params={"start": DAY, "end": DAY}).json()["plan"][0]["cooked_at"] is None
+    soup = owner.post("/api/household/plan", json={"date": DAY, "meal": "lunch", "food_id": peas}).json()["id"]
+    assert sam.post(f"/api/household/plan/{soup}/eat", json={}).status_code == 201
+    owner.delete(f"/api/meals/{stew}")
+    gone = sam.post(f"/api/household/plan/{row}/eat", json={})
+    assert gone.status_code == 409 and "deleted" in gone.json()["detail"]
+
+
+def test_a_share_of_another_households_plan_is_404(two_clients: tuple[TestClient, TestClient]) -> None:
+    owner, sam = two_clients
+    make(owner)
+    row = owner.post("/api/household/plan", json={"date": DAY, "meal": "dinner", "food_id": food(owner, "Rice")}).json()["id"]
+    assert sam.post(f"/api/household/plan/{row}/eat", json={}).status_code == 404
+    assert sam.get("/api/household/menu").status_code == 404
+    make(sam, "Sam's")
+    assert sam.post(f"/api/household/plan/{row}/eat", json={}).status_code == 404

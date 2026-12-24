@@ -35,7 +35,7 @@ const local = (text) => { const [d, t] = text.split('T'); const [y, m, day] = d.
     const got = JSON.parse(JSON.stringify(P.plan(c.reminders, local(c.now), c.eaten)));
     ok(() => assert.deepEqual(got, c.expect), c.name);
   }
-  ok(() => assert.deepEqual({ ...P.SCREENS }, { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today' }), 'the screens of app/reminders.py');
+  ok(() => assert.deepEqual({ ...P.SCREENS }, { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today', meal_prep: 'kitchen/prep' }), 'the screens of app/reminders.py');
 }
 
 // 2. Device mode with a stand-in for the app.

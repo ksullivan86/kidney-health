@@ -967,7 +967,8 @@ User (private, in `guidance_json`; the settings note renders them):
 | `ai_enrich` | `false` | bool | owned by note 04 (opt-in) |
 
 Admin (env): `GUIDANCE_ENABLED` (default `true`), `GUIDANCE_POOL_PER_ROLE` (200), `GUIDANCE_BEAM_WIDTH` (16).
-Vegetarian/pescatarian patterns need per-food diet tags and are deferred to v0.4.
+Vegetarian and pescatarian patterns: built 2026-12-24 as `eating_pattern`, by a food's name and group instead of per-food tags
+(`app/guidance/pattern.py`), so USDA, branded and a person's own foods are covered too.
 
 ### 4.15 Handbook topics (`topics.py`)
 

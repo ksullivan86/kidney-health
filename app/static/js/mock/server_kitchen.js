@@ -18,6 +18,8 @@
   const { fail, isDict } = M;
   const P = M.phoneServer;
   const KITCHEN = /^\/api\/(?:batches|preps|cooks)/;
+  const HOUSE = [['GET', '/api/household/menu'], ['GET', '/api/household/plan'], ['POST', '/api/household/plan'], ['DELETE', '/api/household/plan/{row_id}'],
+    ['POST', '/api/household/plan/cooked'], ['POST', '/api/household/plan/{row_id}/eat']];
   const LOGS = /\/(?:serve|plan|eat)$/;
   const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -109,6 +111,17 @@
     const res = await P.via(method, path, sent);
     if (LOGS.test(path)) await inStep();
     return res.status === 204 ? null : answer(api, res.json);
+  }
+
+  // The household's plan and menu (js/views/house_plan.js) are only on the server, and name no food of this phone.
+  for (const [method, path] of HOUSE) {
+    M.route(method, path, async ({ path: at, query, body }) => {
+      if (!(await P.has('kitchen'))) fail(404, 'You are not in a household.');
+      const q = new URLSearchParams(query).toString();
+      const res = await P.via(method, q ? `${at}?${q}` : at, body == null ? undefined : body);
+      if (LOGS.test(at)) await inStep();
+      return res.status === 204 ? null : res.json;
+    });
   }
 
   for (const r of M.routes) {

@@ -169,10 +169,23 @@
   function pick() {
     const { body, foot, turn } = screen('New prep', 'Pick what to make.');
     foot.append(btn('Close', 'secondary', () => dlg.close()));
-    const q = h('input', { id: 'prep-q', type: 'search', maxlength: '80', autocomplete: 'off', placeholder: 'Search your recipes', 'aria-label': 'Search your recipes' });
+    const q = h('input', { id: 'prep-q', type: 'search', maxlength: '80', autocomplete: 'off', placeholder: 'Search your recipes, or one food', 'aria-label': 'Search your recipes, or one food' });
     const grid = h('ul', { class: 'make-grid', role: 'list' });
+    const one = h('div', { id: 'prep-one', hidden: true });
     const status = h('p', { class: 'muted', role: 'status' }, 'Loading your recipes…');
-    body.append(q, status, grid);
+    body.append(q, status, grid, one);
+    // One food by itself, such as rice for the week.
+    let run = 0, timer = null;
+    const foods = async () => {
+      const mine = ++run;
+      const text = q.value.trim();
+      let found = [];
+      if (text) { try { found = (await request('GET', `/api/foods?${new URLSearchParams({ q: text, limit: '8' })}`, undefined, { noQueue: true })).foods; } catch (e) { /* the recipes still show */ } }
+      if (mine !== run || turn !== st.turn) return;
+      one.hidden = !found.length;
+      clear(one).append(h('h3', { class: 'make-h' }, 'One food by itself'), h('ul', { class: 'list compact-list' }, found.map((f) => h('li', {}, h('button', { type: 'button', class: 'row-btn compact', onclick: () => fromFood(f, pick) },
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · '))))))));
+    };
     const fill = () => {
       const want = q.value.trim().toLowerCase();
       const found = st.meals.filter((m) => (m.items || []).some((it) => !it.hidden) && (!want || m.name.toLowerCase().includes(want)));
@@ -184,7 +197,7 @@
       status.textContent = found.length ? '' : want ? 'No recipe has that name.' : 'You have no recipes yet. Write one first, then prep it here.';
       if (!found.length && !want) grid.append(h('li', {}, btn('New recipe', 'primary', () => { dlg.close(); KH.views.kitchen.go('new'); })));
     };
-    q.addEventListener('input', fill);
+    q.addEventListener('input', () => { fill(); clearTimeout(timer); timer = setTimeout(foods, 250); });
     KH.loadMeals(true).then((meals) => { if (turn === st.turn) { st.meals = meals; fill(); } }, () => { if (turn === st.turn) status.textContent = 'Your recipes could not be loaded. Try again.'; });
   }
 
@@ -197,6 +210,10 @@
     });
     setup({ name: meal.name, meal_id: meal.id, items, containers: Math.min(Math.round(meal.servings_made || 0) > 1 ? Math.round(meal.servings_made) : 5, MAX_CONTAINERS),
       meal: meal.meal_hint || 'breakfast', place: 'fridge', prep_on: null, best_before: null, gone: 0, made_at: null }, back);
+  }
+  function fromFood(f, back) {
+    setup({ name: f.name.slice(0, 120), meal_id: null, items: [{ food_id: f.id, food_name: f.name, serving_g: f.serving_g, servings: 1, later: false }], containers: 5, meal: 'dinner',
+      place: 'fridge', prep_on: null, best_before: null, gone: 0, made_at: null }, back);
   }
   function again(prep) { setup({ ...prep, id: undefined, containers: prep.containers, gone: 0, made_at: null, prep_on: null, best_before: null }, null); }
 
@@ -465,6 +482,19 @@
     })));
   }
 
+  // Labels to print and stick on, one for each container that is left. The iPhone app cannot print a page.
+  function printLabels(prep) {
+    const late = prep.items.filter((it) => it.later).map((it) => `${it.food_name} (${amount(it)})`);
+    const label = () => h('li', {}, h('strong', {}, prep.name), h('span', {}, `Made ${util.fmtDateShort(prep.made_at.slice(0, 10))}`),
+      prep.best_before ? h('span', {}, `Best before ${util.fmtDateShort(prep.best_before)}`) : null, late.length ? h('span', {}, `Add on the day: ${late.join(', ')}`) : null);
+    const sheet = h('ul', { id: 'prep-labels' }, Array.from({ length: prep.left }, label));
+    document.body.append(sheet);
+    document.body.classList.add('printing-labels');
+    const done = () => { sheet.remove(); document.body.classList.remove('printing-labels'); };
+    window.addEventListener('afterprint', done, { once: true });
+    window.print();
+  }
+
   // ---------------------------------------------------------------- one prep
   function detail(prep) {
     const ready = prep.made_at != null;
@@ -480,6 +510,7 @@
     if (free > 0) tools.append(btn('Put on my plan', 'secondary', () => planScreen(prep, free)));
     tools.append(btn('Change', 'secondary', () => setup(prep, () => detail(prep))));
     if (ready && prep.left > 0) {
+      if (!KH.flags.DEVICE) tools.append(btn('Print labels', 'secondary', () => printLabels(prep)));
       const out = btn('Throw one out', 'secondary', (e) => KH.confirm.inline(e.currentTarget.parentElement, e.currentTarget, { message: 'Take one container off without logging it?', confirmText: 'Throw one out',
         onConfirm: async () => { try { const saved = await put(prep, { gone: prep.gone + 1 }); load(); detail(saved); } catch (err) { toastError(err); } return true; } }));
       tools.append(out);

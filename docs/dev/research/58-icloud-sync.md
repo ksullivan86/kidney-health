@@ -24,9 +24,9 @@ into one of these leaves iCloud and stays on the device where it was changed.
 | Settings that go | Settings that stay on each device |
 |---|---|
 | Units, theme, the order of Today's cards, camera first, reading answers aloud | Weight alarm, blood pressure goal, carbs that treat a low |
-| Meal guidance choices, food likes, "OK to repeat", "Not this meal" | The profile's health answers and the targets |
+| How I eat, other meal guidance choices, food likes, "OK to repeat", "Not this meal" | The profile's health answers and the targets |
 | AI choices and tastes, Open Food Facts consent | AI and USDA keys, passwords, the server's address, the app lock |
-| Name, first day of the week, how amounts are marked | What an iPhone or iPad itself asks: camera, notifications, Health |
+| Name, first day of the week, how amounts are marked | Reminders, so one does not ring everywhere, and what an iPhone or iPad itself asks: camera, notifications, Health |
 
 Apple Health syncs through iCloud itself. Weight and blood pressure saved there already reach the app on each device.
 

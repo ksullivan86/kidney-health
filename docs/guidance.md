@@ -48,7 +48,7 @@ in [ARCHITECTURE.md](../ARCHITECTURE.md), "M2 API: guidance". The code is the pa
   learned from the log (a food planned again and again but not eaten) are a small number added to a food's score
   *after* every kidney and carbohydrate check, and never more than +1 or less than −2.5, so a preference can
   reorder foods that already fit but can never make one fit. They are not an allergy filter: the app cannot tell
-  whether a food contains an allergen, so check labels. "Not for me" and "Never suggest" are the only things that remove a food.
+  whether a food contains an allergen, so check labels. "Not for me", "Never suggest" and *How I eat* are the only things that remove a food.
   The "Treating a low" options, card and every low-treatment swap read no preference and no learned signal at all.
 * **Never says "safe".** No "safe", "bad", "cheat", "unlimited", "don't worry"; every "high" or "low"
   comes with its number (CDC Clear Communication Index items 15–16).
@@ -218,7 +218,10 @@ Chromium by `tools/e2e/prefs.py`.
   the pressed one clears it (`DELETE`). A toast says what changed. *Not for me* takes the food out of the list (a swap list
   loads again; a plan is made again without the food); a like or a "less often" keeps the order until the list loads again.
   A food the person had put on "stop using what you learned" (`neutral`) shows no state and is replaced by the choice.
-* **Settings → Meal guidance → Your food preferences.** The foods under *More like this*, *Less often* and *Not for me*, each
+* **Settings → Meal guidance → Your food preferences.** *How I eat* (`guidance.eating_pattern`) is *Everything*, *Pescatarian*
+  or *Vegetarian*. What fits, swaps, plans, usual and starter meals and AI ideas then leave out foods with meat, or with meat and
+  fish. `app/guidance/pattern.py` goes by the food's name and group, because most foods have no list of ingredients. Gelatin counts
+  as meat. The person's own saved meals, search and the log do not change, and neither do the foods for treating a low. The foods under *More like this*, *Less often* and *Not for me*, each
   row with *Remove* (*Suggest again* for "Not for me"), the same menu to change it, and a count against the limits (1,000 in
   all, 500 "Not for me"). *Kinds of food*: one radio group per category with *None*, *Like*, *Less often* and *Never suggest*
   (it replaces the old "Never suggest" checkboxes); each choice saves the whole `guidance` object, and one choice per kind

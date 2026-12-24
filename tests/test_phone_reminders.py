@@ -68,9 +68,9 @@ def test_the_app_writes_the_servers_words_and_nothing_about_health():
     assert f'static let testBody = "{reminders.TEST_BODY}"' in CODE
     bodies = dict(re.findall(r'"([a-z_:]+)": "(Time to [^"]+)"', CODE))
     assert bodies == {(f"{k}:{m}" if m else k): v for (k, m), v in reminders.BODIES.items()}
-    screens = dict(re.findall(r'"(\w+)": "(add|plan|today)"', CODE[CODE.index("static let screens"):]))
+    screens = dict(re.findall(r'"(\w+)": "(add|plan|today|kitchen/prep)"', CODE[CODE.index("static let screens"):]))
     assert screens == reminders.PAGES
-    assert 'static let allowedScreens: Set<String> = ["add", "plan", "today", "settings"]' in CODE
+    assert 'static let allowedScreens: Set<String> = ["add", "plan", "today", "settings", "kitchen/prep"]' in CODE
     # the page sends only ids, times, kinds and meals; the text comes from the table above
     assert 'item["body"]' not in CODE and 'item["title"]' not in CODE and "content.body = body" in CODE
     for word in ("insulin", "glucose", "medic", "dose", "low blood", "hypo", "kidney", "potassium", "phosph", "sodium"):
@@ -100,7 +100,7 @@ def test_the_bridge_kind_and_the_tap_are_wired():
     assert "LocalReminders.shared.run()" in (ROOT / "ios" / "KidneyHealth" / "WebShell" / "WebShellConfig.swift").read_text(encoding="utf-8")
     assert 'callAsyncJavaScript("return await window.KH.openScreen(name);"' in CODE
     main = (STATIC / "js" / "main.js").read_text(encoding="utf-8")
-    assert "const REMINDER_SCREENS = ['add', 'plan', 'today', 'settings'];" in main
+    assert "const REMINDER_SCREENS = ['add', 'plan', 'today', 'settings', 'kitchen/prep'];" in main
     assert "if (!DEVICE || !REMINDER_SCREENS.includes(name)) return false;" in main
     for action in ("status", "allow", "schedule", "test", "openSettings"):
         assert f'"{action}"' in CODE and f"'{action}'" in PAGE, action
