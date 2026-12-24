@@ -226,7 +226,7 @@ def test_manifest() -> None:
             by_purpose.setdefault(icon["purpose"], set()).add(size)
     assert by_purpose == {"any": {192, 512}, "maskable": {192, 512}}
     for shortcut in m["shortcuts"]:
-        assert shortcut["url"] in ("/#add", "/#plan")
+        assert shortcut["url"] in ("/#add", "/#plan", "/#kitchen")
 
 
 def test_apple_touch_icon_is_opaque_180() -> None:

@@ -51,7 +51,7 @@
   function goButton(text, disabled = false) { const b = $('#recipe-import-go'); b.textContent = text; b.disabled = disabled; }
 
   // `photo`: opened from Scan → Recipe, so the photo field shows and has focus at once.
-  async function open({ trigger, onSaved, photo = false, url = '' } = {}) {
+  async function open({ trigger, onSaved, photo = false, url = '', shared = '' } = {}) {
     const session = st = { step: 'source', info: null, draft: null, rows: [], onSaved: onSaved || null, busy: false, turn: 0, fromApp: false };
     clear($('#recipe-import-body')).append(h('p', { class: 'muted' }, 'Loading…'));
     $('#recipe-import-back').hidden = true;
@@ -63,6 +63,11 @@
     showSource();
     if (photo) { $('#ri-photo-box').hidden = false; $('#ri-photo').focus(); return; }
     if (url && st.info.web) { $('#ri-url').value = url; readPage(url, $('#ri-read-page')); return; }
+    if (shared) { // from another app's Share menu (js/pwa.js): filled in, and read only when the person taps, as any site can make such a link
+      const link = /^https?:\/\/\S+$/.test(shared);
+      if (link && st.info.web) { $('#ri-url').value = shared; $('#ri-read-page').focus(); return; }
+      if (!link) { $('#ri-text').value = shared; $('#ri-text').dispatchEvent(new Event('input', { bubbles: true })); $('#ri-text').focus(); return; }
+    }
     (st.info.search ? $('#ri-find') : st.info.web ? $('#ri-url') : $('#ri-text')).focus();
   }
 

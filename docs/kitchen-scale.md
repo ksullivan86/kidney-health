@@ -3,10 +3,12 @@
 The food entry sheet can read the grams from a kitchen scale. You weigh the food, the live weight shows, and when it holds still
 the grams fill in by themselves. Nothing is saved until the person presses the sheet's own button.
 
-There are two ways in:
+There are three ways in:
 
 * **Wi-Fi, through your server.** The server connects to a scale on your home network. Everyone signed in to the server can use
   it, from a browser or from the iPhone app paired with the server. This is the way for a family.
+* **Bluetooth, from Chrome or Edge** on Android or a computer. Connect the scale in **Settings → Kitchen scales**. The browser asks which
+  scale to use once each visit. It needs an `https://` address. Safari and Firefox cannot do this.
 * **Bluetooth, from the iPhone app.** The iPhone connects to the scale while the panel is open, and lets go 10 seconds after it
   closes, so another phone can connect. This needs no server.
 

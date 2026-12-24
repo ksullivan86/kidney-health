@@ -60,5 +60,25 @@
     return id ? `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(id)}` : path;
   }
 
-  KH.scaleEngine = { chosen, choose, at, steady, fillable, WINDOW_MS, SPAN_MS, MIN_READINGS, FRESH_MS, BAND_G, BAND_SHARE, MIN_FILL_G };
+  // ---- What a Bluetooth scale sends, for js/web_scale.js. The iPhone app's twin is KidneyHealthCore/KitchenScale.swift, which names
+  // the sources; tests/js/web_scale.test.mjs holds the same packets as its tests. Each answers null for anything else or a damaged one.
+  // Half Decent Scale: 7 bytes [3, 0xCE, high, low, 0, 0, check], tenths of a gram, signed.
+  function halfDecentGrams(b) {
+    if (b.length !== 7 || b[0] !== 0x03 || b[1] !== 0xce) return null;
+    if (b[6] !== (0x03 ^ b[1] ^ b[2] ^ b[3] ^ b[4] ^ b[5])) return null;
+    const n = (b[2] << 8) | b[3];
+    return (n >= 0x8000 ? n - 0x10000 : n) / 10;
+  }
+  // QN-KS (Arboleaf CK10A): 18 bytes; byte 8 has the flags (0x10 tenths, low bits 2 = below zero), bytes 9 and 10 the weight.
+  function qnGrams(b) {
+    if (b.length !== 18 || b[0] !== 0x10 || b[1] !== 0x12) return null;
+    if ((b.slice(0, 17).reduce((a, x) => a + x, 0) & 0xff) !== b[17]) return null;
+    let v = (b[9] << 8) | b[10];
+    if (b[8] & 0x10) v /= 10;
+    if ((b[8] & 0x03) === 0x02) v = -v;
+    return Math.abs(v) > 20000 ? null : round1(v);
+  }
+  const qnTareKey = (b) => b.length === 4 && b[0] === 0x15 && b[1] === 0x04 && b[2] === 0x01 && b[3] === 0x1a;
+
+  KH.scaleEngine = { halfDecentGrams, qnGrams, qnTareKey, chosen, choose, at, steady, fillable, WINDOW_MS, SPAN_MS, MIN_READINGS, FRESH_MS, BAND_G, BAND_SHARE, MIN_FILL_G };
 })();

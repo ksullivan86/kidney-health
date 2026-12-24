@@ -66,6 +66,16 @@ page [Install the app](../handbook/docs/app/install.md) says what it does; [ios/
 
 Firefox for Android can also add the app to the home screen from its menu.
 
+Installed from Chrome, the app also:
+
+* takes a recipe page you **Share** from Chrome or another app. It opens **Kitchen** with the link filled in. Tap **Read the page**.
+* weighs with a Bluetooth scale: a Half Decent Scale or an Arboleaf CK10A. Connect it in **Settings → Kitchen scales**. Chrome asks
+  which scale to use once each visit.
+* scans barcodes with the camera, and shows reminders if the server has them on.
+
+The app on Android needs your server for everything it saves. It keeps food you log without a connection and sends it later. It does
+not read Health Connect. Nobody has tried these steps on a real Android phone yet, so tell us if something looks different.
+
 ## Computer (Windows, macOS, Linux, ChromeOS)
 
 * **Chrome or Edge:** click the install icon at the right end of the address bar. If there is none, open the browser's menu

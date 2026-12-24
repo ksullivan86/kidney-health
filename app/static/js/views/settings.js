@@ -2961,7 +2961,7 @@
     let phone = null;
     if (bridge) { try { phone = await bridge.postMessage({ kind: 'scaleStatus' }); } catch (e) { phone = null; } }
     if (ticket !== scalesDraw) return;
-    const scales = (view && view.available && Array.isArray(view.scales) ? view.scales : []).filter((x) => x.id !== 'phone');
+    const scales = (view && view.available && Array.isArray(view.scales) ? view.scales : []).filter((x) => x.id !== 'phone' && x.id !== 'ble');
     clear(body);
     if (scales.length) {
       body.append(h('p', {}, scales.length === 1 ? 'Your scale:' : 'Your scales. Pick one when you weigh:'),
@@ -2980,7 +2980,23 @@
       body.append(h('label', { class: 'check', for: id }, box, h('span', { class: 'check-text' }, 'Use a Bluetooth scale with this iPhone',
         h('span', { class: 'hint', id: `${id}-help` }, 'For a Half Decent Scale or an Arboleaf CK10A. Turn it off if you have no scale, and the scale button goes away. Your server\'s scales work either way.'))));
     }
-    const show = !!(scales.length || (bridge && phone && phone.ok));
+    const web = KH.webScale && KH.webScale.supported() ? KH.webScale : null;
+    if (web) {
+      const err = formError();
+      const known = web.known();
+      const connect = action(known ? 'Connect again' : 'Connect a Bluetooth scale', 'secondary', async () => {
+        clear(err);
+        try { await web.connect(); toast('The scale is connected.', 'ok'); renderScales(); } catch (e) {
+          if (e && e.name === 'NotFoundError') return; // the person closed the browser's list
+          showFormError(err, new Error('The scale did not connect. Check that Bluetooth is on and the scale is awake, then try again.'));
+        }
+      }, { id: 'set-scales-ble' });
+      const off = known ? action('Stop using it', 'secondary', async () => { web.forget(); renderScales(); }, { id: 'set-scales-ble-off' }) : null;
+      body.append(h('p', {}, known ? 'This browser uses a Bluetooth scale.' : 'You can weigh with a Bluetooth scale on this device.'),
+        h('div', { class: 'settings-actions' }, connect, off), err,
+        h('p', { class: 'hint' }, 'For a Half Decent Scale or an Arboleaf CK10A. Your browser asks which scale to use, once each visit.'));
+    }
+    const show = !!(scales.length || web || (bridge && phone && phone.ok));
     if (sec.hidden === !show) return;
     sec.hidden = !show;
     renderNav();

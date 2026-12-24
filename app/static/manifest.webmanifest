@@ -20,6 +20,12 @@
   ],
   "shortcuts": [
     { "name": "Add food", "url": "/#add", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Plan", "url": "/#plan", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
-  ]
+    { "name": "Plan", "url": "/#plan", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kitchen", "url": "/#kitchen", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": { "title": "share_title", "text": "share_text", "url": "share_url" }
+  }
 }

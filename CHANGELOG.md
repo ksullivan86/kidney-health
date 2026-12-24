@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Better on Android.** Share a recipe page from Chrome and it opens in **Kitchen**, ready to read. Weigh with a Bluetooth scale: connect
+  it in **Settings → Kitchen scales**, also in Chrome or Edge on a computer. After a few visits the app offers an **Install app** button.
 * **Meal prep.** **Kitchen → Prep** makes several containers of a recipe at once. Pick how many, and what goes in now and what waits
   for the day, such as the milk for overnight oats. **Weigh each container** takes you through them on a kitchen scale. The app
   counts what is left, puts one a day on your plan if you like, and **Eat one** logs it. A household shares the containers.

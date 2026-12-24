@@ -6647,6 +6647,16 @@ People on one server who share one pantry and its batches. Each keeps their own 
   (`js/views/pantry.js`). The wall has `GET homes`, `GET days` and `PUT days` (a token that may change). Not yet: shopping by home and the iPhone screens
   (note 47 §7).
 
+## Android and other browsers
+
+* **Bluetooth scale** (`js/web_scale.js`). Web Bluetooth in Chrome and Edge. `KH.request` offers it every `/api/scale` request first; it
+  answers those for `?scale=ble`, and all of them when the server has no scale and the person connected one in Settings. The rest go to
+  the server. Packets are read in `js/engine/scale.js`, the twin of `KidneyHealthCore/KitchenScale.swift`.
+* **Shared recipes.** The manifest's `share_target` opens `/?share_url=…&share_text=…`. `js/pwa.js` takes that out of the address, keeps it
+  in `sessionStorage` through sign-in, and opens the recipe import with the link filled in. It is never read without a tap, because
+  any site can make such a link.
+* **Installing.** On Android the tip after the third visit has an **Install app** button, when Chrome allows it.
+
 ## Meal prep (design note 56)
 
 Several containers of one recipe, made at once and eaten one at a time.

@@ -393,6 +393,10 @@
       const local = await net.intercept(method, path, body, opts);
       if (local !== undefined) return local;
     }
+    if (KH.webScale && path.startsWith('/api/scale') && !opts.toServer) { // a Bluetooth scale of this browser's own (js/web_scale.js)
+      const own = await KH.webScale.handle(method, path, () => request(method, path, body, { ...opts, toServer: true }));
+      if (own !== undefined) return own;
+    }
     const retry = (o) => request(method, path, body, o);
     const conditional = typeof opts.ifMatch === 'string' && VERSION_TEXT.test(opts.ifMatch) ? { 'If-Match': `"${opts.ifMatch}"` } : null;
     // A version that cannot be sent as a header is never sent as "no version": that would overwrite without a check.

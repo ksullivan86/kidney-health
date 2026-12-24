@@ -75,6 +75,8 @@
       if (KH.devices) KH.devices.openPending().catch((e) => console.warn('Withings and Whoop:', e));
       // A signed-in visit: on an iPhone or iPad the third one offers the Home Screen tip (js/pwa.js, note 02 R10).
       if (KH.pwa && KH.pwa.countVisit) KH.pwa.countVisit();
+      // A recipe shared from another app on Android or a computer (js/pwa.js).
+      if (KH.pwa && KH.pwa.openShared) KH.pwa.openShared().catch((e) => console.warn('Shared recipe:', e));
       startedNow();
     }
     KH.app = { start };

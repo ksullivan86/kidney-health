@@ -336,7 +336,7 @@ def test_ios_home_screen_tip_shows_once_after_the_third_visit() -> None:
     assert 'id="install-tip-close" aria-label="Dismiss the Home Screen tip"' in INDEX
     assert "role=\"dialog\"" not in INDEX.split('id="install-tip"', 1)[1].split("</aside>", 1)[0]
     body = _function_body(pwa, "function countVisit()")
-    assert "if (MOCK) return;" in body and "platform() !== 'ios'" in body and "isStandalone()" in body
+    assert "if (MOCK) return;" in body and "(platform() !== 'ios' && !android)" in body and "isStandalone()" in body
     assert "visits < TIP_AFTER_VISITS" in body and "const TIP_AFTER_VISITS = 3;" in pwa
     assert "store(TIP_KEY, 'shown');" in body  # once: never offered again
     assert "try { return window.localStorage.getItem(key); } catch (e) { return null; }" in pwa

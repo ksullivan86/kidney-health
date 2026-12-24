@@ -29,6 +29,8 @@
   const VISITS_KEY = 'kdl-visits'; // signed-in page loads on this browser (note 02 R10)
   const TIP_KEY = 'kdl-install-tip'; // "shown" once the iOS tip has been offered
   const TIP_AFTER_VISITS = 3; // note 02 R10: "once as a dismissible tip after the third visit"
+  const SHARED_KEY = 'kdl-shared'; // what another app shared, until someone is signed in
+  const SHARED_MAX = 4000;
   const IOS_STEPS = ['Open this page in Safari (Chrome on iPhone works too).', 'Tap Share, then "Add to Home Screen".',
     'Keep "Open as Web App" switched on, then tap Add.'];
 
@@ -153,6 +155,18 @@
   // "Install this app" panel (Settings → This device, R10)
   // ---------------------------------------------------------------------------
   function steps(...items) { return h('ol', { class: 'install-steps' }, items.map((t) => h('li', {}, t))); }
+  function installButton(done) {
+    const btn = h('button', { class: 'btn primary', type: 'button' }, 'Install app');
+    btn.addEventListener('click', async () => {
+      const ev = installPrompt;
+      installPrompt = null;
+      btn.disabled = true;
+      try { ev.prompt(); await ev.userChoice; } catch (e) { /* dismissed */ }
+      renderInstallPanel();
+      if (done) done();
+    });
+    return btn;
+  }
   function renderInstallPanel(container) {
     const panel = container || $('#install-panel');
     if (!panel || MOCK) return;
@@ -164,14 +178,8 @@
     if (installed) {
       body.append(h('p', {}, 'It opens from your home screen like any other app. Your log stays on your own server; this device keeps only the app itself.'));
     } else if (installPrompt) {
-      const btn = h('button', { class: 'btn primary', type: 'button', id: 'install-app' }, 'Install app');
-      btn.addEventListener('click', async () => {
-        const ev = installPrompt;
-        installPrompt = null;
-        btn.disabled = true;
-        try { ev.prompt(); await ev.userChoice; } catch (e) { /* dismissed */ }
-        renderInstallPanel();
-      });
+      const btn = installButton();
+      btn.id = 'install-app';
       body.append(h('p', {}, 'Add the app to this device so it opens in its own window, like an installed app.'), btn);
     } else if (platform() === 'ios') {
       body.append(steps(...IOS_STEPS));
@@ -234,12 +242,13 @@
     if (MOCK) return;
     const visits = (parseInt(stored(VISITS_KEY), 10) || 0) + 1;
     store(VISITS_KEY, String(visits));
-    if (visits < TIP_AFTER_VISITS || platform() !== 'ios' || isStandalone() || stored(TIP_KEY)) return;
+    const android = platform() === 'android' && !!installPrompt; // Chrome says it can install the app
+    if (visits < TIP_AFTER_VISITS || (platform() !== 'ios' && !android) || isStandalone() || stored(TIP_KEY)) return;
     const tip = $('#install-tip');
     if (!tip) return;
     store(TIP_KEY, 'shown');
     if (stored(TIP_KEY) !== 'shown') return; // storage refused: it would come back on every visit
-    $('#install-tip-steps', tip).replaceChildren(steps(...IOS_STEPS));
+    $('#install-tip-steps', tip).replaceChildren(android ? installButton(() => { tip.hidden = true; }) : steps(...IOS_STEPS));
     $('#install-tip-close', tip).addEventListener('click', () => {
       tip.hidden = true;
       // Focus would otherwise fall to the top of the document: move it to the shown view's heading.
@@ -247,6 +256,26 @@
       if (focus) { if (!focus.hasAttribute('tabindex')) focus.setAttribute('tabindex', '-1'); focus.focus(); }
     }, { once: true });
     tip.hidden = false;
+  }
+
+  // Shared from another app (manifest share_target): a recipe page or its text, as /?share_url=…&share_text=…. It is taken out of the
+  // address at once and kept for this tab, so signing in does not lose it. Android puts a page's link in the text.
+  function takeShared() {
+    let query;
+    try { query = new URLSearchParams(window.location.search); } catch (e) { return; }
+    if (!['share_url', 'share_text', 'share_title'].some((k) => query.has(k))) return;
+    const text = (query.get('share_text') || '').trim();
+    const link = [query.get('share_url') || '', text].map((v) => (v.match(/https?:\/\/\S+/) || [''])[0]).find(Boolean);
+    const shared = (link || text).slice(0, SHARED_MAX);
+    try { if (shared) window.sessionStorage.setItem(SHARED_KEY, shared); } catch (e) { /* storage blocked: nothing to open */ }
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) { /* sandboxed frame */ }
+  }
+  async function openShared() {
+    let shared = null;
+    try { shared = window.sessionStorage.getItem(SHARED_KEY); window.sessionStorage.removeItem(SHARED_KEY); } catch (e) { return; }
+    if (!shared || !KH.recipeImportView) return;
+    KH.router.show('kitchen');
+    await KH.recipeImportView.open({ shared });
   }
 
   // Note 02 R5: an app opened from the home screen asks the browser to keep its storage.
@@ -258,6 +287,7 @@
 
   function init() {
     if (MOCK) return; // demo and preview: no service worker, no install panel
+    takeShared();
     askPersistence();
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault(); // offer it from the panel instead of the browser's mini bar
@@ -271,5 +301,5 @@
     else window.addEventListener('load', () => { register(); }, { once: true });
   }
 
-  KH.pwa = { init, register, renderInstallPanel, isStandalone, checkForUpdate, versionSeen, deviceStatus, clearOfflineData, onStateChange, countVisit };
+  KH.pwa = { init, register, renderInstallPanel, isStandalone, checkForUpdate, versionSeen, deviceStatus, clearOfflineData, onStateChange, openShared, countVisit };
 })();
