@@ -95,8 +95,11 @@ def household_of(conn: sqlite3.Connection, user_id: int) -> int | None:
     return int(row["household_id"]) if row is not None else None
 
 
+_COOKED = ("batches", "preps")  # tables whose rows name foods in items_json (steps 42 and 60)
+
+
 def scope(conn: sqlite3.Connection, user_id: int, alias: str = "") -> tuple[str, tuple[int, ...], int | None]:
-    """``(condition, params, household_id)``: the rows of ``pantry_items`` or ``batches`` the person may see and change.
+    """``(condition, params, household_id)``: the rows of ``pantry_items``, ``batches`` or ``preps`` the person may see and change.
 
     In a household, the household's rows. Otherwise the person's own rows that are in no household."""
     col = f"{alias}." if alias else ""
@@ -107,15 +110,16 @@ def scope(conn: sqlite3.Connection, user_id: int, alias: str = "") -> tuple[str,
 
 
 def shared_food_ids(conn: sqlite3.Connection, household_id: int) -> set[int]:
-    """Every food a row of the household's pantry, batches or meal plan names."""
+    """Every food a row of the household's pantry, batches, preps or meal plan names."""
     ids = {int(r[0]) for r in conn.execute(
         "SELECT DISTINCT food_id FROM pantry_items WHERE household_id = ? AND food_id IS NOT NULL", (household_id,))}
     if table_exists(conn, "household_plan"):
         ids.update(int(r[0]) for r in conn.execute(
             "SELECT DISTINCT food_id FROM household_plan WHERE household_id = ? AND food_id IS NOT NULL", (household_id,)))
-    if table_exists(conn, "batches"):
-        for (raw,) in conn.execute("SELECT items_json FROM batches WHERE household_id = ?", (household_id,)):
-            ids.update(_item_food_ids(raw))
+    for table in _COOKED:
+        if table_exists(conn, table):
+            for (raw,) in conn.execute(f"SELECT items_json FROM {table} WHERE household_id = ?", (household_id,)):
+                ids.update(_item_food_ids(raw))
     return ids
 
 
@@ -179,8 +183,10 @@ def _hand_over(conn: sqlite3.Connection, household_id: int, from_user: int, to_u
     if table_exists(conn, "household_plan"):  # a saved meal stays its maker's own: the planned row keeps its name, not the link
         conn.execute("""UPDATE household_plan SET meal_id = NULL WHERE household_id = ?
                         AND meal_id IN (SELECT id FROM meal_templates WHERE user_id = ?)""", (household_id, from_user))
-    if table_exists(conn, "batches"):
-        for row in conn.execute("SELECT id, items_json FROM batches WHERE household_id = ?", (household_id,)).fetchall():
+    for table in _COOKED:
+        if not table_exists(conn, table):
+            continue
+        for row in conn.execute(f"SELECT id, items_json FROM {table} WHERE household_id = ?", (household_id,)).fetchall():
             try:
                 items = json.loads(row["items_json"])
             except (ValueError, RecursionError):
@@ -191,8 +197,8 @@ def _hand_over(conn: sqlite3.Connection, household_id: int, from_user: int, to_u
                     item["food_id"] = copies[item["food_id"]]
                     changed = True
             if changed:
-                conn.execute("UPDATE batches SET items_json = ? WHERE id = ?", (json.dumps(items, separators=(",", ":")), row["id"]))
-        conn.execute("UPDATE batches SET user_id = ?, meal_id = NULL WHERE household_id = ? AND user_id = ?",
+                conn.execute(f"UPDATE {table} SET items_json = ? WHERE id = ?", (json.dumps(items, separators=(",", ":")), row["id"]))
+        conn.execute(f"UPDATE {table} SET user_id = ?, meal_id = NULL WHERE household_id = ? AND user_id = ?",
                      (to_user, household_id, from_user))
     conn.execute("""UPDATE pantry_items SET user_id = ?, link_app = NULL, link_id = NULL, link_unit = NULL
                     WHERE household_id = ? AND user_id = ?""", (to_user, household_id, from_user))
@@ -212,8 +218,9 @@ def release(conn: sqlite3.Connection, user_id: int, *, to_user: int | None = Non
     if not others:
         conn.execute("UPDATE pantry_items SET household_id = NULL, home_id = NULL WHERE household_id = ?"
                      if table_exists(conn, "homes") else "UPDATE pantry_items SET household_id = NULL WHERE household_id = ?", (hid,))
-        if table_exists(conn, "batches"):
-            conn.execute("UPDATE batches SET household_id = NULL WHERE household_id = ?", (hid,))
+        for table in _COOKED:
+            if table_exists(conn, table):
+                conn.execute(f"UPDATE {table} SET household_id = NULL WHERE household_id = ?", (hid,))
         if table_exists(conn, "shopping_lists"):  # the last person out keeps the lists as Just me
             conn.execute("UPDATE shopping_lists SET household_id = NULL, user_id = ? WHERE household_id = ?", (uid, hid))
         conn.execute("DELETE FROM households WHERE id = ?", (hid,))
@@ -337,11 +344,13 @@ def _owner(conn: sqlite3.Connection, user_id: int) -> int:
 
 
 def _move_mine(conn: sqlite3.Connection, user_id: int, household_id: int) -> None:
-    """Move the person's own pantry items and batches into the household, if they fit."""
+    """Move the person's own pantry items, batches and preps into the household, if they fit."""
     from .batches import MAX_BATCHES
+    from .preps import MAX_PREPS
     from .pantry import MAX_ITEMS
 
-    for table, most, label in (("pantry_items", MAX_ITEMS, "pantry items"), ("batches", MAX_BATCHES, "batches")):
+    for table, most, label in (("pantry_items", MAX_ITEMS, "pantry items"), ("batches", MAX_BATCHES, "batches"),
+                               ("preps", MAX_PREPS, "preps")):
         if not table_exists(conn, table):
             continue
         have = _count(conn, table, "household_id = ?", (household_id,))
