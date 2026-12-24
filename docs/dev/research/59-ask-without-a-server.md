@@ -1,4 +1,4 @@
-# 58 · Ask without a server
+# 59 · Ask without a server
 
 | | |
 |---|---|

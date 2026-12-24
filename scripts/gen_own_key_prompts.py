@@ -100,7 +100,7 @@ def own_key_prompts() -> dict:
 
 
 def chat_prompt() -> dict:
-    """Ask on the person's own AI (design note 58): the server's Ask rules and tools without the three that need a server. The app
+    """Ask on the person's own AI (design note 59): the server's Ask rules and tools without the three that need a server. The app
     fills in the person's condition, the person block and the date (OwnAI.swift), and sends the conversation after it."""
     from app.ai import chat, chat_save, config, prompts, schemas
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Ask with no server (js/mock/ask_run.js and the chat route of js/mock/ai.js; design note 58). A stand-in for the app answers the
+// Ask with no server (js/mock/ask_run.js and the chat route of js/mock/ai.js; design note 59). A stand-in for the app answers the
 // bridge; `own` and `apple` are stand-ins for the two AIs, each a list of replies in turn or a function. tests/test_ask_run.py runs it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

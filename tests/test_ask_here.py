@@ -1,4 +1,4 @@
-"""Ask on the device's own data (design note 58): the tools and cards of ``js/mock/ask_here.js`` against the server's.
+"""Ask on the device's own data (design note 59): the tools and cards of ``js/mock/ask_here.js`` against the server's.
 
 The same person is set up on the server and in the page's own API (``tests/js/ask_here.mjs``): profile, a day's food, a saved meal,
 the pantry. Then every call an AI could make is run on both, and the answers must be the same: figures, warnings, alerts, the

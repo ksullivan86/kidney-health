@@ -138,7 +138,7 @@ def test_ask_on_the_phone_asks_the_server_first_and_never_trusts():
     chat = code[code.index("route('POST', '/api/ai/chat'"):code.index("const NOT_HERE")]
     assert "{ ...body, trust: 'ask' }" in chat
     assert "viaServer(this, 'chat', 'POST', `/api/ai/chat${" in chat
-    # With no server: the app's own rules answer before any AI is looked for (design note 58; tests/js/ask_run.mjs runs it).
+    # With no server: the app's own rules answer before any AI is looked for (design note 59; tests/js/ask_run.mjs runs it).
     here = chat[chat.index("async function askHere("):]
     assert here.index("askRun.rules(") < here.index("phoneAis(") < here.index("askRun.run(")
     assert "features.voice = false;" in code

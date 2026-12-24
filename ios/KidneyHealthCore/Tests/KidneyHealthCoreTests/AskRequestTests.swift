@@ -1,4 +1,4 @@
-// What the page may put into an Ask request (design note 58), with the server's own template from app/ai/own_key_prompts.json.
+// What the page may put into an Ask request (design note 59), with the server's own template from app/ai/own_key_prompts.json.
 import Foundation
 import XCTest
 @testable import KidneyHealthCore

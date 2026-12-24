@@ -100,7 +100,7 @@ const P1 = await page({ provider: () => ({ content: meal([item('2 eggs', 'egg', 
   me = await api.request('PATCH', '/api/me/ai', { opt_in: true });
   ok(() => assert.deepEqual([me.phone.where.describe, me.phone.where.photos, me.phone.where.labs], ['own', null, null]), 'where each feature runs');
   ok(() => assert.deepEqual(plain(me.phone.own_key), { label: 'OpenAI', host: 'api.openai.com', model: 'gpt-6-luna', photos: false }));
-  ok(() => assert.equal(me.phone.ask, null), 'Ask runs on it too (design note 58)');
+  ok(() => assert.equal(me.phone.ask, null), 'Ask runs on it too (design note 59)');
   ok(() => assert.equal(me.phone.photos, 'own_photos_off'), 'the photo line says how to turn photos on');
   ok(() => assert.equal(sent('serverApi').length, 0), 'no server was asked anything');
   const st = await api.request('GET', '/api/ai/status');

@@ -1,4 +1,4 @@
-// The typed AI address (design note 58): what is accepted, where it goes, and that plain HTTP stays at home.
+// The typed AI address (design note 59): what is accepted, where it goes, and that plain HTTP stays at home.
 import Foundation
 import XCTest
 @testable import KidneyHealthCore

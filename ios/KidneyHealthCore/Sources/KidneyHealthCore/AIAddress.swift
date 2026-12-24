@@ -1,4 +1,4 @@
-// The address of an AI the person runs or pays for, as they typed it in Keys and services (design note 58).
+// The address of an AI the person runs or pays for, as they typed it in Keys and services (design note 59).
 //
 // It must be a web address and nothing more: no name or password in it, no question mark part. An address outside the home network
 // must be HTTPS, so nobody on the way can read what is sent. At home plain HTTP is allowed, because most AI programs at home offer

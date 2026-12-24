@@ -1,4 +1,4 @@
-/* Kidney Diet Log — how Ask reads amounts and tastes when no server answers (design note 58): the browser twins of
+/* Kidney Diet Log — how Ask reads amounts and tastes when no server answers (design note 59): the browser twins of
    app/mcp/measures.py and app/guidance/taste.py. Python is the reference and explains the rules.
 
    * splitAmount: "2 slices of toast" -> toast, 2, slices. foodMeasures and servingsPerUnit: "2 cups" of a food served as "1/2 cup"

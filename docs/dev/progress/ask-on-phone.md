@@ -3,7 +3,7 @@ Status: in review
 # Ask in the iPhone and iPad app without a server
 
 Roadmap item: "Ask with Apple's on-device AI, your own AI key, or a local or cloud AI you point the app at, when no server is paired."
-Built here first, then ported to Feed Me. Design: `docs/dev/research/58-ask-without-a-server.md`.
+Built here first, then ported to Feed Me. Design: `docs/dev/research/59-ask-without-a-server.md`.
 
 ## Done
 * The checks and the loop: `js/engine/askjudge.js`, `js/engine/askfood.js`, pinned by `tests/data/ask_vectors.json`.

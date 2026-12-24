@@ -1,4 +1,4 @@
-"""Ask with no server, end to end in the page (design note 58): ``tests/js/ask_run.mjs`` with stand-ins for the app and its AIs."""
+"""Ask with no server, end to end in the page (design note 59): ``tests/js/ask_run.mjs`` with stand-ins for the app and its AIs."""
 from __future__ import annotations
 
 import json

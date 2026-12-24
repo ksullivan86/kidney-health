@@ -2053,7 +2053,7 @@ function aiDeviceVectors() {
     + `${n('label_cases')} label and ${n('plate_cases')} plate cases`];
 }
 
-// Ask without a server (design note 58): app/static/js/engine/askjudge.js and askfood.js against tests/data/ask_vectors.json
+// Ask without a server (design note 59): app/static/js/engine/askjudge.js and askfood.js against tests/data/ask_vectors.json
 // (app/ai/chat.py, app/mcp/measures.py and app/guidance/taste.py; tests/data/gen_ask_vectors.py). Async: the loop awaits its tools.
 async function askVectors() {
   const KH = loadDemo();

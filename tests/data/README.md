@@ -109,7 +109,7 @@ What a replayer must get right:
 
 ## ask_vectors.json
 
-Ask with no server (design note 58): the checks on every answer and the step loop.
+Ask with no server (design note 59): the checks on every answer and the step loop.
 
 * Server: `app/ai/chat.py`, `app/mcp/measures.py` and `app/guidance/taste.py`.
 * Browser twins: `app/static/js/engine/askjudge.js` and `askfood.js`, used by `app/static/js/mock/ask_here.js` and `ask_run.js`.

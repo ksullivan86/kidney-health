@@ -96,7 +96,7 @@ def test_ai_prompts_json_is_the_servers_prompt(tmp_path) -> None:
     doc = json.loads((tmp_path / "ai-prompts.json").read_text(encoding="utf-8"))
     assert set(doc) == {"system", "systems", "conditions", "tasks", "own_key"}  # own_key: test_phone_own_key.py
     assert set(doc["tasks"]) == {"parse_meal", "read_lab_report_text", "read_label", "plate", "next_meal", "recipes", "rerank", "swap",
-                                 "plan", "chat"}  # note 39 §6.6, note 58
+                                 "plan", "chat"}  # note 39 §6.6, note 59
     assert doc["system"] == prompts.task_system_prompt()
     for name, task in doc["tasks"].items():
         assert set(task) == {"template", "system", "image"}

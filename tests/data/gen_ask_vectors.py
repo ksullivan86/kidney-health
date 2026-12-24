@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate tests/data/ask_vectors.json: parity vectors for Ask without a server (design note 58).
+"""Generate tests/data/ask_vectors.json: parity vectors for Ask without a server (design note 59).
 
     python3 tests/data/gen_ask_vectors.py           # rewrite the file
     python3 tests/data/gen_ask_vectors.py --check   # exit 1 when the committed file is stale

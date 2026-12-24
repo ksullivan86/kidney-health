@@ -1,4 +1,4 @@
-// What the page may put into an Ask request to the person's own AI (design note 58): the conversation, the person block and today's
+// What the page may put into an Ask request to the person's own AI (design note 59): the conversation, the person block and today's
 // date. The rules, the tools and every other word come from the app's own ai-prompts.json, so the page can never replace them.
 import Foundation
 

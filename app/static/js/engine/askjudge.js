@@ -1,4 +1,4 @@
-/* Kidney Diet Log — Ask without a server: the browser twin of app/ai/chat.py (design note 58).
+/* Kidney Diet Log — Ask without a server: the browser twin of app/ai/chat.py (design note 59).
 
    When no server answers, the page runs Ask itself: it sends the conversation to the person's own AI or Apple's on-device model, runs
    the tools on this device's data (js/mock/ask_here.js), and checks the answer here before it is shown. Python is the reference:

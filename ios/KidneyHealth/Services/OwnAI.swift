@@ -3,14 +3,14 @@
 //
 // The providers are the server's presets a person may use with their own key (app/ai/presets.py, user_allowed): OpenAI,
 // OpenRouter and Nous Portal. Each has one fixed HTTPS host and path; all three take the OpenAI Chat Completions format. The fourth
-// choice is an address the person types (design note 58): an AI they run at home, or a service that takes the same requests. AIAddress
+// choice is an address the person types (design note 59): an AI they run at home, or a service that takes the same requests. AIAddress
 // says which addresses are accepted: HTTPS, or plain HTTP only on the home network. A key is optional there.
 //
 // Rules, as on the server:
 // * The key is written once to the Keychain (this device only) and never shown again, never sent to the page, never logged.
 // * The page names a task and hands its data; the app builds the request from the server's own prompts and schemas
 //   (ai-prompts.json "own_key", written by scripts/build_preview.py --device from app/ai). Only these tasks exist: describe a
-//   meal, meal ideas, AI order, AI swaps, AI day plans and AI recipes (note 39 §6.6), Ask (note 58), and, only while the person's
+//   meal, meal ideas, AI order, AI swaps, AI day plans and AI recipes (note 39 §6.6), Ask (note 59), and, only while the person's
 //   photo switch is on, a label photo and a plate photo. There is no lab report task: lab reports, and anything showing the person's name or date
 //   of birth, go only to a local model.
 // * No cookies, no cache, no redirects, a size limit each way. Nothing about a prompt or a reply is kept.
@@ -88,7 +88,7 @@ final class OwnAI: ObservableObject {
 
     /// The tasks the page may ask for with one block of data. Never a lab report task.
     static let tasks: Set<String> = ["parse_meal", "read_label", "plate", "next_meal", "recipes", "rerank", "swap", "plan"]
-    /// Ask (design note 58): the page sends the conversation, the app adds the server's rules and tools (AskRequest).
+    /// Ask (design note 59): the page sends the conversation, the app adds the server's rules and tools (AskRequest).
     static let askTask = "chat"
     static let photoTasks: Set<String> = ["read_label", "plate"]
     /// Meal ideas and recipes: the page names the person's condition (one of ai-prompts.json "conditions") and its candidate ids.

@@ -1,4 +1,4 @@
-/* Kidney Diet Log — one Ask message answered on this device, with no server (design note 58): the twin of app/ai/routes.py chat.
+/* Kidney Diet Log — one Ask message answered on this device, with no server (design note 59): the twin of app/ai/routes.py chat.
 
    js/mock/ai.js decides which AI may be asked (the person's own AI, then Apple's on-device model) and hands each one here as
    { kind, provider, send }. This file runs the message in the server's order: the app's own rules first, for a low or an emergency,

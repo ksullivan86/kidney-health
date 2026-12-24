@@ -254,7 +254,7 @@ AI_DEVICE_TASKS = {
     "rerank": ("rerank", "meal", False),  # AI order, AI swaps and AI day plans (phone-ai-more2): the meal ideas rules
     "swap": ("swap", "meal", False),
     "plan": ("plan", "meal", False),
-    "chat": ("ask_short", "chat", False),  # Ask in its short form (design note 58)
+    "chat": ("ask_short", "chat", False),  # Ask in its short form (design note 59)
 }
 CONDITION = "[[CONDITION]]"
 PDFJS = "vendor/pdfjs-dist-6.4.299"

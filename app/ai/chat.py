@@ -56,7 +56,7 @@ CARD_ONLY_TOOLS: tuple[str, ...] = (PREFERENCE_TOOL, FEEDBACK_TOOL, LIST_TOOL, E
 SAVE_TOOLS: tuple[str, ...] = ("log_food", "save_recipe", "add_idea", "add_plan", PREFERENCE_TOOL, FEEDBACK_TOOL, LIST_TOOL,
                                ENTRY_TOOL)  # saving: run only through ``run_save``
 OFFERED_TOOLS: tuple[str, ...] = CHAT_TOOLS + SAVE_TOOLS
-SERVER_TOOLS = frozenset({"find_recipes", "find_web_recipes", FEEDBACK_TOOL})  # not offered by the app with no server (note 58)
+SERVER_TOOLS = frozenset({"find_recipes", "find_web_recipes", FEEDBACK_TOOL})  # not offered by the app with no server (note 59)
 MAX_SAVES = 2  # save calls the model may make for one message
 MAX_NUMBER_GROUPS = 4
 MAX_FOODS_SHOWN = 5

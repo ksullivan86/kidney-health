@@ -676,8 +676,10 @@
     try { if (mode === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, mode); } catch (e) { /* storage unavailable */ }
     syncThemeControls(mode);
   }
-  $('#theme-toggle').addEventListener('click', () => applyTheme(effectiveTheme() === 'dark' ? 'light' : 'dark'));
-  $('#set-theme').addEventListener('change', (e) => applyTheme(e.target.value));
+  // A choice the page keeps itself changed: iCloud sync takes it to the person's other devices (js/mock/icloud_settings.js).
+  KH.prefChanged = () => { if (KH.mock && KH.mock.icloud) KH.mock.icloud.soon(); };
+  $('#theme-toggle').addEventListener('click', () => { applyTheme(effectiveTheme() === 'dark' ? 'light' : 'dark'); KH.prefChanged(); });
+  $('#set-theme').addEventListener('change', (e) => { applyTheme(e.target.value); KH.prefChanged(); });
   if (window.matchMedia) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onScheme = () => syncThemeControls(null);

@@ -1,5 +1,5 @@
 // Apple's on-device language model for some tasks of the web app (design note 38, step 5, §5.6; note 39 §6.6): describe a meal,
-// read a lab report's text, meal ideas, AI order, AI swaps, AI day plans, AI recipes, Ask in a short form (note 58), and on iOS 27 a photo of a plate or a label
+// read a lab report's text, meal ideas, AI order, AI swaps, AI day plans, AI recipes, Ask in a short form (note 59), and on iOS 27 a photo of a plate or a label
 // (OnDeviceVision.swift). Everything
 // runs on the phone: nothing is sent anywhere, so lab text and photos may use it (CLAUDE.md: lab reports go to a local model only).
 // Nothing is stored: no prompt, no reply.
@@ -112,7 +112,7 @@ enum OnDeviceAI {
                 case "plan":
                     let reply = try await session.respond(to: message, generating: PlanReply.self)
                     return ["ok": true, "answer": reply.content.json]
-                case "chat": // Ask in its short form (design note 58): one step at a time, the page runs the tool
+                case "chat": // Ask in its short form (design note 59): one step at a time, the page runs the tool
                     let reply = try await session.respond(to: message, generating: AskReply.self)
                     return ["ok": true, "answer": reply.content.json]
                 default: // a photo: read_label or plate
@@ -544,7 +544,7 @@ struct PlanReply {
     var json: [String: Any] { ["picks": picks.map(\.json), "status": status.rawValue, "refusal": refusal.rawValue] }
 }
 
-// MARK: - Ask in its short form (design note 58; app/ai/prompts.py CHAT_SHORT_PROMPT). One flat step, which the page turns into a call
+// MARK: - Ask in its short form (design note 59; app/ai/prompts.py CHAT_SHORT_PROMPT). One flat step, which the page turns into a call
 // of its own tool (js/mock/ask_run.js fromShort) or checks as an answer. Nothing here saves anything: the page shows a card first.
 
 @available(iOS 26.0, *)

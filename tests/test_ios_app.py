@@ -82,7 +82,7 @@ def test_no_code_names_another_health_type(word):
 
 def test_no_third_party_packages_and_only_apple_frameworks():
     assert "XCRemoteSwiftPackageReference" not in PROJECT
-    allowed = {"AppIntents", "AuthenticationServices", "AVFoundation", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "PhotosUI", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
+    allowed = {"AppIntents", "AuthenticationServices", "AVFoundation", "CloudKit", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "PhotosUI", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
                "PackageDescription", "KidneyHealthCore", "KidneyHealth",
                "Darwin", "Glibc"}  # the C library, to read an IP address (AIAddress)
     for name, text in SWIFT.items():
@@ -111,7 +111,7 @@ def test_the_app_opens_only_its_pairing_links_and_asks_before_it_saves():
     from app import brand
 
     info = plistlib.loads((IOS / "KidneyHealth-Info.plist").read_bytes())
-    # Plain HTTP only to the home network, for an AI address the person types (design note 58): the ranges AIAddress calls local.
+    # Plain HTTP only to the home network, for an AI address the person types (design note 59): the ranges AIAddress calls local.
     ats = info.pop("NSAppTransportSecurity")
     insecure = {"NSExceptionAllowsInsecureHTTPLoads": True}
     assert ats == {"NSAllowsLocalNetworking": True, "NSExceptionDomains": {

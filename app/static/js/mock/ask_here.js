@@ -1,4 +1,4 @@
-/* Kidney Diet Log — Ask on this device's own data (design note 58): the tools, and the cards that ask before anything is saved.
+/* Kidney Diet Log — Ask on this device's own data (design note 59): the tools, and the cards that ask before anything is saved.
 
    When no server answers, js/engine/askjudge.js runs the loop and js/mock/ai.js asks the AI. This file is what the AI may look up
    or offer, over the log this device holds. Twins (Python is the reference and explains each rule):

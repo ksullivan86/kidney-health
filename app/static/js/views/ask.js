@@ -6,7 +6,7 @@
      contacts a provider and has no mock answers.
    * The iPhone and iPad app (device mode): the tab is always there. Ask runs on the paired server's AI while the phone syncs
      both ways with that server; else on the person's own AI or Apple's on-device model, over the log on this device (js/mock/ai.js,
-     design note 58). When none can, the screen says why and what to do (GET /api/me/ai → phone.ask, PHONE_TEXT below). It
+     design note 59). When none can, the screen says why and what to do (GET /api/me/ai → phone.ask, PHONE_TEXT below). It
      never shows the demo's text. On the phone the assistant always asks before it saves, and Save goes through the phone's own
      routes (then sync sends it to the server). Voice is worked out on the iPhone itself (js/views/ask-voice.js).
    * The conversation lives in this page only (the server stores no transcript): "New conversation", reloading

@@ -6293,12 +6293,12 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     has no name or birth field, and a request whose data holds the profile's name or birth month is not sent to the own key
     (`identityIn`): it goes to the iPhone's model or answers 503 `identity`. Lab text and lab photos never reach `viaOwnKey`.
     `GET /api/me/ai` → `phone.own_key` and `phone.where` (`server`, `own`, `iphone`); `phone.photos` adds `own_photos_off`.
-  * **A typed address** (design note 58): provider `custom`, an AI the person runs or pays for. `AIAddress` (KidneyHealthCore) accepts
+  * **A typed address** (design note 59): provider `custom`, an AI the person runs or pays for. `AIAddress` (KidneyHealthCore) accepts
     HTTPS, and plain HTTP only for a private IP address, a `.local` name or a name with no dots; the ATS exceptions in
     `KidneyHealth-Info.plist` are the same ranges. The key is optional, and a saved key is dropped when the provider or the typed host
     changes. `ownAIStatus` adds `local`. It does every task the keys do, with the schema in the message.
   * **Not on the person's own AI**: lab reports, voice.
-* **Ask without a server (design note 58)**. The app's own rules first (a low, an emergency: no AI, even with AI off), then the
+* **Ask without a server (design note 59)**. The app's own rules first (a low, an emergency: no AI, even with AI off), then the
   person's own AI, then Apple's model. `?only=` names the ticked AIs (`local`, `cloud`, `own`, `device`). Only an AI that cannot be
   reached at its first call passes the message on.
   * **Twins**: `js/engine/askjudge.js` (`app/ai/chat.py`: history, the step loop, the dose and number checks, the figures shown) and
@@ -7109,9 +7109,29 @@ rule and have no field.
 
 `js/views/welcome.js` now has five steps, in the owner's order: welcome and "Do you have a server?" (pairing, then
 `serverAccount.pull` and `loadProfile` so About you starts with the server's profile), About you, Backups and your other
-devices (iCloud backups include the log; the server is what keeps several devices in step; the app has no iCloud sync of its
-own), AI (one line per AI this device can use, privacy against accuracy; `PATCH /api/me/ai {opt_in: true}` only on **Turn on
+devices (iCloud backups include the log; the server, or iCloud sync without one, keeps several devices in step), AI (one line per AI this device can use, privacy against accuracy; `PATCH /api/me/ai {opt_in: true}` only on **Turn on
 AI**, then the one switch), and Done. The sample data is a button on the first step.
+
+## iCloud sync (design note 58)
+
+Device mode only, off until the person turns it on, and resting while a server is paired. `js/mock/icloud_sync.js` owns the rules
+and keeps its state with the log in `_icloudSync`. It decides row by row with the server sync's own code
+(`KH.mock.serverChanges.engine`: `applyChange`, `settle`), so conflicts and cards work the same way.
+`ios/KidneyHealth/Services/CloudSync.swift` carries four bridge messages (`icloudStatus`, `icloudFetch`, `icloudSave`, `icloudErase`)
+to one zone, `FoodLog`, of the person's private CloudKit database. `CloudRules.swift` checks every save again.
+
+* **What goes:** the person's own foods, saved meals and recipes, and food log entries. **What never goes:** weight, blood pressure, labs,
+  symptoms, the profile, targets, and any entry with a `purpose` (a treated low). Apple's rules forbid health information in iCloud.
+* A record is `<kind>-<client_id>` with two encrypted fields, `rowVersion` and `rowData`. A save names the version it was made on and
+  is refused as a conflict when iCloud holds another. A delete empties the record and keeps it.
+* The Journal's notes go as records named `note-…`. Its symptoms, mood, energy and sleep stay.
+* `js/mock/icloud_settings.js` keeps the settings in one record, `settings`: `{ set: { key: { v, at } } }`. Each setting is merged on its
+  own and the last change wins, so there are no cards. Its `KEYS` is the whole list of what goes, and `CloudRules.settings` is the same
+  list in the app. `tests/test_icloud_sync.py` fails when a new personal setting is on neither list. Food likes, "OK to repeat" and
+  "Not this meal" name foods by what they are, never by a device's row numbers. The weight alarm, blood pressure goal, carbs for a
+  low, keys and passwords stay.
+* The app offers it only when Info.plist has `KHICloudContainer`, which goes in together with the iCloud entitlement.
+* Another Apple Account, or a copy deleted elsewhere, turns it off and keeps the log. A quiet sync writes nothing to the device.
 
 ## One search on Add (2026-12-20)
 

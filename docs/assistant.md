@@ -509,7 +509,7 @@ the words you speak become text in the question box, and you press Send as alway
   shown only while Ask can run and the iPhone can do this for its language. Read answers aloud works there too.
 
 * **In the iPhone, iPad and Mac app with no server**, or when your server's AI cannot answer, Ask runs on the device
-  ([design note 58](dev/research/58-ask-without-a-server.md)). It uses the person's own AI (a key, or a typed address), then Apple's
+  ([design note 59](dev/research/59-ask-without-a-server.md)). It uses the person's own AI (a key, or a typed address), then Apple's
   AI. It reads the log on the device with the same tools and the same checks, and always shows a card before it saves. It cannot search
   for recipes or send feedback there. An AI at home needs a context window of about 16,000 tokens and an address the
   device can reach, such as `http://192.168.1.20:11434`. Ollama and LM Studio must be told to accept other devices on the network.

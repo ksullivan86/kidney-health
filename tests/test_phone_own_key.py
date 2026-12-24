@@ -197,7 +197,7 @@ def test_the_page_and_the_phone_agree_on_the_own_key_text_limit() -> None:
 
 
 def test_plain_http_is_allowed_only_at_home() -> None:
-    """The ATS exceptions are the private ranges AIAddress lets through, and never a general one (design note 58)."""
+    """The ATS exceptions are the private ranges AIAddress lets through, and never a general one (design note 59)."""
     import plistlib
 
     ats = plistlib.loads((ROOT / "ios" / "KidneyHealth-Info.plist").read_bytes())["NSAppTransportSecurity"]

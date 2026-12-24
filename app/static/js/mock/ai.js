@@ -38,7 +38,7 @@
    ASK ON THE PHONE (the chat, POST /api/ai/chat). The server's AI first, while this phone syncs both ways with it
    (js/mock/server_changes.js active()): the assistant reads the person's log on the server, so the two must be in step. The server
    runs everything as for the web app. When it cannot answer, or there is no server, the person's own AI answers and then Apple's
-   on-device model, over this device's own data (js/mock/ask_run.js, design note 58), with the same rules, tools and checks. One source of truth for saves: the phone always sends `trust: 'ask'`,
+   on-device model, over this device's own data (js/mock/ask_run.js, design note 59), with the same rules, tools and checks. One source of truth for saves: the phone always sends `trust: 'ask'`,
    so the server writes nothing and answers with a card; Save on the card goes through this phone's own routes (POST /api/log/batch,
    /api/meals, a food preference), with the card's foods named by this phone's ids and the server's client_id kept on each entry, and
    step 4 then sends the new rows to the server like any other. A card that names a food this phone does not have becomes a question
@@ -119,7 +119,7 @@
   // The iPhone app holds the key (Keychain) and talks to the provider's fixed host (ios/.../OwnAI.swift); the page only asks
   // { kind: 'ownAIStatus' } → { ok, set, provider, label, host, model, photos, local } and { kind: 'ownAI', task, text | jpeg } →
   // { ok, content, refusal } or { error, message }. The app builds the request from the server's own prompts and schemas
-  // (ai-prompts.json "own_key") and knows a fixed list of tasks. Provider "custom" is an AI address the person typed (design note 58): a
+  // (ai-prompts.json "own_key") and knows a fixed list of tasks. Provider "custom" is an AI address the person typed (design note 59): a
   // model at home, or a service that takes the same requests; `local` says the address is on the person's own network. Lab reports never go to it, and the page never sends it anything that
   // holds the person's name or birth month (identityIn below): such a request goes to this iPhone's own model or nowhere.
   const OWN_ID = -1; // the own key's provider id in consent requests (the server's are positive, Apple's model is 0)
@@ -978,7 +978,7 @@
   }
 
   // Ask (app/ai/routes.py chat): the server's AI with this phone's rows in step; else the person's own AI, then Apple's model, on
-  // this device's own data (js/mock/ask_run.js, design note 58). `only` names the AIs ticked on the Ask screen: any of local, cloud,
+  // this device's own data (js/mock/ask_run.js, design note 59). `only` names the AIs ticked on the Ask screen: any of local, cloud,
   // own and device. Without it every AI turned on may answer, in that order.
   const ASK_OFF = 'Ask is not available from your server just now.';
   const ASK_NONE = 'None of the AIs you ticked can answer just now. Tick another one, or try again later.';

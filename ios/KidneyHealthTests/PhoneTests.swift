@@ -184,7 +184,7 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(Set(OwnAIProvider.allCases.compactMap(\.host)), ["api.openai.com", "openrouter.ai", "inference-api.nousresearch.com"])
     }
 
-    /// Design note 58: Ask on the person's own AI. The app's own rules come first, then the page's conversation; the page cannot send a
+    /// Design note 59: Ask on the person's own AI. The app's own rules come first, then the page's conversation; the page cannot send a
     /// "system" message, a condition of its own or a made-up date.
     @MainActor
     func testAskOnTheOwnAISendsTheServersRules() async {
@@ -206,7 +206,7 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(answer["error"] as? String, "bad_request")
     }
 
-    /// Design note 58: a typed address needs no key, is refused when it is not safe, and shows the page its host only.
+    /// Design note 59: a typed address needs no key, is refused when it is not safe, and shows the page its host only.
     @MainActor
     func testATypedAddress() {
         let own = OwnAI(defaults: UserDefaults(suiteName: "PhoneTests-\(UUID().uuidString)")!)
