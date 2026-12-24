@@ -164,7 +164,9 @@ says hypo treatments are never warned against. Their potassium / phosphorus / so
 warnings still apply so the lowest-potassium option can be chosen.
 
 `kidney_rating` is computed, never stored: `"red"` if any high warning,
-`"yellow"` if any medium, else `"green"`.
+`"yellow"` if any medium, else `"green"`. In the general edition a food's carbohydrate marks show only to a person whose
+profile says type 1, type 2 or other diabetes (`app/carb_marks.py`, set for each request; `KH.rules.setCarbMarks` in the browser). A
+helper on the Care team sees the owner's marks. Kidney Health is unchanged.
 
 ### Daily status
 
@@ -3404,7 +3406,9 @@ setting: `set_food_preference` is always a card** (the last bullet, "Tastes").
 * **Recipes (design note 50, step 3).** `get_pantry` gives each item's `food_id`, so rule 13 has Ask pick pantry foods,
   `check_meal` one serving and `save_recipe` only when asked: every number is the app's. `find_recipes(query?)` lists
   titles from the person's recipe apps (`recipe_apps.sources` and `_run`, Make it's code, rate limited) and imports
-  nothing; it is the one tool with `openWorldHint: true`.
+  nothing. `find_web_recipes(query)` gives up to 5 recipe pages from the owner's search server ("Recipe import"); Ask's answer
+  carries them as `web_recipes: [{title, url, site}]`, the app's own links, which the screen shows as buttons. These two are the
+  tools with `openWorldHint: true`.
 * **What the model may call.** `log_food`, `save_recipe`, `add_idea` and `add_plan` with the MCP tools' own arguments (`CH.OFFERED_TOOLS`); the system
   prompt shows their schemas without `request_key`, and a `request_key` the model sends anyway is dropped: the app makes the
   key. And `set_food_preference` (below). At most `MAX_SAVES` (2) save calls per message, a taste included, each also a tool
@@ -5486,13 +5490,21 @@ A recipe from pasted ingredients (always) or from a web page the server reads (`
 
 | Method and path | Auth | Body → response |
 |---|---|---|
-| `GET /api/recipe-import` | signed in | `{web, max_lines, estimate}`. Always 200 |
+| `GET /api/recipe-import` | signed in | `{web, search, max_lines, estimate}`. Always 200 |
+| `POST /api/recipe-import/search` | signed in | `{q (2–100)}` → `{recipes: [{title, url, site, text}]}`, at most 10. 404 without `RECIPE_SEARCH_URL` or with pages off; 502 `search_failed`; 429 after 40 an hour |
+| `POST /api/ai/read-recipe` | signed in | `{url}`, `?dry_run`, `?ai` → `{status, recipe}` as a recipe photo gives. The Recipes route and consent. 404 without `RECIPE_READER_URL` |
 | `POST /api/recipe-import/page` | signed in | `{url}` → a draft. 404 while off; 400 `bad_link`; 422 with `code` (a fetch error, `no_recipe`, `no_lines`); 429 |
 | `POST /api/recipe-import/text` | signed in | `{text (≤ 20,000), name?, servings? (0–100)}` → a draft; 422 `no_lines` |
 
 A draft: `{name, servings_made, steps, steps_cut, lines_cut, source_url, lines: [{text, amount, unit, food_text, note, matches:
 [{food: {id, name, brand, category, source, serving_desc, serving_g, nutrients, flags, warnings, kidney_rating, hidden},
 servings}]}], notice, estimate}`. Nothing is saved: the screen saves with `POST /api/meals` (every saved-meal rule runs).
+
+**On the web** (owner, 2026-12-24; `app/recipe_import/search.py`). `RECIPE_SEARCH_URL` (SearXNG, `GET /search?format=json`) and
+`RECIPE_READER_URL` (Firecrawl, `POST /v2/scrape`) are env only and may be private; both go through `CheckedTransport`. A result's
+link is only opened by `/page`, with every page check. When the site refuses the app, `/page` asks the reader, after checking here
+that the link is public. `no_recipe` carries `readable`: the screen then offers `/api/ai/read-recipe`. The iPhone app searches
+through its paired server.
 
 **Screens.** `js/views/recipe_import.js` (`KH.recipeImportView`): Plan → Saved meals → **Import a recipe** (`#sheet-recipe-import`).
 Step 1: the link (only with `web`) or pasted lines, a name and Makes. Step 2: each line with a food choice (the matches, "Search

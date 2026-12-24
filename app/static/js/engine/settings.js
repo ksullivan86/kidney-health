@@ -75,7 +75,7 @@
     { key: 'ai.route.photos', type: 'choice', options: ['local', 'cloud', 'off', 'any', 'local_then_cloud'], default: 'local', scope: 'instance', env: 'AI_ROUTE_PHOTOS',
       label: 'Which AI reads photos (labels and plates)', help: 'local, cloud, off, any (any shared provider a person chose, as before routing) or local_then_cloud (the local AI first; the cloud AI only when the local answer fails the app\'s checks). A kitchen photo can show more than a label, so the default is local: with no local AI the feature is off.' },
     { key: 'ai.route.recipes', type: 'choice', options: ['local', 'cloud', 'off', 'any', 'local_then_cloud'], default: 'local', scope: 'instance', env: 'AI_ROUTE_RECIPES',
-      label: 'Which AI suggests and reworks recipes', help: 'local, cloud, off, any or local_then_cloud (the cloud AI only when the local answer fails the app\'s checks). Default local. It sends the foods and amounts of a recipe, never its name, note, steps or link.' },
+      label: 'Which AI suggests and reworks recipes', help: 'local, cloud, off, any or local_then_cloud (the cloud AI only when the local answer fails the app\'s checks). Default local. It sends the foods and amounts of a recipe, never its name, note, steps or link, and the words of a web page a person asks it to read a recipe from.' },
     // Which of the server's AIs each feature may use (owner, 2026-12-20); set in Server administration → AI providers (PUT /api/admin/ai-routing).
     { key: 'ai.route_allow', type: 'object', model: 'AiRouteAllow', scope: 'instance', env: 'AI_ROUTE_ALLOW',
       default: { photos: 'both', meal_ideas: 'both', describe: 'both', chat: 'both', recipes: 'both' },

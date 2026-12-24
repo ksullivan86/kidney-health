@@ -179,6 +179,8 @@ Environment=TRUSTED_PROXIES=127.0.0.1,::1
 # Environment=LIST_SYNC_ENABLED=true
 # Environment=LIST_SYNC_ALLOWED_HOSTS=grocy.lan,192.168.1.0/24
 # Environment=RECIPE_IMPORT_ENABLED=true
+# Environment=RECIPE_SEARCH_URL=https://search.example.com
+# Environment=RECIPE_READER_URL=https://reader.example.com
 # Open the shopping list at Instacart (docs/instacart.md): each food's name and amount go to Instacart, nothing else. The server's
 # own key is a Podman secret (podman secret create kidney-instacart-key FILE). Development host while the production key waits:
 # Environment=INSTACART_BASE_URL=https://connect.dev.instacart.tools

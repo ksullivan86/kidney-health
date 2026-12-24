@@ -44,6 +44,7 @@ AI directly ([Install the app](../app/install.md#the-iphone-app)).
 | `connect.instacart.com` (`connect.dev.instacart.tools` for a development key) | 443 | `INSTACART_ENABLED`, the server's own key, and a person sends the shopping list; only each food's name and amount are sent ([design note 33][NOTE33]) | off |
 | `*.push.apple.com`, `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com` | 443 | `REMINDERS_ENABLED` and a person turned on notifications on a device; at each reminder the server sends that device's push service one encrypted message with plain words such as "Time to log lunch." ([design note 35][NOTE35]) | off |
 | any public recipe site a person pastes a link for | 80, 443 | `RECIPE_IMPORT_ENABLED` and a person imports a recipe page; private addresses are always refused. A strict firewall blocks this: leave it off, and pasting ingredients still works | off |
+| your own search server and page reader | the port in the address | `RECIPE_SEARCH_URL` and `RECIPE_READER_URL` are set. A person or Ask searches for a recipe: only the words are sent. The reader gets only a page's link | off |
 | your mail server (`SMTP_HOST`) | `SMTP_PORT` (587; 465 with `tls`) | `EMAIL_ENABLED`; the server sends confirmation, password reset and test emails. This is SMTP, not HTTP. The emails hold a user name and a link, no health data | off |
 
 Not needed: `images.openfoodfacts.org` (the app shows no product images), telemetry, update checks or

@@ -177,6 +177,11 @@ See [Optional AI](ai.md) for what is sent and where.
    or when your server cannot be reached, the iPhone opens the page itself. Only the link goes to that site, and the sheet says
    the page was read on this iPhone ([install the app](install.md)).
 
+   If your server has a recipe search, type what you want to cook under **Find a recipe on the web**, then tap a result.
+   **Make it** has the same search under **Find on the web**. You can also ask the AI assistant to find a recipe on the web.
+   Only the search words leave your server. If the app cannot find the recipe on a page, it offers **Read it with AI**: the AI
+   copies the ingredients and steps, and you check them as usual.
+
    When your server's AI can read photos, you can also take a **photo of a recipe**, such as a cookbook page or a recipe card.
    Tap **Read the photo**. The AI copies the ingredients and the steps, and the app then reads each line as if you had pasted
    it. The photo follows your AI choice for photos, like a label photo, and is not kept.

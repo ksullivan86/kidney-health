@@ -12,7 +12,9 @@ handbook: **Planning, menus and shopping → Import a recipe**. Recipes themselv
 ## What a person sees
 
 1. **Paste the ingredients**, one on each line, with a name and how many servings it makes. This always works and nothing leaves
-   the server. Or, when the server owner turned it on, **paste the link of a recipe page**.
+   the server. Or, when the server owner turned it on, **paste the link of a recipe page**. With a search service set up, type
+   what you want to cook under **Find a recipe on the web** and tap a result. **Make it** has the same search under **Find on the
+   web**, and Ask can search too.
 2. The app shows every ingredient line with the food it chose, the amount in servings, and a **Checked** box. The person can pick
    another of the suggestions, search for another food, or **leave the line out**. **Save** stays off until every line is
    checked.
@@ -63,6 +65,25 @@ When it is on, **this server opens the page a person pastes**, from the internet
 * If the server's outbound traffic goes through a proxy (`HTTPS_PROXY`), the proxy looks up the names, so it must refuse private
   addresses itself ([`security.md`](security.md)). An address written into the link (such as `http://10.0.0.5/`) is still
   refused before it reaches the proxy.
+
+## Find recipes on the web (server owner)
+
+The search needs recipe pages on, and a [SearXNG](https://docs.searxng.org/) server of your own with its JSON answers on
+(`search.formats` includes `json`). Two settings, in the environment only:
+
+| Setting | What it is | What is sent to it |
+|---|---|---|
+| `RECIPE_SEARCH_URL` | Your SearXNG address, such as `https://search.example.com`. It turns the search on. | The words the person typed, or a few food words Ask chose. Nothing else. |
+| `RECIPE_READER_URL` | Optional. Your [Firecrawl](https://docs.firecrawl.dev/) address. It opens pages that turn the app away. | The link of the page. |
+
+Both may be on your home network. A search result is only a link: it opens when someone taps it, with every check above. The
+reader never gets a link to a private address.
+
+With a reader and an AI for **Recipes**, a page with no recipe data can still be read. The app says so and shows the AI choices.
+After **Read it with AI**, the reader opens the page and the AI copies the ingredients and steps from its words. The app then
+matches each line itself, as for pasted ingredients.
+
+A person can search 40 times an hour. In the iPhone app the search runs through the paired server.
 
 Because the destination is any public web site, a strict egress firewall must allow HTTPS to the internet for this to work. If you
 cannot, leave it off: pasting works with no network.

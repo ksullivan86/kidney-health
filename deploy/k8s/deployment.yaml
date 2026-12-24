@@ -157,6 +157,10 @@ spec:
             #   value: grocy.home.svc.cluster.local,10.0.0.0/8
             # - name: RECIPE_IMPORT_ENABLED       # read a recipe page a person pastes (docs/recipe-import.md)
             #   value: "true"
+            # - name: RECIPE_SEARCH_URL           # find recipes on the web with your own SearXNG server
+            #   value: https://search.example.com
+            # - name: RECIPE_READER_URL           # a Firecrawl server that opens pages the app cannot
+            #   value: https://reader.example.com
             # - name: INSTACART_ENABLED           # open the shopping list at Instacart (docs/instacart.md)
             #   value: "true"
             # - name: INSTACART_API_KEY_FILE      # from the Secret (add instacart_api_key there)

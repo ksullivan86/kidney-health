@@ -9,6 +9,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Find a recipe on the web.** Type what you want to cook in **Kitchen → Recipes → From the web, a link or text**, or in **Make it
+  → Find on the web**, and tap a result. You check each ingredient before it is saved. You can ask the AI assistant to find one too.
+  The server owner sets `RECIPE_SEARCH_URL` to a SearXNG server, and `RECIPE_READER_URL` to a Firecrawl server if they have one.
+* **Read a page with AI.** When a page has no recipe data, the app offers **Read it with AI** and lets you pick which AI.
 * **Add any meal from a photo, with its nutrition.** A dish that is not in your foods, such as a restaurant meal, now comes with
   an **AI estimate** of its calories and nutrients. You can change every number, and adding it saves it as one of your foods.
   **Describe a meal** does the same.

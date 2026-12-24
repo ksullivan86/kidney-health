@@ -29,7 +29,7 @@
   const PHOTO_QUALITY = 0.85;
   const STATUS_TTL_MS = 30000;
   const PURPOSE_TEXT = {
-    text: 'your meal data (stage, targets, today\'s totals, candidate foods), the meal you describe, or the foods and amounts of a recipe (never its name, note, steps or link)',
+    text: 'your meal data (stage, targets, today\'s totals, candidate foods), the meal you describe, or the foods and amounts of a recipe (never its name, note, steps or link), or the words of a web page you ask it to read a recipe from',
     photos: 'your photo (location and camera data removed)',
     chat: 'your messages in this conversation, and the app\'s own numbers the AI assistant looks up (your targets, today\'s totals, food names and nutrients)',
     voice: 'your voice recording (up to a minute)',

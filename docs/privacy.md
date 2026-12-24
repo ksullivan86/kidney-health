@@ -270,6 +270,10 @@ server opens that one page, reads its recipe data and forgets the page; only the
 request from the server, not from the person's phone, with no cookie and nothing about the person. Pasted ingredients never
 leave the server.
 
+If the admin sets up a recipe search, the words a person types there, or the food words Ask chooses, go to the admin's own search
+server, which asks web search engines. The person's name, health data and log are not sent. When the app cannot open a page itself,
+its link may go to the admin's page reader.
+
 **Kept in the browser, not on the server:** the light or dark theme, the shopping list's ticks, and the Today page's layout
 from **Arrange** (which cards come first and which are hidden, nothing else). They stay on that device.
 

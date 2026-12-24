@@ -110,7 +110,7 @@ SENDS = {
     "describe": "the meals you describe in words",
     "chat": "your messages in Ask and the app's own numbers the AI looks up",
     "labs": "your photos of lab reports (which can show your name, date of birth and record numbers)",
-    "recipes": "your meal data and the foods and amounts of a recipe (never its name, note, steps or link)",
+    "recipes": "your meal data and the foods and amounts of a recipe (never its name, note, steps or link), and the words of a web page they ask it to read a recipe from",
 }
 INITIALISED_KEY = "ai_routing_initialised"  # meta: set once, whichever way the first start-up decided
 

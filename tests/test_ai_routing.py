@@ -559,7 +559,8 @@ def test_the_status_says_where_each_feature_runs(rig):
     assert status["available"] is True and status["provider"]["id"] == rig.local  # the headline: the first feature that resolves
     assert status["features"] == {"next_meal": True, "parse_meal": True, "label": False, "plate": False, "chat": True, "voice": False,
                                   "lab_report": True, "lab_report_text": True, "pantry_photo": False, "receipt_photo": False, "recipe_photo": False,
-                                  "receipt_text": False, "recipes": True, "recipe_steps": False}  # receipts follow the photos switch
+                                  "receipt_text": False, "recipes": True, "recipe_steps": False,
+                                  "recipe_text": False}  # receipts follow the photos switch
     assert status["consent"]["text"]["host"].startswith("ollama.lan") and status["consent"]["photos"] is None
 
 

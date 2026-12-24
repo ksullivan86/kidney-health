@@ -172,8 +172,8 @@
     clear(box).append(h('p', { class: 'notice' }, 'The app could not find the recipe on this page by itself. AI can read the page and copy the ingredients and steps.'),
       KH.ai.aiSwitch('recipes'), h('div', { class: 'settings-actions' }, read));
     box.hidden = false;
-    box.scrollIntoView({ block: 'nearest' });
-    read.focus();
+    read.focus({ preventScroll: true });
+    box.scrollIntoView({ block: 'start' }); // the AI ticks fill in a moment later, so the box starts at the top
     return true;
   }
 

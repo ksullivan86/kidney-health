@@ -152,6 +152,8 @@ services:
       LIST_SYNC_ENABLED: ${LIST_SYNC_ENABLED:-}
       LIST_SYNC_ALLOWED_HOSTS: ${LIST_SYNC_ALLOWED_HOSTS:-}
       RECIPE_IMPORT_ENABLED: ${RECIPE_IMPORT_ENABLED:-}
+      RECIPE_SEARCH_URL: ${RECIPE_SEARCH_URL:-}
+      RECIPE_READER_URL: ${RECIPE_READER_URL:-}
       # Open the shopping list at Instacart (docs/instacart.md). The key is a file secret only (INSTACART_API_KEY is refused):
       # INSTACART_API_KEY_FILE: /run/secrets/instacart_api_key   # and add instacart_api_key below
       INSTACART_ENABLED: ${INSTACART_ENABLED:-}
