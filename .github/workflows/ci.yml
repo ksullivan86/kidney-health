@@ -105,7 +105,7 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP"
           name="swift-${SWIFT_VERSION}-RELEASE-ubuntu24.04"
-          curl -fsSL --retry 3 -o swift.tar.gz \
+          curl -fsSL --retry 3 --speed-limit 100000 --speed-time 30 -o swift.tar.gz \
             "https://download.swift.org/swift-${SWIFT_VERSION}-release/ubuntu2404/swift-${SWIFT_VERSION}-RELEASE/${name}.tar.gz"
           echo "$SWIFT_SHA256  swift.tar.gz" | sha256sum --check --strict -
           tar -xzf swift.tar.gz && rm swift.tar.gz
