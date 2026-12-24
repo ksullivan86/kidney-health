@@ -7,6 +7,18 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.31.0 — 2026-12-24
+
+Meal prep and cooking together, recipes found on the web, and nutrition for any meal from a photo, on a list or not. Every page has
+a **?** that explains it, recipes look better on a phone, and the app was checked twice for bugs and once for security.
+
+### Upgrading from 0.30 (read this first)
+
+Back up `kidney.db`, change the image tag to `:0.31`, and start it. Schema steps 60 to 63 run at the first start. They add the tables
+for meal prep and cooking together, one column for the household's menu, and a new kind of reminder. If your server has a cloud AI, meal
+photos can now use it, for people who pick Cloud. `AI_CLOUD_VISION_MODEL=off` keeps photos away from it. Finding recipes on the web is
+off until you set `RECIPE_SEARCH_URL` and `RECIPE_IMPORT_ENABLED=true`.
+
 ### Added
 
 * **Reply to a note.** Tap **Reply** under a note from your Care team. Only the person who wrote it sees your answer. You can change it
@@ -18,6 +30,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 * **What the house is cooking.** **Plan** now shows your household's meals for the week, the same plan a Kitchen Wall shows. Pick a dish
   by what the pantry has, tap **Mark cooked** to take its food out of the pantry, and **Log my share** to log what you ate. It works on an
   iPhone paired with your server too.
+* **Recipes look better on a phone.** The photo fills the width. The name, stars, times and buttons come next, then **Ingredients**,
+  **Steps** and **More**, one at a time. **Start cooking** now fills the whole screen. An iPad held upright shows foods and steps side by side.
+* **The pantry shows what is ready to eat.** Batches and prepped containers are at the top of **Kitchen → Pantry**. Tap one to log it.
+* **No grapefruit.** Some medicines do not mix with it. Tick **No grapefruit** in **Settings → Meal guidance** and suggestions leave it out.
+* **Suggestions suit the meal.** Pasta and steak rank lower at breakfast, and cereal ranks lower at dinner, unless that is when you eat them.
 * **More for meal prep.** Print a label for each container from a browser. Prep one food by itself, such as rice for the week. Add a
   **Meal prep** reminder in **Settings → Reminders**, also on the iPhone. Schema step 63 allows the new kind of reminder.
 * **Batches and meal prep are in your export.** The import skips them, as it does shopping lists.
@@ -88,6 +105,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Fixed
 
+* **A phone with no connection.** The "Offline" badge pushed Settings off the edge of the screen, and part of every sheet with it. The
+  whole header fits again. The light and dark switch steps aside while the badge shows. It is in **Settings → Preferences** too.
+* **A new lab result and unsaved changes.** Profile now offers to review your suggested targets even while it holds changes you have not saved.
+* **"null" on the AI quality card.** Server administration showed the word while AI was switched off.
 * **Settings after making a household.** The homes list could fail to load the first time. It now loads.
 * **Security audit.** Two weak packages were updated. A recipe page can no longer send the page reader on to a home address. A number
   too big for the database now gives "not found" instead of a server error.

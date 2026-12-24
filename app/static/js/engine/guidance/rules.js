@@ -21,10 +21,10 @@
   const GE = KH.guidanceEngine || (KH.guidanceEngine = {});
   const { NUTRIENT_KEYS } = KH.rules;
 
-  const RULES_VERSION = '2026-12-24.1';
+  const RULES_VERSION = '2026-12-24.2';
   // rules.rules_hash() of this RULES_VERSION (sha256 over the sorted JSON of the rules table, first 16 hex
   // digits). The runner checks it against the vectors and tests/test_guidance_ui.py against the server.
-  const RULES_HASH = '54536da321d8b074';
+  const RULES_HASH = '2bdb5f30e42e78ed';
 
   const MAIN_MEALS = ['breakfast', 'lunch', 'dinner'];
   const SNACK = 'snack';
@@ -71,6 +71,7 @@
   const POOL_PER_ROLE_RANGE = [20, 2000];
   const FAMILIAR_MARGIN = 3.0;
   const SLOT_HABIT_BONUS = 1.0;
+  const OUT_OF_PLACE = 1.5;
   const SLOT_HABIT_MIN_DAYS = 2;
   const OFTEN_MIN_DAYS = 2;
   const HISTORY_DAYS = 14;
@@ -502,6 +503,7 @@
     ['POOL_PER_ROLE', 'Foods per role pre-ranked for the plan builder (admin: GUIDANCE_POOL_PER_ROLE; F8)'],
     ['POOL_PER_ROLE_RANGE', 'Allowed range of the pool size'],
     ['FAMILIAR_MARGIN', 'A saved, usual or starter meal wins if it scores at least the best built meal minus this'],
+    ['OUT_OF_PLACE', 'Taken off a food that is unusual for the meal, such as pasta at breakfast, unless the person eats it then (F10)'],
     ['SLOT_HABIT_BONUS', 'Bonus for a food eaten in this meal slot on enough recent days (F10: no pasta at breakfast)'],
     ['SLOT_HABIT_MIN_DAYS', 'Days in the last 14 a food must have been eaten in the slot for the bonus'],
     ['OFTEN_MIN_DAYS', 'Days in the last 14 for "You often have this"'],
@@ -597,7 +599,7 @@
     SNACK_CARB_GOAL: 'targets.carbs_per_snack_g, else max(15, 5 × round(carbs_per_meal_g / 2 / 5))', SNACK_CARB_MIN_G, HYPO_DOSE_G,
     HYPO_DOSE_RANGE, HIGH_K_ENTRY_MG, PROTEIN_ROLE_MIN_G, STARCH_ROLE_MIN_CARBS_G, P_PER_G_PROTEIN, K_PER_G_PROTEIN,
     PROTEIN_AIM_FLOOR_G, MIN_SHOW_SCORE, GROUP_LIMITS, CATEGORY_LIMIT, DEFAULT_LIMIT, MAX_LIMIT, BEAM_WIDTH, BEAM_WIDTH_RANGE,
-    PER_ROLE, POOL_PER_ROLE, POOL_PER_ROLE_RANGE, FAMILIAR_MARGIN, SLOT_HABIT_BONUS, SLOT_HABIT_MIN_DAYS, OFTEN_MIN_DAYS,
+    PER_ROLE, POOL_PER_ROLE, POOL_PER_ROLE_RANGE, FAMILIAR_MARGIN, SLOT_HABIT_BONUS, OUT_OF_PLACE, SLOT_HABIT_MIN_DAYS, OFTEN_MIN_DAYS,
     HISTORY_DAYS, USUAL_HISTORY_DAYS, USUAL_MIN_ITEMS, USUAL_MAX_ITEMS, USUAL_MIN_DATES, PREF_LIKE, PREF_LESS, PREF_GROUP_LIKE,
     PREF_GROUP_LESS, PREF_SKIPPED, PREF_FOOD_CLAMP, PREF_MEAL_CLAMP, SKIP_WINDOW_DAYS, SKIP_MIN_DATES, LEARNED_MAX,
     SWAP_MIN_REDUCTION, SWAP_CARB_MATCH,

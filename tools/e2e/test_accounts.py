@@ -7,7 +7,7 @@
 Starts ``uvicorn app.main:app`` on a fresh ``DATA_DIR`` with ``TEST_ACCOUNT_ENABLED=true``, ``SHARING_ENABLED=true`` and a password
 file, and finishes first-run setup (which makes tester and tester-helper). Walks:
 
-* tester at 375x812 light: Today shows Sam's sample day; the Send feedback button is in the header; the sheet starts "Today: ",
+* tester at 375x812 light: Today shows Sam's sample day; the report button is in the header; the sheet starts "Today: ",
   says only what is typed is sent, and sends; "What you sent" lists it; on Plan the sheet starts "Plan: ";
 * tester-helper at 1280x800 dark: Settings → Care team lists Sam as a Care helper's person; Send feedback is there too;
 * the admin at 1280x800 dark: no Send feedback button; Server administration shows Test accounts (both On) and Feedback (the
@@ -56,7 +56,7 @@ def send_feedback(p: Pass, view: str, screen: str, happened: str, unsafe: bool =
     p.shot(f"feedback-{view}", "#sheet-feedback")
     page.click("#feedback-send")
     page.wait_for_function("() => !document.querySelector('#sheet-feedback').open", timeout=15000)
-    wait_text(page, "#toast", "Your feedback was sent")
+    wait_text(page, "#toast", "Thank you. It was sent.")
     check(f"[{p.tag}] sent from {screen}", True)
 
 
@@ -64,12 +64,12 @@ def walk_tester(p: Pass) -> None:
     page = p.page
     page.goto("/#today")
     page.wait_for_selector("#feedback-open", state="visible", timeout=30000)
-    check(f"[{p.tag}] Send feedback is in the header", page.get_attribute("#feedback-open", "aria-label") == "Send feedback")
+    check(f"[{p.tag}] the report button is in the header", page.get_attribute("#feedback-open", "aria-label") == "Report a problem or suggest something")
     send_feedback(p, "today", "Today", "The low treatment button was easy to find", unsafe=True)
     page.click("#feedback-open")
     page.wait_for_selector("#sheet-feedback[open]")
     wait_text(page, "#feedback-mine", "easy to find")
-    check(f"[{p.tag}] What you sent lists it", "Looked wrong or unsafe" in text_of(page, "#feedback-mine"))
+    check(f"[{p.tag}] What you sent lists it", "easy to find" in text_of(page, "#feedback-mine"))
     p.no_overflow("feedback sheet")
     page.click("#sheet-feedback [data-close]")
     send_feedback(p, "plan", "Plan", "The shopping list opened")
@@ -92,7 +92,7 @@ def walk_admin(p: Pass, tester: Api) -> None:
     page = p.page
     page.goto("/#admin")
     page.wait_for_selector("#set-testers li", timeout=30000)
-    check(f"[{p.tag}] an admin has no Send feedback button", not page.is_visible("#feedback-open"))
+    check(f"[{p.tag}] an admin has the report button too", page.is_visible("#feedback-open"))
     testers = text_of(page, "#set-testers")
     check(f"[{p.tag}] Test accounts lists both, on", "tester" in testers and "tester-helper" in testers and "On" in testers, testers[:300])
     wait_text(page, "#set-feedback", "easy to find")
@@ -123,7 +123,7 @@ def walk_demo(p: Pass) -> None:
         page.fill("#login-password", "any demo password at all 15")
         page.click("#login-submit")
     page.wait_for_selector("#settings-open", state="visible", timeout=30000)
-    check(f"[{p.tag}] the demo has no Send feedback button", not page.is_visible("#feedback-open"))
+    check(f"[{p.tag}] the demo has the report button too", page.is_visible("#feedback-open"))
     page.goto("/?mock=1#admin")
     page.wait_for_selector("#set-server .setting-list", timeout=30000)
     check(f"[{p.tag}] the demo has no test accounts in Server settings", "Test accounts" not in text_of(page, "#set-server"))

@@ -3,7 +3,7 @@
 One line per item, with the specification that defers it (the design notes are in
 [`docs/dev/research/`](dev/research/)). Items leave this list when they ship (move them to
 [CHANGELOG.md](../CHANGELOG.md)) or when the owner drops them. Each feature owner appends to its own
-section. Last reviewed for the v0.30.0 release (2026-12-20).
+section. Last reviewed for the v0.31.0 release (2026-12-24).
 
 ## First: daily logging you can trust (the owner, 2026-10-29)
 
@@ -81,7 +81,6 @@ apps, a Health export, lab PDFs on the local model); the clinician review below.
 
 ## Patient handbook at `/learn` (note 08)
 
-* A "finerenone" profile flag that warns on grapefruit, as the Kerendia label says — note 08 §4.10 "Idea for v0.4".
 * Spanish and other languages (page structure and slugs are language-neutral) — note 08 §6 risk 13 (v0.4, with Zensical or `mkdocs-static-i18n`).
 * Migrate from MkDocs + Material to Zensical once a Zensical ≥ 0.1 release passes the CI canary (`handbook-zensical`) and the `/learn` browser check, before Material's security fixes end (November 2026 at the earliest) — note 08 §4.1 and §6 risk 2.
 * Owner decisions before publishing: enable GitHub Pages (`HANDBOOK_PAGES=true`, needs a public repository or GitHub Pro/Team), then set `HANDBOOK_PUBLIC_URL` and the image's documentation label to the Pages URL — note 08 §4.8 "Owner setup", §7 Phase 0 and Phase 4.
@@ -90,7 +89,6 @@ apps, a Health export, lab PDFs on the local model); the clinician review below.
 
 ## Meal guidance (note 06)
 
-* Curated `typical_meals` tags on foods (breakfast foods at breakfast) beyond the slot-habit bonus — note 06 F10 ("deferred to v0.4").
 * AI-written insights (v0.3 insights are rule-only; insights and low-treatment options are never sent to AI) — note 06 §3.6 and §4.13.
 * Dialysis-day eating patterns beyond the interdialytic allowance — note 06 §5 R12 ("revisit in v0.4").
 * An offline MILP experiment to measure how far the beam-search plans are from optimal — note 06 §3.1 option C ("could be an offline experiment"). The v0.3.0 review measured the beam against the exhaustive oracle of `tests/guidance/test_planner.py` on 160 seeded days: median 0.10 and at most 0.52 below it (the test bounds 40 days at 0.5).
@@ -167,7 +165,7 @@ Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a
   are in 0.27.0. Still to try: the links against running copies of those apps.
 * **Cook a batch (the owner's, 2026-12-13; [note 43](dev/research/43-cook-a-batch.md)).** Built: a pot made with Make it is saved
   as a batch, and each bowl is logged by weight as its share of every food. A household can share its batches (below). A paired
-  iPhone uses the server's. Next: a batch in the pantry.
+  iPhone uses the server's.
 * **The Kitchen Wall link (the owner's, 2026-12-14; [note 44](dev/research/44-kitchen-wall-link.md)).** Kitchen Wall, the
   family's wall screen, reads and changes the pantry and the meal plan. Both apps get it. Built: a household that shares one
   pantry and its batches, each person keeping their own log; amounts in ml and pieces; the household's meal plan, on Plan

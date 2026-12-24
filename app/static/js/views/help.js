@@ -67,7 +67,8 @@
     ] },
     'kitchen/recipe': { title: 'One recipe', intro: 'Cook it, shop for it or change it.', items: [
       { t: 'Change how much it makes', b: 'Change the servings and every amount changes with them.' },
-      { t: 'Cook', b: '[[Cook]] shows one step at a time. It can weigh each food on the kitchen scale, and a step that names a time has a timer.' },
+      { t: 'Find your way on a phone', b: '[[Ingredients]], [[Steps]] and [[More]] show one part at a time. More has the numbers for one serving and when you cooked it.' },
+      { t: 'Cook', b: '[[Start cooking]] shows one step at a time. It can weigh each food on the kitchen scale, and a step that names a time has a timer.' },
       { t: 'Cook with others', b: '[[Cook together]] puts this recipe in a pot that everyone in your household can add to.' },
       { t: 'Make several at once', b: '[[Meal prep]] splits it over containers for the days ahead.' },
       { t: 'When you are done', b: '[[Cooked it]] keeps the day, and can take what you used out of the pantry.' },
@@ -90,6 +91,7 @@
       { t: 'Add by scanning', at: '#kp-scan', b: '[[Scan to add]] keeps going, so you can scan many packs in a row. When you check them, pick fridge, cupboard or freezer.' },
       { t: 'Add by hand', at: '#kp-add', b: '[[Add by hand]] is for things with no barcode. Type a name and the app picks the closest food.' },
       { t: 'See what is left in a box', b: 'Tap [[Weigh]] on an item. Weigh the full box once. After that the scale tells you what is left, and you can log what you ate.' },
+      { t: 'See what is ready to eat', b: 'Batches and prepped containers show at the top. Tap one to log it in Prep.' },
       { t: 'Use food before it goes off', b: 'Give an item a best before date and it shows under [[Use soon]] in time.' },
       { t: 'Save prices from a receipt', b: '[[Add a receipt]] reads a receipt when your server\'s own AI is on. You check each line first.' },
       { t: 'Let cooking update it', b: 'When you finish [[Make it]] or [[Cooked it]], the app can take out what you used.' },

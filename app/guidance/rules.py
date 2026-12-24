@@ -28,7 +28,7 @@ from typing import Any, Iterable, Mapping
 
 from .. import brand
 
-RULES_VERSION = "2026-12-24.1"
+RULES_VERSION = "2026-12-24.2"
 
 MAIN_MEALS: tuple[str, ...] = ("breakfast", "lunch", "dinner")
 SNACK = "snack"
@@ -87,6 +87,7 @@ POOL_PER_ROLE = 200
 POOL_PER_ROLE_RANGE: tuple[int, int] = (20, 2000)
 FAMILIAR_MARGIN = 3.0
 SLOT_HABIT_BONUS = 1.0
+OUT_OF_PLACE = 1.5
 SLOT_HABIT_MIN_DAYS = 2
 OFTEN_MIN_DAYS = 2
 HISTORY_DAYS = 14
@@ -428,6 +429,7 @@ RULE_DOCS: tuple[tuple[str, str], ...] = (
     ("POOL_PER_ROLE", "Foods per role pre-ranked for the plan builder (admin: GUIDANCE_POOL_PER_ROLE; F8)"),
     ("POOL_PER_ROLE_RANGE", "Allowed range of the pool size"),
     ("FAMILIAR_MARGIN", "A saved, usual or starter meal wins if it scores at least the best built meal minus this"),
+    ("OUT_OF_PLACE", "Taken off a food that is unusual for the meal, such as pasta at breakfast, unless the person eats it then (F10)"),
     ("SLOT_HABIT_BONUS", "Bonus for a food eaten in this meal slot on enough recent days (F10: no pasta at breakfast)"),
     ("SLOT_HABIT_MIN_DAYS", "Days in the last 14 a food must have been eaten in the slot for the bonus"),
     ("OFTEN_MIN_DAYS", "Days in the last 14 for \"You often have this\""),

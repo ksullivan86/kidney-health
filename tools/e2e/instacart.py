@@ -50,7 +50,7 @@ def walk_person(p: Pass, server: Server, api: Api) -> None:
     opened: list[str] = []
     p.ctx.route("https://customers.dev.instacart.tools/**", lambda route: (opened.append(route.request.url), route.fulfill(
         status=200, content_type="text/html", body="<!doctype html><title>Instacart (fake)</title><p>Fake Instacart page</p>")))
-    page.goto("/#plan")
+    page.goto("/#kitchen/lists")
     page.wait_for_selector("#shopping-instacart:not([hidden])", timeout=30000)
     check(f"[{p.tag}] Plan shows Open in Instacart", text_of(page, "#shopping-instacart") == "Open in Instacart")
     page.click("#shopping-instacart")
@@ -103,7 +103,7 @@ def walk_demo(p: Pass) -> None:
         page.fill("#login-password", "any demo password at all 15")
         page.click("#login-submit")
     page.wait_for_selector("#settings-open", state="visible", timeout=30000)
-    page.goto("/?mock=1#plan")
+    page.goto("/?mock=1#kitchen/lists")
     page.wait_for_selector("#shopping-instacart:not([hidden])", timeout=30000)
     page.click("#shopping-instacart")
     page.wait_for_selector("#instacart-items li", timeout=15000)

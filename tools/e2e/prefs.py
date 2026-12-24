@@ -165,7 +165,9 @@ def open_tab(page: Any, tab: str, ready: str) -> None:
 
 
 def open_fits(page: Any, meal: str = "lunch") -> None:
-    open_tab(page, "add", "#guidance-fits-meal")
+    page.click("#tab-add")
+    page.fill("#food-search", "")  # suggestions stand aside while someone searches
+    page.wait_for_selector("#guidance-fits-meal", timeout=20000)
     page.click(f"#guidance-fits-meal label[for=gfm-{meal}]")
     page.wait_for_selector("#guidance-fits-body .g-food", timeout=20000)
 

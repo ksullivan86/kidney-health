@@ -66,6 +66,7 @@ A batch stays where it was made, like a saved meal's photo. The server keeps the
 server's too ([note 57](57-cook-together.md) §5). The demo, and an iPhone with no server, keep their own (`js/mock/batches.js`).
 The export has the batches a person made (`batches`); the import skips them. The entries logged from a batch are ordinary entries, so they sync and export as always.
 
-## 7. Later
+## 7. In the pantry
 
-* **The pantry.** A batch in the fridge or freezer could show in the pantry with its date.
+Kitchen → Pantry lists batches and prepped containers that are left under **Ready to eat**. They are not pantry items, so nothing is
+counted twice. A tap opens Kitchen → Prep.

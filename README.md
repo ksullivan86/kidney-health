@@ -105,7 +105,7 @@ fill in **Profile**, press **Suggest targets**, check them with your care team, 
 invite the rest of the household from **Server administration** (the shield icon).
 
 Put HTTPS in front of the app ([docs/https.md](docs/https.md)) so phones can install it and use the
-camera. You can check that a release image is genuine with `scripts/verify-image.sh 0.30.0`
+camera. You can check that a release image is genuine with `scripts/verify-image.sh 0.31.0`
 ([SECURITY.md](SECURITY.md#verifying-the-image-before-you-run-it)). The full guide, with backups,
 upgrades and troubleshooting, is [docs/deployment.md](docs/deployment.md).
 
@@ -136,8 +136,8 @@ running a local AI model next to the app. See [docs/deployment.md](docs/deployme
 
 ### Upgrading
 
-1. Back up first: `podman exec kidney-health python -m app.admin backup /data/before-0.30.0.db`
-2. Change the image tag to `:0.30` and start it. The database updates itself.
+1. Back up first: `podman exec kidney-health python -m app.admin backup /data/before-0.31.0.db`
+2. Change the image tag to `:0.31` and start it. The database updates itself.
 
 This works from any version since 0.3, in one step. Nothing new is turned on for you. Read the
 "Upgrading from" notes in [CHANGELOG.md](CHANGELOG.md) for the versions you skip.

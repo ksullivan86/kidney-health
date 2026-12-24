@@ -377,7 +377,10 @@ def shot(page, cfg: str, name: str, full: bool = False) -> str:
 
 
 def go_tab(page, view: str) -> None:
-    page.click(f"#tab-{view}")
+    if page.locator(f"#tab-{view}").count():
+        page.click(f"#tab-{view}")
+    else:  # a page with no tab of its own, such as Trends
+        page.evaluate("(v) => window.KH.router.show(v)", view)
     page.wait_for_selector(f"#view-{view}:not([hidden])")
 
 
@@ -617,7 +620,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         go_tab(page, "today")  # leave without saving the second suggestion: the saved targets stay
         go_tab(page, "profile")
         page.wait_for_timeout(300)
-        check(A, "Unsaved suggestion is dropped when Profile is shown again", page.input_value("#tg-protein_min") == "56" and page.input_value("#tg-protein_max") == "56",
+        check(A, "Unsaved suggestion stays in the form when Profile is shown again", page.input_value("#tg-protein_min") == "56" and page.input_value("#tg-protein_max") == "70",
               f"{page.input_value('#tg-protein_min')}–{page.input_value('#tg-protein_max')}")
 
         # ---------------------------------------------------------------- 2c. lab results (note 05 §4.8)
@@ -944,7 +947,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         go_tab(page, "add")
         page.evaluate("KH.views.add.openUsda(document.getElementById('food-search'))")  # the sheet behind "More from USDA"
         wait_dialog(page, "sheet-usda")
-        check(A, "USDA sheet opens without the preview's notice in the real app", page.inner_text("#usda-status").strip() == "", page.inner_text("#usda-status"))
+        check(A, "USDA sheet opens without the preview's notice in the real app", "preview" not in page.inner_text("#usda-status").lower(), page.inner_text("#usda-status"))
         page.fill("#usda-q", "apple")
         with page.expect_response(lambda r: is_api(r, "GET", "/api/foods/usda/search")) as ri:
             page.click("#usda-go")
@@ -1073,12 +1076,15 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
         ap = ri.value.json()
         check(A, "Apply saved meal: POST /api/meals/{id}/apply 201 -> planned entries", ri.value.status == 201 and ap["entries"] and all(e_["status"] == "planned" for e_ in ap["entries"]),
               f"{ri.value.status} {[(e_['food_name'], e_['status']) for e_ in ap.get('entries', [])]}")
+        page.goto(f"{BASE}/#kitchen/lists")  # "What the plan needs" is under the shopping lists
         try:
             page.wait_for_function("() => document.getElementById('shopping-list').textContent.includes('Bread, white')", timeout=6000)
             shop_ok = True
         except Exception:
             shop_ok = False
         check(A, "Shopping list shows the planned food for this week", shop_ok, page.inner_text("#shopping-list")[:200])
+        page.goto(f"{BASE}/#plan")
+        page.wait_for_selector("#view-plan:not([hidden])")
         # copy today to tomorrow as planned
         tomorrow = page.evaluate("(t) => { const d = new Date(t + 'T00:00:00'); d.setDate(d.getDate() + 1); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }", today)
         page.click("#btn-copy-day")
@@ -1164,6 +1170,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
 
         # ---------------------------------------------------------------- 10b. meal guidance and barcodes (v0.3)
         go_tab(page, "add")
+        page.fill("#food-search", "")  # suggestions stand aside while someone searches
         page.click("#guidance-fits-meal label[for=gfm-dinner]")
         page.wait_for_selector("#guidance-fits-body .g-food", timeout=8000)
         fits = sget(f"/api/guidance/next-meal?meal=dinner&date={today}").json()

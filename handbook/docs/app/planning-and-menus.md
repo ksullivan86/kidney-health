@@ -356,6 +356,7 @@ stay in **Plan**.
 
 * Search it, sort it, or pick **Cupboard**, **Fridge**, **Freezer**, **Use soon**, **Running low** or **Not linked**.
 * **Use soon** at the top lists what is past its best-before date or reaches it in the next 3 days.
+* **Ready to eat** lists the batches and prepped containers that are left. Tap one to open **Prep** and log it.
 * **−** and **+** take a pack off or add one. **Weigh** tells how much is left in an open box
   ([Weigh the box](logging.md#weigh-the-box-to-see-what-is-left)). **To the list** puts the item on your shopping list.
 * **Edit** opens the item to change its name, packs and grams, or to remove it, which asks first.
