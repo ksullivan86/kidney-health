@@ -9,6 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Vegetarian or pescatarian suggestions.** Pick **How I eat** in **Settings → Meal guidance**. What fits, swaps, plans and AI ideas then
+  leave out meat, or meat and fish. The app goes by a food's name, so check labels. You can still log anything.
 * **A menu for Kitchen Wall.** The wall can list the household's saved meals and recipes by what the pantry has, and plan one with a
   tap. It gets names, ingredients, steps and photos, and no nutrition. **Show my recipes on the menu** in **Settings → Household**
   is each person's own choice. It starts on for the household's owners and off for everyone else. Schema step 62 adds one column.

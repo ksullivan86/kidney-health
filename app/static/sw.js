@@ -95,6 +95,7 @@ const SHELL_URLS = [
   '/js/engine/off.js',
   '/js/engine/usda.js',
   '/js/engine/guidance/rules.js',
+  '/js/engine/guidance/pattern.js',
   '/js/engine/guidance/messages.js',
   '/js/engine/guidance/budget.js',
   '/js/engine/guidance/score.js',
