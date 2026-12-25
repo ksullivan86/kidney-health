@@ -198,6 +198,7 @@ full pantry page in **Kitchen**.
    find keeps the barcode, and you name it when you check it. With no barcode, tap **Add by hand** and type a name, such as
    rolled oats. The app picks the closest food from the name and shows it, so you can change it. **Make it** uses that food to
    take what you use out of stock.
+   The form shows the food's nutrition and where it comes from. If it is not right, tap **Pick another food** or **Correct the numbers**.
 2. Say where it is kept and how many unopened packs you have, and the grams in a full pack, from the label. If a pack is open,
    enter the grams left in it.
    Under **More**, choose millilitres or pieces for things you count that way, such as milk or eggs. **Make it** only
@@ -209,14 +210,23 @@ The app can learn what a box, jar or bag weighs, so you can weigh the whole thin
 type the weight.
 
 1. Check **Grams in a full pack**. A scan fills it in when the food database has it. If not, copy it from the label.
-2. Tap **Weigh** on the item, choose **Full, not opened** and put the full box on the scale. The app takes the food off and
-   keeps what the empty box weighs. Tap **Save**.
-3. Later, put the opened box on the scale and tap **Weigh**. The app takes the box off and says how much is left.
+2. Tap **Weigh** on the item, choose **It is full** and put the full box on the scale. The app takes the food off and keeps what the
+   empty box weighs. Tap **Save**.
 
-This works for snacks too. Eat from the box, then weigh it. **Gone since last time** shows how much went. If you ate it, tap
-**Save and log it**. If someone else had some, change the number first, or tap **Save** to only update the pantry.
+**Log what you took.** Take what you want, tap **Weigh** and choose **I took some**. Weigh the box. The app works out how much has gone.
+Pick the meal and tap **Log it**. If someone else had some, change the number first. If the app does not know what the empty box weighs,
+weigh the box before you take some and again after.
+
+**Check nobody ate some.** Tap **Weigh** and choose **Check the amount**. The app says if it matches, or how much is not recorded. Then tap
+**I ate it** to log it, **Someone else did, or I don't know** to correct the pantry only, or **Leave it**. A few grams either way count
+as a match.
 
 If you forgot to weigh a full box, type what the empty box weighs once it is empty, or weigh the next full one.
+
+### When you log a food you have
+
+When you add a food that is in your pantry, **Take it out of the pantry** is ticked. Leave it ticked and the pantry goes down by what you
+log. Change or delete the entry later and the pantry follows. **Weigh the box instead** fills in the grams for you.
 
 ### When you cook
 
