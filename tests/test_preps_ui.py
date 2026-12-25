@@ -31,7 +31,7 @@ def test_removing_and_throwing_out_ask_first():
 
 def test_a_container_is_never_weighed_with_the_food():
     """The scale fills in a weight only after Zero, and only once it has read empty since."""
-    reading = VIEW[VIEW.index("const read = (view)"):]
+    reading = VIEW[VIEW.index("const read = (r)"):]
     assert reading.index("if (!zeroed)") < reading.index("if (!empty) return;") < reading.index("input.value = String(r.grams)")
 
 
