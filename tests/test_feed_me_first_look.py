@@ -30,7 +30,7 @@ def test_the_or_in_amount_box_keeps_a_usable_width() -> None:
 def test_the_scale_says_why_it_keeps_connecting_and_names_the_app() -> None:
     assert "under ${KH.brand ? KH.brand.name : 'Kidney Health'}." in SCALE
     assert "slow: 'Still connecting." in SCALE and "const SLOW_MS = 15000;" in SCALE
-    assert "st.waitSince = null;" in SCALE
+    assert "r.waitSince = null;" in SCALE
 
 
 def test_feed_me_shows_no_kidney_words_on_fixed_screen_text() -> None:
