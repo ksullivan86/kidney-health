@@ -376,7 +376,7 @@
   function drawTake() { takeRow.hidden = !sheet.stock || selectedStatus($('#entry-status')) === 'planned'; }
   async function findStock(mode, food, turn) {
     sheet.stock = null; sheet.takeItem = null; $('#entry-take').checked = true; drawTake();
-    if (mode !== 'add' || !food || !food.serving_g || !KH.off.weightKnown(food) || !KH.views.pantry) return;
+    if (mode !== 'add' || !KH.views.pantry || !food || !food.serving_g || !KH.off.weightKnown(food)) return;
     const items = await KH.views.pantry.matching([food.id]);
     if (!entryCurrent(turn) || !items) return;
     const mine = items.filter((it) => it.food_id === food.id && (it.unit || 'g') === 'g' && (it.packs > 0 || it.open_g > 0));

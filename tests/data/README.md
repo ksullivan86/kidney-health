@@ -268,6 +268,7 @@ Top-level keys:
 * `off_map_cases`: `{id: string, gtin14: string, json: string, trimmed: object, mapped: object, row: object}`. `json` is an Open Food Facts
   answer as text, as the iPhone app hands it to the page. `trimmed`, `mapped` and `row` are what `KH.off.trimProduct`, `mapProduct` and `row`
   must give, from the server's `app/off.py`.
+* `warning_cases`: `{usda: string | null, result: string}`. `usda` says why USDA did not answer. `result` is the note shown on an Open Food Facts food.
 
 What a replayer must get right:
 

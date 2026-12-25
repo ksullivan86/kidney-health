@@ -29,6 +29,7 @@ ALLOWED = {
     ("settings.js", "deleteUser"): "the admin's delete form: type the username and press Delete account",
     ("settings.js", "deleteAdminKey"): "keyBox onRemove: keyBox asks first (Remove the stored key)",
     ("settings.js", "deleteMyKey"): "keyBox onRemove: keyBox asks first (Remove the stored key)",
+    ("add.js", "deleteFood"): "saveFix(): the numbers were refused, so the copy it made a moment ago goes again",
     ("ask.js", "clearFoodPreference"): "Undo of a taste Ask just set: the person pressed Undo",
     ("left.js", "undoLeft"): "Undo of Left some: it puts the eaten amount back, nothing is deleted",
     ("recipe_edit.js", "dropPhoto"): "Save after Remove photo, which asked first; the photo goes only when the person saves",

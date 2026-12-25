@@ -188,8 +188,9 @@ def test_an_assistant_token_and_garbage_are_refused_before_any_lookup_and_are_th
         assert r.headers["www-authenticate"] == 'Bearer realm="kidney-health", error="invalid_token"'
     for _ in range(15):
         assert push(admin.app, assistant, {}).status_code == 401
-    r = push(admin.app, good, {"weights": [weight()]})  # 20 refused tokens block the address, even for a good one
+    r = push(admin.app, assistant, {})  # 20 refused tokens block the address for tokens that do not work
     assert r.status_code == 429 and int(r.headers["retry-after"]) > 0
+    assert push(admin.app, good, {"weights": [weight()]}).status_code == 200  # a good one still works: it cannot be a guess
 
 
 def test_the_content_type_must_be_json(admin, token):
