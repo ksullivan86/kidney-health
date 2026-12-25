@@ -396,7 +396,7 @@ def run_viewport(browser: Any, server: khserver.Server, shots: Path, name: str, 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--site", type=Path, default=REPO / "handbook" / "site", help="the built handbook (default handbook/site)")
-    ap.add_argument("--port", type=int, default=PORT, help=f"uvicorn port (default {PORT})")
+    ap.add_argument("--port", type=int, default=PORT, help=f"uvicorn port (default {PORT}; 0 picks a free one)")
     ap.add_argument("--out", type=Path, default=OUT, help=f"work directory: data, server log, report, screenshots (default {OUT})")
     ap.add_argument("--server-python", default=sys.executable, help="interpreter that runs the server (default: this one)")
     args = ap.parse_args(argv)

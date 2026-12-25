@@ -422,7 +422,7 @@ jobs:
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/pw/bin/python" tools/e2e/learn.py --site "$RUNNER_TEMP/learn" \
-            --server-python "$(command -v python)" --out "$RUNNER_TEMP/learn-e2e"
+            --server-python "$(command -v python)" --port 0 --out "$RUNNER_TEMP/learn-e2e"
 
   # Canary for the Material team's successor (note 08 §4.1): allowed to fail. Migrate when a
   # Zensical >= 0.1 release builds the handbook and passes the checks above.
