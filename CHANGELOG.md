@@ -5,7 +5,14 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.34.0 — 2026-12-25
+
+Meal prep can scan a food or use your pantry. The pantry can weigh what you took, check what is left, and follow what you log.
+
+### Upgrading from 0.33 (read this first)
+
+Schema step 66 runs at the first start. It adds a table and a column. Back up first, then change the image tag to `:0.34` and start it.
+Install the newest TestFlight build too: the app needs it for the new pantry and meal prep screens.
 
 ### Added
 

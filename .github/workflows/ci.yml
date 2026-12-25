@@ -35,7 +35,7 @@ env:
   RUFF_VERSION: "0.17.0"
   RUFF_SHA256: "c94fc1dc71f054d06d9f1149442dcb471516aa2b7d4b7e8124e05d082d4c91d3"
   GRYPE_VERSION: "v0.120.0"
-  BUILDKIT_IMAGE: "moby/buildkit:v0.33.1@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea"
+  BUILDKIT_IMAGE: "moby/buildkit:v0.34.1@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea"
   # The Swift toolchain for ios/KidneyHealthCore, from swift.org (6.4.1 is from 2026-10-12; its .sig checked against the
   # Swift 6.x release key when this hash was taken).
   SWIFT_VERSION: "6.4.1"

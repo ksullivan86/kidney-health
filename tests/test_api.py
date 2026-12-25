@@ -678,7 +678,7 @@ SR_BANANA = {
         {"nutrient": {"id": 1008, "number": "208", "name": "Energy", "unitName": "kcal"}, "amount": 89.0},
         {"nutrient": {"id": 1062, "number": "268", "name": "Energy", "unitName": "kJ"}, "amount": 371.0},
         {"nutrient": {"id": 1003, "number": "203", "name": "Protein"}, "amount": 1.09},
-        {"nutrient": {"id": 1004, "number": "204", "name": "Total lipid (fat)"}, "amount": 0.33},
+        {"nutrient": {"id": 1004, "number": "204", "name": "Total lipid (fat)"}, "amount": 0.34},
         {"nutrient": {"id": 1258, "number": "606", "name": "Fatty acids, total saturated"}, "amount": 0.112},
         {"nutrient": {"id": 1005, "number": "205", "name": "Carbohydrate, by difference"}, "amount": 22.84},
         {"nutrient": {"id": 1079, "number": "291", "name": "Fiber, total dietary"}, "amount": 2.6},

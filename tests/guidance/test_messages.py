@@ -38,7 +38,7 @@ def test_milligrams_whole_with_separators(value, text):
 
 
 @pytest.mark.parametrize("servings,text", [
-    (1, "1"), (0.25, "¼"), (0.5, "½"), (0.75, "¾"), (1.5, "1½"), (2.25, "2¼"), (3, "3"), (0.33, "0.33"), (0.666, "0.67"),
+    (1, "1"), (0.25, "¼"), (0.5, "½"), (0.75, "¾"), (1.5, "1½"), (2.25, "2¼"), (3, "3"), (0.34, "0.34"), (0.666, "0.67"),
 ])
 def test_portions_use_quarter_glyphs(servings, text):
     assert M.fmt_servings(servings) == text
