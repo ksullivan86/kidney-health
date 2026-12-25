@@ -310,7 +310,7 @@ def test_settings_device_section_is_drawn_once_when_renders_overlap() -> None:
 def test_the_demo_answers_the_barcode_route_with_the_servers_reasons() -> None:
     assert "route('POST', '/api/foods/barcode'" in MOCK_BARCODE
     server = (ROOT / "app" / "barcode.py").read_text(encoding="utf-8")
-    for reason in set(re.findall(r"reason['\"]?\s*[:=]\s*['\"]([a-z_]+)['\"]", MOCK_BARCODE)):
+    for reason in set(re.findall(r"reason['\"]?\s*[:=]\s*['\"]([a-z_]+)['\"]", MOCK_BARCODE)) - {"server_unreachable"}:  # the phone's own
         assert reason in server, f"the demo answers reason {reason!r}, the server never does"
     assert "off_consent_required" in MOCK_BARCODE
     # Every recorded product carries the ODbL licence and an https product page.
