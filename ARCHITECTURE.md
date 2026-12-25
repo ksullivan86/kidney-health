@@ -2750,7 +2750,8 @@ AiAnswer = {"status": "ok" | "refused" | "dropped_all" | "no_fit" | "error" | "n
   "ideas"? | "order"? + "rest"? | "pick"? | "plan"? + "ai_picks"? | "items"? | "draft"?,
   "dropped": [{"index", "reason"}], "portions_lowered"? (ideas: [{"index", "reason", "changes"}]), "claims_corrected",
   "repaired" (the client's JSON repair turn), "retried", "trimmed",
-  "feature", "mode", "provider": {"id", "label", "model", "host"}, "prompt_version", "audit_id", "cached", "notes"}
+  "feature", "mode", "provider": {"id", "label", "model", "host"}, "answered_by": "local" | "cloud" | "own" ("device" on the phone),
+  "prompt_version", "audit_id", "cached", "notes"}
 // "cached": true when next-meal reused the provider's answer to the same question from the last 10 minutes
 // (note 06 §4.13; app/ai/cache.py): nothing sent, no daily call spent, the rules checked it again on the current
 // day, and AI activity has a metadata-only row with status "cached" and verdict.cached_from = the original call.
@@ -6543,6 +6544,9 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
   and visible, claims on open, releases on Done or when the sheet closes, and fills the grams field with a steady, fillable
   weight by setting its value and firing `input`, so add.js treats it as typed. The grams field takes 0.1 g (`step="0.1"`),
   and an edited entry shows its grams to 0.1 g.
+* **One reader for every screen** (`KH.scaleLive`: `there`, `reader`, `picker`). The entry sheet, pantry, Make it, cooking and meal prep
+  all find and read the scale the same way. A scale that gives nothing for 5 s is left, and the others are tried. The pantry has
+  **Take over** and **Try the scale** too. Swift gives up on a Bluetooth connection after 8 s and looks again.
 * **Other units** (`js/engine/amount.js`, the entry sheet's "Or in"): oz and lb for every food; mL, fl oz, cup, tbsp and tsp
   only when the food's `serving_desc` gives a volume ("(500 mL)" at 1 g/mL as `app/foods.py` counts it, or "1 cup (245 g)").
   It only fills in grams; nothing about units reaches the server.

@@ -22,8 +22,8 @@ at start-up, so the work is choosing **what to follow** and **keeping a backup**
 
 | Tag | Moves when | Use it for |
 |---|---|---|
-| `0.32` | every 0.32.x patch release | **most homes**: security fixes, no breaking changes |
-| `0.32.1` | never | a fixed release |
+| `0.33` | every 0.33.x patch release | **most homes**: security fixes, no breaking changes |
+| `0.33.0` | never | a fixed release |
 | `latest` | every release, including a new minor version | not on a machine you care about |
 | `edge`, `sha-<short>` | every merge to `main` | testing only |
 
@@ -32,14 +32,14 @@ Tags move only after the image passed a vulnerability scan; pushes to `main` pub
 
 ## Tag or digest?
 
-- **Track `:0.32` with auto-update** (simplest). Quadlet's `AutoUpdate=registry` plus
+- **Track `:0.33` with auto-update** (simplest). Quadlet's `AutoUpdate=registry` plus
   `podman-auto-update.timer` pulls new patch releases daily and restarts the service
   ([Podman: Quadlet][PODMAN-QUADLET]).
-- **Pin a digest** (`…:0.32.1@sha256:…`) that you verified with `scripts/verify-image.sh`, and change it on
+- **Pin a digest** (`…:0.33.0@sha256:…`) that you verified with `scripts/verify-image.sh`, and change it on
   purpose ([security policy][SECURITYMD]). This is the default on Kubernetes, with
   `imagePullPolicy: IfNotPresent`.
 
-Auto-update trusts whoever controls the tag you follow. Signing and the `:0.32` advice reduce that risk
+Auto-update trusts whoever controls the tag you follow. Signing and the `:0.33` advice reduce that risk
 but do not remove it.
 
 !!! warning "Never mount the container engine's socket into an updater"
@@ -47,13 +47,13 @@ but do not remove it.
     account on the host (or root, with a rootful socket). Use Quadlet auto-update or pinned digests
     instead ([operator security guide][SECDOC]).
 
-## Before a minor upgrade (for example 0.31 to 0.32)
+## Before a minor upgrade (for example 0.32 to 0.33)
 
 - [ ] Take a backup and check it ([Backups](backups.md)).
 - [ ] Read the release notes for changed settings and removed features.
 - [ ] Replace your deployment files if the notes say so.
 - [ ] Change the tag (or digest), start, and watch the log. The minor tag does not move to the next minor on its own: a host
-      that tracks `:0.31` stays on 0.31.x until you change it to `:0.32`.
+      that tracks `:0.32` stays on 0.32.x until you change it to `:0.33`.
 - [ ] Open the app, check **Server administration → About this server** for the version and schema.
 
 ## Database migrations
@@ -62,11 +62,11 @@ Schema changes are numbered, append-only steps that run in order at start-up and
 database. Each step checks before it changes anything, so a restart in the middle is safe
 ([architecture contract][ARCH]). A backup restores into the same or a newer version, never an older one.
 
-## From v0.27, v0.28, v0.29, v0.30 or v0.31 to v0.32
+## From v0.27, v0.28, v0.29, v0.30, v0.31 or v0.32 to v0.33
 
 1. **Back up first.** Schema steps 42 to 65 run at the first start. They add tables and columns. One step also changes what
    happens to ticked shopping items: clearing them keeps them, off the list, for **Buy again**.
-2. **Change the tag** to `:0.32` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.32`) or to a digest
+2. **Change the tag** to `:0.33` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.33`) or to a digest
    you verified.
 3. **Nothing new is switched on.** Kitchen Wall stays off until `KITCHEN_ENABLED=true`, and `AI_ROUTE_ALLOW` is optional. If you
    have a cloud AI, `AI_CLOUD_VISION_MODEL=off` keeps meal photos away from it.
@@ -244,12 +244,12 @@ database. Each step checks before it changes anything, so a restart in the middl
 
 ## From v0.8 to v0.9
 
-A host on 0.8 goes straight to the current release: back up, change the tag to `:0.32` and follow this section and
+A host on 0.8 goes straight to the current release: back up, change the tag to `:0.33` and follow this section and
 "From v0.9 to v0.10", "From v0.10 to v0.11", "From v0.11 to v0.12" and "From v0.12 to v0.13" above. Schema steps 22 to 26 run at the first start.
 
 1. **Back up first.** The first start runs schema steps 22 (two-step sign-in) and 23 (passkeys). They add tables and change
    nothing that is there.
-2. **Change the tag** from `:0.8` to the current one (`:0.32`), as above.
+2. **Change the tag** from `:0.8` to the current one (`:0.33`), as above.
 3. **Nothing new is switched on.** Two-step sign-in and passkeys are each person's choice. "Admins must use two-step sign-in"
    is off until you turn it on (`AUTH_REQUIRE_TWO_STEP_ADMINS=true`, or the switch in Server settings).
 4. **For passkeys, set `PUBLIC_URL`** to the address people open. Browsers make passkeys only for a name over HTTPS, never for an
@@ -258,11 +258,11 @@ A host on 0.8 goes straight to the current release: back up, change the tag to `
 
 ## From v0.7 to v0.8
 
-A host on 0.7 goes straight to the current release: back up, change the tag to `:0.32` and follow this section and
+A host on 0.7 goes straight to the current release: back up, change the tag to `:0.33` and follow this section and
 the newer sections above. Schema steps 22 to 26 run at the first start.
 
 1. **Back up first.** This release has no schema step, but a backup before every upgrade is the habit to keep.
-2. **Change the tag** from `:0.7` to the current one (`:0.32`), as above.
+2. **Change the tag** from `:0.7` to the current one (`:0.33`), as above.
 3. **Nothing new is switched on.** AI recipes run on the local AI by default (`AI_ROUTE_RECIPES=local`) and only for people who
    agree to Meal data. Cooking steps written by AI stay off until you set `AI_RECIPE_STEPS=true`, after a live run of
    `scripts/ai_eval.py`.
@@ -271,22 +271,22 @@ the newer sections above. Schema steps 22 to 26 run at the first start.
 
 ## From v0.6 to v0.7
 
-A host on 0.6 goes straight to the current release: back up, change the tag to `:0.32` and follow this section and
+A host on 0.6 goes straight to the current release: back up, change the tag to `:0.33` and follow this section and
 "From v0.7 to v0.8" above. Schema step 21 runs at the first start.
 
 1. **Back up first.** The first start runs schema step 21: three columns on saved meals for recipes. A recipe that Ask or an
    assistant saved gets its servings and link copied from its note; no note changes.
-2. **Change the tag** from `:0.6` to the current one (`:0.32`), as above.
+2. **Change the tag** from `:0.6` to the current one (`:0.33`), as above.
 3. **Nothing new is switched on.** Recipes and "Fit to my targets" need no setting and send nothing to an AI.
 
 ## From v0.5 to v0.6
 
-A host on 0.5 goes straight to the current release: back up, change the tag to `:0.32` and follow this section and
+A host on 0.5 goes straight to the current release: back up, change the tag to `:0.33` and follow this section and
 the newer sections above. Schema steps 20 and 21 run in one start.
 
 1. **Back up first.** The first start runs schema step 20: two columns on the AI provider list. The provider you have now keeps
    every setting.
-2. **Change the tag** from `:0.5` to the current one (`:0.32`), as above.
+2. **Change the tag** from `:0.5` to the current one (`:0.33`), as above.
 3. **Nothing new is switched on.** A second AI from the environment (`AI_CLOUD_PROVIDER`) and the folder of AI test reports
    (`AI_EVAL_REPORTS_DIR`) do nothing until you set them.
 4. **Changing `AUTH_MODE`** now ends every assistant and phone-shortcut token. People make new ones in Settings.
@@ -295,7 +295,7 @@ the newer sections above. Schema steps 20 and 21 run in one start.
 
 ## From v0.4 to v0.5
 
-A host on 0.4 goes straight to the current release: back up, change the tag to `:0.32` and follow this section and
+A host on 0.4 goes straight to the current release: back up, change the tag to `:0.33` and follow this section and
 the newer sections above. The schema steps of both upgrades run in one start.
 
 1. **Back up first.** The first start runs schema steps 18 and 19, each in its own transaction: two new tables for weights and
@@ -312,7 +312,7 @@ the newer sections above. The schema steps of both upgrades run in one start.
 
 ## From v0.3 to v0.4
 
-A host on 0.3 goes straight to the current release: back up, change the tag to the current one (`:0.32`) and follow this
+A host on 0.3 goes straight to the current release: back up, change the tag to the current one (`:0.33`) and follow this
 section and the newer ones above. The schema steps of both upgrades run in one start.
 
 1. **Back up first.** The first start runs schema steps 8 to 17, each in its own transaction. There is no automatic copy as

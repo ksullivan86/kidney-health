@@ -76,7 +76,8 @@ to agree in Settings) and offers **Add this food**. Your own foods with a barcod
    unique inside one shop and a lookup would return a stranger's product. Books (ISBN), magazines (ISSN),
    coupons and receipts are refused too. Nothing is sent anywhere for a refused code.
 2. **Your own data**: a food you created with this barcode (New food, or a copy of a scanned
-   one), then a shared product you scanned before. Your own copy always wins.
+   one), then a shared product you scanned before. Your own copy always wins, so numbers corrected with
+   **Not right? Correct the numbers** stay.
 3. **USDA FoodData Central, Branded Foods** (with a USDA key) is asked first. The numbers come from the maker. The app
    tries the 12-, 13- and 14-digit forms of the barcode and accepts only an exact match.
 4. **Open Food Facts** (if on and agreed) is the backup. The app asks it only when USDA does not know the product, has no

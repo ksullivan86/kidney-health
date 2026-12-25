@@ -26,6 +26,9 @@ See the handbook: [Servings or grams → With a kitchen scale](../handbook/docs/
 * The grams fill in once the weight has held still for about a second. Check them before you add the food.
 * While you weigh, others see your name and can tap **Take over**. Tap **Done** when you finish.
 
+* The pantry's **Weigh**, cooking and meal prep use the scale the same way. If the scale cannot be found, the screen says why. Tap
+  **Try the scale** to look again.
+
 ## Set it up (server owner)
 
 1. **Turn on the scale's Wi-Fi.** It needs firmware 3.0 or later. On the scale, open the setup menu (hold the O and square

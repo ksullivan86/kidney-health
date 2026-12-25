@@ -200,7 +200,7 @@
 
     const name = h('input', { id: 'pantry-name', type: 'text', maxlength: '120', autocomplete: 'off', value: it.name });
     const foodShown = h('span', { class: 'pantry-food' }, it.food_name || (foodId ? 'A food you can no longer see' : 'None'));
-    const showFood = (id, text) => { foodId = id; foodShown.textContent = text; unlink.hidden = !id; };
+    const showFood = (id, text) => { foodId = id; foodShown.textContent = text; unlink.hidden = !id; fixFood.hidden = !id; };
     const search = h('input', { id: 'pantry-food', type: 'search', autocomplete: 'off', placeholder: 'Search your foods' });
     const results = h('ul', { class: 'pantry-results', role: 'list' });
     let searchTurn = 0;
@@ -222,6 +222,19 @@
     });
     const unlink = btn('Unlink', 'link-btn', () => { showFood(null, 'None'); auto = false; });
     unlink.hidden = !foodId;
+    // Its nutrition can be put right here too (owner, 2026-12-25). The item goes on with the corrected food.
+    const fixFood = btn('Correct the numbers', 'link-btn', async (e) => {
+      const trigger = e.currentTarget;
+      const id = foodId;
+      let food;
+      try { food = await KH.api.food(id); } catch (err) {
+        toast(err.status === 404 ? 'Someone else in your household saved this food, so only they can correct it. You can pick another food.' : err.message, 'error'); return;
+      }
+      if (turn !== st.turn || id !== foodId) return;
+      if (!KH.views.add.canFix(food)) { toast('This food is measured as prepared, so its numbers cannot be changed. Pick another food.', 'error'); return; }
+      KH.views.add.correctFood(food, { trigger, onFixed: (mine) => { if (turn === st.turn) { showFood(mine.id, mine.name); auto = false; } } });
+    });
+    fixFood.hidden = !foodId;
     const picks = h('ul', { class: 'pantry-results', role: 'list' });
     for (const f of (walking && draft.candidates) || []) {
       picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { showFood(f.id, f.name); auto = false; })));
@@ -324,7 +337,7 @@
     if (it.unit && it.unit !== 'g') more.open = true;
     body.append(
       field('pantry-name', 'Name', name),
-      h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', unlink), search, results,
+      h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', fixFood, ' ', unlink), search, results,
         picks.childNodes.length ? h('p', { class: 'hint' }, 'Foods of yours that match:') : null, picks.childNodes.length ? picks : null,
         h('span', { class: 'hint' }, 'Picked from the name. Change it if it is wrong. Make it uses it to take what you use out of stock.')),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Kept in'), placeSeg),

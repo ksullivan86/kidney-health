@@ -7,8 +7,25 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.33.0 — 2026-12-25
+
+Barcodes ask USDA first, any food's numbers can be corrected, and the pantry finds the kitchen scale.
+
+### Upgrading from 0.32 (read this first)
+
+No schema step: change the image tag to `:0.33` and start it. USDA lookups for barcodes are on when the server has a USDA key. Install the
+newest TestFlight build too: the scanner and Bluetooth scale fixes are in the iPhone app.
+
+### Added
+
+* **Correct a food's numbers.** Tap **Not right? Correct the numbers** when you add a food, change an entry or edit a pantry item. It is
+  saved as your own food. Scanning and searching find yours from then on.
+* **Ignore barcodes** in the iPhone scanner, so you can take a photo of something that has a barcode on it.
+
 ### Changed
 
+* **A photo answer names the AI that gave it**: Local AI, Cloud AI, your own AI or this device. Each other AI you ticked has its own
+  **Try** button. If Cloud is off for photos, the screen says where to turn it on.
 * **Barcodes ask USDA first.** Open Food Facts is now only the backup, for a product USDA does not have. A food from it shows a
   warning that it is not from USDA and can be wrong. The two are no longer mixed, so a number USDA does not list shows as unknown.
   Foods you scanned before move to the USDA version when you scan them again. Your log stays as it is.
@@ -17,6 +34,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 ### Fixed
 
 * **The iPhone scanner reads only the barcode inside the white frame**, and waits until it has read the same number for a moment.
+* **The pantry's Weigh finds the scale** the way adding a food does. It can take over from someone else, and it says what is wrong and
+  offers **Try the scale** instead of waiting with no end.
+* **The photo button always takes the photo**, even when a barcode is in view.
 * **Short UPC-E codes are looked up as the full 12 digits everywhere.**
 * **The iPhone app says when your server could not be asked** about a barcode, with **Try again** and **Use Open Food Facts**.
 
