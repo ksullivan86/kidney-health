@@ -21,7 +21,7 @@ INDEX = (STATIC / "index.html").read_text(encoding="utf-8")
 SW = (STATIC / "sw.js").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("name", ["kitchen_scale.test.mjs", "kitchen_scale_panel.test.mjs", "amount.test.mjs"])
+@pytest.mark.parametrize("name", ["kitchen_scale.test.mjs", "kitchen_scale_panel.test.mjs", "scale_finds.test.mjs", "amount.test.mjs"])
 def test_the_page_side(name: str) -> None:
     if shutil.which("node") is None:
         pytest.skip("node is not installed")
@@ -64,3 +64,22 @@ def test_an_entry_keeps_a_tenth_of_a_gram_when_edited() -> None:
     add = (STATIC / "js" / "views" / "add.js").read_text(encoding="utf-8")
     assert "String(Math.round(entry.grams * 10) / 10)" in add
     assert "if (KH.scale) KH.scale.sheetOpened();" in add
+
+
+def test_every_screen_that_weighs_uses_the_one_reader() -> None:
+    """Owner, 2026-12-25: "the pantry re weigh isnt connecting to the scale (it conneted fine with the add)". The pantry, Make it and
+    cook mode each asked for the scale their own way, and only one of them tried them all."""
+    views = STATIC / "js" / "views"
+    for path in sorted(views.glob("*.js")):
+        if path.name not in ("scale.js", "settings.js"):
+            assert "/api/scale" not in path.read_text(encoding="utf-8").replace("(GET /api/scale)", ""), path.name
+    for name in ("pantry.js", "make.js", "recipes.js"):
+        assert "KH.scaleLive.reader(" in (views / name).read_text(encoding="utf-8"), name
+    pantry = (views / "pantry.js").read_text(encoding="utf-8")
+    assert "'Take over'" in pantry and "'Try the scale'" in pantry
+
+
+def test_the_iphone_gives_up_on_a_scale_that_never_connects() -> None:
+    swift = (ROOT / "ios" / "KidneyHealth" / "Phone" / "KitchenScale.swift").read_text(encoding="utf-8")
+    tick = swift.split("private func tick() {", 1)[1].split("\n    }\n", 1)[0]
+    assert "Self.connectFor" in tick and "cancelPeripheralConnection" in tick

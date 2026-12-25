@@ -3,6 +3,7 @@ three). The server side is in tests/test_ai_route_choice.py (an admin may always
 files: where the switch is, what it sends, and that lab report photos are never part of it."""
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -130,7 +131,8 @@ def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
     # Owner, 2026-12-19: "i could try the on device then local and if i didnt like those then i could try the cloud model".
     assert "const params = [tryAi ? `ai=${encodeURIComponent(tryAi)}` : ''," in AI
     flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
-    assert "const offered = [...(picks.get('photos') || [])].filter((k) => !answers.has(k)" in flow  # only the AIs ticked for this photo
+    assert "const ticked = () => [...(picks.get('photos') || [])];" in flow
+    assert "const offered = KH.aiJudge.stillToTry(ticked()," in flow  # only the AIs ticked for this photo
     assert "uploadPhoto(kind, blob, false, null, key, note)" in flow and "withConsent('photos'" in flow  # the cloud asks first
     assert "answers.set(key, answer)" in flow and "render(out, answers.get(key))" in flow  # each answer kept; nothing saved here
     assert "answers = new Map(); clear(tryBox)" in flow  # a new photo starts again
@@ -162,7 +164,17 @@ def test_settings_turns_each_ai_on_and_a_screen_picks_among_them_for_here_only()
     flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
     assert "const ai = pickFor('photos');" in flow and "uploadPhoto(kind, blob, false, null, ai, note)" in flow
     assert "uploadPhoto('menu', blob, false, null, ai)" in flow
-    assert "Showing the answer from ${TRY_TEXT[shown]}." in flow  # which AI answered
+    assert "'Answer from ', h('b', {}, TRY_TEXT[shown])" in flow  # which AI answered
+
+
+def test_a_photo_answer_is_filed_under_the_ai_that_gave_it():
+    """Owner, 2026-12-25: "i am not seeing separate local and cloud options". The four mixes of ticks, on the phone and the web."""
+    out = subprocess.run(["node", str(ROOT / "tests/js/photo_ai_names.mjs")], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]
+    assert "KH.aiJudge.answeredBy(answer, ai, ticked())" in flow
+    assert "Local, then cloud" not in flow  # each AI by its own name
+    assert "'Cloud is off for photos. Turn it on in '" in AI
 
 
 def test_the_meal_photo_offers_the_scale_and_a_menu_screenshot():

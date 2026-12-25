@@ -355,12 +355,9 @@
           next(g);
         }));
       let last = null;
-      const read = (view) => {
+      const read = (r) => {
         if (turn !== st.turn) return;
-        if (!view || !view.available) { statusEl.textContent = 'The scale could not be reached. Type the amount instead.'; return; }
-        if (view.state !== 'ready') { weightEl.textContent = '– g'; statusEl.textContent = 'Connecting to the scale…'; return; }
-        if (!view.mine && view.holder) { statusEl.textContent = `${view.holder.name} is using the scale.`; return; }
-        const r = KH.scaleEngine.steady(view.recent);
+        if (!r.live) { weightEl.textContent = '– g'; statusEl.textContent = r.available ? r.text : 'The scale could not be found. Type the amount instead.'; return; }
         weightEl.textContent = r.grams == null ? '– g' : `${r.grams.toFixed(1)} g`;
         if (!zeroed) { statusEl.textContent = 'Tap Zero with the empty container on the scale.'; return; } // the container's own weight is never filled in
         if (r.grams == null) { statusEl.textContent = 'Waiting for a reading…'; return; }

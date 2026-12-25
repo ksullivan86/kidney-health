@@ -77,17 +77,21 @@ to agree in Settings) and offers **Add this food**. Your own foods with a barcod
    coupons and receipts are refused too. Nothing is sent anywhere for a refused code.
 2. **Your own data**: a food you created with this barcode (New food, or a copy of a scanned
    one), then a shared product you scanned before. Your own copy always wins.
-3. **Open Food Facts** (if on and agreed): the server's shared cache first. Found products are kept until
-   someone taps refresh (at most once a day per product); "not found" is remembered for 24 hours.
-4. **USDA FoodData Central, Branded Foods** (with a USDA key), when Open Food Facts does not know the
-   product, has no nutrition facts for it, or lacks potassium or sodium for a US product. The app tries the
-   12-, 13- and 14-digit forms of the barcode and accepts only an exact match. When USDA does not know a
-   product and Open Food Facts is on but you have not agreed to it yet, the app asks whether to look it
-   up there (it never says "not found" for a database it did not ask; a "not found" names the databases
-   that were asked).
-5. **Both found**: for a US product the numbers come from USDA (they come from the maker) and gaps are
-   filled from Open Food Facts; otherwise the other way round. Every filled value is named in the notes.
-   Flags from both ingredient lists are combined.
+3. **USDA FoodData Central, Branded Foods** (with a USDA key) is asked first. The numbers come from the maker. The app
+   tries the 12-, 13- and 14-digit forms of the barcode and accepts only an exact match.
+4. **Open Food Facts** (if on and agreed) is the backup. The app asks it only when USDA does not know the product, has no
+   nutrition facts for it, cannot answer, or is not set up. If you have not agreed to it yet, the app asks first. A product found
+   there is kept until someone taps refresh, at most once a day. "Not found" is remembered for 24 hours.
+5. **The two are never mixed.** A value USDA does not list stays unknown.
+6. A product from Open Food Facts shows a warning: it is not from USDA, anyone can edit it, and it can be wrong. It also says why
+   USDA was not used. Check it against the label.
+7. When USDA later knows a product that was saved from Open Food Facts, the USDA food takes its place, in the pantry too. Your
+   log and any copy you edited stay as they are.
+
+If USDA fails, the app waits 2 minutes before it asks USDA again, and uses the backup in between.
+
+In the iPhone app a phone paired with a server always asks the server. If the server cannot be reached, the app says so and offers
+**Try again** or **Use Open Food Facts**.
 
 How the numbers are read (`app/off.py`; `ARCHITECTURE.md` "Open Food Facts client"):
 

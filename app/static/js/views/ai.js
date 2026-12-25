@@ -943,11 +943,27 @@
       box.append(h('p', { class: 'hint ai-switch-hint' }, `${noPhotos.map((k) => SWITCH_TEXT[k][0]).join(' and ')} is on in Settings but can't read photos `
         + 'on your server yet. An admin can give it a photo model in Settings → AI setup.'));
     }
+    // Owner, 2026-12-25: "i am not seeing separate local and cloud options". A cloud AI that is there but off for photos says so.
+    const photos = feature === 'photos' && rc && rc.cloud && !on.includes('cloud') && !noPhotos.includes('cloud')
+      ? rc.features.find((x) => x.feature === 'photos') : null;
+    if (photos && !photos.admin_off && !(me.phone && me.phone.device_only) && mayUse(photos, 'cloud')) {
+      box.append(h('p', { class: 'hint ai-cloud-off' }, 'Cloud is off for photos. Turn it on in ', h('button', { class: 'link-btn', type: 'button', onclick: openAiSettings }, 'Settings, AI features'), '.'));
+    }
     const mine = MOCK && DEVICE && picked.has('own') ? me.phone.own_key : null;
     if (mine && !mine.local) {
       box.append(note('caution', h('p', {}, h('b', {}, `Your own AI sends this to ${mine.custom ? mine.host : `${mine.label} (${mine.host})`}: `), CLOUD_SENDS[feature])));
     }
     if (picked.has('cloud') && rc) { const warn = cloudWarning(rc, [feature]); if (warn) box.append(warn); }
+  }
+  // To Settings, AI features, from a screen or a sheet over it. The photo and its answer stay until the next photo.
+  function openAiSettings() {
+    if (sheetEl.open) sheetEl.close();
+    KH.router.show('settings');
+    const go = (tries) => {
+      const head = $('#set-ai');
+      if (head && !head.closest('[hidden]')) { head.setAttribute('tabindex', '-1'); head.scrollIntoView({ block: 'start' }); head.focus({ preventScroll: true }); } else if (tries > 0) setTimeout(() => go(tries - 1), 100);
+    };
+    setTimeout(() => go(15), 60);
   }
   // The AI this screen's pick sends one request to, or null for the Settings order.
   function pickFor(feature) {
@@ -1219,27 +1235,37 @@
         const note = noteText();
         // The AI picked for this photo (none: the Settings order). Its answer is shown under its name.
         const ai = pickFor('photos');
-        const ticked = [...(picks.get('photos') || [])];
-        const first = ai || (ticked.length === 1 ? ticked[0] : 'first');
+        asked = ai;
         const answer = await withConsent('photos', () => uploadPhoto(kind, blob, false, null, ai, note), () => uploadPhoto(kind, blob, true, null, ai, note), btn);
-        if (answer) { answers = new Map([[first, answer]]); shown = first; render(out, answer); drawTry(); showAnswer(); }
-      } catch (e) { if (!e.handled && !e.cancelled) showError(err, e); } finally { btn.textContent = answers.size ? 'Read again' : buttonText; out.removeAttribute('aria-busy'); }
+        if (answer) {
+          shown = KH.aiJudge.answeredBy(answer, ai, ticked());
+          answers = new Map([[shown, answer]]);
+          render(out, answer); drawTry(); showAnswer();
+        }
+      } catch (e) { if (!e.handled && !e.cancelled) { showError(err, e); drawTry(); } } finally { btn.textContent = answers.size ? 'Read again' : buttonText; out.removeAttribute('aria-busy'); }
     });
     // "Try another AI" (owner, 2026-12-19): read the same photo with each AI the person may pick, compare the answers, and keep
     // the one they like: each answer has its own Save or Add, and only what they press is saved. Cloud asks for consent first.
     const tryBox = h('div', { class: 'ai-try', hidden: true });
     let answers = new Map();
-    let shown = 'first';
+    let shown = null; // the AI whose answer is on the screen
+    let asked = null; // the one AI the last reading was sent to, or null for the Settings order
+    const ticked = () => [...(picks.get('photos') || [])];
     // On a phone the answer is below the photo and the note: bring it into view.
     const showAnswer = () => { try { (tryBox.hidden ? out : tryBox).scrollIntoView({ block: 'start' }); } catch (e) { /* old browsers */ } };
-    const TRY_TEXT = { first: 'Local, then cloud', device: 'This device', local: 'Local AI', cloud: 'Cloud AI' };
+    const TRY_TEXT = { local: 'Local AI', cloud: 'Cloud AI', own: 'Your own AI', device: 'This device' };
     function drawTry() {
       // Only the AIs ticked for this photo may read it (owner, 2026-12-22), and only those that can read photos.
-      const offered = [...(picks.get('photos') || [])].filter((k) => !answers.has(k) && !(k === 'local' && answers.has('first'))); // local answers first
-      const keys = [...answers.keys(), ...offered];
+      // Each is named by itself, and one that answered is not offered again (owner, 2026-12-25). When the first reading failed, the
+      // other ticked ones are still offered.
+      const done = [...answers.keys()];
+      const offered = KH.aiJudge.stillToTry(ticked(), done.length || !asked ? done : [asked]);
+      const keys = [...done, ...offered];
       clear(tryBox);
-      tryBox.hidden = keys.length < 2;
+      tryBox.hidden = !keys.length || (!done.length && ticked().length < 2);
       if (tryBox.hidden) return;
+      if (done.length) tryBox.append(h('p', { class: 'ai-try-from' }, 'Answer from ', h('b', {}, TRY_TEXT[shown]), '.'));
+      if (!offered.length && done.length < 2) return;
       const row = h('div', { class: 'settings-actions ai-try-row', role: 'group', 'aria-label': 'Answers from each AI' });
       for (const key of keys) {
         const have = answers.has(key);
@@ -1259,7 +1285,7 @@
         if (key === shown) b.setAttribute('aria-pressed', 'true');
         row.append(b);
       }
-      tryBox.append(h('p', { class: 'hint' }, `Showing the answer from ${TRY_TEXT[shown]}. Try another ticked AI on the same photo and keep the answer you like.`), row);
+      tryBox.append(h('p', { class: 'hint' }, done.length ? 'Try another ticked AI on the same photo and keep the answer you like.' : 'Try the same photo with one AI.'), row);
     }
     const what = button('What will be sent?', 'secondary', async (btn) => {
       clear(err);

@@ -207,7 +207,11 @@
       const [query, words] = searchTerms(q);
       const last = new Map(); // food_id -> MAX(created_at) of its log entries
       for (const e of this._entries) { const l = last.get(e.food_id); if (l == null || e.created_at > l) last.set(e.food_id, e.created_at); }
-      const rows = this._foods.filter((f) => !f.hidden && this._foodVisible(f) && (!category || f.category === category) && (!source || f.source === source)
+      // foods._NOT_CORRECTED: a food the person corrected (their own copy, by barcode or USDA number) takes its place.
+      const mine = this._foods.filter((f) => f.source === 'custom' && !f.hidden && this._foodVisible(f));
+      const fixed = Object.fromEntries(['gtin', 'fdc_id'].map((k) => [k, new Set(mine.map((f) => f[k]).filter((v) => v != null))]));
+      const corrected = (f) => f.source !== 'custom' && (fixed.gtin.has(f.gtin) || fixed.fdc_id.has(f.fdc_id));
+      const rows = this._foods.filter((f) => !f.hidden && this._foodVisible(f) && !corrected(f) && (!category || f.category === category) && (!source || f.source === source)
         && words.every((w) => searchForms(w).some((x) => asciiLower(f.name).includes(x) || asciiLower(f.brand || '').includes(x))));
       rows.sort((a, b) => {
         const la = last.get(a.id), lb = last.get(b.id);

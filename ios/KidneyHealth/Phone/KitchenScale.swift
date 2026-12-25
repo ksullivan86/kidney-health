@@ -27,6 +27,8 @@ final class KitchenScale: NSObject {
     static let letGoAfter: TimeInterval = 10
     /// Stop looking for a scale after this long, and say it was not found.
     static let lookFor: TimeInterval = 15
+    /// Give up on a scale that was found but does not connect in this time: something else took its one Bluetooth link. iOS itself never does.
+    static let connectFor: TimeInterval = 8
 
     private var central: CBCentralManager?
     private var scale: CBPeripheral?
@@ -43,6 +45,7 @@ final class KitchenScale: NSObject {
     private var heartbeat: Timer?
     private var watchdog: Timer?
     private var lookingSince: Date?
+    private var connectingSince: Date?
 
     private var now: TimeInterval { Date().timeIntervalSinceReferenceDate }
 
@@ -133,6 +136,10 @@ final class KitchenScale: NSObject {
             lookingSince = nil
             state = "unreachable"
         }
+        if let since = connectingSince, let found = scale, state != "ready", Date().timeIntervalSince(since) > Self.connectFor {
+            lost()  // first, so the disconnect that follows is not taken for another one
+            central?.cancelPeripheralConnection(found)
+        }
     }
 
     func stop() {
@@ -145,6 +152,7 @@ final class KitchenScale: NSObject {
         scale = nil
         writer = nil
         lookingSince = nil
+        connectingSince = nil
         forget()
         if state != "bluetooth_off" && state != "not_allowed" { state = "idle" }
     }
@@ -154,6 +162,7 @@ final class KitchenScale: NSObject {
         heartbeat = nil
         scale = nil
         writer = nil
+        connectingSince = nil
         forget()
         state = "unreachable"
     }
@@ -199,6 +208,7 @@ extension KitchenScale: CBCentralManagerDelegate, CBPeripheralDelegate {
             central.stopScan()
             lookingSince = nil
             scale = peripheral
+            connectingSince = Date()
             peripheral.delegate = self
             central.connect(peripheral)
         }
@@ -211,7 +221,10 @@ extension KitchenScale: CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        MainActor.assumeIsolated { lost() }
+        MainActor.assumeIsolated {
+            guard scale === peripheral else { return }
+            lost()
+        }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {

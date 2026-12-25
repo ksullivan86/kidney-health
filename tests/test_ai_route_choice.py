@@ -519,15 +519,38 @@ def test_try_another_ai_reads_one_photo_with_the_ai_asked_for(two):
     with attached(c.app, hosts):
         first = photo(c, "/api/vision/label")
         assert first.status_code == 200 and first.json()["provider"]["id"] == two.local
+        assert first.json()["answered_by"] == "local"
         asked = photo(c, "/api/vision/label", ai="cloud")  # the cloud AI is new for photos: consent first, nothing sent
         assert asked.status_code == 409 and asked.json()["consent"]["provider_id"] == two.cloud
         assert hosts.requests("litellm.lan") == []
         assert c.post("/api/ai/consent", json={"provider_id": two.cloud, "purpose": "photos"}).status_code == 200
         second = photo(c, "/api/vision/label", ai="cloud")
         assert second.status_code == 200 and second.json()["provider"]["id"] == two.cloud
+        assert second.json()["answered_by"] == "cloud"
     assert len(hosts.requests("gpu.lan")) == 1 and len(hosts.requests("litellm.lan")) == 1
     assert c.get("/api/me/ai").json()["route_choice"]["choices"]["photos"] == "default"  # the person's setting is unchanged
     assert photo(c, "/api/vision/label", ai="elsewhere").status_code == 400
+
+
+def test_a_photo_says_which_ai_answered_when_the_cloud_steps_in_and_only_ticked_ais_get_it(two):
+    """Owner, 2026-12-25. Local and Cloud ticked: when Local gives nothing usable the answer is Cloud's and says so. Only Local
+    ticked: the same failure is an error, and the photo never goes to the cloud AI, agreed to or not."""
+    c = two.client
+    ready(c, {two.local: ("photos",), two.cloud: ("photos",)})
+    switch(c)
+    from test_vision_api import LABEL_ANSWER, photo
+
+    assert choose(c, photos="local_then_cloud").status_code == 200
+    hosts = servers(gpu=[chat("nothing"), chat("nothing"), chat("nothing"), chat("nothing")], cloud=[chat(LABEL_ANSWER)])
+    with attached(c.app, hosts):
+        got = photo(c, "/api/vision/label")
+        assert got.status_code == 200, got.text
+        assert got.json()["answered_by"] == "cloud" and got.json()["cloud_fallback"]["answered"] is True
+        assert "local AI" in got.json()["cloud_fallback"]["message"]
+        sent = len(hosts.requests("litellm.lan"))
+        strict = photo(c, "/api/vision/label", ai="local")
+        assert strict.status_code == 502
+        assert len(hosts.requests("litellm.lan")) == sent
 
 
 def test_try_another_ai_needs_the_choice(two):

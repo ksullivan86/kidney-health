@@ -213,7 +213,7 @@
       fail(502, (res && res.message) || OWN_ERROR, { reason: code || 'ai_failed', audit_id: null });
     }
     const provider = { id: OWN_ID, label: ownLabel(own), model: own.model, host: own.host };
-    const done = (verdict) => ({ ...verdict, repaired: false, retried: false, trimmed: 0, feature: task, mode: null, provider,
+    const done = (verdict) => ({ ...verdict, repaired: false, retried: false, trimmed: 0, feature: task, mode: null, provider, answered_by: 'own',
       prompt_version: J().PROMPT_VERSION, audit_id: null, cached: false, notes: [] });
     if (typeof res.refusal === 'string' && res.refusal) return { value: done({ status: 'refused', message: J().REFUSED_TEXT }) };
     const parsed = J().extractJson(res.content);
@@ -267,7 +267,7 @@
   }
   // routes._answer: the checked answer and where it came from. Nothing is stored, so there is no AI activity row.
   function answer(feature, verdict) {
-    return { ...verdict, repaired: false, retried: false, trimmed: 0, feature, mode: null, provider: { ...PROVIDER },
+    return { ...verdict, repaired: false, retried: false, trimmed: 0, feature, mode: null, provider: { ...PROVIDER }, answered_by: 'device',
       prompt_version: J().PROMPT_VERSION, audit_id: null, cached: false, notes: [] };
   }
   // Ask the iPhone app's model. { answer } or { verdict } (refused, failed) — 503 when it cannot answer at all.

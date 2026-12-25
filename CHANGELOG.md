@@ -7,6 +7,19 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Changed
+
+* **Barcodes ask USDA first.** Open Food Facts is now only the backup, for a product USDA does not have. A food from it shows a
+  warning that it is not from USDA and can be wrong. The two are no longer mixed, so a number USDA does not list shows as unknown.
+  Foods you scanned before move to the USDA version when you scan them again. Your log stays as it is.
+* **A token that works is no longer held up by wrong sign-ins from the same address.** Wrong tokens still are.
+
+### Fixed
+
+* **The iPhone scanner reads only the barcode inside the white frame**, and waits until it has read the same number for a moment.
+* **Short UPC-E codes are looked up as the full 12 digits everywhere.**
+* **The iPhone app says when your server could not be asked** about a barcode, with **Try again** and **Use Open Food Facts**.
+
 ## 0.32.1 — 2026-12-25
 
 Sign-in no longer locks when a token set by the server is used too early. No schema step: change the image and start it.

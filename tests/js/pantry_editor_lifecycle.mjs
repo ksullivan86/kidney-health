@@ -36,6 +36,8 @@ async function auditPantryReplies(source, makePage, deferred, settle) {
         const d = deferred(); calls.push({...d, method, path, body}); return d.promise;
       }
     };
+    KH.scaleLive = {there: async () => false, picker: () => ({el: page.h('select'), draw() {}}),
+      reader: () => ({open: false, start: async () => {}, stop() {}, takeOver() {}, use() {}})};
     new Function('window', source)({KH});
     const open = async mode => {
       KH.views.pantry.open(); await settle();

@@ -88,7 +88,7 @@ def test_weighing_a_food_says_how_much_more_and_when_it_is_done() -> None:
 def test_cook_mode_weighs_on_the_scale_and_lets_it_go() -> None:
     js = (STATIC / "js" / "views" / "recipes.js").read_text()
     scale = (STATIC / "js" / "views" / "scale.js").read_text()
-    assert "KH.scaleLive = { there: scaleThere, reader }" in scale
+    assert "KH.scaleLive = { there: scaleThere, reader, picker }" in scale
     assert "/api/scale/release" in scale
     assert "Weigh them one by one" in js and "SETTLE_MS" in js
     # stopping cook mode (and closing the sheet, which stops it) lets go of the scale

@@ -154,7 +154,7 @@ when, so that a retry is recognised ([Tools that save](#tools-that-save)).
 * Every refusal is the same `401` answer with `WWW-Authenticate: Bearer`, whatever the reason (unknown, revoked,
   expired, account disabled, switch off), so an answer tells nothing about a guessed token.
 * A refused token counts as a failed sign-in for the address it came from: after `LOGIN_IP_MAX_FAILURES` (20)
-  failures in 10 minutes, sign-in and tokens from that address wait 10 minutes (`429`). Requests without a token,
+  failures in 10 minutes, sign-in from that address waits 10 minutes (`429`). A token that works keeps working. Requests without a token,
   and requests while the switch is off, do not count. Nor does a token from `ASSISTANT_TOKENS_DIR` whose person has
   not signed in yet: it gets the `401`, but it never blocks the sign-in that makes it work.
 * Making a token needs your password within the last 10 minutes and is limited to 20 an hour; the server writes

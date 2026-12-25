@@ -2277,17 +2277,20 @@ transport for USDA and Open Food Facts), USDA branded and provenance in `app/foo
 Body `BarcodeLookup = {"code": "049000028911", "format": "ean_13" | "ean_8" | "upc_a" | "upc_e" |
 "unknown" (default), "refresh": false}` (unknown fields refused; `code` 1–64 characters, spaces and
 hyphens ignored). Order: normalise → classify → the person's own custom food with that GTIN → a shared
-food the person already has (linked) → per-person limit (60/hour, `429`) → Open Food Facts (if
-`food.off_enabled` **and** the person's `food.off_consent`; the shared `barcode_cache` first) → USDA
-FoodData Central Branded (if a USDA key is usable for the person and `food.usda_branded_barcode`, when
-OFF has no answer, no nutrition facts, or lacks potassium or sodium on a US/CA label) → merge → store one
-shared read-only row (`off` per GTIN, or the `usda` row of the record) → link it to the person.
+food the person already has (linked) → per-person limit (60/hour, `429`) → **USDA FoodData Central Branded** (if a USDA key
+is usable for the person and `food.usda_branded_barcode`; 5 s a request, and 2 minutes without asking after a failure) → **Open
+Food Facts, the backup** (if `food.off_enabled` **and** the person's `food.off_consent`; the shared `barcode_cache` first), only when
+USDA has no answer or no nutrition facts → store one shared read-only row (the `usda` row of the record, or `off` per GTIN) → link
+it to the person. The two are never merged: a value USDA does not list stays unknown. When USDA answers for a product stored from
+Open Food Facts, the USDA row takes its place for everyone who had it (pantry items too; log entries keep their snapshot), and so does
+a person's own Open Food Facts copy they never edited.
 
 ```json
 BarcodeResult = {"food": Food, "gtin": "00049000028911", "source": "off" | "usda" | "local",
                  "attribution": Attribution | null,      // the primary source; null for a person's own food without provenance
                  "attributions": [Attribution],          // every source the stored values came from
-                 "quality": [QualityNote]}               // = food.quality
+                 "quality": [QualityNote],               // = food.quality
+                 "warning": null | "..."}                // Open Food Facts only: not from USDA, and why (KH.off.warning)
 Attribution = {"text": "Product data © Open Food Facts contributors, ODbL",
                "url": "https://world.openfoodfacts.org/product/0049000028911", "license": "ODbL-1.0"}
             | {"text": "Product data: USDA FoodData Central (public domain, CC0)", "url": "https://fdc.nal.usda.gov/", "license": "CC0-1.0"}
@@ -2314,6 +2317,8 @@ QualityNote = {"code": "crowd_sourced" | "potassium_unknown" | "phosphorus_unkno
   or the USDA key's hourly guard.
 * `502 {"detail", "gtin", "checked"}`: a provider failed (timeout, refused address, HTTP error, invalid
   or oversize answer) and no other answer exists. Upstream bodies are never echoed.
+  On the iPhone, `reason: "server_unreachable"` when the paired server could not be asked; `backup: true` in the body (iPhone only)
+  then asks Open Food Facts from the phone.
 * `503 {"detail", "reason": "lookups_off" | "off_consent_required" | <USDA key reason>, "gtin", "checked"}`:
   no provider is on or usable for this person, or (`off_consent_required`) Open Food Facts is on, the person has
   not agreed to it yet and USDA (when usable) did not find the product: Open Food Facts is offered rather than
@@ -4390,9 +4395,9 @@ TokenItem = {"id": 3, "name": "Open WebUI", "prefix": "kha_AbCd1234", "scopes": 
 * Every refusal is `401 {"detail": "A valid assistant token is required (Settings → Assistant access)."}` with
   `WWW-Authenticate: Bearer realm="kidney-health"` (plus `error="invalid_token"` when a bearer credential was
   sent): the same for every reason. A refused credential counts as a sign-in failure of the client address
-  (`Throttle.ip_failure`: `LOGIN_IP_MAX_FAILURES` in 10 minutes block sign-in and tokens from that address for
-  10 minutes; skipped for `TRUSTED_PROXIES` and gateway addresses); a blocked address gets `429` with
-  `Retry-After`. No bearer header, or the switch off: `401`, not counted (nothing was guessed or looked up).
+  (`Throttle.ip_failure`: `LOGIN_IP_MAX_FAILURES` in 10 minutes block sign-in and refused tokens from that address for
+  10 minutes; skipped for `TRUSTED_PROXIES` and gateway addresses); a refused token from a blocked address gets `429` with
+  `Retry-After`. A token that works is never held up by the block: it is 256 random bits, so it cannot be a guess. No bearer header, or the switch off: `401`, not counted (nothing was guessed or looked up).
   Not counted either: a token from `ASSISTANT_TOKENS_DIR` whose person has not signed in yet, and the `KITCHEN_WALL_TOKEN` before
   its household exists.
 * On success `last_used_at` is written at most once a minute, and the route gets `request.state.user` and

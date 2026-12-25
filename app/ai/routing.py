@@ -243,6 +243,7 @@ def _resolve_feature(conn: sqlite3.Connection, store: SettingsStore, keyring: Ke
             return resolved
         if resolved.cfg.scope == "user":
             resolved.role = "own"
+            resolved.cfg = dataclasses.replace(resolved.cfg, role="own")
             return resolved
         return _holding(conn, store, settings, policy, resolved)
     if not K.shared_rows(conn):
@@ -320,7 +321,7 @@ def _cloud_fallback(conn: sqlite3.Connection, store: SettingsStore, keyring: Key
     except InvalidToken:
         log.warning("the key of shared AI provider %s cannot be decrypted with the current SECRET_KEY; set it again", row["id"])
         return None
-    return K.Resolved(row, cfg, None, feature=feature, route=FALLBACK_ROUTE, role="cloud")
+    return K.Resolved(row, dataclasses.replace(cfg, role="cloud"), None, feature=feature, route=FALLBACK_ROUTE, role="cloud")
 
 
 def _holding(conn: sqlite3.Connection, store: SettingsStore, settings: Settings, policy: NetPolicy, resolved: K.Resolved) -> K.Resolved:
@@ -328,6 +329,7 @@ def _holding(conn: sqlite3.Connection, store: SettingsStore, settings: Settings,
     assert resolved.row is not None and resolved.cfg is not None
     role = role_of(conn, store, settings, resolved.row)
     resolved.role = role
+    resolved.cfg = dataclasses.replace(resolved.cfg, role=role)
     if role == "local":
         if not is_private(resolved.row, policy):
             return K.Resolved(resolved.row, None, "local_not_private", feature=resolved.feature, route=resolved.route, role=role,

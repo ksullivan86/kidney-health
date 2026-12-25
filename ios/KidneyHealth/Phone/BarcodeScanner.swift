@@ -44,6 +44,11 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     private weak var countLabel: UILabel?
     /// The codes in the frame now, by the scanner's own id for each: what it last read there.
     private var inView: [UUID: String] = [:]
+    /// Codes are left alone while a photo is being taken, and while the person has turned them off to photograph a pack that has one
+    /// (owner, 2026-12-25: "its almot impossible to take a photo if it has a barcode").
+    private var shooting = false
+    private var photosOnly = false
+    private weak var hintLabel: UILabel?
     /// How long a code must read the same before it counts (the browser's scanner asks for two equal reads).
     static let steadyFor: Duration = .milliseconds(250)
     /// At most this many photos in one go (each is a few hundred kilobytes on its way to the page).
@@ -88,6 +93,8 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         shots = []
         lastRead = nil
         inView = [:]
+        shooting = false
+        photosOnly = false
         // A plain X to leave the camera, a title and a line of help, so it is clear this is a code scanner and how to close it.
         controller.title = many ? "Scan many" : "Scan a code"
         controller.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in
@@ -103,6 +110,8 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
                 .intersection(controller.view.bounds)
         }
         countLabel = overlay.viewWithTag(Self.countTag) as? UILabel
+        hintLabel = overlay.hint
+        if many || !photos.isEmpty { controller.navigationItem.rightBarButtonItem = codesButton(controller: controller) }
         let wrapper = UINavigationController(rootViewController: controller)
         controller.toolbarItems = many ? manyToolbar(controller: controller) : toolbar(photos: photos, controller: controller, wrapper: wrapper)
         wrapper.isToolbarHidden = false
@@ -118,6 +127,24 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
                 }
             }
         }
+    }
+
+    /// Turns reading codes off and on again, to photograph a pack with its barcode in the picture.
+    private func codesButton(controller: DataScannerViewController) -> UIBarButtonItem {
+        let words = hintLabel?.text
+        let item = UIBarButtonItem(title: "Ignore barcodes", style: .plain, target: nil, action: nil)
+        item.primaryAction = UIAction(title: "Ignore barcodes") { [weak self, weak controller, weak item] _ in
+            guard let self, let controller else { return }
+            self.photosOnly.toggle()
+            item?.title = self.photosOnly ? "Read barcodes" : "Ignore barcodes"
+            self.hintLabel?.text = self.photosOnly ? "Barcodes are ignored. Take your photo with a button below." : words
+            self.inView = [:]
+            if !self.photosOnly { // start again, so a code already in the picture is read
+                controller.stopScanning()
+                try? controller.startScanning()
+            }
+        }
+        return item
     }
 
     /// The frame and the words over the camera picture. It takes no touches, so tapping a code still works.
@@ -136,8 +163,9 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         label.text = many
             ? "Each barcode is counted as it is read. For something with no barcode, tap Take photo. Tap Done when you have them all."
             : photos
-            ? "A barcode is read by itself. For a meal or a label, tap its button below. Tap ✕ to stop."
+            ? "A barcode in the frame is read by itself. For a meal or a label, tap its button below. Tap ✕ to stop."
             : "Hold the barcode or QR code inside the frame. Saved photo picks one from your photos."
+        view.hint = label
         label.textColor = .white
         label.font = .preferredFont(forTextStyle: .callout)
         label.adjustsFontForContentSizeCategory = true
@@ -266,7 +294,9 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     }
 
     private func takePhoto(_ kind: String, with controller: DataScannerViewController) async {
-        guard continuation != nil else { return }
+        guard continuation != nil, !shooting else { return }
+        shooting = true // a code read while the photo is taken does not close the camera without it
+        defer { shooting = false }
         do {
             let image = try await controller.capturePhoto()
             guard let jpeg = Self.jpeg(image) else {
@@ -343,7 +373,7 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         inView[id] = code
         Task { @MainActor in
             try? await Task.sleep(for: Self.steadyFor)
-            guard self.continuation != nil, self.inView[id] == code else { return }
+            guard self.continuation != nil, !self.shooting, !self.photosOnly, self.inView[id] == code else { return }
             let read: [String: Any] = ["ok": true, "code": code, "format": answer["format"] ?? "unknown"]
             if self.many { self.addCode(read) } else { self.finish(read) }
         }
@@ -396,6 +426,7 @@ extension BarcodeScanner: UIAdaptivePresentationControllerDelegate {
 @MainActor
 final class ScanOverlay: UIView {
     weak var scanFrame: UIView?
+    weak var hint: UILabel?
     var onLayout: (() -> Void)?
 
     override func layoutSubviews() {

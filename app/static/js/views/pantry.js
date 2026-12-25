@@ -37,7 +37,6 @@
   const P = KH.pantry;
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
   const UNIT_LABEL = { g: 'Grams', ml: 'Millilitres', pcs: 'Pieces' };
-  const POLL_MS = 250;
   const st = { turn: 0, items: [], walk: null, homes: [], home: null, fromPage: false };
   // Opened from the Kitchen's pantry page (js/views/pantry_page.js): when the item or the walk is done, the sheet closes and the page
   // shows the change. Opened from Add, it goes back to its own list.
@@ -70,41 +69,44 @@
     return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   }
 
-  // ---------------------------------------------------------------- the scale (as in js/views/make.js)
-  const scale = { open: false, timer: null, mine: false };
-  const scaleReq = (method, path, body) => request(method, path, body, { noQueue: true, quiet401: false });
-  async function scaleAvailable() {
-    try { const v = await scaleReq('GET', KH.scaleEngine.at('/api/scale')); return !!(v && v.available); } catch (e) { return false; }
-  }
-  function scaleStop() {
-    scale.open = false;
-    if (scale.timer) { clearTimeout(scale.timer); scale.timer = null; }
-    if (scale.mine) scaleReq('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
-    scale.mine = false;
-  }
-  async function weigh(statusEl, onSteady, ask = 'Put the box on the scale.') {
+  // ---------------------------------------------------------------- the scale
+  // The one reader every screen uses (js/views/scale.js), so the pantry finds the scale as logging a food does (owner, 2026-12-25).
+  // One steady weight, then it lets go. The words say what is wrong; Take over when someone else has it; a button to try again.
+  let boxNow = null;
+  function scaleStop() { if (boxNow) boxNow.stop(); }
+  function scaleBox(prefix) {
+    const status = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite', id: `${prefix}-status` });
+    const again = btn('Try the scale', 'secondary', () => read(), { id: `${prefix}-again`, hidden: true });
+    const take = btn('Take over', 'secondary', () => rd.takeOver(), { id: `${prefix}-take`, hidden: true });
+    let then = null;
+    let ask = '';
+    const rd = KH.scaleLive.reader((v) => {
+      pick.draw(v);
+      take.hidden = !v.holder;
+      if (!v.available) {
+        end('Try the scale');
+        say('No scale was found. Turn it on and try again, or weigh the box on another scale and type the weight.');
+      } else if (!v.live) {
+        const waiting = !v.view || ['idle', 'connecting'].includes(v.view.state);
+        say(`${v.text}${v.holder ? ' You can take over, or type the weight.' : waiting ? '' : ' You can also type the weight.'}`);
+      } else if (v.grams == null) say(v.text);
+      else if (!v.steady) say(`${v.grams.toFixed(1)} g. Hold still…`);
+      else if (!KH.scaleEngine.fillable(v.grams)) say(ask);
+      else { end('Weigh again'); say(''); then(v.grams); }
+    });
+    const pick = KH.scaleLive.picker(`${prefix}-pick`, (id) => rd.use(id));
+    function say(text) { if (status.textContent !== text) status.textContent = text; }
+    function end(label) { rd.stop(); again.textContent = label; again.hidden = false; take.hidden = true; pick.draw(); }
+    function read(onSteady = then, words = ask) {
+      then = onSteady; ask = words;
+      again.hidden = true;
+      rd.start();
+    }
+    const box = { el: h('div', { class: 'pantry-scale' }, status, pick.el, h('div', { class: 'pantry-bulk-add' }, take, again)), say, read,
+      stop() { if (rd.open) { end('Weigh again'); say(''); } } };
     scaleStop();
-    scale.open = true;
-    try { await scaleReq('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: false }); scale.mine = true; } catch (e) { scale.mine = false; }
-    const poll = async () => {
-      scale.timer = null;
-      if (!scale.open) return;
-      let view = null;
-      try { view = await scaleReq('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
-      if (!scale.open) return;
-      if (!view || view.state === 'unreachable') statusEl.textContent = 'The scale cannot be reached. Type the grams instead.';
-      else if (view.state !== 'ready') statusEl.textContent = 'Connecting to the scale…';
-      else if (!view.mine && view.holder) statusEl.textContent = `${view.holder.name} is using the scale.`;
-      else {
-        const r = KH.scaleEngine.steady(view.recent);
-        if (r.grams == null) statusEl.textContent = 'Waiting for a reading…';
-        else if (!r.steady) statusEl.textContent = `${r.grams.toFixed(1)} g. Hold still…`;
-        else if (!KH.scaleEngine.fillable(r.grams)) statusEl.textContent = ask;
-        else { onSteady(r.grams); scaleStop(); return; }
-      }
-      scale.timer = setTimeout(poll, POLL_MS);
-    };
-    poll();
+    boxNow = box;
+    return box;
   }
 
   // ---------------------------------------------------------------- 1. the list
@@ -268,31 +270,28 @@
       if (code) { barcode.value = code; codeStatus.textContent = `Barcode ${code}.${warning ? ` ${warning}` : ''}`; }
       if (food && !foodId) { foodId = food.id; foodShown.textContent = food.name; if (!name.value.trim()) name.value = food.name; }
     } }), { id: 'pantry-barcode-scan' }) : null;
-    const weighStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
+    const scale = scaleBox('pantry-item');
     // Weigh the box: with the kitchen scale, or with the weight typed in. A typed weight is used once.
     const gross = numberInput('pantry-gross', null);
     let typed = false;
-    let scaleHere = false;
-    gross.addEventListener('input', () => { typed = gross.value.trim() !== ''; });
+    gross.addEventListener('input', () => { scale.stop(); typed = gross.value.trim() !== ''; });
     const boxWeight = (then) => {
       if (typed && Number(gross.value) > 0) { typed = false; scaleStop(); then(Number(gross.value)); return; }
-      if (!scaleHere) { weighStatus.textContent = 'Weigh the box and type its weight first.'; gross.focus(); return; }
-      weighStatus.textContent = 'Put the box on the scale.';
-      weigh(weighStatus, (g) => { if (turn !== st.turn) return; gross.value = String(Math.round(g * 10) / 10); then(g); });
+      scale.read((g) => { if (turn !== st.turn) return; gross.value = String(Math.round(g * 10) / 10); typed = false; then(g); }, 'Put the box on the scale.');
     };
     const fullBtn = btn('It is full, not opened', 'secondary', () => boxWeight((g) => {
       const got = P.fullBox(g, numOrNull(packG));
-      if (got.problem) { weighStatus.textContent = PROBLEM[got.problem]; if (got.problem === 'size') packG.focus(); return; }
+      if (got.problem) { scale.say(PROBLEM[got.problem]); if (got.problem === 'size') packG.focus(); return; }
       tareG.value = String(got.tare);
       if (!Number(packs.value)) packs.value = '1';
-      weighStatus.textContent = `${P.qty(g)}, less ${P.qty(numOrNull(packG))} of food: the empty box weighs ${P.qty(got.tare)}. Weigh it again any time to see what is left.`;
+      scale.say(`${P.qty(g)}, less ${P.qty(numOrNull(packG))} of food: the empty box weighs ${P.qty(got.tare)}. Weigh it again any time to see what is left.`);
     }), { id: 'pantry-weigh-full' });
     const openedBtn = btn('It is open', 'secondary', () => boxWeight((g) => {
       // A draft with an open pack seen has it left out of the unopened ones already.
       const got = P.openBox({ packs: draft && draft.opened ? 0 : Number(packs.value || 0), pack_g: numOrNull(packG), open_g: numOrNull(openG), tare_g: numOrNull(tareG) }, g);
       if (!(draft && draft.opened)) packs.value = String(got.packs);
       openG.value = got.open_g == null ? '' : String(got.open_g);
-      weighStatus.textContent = leftText(got, g, numOrNull(tareG));
+      scale.say(leftText(got, g, numOrNull(tareG)));
     }), { id: 'pantry-weigh-open' });
     const usePack = (pack) => {
       packG.value = String(pack.pack_g);
@@ -307,7 +306,7 @@
     const weighBox = h('fieldset', { class: 'field pantry-weigh', id: 'pantry-weigh' }, h('legend', {}, 'Weigh the box'),
       h('span', { class: 'hint' }, 'Put the whole box on the scale, food and all.'),
       h('div', { class: 'form-grid' }, field('pantry-gross', 'The whole box, in grams', gross), tareField),
-      h('div', { class: 'pantry-bulk-add' }, fullBtn, openedBtn), weighStatus);
+      h('div', { class: 'pantry-bulk-add' }, fullBtn, openedBtn), scale.el);
     const unitHint = h('span', { class: 'hint', id: 'pantry-unit-hint' });
     const unitNow = () => ($('input[name="pantry-unit"]:checked', unitSeg) || {}).value || 'g';
     const showUnit = () => {
@@ -316,7 +315,6 @@
       $('label', openField).textContent = `${UNIT_LABEL[u]} left in the open pack`;
       weighBox.hidden = u !== 'g';
       unitHint.textContent = u === 'g' ? '' : 'Make it takes out only what is counted in grams. Change this one by hand.';
-      scaleAvailable().then((ok) => { scaleHere = ok; });
     };
     unitSeg.addEventListener('change', showUnit);
 
@@ -401,14 +399,14 @@
 
   // ---------------------------------------------------------------- 2b. weigh the box: what is left, and what you ate
   // Straight from the list or the pantry page. Weighing again after a snack says how much went, to log if it was you.
-  async function showWeigh(item) {
+  function showWeigh(item) {
     const turn = ++st.turn;
     scaleStop();
     const { body, foot } = fillSheet(`Weigh ${item.name}`, P.amountText(item));
     const gross = numberInput('pantry-w-gross', null);
     const packG = numberInput('pantry-w-pack', item.pack_g);
     const tareG = numberInput('pantry-w-tare', item.tare_g);
-    const status = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite', id: 'pantry-w-status' });
+    const scale = scaleBox('pantry-w');
     const result = h('p', { class: 'pantry-weigh-result', role: 'status', 'aria-live': 'polite', id: 'pantry-w-result' });
     const eaten = numberInput('pantry-w-eaten', null);
     const eatenField = field('pantry-w-eaten', 'Gone since last time, in grams', eaten, 'Change it if someone else had some.');
@@ -420,7 +418,6 @@
         h('label', { for: `pantry-w-${v}` }, label)]));
     const packField = field('pantry-w-pack', 'Grams in a full pack', packG, 'From the label.');
     const tareField = field('pantry-w-tare', 'The empty box, in grams', tareG, 'If you know it. Weigh a full one and the app works it out.');
-    const again = btn('Weigh again', 'secondary', () => read(), { hidden: true });
     let change = null; // the fields to save
     function draw() {
       const full = $('#pantry-w-full', mode).checked;
@@ -450,11 +447,7 @@
       save.disabled = !change;
       save.className = `btn ${ate == null ? 'primary' : 'secondary'}`;
     }
-    function read() {
-      status.textContent = 'Put the whole box on the scale, food and all.';
-      weigh(status, (g) => { if (turn !== st.turn) return; gross.value = String(Math.round(g * 10) / 10); status.textContent = ''; draw(); }, 'Put the box on the scale.');
-    }
-    gross.addEventListener('input', () => { scaleStop(); status.textContent = ''; draw(); });
+    gross.addEventListener('input', () => { scale.stop(); draw(); });
     for (const input of [packG, tareG]) input.addEventListener('input', draw);
     async function keep(log) {
       const grams = log ? numOrNull(eaten) : null;
@@ -483,13 +476,10 @@
     }
     const save = btn('Save', 'primary', () => keep(false), { id: 'pantry-w-save' });
     const logBtn = btn('Save and log it', 'primary', () => keep(true), { id: 'pantry-w-log', hidden: true });
-    body.append(mode, status, field('pantry-w-gross', 'The whole box, in grams', gross), packField, tareField, again, result, eatenField, error);
+    body.append(mode, scale.el, field('pantry-w-gross', 'The whole box, in grams', gross), packField, tareField, result, eatenField, error);
     foot.append(btn(st.fromPage ? 'Cancel' : 'Back', 'secondary', done), save, logBtn);
     draw();
-    const ok = await scaleAvailable();
-    if (turn !== st.turn) return;
-    again.hidden = !ok;
-    if (ok && !gross.value) read(); else if (!ok) status.textContent = 'Weigh the whole box, food and all, and type the weight.';
+    scale.read((g) => { if (turn !== st.turn) return; gross.value = String(Math.round(g * 10) / 10); draw(); }, 'Put the whole box on the scale, food and all.');
   }
 
   // ---------------------------------------------------------------- 3. set up from a photo (local AI only)

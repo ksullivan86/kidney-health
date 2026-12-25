@@ -95,6 +95,7 @@ const photoModel = (req) => ({ answer: req.task === 'plate' ? PLATE : req.task =
   ok(() => assert.equal(st.consent.photos.host, 'this iPhone'), 'nothing to agree to: it does not leave the phone');
   const plate = await api.request('POST', '/api/vision/plate', photo());
   ok(() => assert.equal(plate.provider.label, 'Apple\'s on-device model'));
+  ok(() => assert.equal(plate.answered_by, 'device'), 'filed under This device');
   ok(() => assert.deepEqual(plain(plate.items.map((i) => i.name)), ['Rice']), 'the server\'s blocklist dropped the insulin pen');
   ok(() => assert.equal(plate.items[0].portion_text, 'about 150 g'));
   ok(() => assert.ok(plate.items[0].candidates.length > 0), 'matched to the phone\'s foods');

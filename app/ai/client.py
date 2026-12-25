@@ -80,6 +80,7 @@ class ProviderConfig:
     key_scope: Literal["own", "shared"] = "shared"
     safety_identifier: str | None = field(default=None, repr=False)
     local_only: bool = False  # the shared provider holding the role "local": the transport refuses any public address
+    role: str | None = None  # "local", "cloud" or "own" (a person's own provider): the answer says which one gave it (app.ai.routing)
     upstream: str | None = None  # the company a shared proxy forwards to (AI_CLOUD_UPSTREAM); the consent line names it
     # The account's own names and its Care team's (app.ai.privacy_filter.known_terms), set by app.ai.routing.resolve_feature for a
     # provider that is not local: the privacy filter replaces them in every request to it. Never shown, logged or sent.

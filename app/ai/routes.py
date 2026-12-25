@@ -450,6 +450,7 @@ def _answer(prep: F.Prepared, verdict: dict[str, Any], audit_id: int, *, cached:
         "feature": prep.feature,
         "mode": prep.mode,
         "provider": {"id": prep.cfg.id, "label": prep.cfg.label, "model": prep.model, "host": prep.cfg.host},
+        "answered_by": prep.cfg.role,  # local, cloud or own; None for a provider that holds no role (the route "any")
         "prompt_version": PROMPT_VERSION,
         "audit_id": audit_id,
         "cached": cached,

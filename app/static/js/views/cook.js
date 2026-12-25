@@ -171,12 +171,9 @@
     const take = btn('Use the scale', 'secondary', async () => {
       take.replaceWith(h('p', { class: 'make-plan' }, 'Put the pot or a bowl on the scale and tap ', h('strong', {}, 'Zero'), '. Then add the food.'),
         h('div', { class: 'scale-panel make-scale' }, weightEl, statusEl, h('div', { class: 'scale-actions' }, zero)));
-      await scale.start((view) => {
+      await scale.start((r) => {
         if (turn !== st.turn) return;
-        if (!view || !view.available) { statusEl.textContent = 'The scale could not be reached. Type the amount instead.'; return; }
-        if (view.state !== 'ready') { weightEl.textContent = '– g'; statusEl.textContent = 'Connecting to the scale…'; return; }
-        if (!view.mine && view.holder) { statusEl.textContent = `${view.holder.name} is using the scale.`; return; }
-        const r = KH.scaleEngine.steady(view.recent);
+        if (!r.live) { weightEl.textContent = '– g'; statusEl.textContent = r.available ? r.text : 'The scale could not be found. Type the amount instead.'; return; }
         weightEl.textContent = r.grams == null ? '– g' : grams(r.grams);
         if (!zeroed) { statusEl.textContent = 'Tap Zero first.'; return; }
         if (r.grams == null) { statusEl.textContent = 'Waiting for a reading…'; return; }

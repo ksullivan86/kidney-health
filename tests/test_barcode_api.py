@@ -674,6 +674,24 @@ def test_editing_keeps_the_barcode_when_an_old_client_leaves_it_out(world: World
     assert r.json()["gtin"] is None and "phosphate_additive" in r.json()["flags"]
 
 
+def test_a_corrected_food_wins_every_later_scan_and_search(world: World) -> None:
+    """Owner, 2026-12-25: "we need a option to correct an item nutrients". The page copies the food and saves the numbers from the
+    label (js/views/add.js saveFix). Neither database is asked for it again, so nothing overwrites it; search shows one food."""
+    shared = world.scan("049000028911").json()["food"]
+    copy = world.client.post(f"/api/foods/{shared['id']}/copy").json()
+    fixed = {**{k: copy[k] for k in ("name", "brand", "category", "serving_desc", "serving_g", "flags", "kidney_notes", "gtin", "ingredients_text")},
+             "nutrients": {**copy["nutrients"], "sodium_mg": 41}}
+    assert world.client.put(f"/api/foods/{copy['id']}", json=fixed).status_code == 200
+    calls = world.calls()
+    for refresh in (False, True):
+        again = world.scan("049000028911", refresh=refresh)
+        assert again.status_code == 200 and again.json()["source"] == "local", again.text
+        assert again.json()["food"]["id"] == copy["id"] and again.json()["food"]["nutrients"]["sodium_mg"] == 41
+        assert again.json()["warning"] is None
+    assert world.calls() == calls
+    assert [f["id"] for f in world.client.get("/api/foods", params={"q": "diet coke"}).json()["foods"]] == [copy["id"]]
+
+
 def test_copy_of_a_scanned_food_keeps_barcode_and_licence(world: World) -> None:
     shared = world.scan("049000028911").json()["food"]
     copy = world.client.post(f"/api/foods/{shared['id']}/copy").json()

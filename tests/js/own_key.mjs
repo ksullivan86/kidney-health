@@ -214,7 +214,7 @@ const P1 = await page({ provider: () => ({ content: meal([item('2 eggs', 'egg', 
   state.provider = (req) => ({ content: req.task === 'read_label' ? JSON.stringify(label) : JSON.stringify({ status: 'ok', items: [
     { name: 'Rice', search: 'rice', grams_estimate: 150, confidence: 'medium' }, { name: 'insulin pen', search: 'pen', grams_estimate: 10, confidence: 'high' }] }) });
   const read = await api.request('POST', '/api/vision/label', photo());
-  ok(() => assert.deepEqual([read.status, read.draft.name, read.draft.serving_g], ['ok', 'Crackers', 30]), 'the label draft');
+  ok(() => assert.deepEqual([read.status, read.draft.name, read.draft.serving_g, read.answered_by], ['ok', 'Crackers', 30, 'own']), 'the label draft, from Your own AI');
   ok(() => assert.ok(read.checks.some((c) => c.code === 'potassium_unknown') && read.checks.some((c) => c.code === 'additive:phosphate')));
   ok(() => assert.equal(sent('ownAI').at(-1).jpeg, '/9j/4AECAw=='), 'the JPEG, in base64');
   const plate = await api.request('POST', '/api/vision/plate', photo());

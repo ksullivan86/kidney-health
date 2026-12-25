@@ -55,8 +55,8 @@ The server looks in this order and stops at the first match:
 |---|---|---|
 | 1 | Foods you already saved with this barcode, and products you scanned before | nothing |
 | 2 | Products someone on your server looked up before | the same as 3 or 4: you get them only if you could look them up yourself |
-| 3 | **Open Food Facts**, a free database that anyone can edit | the admin switches it on **and** you agree in **Settings → Food data** |
-| 4 | **USDA FoodData Central, branded foods** (US products) | a USDA key, shared by the admin or your own |
+| 3 | **USDA FoodData Central, branded foods** (US products) | a USDA key, shared by the admin or your own |
+| 4, the backup | **Open Food Facts**, a free database that anyone can edit | the admin switches it on **and** you agree in **Settings → Food data** |
 
 **Open Food Facts is off until your admin switches it on** in **Server administration → Server settings** or on the
 first-run setup screen ([architecture contract][ARCH], v0.3 item 8), and then each person decides for their own scans
@@ -64,8 +64,9 @@ with **"Send barcodes I scan to Open Food Facts"**. Its data is shared under the
 and the app shows "Product data © Open Food Facts contributors (ODbL)" on those foods
 ([Open Food Facts][OFF-API]; [ODbL][ODBL]). USDA data is public domain ([USDA API guide][FDC-API]).
 
-For a US-labeled product found in both, the app takes the numbers from USDA (they come from the
-maker) and fills gaps from Open Food Facts ([design note 03][NOTE03]).
+USDA is asked first, because its numbers come from the maker ([design note 03][NOTE03]). Open Food Facts is only the backup, for
+a product USDA does not have. The app never mixes the two: a number USDA does not list shows as unknown. A food from Open Food Facts
+shows a warning that it is not from USDA and can be wrong. Check it against the label.
 
 ## Check before you save
 

@@ -588,6 +588,12 @@ def search_terms(q: str | None) -> tuple[str, list[str]]:
     return " ".join(words), words
 
 
+# A food the person corrected (their own copy of it, by barcode or USDA number) takes its place in their search.
+_NOT_CORRECTED = "(f.source = 'custom' OR (" + " AND ".join(
+    f"(f.{key} IS NULL OR f.{key} NOT IN (SELECT {key} FROM foods WHERE owner_user_id = ? AND source = 'custom' AND hidden = 0 AND {key} IS NOT NULL))"
+    for key in ("gtin", "fdc_id")) + "))"
+
+
 def search_foods(
     conn: sqlite3.Connection,
     user_id: int,
@@ -598,8 +604,8 @@ def search_foods(
 ) -> list[dict[str, Any]]:
     """Visible foods matching ``q``; "recently logged first" uses only ``user_id``'s own log."""
     query, words = search_terms(q)
-    where = ["f.hidden = 0", access_clause("f")]
-    params: list[Any] = [*access_params(user_id)]
+    where = ["f.hidden = 0", access_clause("f"), _NOT_CORRECTED]
+    params: list[Any] = [*access_params(user_id), user_id, user_id]
     if category:
         where.append("f.category = ?")
         params.append(category)

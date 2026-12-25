@@ -12,17 +12,22 @@
    Taking turns: the panel holds the scale (POST /api/scale/claim). If someone else holds it, it says who and offers Take over.
    The iPhone app's own Bluetooth asks the person nothing until they open the panel.
 
-   Several scales: when GET /api/scale lists more than one (`scales`), opening the panel tries each for up to PROBE_MS and
-   keeps only those that answer (owner, 2026-12-17: "only list the connected scales and if there is only 1 scale then just go
-   that scale"). One answers: it is used, with no picker. More: a picker above the weight lists them. The choice is
-   kept on this device (KH.scaleEngine.choose) and every scale request names it (KH.scaleEngine.at), here, in Make it and in
-   the pantry. Changing it lets go of the old scale first. */
+   Every screen that weighs uses the one reader here (KH.scaleLive.reader), so they all find the scale the same way (owner,
+   2026-12-25: "the pantry re weigh isnt connecting to the scale (it conneted fine with the add)").
+
+   Finding it: GET /api/scale lists the scales. With more than one (`scales`), each is tried and only those that answer are kept
+   (owner, 2026-12-17: "only list the connected scales and if there is only 1 scale then just go that scale"). One answers: it is
+   used, with no picker. More: a picker lists them. The one used is KH.scaleEngine.chosen, and every request names it
+   (KH.scaleEngine.at). It is only a first guess the next time: a scale that has not answered for STUCK_MS is given up and all are
+   tried again, so a phone that held the scale moves to the kitchen's bridge, and back. Changing it lets go of the old one first. */
 (() => {
   'use strict';
   const KH = window.KH;
   const $ = (sel) => document.querySelector(sel);
   const POLL_MS = 250;
   const PROBE_MS = 4000;
+  const MORE_MS = 1000; // once one answered, this long for the others
+  const STUCK_MS = 5000;
   const withId = (path, id) => `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(id)}`;
 
   const STATES = {
@@ -37,6 +42,176 @@
   };
   const SLOW_MS = 15000;
 
+  const request = (method, path, body) => KH.request(method, path, body, { noQueue: true, quiet401: false });
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+  // Is there a scale? Asks without connecting to it, and without naming one, so the answer is about all of them.
+  async function scaleThere() {
+    try { const v = await request('GET', '/api/scale'); return !!(v && v.available); } catch (e) { return false; }
+  }
+
+  // Asks each scale live until all have answered or PROBE_MS has passed; the ids that are ready, in the order given.
+  async function probe(ids, alive) {
+    const ready = new Set();
+    const gone = new Set(); // said it can't reach its scale, or could not be asked
+    let until = Date.now() + PROBE_MS;
+    while (Date.now() < until && ready.size + gone.size < ids.length) {
+      const before = ready.size;
+      await Promise.all(ids.filter((id) => !ready.has(id) && !gone.has(id)).map(async (id) => {
+        try {
+          const v = await request('GET', withId('/api/scale?live=true', id));
+          if (v && v.state === 'ready') ready.add(id);
+          else if (!v || v.available === false || ['unreachable', 'bluetooth_off', 'not_allowed'].includes(v.state)) gone.add(id);
+        } catch (e) { gone.add(id); }
+      }));
+      if (!alive()) return [];
+      if (!before && ready.size) until = Math.min(until, Date.now() + MORE_MS);
+      if (ready.size + gone.size < ids.length) await pause(300);
+    }
+    return ids.filter((id) => ready.has(id));
+  }
+
+  // Lists the scales, tries them and chooses one. { available, scales }: `scales` are the ones that answered, for the picker.
+  async function find(alive) {
+    let view = null;
+    try { view = await request('GET', '/api/scale'); } catch (e) { return { available: null, scales: [] }; } // not known: keep trying
+    if (!alive()) return null;
+    if (!view || !view.available) return { available: false, scales: [] };
+    const all = Array.isArray(view.scales) ? view.scales.map((x) => ({ id: String(x.id), name: x.name })) : [];
+    if (all.length < 2) { KH.scaleEngine.choose(null); return { available: true, scales: all }; }
+    const found = await probe(all.map((x) => x.id), alive);
+    if (!alive()) return null;
+    // None answered: name none, so the app picks (js/mock/scale.js goes between the server's scale and this phone's own).
+    if (!found.length) KH.scaleEngine.choose(null);
+    else if (!found.includes(String(KH.scaleEngine.chosen()))) KH.scaleEngine.choose(found[0]);
+    // The phone was tried too. When another scale is used, it stops looking, so it does not take that scale's only Bluetooth link.
+    if (found.length && KH.scaleEngine.chosen() !== 'phone' && all.some((x) => x.id === 'phone')) {
+      request('POST', withId('/api/scale/release', 'phone')).catch(() => {});
+    }
+    return { available: true, scales: all.filter((x) => found.includes(x.id)) };
+  }
+
+  // The scale, for any screen. It holds the scale while open, asks about 4 times a second while the page is visible, and lets go
+  // when it closes. `onView({ available, live, grams, steady, text, holder, scales, scale, view })` gets every answer: `text` says
+  // what is wrong, or is '' when the weight can be used; `holder` is the person who has the scale; `scales` are the ones that
+  // answered; `view` is the answer as it came, or null.
+  function reader(onView) {
+    const r = { open: false, turn: 0, timer: null, inFlight: false, mine: false, claiming: false, waitSince: null, lookedAt: 0, looking: false, scales: [] };
+    async function claim(takeOver) {
+      if (r.claiming) return;
+      r.claiming = true;
+      try { await request('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: !!takeOver }); r.mine = true; } catch (e) { r.mine = false; } // someone else holds it, or it is not there: the poll says which
+      r.claiming = false;
+    }
+    function letGo() {
+      if (r.mine) request('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
+      r.mine = false;
+    }
+    const send = (view, more) => onView({ available: true, live: false, grams: null, steady: false, text: '', holder: null, scales: r.scales,
+      scale: view && view.scale != null ? String(view.scale) : KH.scaleEngine.chosen(), view, ...more });
+    function tell(view) {
+      if (!view) return send(null, { text: 'The scale could not be reached. Trying again…' });
+      if (!view.available) return send(view, { available: false, text: 'There is no scale set up.' });
+      if (view.state !== 'ready') {
+        const waiting = view.state === 'idle' || view.state === 'connecting';
+        return send(view, { text: waiting && Date.now() - r.waitSince >= SLOW_MS ? STATES.slow : (STATES[view.state] || STATES.connecting) });
+      }
+      if (!view.mine && view.holder) return send(view, { holder: view.holder.name, text: `${view.holder.name} is using the scale.` });
+      if (!view.mine && !view.holder) claim(false);
+      const reading = KH.scaleEngine.steady(view.recent);
+      return send(view, { live: true, grams: reading.grams, steady: reading.steady, text: reading.grams == null ? 'Waiting for a reading…' : '' });
+    }
+    // Finds the scale and holds it. False when it was closed meanwhile or there is none.
+    async function look() {
+      const turn = r.turn;
+      r.looking = true;
+      const got = await find(() => r.open && turn === r.turn);
+      if (turn === r.turn) r.looking = false;
+      if (!got || !r.open || turn !== r.turn) return false;
+      r.lookedAt = Date.now();
+      r.scales = got.scales;
+      if (got.available === false) { r.open = false; r.turn += 1; tell({ available: false }); return false; }
+      await claim(false);
+      if (r.open && turn === r.turn) return true;
+      if (!r.open) letGo(); // closed while it was being claimed
+      return false;
+    }
+    async function poll() {
+      r.timer = null;
+      if (!r.open || r.inFlight) return;
+      const turn = r.turn;
+      r.inFlight = true;
+      let view = null;
+      try { view = await request('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
+      r.inFlight = false;
+      if (!r.open || turn !== r.turn) return;
+      const ready = !!view && view.state === 'ready';
+      if (ready) r.waitSince = null; else if (!r.waitSince) r.waitSince = Date.now();
+      tell(view);
+      if (!r.open || turn !== r.turn) return;
+      const now = Date.now();
+      if (!ready && now - r.waitSince >= STUCK_MS && now - r.lookedAt >= STUCK_MS) { // not this one: let go of it and try them all
+        letGo();
+        if (!(await look())) return;
+      }
+      if (r.open && turn === r.turn && document.visibilityState !== 'hidden') r.timer = setTimeout(poll, POLL_MS);
+    }
+    document.addEventListener('visibilitychange', () => { if (r.open && document.visibilityState !== 'hidden' && !r.timer && !r.inFlight && !r.looking) poll(); });
+    return {
+      get open() { return r.open; },
+      async start() {
+        if (r.open) return;
+        r.open = true; r.turn += 1; r.mine = false; r.scales = []; r.waitSince = null;
+        send(null, { text: STATES.connecting });
+        if (await look()) poll();
+      },
+      stop() {
+        if (!r.open) return;
+        r.open = false; r.turn += 1;
+        if (r.timer) { clearTimeout(r.timer); r.timer = null; }
+        letGo();
+      },
+      takeOver: () => claim(true),
+      // Another of the scales that answered.
+      async use(id) {
+        if (!r.open) return;
+        letGo();
+        KH.scaleEngine.choose(id);
+        r.waitSince = null;
+        send(null, { text: STATES.connecting });
+        await claim(false);
+      },
+      // Zero: what is on the scale now counts as nothing. Resolves to '' or the words for why it could not.
+      async tare() {
+        try { await request('POST', KH.scaleEngine.at('/api/scale/tare')); return ''; } catch (e) {
+          return e && e.status === 409 ? (e.detail || 'Someone else is using the scale.') : 'The scale could not be set to zero. Try again.';
+        }
+      },
+    };
+  }
+
+  // The picker: shown only when more than one scale answered.
+  function picker(id, onPick) {
+    const el = document.createElement('select');
+    el.setAttribute('id', id);
+    el.classList.add('scale-pick');
+    el.setAttribute('aria-label', 'Which scale');
+    el.hidden = true;
+    el.addEventListener('change', () => onPick(el.value));
+    function draw({ scales = [], scale = null } = {}) {
+      el.hidden = scales.length < 2;
+      if (el.hidden) return;
+      const key = scales.map((x) => `${x.id}:${x.name}`).join('|');
+      if (el.dataset.key !== key) {
+        el.replaceChildren(...scales.map((x) => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; return o; }));
+        el.dataset.key = key;
+      }
+      if (scale != null && el.value !== scale) el.value = scale;
+    }
+    return { el, draw };
+  }
+  KH.scaleLive = { there: scaleThere, reader, picker };
+
   // One panel in one sheet. `prefix` names its elements (<prefix>-scale-open, <prefix>-scale, -weight, -status, -tare, -take,
   // -done); `put(grams)` writes the weight into the sheet and gives the words to say, or null when it cannot be used yet.
   function bind({ dlg, field, prefix, put = null, shown = null }) {
@@ -49,29 +224,11 @@
   const takeBtn = $(`#${prefix}-scale-take`);
   const doneBtn = $(`#${prefix}-scale-done`);
 
-  // The picker, made here so index.html stays as it is: shown only when there is more than one scale.
-  const pick = document.createElement('select');
-  pick.setAttribute('id', `${prefix}-scale-pick`);
-  pick.classList.add('scale-pick');
-  pick.setAttribute('aria-label', 'Which scale');
-  pick.hidden = true;
-  if (panel.prepend) panel.prepend(pick); else panel.append(pick);
-  function drawPick(view) {
-    const all = view && Array.isArray(view.scales) ? view.scales : [];
-    const scales = st.answering ? all.filter((x) => st.answering.has(String(x.id))) : all;
-    pick.hidden = scales.length < 2;
-    if (pick.hidden) return;
-    const key = scales.map((x) => `${x.id}:${x.name}`).join('|');
-    if (pick.dataset.key !== key) {
-      pick.replaceChildren(...scales.map((x) => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; return o; }));
-      pick.dataset.key = key;
-    }
-    if (view.scale != null && pick.value !== String(view.scale)) pick.value = String(view.scale);
-  }
-
-  const st = { answering: null, scales: [], open: false, turn: 0, timer: null, inFlight: false, mine: false, claiming: false, lastFilled: null, available: false };
-
-  const request = (method, path, body) => KH.request(method, path, body, { noQueue: true, quiet401: false });
+  const st = { open: false, turn: 0, lastFilled: null, available: false };
+  const rd = reader((v) => { if (st.open) render(v); });
+  // Made here so index.html stays as it is.
+  const pick = picker(`${prefix}-scale-pick`, (id) => { st.lastFilled = null; rd.use(id); });
+  if (panel.prepend) panel.prepend(pick.el); else panel.append(pick.el);
 
   function say(text) { if (statusEl.textContent !== text) statusEl.textContent = text; }
   function show(grams) { weightEl.textContent = grams == null ? '– g' : `${grams.toFixed(1)} g`; }
@@ -81,34 +238,10 @@
   async function check() {
     const turn = st.turn;
     openBtn.hidden = true;
-    let view = null;
-    try { view = await request('GET', KH.scaleEngine.at('/api/scale')); } catch (e) {
-      view = null;
-      if (e && e.status === 404 && KH.scaleEngine.chosen()) { // the remembered scale is gone: use the first
-        KH.scaleEngine.choose(null);
-        try { view = await request('GET', '/api/scale'); } catch (e2) { view = null; }
-      }
-    }
+    const there = await scaleThere();
     if (turn !== st.turn || !dlg.open) return;
-    st.available = !!(view && view.available);
-    st.scales = view && Array.isArray(view.scales) ? view.scales.map((x) => String(x.id)) : [];
+    st.available = there;
     openBtn.hidden = !st.available || !gramsShown();
-  }
-
-  async function claim(takeOver) {
-    if (st.claiming) return null;
-    st.claiming = true;
-    try {
-      const view = await request('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: !!takeOver });
-      st.mine = true;
-      return view;
-    } catch (e) {
-      st.mine = false;
-      if (e && e.status === 409) return null; // someone else holds it: the poll says who
-      throw e;
-    } finally {
-      st.claiming = false;
-    }
   }
 
   function fill(grams) {
@@ -121,197 +254,47 @@
     return true;
   }
 
-
-  function render(view) {
-    if (!view || !view.available) { close(); openBtn.hidden = true; return; }
+  function render(v) {
+    if (!v.available) { st.available = false; close(); return; }
     if (!gramsShown()) { close(); return; }
-    drawPick(view);
-    const reading = KH.scaleEngine.steady(view.recent);
-    const live = view.state === 'ready';
-    show(live ? reading.grams : null);
-    const someoneElse = live && !view.mine && view.holder;
-    takeBtn.hidden = !someoneElse;
-    tareBtn.disabled = !live || !!someoneElse;
-    if (!live) {
-      const waiting = view.state === 'idle' || view.state === 'connecting';
-      if (!waiting) st.waitSince = null; else if (!st.waitSince) st.waitSince = Date.now();
-      say(waiting && Date.now() - st.waitSince >= SLOW_MS ? STATES.slow : (STATES[view.state] || STATES.connecting));
-      return;
-    }
-    st.waitSince = null;
-    if (someoneElse) { say(`${view.holder.name} is using the scale. You can take over.`); return; }
-    if (!view.mine && !view.holder) { claim(false).catch(() => {}); }
-    if (reading.grams == null) { say('Waiting for a reading…'); return; }
-    if (!reading.steady) { say('Hold still…'); return; }
-    if (!KH.scaleEngine.fillable(reading.grams)) { say('Put the food on the scale.'); st.lastFilled = null; return; }
-    if (fill(reading.grams) || st.lastFilled === reading.grams) say(st.words);
+    pick.draw(v);
+    show(v.live ? v.grams : null);
+    takeBtn.hidden = !v.holder;
+    tareBtn.disabled = !v.live;
+    if (v.text) { say(v.holder ? `${v.text} You can take over.` : v.text); return; }
+    if (!v.steady) { say('Hold still…'); return; }
+    if (!KH.scaleEngine.fillable(v.grams)) { say('Put the food on the scale.'); st.lastFilled = null; return; }
+    if (fill(v.grams) || st.lastFilled === v.grams) say(st.words);
     else if (put) say('Fill in the serving weight first.');
   }
 
-  async function poll() {
-    st.timer = null;
-    if (!st.open || st.inFlight) return;
-    const turn = st.turn;
-    st.inFlight = true;
-    let view = null;
-    try { view = await request('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
-    st.inFlight = false;
-    if (!st.open || turn !== st.turn) return;
-    if (view) render(view); else say('The scale could not be reached. Trying again…');
-    if (st.open && document.visibilityState !== 'hidden') st.timer = setTimeout(poll, POLL_MS);
-  }
-
-  async function open() {
+  function open() {
     if (st.open) return;
-    st.open = true; st.lastFilled = null; st.mine = false;
-    const turn = ++st.turn;
+    st.open = true; st.lastFilled = null; st.turn++;
     panel.hidden = false; openBtn.hidden = true;
-    show(null); say(STATES.connecting); takeBtn.hidden = true; tareBtn.disabled = true;
-    st.answering = null; pick.hidden = true;
-    if (st.scales.length > 1) {
-      say('Looking for your scales…');
-      const found = await probe(turn);
-      if (turn !== st.turn || !st.open) return;
-      if (found.length) {
-        st.answering = new Set(found);
-        if (!found.includes(String(KH.scaleEngine.chosen() || st.scales[0]))) KH.scaleEngine.choose(found[0]);
-      }
-      // none answered: stay on the chosen one, and the poll says it is not answering
-    }
-    try { await claim(false); } catch (e) { /* the poll says what is wrong */ }
-    if (turn === st.turn && st.open) poll();
-  }
-
-  // Asks every scale live until each is ready or PROBE_MS has passed; the ids that answered, in the server's order.
-  async function probe(turn) {
-    const ready = new Set();
-    const gone = new Set(); // said it can't reach its scale, or could not be asked
-    const until = Date.now() + PROBE_MS;
-    while (Date.now() < until && ready.size + gone.size < st.scales.length) {
-      await Promise.all(st.scales.filter((id) => !ready.has(id) && !gone.has(id)).map(async (id) => {
-        try {
-          const v = await request('GET', withId('/api/scale?live=true', id));
-          if (v && v.state === 'ready') ready.add(id);
-          else if (!v || v.available === false || v.state === 'unreachable' || v.state === 'not_allowed') gone.add(id);
-        } catch (e) { gone.add(id); }
-      }));
-      if (turn !== st.turn || !st.open) return [];
-      if (ready.size + gone.size === st.scales.length) break;
-      await new Promise((done) => setTimeout(done, 400));
-    }
-    return st.scales.filter((id) => ready.has(id));
+    rd.start();
   }
 
   function close({ keepButton = true } = {}) {
     if (!st.open) return;
     st.open = false; st.turn++;
-    if (st.timer) { clearTimeout(st.timer); st.timer = null; }
     panel.hidden = true;
     openBtn.hidden = !(keepButton && st.available && gramsShown() && dlg.open);
-    if (st.mine) request('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
-    st.mine = false;
-    st.waitSince = null;
+    rd.stop();
   }
 
-  pick.addEventListener('change', async () => {
-    const next = pick.value;
-    if (st.mine) await request('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
-    st.mine = false; st.lastFilled = null;
-    KH.scaleEngine.choose(next);
-    show(null); say(STATES.connecting);
-    try { await claim(false); } catch (e) { /* the poll says what is wrong */ }
-  });
   openBtn.addEventListener('click', open);
   doneBtn.addEventListener('click', () => { close(); openBtn.focus(); });
-  takeBtn.addEventListener('click', async () => {
-    try { await claim(true); } catch (e) { /* the poll says what is wrong */ }
-    takeBtn.hidden = true;
-  });
+  takeBtn.addEventListener('click', async () => { await rd.takeOver(); takeBtn.hidden = true; });
   tareBtn.addEventListener('click', async () => {
     tareBtn.disabled = true;
     st.lastFilled = null;
-    try {
-      await request('POST', KH.scaleEngine.at('/api/scale/tare'));
-      say('Set to zero.');
-    } catch (e) {
-      say(e && e.status === 409 ? (e.detail || 'Someone else is using the scale.') : 'The scale could not be set to zero. Try again.');
-    }
+    say((await rd.tare()) || 'Set to zero.');
   });
   dlg.addEventListener('close', () => { close({ keepButton: false }); openBtn.hidden = true; st.turn++; });
-  document.addEventListener('visibilitychange', () => {
-    if (st.open && document.visibilityState !== 'hidden' && !st.timer && !st.inFlight) poll();
-  });
 
   return { sheetOpened: () => { close({ keepButton: false }); st.turn++; check(); }, close };
   }
-
-  // A scale with no panel of its own, for a screen that draws its own: cook mode weighs each food (js/views/recipes.js). The
-  // same turns as the panel: it holds the scale while open, asks about 4 times a second while the page is visible, and lets go
-  // when it closes. `onView({ live, grams, steady, text })` gets every answer; `text` says what is wrong, or is '' when the
-  // weight can be used.
-  async function scaleThere() {
-    try { const v = await KH.request('GET', KH.scaleEngine.at('/api/scale'), undefined, { noQueue: true, quiet401: false }); return !!(v && v.available); } catch (e) { return false; }
-  }
-  function reader(onView) {
-    const r = { open: false, turn: 0, timer: null, inFlight: false, mine: false, waitSince: null };
-    const ask = (method, path, body) => KH.request(method, path, body, { noQueue: true, quiet401: false });
-    async function claim(takeOver) {
-      try { await ask('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: !!takeOver }); r.mine = true; } catch (e) { r.mine = false; }
-    }
-    function tell(view) {
-      if (!view) return onView({ live: false, grams: null, steady: false, text: 'The scale could not be reached. Trying again…' });
-      if (!view.available) return onView({ live: false, grams: null, steady: false, text: 'There is no scale set up.' });
-      if (view.state !== 'ready') {
-        const waiting = view.state === 'idle' || view.state === 'connecting';
-        if (!waiting) r.waitSince = null; else if (!r.waitSince) r.waitSince = Date.now();
-        const text = waiting && Date.now() - r.waitSince >= SLOW_MS ? STATES.slow : (STATES[view.state] || STATES.connecting);
-        return onView({ live: false, grams: null, steady: false, text });
-      }
-      r.waitSince = null;
-      if (!view.mine && view.holder) return onView({ live: false, grams: null, steady: false, holder: view.holder.name, text: `${view.holder.name} is using the scale.` });
-      if (!view.mine && !view.holder) claim(false);
-      const reading = KH.scaleEngine.steady(view.recent);
-      return onView({ live: true, grams: reading.grams, steady: reading.steady, text: reading.grams == null ? 'Waiting for a reading…' : '' });
-    }
-    async function poll() {
-      r.timer = null;
-      if (!r.open || r.inFlight) return;
-      const turn = r.turn;
-      r.inFlight = true;
-      let view = null;
-      try { view = await ask('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
-      r.inFlight = false;
-      if (!r.open || turn !== r.turn) return;
-      tell(view);
-      if (r.open && document.visibilityState !== 'hidden') r.timer = setTimeout(poll, POLL_MS);
-    }
-    document.addEventListener('visibilitychange', () => { if (r.open && document.visibilityState !== 'hidden' && !r.timer && !r.inFlight) poll(); });
-    return {
-      get open() { return r.open; },
-      async start() {
-        if (r.open) return;
-        r.open = true; r.turn += 1; r.mine = false;
-        onView({ live: false, grams: null, steady: false, text: STATES.connecting });
-        await claim(false);
-        if (r.open) poll();
-      },
-      stop() {
-        if (!r.open) return;
-        r.open = false; r.turn += 1; r.waitSince = null;
-        if (r.timer) { clearTimeout(r.timer); r.timer = null; }
-        if (r.mine) ask('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
-        r.mine = false;
-      },
-      takeOver: () => claim(true),
-      // Zero: what is on the scale now counts as nothing. Resolves to '' or the words for why it could not.
-      async tare() {
-        try { await ask('POST', KH.scaleEngine.at('/api/scale/tare')); return ''; } catch (e) {
-          return e && e.status === 409 ? (e.detail || 'Someone else is using the scale.') : 'The scale could not be set to zero. Try again.';
-        }
-      },
-    };
-  }
-  KH.scaleLive = { there: scaleThere, reader };
 
   const entry = bind({ dlg: $('#sheet-entry'), field: $('#entry-grams'), prefix: 'entry' });
   if (!entry) return;

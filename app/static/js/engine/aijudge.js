@@ -535,7 +535,21 @@
     return { status: 'ok', items, dropped, banner: PLATE_BANNER, notice: PLATE_NOTICE };
   }
 
+  // Which AI a photo's answer came from: local, cloud, own or device (owner, 2026-12-25: name it, and offer the others one by one).
+  // `asked`: the one AI it was sent to, if one was named. `ticked`: the AIs ticked for this photo. A server before 0.33 sends no
+  // `answered_by`; its fallback line then says whether the cloud AI answered, and the local AI is always asked first.
+  const AI_ROLES = ['local', 'cloud', 'own', 'device'];
+  function answeredBy(answer, asked, ticked) {
+    if (answer && AI_ROLES.includes(answer.answered_by)) return answer.answered_by;
+    if (asked) return asked;
+    if (answer && answer.cloud_fallback && answer.cloud_fallback.answered) return 'cloud';
+    return AI_ROLES.find((k) => ticked.includes(k)) || 'local';
+  }
+  // The ticked AIs that have not answered this photo yet: each is offered by its own name.
+  const stillToTry = (ticked, answered) => AI_ROLES.filter((k) => ticked.includes(k) && !answered.includes(k));
+
   KH.aiJudge = {
+    answeredBy, stillToTry,
     pyRe, pyFloat, asciiDigits, roundHalfEven, SOURCES, RED_FLAG_CARD, MEDICINE_CARD, doseReason, labWords, medicineQuestion, redFlag, prefilter,
     namePolicy, servingQuantity, servingsFor, clean, pyJson, escapeData, dataPayload, labTextLines, parseMealData,
     UNITS, PARSE_TEXT_CHARS, MAX_LAB_TEXT_CHARS, MAX_PARSE_ITEMS, MAX_LAB_ROWS, PROMPT_VERSION, checkParseMeal, checkLabReport, judgeParseMeal, REFUSED_TEXT, PARSE_NOTICE,

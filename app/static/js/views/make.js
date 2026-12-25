@@ -37,7 +37,6 @@
   const PICS = 'img/make/';
   const PHOTO_EDGE = 1024;
   const PHOTO_QUALITY = 0.85;
-  const POLL_MS = 250;
   const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
 
   const st = {
@@ -98,48 +97,16 @@
   }
 
   // ---------------------------------------------------------------- the scale
-  const scale = { available: false, mine: false, open: false, timer: null, inFlight: false, onReading: null, view: null };
-  const scaleReq = (method, path, body) => request(method, path, body, { noQueue: true, quiet401: false });
-
-  async function scaleCheck() {
-    try { const v = await scaleReq('GET', KH.scaleEngine.at('/api/scale')); scale.available = !!(v && v.available); } catch (e) { scale.available = false; }
-    return scale.available;
-  }
-  async function scaleClaim(takeOver = false) {
-    try { await scaleReq('POST', KH.scaleEngine.at('/api/scale/claim'), { take_over: !!takeOver }); scale.mine = true; } catch (e) { scale.mine = false; }
-  }
-  async function scaleTare() {
-    if (!scale.mine) return;
-    try { await scaleReq('POST', KH.scaleEngine.at('/api/scale/tare')); } catch (e) { /* the next reading says what is wrong */ }
-  }
-  async function scalePoll() {
-    scale.timer = null;
-    if (!scale.open || scale.inFlight) return;
-    scale.inFlight = true;
-    let view = null;
-    try { view = await scaleReq('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
-    scale.inFlight = false;
-    if (!scale.open) return;
-    scale.view = view;
-    if (view && view.state === 'ready' && !view.mine && !view.holder) scaleClaim(false);
-    if (scale.onReading) scale.onReading(view);
-    if (scale.open && document.visibilityState !== 'hidden') scale.timer = setTimeout(scalePoll, POLL_MS);
-  }
-  async function scaleStart() {
-    if (scale.open || !scale.available) return;
-    scale.open = true;
-    await scaleClaim(false);
-    scalePoll();
-  }
-  function scaleStop() {
-    scale.open = false; scale.onReading = null;
-    if (scale.timer) { clearTimeout(scale.timer); scale.timer = null; }
-    if (scale.mine) scaleReq('POST', KH.scaleEngine.at('/api/scale/release')).catch(() => {});
-    scale.mine = false;
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (scale.open && document.visibilityState !== 'hidden' && !scale.timer && !scale.inFlight) scalePoll();
-  });
+  // The one reader every screen uses (js/views/scale.js). `onReading(v)`: v.text says what is wrong, or is '' when v.grams can be used.
+  const scale = { available: false, onReading: null, reader: null };
+  const scaleReader = () => {
+    if (!scale.reader) scale.reader = KH.scaleLive.reader((v) => { if (scale.onReading) scale.onReading(v); });
+    return scale.reader;
+  };
+  async function scaleCheck() { scale.available = !!KH.scaleLive && await KH.scaleLive.there(); return scale.available; }
+  async function scaleTare() { if (scale.reader && scale.reader.open) await scale.reader.tare(); } // the next reading says what is wrong
+  async function scaleStart() { if (scale.available) await scaleReader().start(); }
+  function scaleStop() { scale.onReading = null; if (scale.reader) scale.reader.stop(); }
 
   // ---------------------------------------------------------------- 1. the menu
   // "AI ideas" (owner, 2026-12-20): new recipes made from your likes, in the same three groups by what the pantry has. It opens
@@ -422,12 +389,9 @@
       const zero = btn('Zero', 'secondary', async () => { await scaleTare(); statusEl.textContent = 'Set to zero.'; });
       body.append(h('div', { class: 'scale-panel make-scale' }, weightEl, statusEl, h('div', { class: 'scale-actions' }, zero)));
       let last = null;
-      scale.onReading = (view) => {
+      scale.onReading = (r) => {
         if (turn !== st.turn) return;
-        if (!view || !view.available) { statusEl.textContent = 'The scale could not be reached. Type the amount instead.'; return; }
-        if (view.state !== 'ready') { weightEl.textContent = '– g'; statusEl.textContent = 'Connecting to the scale…'; return; }
-        if (!view.mine && view.holder) { statusEl.textContent = `${view.holder.name} is using the scale.`; return; }
-        const r = KH.scaleEngine.steady(view.recent);
+        if (!r.live) { weightEl.textContent = '– g'; statusEl.textContent = r.available ? r.text : 'The scale could not be found. Type the amount instead.'; return; }
         weightEl.textContent = r.grams == null ? '– g' : `${r.grams.toFixed(1)} g`;
         if (r.grams == null) { statusEl.textContent = 'Waiting for a reading…'; return; }
         if (!r.steady) { statusEl.textContent = 'Hold still…'; return; }
@@ -670,12 +634,9 @@
     scaleBox.append(h('p', { class: 'muted make-hint' }, 'Put your empty bowl on the scale, tap Zero, then fill it.'),
       h('div', { class: 'scale-panel make-scale' }, weightEl, statusEl, h('div', { class: 'scale-actions' }, zero)));
     let last = null;
-    scale.onReading = (view) => {
+    scale.onReading = (r) => {
       if (turn !== st.turn) return;
-      if (!view || !view.available) { statusEl.textContent = 'The scale could not be reached. Type the amount instead.'; return; }
-      if (view.state !== 'ready') { weightEl.textContent = '– g'; statusEl.textContent = 'Connecting to the scale…'; return; }
-      if (!view.mine && view.holder) { statusEl.textContent = `${view.holder.name} is using the scale.`; return; }
-      const r = KH.scaleEngine.steady(view.recent);
+      if (!r.live) { weightEl.textContent = '– g'; statusEl.textContent = r.available ? r.text : 'The scale could not be found. Type the amount instead.'; return; }
       weightEl.textContent = r.grams == null ? '– g' : `${r.grams.toFixed(1)} g`;
       if (r.grams == null) { statusEl.textContent = 'Waiting for a reading…'; return; }
       if (!r.steady) { statusEl.textContent = 'Hold still…'; return; }
