@@ -77,7 +77,7 @@ def test_add_many_keeps_the_camera_open_for_codes_and_photos():
     sheet opens again after each code until it is closed."""
     assert "func scan(photos: [String] = [], many: Bool = false)" in SWIFT_SCANNER
     assert 'let answer: [String: Any] = ["ok": true, "many": true, "codes": codes, "photos": shots]' in SWIFT_SCANNER
-    assert "if self.many { for answer in answers { self.addCode(answer) } }" in SWIFT_SCANNER
+    assert "if self.many { self.addCode(read) }" in SWIFT_SCANNER
     assert "if let last = lastRead, last.code == code, Date().timeIntervalSince(last.at) < 1.5 { return }" in SWIFT_SCANNER
     assert "self.many ? self.finishMany() : self.finish([\"error\": \"cancelled\"])" in SWIFT_SCANNER  # ✕ and swiping keep what was read
     assert "KH.mock.device.lookup({ kind: 'scanBarcode', many: true })" in SCAN_JS

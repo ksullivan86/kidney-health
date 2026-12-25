@@ -381,6 +381,7 @@ class BarcodeResult(BaseModel):
     attributions: list[Attribution] = Field(default_factory=list)
     quality: list[QualityNote] = Field(default_factory=list)
     pack: PackSize | None = None  # the printed size of a whole pack, for the pantry; null when the database has none
+    warning: str | None = None  # for an Open Food Facts food: less accurate than USDA, and why USDA did not answer
 
 
 # --------------------------------------------------------------------------- #

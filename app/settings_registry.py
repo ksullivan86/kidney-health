@@ -280,9 +280,8 @@ register(
         default=True,
         scope="instance",
         env="USDA_BRANDED_BARCODE",
-        label="Also look barcodes up in USDA FoodData Central",
-        help="Uses the person's USDA key or the shared one, when Open Food Facts does not know a product, has no "
-        "nutrition facts for it, or lacks potassium or sodium for a US product.",
+        label="Look barcodes up in USDA FoodData Central first",
+        help="Uses the person's USDA key or the shared one. Open Food Facts, which anyone can edit, is only the backup.",
     ),
 )
 

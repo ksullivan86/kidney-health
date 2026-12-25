@@ -32,8 +32,9 @@ with its first 12 characters for display. The plain token is in the answer to ``
 * **When it works.** The family's instance switch is on; the token is known, not revoked and not expired; it carries the
   scope the route needs; and its owner can use the app under the server's ``AUTH_MODE`` (active, not waiting for a password
   change). Every failure is the same ``401`` with ``WWW-Authenticate: Bearer``. A refused token counts toward the sign-in
-  limit of the client address (:meth:`app.auth.throttle.Throttle.ip_failure`); a blocked address gets ``429`` with
-  ``Retry-After``, as sign-in does. A request without a bearer token, or any request while the family's switch is off, is
+  limit of the client address (:meth:`app.auth.throttle.Throttle.ip_failure`); from a blocked address it gets ``429``
+  with ``Retry-After``, as sign-in does. A token that works is accepted from a blocked address too: it is 256 random bits, so it
+  cannot be a lucky guess, and a family shares one address. A request without a bearer token, or any request while the family's switch is off, is
   refused without counting: nothing was guessed and nothing is looked up. A token set by the server whose person has not
   signed in yet is refused without counting too: it is the right token, and a block would stop that person signing in.
 * **Limits.** Expiry 30, 90 (default) or 365 days, or never (``"never"``, while ``tokens.allow_never_expiring`` is on, the
@@ -550,7 +551,7 @@ def authenticate(request: Request, conn: sqlite3.Connection, scope: str = READ) 
     """The person behind ``Authorization: Bearer kha_…`` (or ``khd_…``) when the token may be used for ``scope``.
 
     The scope names the family. In order, and before any lookup: a bearer header is there, the family's switch is on,
-    the address is not blocked, and the token has the family's prefix pattern. Sets ``request.state.user`` and
+    and the token has the family's prefix pattern. Whether the address is blocked matters only to a token that does not work. Sets ``request.state.user`` and
     ``request.state.api_token`` (:class:`TokenInfo`). Raises the generic 401 (or 429 for a blocked address)."""
     family = family_of_scope(scope)  # ValueError for a scope no family has
     ctx = auth_context(request)
@@ -559,9 +560,6 @@ def authenticate(request: Request, conn: sqlite3.Connection, scope: str = READ) 
     if presented is None or not scope_enabled(conn, ctx, scope):
         raise _denied(presented is not None, family)
     ip = request_ip(request)
-    wait = ctx.throttle.ip_wait(ip)
-    if wait:
-        raise too_many(wait)
     row = None
     waiting = False  # the server's own token, for a person who has not signed in yet
     if (DEVICE_TOKEN_RE if family == DEVICE else TOKEN_RE).fullmatch(presented):
@@ -582,6 +580,9 @@ def authenticate(request: Request, conn: sqlite3.Connection, scope: str = READ) 
             and scope in parse_scopes(row["scopes"]):
         user = _owner(conn, ctx, int(row["user_id"]))
     if user is None or row is None:
+        wait = ctx.throttle.ip_wait(ip)  # asked only now: a token that works is not refused for someone else's failures
+        if wait:
+            raise too_many(wait)
         if not waiting:  # a right token is no guess, and counting it would block the sign-in that makes it work
             ctx.throttle.ip_failure(ip)
         raise _denied(True, family)

@@ -2,7 +2,8 @@
 //
 // The page's Scan sheet (js/scan.js) asks for a scan ({ kind: "scanBarcode" } through the bridge). The app shows Apple's own scanner
 // (VisionKit) for food barcodes (EAN-13, EAN-8, UPC-E; a UPC-A code reads as EAN-13 with a leading 0, which the server's rules
-// accept) and for the QR and Data Matrix codes that carry a product number (owner, 2026-12-19). It answers the first code it reads:
+// accept) and for the QR and Data Matrix codes that carry a product number (owner, 2026-12-19). Only a code inside the white frame
+// counts, so a pack beside it is not read by mistake, and it must read the same for a moment first. It answers that code:
 // { ok: true, code, format }, or { error: "cancelled" | "unavailable" }. A QR code's text goes to the page as it is; the page takes
 // the product number out of it (KH.gtin.fromScan) and never opens a link. Everything else,
 // the look-up, the server's food rules and asking before anything is saved, stays in the page, so the rules live in one place.
@@ -41,6 +42,10 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     private var shots: [String] = []
     private var lastRead: (code: String, at: Date)?
     private weak var countLabel: UILabel?
+    /// The codes in the frame now, by the scanner's own id for each: what it last read there.
+    private var inView: [UUID: String] = [:]
+    /// How long a code must read the same before it counts (the browser's scanner asks for two equal reads).
+    static let steadyFor: Duration = .milliseconds(250)
     /// At most this many photos in one go (each is a few hundred kilobytes on its way to the page).
     static let maxPhotos = 20
     static let maxCodes = 200
@@ -82,6 +87,7 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         codes = []
         shots = []
         lastRead = nil
+        inView = [:]
         // A plain X to leave the camera, a title and a line of help, so it is clear this is a code scanner and how to close it.
         controller.title = many ? "Scan many" : "Scan a code"
         controller.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in
@@ -90,6 +96,12 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         })
         let overlay = Self.overlay(in: controller.overlayContainerView, photos: !photos.isEmpty, many: many)
         controller.overlayContainerView.addSubview(overlay)
+        // Read only inside the frame, with a little room around it, also after the phone turns.
+        overlay.onLayout = { [weak controller, weak overlay] in
+            guard let controller, let overlay, let frame = overlay.scanFrame, frame.bounds.width > 0 else { return }
+            controller.regionOfInterest = frame.convert(frame.bounds, to: controller.view).insetBy(dx: -16, dy: -16)
+                .intersection(controller.view.bounds)
+        }
         countLabel = overlay.viewWithTag(Self.countTag) as? UILabel
         let wrapper = UINavigationController(rootViewController: controller)
         controller.toolbarItems = many ? manyToolbar(controller: controller) : toolbar(photos: photos, controller: controller, wrapper: wrapper)
@@ -111,14 +123,15 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
     /// The frame and the words over the camera picture. It takes no touches, so tapping a code still works.
     private static let countTag = 4242
 
-    private static func overlay(in container: UIView, photos: Bool, many: Bool = false) -> UIView {
-        let view = UIView(frame: container.bounds)
+    private static func overlay(in container: UIView, photos: Bool, many: Bool = false) -> ScanOverlay {
+        let view = ScanOverlay(frame: container.bounds)
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.isUserInteractionEnabled = false
         let frame = UIView()
         frame.layer.borderColor = UIColor.white.cgColor
         frame.layer.borderWidth = 3
         frame.layer.cornerRadius = 14
+        view.scanFrame = frame
         let label = UILabel()
         label.text = many
             ? "Each barcode is counted as it is read. For something with no barcode, tap Take photo. Tap Done when you have them all."
@@ -299,14 +312,40 @@ final class BarcodeScanner: NSObject, DataScannerViewControllerDelegate {
         return ["ok": true, "code": text, "format": format]
     }
 
-    nonisolated func dataScanner(_ dataScanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
-        let answers: [[String: Any]] = items.compactMap { item in
-            guard case .barcode(let code) = item else { return nil }
-            return Self.answer(payload: code.payloadStringValue, symbology: code.observation.symbology)
+    /// The codes among the scanner's items: its id for each, and the answer the page would get.
+    nonisolated private static func codes(in items: [RecognizedItem]) -> [(id: UUID, answer: [String: String])] {
+        items.compactMap { item in
+            guard case .barcode(let code) = item,
+                  let answer = Self.answer(payload: code.payloadStringValue, symbology: code.observation.symbology),
+                  let text = answer["code"] as? String, let format = answer["format"] as? String else { return nil }
+            return (item.id, ["code": text, "format": format])
         }
-        guard let first = answers.first else { return }
+    }
+
+    nonisolated func dataScanner(_ dataScanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
+        let found = Self.codes(in: items)
+        Task { @MainActor in for item in found { self.watch(item.id, item.answer) } }
+    }
+
+    nonisolated func dataScanner(_ dataScanner: DataScannerViewController, didUpdate items: [RecognizedItem], allItems: [RecognizedItem]) {
+        let found = Self.codes(in: items)
+        Task { @MainActor in for item in found where self.inView[item.id] != item.answer["code"] { self.watch(item.id, item.answer) } }
+    }
+
+    nonisolated func dataScanner(_ dataScanner: DataScannerViewController, didRemove items: [RecognizedItem], allItems: [RecognizedItem]) {
+        let gone = items.map(\.id)
+        Task { @MainActor in for id in gone { self.inView[id] = nil } }
+    }
+
+    /// Takes a code once it has read the same for a moment. One that changed or left the frame meanwhile does not count.
+    private func watch(_ id: UUID, _ answer: [String: String]) {
+        guard let code = answer["code"] else { return }
+        inView[id] = code
         Task { @MainActor in
-            if self.many { for answer in answers { self.addCode(answer) } } else { self.finish(first) }
+            try? await Task.sleep(for: Self.steadyFor)
+            guard self.continuation != nil, self.inView[id] == code else { return }
+            let read: [String: Any] = ["ok": true, "code": code, "format": answer["format"] ?? "unknown"]
+            if self.many { self.addCode(read) } else { self.finish(read) }
         }
     }
 
@@ -350,5 +389,17 @@ extension BarcodeScanner: UIAdaptivePresentationControllerDelegate {
     /// Swiping the scanner away is a cancel.
     nonisolated func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         Task { @MainActor in self.many ? self.finishMany() : self.finish(["error": "cancelled"]) }
+    }
+}
+
+/// The frame and the words over the camera. It says when it was laid out, so the scanner can read inside the frame only.
+@MainActor
+final class ScanOverlay: UIView {
+    weak var scanFrame: UIView?
+    var onLayout: (() -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onLayout?()
     }
 }

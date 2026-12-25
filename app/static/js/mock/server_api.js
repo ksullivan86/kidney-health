@@ -140,6 +140,9 @@
     return flag !== false;
   }
 
+  // Is this phone paired both ways with a server that cannot be asked now (offline, busy or failing)?
+  async function unreachable() { return ['offline', 'error'].includes((await check()).state); }
+
   // One request through the gateway. `path` is the /api path (or a /push/v1 path). Answers { status, json, retryAfter } when the
   // server answered, { offline: true } when it could not be reached, or { error } when the app refused or is missing.
   async function call(method, path, { body, jpeg, ifMatch } = {}) {
@@ -263,7 +266,7 @@
   }
 
   M.serverApi = {
-    check, offers, call, failWith, forget, readAbout, base64, localize, foodHere, pairedHost,
+    check, offers, unreachable, call, failWith, forget, readAbout, base64, localize, foodHere, pairedHost,
     status: () => known,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

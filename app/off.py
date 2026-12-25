@@ -155,6 +155,27 @@ QUALITY_MESSAGES: dict[str, str] = {
     "filled_from_off": "Missing values were filled in from Open Food Facts",
 }
 
+# What the entry sheet says at the top of an Open Food Facts food (owner, 2026-12-25). A note, never a stop.
+WARNING = ("From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. "
+           "Check the numbers against the package.")
+WARNING_WHY: dict[str, str] = {
+    "not_found": "USDA does not list this product.",
+    "no_nutrition": "USDA lists this product without nutrition facts.",
+    "disabled": "USDA lookups are not set up here.",
+    "not_configured": "USDA lookups are not set up here.",
+    "not_allowed": "USDA lookups are not set up for you.",
+    "not_connected": "Connect this app to your server, or add your own USDA key, to look foods up in USDA first.",
+}
+WARNING_NOT_ASKED = "USDA could not be asked just now."
+
+
+def warning(usda: str | None = None) -> str:
+    """The warning on an Open Food Facts food. ``usda``: what the lookup got from USDA, None when there was no lookup."""
+    if usda is None:
+        return WARNING
+    return f"{WARNING} {WARNING_WHY.get(usda, WARNING_NOT_ASKED)}"
+
+
 Status = Literal["found", "not_found", "no_nutrition"]
 
 

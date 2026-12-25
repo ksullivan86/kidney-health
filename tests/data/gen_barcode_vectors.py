@@ -14,6 +14,7 @@ Produced by the server's own code and replayed on the JavaScript side by ``node 
   fixture's tags and ingredient list, and a seeded set of generated ingredient lists (multilingual names,
   E-number spellings, invisible characters, case and width variants);
 * ``quality_cases``: ``app.off.quality_items`` against ``js/engine/off.js``;
+* ``warning_cases``: ``app.off.warning``, the note on an Open Food Facts food, against ``KH.off.warning``;
 * ``demo_products``: the three recorded Open Food Facts products the demo answers ``POST /api/foods/barcode``
   with (``js/mock/barcode.js``). Each has the stored row (``row``, what the demo embeds between its
   ``DEMO_PRODUCTS`` markers; tests/test_barcode_vectors.py keeps the two equal) and the server's answer
@@ -504,6 +505,7 @@ def build() -> dict:
         "additive_cases": additive_vectors(rng),
         "quality_cases": quality_vectors(),
         "pack_cases": [{"text": t, "pack": off.pack_size(t)} for t in PACK_TEXTS],
+        "warning_cases": [{"usda": word, "result": off.warning(word)} for word in (None, *off.WARNING_WHY, "paced", "error", "rejected")],
         "demo_products": demo_products(),
         "off_map_cases": off_map_vectors(),
     }

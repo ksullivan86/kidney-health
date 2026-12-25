@@ -177,8 +177,9 @@ def test_an_assistant_token_at_push_and_a_device_token_at_mcp_are_the_generic_40
         assert push(admin.app, assistant, {}).status_code == 401
         assert mcp(admin.app, device).status_code == 401
     assert push(admin.app, assistant, {}).status_code == 401  # the 20th refused token
-    assert push(admin.app, device, {"weights": [weight()]}).status_code == 429  # 20 refused tokens block the address, the good one too
-    assert mcp(admin.app, assistant).status_code == 429
+    assert push(admin.app, assistant, {}).status_code == 429  # 20 refused tokens block the address for tokens that do not work
+    assert mcp(admin.app, device).status_code == 429
+    assert push(admin.app, device, {"weights": [weight()]}).status_code == 200  # a good one is not refused for them
 
 
 def test_the_switches_are_independent(admin):

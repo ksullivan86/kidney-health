@@ -90,7 +90,7 @@ final class FoodServices: ObservableObject {
 
     // MARK: - The page's requests
 
-    /// Answers one request from the page: { kind: "usdaSearch", q } | { kind: "usdaFood", fdcId } | { kind: "offProduct", code } |
+    /// Answers one request from the page: { kind: "usdaSearch", q, branded? } | { kind: "usdaFood", fdcId } | { kind: "offProduct", code } |
     /// { kind: "services" } | { kind: "enableOff" } | { kind: "fetchRecipePage", url }, and the server kinds of ServerSync.swift
     /// (serverApi: design note 39).
     func setScaleOn(_ on: Bool) {
@@ -153,8 +153,11 @@ final class FoodServices: ObservableObject {
             guard let q = (request["q"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !q.isEmpty, q.count <= 200 else {
                 return Self.problem("bad_request")
             }
-            return await fetch(.usda, path: "/fdc/v1/foods/search", query: [URLQueryItem(name: "query", value: q),
-                                                                           URLQueryItem(name: "pageSize", value: "25")])
+            // branded: a barcode (js/mock/barcode.js), looked for in USDA's Branded foods as the server does (app/foods.py usda_find_by_gtin)
+            let branded = request["branded"] as? Bool == true
+            return await fetch(.usda, path: "/fdc/v1/foods/search", query: [URLQueryItem(name: "query", value: q)]
+                + (branded ? [URLQueryItem(name: "dataType", value: "Branded")] : [])
+                + [URLQueryItem(name: "pageSize", value: branded ? "10" : "25")])
         case "usdaFood":
             guard let id = request["fdcId"] as? Int, id > 0, id < 100_000_000 else { return Self.problem("bad_request") }
             return await fetch(.usda, path: "/fdc/v1/food/\(id)", query: [])

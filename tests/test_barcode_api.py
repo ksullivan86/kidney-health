@@ -17,7 +17,7 @@ import httpx2
 import pytest
 
 import app.foods as foods_module
-from app import barcode, egress
+from app import barcode, egress, off
 from app.auth import ratelimit
 from app.main import APP_VERSION
 from barcode_support import Replay, load, response_for
@@ -286,7 +286,7 @@ def test_not_found_by_usda_alone_does_not_name_open_food_facts(world_only_usda: 
     assert body["checked"] == {"off": "disabled", "usda": "not_found"}
     assert body["detail"].startswith("No product with this barcode in USDA FoodData Central. Enter it from the label")
     assert barcode.not_found_message({"off": "not_found", "usda": "not_found"}).startswith(
-        "No product with this barcode in Open Food Facts or USDA FoodData Central.")
+        "No product with this barcode in USDA FoodData Central or Open Food Facts.")
 
 
 def test_open_food_facts_without_consent_is_offered_when_usda_does_not_know_it(tmp_path, foods_json, monkeypatch) -> None:
@@ -347,25 +347,94 @@ def test_usda_fills_in_when_open_food_facts_has_no_nutrition(world_usda: World) 
     assert all(req.headers["X-Api-Key"] == USDA_KEY for req in world_usda.usda.requests)
 
 
-def test_us_product_without_potassium_is_merged_with_usda(world_usda: World) -> None:
-    """Diet Coke: OFF lacks potassium on a US label → FDC (found by its 14-digit form) supplies nutrients."""
-    r = world_usda.scan("049000028911", "upc_a")
-    assert r.status_code == 200, r.text
-    body = r.json()
+def test_usda_answers_first_and_open_food_facts_gets_no_request(world_usda: World) -> None:
+    """Diet Coke and Lay's are in both databases. USDA's label values are used and nothing is mixed in."""
+    body = world_usda.scan("049000028911", "upc_a").json()
     food = body["food"]
-    assert body["source"] == "usda" and food["fdc_id"] == 2742723
-    assert food["nutrients"]["potassium_mg"] == 0 and food["nutrients"]["sodium_mg"] == 39  # the manufacturer's label
-    assert {"phosphate_additive", "counts_as_fluid", "processed"} <= set(food["flags"])  # union of both scans
-    assert food["source_license"] == "CC0-1.0 AND ODbL-1.0"
-    assert [a["license"] for a in body["attributions"]] == ["CC0-1.0", "ODbL-1.0"]
+    assert body["source"] == "usda" and food["fdc_id"] == 2742723 and body["warning"] is None
+    assert food["nutrients"]["potassium_mg"] == 0 and food["nutrients"]["sodium_mg"] == 39
+    assert {"phosphate_additive", "counts_as_fluid"} <= set(food["flags"])  # from USDA's own ingredient list
+    assert food["source_license"] == "CC0-1.0" and [a["license"] for a in body["attributions"]] == ["CC0-1.0"]
     searches = [r.url.params.get("query") for r in world_usda.usda.requests if r.url.path.endswith("/search")]
     assert searches == ["049000028911", "0049000028911", "00049000028911"]
+    assert world_usda.scan("0028400161909").json()["source"] == "usda"
+    assert world_usda.off.requests == []
 
 
-def test_complete_open_food_facts_answer_needs_no_usda(world_usda: World) -> None:
-    r = world_usda.scan("0028400161909")
-    assert r.status_code == 200 and r.json()["source"] == "off"
-    assert world_usda.usda.requests == []
+def test_open_food_facts_is_the_backup_and_says_so(world_usda: World) -> None:
+    body = world_usda.scan("3017624010701").json()  # Nutella: USDA does not list it
+    assert body["source"] == "off" and body["warning"] == f"{off.WARNING} USDA does not list this product."
+    # The food can be logged at once: the warning stops nothing.
+    r = world_usda.client.post("/api/log", json={"date": DAY, "meal": "snack", "food_id": body["food"]["id"], "servings": 1})
+    assert r.status_code == 201, r.text
+
+
+def test_the_warning_says_when_usda_was_not_asked(world: World) -> None:
+    body = world.scan("049000028911").json()  # no key
+    assert body["source"] == "off" and body["warning"].endswith("USDA lookups are not set up here.")
+    again = world.scan("049000028911").json()  # the saved food says so too
+    assert again["warning"] == body["warning"] and len(world.off.requests) == 1
+
+
+def test_open_food_facts_answers_while_usda_fails_and_usda_gets_a_pause(world_usda: World, monkeypatch, fake_clock: FakeClock) -> None:
+    asked: list[str] = []
+
+    def down(gtin14: str, *args: Any, **kwargs: Any) -> None:
+        asked.append(gtin14)
+        raise foods_module.UsdaError(502, "timeout")
+
+    monkeypatch.setattr(foods_module, "usda_find_by_gtin", down)
+    body = world_usda.scan("0028400161909").json()
+    assert body["source"] == "off" and body["warning"].endswith("USDA could not be asked just now.")
+    assert world_usda.scan("3017624010701").json()["source"] == "off"
+    assert len(asked) == 1  # not again right away: a scan must not wait for it each time
+    fake_clock.advance(seconds=barcode.USDA_PAUSE_S + 1)
+    world_usda.scan("0028400161909")
+    assert len(asked) == 2
+
+
+def test_a_usda_record_without_nutrition_leaves_it_to_open_food_facts(world_usda: World, monkeypatch) -> None:
+    record = {"description": "CHIPS", "dataType": "Branded", "gtinUpc": "0028400161909", "servingSize": 28, "servingSizeUnit": "g"}
+    monkeypatch.setattr(foods_module, "usda_find_by_gtin", lambda gtin14, *a, **k: (77, record))
+    body = world_usda.scan("0028400161909").json()
+    assert body["source"] == "off" and body["warning"].endswith("USDA lists this product without nutrition facts.")
+    assert world_usda.client.patch("/api/me/settings", json={"food.off_consent": False}).status_code == 200
+    r = world_usda.scan("049000028911")
+    assert r.status_code == 503 and r.json()["reason"] == "off_consent_required"
+
+
+def test_a_saved_open_food_facts_food_gives_way_to_usda(world: World, monkeypatch) -> None:
+    """The next scan asks USDA once. Its food replaces the saved one for everyone who had it; what was logged stays."""
+    sam = add_user(world.client)
+    assert sam.patch("/api/me/settings", json={"food.off_consent": True}).status_code == 200
+    old = world.scan("0028400161909").json()["food"]
+    assert world.scan("0028400161909", client=sam).json()["food"]["id"] == old["id"]
+    entry = world.client.post("/api/log", json={"date": DAY, "meal": "snack", "food_id": old["id"], "servings": 1}).json()
+    item = world.client.post("/api/pantry", json={"name": "Chips", "food_id": old["id"], "place": "cupboard", "packs": 1}).json()
+    calls = len(world.off.requests)
+    assert world.client.put("/api/admin/keys/usda", json={"api_key": USDA_KEY}).status_code in (200, 204)
+
+    body = world.scan("0028400161909").json()
+    new = body["food"]
+    assert body["source"] == "usda" and body["warning"] is None and new["fdc_id"] == 1458203
+    assert len(world.off.requests) == calls
+    for c in (world.client, sam):
+        found = [f["id"] for f in c.get("/api/foods", params={"q": new["name"]}).json()["foods"]]
+        assert new["id"] in found and old["id"] not in found
+    day = world.client.get("/api/log", params={"date": DAY}).json()
+    assert entry["nutrients"] in [e["nutrients"] for e in day["entries"]]
+    kept = next(i for i in world.client.get("/api/pantry").json()["items"] if i["id"] == item["id"])
+    assert kept["food_id"] == new["id"]
+    asked = world.calls()
+    assert world.scan("0028400161909").json()["food"]["id"] == new["id"] and world.calls() == asked  # once
+
+
+def test_a_saved_food_is_answered_when_the_lookup_limit_is_reached(world: World, monkeypatch) -> None:
+    food = world.scan("049000028911").json()["food"]
+    for _ in range(barcode.LOOKUPS_PER_HOUR + 2):
+        r = world.scan("049000028911")
+        assert r.status_code == 200 and r.json()["food"]["id"] == food["id"]
+    assert r.json()["warning"].endswith("USDA could not be asked just now.")
 
 
 def test_usda_only_when_open_food_facts_is_off(tmp_path, foods_json, monkeypatch) -> None:
@@ -614,6 +683,23 @@ def test_copy_of_a_scanned_food_keeps_barcode_and_licence(world: World) -> None:
     r = world.scan("049000028911")
     assert r.json()["source"] == "local" and r.json()["food"]["id"] == copy["id"]
     assert r.json()["attribution"]["license"] == "ODbL-1.0"  # the copy still carries the ODbL notice
+    assert r.json()["warning"].startswith(off.WARNING)
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_an_own_copy_gives_way_to_usda_unless_the_person_edited_it(world: World, edited: bool) -> None:
+    shared = world.scan("0028400161909").json()["food"]
+    copy = world.client.post(f"/api/foods/{shared['id']}/copy").json()
+    if edited:
+        body = {k: copy[k] for k in ("name", "brand", "category", "serving_desc", "serving_g", "nutrients", "flags", "gtin")}
+        assert world.client.put(f"/api/foods/{copy['id']}", json={**body, "name": "My chips"}).status_code == 200
+    assert world.client.put("/api/admin/keys/usda", json={"api_key": USDA_KEY}).status_code in (200, 204)
+    body = world.scan("0028400161909").json()
+    if edited:
+        assert body["food"]["id"] == copy["id"] and body["warning"] is None and world.usda.requests == []
+    else:
+        assert body["source"] == "usda" and body["food"]["fdc_id"] == 1458203
+        assert world.client.get(f"/api/foods/{copy['id']}").json()["hidden"] is True  # past entries can still read it
 
 
 # --------------------------------------------------------------------------- #
@@ -734,34 +820,20 @@ def test_refresh_without_an_answer_keeps_the_food_the_person_has(world: World, f
     assert r.status_code == 200 and r.json()["food"]["id"] == food["id"]
 
 
-def test_assemble_merge_rules() -> None:
-    """The pure merge (note 03 R4): primary by label country, gaps filled per gram, flags united."""
+def test_assemble_takes_usda_and_never_mixes() -> None:
     from app import foods as foods_mod, off as off_mod
     from app.barcode import OffOutcome, UsdaOutcome, assemble
 
     gtin = "00028400161909"
-    off_doc = load("off", "lays_1125oz_v3.4")["body"]["product"]
-    off_doc = dict(off_doc, nutriments={k: v for k, v in off_doc["nutriments"].items() if not k.startswith("potassium")})
-    om = off_mod.map_product(off_doc, gtin)
+    om = off_mod.map_product(load("off", "lays_1125oz_v3.4")["body"]["product"], gtin)
     um = foods_mod.map_usda_record(load("usda", "food_1458203")["body"], 1458203)
-    um.kwargs["nutrients"]["calcium_mg"] = None  # make a gap the other source can fill
-    merged = assemble(gtin, OffOutcome("found", om, "2026-10-06T00:00:00.000000Z"), UsdaOutcome("found", 1458203, um, "2026-10-06T01:00:00.000000Z"))
-    assert merged is not None and merged.source == "usda" and merged.fdc_id == 1458203
-    assert merged.kwargs["nutrients"]["potassium_mg"] == 391  # the maker's label
-    assert merged.kwargs["nutrients"]["calcium_mg"] == pytest.approx(om.nutrients["calcium_mg"] * um.kwargs["serving_g"] / om.serving_g)
-    assert "filled_from_off:calcium_mg" in merged.provenance.quality and merged.provenance.quality[0] == "crowd_sourced"
-    assert merged.provenance.source_license == "CC0-1.0 AND ODbL-1.0"
-    # A non-US label: Open Food Facts is primary and USDA fills the gaps.
-    eu = dict(off_doc, countries_tags=["en:france"])
-    om_eu = off_mod.map_product(eu, gtin)
-    merged = assemble(gtin, OffOutcome("found", om_eu, None), UsdaOutcome("found", 1458203, um, None))
-    assert merged.source == "off" and merged.fdc_id is None
-    assert merged.kwargs["nutrients"]["potassium_mg"] == pytest.approx(391 * om_eu.serving_g / um.kwargs["serving_g"])
-    assert "filled_from_usda:potassium_mg" in merged.provenance.quality
-    # Prepared values are never mixed with as-sold ones.
-    kraft = off_mod.map_product(load("off", "kraft_mac_cheese_v3.4")["body"]["product"], "00021000658831")
-    merged = assemble("00021000658831", OffOutcome("found", kraft, None), UsdaOutcome("found", 1458203, um, None))
-    assert not [q for q in merged.provenance.quality if q.startswith("filled_from")]
+    um.kwargs["nutrients"]["calcium_mg"] = None
+    both = assemble(gtin, OffOutcome("found", om), UsdaOutcome("found", 1458203, um))
+    assert both is not None and both.source == "usda" and both.fdc_id == 1458203
+    assert both.kwargs["nutrients"]["potassium_mg"] == 391 and both.kwargs["nutrients"]["calcium_mg"] is None
+    assert both.provenance.source_license == "CC0-1.0" and "crowd_sourced" not in both.provenance.quality
+    backup = assemble(gtin, OffOutcome("found", om), UsdaOutcome("not_found"))
+    assert backup is not None and backup.source == "off" and backup.provenance.quality[0] == "crowd_sourced"
     assert assemble(gtin, OffOutcome("not_found"), UsdaOutcome("not_found")) is None
 
 

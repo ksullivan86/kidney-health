@@ -200,9 +200,6 @@ def wall(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Wall:
             or not table_exists(conn, "kitchen_tokens"):
         raise _denied(presented is not None)
     ip = request_ip(request)
-    wait = ctx.throttle.ip_wait(ip)
-    if wait:
-        raise too_many(wait)
     row = None
     waiting = False  # the server's own token, before its household exists
     if TOKEN_RE.fullmatch(presented):
@@ -213,6 +210,9 @@ def wall(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Wall:
             waiting = row is None
     user = _acting_user(conn, request, row) if row is not None else None
     if row is None or user is None:
+        wait = ctx.throttle.ip_wait(ip)  # asked only now: a token that works is not refused for someone else's failures
+        if wait:
+            raise too_many(wait)
         if not waiting:  # a right token is no guess, and counting it would block sign-in for everyone at the address
             ctx.throttle.ip_failure(ip)
         raise _denied(True)

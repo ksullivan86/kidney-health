@@ -36,6 +36,8 @@
 .flag-chip { font-size: 0.75rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
 .flag-chip.warn { background: var(--over-tint); color: var(--over-text); }
 .flag-chip.good { background: var(--ok-tint); color: var(--ok-text); }
+.source-warning { color: var(--text); border-left: 3px solid var(--caution); padding-left: 8px; }
+p.source-warning { font-size: 0.88rem; background: var(--surface-2); padding: 8px 10px; border-radius: var(--radius-sm); margin: 0; }
 .food-notes { font-size: 0.88rem; color: var(--text-2); background: var(--surface-2); padding: 8px 10px; border-radius: var(--radius-sm); margin: 0; }
 
 .preview { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; }

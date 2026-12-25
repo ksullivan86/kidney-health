@@ -90,6 +90,18 @@ def test_a_wrong_token_still_blocks_the_address(two_clients):
     assert bearer(admin.app, NOBODY).status_code == 429  # the block holds for the server's own token too
 
 
+def test_a_token_that_works_is_not_refused_for_other_peoples_failures(two_clients):
+    admin, _ = two_clients
+    switch(admin, True)
+    use(admin, {"sam": SAM})
+    sync(admin)
+    for _ in range(21):
+        last = bearer(admin.app, NOBODY)
+    assert last.status_code == 429  # the address is blocked
+    assert bearer(admin.app, SAM).json()["username"] == "sam"
+    assert bearer(admin.app, NOBODY).status_code == 429  # and stays so for a guess
+
+
 def test_it_cannot_be_revoked_in_settings_and_does_not_count(two_clients):
     admin, sam = two_clients
     switch(admin, True)

@@ -52,6 +52,24 @@
     filled_from_off: 'Missing values were filled in from Open Food Facts',
   };
 
+  // off.warning: what the entry sheet says at the top of an Open Food Facts food. `usda` is what the lookup got from USDA,
+  // null when there was no lookup.
+  const WARNING = 'From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. '
+    + 'Check the numbers against the package.';
+  const WARNING_WHY = {
+    not_found: 'USDA does not list this product.',
+    no_nutrition: 'USDA lists this product without nutrition facts.',
+    disabled: 'USDA lookups are not set up here.',
+    not_configured: 'USDA lookups are not set up here.',
+    not_allowed: 'USDA lookups are not set up for you.',
+    not_connected: 'Connect this app to your server, or add your own USDA key, to look foods up in USDA first.',
+  };
+  const WARNING_NOT_ASKED = 'USDA could not be asked just now.';
+  function warning(usda = null) {
+    if (usda == null) return WARNING;
+    return `${WARNING} ${Object.prototype.hasOwnProperty.call(WARNING_WHY, usda) ? WARNING_WHY[usda] : WARNING_NOT_ASKED}`;
+  }
+
   // off.off_code via KH.gtin when loaded (js/engine/gtin.js comes first in index.html).
   function productPage(gtin14) { return PRODUCT_PAGE_PREFIX + KH.gtin.offCode(gtin14); }
   function attribution(gtin14) { return { text: ATTRIBUTION_TEXT, url: productPage(gtin14), license: LICENSE }; }
@@ -579,7 +597,7 @@
   }
 
   KH.off = { LICENSE, ATTRIBUTION_TEXT, LICENSE_URL, HOME_URL, PRODUCT_PAGE_PREFIX, CONTRIBUTE_URL, USDA_LICENSE, USDA_HOME_URL,
-    USDA_ATTRIBUTION_TEXT, METHOD_URL, QUALITY_MESSAGES, productPage, attribution, usdaAttribution, qualityItems, safeHttpsUrl,
+    USDA_ATTRIBUTION_TEXT, METHOD_URL, QUALITY_MESSAGES, warning, productPage, attribution, usdaAttribution, qualityItems, safeHttpsUrl,
     WEIGHT_UNKNOWN_CODES, WEIGHT_UNKNOWN_DETAIL, weightKnown, py, finiteNumber, trimProduct, parseNutritionV35, isLiquid,
     mapProduct, foodKwargs, row, packSize, FIELDS };
 })();

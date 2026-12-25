@@ -62,6 +62,7 @@ FOODS_JSON_VERSION_KEY = "foods_json_version"
 
 USDA_BASE_URL = "https://api.nal.usda.gov/fdc/v1"
 USDA_TIMEOUT_S = 10.0
+USDA_BARCODE_TIMEOUT_S = 5.0  # a scan waits for this answer before Open Food Facts is asked
 USDA_PAGE_SIZE = 25
 USDA_MAX_RESPONSE_BYTES = 2 * 1024 * 1024  # decoded; note 03 §9 B6 (2 MiB for FoodData Central records)
 USDA_BRANDED_PAGE_SIZE = 10
@@ -709,14 +710,16 @@ class UsdaError(Exception):
         self.detail = detail
 
 
-def _usda_fetch(path: str, params: Mapping[str, Any], api_key: str, *, guard: str, own_key: bool = False) -> Any:
+def _usda_fetch(path: str, params: Mapping[str, Any], api_key: str, *, guard: str, own_key: bool = False,
+                timeout: float = USDA_TIMEOUT_S) -> Any:
     """GET a FoodData Central path and return its JSON, or raise :class:`UsdaError`.
 
     The body is read with a cap of :data:`USDA_MAX_RESPONSE_BYTES` decoded bytes (note 03 §9 B6) and must
     be JSON. A rejected own key is reported as such and never retried with the shared one (note 04).
     """
     try:
-        with usda_client() as client, client.stream("GET", path, params=params, headers={"X-Api-Key": api_key}) as resp:
+        with usda_client() as client, client.stream("GET", path, params=params, headers={"X-Api-Key": api_key},
+                                                   timeout=timeout) as resp:
             _note_rate_limit(guard, resp)
             status = resp.status_code
             content_type = resp.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
@@ -1065,7 +1068,7 @@ def usda_find_by_gtin(gtin14: str, api_key: str, *, guard: str, own_key: bool = 
     for form in usda_candidates(gtin14):
         data = _usda_fetch(
             "/foods/search", {"query": form, "dataType": "Branded", "pageSize": USDA_BRANDED_PAGE_SIZE},
-            api_key, guard=guard, own_key=own_key,
+            api_key, guard=guard, own_key=own_key, timeout=USDA_BARCODE_TIMEOUT_S,
         )
         foods = data.get("foods") if isinstance(data, Mapping) else None
         for item in foods if isinstance(foods, list) else []:
@@ -1077,7 +1080,7 @@ def usda_find_by_gtin(gtin14: str, api_key: str, *, guard: str, own_key: bool = 
                 continue
             if not 0 < fdc_id < 2**63:
                 continue
-            record = _usda_fetch(f"/food/{fdc_id}", {}, api_key, guard=guard, own_key=own_key)
+            record = _usda_fetch(f"/food/{fdc_id}", {}, api_key, guard=guard, own_key=own_key, timeout=USDA_BARCODE_TIMEOUT_S)
             if not isinstance(record, Mapping):
                 raise UsdaError(502, UNEXPECTED_RECORD)
             if loose_gtin14(record.get("gtinUpc")) not in (None, gtin14):

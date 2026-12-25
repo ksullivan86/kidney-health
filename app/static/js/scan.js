@@ -468,14 +468,21 @@
   // Each lookup, and each opening or closing of the sheet, takes a new turn: an answer for an older turn (the person closed the
   // sheet, or scanned or typed another code meanwhile) is dropped, so it can neither open the entry sheet nor replace a newer answer.
   let lookupTurn = 0;
-  async function lookup(code, format, { typed = false, refresh = false } = {}) {
+  // A UPC-E code's 8 digits mean another product without their format (they read as an EAN-8), so the 12 digits they stand for
+  // are used from here on: in the lookup, in "Add this food" and in the pantry.
+  function plainCode(code, format) {
+    if (format !== 'upc_e') return { code, format };
+    try { return { code: KH.gtin.normalize(code, 'upc_e').slice(2), format: 'upc_a' }; } catch (e) { return { code, format }; }
+  }
+  async function lookup(rawCode, rawFormat, { typed = false, refresh = false, backup = false } = {}) {
+    const { code, format } = plainCode(rawCode, rawFormat);
     const turn = ++lookupTurn;
     lastCode = { code, format, typed };
     clear(resultEl);
     resultEl.setAttribute('aria-busy', 'true');
     let res;
     try {
-      res = await request('POST', '/api/foods/barcode', { code, format, refresh });
+      res = await request('POST', '/api/foods/barcode', { code, format, refresh, ...(backup ? { backup } : {}) });
     } catch (err) {
       if (turn !== lookupTurn) return null;
       resultEl.removeAttribute('aria-busy');
@@ -494,9 +501,10 @@
     say(`Found ${food.name}.`);
     state.dayLoadedFor = null; // a new linked food may now show in search
     if (pick) { const done = pick; pick = null; dlg.close();
-      done({ food, code: lastCode ? lastCode.code : null, name: food.name, pack: res.pack ? { pack_g: res.pack.amount, unit: res.pack.unit } : null }); return; }
+      done({ food, code: lastCode ? lastCode.code : null, name: food.name, warning: res.warning || null, pack: res.pack ? { pack_g: res.pack.amount, unit: res.pack.unit } : null }); return; }
     const back = trigger && document.contains(trigger) ? trigger : $('#btn-scan');
     dlg.close();
+    lastWarning = res.warning ? { id: food.id, text: res.warning, connect: res.connect === true } : null;
     KH.views.add.openEntrySheet('add', { food, trigger: back });
   }
 
@@ -520,7 +528,10 @@
     } }, 'Add this food');
   }
   function tryAgain(label = 'Try again') {
-    return actionButton(label, 'secondary', async () => { if (lastCode) await lookup(lastCode.code, lastCode.format, { typed: lastCode.typed }); });
+    return actionButton(label, 'secondary', async () => {
+      if (KH.mock && KH.mock.serverApi) KH.mock.serverApi.forget(); // the iPhone app: ask the server again now, not in a minute
+      if (lastCode) await lookup(lastCode.code, lastCode.format, { typed: lastCode.typed });
+    });
   }
   function panel(title, ...children) {
     statusEl.classList.add('sr-only');
@@ -574,7 +585,17 @@
       const wait = Number(data.retry_after) || null;
       say(detail);
       panel('Too many lookups just now', h('p', {}, detail), wait ? h('p', { class: 'hint' }, `Try again in ${wait < 120 ? `${wait} seconds` : `${Math.round(wait / 60)} minutes`}.`) : null,
-        h('div', { class: 'settings-actions' }, enterFromLabel(data.gtin)));
+        h('div', { class: 'settings-actions' }, tryAgain(), enterFromLabel(data.gtin, '', 'secondary')));
+      return;
+    }
+    if (err.status === 502 && data.reason === 'server_unreachable') { // the iPhone app, paired (js/mock/barcode.js)
+      say('Your server could not be asked.');
+      const instead = actionButton('Use Open Food Facts', 'secondary', async () => {
+        if (lastCode) await lookup(lastCode.code, lastCode.format, { typed: lastCode.typed, backup: true });
+      });
+      panel('Your server could not be asked', h('p', {}, detail),
+        h('p', { class: 'hint' }, 'Open Food Facts is a public database anyone can edit. It is less accurate than USDA.'),
+        h('div', { class: 'settings-actions' }, tryAgain(), instead, enterFromLabel(data.gtin, '', 'secondary')));
       return;
     }
     if (err.status === 502) {
@@ -675,6 +696,20 @@
   function additiveLabel(code) {
     const E = KH.additives ? KH.additives.E_NAMES : {};
     return /^e\d/.test(code) ? `${E[code] || KH.additives.displayCode(code)} (${KH.additives.displayCode(code)})` : code;
+  }
+  // The warning at the top of the entry sheet for an Open Food Facts food (owner, 2026-12-25). It never stops the food from being
+  // logged. Right after a lookup it also says why USDA did not answer.
+  let lastWarning = null; // { id, text, connect } of the last food looked up
+  function renderWarning(container, food) {
+    if (!container) return;
+    const last = food && lastWarning && lastWarning.id === food.id ? lastWarning : null;
+    const text = last ? last.text : food && food.source === 'off' ? KH.off.warning() : '';
+    container.hidden = !text;
+    container.textContent = text;
+    const phone = (() => { try { return KH.flags.DEVICE ? window.webkit.messageHandlers.phone : null; } catch (e) { return null; } })();
+    if (last && last.connect && phone) { // the iPhone app with no server: its own screen connects one
+      container.append(' ', h('button', { class: 'link-btn', type: 'button', id: 'entry-connect-server', onclick: () => phone.postMessage('settings') }, 'Connect to your server'));
+    }
   }
   function renderProvenance(container, food) {
     if (!container) return;
@@ -1085,11 +1120,11 @@
     const codes = [];
     for (const c of Array.isArray(answer.codes) ? answer.codes : []) {
       const code = c && typeof c.code === 'string' ? KH.gtin.fromScan(c.code) : null;
-      if (code) codes.push({ code, format: FORMATS.includes(c.format) ? c.format : 'unknown' });
+      if (code) codes.push(plainCode(code, FORMATS.includes(c.format) ? c.format : 'unknown'));
     }
     const photos = (Array.isArray(answer.photos) ? answer.photos : []).map(jpegBlob).filter(Boolean);
     return { codes, photos };
   }
   KH.scan = { open, scanMany, nativeScanAvailable, lookup, decodeFile, getDetector, decoder: () => decoderKind, liveSupported, stopCamera, attributionsOf,
-    renderProvenance, quickOpened, guidePack, nameWithBrand, newTab, FORMATS };
+    renderProvenance, renderWarning, plainCode, quickOpened, guidePack, nameWithBrand, newTab, FORMATS };
 })();

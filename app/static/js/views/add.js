@@ -380,6 +380,7 @@
     const kidneyNotes = !(KH.ui && KH.ui.GENERAL) && f && f.kidney_notes ? f.kidney_notes : ''; // general edition: no kidney notes
     notes.hidden = !kidneyNotes;
     notes.textContent = kidneyNotes;
+    if (KH.scan) KH.scan.renderWarning($('#sheet-entry-warning'), f);
     if (KH.scan) KH.scan.renderProvenance($('#sheet-entry-provenance'), f); else $('#sheet-entry-provenance').hidden = true;
   }
   // A product with only prepared values (Open Food Facts) is logged in servings: its values are per serving as

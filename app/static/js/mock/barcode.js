@@ -212,6 +212,9 @@
     return c.done();
   }
 
+  // barcode.off_copy: the person's own food that is Open Food Facts' data as it came, never edited.
+  const offCopy = (f) => f.source === 'custom' && (f.source_license || '').includes('ODbL-1.0') && f.created_at === f.updated_at;
+
   Object.assign(MockApi.prototype, {
     // barcode._attributions_of_row
     _attributionsOfRow(row) {
@@ -223,19 +226,32 @@
       return out;
     },
     // `pack`: the whole pack's printed size (barcode._pack_of), when this lookup has it.
-    _barcodeResult(row, gtin14, source, attributions, pack = null) {
+    // `usda`: what USDA said, for the warning on an Open Food Facts food.
+    _barcodeResult(row, gtin14, source, attributions, pack = null, usda = null) {
       const food = this._foodView(row);
       return { food, gtin: gtin14, source, attribution: attributions[0] || null, attributions, quality: food.quality,
-        pack: pack || PACK_BY_GTIN.get(gtin14) || null };
+        pack: pack || PACK_BY_GTIN.get(gtin14) || null, warning: source === 'off' || offCopy(row) ? KH.off.warning(usda) : null,
+        ...(usda === 'not_connected' ? { connect: true } : {}) }; // the phone's page offers to connect a server
     },
     // The person's own custom food with this barcode (newest first), else a shared food they already have.
     _barcodeLocal(gtin14) {
       const newest = (rows) => rows.sort((a, b) => (a.updated_at < b.updated_at ? 1 : a.updated_at > b.updated_at ? -1 : b.id - a.id))[0] || null;
       const own = newest(this._foods.filter((f) => f.source === 'custom' && f.gtin === gtin14 && !f.hidden));
       if (own) return [own, 'local'];
-      const linked = newest(this._foods.filter((f) => (f.source === 'off' || f.source === 'usda') && f.gtin === gtin14 && !f.hidden
-        && this._foodLinks().has(f.id)));
+      const shared = (s) => newest(this._foods.filter((f) => f.source === s && f.gtin === gtin14 && !f.hidden && this._foodLinks().has(f.id)));
+      const linked = shared('usda') || shared('off');
       return linked ? [linked, linked.source] : [null, ''];
+    },
+    // barcode.replace_off_food: USDA's food takes the place of the Open Food Facts one with the same barcode. The old row leaves
+    // the lists and stays readable by id, so past entries keep their values; the pantry counts the new one.
+    _replaceOffFood(gtin14, foodId, own = null) {
+      const old = this._foods.filter((f) => (f.source === 'off' && f.gtin === gtin14 && !f.hidden) || (f === own && offCopy(f)));
+      for (const f of old) {
+        this._foodLinks().add(foodId);
+        if (this._pantry) for (const it of this._pantry.items) if (it.food_id === f.id) it.food_id = foodId;
+        f.hidden = true;
+        f.updated_at = this._stamp();
+      }
     },
     // The per-person limit (60 lookups an hour, sliding): 429 with retry_after.
     _takeBarcodeLookup() {
@@ -263,7 +279,8 @@
     },
   });
 
-  // Device mode (design note 38, step 2): the iPhone app asks Open Food Facts, if the person turned it on, and the page maps the
+  // Device mode (design note 38, step 2): the iPhone app asks USDA first, with the person's own key, then Open Food Facts, if the
+  // person turned it on, and the page maps the
   // answer with the server's rules (KH.off.trimProduct, mapProduct, row). The answers and errors are the server's (app/barcode.py):
   // only a found product is stored, a product without nutrition facts is a 404 with its name, a miss a 404, a lookup that could
   // not be made a 502, and Open Food Facts not yet agreed to is the server's 503 consent question, which turns it on once agreed.
@@ -272,18 +289,26 @@
   const NO_SERVING_WEIGHT = "Open Food Facts lists this product's values per serving but not how much a serving weighs, so they "
     + 'cannot be used. Enter them from the label.';
   const NOT_FOUND_OFF = 'No product with this barcode in Open Food Facts. Enter it from the label; the app keeps the barcode for next time.';
-  // Design note 39 §7 (step 3): with a token both ways the person's server looks the barcode up: Open Food Facts after the
-  // person agreed there, then USDA Branded, then its shared rows, with its own limits and keys. Its answer is kept on this phone
+  // Design note 39 §7 (step 3): with a token both ways the person's server looks the barcode up: USDA Branded, then Open Food
+  // Facts after the person agreed there, then its shared rows, with its own limits and keys. Its answer is kept on this phone
   // (js/mock/foods.js _storeServerFood). Its consent question is the server's: once the person agrees here, the page tells the
-  // server (PATCH /api/me/settings with food.off_consent only) and asks again. When the server cannot be reached, the phone's own
-  // Open Food Facts switch is used if it is on; else the person is told to look it up when the server can be reached.
-  const SERVER_OFFLINE = 'Your server could not be reached, so this barcode cannot be looked up now. Look it up when your server '
-    + 'can be reached, or enter the food from its label.';
+  // server (PATCH /api/me/settings with food.off_consent only) and asks again. When the server cannot be asked, the person is told so
+  // and may try again or choose Open Food Facts.
+  const SERVER_OFFLINE = 'Your server could not be asked, so this barcode was not looked up in USDA. Try again, look it up in Open Food '
+    + 'Facts, or enter the food from its label.';
   Object.assign(MockApi.prototype, {
     // { result } when the server answered with a food, { failed } with its error answer, or null when the phone must look it up.
     async _serverBarcode(b) {
       const S = M.serverApi;
-      if (!S || !(await S.offers('barcode'))) return null;
+      if (!S) return null;
+      // A paired phone always asks its server, which has USDA (owner, 2026-12-25). When the server cannot be asked, the person
+      // hears so and can try again. Open Food Facts is asked instead only when they say so (`backup`).
+      const cannot = () => {
+        if (b.backup) return null;
+        return fail(502, SERVER_OFFLINE, { gtin: G.normalize(b.code, b.format), reason: 'server_unreachable' });
+      };
+      if (await S.unreachable()) return cannot();
+      if (!(await S.offers('barcode'))) return null;
       const body = { code: b.code, format: b.format, refresh: b.refresh };
       let res = await S.call('POST', '/api/foods/barcode', { body });
       const consented = () => !!this._effectiveSetting('food.off_consent', this._currentUser().id).value;
@@ -291,12 +316,7 @@
         const told = await S.call('PATCH', '/api/me/settings', { body: { 'food.off_consent': true } });
         if (told.status >= 200 && told.status < 300) res = await S.call('POST', '/api/foods/barcode', { body });
       }
-      if (res.offline) {
-        const services = await M.device.lookup({ kind: 'services' });
-        if (services && services.off) return null; // the phone's own Open Food Facts lookup, which the person turned on
-        fail(502, SERVER_OFFLINE, { gtin: G.normalize(b.code, b.format) });
-      }
-      if (res.error) return null;
+      if (res.offline || res.error || res.status >= 500 && res.status !== 502 && res.status !== 503) return cannot();
       if (res.status >= 200 && res.status < 300 && res.json && M.isDict(res.json.food)) return { result: res.json };
       if (res.status === 503 && !(res.json && res.json.reason === 'off_consent_required')) {
         const services = await M.device.lookup({ kind: 'services' });
@@ -304,13 +324,61 @@
       }
       return { failed: res };
     },
-    async _deviceBarcode(gtin14, row, source) {
-      this._takeBarcodeLookup();
+    // USDA by barcode with the person's own key (foods.usda_find_by_gtin): { status, food?, pack? }, status as the server's
+    // checked.usda. A miss is remembered for a day, and a failed call gives USDA a pause, as on the server.
+    async _deviceUsdaBarcode(gtin14) {
+      const now = Date.now();
+      const misses = this._usdaMisses || (this._usdaMisses = new Map()); // memory only
+      if (now - (misses.get(gtin14) || -Infinity) < 24 * 3600 * 1000) return { status: 'not_found' };
+      if (now < (this._usdaPausedUntil || 0)) return { status: 'error' };
+      const failed = (error) => {
+        this._usdaPausedUntil = Date.now() + 120 * 1000;
+        return { status: error === 'rate_limited' ? 'paced' : 'error' };
+      };
+      const ask = async (request) => {
+        const answer = await M.device.lookup(request);
+        if (answer.error) return { error: answer.error };
+        try { const data = JSON.parse(answer.json); return M.isDict(data) ? { data } : { error: 'refused' }; } catch (e) { return { error: 'refused' }; }
+      };
+      for (const form of G.usdaCandidates(gtin14)) {
+        const found = await ask({ kind: 'usdaSearch', q: form, branded: true });
+        if (found.error) return failed(found.error);
+        const hit = (Array.isArray(found.data.foods) ? found.data.foods : [])
+          .find((f) => M.isDict(f) && G.looseGtin14(f.gtinUpc) === gtin14 && Number.isInteger(f.fdcId) && f.fdcId > 0);
+        if (!hit) continue;
+        const got = await ask({ kind: 'usdaFood', fdcId: hit.fdcId });
+        if (got.error) return failed(got.error);
+        const code = G.looseGtin14(got.data.gtinUpc);
+        if (code !== null && code !== gtin14) break;
+        let mapped;
+        try { mapped = KH.usda.mapRecord(got.data, hit.fdcId); } catch (e) { return failed('refused'); }
+        const n = KH.usda.row(mapped, hit.fdcId).nutrients;
+        if (!['calories_kcal', 'carbs_g', 'protein_g', 'fat_g'].some((k) => n[k] != null)) return { status: 'no_nutrition' };
+        const view = this._usdaFromRecord({ ...got.data, gtinUpc: gtin14 }, hit.fdcId);
+        return { status: 'found', food: this._food(view.id), pack: KH.off.packSize(got.data.packageWeight) };
+      }
+      misses.set(gtin14, now);
+      return { status: 'not_found' };
+    },
+    // `kept`: the Open Food Facts food the person already has, asked about only to see whether USDA has the product.
+    async _deviceBarcode(gtin14, row, source, kept) {
+      const standing = (word) => this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row), null, word);
+      try { this._takeBarcodeLookup(); } catch (e) { if (kept) return standing('paced'); throw e; }
       const u = this._currentUser();
       const consent = !!this._effectiveSetting('food.off_consent', u.id).value;
       const services = await M.device.lookup({ kind: 'services' });
+      // No key on this phone: a paired server that did not answer could not be asked; with no server, connecting one is the way.
+      const state = M.serverApi ? (await M.serverApi.check()).state : 'not_paired';
+      const none = state === 'both' ? 'not_configured' : state === 'offline' || state === 'error' ? 'error' : 'not_connected';
+      const byUsda = services.usda ? await this._deviceUsdaBarcode(gtin14) : { status: none };
+      const usda = byUsda.status;
+      if (usda === 'found') {
+        this._replaceOffFood(gtin14, byUsda.food.id, row);
+        return this._barcodeResult(byUsda.food, gtin14, 'usda', this._attributionsOfRow(byUsda.food), byUsda.pack);
+      }
+      if (kept) return standing(usda);
       if (!services.off) {
-        if (!consent) fail(503, CONSENT_REQUIRED, { reason: 'off_consent_required', gtin: gtin14, checked: { off: 'consent_required', usda: 'skipped' } });
+        if (!consent) fail(503, CONSENT_REQUIRED, { reason: 'off_consent_required', gtin: gtin14, checked: { off: 'consent_required', usda } });
         await M.device.lookup({ kind: 'enableOff' }); // the person agreed in the page, naming Open Food Facts and the barcode
       }
       const answer = await M.device.lookup({ kind: 'offProduct', code: G.offCode(gtin14), fields: KH.off.FIELDS.join(',') });
@@ -320,27 +388,30 @@
       if (!answer.error) { try { doc = JSON.parse(answer.json); } catch (e) { doc = null; } }
       const missing = answer.error === 'not_found' || (doc && doc.status === 'failure');
       if (!missing && (answer.error || !doc || typeof doc.product !== 'object' || doc.product === null)) {
-        if (row) return this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row));
-        fail(502, UNREACHABLE, { gtin: gtin14, checked: { off: 'error', usda: 'skipped' } });
+        if (row) return standing(usda);
+        fail(502, UNREACHABLE, { gtin: gtin14, checked: { off: 'error', usda } });
       }
       if (missing) {
-        if (row) return this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row));
-        fail(404, NOT_FOUND_OFF, { gtin: gtin14, name: null, checked: { off: 'not_found', usda: 'skipped' }, contribute_url: contribute });
+        if (row) return standing(usda);
+        fail(404, NOT_FOUND_OFF, { gtin: gtin14, name: null, checked: { off: 'not_found', usda }, contribute_url: contribute });
       }
       const mapped = KH.off.mapProduct(KH.off.trimProduct(doc.product), gtin14);
       if (mapped.status !== 'found') {
-        if (row) return this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row));
+        if (row) return standing(usda);
         const noWeight = (mapped.quality || []).includes('serving_weight_unknown');
-        fail(404, noWeight ? NO_SERVING_WEIGHT : NO_NUTRITION, { gtin: gtin14, name: mapped.name, checked: { off: 'not_found', usda: 'skipped' },
+        fail(404, noWeight ? NO_SERVING_WEIGHT : NO_NUTRITION, { gtin: gtin14, name: mapped.name, checked: { off: 'not_found', usda },
           contribute_url: contribute });
       }
       const stored = this._storeDemoProduct(KH.off.row(mapped, gtin14));
-      return this._barcodeResult(stored, gtin14, 'off', [KH.off.attribution(gtin14)], KH.off.packSize(KH.off.trimProduct(doc.product).quantity));
+      return this._barcodeResult(stored, gtin14, 'off', [KH.off.attribution(gtin14)], KH.off.packSize(KH.off.trimProduct(doc.product).quantity), usda);
     },
   });
 
   route('POST', '/api/foods/barcode', function ({ body }) {
-    const b = lookupBody(body);
+    // `backup` is this page's own word, never the server's: the person chose Open Food Facts while their server cannot be asked.
+    const backup = !!(KH.flags && KH.flags.DEVICE) && M.isDict(body) && body.backup === true;
+    const b = lookupBody(backup ? Object.fromEntries(Object.entries(body).filter(([k]) => k !== 'backup')) : body);
+    b.backup = backup;
     let gtin14;
     try { gtin14 = G.normalize(b.code, b.format); } catch (e) {
       if (!(e instanceof G.GtinError)) throw e;
@@ -350,39 +421,45 @@
     if (kind !== 'retail') fail(400, G.CLASS_MESSAGES[kind], { reason: kind, gtin: gtin14 });
 
     const [row, source] = this._barcodeLocal(gtin14);
-    if (row && (!b.refresh || source === 'local')) return this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row));
+    const copy = !!row && offCopy(row);
+    const kept = !!row && (!b.refresh || source === 'local'); // answered without asking Open Food Facts again
+    if (row && !copy && (source === 'local' || (kept && source === 'usda'))) return this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row));
 
     if (KH.flags && KH.flags.DEVICE && M.device) {
-      return this._serverBarcode(b).then((served) => {
-        if (!served) return this._deviceBarcode(gtin14, row, source);
+      const standing = () => this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row), null, 'error');
+      return this._serverBarcode(b).catch((e) => { if (kept) return { standing: true }; throw e; }).then((served) => {
+        if (!served) return this._deviceBarcode(gtin14, row, source, kept);
+        if (served.standing) return standing();
         if (served.failed) {
-          if (row) return this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row)); // a refresh found nothing new
+          if (row) return standing(); // nothing better was found
           return M.serverApi.failWith(served.failed);
         }
         const r = served.result;
         const stored = this._storeServerFood(r.food);
         const attributions = Array.isArray(r.attributions) ? r.attributions : this._attributionsOfRow(stored);
         const kind = r.source === 'local' ? 'local' : stored.source === 'custom' ? 'local' : r.source || stored.source;
-        return this._barcodeResult(stored, gtin14, kind, attributions, M.isDict(r.pack) ? r.pack : null);
+        if (stored.source === 'usda') this._replaceOffFood(gtin14, stored.id, row);
+        const result = this._barcodeResult(stored, gtin14, kind, attributions, M.isDict(r.pack) ? r.pack : null);
+        if (result.warning && typeof r.warning === 'string') result.warning = r.warning; // the server knows why USDA did not answer
+        return result;
       });
     }
-    this._takeBarcodeLookup();
+    // USDA first, as on the server; the demo has no USDA key, so it is never usable.
+    const usda = this._effectiveSetting('food.usda_branded_barcode', null).value ? 'not_configured' : 'disabled';
+    const standing = (word) => this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row), null, word);
+    try { this._takeBarcodeLookup(); } catch (e) { if (kept) return standing('paced'); throw e; }
+    if (kept) return standing(usda);
     const u = this._currentUser();
     const offEnabled = !!this._effectiveSetting('food.off_enabled', null).value;
     const consent = !!this._effectiveSetting('food.off_consent', u.id).value;
     const product = BY_GTIN.get(gtin14) || null;
     const offStatus = !offEnabled ? 'disabled' : !consent ? 'consent_required' : product ? 'found' : 'not_found';
-    // USDA is needed when Open Food Facts missed or lacks potassium or sodium (the samples are US or EU labels);
-    // the demo has no USDA key, so it is never usable.
-    const usdaNeeded = offStatus !== 'found' || product.nutrients.potassium_mg == null || product.nutrients.sodium_mg == null;
-    const usdaEnabled = !!this._effectiveSetting('food.usda_branded_barcode', null).value;
-    const usda = !usdaNeeded ? 'skipped' : !usdaEnabled ? 'disabled' : 'not_configured';
     const checked = { off: offStatus, usda };
     if (offStatus === 'found') {
       const stored = this._storeDemoProduct(product);
-      return this._barcodeResult(stored, gtin14, 'off', [KH.off.attribution(gtin14)]);
+      return this._barcodeResult(stored, gtin14, 'off', [KH.off.attribution(gtin14)], null, usda);
     }
-    if (row) return this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row)); // a refresh found nothing new
+    if (row) return standing(usda); // a refresh found nothing new
     if (offStatus === 'consent_required') fail(503, CONSENT_REQUIRED, { reason: 'off_consent_required', gtin: gtin14, checked });
     if (offStatus === 'disabled') fail(503, LOOKUPS_OFF, { reason: 'lookups_off', gtin: gtin14, checked });
     fail(404, DEMO_NOT_FOUND, { gtin: gtin14, name: null, checked, contribute_url: KH.off.CONTRIBUTE_URL + G.offCode(gtin14) });

@@ -263,9 +263,9 @@
     const best = h('input', { id: 'pantry-best', type: 'date', value: it.best_before || '' });
     const barcode = h('input', { id: 'pantry-barcode', type: 'text', inputmode: 'numeric', maxlength: '14', autocomplete: 'off', value: it.barcode || '' });
     const codeStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
-    const codeBtn = canScan() ? btn('Scan', 'secondary', (e) => KH.scan.open({ trigger: e.currentTarget, onPick: ({ food, code, pack = null }) => {
+    const codeBtn = canScan() ? btn('Scan', 'secondary', (e) => KH.scan.open({ trigger: e.currentTarget, onPick: ({ food, code, pack = null, warning = null }) => {
       if (pack && !packG.value.trim()) usePack(pack);
-      if (code) { barcode.value = code; codeStatus.textContent = `Barcode ${code}.`; }
+      if (code) { barcode.value = code; codeStatus.textContent = `Barcode ${code}.${warning ? ` ${warning}` : ''}`; }
       if (food && !foodId) { foodId = food.id; foodShown.textContent = food.name; if (!name.value.trim()) name.value = food.name; }
     } }), { id: 'pantry-barcode-scan' }) : null;
     const weighStatus = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
@@ -520,6 +520,7 @@
     try {
       const res = await barcodeLookup(row.code, row.format);
       row.food = res && res.food ? res.food : null;
+      row.warning = (res && res.warning) || null;
       row.pack = packFrom(res && res.pack);
       row.state = row.food ? 'found' : 'unknown';
     } catch (e) { row.state = 'unknown'; }
@@ -568,10 +569,10 @@
         return;
       }
       const again = () => KH.scan.open({ trigger: scanBtn,
-        onPick: ({ code, food, pack = null, added = false }) => {
+        onPick: ({ code, food, pack = null, added = false, warning = null }) => {
           if (code) {
             const row = addCode(code, 'unknown');
-            if (row) { row.food = food || null; row.pack = pack; row.state = food ? 'found' : 'unknown'; }
+            if (row) { row.food = food || null; row.pack = pack; row.warning = warning; row.state = food ? 'found' : 'unknown'; }
           }
           status.textContent = `${bulk.codes.reduce((t, c) => t + c.count, 0)} scanned. Scan the next one, or close the scanner when you are done.`;
           draw();
@@ -589,7 +590,8 @@
       for (const c of bulk.codes) {
         const what = c.state === 'looking' ? 'Looking it up…' : c.food ? c.food.name : 'Not found: you can name it after';
         codeList.append(h('li', { class: `pantry-bulk-row is-${c.state}` },
-          h('span', { class: 'pantry-bulk-text' }, h('b', {}, c.count > 1 ? `${what} ×${c.count}` : what), h('span', { class: 'hint' }, `${c.pack ? `${P.qty(c.pack.pack_g, c.pack.unit)} · ` : ''}Barcode ${c.code}`)),
+          h('span', { class: 'pantry-bulk-text' }, h('b', {}, c.count > 1 ? `${what} ×${c.count}` : what), h('span', { class: 'hint' }, `${c.pack ? `${P.qty(c.pack.pack_g, c.pack.unit)} · ` : ''}Barcode ${c.code}`),
+            c.warning ? h('span', { class: 'hint source-warning' }, c.warning) : null),
           h('span', { class: 'pantry-bulk-tools' }, btn('Remove', 'link-btn', () => { bulk.codes.splice(bulk.codes.indexOf(c), 1); draw(); }))));
       }
       bulk.photos.forEach((ph, i) => {
@@ -681,7 +683,7 @@
     for (const c of bulk.codes) {
       if (c.state === 'looking') continue;
       items.push({ name: c.food ? c.food.name : '', food_id: c.food ? c.food.id : null, barcode: c.code, count: c.count,
-        confidence: c.food ? 'high' : null, candidates: c.food ? [c.food] : [], ticked: true, pack: c.pack, from: 'code' });
+        confidence: c.food ? 'high' : null, candidates: c.food ? [c.food] : [], ticked: true, pack: c.pack, warning: c.warning || null, from: 'code' });
     }
     for (const ph of bulk.photos) for (const it of (ph.answer && ph.answer.items) || []) {
       const found = { ...it, pack: packFrom(it.pack), photo: ph.url, from: 'photo' };
@@ -732,7 +734,8 @@
       return [box, h('label', { class: `check pantry-found-row sure-${it.confidence || 'none'}`, for: box.id }, box,
         it.photo ? h('img', { class: 'pantry-found-img', src: it.photo, alt: '' }) : null,
         h('span', { class: 'check-text' }, name, sure ? h('span', { class: 'pantry-sure' }, sure) : null, tag,
-          bits.length ? h('span', { class: 'hint' }, bits.join(' · ')) : null))];
+          bits.length ? h('span', { class: 'hint' }, bits.join(' · ')) : null,
+          it.warning ? h('span', { class: 'hint source-warning' }, it.warning) : null))];
     });
     const chosen = () => items.filter((_, i) => boxes[i][0].checked);
     // Put the ticked ones in one place at once (owner, 2026-12-21: "group select some for the fridge and other for the cupboard").

@@ -338,7 +338,8 @@ def test_failed_tokens_count_toward_the_sign_in_limit_of_the_address(admin):
         assert bearer(admin.app, None).status_code == 401
     for _ in range(20):  # LOGIN_IP_MAX_FAILURES (20) wrong tokens from one address
         assert bearer(admin.app, "kha_" + "B" * 43).status_code == 401
-    r = bearer(admin.app, good)  # even a good token waits while the address is blocked
+    assert bearer(admin.app, good).status_code == 200  # a token that works is not refused for someone else's guesses
+    r = bearer(admin.app, "kha_" + "B" * 43)
     assert r.status_code == 429 and int(r.headers["retry-after"]) > 0
     # the same limiter as sign-in: the address cannot sign in either
     other = TestClient(admin.app)
