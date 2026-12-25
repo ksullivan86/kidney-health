@@ -194,7 +194,13 @@
     const q = h('input', { id: 'cook-q', type: 'search', maxlength: '80', autocomplete: 'off', placeholder: 'Such as carrots', 'aria-label': 'Search foods' });
     const list = h('ul', { class: 'list compact-list', 'aria-label': 'Foods' });
     const status = h('p', { class: 'muted', role: 'status' }, '');
-    body.append(q, status, list);
+    const take = (f) => put(cook, { food_id: f.id, food_name: f.name, serving_g: f.serving_g, servings: 1, added: false });
+    const scanBtn = KH.foodPick.scanButton(take);
+    body.append(q, h('div', { class: 'food-pick' }, scanBtn || '', btn('From my pantry', 'secondary', () => {
+      const s = screen('From my pantry', cook.name);
+      s.body.append(KH.foodPick.pantryList(take));
+      s.foot.append(btn('Back', 'secondary', () => find(cook)));
+    })), status, list);
     foot.append(btn('Back', 'secondary', () => open(cook)));
     let run = 0, timer = null;
     const search = async () => {
@@ -205,9 +211,9 @@
       try { foods = (await ask('GET', `/api/foods?${new URLSearchParams({ q: text, limit: '20' })}`)).foods; } catch (e) { if (mine === run) status.textContent = 'The search did not work. Try again.'; return; }
       if (mine !== run || turn !== st.turn) return;
       clear(list).append(...foods.map((f) => h('li', {}, h('button', { type: 'button', class: 'row-btn compact',
-        onclick: () => put(cook, { food_id: f.id, food_name: f.name, serving_g: f.serving_g, servings: 1, added: false }) },
+        onclick: () => take(f) },
       h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · ')))))));
-      status.textContent = foods.length ? '' : 'No food has that name. Add it on the Add page first, then it shows here.';
+      status.textContent = foods.length ? '' : 'No food has that name. Scan its pack to add it.';
     };
     q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 250); });
     setTimeout(() => { if (turn === st.turn) q.focus(); }, 50);

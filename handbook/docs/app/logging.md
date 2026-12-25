@@ -156,7 +156,9 @@ Make a few containers at once, then grab one each day. It works well for overnig
 add the milk on the day.
 
 1. Open **Kitchen → Prep** and tap **New prep**. You can also tap **Meal prep** on a recipe's page.
-2. Pick a recipe, or search for one food such as rice. Then choose how many containers. For each food, choose **Now** or **On the day**.
+2. Pick a recipe. Or start from a food: search for it, tap **Scan a food**, or tap **From my pantry**. A scanned food is used right
+   away and is not added to your pantry. Add more foods the same way, then choose how many containers. For each food, choose **Now** or
+   **On the day**.
 3. Tap **Prep now**. To do it another day, tap **Save for later**.
 4. Tap **Weigh each container** to use a kitchen scale. Put the container on, tap **Zero**, add the food and tap **Next**. Without a
    scale, tick each food off.
@@ -177,7 +179,8 @@ Several people can fill one pot, each from their own phone. The app shows who ad
 2. Open **Kitchen → Prep** and tap **Cook together**. Pick a recipe, or name an empty pot. You can also tap **Cook together** on a
    recipe's page.
 3. The others open **Kitchen → Prep** and tap **Open** next to the pot.
-4. Tap **Add** next to a food, weigh it or type it, and tap **It is in**. **Add something else** is for a food that is not listed.
+4. Tap **Add** next to a food, weigh it or type it, and tap **It is in**. **Add something else** is for a food that is not listed:
+   search, scan it, or take it from your pantry.
    To correct one, tap **Change**.
 5. When it is done, tap **Everything is in**, enter the water in grams, and tap **Save the batch**.
 

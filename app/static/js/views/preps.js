@@ -3,7 +3,8 @@
    The Kitchen's fourth place, #kitchen/prep:
    * "Ready to eat": each prep with how many containers are left and Eat one. "To prep": what is planned to be made, with Start.
      "Used up": Make again.
-   * The sheet #sheet-prep, one screen at a time. Pick a recipe; how many containers, and for each food "Now" or "On the
+   * The sheet #sheet-prep, one screen at a time. Pick a recipe, or scan a food, or take one from the pantry, and add more the same
+     way (js/views/foodpick.js); how many containers, and for each food "Now" or "On the
      day" (KH.make.forLater guesses: the milk of overnight oats goes in on the day). Then the list of what goes in each container,
      ticked off by hand or weighed: each container goes on the scale once and every food is weighed in turn. Last, where it is kept
      and which days to eat it.
@@ -173,7 +174,8 @@
     const grid = h('ul', { class: 'make-grid', role: 'list' });
     const one = h('div', { id: 'prep-one', hidden: true });
     const status = h('p', { class: 'muted', role: 'status' }, 'Loading your recipes…');
-    body.append(q, status, grid, one);
+    const use = (f) => fromFood(f, pick);
+    body.append(q, h('div', { class: 'food-pick' }, KH.foodPick.scanButton(use) || '', btn('From my pantry', 'secondary', () => fromPantry(pick, use))), status, grid, one);
     // One food by itself, such as rice for the week.
     let run = 0, timer = null;
     const foods = async () => {
@@ -194,11 +196,44 @@
         grid.append(h('li', {}, h('button', { type: 'button', class: 'make-card', onclick: () => fromMeal(m, pick) }, make().image(m, 'make-card-img'),
           h('span', { class: 'make-card-name' }, m.name), h('span', { class: 'make-card-sub' }, numbers(m.servings_made ? m.per_serving : m.totals)))));
       }
-      status.textContent = found.length ? '' : want ? 'No recipe has that name.' : 'You have no recipes yet. Write one first, then prep it here.';
+      status.textContent = found.length ? '' : want ? 'No recipe has that name.' : 'You have no recipes yet. Start from a food above, or write a recipe.';
       if (!found.length && !want) grid.append(h('li', {}, btn('New recipe', 'primary', () => { dlg.close(); KH.views.kitchen.go('new'); })));
     };
     q.addEventListener('input', () => { fill(); clearTimeout(timer); timer = setTimeout(foods, 250); });
     KH.loadMeals(true).then((meals) => { if (turn === st.turn) { st.meals = meals; fill(); } }, () => { if (turn === st.turn) status.textContent = 'Your recipes could not be loaded. Try again.'; });
+  }
+
+  function fromPantry(back, onFood, sub = 'Pick a food to prep.') {
+    const { body, foot } = screen('From my pantry', sub);
+    body.append(KH.foodPick.pantryList(onFood));
+    foot.append(btn('Back', 'secondary', back));
+  }
+  // One more food for a prep, by name.
+  function search(back, onFood, sub) {
+    const { body, foot, turn } = screen('Add a food', sub);
+    const q = h('input', { id: 'prep-add-q', type: 'search', maxlength: '80', autocomplete: 'off', placeholder: 'Such as chicken', 'aria-label': 'Search foods' });
+    const list = h('ul', { class: 'list compact-list', 'aria-label': 'Foods' });
+    const status = h('p', { class: 'muted', role: 'status' }, '');
+    body.append(q, status, list);
+    foot.append(btn('Back', 'secondary', back));
+    let run = 0, timer = null;
+    const find = async () => {
+      const mine = ++run;
+      const text = q.value.trim();
+      let found = [];
+      if (text) {
+        try { found = (await request('GET', `/api/foods?${new URLSearchParams({ q: text, limit: '20' })}`, undefined, { noQueue: true })).foods; } catch (e) {
+          if (mine === run) status.textContent = 'The search did not work. Try again.';
+          return;
+        }
+      }
+      if (mine !== run || turn !== st.turn) return;
+      clear(list).append(...found.map((f) => h('li', {}, h('button', { type: 'button', class: 'row-btn compact', onclick: () => onFood(f) },
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · ')))))));
+      status.textContent = found.length || !text ? '' : 'No food has that name. Go back and scan its pack.';
+    };
+    q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(find, 250); });
+    setTimeout(() => { if (turn === st.turn) q.focus(); }, 50);
   }
 
   // ---------------------------------------------------------------- 2. how many, and what goes in when
@@ -211,8 +246,12 @@
     setup({ name: meal.name, meal_id: meal.id, items, containers: Math.min(Math.round(meal.servings_made || 0) > 1 ? Math.round(meal.servings_made) : 5, MAX_CONTAINERS),
       meal: meal.meal_hint || 'breakfast', place: 'fridge', prep_on: null, best_before: null, gone: 0, made_at: null }, back);
   }
+  const itemOf = (f) => ({ food_id: f.id, food_name: f.name, serving_g: f.serving_g, servings: 1, later: false });
+  // A prep made up of foods is named after them until the person gives it a name.
+  const nameOf = (items) => items.map((it) => it.food_name.split(',')[0].trim()).join(', ').slice(0, 120);
   function fromFood(f, back) {
-    setup({ name: f.name.slice(0, 120), meal_id: null, items: [{ food_id: f.id, food_name: f.name, serving_g: f.serving_g, servings: 1, later: false }], containers: 5, meal: 'dinner',
+    const items = [itemOf(f)];
+    setup({ name: nameOf(items), meal_id: null, items, containers: 5, meal: 'dinner',
       place: 'fridge', prep_on: null, best_before: null, gone: 0, made_at: null }, back);
   }
   function again(prep) { setup({ ...prep, id: undefined, containers: prep.containers, gone: 0, made_at: null, prep_on: null, best_before: null }, null); }
@@ -241,7 +280,29 @@
             h('span', { class: 'segmented small-seg', role: 'group', 'aria-label': `When ${it.food_name} goes in` }, now, day)))));
     });
     const on = dateField('prep-on', 'Prep day', prep.prep_on, 'Only if you are saving it for later.');
-    body.append(many.field, h('h3', { class: 'make-h' }, 'In each container'), list);
+    // Made of foods, not from a recipe: it can be named.
+    const nameIn = prep.meal_id == null ? h('input', { id: 'prep-name', type: 'text', maxlength: '120', autocomplete: 'off', value: prep.name }) : null;
+    if (nameIn) body.append(h('div', { class: 'field' }, h('label', { for: 'prep-name' }, 'Name'), nameIn));
+    // Another food: what is on the screen is kept as it is, and the food joins the list.
+    const amountAt = (i) => {
+      const it = prep.items[i];
+      if (inputs[i].value === inputs[i].getAttribute('value')) return it.servings;
+      const v = Number(inputs[i].value);
+      const servings = it.serving_g ? KH.make.servingsFor(v, it) : Math.round(v * 1000) / 1000;
+      return servings > 0 && servings <= 1000 ? servings : it.servings;
+    };
+    const asShown = () => ({ ...prep, name: (nameIn && nameIn.value.trim()) || prep.name, containers: many.value() || prep.containers,
+      ...(prep.made_at == null ? { prep_on: on.input.value || null } : {}), items: prep.items.map((it, i) => ({ ...it, servings: amountAt(i), later: later[i] })) });
+    const more = (f) => {
+      const now = asShown();
+      if (now.items.some((it) => it.food_id === f.id)) { toast(`${f.name} is already in it.`); setup(now, back); return; }
+      const items = [...now.items, itemOf(f)];
+      setup({ ...now, items, name: nameIn && now.name === nameOf(now.items) ? nameOf(items) : now.name }, back);
+    };
+    const go = (to, sub) => () => { const now = asShown(); to(() => setup(now, back), more, sub); };
+    body.append(many.field, h('h3', { class: 'make-h' }, 'In each container'), list,
+      h('div', { class: 'food-pick' }, btn('Add a food', 'secondary', go(search, 'It goes in each container.'), { id: 'prep-more' }), KH.foodPick.scanButton(more) || '',
+        btn('From my pantry', 'secondary', go(fromPantry, 'It goes in each container.'))));
     if (prep.made_at == null) body.append(on.field);
     // What the screen says now, or null after pointing at what is wrong. A food set to 0 is left out.
     const read = () => {
@@ -257,7 +318,7 @@
         if (servings > 0) items.push({ food_id: it.food_id, servings: same ? it.servings : servings, later: later[i] });
       }
       if (!items.length) { toast('Put at least one food in.', 'error'); return null; }
-      return { items, containers, prep_on: on.input.value || null };
+      return { items, containers, prep_on: on.input.value || null, ...(nameIn ? { name: nameIn.value.trim() || prep.name } : {}) };
     };
     const save = async () => {
       const got = read();

@@ -55,6 +55,7 @@
   // Pick mode (KH.scan.open({ onPick })): the Pantry asks for a product. A found food, or the digits alone when it is not found, go
   // back to the caller instead of the entry sheet. null when the sheet was opened from Add.
   let pick = null;
+  let pickUse = null; // { title, save }: the words when a food is picked for something else than the pantry (js/views/foodpick.js)
   let seq = 0;
   const uid = (p) => `${p}-${++seq}`;
 
@@ -514,9 +515,10 @@
     if (pick) { // the Pantry: add the food from its pack and come back with it, or keep only the barcode and the name
       const addIt = h('button', { class: `btn ${cls}`, type: 'button', onclick: () => {
         const done = pick; pick = null; dlg.close();
-        KH.views.add.openQuick({ name: name || '', gtin: digits, guide: true,
+        KH.views.add.openQuick({ name: name || '', gtin: digits, guide: true, saveText: pickUse ? pickUse.save : null,
           onSaved: ({ food, pack }) => done({ food, code: digits || null, name: food.name, pack, added: true }) });
       } }, 'Add this food');
+      if (pickUse) return [addIt]; // a barcode alone is no use there
       const keep = h('button', { class: 'btn secondary', type: 'button', onclick: () => {
         const done = pick; pick = null; dlg.close(); done({ food: null, code: digits || null, name: name || '' });
       } }, 'Use this barcode');
@@ -621,11 +623,12 @@
   // Opening the sheet
   // ---------------------------------------------------------------------------
   let closed = null;
-  function open({ trigger: from = null, onPick = null, onClose = null } = {}) {
+  function open({ trigger: from = null, onPick = null, onClose = null, use = null } = {}) {
     trigger = from;
     pick = typeof onPick === 'function' ? onPick : null;
+    pickUse = pick ? use : null;
     closed = pick && typeof onClose === 'function' ? onClose : null;
-    $('#sheet-scan-title').textContent = pick ? 'Scan to add to the pantry' : 'Scan a barcode or QR code';
+    $('#sheet-scan-title').textContent = pickUse ? pickUse.title : pick ? 'Scan to add to the pantry' : 'Scan a barcode or QR code';
     lookupTurn += 1;
     stopCamera();
     clear(resultEl);

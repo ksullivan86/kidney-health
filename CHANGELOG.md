@@ -7,6 +7,11 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Added
+
+* **Meal prep can scan a food or take one from your pantry.** Put a prep together from several foods with no recipe. A scanned food is used
+  right away, with no need to add it to the pantry first. **Cook together** has the same two buttons.
+
 ## 0.33.0 — 2026-12-25
 
 Barcodes ask USDA first, any food's numbers can be corrected, and the pantry finds the kitchen scale.

@@ -739,7 +739,7 @@
   }
   let quickSaved = null; // the Pantry's callback while Quick add is open for it
   let quickOnly = false; // "Save, do not log" was pressed
-  function openQuick({ name = '', gtin = '', trigger = null, photoFirst = false, guide = false, onSaved = null, fix = null } = {}) {
+  function openQuick({ name = '', gtin = '', trigger = null, photoFirst = false, guide = false, onSaved = null, saveText = null, fix = null } = {}) {
     quickTurn++;
     fixing = fix;
     quickSaved = typeof onSaved === 'function' ? onSaved : null;
@@ -751,7 +751,7 @@
       : barcode ? 'Add a food from its pack, one short step at a time.'
       : guide ? 'For a food that is in no database. Three short steps from its pack.'
       : 'Not in the list? Add it from its label. It is saved as your own food, so you can log it again.';
-    $('#quick-save').textContent = fix ? 'Save the correction' : quickSaved ? 'Save and add to the pantry' : 'Log it';
+    $('#quick-save').textContent = fix ? 'Save the correction' : quickSaved ? saveText || 'Save and add to the pantry' : 'Log it';
     $('#quick-save-only').hidden = !guide || !!quickSaved;
     quickForm.reset();
     KH.forms.clearFieldErrors(quickForm);

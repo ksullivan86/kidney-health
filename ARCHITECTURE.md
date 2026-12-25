@@ -6723,8 +6723,9 @@ People on one server who share one pantry and its batches. Each keeps their own 
 
 Several containers of one recipe, made at once and eaten one at a time.
 
-* **Screens** (`js/views/preps.js`, `#kitchen/prep`, `#sheet-prep`). Ready to eat, To prep and Used up. New prep picks a recipe, the
-  number of containers, and for each food now or on the day (`KH.make.forLater` guesses). Filling can be ticked off or weighed.
+* **Screens** (`js/views/preps.js`, `#kitchen/prep`, `#sheet-prep`). Ready to eat, To prep and Used up. New prep picks a recipe, or a
+  food that is searched, scanned or taken from the pantry (`js/views/foodpick.js`, `KH.foodPick`, also in Cook together); more foods can be
+  added the same way, and a scanned food is not put in the pantry. Then the number of containers, and for each food now or on the day (`KH.make.forLater` guesses). Filling can be ticked off or weighed.
 * **Data** (schema step 60). `preps`: `items_json` is what one container holds, `[{food_id, servings, later}]`; `containers` (1 to
   60), `gone`, `made_at` (NULL while still to prep), `prep_on`, `best_before`, `place`, `meal`. `prep_uses`: one container on one
   person's day, with the `client_id` of each log entry. Planned or eaten is read from those entries, so nothing is counted twice.
