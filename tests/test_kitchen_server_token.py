@@ -13,7 +13,7 @@ import pytest
 from app import kitchen
 from app.config import ConfigError, KitchenWallEnv, load_settings
 from app.db import connect
-from conftest import TestClient
+from conftest import USER_PASSWORD, TestClient
 from test_household import make
 from test_kitchen import call, make_token, switch
 
@@ -40,6 +40,12 @@ def listed(client: TestClient) -> list[dict[str, Any]]:
     return client.get("/api/household/kitchen-tokens").json()["tokens"]
 
 
+def password_sign_in(client: TestClient, username: str) -> Any:
+    """A sign-in by someone else at the same address."""
+    other = TestClient(client.app, base_url=str(client.base_url))
+    return other.post("/api/auth/login", json={"username": username, "password": USER_PASSWORD})
+
+
 def test_the_server_token_works_with_no_step_in_settings(two_clients):
     owner, _ = two_clients
     switch(owner)
@@ -52,6 +58,24 @@ def test_the_server_token_works_with_no_step_in_settings(two_clients):
     [item] = listed(owner)
     assert (item["name"], item["from_server"], item["made_by"], item["prefix"]) == (kitchen.SERVER_NAME, True, None, TOKEN[:12])
     assert TOKEN not in str(listed(owner))
+
+
+def test_waiting_for_its_household_never_blocks_sign_in(two_clients):
+    owner, _ = two_clients
+    switch(owner)
+    use(owner, token=TOKEN)
+    assert {call(owner.app, TOKEN, "GET", "/about").status_code for _ in range(25)} == {401}
+    assert password_sign_in(owner, "sam").status_code == 200  # the same address
+    make(owner, name="Home")
+    assert call(owner.app, TOKEN, "GET", "/about").status_code == 200
+
+
+def test_a_wrong_token_still_blocks_the_address(two_clients):
+    owner, _ = two_clients
+    switch(owner)
+    use(owner, token=TOKEN)
+    assert [call(owner.app, OTHER, "GET", "/about").status_code for _ in range(21)] == [401] * 20 + [429]
+    assert password_sign_in(owner, "sam").status_code == 429
 
 
 def test_an_owner_cannot_remove_it_and_it_does_not_count(two_clients):

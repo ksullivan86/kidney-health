@@ -204,14 +204,17 @@ def wall(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Wall:
     if wait:
         raise too_many(wait)
     row = None
+    waiting = False  # the server's own token, before its household exists
     if TOKEN_RE.fullmatch(presented):
         row = conn.execute("SELECT * FROM kitchen_tokens WHERE token_hash = ?", (hash_token(presented),)).fetchone()
         if row is None and _is_server_token(ctx.settings, presented):  # the household was made after the start
             sync_server_token(conn, ctx.settings)
             row = conn.execute("SELECT * FROM kitchen_tokens WHERE token_hash = ?", (hash_token(presented),)).fetchone()
+            waiting = row is None
     user = _acting_user(conn, request, row) if row is not None else None
     if row is None or user is None:
-        ctx.throttle.ip_failure(ip)
+        if not waiting:  # a right token is no guess, and counting it would block sign-in for everyone at the address
+            ctx.throttle.ip_failure(ip)
         raise _denied(True)
     ctx.limits.take(RATE_LIMIT, f"kitchen:{int(row['id'])}")
     now = clock.now()

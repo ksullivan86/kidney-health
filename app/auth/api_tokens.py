@@ -34,7 +34,8 @@ with its first 12 characters for display. The plain token is in the answer to ``
   change). Every failure is the same ``401`` with ``WWW-Authenticate: Bearer``. A refused token counts toward the sign-in
   limit of the client address (:meth:`app.auth.throttle.Throttle.ip_failure`); a blocked address gets ``429`` with
   ``Retry-After``, as sign-in does. A request without a bearer token, or any request while the family's switch is off, is
-  refused without counting: nothing was guessed and nothing is looked up.
+  refused without counting: nothing was guessed and nothing is looked up. A token set by the server whose person has not
+  signed in yet is refused without counting too: it is the right token, and a block would stop that person signing in.
 * **Limits.** Expiry 30, 90 (default) or 365 days, or never (``"never"``, while ``tokens.allow_never_expiring`` is on, the
   default; such a row stores :data:`NEVER_EXPIRES_AT` and the API shows ``expires_at: null``); at most :data:`MAX_ACTIVE` active
   tokens a person **in each family**;
@@ -562,6 +563,7 @@ def authenticate(request: Request, conn: sqlite3.Connection, scope: str = READ) 
     if wait:
         raise too_many(wait)
     row = None
+    waiting = False  # the server's own token, for a person who has not signed in yet
     if (DEVICE_TOKEN_RE if family == DEVICE else TOKEN_RE).fullmatch(presented):
         row = conn.execute(
             "SELECT id, user_id, name, scopes, last_used_at, expires_at, revoked_at FROM api_tokens WHERE token_hash = ?",
@@ -573,13 +575,15 @@ def authenticate(request: Request, conn: sqlite3.Connection, scope: str = READ) 
                 "SELECT id, user_id, name, scopes, last_used_at, expires_at, revoked_at FROM api_tokens WHERE token_hash = ?",
                 (hash_token(presented),),
             ).fetchone()
+            waiting = row is None
     now = clock.now()
     user = None
     if row is not None and row["revoked_at"] is None and row["expires_at"] > clock.iso(now) \
             and scope in parse_scopes(row["scopes"]):
         user = _owner(conn, ctx, int(row["user_id"]))
     if user is None or row is None:
-        ctx.throttle.ip_failure(ip)
+        if not waiting:  # a right token is no guess, and counting it would block the sign-in that makes it work
+            ctx.throttle.ip_failure(ip)
         raise _denied(True, family)
     last = clock.parse(row["last_used_at"])
     if last is None or now - last >= TOUCH_INTERVAL:

@@ -14,7 +14,7 @@ import pytest
 from app.auth import api_tokens
 from app.config import AssistantTokensEnv, ConfigError, load_assistant_tokens_env
 from app.db import connect
-from conftest import TestClient, add_user
+from conftest import USER_PASSWORD, TestClient, add_user
 from test_api_tokens import bearer, make, switch
 
 SAM = "kha_" + "S" * 43
@@ -41,6 +41,12 @@ def listed(client: TestClient) -> list[dict[str, Any]]:
     return client.get("/api/me/tokens").json()["tokens"]
 
 
+def password_sign_in(client: TestClient, username: str) -> Any:
+    """A sign-in by someone else at the same address."""
+    other = TestClient(client.app, base_url=str(client.base_url))
+    return other.post("/api/auth/login", json={"username": username, "password": USER_PASSWORD})
+
+
 def test_each_person_gets_their_own_token_with_no_step_in_settings(two_clients):
     admin, sam = two_clients
     switch(admin, True)
@@ -63,6 +69,25 @@ def test_a_person_who_has_not_signed_in_yet_is_logged_and_works_later(two_client
     assert bearer(admin.app, NOBODY).status_code == 401
     add_user(admin, "kim")
     assert bearer(admin.app, NOBODY).json()["username"] == "kim"  # made on first use, no restart
+
+
+def test_waiting_for_its_person_never_blocks_sign_in(two_clients):
+    admin, _ = two_clients
+    switch(admin, True)
+    use(admin, {"kim": NOBODY})
+    assert {bearer(admin.app, NOBODY).status_code for _ in range(25)} == {401}
+    add_user(admin, "kim")
+    assert password_sign_in(admin, "kim").status_code == 200  # the same address
+    assert bearer(admin.app, NOBODY).json()["username"] == "kim"
+
+
+def test_a_wrong_token_still_blocks_the_address(two_clients):
+    admin, _ = two_clients
+    switch(admin, True)
+    use(admin, {"kim": NOBODY})
+    assert [bearer(admin.app, SAM).status_code for _ in range(21)] == [401] * 20 + [429]
+    assert password_sign_in(admin, "sam").status_code == 429
+    assert bearer(admin.app, NOBODY).status_code == 429  # the block holds for the server's own token too
 
 
 def test_it_cannot_be_revoked_in_settings_and_does_not_count(two_clients):

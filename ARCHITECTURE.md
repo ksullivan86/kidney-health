@@ -4393,6 +4393,8 @@ TokenItem = {"id": 3, "name": "Open WebUI", "prefix": "kha_AbCd1234", "scopes": 
   (`Throttle.ip_failure`: `LOGIN_IP_MAX_FAILURES` in 10 minutes block sign-in and tokens from that address for
   10 minutes; skipped for `TRUSTED_PROXIES` and gateway addresses); a blocked address gets `429` with
   `Retry-After`. No bearer header, or the switch off: `401`, not counted (nothing was guessed or looked up).
+  Not counted either: a token from `ASSISTANT_TOKENS_DIR` whose person has not signed in yet, and the `KITCHEN_WALL_TOKEN` before
+  its household exists.
 * On success `last_used_at` is written at most once a minute, and the route gets `request.state.user` and
   `request.state.api_token` (`TokenInfo`: id, user_id, name, scopes) for its own limits and logs.
 * Bearer writes recheck the token, required scope, family switch and current owner under the same

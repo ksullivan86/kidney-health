@@ -7,10 +7,21 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+## 0.32.1 — 2026-12-25
+
+Sign-in no longer locks when a token set by the server is used too early. No schema step: change the image and start it.
+
 ### Added
 
 * **A fresh TestFlight build every month.** A test build stops opening after 90 days. The workflow now makes a new one on the 1st
   and tries again until the 7th if no Mac is free.
+
+### Fixed
+
+* **A token set by the server no longer blocks sign-in.** An assistant token for someone who had not signed in yet counted as a failed
+  sign-in each time it was used. After 20, everyone at that address saw "Too many sign-in attempts from here". The Kitchen Wall's token
+  did the same before its household was made. Both are still refused until they can work, but they no longer count. Wrong, revoked and
+  expired tokens still do.
 
 ## 0.32.0 — 2026-12-24
 

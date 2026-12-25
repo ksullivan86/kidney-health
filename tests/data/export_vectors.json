@@ -18,7 +18,7 @@
   "format": "kidney-health-export",
   "version": 1,
   "exported_at": "2026-12-24T16:17:23.541794Z",
-  "app_version": "0.32.0",
+  "app_version": "0.32.1",
   "user": {
    "username": "admin",
    "display_name": "",
