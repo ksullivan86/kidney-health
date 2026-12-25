@@ -9,6 +9,14 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ### Added
 
+* **Weigh what you took.** In the pantry, tap **Weigh** and pick **I took some**. The app works out the difference and logs it to the meal you
+  pick. If it does not know what the empty box weighs, weigh the box before and after. When you add a food that is in your pantry, **Weigh
+  the box instead** fills in the grams.
+* **Check the amount.** Weigh a box to see if it holds what the app expects. If some is missing, log it, correct the pantry, or leave it.
+* **What you log can come out of the pantry.** **Take it out of the pantry** is ticked when you add a food you have. If you change or delete
+  the entry later, the pantry follows.
+* **See the numbers before you add to the pantry.** The form shows the food's nutrition and where it comes from, with a way to pick another
+  food. Scans, photos and receipts show one line for each food.
 * **Meal prep can scan a food or take one from your pantry.** Put a prep together from several foods with no recipe. A scanned food is used
   right away, with no need to add it to the pantry first. **Cook together** has the same two buttons.
 

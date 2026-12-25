@@ -64,7 +64,7 @@ database. Each step checks before it changes anything, so a restart in the middl
 
 ## From v0.27, v0.28, v0.29, v0.30, v0.31 or v0.32 to v0.33
 
-1. **Back up first.** Schema steps 42 to 65 run at the first start. They add tables and columns. One step also changes what
+1. **Back up first.** Schema steps 42 to 66 run at the first start. They add tables and columns. One step also changes what
    happens to ticked shopping items: clearing them keeps them, off the list, for **Buy again**.
 2. **Change the tag** to `:0.33` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.33`) or to a digest
    you verified.

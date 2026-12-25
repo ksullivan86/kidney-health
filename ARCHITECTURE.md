@@ -6719,6 +6719,20 @@ People on one server who share one pantry and its batches. Each keeps their own 
   any site can make such a link.
 * **Installing.** On Android the tip after the third visit has an **Install app** button, when Chrome allows it.
 
+## Weighing, checking and logging from the pantry (schema step 66)
+
+* **Weigh** (`js/views/pantry.js showWeigh`). What it is for is picked first: I took some, Check the amount, or It is full. The
+  arithmetic is `KH.pantry.openBox`, `fullBox` and `checkBox`; a check counts 3 g, or 1 % of a heavy box, as the same. With no weight for
+  the empty box, two weighings give the difference. Nothing is logged without a tap. `PUT /api/pantry/{id}` with `weighed: true` sets `weighed_at`.
+* **The stock follows the entry** (`app/pantry.py take_for_entry`, `follow_entry`). `POST /api/pantry/use` takes `entry`, the `client_id` of
+  the person's own log entry, and `item_id` for one box. `pantry_takes` keeps what came out of which item. Sending it again takes it
+  once. `PUT` and `DELETE /api/log/{id}` put the stock right, also when a phone syncs the change. **Left some** does not: a leftover never
+  went back in the box. Grocy is told what was taken, not what came back.
+* **The phone** (`js/mock/pantry.js`, checked by `tests/data/pantry_vectors.json`) sends `weighed`, `entry` and `item_id` only to a server
+  whose `/push/v1/about` has `services.pantry_takes`.
+* **A food's numbers** (`js/views/foodfacts.js`, `KH.foodFacts`): one block with the numbers, the source and the warning on an Open Food
+  Facts food, in the pantry form and, on a tap, in lists of scanned, photographed and receipt foods. "Not listed" is never 0.
+
 ## Meal prep (design note 56)
 
 Several containers of one recipe, made at once and eaten one at a time.

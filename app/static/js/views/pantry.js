@@ -27,7 +27,7 @@
 (() => {
   'use strict';
   const KH = window.KH;
-  const { $, h, clear, request, toast, toastError, util, sheets } = KH;
+  const { $, $$, h, clear, request, toast, toastError, util, sheets } = KH;
 
   const dlg = $('#sheet-pantry');
   const openBtn = $('#btn-pantry');
@@ -200,7 +200,18 @@
 
     const name = h('input', { id: 'pantry-name', type: 'text', maxlength: '120', autocomplete: 'off', value: it.name });
     const foodShown = h('span', { class: 'pantry-food' }, it.food_name || (foodId ? 'A food you can no longer see' : 'None'));
-    const showFood = (id, text) => { foodId = id; foodShown.textContent = text; unlink.hidden = !id; fixFood.hidden = !id; };
+    const showFood = (id, text) => { foodId = id; foodShown.textContent = text; unlink.hidden = !id; fixFood.hidden = !id; showFacts(); };
+    // Its numbers and where they come from, to see that it is the right food (js/views/foodfacts.js).
+    const facts = h('div', { id: 'pantry-facts' });
+    let factsTurn = 0;
+    const showFacts = async () => {
+      const mine = ++factsTurn;
+      if (!foodId) { clear(facts); return; }
+      let food;
+      try { food = await KH.api.food(foodId); } catch (e) { if (mine === factsTurn) clear(facts); return; }
+      if (mine !== factsTurn || turn !== st.turn) return;
+      clear(facts).append(KH.foodFacts.block(food), h('p', { class: 'facts-fix' }, 'Not right? ', btn('Pick another food', 'link-btn', () => search.focus()), ' ', fixFood));
+    };
     const search = h('input', { id: 'pantry-food', type: 'search', autocomplete: 'off', placeholder: 'Search your foods' });
     const results = h('ul', { class: 'pantry-results', role: 'list' });
     let searchTurn = 0;
@@ -259,7 +270,7 @@
     };
     if (auto && walking && draft.candidates && draft.candidates[0]) showFood(draft.candidates[0].id, draft.candidates[0].name);
     name.addEventListener('input', guess);
-    if (auto && !foodId) guess();
+    if (auto && !foodId) guess(); else showFacts();
 
     const homeSel = manyHomes() ? h('select', { id: 'pantry-item-home' },
       st.homes.map((x) => h('option', { value: String(x.id), selected: x.id === (isNew ? st.home : it.home_id) }, x.name))) : null;
@@ -281,7 +292,7 @@
     const codeBtn = canScan() ? btn('Scan', 'secondary', (e) => KH.scan.open({ trigger: e.currentTarget, onPick: ({ food, code, pack = null, warning = null }) => {
       if (pack && !packG.value.trim()) usePack(pack);
       if (code) { barcode.value = code; codeStatus.textContent = `Barcode ${code}.${warning ? ` ${warning}` : ''}`; }
-      if (food && !foodId) { foodId = food.id; foodShown.textContent = food.name; if (!name.value.trim()) name.value = food.name; }
+      if (food && !foodId) { auto = false; showFood(food.id, food.name); if (!name.value.trim()) name.value = food.name; }
     } }), { id: 'pantry-barcode-scan' }) : null;
     const scale = scaleBox('pantry-item');
     // Weigh the box: with the kitchen scale, or with the weight typed in. A typed weight is used once.
@@ -337,7 +348,7 @@
     if (it.unit && it.unit !== 'g') more.open = true;
     body.append(
       field('pantry-name', 'Name', name),
-      h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', fixFood, ' ', unlink), search, results,
+      h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', unlink), facts, search, results,
         picks.childNodes.length ? h('p', { class: 'hint' }, 'Foods of yours that match:') : null, picks.childNodes.length ? picks : null,
         h('span', { class: 'hint' }, 'Picked from the name. Change it if it is wrong. Make it uses it to take what you use out of stock.')),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Kept in'), placeSeg),
@@ -410,90 +421,167 @@
     return parts.join(' ');
   }
 
-  // ---------------------------------------------------------------- 2b. weigh the box: what is left, and what you ate
-  // Straight from the list or the pantry page. Weighing again after a snack says how much went, to log if it was you.
-  function showWeigh(item) {
+  // ---------------------------------------------------------------- 2b. weigh the box: take some, check it, or a full one
+  // Owner, 2026-12-25: "there should be something were you can re weigh and add the differance to your add for a snack or meal. also
+  // should be able to test the stored weight is correct and no one has eaten from it without recording it". What it is for is picked
+  // first. Nothing goes in a log without a tap. `give`: the entry sheet asks for the grams that went ("Weigh the box instead").
+  const lastWeighed = (item) => (item.weighed_at ? `Last weighed ${util.fmtDateShort(String(item.weighed_at).slice(0, 10))}` : null);
+  function showWeigh(item, { mode: first = null, give = null } = {}) {
     const turn = ++st.turn;
     scaleStop();
-    const { body, foot } = fillSheet(`Weigh ${item.name}`, P.amountText(item));
+    const { body, foot } = fillSheet(`Weigh ${item.name}`, [P.amountText(item), lastWeighed(item)].filter(Boolean).join(' · '));
     const gross = numberInput('pantry-w-gross', null);
     const packG = numberInput('pantry-w-pack', item.pack_g);
     const tareG = numberInput('pantry-w-tare', item.tare_g);
     const scale = scaleBox('pantry-w');
     const result = h('p', { class: 'pantry-weigh-result', role: 'status', 'aria-live': 'polite', id: 'pantry-w-result' });
     const eaten = numberInput('pantry-w-eaten', null);
-    const eatenField = field('pantry-w-eaten', 'Gone since last time, in grams', eaten, 'Change it if someone else had some.');
+    const eatenField = field('pantry-w-eaten', 'What you took, in grams', eaten, 'Change it if someone else had some.');
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
-    const isOpen = item.open_g != null || item.tare_g != null || !(item.packs > 0);
-    const mode = h('div', { class: 'segmented meal-seg', id: 'pantry-w-mode', role: 'radiogroup', 'aria-label': 'The box is' },
-      [['open', 'Open'], ['full', 'Full, not opened']].map(([v, label]) => [
-        h('input', { type: 'radio', name: 'pantry-w-mode', id: `pantry-w-${v}`, value: v, checked: (v === 'open') === isOpen, onchange: () => draw() }),
+    const never = item.open_g == null && item.tare_g == null && item.packs > 0;
+    const start = first || (never && item.pack_g != null ? 'full' : 'took');
+    const MODES = give ? [['took', 'I took some']] : [['took', 'I took some'], ['check', 'Check the amount'], ['full', 'It is full']];
+    const mode = h('div', { class: 'segmented meal-seg', id: 'pantry-w-mode', role: 'radiogroup', 'aria-label': 'What are you weighing it for?', hidden: !!give },
+      MODES.map(([v, label]) => [
+        h('input', { type: 'radio', name: 'pantry-w-mode', id: `pantry-w-${v}`, value: v, checked: v === start, onchange: () => { before = null; draw(); } }),
         h('label', { for: `pantry-w-${v}` }, label)]));
+    const now = util.defaultMealForNow();
+    const meals = h('fieldset', { class: 'field', id: 'pantry-w-meal' }, h('legend', {}, 'Log it to'), h('div', { class: 'segmented meal-seg' },
+      ['breakfast', 'lunch', 'dinner', 'snack'].map((m) => [h('input', { type: 'radio', name: 'pantry-w-meal', id: `pantry-w-meal-${m}`, value: m, checked: m === now }),
+        h('label', { for: `pantry-w-meal-${m}` }, KH.rules.MEAL_LABEL[m])])));
+    const hint = h('p', { class: 'hint', id: 'pantry-w-hint' });
     const packField = field('pantry-w-pack', 'Grams in a full pack', packG, 'From the label.');
     const tareField = field('pantry-w-tare', 'The empty box, in grams', tareG, 'If you know it. Weigh a full one and the app works it out.');
+    const fix = h('p', { class: 'pantry-w-fix' });
+    let before = null; // the whole box before some was taken, when its own weight is not known
     let change = null; // the fields to save
+    let took = null; // grams that can be logged
+    const chosen = () => $('input[name="pantry-w-mode"]:checked', mode).value;
+    const details = (text) => btn(text, 'secondary', () => showItem(item));
+
     function draw() {
-      const full = $('#pantry-w-full', mode).checked;
+      const m = chosen();
       const g = numOrNull(gross);
-      packField.hidden = !full;
-      tareField.hidden = full;
-      change = null;
-      let ate = null;
+      const box = numOrNull(tareG);
+      const it = { ...item, tare_g: box };
+      const known = box != null && (item.open_g != null || !(item.packs > 0) || item.pack_g != null);
+      change = null; took = null;
+      let actions = [];
+      let missing = false;
+      clear(fix);
+      result.textContent = '';
       error.hidden = true;
-      if (!(g > 0)) result.textContent = '';
-      else if (full) {
-        const got = P.fullBox(g, numOrNull(packG));
-        result.textContent = got.problem ? PROBLEM[got.problem] : `The empty box weighs ${P.qty(got.tare)}. Next time, weigh it to see what is left.`;
-        if (!got.problem) change = { packs: Math.max(1, item.packs || 0), pack_g: numOrNull(packG), tare_g: got.tare };
+      packField.hidden = m !== 'full';
+      tareField.hidden = m === 'full' || (m === 'took' && item.tare_g == null);
+      hint.textContent = m === 'full' ? 'Put the full, unopened box on the scale.'
+        : m === 'check' ? 'Weigh the box. The app compares it with what should be left.'
+          : known ? 'Take what you want, then weigh the box.'
+            : before == null ? 'Weigh the box before you take some, then again after. The difference is what you took.' : `Before: ${P.qty(before)}. Now take some and weigh the box again.`;
+      if (m === 'full') {
+        if (g > 0) {
+          const got = P.fullBox(g, numOrNull(packG));
+          result.textContent = got.problem ? PROBLEM[got.problem] : `The empty box weighs ${P.qty(got.tare)}. Next time, weigh it to see what is left.`;
+          if (!got.problem) change = { packs: Math.max(1, item.packs || 0), pack_g: numOrNull(packG), tare_g: got.tare };
+        }
+        actions = [saveBtn('Save', 'primary')];
+      } else if (item.unit && item.unit !== 'g') {
+        result.textContent = 'This item is not counted in grams, so the scale cannot tell what is left. Change that under Details.';
+        fix.append(details('Details'));
+      } else if (m === 'took') {
+        if (item.food_id == null) { fix.append(details('Pick its food')); missing = true; }
+        if (known && g > 0) {
+          const got = P.openBox(it, g);
+          if (got.over) { result.textContent = leftText(got, g, box); fix.append(details('Correct the details')); } else if (!(got.eaten > 0)) result.textContent = `${leftText(got, g, box)} Nothing has gone since last time.`;
+          else {
+            result.textContent = `${P.qty(got.eaten)} has gone. ${P.qty(got.left)} left.`;
+            took = got.eaten; change = { packs: got.packs, left: got.left, tare_g: box };
+          }
+        } else if (!known && g > 0 && before != null) {
+          const gone = P.tenths(before) - P.tenths(g);
+          if (gone > 0) { took = gone / 10; result.textContent = `You took ${P.qty(took)}.`; } else result.textContent = 'The box is not lighter than before. Take some, then weigh it again.';
+        }
+        if (missing) { took = null; result.textContent = `${result.textContent} The app does not know what food this is, so it cannot be logged.`.trim(); }
+        if (!known && before == null) actions = [firstBtn];
+        else actions = [give ? giveBtn : logBtn];
+        if (!known) fix.append(btn('Weigh a full one instead', 'link-btn', () => { $('#pantry-w-full', mode).checked = true; draw(); }));
       } else {
-        const box = numOrNull(tareG);
-        const got = P.openBox({ ...item, tare_g: box }, g);
-        result.textContent = leftText(got, g, box);
-        change = { packs: got.packs, open_g: got.open_g, tare_g: box };
-        // With no box weight before, what was left then may have counted the box, so the difference is not only food.
-        const known = item.tare_g != null || item.open_g == null;
-        if (got.eaten > 0 && !got.over && known && item.food_id != null) ate = got.eaten;
+        const got = g > 0 ? P.checkBox(it, g) : null;
+        if (got && got.problem === 'box') result.textContent = 'The app does not know what the empty box weighs. Type it below, or weigh a full one once.';
+        else if (got && got.over) { result.textContent = leftText(P.openBox(it, g), g, box); fix.append(details('Correct the details')); } else if (got && got.problem === 'amount') {
+          const left = P.openBox(it, g);
+          result.textContent = `The app has no amount to compare with. ${P.qty(left.left)} left now.`;
+          change = { packs: left.packs, left: left.left, tare_g: box };
+          actions = [saveBtn('Save this amount', 'primary')];
+        } else if (got) {
+          change = { packs: got.packs, left: got.found, tare_g: box };
+          if (got.same) { result.textContent = `It matches. Expected ${P.qty(got.expected)}, found ${P.qty(got.found)}.`; actions = [saveBtn('Done', 'primary')]; } else if (got.diff > 0) {
+            result.textContent = `Expected ${P.qty(got.expected)}, found ${P.qty(got.found)}. ${P.qty(got.diff)} is not recorded.`;
+            took = got.diff;
+            if (item.food_id == null) { took = null; fix.append(h('span', { class: 'hint' }, 'To log it, pick its food first. '), details('Pick its food')); }
+            if (took != null) logBtn.textContent = 'I ate it';
+            actions = [leaveBtn, saveBtn('Someone else did, or I don\'t know', 'secondary'), took != null ? logBtn : null];
+          } else {
+            result.textContent = `Expected ${P.qty(got.expected)}, found ${P.qty(got.found)}. That is ${P.qty(-got.diff)} more than the app has.`;
+            actions = [leaveBtn, saveBtn('Correct it', 'primary')];
+          }
+        }
       }
-      eatenField.hidden = ate == null;
-      eaten.value = ate == null ? '' : String(ate);
-      logBtn.hidden = ate == null;
-      save.disabled = !change;
-      save.className = `btn ${ate == null ? 'primary' : 'secondary'}`;
+      if (m === 'took') logBtn.textContent = 'Log it';
+      eatenField.hidden = took == null || m !== 'took';
+      eaten.value = took == null ? '' : String(took);
+      meals.hidden = took == null || !!give;
+      logBtn.disabled = took == null; giveBtn.disabled = took == null; firstBtn.disabled = !(g > 0);
+      foot.replaceChildren(...[btn(st.fromPage ? 'Cancel' : 'Back', 'secondary', done), ...actions].filter(Boolean));
+      if (actions.includes(leaveBtn)) foot.firstChild.remove(); // "Leave it" is the way out
     }
+    const saveBtn = (text, cls) => btn(text, cls, () => keep(false), { id: 'pantry-w-save', disabled: !change });
+    const logBtn = btn('Log it', 'primary', () => keep(true), { id: 'pantry-w-log' });
+    const leaveBtn = btn('Leave it', 'secondary', done);
+    const firstBtn = btn('Now I take some', 'primary', () => { before = numOrNull(gross); gross.value = ''; draw(); weighNow(); }, { id: 'pantry-w-before' });
+    const giveBtn = btn('Use this amount', 'primary', () => { const n = numOrNull(eaten); if (!(n > 0)) { eaten.focus(); return; } dlg.close(); give(n, item); }, { id: 'pantry-w-give' });
     gross.addEventListener('input', () => { scale.stop(); draw(); });
     for (const input of [packG, tareG]) input.addEventListener('input', draw);
+
     async function keep(log) {
       const grams = log ? numOrNull(eaten) : null;
-      let saved = false;
-      if (log && !(grams > 0)) { error.textContent = 'Type how many grams you ate.'; error.hidden = false; eaten.focus(); return; }
-      save.disabled = true; logBtn.disabled = true;
+      if (log && !(grams > 0)) { error.textContent = 'Type how many grams you took.'; error.hidden = false; eaten.focus(); return; }
+      const buttons = $$('button', foot);
+      for (const b of buttons) b.disabled = true;
+      let at = 'The pantry could not be saved. ';
       try {
-        await request('PUT', `/api/pantry/${item.id}`, { ...pick(item), ...change });
-        saved = true;
+        if (change) {
+          const { left, ...fields } = change;
+          // What is logged comes out of the stock with the entry, so changing or deleting the entry later puts the stock right.
+          const open = left == null ? {} : { open_g: left + (grams || 0) > 0 ? Math.round((left + (grams || 0)) * 10) / 10 : null };
+          await request('PUT', `/api/pantry/${item.id}`, { ...pick(item), ...fields, ...open, weighed: true });
+        }
         if (log) {
-          const meal = util.defaultMealForNow();
-          await KH.api.addEntry({ date: util.todayStr(), meal, food_id: item.food_id, grams, status: 'eaten' });
+          at = 'This could not be logged, so nothing was recorded. ';
+          const meal = $('input[name="pantry-w-meal"]:checked', meals).value;
+          const entry = await KH.api.addEntry({ date: util.todayStr(), meal, food_id: item.food_id, grams, status: 'eaten' });
           if (KH.state) {
             KH.state.dayLoadedFor = null; KH.state.trends = null; KH.state.summary = null;
             if (KH.state.view === 'today' && KH.views.today) KH.views.today.loadDay();
           }
-          toast(`Logged ${P.qty(grams)} of ${item.food_name || item.name} for ${KH.rules.MEAL_LABEL[meal].toLowerCase()}, today.`, 'ok');
+          let note = '';
+          try { await takeFor(entry, { food_id: item.food_id, grams, item_id: item.id }); } catch (e) { note = ' The pantry could not be updated: check the amount later.'; }
+          toast(`Logged ${P.qty(grams)} of ${item.food_name || item.name} for ${KH.rules.MEAL_LABEL[meal].toLowerCase()}, today.${note}`, 'ok');
         } else toast(`Saved ${item.name}.`, 'ok');
         if (turn === st.turn) done();
       } catch (err) {
         if (turn !== st.turn) { if (!(err && err.handled)) toastError(err); return; }
-        save.disabled = false; logBtn.disabled = false;
-        error.textContent = `${saved ? 'The pantry is saved, but this could not be logged. ' : ''}${(err && (err.detail || err.message)) || 'This could not be saved.'}`;
+        for (const b of buttons) b.disabled = false;
+        error.textContent = `${at}${(err && (err.detail || err.message)) || ''}`;
         error.hidden = false;
       }
     }
-    const save = btn('Save', 'primary', () => keep(false), { id: 'pantry-w-save' });
-    const logBtn = btn('Save and log it', 'primary', () => keep(true), { id: 'pantry-w-log', hidden: true });
-    body.append(mode, scale.el, field('pantry-w-gross', 'The whole box, in grams', gross), packField, tareField, result, eatenField, error);
-    foot.append(btn(st.fromPage ? 'Cancel' : 'Back', 'secondary', done), save, logBtn);
+    body.append(mode, hint, scale.el, field('pantry-w-gross', 'The whole box, in grams', gross), packField, tareField, result, fix, eatenField, meals, error);
     draw();
-    scale.read((g) => { if (turn !== st.turn) return; gross.value = String(Math.round(g * 10) / 10); draw(); }, 'Put the whole box on the scale, food and all.');
+    const weighNow = () => scale.read((g) => { if (turn !== st.turn) return; gross.value = String(Math.round(g * 10) / 10); draw(); }, 'Put the whole box on the scale, food and all.');
+    weighNow();
   }
+  // Takes what was eaten out of the pantry, tied to its log entry.
+  const takeFor = (entry, line) => request('POST', '/api/pantry/use', { items: [line], ...(entry && entry.client_id ? { entry: entry.client_id } : {}) });
 
   // ---------------------------------------------------------------- 3. set up from a photo (local AI only)
   async function photoOffered() {
@@ -718,6 +806,8 @@
       foot.append(btn('Back', 'secondary', showList), btn('Try again', 'primary', showPhoto));
       return;
     }
+    // The food it will be linked to, in one line, with its numbers on a tap.
+    const foodFull = (it) => (it.candidates || []).find((f) => f && f.nutrients && f.id === foodOf(it)) || null;
     const SURE = { high: 'Sure', medium: 'Fairly sure', low: 'Not sure' };
     const tags = [];
     const boxes = items.map((it, i) => {
@@ -738,7 +828,7 @@
         it.photo ? h('img', { class: 'pantry-found-img', src: it.photo, alt: '' }) : null,
         h('span', { class: 'check-text' }, name, sure ? h('span', { class: 'pantry-sure' }, sure) : null, tag,
           bits.length ? h('span', { class: 'hint' }, bits.join(' · ')) : null,
-          it.warning ? h('span', { class: 'hint source-warning' }, it.warning) : null))];
+          it.warning ? h('span', { class: 'hint source-warning' }, it.warning) : null)), foodFull(it)];
     });
     const chosen = () => items.filter((_, i) => boxes[i][0].checked);
     // Put the ticked ones in one place at once (owner, 2026-12-21: "group select some for the fridge and other for the cupboard").
@@ -755,7 +845,7 @@
       all.textContent = on ? 'Untick all' : 'Tick all';
     });
     body.append(h('p', { class: 'hint' }, 'Tick some, then tap Fridge, Cupboard or Freezer to put them there. Add them now, or check each one first.'),
-      moveRow, h('p', {}, all), h('div', { class: 'pantry-found' }, boxes.map(([, label]) => label)));
+      moveRow, h('p', {}, all), h('div', { class: 'pantry-found' }, boxes.map(([, label, food]) => h('div', {}, label, food ? KH.foodFacts.line(food) : null))));
     const draftOf = (it) => ({
       item: { name: it.name, place: it.place, barcode: it.barcode || null, food_id: foodOf(it),
         food_name: it.food_id ? it.name : (foodOf(it) && it.candidates[0] ? it.candidates[0].name : null),
@@ -947,6 +1037,9 @@
     edit: (item, trigger, home, items) => fromPage(trigger, home, items, () => showItem(item)),
     add: (trigger, home, items) => fromPage(trigger, home, items, () => showItem(null)),
     weigh: (item, trigger, home, items) => fromPage(trigger, home, items, () => showWeigh(item)),
+    // From the entry sheet: the grams that went from this box, and nothing saved here. give(grams, item).
+    weighFor: (item, trigger, give) => fromPage(trigger, undefined, undefined, () => showWeigh(item, { mode: 'took', give })),
+    takeFor,
     // The one scanner (owner, 2026-12-22): Add many, the same from Add and from the Kitchen.
     scan: (trigger, home, items) => fromPage(trigger, home, items, () => showPhoto()),
     // From a receipt (js/views/receipt.js): each ticked line opens in turn as a new item, as after a photo.

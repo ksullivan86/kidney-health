@@ -29,3 +29,13 @@ test('without the weight of the box, what went is not known', () => {
 test('more than a full pack says a number is wrong', () => {
   assert.equal(P.openBox({ packs: 0, pack_g: 200, open_g: null, tare_g: 10 }, 240).over, true);
 });
+test('a check says what is not recorded, within a few grams', () => {
+  const box = { packs: 0, pack_g: 500, open_g: 220, tare_g: 50 };
+  assert.deepEqual([P.checkBox(box, 230).diff, P.checkBox(box, 230).same], [40, false]);
+  assert.equal(P.checkBox(box, 267).same, true); // 3 g
+  assert.equal(P.checkBox(box, 266.9).same, false);
+  assert.equal(P.checkBox(box, 300).diff, -30);
+  assert.equal(P.checkBox({ ...box, tare_g: null }, 230).problem, 'box');
+  assert.equal(P.checkBox({ ...box, open_g: null, packs: 1, pack_g: null }, 230).problem, 'amount');
+  assert.equal(P.checkBox({ ...box, open_g: null, packs: 1 }, 550).same, true); // an unopened pack
+});

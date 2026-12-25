@@ -734,7 +734,7 @@ Read **Upgrading from 0.27**, **0.28**, **0.29**, **0.30**, **0.31** and **0.32*
 first, from the version you run.
 
 1. **Back up first** (`podman exec kidney-health python -m app.admin backup /data/before-0.33.0.db`, or your backup tool).
-   Schema steps 42 to 65 run at the first start. They add tables and columns. Step 58 also changes what happens to ticked
+   Schema steps 42 to 66 run at the first start. They add tables and columns. Step 58 also changes what happens to ticked
    shopping items: clearing them keeps them, off the list, for **Buy again**.
 2. **Change the tag** to `:0.33` (or a digest from the 0.33.0 release notes, checked with `scripts/verify-image.sh 0.33.0`).
    The shipped files already say `:0.33`.

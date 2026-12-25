@@ -15,11 +15,25 @@ def test_the_box_rules() -> None:
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-def test_what_went_is_offered_for_the_log_and_never_logged_alone() -> None:
-    assert "const save = btn('Save', 'primary', () => keep(false)" in PANTRY
-    assert "const logBtn = btn('Save and log it', 'primary', () => keep(true)" in PANTRY
-    # the amount before may have counted the box, so nothing is offered then
-    assert "const known = item.tare_g != null || item.open_g == null;" in PANTRY
+def test_what_a_box_is_weighed_for_is_picked_first_and_nothing_is_logged_alone() -> None:
+    """Owner, 2026-12-25: weigh what you took and log it, or check that the amount is right."""
+    assert "[['took', 'I took some'], ['check', 'Check the amount'], ['full', 'It is full']]" in PANTRY
+    weigh = PANTRY[PANTRY.index("function showWeigh("):PANTRY.index("const takeFor =")]
+    assert weigh.count("KH.api.addEntry(") == 1 and "() => keep(true), { id: 'pantry-w-log' }" in weigh
+    for words in ("is not recorded.", "Someone else did, or I don\\'t know", "I ate it", "Leave it", "It matches."):
+        assert words in weigh, words
+    # the empty box's weight is not known: two weighings of the same box give the difference
+    assert "const known = box != null &&" in weigh and "P.tenths(before) - P.tenths(g)" in weigh
+
+
+def test_logged_food_can_come_out_of_the_pantry_and_shows_its_numbers() -> None:
+    add = (ROOT / "app/static/js/views/add.js").read_text(encoding="utf-8")
+    facts = (ROOT / "app/static/js/views/foodfacts.js").read_text(encoding="utf-8")
+    index = (ROOT / "app/static/index.html").read_text(encoding="utf-8")
+    assert 'id="entry-take" checked' in index and "KH.views.pantry.takeFor(created" in add and "status === 'eaten'" in add
+    assert "KH.foodFacts.block(food)" in PANTRY and "KH.foodFacts.line(food)" in PANTRY
+    assert "'not listed'" in facts and "KH.scan.renderWarning(" in facts and "KH.scan.renderProvenance(" in facts
+    assert "KH.foodFacts.line(f)" in (ROOT / "app/static/js/views/receipt.js").read_text(encoding="utf-8")
 
 
 def test_the_kitchen_opens_the_same_scanner_as_add() -> None:

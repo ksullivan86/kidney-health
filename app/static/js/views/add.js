@@ -326,6 +326,7 @@
     if (food && !entryGrams.value) syncGramsFromServings();
     showAmount();
     if (KH.guidance) KH.guidance.entry.open({ mode, food, entry, onChange: updatePreview });
+    findStock(mode, food, turn);
     updatePreview();
     entryButtons();
     sheets.open(entryDlg, trigger, entryServings);
@@ -369,6 +370,37 @@
       KH.views.today.loadDay();
     } });
   });
+  // The food is in the pantry (owner, 2026-12-25): what is logged can come out of it, and the box can be weighed for the amount. The
+  // stock follows the entry when it is changed or deleted (app/pantry.py follow_entry).
+  const takeRow = $('#entry-take-row');
+  function drawTake() { takeRow.hidden = !sheet.stock || selectedStatus($('#entry-status')) === 'planned'; }
+  async function findStock(mode, food, turn) {
+    sheet.stock = null; sheet.takeItem = null; $('#entry-take').checked = true; drawTake();
+    if (mode !== 'add' || !food || !food.serving_g || !KH.off.weightKnown(food) || !KH.views.pantry) return;
+    const items = await KH.views.pantry.matching([food.id]);
+    if (!entryCurrent(turn) || !items) return;
+    const mine = items.filter((it) => it.food_id === food.id && (it.unit || 'g') === 'g' && (it.packs > 0 || it.open_g > 0));
+    if (mine.length) { sheet.stock = mine; drawTake(); }
+  }
+  $('#entry-status').addEventListener('change', drawTake);
+  $('#entry-take-weigh').addEventListener('click', (e) => {
+    if (!sheet.stock || sheet.busy) return;
+    const turn = sheet.turn;
+    const item = [...sheet.stock].sort((a, b) => (b.open_g > 0) - (a.open_g > 0) || (a.best_before || '9').localeCompare(b.best_before || '9') || a.id - b.id)[0];
+    KH.views.pantry.weighFor(item, e.currentTarget, (grams) => {
+      if (!entryCurrent(turn)) return;
+      sheet.takeItem = item.id; $('#entry-take').checked = true;
+      entryGrams.value = String(grams); entryGrams.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+  // After the entry is saved. Answers what to add to the message.
+  async function takeStock(created, food, servings, grams, itemId) {
+    const g = grams != null ? grams : Math.round(servings * food.serving_g * 10) / 10;
+    try {
+      const res = await KH.views.pantry.takeFor(created, { food_id: food.id, grams: g, ...(itemId ? { item_id: itemId } : {}) });
+      return res.used.length ? '. Taken out of the pantry' : '';
+    } catch (e) { return '. The pantry could not be updated'; }
+  }
   function applyPendingFood() {
     const pending = sheet.pendingFood;
     if (!pending || (sheet.busy && sheet.writeTurn === sheet.turn)) return;
@@ -555,14 +587,16 @@
         if (grams != null) body.grams = grams;
         const purpose = KH.guidance ? KH.guidance.entry.purpose('add') : undefined;
         if (purpose) body.purpose = purpose;
+        const taking = !takeRow.hidden && $('#entry-take').checked && status === 'eaten' ? { food: sheet.food, item: sheet.takeItem } : null;
         const created = await api.addEntry(body);
         state.dayLoadedFor = null;
+        const out = taking ? await takeStock(created, taking.food, sv, grams, taking.item) : '';
         if (!current()) return;
         entryDlg.close();
         const when = date !== todayStr() ? `, ${fmtDateLong(date)}` : '';
         // Offline (js/offline.js), the entry waits on this device and syncs when the server is reachable.
         const verb = created && created.pending ? 'Saved on this device:' : status === 'planned' ? 'Planned' : 'Added';
-        toast(`${verb} ${created.food_name || sheet.food.name} ${status === 'planned' ? 'for' : 'to'} ${MEAL_LABEL[meal].toLowerCase()}${when}`, 'ok');
+        toast(`${verb} ${created.food_name || sheet.food.name} ${status === 'planned' ? 'for' : 'to'} ${MEAL_LABEL[meal].toLowerCase()}${when}${out}`, 'ok');
         state.dayLoadedFor = null;
         router.show('today');
       } else {

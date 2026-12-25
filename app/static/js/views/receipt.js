@@ -168,11 +168,14 @@
       const food = h('select', { id: `receipt-food-${i}`, 'aria-label': `Food for ${ln.name}` },
         (ln.candidates || []).map((f, k) => h('option', { value: String(f.id), selected: k === 0 }, f.brand ? `${f.name} (${f.brand})` : f.name)),
         h('option', { value: '' }, 'No food'));
+      const facts = h('div', {}); // the chosen food's numbers in one line (js/views/foodfacts.js)
+      const showFacts = () => { const f = (ln.candidates || []).find((x) => String(x.id) === food.value && x.nutrients); facts.replaceChildren(...(f ? [KH.foodFacts.line(f)] : [])); };
+      food.addEventListener('change', showFacts); showFacts();
       const bits = [];
       if (ln.amount && ln.unit) bits.push(`${ln.amount} ${ln.unit === 'pcs' ? 'pieces' : ln.unit}`);
       if (ln.discounted) bits.push('a discount is taken off');
       const row = h('div', { class: 'receipt-line' }, tick, h('div', { class: 'receipt-line-main' }, name,
-        h('div', { class: 'receipt-line-row' }, h('span', { 'aria-hidden': 'true' }, '$'), price, food),
+        h('div', { class: 'receipt-line-row' }, h('span', { 'aria-hidden': 'true' }, '$'), price, food), facts,
         bits.length ? h('span', { class: 'hint' }, bits.join(' · ')) : null));
       return { ln, tick, name, price, food, row };
     });
