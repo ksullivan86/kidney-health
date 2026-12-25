@@ -304,7 +304,7 @@ const ok = (fn, label) => { checks += 1; try { fn(); } catch (e) { e.message = `
   const got = await parse('  2 eggs and​ zebrafruit ');
   ok(() => deep(sent.at(-1), { kind: 'ai', task: 'parse_meal', text: '{"text":"2 eggs and zebrafruit"}' }), 'the server\'s cleaned data');
   ok(() => assert.equal(got.status, 'ok'));
-  ok(() => deep(Object.keys(got).sort(), ['audit_id', 'cached', 'dropped', 'feature', 'items', 'mode', 'notes', 'notice', 'prompt_version',
+  ok(() => deep(Object.keys(got).sort(), ['answered_by', 'audit_id', 'cached', 'dropped', 'feature', 'items', 'mode', 'notes', 'notice', 'prompt_version',
     'provider', 'repaired', 'retried', 'status', 'trimmed']), 'the server\'s keys');
   ok(() => assert.equal(got.feature, 'parse_meal'));
   ok(() => assert.equal(got.audit_id, null), 'nothing is kept about the call');
