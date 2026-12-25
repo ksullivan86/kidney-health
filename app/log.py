@@ -36,7 +36,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 
-from . import activity, brand
+from . import activity, brand, pantry
 from . import left as left_maths
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
@@ -1073,6 +1073,9 @@ def update_entry(entry_id: int, body: LogUpdate, user: CurrentUser, if_match: If
     cur = conn.execute(f"UPDATE log_entries SET {', '.join(sets)} {where}", params)
     if cur.rowcount == 0 and if_match is not None:
         raise lost_race(conn, user.id, entry_id)
+    if amount_changed:  # what it took out of the pantry follows (a leftover does not: it never went back in the box)
+        weight = grams if grams is not None else servings * float(food["serving_g"]) if weight_known(food) else None
+        pantry.follow_entry(conn, user.id, _column(row, "client_id"), int(food["id"]), weight, date)
     conn.commit()
     return row_to_entry(fetch_entry(conn, user.id, entry_id))
 
@@ -1171,5 +1174,6 @@ def delete_entry(entry_id: int, user: CurrentUser, if_match: IfMatch = None,
     cur = conn.execute(f"DELETE FROM log_entries {where}", params)
     if cur.rowcount == 0 and if_match is not None:
         raise lost_race(conn, user.id, entry_id)
+    pantry.follow_entry(conn, user.id, _column(row, "client_id"))
     conn.commit()
     return Response(status_code=204)

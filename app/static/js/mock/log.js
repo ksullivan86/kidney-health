@@ -46,14 +46,14 @@
     return (food.flags || []).includes('hypo_treatment') ? HYPO_PURPOSE : null;
   }
   // models.validate_client_id (a field validator on `str | None`).
-  function checkClientId(c) {
-    if (!c.has('client_id')) { c.out.client_id = null; return; }
-    const v = c.body.client_id;
-    if (v == null) { c.out.client_id = null; return; }
-    if (typeof v !== 'string') { c.err('client_id', 'Input should be a valid string'); return; }
+  function checkClientId(c, key = 'client_id') {
+    if (!c.has(key)) { c.out[key] = null; return; }
+    const v = c.body[key];
+    if (v == null) { c.out[key] = null; return; }
+    if (typeof v !== 'string') { c.err(key, 'Input should be a valid string'); return; }
     const t = v.trim();
-    if (!CLIENT_ID_RE.test(t)) { c.err('client_id', 'must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e'); return; }
-    c.out.client_id = t.toLowerCase();
+    if (!CLIENT_ID_RE.test(t)) { c.err(key, 'must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e'); return; }
+    c.out[key] = t.toLowerCase();
   }
   // models.LogCreate's group (design note 49): a UUID and a name of 1 to 80 characters, both or neither.
   function checkGroup(c) {
@@ -721,7 +721,7 @@
       const current = this._entryView(row);
       if (!versionMatches(header('If-Match'), current.version)) fail(412, 'This entry was changed on another device', { current });
     }
-    if (method === 'DELETE') { this._entries.splice(this._entries.indexOf(row), 1); return null; }
+    if (method === 'DELETE') { this._entries.splice(this._entries.indexOf(row), 1); this._pantryFollow(row.client_id); return null; }
     if (method === 'PUT') {
       let food = this._food(row.food_id);
       if (!food) fail(404, "the entry's food no longer exists");
@@ -754,7 +754,10 @@
       else if (grams != null) grams = null; // the food's weight is no longer usable: keep the servings, drop the grams
       Object.assign(row, { date, meal, status, food_id: food.id, food_name: food.name, servings, grams, note, purpose,
         nutrients: keepLeft ? row.nutrients : scaleNutrients(food.nutrients, servings), updated_at: this._stamp() });
-      if (amountChanged) Object.assign(row, { weighed_g: null, left_g: null, left_food_id: null, left_food_name: null });
+      if (amountChanged) {
+        Object.assign(row, { weighed_g: null, left_g: null, left_food_id: null, left_food_name: null });
+        this._pantryFollow(row.client_id, food.id, grams != null ? grams : weightKnown ? servings * food.serving_g : null); // log.update_entry
+      }
       return this._entryView(row);
     }
     return fail(404, 'Not Found');
@@ -764,5 +767,5 @@
   // day with the entries still waiting to sync with the same twin of app/log.py the demo uses.
   function dayFigures(profile, rows, carbToleranceG = 0) { return MockApi.prototype._dayFigures.call({ _profile: profile }, rows, carbToleranceG); }
 
-  Object.assign(M, { NOTE_INTERDIALYTIC, NOTE_NO_DIALYSIS_DAYS, NOTE_CAPPED, afterLeftover, LEFT_NEEDS_WEIGHT, LEFT_TOO_MUCH, csvCell, CSV_COLUMNS, resolvePurpose, dayFigures, patternAlerts, patternInputs, dayPatternAlerts, entryVersion, versionMatches, VERSION_FIELDS });
+  Object.assign(M, { checkClientId, NOTE_INTERDIALYTIC, NOTE_NO_DIALYSIS_DAYS, NOTE_CAPPED, afterLeftover, LEFT_NEEDS_WEIGHT, LEFT_TOO_MUCH, csvCell, CSV_COLUMNS, resolvePurpose, dayFigures, patternAlerts, patternInputs, dayPatternAlerts, entryVersion, versionMatches, VERSION_FIELDS });
 })();

@@ -25,6 +25,15 @@
     return gramsOf(packs * (tenths(packG) || 0) + (tenths(openG) || 0));
   }
 
+  // The item's { packs, open_g } with `grams` back in it. A pack that is whole again counts as unopened.
+  function putBack(item, grams) {
+    let packs = Number(item.packs || 0);
+    const size = tenths(item.pack_g);
+    let open = (tenths(item.open_g) || 0) + (tenths(grams) || 0);
+    if (size && open >= size) { packs += 1; open -= size; }
+    return { packs, open_g: open > 0 ? gramsOf(open) : null };
+  }
+
   function orderKey(item) {
     const isOpen = item.open_g != null && Number(item.open_g) > 0;
     return [isOpen ? 0 : 1, item.best_before || NO_DATE, Number(item.id)];
@@ -78,6 +87,18 @@
       eaten: box == null || before == null ? null : gramsOf(Math.max(0, before - left)), over: !!size && left > size * 1.1 };
   }
 
+  // Is what the box holds what the app thinks (owner, 2026-12-25)? { expected, found, diff, same }: diff is grams missing (or, below
+  // zero, grams too many). Within 3 g, or 1 % of what the scale showed for a heavy box, counts as the same. { problem }: 'box' when
+  // the empty box's weight is not known, 'amount' when the app has no amount to compare with.
+  function checkBox(item, gross) {
+    if (item.tare_g == null) return { problem: 'box' };
+    const got = openBox(item, gross);
+    const before = item.open_g != null ? tenths(item.open_g) : item.packs > 0 ? tenths(item.pack_g) : 0;
+    if (before == null) return { problem: 'amount' };
+    const diff = before - tenths(got.left);
+    return { expected: gramsOf(before), found: got.left, diff: gramsOf(diff), same: Math.abs(diff) <= Math.max(30, tenths(gross) * 0.01), packs: got.packs, open_g: got.open_g, over: got.over };
+  }
+
   // An amount in the item's unit (schema step 44): grams, millilitres or pieces.
   function qty(n, unit) {
     const num = Number(n).toLocaleString('en-GB', { maximumFractionDigits: 1 });
@@ -95,5 +116,5 @@
     return parts.length ? parts.join(', ') : 'None left';
   }
 
-  KH.pantry = { tenths, onHand, orderKey, take, fullBox, openBox, amountText, qty, PLACES: ['cupboard', 'fridge', 'freezer'], UNITS: ['g', 'ml', 'pcs'] };
+  KH.pantry = { tenths, onHand, orderKey, take, putBack, checkBox, fullBox, openBox, amountText, qty, PLACES: ['cupboard', 'fridge', 'freezer'], UNITS: ['g', 'ml', 'pcs'] };
 })();

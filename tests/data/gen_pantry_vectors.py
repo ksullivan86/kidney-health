@@ -111,6 +111,24 @@ def script() -> list[dict[str, Any]]:
     add("eggs counted in pieces", POST, C, {"name": "Eggs", "unit": "pcs", "packs": 1, "pack_g": 12, "open_g": 5})
     add("use milk: the millilitres are left as they are", POST, f"{C}/use", {"items": [{"food_id": f2, "grams": 100}]})
     add("a unit that is not known", POST, C, {"name": "x", "unit": "cups"})
+    # What a log entry took (schema step 66): once, from one item when named, and right again when the entry changes or goes.
+    e1, e2 = "0f8fad5b-d9cb-469f-a165-70867728950e", "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    add("honey to weigh", POST, C, {"name": "Honey jar", "food_id": f3, "packs": 1, "pack_g": 340, "open_g": 100, "tare_g": 210})
+    add("a second jar", POST, C, {"name": "Honey jar 2", "food_id": f3, "packs": 0, "pack_g": 340, "open_g": 50})
+    add("log honey", POST, "/api/log", {"date": "2026-12-20", "meal": "snack", "food_id": f3, "grams": 30, "client_id": e1}, hide=True, entry=1)
+    for name in ("take it out for that entry", "sent again it is taken once"):
+        add(name, POST, f"{C}/use", {"items": [{"food_id": f3, "grams": 30, "item_id": "{{item:Honey jar 2}}"}], "entry": f" {e1.upper()} "})
+    add("the jars", GET, C)
+    add("the entry is more now", PUT, "/api/log/{{entry:1}}", {"grams": 45}, hide=True)
+    add("so more is out", GET, C)
+    add("only the note changes", PUT, "/api/log/{{entry:1}}", {"note": "tea"}, hide=True)
+    add("the entry is another food", PUT, "/api/log/{{entry:1}}", {"food_id": f1, "grams": 10}, hide=True)
+    add("the honey is back", GET, C)
+    add("log honey again", POST, "/api/log", {"date": "2026-12-20", "meal": "snack", "food_id": f3, "grams": 400, "client_id": e2}, hide=True, entry=2)
+    add("more than one open jar", POST, f"{C}/use", {"items": [{"food_id": f3, "grams": 400}], "entry": e2})
+    add("delete that entry", DELETE, "/api/log/{{entry:2}}", hide=True)
+    add("all of it is back", GET, C)
+    add("weighed", PUT, f"{C}/{{{{item:Honey jar}}}}", {"name": "Honey jar", "food_id": f3, "packs": 1, "pack_g": 340, "open_g": 90, "tare_g": 210, "weighed": True})
     add("delete the berries", DELETE, f"{C}/3")
     add("delete them again", DELETE, f"{C}/3")
     add("a food that is not there", POST, C, {"name": "Oats", "food_id": 999999})
@@ -121,7 +139,7 @@ def script() -> list[dict[str, Any]]:
         ("half a pack", {"name": "x", "packs": 1.5}), ("null packs", {"name": "x", "packs": None}),
         ("a pack of 0 g", {"name": "x", "pack_g": 0}), ("open grams below 0", {"name": "x", "open_g": -0.1}),
         ("too many open grams", {"name": "x", "open_g": 100001}), ("open grams not a number", {"name": "x", "open_g": "lots"}),
-        ("a container below 0", {"name": "x", "tare_g": -1}), ("a date not on the calendar", {"name": "x", "best_before": "2027-02-30"}),
+        ("a container below 0", {"name": "x", "tare_g": -1}), ("weighed as text", {"name": "x", "weighed": "yes"}), ("a date not on the calendar", {"name": "x", "best_before": "2027-02-30"}),
         ("a date in the wrong form", {"name": "x", "best_before": "1/3/2027"}), ("a barcode with letters", {"name": "x", "barcode": "12ab5678"}),
         ("a barcode too short", {"name": "x", "barcode": "1234567"}), ("a barcode that is a number", {"name": "x", "barcode": 12345678}),
         ("a food id of 0", {"name": "x", "food_id": 0}), ("an unknown field", {"name": "x", "user_id": 2}),
@@ -160,6 +178,19 @@ def with_foods(value: Any, foods: dict[int, int]) -> Any:
     return value
 
 
+NAMED = re.compile(r"\{\{((?:item|entry):[^}]+)\}\}")
+
+
+def with_names(value: Any, names: dict[str, int]) -> Any:
+    """``"{{item:<name>}}"`` is the id of the last item of that name, ``"{{entry:n}}"`` that of a log entry the script made."""
+    if isinstance(value, str):
+        whole = NAMED.fullmatch(value)
+        return names[whole.group(1)] if whole else NAMED.sub(lambda m: str(names[m.group(1)]), value)
+    if isinstance(value, list):
+        return [with_names(v, names) for v in value]
+    return {k: with_names(v, names) for k, v in value.items()} if isinstance(value, dict) else value
+
+
 def as_markers(value: Any, foods: dict[int, int], key: str = "") -> Any:
     back = {v: f"{{{{food:{k}}}}}" for k, v in foods.items()}
     if isinstance(value, bool):
@@ -169,18 +200,19 @@ def as_markers(value: Any, foods: dict[int, int], key: str = "") -> Any:
     if isinstance(value, list):
         return [as_markers(v, foods, key) for v in value]
     if isinstance(value, dict):
-        return {k: ("<ts>" if k in ("created_at", "updated_at") and isinstance(v, str) else as_markers(v, foods, k)) for k, v in value.items()}
+        return {k: ("<ts>" if k in ("created_at", "updated_at", "weighed_at") and isinstance(v, str) else as_markers(v, foods, k)) for k, v in value.items()}
     return value
 
 
 def run_script(client: Any, steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     answers: list[dict[str, Any]] = []
     foods: dict[int, int] = {}
+    names: dict[str, int] = {}
     for step in steps:
         kwargs: dict[str, Any] = {}
         if "body" in step:
-            kwargs["json"] = with_foods(step["body"], foods)
-        r = client.request(step["method"], with_foods(step["path"], foods), **kwargs)
+            kwargs["json"] = with_names(with_foods(step["body"], foods), names)
+        r = client.request(step["method"], with_names(with_foods(step["path"], foods), names), **kwargs)
         if "food" in step:
             assert r.status_code == 201, r.text
             foods[step["food"]] = r.json()["id"]
@@ -188,7 +220,12 @@ def run_script(client: Any, steps: list[dict[str, Any]]) -> list[dict[str, Any]]
         elif r.status_code >= 400:
             answers.append({"ok": False, "status": r.status_code, "detail": r.json()["detail"]})
         else:
-            answers.append({"ok": True, "body": as_markers(r.json() if r.content else None, foods)})
+            body = r.json() if r.content else None
+            if "entry" in step:
+                names[f"entry:{step['entry']}"] = body["id"]
+            if isinstance(body, dict) and "tare_g" in body:
+                names[f"item:{body['name']}"] = body["id"]
+            answers.append({"ok": True} if step.get("hide") else {"ok": True, "body": as_markers(r.json() if r.content else None, foods)})
     return answers
 
 

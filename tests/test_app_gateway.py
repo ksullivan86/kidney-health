@@ -477,7 +477,7 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
-                                      "pantry", "kitchen", "pantry_links", "recipe_apps"}
+                                      "pantry", "pantry_takes", "kitchen", "pantry_links", "recipe_apps"}
     assert about["services"]["pantry"] is True and about["services"]["pantry_links"] is False  # the links follow lists.sync_enabled
     assert about["services"]["recipe_apps"] is False  # and so do the recipe apps
     assert about["capabilities"]["push"] is True

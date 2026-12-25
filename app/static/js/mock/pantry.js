@@ -11,7 +11,7 @@
   const P = KH.pantry;
 
   const MAX_ITEMS = 1000, MAX_GRAMS = 100000, MAX_PACKS = 999, MAX_USE = 200, NAME_MAX = 120;
-  const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'home_id'];
+  const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'home_id', 'weighed'];
   // The demo has no household, so no homes (design note 47): a home_id is checked like the server's, then not found.
   const noHome = (body) => { if (body && body.home_id != null) fail(404, 'That home was not found.'); };
   const BARCODE = /^\d{8,14}$/;
@@ -37,6 +37,7 @@
       else if (!BARCODE.test(v.trim())) c.err('barcode', "String should match pattern '^\\d{8,14}$'");
       else c.out.barcode = v.trim();
     }
+    if (c.has('weighed') && typeof c.body.weighed !== 'boolean') c.err('weighed', 'Input should be a valid boolean');
     for (const k of Object.keys(c.body)) if (!FIELDS.includes(k)) c.err(k, 'Extra inputs are not permitted');
     const b = c.done();
     return { name: b.name, food_id: b.food_id ?? null, place: b.place, unit: b.unit, packs: b.packs ?? 0, pack_g: round1(b.pack_g ?? null),
@@ -59,7 +60,7 @@
       if (it.food_id != null) { const f = this._food(it.food_id); if (f && this._foodVisible(f)) foodName = f.name; }
       return { id: it.id, name: it.name, food_id: it.food_id, food_name: foodName, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
         open_g: it.open_g, tare_g: it.tare_g, on_hand_g: P.onHand(it.packs, it.pack_g, it.open_g), best_before: it.best_before,
-        barcode: it.barcode, link_app: it.link_app || null, link_id: it.link_id || null, home_id: null, home: null, created_at: it.created_at, updated_at: it.updated_at };
+        barcode: it.barcode, link_app: it.link_app || null, link_id: it.link_id || null, home_id: null, home: null, weighed_at: it.weighed_at || null, created_at: it.created_at, updated_at: it.updated_at };
     },
     _pantrySorted() {
       return this._pantryMine().sort((a, b) => (PLACE_RANK[a.place] - PLACE_RANK[b.place]) || nocaseCompare(a.name, b.name) || (a.id - b.id));
@@ -74,8 +75,8 @@
       return it;
     },
     // Twin of pantry.use_stock.
-    _pantryUse(lines) {
-      const rows = this._pantrySorted();
+    _pantryUse(lines, itemId = null) {
+      const rows = this._pantrySorted().filter((r) => itemId == null || r.id === itemId);
       const byId = new Map(rows.map((r) => [r.id, r]));
       const used = new Map();
       const missing = [], short = [];
@@ -101,6 +102,33 @@
       for (const slot of used.values()) { const row = byId.get(slot.id); slot.on_hand_g = P.onHand(row.packs, row.pack_g, row.open_g); }
       return { used: [...used.values()], missing, unknown: [...unknown.values()], short, grocy: null }; // the demo has no Grocy
     },
+    // Twins of pantry._give_back, take_for_entry and follow_entry: what a log entry took is remembered by its client_id.
+    _pantryGiveBack(clientId) {
+      const st = this._pantryState();
+      const key = `${this._currentUser().id}:${clientId}`;
+      const changes = st.takes && st.takes[key];
+      if (!changes) return null;
+      for (const ch of changes) {
+        const it = this._pantryMine().find((x) => x.id === ch.id);
+        if (it) Object.assign(it, P.putBack(it, ch.grams), { updated_at: this._stamp() });
+      }
+      delete st.takes[key];
+      return changes.map((c) => c.id);
+    },
+    _pantryTakeFor(clientId, foodId, grams, itemId = null) {
+      this._pantryGiveBack(clientId);
+      const out = this._pantryUse([[foodId, grams]], itemId);
+      const st = this._pantryState();
+      if (out.used.length) (st.takes = st.takes || {})[`${this._currentUser().id}:${clientId}`] = out.used.map((u) => ({ id: u.id, grams: u.grams }));
+      return out;
+    },
+    _pantryFollow(clientId, foodId = null, grams = null) {
+      if (!clientId || !this._pantry) return;
+      const items = this._pantryGiveBack(clientId);
+      if (!items || foodId == null || !grams || grams > MAX_GRAMS) return;
+      const only = items.length === 1 && this._pantryMine().some((x) => x.id === items[0] && x.food_id === foodId) ? items[0] : null;
+      this._pantryTakeFor(clientId, foodId, grams, only);
+    },
   });
 
   // ---- the routes on this page or phone ----
@@ -114,7 +142,13 @@
     },
     use({ body }) {
       const b = useBody(body);
-      return this._pantryUse(b.items.map((it) => [it.food_id, it.grams]));
+      if (b.entry != null) return this._pantryTakeFor(b.entry, b.items[0].food_id, b.items[0].grams, b.items[0].item_id ?? null);
+      const out = this._pantryUse(b.items.filter((it) => it.item_id == null).map((it) => [it.food_id, it.grams]));
+      for (const it of b.items.filter((x) => x.item_id != null)) {
+        const one = this._pantryUse([[it.food_id, it.grams]], it.item_id);
+        for (const k of ['used', 'missing', 'unknown', 'short']) out[k].push(...one[k]);
+      }
+      return out;
     },
     // Links to the person's own Grocy and Tandoor go from the server (app/pantry_links.py): the demo, and the iPhone app with no
     // server, answer as a server whose admin has not allowed them.
@@ -129,7 +163,7 @@
         const it = this._pantryItem(id);
         if (fields.food_id != null) this._foodOr404(fields.food_id);
         noHome(body);
-        Object.assign(it, fields, { updated_at: this._stamp() });
+        Object.assign(it, fields, { updated_at: this._stamp() }, body.weighed ? { weighed_at: this._stamp() } : {});
         return this._pantryView(it);
       }
       if (method === 'DELETE') {
@@ -146,11 +180,14 @@
     c.models('items', (ic) => {
       ic.num('food_id', { int: true, ge: 1, maxId: true, required: true, nullable: false });
       ic.num('grams', { gt: 0, le: MAX_GRAMS, required: true, nullable: false });
-      for (const k of Object.keys(ic.body)) if (k !== 'food_id' && k !== 'grams') ic.err(k, 'Extra inputs are not permitted');
+      ic.num('item_id', { int: true, ge: 1, maxId: true });
+      for (const k of Object.keys(ic.body)) if (!['food_id', 'grams', 'item_id'].includes(k)) ic.err(k, 'Extra inputs are not permitted');
     }, { minLength: 1 });
     c.date('date', { required: false }); // which day's home to take from, in a household (the demo has none)
-    for (const k of Object.keys(c.body)) if (k !== 'items' && k !== 'date') c.err(k, 'Extra inputs are not permitted');
+    M.checkClientId(c, 'entry');
+    for (const k of Object.keys(c.body)) if (!['items', 'date', 'entry'].includes(k)) c.err(k, 'Extra inputs are not permitted');
     const b = c.done();
+    if (b.entry != null && b.items.length !== 1) M.failFields(['an entry is one food']);
     if (b.items.length > MAX_USE) fail(400, `items: List should have at most ${MAX_USE} items after validation, not ${b.items.length}`);
     return b;
   }
@@ -207,6 +244,7 @@
     return { ...item, food_id: here(api, item.food_id, item.food_name) };
   }
   async function forServer(api, body) {
+    if (isDict(body) && 'weighed' in body && !(await serverHas('pantryTakes'))) { body = { ...body }; delete body.weighed; } // a server before 0.34
     if (!isDict(body) || body.food_id == null) return body;
     return { ...body, food_id: await onServer(api, body.food_id) };
   }
@@ -238,12 +276,13 @@
       const b = useBody(body);
       const lines = [];
       const missingHere = [];
+      const takes = await serverHas('pantryTakes');
       for (const it of b.items) {
         const id = await onServer(this, it.food_id);
-        if (id == null) { if (!missingHere.includes(it.food_id)) missingHere.push(it.food_id); } else lines.push({ food_id: id, grams: it.grams });
+        if (id == null) { if (!missingHere.includes(it.food_id)) missingHere.push(it.food_id); } else lines.push({ food_id: id, grams: it.grams, ...(it.item_id != null && takes ? { item_id: it.item_id } : {}) });
       }
       if (!lines.length) return { used: [], missing: missingHere, unknown: [], short: [], grocy: null };
-      const json = (await viaServer('POST', '/api/pantry/use', { items: lines })).json;
+      const json = (await viaServer('POST', '/api/pantry/use', { items: lines, ...(b.entry != null && takes ? { entry: b.entry } : {}) })).json;
       const back = (id) => (hereIds.has(id) ? hereIds.get(id) : id);
       return { ...json, used: (json.used || []).map((u) => ({ ...u, food_id: back(u.food_id) })),
         missing: [...(json.missing || []).map(back), ...missingHere], short: (json.short || []).map((s) => ({ ...s, food_id: back(s.food_id) })) };

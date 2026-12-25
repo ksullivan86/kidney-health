@@ -461,6 +461,7 @@ class AboutServices(BaseModel):
     list_sync: bool
     pantry: bool = Field(description="The person's pantry is on this server (`/api/pantry`): the phone uses it instead of its own.")
     kitchen: bool = Field(description="The person's batches, preps and pots are on this server: the phone uses them instead of its own.")
+    pantry_takes: bool = Field(description="A pantry item can be marked weighed, and food taken out for a log entry (schema step 66).")
     pantry_links: bool = Field(description="Links to the person's own Grocy and Tandoor may be used (`lists.sync_enabled`).")
     recipe_apps: bool = Field(description="Recipes may be read from the person's own recipe app (`/api/recipe-apps`, "
                                           "`lists.sync_enabled`).")
@@ -528,7 +529,7 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
         "services": {"usda_search": usda, "barcode": caps["barcode"], "barcode_off": caps["barcode_off"],
                      "barcode_usda": caps["barcode_usda"], "recipe_import": recipe_import_api.web_enabled(request, conn),
                      "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn),
-                     "pantry": True, "kitchen": True, "pantry_links": list_sync_api.enabled(request, conn),
+                     "pantry": True, "pantry_takes": True, "kitchen": True, "pantry_links": list_sync_api.enabled(request, conn),
                      "recipe_apps": list_sync_api.enabled(request, conn)},
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},
