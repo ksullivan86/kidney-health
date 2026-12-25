@@ -405,10 +405,10 @@ def test_a_charset_that_is_not_a_text_encoding_is_read_as_utf8(web: TestClient) 
 def test_tag_stripping_stays_fast_on_text_full_of_angle_brackets() -> None:
     import time
 
-    started = time.monotonic()
+    started = time.process_time()
     for _ in range(300):  # a page's worth of values, each at the 4,000-character cap and full of "<"
         P.text_of("<" * 3996 + "rice")
-    assert time.monotonic() - started < 1.0  # the old pattern took about 4 seconds here
+    assert time.process_time() - started < 1.0  # the old pattern took about 4 seconds here
     assert P.text_of("1 <b>cup</b> rice") == "1 cup rice"
 
 
@@ -417,8 +417,8 @@ def test_hostile_ingredient_lines_stay_fast(line: str) -> None:
     """Lines CodeQL flagged as possibly slow for a regex (code scanning 31-36): each parses at once."""
     import time
 
-    started = time.monotonic()
+    started = time.process_time()
     for _ in range(50):
         P.parse_line(line)
         P.search_terms(line)
-    assert time.monotonic() - started < 1.0
+    assert time.process_time() - started < 1.0

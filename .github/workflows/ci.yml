@@ -71,7 +71,9 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --no-deps --require-hashes --only-binary=:all: -r requirements-dev.lock
       - name: Run tests (no network needed)
-        run: python -m pytest
+        # Every test still runs, on 4 CPUs at once. GitHub's machine has 4 CPUs.
+        # loadfile keeps the tests of one file together, in order. No test may share a port, a file or a folder with another.
+        run: python -m pytest -n 4 --dist loadfile
 
   js-parity:
     name: JS parity vectors (Node)
