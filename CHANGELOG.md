@@ -5,13 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.44.0 — 2026-12-26
 
 One number for each target, and targets that rise on active days.
 
 ### Upgrading from 0.43 (read this first)
 
-Schema step 70 runs at the first start, so make a backup first. Then change the image tag and start it.
+Schema step 70 runs at the first start, so make a backup first. Then change the image tag to `:0.44` and start it.
 
 ### Changed
 
