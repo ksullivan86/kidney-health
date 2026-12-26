@@ -302,7 +302,7 @@
     try { got = await api.earlierTargets(); } catch (e) { return; } // offline, or a server from before this
     if (!got || !got.targets || state.profile !== profile) return;
     const name = { carbs_per_meal_g: 'Carbohydrate per meal', carbs_per_snack_g: 'Carbohydrate per snack' };
-    const button = h('button', { class: 'btn', type: 'button', onclick: async () => {
+    const button = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
       button.disabled = true;
       try {
         state.profile = await api.putBackTargets();
