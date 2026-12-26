@@ -33,7 +33,7 @@
   const MAX_IMPORT_BYTES = 16 * 1024 * 1024;
   const MIN_SERVING_G = 0.1, MAX_SERVING_G = 100000, MAX_SERVINGS = 1000, MAX_GRAMS = 100000, MAX_NUTRIENT_VALUE = 1000000;
   const IMPORTED_SETTINGS = ['guidance', 'ui.theme', 'user.units.labs', 'food.scan_prefer_camera', 'user.units.weight', 'user.units.height', 'body.weight_alarm', 'body.bp_goal'];
-  const SKIPPED_SECTIONS = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'more_active_days', 'care_suggestions', 'reminders', 'care_notes', 'pantry_links', 'shopping_lists', 'recipe_book', 'food_prices', 'batches', 'preps'];
+  const SKIPPED_SECTIONS = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'more_active_days', 'body_composition', 'care_suggestions', 'reminders', 'care_notes', 'pantry_links', 'shopping_lists', 'recipe_book', 'food_prices', 'batches', 'preps'];
   const NOT_IMPORTED = [
     'Your username, password and sign-in sessions',
     'Assistant access tokens and any API keys (an export never holds them; a file that does is ignored)',
@@ -41,6 +41,7 @@
     'Your sign-in activity list',
     'Your Open Food Facts barcode choice and your AI ideas choice (they are consents; choose them again here)',
     'Your days and workouts from Whoop and your active-day calorie setting (connect Whoop again here)',
+    'Body fat, muscle, water and bone from Withings (connect Withings again here)',
     "Meal suggestions from your Care team (they came from other people's accounts)",
     'Your reminders (set them again here, and turn on notifications on each device)',
     "Notes from your Care team (they are other people's words)",
@@ -321,7 +322,8 @@
     ['created_at', TS, required], ['client_id', T.str({ nullable: true, after: validateClientId })]], {
     after: (r) => { viaRequestBody(() => M.instance._peptideBody(peptideRequest(r)), 'log'); return r; } });
   const scheduleModel = T.model('PeptideSchedule', [['name', short$(PR.LIMITS.max_name, 1), required],
-    ['every_days', (v, loc) => (v == null ? null : T.int({ ge: 1, le: PR.LIMITS.max_every_days })(v, loc)), required]]);
+    ['every_days', (v, loc) => (v == null ? null : T.int({ ge: 1, le: PR.LIMITS.max_every_days })(v, loc)), required],
+    ['remind_at', T.str({ nullable: true })], ['time_zone', T.str()]]);
   const weightRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, kg: r.kg, context: r.context, note: r.note || '' });
   const readingRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, systolic: r.systolic, diastolic: r.diastolic,
     pulse: r.pulse === undefined ? null : r.pulse, context: r.context, note: r.note || '' });

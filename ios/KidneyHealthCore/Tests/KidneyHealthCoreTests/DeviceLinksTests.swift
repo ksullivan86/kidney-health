@@ -42,7 +42,7 @@ final class DeviceLinksTests: XCTestCase {
         let refresh = String(decoding: DeviceLinks.refreshForm(.whoop, clientID: "id", secret: "s", refresh: "r"), as: UTF8.self)
         XCTAssertEqual(refresh, "grant_type=refresh_token&client_id=id&client_secret=s&refresh_token=r&scope=offline")
         XCTAssertEqual(String(decoding: DeviceLinks.withingsMeasureForm(since: 1700000000, offset: 5), as: UTF8.self),
-                       "action=getmeas&meastypes=1%2C9%2C10%2C11&category=1&lastupdate=1700000000&offset=5")
+                       "action=getmeas&meastypes=1%2C6%2C9%2C10%2C11%2C76%2C77%2C88&category=1&lastupdate=1700000000&offset=5")
         XCTAssertEqual(DeviceLinks.whoopPage("/developer/v2/cycle", start: DeviceLinks.isoUTC(0), nextToken: "n1")?.absoluteString,
                        "https://api.prod.whoop.com/developer/v2/cycle?limit=25&start=1970-01-01T00:00:00.000000Z&nextToken=n1")
         XCTAssertEqual(DeviceLinks.withingsSigned(["getnonce", "id", "123"]), "getnonce,id,123")

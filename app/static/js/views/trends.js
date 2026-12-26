@@ -34,9 +34,9 @@
     // Write a note (design note 37; js/views/notes.js), about the food log when it is shared.
     if (KH.notes) KH.notes.noteButton('trends-note-actions', 'trends-write-note', T.source, () => (sharedHas('food') ? { area: 'food' } : {}));
   }
-  $$('.segmented .seg[data-days]').forEach((b) => b.addEventListener('click', () => {
+  $$('#view-trends .seg[data-days]').forEach((b) => b.addEventListener('click', () => {
     state.trendsDays = Number(b.dataset.days);
-    $$('.segmented .seg[data-days]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    $$('#view-trends .seg[data-days]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     loadTrends();
   }));
   async function loadTrends() {

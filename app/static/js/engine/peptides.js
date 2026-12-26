@@ -24,8 +24,8 @@
     || (a.time < b.time ? -1 : a.time > b.time ? 1 : 0) || a.id - b.id;
   const rowToLog = (r) => ({ id: r.id, date: r.date, time: r.time, name: r.name, amount: r.amount, unit: r.unit, site: r.site, site_label: SITE_NAMES[r.site] || '',
     note: r.note, created_at: r.created_at });
-  /** Every peptide in `rows` (sorted), the last logged first. `every`: { name in lower case: days }. */
-  function summaries(rows, every, addDays) {
+  /** Every peptide in `rows` (sorted), the last logged first. `every`: { name in lower case: days }, `remind`: { name in lower case: HH:MM }. */
+  function summaries(rows, every, addDays, remind = {}) {
     const out = new Map();
     for (const r of rows) {
       const k = keyOf(r.name);
@@ -34,6 +34,7 @@
     }
     for (const [k, p] of out) {
       p.every_days = every[k] || null;
+      p.remind_at = (p.every_days && remind[k]) || null;
       p.next = p.every_days ? addDays(p.last, p.every_days) : null;
     }
     return [...out.values()].sort((a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : keyOf(a.name) < keyOf(b.name) ? -1 : 1));

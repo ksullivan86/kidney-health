@@ -11,7 +11,7 @@
    KH.deviceMap = { withingsReadings(groups, accountZone) → { readings, left_out },
                     whoopDays(cycles, recoveries, sleeps) → { days, left_out, user_id },
                     whoopWorkouts(records) → { workouts, left_out }, ... }
-   A reading is { kind: 'weight' | 'blood_pressure', external_id, date, time, kg?, systolic?, diastolic?, pulse? }; a day and a
+   A reading is { kind: 'weight' | 'blood_pressure' | 'body', external_id, date, time, kg?, systolic?, diastolic?, pulse? }; a day and a
    workout have the fields of app/devices/base.py ActivityDay and Workout. No DOM, no network, no storage. */
 (() => {
   'use strict';
@@ -58,6 +58,7 @@
   // Withings (app/devices/withings.py)
   // ---------------------------------------------------------------------------
   const WEIGHT = 1; const DIASTOLIC = 9; const SYSTOLIC = 10; const PULSE = 11;
+  const BODY = new Map([[6, ['fat_pct', 1, 80, 1]], [76, ['muscle_kg', 5, 150, 2]], [77, ['water_kg', 5, 150, 2]], [88, ['bone_kg', 0.3, 15, 2]]]); // type → field, lowest, highest, decimals
   const REAL_MEASURE = 1;
   const TAKEN_ATTRIBS = [0, 2, 5, 7, 8];
 
@@ -111,7 +112,7 @@
       const values = new Map();
       for (const m of Array.isArray(group.measures) ? group.measures : []) {
         const type = isDict(m) ? pyInt(m.type) : null;
-        if ([WEIGHT, DIASTOLIC, SYSTOLIC, PULSE].includes(type)) {
+        if ([WEIGHT, DIASTOLIC, SYSTOLIC, PULSE].includes(type) || BODY.has(type)) {
           const v = decodeValue(m.value, m.unit);
           if (v !== null) values.set(type, v);
         }
@@ -119,10 +120,19 @@
       if (!values.size) { leftOut += 1; continue; }
       const [day, clock] = localMoment(epoch, group.timezone, accountZone);
       if (values.has(WEIGHT)) out.push({ kind: 'weight', external_id: `${grpid}:weight`, date: day, time: clock, kg: toFloat(values.get(WEIGHT)) });
+      const body = { fat_pct: null, muscle_kg: null, water_kg: null, bone_kg: null };
+      let anyBody = false;
+      for (const [type, [name, low, high, places]] of BODY) {
+        const v = values.get(type);
+        if (v === undefined || cmp(v, fraction(low)) < 0 || cmp(v, fraction(high)) > 0) continue;
+        body[name] = toFloat({ n: roundUnits(v, places), d: pow10(places) });
+        anyBody = true;
+      }
+      if (anyBody) out.push({ kind: 'body', external_id: `${grpid}:body`, date: day, time: clock, ...body });
       if (values.has(SYSTOLIC) && values.has(DIASTOLIC)) {
         out.push({ kind: 'blood_pressure', external_id: `${grpid}:bp`, date: day, time: clock, systolic: whole(values.get(SYSTOLIC)),
           diastolic: whole(values.get(DIASTOLIC)), pulse: values.has(PULSE) ? whole(values.get(PULSE)) : null });
-      } else if (!values.has(WEIGHT)) leftOut += 1; // a pulse alone, or half a blood pressure reading
+      } else if (!values.has(WEIGHT) && !anyBody) leftOut += 1; // a pulse alone, or half a blood pressure reading
     }
     return { readings: out, left_out: leftOut };
   }
@@ -131,7 +141,14 @@
   // Whoop (app/devices/whoop.py)
   // ---------------------------------------------------------------------------
   const RANGES = { kcal: [1, 15000], strain: [0, 21], recovery_pct: [0, 100], resting_hr: [20, 250], hrv_ms: [1, 500],
-    sleep_minutes: [0, 1440], sleep_performance_pct: [0, 100], workout_minutes: [0, 1440] };
+    sleep_minutes: [0, 1440], sleep_performance_pct: [0, 100], workout_minutes: [0, 1440], heart_rate: [20, 250], spo2_pct: [50, 100],
+    skin_temp_c: [20, 45], respiratory_rate: [4, 60], pct: [0, 100], distance_m: [0, 1000000] };
+  const STAGES = [['light_minutes', 'total_light_sleep_time_milli'], ['deep_minutes', 'total_slow_wave_sleep_time_milli'],
+    ['rem_minutes', 'total_rem_sleep_time_milli'], ['awake_minutes', 'total_awake_time_milli']];
+  const NEED = ['baseline_milli', 'need_from_sleep_debt_milli', 'need_from_recent_strain_milli', 'need_from_recent_nap_milli'];
+  const ZONES = ['zero', 'one', 'two', 'three', 'four', 'five'].map((n) => `zone_${n}_milli`);
+  const DETAILS = ['avg_hr', 'spo2_pct', 'skin_temp_c', 'respiratory_rate', 'light_minutes', 'deep_minutes', 'rem_minutes', 'awake_minutes',
+    'sleep_need_minutes', 'sleep_efficiency_pct', 'sleep_consistency_pct'];
   const SCORED = 'SCORED';
   const DAY_SHIFT_US = 12 * 3600 * 1e6;
   const number = (v) => (typeof v === 'number' ? fraction(v) : null);
@@ -201,6 +218,29 @@
     return text.split(/\s+/).filter(Boolean).join(' ').slice(0, 40);
   }
 
+  /** Sleep stages (added up over the night's main sleeps), sleep need, breathing, efficiency and consistency (design note 66). */
+  function addSleepDetail(d, score, stages) {
+    for (const [key, name] of STAGES) {
+      const ms = number(stages[name]);
+      if (ms == null || cmp(ms, ofInt(0)) < 0) continue;
+      d[`_${key}`] = add(div(ms, 60000), d[`_${key}`] || ofInt(0));
+      d[key] = whole(within('sleep_minutes', d[`_${key}`]));
+    }
+    const needed = isDict(score.sleep_needed) ? score.sleep_needed : {};
+    const parts = NEED.map((k) => number(needed[k]));
+    const found = { sleep_need_minutes: parts.every((p) => p != null) ? whole(within('sleep_minutes', div(parts.reduce(add, ofInt(0)), 60000))) : null,
+      respiratory_rate: tenth(within('respiratory_rate', number(score.respiratory_rate))),
+      sleep_efficiency_pct: whole(within('pct', number(score.sleep_efficiency_percentage))),
+      sleep_consistency_pct: whole(within('pct', number(score.sleep_consistency_percentage))) };
+    for (const [k, v] of Object.entries(found)) if (v != null) d[k] = v;
+  }
+  /** Whole minutes in heart rate zones 0 to 5 ("2,10,14,8,3,0"), or null unless Whoop gives all six. */
+  function zoneMinutes(value) {
+    if (!isDict(value)) return null;
+    const parts = ZONES.map((k) => { const ms = number(value[k]); return ms == null ? null : whole(within('workout_minutes', div(ms, 60000))); });
+    return parts.some((p) => p == null) ? null : parts.join(',');
+  }
+
   const DAY_VALUES = ['kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct'];
   /** Join cycles with their recovery and sleep into days: { days, left_out, user_id }. */
   function whoopDays(cycles, recoveries, sleeps) {
@@ -216,7 +256,7 @@
       const zone = parseOffset(c.timezone_offset);
       const score = scored(c) || {};
       base.set(cid, { date: dayOfCycle(start, zone), start, finished: parseTime(c.end) != null, kcal: kcalFromKj(score.kilojoule),
-        strain: tenth(within('strain', number(score.strain))) });
+        strain: tenth(within('strain', number(score.strain))), avg_hr: whole(within('heart_rate', number(score.average_heart_rate))) });
       if (!Object.keys(score).length) leftOut += 1; // not scored yet: the next sync looks again
     }
     for (const r of Array.isArray(recoveries) ? recoveries : []) {
@@ -227,6 +267,8 @@
       d.recovery_pct = whole(within('recovery_pct', number(score.recovery_score)));
       d.resting_hr = whole(within('resting_hr', number(score.resting_heart_rate)));
       d.hrv_ms = tenth(within('hrv_ms', number(score.hrv_rmssd_milli)));
+      d.spo2_pct = tenth(within('spo2_pct', number(score.spo2_percentage)));
+      d.skin_temp_c = tenth(within('skin_temp_c', number(score.skin_temp_celsius)));
     }
     for (const s of Array.isArray(sleeps) ? sleeps : []) {
       const score = isDict(s) ? scored(s) : null;
@@ -242,6 +284,7 @@
       }
       const perf = whole(within('sleep_performance_pct', number(score.sleep_performance_percentage)));
       if (perf != null) d.sleep_performance_pct = perf;
+      addSleepDetail(d, score, stages);
     }
     const byDate = new Map();
     for (const [cid, d] of base) {
@@ -256,7 +299,8 @@
       external_id: `cycle:${cid}`, date: d.date, started_at: iso(d.start), finished: d.finished,
       kcal: d.kcal == null ? null : d.kcal, strain: d.strain == null ? null : d.strain, recovery_pct: d.recovery_pct == null ? null : d.recovery_pct,
       resting_hr: d.resting_hr == null ? null : d.resting_hr, hrv_ms: d.hrv_ms == null ? null : d.hrv_ms,
-      sleep_minutes: d.sleep_minutes == null ? null : d.sleep_minutes, sleep_performance_pct: d.sleep_performance_pct == null ? null : d.sleep_performance_pct }));
+      sleep_minutes: d.sleep_minutes == null ? null : d.sleep_minutes, sleep_performance_pct: d.sleep_performance_pct == null ? null : d.sleep_performance_pct,
+      ...Object.fromEntries(DETAILS.map((k) => [k, d[k] == null ? null : d[k]])) }));
     return { days, left_out: leftOut, user_id: userId };
   }
 
@@ -279,7 +323,9 @@
       const local = wall(start + zone);
       out.push({ external_id: `workout:${wid.toLowerCase()}`, date: local.date, start_time: local.time,
         end_time: end != null ? wall(end + zone).time : null, minutes, sport: sportLabel(w.sport_name),
-        kcal: kcalFromKj(score.kilojoule), strain: tenth(within('strain', number(score.strain))) });
+        kcal: kcalFromKj(score.kilojoule), strain: tenth(within('strain', number(score.strain))),
+        avg_hr: whole(within('heart_rate', number(score.average_heart_rate))), max_hr: whole(within('heart_rate', number(score.max_heart_rate))),
+        distance_m: whole(within('distance_m', number(score.distance_meter))), zones: zoneMinutes(score.zone_durations) });
     }
     return { workouts: out, left_out: leftOut };
   }

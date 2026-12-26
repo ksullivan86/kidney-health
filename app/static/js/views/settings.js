@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.47.0';
+  const APP_VERSION = '0.48.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -661,7 +661,7 @@
     browser: 'This browser cannot open a .zip here. Open the .zip on your device and choose the export.json inside it.',
   };
   // Parts of an export the import never reads (AI activity, sign-in activity, the account itself): not even sent.
-  const IMPORT_NEVER_SENT = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'more_active_days', 'care_suggestions', 'reminders', 'care_notes', 'pantry_links', 'shopping_lists', 'recipe_book', 'food_prices', 'batches', 'preps'];
+  const IMPORT_NEVER_SENT = ['user', 'ai_audit', 'activity', 'ai_usage', 'ai_consents', 'ai_provider', 'activity_days', 'activity_workouts', 'activity_extra', 'more_active_days', 'body_composition', 'care_suggestions', 'reminders', 'care_notes', 'pantry_links', 'shopping_lists', 'recipe_book', 'food_prices', 'batches', 'preps'];
   const IMPORT_KINDS = [
     ['log_entries', 'log entry', 'log entries'],
     ['custom_foods', 'food of yours', 'foods of yours'],

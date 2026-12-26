@@ -44,6 +44,8 @@ def reading(r: withings.Reading) -> dict[str, Any]:
     out = {"kind": r.kind, "external_id": r.external_id, "date": r.date, "time": r.time}
     if r.kind == "weight":
         out["kg"] = r.kg
+    elif r.kind == "body":
+        out.update(fat_pct=r.fat_pct, muscle_kg=r.muscle_kg, water_kg=r.water_kg, bone_kg=r.bone_kg)
     else:
         out.update(systolic=r.systolic, diastolic=r.diastolic, pulse=r.pulse)
     return out
@@ -80,6 +82,9 @@ def withings_cases() -> list[dict[str, Any]]:
         ("a null category is left out", [{"grpid": 53, "date": T0, "category": None, "measures": [m(1, 69, 0)]}], "UTC"),
         ("large and small units", [wgroup(54, T0, [m(1, 7, 1)]), wgroup(55, T0, [m(1, 750000000000, -10)])], "UTC"),
         ("not a list", "groups", "UTC"),
+        ("body composition with the weight", [wgroup(60, T0, [m(1, 80000, -3), m(6, 24350, -3), m(76, 57455, -3), m(77, 42105, -3), m(88, 3015, -3)])], "UTC"),
+        ("body fat alone, and values nobody has", [wgroup(61, T0, [m(6, 2205, -2)]), wgroup(62, T0, [m(6, 0, 0), m(76, 900, 0), m(88, 1, -1)])], "UTC"),
+        ("the lowest and highest body values are kept", [wgroup(63, T0, [m(6, 80, 0), m(76, 150, 0), m(77, 5, 0), m(88, 3, -1)])], "UTC"),
     ]
     out = []
     for label, groups, zone in cases:
@@ -112,6 +117,14 @@ def sleep(cid: Any, light: Any = 12_000_000, slow: Any = 6_000_000, rem: Any = 5
         s["score"] = {"stage_summary": {"total_light_sleep_time_milli": light, "total_slow_wave_sleep_time_milli": slow,
                                         "total_rem_sleep_time_milli": rem}, "sleep_performance_percentage": perf}
     return s
+
+
+def with_score(record: dict[str, Any], awake: Any = None, **more: Any) -> dict[str, Any]:
+    """The record with more fields in its score, and time awake in its sleep stages."""
+    score = {**record["score"], **more}
+    if awake is not None:
+        score["stage_summary"] = {**score["stage_summary"], "total_awake_time_milli": awake}
+    return {**record, "score": score}
 
 
 def day(d: whoop.ActivityDay) -> dict[str, Any]:
@@ -148,6 +161,14 @@ def whoop_day_cases() -> list[dict[str, Any]]:
          [None, {**sleep(31), "score": {"stage_summary": "x", "sleep_performance_percentage": "88"}}]),
         ("negative sleep stage", [cycle(32, a, b)], [], [sleep(32, light=-1)]),
         ("hrv to a tenth", [cycle(33, a, b)], [recovery(33, hrv=42.25), ], []),
+        ("blood oxygen, skin temperature and the night in detail", [cycle(34, a, b)], [with_score(recovery(34), spo2_percentage=95.6875, skin_temp_celsius=33.75)],
+         [with_score(sleep(34), awake=1_830_000, respiratory_rate=16.11328125, sleep_efficiency_percentage=91.69533848, sleep_consistency_percentage=90,
+                     sleep_needed={"baseline_milli": 27395716, "need_from_sleep_debt_milli": 352230, "need_from_recent_strain_milli": 208595,
+                                   "need_from_recent_nap_milli": -12312})]),
+        ("details nobody can have are empty", [cycle(35, a, b)], [with_score(recovery(35), spo2_percentage=101, skin_temp_celsius=5)],
+         [with_score(sleep(35), awake=-5, respiratory_rate=200, sleep_efficiency_percentage=140, sleep_consistency_percentage=None,
+                     sleep_needed={"baseline_milli": 27395716})]),
+        ("two sleeps add up stage by stage", [cycle(36, a, b)], [], [with_score(sleep(36), awake=600_000, respiratory_rate=15.25), with_score(sleep(36, light=60_000, slow=0, rem=30_000), awake=30_000)]),
     ]
     out = []
     for label, cycles, recoveries, sleeps in cases:
@@ -165,6 +186,10 @@ def workout(wid: Any, start: Any, end: Any, kj: Any = 1500.0, strain: Any = 8.25
     return w
 
 
+def zones(*ms: int) -> dict[str, int]:
+    return dict(zip(whoop.ZONES, ms, strict=True))
+
+
 def whoop_workout_cases() -> list[dict[str, Any]]:
     s, e = "2026-10-20T22:10:00.000Z", "2026-10-20T22:55:30.000Z"
     cases = [
@@ -178,6 +203,9 @@ def whoop_workout_cases() -> list[dict[str, Any]]:
         ("bad workouts", ["x", workout("bad id!", s, e), workout(7, s, e), workout("w5", "nope", e), workout("w6", s, e, state="UNSCORABLE")]),
         ("the person's clock", [workout("w7", "2026-10-21T02:30:00Z", "2026-10-21T03:00:00Z", offset="-07:00")]),
         ("out of range numbers are empty", [workout("w8", s, e, kj=0, strain=30)]),
+        ("heart rate, distance and zones", [with_score(workout("w9", s, e), average_heart_rate=123, max_heart_rate=171, distance_meter=7024.5, zone_durations=zones(29_999, 60_000, 630_000, 1_200_000, 90_000, 0))]),
+        ("a zone missing leaves the zones out", [with_score(workout("w10", s, e), average_heart_rate=5, zone_durations={**zones(1, 2, 3, 4, 5, 6), "zone_five_milli": None}),
+                                                 with_score(workout("w11", s, e), distance_meter=-1, zone_durations="x")]),
     ]
     out = []
     for label, records in cases:

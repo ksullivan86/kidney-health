@@ -35,7 +35,7 @@ class TokenSet:
 class Reading:
     """One measure from the company, already in the app's units and on the person's clock."""
 
-    kind: str  # "weight" | "blood_pressure"
+    kind: str  # "weight" | "blood_pressure" | "body"
     external_id: str  # unique per provider and person, e.g. "<grpid>:weight"
     date: str  # YYYY-MM-DD
     time: str  # HH:MM
@@ -43,6 +43,10 @@ class Reading:
     systolic: int | None = None
     diastolic: int | None = None
     pulse: int | None = None
+    fat_pct: float | None = None  # "body": what the scale measured besides weight (design note 66)
+    muscle_kg: float | None = None
+    water_kg: float | None = None
+    bone_kg: float | None = None
 
 
 @dataclass(frozen=True)
@@ -60,6 +64,17 @@ class ActivityDay:
     hrv_ms: float | None = None
     sleep_minutes: int | None = None
     sleep_performance_pct: int | None = None
+    avg_hr: int | None = None  # from here on: design note 66
+    spo2_pct: float | None = None
+    skin_temp_c: float | None = None
+    respiratory_rate: float | None = None
+    light_minutes: int | None = None
+    deep_minutes: int | None = None
+    rem_minutes: int | None = None
+    awake_minutes: int | None = None
+    sleep_need_minutes: int | None = None
+    sleep_efficiency_pct: int | None = None
+    sleep_consistency_pct: int | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +87,10 @@ class Workout:
     sport: str
     kcal: int | None = None
     strain: float | None = None
+    avg_hr: int | None = None
+    max_hr: int | None = None
+    distance_m: int | None = None
+    zones: str | None = None  # minutes in heart rate zones 0 to 5, "2,10,14,8,3,0"
 
 
 @dataclass(frozen=True)
@@ -99,6 +118,8 @@ class Provider(Protocol):
     def refresh(self, refresh_token: str) -> TokenSet: ...
 
     def fetch(self, access_token: str, *, cursor: str | None, since: int) -> FetchResult: ...
+
+    def fetch_history(self, access_token: str, *, before: int) -> tuple[FetchResult, int | None]: ...
 
     def revoke(self, external_user_id: str, access_token: str | None = None) -> bool: ...
 

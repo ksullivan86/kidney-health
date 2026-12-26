@@ -28,7 +28,10 @@ This is a record of what you took, in your own words. It works for any peptide: 
 ## Your own schedule
 
 On the Peptides page, type a number of days under **I take it every (days)**. The app adds that to your last log, and **Today** shows
-the next one on the day before and on the day. It is your schedule, not advice. There is no notification.
+the next one on the day before and on the day. It is your schedule, not advice.
+
+Tick **Remind me when it is due** and pick a time to get one notification on that day. It says it is time to log, and never the name or
+an amount. It is off until you turn it on, for each peptide by itself. If you already logged that day, it does not come.
 
 ## See what changed
 

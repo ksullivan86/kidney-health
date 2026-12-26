@@ -108,7 +108,7 @@ def test_the_demo_shows_a_sample_connection_and_never_calls_out() -> None:
     assert w["available"] is True and w["connection"]["status"] == "active" and w["connection"]["imported"]["readings"] > 0
     assert got["sources"] == ["manual", "withings"] and got["origin"] == "from Withings"
     assert got["start"]["status"] == 400 and "demo cannot go to Withings" in got["start"]["detail"]
-    assert got["sync"]["error"] is None and got["sync"]["result"]["added"] == {"weights": 0, "readings": 0, "days": 0, "workouts": 0}
+    assert got["sync"]["error"] is None and got["sync"]["result"]["added"] == {"weights": 0, "readings": 0, "days": 0, "workouts": 0, "body": 0}
     assert got["remove"]["removed"]["readings"] == w["connection"]["imported"]["readings"]
     assert got["after"] is None and "withings" not in got["left"]
     assert "fetch(" not in MOCK and "location.assign" not in MOCK

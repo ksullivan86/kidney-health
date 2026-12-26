@@ -35,7 +35,9 @@ const local = (text) => { const [d, t] = text.split('T'); const [y, m, day] = d.
     const got = JSON.parse(JSON.stringify(P.plan(c.reminders, local(c.now), c.eaten)));
     ok(() => assert.deepEqual(got, c.expect), c.name);
   }
-  ok(() => assert.deepEqual({ ...P.SCREENS }, { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today', meal_prep: 'kitchen/prep' }), 'the screens of app/reminders.py');
+  ok(() => assert.deepEqual({ ...P.SCREENS }, { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today', meal_prep: 'kitchen/prep', peptide: 'peptides' }), 'the screens of app/reminders.py');
+  const due = JSON.parse(JSON.stringify(P.plan([], local('2025-03-10T08:00'), [], { peptides: [{ next: '2025-03-24', remind_at: '09:30' }, { next: '2025-03-10', remind_at: '07:00' }, { next: null, remind_at: '09:00' }] })));
+  ok(() => assert.deepEqual(due, [{ id: 'reminder-peptide-0-2025-03-24', at: '2025-03-24T09:30', kind: 'peptide', meal: null }]), 'a peptide: once, on its next day, only while that is ahead');
 }
 
 // 2. Device mode with a stand-in for the app.

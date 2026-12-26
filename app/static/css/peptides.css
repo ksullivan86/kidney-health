@@ -8,6 +8,9 @@
 .pep-next { margin: 8px 0 0; font-weight: 600; }
 .pep-every { display: flex; gap: 8px; align-items: center; }
 .pep-every input { width: 6rem; }
+.pep-remind .pep-every { flex-wrap: wrap; min-height: var(--tap); }
+.pep-remind input[type="checkbox"] { width: 22px; height: 22px; }
+.pep-remind input[type="time"] { width: 9rem; }
 .pep-card > .btn { align-self: flex-start; margin: 10px 0 4px; }
 .pep-amount { display: flex; gap: 8px; }
 .pep-amount input { flex: 1 1 6rem; min-width: 0; }

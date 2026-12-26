@@ -92,7 +92,7 @@ const withingsAnswer = (groups, updatetime = 1_900_000_000) => ({ ok: true, now:
   ok(() => assert.deepEqual([listed.providers[0].available, listed.providers[0].connect_via], [true, 'phone']), 'the developer app is set');
   const started = await api.request('POST', '/api/devices/withings/start');
   ok(() => assert.equal(started.opened, 'phone'), 'connected on the phone');
-  ok(() => assert.deepEqual(started.result.added, { weights: 1, readings: 1, days: 0, workouts: 0 }), 'one weight and one reading added');
+  ok(() => assert.deepEqual(started.result.added, { weights: 1, readings: 1, days: 0, workouts: 0, body: 0 }), 'one weight and one reading added');
   ok(() => assert.deepEqual([started.result.already_there, started.result.left_out], [1, 1]), 'Apple Health had one; one is ambiguous');
   const since = asked('deviceFetch')[0].since;
   ok(() => assert.ok(Math.abs(since - (NOW - 365 * DAY)) < 120), 'the first fetch reaches a year back');
@@ -111,7 +111,7 @@ const withingsAnswer = (groups, updatetime = 1_900_000_000) => ({ ok: true, now:
   api._devicesState.phone.withings.last_sync_at = new Date(Date.now() - 3600e3).toISOString();
   groups = [...groups, W(15, at(0, 6, 5), 7466)];
   const again = await api.request('POST', '/api/devices/withings/sync');
-  ok(() => assert.deepEqual(again.result.added, { weights: 1, readings: 0, days: 0, workouts: 0 }), 'only the new weight');
+  ok(() => assert.deepEqual(again.result.added, { weights: 1, readings: 0, days: 0, workouts: 0, body: 0 }), 'only the new weight');
   ok(() => assert.equal(asked('deviceFetch')[1].since, 1_900_000_000), 'the next fetch is since the updatetime');
   const left = (await api.request('GET', `/api/body/blood-pressure?start=${utcDay(b1)}&end=${utcDay(b1)}`)).readings;
   ok(() => assert.equal(left.length, 0), 'the deleted reading stayed deleted');
@@ -148,7 +148,7 @@ const withingsAnswer = (groups, updatetime = 1_900_000_000) => ({ ok: true, now:
   };
   const { api, asked } = page({ apps: { whoop: true }, fetches: { whoop: answer } });
   const started = await api.request('POST', '/api/devices/whoop/start');
-  ok(() => assert.deepEqual(started.result.added, { weights: 0, readings: 0, days: 3, workouts: 1 }), 'three days and a workout');
+  ok(() => assert.deepEqual(started.result.added, { weights: 0, readings: 0, days: 3, workouts: 1, body: 0 }), 'three days and a workout');
   ok(() => assert.ok(Math.abs(asked('deviceFetch')[0].since - (NOW - 90 * DAY)) < 120), 'the first fetch reaches 90 days back');
   const act = await api.request('GET', `/api/activity?start=${utcDay(at(5, 0))}&end=${utcDay(NOW)}`);
   ok(() => assert.equal(act.days.length, 3), 'the days are on Trends');

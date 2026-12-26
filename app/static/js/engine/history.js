@@ -16,10 +16,10 @@
   'use strict';
   const KH = (window.KH = window.KH || {});
 
-  const LIMITS = { compare: 5, pairs: 21, slopeDays: 5, slopeSpan: 14, rolling: 3, strongest: 8, chance: 0.05, minStrength: 0.2 };
+  const LIMITS = { compare: 5, pairs: 21, slopeDays: 5, slopeSpan: 14, rolling: 3, strongest: 8, chance: 0.05, minStrength: 0.2, yearDays: 10 };
 
   // One line per measure: [key, name, unit, group, decimals, family, sum]. `family`: measures worked out from each other are never
-  // offered as a finding. `sum`: today's number is still growing, so today is left out of every average.
+  // offered as a finding. `detail`: no tile of its own on the overview. `sum`: today's number is still growing, so today is left out of every average.
   const FOOD = [['calories_kcal', 'Calories', 'kcal', 0], ['protein_g', 'Protein', 'g', 0], ['carbs_g', 'Carbohydrate', 'g', 0], ['fat_g', 'Fat', 'g', 0],
     ['sat_fat_g', 'Saturated fat', 'g', 1], ['fiber_g', 'Fiber', 'g', 1], ['sugar_g', 'Sugars', 'g', 0], ['sodium_mg', 'Sodium', 'mg', 0],
     ['potassium_mg', 'Potassium', 'mg', 0], ['phosphorus_mg', 'Phosphorus', 'mg', 0], ['calcium_mg', 'Calcium', 'mg', 0], ['fluid_ml', 'Fluid', 'mL', 0]];
@@ -29,13 +29,17 @@
   const SYMPTOMS = [['swelling', 'Swelling'], ['itching', 'Itching'], ['tiredness', 'Tiredness'], ['cramps', 'Cramps'], ['nausea', 'Nausea'],
     ['breathlessness', 'Breathlessness'], ['poor_appetite', 'Poor appetite'], ['other', 'Other symptom']];
   const m = (key, label, unit, group, digits, family, more = {}) => ({ key, label, unit, group, digits, family, ...more });
-  const GROUPS = [['food', 'Food'], ['body', 'Weight and blood pressure'], ['recovery', 'Sleep and recovery'], ['activity', 'Activity'],
+  const GROUPS = [['food', 'Food'], ['body', 'Body and blood pressure'], ['recovery', 'Sleep and recovery'], ['activity', 'Activity'],
     ['sugar', 'Blood sugar'], ['journal', 'Journal'], ['peptides', 'Peptides'], ['labs', 'Lab results']];
   const MEASURES = [
     ...FOOD.map(([key, label, unit, digits]) => m(key, label, unit, 'food', digits, 'food', { sum: true })),
     m('weight_kg', 'Weight', 'kg', 'body', 1, 'weight', { weight: true }),
     m('weight_before_kg', 'Weight before dialysis', 'kg', 'body', 1, 'weight', { weight: true }),
     m('weight_after_kg', 'Weight after dialysis', 'kg', 'body', 1, 'weight', { weight: true }),
+    m('body_fat_pct', 'Body fat', '%', 'body', 1, 'weight'),
+    m('muscle_kg', 'Muscle', 'kg', 'body', 1, 'weight', { weight: true, detail: true }),
+    m('water_kg', 'Body water', 'kg', 'body', 1, 'weight', { weight: true, detail: true }),
+    m('bone_kg', 'Bone', 'kg', 'body', 1, 'weight', { weight: true, detail: true }),
     m('systolic', 'Blood pressure, top number', 'mmHg', 'body', 0, 'bp'),
     m('diastolic', 'Blood pressure, bottom number', 'mmHg', 'body', 0, 'bp'),
     m('pulse', 'Pulse', 'bpm', 'body', 0, 'heart'),
@@ -44,8 +48,16 @@
     m('recovery_pct', 'Recovery', '%', 'recovery', 0, 'recovery'),
     m('hrv_ms', 'Heart rate variability (HRV)', 'ms', 'recovery', 0, 'recovery'),
     m('resting_hr', 'Resting heart rate', 'bpm', 'recovery', 0, 'recovery'),
+    ...[['deep_minutes', 'Deep sleep'], ['rem_minutes', 'REM sleep'], ['light_minutes', 'Light sleep'], ['awake_minutes', 'Awake in bed'], ['sleep_need_minutes', 'Sleep needed']]
+      .map(([key, label]) => m(key, label, 'h', 'recovery', 0, 'recovery', { duration: true, detail: true })),
+    m('sleep_efficiency_pct', 'Sleep efficiency', '%', 'recovery', 0, 'recovery', { detail: true }),
+    m('sleep_consistency_pct', 'Sleep consistency', '%', 'recovery', 0, 'recovery', { detail: true }),
+    m('respiratory_rate', 'Breathing rate asleep', 'breaths a minute', 'recovery', 1, 'recovery', { detail: true }),
+    m('spo2_pct', 'Blood oxygen', '%', 'recovery', 1, 'recovery', { detail: true }),
+    m('skin_temp_c', 'Skin temperature', '°C', 'recovery', 1, 'recovery', { temperature: true, detail: true }),
     m('strain', 'Strain', 'of 21', 'activity', 1, 'activity', { sum: true }),
     m('burned_kcal', 'Calories burned', 'kcal', 'activity', 0, 'activity', { sum: true }),
+    m('avg_hr', 'Average heart rate', 'bpm', 'activity', 0, 'activity', { sum: true, detail: true }),
     m('workout_minutes', 'Workouts', 'min', 'activity', 0, 'activity', { sum: true }),
     m('eaten_minus_burned', 'Calories eaten minus burned', 'kcal', 'activity', 0, 'energy', { sum: true, signed: true, from: ['food', 'activity'] }),
     m('glucose_avg', 'Blood sugar, average', 'mg/dL', 'sugar', 0, 'sugar', { glucose: true }),
@@ -58,6 +70,8 @@
     ...LABS.map(([key, label, unit, digits]) => m(`lab_${key}`, label, unit, 'labs', digits, `lab_${key}`, { sparse: true, lab: key })),
   ];
   const BY_KEY = Object.fromEntries(MEASURES.map((x) => [x.key, x]));
+  // 1 or 0 a day: only counted (days a week), on the Activity page. Not a measure to pick, so not in MEASURES.
+  BY_KEY.active_day = m('active_day', 'Active days', 'days a week', 'activity', 1, 'activity', { sum: true });
 
   // ---- peptides (design note 65) --------------------------------------------------------------------------------------------
   // Each peptide the person logged is a measure of its own: the amount logged that day, as typed. Never an estimated level.
@@ -220,6 +234,57 @@
     return days.map((v) => ({ mean: mean(v), n: v.length }));
   }
 
+  // ---- years (design note 66) -----------------------------------------------------------------------------------------------
+  /** The answer of GET /api/history/years as columns: { start: 'YYYY-MM', months, columns: { key: [{ mean, n } | null, …] } }. */
+  function monthTable(answer) {
+    const columns = {};
+    for (const [key, points] of Object.entries(answer.series || {})) {
+      if (!BY_KEY[key]) continue;
+      const col = new Array(answer.months).fill(null);
+      for (const [i, value, n] of points) if (i >= 0 && i < col.length) col[i] = { mean: value, n };
+      columns[key] = col;
+    }
+    return { start: answer.start, months: answer.months, columns };
+  }
+  /** 'YYYY-MM', `n` months after `start`. */
+  function monthAt(start, n) {
+    const at = Number(start.slice(0, 4)) * 12 + Number(start.slice(5, 7)) - 1 + n;
+    return `${Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}`;
+  }
+  // Months as one average, each counted by its days.
+  function together(months) {
+    const some = months.filter(Boolean), n = some.reduce((a, q) => a + q.n, 0);
+    return n ? { mean: some.reduce((a, q) => a + q.mean * q.n, 0) / n, n } : null;
+  }
+  /** Averages by calendar year: [{ year, mean, n }], years with nothing left out. */
+  function byYear(col, start) {
+    const years = new Map();
+    col.forEach((q, i) => { const y = monthAt(start, i).slice(0, 4); if (!years.has(y)) years.set(y, []); years.get(y).push(q); });
+    return [...years].map(([year, months]) => ({ year: Number(year), ...together(months) })).filter((y) => y.n);
+  }
+  /** The last 12 months and the 12 before them: { now, before }, either null with fewer than LIMITS.yearDays days. */
+  function lastYears(col) {
+    const enough = (q) => (q && q.n >= LIMITS.yearDays ? q : null);
+    return { now: enough(together(col.slice(-12))), before: enough(together(col.slice(-24, -12))) };
+  }
+  /** The recorded days of each week or month as shares (0 to 1) of `edges.length + 1` bands, low to high: a value on an edge is in the
+      upper band. [{ from, to, n, shares | null }]. */
+  function bands(col, origin, by, from, edges) {
+    return buckets(col, origin, by, from).map((b) => {
+      const counts = new Array(edges.length + 1).fill(0);
+      for (const v of present(col, b.from, b.to + 1)) counts[edges.filter((e) => v >= e).length] += 1;
+      return { from: b.from, to: b.to, n: b.n, shares: b.n ? counts.map((c) => c / b.n) : null };
+    });
+  }
+  /** The `span` hours in a row (past midnight too) with the largest share: { from, to, share }, or null with nothing. `hours`: 24 numbers. */
+  function busiest(hours, span = 3) {
+    const total = hours.reduce((a, v) => a + v, 0);
+    if (!total) return null;
+    const sums = hours.map((_, i) => Array.from({ length: span }, (__, k) => hours[(i + k) % 24]).reduce((a, v) => a + v, 0));
+    const from = sums.indexOf(Math.max(...sums));
+    return { from, to: (from + span) % 24, share: sums[from] / total };
+  }
+
   // ---- two stretches of one measure ---------------------------------------------------------------------------------------
   // How alike a day and the next recorded day are (0 to 0.95): neighbours that repeat each other are not separate evidence.
   function lag1(v) {
@@ -327,13 +392,15 @@
   function unitOf(meta, units = {}) {
     if (meta.weight) return units.weight === 'kg' ? 'kg' : 'lb';
     if (meta.glucose) return units.glucose === 'mmol' ? 'mmol/L' : 'mg/dL';
+    if (meta.temperature) return units.weight === 'kg' ? '°C' : '°F'; // the weight unit says which system the person uses
     return meta.unit;
   }
-  /** The stored number in the unit shown (sleep in hours): what the charts draw. */
-  function shown(meta, value, units = {}) {
+  /** The stored number in the unit shown (sleep in hours): what the charts draw. diff: the value is a change, which matters for °F. */
+  function shown(meta, value, units = {}, diff = false) {
     if (value == null) return null;
     if (meta.weight) return units.weight === 'kg' ? value : value / KG_PER_LB;
     if (meta.glucose) return units.glucose === 'mmol' ? value / MG_PER_MMOL : value;
+    if (meta.temperature && units.weight !== 'kg') return value * 1.8 + (diff ? 0 : 32);
     return meta.duration ? value / 60 : value;
   }
   const digitsOf = (meta, units = {}) => (meta.glucose && units.glucose === 'mmol' ? 1 : meta.digits);
@@ -347,7 +414,7 @@
       return min === 0 ? '0 min' : `${sign}${text}`;
     }
     const digits = digitsOf(meta, units) + extra;
-    const x = Math.abs(shown(meta, value, units)).toFixed(digits);
+    const x = Math.abs(shown(meta, value, units, diff)).toFixed(digits);
     const [whole, part] = x.split('.');
     const text = `${COUNT.format(Number(whole))}${part ? `.${part}` : ''}`;
     const u = unitOf(meta, units);
@@ -355,5 +422,6 @@
   }
 
   KH.healthHistory = { peptideKey, addPeptides, changes, usualGap, daysSince, LIMITS, GROUPS, MEASURES, BY_KEY, dayNumber, isoOf, weekdayOf, table, present, mean, quantile, stats, rolling, slopePerWeek, buckets, weekdays,
+    monthTable, monthAt, together, byYear, lastYears, bands, busiest,
     lag1, effectiveN, compare, beforeAfter, split, ranks, pearson, twoSided, pairs, correlate, related, movesWith, strengthWord, unitOf, shown, digitsOf, format };
 })();

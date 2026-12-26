@@ -10,7 +10,11 @@ Done:
 * Peptides (schema step 71, design note 65): server, twin, export and import, gateway and Swift routes, screens, Health history marks,
   tests, vectors and docs. Walked in a real browser at phone, iPad and desktop size.
 
+* Several years (schema step 72, design note 66): full Whoop and Withings history in the background, `/api/history/years` and
+  `/api/history/habits`, the years at a glance and four areas (`js/views/history_areas.js`). Walked with six years of made-up data.
+
 Next:
+0. An optional reminder per peptide (schema step 73), off by default. It says it is time to log and never an amount.
 1. Its own PR after #345 merges.
 2. Feed Me takes both by merging upstream.
 

@@ -4,7 +4,8 @@ A person can get a notification on their phone or computer at a time they choose
 tomorrow's meals." or "Time to log your weight." It is off unless the person who runs the server turns it on.
 
 **Reminders are a convenience. Do not rely on them for low blood sugar; use your CGM's alerts.** There is no reminder about
-lows, insulin, medicines or glucose. A notification can arrive late or not at all: Focus modes silence it, the phone may be
+lows, insulin, medicines or glucose. The one exception is a reminder a person sets on their own Peptides page: "Time to log your
+peptide.", with no name and no amount. A notification can arrive late or not at all: Focus modes silence it, the phone may be
 off, and the home server must be up.
 
 This page is for the person who runs the server and for people who change the code. The contract is in

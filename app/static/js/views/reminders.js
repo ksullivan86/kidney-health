@@ -268,6 +268,7 @@
     let device = await thisDevice(res);
     return {
       on: () => !!device.device,
+      elsewhere: () => (res.devices || []).length > 0, // another device of theirs gets them
       turnOn: async () => {
         if (!MOCK && isIOS() && !standalone()) return IOS_HOME;
         if (!MOCK && !pushSupported()) return NO_PUSH;
@@ -276,6 +277,22 @@
           if (!why) device = { ...device, device: device.device || {} };
           return why;
         } catch (err) { return `Could not turn notifications on: ${(err && (err.detail || err.message)) || 'unknown error'}`; }
+      },
+    };
+  }
+
+  /** As here(), for a reminder that an iPhone gives by itself (js/views/peptides.js): in the app, this asks the iPhone. */
+  async function hereOrPhone() {
+    if (!isDevice()) return here();
+    const phone = KH.mock && KH.mock.phoneReminders;
+    let status = phone ? await phone.status() : { error: 'no_app' };
+    if (status.error) return null;
+    return {
+      on: () => status.permission === 'allowed',
+      elsewhere: () => false,
+      turnOn: async () => {
+        status = status.permission === 'denied' ? status : await phone.allow();
+        return status.permission === 'allowed' ? null : status.permission === 'denied' ? PHONE_DENIED : (status.message || 'Notifications were not allowed. Try again.');
       },
     };
   }
@@ -422,5 +439,5 @@
     return box;
   }
 
-  KH.reminders = { render, here, daysText, ERRORS, SAFETY, PHONE_ONLY, PHONE_DENIED };
+  KH.reminders = { render, here, hereOrPhone, zone, timeText, daysText, ERRORS, SAFETY, PHONE_ONLY, PHONE_DENIED };
 })();

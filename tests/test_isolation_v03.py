@@ -62,8 +62,10 @@ import test_test_accounts
 import test_feedback_roadmap
 import test_feedback_screenshots
 import test_connected_devices
+import test_device_history
 import test_activity
 import test_migration_m030
+import test_migration_m072
 import test_migration_m031
 import test_whoop
 import test_list_sync
@@ -248,6 +250,8 @@ MATRIX: dict[str, tuple[str, ...]] = {
                       "test_activity.test_people_never_see_or_change_each_others",
                       "test_activity.test_a_care_team_view_needs_the_activity_area",
                       "test_migration_m030.test_activity_tables_cascade_and_check"),
+    "body_composition": ("test_device_history.test_people_never_see_each_others_years",  # step 72 (note 66)
+                         "test_migration_m072.test_step_72_keeps_what_is_there_and_the_new_table_goes_with_the_account"),
     "activity_workouts": ("test_whoop.test_people_never_see_each_others_whoop",
                           "test_whoop.test_disconnect_revokes_with_the_persons_token_and_can_delete"),
     "more_active_days": ("test_activity.test_people_never_see_or_change_each_others",
@@ -287,8 +291,8 @@ MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_f
            "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_peptides": test_peptides, "test_shopping_lists": test_shopping_lists, "test_recipes": test_recipes, "test_prices": test_prices, "test_recipe_more": test_recipe_more, "test_body": test_body, "test_lab_photo": test_lab_photo,
            "test_log_if_match": test_log_if_match, "test_totp": test_totp,
            "test_passkeys": test_passkeys, "test_sharing": test_sharing, "test_oidc": test_oidc, "test_care_team": test_care_team,
-           "test_test_accounts": test_test_accounts, "test_connected_devices": test_connected_devices,
-           "test_whoop": test_whoop, "test_activity": test_activity, "test_migration_m030": test_migration_m030,
+           "test_test_accounts": test_test_accounts, "test_connected_devices": test_connected_devices, "test_device_history": test_device_history,
+           "test_whoop": test_whoop, "test_activity": test_activity, "test_migration_m030": test_migration_m030, "test_migration_m072": test_migration_m072,
            "test_care_team_full": test_care_team_full, "test_migration_m031": test_migration_m031,
            "test_list_sync": test_list_sync, "test_migration_m032": test_migration_m032,
            "test_reminders": test_reminders, "test_migration_m035": test_migration_m035, "test_care_notes": test_care_notes,

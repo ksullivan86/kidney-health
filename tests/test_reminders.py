@@ -501,3 +501,37 @@ def test_the_private_key_is_never_logged(on_settings, caplog: pytest.LogCaptureF
     for chunk in (body[:40], body[40:80]):
         assert chunk not in caplog.text
     assert "made a new push key" in caplog.text
+
+
+def test_a_peptide_reminder_comes_on_the_day_it_is_due_once_and_says_no_name_or_amount(on, fake):
+    phone = Browser()
+    subscribe(on, phone)
+
+    def log(day: str, name: str = "Tirzepatide") -> None:
+        assert on.post("/api/peptides", json={"name": name, "amount": 2.5, "unit": "mg", "date": day}).status_code == 201
+
+    def plan(name: str, **body: Any) -> dict[str, Any]:
+        r = on.put("/api/peptides/schedule", json={"name": name, "every_days": 7, "time_zone": ZONE, **body})
+        assert r.status_code == 200, r.text
+        return next(p for p in r.json()["peptides"] if p["name"] == name)
+
+    def at(day: int, clock: str) -> int:
+        return tick(on, f"2026-01-{day}T{clock}:00-06:00")
+
+    log("2026-01-05")
+    assert plan("Tirzepatide")["remind_at"] is None  # off until asked for
+    assert at(12, "09:00") == 0
+    assert plan("Tirzepatide", remind_at="09:00")["remind_at"] == "09:00"
+    log("2026-01-05", "BPC-157")
+    plan("BPC-157", remind_at="09:00")
+    assert [at(11, "09:00"), at(12, "08:59"), at(12, "09:00"), at(12, "09:02"), at(13, "09:00")] == [0, 0, 1, 0, 0]
+    assert len(fake.calls) == 1  # two at the same minute are one notification
+    said = json.dumps(phone.read(fake.calls[0]))
+    assert "Time to log your peptide." in said and "/#peptides" in said
+    assert not any(word in said.lower() for word in ("tirzepatide", "bpc", "2.5", "mg"))
+    # The next one follows the log. Logged on the day already: nothing. Off: nothing.
+    log("2026-01-12")
+    log("2026-01-12", "BPC-157")
+    plan("BPC-157", remind_at=None)
+    log("2026-01-19")
+    assert [at(19, "09:00"), at(26, "09:00"), at(26, "09:03")] == [0, 1, 0]

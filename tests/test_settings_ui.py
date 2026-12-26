@@ -340,10 +340,11 @@ def test_only_the_reminders_block_talks_about_reminders() -> None:
     reminders need HTTPS" before they existed; no other view may promise them."""
     help_js = STATIC / "js" / "views" / "help.js"
     help_lines = [ln for ln in help_js.read_text(encoding="utf-8").splitlines() if re.search(r"\breminders?\b", ln, re.I)]
-    assert help_lines and all("needs: '#set-reminders'" in ln for ln in help_lines)  # left out while the block is hidden
+    assert help_lines and all("needs: '#set-reminders'" in ln or "[[Remind me when it is due]]" in ln for ln in help_lines)  # left out while the block is hidden
     allowed = {help_js, STATIC / "index.html", STATIC / "js" / "views" / "reminders.js", STATIC / "js" / "mock" / "reminders.js", STATIC / "js" / "mock" / "phone_reminders.js",
                STATIC / "js" / "views" / "settings.js", STATIC / "js" / "mock" / "auth.js", STATIC / "js" / "mock" / "export.js",
                STATIC / "js" / "mock" / "import.js",
+               STATIC / "js" / "views" / "peptides.js", STATIC / "js" / "mock" / "peptides.js",  # a tick per peptide (note 65), disabled while notifications are off
                STATIC / "js" / "engine" / "askjudge.js"}  # the twin of app/ai/chat.py names a tool result's "reminder" part
     for path in [STATIC / "index.html", *(STATIC / "js").rglob("*.js")]:
         if path in allowed:

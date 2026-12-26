@@ -1,4 +1,4 @@
-"""Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep and workouts (design note 28, checked 2026-10-31).
+"""Whoop: calories burned, strain, recovery, heart rate, HRV, sleep and workouts (design notes 28 and 66, checked 2026-12-26).
 
 * The person's browser goes to ``api.prod.whoop.com/oauth/oauth2/auth`` with the scopes ``offline read:cycles read:recovery
   read:sleep read:workout`` and the state. We never ask for ``read:profile`` (name, email) or ``read:body_measurement``.
@@ -57,7 +57,13 @@ DAY_SHIFT = timedelta(hours=12)
 SCORED = "SCORED"
 
 RANGES = {"kcal": (1, 15000), "strain": (0, 21), "recovery_pct": (0, 100), "resting_hr": (20, 250), "hrv_ms": (1, 500),
-          "sleep_minutes": (0, 1440), "sleep_performance_pct": (0, 100), "workout_minutes": (0, 1440)}
+          "sleep_minutes": (0, 1440), "sleep_performance_pct": (0, 100), "workout_minutes": (0, 1440), "heart_rate": (20, 250),
+          "spo2_pct": (50, 100), "skin_temp_c": (20, 45), "respiratory_rate": (4, 60), "pct": (0, 100), "distance_m": (0, 1_000_000)}
+STAGES = (("light_minutes", "total_light_sleep_time_milli"), ("deep_minutes", "total_slow_wave_sleep_time_milli"),
+          ("rem_minutes", "total_rem_sleep_time_milli"), ("awake_minutes", "total_awake_time_milli"))
+NEED = ("baseline_milli", "need_from_sleep_debt_milli", "need_from_recent_strain_milli", "need_from_recent_nap_milli")
+ZONES = tuple(f"zone_{n}_milli" for n in ("zero", "one", "two", "three", "four", "five"))
+HISTORY_PAGES = 4  # one step back in time: 100 days
 _OFFSET = re.compile(r"^([+-])(\d{2}):?(\d{2})$")
 _WORKOUT_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
 _SPORT = re.compile(r"[^0-9A-Za-z ()/&+'.]+")
@@ -148,6 +154,22 @@ def sport_label(value: Any) -> str:
     return " ".join(text.split())[:40]
 
 
+def _add_sleep_detail(day: dict[str, Any], score: dict[str, Any], stages: dict[str, Any]) -> None:
+    """Sleep stages (added up over the night's main sleeps), sleep need, breathing, efficiency and consistency (design note 66)."""
+    for key, name in STAGES:
+        ms = _number(stages.get(name))
+        if ms is not None and ms >= 0:
+            day[f"_{key}"] = day.get(f"_{key}", Decimal(0)) + ms / 60000
+            day[key] = _whole(_within("sleep_minutes", day[f"_{key}"]))
+    needed = score.get("sleep_needed") if isinstance(score.get("sleep_needed"), dict) else {}
+    parts = [_number(needed.get(k)) for k in NEED]
+    found = {"sleep_need_minutes": _whole(_within("sleep_minutes", sum(parts, Decimal(0)) / 60000)) if all(p is not None for p in parts) else None,
+             "respiratory_rate": _tenth(_within("respiratory_rate", _number(score.get("respiratory_rate")))),
+             "sleep_efficiency_pct": _whole(_within("pct", _number(score.get("sleep_efficiency_percentage")))),
+             "sleep_consistency_pct": _whole(_within("pct", _number(score.get("sleep_consistency_percentage"))))}
+    day.update({k: v for k, v in found.items() if v is not None})
+
+
 def build_days(cycles: list[Any], recoveries: list[Any], sleeps: list[Any]) -> tuple[list[ActivityDay], int, str | None]:
     """Join cycles with their recovery and sleep into days. Returns the days, how many records were left out and the person's
     Whoop id (from the first record that names it)."""
@@ -167,7 +189,8 @@ def build_days(cycles: list[Any], recoveries: list[Any], sleeps: list[Any]) -> t
         zone = parse_offset(c.get("timezone_offset"))
         score = _scored(c) or {}
         base[cid] = {"date": day_of_cycle(start, zone), "start": start, "finished": parse_time(c.get("end")) is not None,
-                     "kcal": kcal_from_kj(score.get("kilojoule")), "strain": _tenth(_within("strain", _number(score.get("strain"))))}
+                     "kcal": kcal_from_kj(score.get("kilojoule")), "strain": _tenth(_within("strain", _number(score.get("strain")))),
+                     "avg_hr": _whole(_within("heart_rate", _number(score.get("average_heart_rate"))))}
         if not score:
             left_out += 1  # not scored yet: the next sync looks again
     for r in recoveries:
@@ -179,6 +202,8 @@ def build_days(cycles: list[Any], recoveries: list[Any], sleeps: list[Any]) -> t
         base[cid]["recovery_pct"] = _whole(_within("recovery_pct", _number(score.get("recovery_score"))))
         base[cid]["resting_hr"] = _whole(_within("resting_hr", _number(score.get("resting_heart_rate"))))
         base[cid]["hrv_ms"] = _tenth(_within("hrv_ms", _number(score.get("hrv_rmssd_milli"))))
+        base[cid]["spo2_pct"] = _tenth(_within("spo2_pct", _number(score.get("spo2_percentage"))))
+        base[cid]["skin_temp_c"] = _tenth(_within("skin_temp_c", _number(score.get("skin_temp_celsius"))))
     for s in sleeps:
         score = _scored(s) if isinstance(s, dict) else None
         cid = _whole_id(s.get("cycle_id")) if isinstance(s, dict) else None
@@ -195,6 +220,7 @@ def build_days(cycles: list[Any], recoveries: list[Any], sleeps: list[Any]) -> t
         perf = _whole(_within("sleep_performance_pct", _number(score.get("sleep_performance_percentage"))))
         if perf is not None:
             base[cid]["sleep_performance_pct"] = perf
+        _add_sleep_detail(base[cid], score, stages)
     by_date: dict[str, tuple[int, dict[str, Any]]] = {}
     for cid, d in base.items():
         if not any(d.get(k) is not None for k in ("kcal", "strain", "recovery_pct", "resting_hr", "hrv_ms", "sleep_minutes",
@@ -209,9 +235,20 @@ def build_days(cycles: list[Any], recoveries: list[Any], sleeps: list[Any]) -> t
             left_out += 1  # two cycles on one date: the one that started later is kept
     days = [ActivityDay(f"cycle:{cid}", d["date"], _iso(d["start"]), d["finished"], kcal=d.get("kcal"), strain=d.get("strain"),
                         recovery_pct=d.get("recovery_pct"), resting_hr=d.get("resting_hr"), hrv_ms=d.get("hrv_ms"),
-                        sleep_minutes=d.get("sleep_minutes"), sleep_performance_pct=d.get("sleep_performance_pct"))
+                        sleep_minutes=d.get("sleep_minutes"), sleep_performance_pct=d.get("sleep_performance_pct"),
+                        **{k: d.get(k) for k in DETAILS})
             for cid, d in sorted(by_date.values(), key=lambda item: item[1]["date"])]
     return days, left_out, user_id
+
+
+DETAILS = ("avg_hr", "spo2_pct", "skin_temp_c", "respiratory_rate", "light_minutes", "deep_minutes", "rem_minutes", "awake_minutes",
+           "sleep_need_minutes", "sleep_efficiency_pct", "sleep_consistency_pct")
+
+
+def zone_minutes(value: Any) -> str | None:
+    """Whole minutes in heart rate zones 0 to 5 ("2,10,14,8,3,0"), or None unless Whoop gives all six."""
+    parts = [_whole(_within("workout_minutes", None if (ms := _number(value.get(k))) is None else ms / 60000)) for k in ZONES] if isinstance(value, dict) else [None]
+    return None if any(p is None for p in parts) else ",".join(str(p) for p in parts)
 
 
 def build_workouts(records: list[Any]) -> tuple[list[Workout], int]:
@@ -236,7 +273,11 @@ def build_workouts(records: list[Any]) -> tuple[list[Workout], int]:
         out.append(Workout(f"workout:{wid.lower()}", local.strftime("%Y-%m-%d"), local.strftime("%H:%M"),
                            end.astimezone(zone).strftime("%H:%M") if end is not None else None, minutes,
                            sport_label(w.get("sport_name")), kcal=kcal_from_kj(score.get("kilojoule")),
-                           strain=_tenth(_within("strain", _number(score.get("strain"))))))
+                           strain=_tenth(_within("strain", _number(score.get("strain")))),
+                           avg_hr=_whole(_within("heart_rate", _number(score.get("average_heart_rate")))),
+                           max_hr=_whole(_within("heart_rate", _number(score.get("max_heart_rate")))),
+                           distance_m=_whole(_within("distance_m", _number(score.get("distance_meter")))),
+                           zones=zone_minutes(score.get("zone_durations"))))
     return out, left_out
 
 
@@ -255,7 +296,8 @@ class WhoopProvider:
 
     id = ID
     name = NAME
-    what = ("calories burned", "strain", "recovery", "resting heart rate", "heart rate variability (HRV)", "sleep", "workouts")
+    what = ("calories burned", "strain", "recovery", "heart rate", "heart rate variability (HRV)", "breathing and blood oxygen", "sleep",
+            "workouts")
     first_days = FIRST_DAYS
 
     def __init__(self, env: WhoopEnv, *, resolver: Callable[[str, int], list[str]] | None = None,
@@ -357,12 +399,14 @@ class WhoopProvider:
         return self._token_set(status, data, refreshing=True)
 
     # ------------------------------------------------------------------ data
-    def _collect(self, path: str, access: str, start: str, *, optional: bool) -> list[Any]:
-        """Every record of one collection that started from ``start``, following ``next_token`` up to :data:`MAX_PAGES`."""
+    def _collect(self, path: str, access: str, start: str | None, *, optional: bool, end: str | None = None,
+                 pages: int = MAX_PAGES) -> list[Any]:
+        """The records of one collection from ``start`` (none: from the first one ever) up to ``end`` (none: now), newest first,
+        following ``next_token`` for at most ``pages`` pages."""
         records: list[Any] = []
         next_token: str | None = None
-        for _page in range(MAX_PAGES):
-            params = {"limit": str(PAGE_LIMIT), "start": start}
+        for _page in range(pages):
+            params = {"limit": str(PAGE_LIMIT), **({"start": start} if start else {}), **({"end": end} if end else {})}
             if next_token:
                 params["nextToken"] = next_token
             status, data = self._send("GET", API_BASE + path, bearer=access, params=params)
@@ -399,6 +443,21 @@ class WhoopProvider:
         days, left_days, user_id = build_days(cycles, recoveries, sleeps)
         workouts, left_workouts = build_workouts(workouts_raw)
         return FetchResult([], str(now), left_days + left_workouts, days=days, workouts=workouts, external_user_id=user_id)
+
+    def fetch_history(self, access_token: str, *, before: int) -> tuple[FetchResult, int | None]:
+        """One step back in time (design note 66): the last 100 days that ended by ``before`` (a Unix time), and where the next step
+        ends. None: there is nothing older. Asking for the newest records before a time skips the months a strap was not worn."""
+        end = _iso(datetime.fromtimestamp(before, tz=timezone.utc))
+        cycles = self._collect(CYCLES, access_token, None, optional=False, end=end, pages=HISTORY_PAGES)
+        starts = [t for t in (parse_time(c.get("start")) for c in cycles if isinstance(c, dict)) if t is not None]
+        oldest = int(min(starts).timestamp()) if starts else before
+        if oldest >= before:
+            return FetchResult([], ""), None
+        start = _iso(datetime.fromtimestamp(oldest, tz=timezone.utc) - timedelta(days=1))
+        recoveries, sleeps, records = (self._collect(path, access_token, start, optional=True, end=end) for path in (RECOVERY, SLEEP, WORKOUTS))
+        days, left_days, user_id = build_days(cycles, recoveries, sleeps)
+        workouts, left_workouts = build_workouts(records)
+        return FetchResult([], "", left_days + left_workouts, days=days, workouts=workouts, external_user_id=user_id), oldest
 
     # ------------------------------------------------------------------ disconnect
     def revoke(self, external_user_id: str, access_token: str | None = None) -> bool:

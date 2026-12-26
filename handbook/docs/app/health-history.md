@@ -18,11 +18,32 @@ sources: [ARCH]
 **Last 7 days** card on **Today**. It uses what you have: food, weight, blood pressure, blood sugar, sleep and recovery from Whoop,
 workouts, your Journal, lab results and your [peptide log](peptides.md). You do not need all of them.
 
-Choose **30 days**, **90 days**, **6 months**, **1 year** or **All** at the top.
+## Your years at a glance
+
+The page opens with four cards: **Body**, **Food**, **Sleep and recovery**, and **Activity**. Each small line has one point a month, over
+all the years you have. A space in a line means nothing was recorded then. The number is your average of the last 12 months.
+
+Tap a card for its charts:
+
+- **Food**: the foods you eat most, by how often or by calories. Calories by meal, by time of day, by day of the week and over time.
+- **Activity**: active days a week, calories burned, calories eaten next to burned, strain, workouts by kind, and heart rate zones.
+- **Sleep and recovery**: sleep stages, sleep next to the sleep you needed, recovery, heart rate variability, resting heart rate,
+  breathing, blood oxygen and skin temperature.
+- **Body**: weight, body fat, muscle, water, bone, blood pressure and pulse.
+
+**Year by year** at the end is a table with your average for each year.
+
+An active day is a day with a workout, a Whoop strain of 10 or more, or a tap on **I was more active today**. The time of day is when you
+logged the food, because the app does not ask when you ate. Food you add on a later day is left out of that chart.
+
+Sleep, recovery and activity need a Whoop. Body fat, muscle, water and bone need a Withings scale that measures them. Connect them in
+**Settings**. The app then fetches everything they kept, a little at a time. **Settings** shows how far back it is.
+
+Choose **30 days**, **90 days**, **6 months**, **1 year** or **All** for the charts below the cards, and on each card's page.
 
 ## The five looks
 
-- **Overview** shows what changed most against the same number of days before. Under it is a small chart for each thing you record.
+- **Overview** also shows what changed most against the same number of days before. Under it is a small chart for each thing you record.
   Tap one to look closer.
 - **One measure** shows one thing in detail: its chart, average, lowest and highest day, direction, days of the week, and a calendar.
   **What moved with it** lists other numbers that went up or down with it.

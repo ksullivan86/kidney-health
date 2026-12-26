@@ -1,5 +1,6 @@
 /* Kidney Diet Log — Health history (#history; design note 64): everything the person has recorded, over months and years.
 
+   On top of the overview: the years at a glance, and an area page behind each (js/views/history_areas.js, design note 66).
    Five looks at the same numbers (GET /api/history, one number a day; the arithmetic is js/engine/history.js):
    * Overview: what changed most against the days before, and a tile per measure.
    * One measure: its chart, averages, days of the week, a calendar, what moved with it, every number in a table.
@@ -18,7 +19,8 @@
   const { todayStr, addDays, parseDate } = KH.util;
   const view = $('#view-history');
   const body = $('#hh-body');
-  if (!view || !body || !H) return;
+  const yearsBox = $('#hh-years');
+  if (!view || !body || !yearsBox || !H || !KH.historyAreas) return;
 
   const GENERAL = !!(KH.brand && KH.brand.edition === 'general');
   const DATE = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -30,13 +32,15 @@
   const NOT_CAUSE = 'Two things that move together are not proof that one causes the other.';
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-  const my = { tab: 'overview', days: 90, measure: null, other: null, lag: 0, by: null, day: null, change: null, window: 30, data: null, req: 0, units: { weight: 'lb', glucose: 'mg' }, logs: [], changes: [], wanted: null, since: null };
-  const TABS = ['overview', 'measure', 'compare', 'change', 'day'];
+  // days and areaDays: how far back, 0 for everything. An area opens on everything.
+  const my = { tab: 'overview', area: 'body', areaDays: 0, days: 90, measure: null, other: null, lag: 0, by: null, day: null, change: null, window: 30, data: null, req: 0, units: { weight: 'lb', glucose: 'mg' }, logs: [], changes: [], wanted: null, since: null };
+  const TABS = ['overview', 'area', 'measure', 'compare', 'change', 'day'];
   // A measure the person can see here: the general edition has no kidney tests and no dialysis weights unless they hold data.
   const allowed = (meta) => !(GENERAL && meta.lab && meta.lab !== 'a1c');
 
   // ---- where we are: #history/<tab>/<what> --------------------------------------------------------------------------------
   function placeOf() {
+    if (my.tab === 'area') return `area/${my.area}`;
     if (my.tab === 'measure') return `measure/${my.measure || ''}`;
     if (my.tab === 'compare') return `compare/${my.measure || ''}/${my.other || ''}`;
     if (my.tab === 'change') return `change/${my.change || ''}`;
@@ -47,6 +51,7 @@
     const [name, tab, a, b] = location.hash.replace('#', '').split('/');
     if (name !== 'history' || !TABS.includes(tab)) return;
     my.tab = tab;
+    if (tab === 'area' && Object.prototype.hasOwnProperty.call(areas.AREAS, a || '')) my.area = a;
     const iso = /^\d{4}-\d{2}-\d{2}$/;
     if (tab === 'measure' || tab === 'compare') { if (H.BY_KEY[a]) my.measure = a; else if (/^pep_/.test(a || '')) my.wanted = a; if (H.BY_KEY[b]) my.other = b; }
     if (tab === 'change' && iso.test(a || '')) my.change = a;
@@ -60,18 +65,19 @@
   function go(changes, { focus = false } = {}) {
     Object.assign(my, changes);
     writePlace(true);
-    draw();
+    show();
     if (focus) { window.scrollTo({ top: 0 }); $('#hh-title').focus({ preventScroll: true }); }
   }
   window.addEventListener('popstate', () => {
     if (state.view !== 'history' || location.hash.replace('#', '').split('/')[0] !== 'history') return;
     readPlace();
-    draw();
+    show();
   });
 
   // ---- the numbers --------------------------------------------------------------------------------------------------------
   const col = (key) => my.data.t.columns[key];
-  const from = () => my.data.from;
+  const range = () => (my.tab === 'area' ? my.areaDays : my.days);
+  const from = () => (range() ? Math.max(0, my.data.t.days - range()) : 0);
   const iso = (n) => H.isoOf(my.data.t.origin + n);
   const place = (day) => H.dayNumber(day) - my.data.t.origin;
   const when = (n, f = DATE) => f.format(parseDate(iso(n)));
@@ -97,20 +103,20 @@
   // The chosen days and as many before them, so every average has something to be set against.
   async function load() {
     const req = ++my.req;
-    const today = todayStr();
+    const today = todayStr(), days = range();
     my.data = null;
     $('#hh-range-text').textContent = '';
     clear(body).append(h('p', { class: 'card empty-state', role: 'status' }, 'Loading your history…'));
     try {
-      const [answer, logs] = await Promise.all([api.history(my.days ? addDays(today, -(my.days * 2 - 1)) : null, today), peptideLogs(today), readUnits()]);
+      const [answer, logs] = await Promise.all([api.history(days ? addDays(today, -(days * 2 - 1)) : null, today), peptideLogs(today), readUnits()]);
       if (req !== my.req) return;
       const t = withPeptides(H.table(answer, today), logs);
       my.logs = logs;
       my.changes = H.changes(logs);
       if (my.wanted && H.BY_KEY[my.wanted]) my.measure = my.wanted; // a place in the address that names a peptide, now that it is known
       my.wanted = null;
-      my.data = { answer, t, from: my.days ? Math.max(0, t.days - my.days) : 0, today };
-      draw();
+      my.data = { answer, t, days, today };
+      show();
     } catch (e) {
       if (req !== my.req) return;
       clear(body).append(h('section', { class: 'card' }, h('p', { class: 'empty-state', role: 'status' }, 'Your history could not be loaded. It needs a connection to your server.'),
@@ -136,6 +142,10 @@
       return out;
     }
     let lastX = -Infinity;
+    if (span > 800) { // years: a label on each January, as many as fit
+      for (let n = first; n <= last; n += 1) if (iso(n).endsWith('-01-01') && x(n) - lastX >= 42) { out.push([n, iso(n).slice(0, 4)]); lastX = x(n); }
+      return out;
+    }
     for (let n = first; n <= last; n += 1) {
       const d = iso(n);
       if (!d.endsWith('-01') || x(n) - lastX < 56) continue;
@@ -175,7 +185,7 @@
     const r = faint ? Math.max(1.5, Math.min(3.5, (w - pad.l - pad.r) / (last - first + 1) / 2.4)) : 4;
     for (const p of points) svg.append(s('circle', { class: faint ? 'hh-dot faint' : 'hh-dot', cx: x(p.n).toFixed(1), cy: y(p.v).toFixed(1), r }));
     if (line) svg.append(s('path', { class: 'hh-line', d: linePath(line.map((p) => p && [x(p.n), y(p.v)])) }));
-    else if (points.length > 1 && !meta.sparse) svg.append(s('path', { class: 'hh-line', d: linePath(points.map((p) => [x(p.n), y(p.v)])) }));
+    else if (points.length > 1 && !meta.sparse) svg.append(s('path', { class: 'hh-line', d: linePath(points.flatMap((p) => (p.gap ? [null, [x(p.n), y(p.v)]] : [[x(p.n), y(p.v)]]))) }));
     const cross = s('line', { class: 'hh-cross', y1: pad.t, y2: height - pad.b, x1: 0, x2: 0, visibility: 'hidden' });
     const dot = s('circle', { class: 'hh-dot picked', r: 5, visibility: 'hidden' });
     svg.append(cross, dot);
@@ -222,13 +232,13 @@
   // ---- Overview -----------------------------------------------------------------------------------------------------------
   // This stretch against the same number of days before it (never for All: there is nothing before).
   const change = (key) => (my.days ? H.compare(H.present(col(key), Math.max(0, from() - my.days), from()), H.present(col(key), from())) : null);
-  const changeWords = (meta, c) => (Number(H.shown(meta, Math.abs(c.change), my.units).toFixed(H.digitsOf(meta, my.units))) === 0 && !meta.duration ? 'about the same'
-    : `${c.change > 0 ? 'up' : 'down'} ${fmt(meta, Math.abs(c.change))}`);
+  const changeWords = (meta, c) => (Number(H.shown(meta, Math.abs(c.change), my.units, true).toFixed(H.digitsOf(meta, my.units))) === 0 && !meta.duration ? 'about the same'
+    : `${c.change > 0 ? 'up' : 'down'} ${fmt(meta, Math.abs(c.change), { diff: true }).replace('+', '').replace(/ of \d+$/, '')}`);
 
   function drawOverview() {
     const here = measuresHere();
     if (!here.length) { body.append(emptyCard()); return; }
-    const found = here.filter((x) => !x.sparse).map((x) => [x, change(x.key)]).filter(([, c]) => c && c.clear).sort((a, b) => b[1].size - a[1].size);
+    const found = here.filter((x) => !x.sparse && !x.detail).map((x) => [x, change(x.key)]).filter(([, c]) => c && c.clear).sort((a, b) => b[1].size - a[1].size);
     const moved = found.filter(([x], i) => found.slice(0, i).filter(([y]) => y.family === x.family).length < 2).slice(0, 4); // calories, fat and carbohydrate move together: two of a kind are enough
     if (my.days) {
       body.append(h('section', { class: 'card', 'aria-labelledby': 'hh-moved-h' }, h('h2', { class: 'card-title', id: 'hh-moved-h' }, 'What changed most'),
@@ -238,7 +248,7 @@
         h('p', { class: 'muted small' }, `Averages of ${rangeWords()} against the same number of days before.`)));
     }
     for (const [group, name] of H.GROUPS) {
-      const list = here.filter((x) => x.group === group);
+      const list = here.filter((x) => x.group === group && !x.detail);
       if (!list.length) continue;
       body.append(h('section', { class: 'hh-group', 'aria-labelledby': `hh-g-${group}` }, h('h2', { class: 'hh-group-h', id: `hh-g-${group}` }, name),
         h('div', { class: 'hh-tiles' }, list.map(tile))));
@@ -296,7 +306,7 @@
       }
       return out;
     }
-    return H.buckets(c, my.data.t.origin, by, first).filter((b) => b.n).map((b) => ({ n: (b.from + b.to) / 2, v: b.mean, from: b.from, to: b.to,
+    return H.buckets(c, my.data.t.origin, by, first).map((b, i, all) => ({ ...b, gap: i > 0 && !all[i - 1].n })).filter((b) => b.n).map((b) => ({ gap: b.gap, n: (b.from + b.to) / 2, v: b.mean, from: b.from, to: b.to,
       text: `${by === 'week' ? `${when(b.from, DATE_SHORT)} to ${when(b.to, DATE_YEAR)}` : MONTH_YEAR.format(parseDate(iso(b.from)))}: average ${averageFmt(meta, b.mean)} over ${plural(b.n, 'day', 'days')}` }));
   };
   const autoBy = (meta, days) => (meta.sparse || days <= 200 ? 'day' : days <= 800 ? 'week' : 'month');
@@ -632,19 +642,27 @@
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------------
-  const DRAW = { overview: drawOverview, measure: drawMeasure, compare: drawCompare, change: drawChange, day: drawDay };
+  const areas = KH.historyAreas({ my, body, go, fmt, col, from, iso, width, linePath, dateLabels, choice, weekdayCard });
+  const DRAW = { overview: drawOverview, area: areas.drawArea, measure: drawMeasure, compare: drawCompare, change: drawChange, day: drawDay };
+  // The days already here are used again when they cover the stretch asked for: twice its length, or everything.
+  function show() {
+    if (my.data && my.data.days && (!range() || range() > my.data.days)) load(); else draw();
+  }
   function draw() {
-    $$('#hh-tabs .seg').forEach((b) => b.setAttribute('aria-pressed', b.dataset.hh === my.tab ? 'true' : 'false'));
-    $$('#hh-ranges .seg').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.days) === my.days ? 'true' : 'false'));
+    $$('#hh-tabs .seg').forEach((b) => b.setAttribute('aria-pressed', b.dataset.hh === (my.tab === 'area' ? 'overview' : my.tab) ? 'true' : 'false'));
+    $$('#hh-ranges .seg').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.days) === range() ? 'true' : 'false'));
     $('#hh-ranges').hidden = my.tab === 'change' || my.tab === 'day'; // those two pick their own days
+    clear(yearsBox);
+    yearsBox.hidden = my.tab !== 'overview' || !my.data || !my.data.answer.first;
     if (!my.data) return;
+    if (!yearsBox.hidden) areas.drawYears(yearsBox);
     const { t, answer } = my.data;
     $('#hh-range-text').textContent = my.tab === 'change' || my.tab === 'day' ? '' : `${when(from(), DATE_YEAR)} to ${when(t.days - 1, DATE_YEAR)}${answer.first ? `. Your first day here is ${DATE_YEAR.format(parseDate(answer.first))}.` : ''}`;
     clear(body);
     DRAW[my.tab]();
   }
   $$('#hh-tabs .seg').forEach((b) => b.addEventListener('click', () => go({ tab: b.dataset.hh })));
-  $$('#hh-ranges .seg').forEach((b) => b.addEventListener('click', () => { my.days = Number(b.dataset.days); my.by = null; draw(); load(); }));
+  $$('#hh-ranges .seg').forEach((b) => b.addEventListener('click', () => { my[my.tab === 'area' ? 'areaDays' : 'days'] = Number(b.dataset.days); my.by = null; show(); }));
   $('#hh-back').addEventListener('click', () => router.show('trends'));
   for (const id of ['#week-strip-history', '#trends-history']) $(id).addEventListener('click', () => { my.tab = 'overview'; router.show('history'); });
   let raf = 0, drawnAt = 0;
@@ -658,6 +676,7 @@
     readPlace();
     writePlace(false);
     drawnAt = body.clientWidth;
+    areas.forget();
     draw();
     return load();
   });

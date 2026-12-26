@@ -157,7 +157,8 @@ IMPORTED_SETTINGS: tuple[str, ...] = ("guidance", "ui.theme", "user.units.labs",
 
 # Sections the export writes that belong to the server, not to the person's records: accepted, never read.
 SKIPPED_SECTIONS: tuple[str, ...] = ("user", "ai_audit", "activity", "ai_usage", "ai_consents", "ai_provider", "activity_days",
-                                     "activity_workouts", "activity_extra", "more_active_days", "care_suggestions", "reminders", "care_notes", "pantry_links",
+                                     "activity_workouts", "activity_extra", "more_active_days", "body_composition", "care_suggestions", "reminders",
+                                     "care_notes", "pantry_links",
                                      "shopping_lists", "recipe_book", "food_prices", "batches", "preps")
 
 NOT_IMPORTED: tuple[str, ...] = (
@@ -168,6 +169,7 @@ NOT_IMPORTED: tuple[str, ...] = (
     "Your sign-in activity list",
     "Your Open Food Facts barcode choice and your AI ideas choice (they are consents; choose them again here)",
     "Your days and workouts from Whoop and your active-day calorie setting (connect Whoop again here)",
+    "Body fat, muscle, water and bone from Withings (connect Withings again here)",
     "Meal suggestions from your Care team (they came from other people's accounts)",
     "Your reminders (set them again here, and turn on notifications on each device)",
     "Notes from your Care team (they are other people's words)",
@@ -845,6 +847,7 @@ class ExportFile(_Strict):
     activity_workouts: Any = None
     activity_extra: Any = None
     more_active_days: Any = None  # schema step 70
+    body_composition: Any = None  # schema step 72
     care_suggestions: Any = None
     reminders: Any = None
     care_notes: Any = None

@@ -1,4 +1,4 @@
-"""Withings: weight, blood pressure and pulse (design note 27 §1, checked 2026-10-31).
+"""Withings: weight, body composition, blood pressure and pulse (design notes 27 §1 and 66, checked 2026-12-26).
 
 * The person's browser goes to ``account.withings.com`` with ``scope=user.metrics`` and the state; the server never contacts that
   host.
@@ -8,7 +8,8 @@
   followed, at most 2 MiB is read and a request gives up after 15 seconds.
 * Withings answers HTTP 200 with ``{"status": <code>, "body": {...}}``; a code other than 0 is a refusal. 601 is "too many
   requests"; 100, 101, 102, 401 and 2553 to 2555 mean the tokens no longer work.
-* A measure's value is ``value × 10^unit`` (``7512, -2`` is 75.12 kg). Types: 1 weight, 9 diastolic, 10 systolic, 11 pulse.
+* A measure's value is ``value × 10^unit`` (``7512, -2`` is 75.12 kg). Types: 1 weight, 6 fat (%), 9 diastolic, 10 systolic, 11 pulse,
+  76 muscle, 77 water and 88 bone (kg). All of them come with ``user.metrics``.
   Only real measures (``category`` 1) that Withings knows are this person's (``attrib`` 0, 2, 5, 7, 8) are taken: an
   ambiguous one (1: maybe a guest on the scale) or one typed when the Withings account was made (4) is left out.
 * Times become the person's clock in the time zone Withings gives (the group's, else the account's), UTC if the server cannot
@@ -51,7 +52,10 @@ MAX_PAGES = 50
 MAX_TOKEN_CHARS = 4096
 
 WEIGHT, DIASTOLIC, SYSTOLIC, PULSE = 1, 9, 10, 11
-MEASTYPES = f"{WEIGHT},{DIASTOLIC},{SYSTOLIC},{PULSE}"
+BODY = {6: ("fat_pct", 1, 80), 76: ("muscle_kg", 5, 150), 77: ("water_kg", 5, 150), 88: ("bone_kg", 0.3, 15)}  # type: (field, lowest, highest)
+MEASTYPES = ",".join(str(t) for t in sorted((WEIGHT, DIASTOLIC, SYSTOLIC, PULSE, *BODY)))
+HISTORY_STEP_S = 365 * 86400  # one step back in time: a year
+HISTORY_FIRST = 1_230_768_000  # 2009-01-01, the year of the first Withings scale: the step that reaches it takes everything older too
 REAL_MEASURE = 1  # category 1: a measure (2 is a goal the person set)
 TAKEN_ATTRIBS = frozenset({0, 2, 5, 7, 8})  # 1 (ambiguous) and 4 (typed when the account was made) are left out
 STATUS_OK = 0
@@ -109,7 +113,7 @@ def readings_from_groups(groups: Any, account_zone: Any) -> tuple[list[Reading],
             continue
         values: dict[int, Decimal] = {}
         for m in group.get("measures") or []:
-            if isinstance(m, dict) and m.get("type") in (WEIGHT, DIASTOLIC, SYSTOLIC, PULSE):
+            if isinstance(m, dict) and m.get("type") in (WEIGHT, DIASTOLIC, SYSTOLIC, PULSE, *BODY):
                 v = decode_value(m.get("value"), m.get("unit"))
                 if v is not None:
                     values[int(m["type"])] = v
@@ -119,11 +123,15 @@ def readings_from_groups(groups: Any, account_zone: Any) -> tuple[list[Reading],
         day, clock = local_moment(epoch, group.get("timezone"), account_zone)
         if WEIGHT in values:
             out.append(Reading("weight", f"{grpid}:weight", day, clock, kg=float(values[WEIGHT])))
+        body = {name: float(values[t].quantize(Decimal("0.1") if name == "fat_pct" else Decimal("0.01"), rounding="ROUND_HALF_UP"))
+                for t, (name, low, high) in BODY.items() if t in values and low <= values[t] <= high}
+        if body:
+            out.append(Reading("body", f"{grpid}:body", day, clock, **body))
         if SYSTOLIC in values and DIASTOLIC in values:
             pulse = _round_half_up(values[PULSE]) if PULSE in values else None
             out.append(Reading("blood_pressure", f"{grpid}:bp", day, clock, systolic=_round_half_up(values[SYSTOLIC]),
                                diastolic=_round_half_up(values[DIASTOLIC]), pulse=pulse))
-        elif WEIGHT not in values:
+        elif WEIGHT not in values and not body:
             left_out += 1  # a pulse alone, or half a blood pressure reading
     return out, left_out
 
@@ -143,7 +151,7 @@ class WithingsProvider:
 
     id = ID
     name = NAME
-    what = ("weight", "blood pressure", "pulse")
+    what = ("weight", "body fat, muscle, water and bone", "blood pressure", "pulse")
 
     def __init__(self, env: WithingsEnv, *, resolver: Callable[[str, int], list[str]] | None = None,
                  direct: httpx2.BaseTransport | None = None, use_env_proxy: bool = True,
@@ -245,12 +253,21 @@ class WithingsProvider:
         """Weights and readings changed since ``cursor`` (Withings' ``updatetime`` of the last fetch) or, the first time, since
         ``since`` (a Unix time). Follows ``more``/``offset`` up to :data:`MAX_PAGES` pages."""
         lastupdate = int(cursor) if cursor and cursor.isdigit() else since
+        return self._measures(access_token, {"lastupdate": str(lastupdate)})
+
+    def fetch_history(self, access_token: str, *, before: int) -> tuple[FetchResult, int | None]:
+        """One step back in time (design note 66): the measures of the year that ended at ``before`` (a Unix time), and where the next
+        step ends. None: there is nothing older to ask for."""
+        start = before - HISTORY_STEP_S if before - HISTORY_STEP_S > HISTORY_FIRST else 1
+        return self._measures(access_token, {"startdate": str(start), "enddate": str(before)}), start if start > 1 else None
+
+    def _measures(self, access_token: str, which: dict[str, str]) -> FetchResult:
         readings: list[Reading] = []
         left_out = 0
         new_cursor: int | None = None
         offset: int | None = None
         for _page in range(MAX_PAGES):
-            form = {"action": "getmeas", "meastypes": MEASTYPES, "category": str(REAL_MEASURE), "lastupdate": str(lastupdate)}
+            form = {"action": "getmeas", "meastypes": MEASTYPES, "category": str(REAL_MEASURE), **which}
             if offset is not None:
                 form["offset"] = str(offset)
             status, body = self._post(MEASURE_URL, form, bearer=access_token)

@@ -120,7 +120,7 @@ def test_on_without_a_whoop_app_is_listed_as_not_set_up(client: TestClient) -> N
     assert client.patch("/api/admin/settings", json={"devices.enabled": True}).status_code == 200
     w = {p["id"]: p for p in client.get("/api/devices").json()["providers"]}["whoop"]
     assert w["available"] is False and w["connection"] is None
-    assert w["what"] == ["calories burned", "strain", "recovery", "resting heart rate", "heart rate variability (HRV)", "sleep",
+    assert w["what"] == ["calories burned", "strain", "recovery", "heart rate", "heart rate variability (HRV)", "breathing and blood oxygen", "sleep",
                          "workouts"]
     assert client.post("/api/devices/whoop/start").status_code == 404
 
@@ -295,7 +295,7 @@ def test_disconnect_revokes_with_the_persons_token_and_can_delete(dev) -> None:
     sync(admin)
     access = fake.access
     r = admin.delete("/api/devices/whoop", params={"delete_readings": "true"})
-    assert r.status_code == 200 and r.json() == {"removed": {"weights": 0, "readings": 0, "days": 7, "workouts": 1}, "revoked": True}
+    assert r.status_code == 200 and r.json() == {"removed": {"weights": 0, "readings": 0, "days": 7, "workouts": 1, "body": 0}, "revoked": True}
     assert fake.revoked == [access]
     revoke = next(c for c in fake.calls if c["method"] == "DELETE")
     assert revoke["path"] == "/developer/v2/user/access" and revoke["auth"] == f"Bearer {access}"

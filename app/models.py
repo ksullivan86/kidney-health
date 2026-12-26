@@ -1720,12 +1720,15 @@ class PeptideCreate(_BodyRow):
 
 
 class PeptideSchedule(BaseModel):
-    """``PUT /api/peptides/schedule``: how often the person says they take it. ``None`` takes the schedule away."""
+    """``PUT /api/peptides/schedule``: how often the person says they take it, and when to remind them on that day.
+    ``every_days`` ``None`` takes the schedule away, and its reminder with it."""
 
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     name: str = Field(min_length=1, max_length=MAX_PEPTIDE_NAME)
     every_days: int | None = Field(ge=1, le=MAX_PEPTIDE_EVERY_DAYS)
+    remind_at: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")  # HH:MM; null: no reminder; left out: as it was
+    time_zone: str = Field(default="", max_length=64)
 
 
 class PeptideLog(BaseModel):
@@ -1753,6 +1756,7 @@ class PeptideSummary(BaseModel):
     last_site: PeptideSite
     every_days: int | None
     next: str | None  # `last` plus `every_days`; None without a schedule
+    remind_at: str | None  # HH:MM on that day; None: no reminder
 
 
 class PeptideList(BaseModel):

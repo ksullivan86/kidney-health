@@ -29,8 +29,8 @@
   const HOUR_MS = 3600000;
   const iso = (hoursAgo) => new Date(Date.now() - hoursAgo * HOUR_MS).toISOString();
   const PROVIDERS = [
-    { id: 'withings', name: 'Withings', what: ['weight', 'blood pressure', 'pulse'] },
-    { id: 'whoop', name: 'Whoop', what: ['calories burned', 'strain', 'recovery', 'resting heart rate', 'heart rate variability (HRV)', 'sleep', 'workouts'] },
+    { id: 'withings', name: 'Withings', what: ['weight', 'body fat, muscle, water and bone', 'blood pressure', 'pulse'] },
+    { id: 'whoop', name: 'Whoop', what: ['calories burned', 'strain', 'recovery', 'heart rate', 'heart rate variability (HRV)', 'breathing and blood oxygen', 'sleep', 'workouts'] },
   ];
   const BY_ID = Object.fromEntries(PROVIDERS.map((p) => [p.id, p]));
   const sample = () => ({ status: 'active', connected_at: iso(24 * 30), last_sync_at: iso(3), last_success_at: iso(3), last_error: null });
@@ -46,13 +46,20 @@
       const weights = this._weightsOf(userId).filter((r) => r.source === providerId).length;
       const readings = this._readingsOf(userId).filter((r) => r.source === providerId).length;
       const act = providerId === 'whoop' && this._activity ? this._activity() : { days: [], workouts: [] };
-      return { weights, readings, days: act.days.filter((d) => d.source === providerId).length,
+      const body = ((this._activity ? this._activity().body : null) || []).filter((r) => r.source === providerId).length;
+      return { weights, readings, body, days: act.days.filter((d) => d.source === providerId).length,
         workouts: act.workouts.filter((w) => w.source === providerId).length };
     },
     _deviceView(userId, providerId) {
       const c = this._devices().connections[providerId];
       if (!c) return null;
-      return { ...c, imported: this._deviceCounts(userId, providerId) };
+      return { ...c, imported: this._deviceCounts(userId, providerId), history: { done: true, first: this._deviceFirst(userId, providerId) } };
+    },
+    // The oldest day from a company (app/devices/store.py _history_view), or null.
+    _deviceFirst(userId, id) {
+      const act = this._activity ? this._activity() : { days: [], workouts: [] };
+      const days = [...this._weightsOf(userId), ...this._readingsOf(userId), ...act.days, ...act.workouts, ...(act.body || [])].filter((r) => r.source === id).map((r) => r.date);
+      return days.reduce((a, d) => (a == null || d < a ? d : a), null);
     },
     _deviceProvider(id) {
       if (!BY_ID[id]) fail(404, 'Not Found');
@@ -60,11 +67,13 @@
     },
     // Removes what came from a company (Disconnect with "Also delete"): the rows still marked with it, and its days and workouts.
     _deleteDeviceRows(user, id) {
-      const removed = { weights: 0, readings: 0, days: 0, workouts: 0 };
+      const removed = { weights: 0, readings: 0, days: 0, workouts: 0, body: 0 };
       for (const r of this._weightsOf(user.id).filter((x) => x.source === id)) { this._deleteWeight(user, r.id); removed.weights += 1; }
       for (const r of this._readingsOf(user.id).filter((x) => x.source === id)) { this._deleteReading(user, r.id); removed.readings += 1; }
-      if (id === 'whoop' && this._activity) {
+      if (this._activity) {
         const act = this._activity();
+        removed.body = (act.body || []).filter((r) => r.source === id).length;
+        act.body = (act.body || []).filter((r) => r.source !== id);
         removed.days = act.days.filter((d) => d.source === id).length;
         removed.workouts = act.workouts.filter((w) => w.source === id).length;
         act.days = act.days.filter((d) => d.source !== id);
@@ -78,7 +87,7 @@
     _addDeviceReadings(user, provider, readings, seen) {
       const L = KH.bodyRules.LIMITS;
       const roundKg = KH.bodyRules.roundKg;
-      const added = { weights: 0, readings: 0 };
+      const added = { weights: 0, readings: 0, body: 0 };
       let there = 0; let skipped = 0;
       const unique = new Map();
       for (const r of readings) if (!unique.has(r.external_id)) unique.set(r.external_id, r); // a group listed twice across pages
@@ -125,6 +134,10 @@
               rmarks.add(mark); keys.add(key); rday.set(data.date, (rday.get(data.date) || 0) + 1); added.readings += 1;
             }
           }
+        } else if (r.kind === 'body') {
+          const act = this._activity();
+          act.body = [...(act.body || []), { date: r.date, time: r.time, fat_pct: r.fat_pct, muscle_kg: r.muscle_kg, water_kg: r.water_kg, bone_kg: r.bone_kg, source: provider }];
+          added.body += 1;
         } else skipped += 1;
         seen[r.external_id] = 1;
       }
@@ -136,8 +149,8 @@
       const counts = { days: 0, workouts: 0, updated: 0, skipped: 0 };
       const st = this._activity();
       const latest = KH.util.addDays(today, 1);
-      const DAY_FIELDS = ['kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct'];
-      const WORKOUT_FIELDS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain'];
+      const DAY_FIELDS = ['kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', ...M.ACTIVITY_DAY_DETAIL];
+      const WORKOUT_FIELDS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', ...M.ACTIVITY_WORKOUT_DETAIL];
       const copy = (to, from, fields) => { for (const f of fields) to[f] = from[f] == null ? null : from[f]; };
       for (const d of days) {
         if (d.date > latest) { counts.skipped += 1; continue; }
@@ -201,7 +214,7 @@
     if (!c) fail(404, 'Not Found');
     c.last_sync_at = c.last_success_at = new Date().toISOString();
     return { connection: this._deviceView(user.id, ids[0]),
-      result: { added: { weights: 0, readings: 0, days: 0, workouts: 0 }, already_there: 0, skipped: 0, left_out: 0, updated: 0 }, error: null };
+      result: { added: { weights: 0, readings: 0, days: 0, workouts: 0, body: 0 }, already_there: 0, skipped: 0, left_out: 0, updated: 0 }, error: null };
   });
   route('DELETE', /^\/api\/devices\/([a-z]+)$/, function ({ ids, qp }) {
     const user = this._currentUser();
@@ -211,7 +224,7 @@
     const st = this._devices();
     if (!st.connections[id]) fail(404, 'Not Found');
     st.connections[id] = null;
-    const removed = truthy(qp('delete_readings')) ? this._deleteDeviceRows(user, id) : { weights: 0, readings: 0, days: 0, workouts: 0 };
+    const removed = truthy(qp('delete_readings')) ? this._deleteDeviceRows(user, id) : { weights: 0, readings: 0, days: 0, workouts: 0, body: 0 };
     return { removed, revoked: false };
   });
   // Device mode: sync the phone's own connections that are due (the app opened or came back). Never in the demo.
@@ -276,7 +289,8 @@
       const c = phone.state(api)[id];
       if (!isDict(c) || !c.connected_at) return null;
       return { status: c.status || 'active', connected_at: c.connected_at, last_sync_at: c.last_sync_at || null,
-        last_success_at: c.last_success_at || null, last_error: c.last_error || null, imported: api._deviceCounts(user.id, id) };
+        last_success_at: c.last_success_at || null, last_error: c.last_error || null, imported: api._deviceCounts(user.id, id),
+        history: { done: true, first: api._deviceFirst(user.id, id) } };
     },
     async list(api, user) {
       const [server, own] = await Promise.all([phone.server(), phone.own()]);
@@ -358,7 +372,7 @@
         const days = D.whoopDays(doc.cycles, doc.recoveries, doc.sleeps);
         const workouts = D.whoopWorkouts(doc.workouts);
         const out = api._addDeviceActivity(id, days.days, workouts.workouts, KH.util.todayStr(), seen);
-        result = { added: { weights: 0, readings: 0, days: out.days, workouts: out.workouts }, already_there: 0, skipped: out.skipped,
+        result = { added: { weights: 0, readings: 0, body: 0, days: out.days, workouts: out.workouts }, already_there: 0, skipped: out.skipped,
           left_out: days.left_out + workouts.left_out, updated: out.updated };
         c.cursor = String(Number.isInteger(res.now) ? res.now : nowS);
       }
@@ -417,7 +431,7 @@
       if (!view.phone.connection) fail(404, 'Not Found');
       const res = await ask({ kind: 'deviceDisconnect', provider: p.id }); // the tokens are deleted on the phone whatever the company says
       const before = st[p.id];
-      const removed = alsoRows ? api._deleteDeviceRows(user, p.id) : { weights: 0, readings: 0, days: 0, workouts: 0 };
+      const removed = alsoRows ? api._deleteDeviceRows(user, p.id) : { weights: 0, readings: 0, days: 0, workouts: 0, body: 0 };
       st[p.id] = alsoRows ? null : { seen: isDict(before) && isDict(before.seen) ? before.seen : {} }; // with the rows, the ledger goes too
       return { removed, revoked: res.revoked === true };
     },

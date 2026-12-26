@@ -563,7 +563,8 @@
        "last_unit": "mg",
        "last_site": "",
        "every_days": 7,
-       "next": "2025-03-16"
+       "next": "2025-03-16",
+       "remind_at": null
       },
       {
        "name": "BPC-157 blend",
@@ -574,7 +575,8 @@
        "last_unit": "mcg",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       },
       {
        "name": "GHK-Cu",
@@ -585,7 +587,8 @@
        "last_unit": "mL",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       }
      ]
     }
@@ -612,7 +615,8 @@
        "last_unit": "mg",
        "last_site": "",
        "every_days": 7,
-       "next": "2025-03-16"
+       "next": "2025-03-16",
+       "remind_at": null
       },
       {
        "name": "BPC-157 blend",
@@ -623,7 +627,8 @@
        "last_unit": "mcg",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       },
       {
        "name": "GHK-Cu",
@@ -634,7 +639,8 @@
        "last_unit": "mL",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       }
      ]
     }
@@ -679,6 +685,211 @@
     "ok": false,
     "status": 400,
     "detail": "every_days: Field required"
+   }
+  },
+  {
+   "name": "a reminder",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "Tirzepatide",
+    "every_days": 7,
+    "remind_at": "09:30",
+    "time_zone": "America/Los_Angeles"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "peptides": [
+      {
+       "name": "Tirzepatide",
+       "count": 3,
+       "first": "2025-03-01",
+       "last": "2025-03-09",
+       "last_amount": 2.5,
+       "last_unit": "mg",
+       "last_site": "",
+       "every_days": 7,
+       "next": "2025-03-16",
+       "remind_at": "09:30"
+      },
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null,
+       "remind_at": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null,
+       "remind_at": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "other days keep the reminder",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "Tirzepatide",
+    "every_days": 8
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "peptides": [
+      {
+       "name": "Tirzepatide",
+       "count": 3,
+       "first": "2025-03-01",
+       "last": "2025-03-09",
+       "last_amount": 2.5,
+       "last_unit": "mg",
+       "last_site": "",
+       "every_days": 8,
+       "next": "2025-03-17",
+       "remind_at": "09:30"
+      },
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null,
+       "remind_at": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null,
+       "remind_at": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a reminder at no time",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "Tirzepatide",
+    "every_days": 7,
+    "remind_at": "9:30"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "remind_at: String should match pattern '^([01]\\d|2[0-3]):[0-5]\\d$'"
+   }
+  },
+  {
+   "name": "a reminder in no place",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "Tirzepatide",
+    "every_days": 7,
+    "remind_at": "09:30",
+    "time_zone": "Mars/Base"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "That time zone is not known. Reload the page and try again."
+   }
+  },
+  {
+   "name": "a reminder without a schedule goes nowhere",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "GHK-Cu",
+    "every_days": null,
+    "remind_at": "09:30"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "peptides": [
+      {
+       "name": "Tirzepatide",
+       "count": 3,
+       "first": "2025-03-01",
+       "last": "2025-03-09",
+       "last_amount": 2.5,
+       "last_unit": "mg",
+       "last_site": "",
+       "every_days": 8,
+       "next": "2025-03-17",
+       "remind_at": "09:30"
+      },
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null,
+       "remind_at": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null,
+       "remind_at": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an amount has no place in a reminder",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "Tirzepatide",
+    "every_days": 7,
+    "amount": 5
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "amount: Extra inputs are not permitted"
    }
   },
   {
@@ -765,8 +976,9 @@
        "last_amount": 2.5,
        "last_unit": "mg",
        "last_site": "",
-       "every_days": 7,
-       "next": "2025-03-16"
+       "every_days": 8,
+       "next": "2025-03-17",
+       "remind_at": "09:30"
       },
       {
        "name": "BPC-157 blend",
@@ -777,7 +989,8 @@
        "last_unit": "mcg",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       },
       {
        "name": "GHK-Cu",
@@ -788,10 +1001,64 @@
        "last_unit": "mL",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       }
      ],
      "show": true
+    }
+   }
+  },
+  {
+   "name": "the reminder off, the schedule stays",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "Tirzepatide",
+    "every_days": 7,
+    "remind_at": null
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "peptides": [
+      {
+       "name": "Tirzepatide",
+       "count": 3,
+       "first": "2025-03-01",
+       "last": "2025-03-09",
+       "last_amount": 2.5,
+       "last_unit": "mg",
+       "last_site": "",
+       "every_days": 7,
+       "next": "2025-03-16",
+       "remind_at": null
+      },
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null,
+       "remind_at": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null,
+       "remind_at": null
+      }
+     ]
     }
    }
   },
@@ -847,7 +1114,8 @@
        "last_unit": "mg",
        "last_site": "",
        "every_days": 7,
-       "next": "2025-03-16"
+       "next": "2025-03-16",
+       "remind_at": null
       },
       {
        "name": "BPC-157 blend",
@@ -858,7 +1126,8 @@
        "last_unit": "mcg",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       },
       {
        "name": "GHK-Cu",
@@ -869,7 +1138,8 @@
        "last_unit": "mL",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       }
      ],
      "show": true
@@ -1039,7 +1309,8 @@
        "last_unit": "mcg",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       },
       {
        "name": "GHK-Cu",
@@ -1050,7 +1321,8 @@
        "last_unit": "mL",
        "last_site": "",
        "every_days": null,
-       "next": null
+       "next": null,
+       "remind_at": null
       }
      ],
      "show": true

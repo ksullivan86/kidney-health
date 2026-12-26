@@ -16,14 +16,15 @@
      "user": {username, display_name, created_at}, "profile", "settings", "log_entries",
      "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
      "activity", "food_preferences", "ai_usage", "ai_consents", "ai_provider", "builtin_foods", "activity_days",
-     "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links",
+     "activity_workouts", "activity_extra", "body_composition", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links",
      "glucose_readings", "peptide_logs", "peptide_schedules", "shopping_lists", "recipe_book", "food_prices", "batches",
      "preps"}
 
 ``activity_days``, ``activity_workouts`` and ``activity_extra`` (schema step 30; design note 28) are the person's Whoop days
 ``[{date, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes, sleep_performance_pct, finished, source}]``, workouts
 ``[{date, start_time, end_time, minutes, sport, kcal, strain, source}]`` (``kcal`` is calories burned) and their active-day calorie
-extra setting ``{enabled, share_pct, ceiling_kcal}``. Optional additions to version 1. (``activity`` is the Activity list of
+extra setting ``{enabled, share_pct, ceiling_kcal}``. Days and workouts also hold ``DAY_DETAIL`` and ``WORKOUT_DETAIL`` of
+``app/activity.py``, and ``body_composition`` (schema step 72; note 66) is what a Withings scale measured. Optional additions to version 1. (``activity`` is the Activity list of
 sign-ins and changes, as before.)
 
 ``food_preferences`` (v0.3, schema steps 5 and 17) lists the foods the person told meal guidance about:
@@ -114,8 +115,9 @@ This archive holds everything this server stores about your account, in two form
 * weights.csv  - the weights you recorded, in kilograms, with the date, time and when they were taken (empty if none).
 * blood_pressure.csv - the blood pressure readings you recorded: top number (systolic) and bottom number (diastolic) in mmHg,
                  pulse, date, time and when they were taken (empty if none).
-* activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
-* workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
+* activity.csv - your days from Whoop: calories burned, strain, recovery, heart rate, HRV, breathing, sleep (empty if none).
+* workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain, heart rate (empty if none).
+* body_composition.csv - body fat, muscle, water and bone from your Withings scale (empty if none).
 * blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).
 * peptides.csv - your peptide log as you typed it (empty if none).
 * pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
@@ -280,11 +282,12 @@ def _blood_pressures(conn: sqlite3.Connection, user_id: int) -> list[dict[str, A
 def _activity(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
     """Whoop days, workouts and the active-day extra setting (schema step 30); empty on an older schema."""
     if not table_exists(conn, "activity_days"):
-        return {"activity_days": [], "activity_workouts": [], "activity_extra": None, "more_active_days": []}
+        return {"activity_days": [], "activity_workouts": [], "activity_extra": None, "more_active_days": [], "body_composition": []}
     from .activity import export_rows
 
     rows = export_rows(conn, user_id)
-    return {"activity_days": rows["days"], "activity_workouts": rows["workouts"], "activity_extra": rows["extra"], "more_active_days": rows["more"]}
+    return {"activity_days": rows["days"], "activity_workouts": rows["workouts"], "activity_extra": rows["extra"], "more_active_days": rows["more"],
+            "body_composition": rows["body"]}
 
 
 def _csv(header: Iterable[str], rows: Iterable[Iterable[Any]]) -> str:
@@ -430,10 +433,11 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
     weights_csv = _csv(WEIGHT_CSV_COLUMNS, ([row.get(k) for k in WEIGHT_CSV_COLUMNS] for row in data["weights"]))
     blood_pressure_csv = _csv(READING_CSV_COLUMNS, ([row.get(k) for k in READING_CSV_COLUMNS] for row in data["blood_pressures"]))
 
-    from .activity import DAY_COLUMNS, WORKOUT_COLUMNS
+    from .activity import BODY_COLUMNS, DAY_COLUMNS, DAY_DETAIL, WORKOUT_COLUMNS, WORKOUT_DETAIL
 
-    activity_csv = _csv(DAY_COLUMNS, ([row.get(k) for k in DAY_COLUMNS] for row in data["activity_days"]))
-    workouts_csv = _csv(WORKOUT_COLUMNS, ([row.get(k) for k in WORKOUT_COLUMNS] for row in data["activity_workouts"]))
+    activity_csv = _csv(DAY_COLUMNS + DAY_DETAIL, ([row.get(k) for k in DAY_COLUMNS + DAY_DETAIL] for row in data["activity_days"]))
+    workouts_csv = _csv(WORKOUT_COLUMNS + WORKOUT_DETAIL, ([row.get(k) for k in WORKOUT_COLUMNS + WORKOUT_DETAIL] for row in data["activity_workouts"]))
+    body_csv = _csv(BODY_COLUMNS, ([row.get(k) for k in BODY_COLUMNS] for row in data["body_composition"]))
 
     from .pantry import CSV_COLUMNS as PANTRY_CSV_COLUMNS
 
@@ -461,6 +465,7 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
             ("blood_pressure.csv", blood_pressure_csv),
             ("activity.csv", activity_csv),
             ("workouts.csv", workouts_csv),
+            ("body_composition.csv", body_csv),
             ("blood_sugar.csv", blood_sugar_csv),
             ("peptides.csv", peptides_csv),
             ("pantry.csv", pantry_csv),

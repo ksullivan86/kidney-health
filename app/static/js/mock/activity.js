@@ -19,7 +19,12 @@
   const UNREACHABLE = 'Your server cannot be reached right now. Try again when this iPhone is online.';
   const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source'];
   const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source'];
-  const SAMPLE_DAYS = 45;
+  // Only in the person's own export and Health history (app/activity.py DAY_DETAIL, WORKOUT_DETAIL; design note 66)
+  const DAY_DETAIL = ['avg_hr', 'spo2_pct', 'skin_temp_c', 'respiratory_rate', 'light_minutes', 'deep_minutes', 'rem_minutes', 'awake_minutes',
+    'sleep_need_minutes', 'sleep_efficiency_pct', 'sleep_consistency_pct'];
+  const WORKOUT_DETAIL = ['avg_hr', 'max_hr', 'distance_m', 'zones'];
+  const BODY_COLUMNS = ['date', 'time', 'fat_pct', 'muscle_kg', 'water_kg', 'bone_kg', 'source'];
+  const SAMPLE_DAYS = 900; // about two and a half years, for Health history
   const SPORTS = [['walking', 45, 190, 6.8], ['cycling', 50, 420, 11.2], ['running', 35, 380, 12.4], ['yoga', 40, 120, 4.1]];
 
   function addDays(day, n) { return KH.util.addDays(day, n); }
@@ -32,18 +37,23 @@
     const workouts = [];
     for (let n = SAMPLE_DAYS - 1; n >= 0; n -= 1) {
       const date = addDays(t, -n);
-      const sport = n % 3 === 1 ? SPORTS[(n / 3 | 0) % SPORTS.length] : null;
+      const years = n / 365; // a slow change over the years
+      const sport = n % 3 === 1 || (n < 400 && n % 7 === 2) ? SPORTS[(n / 3 | 0) % SPORTS.length] : null;
+      const sleep = 380 + ((n * 11) % 90) - Math.round(years * 9);
       const quiet = 2150 + ((n * 37) % 160);
       const kcal = n === 0 ? 2780 : quiet + (sport ? sport[2] : 0);
-      days.push({ date, kcal, strain: Math.round((sport ? sport[3] + (n % 4) / 10 : 5.2 + (n % 5) / 10) * 10) / 10, recovery_pct: 48 + ((n * 13) % 45),
-        resting_hr: 58 + (n % 6), hrv_ms: 38 + ((n * 7) % 22) + 0.5, sleep_minutes: 380 + ((n * 11) % 90),
-        sleep_performance_pct: 72 + ((n * 5) % 25), finished: n !== 0, source: 'whoop' });
+      days.push({ date, kcal, strain: Math.round((sport ? sport[3] + (n % 4) / 10 : 5.2 + (n % 5) / 10) * 10) / 10, recovery_pct: 48 + ((n * 13) % 45) - Math.round(years * 5),
+        resting_hr: 58 + (n % 6) + Math.round(years * 2), hrv_ms: 38 + ((n * 7) % 22) + 0.5 - Math.round(years * 3), sleep_minutes: sleep,
+        sleep_performance_pct: 72 + ((n * 5) % 25), finished: n !== 0, source: 'whoop', avg_hr: 70 + (n % 7), spo2_pct: 95 + (n % 9) / 5, skin_temp_c: 33.4 + (n % 5) / 10,
+        respiratory_rate: 15.2 + (n % 8) / 10, light_minutes: Math.round(sleep * 0.53), deep_minutes: Math.round(sleep * 0.21), rem_minutes: sleep - Math.round(sleep * 0.53) - Math.round(sleep * 0.21),
+        awake_minutes: 25 + (n % 20), sleep_need_minutes: 465 + (n % 25), sleep_efficiency_pct: 88 + (n % 8), sleep_consistency_pct: 70 + (n % 15) });
       if (sport) {
         const start = n % 2 ? '07:10' : '18:05';
         const [h, m] = start.split(':').map(Number);
         const endMin = h * 60 + m + sport[1];
         const end = `${String((endMin / 60) | 0).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
-        workouts.push({ date, start_time: start, end_time: end, minutes: sport[1], sport: sport[0], kcal: sport[2], strain: sport[3], source: 'whoop' });
+        workouts.push({ date, start_time: start, end_time: end, minutes: sport[1], sport: sport[0], kcal: sport[2], strain: sport[3], source: 'whoop', avg_hr: 118 + (n % 25), max_hr: 150 + (n % 25), distance_m: null,
+          zones: [0.05, 0.2, 0.35, 0.25, 0.12, 0.03].map((q) => Math.round(q * sport[1])).join(',') });
       }
     }
     workouts.push({ date: t, start_time: '07:30', end_time: '08:20', minutes: 50, sport: 'cycling', kcal: 430, strain: 11.6, source: 'whoop' });
@@ -54,18 +64,18 @@
     _activity() {
       if (!this._activityState) {
         const days = this._sample === true ? sampleDays() : { days: [], workouts: [] }; // an empty start has no sample Whoop days
-        this._activityState = { ...days, more: [], extra: { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null } };
+        this._activityState = { ...days, body: [], more: [], extra: { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null } };
       }
       return this._activityState;
     },
-    _activityView(start, end) {
+    _activityView(start, end, detail = false) {
       const st = this._activity();
       const pick = (row, cols) => Object.fromEntries(cols.map((k) => [k, row[k] === undefined ? null : row[k]]));
       return { start, end,
-        days: st.days.filter((d) => d.date >= start && d.date <= end).map((d) => pick(d, DAY_COLUMNS)),
+        days: st.days.filter((d) => d.date >= start && d.date <= end).map((d) => pick(d, detail ? [...DAY_COLUMNS, ...DAY_DETAIL] : DAY_COLUMNS)),
         workouts: st.workouts.filter((w) => w.date >= start && w.date <= end)
           .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0))
-          .map((w) => pick(w, WORKOUT_COLUMNS)),
+          .map((w) => pick(w, detail ? [...WORKOUT_COLUMNS, ...WORKOUT_DETAIL] : WORKOUT_COLUMNS)),
         more: (st.more || []).filter((m) => m.date >= start && m.date <= end).sort((a, b) => (a.date < b.date ? -1 : 1)).map((m) => ({ ...m })) };
     },
     // activity.day_targets: the day's targets, Whoop's part, and what Today shows (null: the setting is off).
@@ -95,8 +105,9 @@
     },
     _activityExport() {
       const st = this._activity();
-      const all = this._activityView('0000-01-01', '9999-12-31');
-      return { activity_days: all.days, activity_workouts: all.workouts, activity_extra: { ...st.extra }, more_active_days: all.more };
+      const all = this._activityView('0000-01-01', '9999-12-31', true);
+      return { activity_days: all.days, activity_workouts: all.workouts, activity_extra: { ...st.extra }, more_active_days: all.more,
+        body_composition: [...(st.body || [])].sort((a, b) => (`${a.date}${a.time}` < `${b.date}${b.time}` ? -1 : 1)).map((r) => Object.fromEntries(BODY_COLUMNS.map((k) => [k, r[k] === undefined ? null : r[k]]))) };
     },
     _activityRange(start, end) {
       const t = today();
@@ -203,5 +214,5 @@
     return fail(404, 'Not shared with you.');
   });
 
-  Object.assign(M, { ACTIVITY_DAY_COLUMNS: DAY_COLUMNS, ACTIVITY_WORKOUT_COLUMNS: WORKOUT_COLUMNS });
+  Object.assign(M, { ACTIVITY_DAY_COLUMNS: DAY_COLUMNS, ACTIVITY_WORKOUT_COLUMNS: WORKOUT_COLUMNS, ACTIVITY_DAY_DETAIL: DAY_DETAIL, ACTIVITY_WORKOUT_DETAIL: WORKOUT_DETAIL });
 })();

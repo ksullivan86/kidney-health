@@ -122,6 +122,12 @@ class ImportedCounts(BaseModel):
     readings: int
     days: int = 0  # Whoop days (design note 28)
     workouts: int = 0
+    body: int = 0  # body composition from a Withings scale (design note 66)
+
+
+class HistoryOut(BaseModel):
+    done: bool  # false while older data is still being fetched, a step at a time
+    first: str | None  # the oldest day from this company
 
 
 class ConnectionOut(BaseModel):
@@ -131,6 +137,7 @@ class ConnectionOut(BaseModel):
     last_success_at: str | None
     last_error: str | None  # auth | rate_limited | unreachable | provider_error
     imported: ImportedCounts
+    history: HistoryOut
 
 
 class ProviderOut(BaseModel):

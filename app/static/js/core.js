@@ -541,6 +541,8 @@
     peptideSchedule: (b) => request('PUT', '/api/peptides/schedule', b),
     // one number a day for everything recorded (design note 64); no start: from the first day with data
     history: (start, end) => request('GET', '/api/history?' + qs({ start, end })),
+    historyYears: (end) => request('GET', '/api/history/years?' + qs({ end })),
+    historyHabits: (start, end, zone) => request('GET', '/api/history/habits?' + qs({ start, end, zone })),
     // activity and recovery from Whoop and the active-day calorie extra (ARCHITECTURE.md "Activity and recovery")
     activity: (start, end) => request('GET', '/api/activity?' + qs({ start, end })),
     setActivityExtra: (b) => request('PUT', '/api/activity/extra', b),

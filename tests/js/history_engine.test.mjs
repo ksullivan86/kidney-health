@@ -130,3 +130,38 @@ test('every measure has a name, a unit, a group and a key of its own', () => {
   assert.equal(new Set(H.MEASURES.map((x) => x.key)).size, H.MEASURES.length);
   for (const x of H.MEASURES) assert.ok(x.label && x.unit && x.family && groups.has(x.group), x.key);
 });
+
+// ---- years (design note 66) ----
+test('months from the server, by year, and the last 12 against the 12 before', () => {
+  const t = H.monthTable({ start: '2023-11', months: 26, series: { weight_kg: [[0, 90, 10], [1, 88, 30], [2, 80, 1], [14, 78, 20], [25, 76, 20]], not_known: [[0, 1, 1]] } });
+  assert.deepEqual(Object.keys(t.columns), ['weight_kg']);
+  assert.equal(t.columns.weight_kg.length, 26);
+  assert.equal(t.columns.weight_kg[3], null);
+  assert.equal(H.monthAt('2023-11', 2), '2024-01');
+  assert.deepEqual(plain(H.byYear(t.columns.weight_kg, t.start)), [{ year: 2023, mean: 88.5, n: 40 }, { year: 2024, mean: 80, n: 1 }, { year: 2025, mean: 77, n: 40 }]);
+  const { now, before } = H.lastYears(t.columns.weight_kg);
+  assert.deepEqual(plain(now), { mean: 77, n: 40 });
+  assert.equal(before, null); // one day is not a year
+});
+
+test('bands count days, with an edge in the upper one and an empty month left empty', () => {
+  const origin = H.dayNumber('2025-01-30');
+  const col = [33, 34, 66, 67, ...new Array(30).fill(null)];
+  const got = plain(H.bands(col, origin, 'month', 0, [34, 67]));
+  assert.deepEqual(got.map((b) => [b.n, b.shares]), [[2, [0.5, 0.5, 0]], [2, [0, 0.5, 0.5]], [0, null]]);
+});
+
+test('the busiest three hours can run past midnight', () => {
+  const hours = new Array(24).fill(0);
+  hours[23] = 5; hours[0] = 3; hours[12] = 2;
+  assert.deepEqual(plain(H.busiest(hours)), { from: 22, to: 1, share: 0.8 });
+  assert.equal(H.busiest(new Array(24).fill(0)), null);
+});
+
+test('a temperature, and a change of one', () => {
+  const M = H.BY_KEY;
+  assert.equal(H.format(M.skin_temp_c, 33), '91.4 °F');
+  assert.equal(H.format(M.skin_temp_c, 1, {}, { diff: true }), '+1.8 °F');
+  assert.equal(H.format(M.skin_temp_c, 33, { weight: 'kg' }), '33.0 °C');
+  assert.ok(!H.MEASURES.some((x) => x.key === 'active_day'));
+});

@@ -108,7 +108,7 @@ def test_the_export_holds_the_logs_and_the_import_brings_them_back(client, tmp_p
         doc = json.loads(z.read("export.json"))
         csv_text = z.read("peptides.csv").decode()
     assert [(r["name"], r["amount"]) for r in doc["peptide_logs"]] == [("Tirzepatide", 2.5), ("BPC-157", 0.25)]
-    assert doc["peptide_schedules"] == [{"name": "Tirzepatide", "every_days": 7}]
+    assert doc["peptide_schedules"] == [{"name": "Tirzepatide", "every_days": 7, "remind_at": None}]
     assert csv_text.splitlines()[0] == ",".join(peptides.CSV_COLUMNS) and "'=first" in csv_text  # no formula for a spreadsheet to run
     with signed_in_client(make_settings(tmp_path / "fresh", foods_json)) as fresh:
         r = post_import(fresh, doc)

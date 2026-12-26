@@ -4244,6 +4244,46 @@
         "title": "EatResult",
         "type": "object"
       },
+      "EatenFood": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "food_id": {
+            "title": "Food Id",
+            "type": "integer"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "times": {
+            "title": "Times",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "food_id",
+          "name",
+          "times",
+          "days",
+          "kcal"
+        ],
+        "title": "EatenFood",
+        "type": "object"
+      },
       "EgfrResult": {
         "properties": {
           "category": {
@@ -6383,6 +6423,84 @@
         "title": "GuidanceUnavailable",
         "type": "object"
       },
+      "Habits": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "food_days": {
+            "title": "Food Days",
+            "type": "integer"
+          },
+          "foods": {
+            "items": {
+              "$ref": "#/components/schemas/EatenFood"
+            },
+            "title": "Foods",
+            "type": "array"
+          },
+          "hours": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "kcal": {
+            "title": "Kcal",
+            "type": "number"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/MealCalories"
+            },
+            "title": "Meals",
+            "type": "array"
+          },
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/Sport"
+            },
+            "title": "Sports",
+            "type": "array"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "zone_minutes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Minutes"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "food_days",
+          "kcal",
+          "foods",
+          "meals",
+          "hours",
+          "sports",
+          "zone_minutes"
+        ],
+        "title": "Habits",
+        "type": "object"
+      },
       "HandbookInfo": {
         "properties": {
           "available": {
@@ -6763,6 +6881,31 @@
           "series"
         ],
         "title": "History",
+        "type": "object"
+      },
+      "HistoryOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          }
+        },
+        "required": [
+          "done",
+          "first"
+        ],
+        "title": "HistoryOut",
         "type": "object"
       },
       "Home": {
@@ -7187,6 +7330,11 @@
       },
       "ImportedCounts": {
         "properties": {
+          "body": {
+            "default": 0,
+            "title": "Body",
+            "type": "integer"
+          },
           "days": {
             "default": 0,
             "title": "Days",
@@ -9485,6 +9633,29 @@
           "entries"
         ],
         "title": "MealApplyResult",
+        "type": "object"
+      },
+      "MealCalories": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "kcal": {
+            "title": "Kcal",
+            "type": "number"
+          },
+          "meal": {
+            "title": "Meal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meal",
+          "kcal",
+          "days"
+        ],
+        "title": "MealCalories",
         "type": "object"
       },
       "MealFromLog": {
@@ -12325,7 +12496,7 @@
       },
       "PeptideSchedule": {
         "additionalProperties": false,
-        "description": "``PUT /api/peptides/schedule``: how often the person says they take it. ``None`` takes the schedule away.",
+        "description": "``PUT /api/peptides/schedule``: how often the person says they take it, and when to remind them on that day.\n``every_days`` ``None`` takes the schedule away, and its reminder with it.",
         "properties": {
           "every_days": {
             "anyOf": [
@@ -12344,6 +12515,24 @@
             "maxLength": 80,
             "minLength": 1,
             "title": "Name",
+            "type": "string"
+          },
+          "remind_at": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind At"
+          },
+          "time_zone": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Time Zone",
             "type": "string"
           }
         },
@@ -12430,6 +12619,17 @@
               }
             ],
             "title": "Next"
+          },
+          "remind_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind At"
           }
         },
         "required": [
@@ -12441,7 +12641,8 @@
           "last_unit",
           "last_site",
           "every_days",
-          "next"
+          "next",
+          "remind_at"
         ],
         "title": "PeptideSummary",
         "type": "object"
@@ -18775,6 +18976,46 @@
         "title": "ShowIn",
         "type": "object"
       },
+      "Sport": {
+        "properties": {
+          "kcal": {
+            "title": "Kcal",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sport": {
+            "title": "Sport",
+            "type": "string"
+          },
+          "strain": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strain"
+          },
+          "times": {
+            "title": "Times",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sport",
+          "times",
+          "minutes",
+          "kcal",
+          "strain"
+        ],
+        "title": "Sport",
+        "type": "object"
+      },
       "StartOut": {
         "properties": {
           "url": {
@@ -21335,6 +21576,55 @@
         "title": "WorkoutOut",
         "type": "object"
       },
+      "Years": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "series": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Series",
+            "type": "object"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first",
+          "end",
+          "start",
+          "months",
+          "series"
+        ],
+        "title": "Years",
+        "type": "object"
+      },
       "app__app_gateway__About": {
         "properties": {
           "account": {
@@ -21485,6 +21775,9 @@
             "title": "Connected At",
             "type": "string"
           },
+          "history": {
+            "$ref": "#/components/schemas/HistoryOut"
+          },
           "imported": {
             "$ref": "#/components/schemas/ImportedCounts"
           },
@@ -21532,7 +21825,8 @@
           "last_sync_at",
           "last_success_at",
           "last_error",
-          "imported"
+          "imported",
+          "history"
         ],
         "title": "ConnectionOut",
         "type": "object"
@@ -22307,7 +22601,7 @@
   "info": {
     "description": "Self-hosted food log with renal-diet and type 1 diabetes nutrient warnings, meal planning and period summaries.\n\nThis document is checked in as `docs/api/openapi.json`. `info.version` is the app's version; `info.x-api-version` is the API version, an integer that is raised only for a breaking change. Every error answer is `{\"detail\": string, ...}`; request validation is **400** with `errors`, never 422. Sign in with `POST /api/auth/login` (a cookie, see the `session` scheme); `/mcp` and `/push/v1/body` take bearer tokens.",
     "title": "Kidney Health Food Log",
-    "version": "0.47.0",
+    "version": "0.48.0",
     "x-api-version": 1
   },
   "openapi": "3.1.0",
@@ -31288,6 +31582,130 @@
           }
         ],
         "summary": "Get History",
+        "tags": [
+          "history"
+        ]
+      }
+    },
+    "/api/history/habits": {
+      "get": {
+        "operationId": "history_get_habits",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zone",
+            "required": false,
+            "schema": {
+              "default": "UTC",
+              "title": "Zone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habits"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Habits",
+        "tags": [
+          "history"
+        ]
+      }
+    },
+    "/api/history/years": {
+      "get": {
+        "operationId": "history_get_years",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Years"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Years",
         "tags": [
           "history"
         ]

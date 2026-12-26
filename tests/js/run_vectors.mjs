@@ -1076,7 +1076,7 @@ function historyVectors() {
     if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
   };
   const api = newDemo(KH);
-  Object.assign(api._activity(), { days: doc.activity.days.map((d) => ({ ...d })), workouts: doc.activity.workouts.map((w) => ({ ...w })) });
+  Object.assign(api._activity(), { days: doc.activity.days.map((d) => ({ ...d })), workouts: doc.activity.workouts.map((w) => ({ ...w })), body: doc.activity.body.map((b) => ({ ...b })) });
   const foods = [];
   const withFoods = (body) => body && Object.fromEntries(Object.entries(body).map(([k, v]) => {
     const m = typeof v === 'string' && /^\{\{food:(\d+)\}\}$/.exec(v);
@@ -1084,6 +1084,7 @@ function historyVectors() {
   }));
   doc.script.forEach((step, i) => {
     let got;
+    if (step.path.startsWith('/api/history/habits')) api._entries.filter((e) => e.date.startsWith('2025-03')).sort((a, b) => a.id - b.id).forEach((e, n) => { e.created_at = doc.activity.logged[n]; });
     try {
       const body = api.handle(step.method, step.path, withFoods(step.body));
       if (step.path === '/api/foods') foods.push(body.id);
@@ -1091,11 +1092,19 @@ function historyVectors() {
     } catch (e) {
       got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
     }
-    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, step.answer ? got : got.ok, step.answer || true);
+    // The two sides number their foods differently: compare which of the script's foods it is.
+    const numbered = (res, ids) => (res.ok && res.body.foods ? { ...res, body: { ...res.body, foods: res.body.foods.map((f) => ({ ...f, food_id: ids.indexOf(f.food_id) })) } } : res);
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, step.answer ? numbered(got, foods) : got.ok, step.answer ? numbered(step.answer, doc.foods) : true);
   });
   // The iPhone app with a server: every day of either answer, and the phone's own number where both have one.
   const here = { start: '2025-03-03', end: '2025-03-05', first: '2025-03-03', series: { weight_kg: [[0, 80], [2, 79]] } };
   const there = { start: '2025-03-01', end: '2025-03-05', first: '2025-03-01', series: { weight_kg: [[0, 82], [2, 81]], strain: [[1, 9.5]] } };
+  // Years: a month from the side with more days of it. Habits: food from the side with more logged days, workouts likewise.
+  expect('two years as one', KH.mock.mergedYears({ first: '2025-02-10', end: '2025-04-05', start: '2025-02', months: 3, series: { weight_kg: [[0, 80, 9], [1, 79, 2]] } },
+    { first: '2024-12-01', end: '2025-04-05', start: '2024-12', months: 5, series: { weight_kg: [[0, 83, 4], [2, 81, 5], [3, 78.5, 20]], strain: [[1, 9.5, 3]] } }),
+  { first: '2024-12-01', end: '2025-04-05', start: '2024-12', months: 5, series: { weight_kg: [[0, 83, 4], [2, 80, 9], [3, 78.5, 20]], strain: [[1, 9.5, 3]] } });
+  const habits = (food_days, times) => ({ food_days, foods: [food_days], sports: times ? [{ sport: 'yoga', times }] : [], zone_minutes: times ? [times] : null });
+  expect('habits of both', KH.mock.mergedHabits(habits(5, 0), habits(2, 3)), { food_days: 5, foods: [5], sports: [{ sport: 'yoga', times: 3 }], zone_minutes: [3] });
   expect('two answers as one', KH.mock.mergedHistory(here, there),
     { start: '2025-03-01', end: '2025-03-05', first: '2025-03-01', series: { weight_kg: [[0, 82], [2, 80], [4, 79]], strain: [[1, 9.5]] } });
   return [checks, failures, `${doc.script.length} requests`];
