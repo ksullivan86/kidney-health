@@ -102,7 +102,8 @@
       { t: 'Use food before it goes off', b: 'Give an item a best before date and it shows under [[Use soon]] in time.' },
       { t: 'Save prices from a receipt', b: '[[Add a receipt]] reads a receipt when your server\'s own AI is on. You check each line first.' },
       { t: 'Let cooking update it', b: 'When you finish [[Make it]] or [[Cooked it]], the app can take out what you used.' },
-      { t: 'Share it', b: 'People in one household can share a pantry. Set that up in Settings, under [[Household]].' },
+      { t: 'Share it', at: '#kp-household', b: 'People in one household share a pantry. Tap [[Share this pantry]], or [[Invite someone]] if you are in one already.' },
+      { t: 'Two homes, two pantries', b: 'Add a second home in Settings, under [[Household]]. Its button then shows here. In the iPhone app, [[Open the pantry of the home I am in]] picks it for you, and you can still tap the other one.' },
     ] },
     'kitchen/prep': { title: 'Meal prep', intro: 'Make a few meals at once, then grab one each day.', items: [
       { t: 'Start a prep', at: '#prep-new', b: '[[New prep]] starts from a recipe, a food you scan, or your pantry. Then say how many containers and what goes in each. A scanned food does not have to be in the pantry.' },
@@ -185,7 +186,7 @@
       { t: 'Put the app on your iPhone', at: '#set-iphone', needs: '#set-iphone', web: true, b: '[[Connect the iPhone app]] shows a code to scan. Nothing to type.' },
       { t: 'Use a kitchen scale', at: '#set-scales', b: '[[Kitchen scales]] lists the scales the app can use.' },
       { t: 'Share with family or a helper', at: '#set-care', b: 'Invite someone under [[Care team]]. You choose what they may see and do.' },
-      { t: 'Share a pantry', at: '#set-household', needs: '#set-household', b: '[[Household]] shares a pantry and lists with the people you live with.' },
+      { t: 'Share a pantry', at: '#set-household', needs: '#set-household', b: '[[Household]] shares a pantry and lists with the people you live with. Tap [[Invite]] next to a name. They see the invite on Today and tap [[Join]].' },
       { t: 'Turn AI on or off', at: '#set-ai', b: 'Under [[AI features]], tick the AIs you want. Cloud AI sends more outside your home, and the page says what.' },
       { t: 'Get reminders', at: '#set-reminders', needs: '#set-reminders', b: '[[Reminders]] sends a notification at times you pick.' },
       { t: 'Take your data with you', at: '#set-export', b: '[[Export my data (.zip)]] saves everything you logged.' },

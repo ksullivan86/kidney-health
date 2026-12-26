@@ -1057,7 +1057,7 @@ register(
         "or been revoked work again.",
     ),
 )
-# Design note 44 §3: a household's Kitchen Wall (app/kitchen.py).
+# Design note 68: inviting someone into a household by user name (app/household_asks.py).
 register(
     SettingDef(
         key="household.people_list",
@@ -1071,6 +1071,7 @@ register(
         "name. The list never shows while anyone may register.",
     ),
 )
+# Design note 44 §3: a household's Kitchen Wall (app/kitchen.py).
 register(
     SettingDef(
         key="kitchen.enabled",

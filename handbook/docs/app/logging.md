@@ -294,24 +294,35 @@ People who live together can share one pantry and their batches of soup. Each pe
 results and their own foods. Everyone needs an account on the same server.
 
 1. One person opens **Settings → Household**, gives it a name and taps **Make a household**.
-2. They tap **Make a code to invite someone** and give the code to the next person. A code works once, for 2 days.
-3. The other person opens **Settings → Household** on their own account, types the code and taps **Join**.
+2. Under **Invite someone** they find the other person's name and tap **Invite**. If the server does not list names, they type the
+   user name.
+3. The other person sees the invite at the top of **Today**, in the web app or the iPhone app, and taps **Join** or **No thanks**.
+   Nothing is shared before they say yes. An invite waits for 7 days.
+
+The person you invite can also get a notification or an email, if they turned those on and the server can send them. The iPhone app looks for
+invites by itself now and then. Apple decides when, so that notification can come hours late or not at all. The invite is always there
+when they open the app.
+
+You can also tap **Use a code instead**. The other person types the code in their own **Settings → Household**. It works once,
+for 2 days.
+
+You can be in one household at a time. If you join another one, the app asks first, because you leave the one you are in.
 
 When you make or join a household you can move your own pantry and batches into it. Anything you do not move stays yours and comes
 back if you leave. Everyone in the household sees the same pantry and the same batches, and anyone can change them. A bowl from a
 shared batch goes in the log of the person who eats it.
 
-If you leave, or someone is taken out, what they added stays in the household's pantry. If it names one of their own foods, the
-household keeps a copy of that food. An owner can invite people, make someone else an owner and take someone out. The last owner
-has to make someone else an owner before they can leave.
+The household belongs to everyone in it, whoever started it. Anyone in it can invite people, rename it and look after its homes. Nobody
+can delete it or take another person out. You can leave at any time. What you added stays in the pantry, and if it names one of
+your own foods, the household keeps a copy of that food. The household ends when the last person leaves, and the pantry becomes theirs.
 
-If your household has a Kitchen Wall screen, an owner can connect it in **Settings → Household → Kitchen Wall**. Tap
+If your household has a Kitchen Wall screen, anyone in it can connect it in **Settings → Household → Kitchen Wall**. Tap
 **Make a token** and copy the token into the wall's settings. The wall can show the pantry and the household's meal plan. If you
 leave **Let it change the pantry and plan** ticked, it can also add to the pantry and mark a planned meal cooked, which takes its
 food out of the pantry. The wall never sees anyone's food log, profile or lab results. The admin has to turn Kitchen Wall on first.
 
 The wall can also show a menu: the dishes you can make now, the ones missing a thing or two, and the ones that need a shop. Each
-person decides with **Show my recipes on the menu** in the same place. It starts on for the household's owners and off for others.
+person decides with **Show my recipes on the menu** in the same place. It starts on for the person who made the household and off for others.
 
 ### What the house is cooking
 
@@ -326,13 +337,26 @@ changes anyone else's.
 
 If your household cooks in more than one place, such as a house and a lake cabin, each place can have its own pantry.
 
-1. An owner opens **Settings → Household**, types a name under **Name of a new home** and taps **Add a home**.
+1. Open **Settings → Household**, type a name under **Name of a new home** and tap **Add a home**.
 2. Under **Where you are**, pick the home and the days you will be there, then tap **Save**. Days you have not set are at the main
    home.
 3. The pantry now has a button for each home. It opens on the home you are at today. A new item goes in the home shown; to move an
    item, open it and change **Home**.
 
 Cooking a planned meal, and **Make it**, take food only from the home you are at that day.
+
+**In the iPhone app, the pantry can open at the home you are in.** You need a server and two homes.
+
+1. When you are at a home, open **Settings → Household** in the app and tap **I am here now** next to its name. iOS asks if the app
+   may use your location. One person does this once for each home.
+2. Everyone else ticks **Open the pantry of the home I am in**, there or on the pantry page.
+
+The buttons still let you pick the other home by hand. If you are at the lake but the day is set to your house, the pantry page
+offers **We are at Lake today**, so the food you log comes out of the right pantry.
+
+The app looks at your location only while it is open, and only to pick the home. Your location stays on your phone. The server keeps where each home
+is, to about 100 meters, for the people in your household. **Forget place** removes it. If you say no to location, pick the home by
+hand as before.
 
 ## Change or delete an entry
 

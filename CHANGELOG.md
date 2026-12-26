@@ -5,6 +5,31 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+A household belongs to everyone in it, inviting someone takes one tap, and the iPhone app can open the pantry of the home you are in.
+
+### Upgrading (read this first)
+
+Schema step 74 runs at the first start, so make a backup first. Households, their people, pantries and homes stay as they are.
+
+### Added
+
+* **Invite someone by name.** Settings → Household lists the people on your server. Tap **Invite**. They see it at the top of Today, in
+  the web app and the iPhone app, and tap **Join** or **No thanks**. They can also get a notification or an email, if those are set up.
+  Codes still work.
+* **The pantry of the home you are in.** With two homes, the iPhone app can open the right pantry by itself. Turn it on with **I am here
+  now** in Settings → Household. Your location stays on your phone, and you can always tap the other home.
+* The iPhone app has all of Settings → Household except Kitchen Wall.
+* Admins can take someone out of a household, and can turn off the list of names with `HOUSEHOLD_PEOPLE_LIST=false`.
+
+### Changed
+
+* **A household belongs to everyone in it.** Anyone can rename it, invite people and look after its homes and Kitchen Wall. Nobody can
+  delete it or take another person out. You can always leave, and it ends when the last person leaves.
+* A Kitchen Wall set up on the server keeps working when its household is renamed.
+* The API version is 2: `PUT` and `DELETE /api/household/members/{id}` are gone.
+
 ## 0.48.0 — 2026-12-26
 
 Several years of health at a glance, everything Whoop and Withings kept, and a reminder for each peptide.

@@ -344,6 +344,7 @@ def test_only_the_reminders_block_talks_about_reminders() -> None:
     allowed = {help_js, STATIC / "index.html", STATIC / "js" / "views" / "reminders.js", STATIC / "js" / "mock" / "reminders.js", STATIC / "js" / "mock" / "phone_reminders.js",
                STATIC / "js" / "views" / "settings.js", STATIC / "js" / "mock" / "auth.js", STATIC / "js" / "mock" / "export.js",
                STATIC / "js" / "mock" / "import.js",
+               STATIC / "js" / "views" / "household.js",  # the app's notifications, asked for by name (note 68)
                STATIC / "js" / "views" / "peptides.js", STATIC / "js" / "mock" / "peptides.js",  # a tick per peptide (note 65), disabled while notifications are off
                STATIC / "js" / "engine" / "askjudge.js"}  # the twin of app/ai/chat.py names a tool result's "reminder" part
     for path in [STATIC / "index.html", *(STATIC / "js").rglob("*.js")]:

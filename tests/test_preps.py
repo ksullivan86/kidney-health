@@ -160,10 +160,7 @@ def test_a_household_shares_the_containers_but_not_the_log(two_clients: tuple[Te
     assert [d["status"] for d in owner.get("/api/preps").json()["preps"][0]["days"]] == ["planned"]
     assert {e["status"] for e in owner.get(f"/api/log?date={NEXT}").json()["entries"]} == {"planned"}
     # The cook leaves: the containers stay, with copies of the foods only the cook had.
-    owner_id = owner.get("/api/me").json()["id"]
-    sam_id = sam.get("/api/me").json()["id"]
-    assert owner.put(f"/api/household/members/{sam_id}", json={"role": "owner"}).status_code == 200
-    assert owner.post("/api/household/leave").status_code in (200, 204) and owner_id != sam_id
+    assert owner.post("/api/household/leave").status_code in (200, 204)
     kept = sam.get("/api/preps").json()["preps"][0]
     assert [i["food_name"] for i in kept["items"]] == ["Oats", "Protein powder", "Almond milk"]
     assert [i["later"] for i in kept["items"]] == [False, False, True]
