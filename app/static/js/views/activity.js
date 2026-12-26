@@ -38,7 +38,7 @@
     if (v.min != null && v.max != null && v.min !== v.max) return `${fmtNum(v.min, key)}–${fmtNum(v.max, key)} ${unit}`;
     return `${fmtNum(v.max ?? v.min, key)} ${unit}`;
   }
-  const stays = (kidney) => `${kidney ? 'Protein, sodium' : 'Sodium'}, potassium, phosphorus, calcium, fluid and carbohydrate per meal stay the same${kidney ? ' because of your kidneys' : ''}.`;
+  const stays = (kidney) => `Sodium, potassium, phosphorus, calcium, fluid and carbohydrate per meal stay the same.${kidney ? ' Protein does too, because of your kidneys.' : ''}`;
 
   /** What Today says about an active day. `day` is GET /api/log's answer with `active_day` set. */
   function todayLines(day, profile) {

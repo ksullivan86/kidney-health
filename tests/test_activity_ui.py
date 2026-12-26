@@ -110,7 +110,7 @@ def test_the_today_lines_in_node() -> None:
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60).stdout)
     assert got["whoop"]["lines"] == ["Calories: 2000 kcal → 2400 kcal", "Fat: 40–70 g → 48–84 g"]
     assert "Your usual quiet day is 2,250 kcal" in got["whoop"]["why"] and "50% of the difference counts, at most 400 kcal a day." in got["whoop"]["why"]
-    assert "Protein, sodium, potassium" in got["whoop"]["why"] and "because of your kidneys" in got["whoop"]["why"]
+    assert "Protein does too, because of your kidneys." in got["whoop"]["why"]
     assert "you were more active" in got["you"]["title"] and "about 20% more energy" in got["you"]["why"] and "kidneys" not in got["you"]["why"]
     assert got["quiet"]["title"] is None and "Nothing raised from Whoop so far" in got["quiet"]["lines"][0]
     assert got["waiting"]["lines"] == ["Whoop raises your targets once it has 14 finished days in the last 28 (9 so far)."]
