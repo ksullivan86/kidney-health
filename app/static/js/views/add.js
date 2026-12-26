@@ -435,7 +435,7 @@
   }
   // Sodium and potassium the food does not list: a green tick would read as safe when nobody knows.
   function unlisted(nutrients) {
-    const names = ['sodium_mg', 'potassium_mg'].filter((k) => nutrients && nutrients[k] == null).map((k) => NUT[k].label.toLowerCase());
+    const names = ['sodium_mg', 'potassium_mg'].filter((k) => NUT[k] && nutrients && nutrients[k] == null).map((k) => NUT[k].label.toLowerCase());
     return names.length ? `${names.join(' and ').replace(/^./, (c) => c.toUpperCase())} ${names.length > 1 ? 'are' : 'is'} not listed` : '';
   }
   function renderSheetFood() {
