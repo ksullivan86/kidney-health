@@ -6447,8 +6447,8 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   * **One ID per row**: step 4's mark `c` is the row's own `client_id` while it is not sent (the twins give every row one), a sent row
     keeps the ID it was sent with and the row takes it; rows from the server, a match or "Keep this iPhone's" set both.
   * **The profile, targets, account settings and food preferences** (step 8, D5), `js/mock/server_account.js` (`M.serverAccount`):
-    after each run (at most every 5 minutes unless Sync now) it reads `GET /push/v1/api/profile`, `/me/settings` and
-    `/guidance/preferences` and copies them into the phone's profile, its user settings of `ACCOUNT_KEYS` (`user.units.labs`,
+    after each run it reads `GET /push/v1/api/profile` and (at most every 5 minutes unless Sync now) `/me/settings` and
+    `/guidance/preferences`, and copies them into the phone's profile, its user settings of `ACCOUNT_KEYS` (`user.units.labs`,
     `user.units.weight`, `user.units.height`, `body.weight_alarm`, `body.bp_goal`, `guidance`; the `guidance` lists that name this phone's ids,
     `repeat_ok_foods`, `repeat_ok_meals`, `hidden_usual_meals`, stay as they are here) and its food preferences, each food found by
     `GET /push/v1/api/foods/{id}` and remembered (`foodIds`). While the phone is paired both ways with an account (offline too), the
@@ -6458,6 +6458,15 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
     `503` "This needs a connection to your server." The first read (§8.7 point 5): when the phone had its own profile and it differs,
     `card` keeps both; the server's is shown; **Keep this iPhone's** sends the phone's with `PUT /push/v1/api/profile` (targets the
     server has and the phone does not as `null`). Preferences only the phone had are sent once. Saved in `_serverAccount`.
+    `base` is the phone's profile as the server last had it: when it was changed since, while not paired both ways, the card comes back.
+    `failed` says which part did not come, and Settings, Profile and the pull say so.
+  * **The page's own copy** (`js/fresh.js`, the web app too): `KH.state.profile` is read again when the page comes to the front, when Today,
+    Plan, Trends or Profile opens, at the first tap or key after a minute (no polling), and in the app after each sync. A cached or older
+    answer is not taken. Profile with changes that are not saved keeps them (`takeFresh`), and Save reads first: when the same field was
+    changed elsewhere it shows both and waits for a second Save.
+  * **Pull down to sync** (`js/pull_sync.js`, device mode only): `KH.pullSync.run()` syncs everything and answers `{ ok, text, button }`; Sync
+    now uses the same. It starts only at the top of a main screen, never under an open sheet or in something that scrolls by itself.
+    Walked by `tools/e2e/sync_targets.py`.
   * **"N to review"** (§8.6, `js/views/server_review.js`): the header's `#sync-badge` says "N to review" (the review items and the
     profile card) and opens Settings → This device at the cards; Today marks an entry under review "needs review" and opens the same.
   * **Recipe pages, Instacart and the list app** (§7, step 9), in `js/mock/lists.js`: in device mode never the demo's stand-ins.

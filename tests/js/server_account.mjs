@@ -67,6 +67,19 @@ async function alone() {
   ok(() => assert.equal(p.KH.serverReview.count(), 0), 'A1 nothing to review');
   await p.S.sendNow();
   ok(() => assert.equal(api._serverAccount, undefined), 'A1 nothing kept for a server');
+
+  // A2. Feed Me: the stage always reads as chosen, so an untouched phone is not "different", and a card made for one goes away.
+  const q = await page({ bridge: () => ({ error: 'not_paired' }) });
+  q.KH.brand = { ...q.KH.brand, edition: 'general' };
+  const blank = q.api._profileView();
+  ok(() => assert.equal(q.P._hasProfile(blank), false), 'A2 a phone nobody filled in has no profile of its own');
+  ok(() => assert.equal(q.P._hasProfile({ ...blank, targets: { sodium_mg: 2000 } }), true), 'A2 one with a target has');
+  const server = { ...plain(blank), name: 'Sam', targets: { sodium_mg: 1900 } };
+  const st = { ...q.P._blank(), profile: true, card: { server: q.P._pick(server), mine: q.P._pick(blank), at: 'x' } };
+  q.api._serverAccount = st;
+  q.P._takeProfile(q.api, st, server);
+  ok(() => assert.equal(st.card, null), 'A2 the empty card is gone');
+  ok(() => assert.equal(q.api._profileView().targets.sodium_mg, 1900), 'A2 and the server\'s targets are here');
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the real server
@@ -80,7 +93,8 @@ async function realRuns() {
   const ask = relay();
   const web = async (method, path, json) => (await ask({ web: { method, path, json } }));
   let offline = false;
-  const p = await page({ bridge: (req) => (offline && req.kind === 'serverApi' ? { error: 'offline' } : ask({ bridge: req })) });
+  let unpaired = false;
+  const p = await page({ bridge: (req) => (unpaired ? (req.kind === 'serverInfo' ? { ok: true, paired: false } : { error: 'not_paired' }) : offline && req.kind === 'serverApi' ? { error: 'offline' } : ask({ bridge: req })) });
   const { api, C, P, KH } = p;
   const RV = KH.rowVersions;
   const uid = api._currentUser().id;
@@ -209,6 +223,32 @@ async function realRuns() {
   await api.request('PATCH', '/api/me/settings', { 'ui.theme': 'light' });
   ok(() => assert.equal(setting('ui.theme'), 'light'), 'S5 this iPhone\'s own settings still change offline');
   offline = false;
+
+  // S5b. The profile is read on every run, not every few minutes, and "Last synced" and its own time go together.
+  await web('PUT', '/api/profile', { targets: { protein_g: 61 } });
+  await p.S.run(); // not Sync now
+  ok(() => assert.equal(api._profileView().targets.protein_g, 61), 'S5b an ordinary sync brings a target the web just saved');
+  ok(() => assert.ok(P.status().profileAt && !P.status().failed), 'S5b it says when');
+
+  // S5c. Not paired for a while, a target changed here, then paired again: the card keeps it, nothing is written over quietly.
+  unpaired = true;
+  p.A.forget();
+  await p.A.check();
+  await api.request('PUT', '/api/profile', { targets: { protein_g: 70 } });
+  await web('PUT', '/api/profile', { targets: { protein_g: 65 } });
+  unpaired = false;
+  await syncNow(p);
+  const apart = P.status().card;
+  ok(() => assert.deepEqual([apart && apart.mine.targets.protein_g, apart && apart.server.targets.protein_g], [70, 65]), 'S5c the card holds both');
+  await web('PUT', '/api/profile', { targets: { protein_g: 66 } });
+  await syncNow(p);
+  ok(() => assert.deepEqual([P.status().card.mine.targets.protein_g, P.status().card.server.targets.protein_g], [70, 66]), 'S5c and stays up to date until they choose');
+  await P.decide('server');
+  ok(() => assert.equal(api._profileView().targets.protein_g, 66), 'S5c the server\'s is kept');
+  await syncNow(p);
+  ok(() => assert.equal(P.status().card, null), 'S5c it is asked once');
+  await web('PUT', '/api/profile', { targets: { protein_g: null } });
+  await syncNow(p);
 
   // S6. A Care team or the web changes a target: it reaches the phone at the next sync.
   await web('PUT', '/api/profile', { targets: { sodium_mg: { min: null, max: 1800 } } });

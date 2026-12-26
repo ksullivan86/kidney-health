@@ -107,6 +107,8 @@
     api.activity().then((res) => { if (res.extra && res.extra.enabled) reload(); }).catch(() => { /* Today keeps the last copy */ });
   }
 
+  const askAgain = () => { askedAt = 0; };
+
   // ---- Profile → Daily targets: "Raise my targets on active days" -----------------------------------------------------------
   function setting(box) {
     if (!box) return;
@@ -259,5 +261,5 @@
     card.hidden = false;
   }
 
-  KH.activityViews = { show, todayBlock, todayLines, refreshOnPhone, setting, whereToTurnOn, CARBS_LINE, ACCURACY, NOT_ACTED_ON };
+  KH.activityViews = { askAgain, show, todayBlock, todayLines, refreshOnPhone, setting, whereToTurnOn, CARBS_LINE, ACCURACY, NOT_ACTED_ON };
 })();

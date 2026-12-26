@@ -30,6 +30,30 @@ Schema step 74 runs at the first start, so make a backup first. Households, thei
 * A Kitchen Wall set up on the server keeps working when its household is renamed.
 * The API version is 2: `PUT` and `DELETE /api/household/members/{id}` are gone.
 
+## 0.50.0 — 2026-12-26
+
+Daily targets stay the same on your phone and on the web, and you can pull down to sync.
+
+### Upgrading from 0.49 (read this first)
+
+There is no schema step. Change the image tag to `:0.50` and start it.
+
+### Added
+
+* **Pull down to sync** in the iPhone and iPad app, at the top of any main screen. It says how it went. If your profile and targets could not
+  come along, it says that and shows the button that helps.
+
+### Fixed
+
+* Targets saved on the web did not show in an app that was still open, and targets saved in the app did not show in an open browser tab,
+  although both said they had synced. Both now show the new ones when you come back, open Profile or sync.
+* If the same target was changed on two devices, saving asks before it replaces the other one. What you typed and have not saved stays.
+* The app reads your targets on every sync. Before, it could skip them for five minutes and still say "Last synced" just now.
+* "Last synced" in Settings no longer covers for targets that did not come. Profile says it too, with a **Sync now** button.
+* Targets you changed on the phone while it was not connected to your server were replaced when you connected again. The app now asks
+  which ones to keep.
+* On a phone, the card that compares two versions broke long numbers over several lines.
+
 ## 0.49.0 — 2026-12-26
 
 A min and a max for just the nutrients you choose.
