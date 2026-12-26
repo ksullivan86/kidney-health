@@ -79,7 +79,7 @@ from .settings_store import SettingsStore, default_store
 
 logger = logging.getLogger(brand.LOGGER_NAME)
 
-APP_VERSION = "0.41.0"
+APP_VERSION = "0.42.0"
 STATIC_DIR = DEFAULT_STATIC_DIR
 
 

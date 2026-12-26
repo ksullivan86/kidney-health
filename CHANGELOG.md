@@ -5,13 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.42.0 — 2026-12-26
 
 Pantry items can have a photo.
 
-### Upgrading (read this first)
+### Upgrading from 0.41 (read this first)
 
-Schema step 69 runs at the first start, so make a backup first. Product photos need `images.openfoodfacts.org:443` to be reachable from the
+Schema step 69 runs at the first start, so make a backup first. Then change the image tag to `:0.42` and start it. Product photos need `images.openfoodfacts.org:443` to be reachable from the
 server. Without it everything else works.
 
 ### Added
