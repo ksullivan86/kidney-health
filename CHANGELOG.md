@@ -5,6 +5,30 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## 0.48.0 — 2026-12-26
+
+Several years of health at a glance, everything Whoop and Withings kept, and a reminder for each peptide.
+
+### Upgrading from 0.47 (read this first)
+
+Schema steps 72 and 73 run at the first start, so make a backup first. Then change the image tag to `:0.48` and start it.
+
+### Added
+
+* **Health history** opens with several years on four cards: Body, Food, Sleep and recovery, and Activity. Each card opens its own charts.
+  * **Food** shows what you eat most, and your calories by meal, time of day and weekday.
+  * **Activity** shows calories burned next to calories eaten, strain, workouts by kind and heart rate zones.
+  * **Sleep and recovery** shows sleep stages, sleep next to sleep needed, HRV, resting heart rate, blood oxygen and skin temperature.
+  * **Body** shows weight, body fat, muscle, water, bone, blood pressure and pulse.
+  * A table has the average of each year.
+* **Whoop and Withings**: the server now fetches everything they kept, a little at a time in the background. You do not have to connect
+  again. Steps and sleep from Withings are not fetched, because they need a new permission.
+* **Peptides**: each one can have a reminder. It is off until you tick it, and it only says that it is time to log.
+
+### Fixed
+
+* The range buttons on Health history also changed the range on Trends, which could leave Trends with an error.
+
 ## 0.47.0 — 2026-12-26
 
 A page for your whole health history, a log for peptides, and a better protein suggestion without kidney disease.
