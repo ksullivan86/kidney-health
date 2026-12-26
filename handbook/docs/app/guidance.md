@@ -177,7 +177,7 @@ In **Settings → Meal guidance**:
 | How I eat | Everything | **Pescatarian** leaves meat and poultry out of suggestions, plans and AI ideas; **Vegetarian** leaves out fish too. The app goes by a food's name, so check labels. You can still log anything, and foods for treating a low always show |
 | No grapefruit | off | leaves grapefruit, pomelo, tangelo and Seville orange out of suggestions, plans and AI ideas. Some medicines do not mix with them, so ask your pharmacist about yours |
 | Kinds of food: None, Like, Less often, Never suggest | None | one choice for each food category, for example Fish & Seafood. **Never suggest** leaves the whole kind out of suggestions (it stays searchable and loggable); **Like** and **Less often** only change the order |
-| Let AI re-order and explain suggestions | off | shown when your server offers AI; see below |
+| Let AI help pick from the suggestions | off | shown when your server offers AI; see below |
 | Learn from my log | on | when off, suggestions use only your limits and variety, not what you usually eat |
 | More like this, Less often and "Not for me" foods | none | single foods (up to 1,000 in all, of which up to 500 "Not for me"), added from the **⋯** menu of any suggestion; they stay searchable and loggable; **Remove** or **Suggest again** takes one back |
 | Food preferences for AI ideas | empty | shown when your server offers AI; up to 200 characters of your own words, such as "vegetarian, no fish", sent with AI meal ideas only when AI ideas are on for you ([Optional AI](ai.md)) |
@@ -207,7 +207,7 @@ before you see it ([Optional AI](ai.md); [design note 04][NOTE04]).
 
 - **AI ideas, checked against your targets** appears at the end of **What fits now** once AI ideas are on
   in **Settings → AI features**.
-- With **Let AI re-order and explain suggestions** ticked in **Settings → Meal guidance**, you also get
+- With **Let AI help pick from the suggestions** ticked in **Settings → Meal guidance**, you also get
   **AI order** (the same foods in the AI's order, each with its reason; tap again for the app's order),
   **Ask AI to pick** under swap ideas, and **Let AI choose** in the plan, which marks the meals it chose
   **AI's pick**. Each has **What will be sent?**, which shows the exact request before anything leaves the

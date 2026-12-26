@@ -183,7 +183,7 @@ const el = () => ({ hidden: true, append() {}, addEventListener() {} });
 const window = { isSecureContext: true, matchMedia: () => ({ matches: false }), addEventListener() {}, trustedTypes: undefined };
 const ctx = {
   window, navigator: { serviceWorker, userAgent: 'node', maxTouchPoints: 0 }, document: { addEventListener() {} },
-  console, setTimeout, Date, Promise,
+  console, setTimeout, setInterval: () => 0, Date, Promise,
 };
 window.KH = { h: () => el(), $: () => null, clear() {}, flags: { MOCK: false } };
 ctx.KH = window.KH;
@@ -203,6 +203,56 @@ vm.runInContext(src, ctx);
   console.log(JSON.stringify(out));
 })();
 """
+
+
+QUIET_HARNESS = r"""
+const fs = require('fs'); const vm = require('vm');
+const src = fs.readFileSync(process.argv[2], 'utf8');
+async function page({ press = [], hidden = false, last = null, dialog = false } = {}) {
+  const posted = []; const winL = {}; const docL = {}; const store = {}; if (last != null) store['kdl-quiet-update'] = String(last);
+  const bar = { hidden: true }; const btn = {};
+  const registration = { waiting: null, addEventListener(t, f) { this.f = f; }, update: async () => {} };
+  const worker = { state: 'installed', addEventListener(t, f) { this.f = f; }, postMessage(m) { posted.push(m); } };
+  const serviceWorker = { controller: { postMessage() {} }, ready: new Promise(() => {}), addEventListener() {}, startMessages() {}, register: async () => registration };
+  const window = { isSecureContext: true, matchMedia: () => ({ matches: false }), location: { reload() {} },
+    addEventListener(t, f) { (winL[t] = winL[t] || []).push(f); } };
+  const document = { visibilityState: 'visible', addEventListener(t, f) { docL[t] = f; }, querySelector: () => (dialog ? {} : null) };
+  const sessionStorage = { getItem: (k) => store[k] ?? null, setItem(k, v) { store[k] = v; } };
+  const el = () => ({ hidden: true, append() {}, addEventListener() {} });
+  window.KH = { h: el, $: (s) => (s === '#update-toast' ? bar : s === '#update-reload' ? btn : null), clear() {}, flags: { MOCK: false } };
+  const ctx = vm.createContext({ window, KH: window.KH, navigator: { serviceWorker, userAgent: 'node', maxTouchPoints: 0 }, document, sessionStorage, console,
+    setTimeout, setInterval: () => 0, Date, Promise });
+  vm.runInContext(src, ctx);
+  await window.KH.pwa.register();
+  for (const t of press) for (const f of winL[t] || []) f({});
+  registration.installing = worker; registration.f(); worker.f();
+  const first = posted.slice(), shown = !bar.hidden;
+  if (hidden) { document.visibilityState = 'hidden'; docL.visibilitychange(); }
+  return [first.length, shown, posted.length];
+}
+(async () => console.log(JSON.stringify({
+  untouched: await page(), tapped: await page({ press: ['pointerdown'] }), left: await page({ press: ['pointerdown'], hidden: true }),
+  typed: await page({ press: ['keydown', 'input'], hidden: true }), dialog: await page({ dialog: true, hidden: true }), again: await page({ last: Date.now() }),
+})))();
+"""
+
+
+def test_an_update_reloads_an_untouched_page_and_never_one_with_typing(tmp_path):
+    """A page nobody used, or one left in the background with nothing typed, takes the update by itself, at most once in ten minutes.
+    Typing or an open dialog leaves it to the Reload button. [reloads at once, button shown, reloads after the page is left]"""
+    import json
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    harness = tmp_path / "quiet.js"
+    harness.write_text(QUIET_HARNESS, encoding="utf-8")
+    done = subprocess.run([node, str(harness), str(Path(pwa.__file__).resolve().parent / "static" / "js" / "pwa.js")], capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == {"untouched": [1, False, 1], "tapped": [0, True, 0], "left": [0, True, 1], "typed": [0, True, 0],
+                                       "dialog": [0, True, 0], "again": [0, True, 0]}
 
 
 def test_a_newer_server_under_a_cached_shell_asks_the_worker_for_the_update(tmp_path):

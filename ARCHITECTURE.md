@@ -1292,7 +1292,8 @@ identity items of note 01 §10. Code: `app/auth/` (`deps`, `routes`, `me`, `admi
   shell version (`app/pwa.py` `ApiVersionMiddleware`; the same 12-hex hash as `/sw.js`). The page asks its
   controlling worker for the version it was served from (`postMessage('VERSION')` → `{type: "kdl-version",
   version}`), `KH.api` passes every answer's header to `KH.pwa.versionSeen`, and on a difference the page
-  fetches the new worker at once, whose install shows the "Update ready · Reload" toast. API changes stay
+  fetches the new worker at once, whose install shows the "Update ready · Reload" toast. A page nobody has used yet, or one in the background with nothing typed and no dialog
+  open, reloads by itself instead, at most once in ten minutes (`applyQuietly` in `js/pwa.js`). An open tab looks for an update every 15 minutes. API changes stay
   additive, so the old shell keeps working until the person reloads (a change that is not additive raises `API_VERSION`: "The API document and
   `GET /api/meta`").
 

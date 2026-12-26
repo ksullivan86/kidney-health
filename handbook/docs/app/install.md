@@ -279,7 +279,8 @@ What it does:
 ## Updates
 
 When the admin upgrades the server, the app notices the next time you open it and shows
-**Update ready** with a **Reload** button. Tap it. Nothing you logged is lost.
+**Update ready** with a **Reload** button. Tap it. Nothing you logged is lost. If you have not typed anything on the page, it
+reloads by itself.
 
 ## If something goes wrong
 

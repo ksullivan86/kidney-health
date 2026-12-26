@@ -123,7 +123,7 @@ def test_profile_hides_the_meal_carbohydrate_targets_but_keeps_them():
     assert "for (const id of ['#tg-carbs_per_meal_g', '#tg-carbs_per_snack_g']) $(id).closest('.field').hidden = kidneyOnly;" in sync
     assert "$('#pf-diabetes').addEventListener('change', syncConditionalFields);" in profile_js
     # hidden, not removed: the form still collects every input[data-target], so a saved value is sent back unchanged
-    assert "targets[key] = targetFrom(key, numOrNull(inp.value), held[key], kidney);" in profile_js
+    assert "targets[key] = readBox(inp, kidney);" in profile_js
     # the suggestion review names no carbohydrate per meal without diabetes
     suggestion = profile_js[profile_js.index("function renderSuggestion("):]
     assert "const mealCarbs = !(state.profile && state.profile.diabetes === 'none');" in suggestion

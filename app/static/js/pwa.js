@@ -11,6 +11,9 @@
      visible again, at most once an hour (a standalone app has no reload button), and at once when
      an API answer's X-KDL-Version differs from the version of the worker that served this shell
      (versionSeen, called by KH.api; note 02 §5: a cached shell and a newer server).
+   * An update that is found before the person has done anything on the page, or while the page is in the background with
+     nothing typed, reloads by itself (applyQuietly): a plain refresh shows the old shell once more, and without this the
+     person would keep seeing the old version. Once something was typed, or a dialog is open, only the toast shows.
    * The install panel is part of Settings → This device; renderInstallPanel(container) can render
      it anywhere. On an iPhone or iPad in the browser, the same steps also show once as a dismissible
      tip at the top of the page after the third signed-in visit (countVisit, called by js/main.js;
@@ -25,6 +28,9 @@
 
   const SW_URL = '/sw.js';
   const UPDATE_EVERY_MS = 60 * 60 * 1000;
+  const VISIBLE_EVERY_MS = 15 * 60 * 1000; // an open tab that asks the server for nothing still learns of an update
+  const QUIET_KEY = 'kdl-quiet-update'; // when this tab last reloaded by itself, so it can never loop
+  const QUIET_EVERY_MS = 10 * 60 * 1000;
   const HTTPS_DOC = 'docs/https.md';
   const VISITS_KEY = 'kdl-visits'; // signed-in page loads on this browser (note 02 R10)
   const TIP_KEY = 'kdl-install-tip'; // "shown" once the iOS tip has been offered
@@ -38,6 +44,9 @@
   let registration = null;
   let lastUpdateCheck = 0;
   let reloadRequested = false;
+  let used = false; // the person tapped or pressed something since the page opened
+  let typed = false; // the person typed or changed something
+  let updateReady = null; // brings the new version in, once there is one
   let shellVersion = null; // the controlling worker's VERSION: the release this page's shell came from
   let mismatchSeen = null; // the server version an update was already asked for
   let installPrompt = null; // Chromium's beforeinstallprompt event, kept for the Install button
@@ -74,6 +83,8 @@
   function showUpdateReady(worker) {
     const bar = $('#update-toast');
     if (!bar || !worker) return;
+    updateReady = () => worker.postMessage('SKIP_WAITING');
+    if (applyQuietly()) return;
     bar.hidden = false;
     const btn = $('#update-reload');
     btn.disabled = false;
@@ -84,6 +95,29 @@
       // controllerchange normally reloads at once; do not leave the person waiting if it never comes.
       setTimeout(() => window.location.reload(), 4000);
     };
+  }
+  function applyQuietly() {
+    if (!updateReady || reloadRequested || typed || document.querySelector('dialog[open]')) return false;
+    if (used && document.visibilityState === 'visible') return false;
+    try {
+      const last = Number(sessionStorage.getItem(QUIET_KEY) || 0);
+      if (Date.now() - last < QUIET_EVERY_MS) return false;
+      sessionStorage.setItem(QUIET_KEY, String(Date.now()));
+    } catch (e) { return false; } // no storage: the toast, never a loop
+    reloadRequested = true;
+    updateReady(); // the worker takes over and controllerchange reloads the page
+    return true;
+  }
+  // Another tab let the new version in. This page is still the old one, so it gets the same offer.
+  function showStalePage() {
+    updateReady = () => window.location.reload();
+    if (applyQuietly()) return;
+    const bar = $('#update-toast');
+    if (!bar) return;
+    bar.hidden = false;
+    const btn = $('#update-reload');
+    btn.disabled = false;
+    btn.onclick = () => window.location.reload();
   }
   function watchForUpdates(reg) {
     if (reg.waiting && navigator.serviceWorker.controller) showUpdateReady(reg.waiting);
@@ -97,8 +131,8 @@
       });
     });
   }
-  function checkForUpdate() {
-    if (!registration || Date.now() - lastUpdateCheck < UPDATE_EVERY_MS) return;
+  function checkForUpdate(every = UPDATE_EVERY_MS) {
+    if (!registration || Date.now() - lastUpdateCheck < every) return;
     lastUpdateCheck = Date.now();
     registration.update().catch(() => { /* offline or server unreachable: try again later */ });
   }
@@ -131,11 +165,14 @@
       if (data && data.type === 'kdl-version' && typeof data.version === 'string') shellVersion = data.version;
     });
     if (typeof navigator.serviceWorker.startMessages === 'function') navigator.serviceWorker.startMessages();
+    for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => { used = true; }, { capture: true, passive: true });
+    for (const type of ['input', 'change']) window.addEventListener(type, () => { typed = true; }, { capture: true, passive: true });
     askShellVersion();
+    const hadController = !!navigator.serviceWorker.controller; // false on the first visit, whose install is not an update
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       // Only after the person tapped Reload; the first install's clients.claim() also fires this.
       if (reloadRequested) window.location.reload();
-      else { askShellVersion(); renderInstallPanel(); notify(); }
+      else { askShellVersion(); renderInstallPanel(); notify(); if (hadController) showStalePage(); }
     });
     try {
       registration = await navigator.serviceWorker.register(serviceWorkerURL(), { scope: '/' });
@@ -146,7 +183,8 @@
     if (!registration) return null; // a browser (or test harness) that blocks service workers answers nothing
     lastUpdateCheck = Date.now(); // register() has just fetched /sw.js
     watchForUpdates(registration);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); else applyQuietly(); });
+    setInterval(() => { if (document.visibilityState === 'visible') checkForUpdate(VISIBLE_EVERY_MS); }, VISIBLE_EVERY_MS);
     navigator.serviceWorker.ready.then(() => { renderInstallPanel(); notify(); }).catch(() => {});
     return registration;
   }

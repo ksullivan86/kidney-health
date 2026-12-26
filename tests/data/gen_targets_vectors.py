@@ -198,6 +198,11 @@ def edge_cases() -> list[dict[str, Any]]:
     add("labs from other analytes ignored", G3B, labs_from({"creatinine": 1.4, "egfr": 41, "cystatin_c": 1.5}))
     # no kidney disease (note 46): the general rules
     NONE = {"weight_kg": 70, "ckd_stage": "none"}
+    for age_bm in ("1956-10", "1955-10", "1955-09"):  # 18 % of calories for protein starts after 70
+        add(f"P-G2 {age_bm}", {**NONE, "birth_month": age_bm, "sex": "female", "height_cm": 165})
+    for value in (20, 80, 400):  # a raised urine albumin keeps protein at the RDA
+        add(f"P-G uacr {value}", NONE, labs_from({"uacr": value}))
+    add("P-G floor above the share", {**NONE, "weight_kg": 150})
     add("none no age or height", NONE)
     add("none full profile type 1", {**NONE, "height_cm": 175, "birth_month": "1980-05", "sex": "male", "activity": "low_active"})
     add("none no diabetes female", {**NONE, "diabetes": "none", "height_cm": 162, "birth_month": "1960-03", "sex": "female"})
@@ -299,6 +304,7 @@ def tables() -> dict[str, Any]:
         "activities": list(R.ACTIVITIES),
         "activity_labels": R.ACTIVITY_LABELS,
         "protein_g_per_kg": {k: list(v) for k, v in R.PROTEIN_G_PER_KG.items()},
+        "protein_energy_share": R.PROTEIN_ENERGY_SHARE,
         "potassium_ladder": R.POTASSIUM_LADDER,
         "potassium_relaxed": R.POTASSIUM_RELAXED,
         "potassium_caps": R.POTASSIUM_CAPS,
