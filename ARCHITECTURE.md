@@ -6192,7 +6192,7 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   keeps the chosen one until the page has loaded, then calls `KH.quickAction(name)` (`js/main.js`), which waits for the page to
   start and only opens that screen: `scan` opens the camera's menu, and `meal`, `receipt`, `recipe` and `pantry` fall back to the
   nearest screen when their AI is off. It accepts only its names (also `add` and `quick`), and only in device mode.
-* **Siri, hands free** (2026-12-26, design note 66): log food, water, weight and blood pressure, add to the shopping list, hear what
+* **Siri, hands free** (2026-12-26, design note 67): log food, water, weight and blood pressure, add to the shopping list, hear what
   is left today, and undo, without opening the app. `Phone/VoiceIntents.swift` holds the App Intents and no rules. `Phone/VoiceTalk.swift`
   sends `{op, key, now, locked, answers…}` to `window.KHDevice.voice(json)` (`js/mock/voice.js`, device mode only) and does what the answer
   says: `{done, say}`, `{ask: pick | confirm | amount | text, slot, say, options?}` or `{stop, say}`. Each question is asked by Siri and

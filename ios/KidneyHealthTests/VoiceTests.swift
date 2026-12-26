@@ -1,4 +1,4 @@
-// Siri's actions against the real page in the simulator (design note 66): what is said, what is saved, and that it works with no
+// Siri's actions against the real page in the simulator (design note 67): what is said, what is saved, and that it works with no
 // screen and in the background. Siri hearing a voice cannot be tested here.
 import AppIntents
 @testable import KidneyHealth

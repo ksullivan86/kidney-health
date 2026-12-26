@@ -1,4 +1,4 @@
-// What Siri and the Shortcuts app can do without opening the app (design note 66). The words people say are in AppShortcuts.swift.
+// What Siri and the Shortcuts app can do without opening the app (design note 67). The words people say are in AppShortcuts.swift.
 //
 // Logging works on a locked phone and says back only what was just said. Reading the log needs the phone unlocked
 // (authenticationPolicy), and is refused while the app's own lock is on (js/mock/voice.js).

@@ -1,4 +1,4 @@
-/* Kidney Diet Log — device mode only: what Siri may do on the log of this phone (owner, 2026-12-26; design note 66).
+/* Kidney Diet Log — device mode only: what Siri may do on the log of this phone (owner, 2026-12-26; design note 67).
 
    The iPhone app's Siri actions (ios/KidneyHealth/Phone/VoiceIntents.swift) hold no rules. Each one sends a request to
    window.KHDevice.voice(json) and says what comes back:

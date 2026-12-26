@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Siri on the phone's own log (design note 66): js/engine/voice.js reads the words, js/mock/voice.js asks, saves and says it back.
+// Siri on the phone's own log (design note 67): js/engine/voice.js reads the words, js/mock/voice.js asks, saves and says it back.
 // Run by pytest (tests/test_voice.py) against the whole demo engine in device mode with a fake IndexedDB.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

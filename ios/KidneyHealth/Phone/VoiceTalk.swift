@@ -1,4 +1,4 @@
-// Siri's side of a talk with the log (owner, 2026-12-26: "yes i want hands free shortcuts"; design note 66).
+// Siri's side of a talk with the log (owner, 2026-12-26: "yes i want hands free shortcuts"; design note 67).
 //
 // The rules are the page's (js/mock/voice.js): which food is meant, when to ask, what is saved and what is said. This file only
 // carries the words: it sends the request, asks what the page asks, and says what the page says. It keeps no health data.

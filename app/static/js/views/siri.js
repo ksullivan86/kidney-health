@@ -1,4 +1,4 @@
-/* Kidney Diet Log — Settings → Siri, in the iPhone app only (owner, 2026-12-26: "yes i want hands free shortcuts"; design note 66).
+/* Kidney Diet Log — Settings → Siri, in the iPhone app only (owner, 2026-12-26: "yes i want hands free shortcuts"; design note 67).
 
    What to say, because nobody finds it otherwise. The phrases are the ones in ios/KidneyHealth/Phone/AppShortcuts.swift
    (tests/test_voice.py checks each). {app} is the app's name, which Apple asks for in every phrase. Text only. */

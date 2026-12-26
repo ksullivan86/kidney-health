@@ -159,7 +159,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [63 Photos of pantry items](dev/research/63-pantry-photos.md)
 * [64 Health history](dev/research/64-health-history.md)
 * [65 Peptides](dev/research/65-peptides.md)
-* [66 Siri, hands free](dev/research/66-hands-free-siri.md)
+* [67 Siri, hands free](dev/research/67-hands-free-siri.md)
 
 ## Research behind the numbers
 

@@ -1,4 +1,4 @@
-"""Siri on the phone's own log (design note 66): the page's rules, and what the iPhone app may and may not do around them."""
+"""Siri on the phone's own log (design note 67): the page's rules, and what the iPhone app may and may not do around them."""
 from __future__ import annotations
 
 import os
