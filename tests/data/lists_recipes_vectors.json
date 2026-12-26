@@ -455,6 +455,56 @@
     "text": "2 cans (15 oz each) beans",
     "unit": "can"
    }
+  },
+  {
+   "line": "1 pound boneless, skinless chicken breasts, trimmed",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "boneless skinless chicken breasts",
+    "note": "trimmed",
+    "text": "1 pound boneless, skinless chicken breasts, trimmed",
+    "unit": "lb"
+   }
+  },
+  {
+   "line": "Fresh, chopped parsley",
+   "parsed": {
+    "amount": null,
+    "food_text": "Fresh chopped parsley",
+    "note": null,
+    "text": "Fresh, chopped parsley",
+    "unit": null
+   }
+  },
+  {
+   "line": "1 large, ripe, peeled",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "large",
+    "note": "ripe, peeled",
+    "text": "1 large, ripe, peeled",
+    "unit": null
+   }
+  },
+  {
+   "line": "chopped, , onion",
+   "parsed": {
+    "amount": null,
+    "food_text": "chopped",
+    "note": ", onion",
+    "text": "chopped, , onion",
+    "unit": null
+   }
+  },
+  {
+   "line": "large,",
+   "parsed": {
+    "amount": null,
+    "food_text": "large",
+    "note": null,
+    "text": "large,",
+    "unit": null
+   }
   }
  ],
  "list_text_cases": [
@@ -1184,8 +1234,7 @@
    "terms": [
     "low sodium chicken broth",
     "chicken broth",
-    "broth",
-    "low"
+    "broth"
    ]
   },
   {
@@ -1221,8 +1270,7 @@
    "terms": [
     "whole wheat flour dusting",
     "flour dusting",
-    "dusting",
-    "whole"
+    "dusting"
    ]
   },
   {
@@ -1278,6 +1326,65 @@
     "chicken thigh",
     "thigh",
     "chicken"
+   ]
+  },
+  {
+   "food": "whole-wheat orzo",
+   "terms": [
+    "whole wheat orzo",
+    "wheat orzo",
+    "orzo"
+   ]
+  },
+  {
+   "food": "reduced-sodium chicken stock",
+   "terms": [
+    "reduced sodium chicken stock",
+    "reduced sodium chicken broth",
+    "chicken stock",
+    "chicken broth",
+    "stock",
+    "broth"
+   ]
+  },
+  {
+   "food": "low sodium",
+   "terms": []
+  },
+  {
+   "food": "baby spinach",
+   "terms": [
+    "baby spinach",
+    "spinach"
+   ]
+  },
+  {
+   "food": "scallions",
+   "terms": [
+    "scallion",
+    "green onion"
+   ]
+  },
+  {
+   "food": "stock",
+   "terms": [
+    "stock",
+    "broth"
+   ]
+  },
+  {
+   "food": "red bell pepper",
+   "terms": [
+    "red bell pepper",
+    "bell pepper",
+    "pepper"
+   ]
+  },
+  {
+   "food": "white wine",
+   "terms": [
+    "white wine",
+    "wine"
    ]
   }
  ],

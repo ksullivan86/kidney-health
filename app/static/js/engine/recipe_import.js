@@ -7,7 +7,7 @@
    HTML 5 name).
 
    Exposes KH.recipeImport = { MAX_LINES, MAX_BLOCKS, MAX_BLOCK_CHARS, ldJsonBlocks, pageRecipe, MAX_LINE_CHARS, MAX_STEPS, MAX_STEP_CHARS, textOf, findRecipe, yieldOf, splitStep, stepsOf,
-   ingredientLines, isHeading, linesOfText, recipeFromJsonld, normaliseLine, takeQuantity, takeUnit, parseLine, stem, searchTerms,
+   ingredientLines, isHeading, linesOfText, recipeFromJsonld, normaliseLine, takeQuantity, takeUnit, parseLine, stem, searchTerms, searchText, isReadyMade,
    servingQuantity, recipeServings }. */
 (() => {
   'use strict';
@@ -518,7 +518,13 @@
     const tail = comma < 0 ? '' : rest.slice(comma + 1);
     let food = stripChars(head.replace(PARENS, ' ').replace(SPACE, ' '), ' .;:-');
     let note = tail.trim() || null;
-    if (!food && note) { food = note; note = null; }
+    while (note && !foodWords(food).length) { // "boneless, skinless chicken breasts": the food's name comes after the comma
+      const at2 = note.indexOf(',');
+      const more = stripChars((at2 < 0 ? note : note.slice(0, at2)).replace(PARENS, ' ').replace(SPACE, ' '), ' .;:-');
+      if (food && !foodWords(more).length) break;
+      food = `${food} ${more}`.trim();
+      note = (at2 < 0 ? '' : note.slice(at2 + 1)).trim() || null;
+    }
     return { text, amount, unit, food_text: food, note };
   }
 
@@ -542,25 +548,47 @@
     if (word.length > 3 && word.endsWith('s') && !['ss', 'us', 'is'].some((e) => word.endsWith(e))) return word.slice(0, -1);
     return word;
   }
-  function searchTerms(foodText) {
+  // twins of parse.WEAK_WORDS (words that describe a food and are never searched alone) and parse.SAME_FOOD
+  const WEAK_WORDS = new Set([
+    'low', 'reduced', 'lower', 'less', 'no', 'non', 'free', 'fat', 'sodium', 'added', 'whole', 'wheat', 'grain', 'multigrain', 'baby',
+    'young', 'ground', 'crumbled', 'cooked', 'frozen', 'canned', 'instant', 'quick', 'plain', 'unsalted', 'salted', 'unsweetened',
+    'sweetened', 'dry', 'dark', 'light', 'white', 'black', 'red', 'green', 'yellow', 'orange', 'purple', 'brown', 'golden', 'hot',
+    'cold', 'warm', 'sweet', 'sour', 'smoked', 'roasted', 'toasted', 'thick', 'thin', 'store', 'bought', 'homemade', 'prepared',
+    'all', 'purpose', 'seasoned', 'italian', 'greek', 'french', 'mexican',
+  ]);
+  const SAME_FOOD = new Map([['stock', 'broth'], ['scallion', 'green onion']]);
+  // [as written, singular] for each word a food search can use, at most the last five
+  function wordPairs(foodText) {
     let text = (foodText || '').toLowerCase();
     text = text.replace(PARENS, ' ');
     text = text.split(',')[0].split('/')[0];
     const or = /\bor\b/.exec(text);
     if (or) text = text.slice(0, or.index);
     for (const phrase of DROP_PHRASES) text = text.split(phrase).join(' ');
-    let words = [];
+    const words = [];
     for (const raw of text.match(WORD) || []) {
       if (STOP_WORDS.has(raw) || raw.length < 2) continue;
       const w = stem(raw);
-      if (!words.includes(w)) words.push(w);
+      if (!words.some((x) => x[1] === w)) words.push([raw, w]);
     }
-    words = words.slice(-5);
-    if (!words.length) return [];
+    return words.slice(-5);
+  }
+  const foodWords = (foodText) => wordPairs(foodText).map((x) => x[1]);
+  /** The words to put in a search box for an ingredient, as they were written ("boneless skinless chicken breasts" -> "chicken breasts"). */
+  const searchText = (foodText) => wordPairs(foodText).map((x) => x[0]).join(' ');
+  function searchTerms(foodText) {
+    const words = foodWords(foodText);
     const out = [];
-    for (const q of [words.join(' '), words.slice(-2).join(' '), words[words.length - 1], words[0]]) if (!out.includes(q)) out.push(q);
+    for (const part of words.length ? [words, words.slice(-2), words.slice(-1), words.slice(0, 1)] : []) {
+      if (words.length > 1 && part.every((w) => WEAK_WORDS.has(w))) continue;
+      for (const query of [part.join(' '), part.map((w) => SAME_FOOD.get(w) || w).join(' ')]) if (!out.includes(query)) out.push(query);
+    }
     return out;
   }
+
+  // twin of parse.is_ready_made: a fried or fast-food form the recipe does not ask for is suggested last
+  const READY_MADE = /\b(?:fried|fast food|breaded|breading)\b/i;
+  const isReadyMade = (name, foodText) => READY_MADE.test(name || '') && !READY_MADE.test(foodText || '');
 
   // ---- Amounts ----
   const SERVING_VOLUME = [['fl oz', 'fl_oz'], ['fluid ounce', 'fl_oz'], ['cups', 'cup'], ['cup', 'cup'], ['tablespoon', 'tbsp'],
@@ -602,6 +630,6 @@
   }
 
   KH.recipeImport = { MAX_LINES, MAX_BLOCKS, MAX_BLOCK_CHARS, ldJsonBlocks, pageRecipe, MAX_LINE_CHARS, MAX_STEPS, MAX_STEP_CHARS, textOf, findRecipe, yieldOf, splitStep, stepsOf,
-    ingredientLines, isHeading, linesOfText, recipeFromJsonld, normaliseLine, takeQuantity, takeUnit, parseLine, stem, searchTerms,
+    ingredientLines, isHeading, linesOfText, recipeFromJsonld, normaliseLine, takeQuantity, takeUnit, parseLine, stem, searchTerms, searchText, isReadyMade,
     servingQuantity, recipeServings };
 })();

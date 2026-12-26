@@ -626,23 +626,26 @@
       if (!currentMealEditor(editing) || editing.saving || reqId !== editing.search || q !== $('#meal-search').value.trim()) return;
       clear(ul);
       const foods = res.foods || [];
-      if (!foods.length) ul.append(h('li', { class: 'empty-state' }, 'No foods match.'));
+      if (!foods.length) ul.append(h('li', { class: 'empty-state' }, 'Nothing in your food list matches.'));
+      const live = () => currentMealEditor(editing) && !editing.saving && reqId === editing.search;
+      const use = (f) => {
+        const existing = mealEd.items.find((it) => it.food_id === f.id);
+        if (existing) existing.servings = Math.round((existing.servings + 1) * 100) / 100;
+        else mealEd.items.push({ food_id: f.id, food_name: f.name, serving_desc: f.serving_desc, servings: 1, per: f.nutrients, kidney_rating: f.kidney_rating, hidden: false });
+        renderMealItems();
+        editing.search += 1; // what was still on its way for this search is not added under the empty box
+        $('#meal-search').value = '';
+        clear(ul);
+        $('#meal-search').focus();
+      };
       for (const f of foods) {
         const b = h('button', { class: 'row-btn compact', type: 'button' }, ratingIcon(f.kidney_rating, { decorative: true }),
           h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, f.serving_desc)),
           h('span', { class: 'add-word' }, plusIcon(), 'Add'));
-        b.addEventListener('click', () => {
-          if (!currentMealEditor(editing) || editing.saving || reqId !== editing.search) return;
-          const existing = mealEd.items.find((it) => it.food_id === f.id);
-          if (existing) existing.servings = Math.round((existing.servings + 1) * 100) / 100;
-          else mealEd.items.push({ food_id: f.id, food_name: f.name, serving_desc: f.serving_desc, servings: 1, per: f.nutrients, kidney_rating: f.kidney_rating, hidden: false });
-          renderMealItems();
-          $('#meal-search').value = '';
-          clear(ul);
-          $('#meal-search').focus();
-        });
+        b.addEventListener('click', () => { if (live()) use(f); });
         ul.append(h('li', {}, b));
       }
+      KH.foodPick.more(ul, { q, foods, live, onFood: use });
     } catch (err) { if (currentMealEditor(editing) && !editing.saving && reqId === editing.search && q === $('#meal-search').value.trim()) toastError(err); }
   }
   $('#meal-makes').addEventListener('input', renderMealTotals);

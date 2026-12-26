@@ -145,6 +145,8 @@
 .ri-line-choice select { width: 100%; min-width: 0; }
 .ri-line-amount { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ri-line-amount input { width: 7rem; }
+.ri-line-amount select { width: auto; }
+.food-pick-more { border-top: 1px solid var(--border); }
 .ri-line .check { display: flex; gap: 8px; align-items: center; }
 .ri-search .list { margin-top: 4px; }
 .ri-estimate { margin-top: 8px; }

@@ -213,7 +213,8 @@
       clear(list).append(...foods.map((f) => h('li', {}, h('button', { type: 'button', class: 'row-btn compact',
         onclick: () => take(f) },
       h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · ')))))));
-      status.textContent = foods.length ? '' : 'No food has that name. Scan its pack to add it.';
+      status.textContent = foods.length ? '' : 'Nothing in your food list has that name.';
+      KH.foodPick.more(list, { q: text, foods, live: () => mine === run && turn === st.turn, onFood: take });
     };
     q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 250); });
     setTimeout(() => { if (turn === st.turn) q.focus(); }, 50);

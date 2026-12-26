@@ -439,8 +439,12 @@ def parse_line(raw: str) -> dict[str, Any]:
     head, _, tail = rest.partition(",")
     food = _SPACE.sub(" ", _PARENS.sub(" ", head)).strip(" .;:-")
     note = tail.strip() or None
-    if not food and note:
-        food, note = note, None
+    while note and not _food_words(food):  # "boneless, skinless chicken breasts": the food's name comes after the comma
+        head, _, tail = note.partition(",")
+        more = _SPACE.sub(" ", _PARENS.sub(" ", head)).strip(" .;:-")
+        if food and not _food_words(more):
+            break
+        food, note = f"{food} {more}".strip(), tail.strip() or None
     return {"text": text, "amount": amount, "unit": unit, "food_text": food, "note": note}
 
 
@@ -475,8 +479,21 @@ def stem(word: str) -> str:
     return word
 
 
-def search_terms(food_text: str) -> list[str]:
-    """The searches to try for an ingredient's food words, best first: all words, the last two, the last one, the first one."""
+# Words that describe a food but do not name it. A search for one of them alone finds something else ("whole-wheat orzo" found
+# whole-wheat bread, "reduced-sodium chicken stock" found 2% milk), so it is never tried by itself.
+WEAK_WORDS = frozenset((
+    "low", "reduced", "lower", "less", "no", "non", "free", "fat", "sodium", "added", "whole", "wheat", "grain", "multigrain", "baby",
+    "young", "ground", "crumbled", "cooked", "frozen", "canned", "instant", "quick", "plain", "unsalted", "salted", "unsweetened",
+    "sweetened", "dry", "dark", "light", "white", "black", "red", "green", "yellow", "orange", "purple", "brown", "golden", "hot",
+    "cold", "warm", "sweet", "sour", "smoked", "roasted", "toasted", "thick", "thin", "store", "bought", "homemade", "prepared",
+    "all", "purpose", "seasoned", "italian", "greek", "french", "mexican",
+))
+# Another name for the same food, as the food list has it.
+SAME_FOOD = {"stock": "broth", "scallion": "green onion"}
+
+
+def _food_words(food_text: str) -> list[str]:
+    """The words of ``food_text`` that a food search can use, singular, at most the last five."""
     text = (food_text or "").lower()
     text = _PARENS.sub(" ", text)
     text = text.split(",", 1)[0].split("/", 1)[0]
@@ -490,14 +507,32 @@ def search_terms(food_text: str) -> list[str]:
         word = stem(word)
         if word not in words:
             words.append(word)
-    words = words[-5:]
+    return words[-5:]
+
+
+def search_terms(food_text: str) -> list[str]:
+    """The searches to try for an ingredient's food words, best first: all words, the last two, the last one, the first one, each
+    followed by the food's other name (:data:`SAME_FOOD`). A word that only describes the food is not tried alone."""
+    words = _food_words(food_text)
     if not words:
         return []
     out: list[str] = []
-    for query in (" ".join(words), " ".join(words[-2:]), words[-1], words[0]):
-        if query not in out:
-            out.append(query)
+    for part in (words, words[-2:], words[-1:], words[:1]):
+        if len(words) > 1 and all(word in WEAK_WORDS for word in part):
+            continue
+        for query in (" ".join(part), " ".join(SAME_FOOD.get(word, word) for word in part)):
+            if query not in out:
+                out.append(query)
     return out
+
+
+_READY_MADE = re.compile(r"\b(?:fried|fast food|breaded|breading)\b", re.IGNORECASE)
+
+
+def is_ready_made(name: str, food_text: str) -> bool:
+    """A fried or fast-food form of a food the recipe does not ask for. It is suggested last: "chicken breasts" in a soup are not
+    batter-fried ones."""
+    return bool(_READY_MADE.search(name or "")) and not _READY_MADE.search(food_text or "")
 
 
 # --------------------------------------------------------------------------- #

@@ -59,6 +59,7 @@ LINES = [
     "3 1/4 cups water", "1⁄2 tsp salt", "1/0 cup nothing", "2 (8 ounce) packages cream cheese, softened", "1 (large) onion",
     "4 slices bread", "Juice of 1 lemon", "(optional) parsley", ", just a note", "1 l stock", "500ml milk", "2lbs beef",
     "1 chicken, cut up", "10 1/2 oz soup", "  ", "1 cup/240 ml water", "3 ½ cups flour", "¾", "2 cans (15 oz each) beans",
+    "1 pound boneless, skinless chicken breasts, trimmed", "Fresh, chopped parsley", "1 large, ripe, peeled", "chopped, , onion", "large,",
 ]
 
 PASTES = ["For the sauce:\n1 cup tomato\n\n2 tsp sugar\nStep 3:\n", "\r\n1 egg\r\n  • 2 cups milk  \r\n",
@@ -67,7 +68,8 @@ PASTES = ["For the sauce:\n1 cup tomato\n\n2 tsp sugar\nStep 3:\n", "\r\n1 egg\r
 FOODS = ["boneless skinless chicken breasts", "diced tomatoes", "butter or margarine", "fresh berries (any kind)",
          "Salt and pepper to taste", "", "chopped", "low-sodium chicken broth", "large eggs", "Jalapeño peppers", "olive oil, for frying",
          "rice/quinoa", "whole wheat flour plus more for dusting", "a b c d e f g h", "dishes boxes glasses", "asparagus hummus",
-         "cheese for serving", "optional parsley", "dried thyme", "extra virgin olive oil", "chicken thighs, bone-in, skin-on"]
+         "cheese for serving", "optional parsley", "dried thyme", "extra virgin olive oil", "chicken thighs, bone-in, skin-on",
+         "whole-wheat orzo", "reduced-sodium chicken stock", "low sodium", "baby spinach", "scallions", "stock", "red bell pepper", "white wine"]
 
 SERVINGS = [
     (2, "cup", "1/2 cup (79 g)", 79), (1.5, "lb", "3 oz (85 g)", 85), (200, "g", "1 cup (140 g)", 140),
