@@ -1715,7 +1715,8 @@
      },
      "carb_tolerance_g": 10.0,
      "pattern_alerts": [],
-     "calorie_extra": null
+     "calorie_extra": null,
+     "active_day": null
     }
    }
   },
