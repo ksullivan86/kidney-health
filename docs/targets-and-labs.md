@@ -250,8 +250,10 @@ and the other import counts it as a duplicate.
   on peritoneal dialysis.
 * **Blood and urine tests**: the newest result of each test, the kidney-function line, and *Lab results*
   (opens the Labs view).
-* **Daily targets**: one number for each nutrient. Tick
-  *Set both a min and a max* for two boxes. The tick is on by itself for a person who saved a range. A saved range stays until you type a new number, and minerals still warn above their upper number. *Raise my targets on active days* is here too ([how it works](devices.md#the-active-day-calorie-extra)), *Warn at*, *"About" targets: on target up
+* **Daily targets**: one number for each nutrient. Press
+  *Min/max* beside a nutrient for two boxes. It changes that nutrient only, and it is on by itself where a range is saved.
+  Turning it off keeps the number that matters, and a note says which one is removed when you save. Without kidney disease, suggested
+  phosphorus and calcium show one number, and the app still tells you above the official upper level. *Raise my targets on active days* is here too ([how it works](devices.md#the-active-day-calorie-extra)), *Warn at*, *"About" targets: on target up
   to (% above)* (since 0.4.0, 0–10 %, default 0; see ARCHITECTURE.md "Tolerances (v0.3.1)") and *Week starts on*.
   When all targets are gone and a copy in `backups` or `backups-before-update` beside the database still has the person's own, Profile
   and Today offer to put them back (`app/earlier_targets.py`).

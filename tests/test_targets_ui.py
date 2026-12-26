@@ -102,11 +102,13 @@ def test_conditional_treatment_fields_start_hidden_and_are_driven_by_dialysis() 
 
 def test_targets_editor_has_one_box_for_each_nutrient() -> None:
     assert "data-range-" not in INDEX
-    for key in ("potassium_mg", "phosphorus_mg", "fluid_ml", "protein_g", "calcium_mg", "fat_g"):
-        assert INDEX.count(f'data-target="{key}"') == 1 and INDEX.count(f'data-kind="{key}"') == 1  # "min and max" with two boxes
-    assert 'data-target-goal="fiber_g"' in INDEX  # FB-1: a goal, never "over"
+    for key in ("potassium_mg", "phosphorus_mg", "sodium_mg", "fluid_ml", "protein_g", "carbs_g", "calories_kcal", "fat_g", "sat_fat_g", "sugar_g",
+                "fiber_g", "calcium_mg"):
+        assert INDEX.count(f'data-target="{key}"') == 1
+    assert "targets-both" not in INDEX  # one switch for all nutrients until 0.49.0; now each has its own
     view = JS["js/views/profile.js"]
-    assert "targets[inp.dataset.targetGoal] = v == null ? null : { min: v };" in view
+    assert "if (key === 'fiber_g') return 'min';" in view  # FB-1: a goal to reach
+    assert "onclick: () => switchBoth(key) }, 'Min/max')" in view
     today = JS["js/views/today.js"]
     assert "if (st.target == null && st.min != null) return goalBar(key, st);" in today
     assert "about ${fmtNum(st.target, key)}" in today  # protein min = max reads "about X"

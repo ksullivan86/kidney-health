@@ -38,9 +38,23 @@ input[type="month"] {
 .choice .choice-text b { font-weight: 600; }
 .choice .hint { margin-top: 1px; }
 #pf-health-field { gap: 2px; }
-.targets-both { display: flex; align-items: center; gap: 8px; min-height: var(--tap); }
+.tg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+.tg-head label { min-width: 0; }
+.tg-both {
+  position: relative; flex: none; padding: 3px 9px; border: 1px solid var(--control-border); border-radius: 999px;
+  background: transparent; color: var(--text-2); font: inherit; font-size: 0.76rem; line-height: 1.3; white-space: nowrap; cursor: pointer;
+}
+.tg-both::after { content: ''; position: absolute; inset: -11px -6px; } /* a finger-sized target around a small button */
+.tg-both[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .tg-pair { display: flex; align-items: center; gap: 8px; }
+.tg-pair > span { flex: none; min-width: 1.9rem; color: var(--text-2); font-size: 0.82rem; }
 .tg-pair input { flex: 1 1 0; min-width: 0; }
+.tg-pair input + span { margin-left: 4px; }
+@media (max-width: 560px) {
+  .tg-pair { flex-wrap: wrap; }
+  .tg-pair input { flex-basis: calc(100% - 3rem); }
+  .tg-pair input + span { margin-left: 0; }
+}
 .field-error + .hint { margin-top: 2px; }
 
 /* ---------- suggested targets: changes, "Why this number?", refusals ---------- */

@@ -343,13 +343,14 @@
   profileForm.addEventListener('change', () => setUnsaved(true));
 
   // ---------------------------------------------------------------------------
-  // Targets editor: one number for each nutrient. Min and max show only with "Set both a min and a max" ticked.
+  // Targets editor: one number for each nutrient, or a min and a max where the person turns on "Min/max" for it.
   // ---------------------------------------------------------------------------
   const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']); // amounts to reach without kidney disease
   const KEEPS_MAX = new Set(['potassium_mg', 'phosphorus_mg', 'calcium_mg']); // too much also matters: a saved upper number stays
   const isRange = (v) => !!v && typeof v === 'object' && v.min != null && v.max != null && v.min !== v.max;
   /** What the one number means: 'min', 'max' or 'about'. A saved target keeps its own meaning. */
   function targetKind(key, saved, kidney) {
+    if (key === 'fiber_g') return 'min'; // a goal to reach, for everyone
     if (typeof saved === 'number') return 'max';
     if (saved && saved.min != null && saved.max == null) return 'min';
     if (saved && saved.min == null && saved.max != null) return 'max';
@@ -387,59 +388,81 @@
   }
   const noKidneyDisease = () => !!(KH.brand && KH.brand.edition === 'general') || $('#pf-stage').value === 'none';
   let held = {}; // the targets the boxes were filled from
-  // "Set both a min and a max": a second box beside each number that can be a range. The tick stays on this browser. Until it
-  // is used, it is on for a person who saved a range of their own.
-  const BOTH_KEY = 'kdl-target-both';
-  const bothBox = $('#targets-both');
-  const maxBoxes = {}; // key → the box for the max
-  for (const el of $$('.tg-kind')) {
-    const key = el.dataset.kind, inp = $(`#tg-${key}`);
-    const max = h('input', { id: `tg-${key}-max`, type: 'number', inputmode: 'decimal', min: '0', step: 'any', placeholder: 'max', hidden: true,
-      'aria-label': `${NUT[key].label}, max (${NUT[key].unit})` });
+  // "Min/max" beside each nutrient: a second box for that one only. The targets per meal and per snack stay one number.
+  const boxes = {}; // key → { inp, max, button, caps, note, on, gone }
+  for (const inp of $$('input[data-target]')) {
+    const key = inp.dataset.target;
+    if (key === 'carbs_per_meal_g' || key === 'carbs_per_snack_g') continue;
+    const name = NUT[key].label, unit = NUT[key].unit;
+    const max = h('input', { id: `tg-${key}-max`, type: 'number', inputmode: 'decimal', min: '0', step: 'any', placeholder: 'not set', hidden: true,
+      'aria-label': `${name}, max (${unit})` });
+    const caps = [h('span', { 'aria-hidden': 'true', hidden: true }, 'Min'), h('span', { 'aria-hidden': 'true', hidden: true }, 'Max')];
     const pair = h('div', { class: 'tg-pair' });
     inp.replaceWith(pair);
-    pair.append(inp, max);
-    maxBoxes[key] = max;
+    pair.append(caps[0], inp, caps[1], max);
+    const note = h('span', { class: 'hint', id: `tg-${key}-note` });
+    pair.after(note);
+    inp.setAttribute('aria-describedby', [inp.getAttribute('aria-describedby'), note.id].filter(Boolean).join(' '));
+    const button = h('button', { class: 'tg-both', type: 'button', id: `tg-${key}-both`, 'aria-pressed': 'false', 'aria-label': `${name}: set a min and a max`,
+      onclick: () => switchBoth(key) }, 'Min/max');
+    const label = pair.parentElement.querySelector('label');
+    const head = h('div', { class: 'tg-head' });
+    label.replaceWith(head);
+    head.append(label, button);
+    boxes[key] = { inp, max, button, caps, note, on: false, gone: null };
   }
-  function bothChoice(targets) {
-    let kept = null;
-    try { kept = localStorage.getItem(BOTH_KEY); } catch (e) { kept = null; }
-    if (kept != null) return kept === '1';
-    return Object.keys(maxBoxes).some((key) => isRange(targets[key]) && !(noKidneyDisease() && KEEPS_MAX.has(key)));
-  }
+  // A range of the person's own, not a suggested amount that carries the official upper level.
+  const ownRange = (key, v, kidney) => isRange(v) && !KH.ui.isUpperLevel(key, v.max, kidney);
   // The number boxes of one nutrient, filled from held[key].
   function fillBox(inp) {
-    const key = inp.dataset.target, max = maxBoxes[key];
-    if (max) max.hidden = !bothBox.checked;
-    if (max && bothBox.checked) {
+    const key = inp.dataset.target, box = boxes[key];
+    if (box && box.on) {
       const ends = targetEnds(held[key]);
       inp.value = ends.min ?? '';
-      max.value = ends.max ?? '';
-      inp.placeholder = 'min';
-    } else {
-      inp.value = targetNumber(key, held[key], kidneyBefore) ?? '';
-      inp.placeholder = 'not tracked';
-    }
+      box.max.value = ends.max ?? '';
+    } else inp.value = targetNumber(key, held[key], kidneyBefore) ?? '';
+    if (box) showBox(key);
+  }
+  function showBox(key) {
+    const box = boxes[key], saved = held[key];
+    const text = (n) => `${fmtNum(n, key)} ${NUT[key].unit}`;
+    box.button.setAttribute('aria-pressed', String(box.on));
+    for (const el of [box.max, ...box.caps]) el.hidden = !box.on;
+    box.inp.placeholder = box.on ? 'not set' : 'not tracked';
+    if (box.on) box.inp.setAttribute('aria-label', `${NUT[key].label}, min (${NUT[key].unit})`);
+    else box.inp.removeAttribute('aria-label');
+    box.note.textContent = box.on ? '' : box.gone ? `The ${box.gone.end} of ${text(box.gone.range[box.gone.end])} is removed when you save.`
+      : isRange(saved) ? `You are also told above ${text(saved.max)}.` : '';
   }
   function readBox(inp, kidney) {
-    const key = inp.dataset.target, max = maxBoxes[key];
-    if (!max || !bothBox.checked) return targetFrom(key, numOrNull(inp.value), held[key], kidney);
-    const lo = numOrNull(inp.value), hi = numOrNull(max.value);
-    if (lo != null && hi != null && lo > hi) throw Object.assign(new Error(`${NUT[key].label}: the min is above the max.`), { input: max });
+    const key = inp.dataset.target, box = boxes[key];
+    if (!box || !box.on) return targetFrom(key, numOrNull(inp.value), held[key], kidney);
+    const lo = numOrNull(inp.value), hi = numOrNull(box.max.value);
+    if (lo != null && hi != null && lo > hi) throw Object.assign(new Error(`${NUT[key].label}: the min is above the max.`), { input: box.max });
     return targetFromEnds(lo, hi, held[key]);
   }
-  // Ticking moves what is in the boxes across. Nothing typed or saved is lost.
-  bothBox.addEventListener('change', (event) => {
-    event.stopPropagation();
-    const on = bothBox.checked;
-    bothBox.checked = !on;
+  // One number from a range: the end that matters. The other end goes when the profile is saved, and the note under the box says so.
+  function oneFrom(key, range, kidney) {
+    const kind = targetKind(key, range, kidney);
+    return kind === 'min' ? { min: range.min } : kind === 'about' ? { min: range.max, max: range.max } : range.max;
+  }
+  function switchBoth(key) {
+    const box = boxes[key], kidney = !noKidneyDisease();
     let now;
-    try { now = readTargets(); } catch (err) { toast(err.message, 'error'); if (err.input) err.input.focus(); return; }
-    bothBox.checked = on;
-    try { localStorage.setItem(BOTH_KEY, on ? '1' : '0'); } catch (e) { /* storage unavailable: the tick lasts until the page is left */ }
-    for (const inp of $$('input[data-target]')) if (maxBoxes[inp.dataset.target]) { held[inp.dataset.target] = now[inp.dataset.target]; fillBox(inp); }
-    showKinds();
-  });
+    try { now = readBox(box.inp, kidney); } catch (err) { toast(err.message, 'error'); if (err.input) err.input.focus(); return; }
+    if (box.on) {
+      const drops = ownRange(key, now, kidney);
+      held[key] = drops ? oneFrom(key, now, kidney) : now;
+      box.gone = drops ? { range: now, end: targetKind(key, now, kidney) === 'min' ? 'max' : 'min' } : null;
+      if (drops) setUnsaved(true);
+    } else {
+      held[key] = box.gone && sameValue(now, held[key]) ? box.gone.range : now; // back on: both numbers return
+      box.gone = null;
+    }
+    box.on = !box.on;
+    KH.ui.askRange(key, box.on);
+    fillBox(box.inp);
+  }
   let kidneyBefore = true;
 
   // `onlyGiven`: leave the boxes of targets the answer does not include (a suggestion never sets the snack carb
@@ -447,40 +470,24 @@
   function fillTargets(targets, { onlyGiven = false } = {}) {
     if (!onlyGiven) held = {};
     kidneyBefore = !noKidneyDisease();
-    if (!onlyGiven) bothBox.checked = bothChoice(targets);
+    const asked = KH.ui.rangesAsked();
     for (const inp of $$('input[data-target]')) {
-      const key = inp.dataset.target;
+      const key = inp.dataset.target, box = boxes[key];
       if (onlyGiven && !(key in targets)) continue;
       held[key] = targets[key] ?? null;
+      if (box) { box.on = asked.includes(key) || ownRange(key, held[key], kidneyBefore); box.gone = null; }
       fillBox(inp);
-    }
-    for (const inp of $$('input[data-target-goal]')) {
-      const key = inp.dataset.targetGoal;
-      if (onlyGiven && !(key in targets)) continue;
-      const v = targets[key];
-      inp.value = v == null ? '' : typeof v === 'object' ? (v.min ?? v.max ?? '') : v;
-    }
-    showKinds();
-  }
-  function showKinds() {
-    for (const el of $$('.tg-kind')) {
-      const key = el.dataset.kind, saved = held[key], kind = targetKind(key, saved, kidneyBefore);
-      const text = (n) => `${fmtNum(n, key)} ${NUT[key].unit}`;
-      el.textContent = bothBox.checked ? ', min and max' : '';
-      $(`#tg-${key}-note`).textContent = bothBox.checked || !isRange(saved) ? '' : kind === 'min' && KEEPS_MAX.has(key) ? `You are also told above ${text(saved.max)}.`
-        : `Saved as ${fmtNum(saved.min, key)} to ${text(saved.max)}. A new number replaces both.`;
     }
   }
   // Another stage changes which end of a saved range matters. A box nobody changed follows it.
   function stageChanged() {
-    const kidney = !noKidneyDisease();
-    for (const inp of $$('input[data-target]')) {
-      const key = inp.dataset.target;
-      if (bothBox.checked && maxBoxes[key]) continue;
-      if (isRange(held[key]) && numOrNull(inp.value) === targetNumber(key, held[key], kidneyBefore)) inp.value = targetNumber(key, held[key], kidney);
-    }
+    const kidney = !noKidneyDisease(), before = kidneyBefore;
     kidneyBefore = kidney;
-    showKinds();
+    for (const [key, box] of Object.entries(boxes)) {
+      if (box.on || !isRange(held[key]) || numOrNull(box.inp.value) !== targetNumber(key, held[key], before)) continue;
+      box.on = ownRange(key, held[key], kidney); // with kidney disease both numbers show
+      fillBox(box.inp);
+    }
   }
   function readTargets() {
     const targets = {};
@@ -488,10 +495,6 @@
     for (const inp of $$('input[data-target]')) {
       const key = inp.dataset.target;
       targets[key] = readBox(inp, kidney);
-    }
-    for (const inp of $$('input[data-target-goal]')) {
-      const v = numOrNull(inp.value);
-      targets[inp.dataset.targetGoal] = v == null ? null : { min: v };
     }
     return targets;
   }
@@ -740,14 +743,14 @@
 
   // ---- presenting the answer ----
   function unitOf(key) { return NUT[key] ? NUT[key].unit : 'g'; }
-  // "2,300 mg/day", "56–70 g/day", "no limit": one target, as in its box. With "Set both a min and a max" ticked it says "min",
-  // "max" or "about". Without kidney disease a range is one number; `whole` shows both ends.
+  // "2,300 mg/day", "56–70 g/day", "no limit": one target, as in its box. With "Min/max" on for the nutrient it says "min",
+  // "max" or "about". A suggested mineral with its upper level is one number; `whole` shows both ends.
   function targetText(key, v, { whole = false } = {}) {
-    const u = unitOf(key), word = (w) => (bothBox.checked ? `${w} ` : '');
+    const u = unitOf(key), on = !!(boxes[key] && boxes[key].on), word = (w) => (on ? `${w} ` : '');
     if (v == null) return 'no limit';
     if (key === 'carbs_per_meal_g' || key === 'carbs_per_snack_g') return `about ${fmtNum(v.max ?? v.min ?? v, key)} ${u}`;
     if (typeof v === 'number') return `${word('max')}${fmtNum(v, key)} ${u}/day`;
-    if (!whole && !bothBox.checked && isRange(v) && noKidneyDisease()) return `${fmtNum(targetNumber(key, v, false), key)} ${u}/day`;
+    if (!whole && !on && isRange(v) && !ownRange(key, v, !noKidneyDisease())) return `${fmtNum(targetNumber(key, v, false), key)} ${u}/day`;
     const lo = v.min ?? null, hi = v.max ?? null;
     if (lo != null && hi != null) return lo === hi ? `${word('about')}${fmtNum(hi, key)} ${u}/day` : `${fmtNum(lo, key)}–${fmtNum(hi, key)} ${u}/day`;
     if (lo != null) return `${word('min')}${fmtNum(lo, key)} ${u}/day`;

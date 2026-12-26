@@ -30,6 +30,21 @@ Schema step 74 runs at the first start, so make a backup first. Households, thei
 * A Kitchen Wall set up on the server keeps working when its household is renamed.
 * The API version is 2: `PUT` and `DELETE /api/household/members/{id}` are gone.
 
+## 0.49.0 — 2026-12-26
+
+A min and a max for just the nutrients you choose.
+
+### Upgrading from 0.48 (read this first)
+
+There is no schema step. Change the image tag to `:0.49` and start it.
+
+### Changed
+
+* **Min/max** is now a button beside each nutrient in Profile → Daily targets, and it changes that nutrient only. It replaces the checkbox for all
+  of them. Sodium, carbohydrate, calories, saturated fat, sugars and fiber have it too.
+* It is on by itself where you saved a range. Turning it off keeps the number that matters, and a note says which one is removed when you save.
+* Today shows both numbers for a range you set. Without kidney disease, a day between them says **On target**.
+
 ## 0.48.0 — 2026-12-26
 
 Several years of health at a glance, everything Whoop and Withings kept, and a reminder for each peptide.
