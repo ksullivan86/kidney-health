@@ -216,6 +216,9 @@ def release(conn: sqlite3.Connection, user_id: int, *, to_user: int | None = Non
     if row is None:
         return
     hid, uid = int(row["household_id"]), int(user_id)
+    from .meal_offers import forget  # it imports this module
+
+    forget(conn, uid)
     others = conn.execute("""SELECT user_id, role FROM household_members WHERE household_id = ? AND user_id != ?
                              ORDER BY role = 'owner' DESC, joined_at, user_id""", (hid, uid)).fetchall()
     if not others:

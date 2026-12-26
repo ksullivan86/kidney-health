@@ -1,4 +1,4 @@
-"""Send one packaged food's label to Open Food Facts (design note 60; owner, 2026-12-26).
+"""Send one packaged food's label to Open Food Facts (design note 62; owner, 2026-12-26).
 
 Off unless the operator set ``OFF_ACCOUNT_USER`` and ``OFF_ACCOUNT_PASSWORD[_FILE]`` and Open Food Facts is on (``food.off_enabled``).
 Nothing is sent by itself. For one food the person asks for a preview, which reads the product as Open Food Facts has it now and

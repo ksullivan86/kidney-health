@@ -83,7 +83,7 @@
       // has not opted in on the server can do it from the phone (owner, 2026-12-20: the AI switch vanished on the iPhone).
       aiServer: ai && typeof ai.enabled === 'boolean' ? ai.enabled : pick('ai'),
       recipe: service('recipe_import'), instacart: service('instacart'), listSync: service('list_sync'),
-      pantry: service('pantry'), pantryTakes: service('pantry_takes'), pantryLinks: service('pantry_links'), // the server's pantry (js/mock/pantry.js)
+      pantry: service('pantry'), pantryTakes: service('pantry_takes'), sharedMeals: service('shared_meals') === true, pantryLinks: service('pantry_links'), // the server's pantry (js/mock/pantry.js)
       kitchen: service('kitchen'), // the server's batches, preps and pots (js/mock/server_kitchen.js)
       offSend: service('off_send') === true, // a server from before this never offers it
       recipeApps: service('recipe_apps'), // recipes from the person's own recipe app (js/mock/pantry.js)

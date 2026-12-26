@@ -6770,6 +6770,23 @@ One pot that several people in a household fill from their own devices. It ends 
   After a bowl or a container is logged, the phone runs its sync, so Today shows it. What it kept before pairing is sent once.
   Offline, the page says the server cannot be reached. `tests/js/server_kitchen.mjs` runs it against the real routes.
 
+## Share a meal (design note 61)
+
+A logged meal, offered to people in the household who are eating the same thing.
+
+* **Screens** (`js/views/shared_meals.js`). **Share this meal** under a meal on Today opens `#sheet-share-meal`: who, and which foods. The
+  other person sees it in `#today-shared-meals` on Today, and one line on Add (`#add-shared-meals`).
+* **Data** (schema step 68). `meal_offers`: one meal from one person to one other, with a snapshot of the sender's entries in
+  `items_json`. `state` is `waiting`, `added` or `declined`. An answered row keeps only entry ids. Rows expire after 7 days and go when
+  either person leaves the household (`household.release`).
+* **Routes** (`app/meal_offers.py`). `GET /api/household/meal-offers` gives `{people, offers, sent}`; `POST` it `{date, meal, to, entries |
+  client_ids}`; `GET /{id}/fit?portion=` is the person's own day with it, as `projected_status`; `POST /{id}/add` `{portion}`; `POST
+  /{id}/decline`. Only the person it was sent to can read or answer an offer. Entries with `purpose: hypo` are left out.
+* **Foods.** A custom food becomes the person's own copy, without its kidney note. An identical copy is used again.
+* **Pantry.** `pantry.take_for_entry` runs for the new entry when the sender's entry has a `pantry_takes` row. `entry_food` in that row keeps
+  the pantry's food next to the copy, so a changed amount still finds it.
+* **The iPhone app** (`js/mock/server_kitchen.js`) asks its server when `services.shared_meals` is true. The demo has no household.
+
 ## The pantry (design note 41)
 
 What is in the cupboard, fridge and freezer, so Make it can take what a meal used out of stock.

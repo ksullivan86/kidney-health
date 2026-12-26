@@ -312,6 +312,12 @@ def test_the_allow_list_is_pinned(anon_client):
         ("DELETE", "/api/household/plan/{row_id}"),
         ("POST", "/api/household/plan/cooked"),
         ("POST", "/api/household/plan/{row_id}/eat"),
+        # a logged meal offered to people in the household (note 61)
+        ("GET", "/api/household/meal-offers"),
+        ("POST", "/api/household/meal-offers"),
+        ("GET", "/api/household/meal-offers/{offer_id}/fit"),
+        ("POST", "/api/household/meal-offers/{offer_id}/add"),
+        ("POST", "/api/household/meal-offers/{offer_id}/decline"),
         # recipes from the person's recipe app (note 42): read only; the phone saves the meal itself
         ("GET", "/api/recipe-apps"), ("GET", "/api/recipe-apps/{app}/recipes"), ("GET", "/api/recipe-apps/{app}/recipes/{recipe_id}"),
         # step 8: the profile, targets, account settings and food preferences, which the server owns; one food and the food search
@@ -479,7 +485,7 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
-                                      "pantry", "pantry_takes", "kitchen", "pantry_links", "recipe_apps"}
+                                      "pantry", "pantry_takes", "shared_meals", "kitchen", "pantry_links", "recipe_apps"}
     assert about["services"]["pantry"] is True and about["services"]["pantry_links"] is False  # the links follow lists.sync_enabled
     assert about["services"]["recipe_apps"] is False  # and so do the recipe apps
     assert about["capabilities"]["push"] is True
