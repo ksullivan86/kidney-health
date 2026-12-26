@@ -1,5 +1,5 @@
-"""Performance budget (note 06 §4.12): hardware-independent evaluation counts plus generous wall-clock
-bounds, on the real food list and on the 2,000-food synthetic list (5 perturbed copies of
+"""Performance budget (note 06 §4.12): hardware-independent evaluation counts plus generous bounds
+on CPU time (not the clock on the wall: other jobs on the same machine must not fail it), on the real food list and on the 2,000-food synthetic list (5 perturbed copies of
 ``data/foods.json``), each with 60 days of history and 100 saved meals in SQLite. The scenario is
 ``scripts/bench_guidance.py``'s (one source); run that script for p50/p95 tables on real hardware."""
 from __future__ import annotations
@@ -27,7 +27,7 @@ BENCH = _bench()
 # Generous bounds (ms, median of 5): about 4× the x86 budget, so a real regression fails and a busy CI
 # runner does not. The budget itself (what-fits ≤ 25, swaps ≤ 5, plan-day ≤ 40, insights ≤ 15 ms
 # engine time at 2,000 foods) is printed by the bench script.
-WALL_CLOCK_MS = {"next-meal": 100.0, "swaps": 50.0, "plan-day": 150.0, "insights/day": 60.0, "insights/period": 60.0,
+CPU_MS = {"next-meal": 100.0, "swaps": 50.0, "plan-day": 150.0, "insights/day": 60.0, "insights/period": 60.0,
                  "hypo-options": 50.0}
 
 
@@ -47,16 +47,16 @@ def test_evaluation_counts_stay_within_the_budget(scenario):
     assert counts["plan_meal_evaluations"] <= 1500
 
 
-def test_requests_stay_well_inside_generous_wall_clock_bounds(scenario):
+def test_requests_stay_well_inside_generous_cpu_time_bounds(scenario):
     _, path, user_id = scenario
     calls = BENCH.scenario(path, user_id)
-    for name, bound in WALL_CLOCK_MS.items():
+    for name, bound in CPU_MS.items():
         calls[name]()  # warm
         samples = []
         for _ in range(5):
-            start = time.perf_counter()
+            start = time.process_time()
             calls[name]()
-            samples.append((time.perf_counter() - start) * 1000.0)
+            samples.append((time.process_time() - start) * 1000.0)
         assert statistics.median(samples) < bound, (name, samples)
 
 
@@ -68,9 +68,9 @@ PLAN_DAYS_60_MS = {1: 20_000.0, 5: 40_000.0}
 def test_sixty_days_plan_within_a_generous_bound(scenario):
     copies, path, user_id = scenario
     calls = BENCH.scenario(path, user_id)
-    start = time.perf_counter()
+    start = time.process_time()
     plan = calls["plan-days (60 days)"]()
-    took = (time.perf_counter() - start) * 1000.0
+    took = (time.process_time() - start) * 1000.0
     assert len(plan["days"]) == 60 and took < PLAN_DAYS_60_MS[copies], took
     assert len(plan["shopping"]["items"]) < 100  # one line a food: a 60-day list stays readable
 
@@ -93,5 +93,5 @@ def test_bench_script_runs_and_reports(tmp_path, capsys):
 
     report = json.loads(out.read_text())
     timings = report["sizes"]["395"]["timings_ms"]
-    assert set(WALL_CLOCK_MS) <= set(timings)
+    assert set(CPU_MS) <= set(timings)
     assert BENCH.main(["--runs", "1", "--copies", "1", "--max-p95", "0.0001"]) == 1  # the gate fails loudly

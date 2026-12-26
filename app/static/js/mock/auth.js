@@ -685,6 +685,7 @@
     return {
       version: 'demo',
       schema_version: 3,
+      database: { bytes: 6291456, free_bytes: 2147483648 },
       auth_mode: 'local',
       accounts: { active: users.filter((u) => u.status === 'active').length, total: users.length },
       https: true,

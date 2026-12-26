@@ -7,6 +7,7 @@ profile or keys (note 07 §0.7). Every write needs a password entry within ``REA
 from __future__ import annotations
 
 import logging
+import shutil
 import sqlite3
 from datetime import timedelta
 from pathlib import Path
@@ -540,6 +541,18 @@ def pre_v3_backup(conn: sqlite3.Connection) -> dict[str, Any] | None:
     return {"path": str(backup), "bytes": backup.stat().st_size, "deleted_after": expires}
 
 
+def database_size(conn: sqlite3.Connection) -> dict[str, int] | None:
+    """The database's size with everything in it, pictures too, and the free space where it is kept. None when it has no file."""
+    path = database_file(conn)
+    if not path:
+        return None
+    try:
+        size = sum(f.stat().st_size for f in (Path(path), Path(f"{path}-wal")) if f.exists())
+        return {"bytes": size, "free_bytes": shutil.disk_usage(Path(path).parent).free}
+    except OSError:
+        return None
+
+
 @router.get("/about")
 def about(request: Request, admin: AdminUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     ctx = auth_context(request)
@@ -553,6 +566,7 @@ def about(request: Request, admin: AdminUser, conn: sqlite3.Connection = Depends
     return {
         "version": request.app.version,
         "schema_version": get_schema_version(conn),
+        "database": database_size(conn),
         "auth_mode": s.auth_mode,
         "accounts": {"active": active_count(conn), "total": int(conn.execute("SELECT COUNT(*) FROM users WHERE username_norm NOT LIKE '#%'").fetchone()[0])},
         "https": effective_scheme(request.scope) == "https",
