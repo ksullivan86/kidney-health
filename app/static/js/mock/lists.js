@@ -229,7 +229,8 @@
   // The demo answers like a server with Instacart on. Send gives a placeholder link that stays in the page: nothing is sent.
   const INSTACART_TITLE = 'Shopping list';
   const INSTACART_DEMO_LINK = '#instacart-demo';
-  // Report a problem or suggest something (design note 51): in the iPhone app it goes to the paired server, as typed. The demo
+  // Report a problem or suggest something (design note 51): in the iPhone app it goes to the paired server, as typed, with
+  // the screenshots they added. The demo
   // has no one to send it to.
   const FEEDBACK_NOT_HERE = 'To send this, pair this iPhone with your server both ways in Settings, under This device.';
   async function feedbackVia(method, path, body) {
@@ -241,6 +242,9 @@
   route('GET', '/api/feedback', () => feedbackVia('GET', '/api/feedback'));
   route('POST', '/api/feedback', ({ body }) => feedbackVia('POST', '/api/feedback', body));
   route('GET', '/api/feedback/roadmap', () => feedbackVia('GET', '/api/feedback/roadmap'));
+  for (const method of ['GET', 'DELETE']) {
+    route(method, /^\/api\/feedback\/(\d+)\/screenshots\/(\d+)$/, ({ ids }) => feedbackVia(method, `/api/feedback/${ids[0]}/screenshots/${ids[1]}`));
+  }
   route('POST', '/api/feedback/{id}/vote', ({ id }) => feedbackVia('POST', `/api/feedback/${id}/vote`));
   route('DELETE', '/api/feedback/{id}/vote', ({ id }) => feedbackVia('DELETE', `/api/feedback/${id}/vote`));
 

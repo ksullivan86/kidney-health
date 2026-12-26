@@ -176,6 +176,8 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/feedback"),
     ("POST", "/api/feedback"),
     ("GET", "/api/feedback/roadmap"),
+    ("GET", "/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
+    ("DELETE", "/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
     ("POST", "/api/feedback/{feedback_id}/vote"),
     ("DELETE", "/api/feedback/{feedback_id}/vote"),
     # The household's kitchen scale on the home network (KITCHEN_SCALE_URL): its live weight and taking turns. Nothing is stored.

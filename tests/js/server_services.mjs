@@ -395,5 +395,18 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   ok(() => assert.equal(gateway('/push/v1/api/vision/label')[0].jpeg, '/9j/4AECAw=='), 'sent as the JPEG, in base64');
 }
 
+// 7. Screenshots with a report: the picture goes to the server with the text, and is read and deleted there.
+{
+  const gw = { 'GET /push/v1/about': about, 'POST /push/v1/api/feedback': { id: 3, screenshots: [{ id: 4 }] },
+    'GET /push/v1/api/feedback/3/screenshots/4': { jpeg: '/9j/' }, 'DELETE /push/v1/api/feedback/3/screenshots/4': { id: 3, screenshots: [] } };
+  const { api, gateway } = await page({ gw });
+  await api.request('POST', '/api/feedback', { screen: 'Today', happened: 'x', screenshots: ['/9j/'] });
+  ok(() => assert.deepEqual(JSON.parse(gateway('/push/v1/api/feedback')[0].body).screenshots, ['/9j/']), 'sent with the text');
+  const shot = await api.request('GET', '/api/feedback/3/screenshots/4');
+  ok(() => assert.equal(shot.jpeg, '/9j/'), 'read from the server');
+  const left = await api.request('DELETE', '/api/feedback/3/screenshots/4');
+  ok(() => assert.deepEqual(plain(left.screenshots), []), 'deleted on the server');
+}
+
 console.log(`server services: ${checks} checks passed`);
 process.exit(0);

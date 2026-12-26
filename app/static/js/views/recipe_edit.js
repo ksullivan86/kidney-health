@@ -156,10 +156,11 @@
   function photoBox() {
     const box = h('div', { class: 'kx-edit-photo' });
     const img = h('img', { class: 'kx-edit-img', alt: '' });
+    const show = (jpeg) => { img.src = KH.mealPhoto.url(jpeg); img.onload = () => URL.revokeObjectURL(img.src); };
     const has = (ed.newPhoto || (ed.photo && !ed.dropPhoto));
-    if (ed.newPhoto) { img.src = `data:image/jpeg;base64,${ed.newPhoto}`; img.alt = 'The new photo'; }
+    if (ed.newPhoto) { show(ed.newPhoto); img.alt = 'The new photo'; }
     else if (ed.photo && !ed.dropPhoto) {
-      request('GET', `/api/meals/${ed.id}/photo`, undefined, { noQueue: true }).then((got) => { img.src = `data:image/jpeg;base64,${got.jpeg}`; img.alt = `Your photo of ${ed.name}`; }).catch(() => {});
+      request('GET', `/api/meals/${ed.id}/photo`, undefined, { noQueue: true }).then((got) => { show(got.jpeg); img.alt = `Your photo of ${ed.name}`; }).catch(() => {});
     }
     const pick = h('input', { type: 'file', id: 'ed-photo', accept: 'image/*', hidden: true, 'aria-label': 'Photo of the recipe' });
     pick.addEventListener('change', async () => {

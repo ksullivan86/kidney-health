@@ -23,7 +23,7 @@ public enum ServerAPI {
         }
 
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
-        public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{reply_id}", "{suggestion_id}", "{item_id}", "{feedback_id}",
+        public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{reply_id}", "{suggestion_id}", "{item_id}", "{feedback_id}", "{screenshot_id}",
                                                          "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}"]
 
         /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
@@ -161,6 +161,8 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/feedback"),
         Route("POST", "/push/v1/api/feedback"),
         Route("GET", "/push/v1/api/feedback/roadmap"),
+        Route("GET", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
+        Route("DELETE", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         Route("POST", "/push/v1/api/feedback/{feedback_id}/vote"),
         Route("DELETE", "/push/v1/api/feedback/{feedback_id}/vote"),
         // Recipes from the person's own recipe app (note 42): the apps they linked, a search and one recipe to check. Nothing is

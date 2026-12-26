@@ -171,7 +171,7 @@
     ] },
     app: { title: 'Finding your way', intro: 'What the buttons on every page do.', items: [
       { t: 'The tabs', b: '[[Add]] logs food. [[Today]] shows your day. [[Plan]] is for later days. [[Kitchen]] has recipes, shopping and the pantry. [[Profile]] holds your details and targets.' },
-      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server.' },
+      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server. [[Add a screenshot]] shows them what you saw.' },
       { t: 'The sun or moon', at: '#theme-toggle', b: 'Switches between light and dark.' },
       { t: 'The gear', at: '#settings-open', b: 'Opens [[Settings]].' },
       { t: 'No connection?', b: 'You can still log food. A badge at the top shows what is waiting, and it is sent when you are back online.' },

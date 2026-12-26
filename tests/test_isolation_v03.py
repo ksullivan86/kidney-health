@@ -56,6 +56,7 @@ import test_shopping_lists
 import test_symptoms
 import test_test_accounts
 import test_feedback_roadmap
+import test_feedback_screenshots
 import test_connected_devices
 import test_activity
 import test_migration_m030
@@ -200,6 +201,8 @@ MATRIX: dict[str, tuple[str, ...]] = {
     "feedback": ("test_test_accounts.test_feedback_is_for_everyone_and_admins_read_it",  # step 28 (note 26), everyone step 52 (note 51)
                  "test_test_accounts.test_reset_deletes_what_they_made_and_starts_again",
                  "test_feedback_roadmap.test_anyone_sends_a_problem_or_an_idea_and_sees_only_their_own"),
+    "feedback_screenshots": ("test_feedback_screenshots.test_only_the_sender_and_admins_open_a_screenshot",  # pictures, step 67
+                             "test_feedback_screenshots.test_a_screenshot_goes_with_the_account_even_when_the_item_stays"),
     "feedback_votes": ("test_feedback_roadmap.test_votes_once_each_not_your_own_and_only_accepted",  # +1s on the roadmap (note 51)
                        "test_feedback_roadmap.test_deleting_an_account_takes_new_items_and_keeps_the_roadmap_without_a_name"),
     "oidc_links": ("test_oidc.test_another_persons_link_is_404",  # sign-in with a provider, step 26 (note 24)
@@ -261,7 +264,8 @@ SHARED_OR_SYSTEM = {
     "shopping_items": "the rows of a shopping list, reached only through a list the person sees; another person's list is 404 "
                       "(tests/test_shopping_lists.py)",
 }
-MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_feedback_roadmap, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
+MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_feedback_roadmap,
+           "test_feedback_screenshots": test_feedback_screenshots, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
            "test_mcp_write": test_mcp_write, "test_data_import": test_data_import,
            "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_shopping_lists": test_shopping_lists, "test_recipes": test_recipes, "test_prices": test_prices, "test_recipe_more": test_recipe_more, "test_body": test_body, "test_lab_photo": test_lab_photo,

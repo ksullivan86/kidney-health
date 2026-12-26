@@ -54,6 +54,21 @@ Schema step 52 adds to `feedback`: `kind`, `title`, `status` (old rows: `done` i
 `admin_note`, `issue_url`, `updated_at`; and a `feedback_votes` table (feedback_id, user_id, created_at; primary key both;
 `ON DELETE CASCADE`).
 
+## Screenshots (step 67, owner 2026-12-26)
+
+"it should also be able to include a saved screenshot of an error/bug". Kitchen Wall does the same.
+
+* Up to three saved pictures, for a problem or an idea. The page redraws each as a JPEG of at most 2,000 px and 900 KB; the server
+  checks and rewrites it again (`imagecheck.check_jpeg`), so no metadata is kept.
+* A picture can show health data and kidney-health's repository is public. So a picture is for the sender and the admins only, it is
+  never on the roadmap and never sent to GitHub. The issue says only "2 screenshots are kept in the app."
+* It is deleted when the item is done or declined, when the sender deletes it, and with the sender's account, even when the item
+  stays on the roadmap. Resetting a test account deletes its screenshots and keeps the text.
+* `POST /api/feedback` takes `screenshots` (base64). Items carry `screenshots: [{id}]`. `GET` and `DELETE
+  /api/feedback/{id}/screenshots/{n}` are the sender's; `GET /api/admin/feedback/{id}/screenshots/{n}` is the admins'.
+* `GET /api/feedback` says `max_screenshots`, so a newer iPhone app hides the button when its server is older.
+* Ask files a report without a picture.
+
 ## Safety
 
 Text is stored as typed and shown with textContent. It is never read by the meal or AI features. Ask's `file_feedback` is a

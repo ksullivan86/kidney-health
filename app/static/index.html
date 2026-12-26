@@ -2210,13 +2210,13 @@
 </dialog>
 
 <!-- ===================== REPORT A PROBLEM OR SUGGEST SOMETHING (js/views/feedback.js, design notes 26 and 51) =====================
-     Only what the person types is sent, with the screen name; the server adds the app version and the time. -->
+     Only what the person types and the screenshots they add are sent, with the screen name; the server adds the app version and the time. -->
 <dialog id="sheet-feedback" class="sheet" aria-labelledby="sheet-feedback-title" aria-describedby="sheet-feedback-sub">
   <form method="dialog" class="sheet-form" id="feedback-form" novalidate>
     <div class="sheet-head">
       <div>
         <h2 id="sheet-feedback-title" class="sheet-title">Report a problem or suggest something</h2>
-        <div class="sheet-sub" id="sheet-feedback-sub">Only what you type here is sent, with the name of this screen, the app version and the time. No screenshot, and nothing from the log.</div>
+        <div class="sheet-sub" id="sheet-feedback-sub">Only what you type and add here is sent, with the name of this screen, the app version and the time. Nothing from the log is added.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -2264,6 +2264,12 @@
           <textarea id="feedback-details" rows="4" maxlength="2000" aria-describedby="feedback-details-hint"></textarea>
           <span class="hint" id="feedback-details-hint">What would it help you do?</span>
         </div>
+      </div>
+      <div class="field" id="feedback-shots-field" hidden>
+        <div class="feedback-shots" id="feedback-shots"></div>
+        <input type="file" id="feedback-shot-pick" accept="image/*" multiple hidden aria-label="Choose screenshots">
+        <button class="btn secondary" type="button" id="feedback-shot-add" aria-describedby="feedback-shots-hint">Add a screenshot</button>
+        <span class="hint" id="feedback-shots-hint">Only you and the admins can see these. Check that nothing private shows.</span>
       </div>
       <div class="form-error" id="feedback-error" role="alert"></div>
       <h3 class="settings-subtitle" id="feedback-mine-h">What you sent</h3>

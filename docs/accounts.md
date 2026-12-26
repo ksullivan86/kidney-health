@@ -432,7 +432,11 @@ Test accounts need `AUTH_MODE=local`, and HTTPS like any server with more than o
 Everyone who is signed in has a speech-bubble button at the top of every screen, and **Report a problem or suggest something**
 at the top of Settings. The sheet asks first: **Something is wrong** (what you were trying to do, what happened, and whether
 something looked wrong or unsafe) or **I have an idea** (a short title and more about it). Only what the person types is kept,
-with the screen's name, the app version and the time: no screenshot and nothing from the log.
+with the screen's name, the app version and the time. Nothing from the log is added.
+
+**Add a screenshot** takes up to three saved pictures. The device redraws each one first, so its place and other hidden data
+are gone. Only the person who sent it and the admins can open it. It is never on the list everyone sees, and never sent to GitHub. It is
+deleted when the item is done or not planned, when the person deletes it, or with their account. Backups made before then still hold it.
 
 Below the form, people see what they sent, its status (new, accepted, not planned, done) and the admin's reply. **Coming up**
 lists what the admin accepted and what is done, by title only, with no names. People can **+1** an accepted item that is not
@@ -445,11 +449,12 @@ done** (done and not planned) are there too. Changes are in the activity log, wi
 
 **GitHub issues.** Set `GITHUB_ISSUES_TOKEN_FILE` (a fine-grained token with Issues read and write on one repository) and
 `GITHUB_ISSUES_REPO` (`owner/name`). Each item without an issue then shows the exact title and text an issue would carry, and
-**Open a GitHub issue** sends it with the label `from-app` and the app version. Nothing about the person is sent. A public
+**Open a GitHub issue** sends it with the label `from-app` and the app version. Nothing about the person is sent, and no screenshot: the text only says how many are kept in the app. A public
 repository means anyone can read it, so edit the text first if it says something personal.
 
 **When an account is deleted**, its new and not-planned items go with it. Accepted and done items stay on the list as "deleted
-account". Limits: 2,000 characters a box, 20 an hour and 50 a day for each account, 5,000 kept on the server.
+account". Limits: 2,000 characters a box, 20 an hour and 50 a day for each account, 5,000 kept on the server. Screenshots: three an item, 200 MB on the
+server. When that is full, a report can still be sent without one.
 
 **Between testers.** **Server administration → Test accounts → Reset test accounts** deletes everything both accounts did and
 starts them again from Sam's sample data, with the Care team link. Both are signed out. The feedback stays. From the command

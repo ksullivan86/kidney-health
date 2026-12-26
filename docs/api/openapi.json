@@ -4806,6 +4806,16 @@
             "title": "Screen",
             "type": "string"
           },
+          "screenshots": {
+            "description": "JPEG pictures as base64.",
+            "items": {
+              "maxLength": 1200008,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Screenshots",
+            "type": "array"
+          },
           "title": {
             "default": "",
             "maxLength": 120,
@@ -16429,6 +16439,20 @@
         "title": "SafetyAlert",
         "type": "object"
       },
+      "ScreenshotOut": {
+        "properties": {
+          "jpeg": {
+            "description": "The picture as base64.",
+            "title": "Jpeg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jpeg"
+        ],
+        "title": "ScreenshotOut",
+        "type": "object"
+      },
       "SearchIn": {
         "properties": {
           "q": {
@@ -20774,7 +20798,7 @@
   "info": {
     "description": "Self-hosted food log with renal-diet and type 1 diabetes nutrient warnings, meal planning and period summaries.\n\nThis document is checked in as `docs/api/openapi.json`. `info.version` is the app's version; `info.x-api-version` is the API version, an integer that is raised only for a breaking change. Every error answer is `{\"detail\": string, ...}`; request validation is **400** with `errors`, never 422. Sign in with `POST /api/auth/login` (a cookie, see the `session` scheme); `/mcp` and `/push/v1/body` take bearer tokens.",
     "title": "Kidney Health Food Log",
-    "version": "0.34.0",
+    "version": "0.35.0",
     "x-api-version": 1
   },
   "openapi": "3.1.0",
@@ -21849,7 +21873,7 @@
     },
     "/api/admin/feedback/{feedback_id}": {
       "patch": {
-        "description": "Change one item: ``status`` (or the older ``done``), ``admin_note`` (the person sees it), ``title`` and ``details``\n(the text, for a problem \"what happened\"). An item needs a title to be accepted, because everyone sees it on the roadmap\n(a done item with no title stays off it). ``open_issue`` then opens a GitHub issue with the title and text as they are after the change (``409`` when it\nalready has one, ``503`` when GitHub issues are off or GitHub fails; the change is saved anyway). Audited without the\ntext. Unknown is ``404``.",
+        "description": "Change one item: ``status`` (or the older ``done``), ``admin_note`` (the person sees it), ``title`` and ``details``\n(the text, for a problem \"what happened\"). An item needs a title to be accepted, because everyone sees it on the roadmap\n(a done item with no title stays off it). ``open_issue`` then opens a GitHub issue with the title and text as they are after the change (``409`` when it\nalready has one, ``503`` when GitHub issues are off or GitHub fails; the change is saved anyway). ``done`` and\n``declined`` delete the item's screenshots. Audited without the text. Unknown is ``404``.",
         "operationId": "admin_change_feedback",
         "parameters": [
           {
@@ -21912,6 +21936,72 @@
           }
         ],
         "summary": "Change Feedback",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/feedback/{feedback_id}/screenshots/{screenshot_id}": {
+      "get": {
+        "description": "A screenshot someone sent with their feedback. It can show health data, and it is never sent anywhere else.",
+        "operationId": "admin_screenshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Feedback Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "screenshot_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Screenshot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenshotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Admin Screenshot",
         "tags": [
           "admin"
         ]
@@ -26881,7 +26971,7 @@
     },
     "/api/feedback": {
       "get": {
-        "description": "``{feedback, max_length, max_title}``: what you sent, newest first, with its status, the admin's note and its +1s.",
+        "description": "``{feedback, max_length, max_title, max_screenshots}``: what you sent, newest first, with its status, the admin's note, its\n+1s and the ids of its screenshots.",
         "operationId": "feedback_my_feedback",
         "responses": {
           "200": {
@@ -26917,7 +27007,7 @@
         ]
       },
       "post": {
-        "description": "Report a problem or suggest something about the screen you are on. Only what you typed is kept, with the screen name,\nthe app version and the time. A problem needs ``trying`` or ``happened``; an idea needs a ``title``. 50 a day; ``409`` when\nthe server already keeps 5,000.",
+        "description": "Report a problem or suggest something about the screen you are on. Only what you typed is kept, with the screen name,\nthe app version, the time and the screenshots you added. A problem needs ``trying`` or ``happened``; an idea needs a ``title``. 50 a day; ``409`` when\nthe server already keeps 5,000.",
         "operationId": "feedback_send_feedback",
         "requestBody": {
           "content": {
@@ -27002,6 +27092,138 @@
           }
         ],
         "summary": "Roadmap",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
+    "/api/feedback/{feedback_id}/screenshots/{screenshot_id}": {
+      "delete": {
+        "description": "Delete a screenshot you sent. The text stays. The item, or ``404`` when the screenshot is not yours.",
+        "operationId": "feedback_remove_screenshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Feedback Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "screenshot_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Screenshot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Feedback Remove Screenshot",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove Screenshot",
+        "tags": [
+          "feedback"
+        ]
+      },
+      "get": {
+        "description": "A screenshot you sent. Anyone else's is ``404``.",
+        "operationId": "feedback_my_screenshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Feedback Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "screenshot_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Screenshot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenshotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "My Screenshot",
         "tags": [
           "feedback"
         ]

@@ -362,7 +362,7 @@ def test_feedback_is_for_everyone_and_admins_read_it(on):
     item = sent.json()
     assert item["screen"] == "Plan" and item["unsafe"] is True and item["done"] is False and item["app_version"] == on.app.version
     assert set(item) == {"id", "kind", "title", "screen", "trying", "happened", "details", "useful", "unsafe", "app_version", "created_at",
-                         "updated_at", "status", "done", "admin_note", "issue_url", "votes"}
+                         "updated_at", "status", "done", "admin_note", "issue_url", "votes", "screenshots"}
     assert item["kind"] == "bug" and item["status"] == "new" and item["votes"] == 0
     helper.post("/api/feedback", json={"screen": "Today", "happened": "fine"})
     assert [f["id"] for f in tester.get("/api/feedback").json()["feedback"]] == [item["id"]]

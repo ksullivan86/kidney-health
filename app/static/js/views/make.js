@@ -300,7 +300,9 @@
     } catch (e) { toastError(e); }
   }
 
-  async function prepareJpeg(fileObj) {
+  // A picked picture as base64 JPEG, redrawn so nothing else in the file (its place, for one) goes along. `edge`: the long side at
+  // most. `maxBytes`: made smaller until it fits (a screenshot, js/views/feedback.js).
+  async function prepareJpeg(fileObj, { edge = PHOTO_EDGE, maxBytes = Infinity } = {}) {
     let source;
     try { source = await createImageBitmap(fileObj, { imageOrientation: 'from-image' }); } catch (e) {
       source = await new Promise((resolve, reject) => {
@@ -314,20 +316,34 @@
     const w0 = source.width || source.naturalWidth;
     const h0 = source.height || source.naturalHeight;
     if (!w0 || !h0) throw new Error('This photo could not be opened.');
-    const k = Math.min(1, PHOTO_EDGE / Math.max(w0, h0));
+    const k = Math.min(1, edge / Math.max(w0, h0));
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(16, Math.round(w0 * k));
-    canvas.height = Math.max(16, Math.round(h0 * k));
-    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+    const draw = (scale) => {
+      const w = Math.max(16, Math.round(w0 * scale));
+      const h = Math.max(16, Math.round(h0 * scale));
+      // The server takes at most 4 to 1 (app/imagecheck.py): a longer picture gets a white margin.
+      canvas.width = Math.max(w, Math.ceil(h / 4));
+      canvas.height = Math.max(h, Math.ceil(w / 4));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(source, Math.floor((canvas.width - w) / 2), Math.floor((canvas.height - h) / 2), w, h);
+      return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The photo could not be prepared.'))), 'image/jpeg', PHOTO_QUALITY));
+    };
+    let blob = await draw(k);
+    for (let scale = k * 0.8, i = 0; blob.size > maxBytes && i < 8; i += 1, scale *= 0.8) blob = await draw(scale);
     if (source.close) source.close();
-    const blob = await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The photo could not be prepared.'))), 'image/jpeg', PHOTO_QUALITY));
+    if (blob.size > maxBytes) throw new Error('This picture is too large.');
     const buf = new Uint8Array(await blob.arrayBuffer());
     let text = '';
     for (let i = 0; i < buf.length; i += 0x8000) text += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
     return btoa(text);
   }
 
-  KH.mealPhoto = { prepare: prepareJpeg }; // the recipe editor (js/views/recipe_edit.js) uses the same rules
+  // A base64 JPEG as an address an <img> may show (the page's rules allow blob:, not data:).
+  const jpegUrl = (b64) => URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }));
+
+  KH.mealPhoto = { prepare: prepareJpeg, url: jpegUrl }; // the recipe editor (js/views/recipe_edit.js) uses the same rules
 
   async function savePhoto(meal, fileObj) {
     try {

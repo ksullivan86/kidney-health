@@ -6884,6 +6884,10 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   `issue_preview` (the exact title and text an issue would carry). `PATCH /api/admin/feedback/{id}` takes `status`,
   `admin_note`, `title`, `details`, `open_issue` (and the older `done`); accepting needs a title; audited as
   `feedback.changed` / `feedback.issue_opened` with field names only.
+* **Screenshots.** Step 67, `feedback_screenshots` (cascades with the item and with the person). `POST /api/feedback` takes up to three
+  as base64 JPEG (`screenshots`), at most 900,000 bytes each, 200 MB on the server; `check_jpeg` rewrites each without metadata. Items
+  carry `screenshots: [{id}]`. `GET`/`DELETE /api/feedback/{id}/screenshots/{n}` for the sender, `GET /api/admin/feedback/{id}/
+  screenshots/{n}` for admins, 404 for anyone else. Done and declined delete them. Never on the roadmap, in the CSV or on GitHub.
 * **GitHub issues.** Off unless `GITHUB_ISSUES_TOKEN[_FILE]` and `GITHUB_ISSUES_REPO` are set. `POST
   /repos/{repo}/issues` on `api.github.com` through `egress.CheckedTransport` (private addresses refused, no redirects, 64 KiB,
   20 s). Body: the title, the text from `issue_text()`, "Problem/Idea sent from the app, version …", label `from-app`. The

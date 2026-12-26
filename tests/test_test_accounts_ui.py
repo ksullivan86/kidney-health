@@ -36,7 +36,7 @@ def test_the_sheet_asks_the_four_things_and_says_what_is_sent():
     sheet = INDEX[INDEX.index('<dialog id="sheet-feedback"'):INDEX.index("</dialog>", INDEX.index('<dialog id="sheet-feedback"'))]
     for text in ("Something is wrong", "I have an idea", "Your idea in a few words", "More about it", "Coming up",
                  "What were you trying to do?", "What happened?", "Was this screen useful?", "This looked wrong or unsafe",
-                 "Only what you type here is sent, with the name of this screen, the app version and the time. No screenshot, and nothing from the log.",
+                 "Only what you type and add here is sent, with the name of this screen, the app version and the time. Nothing from the log is added.",
                  "treating a low", "insulin or medicine dose", "What you sent"):
         assert text in sheet, text
     assert sheet.count('maxlength="2000"') == 3 and 'maxlength="120"' in sheet
