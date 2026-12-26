@@ -47,7 +47,7 @@ final class VoiceTests: XCTestCase {
         defer { time.end() }
         _ = await UIApplication.shared.open(URL(string: "https://localhost/")!)
         for _ in 0..<100 where UIApplication.shared.applicationState != .background { try await Task.sleep(nanoseconds: 100_000_000) }
-        try XCTSkipIf(UIApplication.shared.applicationState != .background, "the simulator did not leave the app")
+        XCTAssertEqual(UIApplication.shared.applicationState, .background, "the app must really be in the background here, or this proves nothing")
         let start = Date()
         let water = try await talk("water", ["item": "glass"])
         XCTAssertEqual(water, "Logged 8 fluid ounces of water, 237 milliliters.")
