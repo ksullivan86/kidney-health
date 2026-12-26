@@ -122,6 +122,20 @@ def test_settings_changes_follow_at_the_next_start(two_clients):
     assert call(owner.app, OTHER, "GET", "/about").status_code == 401 and listed(owner) == []
 
 
+@pytest.mark.parametrize("named", [{"household": "Home"}, {}])
+def test_it_stays_with_its_household_through_a_new_name_and_a_new_household(two_clients, named):
+    """Anyone in it may rename it (design note 68), so the wall must not stop when they do (schema step 74 ``asked_name``)."""
+    owner, sam = two_clients
+    switch(owner)
+    make(owner, name="Home")
+    use(owner, token=TOKEN, **named)
+    assert sync(owner) is None
+    assert owner.put("/api/household", json={"name": "Our place"}).status_code == 200
+    make(sam, name="Home")  # someone else's, with the old name
+    assert sync(owner) is None
+    assert call(owner.app, TOKEN, "GET", "/about").json()["household"] == "Our place"
+
+
 def test_tokens_made_in_settings_are_left_alone(two_clients):
     owner, _ = two_clients
     switch(owner)

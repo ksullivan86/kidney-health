@@ -15,7 +15,7 @@
   const KH = window.KH;
   const { route } = KH.mock;
 
-  const API_VERSION = 1;
+  const API_VERSION = 2;
 
   route('GET', '/api/meta', function () {
     const u = this._currentUser();

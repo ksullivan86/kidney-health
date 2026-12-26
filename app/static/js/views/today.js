@@ -51,6 +51,7 @@
     if (KH.glucose) KH.glucose.today(state.date).catch((e) => console.warn('Blood sugar:', e)); // js/views/glucose.js: hidden unless used
     if (KH.body) KH.body.today(state.date).catch((e) => console.warn('Weight and blood pressure:', e));
     if (KH.notes) KH.notes.todayCard().catch((e) => console.warn('Notes:', e)); // new notes from the Care team (js/views/notes.js)
+    if (KH.household) KH.household.loadInvites().catch((e) => console.warn('Household invites:', e)); // js/views/household.js
     if (KH.sharedMeals) KH.sharedMeals.load().catch((e) => console.warn('Shared meals:', e)); // js/views/shared_meals.js
     if (state.dayLoadedFor !== state.date) mealsEl.style.opacity = '0.6';
     loadWeekStrip();

@@ -11,6 +11,7 @@ import shutil
 import subprocess
 from typing import Any
 
+from conftest import add_user
 from test_app_gateway import make_sync, switches
 from test_push import bare
 from test_server_changes_phone import ROOT, App
@@ -19,11 +20,22 @@ ITEM = re.compile(r"^(/push/v1/api/pantry)/\d{1,18}$")
 
 
 class PantryApp(App):
+    sam: Any = None
+
+    def handle(self, message: dict[str, Any]) -> dict[str, Any]:
+        if "sam" in message:  # the other person, in the web app
+            req = message["sam"]
+            r = self.sam.request(req["method"], req["path"], json=req.get("json"))
+            return {"status": r.status_code, "json": r.json()}
+        return super().handle(message)
+
     def bridge(self, req: dict[str, Any]) -> dict[str, Any]:
         if req.get("kind") != "serverApi":
             return super().bridge(req)
         method, plain = req["method"], req["path"].split("?", 1)[0]
         template = ITEM.sub(r"\1/{item_id}", plain)
+        for kind, one in (("asks", "ask_id"), ("homes", "home_id")):
+            template = re.sub(rf"^(/push/v1/api/household/{kind})/\d{{1,18}}(?=/|$)", rf"\1/{{{one}}}", template)
         if (method, template) not in self.allowed:
             return {"error": "refused"}
         self.carried.append(f"{method} {template}")
@@ -60,10 +72,12 @@ def test_the_phone_uses_the_servers_pantry(https_client):
     admin = https_client
     switches(admin)
     app = PantryApp(admin, {"first": make_sync(admin)["token"]})
+    app.sam = add_user(admin)
     out = run(app)
     assert "server pantry (real server):" in out and "checks passed" in out
     for route in ("GET /push/v1/about", "GET /push/v1/api/pantry", "POST /push/v1/api/pantry", "PUT /push/v1/api/pantry/{item_id}",
-                  "DELETE /push/v1/api/pantry/{item_id}", "POST /push/v1/api/pantry/use", "GET /push/v1/api/foods"):
+                  "DELETE /push/v1/api/pantry/{item_id}", "POST /push/v1/api/pantry/use", "GET /push/v1/api/foods",
+                  "POST /push/v1/api/household/asks", "PUT /push/v1/api/household/homes/{home_id}/place"):
         assert route in app.carried, route
     assert not any("/pantry/links/" in c for c in app.carried)  # setting up a link never left the phone
 

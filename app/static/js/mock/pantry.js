@@ -292,11 +292,13 @@
     }
   }
   const server = {
-    async list() {
+    async list({ qp }) {
       await sendOwn(this);
-      const res = await viaServer('GET', '/api/pantry');
+      const homes = await serverHas('household'); // an older server, and an older app, know no homes from here
+      const home = homes && /^\d{1,18}$/.test(qp('home_id') || '') ? qp('home_id') : null;
+      const res = await viaServer('GET', home ? `/api/pantry?home_id=${home}` : '/api/pantry');
       const items = isDict(res.json) && Array.isArray(res.json.items) ? res.json.items : [];
-      return { items: items.map((it) => shown(this, it)), photos_wanted: Number(res.json && res.json.photos_wanted) || 0 };
+      return { items: items.map((it) => shown(this, it)), household: homes ? res.json.household ?? null : null, photos_wanted: Number(res.json && res.json.photos_wanted) || 0 };
     },
     async add({ body }) {
       itemBody(body); // checked here first, so a mistake reads the same with or without the server
@@ -312,7 +314,7 @@
         if (id == null) { if (!missingHere.includes(it.food_id)) missingHere.push(it.food_id); } else lines.push({ food_id: id, grams: it.grams, ...(it.item_id != null && takes ? { item_id: it.item_id } : {}) });
       }
       if (!lines.length) return { used: [], missing: missingHere, unknown: [], short: [], grocy: null };
-      const json = (await viaServer('POST', '/api/pantry/use', { items: lines, ...(b.entry != null && takes ? { entry: b.entry } : {}) })).json;
+      const json = (await viaServer('POST', '/api/pantry/use', { items: lines, ...(b.date != null ? { date: b.date } : {}), ...(b.entry != null && takes ? { entry: b.entry } : {}) })).json;
       const back = (id) => (hereIds.has(id) ? hereIds.get(id) : id);
       return { ...json, used: (json.used || []).map((u) => ({ ...u, food_id: back(u.food_id) })),
         missing: [...(json.missing || []).map(back), ...missingHere], short: (json.short || []).map((s) => ({ ...s, food_id: back(s.food_id) })) };

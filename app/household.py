@@ -2,14 +2,18 @@
 
 * ``GET /api/household`` → ``{"household": null | {...}, "mine": {"pantry", "batches"}}``. ``mine`` counts the person's own
   pantry items and batches that are not in a household, so a screen can offer to move them in.
-* ``POST /api/household`` ``{"name", "move_mine"}`` → a new household with the person as its owner (201).
-* ``PUT /api/household`` ``{"name"}`` → renamed (owner).
-* ``POST /api/household/invites`` → ``{"id", "code", "expires_at"}`` (owner, 201). The code works once, for 48 hours. Only its
-  SHA-256 is kept, so it is shown once.
-* ``DELETE /api/household/invites/{id}`` → 204 (owner).
+* ``POST /api/household`` ``{"name", "move_mine"}`` → a new household with the person in it (201).
+* ``PUT /api/household`` ``{"name"}`` → renamed.
+* ``POST /api/household/invites`` → ``{"id", "code", "expires_at"}`` (201). The code works once, for 48 hours. Only its SHA-256 is
+  kept, so it is shown once. Inviting someone by user name is :mod:`app.household_asks`.
+* ``DELETE /api/household/invites/{id}`` → 204.
 * ``POST /api/household/join`` ``{"code", "move_mine"}`` → the household (201). A wrong, used or old code is the same 404.
-* ``POST /api/household/leave`` → 204. The last owner cannot leave while others are still in it.
-* ``PUT /api/household/members/{user_id}`` ``{"role"}`` and ``DELETE /api/household/members/{user_id}`` (owner).
+* ``POST /api/household/leave`` → 204.
+
+**It belongs to everyone in it** (design note 68; schema step 74). Nobody owns a household, and the person who made it has no more say
+than anyone else: each may rename it, invite people, look after the homes and connect a Kitchen Wall. Nobody can take anyone else out
+and nobody can delete it. A person leaves when they choose. It ends when the last one leaves. The server's admin can take a person out
+(``DELETE /api/admin/users/{id}/household``), for someone who cannot do it themselves.
 
 **What is shared**: the pantry and the batches. Each person's log, profile, labs, targets, notes and own foods are not. A person in
 a household sees the household's pantry and batches, and their own rows that are not in it stay put until they leave.
@@ -36,7 +40,7 @@ import re
 import secrets
 import sqlite3
 from datetime import timedelta
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
@@ -65,10 +69,8 @@ register_limit("household_join", 10, 3600, "Too many tries with household codes.
 register_limit("household_invite", 20, 3600, "Too many household codes. Try again in an hour.")
 
 NOT_IN_ONE = "You are not in a household."
-OWNERS_ONLY = "Only an owner of the household can do that."
 ALREADY = "You are already in a household. Leave it first."
 BAD_CODE = "That code does not work. It may be used or too old. Ask for a new one."
-LAST_OWNER = "You are the last owner. Make someone else an owner first, or remove the others."
 FULL = f"A household holds at most {MAX_MEMBERS} people."
 
 
@@ -82,11 +84,11 @@ def _ready(conn: sqlite3.Connection) -> bool:
 
 
 def membership(conn: sqlite3.Connection, user_id: int) -> sqlite3.Row | None:
-    """``(household_id, role, name)`` of the person's household, or None."""
+    """``(household_id, name)`` of the person's household, or None."""
     if not _ready(conn):
         return None
     return conn.execute(
-        """SELECT m.household_id, m.role, h.name FROM household_members m JOIN households h ON h.id = m.household_id
+        """SELECT m.household_id, h.name FROM household_members m JOIN households h ON h.id = m.household_id
            WHERE m.user_id = ?""", (int(user_id),)).fetchone()
 
 
@@ -209,9 +211,9 @@ def _hand_over(conn: sqlite3.Connection, household_id: int, from_user: int, to_u
         conn.execute("UPDATE shopping_lists SET user_id = ? WHERE household_id = ? AND user_id = ?", (to_user, household_id, from_user))
 
 
-def release(conn: sqlite3.Connection, user_id: int, *, to_user: int | None = None) -> None:
-    """Take the person out of their household (the caller commits). Their shared rows pass to ``to_user``, else to an owner
-    who stays, else to the person who joined first (who then becomes an owner). The last person out keeps the rows as their own."""
+def release(conn: sqlite3.Connection, user_id: int) -> None:
+    """Take the person out of their household (the caller commits). Their shared rows pass to the person who has been in it longest
+    of those who stay. The last person out keeps the rows as their own."""
     row = membership(conn, user_id)
     if row is None:
         return
@@ -219,9 +221,9 @@ def release(conn: sqlite3.Connection, user_id: int, *, to_user: int | None = Non
     from .meal_offers import forget  # it imports this module
 
     forget(conn, uid)
-    others = conn.execute("""SELECT user_id, role FROM household_members WHERE household_id = ? AND user_id != ?
-                             ORDER BY role = 'owner' DESC, joined_at, user_id""", (hid, uid)).fetchall()
-    if not others:
+    heir = conn.execute("""SELECT user_id FROM household_members WHERE household_id = ? AND user_id != ?
+                           ORDER BY joined_at, user_id LIMIT 1""", (hid, uid)).fetchone()
+    if heir is None:
         conn.execute("UPDATE pantry_items SET household_id = NULL, home_id = NULL WHERE household_id = ?"
                      if table_exists(conn, "homes") else "UPDATE pantry_items SET household_id = NULL WHERE household_id = ?", (hid,))
         for table in _COOKED:
@@ -231,12 +233,17 @@ def release(conn: sqlite3.Connection, user_id: int, *, to_user: int | None = Non
             conn.execute("UPDATE shopping_lists SET household_id = NULL, user_id = ? WHERE household_id = ?", (uid, hid))
         conn.execute("DELETE FROM households WHERE id = ?", (hid,))
         return
-    heir = int(to_user) if to_user is not None else int(others[0]["user_id"])
-    _hand_over(conn, hid, uid, heir)
+    _hand_over(conn, hid, uid, int(heir["user_id"]))
     conn.execute("DELETE FROM household_members WHERE household_id = ? AND user_id = ?", (hid, uid))
     conn.execute("DELETE FROM household_invites WHERE household_id = ? AND created_by = ?", (hid, uid))
-    if not conn.execute("SELECT 1 FROM household_members WHERE household_id = ? AND role = 'owner'", (hid,)).fetchone():
-        conn.execute("UPDATE household_members SET role = 'owner' WHERE household_id = ? AND user_id = ?", (hid, heir))
+    if table_exists(conn, "household_asks"):
+        conn.execute("DELETE FROM household_asks WHERE household_id = ? AND created_by = ?", (hid, uid))
+
+
+def add_member(conn: sqlite3.Connection, household_id: int, user_id: int, *, menu: bool = False) -> None:
+    """Put the person in the household (the caller checked and commits). ``menu``: their recipes start on the household's menu."""
+    conn.execute("INSERT INTO household_members (household_id, user_id, role, joined_at, menu) VALUES (?, ?, 'owner', ?, ?)",
+                 (household_id, int(user_id), utcnow(), int(menu)))  # everyone is the same: the role means nothing (step 74)
 
 
 # --------------------------------------------------------------------------- #
@@ -259,15 +266,9 @@ class JoinIn(BaseModel):
     move_mine: StrictBool = False
 
 
-class RoleIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    role: Literal["owner", "member"]
-
-
 class Member(BaseModel):
     user_id: int
     name: str
-    role: str
     joined_at: str
     you: bool
 
@@ -278,12 +279,20 @@ class Invite(BaseModel):
     expires_at: str
 
 
+class Ask(BaseModel):
+    id: int
+    username: str
+    created_at: str
+    expires_at: str
+    declined: bool
+
+
 class Household(BaseModel):
     id: int
     name: str
-    role: str
     members: list[Member]
-    invites: list[Invite]
+    invites: list[Invite] = Field(description="Codes nobody has used yet.")
+    asked: list[Ask] = Field(description="People invited by user name who have not joined.")
     pantry: int
     batches: int
 
@@ -323,33 +332,38 @@ def state(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
     if row is None:
         return {"household": None, "mine": mine}
     hid = int(row["household_id"])
-    members = [{"user_id": int(m["user_id"]), "name": m["display_name"] or m["username"], "role": m["role"],
+    members = [{"user_id": int(m["user_id"]), "name": m["display_name"] or m["username"],
                 "joined_at": m["joined_at"], "you": int(m["user_id"]) == uid}
-               for m in conn.execute("""SELECT m.user_id, m.role, m.joined_at, u.username, u.display_name
+               for m in conn.execute("""SELECT m.user_id, m.joined_at, u.username, u.display_name
                                         FROM household_members m JOIN users u ON u.id = m.user_id
                                         WHERE m.household_id = ? ORDER BY m.joined_at, m.user_id""", (hid,))]
-    invites = []
-    if row["role"] == "owner":
-        invites = [{"id": int(i["id"]), "created_at": i["created_at"], "expires_at": i["expires_at"]}
-                   for i in conn.execute("""SELECT id, created_at, expires_at FROM household_invites
-                                            WHERE household_id = ? AND expires_at > ? ORDER BY created_at, id""",
-                                         (hid, clock.now_iso()))]
-    return {"household": {"id": hid, "name": row["name"], "role": row["role"], "members": members, "invites": invites,
+    now = clock.now_iso()
+    invites = [{"id": int(i["id"]), "created_at": i["created_at"], "expires_at": i["expires_at"]}
+               for i in conn.execute("""SELECT id, created_at, expires_at FROM household_invites
+                                        WHERE household_id = ? AND expires_at > ? ORDER BY created_at, id""", (hid, now))]
+    asked = [{"id": int(i["id"]), "username": i["username"], "created_at": i["created_at"], "expires_at": i["expires_at"],
+              "declined": i["declined_at"] is not None}
+             for i in conn.execute("SELECT * FROM household_asks WHERE household_id = ? AND expires_at > ? ORDER BY created_at, id",
+                                   (hid, now))]
+    return {"household": {"id": hid, "name": row["name"], "members": members, "invites": invites, "asked": asked,
                           "pantry": _count(conn, "pantry_items", "household_id = ?", (hid,)),
                           "batches": _count(conn, "batches", "household_id = ?", (hid,))},
             "mine": mine}
 
 
-def _owner(conn: sqlite3.Connection, user_id: int) -> int:
-    row = membership(conn, user_id)
-    if row is None:
+def is_full(conn: sqlite3.Connection, household_id: int) -> bool:
+    return _count(conn, "household_members", "household_id = ?", (household_id,)) >= MAX_MEMBERS
+
+
+def member_of(conn: sqlite3.Connection, user_id: int) -> int:
+    """The id of the person's household, or 404. Anyone in it may do anything to it."""
+    hid = household_of(conn, user_id)
+    if hid is None:
         raise ApiProblem(404, NOT_IN_ONE)
-    if row["role"] != "owner":
-        raise ApiProblem(403, OWNERS_ONLY)
-    return int(row["household_id"])
+    return hid
 
 
-def _move_mine(conn: sqlite3.Connection, user_id: int, household_id: int) -> None:
+def move_mine(conn: sqlite3.Connection, user_id: int, household_id: int) -> None:
     """Move the person's own pantry items, batches, preps and pots into the household, if they fit."""
     from .batches import MAX_BATCHES
     from .cooks import MAX_COOKS
@@ -397,9 +411,9 @@ def create_household(body: CreateIn, request: Request, user: CurrentUser, conn: 
         raise ApiProblem(409, ALREADY)
     now = utcnow()
     hid = int(conn.execute("INSERT INTO households (name, created_at, updated_at) VALUES (?, ?, ?)", (body.name, now, now)).lastrowid)
-    conn.execute("INSERT INTO household_members (household_id, user_id, role, joined_at) VALUES (?, ?, 'owner', ?)", (hid, user.id, now))
+    add_member(conn, hid, user.id, menu=True)
     if body.move_mine:
-        _move_mine(conn, user.id, hid)
+        move_mine(conn, user.id, hid)
     audit(conn, user.id, "household.created", "household", hid, ip=request_ip(request), moved=body.move_mine)
     conn.commit()
     return state(conn, user.id)
@@ -408,7 +422,7 @@ def create_household(body: CreateIn, request: Request, user: CurrentUser, conn: 
 @router.put("", response_model=HouseholdState)
 def rename_household(body: NameIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    hid = _owner(conn, user.id)
+    hid = member_of(conn, user.id)
     conn.execute("UPDATE households SET name = ?, updated_at = ? WHERE id = ?", (body.name, utcnow(), hid))
     conn.commit()
     return state(conn, user.id)
@@ -417,7 +431,7 @@ def rename_household(body: NameIn, request: Request, user: CurrentUser, conn: sq
 @router.post("/invites", response_model=NewInvite, status_code=201)
 def create_invite(request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    hid = _owner(conn, user.id)
+    hid = member_of(conn, user.id)
     ctx = auth_context(request)
     ctx.limits.take("household_invite", f"user:{user.id}")
     now = clock.now()
@@ -437,7 +451,7 @@ def create_invite(request: Request, user: CurrentUser, conn: sqlite3.Connection 
 @router.delete("/invites/{invite_id}", status_code=204, response_class=Response)
 def cancel_invite(invite_id: int, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
     _available(request)
-    hid = _owner(conn, user.id)
+    hid = member_of(conn, user.id)
     cur = conn.execute("DELETE FROM household_invites WHERE id = ? AND household_id = ?", (invite_id, hid))
     if not cur.rowcount:
         conn.rollback()
@@ -466,15 +480,14 @@ def join_household(body: JoinIn, request: Request, user: CurrentUser, conn: sqli
         conn.rollback()
         raise ApiProblem(404, BAD_CODE)
     hid = int(row["household_id"])
-    if _count(conn, "household_members", "household_id = ?", (hid,)) >= MAX_MEMBERS:
+    if is_full(conn, hid):
         conn.rollback()
         raise ApiProblem(409, FULL, reason="household_full")
     conn.execute("DELETE FROM household_invites WHERE id = ?", (row["id"],))
-    conn.execute("INSERT INTO household_members (household_id, user_id, role, joined_at) VALUES (?, ?, 'member', ?)",
-                 (hid, user.id, utcnow()))
+    add_member(conn, hid, user.id)
     if body.move_mine:
         try:
-            _move_mine(conn, user.id, hid)
+            move_mine(conn, user.id, hid)
         except ApiProblem:
             conn.rollback()
             raise
@@ -492,60 +505,7 @@ def leave_household(request: Request, user: CurrentUser, conn: sqlite3.Connectio
         conn.rollback()
         raise ApiProblem(404, NOT_IN_ONE)
     hid = int(row["household_id"])
-    if row["role"] == "owner":
-        owners = _count(conn, "household_members", "household_id = ? AND role = 'owner'", (hid,))
-        others = _count(conn, "household_members", "household_id = ? AND user_id != ?", (hid, user.id))
-        if owners == 1 and others:
-            conn.rollback()
-            raise ApiProblem(409, LAST_OWNER, reason="last_owner")
     release(conn, user.id)
     audit(conn, user.id, "household.left", "household", hid, ip=request_ip(request))
-    conn.commit()
-    return Response(status_code=204)
-
-
-def _member_or_404(conn: sqlite3.Connection, household_id: int, user_id: int) -> sqlite3.Row:
-    row = conn.execute("SELECT user_id, role FROM household_members WHERE household_id = ? AND user_id = ?",
-                       (household_id, user_id)).fetchone()
-    if row is None:
-        raise ApiProblem(404, "That person is not in your household.")
-    return row
-
-
-@router.put("/members/{member_id}", response_model=HouseholdState)
-def set_role(member_id: int, body: RoleIn, request: Request, user: CurrentUser,
-             conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    _available(request)
-    begin_immediate(conn)
-    try:
-        hid = _owner(conn, user.id)
-        member = _member_or_404(conn, hid, member_id)
-    except ApiProblem:
-        conn.rollback()
-        raise
-    if member["role"] == "owner" and body.role == "member" and \
-            _count(conn, "household_members", "household_id = ? AND role = 'owner'", (hid,)) == 1:
-        conn.rollback()
-        raise ApiProblem(409, "A household needs at least one owner.", reason="last_owner")
-    conn.execute("UPDATE household_members SET role = ? WHERE household_id = ? AND user_id = ?", (body.role, hid, member_id))
-    audit(conn, user.id, "household.role_changed", "household", hid, ip=request_ip(request), role=body.role)
-    conn.commit()
-    return state(conn, user.id)
-
-
-@router.delete("/members/{member_id}", status_code=204, response_class=Response)
-def remove_member(member_id: int, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
-    _available(request)
-    begin_immediate(conn)
-    try:
-        hid = _owner(conn, user.id)
-        if member_id == user.id:
-            raise ApiProblem(409, "To take yourself out, use Leave.")
-        _member_or_404(conn, hid, member_id)
-    except ApiProblem:
-        conn.rollback()
-        raise
-    release(conn, member_id, to_user=user.id)
-    audit(conn, user.id, "household.member_removed", "household", hid, ip=request_ip(request))
     conn.commit()
     return Response(status_code=204)

@@ -1060,14 +1060,27 @@ register(
 # Design note 44 §3: a household's Kitchen Wall (app/kitchen.py).
 register(
     SettingDef(
+        key="household.people_list",
+        model=bool,
+        default=True,
+        scope="instance",
+        env="HOUSEHOLD_PEOPLE_LIST",
+        label="Let people pick who to invite to their household from a list",
+        help="On by default, for a family server. People in a household see the name and user name of everyone with an account here, "
+        "and nothing else about them. Turn it off where people should not know who else has an account: they then type the exact user "
+        "name. The list never shows while anyone may register.",
+    ),
+)
+register(
+    SettingDef(
         key="kitchen.enabled",
         model=bool,
         default=False,
         scope="instance",
         env="KITCHEN_ENABLED",
         label="Let households connect a Kitchen Wall",
-        help="Off by default. When on, an owner of a household can make a token in Settings → Household for the household's "
-        "Kitchen Wall. With it, the wall can read the household's pantry and meal plan and, if the owner allows it, change them and "
+        help="Off by default. When on, anyone in a household can make a token in Settings → Household for the household's "
+        "Kitchen Wall. With it, the wall can read the household's pantry and meal plan and, if they allow it, change them and "
         "mark a planned meal cooked. It never sees anyone's log, profile, labs or notes. While off, no token can be made or used; "
         "turned on again, tokens that were not removed work again.",
     ),

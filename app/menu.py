@@ -4,8 +4,8 @@ It is the menu of Make it (``js/views/make.js``), for a whole household: the sav
 A Kitchen Wall reads it (:mod:`app.kitchen`, ``GET /push/v1/kitchen/menu``) and any of these dishes may go on the household's plan.
 
 * ``GET /api/household/menu`` → the same menu in the app, with the person's own dishes too when they do not show them.
-* ``PUT /api/household/menu`` ``{"show"}`` → 204: the person's own choice to show their recipes. Until they choose, an owner's are
-  shown and anyone else's are not (:func:`shows`).
+* ``PUT /api/household/menu`` ``{"show"}`` → 204: the person's own choice to show their recipes. It starts on for the
+  person who made the household and off for everyone who joins (:func:`shows`).
 
 :func:`stock` and :func:`group` are the twins of ``KH.make.stock`` and ``stockGroup`` (``js/engine/make.js``), and :func:`picture` of
 ``KH.make.mealPicture``; ``tests/test_menu.py`` runs both sides on the same meals. The menu has names, amounts, steps and links. It
@@ -32,7 +32,7 @@ router = APIRouter(prefix="/api/household/menu", tags=["household"], dependencie
 
 MAX_MEALS = 500
 GROUPS = ("ready", "few", "shop")
-_SHOWN = "COALESCE(m.menu, m.role = 'owner') = 1"
+_SHOWN = "m.menu = 1"
 
 
 class ShowIn(BaseModel):

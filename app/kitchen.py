@@ -3,16 +3,17 @@
 **Tokens** (session routes, Settings → Household):
 
 * ``GET /api/household/kitchen-tokens`` → ``{"enabled", "tokens": [...]}`` for anyone in the household.
-* ``POST /api/household/kitchen-tokens`` ``{"name", "can_change"}`` → ``{"token", "item"}`` (owner, 201). The token is shown once:
+* ``POST /api/household/kitchen-tokens`` ``{"name", "can_change"}`` → ``{"token", "item"}`` (201). The token is shown once:
   only its SHA-256 is kept. At most :data:`MAX_TOKENS` a household.
-* ``DELETE /api/household/kitchen-tokens/{id}`` → 204 (owner). The row is deleted, so the token stops working at once.
+* ``DELETE /api/household/kitchen-tokens/{id}`` → 204. The row is deleted, so the token stops working at once.
 
 **A token set by the server** (schema step 47): the operator may put a token they made in ``KITCHEN_WALL_TOKEN_FILE``, with
 ``KITCHEN_WALL_HOUSEHOLD`` (the household's name; may be left out when there is only one) and ``KITCHEN_WALL_CAN_CHANGE``.
 :func:`sync_server_token` keeps one row with ``from_server = 1`` for it, at each start and again when that token is presented and
-has no row yet (the household was made after the start). It shows in the list as "Set by the server". An owner cannot remove it
+has no row yet (the household was made after the start). It shows in the list as "Set by the server". Nobody can remove it there
 (409), and it does not count toward :data:`MAX_TOKENS`. Removing the setting or giving another token removes the old row at the
-next start. This way one value in a secret store sets up both apps, with no step in Settings.
+next start. Once tied to a household it stays with it for as long as the settings stay the same, even when the household is renamed
+(``asked_name``, schema step 74). This way one value in a secret store sets up both apps, with no step in Settings.
 
 **The wall's routes** (``Authorization: Bearer khk_…``, no cookie, under ``/push/v1/kitchen/``):
 
@@ -26,9 +27,8 @@ next start. This way one value in a secret store sets up both apps, with no step
   Missing or ``0`` reads everything. A cursor older than the tombstones kept (:data:`TOMBSTONE_DAYS` days) is ``410``
   ``{"resync": true}``: read again from the start.
 
-A token belongs to the household, not to the owner who made it. Each request runs as one person in the household, with the role
-``user``: the owner who made the token while they are still in it, else the first owner, else the first member, who can use the
-app now. That person's rules apply (which foods they may name, which saved meals). Every route reads and writes only the household's
+A token belongs to the household, not to the person who made it. Each request runs as one person in the household, with the role
+``user``: the person who made the token while they are still in it, else whoever has been in it longest and can use the app now. That person's rules apply (which foods they may name, which saved meals). Every route reads and writes only the household's
 pantry and plan. The wall never sees anyone's log, profile, labs or notes, and it writes to no one's log.
 
 **Checks**, in order: a bearer header; the instance switch ``kitchen.enabled`` (off by default); the address is not blocked; the
@@ -65,7 +65,7 @@ from .auth.errors import ApiProblem, too_many
 from .auth.models import User
 from .auth.ratelimit import register_limit
 from .db import get_db, table_exists
-from .household import _available, _owner as _household_owner, household_of, membership
+from .household import _available, household_of, member_of, membership
 
 SWITCH = "kitchen.enabled"
 PREFIX = brand.KITCHEN_TOKEN_PREFIX
@@ -134,21 +134,24 @@ def sync_server_token(conn: sqlite3.Connection, settings: Any) -> str | None:
         return None
     digest = hash_token(env.token)
     conn.execute("DELETE FROM kitchen_tokens WHERE from_server = 1 AND token_hash != ?", (digest,))
-    hid, problem = _server_household(conn, env.household)
+    asked = (env.household or "").strip()
+    kept = conn.execute("SELECT household_id FROM kitchen_tokens WHERE token_hash = ? AND asked_name = ?", (digest, asked)).fetchone()
+    # Tied to a household for this same setting before: it stays there when that household is renamed or another one is made.
+    hid, problem = (int(kept["household_id"]), None) if kept is not None else _server_household(conn, env.household)
     if hid is None:
         conn.execute("DELETE FROM kitchen_tokens WHERE token_hash = ?", (digest,))
         conn.commit()
         return problem
-    row = conn.execute("SELECT id, household_id, can_change, from_server FROM kitchen_tokens WHERE token_hash = ?",
+    row = conn.execute("SELECT id, household_id, can_change, from_server, asked_name FROM kitchen_tokens WHERE token_hash = ?",
                        (digest,)).fetchone()
     if row is None:
         conn.execute("""INSERT INTO kitchen_tokens (household_id, created_by, name, prefix, token_hash, can_change, created_at,
-                                                    from_server)
-                        VALUES (?, NULL, ?, ?, ?, ?, ?, 1)""",
-                     (hid, SERVER_NAME, env.token[:DISPLAY_LENGTH], digest, int(env.can_change), clock.now_iso()))
-    elif (int(row["household_id"]), bool(row["can_change"]), int(row["from_server"])) != (hid, env.can_change, 1):
-        conn.execute("UPDATE kitchen_tokens SET household_id = ?, can_change = ?, from_server = 1, name = ? WHERE id = ?",
-                     (hid, int(env.can_change), SERVER_NAME, int(row["id"])))
+                                                    from_server, asked_name)
+                        VALUES (?, NULL, ?, ?, ?, ?, ?, 1, ?)""",
+                     (hid, SERVER_NAME, env.token[:DISPLAY_LENGTH], digest, int(env.can_change), clock.now_iso(), asked))
+    elif (int(row["household_id"]), bool(row["can_change"]), int(row["from_server"]), row["asked_name"]) != (hid, env.can_change, 1, asked):
+        conn.execute("UPDATE kitchen_tokens SET household_id = ?, can_change = ?, from_server = 1, name = ?, asked_name = ? WHERE id = ?",
+                     (hid, int(env.can_change), SERVER_NAME, asked, int(row["id"])))
     conn.commit()
     return None
 
@@ -177,7 +180,7 @@ class Wall:
 def _acting_user(conn: sqlite3.Connection, request: Request, row: sqlite3.Row) -> User | None:
     hid = int(row["household_id"])
     members = conn.execute("""SELECT user_id FROM household_members WHERE household_id = ?
-                              ORDER BY user_id = ? DESC, role = 'owner' DESC, joined_at, user_id""",
+                              ORDER BY user_id = ? DESC, joined_at, user_id""",
                            (hid, row["created_by"] if row["created_by"] is not None else -1)).fetchall()
     ctx = auth_context(request)
     for member in members:
@@ -298,7 +301,7 @@ def list_tokens(request: Request, user: CurrentUser, conn: sqlite3.Connection = 
 @tokens_router.post("", response_model=NewToken, status_code=201)
 def create_token(body: TokenIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    hid = _household_owner(conn, user.id)
+    hid = member_of(conn, user.id)
     if not enabled(conn, request):
         raise ApiProblem(403, SWITCHED_OFF)
     auth_context(request).limits.take("kitchen_token_create", f"user:{user.id}")
@@ -320,7 +323,7 @@ def create_token(body: TokenIn, request: Request, user: CurrentUser, conn: sqlit
 @tokens_router.delete("/{token_id}", status_code=204, response_class=Response)
 def remove_token(token_id: int, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
     _available(request)
-    hid = _household_owner(conn, user.id)
+    hid = member_of(conn, user.id)
     try:
         found = conn.execute("SELECT from_server FROM kitchen_tokens WHERE id = ? AND household_id = ?", (token_id, hid)).fetchone()
     except OverflowError:

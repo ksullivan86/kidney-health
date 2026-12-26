@@ -356,7 +356,7 @@ def test_the_kitchen_wall_routes_take_the_kitchen_token(committed):
 
 def test_the_versions(committed):
     assert committed["info"]["version"] == APP_VERSION
-    assert committed["info"]["x-api-version"] == API_VERSION == 1 and isinstance(API_VERSION, int)
+    assert committed["info"]["x-api-version"] == API_VERSION == 2 and isinstance(API_VERSION, int)
     assert committed["openapi"].startswith("3.1")
     assert "x-api-version" in committed["info"]["description"]
 

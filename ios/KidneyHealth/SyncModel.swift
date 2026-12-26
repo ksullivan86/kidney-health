@@ -201,6 +201,7 @@ final class SyncModel: ObservableObject {
             let time = await BackgroundTime.begin("Apple Health")
             await SyncModel.shared.syncToPhone()
             await SyncModel.shared.syncNow()
+            await InviteCheck.shared.check()
             await time.end()
         }
     }

@@ -59,7 +59,7 @@ def test_off_by_default_no_token_can_be_made_or_used(two_clients, monkeypatch):
     assert r.status_code == 401 and r.headers["WWW-Authenticate"].startswith("Bearer") and looked == []
 
 
-def test_an_owner_makes_a_token_shown_once(house):
+def test_anyone_in_it_makes_a_token_shown_once(house):
     owner, sam = house
     made = make_token(owner, can_change=False, name="  Wall  ")
     token, item = made["token"], made["item"]
@@ -67,9 +67,9 @@ def test_an_owner_makes_a_token_shown_once(house):
     assert (item["name"], item["can_change"], item["made_by"], item["last_used_at"]) == ("Wall", False, "admin", None)
     listed = sam.get("/api/household/kitchen-tokens").json()
     assert listed["enabled"] is True and listed["tokens"] == [item] and token not in str(listed)
-    assert sam.post("/api/household/kitchen-tokens", json={"name": "Mine"}).status_code == 403  # owners only
-    assert sam.delete(f"/api/household/kitchen-tokens/{item['id']}").status_code == 403
-    assert [r["details"].get("via") for r in audit_rows(owner, "kitchen_token.created")] == ["Wall"]
+    second = make_token(sam, name="Lake wall")["item"]  # it belongs to everyone in the household (design note 68)
+    assert second["made_by"] == "sam" and owner.delete(f"/api/household/kitchen-tokens/{second['id']}").status_code == 204
+    assert [r["details"].get("via") for r in audit_rows(owner, "kitchen_token.created")] == ["Wall", "Lake wall"]
     for _ in range(kitchen.MAX_TOKENS - 1):
         make_token(owner)
     r = owner.post("/api/household/kitchen-tokens", json={"name": "One more"})
@@ -208,7 +208,6 @@ def test_the_token_is_the_households_and_ends_with_it(house):
     owner, sam = house
     owner.post("/api/pantry", json={"name": "Rice"})
     token = make_token(owner)["token"]
-    assert owner.put("/api/household/members/2", json={"role": "owner"}).status_code == 200
     assert owner.post("/api/household/leave").status_code == 204
     got = call(owner.app, token, "GET", "/pantry")  # runs as sam now
     assert got.status_code == 200 and [i["name"] for i in got.json()["items"]] == ["Rice"]
@@ -225,6 +224,9 @@ def test_the_wall_sees_the_homes_and_sets_the_days(house):
     reader = make_token(owner, can_change=False, name="Reader")["token"]
     got = call(owner.app, reader, "GET", "/homes")
     assert got.status_code == 200 and [h["name"] for h in got.json()["homes"]] == ["Home", "Lake"]
+    assert owner.put(f"/api/household/homes/{lake}/place", json={"lat": 45.1234, "lon": -122.9876}).status_code == 200
+    again = call(owner.app, reader, "GET", "/homes")
+    assert again.json() == got.json() and "45.12" not in again.text  # where a home is stays with its people (design note 68)
     assert [i["home"] for i in call(owner.app, reader, "GET", "/pantry", params={"home_id": lake}).json()["items"]] == ["Lake"]
     body = {"start": DAY, "end": DAY2, "home_id": lake}
     assert call(owner.app, reader, "PUT", "/days", json=body).status_code == 403

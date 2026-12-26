@@ -162,6 +162,7 @@
         assistant_tokens: 0, device_tokens: 0, // the demo makes no tokens of either family (app/auth/admin_api.py counts the active ones)
         two_step: false, // nor two-step sign-in (design note 17)
         passkeys: 0, // nor passkeys (design note 18)
+        household: false, // nor is in a household (design note 68)
         oidc_links: 0, // nor links to a sign-in provider (design note 24)
         email_confirmed: !!(u.email && u.email_confirmed_at), // never the address (design note 34)
         shares: 0 }; // nor shares (design note 19)
@@ -638,6 +639,12 @@
     this._requireRecent();
     targetUser(this, id); // nobody in the demo shares anything
     return { ended: 0 };
+  });
+  route('DELETE', userIdRoute('/household'), function ({ id }) {
+    this._requireAdmin();
+    this._requireRecent();
+    targetUser(this, id); // nobody in the demo is in a household
+    return { left: false };
   });
   route('GET', '/api/admin/invites', function () {
     this._requireAdmin();

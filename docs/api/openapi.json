@@ -296,6 +296,11 @@
             "title": "Barcode Usda",
             "type": "boolean"
           },
+          "household": {
+            "description": "The person's household and its homes can be seen and changed from here (schema step 74).",
+            "title": "Household",
+            "type": "boolean"
+          },
           "instacart": {
             "title": "Instacart",
             "type": "boolean"
@@ -372,6 +377,7 @@
           "kitchen",
           "peptides",
           "shared_meals",
+          "household",
           "pantry_takes",
           "pantry_photos",
           "pantry_links",
@@ -399,6 +405,23 @@
           "changes"
         ],
         "title": "AboutSync",
+        "type": "object"
+      },
+      "AcceptIn": {
+        "additionalProperties": false,
+        "properties": {
+          "leave_current": {
+            "default": false,
+            "title": "Leave Current",
+            "type": "boolean"
+          },
+          "move_mine": {
+            "default": false,
+            "title": "Move Mine",
+            "type": "boolean"
+          }
+        },
+        "title": "AcceptIn",
         "type": "object"
       },
       "AcceptResult": {
@@ -1442,6 +1465,55 @@
           "body"
         ],
         "title": "ApplySaved",
+        "type": "object"
+      },
+      "Ask": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "declined": {
+            "title": "Declined",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "created_at",
+          "expires_at",
+          "declined"
+        ],
+        "title": "Ask",
+        "type": "object"
+      },
+      "AskIn": {
+        "additionalProperties": false,
+        "properties": {
+          "username": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "title": "AskIn",
         "type": "object"
       },
       "AssertionCredential": {
@@ -3446,6 +3518,24 @@
           "name"
         ],
         "title": "CreateIn",
+        "type": "object"
+      },
+      "Current": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "people"
+        ],
+        "title": "Current",
         "type": "object"
       },
       "Day": {
@@ -7004,6 +7094,14 @@
       },
       "Household": {
         "properties": {
+          "asked": {
+            "description": "People invited by user name who have not joined.",
+            "items": {
+              "$ref": "#/components/schemas/Ask"
+            },
+            "title": "Asked",
+            "type": "array"
+          },
           "batches": {
             "title": "Batches",
             "type": "integer"
@@ -7013,6 +7111,7 @@
             "type": "integer"
           },
           "invites": {
+            "description": "Codes nobody has used yet.",
             "items": {
               "$ref": "#/components/schemas/Invite"
             },
@@ -7033,18 +7132,14 @@
           "pantry": {
             "title": "Pantry",
             "type": "integer"
-          },
-          "role": {
-            "title": "Role",
-            "type": "string"
           }
         },
         "required": [
           "id",
           "name",
-          "role",
           "members",
           "invites",
+          "asked",
           "pantry",
           "batches"
         ],
@@ -10107,10 +10202,6 @@
             "title": "Name",
             "type": "string"
           },
-          "role": {
-            "title": "Role",
-            "type": "string"
-          },
           "user_id": {
             "title": "User Id",
             "type": "integer"
@@ -10123,7 +10214,6 @@
         "required": [
           "user_id",
           "name",
-          "role",
           "joined_at",
           "you"
         ],
@@ -10402,6 +10492,71 @@
           "level"
         ],
         "title": "MoreActive",
+        "type": "object"
+      },
+      "MyAsk": {
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "from_name": {
+            "title": "From Name",
+            "type": "string"
+          },
+          "household": {
+            "title": "Household",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "people": {
+            "description": "How many are in it now.",
+            "title": "People",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "household",
+          "from_name",
+          "people",
+          "expires_at"
+        ],
+        "title": "MyAsk",
+        "type": "object"
+      },
+      "MyAsks": {
+        "properties": {
+          "asks": {
+            "items": {
+              "$ref": "#/components/schemas/MyAsk"
+            },
+            "title": "Asks",
+            "type": "array"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Current"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mine": {
+            "$ref": "#/components/schemas/Mine"
+          }
+        },
+        "required": [
+          "asks",
+          "current",
+          "mine"
+        ],
+        "title": "MyAsks",
         "type": "object"
       },
       "NameIn": {
@@ -12269,6 +12424,28 @@
         "title": "PatternAlert",
         "type": "object"
       },
+      "PeopleOut": {
+        "properties": {
+          "listed": {
+            "description": "False while this server does not show who has an account: type the user name instead.",
+            "title": "Listed",
+            "type": "boolean"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonOut"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "listed",
+          "people"
+        ],
+        "title": "PeopleOut",
+        "type": "object"
+      },
       "PeptideCreate": {
         "additionalProperties": false,
         "description": "``POST /api/peptides`` and ``PUT /api/peptides/{id}``: what the person took, exactly as they type it. A record, never advice:\nno amount is suggested, worked out or judged. Insulin is refused, because this app keeps no insulin amounts.",
@@ -12968,6 +13145,24 @@
         "title": "PeriodSummary",
         "type": "object"
       },
+      "PersonOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "name"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
       "PhotoNow": {
         "properties": {
           "photo": {
@@ -13051,6 +13246,103 @@
           "photos"
         ],
         "title": "Photos",
+        "type": "object"
+      },
+      "PlaceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "PlaceIn",
+        "type": "object"
+      },
+      "PlacedHome": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it is, to about 100 m. Null until someone in the household says.",
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "main": {
+            "title": "Main",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pantry": {
+            "title": "Pantry",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "main",
+          "pantry",
+          "lat",
+          "lon"
+        ],
+        "title": "PlacedHome",
+        "type": "object"
+      },
+      "PlacedHomeList": {
+        "properties": {
+          "homes": {
+            "items": {
+              "$ref": "#/components/schemas/PlacedHome"
+            },
+            "title": "Homes",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "homes",
+          "today"
+        ],
+        "title": "PlacedHomeList",
         "type": "object"
       },
       "PlanChange": {
@@ -17521,24 +17813,6 @@
           "role"
         ],
         "title": "RoleChange",
-        "type": "object"
-      },
-      "RoleIn": {
-        "additionalProperties": false,
-        "properties": {
-          "role": {
-            "enum": [
-              "owner",
-              "member"
-            ],
-            "title": "Role",
-            "type": "string"
-          }
-        },
-        "required": [
-          "role"
-        ],
-        "title": "RoleIn",
         "type": "object"
       },
       "RouteChoiceBody": {
@@ -22586,7 +22860,7 @@
       },
       "kitchenToken": {
         "bearerFormat": "khk_ followed by 43 characters",
-        "description": "A household's Kitchen Wall token (`Authorization: Bearer khk_...`), made by an owner of the household in Settings, Household. It works only under `/push/v1/kitchen/`, only while the instance switch `kitchen.enabled` is on, and reaches only that household's pantry and meal plan. A token made to read only gets 403 on every change. No cookie is read there, and any `Origin` header is refused.",
+        "description": "A household's Kitchen Wall token (`Authorization: Bearer khk_...`), made by anyone in the household in Settings, Household. It works only under `/push/v1/kitchen/`, only while the instance switch `kitchen.enabled` is on, and reaches only that household's pantry and meal plan. A token made to read only gets 403 on every change. No cookie is read there, and any `Origin` header is refused.",
         "scheme": "bearer",
         "type": "http"
       },
@@ -22602,7 +22876,7 @@
     "description": "Self-hosted food log with renal-diet and type 1 diabetes nutrient warnings, meal planning and period summaries.\n\nThis document is checked in as `docs/api/openapi.json`. `info.version` is the app's version; `info.x-api-version` is the API version, an integer that is raised only for a breaking change. Every error answer is `{\"detail\": string, ...}`; request validation is **400** with `errors`, never 422. Sign in with `POST /api/auth/login` (a cookie, see the `session` scheme); `/mcp` and `/push/v1/body` take bearer tokens.",
     "title": "Kidney Health Food Log",
     "version": "0.48.0",
-    "x-api-version": 1
+    "x-api-version": 2
   },
   "openapi": "3.1.0",
   "paths": {
@@ -24594,6 +24868,61 @@
           }
         ],
         "summary": "Update Account",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/users/{user_id}/household": {
+      "delete": {
+        "description": "Take the person out of their household (design note 68). People in a household cannot take each other out, so this is for\nsomeone who cannot leave by themselves. What they added stays with the household. ``{\"left\": false}`` when they are in none.",
+        "operationId": "admin_end_user_household",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin End User Household",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "End User Household",
         "tags": [
           "admin"
         ]
@@ -31844,6 +32173,250 @@
         ]
       }
     },
+    "/api/household/asks": {
+      "post": {
+        "operationId": "household_ask_someone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ask"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Ask Someone",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/asks/mine": {
+      "get": {
+        "operationId": "household_my_asks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAsks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "My Asks",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/asks/{ask_id}": {
+      "delete": {
+        "operationId": "household_cancel_ask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ask_id",
+            "required": true,
+            "schema": {
+              "title": "Ask Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Cancel Ask",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/asks/{ask_id}/accept": {
+      "post": {
+        "operationId": "household_accept",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ask_id",
+            "required": true,
+            "schema": {
+              "title": "Ask Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Accept",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/asks/{ask_id}/decline": {
+      "post": {
+        "operationId": "household_decline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ask_id",
+            "required": true,
+            "schema": {
+              "title": "Ask Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Decline",
+        "tags": [
+          "household"
+        ]
+      }
+    },
     "/api/household/days": {
       "get": {
         "operationId": "household_list_days",
@@ -31959,7 +32532,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeList"
+                  "$ref": "#/components/schemas/PlacedHomeList"
                 }
               }
             },
@@ -32138,6 +32711,121 @@
           }
         ],
         "summary": "Change Home",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/homes/{home_id}/place": {
+      "delete": {
+        "operationId": "household_forget_place",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "home_id",
+            "required": true,
+            "schema": {
+              "title": "Home Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedHomeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Forget Place",
+        "tags": [
+          "household"
+        ]
+      },
+      "put": {
+        "operationId": "household_set_place",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "home_id",
+            "required": true,
+            "schema": {
+              "title": "Home Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedHomeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set Place",
         "tags": [
           "household"
         ]
@@ -32708,114 +33396,6 @@
         ]
       }
     },
-    "/api/household/members/{member_id}": {
-      "delete": {
-        "operationId": "household_remove_member",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "member_id",
-            "required": true,
-            "schema": {
-              "title": "Member Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Remove Member",
-        "tags": [
-          "household"
-        ]
-      },
-      "put": {
-        "operationId": "household_set_role",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "member_id",
-            "required": true,
-            "schema": {
-              "title": "Member Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RoleIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HouseholdState"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "413": {
-            "$ref": "#/components/responses/PayloadTooLarge"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Set Role",
-        "tags": [
-          "household"
-        ]
-      }
-    },
     "/api/household/menu": {
       "get": {
         "operationId": "household_read_menu",
@@ -32888,6 +33468,41 @@
           }
         ],
         "summary": "Show Mine",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/people": {
+      "get": {
+        "operationId": "household_list_people",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List People",
         "tags": [
           "household"
         ]

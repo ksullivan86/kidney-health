@@ -24,7 +24,8 @@ public enum ServerAPI {
 
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
         public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{reply_id}", "{suggestion_id}", "{item_id}", "{feedback_id}", "{screenshot_id}",
-                                                         "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}", "{offer_id}", "{log_id}"]
+                                                         "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}", "{offer_id}", "{log_id}",
+                                                         "{invite_id}", "{ask_id}", "{home_id}"]
 
         /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
         /// (a Mealie recipe is named by its slug).
@@ -134,7 +135,7 @@ public enum ServerAPI {
         Route("POST", "/push/v1/api/list-sync/send"),
         // The pantry (note 41): while paired both ways the phone's pantry is the server's. Grocy and Tandoor are used from here
         // (bring stock in, mark on hand, test); their address and key are set up in the web app only, so no key moves.
-        Route("GET", "/push/v1/api/pantry"),
+        Route("GET", "/push/v1/api/pantry", query: ["home_id"]),
         Route("POST", "/push/v1/api/pantry"),
         Route("PUT", "/push/v1/api/pantry/{item_id}"),
         Route("DELETE", "/push/v1/api/pantry/{item_id}"),
@@ -176,6 +177,29 @@ public enum ServerAPI {
         Route("DELETE", "/push/v1/api/household/plan/{row_id}"),
         Route("POST", "/push/v1/api/household/plan/cooked"),
         Route("POST", "/push/v1/api/household/plan/{row_id}/eat"),
+        // The household itself (note 68): who is in it, invites and the person's answer, its homes, where each is, and the days.
+        // Its Kitchen Wall tokens stay in the web app.
+        Route("GET", "/push/v1/api/household"),
+        Route("POST", "/push/v1/api/household"),
+        Route("PUT", "/push/v1/api/household"),
+        Route("POST", "/push/v1/api/household/leave"),
+        Route("POST", "/push/v1/api/household/join"),
+        Route("POST", "/push/v1/api/household/invites"),
+        Route("DELETE", "/push/v1/api/household/invites/{invite_id}"),
+        Route("GET", "/push/v1/api/household/people"),
+        Route("POST", "/push/v1/api/household/asks"),
+        Route("DELETE", "/push/v1/api/household/asks/{ask_id}"),
+        Route("GET", "/push/v1/api/household/asks/mine"),
+        Route("POST", "/push/v1/api/household/asks/{ask_id}/accept"),
+        Route("POST", "/push/v1/api/household/asks/{ask_id}/decline"),
+        Route("GET", "/push/v1/api/household/homes"),
+        Route("POST", "/push/v1/api/household/homes"),
+        Route("PUT", "/push/v1/api/household/homes/{home_id}"),
+        Route("DELETE", "/push/v1/api/household/homes/{home_id}"),
+        Route("PUT", "/push/v1/api/household/homes/{home_id}/place"),
+        Route("DELETE", "/push/v1/api/household/homes/{home_id}/place"),
+        Route("GET", "/push/v1/api/household/days", query: ["start", "end"]),
+        Route("PUT", "/push/v1/api/household/days"),
         // Someone else is eating this too (note 61): a logged meal offered to people in the household, and the person's own answer
         Route("GET", "/push/v1/api/household/meal-offers"),
         Route("POST", "/push/v1/api/household/meal-offers"),

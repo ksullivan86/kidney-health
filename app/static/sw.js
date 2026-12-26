@@ -79,6 +79,7 @@ const SHELL_URLS = [
   '/js/engine/scale.js',
   '/js/engine/amount.js',
   '/js/engine/make.js',
+  '/js/engine/home_place.js',
   '/js/engine/pantry.js',
   '/js/engine/batch.js',
   '/js/engine/visitprep.js',

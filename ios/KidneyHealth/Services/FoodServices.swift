@@ -138,6 +138,8 @@ final class FoodServices: ObservableObject {
             guard let on = request["on"] as? Bool else { return Self.problem("bad_request") }
             setScaleOn(on)
             return ["ok": true, "on": on]
+        case "homePlace": // which home this phone is at, for the right pantry (Phone/HomePlace.swift)
+            return await HomePlace.shared.answer(request)
         case "startOver": // the page replaced its log (Settings → This device → Start over); also the "phone" message 'startOver'
             SafetyCopy.startingOver()
             return ["ok": true]

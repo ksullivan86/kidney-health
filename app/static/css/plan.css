@@ -451,6 +451,9 @@
 /* ---- The pantry page (js/views/pantry_page.js, design note 55 step 4) ---- */
 .kp { padding-bottom: 24px; }
 .kp-homes { margin: 4px 0 8px; }
+.kp-here { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; }
+.kp-here .hint { margin: 0; flex: 1 1 240px; }
+.house-invite { border-left: 4px solid var(--accent); }
 .kp-soon { margin: 8px 0 14px; }
 .kp-soon-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .kp-soon-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 8px 12px; border-radius: 10px;

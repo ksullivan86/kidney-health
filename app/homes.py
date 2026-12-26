@@ -2,9 +2,12 @@
 schema step 48).
 
 * ``GET /api/household/homes`` → ``{"homes": [...], "today": home_id}``, in order. The first is the main home.
-* ``POST /api/household/homes`` ``{"name"}`` → the new home, last in order (owner, 201).
-* ``PUT /api/household/homes/{id}`` ``{"name", "position"}`` → renamed or moved (owner).
-* ``DELETE /api/household/homes/{id}`` → 204 (owner). Not the main home, and not a home that still has pantry items or future days
+* ``POST /api/household/homes`` ``{"name"}`` → the new home, last in order (201).
+* ``PUT /api/household/homes/{id}`` ``{"name", "position"}`` → renamed or moved.
+* ``PUT /api/household/homes/{id}/place`` ``{"lat", "lon"}`` → where the home is, kept to about 100 m; ``DELETE`` forgets it. The
+  iPhone app compares it with where the phone is, on the phone, to open the pantry of the home the person is in (design note 68). The
+  Kitchen Wall is never told it.
+* ``DELETE /api/household/homes/{id}`` → 204. Not the main home, and not a home that still has pantry items or future days
   (409).
 * ``GET /api/household/days?start=&end=`` → ``{"days": [{"date", "home_id"}]}``: every date in the range, at most 62.
 * ``PUT /api/household/days`` ``{"start", "end", "home_id"}`` → the same list for that range, now at that home. Any member may
@@ -27,7 +30,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
-from .household import NOT_IN_ONE, _available, _owner, household_of
+from .household import _available, member_of
 from .models import validate_date
 
 router = APIRouter(prefix="/api/household", tags=["household"], dependencies=[Depends(current_user)])
@@ -35,6 +38,7 @@ router = APIRouter(prefix="/api/household", tags=["household"], dependencies=[De
 NAME_MAX = 40
 MAX_HOMES = 10
 MAX_DAYS = 62
+PLACE_DECIMALS = 3  # of a degree: about 100 m
 MAIN_NAME = "Home"
 NOT_FOUND = "That home was not found."
 TAKEN = "The household already has a home with that name."
@@ -57,6 +61,22 @@ class Home(BaseModel):
     name: str
     main: bool
     pantry: int  # items in this home's pantry
+
+
+class PlacedHome(Home):
+    lat: float | None = Field(description="Where it is, to about 100 m. Null until someone in the household says.")
+    lon: float | None
+
+
+class PlacedHomeList(BaseModel):
+    homes: list[PlacedHome]
+    today: int
+
+
+class PlaceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    lon: float = Field(ge=-180, le=180, allow_inf_nan=False)
 
 
 class HomeList(BaseModel):
@@ -152,21 +172,15 @@ def in_home(conn: sqlite3.Connection, household_id: int, home_id: int, alias: st
 # --------------------------------------------------------------------------- #
 
 
-def _member(conn: sqlite3.Connection, user_id: int) -> int:
-    hid = household_of(conn, user_id)
-    if hid is None:
-        raise ApiProblem(404, NOT_IN_ONE)
-    return hid
-
-
 def _list(conn: sqlite3.Connection, hid: int) -> dict[str, Any]:
     first = main_home(conn, hid)
     rows = conn.execute(
-        """SELECT h.id, h.name,
+        """SELECT h.id, h.name, h.lat, h.lon,
                   (SELECT COUNT(*) FROM pantry_items p WHERE p.household_id = h.household_id
                      AND (p.home_id = h.id OR (p.home_id IS NULL AND h.id = ?))) AS pantry
            FROM homes h WHERE h.household_id = ? ORDER BY h.position, h.id""", (first, hid)).fetchall()
-    homes = [{"id": int(r["id"]), "name": r["name"], "main": int(r["id"]) == first, "pantry": int(r["pantry"])} for r in rows]
+    homes = [{"id": int(r["id"]), "name": r["name"], "main": int(r["id"]) == first, "pantry": int(r["pantry"]),
+              "lat": r["lat"], "lon": r["lon"]} for r in rows]
     return {"homes": homes, "today": home_on(conn, hid, today_local())}
 
 
@@ -180,10 +194,10 @@ def _ids(conn: sqlite3.Connection, hid: int) -> list[int]:
     return [int(r[0]) for r in conn.execute("SELECT id FROM homes WHERE household_id = ? ORDER BY position, id", (hid,))]
 
 
-@router.get("/homes", response_model=HomeList)
+@router.get("/homes", response_model=PlacedHomeList)
 def list_homes(request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    hid = _member(conn, user.id)
+    hid = member_of(conn, user.id)
     out = _list(conn, hid)
     conn.commit()  # main_home may have made "Home"
     return out
@@ -192,7 +206,7 @@ def list_homes(request: Request, user: CurrentUser, conn: sqlite3.Connection = D
 @router.post("/homes", response_model=Home, status_code=201)
 def add_home(body: HomeIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    hid = _owner(conn, user.id)
+    hid = member_of(conn, user.id)
     main_home(conn, hid)
     order = _ids(conn, hid)
     if len(order) >= MAX_HOMES:
@@ -210,7 +224,7 @@ def add_home(body: HomeIn, request: Request, user: CurrentUser, conn: sqlite3.Co
 def change_home(home_id: int, body: HomeChange, request: Request, user: CurrentUser,
                 conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    hid = _owner(conn, user.id)
+    hid = member_of(conn, user.id)
     home_or_404(conn, hid, home_id)
     if conn.execute("SELECT 1 FROM homes WHERE household_id = ? AND name = ? AND id != ?", (hid, body.name, home_id)).fetchone():
         raise ApiProblem(409, TAKEN, reason="home_name_taken")
@@ -226,10 +240,30 @@ def change_home(home_id: int, body: HomeChange, request: Request, user: CurrentU
     return next(h for h in _list(conn, hid)["homes"] if h["id"] == home_id)
 
 
+def _place(conn: sqlite3.Connection, hid: int, home_id: int, lat: float | None, lon: float | None) -> dict[str, Any]:
+    home_or_404(conn, hid, home_id)
+    conn.execute("UPDATE homes SET lat = ?, lon = ?, updated_at = ? WHERE id = ? AND household_id = ?", (lat, lon, utcnow(), home_id, hid))
+    conn.commit()
+    return _list(conn, hid)
+
+
+@router.put("/homes/{home_id}/place", response_model=PlacedHomeList)
+def set_place(home_id: int, body: PlaceIn, request: Request, user: CurrentUser,
+              conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    return _place(conn, member_of(conn, user.id), home_id, round(body.lat, PLACE_DECIMALS), round(body.lon, PLACE_DECIMALS))
+
+
+@router.delete("/homes/{home_id}/place", response_model=PlacedHomeList)
+def forget_place(home_id: int, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    return _place(conn, member_of(conn, user.id), home_id, None, None)
+
+
 @router.delete("/homes/{home_id}", status_code=204, response_class=Response)
 def remove_home(home_id: int, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> Response:
     _available(request)
-    hid = _owner(conn, user.id)
+    hid = member_of(conn, user.id)
     home_or_404(conn, hid, home_id)
     if home_id == main_home(conn, hid):
         raise ApiProblem(409, MAIN, reason="home_is_main")
@@ -267,7 +301,7 @@ def list_days(request: Request, user: CurrentUser, start: str = Query(), end: st
         start, end = validate_date(start), validate_date(end)
     except ValueError as exc:
         raise ApiProblem(400, str(exc)) from None
-    hid = _member(conn, user.id)
+    hid = member_of(conn, user.id)
     out = {"days": days_between(conn, hid, start, end)}
     conn.commit()
     return out
@@ -276,7 +310,7 @@ def list_days(request: Request, user: CurrentUser, start: str = Query(), end: st
 @router.put("/days", response_model=DayList)
 def set_days(body: DaysIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
-    hid = _member(conn, user.id)
+    hid = member_of(conn, user.id)
     home_or_404(conn, hid, body.home_id)
     dates = _range(body.start, body.end)
     conn.executemany("INSERT INTO household_days (household_id, date, home_id) VALUES (?, ?, ?) "

@@ -107,16 +107,32 @@ def test_use_never_takes_from_another_home(client: TestClient) -> None:
     assert on_hand(client) == [("Oats", "Lake", 350.0)]
 
 
-def test_only_owners_change_homes_and_members_set_days(two_clients: tuple[TestClient, TestClient]) -> None:
-    owner, sam = two_clients
-    make(owner)
-    join(sam, code(owner))
-    assert sam.post("/api/household/homes", json={"name": "Lake"}).status_code == 403
-    lake = add_home(owner, "Lake")
-    assert sam.put(f"/api/household/homes/{lake}", json={"name": "Cabin"}).status_code == 403
-    assert sam.delete(f"/api/household/homes/{lake}").status_code == 403
-    assert sam.put("/api/household/days", json={"start": DAY, "end": DAY, "home_id": lake}).status_code == 200
-    assert [h["name"] for h in homes(sam)["homes"]] == ["Home", "Lake"]
+def test_everyone_changes_homes_and_days(two_clients: tuple[TestClient, TestClient]) -> None:
+    first, sam = two_clients
+    make(first)
+    join(sam, code(first))
+    lake = sam.post("/api/household/homes", json={"name": "Lake"})
+    assert lake.status_code == 201
+    lake_id = lake.json()["id"]
+    assert sam.put(f"/api/household/homes/{lake_id}", json={"name": "Cabin"}).status_code == 200
+    assert sam.put("/api/household/days", json={"start": DAY, "end": DAY, "home_id": lake_id}).status_code == 200
+    assert first.get("/api/household/homes").json()["homes"][1]["name"] == "Cabin"
+
+
+def test_where_a_home_is(two_clients: tuple[TestClient, TestClient]) -> None:
+    first, sam = two_clients
+    make(first)
+    home = first.get("/api/household/homes").json()["homes"][0]
+    assert (home["lat"], home["lon"]) == (None, None)
+    path = f"/api/household/homes/{home['id']}/place"
+    assert sam.put(path, json={"lat": 1, "lon": 1}).status_code == 404  # in no household
+    make(sam, "Next door")
+    assert sam.put(path, json={"lat": 1, "lon": 1}).status_code == 404 and sam.delete(path).status_code == 404
+    placed = first.put(path, json={"lat": 47.123456, "lon": -122.987654}).json()["homes"][0]
+    assert (placed["lat"], placed["lon"]) == (47.123, -122.988)  # to about 100 m, never closer
+    for body in ({"lat": 91, "lon": 0}, {"lat": 0, "lon": 181}, {"lat": 0}, {"lat": 0, "lon": 0, "at": "now"}):
+        assert first.put(path, json=body).status_code == 400
+    assert first.delete(path).json()["homes"][0]["lat"] is None
 
 
 def test_another_households_home_is_404(two_clients: tuple[TestClient, TestClient]) -> None:

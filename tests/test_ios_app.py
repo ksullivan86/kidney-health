@@ -88,7 +88,7 @@ def test_no_code_names_another_health_type(word):
 
 def test_no_third_party_packages_and_only_apple_frameworks():
     assert "XCRemoteSwiftPackageReference" not in PROJECT
-    allowed = {"AppIntents", "AuthenticationServices", "AVFoundation", "CloudKit", "CoreBluetooth", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "PhotosUI", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
+    allowed = {"AppIntents", "AuthenticationServices", "AVFoundation", "BackgroundTasks", "CloudKit", "CoreBluetooth", "CoreLocation", "CryptoKit", "Foundation", "FoundationModels", "HealthKit", "ImageIO", "LocalAuthentication", "PhotosUI", "SafariServices", "Security", "Speech", "SwiftUI", "UIKit", "UserNotifications", "Vision", "VisionKit", "WebKit", "XCTest",
                "PackageDescription", "KidneyHealthCore", "KidneyHealth",
                "Darwin", "Glibc"}  # the C library, to read an IP address (AIAddress)
     for name, text in SWIFT.items():
@@ -124,6 +124,8 @@ def test_the_app_opens_only_its_pairing_links_and_asks_before_it_saves():
         r: insecure for r in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fd00::/8")}}
     assert info == {"ITSAppUsesNonExemptEncryption": False,  # only standard HTTPS, so no export questions in App Store Connect
                     "KHICloudContainer": ICLOUD_CONTAINER,
+                    # the look for household invites (Phone/InviteCheck.swift, design note 68)
+                    "UIBackgroundModes": ["fetch"], "BGTaskSchedulerPermittedIdentifiers": ["$(PRODUCT_BUNDLE_IDENTIFIER).invites"],
                     "UIFileSharingEnabled": True, "LSSupportsOpeningDocumentsInPlace": True,  # the safety copy shows in Files
                     "CFBundleURLTypes": [{"CFBundleTypeRole": "Viewer", "CFBundleURLName": "io.github.ksullivan86.kidneyhealth.pair",
                                                               "CFBundleURLSchemes": [brand.PAIRING_SCHEME]}]}
@@ -379,6 +381,37 @@ def test_the_kitchen_scale_reads_weights_only_and_keeps_them_in_memory():
         assert f"bridge('{kind}')" in page, kind
 
 
+def test_location_is_one_look_while_the_app_is_open_and_stays_here():
+    """Design note 68: which home the phone is at. Asked only from the person's tap, never in the background, never kept or sent."""
+    place = APP["KidneyHealth/Phone/HomePlace.swift"]
+    code = "\n".join(line.split("//")[0] for line in place.splitlines())
+    assert "requestWhenInUseAuthorization()" in code and "requestLocation()" in code
+    for never in ("requestAlwaysAuthorization", "startUpdatingLocation", "startMonitoring", "allowsBackgroundLocationUpdates",
+                  "UserDefaults", "FileManager", "URLSession", "ServerSync", "print(", "Logger"):
+        assert never not in code, never
+    assert "CLLocationManager" not in "".join(text for name, text in APP.items() if not name.endswith("HomePlace.swift"))
+    usage = re.findall(r'INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "([^"]*)";', PROJECT)
+    assert len(usage) == 2 and len(set(usage)) == 1 and "Only if you turn it on" in usage[0]
+    assert "NSLocationAlways" not in PROJECT
+    page = (ROOT / "app" / "static" / "js" / "engine" / "home_place.js").read_text(encoding="utf-8")
+    assert "kind: 'homePlace'" in page and "KH.api" not in page and "fetch(" not in page
+    assert 'case "homePlace":' in APP["KidneyHealth/Services/FoodServices.swift"]
+
+
+def test_the_app_looks_for_invites_without_names():
+    """Design note 68: no push from the server, so the app looks. Its words are the server's (app/household_asks.py)."""
+    from app import household_asks
+
+    check = APP["KidneyHealth/Phone/InviteCheck.swift"]
+    assert f'static let body = "{household_asks.ALERT_BODY}"' in check
+    assert 'static let path = "/push/v1/api/household/asks/mine"' in check and '["screen": "today"]' in check
+    app = APP["KidneyHealth/KidneyHealthApp.swift"]
+    launch = app[app.index("didFinishLaunchingWithOptions"):app.index("Task { @MainActor in")]
+    assert "InviteCheck.shared.install()" in launch  # iOS refuses it once launch has ended
+    background = app[app.index("case .background:"):app.index("case .inactive:")]
+    assert "InviteCheck.shared.schedule()" in background
+
+
 def test_the_server_api_bridge_carries_only_its_allow_list():
     """Design note 39 §5.4, steps 3 and 4: one bridge kind, serverApi, carries the page's request to the paired server's gateway.
     The app checks the method and path against a short allow-list first (KidneyHealthCore/ServerAPI.swift): GET /push/v1/about, the
@@ -447,6 +480,28 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("DELETE", "/push/v1/api/household/plan/{row_id}"),
         ("POST", "/push/v1/api/household/plan/cooked"),
         ("POST", "/push/v1/api/household/plan/{row_id}/eat"),
+        # the household itself, its invites and its homes (note 68); never its Kitchen Wall tokens
+        ("GET", "/push/v1/api/household"),
+        ("POST", "/push/v1/api/household"),
+        ("PUT", "/push/v1/api/household"),
+        ("POST", "/push/v1/api/household/leave"),
+        ("POST", "/push/v1/api/household/join"),
+        ("POST", "/push/v1/api/household/invites"),
+        ("DELETE", "/push/v1/api/household/invites/{invite_id}"),
+        ("GET", "/push/v1/api/household/people"),
+        ("POST", "/push/v1/api/household/asks"),
+        ("DELETE", "/push/v1/api/household/asks/{ask_id}"),
+        ("GET", "/push/v1/api/household/asks/mine"),
+        ("POST", "/push/v1/api/household/asks/{ask_id}/accept"),
+        ("POST", "/push/v1/api/household/asks/{ask_id}/decline"),
+        ("GET", "/push/v1/api/household/homes"),
+        ("POST", "/push/v1/api/household/homes"),
+        ("PUT", "/push/v1/api/household/homes/{home_id}"),
+        ("DELETE", "/push/v1/api/household/homes/{home_id}"),
+        ("PUT", "/push/v1/api/household/homes/{home_id}/place"),
+        ("DELETE", "/push/v1/api/household/homes/{home_id}/place"),
+        ("GET", "/push/v1/api/household/days"),
+        ("PUT", "/push/v1/api/household/days"),
         # a logged meal offered to people in the household (note 61)
         ("GET", "/push/v1/api/household/meal-offers"),
         ("POST", "/push/v1/api/household/meal-offers"),
@@ -482,12 +537,14 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
     ]
     # a path placeholder is a row's id: digits only, matched segment by segment
     ids = re.search(r"idSegments: Set<Substring> = \[([^\]]+)\]", core)
-    assert ids and re.findall(r'"\{(\w+)\}"', ids[1]) == ["food_id", "note_id", "reply_id", "suggestion_id", "item_id", "feedback_id", "screenshot_id", "batch_id", "prep_id", "cook_id", "row_id", "offer_id", "log_id"]
+    assert ids and re.findall(r'"\{(\w+)\}"', ids[1]) == ["food_id", "note_id", "reply_id", "suggestion_id", "item_id", "feedback_id", "screenshot_id", "batch_id", "prep_id", "cook_id", "row_id", "offer_id", "log_id",
+                                                             "invite_id", "ask_id", "home_id"]
     assert 'if Route.idSegments.contains(w)' in core and '$0.matches(plain)' in core
     # a recipe's id in the person's recipe app is a Mealie slug or a number: letters, digits, - and _, at most 100
     assert 'slugSegments: Set<Substring> = ["{recipe_id}"]' in core and "(1...100).contains(g.count)" in core
     assert set(re.findall(r"\{[a-z_]+\}", "".join(p for _, p in listed))) == {"{food_id}", "{note_id}", "{reply_id}", "{suggestion_id}", "{item_id}",
-                                                                              "{recipe_id}", "{feedback_id}", "{screenshot_id}", "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}", "{offer_id}", "{log_id}"}
+                                                                              "{recipe_id}", "{feedback_id}", "{screenshot_id}", "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}", "{offer_id}", "{log_id}",
+                                                                              "{invite_id}", "{ask_id}", "{home_id}"}
     from app.recipe_apps import RECIPE_ID
 
     assert RECIPE_ID == r"^[A-Za-z0-9_-]{1,100}$"  # the server's own rule for the same segment

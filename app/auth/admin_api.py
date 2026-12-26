@@ -15,7 +15,7 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response
 
-from .. import account, brand, credentials, sharing, test_accounts
+from .. import account, brand, credentials, household, sharing, test_accounts
 from ..audit import audit, list_events
 from ..crypto import secret_report
 from ..devices import api as devices_api
@@ -73,7 +73,7 @@ def _user_view(conn: sqlite3.Connection, row: sqlite3.Row, links: dict[int, dict
     how many active tokens of each family (assistant tokens, phone-shortcut tokens) the person has (numbers only, never a
     token) for "Revoke tokens", which ends both families; ``two_step``, whether two-step sign-in is on (note 17); ``passkeys``,
     how many passkeys the person has (note 18); and ``shares``, how many shares and unused share links the person is on either
-    side of (note 19); and ``oidc_links``, how many provider accounts are linked to it (note 24)."""
+    side of (note 19); ``oidc_links``, how many provider accounts are linked to it (note 24); and ``household``, whether they are in one."""
     if links is None:
         links = tokens.open_reset_links(conn)
     if assistant is None:
@@ -91,7 +91,7 @@ def _user_view(conn: sqlite3.Connection, row: sqlite3.Row, links: dict[int, dict
     return {**user_admin_dict(row), "reset_link": links.get(int(row["id"])),
             "assistant_tokens": assistant.get(int(row["id"]), 0), "device_tokens": device.get(int(row["id"]), 0),
             "two_step": int(row["id"]) in two_step, "passkeys": keys.get(int(row["id"]), 0), "shares": shared.get(int(row["id"]), 0),
-            "oidc_links": oidc_links.get(int(row["id"]), 0)}
+            "oidc_links": oidc_links.get(int(row["id"]), 0), "household": household.household_of(conn, int(row["id"])) is not None}
 
 
 def _void_admin_links(conn: sqlite3.Connection, uid: int) -> dict[str, int]:
@@ -357,6 +357,22 @@ def end_user_shares(user_id: int, request: Request, admin: RecentAdmin, conn: sq
         audit(conn, admin.id, "share.ended", "user", int(row["id"]), ip=request_ip(request), by="admin", count=ended)
     conn.commit()
     return {"ended": ended}
+
+
+@router.delete("/users/{user_id}/household")
+def end_user_household(user_id: int, request: Request, admin: RecentAdmin, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """Take the person out of their household (design note 68). People in a household cannot take each other out, so this is for
+    someone who cannot leave by themselves. What they added stays with the household. ``{"left": false}`` when they are in none."""
+    _no_accounts_in_none_mode(auth_context(request))
+    uid = int(_user_or_404(conn, user_id)["id"])
+    begin_immediate(conn)
+    hid = household.household_of(conn, uid)
+    if hid is not None:
+        household.release(conn, uid)
+        for actor in dict.fromkeys((admin.id, uid)):  # in the person's own activity too
+            audit(conn, actor, "household.member_removed", "household", hid, ip=request_ip(request) if actor == admin.id else None, by="admin")
+    conn.commit()
+    return {"left": hid is not None}
 
 
 # --------------------------------------------------------------------------- #
