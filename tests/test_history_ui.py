@@ -72,3 +72,9 @@ def test_an_active_day_is_what_the_page_says_it_is():
     from app import history
 
     assert f"strain of {history.ACTIVE_STRAIN} or more" in AREAS
+
+
+def test_the_range_buttons_of_trends_and_of_this_page_do_not_touch_each_other():
+    trends = (STATIC / "js" / "views" / "trends.js").read_text(encoding="utf-8")
+    assert trends.count("$$('#view-trends .seg[data-days]')") == 2 and "$$('.segmented .seg[data-days]')" not in trends
+    assert "$$('#hh-ranges .seg')" in VIEW
