@@ -687,6 +687,21 @@ class CalorieExtra(BaseModel):
     source: str
 
 
+class RaisedTarget(BaseModel):
+    nutrient: str
+    base: TargetValue
+    target: TargetValue
+
+
+class ActiveDay(BaseModel):
+    """How the day's targets were raised (design note 28 §4.5). Null when the person has not turned that on."""
+
+    level: int  # what the person said: 0, 1 (a little more active) or 2 (a lot more)
+    source: str | None  # what raised the day: "whoop", "you" or null
+    percent: int
+    raised: list[RaisedTarget]
+
+
 class DaySummary(BaseModel):
     date: str
     entries: list[Entry]
@@ -715,6 +730,7 @@ class DaySummary(BaseModel):
     # Design note 28: the active-day calorie extra (Whoop) when it is on and the day has a Whoop figure; ``targets`` then holds
     # the raised calorie target.
     calorie_extra: CalorieExtra | None = None
+    active_day: ActiveDay | None = None
 
 
 class DayTotals(BaseModel):

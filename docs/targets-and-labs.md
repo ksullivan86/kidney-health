@@ -90,8 +90,9 @@ for ages 19 and over; at 18 the app uses them too, and the 25–35 kcal/kg range
 (E-2). With nutrition risk, at least 30 kcal/kg (E-3; ESPEN 2022 R1). On peritoneal dialysis the
 calories absorbed from the dialysis fluid are subtracted, never below 20 kcal/kg (E-4).
 
-**Active-day extra (Whoop, 0.17; design note 28).** Off unless the person turns it on (Settings → Withings and Whoop → Whoop →
-Add active-day calories to my target). The suggested and saved targets do not change; on a day with a Whoop figure, Today and
+**Active-day extra (Whoop, 0.17; design note 28).** Off unless the person turns it on (Profile → Daily targets →
+Raise my targets on active days). "I was more active today" works without Whoop, and the other energy targets rise too ([how](devices.md#the-active-day-calorie-extra)).
+The suggested and saved targets do not change; on a day with a Whoop figure, Today and
 meal guidance use **base calorie target + extra**, where
 
 * **burned** is Whoop's calories for that day so far (its kilojoules ÷ 4.184);
@@ -245,8 +246,8 @@ and the other import counts it as a duplicate.
   on peritoneal dialysis.
 * **Blood and urine tests**: the newest result of each test, the kidney-function line, and *Lab results*
   (opens the Labs view).
-* **Daily targets**: the editor (protein and calcium as minimum–maximum; the same number in both boxes
-  reads "about X"; fat as "at least" to "at most", saturated fat and sugars as "at most"; fiber as "at least", a goal that is never "over"), *Warn at*, *"About" targets: on target up
+* **Daily targets**: one number for each nutrient. Its label says "at least", "at most" or "about". A saved range stays until you type a new
+  number, and minerals still warn above their upper number. *Raise my targets on active days* is here too ([how it works](devices.md#the-active-day-calorie-extra)), *Warn at*, *"About" targets: on target up
   to (% above)* (since 0.4.0, 0–10 %, default 0; see ARCHITECTURE.md "Tolerances (v0.3.1)") and *Week starts on*.
   When all targets are gone and a copy in `backups` or `backups-before-update` beside the database still has the person's own, Profile
   and Today offer to put them back (`app/earlier_targets.py`).

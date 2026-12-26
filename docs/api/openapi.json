@@ -416,6 +416,45 @@
         "title": "AcceptResult",
         "type": "object"
       },
+      "ActiveDay": {
+        "description": "How the day's targets were raised (design note 28 §4.5). Null when the person has not turned that on.",
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "raised": {
+            "items": {
+              "$ref": "#/components/schemas/RaisedTarget"
+            },
+            "title": "Raised",
+            "type": "array"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "level",
+          "source",
+          "percent",
+          "raised"
+        ],
+        "title": "ActiveDay",
+        "type": "object"
+      },
       "ActivityDayOut": {
         "properties": {
           "date": {
@@ -545,6 +584,14 @@
                 "type": "null"
               }
             ]
+          },
+          "more": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MoreActive"
+            },
+            "title": "More",
+            "type": "array"
           },
           "start": {
             "title": "Start",
@@ -3520,6 +3567,16 @@
       },
       "DaySummary": {
         "properties": {
+          "active_day": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActiveDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "alerts": {
             "items": {
               "$ref": "#/components/schemas/Alert"
@@ -10103,6 +10160,29 @@
         "title": "Mine",
         "type": "object"
       },
+      "MoreActive": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "title": "Level",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "level"
+        ],
+        "title": "MoreActive",
+        "type": "object"
+      },
       "NameIn": {
         "additionalProperties": false,
         "properties": {
@@ -15435,6 +15515,55 @@
           "name"
         ],
         "title": "QuickAdd",
+        "type": "object"
+      },
+      "RaisedTarget": {
+        "properties": {
+          "base": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base"
+          },
+          "nutrient": {
+            "title": "Nutrient",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "nutrient",
+          "base",
+          "target"
+        ],
+        "title": "RaisedTarget",
         "type": "object"
       },
       "Range": {
@@ -21903,6 +22032,57 @@
           }
         ],
         "summary": "Set Extra",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/activity/more": {
+      "put": {
+        "operationId": "activity_set_more",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoreActive"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoreActive"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set More",
         "tags": [
           "activity"
         ]

@@ -5,6 +5,30 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+One number for each target, and targets that rise on active days.
+
+### Upgrading from 0.43 (read this first)
+
+Schema step 70 runs at the first start, so make a backup first. Then change the image tag and start it.
+
+### Changed
+
+* Each nutrient has one target number instead of a lowest and a highest. A range you saved stays until you type a new number.
+* **Add active-day calories to my target** moved from Settings to Profile → Daily targets and is now **Raise my targets on active days**.
+  If you had it on, carbohydrate, protein, fat, saturated fat, sugars and fiber now rise together with calories. With kidney disease protein stays
+  the same. Sodium, potassium, phosphorus, calcium, fluid and carbohydrate per meal never rise.
+
+### Added
+
+* No Whoop? Tap **I was more active today** on Today. It adds about 10 %, or about 20 % for **A lot more**, and you can take it back.
+
+### Fixed
+
+* **Suggest targets** leaves a target it says nothing about, such as fat, as you set it.
+* The iPhone app asks your server for new Whoop days when you open Today, not only when you open Trends.
+
 ## 0.43.0 — 2026-12-26
 
 Fat and more nutrients get a target, saving your profile no longer clears targets, and admins see the database's size.

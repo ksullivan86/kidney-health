@@ -9,6 +9,7 @@ against ``app/static/js/engine/activity.js``:
 
 * ``constants``: the window, the minimum days, the percentile, the share and ceiling limits;
 * ``quiet_cases``: a list of finished days' calories and the usual quiet-day level (or null);
+* ``active_cases``: the day's targets and what Today shows, from Whoop or "I was more active today" (note 28 §4.5);
 * ``extra_cases``: a setting, a calorie target, the day's Whoop calories and the history, with what Today shows
   (``calorie_extra``) and the raised calorie target.
 """
@@ -75,6 +76,38 @@ def extra_cases() -> list[dict[str, Any]]:
     return out
 
 
+def active_cases() -> list[dict[str, Any]]:
+    on = {"enabled": True, "share_pct": 100, "ceiling_kcal": None}
+    general = {"calories_kcal": 2000, "carbs_g": 250, "carbs_per_meal_g": 60, "protein_g": {"min": 56}, "fat_g": {"min": 45, "max": 75},
+               "sat_fat_g": 22, "sugar_g": 50, "fiber_g": {"min": 28}, "sodium_mg": 2300, "potassium_mg": {"min": 2600},
+               "calcium_mg": {"min": 1000, "max": 2500}, "fluid_ml": None}
+    whoop = A.calorie_extra(on, 2000, 3000, QUIET)
+    quiet = A.calorie_extra(on, 2000, 2100, QUIET)
+    long_day = A.calorie_extra(on, 2000, 5000, QUIET)
+    cases = [
+        ("off", {**on, "enabled": False}, general, whoop, 2, False),
+        ("on, nothing said and no Whoop", on, general, None, 0, False),
+        ("a little more", on, general, None, 1, False),
+        ("a lot more", on, general, None, 2, False),
+        ("kidney disease: protein stays", on, general, None, 2, True),
+        ("Whoop", on, general, whoop, 0, False),
+        ("Whoop counts more than what was said", on, general, whoop, 1, False),
+        ("what was said counts more than Whoop", on, general, quiet, 1, False),
+        ("a very long day: protein by half at most", on, general, long_day, 0, False),
+        ("the ceiling holds for what was said", {**on, "ceiling_kcal": 100}, general, None, 2, False),
+        ("no calorie target", on, {"protein_g": {"min": 60, "max": 60}, "fat_g": 70}, None, 1, False),
+        ("a fractional calorie target", on, {"calories_kcal": 2012.5, "carbs_g": 201.5}, None, 1, False),
+        ("a calorie range", on, {"calories_kcal": {"min": 1800, "max": 2200}, "fat_g": 70}, None, 1, False),
+        ("no targets at all", on, {}, None, 1, False),
+    ]
+    out = []
+    for name, setting, targets, info, level, kidney in cases:
+        day, shown = A.active_day(setting, targets, info, level, kidney)
+        out.append({"name": name, "setting": setting, "targets": targets, "whoop": info, "level": level, "kidney": kidney,
+                    "day": day, "active_day": shown})
+    return out
+
+
 def build() -> dict[str, Any]:
     return {
         "constants": {"window_days": A.QUIET_WINDOW_DAYS, "min_days": A.QUIET_MIN_DAYS, "percentile": A.QUIET_PERCENTILE,
@@ -82,6 +115,7 @@ def build() -> dict[str, Any]:
                       "ceiling_min": A.CEILING_MIN, "ceiling_max": A.CEILING_MAX},
         "quiet_cases": quiet_cases(),
         "extra_cases": extra_cases(),
+        "active_cases": active_cases(),
     }
 
 

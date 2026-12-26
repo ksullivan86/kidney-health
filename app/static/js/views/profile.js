@@ -90,7 +90,7 @@
   }
   $('#pf-dialysis').addEventListener('change', syncConditionalFields);
   $('#pf-diabetes').addEventListener('change', syncConditionalFields);
-  $('#pf-stage').addEventListener('change', () => showMinimums());
+  $('#pf-stage').addEventListener('change', () => stageChanged());
   $('#pf-transplant-date').addEventListener('input', syncConditionalFields);
   function selectedDialysisDays() { return $$('#pf-dialysis-days input:checked').map((c) => Number(c.dataset.weekday)).sort(); }
   function setMaxDates() {
@@ -286,6 +286,7 @@
     renderTargetsStale();
     renderTargetsReview();
     offerEarlier(p, $('#targets-earlier'));
+    KH.activityViews.setting($('#targets-active')); // raise my targets on active days (js/views/activity.js)
     // A fresh database already has a profile row (with a creation timestamp); only call it
     // "saved" once the person has actually stored something.
     const hasContent = p.weight_kg != null || p.height_cm != null || !!p.name || !!p.birth_month || Object.values(p.targets || {}).some((v) => v != null);
@@ -342,58 +343,85 @@
   profileForm.addEventListener('change', () => setUnsaved(true));
 
   // ---------------------------------------------------------------------------
-  // Targets editor: single numbers, {min, max} ranges (protein, calcium) and the fibre goal ({min} only)
+  // Targets editor: one number for each nutrient. Its label says "at least", "at most" or "about".
   // ---------------------------------------------------------------------------
+  const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']); // amounts to reach without kidney disease
+  const KEEPS_MAX = new Set(['potassium_mg', 'phosphorus_mg', 'calcium_mg']); // too much also matters: a saved upper number stays
+  const isRange = (v) => !!v && typeof v === 'object' && v.min != null && v.max != null && v.min !== v.max;
+  /** What the one number means: 'min' (at least), 'max' (at most) or 'about'. A saved target keeps its own meaning. */
+  function targetKind(key, saved, kidney) {
+    if (typeof saved === 'number') return 'max';
+    if (saved && saved.min != null && saved.max == null) return 'min';
+    if (saved && saved.min == null && saved.max != null) return 'max';
+    if (saved && saved.min != null && saved.min === saved.max) return 'about';
+    if (!kidney && TO_REACH.has(key)) return 'min';
+    return kidney && key === 'protein_g' ? 'about' : 'max';
+  }
+  /** The number in the box: a saved range shows the end that matters. */
+  function targetNumber(key, saved, kidney) {
+    if (saved == null) return null;
+    if (typeof saved === 'number') return saved;
+    if (isRange(saved)) return targetKind(key, saved, kidney) === 'min' ? saved.min : saved.max;
+    return saved.max ?? saved.min ?? null;
+  }
+  /** The target to save. A number nobody changed keeps what was saved, a range included. */
+  function targetFrom(key, value, saved, kidney) {
+    if (value == null) return null;
+    if (saved != null && value === targetNumber(key, saved, kidney)) return saved;
+    const kind = targetKind(key, saved, kidney);
+    if (kind === 'about') return { min: value, max: value };
+    if (kind === 'max') return value;
+    return KEEPS_MAX.has(key) && isRange(saved) && saved.max > value ? { min: value, max: saved.max } : { min: value };
+  }
+  const KIND_WORDS = { min: ', at least', max: ', at most', about: ', about' };
+  const noKidneyDisease = () => !!(KH.brand && KH.brand.edition === 'general') || $('#pf-stage').value === 'none';
+  let held = {}; // the targets the boxes were filled from
+  let kidneyBefore = true;
+
   // `onlyGiven`: leave the boxes of targets the answer does not include (a suggestion never sets the snack carb
   // goal, which comes from the person's diabetes team) as they are.
   function fillTargets(targets, { onlyGiven = false } = {}) {
+    if (!onlyGiven) held = {};
+    kidneyBefore = !noKidneyDisease();
     for (const inp of $$('input[data-target]')) {
-      if (onlyGiven && !(inp.dataset.target in targets)) continue;
-      const v = targets[inp.dataset.target];
-      inp.value = typeof v === 'number' ? v : v && typeof v === 'object' ? (v.max ?? v.min ?? '') : '';
-    }
-    for (const inp of $$('input[data-range-min]')) {
-      const v = targets[inp.dataset.rangeMin];
-      inp.value = v && typeof v === 'object' && v.min != null ? v.min : '';
-    }
-    for (const inp of $$('input[data-range-max]')) {
-      const v = targets[inp.dataset.rangeMax];
-      inp.value = v == null ? '' : typeof v === 'object' ? (v.max ?? '') : v;
+      const key = inp.dataset.target;
+      if (onlyGiven && !(key in targets)) continue;
+      held[key] = targets[key] ?? null;
+      inp.value = targetNumber(key, held[key], kidneyBefore) ?? '';
     }
     for (const inp of $$('input[data-target-goal]')) {
-      const v = targets[inp.dataset.targetGoal];
+      const key = inp.dataset.targetGoal;
+      if (onlyGiven && !(key in targets)) continue;
+      const v = targets[key];
       inp.value = v == null ? '' : typeof v === 'object' ? (v.min ?? v.max ?? '') : v;
     }
-    showMinimums();
+    showKinds();
   }
-  // Without kidney disease the suggestion gives amounts to reach (potassium, phosphorus, fluid) and not limits, so these have a
-  // minimum box too. With kidney disease the box shows only when a minimum is saved, so it is never lost.
-  const GOAL_KEYS = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml']);
-  const noKidneyDisease = () => !!(KH.brand && KH.brand.edition === 'general') || $('#pf-stage').value === 'none';
-  function showMinimums() {
-    for (const key of GOAL_KEYS) {
-      const min = $(`input[data-range-min="${key}"]`);
-      const on = noKidneyDisease() || min.value !== '';
-      const field = min.closest('.field');
-      for (const el of $$('.goal-min', field)) el.hidden = !on;
-      $(`input[data-range-max="${key}"]`).placeholder = on ? 'at most' : 'not tracked';
+  function showKinds() {
+    for (const el of $$('.tg-kind')) {
+      const key = el.dataset.kind, saved = held[key], kind = targetKind(key, saved, kidneyBefore);
+      const text = (n) => `${fmtNum(n, key)} ${NUT[key].unit}`;
+      el.textContent = KIND_WORDS[kind];
+      $(`#tg-${key}-note`).textContent = !isRange(saved) ? '' : kind === 'min' && KEEPS_MAX.has(key) ? `You are also told above ${text(saved.max)}.`
+        : `Saved as ${fmtNum(saved.min, key)} to ${text(saved.max)}. A new number replaces both.`;
     }
   }
-  class FormProblem extends Error { constructor(message, input) { super(message); this.detail = message; this.input = input; } }
+  // Another stage changes which end of a saved range matters. A box nobody changed follows it.
+  function stageChanged() {
+    const kidney = !noKidneyDisease();
+    for (const inp of $$('input[data-target]')) {
+      const key = inp.dataset.target;
+      if (isRange(held[key]) && numOrNull(inp.value) === targetNumber(key, held[key], kidneyBefore)) inp.value = targetNumber(key, held[key], kidney);
+    }
+    kidneyBefore = kidney;
+    showKinds();
+  }
   function readTargets() {
     const targets = {};
-    for (const inp of $$('input[data-target]')) targets[inp.dataset.target] = numOrNull(inp.value);
-    for (const minInp of $$('input[data-range-min]')) {
-      const key = minInp.dataset.rangeMin;
-      const maxInp = $(`input[data-range-max="${key}"]`);
-      const label = NUT[key].label;
-      const lo = numOrNull(minInp.value), hi = numOrNull(maxInp.value);
-      if (lo == null && hi == null) targets[key] = null;
-      else if (lo == null) targets[key] = hi;
-      else if (hi == null && (noKidneyDisease() || GOAL_KEYS.has(key) || key === 'fat_g')) targets[key] = { min: lo };
-      else if (hi == null) throw new FormProblem(`${label} needs a maximum when a minimum is set`, maxInp);
-      else if (lo > hi) throw new FormProblem(`${label} minimum must not exceed the maximum`, minInp);
-      else targets[key] = { min: lo, max: hi };
+    const kidney = !noKidneyDisease();
+    for (const inp of $$('input[data-target]')) {
+      const key = inp.dataset.target;
+      targets[key] = targetFrom(key, numOrNull(inp.value), held[key], kidney);
     }
     for (const inp of $$('input[data-target-goal]')) {
       const v = numOrNull(inp.value);
@@ -564,7 +592,8 @@
     const weight = readWeightKg('#pf-weight');
     const saved = state.profile || {};
     if (weight == null) { toast(`Enter your weight (${weightUnit}) first; the suggestions are worked out from it`, 'error'); $('#pf-weight').focus(); return; }
-    const unchosen = ['#pf-stage', '#pf-diabetes'].find((sel) => !$(sel).value);
+    // The general edition has no kidney stage, and there an unanswered diabetes question means none (app/profile.py).
+    const unchosen = KH.brand && KH.brand.edition === 'general' ? null : ['#pf-stage', '#pf-diabetes'].find((sel) => !$(sel).value);
     if (unchosen) { toast('Choose your CKD stage and diabetes type first; the suggestions depend on both', 'error'); $(unchosen).focus(); return; }
     const changed = unsavedChanges(saved);
     if (saved.weight_kg == null || changed.includes('weight_kg') || changed.includes('height_cm')) {

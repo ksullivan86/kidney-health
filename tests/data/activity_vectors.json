@@ -874,5 +874,1279 @@
    },
    "raised": 3050
   }
+ ],
+ "active_cases": [
+  {
+   "name": "off",
+   "setting": {
+    "enabled": false,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": {
+    "base_kcal": 2000,
+    "extra_kcal": 750,
+    "burned_kcal": 3000,
+    "quiet_kcal": 2250,
+    "share_pct": 100,
+    "ceiling_kcal": null,
+    "history_days": 14,
+    "source": "whoop"
+   },
+   "level": 2,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": null
+  },
+  {
+   "name": "on, nothing said and no Whoop",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": null,
+   "level": 0,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 0,
+    "source": null,
+    "percent": 0,
+    "raised": []
+   }
+  },
+  {
+   "name": "a little more",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": null,
+   "level": 1,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2200,
+    "carbs_g": 275,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 62
+    },
+    "fat_g": {
+     "min": 50,
+     "max": 83
+    },
+    "sat_fat_g": 24,
+    "sugar_g": 55,
+    "fiber_g": {
+     "min": 31
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 1,
+    "source": "you",
+    "percent": 10,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2000,
+      "target": 2200
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 250,
+      "target": 275
+     },
+     {
+      "nutrient": "protein_g",
+      "base": {
+       "min": 56
+      },
+      "target": {
+       "min": 62
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": {
+       "min": 45,
+       "max": 75
+      },
+      "target": {
+       "min": 50,
+       "max": 83
+      }
+     },
+     {
+      "nutrient": "sat_fat_g",
+      "base": 22,
+      "target": 24
+     },
+     {
+      "nutrient": "sugar_g",
+      "base": 50,
+      "target": 55
+     },
+     {
+      "nutrient": "fiber_g",
+      "base": {
+       "min": 28
+      },
+      "target": {
+       "min": 31
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a lot more",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": null,
+   "level": 2,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2400,
+    "carbs_g": 300,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 67
+    },
+    "fat_g": {
+     "min": 54,
+     "max": 90
+    },
+    "sat_fat_g": 26,
+    "sugar_g": 60,
+    "fiber_g": {
+     "min": 34
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 2,
+    "source": "you",
+    "percent": 20,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2000,
+      "target": 2400
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 250,
+      "target": 300
+     },
+     {
+      "nutrient": "protein_g",
+      "base": {
+       "min": 56
+      },
+      "target": {
+       "min": 67
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": {
+       "min": 45,
+       "max": 75
+      },
+      "target": {
+       "min": 54,
+       "max": 90
+      }
+     },
+     {
+      "nutrient": "sat_fat_g",
+      "base": 22,
+      "target": 26
+     },
+     {
+      "nutrient": "sugar_g",
+      "base": 50,
+      "target": 60
+     },
+     {
+      "nutrient": "fiber_g",
+      "base": {
+       "min": 28
+      },
+      "target": {
+       "min": 34
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "kidney disease: protein stays",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": null,
+   "level": 2,
+   "kidney": true,
+   "day": {
+    "calories_kcal": 2400,
+    "carbs_g": 300,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 54,
+     "max": 90
+    },
+    "sat_fat_g": 26,
+    "sugar_g": 60,
+    "fiber_g": {
+     "min": 34
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 2,
+    "source": "you",
+    "percent": 20,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2000,
+      "target": 2400
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 250,
+      "target": 300
+     },
+     {
+      "nutrient": "fat_g",
+      "base": {
+       "min": 45,
+       "max": 75
+      },
+      "target": {
+       "min": 54,
+       "max": 90
+      }
+     },
+     {
+      "nutrient": "sat_fat_g",
+      "base": 22,
+      "target": 26
+     },
+     {
+      "nutrient": "sugar_g",
+      "base": 50,
+      "target": 60
+     },
+     {
+      "nutrient": "fiber_g",
+      "base": {
+       "min": 28
+      },
+      "target": {
+       "min": 34
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "Whoop",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": {
+    "base_kcal": 2000,
+    "extra_kcal": 750,
+    "burned_kcal": 3000,
+    "quiet_kcal": 2250,
+    "share_pct": 100,
+    "ceiling_kcal": null,
+    "history_days": 14,
+    "source": "whoop"
+   },
+   "level": 0,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2750,
+    "carbs_g": 344,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 77
+    },
+    "fat_g": {
+     "min": 62,
+     "max": 103
+    },
+    "sat_fat_g": 30,
+    "sugar_g": 69,
+    "fiber_g": {
+     "min": 39
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 0,
+    "source": "whoop",
+    "percent": 38,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2000,
+      "target": 2750
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 250,
+      "target": 344
+     },
+     {
+      "nutrient": "protein_g",
+      "base": {
+       "min": 56
+      },
+      "target": {
+       "min": 77
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": {
+       "min": 45,
+       "max": 75
+      },
+      "target": {
+       "min": 62,
+       "max": 103
+      }
+     },
+     {
+      "nutrient": "sat_fat_g",
+      "base": 22,
+      "target": 30
+     },
+     {
+      "nutrient": "sugar_g",
+      "base": 50,
+      "target": 69
+     },
+     {
+      "nutrient": "fiber_g",
+      "base": {
+       "min": 28
+      },
+      "target": {
+       "min": 39
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "Whoop counts more than what was said",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": {
+    "base_kcal": 2000,
+    "extra_kcal": 750,
+    "burned_kcal": 3000,
+    "quiet_kcal": 2250,
+    "share_pct": 100,
+    "ceiling_kcal": null,
+    "history_days": 14,
+    "source": "whoop"
+   },
+   "level": 1,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2750,
+    "carbs_g": 344,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 77
+    },
+    "fat_g": {
+     "min": 62,
+     "max": 103
+    },
+    "sat_fat_g": 30,
+    "sugar_g": 69,
+    "fiber_g": {
+     "min": 39
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 1,
+    "source": "whoop",
+    "percent": 38,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2000,
+      "target": 2750
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 250,
+      "target": 344
+     },
+     {
+      "nutrient": "protein_g",
+      "base": {
+       "min": 56
+      },
+      "target": {
+       "min": 77
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": {
+       "min": 45,
+       "max": 75
+      },
+      "target": {
+       "min": 62,
+       "max": 103
+      }
+     },
+     {
+      "nutrient": "sat_fat_g",
+      "base": 22,
+      "target": 30
+     },
+     {
+      "nutrient": "sugar_g",
+      "base": 50,
+      "target": 69
+     },
+     {
+      "nutrient": "fiber_g",
+      "base": {
+       "min": 28
+      },
+      "target": {
+       "min": 39
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "what was said counts more than Whoop",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": {
+    "base_kcal": 2000,
+    "extra_kcal": 0,
+    "burned_kcal": 2100,
+    "quiet_kcal": 2250,
+    "share_pct": 100,
+    "ceiling_kcal": null,
+    "history_days": 14,
+    "source": "whoop"
+   },
+   "level": 1,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2200,
+    "carbs_g": 275,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 62
+    },
+    "fat_g": {
+     "min": 50,
+     "max": 83
+    },
+    "sat_fat_g": 24,
+    "sugar_g": 55,
+    "fiber_g": {
+     "min": 31
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 1,
+    "source": "you",
+    "percent": 10,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2000,
+      "target": 2200
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 250,
+      "target": 275
+     },
+     {
+      "nutrient": "protein_g",
+      "base": {
+       "min": 56
+      },
+      "target": {
+       "min": 62
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": {
+       "min": 45,
+       "max": 75
+      },
+      "target": {
+       "min": 50,
+       "max": 83
+      }
+     },
+     {
+      "nutrient": "sat_fat_g",
+      "base": 22,
+      "target": 24
+     },
+     {
+      "nutrient": "sugar_g",
+      "base": 50,
+      "target": 55
+     },
+     {
+      "nutrient": "fiber_g",
+      "base": {
+       "min": 28
+      },
+      "target": {
+       "min": 31
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a very long day: protein by half at most",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": {
+    "base_kcal": 2000,
+    "extra_kcal": 2750,
+    "burned_kcal": 5000,
+    "quiet_kcal": 2250,
+    "share_pct": 100,
+    "ceiling_kcal": null,
+    "history_days": 14,
+    "source": "whoop"
+   },
+   "level": 0,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 4750,
+    "carbs_g": 594,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 84
+    },
+    "fat_g": {
+     "min": 107,
+     "max": 178
+    },
+    "sat_fat_g": 52,
+    "sugar_g": 119,
+    "fiber_g": {
+     "min": 67
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 0,
+    "source": "whoop",
+    "percent": 138,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2000,
+      "target": 4750
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 250,
+      "target": 594
+     },
+     {
+      "nutrient": "protein_g",
+      "base": {
+       "min": 56
+      },
+      "target": {
+       "min": 84
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": {
+       "min": 45,
+       "max": 75
+      },
+      "target": {
+       "min": 107,
+       "max": 178
+      }
+     },
+     {
+      "nutrient": "sat_fat_g",
+      "base": 22,
+      "target": 52
+     },
+     {
+      "nutrient": "sugar_g",
+      "base": 50,
+      "target": 119
+     },
+     {
+      "nutrient": "fiber_g",
+      "base": {
+       "min": 28
+      },
+      "target": {
+       "min": 67
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "the ceiling holds for what was said",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": 100
+   },
+   "targets": {
+    "calories_kcal": 2000,
+    "carbs_g": 250,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 56
+    },
+    "fat_g": {
+     "min": 45,
+     "max": 75
+    },
+    "sat_fat_g": 22,
+    "sugar_g": 50,
+    "fiber_g": {
+     "min": 28
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "whoop": null,
+   "level": 2,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2100,
+    "carbs_g": 263,
+    "carbs_per_meal_g": 60,
+    "protein_g": {
+     "min": 59
+    },
+    "fat_g": {
+     "min": 47,
+     "max": 79
+    },
+    "sat_fat_g": 23,
+    "sugar_g": 53,
+    "fiber_g": {
+     "min": 29
+    },
+    "sodium_mg": 2300,
+    "potassium_mg": {
+     "min": 2600
+    },
+    "calcium_mg": {
+     "min": 1000,
+     "max": 2500
+    },
+    "fluid_ml": null
+   },
+   "active_day": {
+    "level": 2,
+    "source": "you",
+    "percent": 5,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2000,
+      "target": 2100
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 250,
+      "target": 263
+     },
+     {
+      "nutrient": "protein_g",
+      "base": {
+       "min": 56
+      },
+      "target": {
+       "min": 59
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": {
+       "min": 45,
+       "max": 75
+      },
+      "target": {
+       "min": 47,
+       "max": 79
+      }
+     },
+     {
+      "nutrient": "sat_fat_g",
+      "base": 22,
+      "target": 23
+     },
+     {
+      "nutrient": "sugar_g",
+      "base": 50,
+      "target": 53
+     },
+     {
+      "nutrient": "fiber_g",
+      "base": {
+       "min": 28
+      },
+      "target": {
+       "min": 29
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "no calorie target",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "protein_g": {
+     "min": 60,
+     "max": 60
+    },
+    "fat_g": 70
+   },
+   "whoop": null,
+   "level": 1,
+   "kidney": false,
+   "day": {
+    "protein_g": {
+     "min": 66,
+     "max": 66
+    },
+    "fat_g": 77
+   },
+   "active_day": {
+    "level": 1,
+    "source": "you",
+    "percent": 10,
+    "raised": [
+     {
+      "nutrient": "protein_g",
+      "base": {
+       "min": 60,
+       "max": 60
+      },
+      "target": {
+       "min": 66,
+       "max": 66
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": 70,
+      "target": 77
+     }
+    ]
+   }
+  },
+  {
+   "name": "a fractional calorie target",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": 2012.5,
+    "carbs_g": 201.5
+   },
+   "whoop": null,
+   "level": 1,
+   "kidney": false,
+   "day": {
+    "calories_kcal": 2212.5,
+    "carbs_g": 222
+   },
+   "active_day": {
+    "level": 1,
+    "source": "you",
+    "percent": 10,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": 2012.5,
+      "target": 2212.5
+     },
+     {
+      "nutrient": "carbs_g",
+      "base": 201.5,
+      "target": 222
+     }
+    ]
+   }
+  },
+  {
+   "name": "a calorie range",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {
+    "calories_kcal": {
+     "min": 1800,
+     "max": 2200
+    },
+    "fat_g": 70
+   },
+   "whoop": null,
+   "level": 1,
+   "kidney": false,
+   "day": {
+    "calories_kcal": {
+     "min": 2020,
+     "max": 2420
+    },
+    "fat_g": 77
+   },
+   "active_day": {
+    "level": 1,
+    "source": "you",
+    "percent": 10,
+    "raised": [
+     {
+      "nutrient": "calories_kcal",
+      "base": {
+       "min": 1800,
+       "max": 2200
+      },
+      "target": {
+       "min": 2020,
+       "max": 2420
+      }
+     },
+     {
+      "nutrient": "fat_g",
+      "base": 70,
+      "target": 77
+     }
+    ]
+   }
+  },
+  {
+   "name": "no targets at all",
+   "setting": {
+    "enabled": true,
+    "share_pct": 100,
+    "ceiling_kcal": null
+   },
+   "targets": {},
+   "whoop": null,
+   "level": 1,
+   "kidney": false,
+   "day": {},
+   "active_day": {
+    "level": 1,
+    "source": "you",
+    "percent": 10,
+    "raised": []
+   }
+  }
  ]
 }

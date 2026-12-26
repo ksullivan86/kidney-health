@@ -225,26 +225,27 @@ Other details that change the suggestion:
 - No starting targets during pregnancy or breastfeeding, under age 18, or in the first 12 weeks after a
   transplant.
 
-## More calories on active days (Whoop) {#active-day-calories}
+## Higher targets on active days {#active-day-calories}
 
-If you connected a **Whoop** strap (Settings → Withings and Whoop), you can let the app raise your **calorie** target on days you
-burn more than usual. It is off until you turn on **Add active-day calories to my target** under Whoop.
+Your body needs more on a day you move more. Tick **Raise my targets on active days** in Profile → Daily targets, and the app raises that
+day's targets. It is off until you tick it.
 
-- **Your usual quiet day** is a typical rest day of yours as Whoop counts it: the lower quarter of your finished Whoop days in
-  the last 4 weeks. The app needs 14 such days before it adds anything.
-- On a day Whoop has counted more than that, the difference is added to that day's calorie target, as the day goes on. Early in
-  the day it is usually nothing yet.
-- You choose how much of it counts (100 % by default, for example 50 %) and, if you like, the most it may add in a day.
-- **Only calories change.** Protein, potassium, phosphorus, sodium, fluid and carbohydrate targets stay the same. Your base
-  target is the same as before, inside KDOQI's 25–35 kcal per kg ([KDOQI 2020][Q20], 3.1.1).
-- Today shows two lines, **Base target** and **Active-day extra (from Whoop)**, and **Why this number** says how it was worked
-  out. "What fits now" and the other meal ideas for that day use the raised target. Trends compares with your base target.
-- On a day with an extra, Today adds one line: "Extra calories on active days change your carbs; your care team can help you
-  plan insulin for exercise." The app does not suggest insulin changes. Treat a low as your team taught you, every time.
+- **Without a tracker**, tap **I was more active today** on Today. That adds about 10 %. **A lot more** adds about 20 %, and **Take it
+  back** undoes it.
+- **With a Whoop strap** (Settings → Withings and Whoop) it happens by itself. The app compares the day with your usual quiet day: the lower
+  quarter of your finished Whoop days in the last 4 weeks. It needs 14 such days first. Early in the day it is usually nothing yet.
+- If you do both, the larger one counts. They are never added together.
+- **Calories, carbohydrate, protein, fat, saturated fat, sugars and fiber rise together.** Protein rises by half at most.
+- **Sodium, potassium, phosphorus, calcium, fluid and carbohydrate per meal stay the same.** With kidney disease your protein target
+  stays the same too, because it is set by your body weight and protects your kidneys on every kind of day ([KDOQI 2020][Q20]).
+- Today lists each target that rose, and **Why these numbers** says how it was worked out. "What fits now" and the other meal ideas for
+  that day use the raised targets. Trends compares with your usual ones.
+- If you have diabetes, Today adds one line: "Higher targets on active days change your carbs; your care team can help you plan insulin for
+  exercise." The app does not suggest insulin changes. Treat a low as your team taught you, every time.
 - **Tracker calories can be off by a lot, in either direction.** Reviews of many studies found that wrist trackers often miss
-  the energy you burn by a third or more ([O'Driscoll 2020][ODRISCOLL20]; [Germini 2022][GERMINI22]). That is why the app
-  compares Whoop with your own Whoop days, and why you can count only part of it. Recovery, heart rate variability (HRV), sleep
-  and strain are shown on Trends; the app never changes a target because of them ([design note 28][NOTE28]).
+  the energy you burn by a third or more ([O'Driscoll 2020][ODRISCOLL20]; [Germini 2022][GERMINI22]). So you can choose to count only
+  part of Whoop's extra, or set the most it may add in a day. Recovery, heart rate variability (HRV), sleep and strain are shown on
+  Trends; the app never changes a target because of them ([design note 28][NOTE28]).
 
 ## Import lab results from the iPhone Health app
 

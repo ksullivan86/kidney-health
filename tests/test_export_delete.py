@@ -18,7 +18,7 @@ JSON_KEYS = {"format", "version", "exported_at", "app_version", "user", "profile
              "activity",
              "food_preferences", "ai_usage", "ai_consents", "ai_provider",  # AI: schema step 6
              "builtin_foods",  # added for the import (app/data_import.py)
-             "activity_days", "activity_workouts", "activity_extra",  # Whoop (schema step 30)
+             "activity_days", "activity_workouts", "activity_extra", "more_active_days",  # Whoop (schema steps 30 and 70)
              "care_suggestions",  # suggestions from the Care team (schema step 31)
              "reminders",  # reminders (schema step 35)
              "care_notes",  # notes from the Care team (schema step 36)

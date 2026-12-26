@@ -275,7 +275,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/me/ai"), ("PUT", "/api/me/ai/route-choice"),  # the one AI switch: Auto, On device, Local, Cloud (2026-12-19)
         # connected devices (owner, 2026-11-26): status, Sync now, Disconnect, the Whoop days; never start or the way back
         ("GET", "/api/devices"), ("POST", "/api/devices/{provider_id}/sync"), ("DELETE", "/api/devices/{provider_id}"),
-        ("GET", "/api/activity"), ("PUT", "/api/activity/extra"),
+        ("GET", "/api/activity"), ("PUT", "/api/activity/extra"), ("PUT", "/api/activity/more"),
         # step 9: recipe pages, Instacart and the list app; never the list app's set-up (its address and key)
         ("GET", "/api/recipe-import"), ("POST", "/api/recipe-import/page"), ("POST", "/api/recipe-import/search"),
         ("POST", "/api/ai/read-recipe"),

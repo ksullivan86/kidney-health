@@ -393,7 +393,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         # connected devices on the server (owner, 2026-11-26): each company by name; never start or the way back
         ("GET", "/push/v1/api/devices"), ("POST", "/push/v1/api/devices/withings/sync"), ("POST", "/push/v1/api/devices/whoop/sync"),
         ("DELETE", "/push/v1/api/devices/withings"), ("DELETE", "/push/v1/api/devices/whoop"),
-        ("GET", "/push/v1/api/activity"), ("PUT", "/push/v1/api/activity/extra"),
+        ("GET", "/push/v1/api/activity"), ("PUT", "/push/v1/api/activity/extra"), ("PUT", "/push/v1/api/activity/more"),
         ("PATCH", "/push/v1/api/me/settings"),
         ("GET", "/push/v1/api/ai/status"), ("PATCH", "/push/v1/api/me/ai"),
         ("GET", "/push/v1/api/me/ai"), ("PUT", "/push/v1/api/me/ai/route-choice"),  # the one AI switch: Auto, On device, Local, Cloud

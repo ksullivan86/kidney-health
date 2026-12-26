@@ -191,7 +191,7 @@
       actions.append(btn);
     }
     box.append(actions, consentHost);
-    if (id === 'whoop' && c && c.status === 'active' && KH.activityViews) box.append(KH.activityViews.extraBlock());
+    if (id === 'whoop' && c && c.status === 'active' && KH.activityViews) box.append(KH.activityViews.whereToTurnOn());
     return box;
   }
 

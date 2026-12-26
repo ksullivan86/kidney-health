@@ -2,7 +2,7 @@
 
 Covered: the extra is off by default; once on, a day with a Whoop figure gets base + extra, where the extra is what Whoop counted
 above the usual quiet-day level (the lower quartile of the finished days of the last 28, at least 14 of them), times the share,
-at most the ceiling; it is never negative; only calories change; a day without a Whoop figure, or with fewer than 14 finished days
+at most the ceiling; it is never negative; the energy targets rise with it; a day without a Whoop figure, or with fewer than 14 finished days
 before it, keeps the base; "What fits now" uses the raised calorie target of that day; the setting is checked and its changes are
 in the Activity list; the Care team area "activity" (allowed and refused; without it a shared day keeps the base target); isolation;
 the export; the vectors are current.
@@ -80,7 +80,7 @@ def test_off_by_default_the_base_target_stays(client: TestClient) -> None:
     assert v["calorie_extra"] is None and v["targets"]["calories_kcal"] == 2000
 
 
-def test_on_an_active_day_counts_all_of_it_and_only_calories_rise(client: TestClient) -> None:
+def test_on_an_active_day_counts_all_of_it_and_the_minerals_stay(client: TestClient) -> None:
     targets(client)
     seed(client, QUIET_DAYS, 3000)
     turn_on(client)
@@ -88,7 +88,10 @@ def test_on_an_active_day_counts_all_of_it_and_only_calories_rise(client: TestCl
     assert v["calorie_extra"] == {"base_kcal": 2000, "extra_kcal": 750, "burned_kcal": 3000, "quiet_kcal": 2250, "share_pct": 100,
                                   "ceiling_kcal": None, "history_days": 14, "source": "whoop"}
     assert v["targets"]["calories_kcal"] == 2750
-    assert {k: v["targets"][k] for k in TARGETS if k != "calories_kcal"} == {k: x for k, x in TARGETS.items() if k != "calories_kcal"}
+    assert v["targets"]["carbs_g"] == 275
+    fixed = ("potassium_mg", "phosphorus_mg", "sodium_mg", "fluid_ml")
+    assert {k: v["targets"][k] for k in fixed} == {k: TARGETS[k] for k in fixed}
+    assert v["active_day"]["source"] == "whoop" and v["active_day"]["level"] == 0
     assert v["status"]["calories_kcal"]["target"] == 2750
 
 
@@ -176,6 +179,47 @@ def test_the_activity_answer_and_its_range(client: TestClient) -> None:
 def test_anonymous_is_401(anon_client: TestClient) -> None:
     assert anon_client.get("/api/activity").status_code == 401
     assert anon_client.put("/api/activity/extra", json={"enabled": True}).status_code == 401
+    assert anon_client.put("/api/activity/more", json={"date": TODAY.isoformat(), "level": 1}).status_code == 401
+
+
+def more(client: TestClient, level: int, date_: str | None = None) -> None:
+    r = client.put("/api/activity/more", json={"date": date_ or TODAY.isoformat(), "level": level})
+    assert r.status_code == 200 and r.json() == {"date": date_ or TODAY.isoformat(), "level": level}, r.text
+
+
+def test_i_was_more_active_today_raises_only_that_day_and_can_be_taken_back(client: TestClient) -> None:
+    targets(client)
+    more(client, 1)
+    v = today_view(client)
+    assert v["active_day"] is None and v["targets"]["calories_kcal"] == 2000  # the setting is off: nothing moves
+    turn_on(client)
+    v = today_view(client)
+    assert v["targets"]["calories_kcal"] == 2200 and v["targets"]["carbs_g"] == 220
+    assert v["active_day"] == {"level": 1, "source": "you", "percent": 10, "raised": [
+        {"nutrient": "calories_kcal", "base": 2000, "target": 2200}, {"nutrient": "carbs_g", "base": 200, "target": 220},
+        *([] if A.has_kidney_disease(client.get("/api/profile").json())
+          else [{"nutrient": "protein_g", "base": {"min": 50, "max": 60}, "target": {"min": 55, "max": 66}}])]}
+    assert today_view(client, day(1))["targets"]["calories_kcal"] == 2000
+    more(client, 2)
+    assert today_view(client)["targets"]["calories_kcal"] == 2400
+    assert client.get("/api/activity").json()["more"] == [{"date": TODAY.isoformat(), "level": 2}]
+    more(client, 0)
+    assert today_view(client)["targets"]["calories_kcal"] == 2000 and client.get("/api/activity").json()["more"] == []
+
+
+def test_kidney_disease_keeps_the_protein_target() -> None:
+    on = {"enabled": True, "share_pct": 100, "ceiling_kcal": None}
+    base = {"calories_kcal": 2000, "protein_g": 60, "carbs_g": 200}
+    assert A.active_day(on, base, None, 1, True)[0] == {"calories_kcal": 2200, "protein_g": 60, "carbs_g": 220}
+    assert A.active_day(on, base, None, 1, False)[0]["protein_g"] == 66
+    for profile in ({"ckd_stage": "3b"}, {"ckd_stage": "none", "dialysis": "hemodialysis"}, {"ckd_stage": "none", "transplant_date": "2020-01-01"}):
+        assert A.has_kidney_disease(profile)
+    assert not A.has_kidney_disease({"ckd_stage": "none", "dialysis": "none", "transplant_date": None})
+
+
+def test_a_wrong_day_or_level_is_refused(client: TestClient) -> None:
+    for bad in ({"date": "yesterday", "level": 1}, {"date": TODAY.isoformat(), "level": 3}, {"level": 1}):
+        assert client.put("/api/activity/more", json=bad).status_code in (400, 422), bad
 
 
 def test_people_never_see_or_change_each_others(two_clients) -> None:
@@ -187,6 +231,10 @@ def test_people_never_see_or_change_each_others(two_clients) -> None:
     assert sam.get("/api/activity").json()["days"] == [] and sam.get("/api/activity").json()["extra"]["enabled"] is False
     v = today_view(sam)
     assert v["calorie_extra"] is None and v["targets"]["calories_kcal"] == 2000
+    more(sam, 2)
+    assert admin.get("/api/activity").json()["more"] == [] and today_view(admin)["targets"]["calories_kcal"] == 2750
+    more(admin, 1, day(1))
+    assert [m["date"] for m in sam.get("/api/activity").json()["more"]] == [TODAY.isoformat()]
     sam.put("/api/activity/extra", json={"enabled": False})
     assert today_view(admin)["targets"]["calories_kcal"] == 2750
 
@@ -194,6 +242,7 @@ def test_people_never_see_or_change_each_others(two_clients) -> None:
 def test_the_export_holds_the_days_and_the_setting(client: TestClient) -> None:
     seed(client, QUIET_DAYS[:2], 3000)
     turn_on(client, share_pct=60)
+    more(client, 1)
     r = client.get("/api/me/export.zip")
     assert r.status_code == 200
     with zipfile.ZipFile(BytesIO(r.content)) as z:
@@ -202,6 +251,7 @@ def test_the_export_holds_the_days_and_the_setting(client: TestClient) -> None:
         assert z.read("workouts.csv").decode().startswith("date,start_time")
     assert [d["kcal"] for d in doc["activity_days"]] == [2150, 2100, 3000]
     assert doc["activity_extra"] == {"enabled": True, "share_pct": 60, "ceiling_kcal": None}
+    assert doc["more_active_days"] == [{"date": TODAY.isoformat(), "level": 1}]
     assert csv_text.splitlines()[0] == ",".join(A.DAY_COLUMNS)
     # The file goes back in without error; Whoop's own rows are not imported (connecting again fetches them).
     r = client.post("/api/me/import", json=doc, params={"dry_run": "true", "merge": "true"})

@@ -192,7 +192,7 @@
     // context.load_profile: with a day, that day's calorie target (the active-day extra, design note 28); nothing else changes.
     _guidanceProfile(day = null) {
       const p = this._profileView();
-      if (day != null && this._dayExtra) p.targets = this._dayExtra(day, p.targets)[0];
+      if (day != null && this._dayTargets) p.targets = this._dayTargets(day, p)[0];
       let warn = Number(p.warn_fraction);
       if (!Number.isFinite(warn) || !(warn > 0 && warn <= 1)) warn = 0.8;
       return { targets: { ...(p.targets || {}) }, warn_fraction: warn, dialysis: p.dialysis || 'none', dialysis_days: [...(p.dialysis_days || [])],

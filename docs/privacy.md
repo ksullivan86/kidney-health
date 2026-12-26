@@ -240,7 +240,7 @@ recovery, resting heart rate, heart rate variability, sleep and workouts every f
 name, email or body measurements, and sends Whoop nothing but the sign-in and the requests. Whoop's member number for the person
 is kept so one Whoop account is connected to one person here. The days and workouts are in the export, deleted with the account
 and never sent to an AI provider. A Care team member sees them only if the person shares "activity and recovery". The person's
-choice to add active-day calories to their target is kept with their other settings.
+choice to raise targets on active days, and the days they said they were more active, are kept the same way and are never shared.
 
 If the admin turns on the shopping list app and a person sets one up ([list-sync.md](list-sync.md)), the server keeps the
 address of that person's own Grocy, KitchenOwl or Mealie, the list they chose, and their key, encrypted with the server's secret

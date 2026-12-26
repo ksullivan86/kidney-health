@@ -1,13 +1,13 @@
-/* Kidney Diet Log — Activity and recovery from Whoop, and the active-day calorie extra (design note 28; app/activity.py).
+/* Kidney Diet Log — Activity and recovery from Whoop, and higher targets on active days (design note 28; app/activity.py).
 
    * KH.activityViews.show(start, end, source): the "Activity and recovery" card on Trends: calories burned, strain, recovery,
      resting heart rate, HRV, sleep and workouts for the period. It is shown only when there is something to show. A small bar
      chart of calories burned has a table under it with every value, so nothing depends on seeing the chart or on colour.
      `source` is a Care team share (js/views/sharing.js reads()); without the "activity and recovery" area the card stays hidden.
-   * KH.activityViews.todayBlock(calorieExtra): the lines under Today's daily status: the base target and the active-day extra as
-     separate lines, why the number is what it is, and on an active day one plain line about carbs and the care team.
-   * KH.activityViews.extraBlock(): Settings → Withings and Whoop → Whoop → "Add active-day calories to my target", with the share
-     counted and an optional daily ceiling.
+   * KH.activityViews.todayBlock(day, profile, reload): on Today, with the setting on: "I was more active today", what an active day
+     raised and why, and for people with diabetes one plain line about carbs and the care team.
+   * KH.activityViews.setting(box): Profile → Daily targets → "Raise my targets on active days". It saves by itself.
+   * KH.activityViews.whereToTurnOn(): one line in Settings → Withings and Whoop that leads there.
 
    HRV, recovery, sleep and strain are shown, never acted on: nothing here suggests, warns or changes a target from them. No
    insulin advice, and nothing about treating a low. All text goes in with h() children (textContent), never as HTML. */
@@ -20,7 +20,7 @@
   const A = KH.activityRules;
   const { fmtDateShort, fmtMonthDay, daysBetween } = KH.util;
 
-  const CARBS_LINE = 'Extra calories on active days change your carbs; your care team can help you plan insulin for exercise.';
+  const CARBS_LINE = 'Higher targets on active days change your carbs; your care team can help you plan insulin for exercise.';
   const ACCURACY = 'Tracker calories can be off by a lot, in either direction.';
   const NOT_ACTED_ON = 'Recovery, HRV, sleep and strain are shown for you and your care team. The app does not change anything because of them.';
   const fmtKcal = (n) => `${COUNT.format(Math.round(n))} kcal`;
@@ -30,77 +30,138 @@
   const tenth = (v, unit = '') => (v == null ? '–' : `${Number(v).toFixed(1)}${unit}`);
 
   // ---- Today --------------------------------------------------------------------------------------------------------------
-  /** What Today says about the extra. `x` is GET /api/log's calorie_extra (never null here). */
-  function todayLines(x) {
-    if (x.quiet_kcal == null) {
-      return { lines: [`Active-day calories start once Whoop has ${A.QUIET_MIN_DAYS} finished days in the last ${A.QUIET_WINDOW_DAYS} (${x.history_days} so far).`],
-        active: false };
+  const MORE_WORDS = { 1: 'A little more', 2: 'A lot more' };
+  function targetText(key, v) {
+    const { NUT, fmtNum } = KH.rules;
+    const unit = NUT[key].unit;
+    if (typeof v === 'number') return `${fmtNum(v, key)} ${unit}`;
+    if (v.min != null && v.max != null && v.min !== v.max) return `${fmtNum(v.min, key)}–${fmtNum(v.max, key)} ${unit}`;
+    return `${fmtNum(v.max ?? v.min, key)} ${unit}`;
+  }
+  const stays = (kidney) => `${kidney ? 'Protein, sodium' : 'Sodium'}, potassium, phosphorus, calcium, fluid and carbohydrate per meal stay the same${kidney ? ' because of your kidneys' : ''}.`;
+
+  /** What Today says about an active day. `day` is GET /api/log's answer with `active_day` set. */
+  function todayLines(day, profile) {
+    const a = day.active_day, x = day.calorie_extra;
+    if (a.source) {
+      const how = a.source === 'you' ? `You said you were ${MORE_WORDS[a.level].toLowerCase()} active: about ${a.percent}% more energy, ${a.level === 2 ? 'two activity levels' : 'one activity level'} up.`
+        : `Whoop has counted ${fmtKcal(x.burned_kcal)} burned so far. Your usual quiet day is ${fmtKcal(x.quiet_kcal)} `
+          + `(the lowest quarter of your finished Whoop days in the last ${A.QUIET_WINDOW_DAYS}). ${x.share_pct}% of the difference counts`
+          + `${x.ceiling_kcal != null ? `, at most ${fmtKcal(x.ceiling_kcal)} a day` : ''}. ${ACCURACY}`;
+      return { title: a.source === 'you' ? 'Targets raised: you were more active' : 'Targets raised: Whoop counted an active day',
+        lines: a.raised.map((r) => `${KH.rules.NUT[r.nutrient].label}: ${targetText(r.nutrient, r.base)} → ${targetText(r.nutrient, r.target)}`),
+        why: `${how} The other targets rise in the same proportion as calories. ${stays(A.hasKidneyDisease(profile))}` };
     }
-    if (!x.extra_kcal) {
-      return { lines: [`No active-day extra today so far: Whoop has counted ${fmtKcal(x.burned_kcal)}, and your usual quiet day is ${fmtKcal(x.quiet_kcal)}.`],
-        active: false };
+    if (x && x.quiet_kcal == null) {
+      return { title: null, why: null, lines: [`Whoop raises your targets once it has ${A.QUIET_MIN_DAYS} finished days in the last ${A.QUIET_WINDOW_DAYS} (${x.history_days} so far).`] };
     }
-    const why = `Whoop has counted ${fmtKcal(x.burned_kcal)} burned today so far. Your usual quiet day is ${fmtKcal(x.quiet_kcal)} `
-      + `(the lowest quarter of your finished Whoop days in the last ${A.QUIET_WINDOW_DAYS}). The extra counts ${x.share_pct}% of the difference`
-      + `${x.ceiling_kcal != null ? `, at most ${fmtKcal(x.ceiling_kcal)} a day` : ''}. Only the calorie target changes. ${ACCURACY}`;
-    return { lines: [`Base target: ${fmtKcal(x.base_kcal)}`, `Active-day extra (from Whoop): +${fmtKcal(x.extra_kcal)}`], why, active: true };
+    if (x) return { title: null, why: null, lines: [`Nothing raised from Whoop so far: ${fmtKcal(x.burned_kcal)} burned, and your usual quiet day is ${fmtKcal(x.quiet_kcal)}.`] };
+    return { title: null, why: null, lines: [] };
   }
 
-  function todayBlock(x) {
-    const t = todayLines(x);
+  function todayBlock(day, profile, reload) {
+    const a = day.active_day;
+    const t = todayLines(day, profile);
     const box = h('div', { class: 'activity-extra', id: 'today-activity-extra' });
-    const list = h('ul', { class: 'activity-extra-lines' }, ...t.lines.map((line) => h('li', {}, line)));
-    box.append(list);
-    if (t.active) {
-      box.append(h('details', { class: 'activity-why' }, h('summary', {}, 'Why this number'), h('p', {}, t.why)),
-        h('p', { class: 'hint', id: 'today-activity-carbs' }, CARBS_LINE));
+    const isToday = day.date === KH.util.todayStr();
+    const say = (level) => async () => {
+      const buttons = [...box.querySelectorAll('button')];
+      buttons.forEach((el) => { el.disabled = true; });
+      try {
+        await api.setMoreActive(day.date, level);
+        toast(level ? 'Targets raised for this day.' : 'Targets are back to your usual ones.', 'ok');
+        await reload();
+        const next = $('#today-more-active');
+        if (next) next.focus();
+      } catch (e) {
+        buttons.forEach((el) => { el.disabled = false; });
+        if (!e.handled) toastError(e);
+      }
+    };
+    if (!a.level) {
+      const btn = h('button', { class: 'btn secondary', type: 'button', id: 'today-more-active' }, `I was more active ${isToday ? 'today' : 'this day'}`);
+      btn.addEventListener('click', say(1));
+      box.append(btn);
+    } else {
+      const seg = (level) => {
+        const btn = h('button', { class: 'seg', type: 'button', id: level === a.level ? 'today-more-active' : null, 'aria-pressed': String(level === a.level) }, MORE_WORDS[level]);
+        btn.addEventListener('click', say(level));
+        return btn;
+      };
+      const undo = h('button', { class: 'link-btn', type: 'button' }, 'Take it back');
+      undo.addEventListener('click', say(0));
+      box.append(h('div', { class: 'activity-more' }, h('div', { class: 'segmented', role: 'group', 'aria-label': 'How much more active' }, seg(1), seg(2)), undo));
     }
+    if (t.title) box.append(h('p', { class: 'activity-title' }, h('b', {}, t.title)));
+    if (t.lines.length) box.append(h('ul', { class: 'activity-extra-lines' }, ...t.lines.map((line) => h('li', {}, line))));
+    if (t.why) box.append(h('details', { class: 'activity-why' }, h('summary', {}, 'Why these numbers'), h('p', {}, t.why)));
+    if (a.source && profile && profile.diabetes !== 'none') box.append(h('p', { class: 'hint', id: 'today-activity-carbs' }, CARBS_LINE));
     return box;
   }
 
-  // ---- Settings → Withings and Whoop → Whoop -------------------------------------------------------------------------------
-  function extraBlock() {
-    const box = h('div', { class: 'activity-extra-setting', id: 'set-whoop-extra' }, h('p', { class: 'hint' }, 'Loading…'));
-    api.activity().then((res) => fillExtra(box, res.extra || { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null }))
-      .catch(() => { clear(box).append(h('p', { class: 'hint' }, 'The active-day calorie setting could not be loaded.')); });
-    return box;
+  // The iPhone app works out Today itself: ask the server for the newest Whoop days now and then, and show the day again if they moved it.
+  let askedAt = 0;
+  function refreshOnPhone(reload) {
+    if (!(KH.flags && KH.flags.DEVICE === true) || Date.now() - askedAt < 15 * 60 * 1000) return;
+    askedAt = Date.now();
+    api.activity().then((res) => { if (res.extra && res.extra.enabled) reload(); }).catch(() => { /* Today keeps the last copy */ });
   }
 
-  function fillExtra(box, extra) {
-    const on = h('input', { type: 'checkbox', id: 'set-whoop-extra-on' });
+  // ---- Profile → Daily targets: "Raise my targets on active days" -----------------------------------------------------------
+  function setting(box) {
+    if (!box) return;
+    api.activity().then((res) => fillSetting(box, res)).catch(() => { clear(box).append(h('p', { class: 'hint' }, 'The active-day setting could not be loaded.')); });
+  }
+
+  function fillSetting(box, res) {
+    const extra = res.extra || { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null };
+    const on = h('input', { type: 'checkbox', id: 'pf-active-on' });
     on.checked = !!extra.enabled;
-    const share = h('input', { type: 'number', id: 'set-whoop-extra-share', min: String(A.SHARE_MIN), max: String(A.SHARE_MAX), step: '5',
-      inputmode: 'numeric', value: String(extra.share_pct || A.SHARE_DEFAULT), 'aria-describedby': 'set-whoop-extra-share-help' });
-    const ceiling = h('input', { type: 'number', id: 'set-whoop-extra-ceiling', min: String(A.CEILING_MIN), max: String(A.CEILING_MAX), step: '50',
-      inputmode: 'numeric', value: extra.ceiling_kcal == null ? '' : String(extra.ceiling_kcal), 'aria-describedby': 'set-whoop-extra-ceiling-help' });
-    const details = h('div', { class: 'activity-extra-fields', id: 'set-whoop-extra-fields' },
-      h('label', { class: 'label', for: 'set-whoop-extra-share' }, 'Share of the extra to count (%)'), share,
-      h('p', { class: 'hint', id: 'set-whoop-extra-share-help' }, `100% counts all of it; 50% counts half. Between ${A.SHARE_MIN} and ${A.SHARE_MAX}.`),
-      h('label', { class: 'label', for: 'set-whoop-extra-ceiling' }, 'Most extra in a day (kcal, optional)'), ceiling,
-      h('p', { class: 'hint', id: 'set-whoop-extra-ceiling-help' }, `Leave empty for no limit. Between ${A.CEILING_MIN} and ${A.CEILING_MAX}.`));
-    details.hidden = !on.checked;
-    on.addEventListener('change', () => { details.hidden = !on.checked; });
-    const save = h('button', { class: 'btn secondary', type: 'button', id: 'set-whoop-extra-save' }, 'Save');
-    const err = h('p', { class: 'form-error', id: 'set-whoop-extra-error', role: 'alert' });
-    save.addEventListener('click', async () => {
+    const share = h('input', { type: 'number', id: 'pf-active-share', min: String(A.SHARE_MIN), max: String(A.SHARE_MAX), step: '5',
+      inputmode: 'numeric', value: String(extra.share_pct || A.SHARE_DEFAULT) });
+    const ceiling = h('input', { type: 'number', id: 'pf-active-ceiling', min: String(A.CEILING_MIN), max: String(A.CEILING_MAX), step: '50',
+      inputmode: 'numeric', placeholder: 'no limit', value: extra.ceiling_kcal == null ? '' : String(extra.ceiling_kcal) });
+    const err = h('p', { class: 'form-error', id: 'pf-active-error', role: 'alert' });
+    const hasWhoop = (res.days || []).length > 0;
+    const fields = h('div', { class: 'activity-extra-fields', id: 'pf-active-fields' },
+      h('label', { class: 'label', for: 'pf-active-share' }, 'How much of Whoop\'s extra to count (%)'), share,
+      h('label', { class: 'label', for: 'pf-active-ceiling' }, 'Most extra calories in a day (optional)'), ceiling);
+    const show = () => { fields.hidden = !on.checked || !hasWhoop; };
+    show();
+    const save = async () => {
       err.textContent = '';
       const shareN = Number(share.value);
       const ceilingN = ceiling.value.trim() === '' ? null : Number(ceiling.value);
-      if (!Number.isInteger(shareN) || shareN < A.SHARE_MIN || shareN > A.SHARE_MAX) { err.textContent = `The share is a whole number from ${A.SHARE_MIN} to ${A.SHARE_MAX}.`; share.focus(); return; }
+      if (!Number.isInteger(shareN) || shareN < A.SHARE_MIN || shareN > A.SHARE_MAX) { err.textContent = `The share is a whole number from ${A.SHARE_MIN} to ${A.SHARE_MAX}.`; return; }
       if (ceilingN != null && (!Number.isInteger(ceilingN) || ceilingN < A.CEILING_MIN || ceilingN > A.CEILING_MAX)) {
-        err.textContent = `The most extra in a day is a whole number from ${A.CEILING_MIN} to ${A.CEILING_MAX}, or empty.`; ceiling.focus(); return;
+        err.textContent = `The most extra in a day is a whole number from ${A.CEILING_MIN} to ${A.CEILING_MAX}, or empty.`; return;
       }
-      save.disabled = true;
+      on.disabled = true;
       try {
         const out = await api.setActivityExtra({ enabled: on.checked, share_pct: shareN, ceiling_kcal: ceilingN });
-        toast(out.enabled ? 'Active-day calories are on.' : 'Active-day calories are off.', 'ok');
-      } catch (e) { if (!e.handled) toastError(e); } finally { save.disabled = false; }
-    });
+        toast(out.enabled ? 'Your targets rise on active days.' : 'Your targets stay the same every day.', 'ok');
+      } catch (e) { on.checked = !!extra.enabled; if (!e.handled) toastError(e); } finally { on.disabled = false; show(); }
+    };
+    // It saves by itself, so the rest of the form must not read as "not saved yet".
+    for (const el of [on, share, ceiling]) {
+      el.addEventListener('input', (e) => e.stopPropagation());
+      el.addEventListener('change', (e) => { e.stopPropagation(); save(); });
+    }
     clear(box).append(
-      h('label', { class: 'check', for: 'set-whoop-extra-on' }, on, ' Add active-day calories to my target'),
-      h('p', { class: 'hint' }, 'On a day Whoop counts more calories than your usual quiet day, the difference is added to your calorie target, '
-        + `as the day goes on. Only calories change: protein, potassium, phosphorus, sodium and fluid stay the same. ${ACCURACY}`),
-      details, h('div', { class: 'settings-actions' }, save), err);
+      h('label', { class: 'check', for: 'pf-active-on' }, on, ' Raise my targets on active days'),
+      h('p', { class: 'hint' }, `${hasWhoop ? 'Whoop does it by itself. You can also tap' : 'Tap'} "I was more active today" on Today. Calories, carbohydrate, protein, fat, fiber and sugars rise together. `
+        + 'Sodium, potassium, phosphorus, calcium and fluid stay the same' + (KH.brand && KH.brand.edition === 'general' ? '.' : ', and so does protein with kidney disease.')),
+      fields, err);
+  }
+
+  // Settings → Withings and Whoop → Whoop: where the switch is.
+  function whereToTurnOn() {
+    return h('p', { class: 'hint', id: 'set-whoop-extra' }, 'Whoop can raise your targets on active days: ',
+      h('button', { class: 'link-btn', type: 'button', onclick: () => {
+        KH.router.show('profile');
+        const box = $('#targets-active');
+        if (box) box.scrollIntoView({ block: 'center' });
+      } }, 'turn it on in Profile'), '.');
   }
 
   // ---- Trends: the Activity and recovery card -----------------------------------------------------------------------------
@@ -198,5 +259,5 @@
     card.hidden = false;
   }
 
-  KH.activityViews = { show, todayBlock, todayLines, extraBlock, CARBS_LINE, ACCURACY, NOT_ACTED_ON };
+  KH.activityViews = { show, todayBlock, todayLines, refreshOnPhone, setting, whereToTurnOn, CARBS_LINE, ACCURACY, NOT_ACTED_ON };
 })();

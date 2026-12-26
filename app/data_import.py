@@ -150,7 +150,7 @@ IMPORTED_SETTINGS: tuple[str, ...] = ("guidance", "ui.theme", "user.units.labs",
 
 # Sections the export writes that belong to the server, not to the person's records: accepted, never read.
 SKIPPED_SECTIONS: tuple[str, ...] = ("user", "ai_audit", "activity", "ai_usage", "ai_consents", "ai_provider", "activity_days",
-                                     "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry_links",
+                                     "activity_workouts", "activity_extra", "more_active_days", "care_suggestions", "reminders", "care_notes", "pantry_links",
                                      "shopping_lists", "recipe_book", "food_prices", "batches", "preps")
 
 NOT_IMPORTED: tuple[str, ...] = (
@@ -797,6 +797,7 @@ class ExportFile(_Strict):
     activity_days: Any = None
     activity_workouts: Any = None
     activity_extra: Any = None
+    more_active_days: Any = None  # schema step 70
     care_suggestions: Any = None
     reminders: Any = None
     care_notes: Any = None

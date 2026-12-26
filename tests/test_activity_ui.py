@@ -25,6 +25,7 @@ SHARING = (STATIC / "js" / "views" / "sharing.js").read_text(encoding="utf-8")
 SETTINGS = (STATIC / "js" / "views" / "settings.js").read_text(encoding="utf-8")
 TODAY = (STATIC / "js" / "views" / "today.js").read_text(encoding="utf-8")
 TRENDS = (STATIC / "js" / "views" / "trends.js").read_text(encoding="utf-8")
+PROFILE = (STATIC / "js" / "views" / "profile.js").read_text(encoding="utf-8")
 DEVICES = (STATIC / "js" / "views" / "devices.js").read_text(encoding="utf-8")
 node = pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 
@@ -49,12 +50,11 @@ def test_the_card_is_hidden_until_there_is_data_and_is_accessible() -> None:
     assert "if (source && !(source.areas || []).includes('activity')) { card.hidden = true;" in VIEW
 
 
-def test_today_shows_base_and_extra_as_separate_lines_and_the_one_care_team_line() -> None:
-    assert "if (day.calorie_extra && KH.activityViews) statusBarsEl.append(KH.activityViews.todayBlock(day.calorie_extra));" in TODAY
-    assert "`Base target: ${fmtKcal(x.base_kcal)}`, `Active-day extra (from Whoop): +${fmtKcal(x.extra_kcal)}`" in VIEW
-    assert ("const CARBS_LINE = 'Extra calories on active days change your carbs; your care team can help you plan insulin for "
-            "exercise.';") in VIEW
-    assert "'Why this number'" in VIEW and "Tracker calories can be off by a lot, in either direction." in VIEW
+def test_today_has_the_button_and_says_what_rose() -> None:
+    assert "if (day.active_day && KH.activityViews) statusBarsEl.prepend(KH.activityViews.todayBlock(day, state.profile, () => loadDay()));" in TODAY
+    assert "`I was more active ${isToday ? 'today' : 'this day'}`" in VIEW
+    assert "'Higher targets on active days change your carbs; your care team can help you plan insulin for exercise.'" in VIEW
+    assert "'Why these numbers'" in VIEW and "Tracker calories can be off by a lot, in either direction." in VIEW
 
 
 def test_nothing_acts_on_hrv_or_gives_insulin_or_low_advice() -> None:
@@ -67,11 +67,11 @@ def test_nothing_acts_on_hrv_or_gives_insulin_or_low_advice() -> None:
     assert "hrv" not in Path(activity.__file__).read_text(encoding="utf-8").split("def calorie_extra")[1].split("def extra_setting")[0].lower()
 
 
-def test_the_setting_lives_with_whoop_and_says_only_calories_change() -> None:
-    assert "if (id === 'whoop' && c && c.status === 'active' && KH.activityViews) box.append(KH.activityViews.extraBlock());" in DEVICES
-    assert "' Add active-day calories to my target'" in VIEW
-    assert "Only calories change: protein, potassium, phosphorus, sodium and fluid stay the same." in VIEW
-    assert "min: String(A.SHARE_MIN)" in VIEW and "A.CEILING_MAX" in VIEW
+def test_the_setting_is_in_daily_targets_and_whoop_points_there() -> None:
+    assert INDEX.index('id="pf-targets-h"') < INDEX.index('id="targets-active"') < INDEX.index('id="tg-potassium_mg"')
+    assert "' Raise my targets on active days'" in VIEW
+    assert "KH.activityViews.setting($('#targets-active'));" in PROFILE
+    assert "box.append(KH.activityViews.whereToTurnOn());" in DEVICES
 
 
 def test_no_html_and_only_these_routes() -> None:
@@ -90,25 +90,31 @@ def test_the_care_team_area_has_a_name_and_the_activity_list_labels() -> None:
 def test_the_today_lines_in_node() -> None:
     script = f"""
       const window = {{ KH: {{ h() {{ return {{}}; }}, s() {{ return {{}}; }}, $() {{ return null; }}, clear(x) {{ return x; }},
-        api: {{}}, toast() {{}}, toastError() {{}}, util: {{}} }} }};
+        api: {{}}, toast() {{}}, toastError() {{}}, util: {{}}, rules: {{ fmtNum: (v) => String(v), NUT: {{ calories_kcal: {{ label: 'Calories', unit: 'kcal' }},
+          fat_g: {{ label: 'Fat', unit: 'g' }} }} }} }} }};
       globalThis.window = window;
       const vm = require('vm'), fs = require('fs');
       vm.runInThisContext(fs.readFileSync({json.dumps(str(STATIC / "js" / "engine" / "activity.js"))}, 'utf8'));
       vm.runInThisContext(fs.readFileSync({json.dumps(str(STATIC / "js" / "views" / "activity.js"))}, 'utf8'));
       const V = window.KH.activityViews;
-      const base = {{ base_kcal: 2000, burned_kcal: 3000, share_pct: 100, ceiling_kcal: null, history_days: 20, source: 'whoop' }};
+      const w = {{ base_kcal: 2000, burned_kcal: 3000, share_pct: 50, ceiling_kcal: 400, history_days: 20, quiet_kcal: 2250, extra_kcal: 400 }};
+      const raised = [{{ nutrient: 'calories_kcal', base: 2000, target: 2400 }}, {{ nutrient: 'fat_g', base: {{ min: 40, max: 70 }}, target: {{ min: 48, max: 84 }} }}];
+      const line = (calorie_extra, active_day, profile) => V.todayLines({{ calorie_extra, active_day }}, profile);
       console.log(JSON.stringify({{
-        active: V.todayLines({{ ...base, extra_kcal: 750, quiet_kcal: 2250 }}),
-        capped: V.todayLines({{ ...base, extra_kcal: 400, quiet_kcal: 2250, share_pct: 50, ceiling_kcal: 400 }}),
-        quiet: V.todayLines({{ ...base, burned_kcal: 1200, extra_kcal: 0, quiet_kcal: 2250 }}),
-        waiting: V.todayLines({{ ...base, extra_kcal: 0, quiet_kcal: null, history_days: 9 }}) }}));
+        whoop: line(w, {{ level: 0, source: 'whoop', percent: 20, raised }}, {{ ckd_stage: '3b' }}),
+        you: line(null, {{ level: 2, source: 'you', percent: 20, raised }}, {{ ckd_stage: 'none' }}),
+        quiet: line({{ ...w, burned_kcal: 1200, extra_kcal: 0 }}, {{ level: 0, source: null, percent: 0, raised: [] }}, null),
+        waiting: line({{ ...w, extra_kcal: 0, quiet_kcal: null, history_days: 9 }}, {{ level: 0, source: null, percent: 0, raised: [] }}, null),
+        none: line(null, {{ level: 0, source: null, percent: 0, raised: [] }}, null) }}));
     """
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60).stdout)
-    assert got["active"]["lines"] == ["Base target: 2,000 kcal", "Active-day extra (from Whoop): +750 kcal"] and got["active"]["active"]
-    assert "Your usual quiet day is 2,250 kcal" in got["active"]["why"] and "counts 100% of the difference." in got["active"]["why"]
-    assert "50% of the difference, at most 400 kcal a day." in got["capped"]["why"]
-    assert got["quiet"]["active"] is False and "No active-day extra today so far" in got["quiet"]["lines"][0]
-    assert got["waiting"]["lines"] == ["Active-day calories start once Whoop has 14 finished days in the last 28 (9 so far)."]
+    assert got["whoop"]["lines"] == ["Calories: 2000 kcal → 2400 kcal", "Fat: 40–70 g → 48–84 g"]
+    assert "Your usual quiet day is 2,250 kcal" in got["whoop"]["why"] and "50% of the difference counts, at most 400 kcal a day." in got["whoop"]["why"]
+    assert "Protein, sodium, potassium" in got["whoop"]["why"] and "because of your kidneys" in got["whoop"]["why"]
+    assert "you were more active" in got["you"]["title"] and "about 20% more energy" in got["you"]["why"] and "kidneys" not in got["you"]["why"]
+    assert got["quiet"]["title"] is None and "Nothing raised from Whoop so far" in got["quiet"]["lines"][0]
+    assert got["waiting"]["lines"] == ["Whoop raises your targets once it has 14 finished days in the last 28 (9 so far)."]
+    assert got["none"]["lines"] == []
 
 
 @node
@@ -126,6 +132,13 @@ def test_the_demo_has_sample_whoop_days_and_the_same_numbers_as_the_server() -> 
       out.bad = call('PUT', '/api/activity/extra', {{ enabled: true, share_pct: 5 }});
       out.on = call('PUT', '/api/activity/extra', {{ enabled: true, share_pct: 100, ceiling_kcal: null }}).body;
       out.day = call('GET', `/api/log?date=${{t}}`).body;
+      out.profile = call('GET', '/api/profile').body;
+      out.more = call('PUT', '/api/activity/more', {{ date: t, level: 2 }}).body;
+      out.badlevel = call('PUT', '/api/activity/more', {{ date: t, level: 5 }});
+      out.raised = call('GET', `/api/log?date=${{t}}`).body;
+      out.rows = call('GET', '/api/activity').body.more;
+      call('PUT', '/api/activity/more', {{ date: t, level: 0 }});
+      out.back = call('GET', `/api/log?date=${{t}}`).body;
       const st = api._activity();
       const hist = st.days.filter((d) => d.date < t && d.date >= KH.util.addDays(t, -28) && d.finished).map((d) => d.kcal);
       out.history = hist;
@@ -148,8 +161,12 @@ def test_the_demo_has_sample_whoop_days_and_the_same_numbers_as_the_server() -> 
     info = activity.calorie_extra(got["on"], got["off"]["targets"]["calories_kcal"], got["burned"], got["history"])
     assert got["day"]["calorie_extra"] == info and info["extra_kcal"] > 0
     assert got["day"]["targets"]["calories_kcal"] == activity.raised(got["off"]["targets"]["calories_kcal"], info["extra_kcal"])
-    assert {k: v for k, v in got["day"]["targets"].items() if k != "calories_kcal"} == \
-        {k: v for k, v in got["off"]["targets"].items() if k != "calories_kcal"}
+    profile = got["profile"]
+    day, info = activity.active_day(got["on"], got["off"]["targets"], info, 0, activity.has_kidney_disease(profile))
+    assert got["day"]["targets"] == day and got["day"]["active_day"] == info
+    assert got["off"]["active_day"] is None and got["more"] == {"date": got["day"]["date"], "level": 2}
+    assert got["raised"]["active_day"]["level"] == 2 and got["rows"] == [got["more"]]
+    assert got["back"]["active_day"]["level"] == 0 and got["badlevel"]["status"] == 422
     assert got["export"] == ["activity_days", "activity_workouts", "activity_extra"]
     assert got["devices"] == ["withings", "whoop"]
     assert got["remove"]["removed"]["days"] == 45 and got["after"] == 0

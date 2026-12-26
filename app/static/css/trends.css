@@ -66,9 +66,11 @@
 .activity-workouts { margin: 0; padding-left: 18px; }
 .activity-workouts li { margin: 2px 0; overflow-wrap: anywhere; }
 /* Today: the base target and the active-day extra, under the daily status */
-.activity-extra { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.activity-extra { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
 .activity-extra-lines { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
 .activity-extra-lines li { margin: 2px 0; }
 .activity-why summary { cursor: pointer; font-weight: 600; text-decoration: underline; min-height: var(--tap); display: flex; align-items: center; }
-.activity-extra-setting { margin-top: 10px; }
+.activity-extra-setting { margin: 10px 0; }
+.activity-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.activity-title { margin: 8px 0 2px; }
 .activity-extra-fields { display: grid; gap: 4px; max-width: 22rem; margin: 6px 0; }

@@ -278,11 +278,11 @@ def _blood_pressures(conn: sqlite3.Connection, user_id: int) -> list[dict[str, A
 def _activity(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
     """Whoop days, workouts and the active-day extra setting (schema step 30); empty on an older schema."""
     if not table_exists(conn, "activity_days"):
-        return {"activity_days": [], "activity_workouts": [], "activity_extra": None}
+        return {"activity_days": [], "activity_workouts": [], "activity_extra": None, "more_active_days": []}
     from .activity import export_rows
 
     rows = export_rows(conn, user_id)
-    return {"activity_days": rows["days"], "activity_workouts": rows["workouts"], "activity_extra": rows["extra"]}
+    return {"activity_days": rows["days"], "activity_workouts": rows["workouts"], "activity_extra": rows["extra"], "more_active_days": rows["more"]}
 
 
 def _csv(header: Iterable[str], rows: Iterable[Iterable[Any]]) -> str:

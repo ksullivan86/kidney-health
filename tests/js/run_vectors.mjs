@@ -774,7 +774,10 @@ function activityVectors() {
     expect(`extra: ${c.name}`, info, c.calorie_extra);
     expect(`raised: ${c.name}`, info ? A.raised(c.target, info.extra_kcal) : c.target, c.raised);
   }
-  return [checks, failures, `${doc.quiet_cases.length} quiet-day cases, ${doc.extra_cases.length} extra cases`];
+  for (const c of doc.active_cases) {
+    expect(`active day: ${c.name}`, A.activeDay(c.setting, c.targets, c.whoop, c.level, c.kidney), [c.day, c.active_day]);
+  }
+  return [checks, failures, `${doc.quiet_cases.length} quiet-day cases, ${doc.extra_cases.length} extra cases, ${doc.active_cases.length} active days`];
 }
 
 // Withings and Whoop answers read on the phone (owner, 2026-11-26): app/static/js/engine/device_map.js against

@@ -136,6 +136,7 @@
       { t: 'Kidneys and diabetes', at: '#pf-kidney-h', kidney: true, b: 'Your CKD stage and dialysis change the suggested limits. Family members with healthy kidneys can pick [[No kidney disease]].' },
       { t: 'Diabetes', at: '#pf-kidney-h', generalOnly: true, b: 'If you have diabetes, choose the type here. Blood sugar logging then shows on Add and Today.' },
       { t: 'Get suggested targets', at: '#btn-suggest', b: '[[Suggest targets]] fills in starting numbers and says where each comes from. The numbers your care team gives you always come first, so type over them.' },
+      { t: 'Active days', at: '#targets-active', b: 'Tick [[Raise my targets on active days]]. Whoop then raises them by itself, or tap [[I was more active today]] on Today.' },
       { t: 'Turn off a target', at: '#pf-targets-h', b: 'Leave a target empty and the app does not track you against it.' },
       { t: 'Add lab results', at: '#pf-open-labs', b: '[[Lab results]] keeps your blood and urine tests.', general: '[[Lab results]] keeps your HbA1c results.' },
       { t: 'Save', at: '#btn-save-profile', b: 'Nothing changes until you tap [[Save profile]].' },

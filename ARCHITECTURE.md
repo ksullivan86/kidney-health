@@ -5441,10 +5441,15 @@ calories on active days raise that day's calorie target. Nothing about the perso
   (number, or a range: the top, else the bottom) and a Whoop `kcal` for the day, `quiet` = the lower quartile (nearest rank,
   `ceil(25·n/100)`) of the finished days' kcal in `[day−28, day−1]`, at least 14 days (else no extra); `extra =
   min(ceiling, ((max(0, burned − quiet) × share + 500) div 1000) × 10)`; the target becomes base + extra (both ends of a range).
-  **Only `calories_kcal` changes.** `log.day_summary` returns `calorie_extra` (`{base_kcal, extra_kcal, burned_kcal, quiet_kcal,
+  `log.day_summary` returns `calorie_extra` (`{base_kcal, extra_kcal, burned_kcal, quiet_kcal,
   share_pct, ceiling_kcal, history_days, source}` or null) and the raised target; `guidance.context.load_profile(conn, user, day)`
   uses the same targets, so "What fits now", swaps and plan-day agree with Today. Period summaries and Trends compare with the
   base. HRV, recovery, sleep and strain never reach the engine.
+* **The other targets and "I was more active today"** (note 28 §4.5; schema step 70 `more_active_days`; `activity.active_day`, twin
+  `activeDay`). The person's own level 1 or 2 adds 10 % or 20 %; the larger of that and Whoop's extra counts. `SCALED` (carbohydrate,
+  protein, fat, saturated fat, sugars, fiber) rises in the same proportion; protein by half at most, and not at all with kidney disease.
+  Minerals, fluid and carbohydrate per meal never move. `day_targets(conn, user, day, profile)` is the one place that works the day's
+  targets out; `GET /api/log` returns `active_day` (`{level, source, percent, raised}` or null).
 * **Care team.** `sharing.AREAS` gains `activity`. `GET /api/shared/{id}/activity` needs it. `GET /api/shared/{id}/log` uses
   `day_summary(..., activity_extra=False)` without it (base target, `calorie_extra` null). A Care helper's plan-days uses the
   person's own guidance context (the extra of a day with a Whoop figure, usually today, is in it).
@@ -5455,15 +5460,16 @@ calories on active days raise that day's calorie target. Nothing about the perso
 |---|---|---|
 | `GET /api/activity?start=&end=` | signed in | `{start, end, days: [{date, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes, sleep_performance_pct, finished, source}], workouts: [{date, start_time, end_time, minutes, sport, kcal, strain, source}], extra: {enabled, share_pct, ceiling_kcal}}`. Default the last 30 days, at most 366. Always 200 (Trends asks on every open) |
 | `PUT /api/activity/extra` | signed in | `{enabled, share_pct (10–100), ceiling_kcal (50–3000 or null)}` → the same. Audit `activity.extra_on` / `activity.extra_off` when it changes and is or was on |
+| `PUT /api/activity/more` | signed in | `{date, level}`, level 0 (take it back), 1 or 2 → the same. `GET /api/activity` lists them as `more` (always empty in a Care team view); `export.json` as `more_active_days`; the import skips them |
 | `GET /api/shared/{share_id}/activity?start=&end=` | signed in, area `activity` | the days and workouts, `extra: null` |
 
 **Screens.** `js/views/activity.js` (`KH.activityViews`): the Trends card `#activity-trends` (hidden without data or without the
 area), a bar chart of kcal with a table of every day under it, the workouts, the accuracy line; Today's block under the daily
-status (base and extra as separate lines, "Why this number", the one carbs and care-team line on an active day); the setting in
-the Whoop box of Settings → Connected devices (`extraBlock`). `js/views/devices.js` says its sentences with the provider's name.
+status' heading (the "I was more active today" button, what rose, "Why these numbers"); the setting in Profile → Daily targets
+(`setting`, saved by itself), with one line in Settings → Withings and Whoop that leads there (`whereToTurnOn`). `js/views/devices.js` says its sentences with the provider's name.
 The demo (`js/mock/activity.js`) has 45 sample days and workouts, the extra off; `_dayExtra` raises the demo's day and guidance
 targets with the engine. Tests: `tests/test_whoop.py` (a fake Whoop in `tests/devices_support.py`), `tests/test_activity.py`,
-`tests/test_activity_ui.py`, `tests/test_migration_m030.py`.
+`tests/test_activity_ui.py`, `tests/test_migration_m030.py`, `tests/test_migration_m070.py`.
 
 ## Your own list app (schema step 32; design note 30)
 

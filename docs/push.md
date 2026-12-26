@@ -287,7 +287,7 @@ phone, the person makes a new token and pairs again.
    | `GET /api/pantry/links`, `POST /api/pantry/links/{app}/test`, `/api/pantry/links/grocy/import`, `/api/pantry/links/tandoor/on-hand` | using the person's own Grocy and Tandoor. Setting a link up (its address and key) is not on the list: it is done in the web app |
    | `GET /api/recipe-apps`, `GET /api/recipe-apps/{app}/recipes`, `GET /api/recipe-apps/{app}/recipes/{recipe_id}` | recipes from the person's own Mealie, Tandoor, KitchenOwl or Grocy. The phone matches each line with its own foods and saves the meal itself |
    | `GET /api/devices`, `POST /api/devices/{provider_id}/sync`, `DELETE /api/devices/{provider_id}` | Withings and Whoop on the server: the person's status, Sync now and Disconnect. Connecting is not on the list (below) |
-   | `GET /api/activity`, `PUT /api/activity/extra` | the Whoop days for Trends, and the active-day calorie setting |
+   | `GET /api/activity`, `PUT /api/activity/extra`, `PUT /api/activity/more` | the Whoop days for Trends, the active-day setting, and "I was more active today" |
    | `GET /api/me/notes`, `POST /api/me/notes/{note_id}/read`, `DELETE /api/me/notes/{note_id}` | notes from the person's Care team: read them, mark one read with the version shown (`If-Match`), delete one |
    | `POST /api/me/notes/{note_id}/replies`, `PUT`, `DELETE /api/me/notes/{note_id}/replies/{reply_id}` | answer a note, change the answer while it is unread, delete it |
    | `GET /api/me/suggestions`, `POST /api/me/suggestions/{suggestion_id}/accept`, `/decline` | meal and swap suggestions from the Care team: add one to the plan, or say no thanks |

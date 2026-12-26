@@ -358,7 +358,7 @@ def offer_fit(offer_id: OfferId, request: Request, user: CurrentUser,
     """The person's own day with this portion, against their own targets. It writes nothing."""
     offer = _open_or_404(conn, user.id, offer_id)
     profile = get_profile(conn, user.id)
-    targets, _ = activity.day_extra(conn, user.id, offer["date"], profile["targets"])
+    targets = activity.day_targets(conn, user.id, offer["date"], profile)[0]
     rows = log_module.fetch_entries(conn, user.id, offer["date"], offer["date"])
     added = [{"status": "planned", "meal": offer["meal"], "purpose": None, **scale_nutrients(i["nutrients"], portion)}
              for i in json.loads(offer["items_json"])]

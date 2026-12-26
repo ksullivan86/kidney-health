@@ -100,9 +100,10 @@ def test_conditional_treatment_fields_start_hidden_and_are_driven_by_dialysis() 
     assert "`Dry weight (${weightUnit}, after dialysis)`" in view  # note 05 §4.2: weight relabelled on dialysis, in the person's unit
 
 
-def test_targets_editor_has_ranges_and_the_fiber_goal() -> None:
-    assert 'data-range-min="protein_g"' in INDEX and 'data-range-max="protein_g"' in INDEX
-    assert 'data-range-min="calcium_mg"' in INDEX and 'data-range-max="calcium_mg"' in INDEX  # CA-3 {RDA, UL}
+def test_targets_editor_has_one_box_for_each_nutrient() -> None:
+    assert "data-range-" not in INDEX
+    for key in ("potassium_mg", "phosphorus_mg", "fluid_ml", "protein_g", "calcium_mg", "fat_g"):
+        assert INDEX.count(f'data-target="{key}"') == 1 and INDEX.count(f'data-kind="{key}"') == 1  # "at least", "at most" or "about"
     assert 'data-target-goal="fiber_g"' in INDEX  # FB-1: a goal, never "over"
     view = JS["js/views/profile.js"]
     assert "targets[inp.dataset.targetGoal] = v == null ? null : { min: v };" in view
@@ -200,7 +201,7 @@ def test_the_snack_carb_goal_can_be_set_and_is_used_on_today() -> None:
     assert '<label for="tg-carbs_per_snack_g">Carbohydrate per snack (g)</label>' in html
     profile = (STATIC / "js" / "views" / "profile.js").read_text(encoding="utf-8")
     assert "fillTargets(res.targets || {}, { onlyGiven: true });" in profile
-    assert "if (onlyGiven && !(inp.dataset.target in targets)) continue;" in profile
+    assert "if (onlyGiven && !(key in targets)) continue;" in profile
     today = (STATIC / "js" / "views" / "today.js").read_text(encoding="utf-8")
     assert "const perMeal = snackOwn ? snackGoal : perMealGoal;" in today
     core = (STATIC / "js" / "core.js").read_text(encoding="utf-8")
@@ -239,12 +240,18 @@ def test_lab_dates_read_like_the_rest_of_the_app() -> None:
 
 
 def test_fat_saturated_fat_and_sugars_have_a_target_and_fat_is_always_on_today():
-    for box in ('data-range-min="fat_g"', 'data-range-max="fat_g"', 'data-target="sat_fat_g"', 'data-target="sugar_g"'):
+    for box in ('data-target="fat_g"', 'data-target="sat_fat_g"', 'data-target="sugar_g"'):
         assert box in INDEX
     core = (STATIC / "js" / "core.js").read_text(encoding="utf-8")
     today = (STATIC / "js" / "views" / "today.js").read_text(encoding="utf-8")
     assert "const ALWAYS_SHOWN = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'fat_g'] : ['fat_g'];" in core
     assert "ALWAYS_SHOWN.filter((k) => !keys.includes(k))" in today
+
+
+def test_one_number_keeps_a_saved_range_and_its_meaning():
+    runner = Path(__file__).parent / "js" / "one_target.test.mjs"
+    result = subprocess.run(["node", str(runner)], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_saving_the_profile_sends_only_what_changed():

@@ -1,4 +1,4 @@
-/* Kidney Diet Log — demo API: activity and recovery from Whoop and the active-day calorie extra (app/activity.py, design note 28).
+/* Kidney Diet Log — demo API: activity and recovery from Whoop and higher targets on active days (app/activity.py, design note 28).
 
    The demo shows sample Whoop days for the last 45 days and a few workouts, kept in memory only (never saved by "Keep my data
    in this browser"), as if a Whoop strap had been connected. Today's figure is the day so far. The extra setting starts off,
@@ -54,7 +54,7 @@
     _activity() {
       if (!this._activityState) {
         const days = this._sample === true ? sampleDays() : { days: [], workouts: [] }; // an empty start has no sample Whoop days
-        this._activityState = { ...days, extra: { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null } };
+        this._activityState = { ...days, more: [], extra: { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null } };
       }
       return this._activityState;
     },
@@ -65,33 +65,38 @@
         days: st.days.filter((d) => d.date >= start && d.date <= end).map((d) => pick(d, DAY_COLUMNS)),
         workouts: st.workouts.filter((w) => w.date >= start && w.date <= end)
           .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0))
-          .map((w) => pick(w, WORKOUT_COLUMNS)) };
+          .map((w) => pick(w, WORKOUT_COLUMNS)),
+        more: (st.more || []).filter((m) => m.date >= start && m.date <= end).sort((a, b) => (a.date < b.date ? -1 : 1)).map((m) => ({ ...m })) };
     },
-    // activity.day_extra: the day's targets with the extra on the calorie target, and what Today shows (null: nothing to add).
+    // activity.day_targets: the day's targets, Whoop's part, and what Today shows (null: the setting is off).
     // Never inside a Care team view (the sample people do not share the activity area).
     // Device mode: the server's days and setting when it has any (see the top), else this phone's own.
     _activitySource() {
       const srv = this._activityServer;
-      if (DEVICE && isDict(srv) && Array.isArray(srv.days) && (srv.days.length || (isDict(srv.extra) && srv.extra.enabled))) return srv;
+      if (DEVICE && isDict(srv) && Array.isArray(srv.days) && (srv.days.length || (srv.more || []).length || (isDict(srv.extra) && srv.extra.enabled))) return srv;
       return this._activity();
     },
-    _dayExtra(date, targets) {
-      const out = { ...(targets || {}) };
-      if (this._inCareWorld) return [out, null];
+    _dayTargets(date, profile) {
+      const base = { ...(profile.targets || {}) };
+      if (this._inCareWorld) return [base, null, null];
       const st = this._activitySource();
-      if (!st.extra.enabled || A.baseKcal(out.calories_kcal) == null) return [out, null];
+      const whoop = this._whoopExtra(st, date, base);
+      const more = (st.more || []).find((m) => m.date === date);
+      const [out, info] = A.activeDay(st.extra, base, whoop, more ? more.level : 0, A.hasKidneyDisease(profile));
+      return [out, whoop, info];
+    },
+    _whoopExtra(st, date, targets) {
+      if (!st.extra.enabled || A.baseKcal(targets.calories_kcal) == null) return null;
       const day = st.days.find((d) => d.date === date && d.kcal != null);
-      if (!day) return [out, null];
+      if (!day) return null;
       const from = addDays(date, -A.QUIET_WINDOW_DAYS);
       const history = st.days.filter((d) => d.date >= from && d.date < date && d.finished && d.kcal != null).map((d) => d.kcal);
-      const info = A.calorieExtra(st.extra, out.calories_kcal, day.kcal, history);
-      if (info) out.calories_kcal = A.raised(out.calories_kcal, info.extra_kcal);
-      return [out, info];
+      return A.calorieExtra(st.extra, targets.calories_kcal, day.kcal, history);
     },
     _activityExport() {
       const st = this._activity();
       const all = this._activityView('0000-01-01', '9999-12-31');
-      return { activity_days: all.days, activity_workouts: all.workouts, activity_extra: { ...st.extra } };
+      return { activity_days: all.days, activity_workouts: all.workouts, activity_extra: { ...st.extra }, more_active_days: all.more };
     },
     _activityRange(start, end) {
       const t = today();
@@ -111,17 +116,18 @@
     const srv = isDict(api._activityServer) ? api._activityServer : null;
     if (res.offline || res.error || res.status !== 200 || !isDict(res.json) || !Array.isArray(res.json.days)) {
       // Only a copy with something in it stands in, as below: an empty one must not hide this phone's own Whoop days.
-      if (!srv || !(srv.days.length || (srv.extra && srv.extra.enabled))) return null;
+      if (!srv || !(srv.days.length || (srv.more || []).length || (srv.extra && srv.extra.enabled))) return null;
       const inRange = (r) => r.date >= start && r.date <= end;
-      return { start, end, days: srv.days.filter(inRange), workouts: srv.workouts.filter(inRange), extra: { ...srv.extra } };
+      return { start, end, days: srv.days.filter(inRange), workouts: srv.workouts.filter(inRange), more: (srv.more || []).filter(inRange), extra: { ...srv.extra } };
     }
     const json = res.json;
     const keep = (rows) => (rows || []).filter((r) => isDict(r) && !(r.date >= start && r.date <= end));
     const next = { extra: isDict(json.extra) ? { ...json.extra } : { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null },
       days: [...keep(srv && srv.days), ...json.days.filter(isDict)].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
-      workouts: [...keep(srv && srv.workouts), ...(Array.isArray(json.workouts) ? json.workouts.filter(isDict) : [])] };
+      workouts: [...keep(srv && srv.workouts), ...(Array.isArray(json.workouts) ? json.workouts.filter(isDict) : [])],
+      more: [...keep(srv && srv.more), ...(Array.isArray(json.more) ? json.more.filter(isDict) : [])] };
     api._activityServer = next;
-    return next.days.length || next.extra.enabled ? json : null;
+    return next.days.length || next.more.length || next.extra.enabled ? json : null;
   }
 
   route('GET', '/api/activity', function ({ qp }) {
@@ -133,14 +139,45 @@
   });
   route('PUT', '/api/activity/extra', function ({ body }) {
     const user = this._currentUser();
-    if (DEVICE && this._activitySource() === this._activityServer) { // the server's setting: changed there first
-      return M.serverApi.call('PUT', '/api/activity/extra', { body }).then((res) => {
-        if (res.offline || res.error) fail(503, UNREACHABLE);
-        if (res.status !== 200) M.serverApi.failWith(res);
-        this._activityServer.extra = { ...res.json };
-        return res.json;
-      });
-    }
+    if (!DEVICE) return setExtraHere(this, user, body);
+    return onServer(this, '/api/activity/extra', body).then((saved) => {
+      const here = setExtraHere(this, user, saved || body);
+      if (saved) this._activityServer.extra = { ...saved };
+      return saved || here;
+    });
+  });
+  route('PUT', '/api/activity/more', function ({ body }) {
+    this._currentUser();
+    if (!DEVICE) return setMoreHere(this, body);
+    return onServer(this, '/api/activity/more', body).then((saved) => {
+      const here = setMoreHere(this, saved || body);
+      if (saved) this._activityServer.more = withDay(this._activityServer.more, saved);
+      return saved || here;
+    });
+  });
+  // Device mode: a change goes to the paired server first, so the web app and this phone agree. null: there is no server to tell
+  // (or one from before the route), and the phone keeps it itself.
+  async function onServer(api, path, body) {
+    const S = M.serverApi;
+    const kept = isDict(api._activityServer) && api._activitySource() === api._activityServer;
+    if (!S || (!kept && !(await S.offers('devices')))) return null;
+    const res = await S.call('PUT', path, { body });
+    if (res.offline || res.error) fail(503, UNREACHABLE);
+    if (res.status === 404 && !kept) return null;
+    if (res.status !== 200) S.failWith(res);
+    if (!isDict(api._activityServer)) api._activityServer = { days: [], workouts: [], more: [], extra: { ...api._activity().extra } };
+    return res.json;
+  }
+  const withDay = (rows, { date, level }) => [...(rows || []).filter((m) => m.date !== date), ...(level ? [{ date, level }] : [])];
+  function setMoreHere(api, body) {
+    const b = body || {};
+    const date = api._dateParam(b.date, 'date');
+    if (![0, 1, 2].includes(b.level)) fail(422, 'level: Input should be 0, 1 or 2');
+    const st = api._activity();
+    st.more = withDay(st.more, { date, level: b.level });
+    return { date, level: b.level };
+  }
+  function setExtraHere(api, user, body) {
     const b = body || {};
     const errors = [];
     const enabled = b.enabled === undefined ? false : b.enabled;
@@ -152,15 +189,15 @@
       errors.push(`ceiling_kcal: Input should be between ${A.CEILING_MIN} and ${A.CEILING_MAX}`);
     }
     if (errors.length) fail(400, errors.join('; '));
-    const st = this._activity();
+    const st = api._activity();
     const before = { ...st.extra };
     st.extra = { enabled, share_pct: share, ceiling_kcal: ceiling };
     const changed = JSON.stringify(before) !== JSON.stringify(st.extra);
-    if (changed && (enabled || before.enabled) && this._audit) {
-      this._audit(user.id, enabled ? 'activity.extra_on' : 'activity.extra_off', 'user', user.id, { share_pct: share, ceiling_kcal: ceiling });
+    if (changed && (enabled || before.enabled) && api._audit) {
+      api._audit(user.id, enabled ? 'activity.extra_on' : 'activity.extra_off', 'user', user.id, { share_pct: share, ceiling_kcal: ceiling });
     }
     return { ...st.extra };
-  });
+  }
   route('GET', /^\/api\/shared\/(\d+)\/activity$/, function ({ ids }) {
     this._careShare(ids[0], 'activity'); // the sample people share their food log only
     return fail(404, 'Not shared with you.');

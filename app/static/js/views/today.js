@@ -53,6 +53,7 @@
     if (KH.sharedMeals) KH.sharedMeals.load().catch((e) => console.warn('Shared meals:', e)); // js/views/shared_meals.js
     if (state.dayLoadedFor !== state.date) mealsEl.style.opacity = '0.6';
     loadWeekStrip();
+    if (KH.activityViews) KH.activityViews.refreshOnPhone(() => loadDay());
     try {
       const day = await api.day(state.date);
       if (reqId !== dayRequest) return;
@@ -156,8 +157,8 @@
     }
     const untracked = ALWAYS_SHOWN.filter((k) => !keys.includes(k));
     for (const key of keys.concat(untracked).sort((a, b) => STATUS_ORDER.indexOf(a) - STATUS_ORDER.indexOf(b))) statusBarsEl.append(untracked.includes(key) ? totalLine(key, day, counts.planned > 0) : statusBar(key, day.status[key], counts.planned > 0 && day.projected_status ? day.projected_status[key] : null));
-    // The active-day calorie extra from Whoop (design note 28): base and extra as separate lines (js/views/activity.js).
-    if (day.calorie_extra && KH.activityViews) statusBarsEl.append(KH.activityViews.todayBlock(day.calorie_extra));
+    // "I was more active today" and what an active day raised (design note 28; js/views/activity.js).
+    if (day.active_day && KH.activityViews) statusBarsEl.prepend(KH.activityViews.todayBlock(day, state.profile, () => loadDay()));
     const statusSub = $('#status-heading').nextElementSibling;
     if (statusSub) statusSub.textContent = counts.planned > 0 ? 'eaten / target · lighter part = planned' : 'running total / target';
 
@@ -290,6 +291,7 @@
       unk ? h('div', { class: 'stat-foot not-listed' }, `${foodsNotListing(unk, key)}, so the total may be higher.`) : null);
   }
 
+  const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']);
   // A goal with only a minimum (fibre, note 05 §4.8): progress toward it, never "over".
   function goalBar(key, st) {
     const n = NUT[key] || { label: key, unit: '' };
@@ -313,12 +315,15 @@
 
   function statusBar(key, st, pst) {
     if (st.target == null && st.min != null) return goalBar(key, st);
+    // Without kidney disease a range is an amount to reach: one number, and the upper one only once it is passed.
+    const oneNumber = !KH.activityRules.hasKidneyDisease(state.profile);
+    if (oneNumber && TO_REACH.has(key) && st.min != null && !KH.ui.isAboutTarget(st, key) && Number(st.value || 0) <= st.target) return goalBar(key, st);
     const n = NUT[key] || { label: key, unit: '' };
     const level = st.level || 'ok';
     const p = pct(st.fraction);
     // A range whose minimum equals its maximum (protein "about 56 g", note 05 §4.8) reads as one number.
     const about = KH.ui.isAboutTarget(st, key); // never for a limit (nutrients.is_about)
-    const hasMin = st.min != null && !about;
+    const hasMin = st.min != null && !about && !oneNumber;
     const targetText = about ? `about ${fmtNum(st.target, key)}` : hasMin ? `${fmtNum(st.min, key)}–${fmtNum(st.target, key)}` : fmtNum(st.target, key);
     // Same word as the server's alerts: goal (calories, carbohydrate), maximum (ranges, info), limit.
     const isGoal = n.role === 'goal' || n.role === 'track';

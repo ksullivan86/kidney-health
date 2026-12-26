@@ -33,7 +33,7 @@ from ..db import database_file, get_meta
 from ..foods import access_clause, access_params, parse_flags
 from ..meals import parse_items
 from ..nutrients import NUTRIENT_KEYS
-from ..activity import day_extra
+from ..activity import day_targets
 from ..profile import get_profile
 from ..settings_store import SettingsStore, default_store
 from . import pattern, rules as R
@@ -61,11 +61,11 @@ EXPLICIT_PER_LIST = 10  # names per list that ``explicit_preferences`` returns
 
 def load_profile(conn: sqlite3.Connection, user_id: int, day: str | None = None) -> Profile:
     """The targets and profile fields guidance uses: exactly what the Today screen reads
-    (``GET /api/log`` → ``app.profile.get_profile``), so guidance and the day's status always agree. With ``day``, the calorie
-    target is that day's (the active-day extra from Whoop, design note 28, as ``GET /api/log`` adds it); nothing else changes."""
+    (``GET /api/log`` → ``app.profile.get_profile``), so guidance and the day's status always agree. With ``day``, the
+    targets are that day's (raised on an active day, design note 28, as ``GET /api/log`` does); nothing else changes."""
     p = get_profile(conn, user_id)
     if day is not None:
-        p = {**p, "targets": day_extra(conn, user_id, day, p["targets"] or {})[0]}
+        p = {**p, "targets": day_targets(conn, user_id, day, p)[0]}
     try:
         warn = float(p["warn_fraction"])
     except (TypeError, ValueError, OverflowError):

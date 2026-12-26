@@ -150,6 +150,27 @@ Without it, shared days use the **base** calorie target (the extra would tell th
 `care_invites.areas` had `CHECK (json_array_length(areas) BETWEEN 1 AND 4)`; step 30 rebuilds both tables with 5 (as step 14
 did for `ai_consents`), keeping every row and the link from an invite to its share.
 
+### 4.5 The other targets, and "I was more active today" (schema step 70, 2026-12-26)
+
+Owner, 2026-12-26: "an option for a sliding scale that will increase the protein with more activity (for all nutrients) ... a check box
+to enable it and it should increase if whoop or someone maybe just pressing something like i was more active today for the today log".
+This replaces "only calories rise" in §4.2.
+
+* **What the person says.** `more_active_days(user_id, date, level)`: level 1 adds 10 % to calories, level 2 adds 20 % (half up to
+  10 kcal, at most the ceiling). NASEM 2023's physical activity levels begin at 1.53 (low active), 1.68 (active) and 1.85 (very
+  active) times resting energy (note 05): 1.68 ÷ 1.53 = 1.10 and 1.85 ÷ 1.53 = 1.21. The larger of this and Whoop's extra counts.
+* **What rises with calories**, times (base + extra) ÷ base, half up to a whole number: carbohydrate, protein, fat, saturated fat and
+  sugars (parts of energy, or limits set as a share of it) and fiber (14 g per 1,000 kcal). This keeps the day's balance as it was.
+  People who exercise need more protein than others
+  ([Jäger 2017, ISSN position stand](https://pubmed.ncbi.nlm.nih.gov/28642676/)). The rise is held to one half, our own cautious
+  choice, because a tracker can be off by a third.
+* **What never moves**: sodium, potassium, phosphorus, calcium, fluid and carbohydrate per meal. Their reference values do not follow
+  energy. How much more to drink depends on sweat and weather, which the app does not know.
+* **Kidney disease** (any stage, dialysis or a transplant): protein stays, because KDOQI 2020 sets it per kg of body weight, not by
+  the day's energy. The extra calories then come from carbohydrate and fat.
+* No calorie target: what the person says still raises the others by 10 % or 20 %; Whoop raises nothing.
+* `GET /api/log` gains `active_day` (`null` or `{level, source, percent, raised: [{nutrient, base, target}]}`).
+
 ## 5. Data (schema step 30)
 
 ```

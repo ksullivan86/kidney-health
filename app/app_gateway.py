@@ -109,6 +109,7 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("DELETE", "/api/devices/{provider_id}"),
     ("GET", "/api/activity"),
     ("PUT", "/api/activity/extra"),
+    ("PUT", "/api/activity/more"),
     # Two settings the phone needs before it may ask the server (§6.1, §7), and only those keys (BODY_KEYS): the person's own
     # Open Food Facts consent, and their AI opt-in.
     ("PATCH", "/api/me/settings"),

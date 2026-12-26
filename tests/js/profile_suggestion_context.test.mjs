@@ -9,7 +9,7 @@ const start = source.indexOf('  const sameNumber =');
 const end = source.indexOf('  // {code, message}', start);
 assert.ok(start >= 0 && end > start);
 
-function setup() {
+function setup({ edition = 'kidney' } = {}) {
   const nodes = new Map();
   const $ = (id) => {
     if (!nodes.has(id)) nodes.set(id, { id, value: '', checked: false, disabled: false, hidden: true, textContent: '', focus() {} });
@@ -22,7 +22,7 @@ function setup() {
   const form = { ...saved };
   const calls = [], toasts = [], rendered = [], errors = [];
   const context = vm.createContext({
-    $, $$: () => fields, profileForm: {}, state,
+    KH: { brand: { edition } }, $, $$: () => fields, profileForm: {}, state,
     formBody: () => ({ ...form }), numOrNull: (v) => v === '' ? null : Number(v), refusalFor: () => null,
     readWeightKg: (sel) => ($(sel).value === '' ? null : Number($(sel).value)), weightUnit: 'kg',
     api: { suggested: () => new Promise((resolve, reject) => calls.push({ resolve, reject })) },
@@ -45,6 +45,15 @@ test('an unchanged form receives the suggestion without saving it', async () => 
   assert.equal(s.state.profile, saved);
   assert.equal(s.rendered.length, 1);
   assert.equal(s.$('#btn-suggest').disabled, false);
+});
+
+test('without an answer about diabetes only the general edition still suggests', async () => {
+  for (const [edition, asked] of [['general', 1], ['kidney', 0]]) {
+    const s = setup({ edition });
+    s.$('#pf-diabetes').value = ''; s.form.diabetes = ''; s.state.profile.diabetes_chosen = false;
+    s.suggest();
+    assert.equal(s.calls.length, asked, edition);
+  }
 });
 
 test('a target edited while waiting is kept instead of overwritten', async () => {

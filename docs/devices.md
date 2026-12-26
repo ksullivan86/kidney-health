@@ -65,20 +65,26 @@ record; a failed save leaves the whole batch unsaved.
 
 ## The active-day calorie extra
 
-Off unless the person turns it on: Settings → Withings and Whoop → Whoop → **Add active-day calories to my target**.
+Off unless the person turns it on: Profile → Daily targets → **Raise my targets on active days**. It works with or without Whoop.
 
-* On a day Whoop counts more calories burned than the person's **usual quiet day**, the difference is added to that day's
-  calorie target. It counts all of it unless the person picks a smaller share (for example 50 %), and never more than an
-  optional daily ceiling.
+* **With Whoop** it happens by itself. On a day Whoop counts more calories burned than the person's **usual quiet day**, the difference
+  is added to that day's calorie target. All of it counts unless the person picks a smaller share (for example 50 %) or a daily
+  ceiling.
+* **Without Whoop**, or when Whoop missed something, tap **I was more active today** on Today. That adds about 10 %. **A lot more**
+  adds about 20 %. **Take it back** undoes it. The steps come from the NASEM 2023 activity levels: one level up is about 10 % more
+  energy, two levels about 20 %.
+* The two are never added together: the larger one counts.
+* **Carbohydrate, protein, fat, saturated fat, sugars and fiber rise in the same proportion as calories.** Protein rises by half at
+  most, however long the day was.
+* **Sodium, potassium, phosphorus, calcium, fluid and carbohydrate per meal stay the same.** Those targets are not a share of energy.
+  With kidney disease protein stays the same too: that limit protects the kidneys whatever the day was like.
 * The **usual quiet day** is the lower quarter of the person's own finished Whoop days in the 28 days before (Whoop compared
   with Whoop, so a strap that always reads high or low does not add calories every day). It needs 14 such days; until then
-  there is no extra.
-* **Only calories rise.** Protein, potassium, phosphorus, sodium, fluid and carbohydrate targets stay as they are. The base
-  target is the same rule as before (the NASEM 2023 energy estimate kept inside KDOQI 2020's 25 to 35 kcal per kg).
-* Today shows the base target and the extra as separate lines, "Why this number" says it came from Whoop, and on an active day
-  one line says: "Extra calories on active days change your carbs; your care team can help you plan insulin for exercise." The
-  app gives no insulin advice and never warns against treating a low.
-* "What fits now" and the other meal ideas for that day use the raised calorie target. Trends' averages compare with the base.
+  Whoop raises nothing.
+* Today lists what rose, from which number to which, and "Why these numbers" explains it. For people with diabetes one line says:
+  "Higher targets on active days change your carbs; your care team can help you plan insulin for exercise." The app gives no insulin
+  advice and never warns against treating a low.
+* "What fits now" and the other meal ideas for that day use the raised targets. Trends' averages compare with the usual ones.
 * **Tracker calories can be off by a lot, in either direction.** Two reviews of many studies found wrist trackers' energy
   figures often wrong by more than a third (O'Driscoll 2020, Germini 2022). We found no published check of Whoop's calories.
   The share and the ceiling are there for that.

@@ -242,7 +242,7 @@ def fit_for(conn: sqlite3.Connection, request: Request, owner_id: int, day: str,
     ``without``: the planned entry a swap would replace, left out of the day."""
     profile = get_profile(conn, owner_id)
     if activity_extra:
-        targets, _ = activity_module.day_extra(conn, owner_id, day, profile["targets"])
+        targets = activity_module.day_targets(conn, owner_id, day, profile)[0]
         profile = {**profile, "targets": targets}
     added = []
     for item in _items(raw_items):

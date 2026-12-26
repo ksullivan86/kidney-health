@@ -600,12 +600,12 @@ def summarize_day(date: str, rows: list[sqlite3.Row], profile: dict[str, Any], c
 def day_summary(conn: sqlite3.Connection, request: Request, user_id: int, day: str, *, activity_extra: bool = True) -> dict[str, Any]:
     """The ``GET /api/log?date=`` answer for ``user_id`` on ``day``: Today's numbers. The assistant's ``get_today``
     (``app/mcp``) answers from this same function, so the two can never disagree. With the active-day extra on and a Whoop
-    figure for ``day`` (design note 28), the calorie target is raised and ``calorie_extra`` says by how much;
+    figure for ``day``, or the person's own "more active" (design note 28), targets are raised and ``active_day`` says by how much;
     ``activity_extra=False`` (a Care team view without the activity area) keeps the base target."""
     profile = get_profile(conn, user_id)
-    extra = None
+    extra = active = None
     if activity_extra:
-        targets, extra = activity.day_extra(conn, user_id, day, profile["targets"])
+        targets, extra, active = activity.day_targets(conn, user_id, day, profile)
         profile = {**profile, "targets": targets}
     today = today_local()
     # From today on, read the week before as well: v0.3.1's "running high" warnings join it with the plan.
@@ -614,6 +614,7 @@ def day_summary(conn: sqlite3.Connection, request: Request, user_id: int, day: s
     summary = summarize_day(day, rows, profile, carb_tolerance_for(conn, request, user_id))
     summary["pattern_alerts"] = day_pattern_alerts(day, pattern_inputs(window, today), profile, today)
     summary["calorie_extra"] = extra
+    summary["active_day"] = active
     return summary
 
 
