@@ -27,6 +27,7 @@
     banner.textContent = shared
       ? `These are ${T.source.name}'s trends, shared with you. You can look, but not change anything. Where a line says "your", it means ${T.source.name}'s.` : '';
     $('#export-csv').hidden = shared; // the CSV is the person's own download
+    $('#trends-history').hidden = shared; // the Health history page only ever shows the signed-in person's own data
     $('#guidance-period').hidden = shared || $('#guidance-period').hidden;
     const visit = $('#visit-open');
     if (visit) visit.closest('.period-visit').hidden = shared;
