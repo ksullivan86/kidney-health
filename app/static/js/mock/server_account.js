@@ -4,7 +4,8 @@
    With a token both ways (js/mock/server_changes.js `active`), these belong to the server, because a Care team member may set them
    and a stale copy on the phone must never overwrite them (note 02). So:
    * Each sync run reads them through the gateway (at most every few minutes, and at once after Sync now or a change):
-       GET /push/v1/api/profile                  the profile and targets: copied into this phone's profile
+       GET /push/v1/api/profile                  the profile and targets: copied into this phone's profile. Read on every run, and
+                                                 when a screen that shows targets opens (js/fresh.js)
        GET /push/v1/api/me/settings              the account settings of ACCOUNT_KEYS: copied into this phone's own settings
        GET /push/v1/api/guidance/preferences     the food preferences ("Like", "Less often", "Not for me"), each food found here
                                                  by GET /push/v1/api/foods/{id} (its source and keys) and remembered
@@ -17,6 +18,7 @@
    * The first time (note 39 §8.7 point 5): when this phone's profile and targets differ from the server's, one card shows both.
      The server's is shown until the person picks: "Keep your server's", or "Keep this iPhone's", which sends this phone's to the
      server. Food preferences only this phone had are sent to the server once, so nothing the person said is lost.
+     The same card comes back when the phone's own profile was changed while it was not paired both ways (`base`).
    * "Also use Open Food Facts" (food.off_consent) is one switch for the person, on the phone and in the web app (owner, 2026-12-26).
      A change here counts on the phone at once, offline too, and goes to the server with the next request that gets through
      (`tellOff`; always before the server is asked about a barcode). With nothing to tell, the server's is copied here.
@@ -24,7 +26,8 @@
    On a phone that is not paired both ways, nothing here runs: the phone owns everything, as before.
 
    Saved with the rest of the log (js/mock/persist.js), in `_serverAccount`:
-       { v: 1, account, pulledAt, profile: true once the server's profile was read, prefs: true once the preferences were,
+       { v: 1, account, pulledAt, profileAt: when the profile was last read, base: this phone's profile as the server last had it,
+         failed: null | 'profile' | 'settings' (what `message` is about), profile: true once the server's profile was read, prefs: true once the preferences were,
          card: null | { server: <profile fields>, mine: <profile fields>, at }, foodIds: { <server food id>: <this phone's food id> },
          off: { tell: true while the server has not been told this phone's Open Food Facts choice }, message: null | 'the last problem, in words' }
    No DOM. */
@@ -52,7 +55,7 @@
   const listeners = new Set();
   const emit = () => { for (const fn of [...listeners]) { try { fn(); } catch (e) { /* a view that threw must not stop syncing */ } } };
 
-  function blank() { return { v: 1, account: null, pulledAt: null, profile: false, prefs: false, card: null, foodIds: {}, message: null }; }
+  function blank() { return { v: 1, account: null, pulledAt: null, profileAt: null, base: null, failed: null, profile: false, prefs: false, card: null, foodIds: {}, message: null }; }
   function stateOf(api) {
     if (!isDict(api._serverAccount)) api._serverAccount = blank();
     const st = api._serverAccount;
@@ -98,8 +101,10 @@
   }
   const same = (a, b) => sortedJson(a) === sortedJson(b);
   // Whether the person set anything in this phone's profile (an untouched one is never worth a question).
+  // In Feed Me the kidney stage always reads as chosen ("none"), so there it says nothing about the person.
+  const general = () => !!(KH.brand && KH.brand.edition === 'general');
   function hasProfile(view) {
-    return !!(view.ckd_stage_chosen || view.diabetes_chosen || (view.name && String(view.name).trim()) || view.weight_kg != null
+    return !!((!general() && view.ckd_stage_chosen) || view.diabetes_chosen || (view.name && String(view.name).trim()) || view.weight_kg != null
       || Object.keys(view.targets || {}).length);
   }
   function applyProfile(api, server) {
@@ -111,6 +116,24 @@
     p.ckd_stage_chosen = server.ckd_stage_chosen !== false;
     p.diabetes_chosen = server.diabetes_chosen !== false;
     if (server.updated_at) p.updated_at = server.updated_at;
+    // Here and on the server are the same now. A later difference made here is the person's own (`takeProfile`).
+    const st = stateOf(api);
+    st.base = pick(api._profileView());
+    st.profileAt = new Date().toISOString();
+  }
+  // The server's profile came. What the person changed here while the phone was not paired both ways is never written over quietly:
+  // the card keeps it until they choose.
+  function takeProfile(api, st, profile) {
+    // Before 0.50 Feed Me asked this for a phone nobody had filled in: "Keep this iPhone's" would have emptied the server's targets.
+    if (st.card && general() && !hasProfile({ ...st.card.mine, diabetes_chosen: !!st.card.mine.diabetes && st.card.mine.diabetes !== 'none' })) st.card = null;
+    const mine = pick(api._profileView());
+    const theirs = pick(profile);
+    if (st.card) st.card = same(st.card.mine, theirs) ? null : { ...st.card, server: theirs };
+    else if (st.profile ? st.base && !same(mine, st.base) && !same(mine, theirs) : hasProfile(api._profileView()) && !same(mine, theirs)) {
+      st.card = { server: theirs, mine, at: new Date().toISOString() };
+    }
+    st.profile = true;
+    applyProfile(api, profile);
   }
   // What the phone sends for "Keep this iPhone's": every field, and every target the server has that this phone does not, as null
   // (not tracked), so the server ends up with exactly this phone's targets.
@@ -251,27 +274,31 @@
   }
 
   // ---- one run (after js/mock/server_changes.js read the feed, so the foods are here) ----
-  let running = false;
-  async function pull({ force = false } = {}) {
+  // The profile and targets on every run, or alone with `only: 'profile'`; the rest at most every few minutes.
+  let running = null; // the run going on
+  async function pull({ force = false, only = null } = {}) {
+    if (running) { await running; if (!force) return status(); }
+    if (running) return running;
+    running = pullOnce(force, only).finally(() => { running = null; emit(); });
+    return running;
+  }
+  async function pullOnce(force, only) {
     const api = M.instance;
-    if (running || !api || !active(api)) return status();
+    if (!api || !active(api)) return status();
     const st = stateOf(api);
     await settleOff(api);
     const account = accountOf();
     if (st.account !== account) Object.assign(st, blank(), { account });
-    if (!force && st.pulledAt && Date.now() - Date.parse(st.pulledAt) < PULL_EVERY_MS) return status();
-    running = true;
     const before = mineNow(api);
+    const was = JSON.stringify([st.message, st.card, st.pulledAt, st.profile, st.base]);
     try {
-      st.message = null;
       const profile = await get(st, '/push/v1/api/profile');
-      if (!profile) return status();
-      if (!st.profile) {
-        const mine = api._profileView();
-        if (hasProfile(mine) && !same(pick(mine), pick(profile))) st.card = { server: pick(profile), mine: pick(mine), at: new Date().toISOString() };
-        st.profile = true;
-      }
-      applyProfile(api, profile);
+      if (!profile) { st.failed = 'profile'; return status(); }
+      takeProfile(api, st, profile);
+      if (st.failed === 'profile' || !st.failed) { st.message = null; st.failed = null; }
+      if (only === 'profile') return status();
+      if (!force && !st.failed && st.pulledAt && Date.now() - Date.parse(st.pulledAt) < PULL_EVERY_MS) return status();
+      st.failed = 'settings'; // until everything below went through
       const told = await tellOff(api);
       const settings = await get(st, '/push/v1/api/me/settings');
       if (!settings) return status();
@@ -282,14 +309,16 @@
       if (!prefs) return status();
       if (!(await applyPrefs(api, st, prefs))) { st.message = 'Your server could not be reached. Your profile and settings are the ones it sent last.'; return status(); }
       st.pulledAt = new Date().toISOString();
+      st.message = null;
+      st.failed = null;
     } catch (e) {
+      st.failed = st.failed || 'profile';
       st.message = 'Your server could not send your profile and settings just now. The app tries again later.';
     } finally {
-      running = false;
       const data = mineNow(api) !== before;
-      await save(api, data);
+      // Nothing new: nothing is written (the time it was read is kept with the next save).
+      if (data || JSON.stringify([st.message, st.card, st.pulledAt, st.profile, st.base]) !== was) await save(api, data);
       if (data && M.serverChanges) { try { M.serverChanges._touched(); } catch (e) { /* views redraw on their own */ } }
-      emit();
     }
     return status();
   }
@@ -318,6 +347,7 @@
     }
     st.card = null;
     st.message = null;
+    st.failed = null;
     await save(api, choice === 'mine');
     if (M.serverChanges) { try { M.serverChanges._touched(); } catch (e) { /* views redraw on their own */ } }
     emit();
@@ -327,7 +357,7 @@
   function status() {
     const api = M.instance;
     const st = api && isDict(api._serverAccount) ? api._serverAccount : blank();
-    return { active: active(api), running, pulledAt: st.pulledAt, message: st.message, card: st.card ? { server: st.card.server, mine: st.card.mine } : null };
+    return { active: active(api), running: !!running, pulledAt: st.pulledAt, profileAt: st.profileAt || null, failed: st.failed || null, message: st.message, card: st.card ? { server: st.card.server, mine: st.card.mine } : null };
   }
 
   // ---- edits on the phone: through the server only ----
@@ -358,7 +388,7 @@
   }
   async function accountWrite(api, done) { // after a change went through: the copy here is the server's, read again soon
     const st = stateOf(api);
-    st.message = null;
+    if (st.failed !== 'settings') { st.message = null; st.failed = null; }
     await save(api);
     emit();
     return done;
@@ -442,6 +472,6 @@
     pull, decide, status, active, tellOff,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     // for the tests: the pure parts
-    _blank: blank, _pick: pick, _applyProfile: applyProfile, _applySettings: applySettings, _profileBody: profileBody, _phoneFoodFor: phoneFoodFor,
+    _blank: blank, _pick: pick, _applyProfile: applyProfile, _applySettings: applySettings, _profileBody: profileBody, _phoneFoodFor: phoneFoodFor, _hasProfile: hasProfile, _takeProfile: takeProfile,
   };
 })();

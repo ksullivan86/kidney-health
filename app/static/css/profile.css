@@ -111,3 +111,8 @@ input[type="month"] {
 }
 .profile-phone-only { margin-bottom: 12px; }
 .profile-phone-only .btn { margin-top: 8px; }
+/* In step with the server: one quiet line, not a note. */
+.profile-phone-only.synced { background: none; padding: 0; color: var(--text-3); font-size: 0.85rem; }
+/* The profile changed on another device while something typed here is not saved. */
+.profile-elsewhere { margin: 0 0 8px; background: var(--caution-tint); }
+.profile-elsewhere .btn { margin-top: 8px; }

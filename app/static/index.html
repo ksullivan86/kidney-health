@@ -1290,6 +1290,8 @@
         </div>
       </section>
 
+      <!-- The profile changed on another device while this form has changes that are not saved (js/views/profile.js). -->
+      <div id="profile-elsewhere" class="notes profile-elsewhere" role="alert" hidden></div>
       <div class="form-actions">
         <button class="btn primary" type="submit" id="btn-save-profile">Save profile</button>
         <span id="profile-unsaved" class="unsaved-note" role="status" hidden>Your changes are not saved yet.</span>
@@ -3613,6 +3615,8 @@
      WebAssembly reader is fetched only on the first scan without a native BarcodeDetector. Not in the preview. -->
 <script src="vendor/barcode-detector-3.2.2/ponyfill.iife.js" defer data-preview="omit"></script>
 <script src="js/scan.js"></script>
+<script src="js/fresh.js"></script>
+<script src="js/pull_sync.js"></script>
 <script src="js/pwa.js" data-preview="omit"></script>
 <script src="js/main.js"></script>
 </body>

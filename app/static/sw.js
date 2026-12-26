@@ -233,6 +233,8 @@ const SHELL_URLS = [
   '/js/views/welcome.js',
   '/vendor/barcode-detector-3.2.2/ponyfill.iife.js',
   '/js/scan.js',
+  '/js/fresh.js',
+  '/js/pull_sync.js',
   '/js/pwa.js',
   '/js/main.js',
   '/manifest.webmanifest',

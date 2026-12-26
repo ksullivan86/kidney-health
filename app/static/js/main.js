@@ -67,9 +67,8 @@
         });
         for (const S of [C, KH.mock.icloud].filter(Boolean)) S.subscribe(() => { // and rows from the person's other devices (iCloud)
           if (!S.takeChanged()) return;
-          if (S.takeSettings && S.takeSettings()) KH.loadProfile(true).catch(() => null); // the week's first day and how amounts are marked
-          state.dayLoadedFor = null; state.plan = null; state.trends = null; state.summary = null;
-          if (state.view === 'today' && KH.views.today && typeof KH.views.today.loadDay === 'function') KH.views.today.loadDay();
+          // The profile and targets too: the page keeps its own copy, which would go on showing the old ones (owner, 2026-12-26).
+          KH.fresh.here({ rows: true }).catch((e) => console.warn('After a sync:', e));
         });
       }
       // Back from a device company (#/devices/<word>/<provider>, js/views/devices.js): Settings → Withings and Whoop says how it went.

@@ -262,6 +262,8 @@
   function renderProfile() {
     const p = state.profile;
     if (!p) return;
+    base = p;
+    showElsewhere(null);
     setMaxDates();
     $('#pf-name').value = p.name || '';
     fillWeight('#pf-weight', p.weight_kg ?? null);
@@ -325,6 +327,21 @@
   // What the form held when the saved profile was last filled in, or null before that. Saving sends only what the person changed: a
   // form that never loaded, or an old copy of the profile, must not clear targets or details nobody touched (owner, 2026-12-26).
   let filled = null;
+  // The saved profile the form was filled from, and what the person was last told changed on another device since.
+  let base = null;
+  let told = null;
+  const FORM_FIELDS = ['name', 'weight_kg', 'height_cm', 'ckd_stage', 'dialysis', 'diabetes', 'warn_fraction', 'about_tolerance_pct', 'dialysis_days',
+    'week_start', 'birth_month', 'sex', 'activity', 'transplant_date', 'frail_or_sarcopenic', 'weight_6_months_ago_kg', 'pregnant_or_breastfeeding',
+    'hyperkalemia_history', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal'];
+  // The same target or value, whatever the order of its parts.
+  const tidy = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? { min: v.min ?? null, max: v.max ?? null } : v ?? null);
+  const sameJson = (a, b) => JSON.stringify(tidy(a)) === JSON.stringify(tidy(b));
+  const valueAt = (p, key) => (key.startsWith('targets.') ? ((p && p.targets) || {})[key.slice(8)] : p && p[key]);
+  function pickOnly(p, keys) {
+    const out = { targets: {} };
+    for (const k of keys) if (k.startsWith('targets.')) out.targets[k.slice(8)] = valueAt(p, k); else out[k] = valueAt(p, k);
+    return out;
+  }
   const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   function changedOnly(body, from) {
     const out = {};
@@ -332,6 +349,38 @@
     const targets = Object.fromEntries(Object.entries(body.targets || {}).filter(([k, v]) => !sameValue(v, (from.targets || {})[k])));
     if (Object.keys(targets).length) out.targets = targets;
     return out;
+  }
+  // What is different in the saved profile since the form was filled: field names, and "targets.<nutrient>".
+  function changedElsewhere(now) {
+    if (!base || !now) return [];
+    const keys = FORM_FIELDS.filter((k) => !sameJson(base[k], now[k]));
+    const was = base.targets || {}, is = now.targets || {};
+    for (const k of new Set([...Object.keys(was), ...Object.keys(is)])) if (!sameJson(was[k], is[k])) keys.push(`targets.${k}`);
+    return keys;
+  }
+  // The saved profile changed on another device (js/fresh.js). With nothing typed here the form shows it; else what was typed stays,
+  // and a note says what is different.
+  function takeFresh() {
+    if (!filled) return; // Profile was not opened yet: it is filled in then
+    if (!unsaved) { if (state.view === 'profile') renderProfile(); return; }
+    showElsewhere(changedElsewhere(state.profile));
+  }
+  function showElsewhere(keys) {
+    const box = clear($('#profile-elsewhere'));
+    told = keys && keys.length ? JSON.stringify(keys.map((k) => [k, valueAt(state.profile, k)])) : null;
+    box.hidden = !told;
+    if (!told) return;
+    let mine = {};
+    try { mine = changedOnly(formBody(readTargets()), filled); } catch (e) { /* a box holds no number yet */ }
+    const now = pickOnly(state.profile, keys), typed = pickOnly({ ...state.profile, ...mine, targets: { ...(state.profile.targets || {}), ...(mine.targets || {}) } }, keys);
+    const lines = KH.views.settings.profileLines(now, typed);
+    const names = new Set(lines.map(([label]) => label));
+    const rest = KH.views.settings.profileLines(pickOnly(base, keys), now).filter(([label]) => !names.has(label));
+    const use = h('button', { class: 'btn secondary', type: 'button', id: 'profile-elsewhere-use', onclick: () => { renderProfile(); $('#btn-save-profile').focus(); } }, 'Use the saved ones');
+    const list = (rows) => (rows.length ? [h('ul', {}, ...rows.map((line) => h('li', {}, line.replace(/^Target: /, ''))))] : []);
+    box.append(h('p', {}, h('b', {}, 'Your profile was changed on another device')),
+      ...list(lines.map(([label, a, b]) => `${label}: ${a} saved there, ${b} typed here`)), ...list(rest.map(([label, , b]) => `${label}: now ${b}`)),
+      h('p', {}, lines.length ? 'Save profile keeps what you typed here.' : 'Save profile keeps these, and adds what you typed here.'), use);
   }
   function setUnsaved(on) {
     unsaved = !!on;
@@ -578,6 +627,17 @@
     const btn = $('#btn-save-profile');
     const before = state.profile;
     btn.disabled = true;
+    // Another device may have saved the same thing since this form was filled. Say so once; pressing Save again keeps what was typed.
+    const seen = told; // the note as it stood when Save was pressed
+    if (await KH.fresh.read().catch(() => false)) {
+      const mine = new Set([...Object.keys(body).filter((k) => k !== 'targets'), ...Object.keys(body.targets || {}).map((k) => `targets.${k}`)]);
+      const keys = changedElsewhere(state.profile);
+      const both = keys.filter((k) => mine.has(k) && !sameJson(valueAt(state.profile, k), valueAt(body, k)));
+      if (both.length) {
+        showElsewhere(keys);
+        if (told !== seen) { btn.disabled = false; $('#profile-elsewhere').scrollIntoView({ block: 'center' }); return; }
+      }
+    }
     try {
       state.profile = await api.saveProfile(body);
       // Targets are not recomputed when the stage or dialysis changes (they may come from the
@@ -936,14 +996,15 @@
   // Settings → Care team (design note 25): shown wherever people sign in (without sign-in there is one person).
   $('#profile-open-care').addEventListener('click', () => KH.views.settings.openSection('set-care'));
 
-  // The iPhone app: say when the profile and targets are kept on this iPhone only. They reach the server, and so the web
-  // app, only with a token both ways (js/mock/server_account.js). Without this line a person saves targets in the app and
-  // looks for them in the web app.
+  // The iPhone app: whether the profile and targets here are the server's, in words, with the one button that fixes it when they are
+  // not. They reach the server, and so the web app, only with a token both ways (js/mock/server_account.js).
   const PHONE_ONLY = {
     not_paired: 'Your profile and targets are kept on this iPhone only. They are not sent to the web app. To share them, connect your server with a token for "The iPhone app, both ways".',
     add_only: 'This iPhone sends what you log to your server, but your profile and targets stay on this iPhone. To share them with the web app, make a token for "The iPhone app, both ways" in the web app (Settings, Account, Your data, Phone shortcuts) and scan it in the phone settings. If that choice is missing, ask whoever runs the server to turn it on.',
     old_server: 'Your server is too old to share your profile and targets with this iPhone. They stay on this iPhone until the server is updated.',
-    waiting: 'Your profile and targets are not shared with your server yet. Open Settings, This device, and finish the sync there.',
+    waiting: 'Your profile and targets are not shared with your server yet.',
+    offline: 'Your server cannot be reached, so your targets may be out of date.',
+    differ: 'Your profile and targets differ on this iPhone and your server. Your server\'s are shown until you choose.',
   };
   async function renderPhoneOnly() {
     const box = $('#profile-phone-only');
@@ -953,18 +1014,39 @@
     let k = null;
     try { k = await M.serverApi.check(); } catch (e) { k = null; }
     const st = k ? k.state : null;
-    let text = null;
+    const P = M.serverAccount ? M.serverAccount.status() : {};
+    const when = P.profileAt ? dateText(DATE_TIME, new Date(P.profileAt)) : null;
+    const syncNow = () => h('button', { class: 'btn secondary', type: 'button', id: 'profile-sync-now', onclick: () => KH.pullSync.go() }, 'Sync now');
+    let text = null, button = null;
     if (st === 'not_paired' || st === 'add_only' || st === 'old_server') text = PHONE_ONLY[st];
-    else if (st === 'both' && M.serverAccount && !M.serverAccount.active()) text = PHONE_ONLY.waiting;
+    else if (P.card) {
+      text = PHONE_ONLY.differ;
+      button = h('button', { class: 'btn primary', type: 'button', id: 'profile-choose', onclick: () => KH.serverReview.open() }, 'Choose which to keep');
+    } else if (st === 'offline' || st === 'error') {
+      if (when) { text = `${PHONE_ONLY.offline} They are from ${when}.`; button = syncNow(); }
+    } else if (st === 'both' && !P.active) {
+      const ask = M.serverChanges && M.serverChanges.status().ask;
+      text = ask ? `${PHONE_ONLY.waiting} This iPhone is paired with another server or account.` : PHONE_ONLY.waiting;
+      button = ask ? h('button', { class: 'btn primary', type: 'button', onclick: () => KH.serverReview.open() }, 'Choose what to do') : syncNow();
+    } else if (st === 'both' && P.failed === 'profile') {
+      text = `Your profile and targets did not sync. ${P.message || ''}${when ? ` The ones here are from ${when}.` : ''}`;
+      button = syncNow();
+    }
     clear(box);
+    box.classList.toggle('synced', !text && !!when);
+    if (!text && st === 'both' && when) text = `Same as on your server, checked ${when}.`;
     box.hidden = !text;
     if (!text) return;
     box.append(h('p', {}, text));
     let handler = null;
     try { handler = window.webkit.messageHandlers.phone; } catch (e) { handler = null; }
-    if (handler && st !== 'old_server' && st !== 'both') {
+    if (button) box.append(button);
+    else if (handler && (st === 'not_paired' || st === 'add_only')) {
       box.append(h('button', { class: 'btn secondary', type: 'button', id: 'profile-phone-settings', onclick: () => handler.postMessage('settings') }, 'Open phone settings'));
     }
+  }
+  if (KH.flags.DEVICE && KH.mock && KH.mock.serverAccount) {
+    KH.mock.serverAccount.subscribe(() => { if (state.view === 'profile') renderPhoneOnly().catch(() => {}); });
   }
 
   // ---------------------------------------------------------------------------
@@ -1028,5 +1110,5 @@
     }).catch(toastError);
     loadLabsSummary();
   });
-  KH.views.profile = { offerEarlier, setHeightUnit, setWeightUnit, renderProfile, fillTargets, readTargets, suggestTargetsIntoForm, targetText, sameTarget, renderTargetsReview, refusalFor };
+  KH.views.profile = { takeFresh, offerEarlier, setHeightUnit, setWeightUnit, renderProfile, fillTargets, readTargets, suggestTargetsIntoForm, targetText, sameTarget, renderTargetsReview, refusalFor };
 })();

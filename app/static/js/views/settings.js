@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.49.0';
+  const APP_VERSION = '0.50.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -1831,6 +1831,16 @@
     const item = cache.mySettings && !(cache.mySettings instanceof Error) ? cache.mySettings['user.units.weight'] : null;
     return item && item.value === 'kg' ? 'kg' : 'lb';
   }
+  // "2,300 mg", "min 80 g", "700–4,000 mg".
+  function targetValue(key, v) {
+    const { NUT, fmtNum } = KH.rules;
+    const unit = NUT[key] ? ` ${NUT[key].unit}` : '';
+    const num = (n) => (NUT[key] ? fmtNum(n, key) : String(n));
+    if (v == null || (typeof v === 'object' && v.min == null && v.max == null)) return 'not set';
+    if (typeof v !== 'object') return `${num(v)}${unit}`;
+    if (v.min != null && v.max != null) return v.min === v.max ? `about ${num(v.max)}${unit}` : `${num(v.min)}–${num(v.max)}${unit}`;
+    return v.min != null ? `min ${num(v.min)}${unit}` : `${num(v.max)}${unit}`;
+  }
   function profileLines(server, mine) {
     const out = [];
     for (const k of Object.keys(PROFILE_LABEL)) {
@@ -1844,7 +1854,7 @@
     const keys = [...new Set([...Object.keys(server.targets || {}), ...Object.keys(mine.targets || {})])].sort();
     for (const k of keys) {
       const label = KH.rules && KH.rules.NUT && KH.rules.NUT[k] ? `Target: ${KH.rules.NUT[k].label}` : `Target: ${k}`;
-      const a = profileValue((server.targets || {})[k]); const b = profileValue((mine.targets || {})[k]);
+      const a = targetValue(k, (server.targets || {})[k]); const b = targetValue(k, (mine.targets || {})[k]);
       if (a !== b) out.push([label, a, b]);
     }
     return out;
@@ -1870,12 +1880,16 @@
     const P = KH.mock.serverAccount || null;
     const a = P ? P.status() : null;
     const review = s.review + (a && a.card ? 1 : 0);
+    // "Last synced" must not read as everything when the profile and targets did not come (owner, 2026-12-26).
+    const behind = !!a && (!!a.message || !a.profileAt || !a.pulledAt);
     parts.push(kv([
       ['Sync', 'Both ways'],
-      ['Last synced', s.syncedAt ? fmtDateTime(s.syncedAt) : 'Not yet'],
+      [behind ? 'Last synced, without the profile, targets or settings' : 'Last synced', s.syncedAt ? fmtDateTime(s.syncedAt) : 'Not yet'],
       ['Changes waiting to be sent', s.waiting ? changes(s.waiting) : 'Nothing'],
       ['To review', review ? String(review) : 'Nothing'],
-      a ? ['Profile, targets and settings', a.pulledAt ? `From your server, ${fmtDateTime(a.pulledAt)}` : 'Not read yet'] : null,
+      a ? ['Profile, targets and settings', a.card ? 'Waiting for your choice below'
+        : a.message ? `Not synced${a.profileAt ? `. The targets here are from ${fmtDateTime(a.profileAt)}` : ''}`
+          : a.profileAt ? `Same as on your server, ${fmtDateTime(a.profileAt)}` : 'Not synced yet'] : null,
     ].filter(Boolean)));
     if (s.message && s.outcome !== 'done') parts.push(h('p', { class: 'setting-status', id: 'set-server-changes-msg' }, s.message));
     if (a && a.message) parts.push(h('p', { class: 'setting-status', id: 'set-server-account-msg' }, a.message));
@@ -1911,8 +1925,7 @@
     // The button is drawn once, so it keeps the focus while the lines above it change.
     const now = h('div', { class: 'settings-actions' }, action('Sync now', 'secondary', async () => {
       said.textContent = '';
-      await S.sendNow();
-      said.textContent = S.status().message || 'Sync finished.';
+      said.textContent = (await KH.pullSync.run()).text;
     }, { id: 'set-server-sync-now' }));
     const draw = () => {
       const s = S.status();
@@ -3255,5 +3268,5 @@
       if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
     }, 50);
   }
-  KH.views.settings = { load, loadAdmin, onSignedIn, keyWidget, openSection, APP_VERSION };
+  KH.views.settings = { profileLines, load, loadAdmin, onSignedIn, keyWidget, openSection, APP_VERSION };
 })();
