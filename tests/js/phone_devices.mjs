@@ -148,7 +148,7 @@ const withingsAnswer = (groups, updatetime = 1_900_000_000) => ({ ok: true, now:
   };
   const { api, asked } = page({ apps: { whoop: true }, fetches: { whoop: answer } });
   const started = await api.request('POST', '/api/devices/whoop/start');
-  ok(() => assert.deepEqual(started.result.added, { weights: 0, readings: 0, days: 3, workouts: 1 }), 'three days and a workout');
+  ok(() => assert.deepEqual(started.result.added, { weights: 0, readings: 0, days: 3, workouts: 1, body: 0 }), 'three days and a workout');
   ok(() => assert.ok(Math.abs(asked('deviceFetch')[0].since - (NOW - 90 * DAY)) < 120), 'the first fetch reaches 90 days back');
   const act = await api.request('GET', `/api/activity?start=${utcDay(at(5, 0))}&end=${utcDay(NOW)}`);
   ok(() => assert.equal(act.days.length, 3), 'the days are on Trends');
