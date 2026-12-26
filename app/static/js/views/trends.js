@@ -201,7 +201,7 @@
         'aria-label': `${n.label}: average ${g.average == null ? 'no data' : atLeastWords(fmtNum(g.average, key), missing)} of a goal of ${fmtNum(g.target, key)} ${n.unit} per day, ${days}` });
       row.append(h('div', { class: 'period-top' }, h('div', { class: 'period-name' }, n.label, h('span', { class: 'strip-tag weekly' }, 'goal')),
         g.average == null ? h('span', { class: 'muted small' }, 'no data') : null));
-      row.append(h('div', { class: 'period-nums tabular' }, h('b', {}, avgText), h('span', { class: 'muted' }, ` / at least ${fmtNum(g.target, key)} ${n.unit} per day`)));
+      row.append(h('div', { class: 'period-nums tabular' }, h('b', {}, avgText), h('span', { class: 'muted' }, ` / min ${fmtNum(g.target, key)} ${n.unit} per day`)));
       row.append(h('div', { class: 'strip-track' }, h('div', { class: 'strip-fill', style: `width:${Math.round(Math.max(0, Math.min(1, g.fraction || 0)) * 100)}%` })));
       row.append(h('div', { class: 'period-foot' }, [g.average == null ? null : `${atLeast(String(pct(g.fraction)), missing)} % of goal`, days,
         missing ? `${missing} ${missing === 1 ? 'day' : 'days'} not complete` : null].filter(Boolean).join(' · ')));
@@ -234,7 +234,7 @@
     for (const key of ordered) chartsEl.append(chartCard(key, t.days, width));
   }
   // How a target reads (the Today rule, ARCHITECTURE.md "Frontend (M2 targets)"): a {min}-only target is a goal
-  // ("goal at least 29", progress, never "over"); a range with min === max is "about 55"; else "target 50–60" or "limit".
+  // ("min 29", progress, never "over"); a range with min === max is "about 55"; else "target 50–60" or "limit".
   function targetKind(target, min) {
     if (target == null && min != null) return 'goal';
     if (target != null && min != null && Number(min) === Number(target)) return 'about';
@@ -259,7 +259,7 @@
     const unknownDays = withData.filter((p) => p.unknown > 0).length;
     const overDays = withData.filter((p) => p.level === 'over').length;
     const reachedDays = goal != null ? withData.filter((p) => p.value >= goal).length : 0;
-    const head = kind === 'goal' ? `goal at least ${fmtNum(goal, key)}` : kind === 'about' ? `about ${fmtNum(target, key)}`
+    const head = kind === 'goal' ? `min ${fmtNum(goal, key)}` : kind === 'about' ? `about ${fmtNum(target, key)}`
       : kind === 'range' ? `target ${fmtNum(min, key)}–${fmtNum(target, key)}` : kind === 'limit' ? `target ${fmtNum(target, key)}` : 'no target';
     const card = h('section', { class: 'card chart-card', 'aria-labelledby': `chart-h-${key}` });
     card.append(h('div', { class: 'card-head' }, h('h3', { class: 'card-title', id: `chart-h-${key}` }, `${n.label} (${n.unit})`),
@@ -303,7 +303,7 @@
     const slot = plotW / points.length;
     const barW = Math.min(24, Math.max(3, slot - 4));
     const svg = s('svg', { class: 'chart-svg', viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'group',
-      'aria-label': `${NUT[key].label} per day for the last ${points.length} days${goal ? `, goal at least ${fmtNum(goal, key)} ${NUT[key].unit}`
+      'aria-label': `${NUT[key].label} per day for the last ${points.length} days${goal ? `, minimum ${fmtNum(goal, key)} ${NUT[key].unit}`
         : target ? `, ${kind === 'about' ? 'about' : 'target'} ${fmtNum(target, key)} ${NUT[key].unit}` : ''}` });
     // baseline + y labels
     svg.append(s('line', { class: 'axis', x1: padL, x2: W - padR, y1: y(0) + 0.5, y2: y(0) + 0.5 }));

@@ -15,7 +15,7 @@ Schema step 70 runs at the first start, so make a backup first. Then change the 
 
 ### Changed
 
-* Each nutrient has one target number instead of a lowest and a highest. A range you saved stays until you type a new number.
+* Each nutrient has one target number, marked min or max, instead of a lowest and a highest. A range you saved stays until you type a new number.
 * **Add active-day calories to my target** moved from Settings to Profile → Daily targets and is now **Raise my targets on active days**.
   If you had it on, carbohydrate, protein, fat, saturated fat, sugars and fiber now rise together with calories. With kidney disease protein stays
   the same. Sodium, potassium, phosphorus, calcium, fluid and carbohydrate per meal never rise.

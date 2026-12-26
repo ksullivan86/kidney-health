@@ -202,7 +202,7 @@
     const n = (x) => `${fmtNum(x, fmtKey)} ${unit}`;
     if (v && typeof v === 'object') {
       if (v.min != null && v.max != null) return v.min === v.max ? `about ${n(v.min)}` : `${fmtNum(v.min, fmtKey)}–${n(v.max)}`;
-      if (v.min != null) return `at least ${n(v.min)}`;
+      if (v.min != null) return `min ${n(v.min)}`;
       if (v.max != null) return `up to ${n(v.max)}`;
       return null;
     }

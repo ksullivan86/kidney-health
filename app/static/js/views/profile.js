@@ -343,12 +343,12 @@
   profileForm.addEventListener('change', () => setUnsaved(true));
 
   // ---------------------------------------------------------------------------
-  // Targets editor: one number for each nutrient. Its label says "at least", "at most" or "about".
+  // Targets editor: one number for each nutrient. Its label says "min", "max" or "about".
   // ---------------------------------------------------------------------------
   const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']); // amounts to reach without kidney disease
   const KEEPS_MAX = new Set(['potassium_mg', 'phosphorus_mg', 'calcium_mg']); // too much also matters: a saved upper number stays
   const isRange = (v) => !!v && typeof v === 'object' && v.min != null && v.max != null && v.min !== v.max;
-  /** What the one number means: 'min' (at least), 'max' (at most) or 'about'. A saved target keeps its own meaning. */
+  /** What the one number means: 'min', 'max' or 'about'. A saved target keeps its own meaning. */
   function targetKind(key, saved, kidney) {
     if (typeof saved === 'number') return 'max';
     if (saved && saved.min != null && saved.max == null) return 'min';
@@ -373,7 +373,7 @@
     if (kind === 'max') return value;
     return KEEPS_MAX.has(key) && isRange(saved) && saved.max > value ? { min: value, max: saved.max } : { min: value };
   }
-  const KIND_WORDS = { min: ', at least', max: ', at most', about: ', about' };
+  const KIND_WORDS = { min: ', min', max: ', max', about: ', about' };
   const noKidneyDisease = () => !!(KH.brand && KH.brand.edition === 'general') || $('#pf-stage').value === 'none';
   let held = {}; // the targets the boxes were filled from
   let kidneyBefore = true;
@@ -674,14 +674,14 @@
 
   // ---- presenting the answer ----
   function unitOf(key) { return NUT[key] ? NUT[key].unit : 'g'; }
-  // "3,500 mg/day", "about 56 g/day", "56–70 g/day", "at least 29 g/day", "no limit".
+  // "3,500 mg/day", "about 56 g/day", "56–70 g/day", "min 29 g/day", "no limit".
   function targetText(key, v) {
     const u = unitOf(key);
     if (v == null) return 'no limit';
     if (typeof v === 'number') return `${fmtNum(v, key)} ${u}/day`;
     const lo = v.min ?? null, hi = v.max ?? null;
     if (lo != null && hi != null) return lo === hi ? `about ${fmtNum(hi, key)} ${u}/day` : `${fmtNum(lo, key)}–${fmtNum(hi, key)} ${u}/day`;
-    if (lo != null) return `at least ${fmtNum(lo, key)} ${u}/day`;
+    if (lo != null) return `min ${fmtNum(lo, key)} ${u}/day`;
     return hi != null ? `${fmtNum(hi, key)} ${u}/day` : 'no limit';
   }
   function norm(v) {

@@ -246,7 +246,7 @@ and the other import counts it as a duplicate.
   on peritoneal dialysis.
 * **Blood and urine tests**: the newest result of each test, the kidney-function line, and *Lab results*
   (opens the Labs view).
-* **Daily targets**: one number for each nutrient. Its label says "at least", "at most" or "about". A saved range stays until you type a new
+* **Daily targets**: one number for each nutrient. Its label says "min", "max" or "about". A saved range stays until you type a new
   number, and minerals still warn above their upper number. *Raise my targets on active days* is here too ([how it works](devices.md#the-active-day-calorie-extra)), *Warn at*, *"About" targets: on target up
   to (% above)* (since 0.4.0, 0–10 %, default 0; see ARCHITECTURE.md "Tolerances (v0.3.1)") and *Week starts on*.
   When all targets are gone and a copy in `backups` or `backups-before-update` beside the database still has the person's own, Profile
