@@ -33,6 +33,7 @@ spec:
     - toFQDNs:
         - matchName: api.nal.usda.gov          # USDA FoodData Central (when a USDA key is set)
         - matchName: world.openfoodfacts.org   # barcode lookups (when Open Food Facts is on)
+        - matchName: images.openfoodfacts.org  # its product photos, for the pantry
         # Optional AI providers (docs/network-allowlist.md):
         # - matchName: api.openai.com
         # - matchName: openrouter.ai

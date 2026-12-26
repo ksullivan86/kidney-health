@@ -118,8 +118,8 @@ list with defaults is at the top of [`app/config.py`](../app/config.py) and in
 [`app/settings_registry.py`](../app/settings_registry.py).
 
 **Outbound connections.** Meal guidance and everything else in the app work with no internet access.
-Each feature that contacts the internet is off until you switch it on and then reaches one host only:
-USDA search (`api.nal.usda.gov`, when a USDA key is set), Open Food Facts (`world.openfoodfacts.org`),
+Each feature that contacts the internet is off until you switch it on and then reaches only its own host:
+USDA search (`api.nal.usda.gov`, when a USDA key is set), Open Food Facts (`world.openfoodfacts.org`, and `images.openfoodfacts.org` for product photos),
 the AI provider you configure, and the breached-password check (`api.pwnedpasswords.com`). Every
 request goes through the app's address check (no private, loopback or metadata addresses unless
 listed). Firewall rules per host: [network-allowlist.md](network-allowlist.md); the Kubernetes

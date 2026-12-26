@@ -2,7 +2,7 @@
 #   ingress  none in this cluster-neutral base: your overlay allows your Gateway / ingress controller
 #            namespace on port 8000 (deploy/k8s-overlays/example/networkpolicy-ingress.yaml)
 #   egress   DNS to kube-dns, and HTTPS (443) to PUBLIC addresses only: api.nal.usda.gov,
-#            world.openfoodfacts.org and, if you enable it, a cloud AI host (docs/network-allowlist.md)
+#            world.openfoodfacts.org, images.openfoodfacts.org and, if you enable it, a cloud AI host (docs/network-allowlist.md)
 # Private, CGNAT, link-local (cloud metadata 169.254.169.254) and loopback ranges are excluded, so a
 # compromised pod cannot reach the Kubernetes API, your LAN admin panels or metadata services.
 #

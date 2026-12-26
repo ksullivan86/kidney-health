@@ -287,6 +287,9 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/pantry"), ("POST", "/api/pantry"), ("PUT", "/api/pantry/{item_id}"), ("DELETE", "/api/pantry/{item_id}"),
         ("POST", "/api/pantry/use"), ("GET", "/api/pantry/links"), ("POST", "/api/pantry/links/{app}/test"),
         ("POST", "/api/pantry/links/grocy/import"), ("POST", "/api/pantry/links/tandoor/on-hand"),
+        # photos of its items (note 63): the person's own, and the products' that the server fetched
+        ("GET", "/api/pantry/photos"), ("GET", "/api/pantry/photos/foods"), ("POST", "/api/pantry/photos/find"),
+        ("PUT", "/api/pantry/{item_id}/photo"), ("DELETE", "/api/pantry/{item_id}/photo"),
         # batches, preps and pots, for the same reason
         ("GET", "/api/batches"),
         ("POST", "/api/batches"),
@@ -486,7 +489,7 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
-                                      "pantry", "pantry_takes", "shared_meals", "kitchen", "pantry_links", "recipe_apps",
+                                      "pantry", "pantry_takes", "pantry_photos", "shared_meals", "kitchen", "pantry_links", "recipe_apps",
                                       "off_send"}
     assert about["services"]["off_send"] is False  # no Open Food Facts account on this server
     assert about["services"]["pantry"] is True and about["services"]["pantry_links"] is False  # the links follow lists.sync_enabled

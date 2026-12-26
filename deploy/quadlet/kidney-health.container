@@ -91,8 +91,8 @@ Environment=TRUSTED_PROXIES=127.0.0.1,::1
 
 # v0.3 features (deploy/.env.example explains each one). Meal guidance runs on the server and is on;
 # everything that contacts the internet is OFF until switched on, and outbound HTTPS starts only for what
-# you switch on (docs/network-allowlist.md): api.nal.usda.gov (a USDA key), world.openfoodfacts.org (Open
-# Food Facts on AND the scanning person agreed), your AI provider, api.pwnedpasswords.com
+# you switch on (docs/network-allowlist.md): api.nal.usda.gov (a USDA key), world.openfoodfacts.org and
+# images.openfoodfacts.org (Open Food Facts on AND the person agreed), your AI provider, api.pwnedpasswords.com
 # (PASSWORD_BREACH_CHECK). A line here LOCKS that setting in Settings → Admin;
 # without it an admin switches it in the app.
 # Environment=OFF_ENABLED=true

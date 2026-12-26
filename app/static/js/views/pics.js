@@ -142,7 +142,7 @@
         actions.append(h('button', { type: 'button', class: 'link-btn', onclick: (e) => KH.confirm.inline(actions, e.currentTarget, {
           message: own ? `Remove your photo of ${name() || 'this item'}?` : `Stop showing this photo for ${name()}?`, confirmText: 'Remove',
           onConfirm: async () => { await set(null); return true; },
-        }) }, 'Remove'));
+        }) }, 'Remove photo'));
       }
       if (now && !fresh && now.source === 'off') {
         actions.append(h('p', { class: 'hint food-photo-credit' }, KH.scan && KH.off.safeHttpsUrl(now.url) ? KH.scan.newTab(now.url, CREDIT) : CREDIT));

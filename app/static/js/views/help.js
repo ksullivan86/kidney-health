@@ -94,6 +94,7 @@
     'kitchen/pantry': { title: 'Pantry', intro: 'Keep track of the food you have at home.', items: [
       { t: 'Add by scanning', at: '#kp-scan', b: '[[Scan to add]] keeps going, so you can scan many packs in a row. When you check them, pick fridge, cupboard or freezer.' },
       { t: 'Add by hand', at: '#kp-add', b: '[[Add by hand]] is for things with no barcode. Type a name and the app picks the closest food.' },
+      { t: 'Add a photo', b: 'Tap the camera on an item, or tap its photo to change it. With [[Also use Open Food Facts]] on in Settings, scanned products get their photo by themselves.' },
       { t: 'See what is left in a box', b: 'Tap [[Weigh]] on an item. Weigh the full box once. After that, [[I took some]] works out what you took and logs it.' },
       { t: 'Check nobody ate some', b: 'Tap [[Weigh]], then [[Check the amount]]. If some is missing, log it or correct the pantry.' },
       { t: 'Fix wrong numbers', b: 'Open an item and tap [[Correct the numbers]] next to its food.' },

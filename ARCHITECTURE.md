@@ -6716,6 +6716,18 @@ People on one server who share one pantry and its batches. Each keeps their own 
   (`js/views/pantry.js`). The wall has `GET homes`, `GET days` and `PUT days` (a token that may change). Not yet: shopping by home and the iPhone screens
   (note 47 §7).
 
+## Photos of pantry items
+
+Design note 63, schema step 69, `app/pantry_photos.py`, `js/views/pics.js`. An item shows the person's own photo, else the product's from
+Open Food Facts when `food.off_consent` is on. With it off, neither the site nor its saved photos are used.
+
+* `GET /api/pantry` gives each item `photo` (`{"id", "source": "own"|"off", "url"}` or null) and the list `photos_wanted`, how many
+  products have not been looked up yet. The page then calls `POST /api/pantry/photos/find` `{"food_id"?}` → `{"found", "more", "wait"}` in parts.
+* `GET /api/pantry/photos?ids=` → base64 JPEGs by id, at most 16. `GET /api/pantry/photos/foods` → the foods other screens can show one for.
+* `PUT /api/pantry/{id}/photo` `{"jpeg"}` and `DELETE` → what the item shows now. At most 120,000 bytes, through `imagecheck.check_jpeg`.
+* `pantry_photos` hangs on its item, so `household.scope` decides who sees it. `product_photos` is by barcode and names no person.
+* Outbound: `OffClient.fetch_photo`, only `images.openfoodfacts.org`, from the spare part of the Open Food Facts allowance.
+
 ## Android and other browsers
 
 * **Bluetooth scale** (`js/web_scale.js`). Web Bluetooth in Chrome and Edge. `KH.request` offers it every `/api/scale` request first; it

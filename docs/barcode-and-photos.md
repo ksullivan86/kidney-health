@@ -19,6 +19,16 @@ The person sees every fact next to what is there now, unticks what they did not 
 barcode and those facts are sent, once. Their name, notes, log and amounts never are, and neither is an AI estimate. The rules
 are in [design note 62](dev/research/62-send-to-open-food-facts.md). To try it safely, point `OFF_BASE_URL` at your own test server.
 
+## Photos of pantry items
+
+Each item in **Kitchen → Pantry** can have a photo. Tap the camera on the item to take one, or tap the photo to change it.
+
+With **Also use Open Food Facts** on, items with a barcode get the product's photo by themselves. It can take a few minutes for a full
+pantry, because the server asks for a few at a time. With the switch off, Open Food Facts is not used and you can still take your own
+photos. USDA has no photos.
+
+The photo also shows next to that food on Today, in food search, in Add food and on the shopping list. No AI sees it.
+
 ## Barcodes
 
 ### What leaves your device
@@ -283,7 +293,8 @@ assistant's wider save; if that save fails, its food additions and links roll ba
 | `OFF_BASE_URL` (**env only**) | `https://world.openfoodfacts.org` | Staging (`https://world.openfoodfacts.net`) or your own Product Opener; `https://` only (plain `http://` only for localhost), no path |
 
 * **Network**: allow `world.openfoodfacts.org:443` (and `api.nal.usda.gov:443` for USDA) — see
-  [`network-allowlist.md`](network-allowlist.md). `images.openfoodfacts.org` is not needed.
+  [`network-allowlist.md`](network-allowlist.md). Allow
+  `images.openfoodfacts.org:443` too for [product photos](#photos-of-pantry-items).
 * **SSRF protection**: every outbound call goes through `app/egress.py`, which resolves the host on each
   request, refuses private, link-local, metadata and reserved addresses (a custom `OFF_BASE_URL` host may
   be private: you chose it), connects to the checked address with the original host name for TLS, and

@@ -253,6 +253,11 @@ packs, grams and best-before dates. It holds no clinical numbers. It is in their
 comes back with the import, and it is deleted with the account. The addresses of their Grocy and Tandoor are in the export too;
 the keys never are.
 
+An item can have a photo (design note 63). The photo a person takes is made small on their device, without its place or time, and is
+kept on the server with the item. It goes to no AI and to nobody else, but people who share the pantry see it. With **Also use Open Food
+Facts** on, the server also fetches the photo of a product by its barcode, and nothing about the person is sent. Photos are deleted with
+the item or the account. They are not in the export.
+
 If the admin turns on Instacart with the server's own key ([instacart.md](instacart.md)) and a person presses **Send to
 Instacart**, the server sends Instacart the title "Shopping list" and the lines the person ticked: each food's name, amount and
 weight in grams. Nothing else: no name, account, dates, targets or readings. Instacart answers with a link, which the person's

@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makePage, deferred, settle } from './fake_page.mjs';
+import { noPhotos } from './no_photos.mjs';
 const source = readFileSync(new URL('../../app/static/js/views/add.js', import.meta.url), 'utf8');
 const begin = source.indexOf("  const entryDlg = $('#sheet-entry');");
 const end = source.indexOf("  const usdaDlg =", begin);
@@ -55,7 +56,7 @@ function setup({ hypo = false } = {}) {
     fieldError(el, message) { fields.push({ id: el.id, message }); },
     splitFieldErrors(detail) { const m = /^(\w+):\s*(.*)$/.exec(detail || ''); return m ? [{ field: m[1], message: m[2] }] : []; },
   };
-  const KH = { forms, views: { today: { setDate(day) { changes.push(day); state.date = day; }, loadDay() { changes.push('reload'); } } } };
+  const KH = { pics: noPhotos, forms, views: { today: { setDate(day) { changes.push(day); state.date = day; }, loadDay() { changes.push('reload'); } } } };
   if (hypo) KH.guidance = { entry: { open() {}, update() {}, isHypo: () => true, renderHypoNote() {}, purpose: () => 'hypo_treatment' } };
   const context = vm.createContext({ ...page, $, $$: queryAll, KH, state, console,
     h(tag, attrs, ...kids) { const el = page.h(tag, attrs, ...kids); if (attrs?.value != null) el.value = String(attrs.value);

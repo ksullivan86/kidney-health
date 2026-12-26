@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import base64
 import io
+import subprocess
+from pathlib import Path
 
 import httpx2
 import pytest
@@ -272,3 +274,8 @@ def test_step_69_adds_the_tables_and_can_run_twice(tmp_path) -> None:
     conn.execute("DELETE FROM users WHERE id = 2")
     assert [r[0] for r in conn.execute("SELECT item_id FROM pantry_photos")] == [1]
     conn.close()
+
+
+def test_the_page_keeps_a_photo_when_it_should() -> None:
+    result = subprocess.run(["node", "--test", str(Path(__file__).parent / "js" / "pics.test.mjs")], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
