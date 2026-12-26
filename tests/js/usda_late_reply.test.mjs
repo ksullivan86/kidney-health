@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makePage, deferred, settle } from './fake_page.mjs';
+import { noPhotos } from './no_photos.mjs';
 
 const root = new URL('../../app/static/js/', import.meta.url);
 
@@ -15,7 +16,7 @@ function setup() {
   const imports = [];
   const toasts = [];
   const noop = () => {};
-  const KH = {
+  const KH = { pics: noPhotos,
     h: page.h, s: page.h, $, $$: page.$$, clear: page.clear, state: { date: '2026-10-29' }, flags: { MOCK: false },
     toast: (msg) => toasts.push(msg), toastError: (e) => toasts.push(`error: ${e.message}`),
     router: { register() {}, show() {} }, confirm: { inline() {} }, forms: { clearFieldErrors() {}, fieldError() {}, splitFieldErrors: () => [] },

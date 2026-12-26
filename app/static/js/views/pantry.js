@@ -23,7 +23,10 @@
    6. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
       the container's weight and the barcode are under "More".
 
-   Text only, built with h(). The scale is let go when the sheet closes or the weighing ends. */
+   7. A photo of each item (js/views/pics.js, design note 63): the person's own, or the product's from Open Food Facts when they turned
+      that on. In the item form it is kept with Save; from the Kitchen's page a tap on the photo opens it alone, camera first.
+
+   Built with h(). The scale is let go when the sheet closes or the weighing ends. */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -124,7 +127,12 @@
     if (!canScan()) photoOffered().then((yes) => { if (yes && turn === st.turn) { scanBtn.textContent = 'Add from photos'; scanBtn.hidden = false; } });
     let items;
     let house = null;
-    try { ({ items, household: house = null } = await request('GET', '/api/pantry')); } catch (e) {
+    let wanted = 0;
+    try {
+      const out = await request('GET', '/api/pantry');
+      ({ items, household: house = null, photos_wanted: wanted = 0 } = out);
+      KH.pics.loaded(out);
+    } catch (e) {
       if (turn === st.turn) { clear(body); body.append(h('p', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.')); }
       return;
     }
@@ -132,6 +140,7 @@
     if (turn !== st.turn) return;
     if (manyHomes()) items = items.filter((it) => it.home_id === st.home);
     st.items = items;
+    if (wanted) KH.pics.find(() => {}); // product photos, shown the next time the list is drawn
     clear(body);
     // A household's pantry (design note 44 §2.1): everyone in it sees and changes the same items.
     if (house) body.append(h('p', { class: 'hint', id: 'pantry-household' }, `Shared with everyone in ${house}.`));
@@ -154,7 +163,7 @@
         const parts = [P.amountText(it)];
         if (it.best_before) parts.push(it.best_before < today ? `Best before ${dateText(it.best_before)}, now past` : `Best before ${dateText(it.best_before)}`);
         if (!it.food_id) parts.push('No food matched yet');
-        list.append(h('li', {}, h('button', { type: 'button', class: 'make-row pantry-row', onclick: () => showItem(it) },
+        list.append(h('li', {}, h('button', { type: 'button', class: 'make-row pantry-row', onclick: () => showItem(it) }, it.photo ? KH.pics.img(it.photo.id, 'is-row') : null,
           h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.name), h('span', { class: 'make-row-sub' }, parts.join(' · ')))),
           (it.unit || 'g') === 'g' ? btn('Weigh', 'link-btn', () => showWeigh(it), { 'aria-label': `Weigh ${it.name}` }) : ''));
       }
@@ -346,8 +355,12 @@
       h('fieldset', { class: 'field' }, h('legend', {}, 'Counted in'), unitSeg, unitHint),
       field('pantry-barcode', 'Barcode', barcode), codeBtn || '', codeStatus);
     if (it.unit && it.unit !== 'g') more.open = true;
+    // A server from before photos says nothing about them (undefined), so none is offered.
+    const photo = isNew ? (KH.pics.offered() ? KH.pics.editor({ name: () => name.value.trim(), photo: null }) : null)
+      : it.photo !== undefined ? KH.pics.editor({ name: () => name.value.trim() || it.name, photo: it.photo }) : null;
     body.append(
       field('pantry-name', 'Name', name),
+      photo ? h('div', { class: 'field' }, h('span', { class: 'label' }, 'Photo'), photo.el) : '',
       h('div', { class: 'field' }, h('label', { for: 'pantry-food' }, 'Food'), h('p', { class: 'pantry-food-row' }, foodShown, ' ', unlink), facts, search, results,
         picks.childNodes.length ? h('p', { class: 'hint' }, 'Foods of yours that match:') : null, picks.childNodes.length ? picks : null,
         h('span', { class: 'hint' }, 'Picked from the name. Change it if it is wrong. Make it uses it to take what you use out of stock.')),
@@ -372,9 +385,12 @@
       if (!payload.name) { error.textContent = 'Give it a name.'; error.hidden = false; name.focus(); return; }
       button.disabled = true;
       try {
-        await request(isNew ? 'POST' : 'PUT', isNew ? '/api/pantry' : `/api/pantry/${it.id}`, payload);
+        const kept = await request(isNew ? 'POST' : 'PUT', isNew ? '/api/pantry' : `/api/pantry/${it.id}`, payload);
+        let photoFailed = false;
+        if (photo) await photo.keep((jpeg) => sendPhoto(kept.id, jpeg)).catch(() => { photoFailed = true; });
+        if (photoFailed) toast(`${payload.name} is saved, but its photo is not. Open it to try again.`, 'info');
         if (walking) { st.walk.added += 1; nextInWalk(); return; }
-        toast(isNew ? `Added ${payload.name}.` : `Saved ${payload.name}.`, 'ok');
+        if (!photoFailed) toast(isNew ? `Added ${payload.name}.` : `Saved ${payload.name}.`, 'ok');
         if (turn === st.turn) done();
       } catch (err) {
         if (turn !== st.turn) {
@@ -410,6 +426,19 @@
       }).catch(() => {});
     }
     if (isNew && !walking) name.focus();
+  }
+
+  // ---------------------------------------------------------------- the photo alone
+  const sendPhoto = (id, jpeg) => request(jpeg ? 'PUT' : 'DELETE', `/api/pantry/${id}/photo`, jpeg ? { jpeg } : undefined).then((res) => res.photo);
+  function showItemPhoto(item) {
+    ++st.turn;
+    scaleStop();
+    const { body, foot } = fillSheet(item.name, '');
+    const photo = KH.pics.editor({ name: () => item.name, photo: item.photo, save: (jpeg) => sendPhoto(item.id, jpeg) });
+    photo.el.classList.add('is-large');
+    body.append(photo.el);
+    foot.append(btn('Done', 'primary', done));
+    return photo;
   }
 
   const PROBLEM = { size: 'Type the grams in a full pack first, from the label. The app takes that off to find what the box weighs.',
@@ -621,7 +650,7 @@
     const turn = ++st.turn;
     scaleStop();
     // What is in the pantry now, so a thing you have already gets its packs added to the right number (Add never loads the list).
-    request('GET', '/api/pantry').then((r) => { if (turn === st.turn) st.items = (r.items || []).filter((x) => st.home == null || x.home_id === st.home); }).catch(() => {});
+    request('GET', '/api/pantry').then((r) => { KH.pics.loaded(r); if (turn === st.turn) st.items = (r.items || []).filter((x) => st.home == null || x.home_id === st.home); }).catch(() => {});
     const { body, foot } = fillSheet('Add many', 'Scan the barcodes and take photos of the rest. You check everything before it is added.');
     const camera = h('input', { id: 'pantry-photo-file', class: 'sr-only', type: 'file', accept: 'image/*', capture: 'environment' });
     const saved = h('input', { id: 'pantry-photo-saved', class: 'sr-only', type: 'file', accept: 'image/*', multiple: true });
@@ -1037,6 +1066,12 @@
     edit: (item, trigger, home, items) => fromPage(trigger, home, items, () => showItem(item)),
     add: (trigger, home, items) => fromPage(trigger, home, items, () => showItem(null)),
     weigh: (item, trigger, home, items) => fromPage(trigger, home, items, () => showWeigh(item)),
+    // An item with no photo opens the camera in the same tap.
+    photo: (item, trigger, home, items) => {
+      let photo;
+      fromPage(trigger, home, items, () => { photo = showItemPhoto(item); });
+      if (!item.photo) photo.camera();
+    },
     // From the entry sheet: the grams that went from this box, and nothing saved here. give(grams, item).
     weighFor: (item, trigger, give) => fromPage(trigger, undefined, undefined, () => showWeigh(item, { mode: 'took', give })),
     takeFor,

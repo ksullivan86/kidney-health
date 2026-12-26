@@ -30,10 +30,10 @@ Wants=network-online.target
 # Preferred for a host managed from git: pin the release's multi-arch index digest (it is in the
 # GitHub release notes; scripts/verify-image.sh checks it), remove AutoUpdate= below, and let
 # Renovate or Dependabot bump tag and digest together:
-#   Image=ghcr.io/ksullivan86/kidney-health:0.41.0@sha256:<index digest>
+#   Image=ghcr.io/ksullivan86/kidney-health:0.42.0@sha256:<index digest>
 # Otherwise track the minor release: patch releases arrive through AutoUpdate, breaking changes
 # never do. Do not track :latest (or :edge, the main branch) on a machine you care about.
-Image=ghcr.io/ksullivan86/kidney-health:0.41
+Image=ghcr.io/ksullivan86/kidney-health:0.42
 ContainerName=kidney-health
 # `systemctl --user enable --now podman-auto-update.timer` pulls a newer image for this tag daily
 # and restarts the unit, rolling back if it fails. Never mount podman.sock into a container for
@@ -91,8 +91,8 @@ Environment=TRUSTED_PROXIES=127.0.0.1,::1
 
 # v0.3 features (deploy/.env.example explains each one). Meal guidance runs on the server and is on;
 # everything that contacts the internet is OFF until switched on, and outbound HTTPS starts only for what
-# you switch on (docs/network-allowlist.md): api.nal.usda.gov (a USDA key), world.openfoodfacts.org (Open
-# Food Facts on AND the scanning person agreed), your AI provider, api.pwnedpasswords.com
+# you switch on (docs/network-allowlist.md): api.nal.usda.gov (a USDA key), world.openfoodfacts.org and
+# images.openfoodfacts.org (Open Food Facts on AND the person agreed), your AI provider, api.pwnedpasswords.com
 # (PASSWORD_BREACH_CHECK). A line here LOCKS that setting in Settings → Admin;
 # without it an admin switches it in the app.
 # Environment=OFF_ENABLED=true

@@ -53,6 +53,8 @@ DEFAULT_CONTACT = PROJECT_URL
 PRODUCT_PAGE_PREFIX = "https://world.openfoodfacts.org/product/"
 LICENSE = "ODbL-1.0"
 ATTRIBUTION_TEXT = "Product data © Open Food Facts contributors, ODbL"
+PHOTO_HOSTS = ("images.openfoodfacts.org", "images.openfoodfacts.net")  # live and staging
+PHOTO_PATH_RE = re.compile(r"/images/products/[0-9/]+/[a-z0-9_.]+\.jpg")
 LICENSE_URL = "https://opendatacommons.org/licenses/odbl/1-0/"
 # "Add it to Open Food Facts" (checked 2026-10-06: answers "Add a product"; the older type=add form is 404).
 CONTRIBUTE_URL = "https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&action=display&code="
@@ -228,6 +230,27 @@ def label_url(base_url: str, code: str) -> str:
     return f"{base_url.rstrip('/')}/api/v{OFF_LABEL_API_VERSION}/product/{code}?fields=nutrition"
 
 
+def photo_url(base_url: str, code: str) -> str:
+    """The request for the address of the front photo alone (400 px on its long side)."""
+    if not code.isdigit() or not code.isascii():
+        raise ValueError("the product code must be digits")
+    return f"{base_url.rstrip('/')}/api/v{OFF_API_VERSION}/product/{code}?fields=image_front_url"
+
+
+def is_photo_address(url: Any, base_url: str) -> bool:
+    """Is this address in the answer one of Open Food Facts' own product photos? Nothing else is ever fetched."""
+    if not isinstance(url, str) or len(url) > 500:
+        return False
+    try:
+        parts, home = urlsplit(url), urlsplit(base_url)
+        port = parts.port
+    except ValueError:
+        return False
+    hosts = PHOTO_HOSTS if base_url.rstrip("/") == DEFAULT_BASE_URL else (*PHOTO_HOSTS, home.hostname)
+    return (parts.scheme == "https" and parts.hostname in hosts and port in (None, 443) and not parts.username and not parts.password
+            and PHOTO_PATH_RE.fullmatch(parts.path) is not None and not parts.query and not parts.fragment)
+
+
 def wants_serving(product: Mapping[str, Any]) -> bool:
     """Is the label's own column worth asking for? US and Canadian labels are for one serving; others are for 100 g."""
     return (
@@ -308,6 +331,15 @@ class TokenBucket:
                 self._tokens -= 1.0
                 return 0
             return max(1, math.ceil((1.0 - self._tokens) * 60.0 / self.rate))
+
+    def take_spare(self, keep: int) -> bool:
+        """Take one only when more than ``keep`` are left, so work nobody waits for never holds up a scan."""
+        with self._lock:
+            self._refill()
+            if self._clock() < self._paused_until or self._tokens < min(keep, self.rate - 1) + 1.0:
+                return False
+            self._tokens -= 1.0
+            return True
 
     def pause(self, seconds: float) -> None:
         """Hold every request for ``seconds`` (Open Food Facts said 429)."""
@@ -414,15 +446,43 @@ class OffClient:
         nutrition = product.get("nutrition")
         return nutrition if isinstance(nutrition, dict) else {}
 
-    def _get(self, url: str) -> tuple[int, bytes | None]:
+    def fetch_photo(self, code: str, max_bytes: int) -> bytes | None:
+        """The front of the package as Open Food Facts has it (a JPEG, not checked yet), or None when it has none we can use.
+        :class:`OffError` when it could not be asked."""
+        status, body = self._get(photo_url(self.base_url, code))
+        if status == 429:
+            raise OffError("rate_limited", "Open Food Facts asked us to slow down")
+        if status == 404:
+            return None
+        if status != 200 or body is None:
+            raise OffError(f"http_{status}", f"Open Food Facts answered HTTP {status}")
         try:
-            with self._client() as client, client.stream("GET", url) as response:
+            doc = json.loads(body)
+        except (UnicodeDecodeError, ValueError, RecursionError):
+            raise OffError("invalid_response", "Open Food Facts answered with invalid JSON") from None
+        product = doc.get("product") if isinstance(doc, dict) else None
+        address = product.get("image_front_url") if isinstance(product, dict) else None
+        if not is_photo_address(address, self.base_url):
+            return None
+        try:
+            status, body = self._get(address, accept="image/jpeg", limit=max_bytes)
+        except OffError as exc:
+            if exc.kind == "too_large":
+                return None
+            raise
+        if status in (429, 500, 502, 503, 504):
+            raise OffError(f"http_{status}", f"Open Food Facts answered HTTP {status}")
+        return body if status == 200 else None
+
+    def _get(self, url: str, accept: str = "application/json", limit: int = MAX_RESPONSE_BYTES) -> tuple[int, bytes | None]:
+        try:
+            with self._client() as client, client.stream("GET", url, headers={"Accept": accept}) as response:
                 content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
-                if response.status_code in (200, 404) and content_type != "application/json":
+                if response.status_code in (200, 404) and content_type != accept:
                     return response.status_code, None
                 if response.status_code not in (200, 404):
                     return response.status_code, b""
-                return response.status_code, egress.read_capped(response, MAX_RESPONSE_BYTES)
+                return response.status_code, egress.read_capped(response, limit)
         except egress.ResponseTooLarge:
             raise OffError("too_large", "The Open Food Facts answer was too large") from None
         except egress.BlockedAddress as exc:

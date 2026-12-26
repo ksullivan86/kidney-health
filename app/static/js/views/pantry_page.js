@@ -5,7 +5,7 @@
      Running low and Not linked to a food;
    * a "Use soon" strip at the top, so food is eaten before it goes off;
    * Ready to eat: the batches and meal prep that are left (js/views/preps.js). They are not pantry items; a tap opens Kitchen → Prep;
-   * a card for each item with its amount, what the empty box weighs, best-before date, the food it is linked to, and buttons: one
+   * a card for each item with its photo (a tap changes it; an item with none has a camera button there, design note 63), its amount, what the empty box weighs, best-before date, the food it is linked to, and buttons: one
      pack fewer or more, Weigh (the box on the scale says what is left), Put it on a shopping list, and Edit (the pantry sheet opens
      at the item; Remove there asks first);
    * Scan to add (the same scanner as in Add, for barcodes and photos) and Add by hand, which open the pantry sheet at that step and
@@ -13,7 +13,7 @@
    * Add a receipt (js/views/receipt.js), when the server's own AI can read one, and the last price paid on each linked item's card
      (GET /api/prices/latest, design note 53 steps 3 and 4);
    * in a household with several homes, buttons to pick the home shown.
-   Text only, built with h(). Nothing is stored here. */
+   Built with h(). Nothing is stored here. */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -70,6 +70,7 @@
     if (turn !== my.turn) return;
     my.house = out.household || null;
     my.items = Array.isArray(out.items) ? out.items : [];
+    KH.pics.loaded(out);
     if (my.house) {
       try {
         const res = await request('GET', '/api/household/homes', undefined, { noQueue: true });
@@ -87,6 +88,7 @@
       sub: [`${p.left} of ${p.containers} left`, PLACE_LABEL[p.place], p.best_before ? `best before ${dateText(p.best_before)}` : ''].filter(Boolean).join(' · ') })),
     ...batches.filter((b) => b.left_g > 0).map((b) => ({ name: b.name, sub: `Batch · ${P.qty(b.left_g)} left` }))];
     draw();
+    if (out.photos_wanted) KH.pics.find(() => { if (!page.hidden) load(); });
   }
   const many = () => my.homes.length > 1;
   const here = () => (many() ? my.items.filter((it) => it.home_id === my.home) : my.items);
@@ -182,6 +184,14 @@
     return `Last paid ${KH.priceRules.money(row.price_cents)}${row.store ? ` at ${row.store}` : ''}, ${dateText(row.bought_on)}`;
   }
 
+  // The item's photo, or a camera button. A server from before photos says nothing about them (undefined): then there is neither.
+  function picture(it) {
+    if (it.photo === undefined || !sheet()) return null;
+    const tile = h('button', { class: `kp-photo${it.photo ? '' : ' none'}`, type: 'button', 'aria-label': it.photo ? `Change the photo of ${it.name}` : `Take a photo of ${it.name}`,
+      onclick: (e) => sheet().photo(it, e.currentTarget, homeArg(), here()) }, it.photo ? KH.pics.img(it.photo.id) : KH.pics.cameraIcon());
+    return tile;
+  }
+
   function card(it) {
     const past = isPast(it), soon = !past && isSoon(it), low = isLow(it);
     const badges = [];
@@ -201,12 +211,13 @@
         onclick: (e) => { const S = sheet(); if (S) S.weigh(it, e.currentTarget, homeArg(), here()); } }, 'Weigh') : null,
       editBtn);
     return h('article', { class: `card kp-card place-${it.place}${past ? ' past' : ''}` },
-      h('div', { class: 'kp-card-top' }, h('h4', { class: 'kp-name' }, it.name), ...badges),
-      h('p', { class: 'kp-amount' }, P.amountText(it)),
-      priceText(it) ? h('p', { class: 'muted small kp-price' }, priceText(it)) : null,
-      h('p', { class: 'muted small' }, [it.food_name ? `Food: ${it.food_name}` : 'Not linked to a food', it.best_before && !past && !soon ? `best before ${dateText(it.best_before)}` : '',
-        it.tare_g != null ? `empty box ${P.qty(it.tare_g)}` : '']
-        .filter(Boolean).join(' · ')),
+      h('div', { class: 'kp-card-main' }, picture(it), h('div', { class: 'kp-card-text' },
+        h('div', { class: 'kp-card-top' }, h('h4', { class: 'kp-name' }, it.name), ...badges),
+        h('p', { class: 'kp-amount' }, P.amountText(it)),
+        priceText(it) ? h('p', { class: 'muted small kp-price' }, priceText(it)) : null,
+        h('p', { class: 'muted small' }, [it.food_name ? `Food: ${it.food_name}` : 'Not linked to a food', it.best_before && !past && !soon ? `best before ${dateText(it.best_before)}` : '',
+          it.tare_g != null ? `empty box ${P.qty(it.tare_g)}` : '']
+          .filter(Boolean).join(' · ')))),
       foot);
   }
 

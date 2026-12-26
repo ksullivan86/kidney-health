@@ -466,6 +466,14 @@
 .kp-card.place-cupboard { border-left-color: #b7791f; }
 .kp-card.place-fridge { border-left-color: #2b8ac8; }
 .kp-card.place-freezer { border-left-color: #6b8fd6; }
+.kp-card-main { display: flex; align-items: flex-start; gap: 12px; }
+.kp-card-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.kp-photo { width: 64px; height: 64px; flex: none; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--text-2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; }
+.kp-photo .food-pic { width: 64px; height: 64px; border-radius: 10px; }
+.kp-photo.none { border: 1px dashed var(--border); }
+.kp-photo.none:hover { background: var(--surface-2); color: var(--text); }
+.kp-photo svg { width: 24px; height: 24px; }
 .kp-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .kp-name { margin: 0; font-size: 1rem; flex: 1 1 auto; }
 .kp-amount { margin: 0; font-weight: 600; }

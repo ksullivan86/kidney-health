@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makePage, deferred, settle } from './fake_page.mjs';
+import { noPhotos } from './no_photos.mjs';
 
 async function auditPantryReplies(source, makePage, deferred, settle) {
   function setup() {
@@ -10,7 +11,7 @@ async function auditPantryReplies(source, makePage, deferred, settle) {
     for (const cls of ['sheet-title', 'sheet-sub', 'sheet-body', 'sheet-foot']) dlg.append(page.h('div', {class: cls}));
     const item = {id: 1, name: 'Existing stock', food_id: null, food_name: null, place: 'cupboard', packs: 1,
       pack_g: 100, open_g: null, tare_g: null, best_before: null, barcode: null};
-    const KH = {
+    const KH = { pics: noPhotos,
       ...page,
       $(selector, scope) {
         if (selector === 'input[name="pantry-place"]:checked') return page.$$('input', scope).find(x => x.attrs.name === 'pantry-place' && x.checked);

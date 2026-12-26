@@ -35,6 +35,11 @@ from app import pantry as P  # noqa: E402
 FOOD = re.compile(r"\{\{food:(\d+)\}\}")
 POST, PUT, GET, DELETE = "POST", "PUT", "GET", "DELETE"
 C = "/api/pantry"
+# A grey 16 × 16 JPEG.
+JPEG = (
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACgcHiMeGSgjISMtKygwPGRBPDc3PHtYXUlkkYCZlo+AjIqgtObDoKrarYqMyP/L2u71////m8H////6/+b9//j/"
+    "wAALCAAQABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAL/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJAf/9k="
+)
 
 
 def on_hand_cases() -> list[dict[str, Any]]:
@@ -129,6 +134,21 @@ def script() -> list[dict[str, Any]]:
     add("delete that entry", DELETE, "/api/log/{{entry:2}}", hide=True)
     add("all of it is back", GET, C)
     add("weighed", PUT, f"{C}/{{{{item:Honey jar}}}}", {"name": "Honey jar", "food_id": f3, "packs": 1, "pack_g": 340, "open_g": 90, "tare_g": 210, "weighed": True})
+    # Photos (design note 63): with the item, whatever else changes; an id is each side's own.
+    add("no photos yet", GET, f"{C}/photos/foods")
+    add("a photo of the milk", PUT, f"{C}/2/photo", {"jpeg": JPEG})
+    add("the milk keeps it when it changes", PUT, f"{C}/2", {"name": "Milk", "food_id": f2, "place": "fridge", "packs": 1})
+    add("the food has it on other screens", GET, f"{C}/photos/foods")
+    add("a photo of an item that is not there", PUT, f"{C}/99/photo", {"jpeg": JPEG})
+    add("no photo sent", PUT, f"{C}/99/photo", {})
+    add("not base64", PUT, f"{C}/2/photo", {"jpeg": "%%%"})
+    add("not a JPEG", PUT, f"{C}/2/photo", {"jpeg": "iVBORw0KGgoAAAANSUhEUg=="})
+    add("something else with it", PUT, f"{C}/2/photo", {"jpeg": JPEG, "x": 1})
+    add("an id that is not one", GET, f"{C}/photos?ids=x")
+    add("an id nobody has", GET, f"{C}/photos?ids=00")
+    add("product photos, with Open Food Facts not picked", POST, f"{C}/photos/find", {})
+    add("take the photo away", DELETE, f"{C}/2/photo")
+    add("the food has none now", GET, f"{C}/photos/foods")
     add("delete the berries", DELETE, f"{C}/3")
     add("delete them again", DELETE, f"{C}/3")
     add("a food that is not there", POST, C, {"name": "Oats", "food_id": 999999})
@@ -200,6 +220,8 @@ def as_markers(value: Any, foods: dict[int, int], key: str = "") -> Any:
     if isinstance(value, list):
         return [as_markers(v, foods, key) for v in value]
     if isinstance(value, dict):
+        if key == "photo" or (key == "foods" and "photo" in value):
+            value = {**value, "id" if key == "photo" else "photo": "<photo>"}
         return {k: ("<ts>" if k in ("created_at", "updated_at", "weighed_at") and isinstance(v, str) else as_markers(v, foods, k)) for k, v in value.items()}
     return value
 

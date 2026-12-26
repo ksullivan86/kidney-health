@@ -139,6 +139,12 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("PUT", "/api/pantry/{item_id}"),
     ("DELETE", "/api/pantry/{item_id}"),
     ("POST", "/api/pantry/use"),
+    # Photos of pantry items (note 63): the person's own, and the products' from Open Food Facts.
+    ("GET", "/api/pantry/photos"),
+    ("GET", "/api/pantry/photos/foods"),
+    ("POST", "/api/pantry/photos/find"),
+    ("PUT", "/api/pantry/{item_id}/photo"),
+    ("DELETE", "/api/pantry/{item_id}/photo"),
     ("GET", "/api/pantry/links"),
     ("POST", "/api/pantry/links/{app}/test"),
     ("POST", "/api/pantry/links/grocy/import"),
@@ -475,6 +481,7 @@ class AboutServices(BaseModel):
     kitchen: bool = Field(description="The person's batches, preps and pots are on this server: the phone uses them instead of its own.")
     shared_meals: bool = Field(description="A logged meal can be offered to people in the household (schema step 68).")
     pantry_takes: bool = Field(description="A pantry item can be marked weighed, and food taken out for a log entry (schema step 66).")
+    pantry_photos: bool = Field(description="A pantry item can have a photo (schema step 69).")
     pantry_links: bool = Field(description="Links to the person's own Grocy and Tandoor may be used (`lists.sync_enabled`).")
     off_send: bool = Field(description="A food's label can be sent to Open Food Facts (`/api/foods/off`).")
     recipe_apps: bool = Field(description="Recipes may be read from the person's own recipe app (`/api/recipe-apps`, "
@@ -543,7 +550,7 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
         "services": {"usda_search": usda, "barcode": caps["barcode"], "barcode_off": caps["barcode_off"],
                      "barcode_usda": caps["barcode_usda"], "recipe_import": recipe_import_api.web_enabled(request, conn),
                      "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn),
-                     "pantry": True, "pantry_takes": True, "shared_meals": True, "kitchen": True, "pantry_links": list_sync_api.enabled(request, conn),
+                     "pantry": True, "pantry_takes": True, "pantry_photos": True, "shared_meals": True, "kitchen": True, "pantry_links": list_sync_api.enabled(request, conn),
                      "recipe_apps": list_sync_api.enabled(request, conn), "off_send": off_send.enabled(request, conn, person.id)},
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},

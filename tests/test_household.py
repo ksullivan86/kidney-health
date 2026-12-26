@@ -47,7 +47,7 @@ def db(client: TestClient) -> sqlite3.Connection:
 
 def test_no_household_at_first(client: TestClient) -> None:
     assert client.get("/api/household").json() == {"household": None, "mine": {"pantry": 0, "batches": 0}}
-    assert client.get("/api/pantry").json() == {"items": [], "household": None}
+    assert client.get("/api/pantry").json() == {"items": [], "household": None, "photos_wanted": 0}
 
 
 def test_make_a_household_and_rename_it(client: TestClient) -> None:

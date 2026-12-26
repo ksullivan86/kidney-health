@@ -1263,6 +1263,7 @@ function pantryVectors() {
     }
     if (Array.isArray(v)) return v.map((x) => asMarkers(x, key));
     if (v && typeof v === 'object') {
+      if (key === 'photo' || (key === 'foods' && 'photo' in v)) v = { ...v, [key === 'photo' ? 'id' : 'photo']: '<photo>' }; // each side's own
       return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, (k === 'created_at' || k === 'updated_at' || k === 'weighed_at') && typeof x === 'string' ? '<ts>' : asMarkers(x, k)]));
     }
     return v;
@@ -1290,12 +1291,12 @@ function pantryVectors() {
     open_g: 50, tare_g: null, best_before: null, barcode: null, created_at: 'x', updated_at: 'x' });
   const foreign = st.items[st.items.length - 1];
   expect('a foreign item is not listed', api.handle('GET', '/api/pantry').items.some((it) => it.id === foreign.id), false);
-  for (const method of ['PUT', 'DELETE']) {
+  for (const [method, tail] of [['PUT', ''], ['DELETE', ''], ['PUT', '/photo'], ['DELETE', '/photo']]) {
     let got;
-    try { api.handle(method, `/api/pantry/${foreign.id}`, { name: 'Mine' }); got = 'allowed'; } catch (e) {
+    try { api.handle(method, `/api/pantry/${foreign.id}${tail}`, tail ? { jpeg: '/9j/' } : { name: 'Mine' }); got = 'allowed'; } catch (e) {
       got = e instanceof KH.mock.ApiError ? { status: e.status, detail: e.detail } : String(e);
     }
-    expect(`${method} of a foreign item`, got, { status: 404, detail: 'That pantry item was not found.' });
+    expect(`${method} of a foreign item${tail}`, got, { status: 404, detail: 'That pantry item was not found.' });
   }
   expect('the foreign item is untouched', [foreign.name, foreign.open_g], ['Not yours', 50]);
   return [checks, failures, `${doc.take_cases.length} take cases, ${doc.script.length} requests`];

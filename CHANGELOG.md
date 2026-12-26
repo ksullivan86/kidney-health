@@ -5,6 +5,21 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## 0.42.0 — 2026-12-26
+
+Pantry items can have a photo.
+
+### Upgrading from 0.41 (read this first)
+
+Schema step 69 runs at the first start, so make a backup first. Then change the image tag to `:0.42` and start it. Product photos need `images.openfoodfacts.org:443` to be reachable from the
+server. Without it everything else works.
+
+### Added
+
+* Tap the camera on a pantry item to take a photo of it, or use a saved one. Tap the photo to retake or remove it.
+* With **Also use Open Food Facts** on, products with a barcode get their photo by themselves. With it off, that site is never asked.
+* The photo shows in the pantry, and next to that food on Today, in food search, in Add food and on the shopping list.
+
 ## 0.41.0 — 2026-12-26
 
 The iPhone app asks only the AIs you tick.

@@ -59,7 +59,7 @@ def test_no_html_is_built_from_text() -> None:
 
 def test_the_pantry_says_when_it_is_shared() -> None:
     assert "Shared with everyone in ${house}." in PANTRY
-    assert "household: null }; }, // the demo has no household" in MOCK_PANTRY
+    assert "household: null, photos_wanted: 0 }; }, // the demo has no household" in MOCK_PANTRY
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")

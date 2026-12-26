@@ -268,6 +268,9 @@ SHARED_OR_SYSTEM = {
     "household_days": "which home a household is at on each date, scoped by household_id (tests/test_homes.py)",
     "shopping_items": "the rows of a shopping list, reached only through a list the person sees; another person's list is 404 "
                       "(tests/test_shopping_lists.py)",
+    "pantry_photos": "the photo of a pantry item, reached only through an item the person sees; another person's item is 404 "
+                     "(tests/test_pantry_photos.py)",
+    "product_photos": "photos of products by barcode, fetched for the server, never who asked (tests/test_pantry_photos.py)",
 }
 MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_feedback_roadmap,
            "test_feedback_screenshots": test_feedback_screenshots, "test_isolation": test_isolation, "test_export_delete": test_export_delete,

@@ -34,9 +34,9 @@ name: kidney-health
 services:
   kidney-health:
     # Track the minor release (security fixes, no breaking changes), never :latest on machines you
-    # care about; or pin a verified digest: ghcr.io/ksullivan86/kidney-health:0.41.0@sha256:...
+    # care about; or pin a verified digest: ghcr.io/ksullivan86/kidney-health:0.42.0@sha256:...
     # (scripts/verify-image.sh checks the signature and prints the digest).
-    image: ghcr.io/ksullivan86/kidney-health:0.41
+    image: ghcr.io/ksullivan86/kidney-health:0.42
     # Build locally instead (context is the repository root):
     # build:
     #   context: ..
@@ -91,7 +91,7 @@ services:
       # ---- v0.3 features (deploy/.env.example explains each). Meal guidance runs on the server and is on;
       # everything that contacts the internet is OFF until switched on, and outbound HTTPS starts only for
       # what you switch on (docs/network-allowlist.md): api.nal.usda.gov (a USDA key),
-      # world.openfoodfacts.org (Open Food Facts on AND the scanning person agreed), your AI provider
+      # world.openfoodfacts.org and images.openfoodfacts.org (Open Food Facts on AND the person agreed), your AI provider
       # (AI_PROVIDER... AND "Optional AI features" on), api.pwnedpasswords.com (PASSWORD_BREACH_CHECK).
       # A value set here LOCKS that setting in Settings → Admin; leave it empty to let an admin choose.
       # Names listed in SETTINGS_INITIAL_ONLY (or * for all) are first values instead: written once, then

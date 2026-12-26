@@ -82,6 +82,9 @@ final class ServerAPITests: XCTestCase {
         // the pantry is the server's while paired: item ids are digits; Grocy and Tandoor are used but never set up from here
         XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/pantry/12"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/pantry/use"))
+        XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/pantry/photos?ids=ab,cd")?.query.map(\.name), ["ids"])
+        XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/pantry/12/photo"))
+        XCTAssertNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/pantry/x/photo"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/pantry/links/grocy/import"))
         // batches, preps and pots are the server's too: every id is digits
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/batches/3/serve"))

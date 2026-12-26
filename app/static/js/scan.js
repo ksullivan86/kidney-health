@@ -630,7 +630,7 @@
       try {
         const res = await KH.api.updateMySettings({ 'food.off_consent': box.checked });
         offOn = box.checked;
-        msg.textContent = offOn ? 'Saved. Open Food Facts is asked when USDA does not have a barcode.' : 'Saved. Only USDA is used.';
+        msg.textContent = offOn ? 'Saved. Open Food Facts is asked when USDA does not have a barcode, and for product photos.' : 'Saved. Only USDA is used.';
         if (offOn && !KH.flags.DEVICE) {
           const meta = await request('GET', '/api/meta').catch(() => null);
           if (meta && meta.capabilities && meta.capabilities.barcode_off === false) msg.textContent = 'Saved, but your server has Open Food Facts turned off for everyone. An admin can allow it in Settings → Food data.';

@@ -5,6 +5,7 @@
 * ``POST /api/pantry/use`` ``{"items": [{"food_id", "grams", "item_id"?}], "entry"?}`` → what was taken, what was missing and what could
   not be counted. ``item_id`` takes it from that item only. ``entry`` is the ``client_id`` of the person's log entry it was eaten as:
   sending it again replaces the first, and changing or deleting the entry puts the stock right (:func:`follow_entry`).
+* An item's ``photo`` and its routes are in ``app/pantry_photos.py`` (design note 63).
 
 Every route needs a signed-in person and is scoped to them, or to their household's pantry when they are in one (design note 44
 §2.1; :func:`app.household.scope`): an item of anyone else is 404. An item may only name a food the person may use, or one their
@@ -24,7 +25,7 @@ from typing import Any, Iterable, Literal
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
-from . import foods, homes
+from . import foods, homes, pantry_photos
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
@@ -117,6 +118,7 @@ class PantryItem(BaseModel):
     home_id: int | None = None  # the home the item is in (design note 47); null for a pantry that is in no household
     home: str | None = None
     weighed_at: str | None = None
+    photo: pantry_photos.PhotoRef | None = None  # design note 63
     created_at: str
     updated_at: str
 
@@ -124,6 +126,7 @@ class PantryItem(BaseModel):
 class PantryList(BaseModel):
     items: list[PantryItem]
     household: str | None = None  # the household's name when the pantry is shared (design note 44 §2.1)
+    photos_wanted: int = 0  # products whose photo POST /api/pantry/photos/find may fetch
 
 
 class UsedItem(BaseModel):
@@ -269,7 +272,8 @@ def _homes_of(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> tuple[dict[i
     return homes.names(conn, hid), homes.main_home(conn, hid)
 
 
-def _view(row: sqlite3.Row, names: dict[int, str], home_names: tuple[dict[int, str], int | None] = ({}, None)) -> dict[str, Any]:
+def _view(row: sqlite3.Row, names: dict[int, str], home_names: tuple[dict[int, str], int | None] = ({}, None),
+          photos: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
     food_id = row["food_id"]
     home_id = None
     if row["household_id"] is not None:
@@ -282,6 +286,7 @@ def _view(row: sqlite3.Row, names: dict[int, str], home_names: tuple[dict[int, s
         "on_hand_g": on_hand(row["packs"], row["pack_g"], row["open_g"]),
         "best_before": row["best_before"], "barcode": row["barcode"], "link_app": row["link_app"], "link_id": row["link_id"],
         "weighed_at": row["weighed_at"] if "weighed_at" in row.keys() else None,
+        "photo": (photos or {}).get(int(row["id"])),
         "created_at": row["created_at"], "updated_at": row["updated_at"],
     }
 
@@ -310,10 +315,13 @@ def _names_for(conn: sqlite3.Connection, user_id: int, rows: list[sqlite3.Row]) 
 
 
 def items_of(conn: sqlite3.Connection, user_id: int, home_id: int | None = None) -> list[dict[str, Any]]:
-    rows = _rows(conn, user_id, home_id)
+    return _views(conn, user_id, _rows(conn, user_id, home_id))
+
+
+def _views(conn: sqlite3.Connection, user_id: int, rows: list[sqlite3.Row], photos: dict[int, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     names = _names_for(conn, user_id, rows)
     places = _homes_of(conn, rows)
-    return [_view(r, names, places) for r in rows]
+    return [_view(r, names, places, photos) for r in rows]
 
 
 def _row_or_404(conn: sqlite3.Connection, user_id: int, item_id: int) -> sqlite3.Row:
@@ -331,7 +339,7 @@ def _row_or_404(conn: sqlite3.Connection, user_id: int, item_id: int) -> sqlite3
 
 def _one(conn: sqlite3.Connection, user_id: int, item_id: int) -> dict[str, Any]:
     row = _row_or_404(conn, user_id, item_id)
-    return _view(row, _names_for(conn, user_id, [row]), _homes_of(conn, [row]))
+    return _view(row, _names_for(conn, user_id, [row]), _homes_of(conn, [row]), pantry_photos.shown(conn, user_id, [row]).refs)
 
 
 def stored_fields(body: PantryItemIn, food_id: int | None) -> dict[str, Any]:
@@ -421,7 +429,10 @@ def add_item(conn: sqlite3.Connection, user_id: int, fields: dict[str, Any], lin
 def list_items(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db),
                home_id: int | None = Query(default=None, ge=1, le=2**63 - 1)) -> dict[str, Any]:
     house = membership(conn, user.id)
-    out = {"items": items_of(conn, user.id, home_id), "household": house["name"] if house is not None else None}
+    rows = _rows(conn, user.id, home_id)
+    photos = pantry_photos.shown(conn, user.id, rows)
+    out = {"items": _views(conn, user.id, rows, photos.refs), "household": house["name"] if house is not None else None,
+           "photos_wanted": len(photos.wanted)}
     conn.commit()  # homes.main_home may have made "Home"
     return out
 
