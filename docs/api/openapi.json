@@ -334,6 +334,11 @@
             "title": "Recipe Import",
             "type": "boolean"
           },
+          "shared_meals": {
+            "description": "A logged meal can be offered to people in the household (schema step 68).",
+            "title": "Shared Meals",
+            "type": "boolean"
+          },
           "usda_search": {
             "description": "USDA search and import with the key this server would use for this person.",
             "title": "Usda Search",
@@ -350,6 +355,7 @@
           "list_sync",
           "pantry",
           "kitchen",
+          "shared_meals",
           "pantry_takes",
           "pantry_links",
           "recipe_apps"
@@ -549,6 +555,20 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "AddIn": {
+        "additionalProperties": false,
+        "properties": {
+          "portion": {
+            "default": 1.0,
+            "maximum": 10.0,
+            "minimum": 0.05,
+            "title": "Portion",
+            "type": "number"
+          }
+        },
+        "title": "AddIn",
+        "type": "object"
+      },
       "AddResult": {
         "properties": {
           "item": {
@@ -564,6 +584,41 @@
           "merged"
         ],
         "title": "AddResult",
+        "type": "object"
+      },
+      "Added": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "skipped": {
+            "description": "Foods that no longer exist.",
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "meal",
+          "added",
+          "skipped"
+        ],
+        "title": "Added",
         "type": "object"
       },
       "AdminProviderBody": {
@@ -4870,6 +4925,47 @@
           "total_g"
         ],
         "title": "FinishIn",
+        "type": "object"
+      },
+      "Fit": {
+        "properties": {
+          "day_status": {
+            "additionalProperties": true,
+            "description": "The person's day with this portion, as `projected_status` of `GET /api/log`.",
+            "title": "Day Status",
+            "type": "object"
+          },
+          "totals": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Totals",
+            "type": "object"
+          },
+          "unknown": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Unknown",
+            "type": "object"
+          }
+        },
+        "required": [
+          "totals",
+          "unknown",
+          "day_status"
+        ],
+        "title": "Fit",
         "type": "object"
       },
       "FitRecipeItem": {
@@ -10637,6 +10733,235 @@
           "level"
         ],
         "title": "NutrientStatus",
+        "type": "object"
+      },
+      "Offer": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "from_name": {
+            "title": "From Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OfferItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from_name",
+          "date",
+          "meal",
+          "items",
+          "created_at"
+        ],
+        "title": "Offer",
+        "type": "object"
+      },
+      "OfferIn": {
+        "additionalProperties": false,
+        "properties": {
+          "client_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 40,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entries by `client_id`, for the iPhone app, whose entries have other ids.",
+            "title": "Client Ids"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 9.223372036854776e+18,
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "maxItems": 40,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entries"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "to": {
+            "items": {
+              "maximum": 9.223372036854776e+18,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "To",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "meal",
+          "to"
+        ],
+        "title": "OfferIn",
+        "type": "object"
+      },
+      "OfferItem": {
+        "properties": {
+          "grams": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grams"
+          },
+          "group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Name"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "serving_desc": {
+            "title": "Serving Desc",
+            "type": "string"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Servings"
+          },
+          "status": {
+            "enum": [
+              "eaten",
+              "planned"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "servings",
+          "serving_desc",
+          "grams",
+          "status",
+          "group_name"
+        ],
+        "title": "OfferItem",
+        "type": "object"
+      },
+      "OfferPerson": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "name"
+        ],
+        "title": "OfferPerson",
+        "type": "object"
+      },
+      "OfferResult": {
+        "properties": {
+          "already": {
+            "description": "The names of the people who already added all of it.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Already",
+            "type": "array"
+          },
+          "sent": {
+            "description": "The names of the people it now waits for.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sent",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sent",
+          "already"
+        ],
+        "title": "OfferResult",
         "type": "object"
       },
       "OnHandOut": {
@@ -16619,6 +16944,50 @@
         "title": "SentNotes",
         "type": "object"
       },
+      "SentOffer": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "waiting",
+              "added",
+              "declined"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "date",
+          "meal",
+          "state"
+        ],
+        "title": "SentOffer",
+        "type": "object"
+      },
       "SentSuggestion": {
         "properties": {
           "answer": {
@@ -16913,6 +17282,38 @@
           "areas"
         ],
         "title": "ShareCreate",
+        "type": "object"
+      },
+      "SharedMeals": {
+        "properties": {
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            },
+            "title": "Offers",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/OfferPerson"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "sent": {
+            "items": {
+              "$ref": "#/components/schemas/SentOffer"
+            },
+            "title": "Sent",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people",
+          "offers",
+          "sent"
+        ],
+        "title": "SharedMeals",
         "type": "object"
       },
       "SharedProfile": {
@@ -20798,7 +21199,7 @@
   "info": {
     "description": "Self-hosted food log with renal-diet and type 1 diabetes nutrient warnings, meal planning and period summaries.\n\nThis document is checked in as `docs/api/openapi.json`. `info.version` is the app's version; `info.x-api-version` is the API version, an integer that is raised only for a breaking change. Every error answer is `{\"detail\": string, ...}`; request validation is **400** with `errors`, never 422. Sign in with `POST /api/auth/login` (a cookie, see the `session` scheme); `/mcp` and `/push/v1/body` take bearer tokens.",
     "title": "Kidney Health Food Log",
-    "version": "0.35.0",
+    "version": "0.36.0",
     "x-api-version": 1
   },
   "openapi": "3.1.0",
@@ -30761,6 +31162,277 @@
           }
         ],
         "summary": "Eat",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/shared-meals": {
+      "get": {
+        "description": "Who the person can send a meal to, the meals waiting for them, and what became of theirs.",
+        "operationId": "household_shared_meals",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedMeals"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Shared Meals",
+        "tags": [
+          "household"
+        ]
+      },
+      "post": {
+        "description": "Offer these foods of one meal to people in the household. A meal still waiting is replaced, and a food someone already added\nis not offered to them again.",
+        "operationId": "household_offer_meal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Offer Meal",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/shared-meals/{offer_id}/add": {
+      "post": {
+        "description": "Put this portion of the meal in the person's own log, once.",
+        "operationId": "household_add_offer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Offer Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Added"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add Offer",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/shared-meals/{offer_id}/decline": {
+      "post": {
+        "operationId": "household_decline_offer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Offer Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Decline Offer",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/shared-meals/{offer_id}/fit": {
+      "get": {
+        "description": "The person's own day with this portion, against their own targets. It writes nothing.",
+        "operationId": "household_offer_fit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Offer Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "portion",
+            "required": false,
+            "schema": {
+              "default": 1.0,
+              "maximum": 10.0,
+              "minimum": 0.05,
+              "title": "Portion",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fit"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Offer Fit",
         "tags": [
           "household"
         ]

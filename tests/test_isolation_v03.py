@@ -292,7 +292,7 @@ def _tables_with_people(conn: sqlite3.Connection) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for (name,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"):
         cols = [r[1] for r in conn.execute(f"PRAGMA table_info({name})")]
-        out[name] = [c for c in cols if c in ("user_id", "owner_user_id")]
+        out[name] = [c for c in cols if c in ("user_id", "owner_user_id", "to_user_id")]
     return out
 
 
