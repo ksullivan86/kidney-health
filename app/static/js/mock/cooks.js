@@ -69,6 +69,9 @@
     _cookSaved(row) { row.updated_at = this._stamp(); return this._cookView(row); },
   });
 
+  // The demo has no household, so there is nobody to share a meal with (design note 60).
+  if (!(KH.flags && KH.flags.DEVICE)) route('GET', '/api/household/shared-meals', () => ({ people: [], offers: [], sent: [] }));
+
   route('GET', '/api/cooks', function () {
     return { cooks: this._cookMine().sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : b.id - a.id)).map((r) => this._cookView(r)), shared: false };
   });

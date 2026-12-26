@@ -518,18 +518,20 @@ def _give_back(conn: sqlite3.Connection, user_id: int, client_id: str) -> dict[s
         conn.execute("UPDATE pantry_items SET packs = ?, open_g = ?, updated_at = ? WHERE id = ?",
                      (back["packs"], back["open_g"], utcnow(), item["id"]))  # the select checked the scope
     conn.execute("DELETE FROM pantry_takes WHERE user_id = ? AND client_id = ?", (int(user_id), client_id))
-    return {"items": [int(c["id"]) for c in changes]}
+    return {"items": [int(c["id"]) for c in changes], "copy": next(((c["entry_food"], c["food"]) for c in changes if "entry_food" in c), None)}
 
 
 def take_for_entry(conn: sqlite3.Connection, user_id: int, client_id: str, food_id: int, grams: float, day: str | None = None,
-                   item_id: int | None = None) -> dict[str, Any]:
+                   item_id: int | None = None, entry_food: int | None = None) -> dict[str, Any]:
     """:func:`use_stock` for one log entry, remembered by its ``client_id``. What it took before is put back first, so sending it
-    twice takes it once. The caller commits."""
+    twice takes it once. The caller commits. ``entry_food``: the entry's own food when it is a copy of the pantry's
+    (``app/meal_offers.py``), so a changed amount still finds the pantry's."""
     _give_back(conn, user_id, client_id)
     result = use_stock(conn, user_id, [(food_id, grams)], day, item_id)
     if result["used"]:
         conn.execute("INSERT INTO pantry_takes (user_id, client_id, changes_json, created_at) VALUES (?, ?, ?, ?)",
-                     (int(user_id), client_id, json.dumps([{"id": u["id"], "grams": u["grams"]} for u in result["used"]]), utcnow()))
+                     (int(user_id), client_id, json.dumps([{"id": u["id"], "grams": u["grams"],
+                      **({"food": food_id, "entry_food": entry_food} if entry_food not in (None, food_id) else {})} for u in result["used"]]), utcnow()))
     return result
 
 
@@ -542,12 +544,15 @@ def follow_entry(conn: sqlite3.Connection, user_id: int, client_id: str | None, 
     back = _give_back(conn, user_id, client_id)
     if back is None or food_id is None or not grams or grams > MAX_GRAMS:
         return
+    entry_food = food_id
+    if back["copy"] is not None and back["copy"][0] == food_id:
+        food_id = back["copy"][1]
     only = back["items"][0] if len(back["items"]) == 1 else None
     if only is not None:  # the same box again, when it still holds this food
         where, params, _ = scope(conn, user_id)
         if conn.execute(f"SELECT 1 FROM pantry_items WHERE id = ? AND food_id = ? AND {where}", (only, food_id, *params)).fetchone() is None:
             only = None
-    take_for_entry(conn, user_id, client_id, food_id, grams, day, only)
+    take_for_entry(conn, user_id, client_id, food_id, grams, day, only, entry_food)
 
 
 @router.post("/use", response_model=UseResult)

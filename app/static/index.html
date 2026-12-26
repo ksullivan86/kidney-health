@@ -385,6 +385,8 @@
     <div id="body-pointer" class="alerts" role="status" aria-live="polite" hidden></div>
     <!-- New notes from your Care team (design note 37; js/views/notes.js): shown only when there are unread ones. -->
     <div id="today-notes" class="today-notes" hidden></div>
+    <!-- Meals someone in the household shared, waiting for this person (design note 60; js/views/shared_meals.js). -->
+    <div id="today-shared-meals" hidden></div>
 
     <!-- Arrange this page (js/layout.js): the cards below #today-cards can be moved and hidden, kept on this device. -->
     <div class="layout-bar"><button class="link-btn" type="button" id="today-arrange">Arrange</button></div>
@@ -2151,6 +2153,36 @@
 </dialog>
 
 <!-- ===================== COPY DAY SHEET ===================== -->
+<dialog id="sheet-share-meal" class="sheet" aria-labelledby="sheet-share-meal-title" aria-describedby="sheet-share-meal-sub">
+  <form method="dialog" class="sheet-form" id="share-meal-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-share-meal-title" class="sheet-title">Share this meal</h2>
+        <div class="sheet-sub" id="sheet-share-meal-sub">They get these foods with your numbers, and choose how much they had. It goes in their log only when they add it.</div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <fieldset class="field">
+        <legend>Who is eating this too?</legend>
+        <div class="checks" id="share-meal-people"></div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>What to share</legend>
+        <div class="checks" id="share-meal-foods"></div>
+      </fieldset>
+      <div class="form-error" id="share-meal-error" role="alert"></div>
+    </div>
+    <div class="sheet-foot">
+      <span class="spacer"></span>
+      <button class="btn secondary" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit" id="share-meal-send">Share</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="sheet-copy" class="sheet" aria-labelledby="sheet-copy-title">
   <form method="dialog" class="sheet-form" id="copy-form" novalidate>
     <div class="sheet-head">
@@ -3362,6 +3394,7 @@
 <script src="js/web_scale.js"></script>
 <script src="js/views/scale.js"></script>
 <script src="js/views/left.js"></script>
+<script src="js/views/shared_meals.js"></script>
 <script src="js/views/make.js"></script>
 <script src="js/views/foodfacts.js"></script>
 <script src="js/views/foodpick.js"></script>

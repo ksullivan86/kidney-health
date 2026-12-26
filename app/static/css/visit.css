@@ -185,5 +185,5 @@
 .today-notes-card + .today-notes-card { margin-top: 8px; }
 #sheet-note textarea { width: 100%; min-height: 8rem; resize: vertical; }
 @media print {
-  .note-actions, .visit-notes-line, .today-notes, #view-notes { display: none !important; }
+  .note-actions, .visit-notes-line, .today-notes, #today-shared-meals, #view-notes { display: none !important; }
 }

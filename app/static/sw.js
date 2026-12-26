@@ -162,6 +162,7 @@ const SHELL_URLS = [
   '/js/views/scale.js',
   '/js/web_scale.js',
   '/js/views/left.js',
+  '/js/views/shared_meals.js',
   '/js/views/make.js',
   '/js/views/foodfacts.js',
   '/js/views/foodpick.js',
