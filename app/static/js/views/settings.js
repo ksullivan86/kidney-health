@@ -64,6 +64,7 @@
     createInvite: (b) => request('POST', '/api/admin/invites', b),
     deleteInvite: (id) => request('DELETE', `/api/admin/invites/${encodeURIComponent(id)}`),
     adminSettings: () => request('GET', '/api/admin/settings'),
+    aiProviders: () => request('GET', '/api/admin/ai-providers'),
     updateAdminSettings: (b) => request('PATCH', '/api/admin/settings', b),
     adminKeys: () => request('GET', '/api/admin/keys'),
     setAdminKey: (p, b) => request('PUT', `/api/admin/keys/${encodeURIComponent(p)}`, b),
@@ -2601,7 +2602,9 @@
     return String(value);
   }
   async function loadServerSettings() {
+    const hermes = A.aiProviders().then((r) => r.providers.some((p) => p.preset === 'hermes')).catch(() => true); // not known: show its switch
     try { cache.adminSettings = (await A.adminSettings()).settings; } catch (err) { cache.adminSettings = err; }
+    cache.hermes = await hermes;
     renderServerSettings();
     renderFood(); // the Open Food Facts line shows the server's switch to admins
   }
@@ -2614,7 +2617,8 @@
     if (!all) { box.append(loading()); return; }
     box.append(h('p', { class: 'hint' }, 'Each setting shows where its value comes from. "Set by the server" means an environment variable fixes it; change it in the server configuration and restart.'));
     const seen = new Set();
-    const shown = (k) => all[k] && !(MOCK && k.startsWith('test_accounts.')); // the demo has no test accounts (design note 26)
+    const shown = (k) => all[k] && !(MOCK && k.startsWith('test_accounts.')) // the demo has no test accounts (design note 26)
+      && !(k === 'ai.vision_allow_agent' && !cache.hermes && !all[k].value); // does nothing without a Hermes provider (owner, 2026-12-26)
     const groups = GROUPS.map(([title, keys]) => [title, keys.filter(shown)]);
     const other = Object.keys(all).filter((k) => shown(k) && !GROUPS.some(([, keys]) => keys.includes(k)));
     if (other.length) groups.push(['Other', other]);

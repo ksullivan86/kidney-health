@@ -5,6 +5,12 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+### Changed
+
+* **Allow photos to go to a Hermes agent** is shown in Server administration only when a Hermes agent is set up. It does nothing otherwise.
+
 ## 0.40.0 — 2026-12-26
 
 Scanned US foods show every number from the label, and drinks are measured in mL and fl oz.
