@@ -136,5 +136,5 @@ def test_the_device_ai_never_offers_more_than_its_tasks() -> None:
     tasks = set(re.findall(r"ask\('([a-z_]+)'", mock)) | set(re.findall(r"onPhone\(api, '[a-z_]+', '([a-z_]+)'", mock))
     assert tasks == {"parse_meal", "read_lab_report_text", "recipes", "chat"}  # and photos through photoOnDevice (note 39 §6.6)
     # meal ideas, AI order, AI swaps and AI day plans: one call, its task named by the mode (phone-ai-more2)
-    assert "onPhone(api, 'meal_ideas', task, build, dry)" in mock and "const task = b.mode === 'ideas' ? 'next_meal' : b.mode;" in mock
+    assert "onPhone(api, 'meal_ideas', task, build, dry, ticked)" in mock and "const task = b.mode === 'ideas' ? 'next_meal' : b.mode;" in mock
     assert "localStorage" not in mock and "indexedDB" not in mock  # nothing about a prompt or reply is kept
