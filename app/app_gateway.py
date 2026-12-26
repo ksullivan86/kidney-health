@@ -166,7 +166,7 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("DELETE", "/api/household/plan/{row_id}"),
     ("POST", "/api/household/plan/cooked"),
     ("POST", "/api/household/plan/{row_id}/eat"),
-    # Someone else is eating this too (note 60): one logged meal offered to people in the household, and the person's own answer
+    # Someone else is eating this too (note 61): one logged meal offered to people in the household, and the person's own answer
     ("GET", "/api/household/meal-offers"),
     ("POST", "/api/household/meal-offers"),
     ("GET", "/api/household/meal-offers/{offer_id}/fit"),

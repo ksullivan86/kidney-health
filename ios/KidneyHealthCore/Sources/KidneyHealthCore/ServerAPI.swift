@@ -157,7 +157,7 @@ public enum ServerAPI {
         Route("DELETE", "/push/v1/api/household/plan/{row_id}"),
         Route("POST", "/push/v1/api/household/plan/cooked"),
         Route("POST", "/push/v1/api/household/plan/{row_id}/eat"),
-        // Someone else is eating this too (note 60): a logged meal offered to people in the household, and the person's own answer
+        // Someone else is eating this too (note 61): a logged meal offered to people in the household, and the person's own answer
         Route("GET", "/push/v1/api/household/meal-offers"),
         Route("POST", "/push/v1/api/household/meal-offers"),
         Route("GET", "/push/v1/api/household/meal-offers/{offer_id}/fit", query: ["portion"]),

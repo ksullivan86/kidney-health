@@ -1,4 +1,4 @@
-/* Kidney Diet Log — "Share this meal" (design note 60; app/meal_offers.py; owner, 2026-12-26: "can we make it easy if 2 people for
+/* Kidney Diet Log — "Share this meal" (design note 61; app/meal_offers.py; owner, 2026-12-26: "can we make it easy if 2 people for
    example terry and use are eating the same thing?").
 
    * On Today a meal with food in it has "Share this meal", only for a person in a household with someone else in it. The sheet has

@@ -440,7 +440,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("DELETE", "/push/v1/api/household/plan/{row_id}"),
         ("POST", "/push/v1/api/household/plan/cooked"),
         ("POST", "/push/v1/api/household/plan/{row_id}/eat"),
-        # a logged meal offered to people in the household (note 60)
+        # a logged meal offered to people in the household (note 61)
         ("GET", "/push/v1/api/household/meal-offers"),
         ("POST", "/push/v1/api/household/meal-offers"),
         ("GET", "/push/v1/api/household/meal-offers/{offer_id}/fit"),

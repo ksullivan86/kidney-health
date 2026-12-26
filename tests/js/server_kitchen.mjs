@@ -55,7 +55,7 @@ async function alone() {
     same((await p.req('GET', '/api/batches')).batches.map((b) => b.id), [batch.id], `${label}: the phone keeps its own`);
     same(calls.length, asked, `${label}: the server is not asked`);
   }
-  // Share a meal (design note 60): entries go by their client_id, after what this phone has was sent. An older server has no such thing.
+  // Share a meal (design note 61): entries go by their client_id, after what this phone has was sent. An older server has no such thing.
   for (const has of [true, false]) {
     const sent = [];
     const p = await page((r) => {

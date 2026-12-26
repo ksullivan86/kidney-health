@@ -69,7 +69,7 @@
     _cookSaved(row) { row.updated_at = this._stamp(); return this._cookView(row); },
   });
 
-  // The demo has no household, so there is nobody to share a meal with (design note 60).
+  // The demo has no household, so there is nobody to share a meal with (design note 61).
   if (!(KH.flags && KH.flags.DEVICE)) route('GET', '/api/household/meal-offers', () => ({ people: [], offers: [], sent: [] }));
 
   route('GET', '/api/cooks', function () {

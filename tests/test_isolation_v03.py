@@ -122,7 +122,7 @@ MATRIX: dict[str, tuple[str, ...]] = {
     "cooks": ("test_cooks.test_someone_elses_pot_is_not_found",  # Cook together, step 61 (note 57)
               "test_cooks.test_a_household_fills_one_pot", "test_cooks.test_leaving_hands_the_pot_on_and_hides_the_name",
               "test_migration_m061.test_a_step_60_database_gains_the_table_and_it_cascades"),
-    "meal_offers": ("test_meal_offers.test_only_the_household_and_only_the_person_it_was_sent_to",  # a shared meal, step 68 (note 60)
+    "meal_offers": ("test_meal_offers.test_only_the_household_and_only_the_person_it_was_sent_to",  # a shared meal, step 68 (note 61)
                     "test_meal_offers.test_a_tuned_meal_reaches_the_other_log_only_when_they_add_it",
                     "test_migration_m068.test_a_step_67_database_gains_the_table_and_it_cascades"),
     "pantry_items": ("test_pantry.test_someone_elses_item_is_not_found",  # the pantry, step 41 (note 41)

@@ -124,7 +124,7 @@
     });
   }
 
-  // Someone else is eating this too (design note 60; js/views/shared_meals.js). The server keeps the offers. The entries go by their
+  // Someone else is eating this too (design note 61; js/views/shared_meals.js). The server keeps the offers. The entries go by their
   // client_id, because this phone's entries have their own ids.
   const SHARED = '/api/household/meal-offers';
   const shared = async (method, path, body) => (await P.via(method, path, body)).json;

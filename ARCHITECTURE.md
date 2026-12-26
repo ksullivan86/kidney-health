@@ -6770,7 +6770,7 @@ One pot that several people in a household fill from their own devices. It ends 
   After a bowl or a container is logged, the phone runs its sync, so Today shows it. What it kept before pairing is sent once.
   Offline, the page says the server cannot be reached. `tests/js/server_kitchen.mjs` runs it against the real routes.
 
-## Share a meal (design note 60)
+## Share a meal (design note 61)
 
 A logged meal, offered to people in the household who are eating the same thing.
 

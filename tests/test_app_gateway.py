@@ -312,7 +312,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("DELETE", "/api/household/plan/{row_id}"),
         ("POST", "/api/household/plan/cooked"),
         ("POST", "/api/household/plan/{row_id}/eat"),
-        # a logged meal offered to people in the household (note 60)
+        # a logged meal offered to people in the household (note 61)
         ("GET", "/api/household/meal-offers"),
         ("POST", "/api/household/meal-offers"),
         ("GET", "/api/household/meal-offers/{offer_id}/fit"),

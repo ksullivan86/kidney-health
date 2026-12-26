@@ -1,4 +1,4 @@
-"""Someone else is eating this too (design note 60): a logged meal offered to people in the household."""
+"""Someone else is eating this too (design note 61): a logged meal offered to people in the household."""
 from __future__ import annotations
 
 import sqlite3

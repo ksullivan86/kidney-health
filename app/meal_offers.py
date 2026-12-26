@@ -1,4 +1,4 @@
-"""Someone else is eating this too: offer a logged meal to people in the household (design note 60; schema step 68).
+"""Someone else is eating this too: offer a logged meal to people in the household (design note 61; schema step 68).
 
 * ``GET /api/household/meal-offers`` → ``{people, offers, sent}``: who the person can send to (empty outside a household), the
   meals waiting for them, and what became of the meals they sent.

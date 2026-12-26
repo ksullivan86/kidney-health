@@ -154,7 +154,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [57 Cook together](dev/research/57-cook-together.md)
 * [58 iCloud sync](dev/research/58-icloud-sync.md)
 * [59 Ask without a server](dev/research/59-ask-without-a-server.md)
-* [60 Share a meal](dev/research/60-share-a-meal.md)
+* [61 Share a meal](dev/research/61-share-a-meal.md)
 
 ## Research behind the numbers
 

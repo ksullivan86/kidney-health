@@ -1,4 +1,4 @@
-"""Step 68: someone else is eating this too, a logged meal offered to people in the household (design note 60).
+"""Step 68: someone else is eating this too, a logged meal offered to people in the household (design note 61).
 
 ``meal_offers``: one meal, from one person to one other. ``items_json`` holds each food's name, amount and numbers as the sender
 logged them, never a note. It is cut down to the sender's entry ids once the other person has answered. ``state``: ``waiting``,
