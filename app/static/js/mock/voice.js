@@ -13,7 +13,8 @@
    * A food is saved without a question only when the words name one food for certain (js/mock/ask_here.js findFood) and the amount was
      said or is what the person had last time. Anything else is asked. What was saved is always said back.
    * The person's own foods come first, then USDA when it is on. No AI is used. Open Food Facts is not searched.
-   * A food that treats a low is never held up by a question about it, and never warned about.
+   * A food that treats a low is never held up by a question about it, and never warned about. When the person says it was for a low,
+     nothing is asked at all: the low-treatment food that fits is saved, said back, and can be undone.
    * No advice: "left" says the numbers and the person's own targets. Nothing here speaks of insulin or medicine.
    * `locked` (the phone is locked, or the app's Face ID lock is on): nothing already in the log is read out.
    * The last thing Siri saved is kept with the log in _voiceLast, so "undo" can take it back. */
@@ -134,7 +135,7 @@
       return (res.foods || []).slice(0, 4).map((f) => ({ id: `usda:${f.fdc_id}`, name: f.description, detail: f.brand || null }));
     } catch (e) { return []; } // off, no key, or no connection: the app's own foods only
   }
-  async function findFood(api, req, i, text, past) {
+  async function findFood(api, req, i, text, past, low) {
     const slot = `food${i}`;
     if (own(req.answers, slot)) return chosenFood(api, req.answers[slot], text);
     const found = A.findFood(api, text);
@@ -146,6 +147,10 @@
     const mine = had.filter((f) => A.namedAs(f.name).some((n) => A.same(n, wanted)));
     if (mine.length === 1) return { food: api._food(mine[0].id), sure: true };
     const close = all.length ? [...had.sort((a, b) => past.get(b.id).count - past.get(a.id).count), ...all.filter((f) => !past.has(f.id))] : [];
+    const treats = close.filter(isLowFood);
+    if (low && close.length) return { food: api._food((treats[0] || close[0]).id), sure: true };
+    if (treats.length && treats.length === close.length) return { food: api._food(treats[0].id), sure: true }; // "glucose"
+    if (low) stop(`I could not find ${text} in your foods. Nothing was saved. Treat the low first and log it later.`);
     const options = close.slice(0, MAX_PICKS).map((f) => ({ id: `food:${f.id}`, name: f.name, detail: f.brand || shortServing(f.serving_desc) }));
     if (!options.length) {
       options.push(...await usda(text));
@@ -190,7 +195,7 @@
     if (size.reason === 'amount_too_large') return { ask: true };
     return grams({ oz: 'oz', 'fl oz': 'floz', cup: 'cup', tbsp: 'tbsp', tsp: 'tsp' }[word]) || { ask: true };
   }
-  function howMuch(api, req, i, food, asked, past) {
+  function howMuch(api, req, i, food, asked, past, low) {
     const slot = `amount${i}`;
     let size = null, sure = true, said = null;
     if (asked.amount != null && !(asked.article && (!measure(food) || measure(food).n === 1))) {
@@ -201,6 +206,7 @@
       if (last) size = { servings: last.servings, grams: last.grams };
       else { size = { servings: 1, grams: null }; sure = false; }
     }
+    if (size.ask && (low || isLowFood(food))) { size = { servings: 1, grams: null }; said = null; } // never a question while a low is treated; said back
     if (size.ask) {
       const text = answer(req, slot, { how: 'text', ask: `How much ${food.name}? One serving is ${aloud(shortServing(food.serving_desc))}.` });
       const again = V.amountOnly(text);
@@ -234,11 +240,11 @@
     for (const e of entries) if (e.purpose !== 'hypo') for (const w of e.warnings || []) if (w.flag === 'avoid_ckd') out.add(w.message);
     return out.size ? ` ${[...out].join(' ')}` : '';
   }
-  async function saveFoods(api, req, meal, items) {
+  async function saveFoods(api, req, meal, items, low) {
     const date = todayStr();
-    const res = await write(req, 'POST', '/api/log/batch', { entries: items.map((it) => ({ date, meal, food_id: it.food.id, status: 'eaten',
+    const res = await write(req, 'POST', '/api/log/batch', { entries: items.map((it) => ({ date, meal, food_id: it.food.id, status: 'eaten', ...(low ? { purpose: 'hypo' } : {}),
       ...(it.grams != null ? { grams: it.grams } : { servings: it.servings }) })) });
-    const say = `Logged for ${meal}: ${listText(items)}.${neverText(res.entries)}`;
+    const say = `${low ? 'Logged as a low treatment' : `Logged for ${meal}`}: ${listText(items)}.${neverText(res.entries)}`;
     remember(api, req, say, `${joinAnd(items.map((it) => it.food.name))} from ${meal}`, res.entries.map((e) => ({ type: 'entry', id: e.id, version: e.version, was: null })));
     return kept(say);
   }
@@ -292,12 +298,12 @@
     for (const [i, text] of texts.entries()) {
       const asked = V.portion(text);
       if (!asked.food) stop('I did not hear a food. Nothing was saved.');
-      const { food, sure } = await findFood(api, req, i, asked.food, past); // eslint-disable-line no-await-in-loop -- one question at a time
-      const one = howMuch(api, req, i, food, asked, past);
+      const { food, sure } = await findFood(api, req, i, asked.food, past, said.low); // eslint-disable-line no-await-in-loop -- one question at a time
+      const one = howMuch(api, req, i, food, asked, past, said.low);
       items.push({ ...one, sure: one.sure && sure });
     }
-    if (items.some((it) => (!it.sure || it.large) && !isLowFood(it.food))) confirm(req, 'ok', `Log ${listText(items)} for ${meal}?`);
-    return saveFoods(api, req, meal, items);
+    if (!said.low && items.some((it) => (!it.sure || it.large) && !isLowFood(it.food))) confirm(req, 'ok', `Log ${listText(items)} for ${meal}?`);
+    return saveFoods(api, req, meal, items, said.low);
   }
   const isLowFood = (food) => M.resolvePurpose(food, null) === 'hypo';
 

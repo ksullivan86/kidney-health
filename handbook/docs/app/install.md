@@ -199,6 +199,7 @@ You can log food and ask about your day without opening the app or touching the 
 | "Undo that in Kidney Health" | Takes back the last thing Siri saved. |
 
 - **Siri says back what it saved.** When several foods fit, or the amount is not clear, it asks. If you do not answer, that food is not saved.
+- **After a low**, say "4 glucose tablets for a low". Siri saves it as a low treatment and asks nothing. Treat the low first and log it later.
 - **Which food it picks.** Your own foods and the ones you log most come first. Then it asks USDA, when you turned that on. No AI is used.
 - **When the iPhone is locked** you can still log. To hear what is in your log, unlock it first. With **Lock with Face ID or
   passcode** on, Siri logs but never reads your log out.

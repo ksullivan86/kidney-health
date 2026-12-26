@@ -58,7 +58,7 @@ test('numbers, meals and amounts are read as people say them', () => {
     ['a hundred and fifty grams of chicken', '150 grams of chicken'], ['Twenty five grapes', '25 grapes'], ['two percent milk', '2% milk'],
     ['half and half', 'half and half'], ['three quarters of a cup of milk', '0.75 cup of milk'], ['one twenty over eighty', '120 over 80'],
     ['one eighty one point five', '181.5'], ['1,200 mg', '1200 mg'], ['one egg', '1 egg'], ['a dozen eggs', '12 eggs']]) assert.equal(V.digits(said), want, said);
-  eq(V.heard('I had two eggs for breakfast in Kidney Health', 'Kidney Health'), { text: '2 eggs', meal: 'breakfast', special: null });
+  eq(V.heard('I had two eggs for breakfast in Kidney Health', 'Kidney Health'), { text: '2 eggs', meal: 'breakfast', special: null, low: false });
   eq(V.heard('I ate my planned lunch').special, { kind: 'planned', meal: 'lunch' });
   eq(V.heard('my usual').special, { kind: 'usual', meal: null });
   eq(V.portion('a cup of coffee'), { food: 'coffee', amount: 1, unit: 'cup', article: false });
@@ -155,6 +155,25 @@ test('food that treats a low is saved at once with no warning', async () => {
   assert.equal(out.asked.length, 0); assert.equal(out.state, 'done');
   assert.equal(p.api._entries[0].purpose, 'hypo');
   assert.doesNotMatch(out.say, /over|limit|avoid|high/i);
+});
+
+test('food said to be for a low is saved with no question', async () => {
+  const V = loadDemo().voiceText;
+  for (const t of ['juice for a low', 'juice to treat my low blood sugar', 'I was low and had juice', 'juice because I was low', 'juice for a hypo', 'I took juice to treat a low', "I'm low, I had juice"]) {
+    assert.equal(V.heard(t).low, true, t); assert.equal(V.heard(t).text, 'juice', t);
+  }
+  for (const t of ['low fat milk', 'low sodium soup for lunch', 'milk, low fat']) assert.equal(V.heard(t).low, false, t);
+  for (const t of ['juice for a low', '4 glucose tablets for my low', 'a banana for a low', 'hard candy to treat a low', 'honey for a low', 'half a cup of juice and glucose tablets for a low', 'milk because I was low',
+    'glucose', 'glucose tablets', '4 glucose tablets', 'two glucose gels', 'some apple juice']) {
+    const p = await phone();
+    const out = await p.raw({ op: 'log', text: t, locked: true });
+    assert.equal(out.state, 'done', `${t}: ${JSON.stringify(out)}`);
+    assert.ok(p.api._entries.every((e) => e.purpose === 'hypo'), t);
+    assert.doesNotMatch(out.say, /over|limit|avoid|warn/i);
+  }
+  const p = await phone();
+  const out = await p.raw({ op: 'log', text: 'zorblax for a low' });
+  assert.equal(out.state, 'stop'); assert.match(out.say, /Treat the low first and log it later/);
 });
 
 test('star fruit is logged and carries the app\'s own kidney warning', async () => {

@@ -42,20 +42,28 @@
   const MEAL = String.raw`(breakfast|lunch|dinner|supper|an? snack|snack)`;
   const mealKey = (w) => (w == null ? null : /snack/.test(w) ? 'snack' : w === 'supper' ? 'dinner' : w);
   const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // { text, meal, special }: special is { kind: 'usual' | 'planned', meal } for "my usual breakfast" and "my planned lunch".
+  // "4 glucose tablets for a low", "juice to treat my low blood sugar", "I was low and had juice". Never "low fat milk" or "low sodium soup".
+  const LOW = String.raw`low(?: (?:blood (?:sugar|glucose)|treatment))?|hypo(?:glyc\w+)?`;
+  const LOW_TAIL = new RegExp(String.raw`,? (?:(?:for|to treat|to fix|treating|because of|as)(?: an?| my| the| this)? (?:${LOW})|(?:because|when|while|since) (?:i was|i'm|i am|i went) (?:${LOW}))(?: now| today)?$`);
+  const LOW_HEAD = new RegExp(String.raw`^(?:(?:i am|i'm|i was|i went|i had an?) (?:${LOW})|(?:for|to treat)(?: an?| my| the| this)? (?:${LOW})),? (?:(?:so|and) )?`);
+  // { text, meal, special, low }: low is true when the food treated a low. special is { kind: 'usual' | 'planned', meal } for "my usual breakfast" and "my planned lunch".
   function heard(said, appName = '') {
     let t = digits(said).replace(/[.!?]+$/, '');
     if (appName) t = t.replace(new RegExp(String.raw`(?:^| )(?:in|to|with|into) (?:my )?${escape(appName.toLowerCase())}(?: app)?$`), '').trim();
     t = t.replace(/^(?:please |hey |um+ |uh+ |ok(?:ay)? )+/, '');
-    t = t.replace(/^(?:can you |could you )?(?:(?:i|we)(?:'ve| have)? (?:just )?(?:had|ate|eaten|drank|drunk|have)|just had|log(?: that i (?:had|ate|drank))?|add|it was) /, '');
+    let low = LOW_HEAD.test(t);
+    if (low) t = t.replace(LOW_HEAD, '').replace(/^(?:had|ate|drank|took) /, '');
+    t = t.replace(/^(?:can you |could you )?(?:(?:i|we)(?:'ve| have)? (?:just )?(?:had|ate|eaten|drank|drunk|took|taken|have)|just had|log(?: that i (?:had|ate|drank|took))?|add|it was) /, '');
+    if (LOW_TAIL.test(t)) { low = true; t = t.replace(LOW_TAIL, ''); }
     const special = new RegExp(String.raw`^(?:my |the )?(usual|regular|planned)(?: ${MEAL})?(?: again)?$`).exec(t);
-    if (special) return { text: t, meal: mealKey(special[2]), special: { kind: special[1] === 'planned' ? 'planned' : 'usual', meal: mealKey(special[2]) } };
+    if (special) return { text: t, meal: mealKey(special[2]), special: { kind: special[1] === 'planned' ? 'planned' : 'usual', meal: mealKey(special[2]) }, low };
     let meal = null;
     const tail = new RegExp(String.raw`,? (?:for|as|at|with|to)(?: my)? ${MEAL}(?: today)?$`).exec(t);
     if (tail) { meal = mealKey(tail[1]); t = t.slice(0, tail.index); }
     const head = !tail && new RegExp(String.raw`^for ${MEAL},?(?: i (?:had|ate))? `).exec(t);
     if (head) { meal = mealKey(head[1]); t = t.slice(head[0].length); }
-    return { text: t.replace(/ today$/, '').trim(), meal, special: null };
+    if (LOW_TAIL.test(t)) { low = true; t = t.replace(LOW_TAIL, ''); } // "juice for a low at lunch"
+    return { text: t.replace(/ today$/, '').trim(), meal, special: null, low };
   }
 
   const parts = (text) => String(text).split(/\s*(?:,|;|&|\+|\band\b|\bplus\b|\bwith\b)\s*/).map((p) => p.trim()).filter(Boolean);

@@ -31,6 +31,8 @@ request, asks what the page asks, and says what the page says.
 * **Nothing is saved on a guess.** A food is saved with no question only when what was said names it, or the person has eaten it before. When
   several fit, Siri offers them. When one fits but was not named, Siri asks "Did you mean …?". An unclear amount is asked.
 * Siri says back each food with its amount and meal. **Undo** takes back the last save, unless it was changed since.
+* **A low comes first.** "4 glucose tablets for a low" is saved with no question, as a low treatment, and said back. When the food is not
+  known, Siri says to treat the low first and log it later. A low-treatment food is never held up by a question about it.
 * A request sent twice saves once.
 * What is left uses the targets of Today, with the same wording for min and max. It gives numbers, no advice.
 * Siri never speaks of insulin or medicine, and never stops anyone from logging a treatment for a low.
