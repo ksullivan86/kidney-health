@@ -61,6 +61,8 @@ Keys (defaults in brackets):
   holds a ``kha_`` token the operator made. ``ASSISTANT_TOKENS_CAN_SAVE`` [false] lets every such token save food and recipes,
   ``ASSISTANT_TOKENS_CAN_REMEMBER`` [false] lets it remember tastes. The server keeps one token row for each
   (:func:`app.auth.api_tokens.sync_server_tokens`), so a family assistant can get each person's token from a secret store. Env only.
+* The Open Food Facts account that sends a food's label there (design note 60; :class:`OffAccountEnv`, ``Settings.off_account``):
+  ``OFF_ACCOUNT_USER`` and ``OFF_ACCOUNT_PASSWORD[_FILE]``. Both unset = nobody is offered it.
 * GitHub issues for accepted reports (design note 51; :class:`GithubIssuesEnv`, ``Settings.github_issues``):
   ``GITHUB_ISSUES_TOKEN[_FILE]`` (a fine-grained token with Issues read and write on one repository) and ``GITHUB_ISSUES_REPO``
   (``owner/name``). Off unless both are set. Env only.
@@ -644,6 +646,28 @@ def load_github_issues_env(env: Mapping[str, str]) -> GithubIssuesEnv:
     return GithubIssuesEnv(token=token, repo=repo)
 
 
+OFF_ACCOUNT_USER_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
+
+
+@dataclass(frozen=True)
+class OffAccountEnv:
+    """The server's one Open Food Facts account, for sending a food's label there (design note 60). The user name is public there;
+    the password is never returned by any API."""
+
+    user: str | None = None
+    password: str | None = field(default=None, repr=False)
+
+
+def load_off_account_env(env: Mapping[str, str]) -> OffAccountEnv:
+    user = _raw(env, "OFF_ACCOUNT_USER")
+    if user is not None and not OFF_ACCOUNT_USER_RE.fullmatch(user):
+        raise ConfigError("OFF_ACCOUNT_USER must be the account's user name (small letters, digits, - and _), not its email address.")
+    value, _, _ = read_secret(env, "OFF_ACCOUNT_PASSWORD")
+    if value is not None and (len(value) > 255 or not value.isprintable()):
+        raise ConfigError("OFF_ACCOUNT_PASSWORD must be one line of at most 255 characters.")
+    return OffAccountEnv(user=user, password=value)
+
+
 INSTACART_PRODUCTION = "https://connect.instacart.com"
 INSTACART_DEVELOPMENT = "https://connect.dev.instacart.tools"
 
@@ -1019,6 +1043,7 @@ class Settings:
     instacart: InstacartEnv = field(default_factory=InstacartEnv, repr=False)
     # GitHub issues for accepted reports (design note 51): off for Settings built in code.
     github_issues: GithubIssuesEnv = field(default_factory=GithubIssuesEnv, repr=False)
+    off_account: OffAccountEnv = field(default_factory=OffAccountEnv, repr=False)
     # Email for password resets (design note 34): off for Settings built in code.
     email: EmailEnv = field(default_factory=EmailEnv, repr=False)
     # Reminders by phone notification (design note 35): off for Settings built in code.
@@ -1093,7 +1118,8 @@ class Settings:
         values = [self.usda_api_key, self.app_password, self.admin_password, self.trusted_proxy_secret, self.ai.api_key,
                   self.ai.cloud.api_key, self.ai.stt_api_key, self.oidc.client_secret,
                   *(p.client_secret for p in self.oidc.providers), self.withings.client_secret, self.whoop.client_secret,
-                  self.instacart.api_key, self.github_issues.token, self.email.password, self.kitchen_wall.token,
+                  self.instacart.api_key, self.github_issues.token, self.off_account.password,
+                  self.email.password, self.kitchen_wall.token,
                   *(token for _, token in self.assistant_tokens.tokens)]
         return [v for v in values if v] + self.secret_key_lines()
 
@@ -1424,6 +1450,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         assistant_tokens=load_assistant_tokens_env(env),
         instacart=load_instacart_env(env),
         github_issues=load_github_issues_env(env),
+        off_account=load_off_account_env(env),
         email=load_email_env(env),
         reminders=load_reminders_env(env),
     )

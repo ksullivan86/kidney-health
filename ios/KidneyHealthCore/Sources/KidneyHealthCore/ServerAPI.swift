@@ -68,6 +68,10 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/foods/usda/search", query: ["q"]),
         Route("POST", "/push/v1/api/foods/usda/import"),
         Route("POST", "/push/v1/api/foods/barcode"),
+        // A food's label sent to Open Food Facts with the server's account (note 60)
+        Route("GET", "/push/v1/api/foods/off/send"),
+        Route("POST", "/push/v1/api/foods/off/preview"),
+        Route("POST", "/push/v1/api/foods/off/send"),
         // Withings and Whoop on the server (owner, 2026-11-26): the person's status, Sync now and Disconnect for each company by
         // name, and the Whoop days and the active-day setting. Connecting is done on the server's own page, in a browser sheet the
         // app opens (Phone/DeviceLinks.swift): never through here.

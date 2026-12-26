@@ -47,7 +47,7 @@ from pydantic import BaseModel, Field
 from starlette.routing import compile_path
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from . import barcode, brand, instacart, meta, sharing
+from . import barcode, brand, instacart, meta, off_send, sharing
 from .ai import routes as ai_routes
 from .api_version import API_VERSION
 from .audit import audit
@@ -97,6 +97,10 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/foods/usda/search"),
     ("POST", "/api/foods/usda/import"),
     ("POST", "/api/foods/barcode"),
+    # A food's label sent to Open Food Facts with the server's account (note 60): what is there now, and the send itself.
+    ("GET", "/api/foods/off/send"),
+    ("POST", "/api/foods/off/preview"),
+    ("POST", "/api/foods/off/send"),
     # Withings and Whoop (notes 27 and 28; owner, 2026-11-26: "Should Withings and Whoop be set up from the phone?" "yes"): the
     # person's own connections, Sync now and Disconnect, and the Whoop days and the active-day setting they bring. Connecting
     # itself (start and the way back) needs the browser's session, so the phone opens this server's own page for it: never here.
@@ -465,6 +469,7 @@ class AboutServices(BaseModel):
     kitchen: bool = Field(description="The person's batches, preps and pots are on this server: the phone uses them instead of its own.")
     pantry_takes: bool = Field(description="A pantry item can be marked weighed, and food taken out for a log entry (schema step 66).")
     pantry_links: bool = Field(description="Links to the person's own Grocy and Tandoor may be used (`lists.sync_enabled`).")
+    off_send: bool = Field(description="A food's label can be sent to Open Food Facts (`/api/foods/off`).")
     recipe_apps: bool = Field(description="Recipes may be read from the person's own recipe app (`/api/recipe-apps`, "
                                           "`lists.sync_enabled`).")
 
@@ -532,7 +537,7 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
                      "barcode_usda": caps["barcode_usda"], "recipe_import": recipe_import_api.web_enabled(request, conn),
                      "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn),
                      "pantry": True, "pantry_takes": True, "kitchen": True, "pantry_links": list_sync_api.enabled(request, conn),
-                     "recipe_apps": list_sync_api.enabled(request, conn)},
+                     "recipe_apps": list_sync_api.enabled(request, conn), "off_send": off_send.enabled(request, conn, person.id)},
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},
         "care_team": sharing.care_team_summary(conn, request, person),
