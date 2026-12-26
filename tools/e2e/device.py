@@ -1668,7 +1668,7 @@ def section_demo(hx: Harness, state: dict[str, Any]) -> None:
         page.wait_for_selector("#scan-result .scan-panel")
         hx.shot(page, "demo-consent-375")
         problems = layout_problems(page, "#scan-result")
-        check(area, "the "not available" panel fits a phone (no cut-off buttons, 44 px targets)", not problems, "; ".join(problems[:8]))
+        check(area, "the panel for a barcode not looked up fits a phone (no cut-off buttons, 44 px targets)", not problems, "; ".join(problems[:8]))
         page.check("#scan-off")  # looks the code up again
         page.wait_for_selector("#sheet-entry[open]")
         link = page.locator("#sheet-entry-provenance a").first
