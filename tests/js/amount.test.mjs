@@ -43,3 +43,13 @@ test('a serving in cups gives cups and the other volumes from it; a fraction is 
   const juice = { serving_desc: '8 fl oz (240 g)', serving_g: 240 };
   assert.equal(KH.amount.toGrams(1, 'floz', juice), 30);
 });
+
+test('a drink reads in mL and fluid ounces: the 11 fl oz carton is 11 fl oz, not 11.46 oz', () => {
+  const KH = loadDemo();
+  const shake = { serving_desc: '1 shake (11 fl oz)', serving_g: 325, flags: ['counts_as_fluid'], quality: [{ code: 'ml_as_g', message: '' }] };
+  assert.equal(KH.amount.isDrink(shake), true);
+  assert.equal(KH.amount.fromGrams(325, 'floz', shake), 11);
+  assert.equal(KH.amount.fromGrams(162.5, 'floz', shake), 5.49);
+  assert.equal(KH.amount.isDrink({ serving_desc: '1 cup (245 g)', serving_g: 245, flags: ['counts_as_fluid'], quality: [] }), false);
+  assert.equal(KH.amount.isDrink({ serving_desc: '1 bag (28 g)', serving_g: 28, flags: [], quality: [] }), false);
+});

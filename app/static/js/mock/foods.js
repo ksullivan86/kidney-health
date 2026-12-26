@@ -342,13 +342,14 @@
     // as their own food here, which step 4's sending finds already there by its content.
     _storeServerFood(food) {
       if (!M.isDict(food) || typeof food.name !== 'string') fail(502, 'Your server sent a food the app could not read.');
-      const quality = (food.quality || []).map((q) => {
+      const quality = (food.quality || []).flatMap((q) => {
         if (typeof q === 'string') return q;
         const code = q && typeof q.code === 'string' ? q.code : null;
         if (!code) return null;
-        const key = Object.keys(KH.rules.NUT || {}).find((k) => typeof q.message === 'string'
-          && q.message.endsWith(`: ${KH.rules.NUT[k].label.toLowerCase()}.`));
-        return key ? `${code}:${key}` : code;
+        // One sentence can name several: "...: potassium, calcium."
+        const names = typeof q.message === 'string' ? q.message.slice(q.message.lastIndexOf(': ') + 2).replace(/\.$/, '').split(', ') : [];
+        const keys = Object.keys(KH.rules.NUT || {}).filter((k) => names.includes(KH.rules.NUT[k].label.toLowerCase()));
+        return keys.length && keys.length === names.length ? keys.map((k) => `${code}:${k}`) : code;
       }).filter(Boolean);
       const values = { name: food.name, brand: food.brand || null, category: food.category || null, serving_desc: food.serving_desc,
         serving_g: food.serving_g, nutrients: { ...(food.nutrients || {}) }, flags: [...(food.flags || [])], kidney_notes: food.kidney_notes || null };

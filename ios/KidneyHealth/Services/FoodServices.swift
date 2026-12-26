@@ -91,6 +91,7 @@ final class FoodServices: ObservableObject {
     // MARK: - The page's requests
 
     /// Answers one request from the page: { kind: "usdaSearch", q, branded? } | { kind: "usdaFood", fdcId } | { kind: "offProduct", code } |
+    /// { kind: "offLabel", code } |
     /// { kind: "services" } | { kind: "enableOff" } | { kind: "fetchRecipePage", url }, and the server kinds of ServerSync.swift
     /// (serverApi: design note 39).
     func setScaleOn(_ on: Bool) {
@@ -161,6 +162,11 @@ final class FoodServices: ObservableObject {
         case "usdaFood":
             guard let id = request["fdcId"] as? Int, id > 0, id < 100_000_000 else { return Self.problem("bad_request") }
             return await fetch(.usda, path: "/fdc/v1/food/\(id)", query: [])
+        case "offLabel":
+            // The numbers the label gives for one serving (app/off.py label_url): only the newer API has them.
+            guard let code = request["code"] as? String, (8...14).contains(code.count), code.allSatisfy(\.isASCII),
+                  code.allSatisfy(\.isNumber) else { return Self.problem("bad_request") }
+            return await fetch(.openFoodFacts, path: "/api/v3.6/product/\(code)", query: [URLQueryItem(name: "fields", value: "nutrition")])
         case "offProduct":
             // The server's request (app/off.py product_url): API 3.4 and the page's list of fields, so the answer is what the
             // server's mapping expects.

@@ -12,7 +12,7 @@
   const { h, s, $, $$, clear, api, state, toast, toastError, router, sheets, confirm } = KH;
   const { NUT, NUTRIENTS, FLAGS, FLAG, MEAL_LABEL, fmtNum, fmtWithUnit, fmtServings, evaluateWarnings } = KH.rules;
   const { KEY_NUMBERS, ROW_NUMBERS, LEVEL_TEXT, ratingIcon, levelPill, renderWarnings, selectedMeal, setMeal, selectedStatus, setStatus,
-    scaledNutrients, impactOn, unknownOf, atLeast, atLeastWords } = KH.ui;
+    dashedIcon, scaledNutrients, impactOn, unknownOf, atLeast, atLeastWords } = KH.ui;
   const { todayStr, fmtDateLong, defaultStatusFor, defaultMealForNow, debounce, numOrNull } = KH.util;
   const { MOCK } = KH.flags;
 
@@ -321,7 +321,7 @@
     entryNote.value = entry && entry.note ? entry.note : '';
     entryDate.value = entry ? entry.date : state.date;
     entryGrams.disabled = !food;
-    $('#entry-grams-hint').textContent = food ? `1 serving = ${fmtNum(food.serving_g, 'fluid_ml')} g` : 'Loading serving size…';
+    $('#entry-grams-hint').textContent = food ? `1 serving = ${fmtNum(food.serving_g, 'fluid_ml')} ${gramWord(food)}` : 'Loading serving size…';
     applyWeightRule(food);
     $('#entry-delete-food').hidden = !(mode === 'add' && food && food.source !== 'builtin');
     if (food && !entryGrams.value) syncGramsFromServings();
@@ -425,7 +425,7 @@
     sheet.perServing = f.nutrients;
     drawFix();
     entryGrams.disabled = false;
-    $('#entry-grams-hint').textContent = `1 serving = ${fmtNum(f.serving_g, 'fluid_ml')} g`;
+    $('#entry-grams-hint').textContent = `1 serving = ${fmtNum(f.serving_g, 'fluid_ml')} ${gramWord(f)}`;
     applyWeightRule(f);
     if (!entryGrams.value) syncGramsFromServings();
     showAmount();
@@ -433,13 +433,19 @@
     if (KH.guidance) KH.guidance.entry.open({ mode, food: f, entry, onChange: updatePreview, refresh: true });
     updatePreview();
   }
+  // Sodium and potassium the food does not list: a green tick would read as safe when nobody knows.
+  function unlisted(nutrients) {
+    const names = ['sodium_mg', 'potassium_mg'].filter((k) => nutrients && nutrients[k] == null).map((k) => NUT[k].label.toLowerCase());
+    return names.length ? `${names.join(' and ').replace(/^./, (c) => c.toUpperCase())} ${names.length > 1 ? 'are' : 'is'} not listed` : '';
+  }
   function renderSheetFood() {
     const f = sheet.food;
     const name = f ? f.name : sheet.entry.food_name;
     const sub = $('#sheet-entry-food');
     clear(sub);
     const rating = f ? f.kidney_rating : sheet.entry.kidney_rating;
-    sub.append(h('span', { class: 'sheet-food-name' }, name), f && f.brand ? ` (${f.brand})` : '', f ? ` · ${f.serving_desc}` : '', ' ', levelPill(rating, rating === 'red' ? 'High concern' : rating === 'yellow' ? 'Moderate' : (KH.brand && KH.brand.edition === 'general') ? 'Nothing to watch' : 'Kidney-friendly'));
+    sub.append(h('span', { class: 'sheet-food-name' }, name), f && f.brand ? ` (${f.brand})` : '', f ? ` · ${f.serving_desc}` : '', ' ', f && rating !== 'red' && rating !== 'yellow' && unlisted(f.nutrients)
+      ? h('span', { class: 'pill' }, unlisted(f.nutrients)) : levelPill(rating, rating === 'red' ? 'High concern' : rating === 'yellow' ? 'Moderate' : (KH.brand && KH.brand.edition === 'general') ? 'Nothing to watch' : 'Kidney-friendly'));
     const servingsOnly = f && KH.off && !KH.off.weightKnown(f);
     $('#entry-serving-desc').textContent = !f ? '' : servingsOnly
       ? `1 serving = ${f.serving_desc}. Log it in servings: the values are for the product as prepared.` : `1 serving = ${f.serving_desc}`;
@@ -459,7 +465,11 @@
   // A product with only prepared values (Open Food Facts) is logged in servings: its values are per serving as
   // prepared, but its serving weight is the product as sold, so grams would count the wrong amount (the server
   // refuses them: foods.weight_known). The grams field goes and the servings hint says why.
+  // A drink reads in mL; the log keeps the same number as grams.
+  const gramWord = (food) => (KH.amount && KH.amount.isDrink(food) ? 'mL' : 'g');
   function applyWeightRule(food) {
+    const gramLabel = $('label[for="entry-grams"]');
+    if (gramLabel) gramLabel.textContent = gramWord(food) === 'mL' ? 'Milliliters' : 'Grams';
     const known = !food || !KH.off || KH.off.weightKnown(food);
     sheet.servingsOnly = !known;
     entryGrams.closest('.field').hidden = !known;
@@ -477,10 +487,11 @@
     const units = KH.amount.units(food);
     amountField.hidden = !food || sheet.servingsOnly;
     if (amountField.hidden) return;
-    entryAmountUnit.replaceChildren(...units.filter((u) => u.id !== 'g').map((u) => h('option', { value: u.id }, u.label)));
-    entryAmountUnit.value = units.some((u) => u.id === amountUnit) ? amountUnit : 'oz';
+    const drink = KH.amount.isDrink(food); // a drink has no weight ounces: 11 fl oz is not 11.46 oz
+    entryAmountUnit.replaceChildren(...units.filter((u) => u.id !== 'g' && !(drink && ['oz', 'lb', 'ml'].includes(u.id))).map((u) => h('option', { value: u.id }, u.label)));
+    entryAmountUnit.value = [...entryAmountUnit.options].some((o) => o.value === amountUnit) ? amountUnit : drink ? 'floz' : 'oz';
     const volume = units.find((u) => u.id === 'cup');
-    $('#entry-amount-hint').textContent = volume ? `1 cup = ${fmtNum(Math.round(volume.grams), 'fluid_ml')} g, from the serving size` : '';
+    $('#entry-amount-hint').textContent = volume ? `1 cup = ${fmtNum(Math.round(volume.grams), 'fluid_ml')} ${gramWord(food)}${drink ? '' : ', from the serving size'}` : '';
     showAmount();
   }
   function showAmount() {
@@ -532,7 +543,7 @@
   function updatePreview() {
     const sv = previewServings();
     const scaled = scaledNutrients(sheet.perServing, sv);
-    $('#entry-preview-amount').textContent = `${fmtServings(sv)}${entryGrams.value ? ` · ${entryGrams.value} g` : ''}`;
+    $('#entry-preview-amount').textContent = `${fmtServings(sv)}${entryGrams.value ? ` · ${entryGrams.value} ${gramWord(sheet.food)}` : ''}`;
     // A value the label does not give is "not listed" (unknown), never 0 or a dash that reads as nothing (note 03 R7).
     const key = clear($('#entry-preview-key'));
     for (const k of KEY_NUMBERS) {
@@ -561,7 +572,11 @@
     }
     // A low treatment is never warned against (note 06 F5): its numbers are shown as information.
     if (G && G.isHypo()) { G.renderHypoNote(box, scaled); return; }
-    renderWarnings(box, warnings);
+    const gaps = unlisted(scaled);
+    if (gaps && !warnings.length) {
+      clear(box).append(h('div', { class: 'warning' }, dashedIcon(), h('div', {}, h('span', { class: 'w-level' }, `${gaps}. `),
+        'The other numbers cross no per-serving threshold. Check the package for the rest.')));
+    } else renderWarnings(box, warnings);
     // Day impact: where would today's running totals land after this entry?
     if (impact.length) {
       const list = h('div', { class: 'warnings impact' });
@@ -752,7 +767,7 @@
   let fixing = null; // { food, onFixed } while Quick add is open for that
   const canFix = (f) => !!f && f.id != null && !(KH.off && !KH.off.weightKnown(f)); // "as prepared" values go with that product only
   function correctFood(food, { trigger = null, onFixed = null, code = null, saveText = null } = {}) {
-    openQuick({ name: food.name, gtin: code || food.gtin || '', trigger, saveText, fix: { food, onFixed, code } });
+    openQuick({ name: food.name, gtin: code || (food.gtin ? KH.gtin.offCode(food.gtin) : ''), trigger, saveText, fix: { food, onFixed, code } });
   }
   // A scanned barcode USDA does not have: the person finds the product in USDA by name, checks its numbers against the package, and
   // saves it as their own food with the scanned barcode. Nothing is matched without them. `onFood` takes the food (the Pantry).

@@ -20,7 +20,7 @@ function setup() {
     toast: (msg) => toasts.push(msg), toastError: (e) => toasts.push(`error: ${e.message}`),
     router: { register() {}, show() {} }, confirm: { inline() {} }, forms: { clearFieldErrors() {}, fieldError() {}, splitFieldErrors: () => [] },
     sheets: { setup() {}, onSubmit() {}, open(dlg) { dlg.open = true; } },
-    ui: { KEY_NUMBERS: [], ROW_NUMBERS: [], LEVEL_TEXT: {}, ratingIcon: () => null, levelPill: () => null, renderWarnings: noop, selectedMeal: () => 'lunch',
+    ui: { KEY_NUMBERS: [], ROW_NUMBERS: [], LEVEL_TEXT: {}, ratingIcon: () => null, dashedIcon: () => null, levelPill: () => null, renderWarnings: noop, selectedMeal: () => 'lunch',
       setMeal: noop, selectedStatus: () => 'eaten', setStatus: noop, scaledNutrients: () => ({}), impactOn: () => [], unknownOf: () => 0,
       atLeast: (v) => v, atLeastWords: (v) => v },
     util: { todayStr: () => '2026-10-29', fmtDateLong: (d) => d, defaultStatusFor: () => 'eaten', defaultMealForNow: () => 'lunch',

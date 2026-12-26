@@ -74,7 +74,7 @@ def test_off_mapping_vectors_cover_every_quality_code() -> None:
     cases = doc["off_map_cases"]
     mapped = [c["mapped"] for c in cases if "mapped" in c]
     codes = {q.split(":")[0] for m in mapped for q in m["quality"]}
-    assert codes == set(off.QUALITY_MESSAGES) - {"filled_from_usda", "filled_from_off"}
+    assert codes == set(off.QUALITY_MESSAGES) - {"filled_from_usda", "filled_from_off", "whole_serving", "whole_serving_all"}  # the last two: only on foods saved before 0.40
     assert {m["status"] for m in mapped} == {"found", "no_nutrition"}
     flags = {f for m in mapped for f in m["flags"]}
     assert {"counts_as_fluid", "processed", "high_gi", "alcohol", "phosphate_additive", "avoid_ckd"} <= flags

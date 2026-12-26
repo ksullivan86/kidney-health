@@ -298,6 +298,25 @@ OFF_HAND: list[tuple[str, str, object]] = [  # (id, GTIN-14, product: a dict or 
         "ingredients_text": "Filtered water, milk protein concentrate, cocoa powder, salt, sucralose",
         "nutriments": {"energy-kcal_100g": 48.5, "proteins_100g": 9.1, "fat_100g": 0.9, "carbohydrates_100g": 1.2, "sodium_100g": 0, "salt_100g": 0,
                        "potassium_100g": 0.32, "calcium_100g": 0.65, "energy-kcal_serving": 160, "proteins_serving": 9.1}}),
+    ("shake_label_column", "00643843805984", {  # the record on 2026-12-26: the label's own column beside a per 100 g one with whole amounts
+        "product_name": "Chocolate", "brands": "Premier Protein", "countries_tags": ["en:united-states"], "serving_size": "1 shake (11 fl oz)",
+        "serving_quantity": 325, "serving_quantity_unit": "ml", "nutrition_data_per": "100g",
+        "categories_tags": ["en:beverages", "en:dried-products-to-be-rehydrated", "en:milk-powders"],
+        "ingredients_text": "Filtered water, milk protein concentrate, cocoa powder, salt, sucralose",
+        "nutriments": {"energy-kcal_100g": 48.5, "proteins_100g": 9.1, "fat_100g": 0.9, "saturated-fat_100g": 0.3, "carbohydrates_100g": 1.2,
+                       "fiber_100g": 0.64, "sugars_100g": 0.32, "sodium_100g": 7.37557e-08, "potassium_100g": 0.32, "calcium_100g": 0.65},
+        "nutrition": {"input_sets": [
+            {"source": "packaging", "per": "100g", "preparation": "as_sold", "nutrients": {"potassium": {"value": 0.32, "unit": "g"}}},
+            {"source": "packaging", "per": "serving", "per_quantity": 325, "per_unit": "ml", "preparation": "as_sold", "nutrients": {
+                "energy-kcal": {"value": 160, "unit": "kcal"}, "proteins": {"value": 30, "unit": "g"}, "fat": {"value": 3, "unit": "g"},
+                "saturated-fat": {"value": 1, "unit": "g"}, "carbohydrates": {"value": 4, "unit": "g"}, "fiber": {"value": 2, "unit": "g"},
+                "sugars": {"value": 1, "unit": "g"}, "sodium": {"value": 0.23, "unit": "g"}, "potassium": {"value": 0.32, "unit": "g"},
+                "calcium": {"value": 0.65, "unit": "g"}}},
+            {"source": "estimate", "per": "serving", "preparation": "as_sold", "nutrients": {"potassium": {"value": 9, "unit": "g"}}}]}}),
+    ("label_column_repeats_100g", "00643843805984", {
+        "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325, "serving_quantity_unit": "ml",
+        "nutriments": {"energy-kcal_100g": 49, "proteins_100g": 9.1, "sodium_100g": 0.071},
+        "nutrition": {"serving_set": {"per": "serving", "nutrients": {"energy-kcal": {"value": 49, "unit": "kcal"}, "salt": {"value": 1, "unit": "g"}}}}}),
     ("shake_all_typed_whole", "00643843805984", {
         "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325.3085, "serving_quantity_unit": "ml",
         "nutriments": {"energy-kcal_100g": 160, "proteins_100g": 30, "fat_100g": 3, "carbohydrates_100g": 4, "sodium_100g": 0.23,

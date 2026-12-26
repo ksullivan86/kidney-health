@@ -87,7 +87,8 @@ LABEL_ROUNDING = 0.04
 def as_printed(values: Mapping[str, float | None]) -> dict[str, float | None]:
     """A US packaged food's numbers for one serving, as its label prints them (owner, 2026-12-26: a shake with 160 calories on the
     front showed 158 and 159). USDA and Open Food Facts keep amounts for 100 g, rounded, so working the serving out again lands
-    beside the label. A label can only print the steps above, so a number within 4% of one is that one. Others are left alone. Pure."""
+    beside the label. A label can only print the steps above, so a number within 4% of one, or within 0.15 of a step (2.1 g of fiber
+    is 2), is that one. Others are left alone. Pure."""
     out = dict(values)
     for key, steps in LABEL_STEPS.items():
         value = out.get(key)
@@ -95,7 +96,7 @@ def as_printed(values: Mapping[str, float | None]) -> dict[str, float | None]:
             continue
         step = next(size for limit, size in steps if value <= limit)
         printed = step * round(value / step)
-        if value >= step and abs(printed - value) <= LABEL_ROUNDING * value:
+        if value >= step and abs(printed - value) <= max(LABEL_ROUNDING * value, 0.15 * step):
             out[key] = printed
     return out
 

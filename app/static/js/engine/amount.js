@@ -36,10 +36,15 @@
     return Number.isFinite(n) ? n : null;
   }
 
+  // A drink measured in millilitres: it is shown in mL, not grams (owner, 2026-12-26: 11 fl oz read "325 g" and "11.46 oz").
+  function isDrink(food) {
+    return !!food && (food.flags || []).includes('counts_as_fluid') && food.serving_g > 0
+      && ((food.quality || []).some((q) => (q && q.code) === 'ml_as_g' || q === 'ml_as_g') || /\bm[lL]\s*\)?\s*$/.test(String(food.serving_desc || '')));
+  }
   // Grams in one millilitre for this food, from its serving; null when the serving says nothing about volume.
   function gramsPerMl(food) {
     const desc = String((food && food.serving_desc) || '');
-    if (/\(\s*[\d.]+\s*m[lL]\s*\)\s*$/.test(desc)) return 1; // counted as 1 g per mL (app/foods.py)
+    if (/\(\s*[\d.]+\s*m[lL]\s*\)\s*$/.test(desc) || isDrink(food)) return 1; // counted as 1 g per mL (app/foods.py)
     const m = /^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)?\s*([^(]*)\(\s*([\d.]+)\s*(g|m[lL])\s*\)\s*$/.exec(desc);
     if (!m) return null;
     const word = WORD.find(([re]) => re.test(m[2].trim()));
@@ -73,8 +78,10 @@
     const g = Number(grams);
     const f = factor(unitId, food);
     if (!Number.isFinite(g) || g < 0 || !f) return null;
-    return Math.round((g / f) * 100) / 100;
+    const v = Math.round((g / f) * 100) / 100;
+    const whole = Math.round(v);
+    return ML[unitId] && whole > 0 && Math.abs(v - whole) <= 0.02 ? whole : v; // 325 mL is 10.99 fl oz; the package says 11
   }
 
-  KH.amount = { units, toGrams, fromGrams, gramsPerMl, OZ, LB, ML };
+  KH.amount = { isDrink, units, toGrams, fromGrams, gramsPerMl, OZ, LB, ML };
 })();

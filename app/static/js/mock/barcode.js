@@ -254,16 +254,19 @@
   function recheckOff(food) {
     const codes = (food.quality || []).map(String);
     if (food.source !== 'off' || food.hidden || !(food.serving_g >= 100) || codes.some((c) => c === 'no_serving' || c === 'prepared_values'
-      || c === 'sodium_zero' || c.startsWith('whole_serving'))) return false;
+      || c === 'sodium_zero' || c.startsWith('whole_serving') || c.startsWith('per_serving'))) return false;
     const nutrients = { ...(food.nutrients || {}) };
-    const doubts = KH.off.doubtful(nutrients, food.serving_g, food.ingredients_text, !codes.includes('carbs_available'));
-    if (!doubts.length) return false;
-    KH.off.leaveOut(nutrients, doubts);
+    const found = KH.off.doubtful(nutrients, food.serving_g, food.ingredients_text, !codes.includes('carbs_available'));
+    if (!found.length) return false;
+    const doubts = KH.off.settle(nutrients, found, food.serving_g);
     food.nutrients = nutrients;
     food.quality = [...codes, ...doubts, ...[['potassium_unknown', 'potassium_mg'], ['phosphorus_unknown', 'phosphorus_mg']]
       .filter(([code, key]) => nutrients[key] == null && !codes.includes(code)).map(([code]) => code)];
     return true;
   }
+
+  // barcode.ask_again, for a phone that looks things up itself: its saved food may be wrong or incomplete.
+  const askAgain = (row) => row.source === 'off' && (row.quality || []).some((c) => /^(whole_serving|per_serving|sodium_zero)/.test(String(c)));
 
   Object.assign(MockApi.prototype, {
     // barcode.separate_sources, for the foods this phone or browser holds (it keeps no USDA answers): run when they are read back.
@@ -468,7 +471,15 @@
         if (stands) return standing(usda);
         fail(404, NOT_FOUND_OFF, { gtin: gtin14, name: null, checked: { off: 'not_found', usda }, contribute_url: contribute });
       }
-      const mapped = KH.off.mapProduct(KH.off.trimProduct(doc.product), gtin14);
+      let product = KH.off.trimProduct(doc.product);
+      if (KH.off.wantsServing(product)) { // the label's own numbers for one serving; the first answer stands without them
+        const more = await M.device.lookup({ kind: 'offLabel', code: G.offCode(gtin14) });
+        let label = null;
+        try { label = more.error ? null : JSON.parse(more.json); } catch (e) { label = null; }
+        const nutrition = label && M.isDict(label.product) ? label.product.nutrition : null;
+        if (M.isDict(nutrition)) product = KH.off.trimProduct({ ...product, nutrition: { ...nutrition, aggregated_set: null } });
+      }
+      const mapped = KH.off.mapProduct(product, gtin14);
       if (mapped.status !== 'found') {
         if (stands) return standing(usda);
         const noWeight = (mapped.quality || []).includes('serving_weight_unknown');
@@ -504,7 +515,7 @@
     if (KH.flags && KH.flags.DEVICE && M.device) {
       const standing = () => this._barcodeResult(row, gtin14, source, this._attributionsOfRow(row), null, 'error');
       return this._serverBarcode(b).catch((e) => { if (kept) return { standing: true }; throw e; }).then((served) => {
-        if (!served) return this._deviceBarcode(gtin14, row, stands, source, kept);
+        if (!served) return this._deviceBarcode(gtin14, row, stands, source, kept && !(source !== 'local' && askAgain(row)));
         if (served.standing) return standing();
         if (served.failed) {
           if (stands) return standing(); // nothing better was found

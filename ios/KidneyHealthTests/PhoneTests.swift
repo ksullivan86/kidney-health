@@ -36,7 +36,7 @@ final class PhoneTests: XCTestCase {
         XCTAssertFalse(services.offOn)
         let off = await services.answer(["kind": "offProduct", "code": "3017624010701"])
         XCTAssertEqual(off["error"] as? String, "off_off")
-        for bad: [String: Any] in [["kind": "offProduct", "code": "301762401070x"], ["kind": "offProduct", "code": "12"],
+        for bad: [String: Any] in [["kind": "offProduct", "code": "301762401070x"], ["kind": "offProduct", "code": "12"], ["kind": "offLabel", "code": "12"],
                                    ["kind": "offProduct", "code": "3017624010701", "fields": "a b"], ["kind": "usdaFood", "fdcId": -1],
                                    ["kind": "usdaSearch", "q": "   "], ["kind": "somethingElse"]] {
             let answer = await services.answer(bad)

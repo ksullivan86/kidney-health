@@ -44,6 +44,9 @@ from .textclean import clean_label, clean_text
 log = logging.getLogger(f"{LOGGER_NAME}.off")
 
 OFF_API_VERSION = "3.4"
+# API 3.4 answers with one number per 100 g, worked out from whatever the product has. The numbers a person copied from the label for one
+# serving are only in the newer nutrition object, so a US or Canadian product is asked about once more (:func:`wants_serving`).
+OFF_LABEL_API_VERSION = "3.6"
 DEFAULT_BASE_URL = "https://world.openfoodfacts.org"
 DEFAULT_CONTACT = PROJECT_URL
 # The product page is built from this constant, never copied from a payload (note 03 §9 B4).
@@ -154,8 +157,12 @@ QUALITY_MESSAGES: dict[str, str] = {
     "implausible": "A value was impossible for a food and was left out",
     "whole_serving": "Left out, because Open Food Facts seems to have a whole serving's amount in its per 100 g box. "
                      "Copy it from the package",
+    "per_serving": "Open Food Facts has a whole serving's amount in its per 100 g box, so it is shown for one serving. "
+                   "Check it against the package",
     "whole_serving_all": "These numbers look like one serving's, typed into the per 100 g boxes. The calories and carbohydrate "
                          "here may be wrong. Check them against the package before you use them.",
+    "per_serving_all": "Open Food Facts has one serving's numbers in its per 100 g boxes, so they are shown for one serving. Check the "
+                       "calories and carbohydrate against the package before you use them.",
     "sodium_zero": "Open Food Facts says 0 sodium, but the ingredients include salt. It was left out. Copy it from the package.",
     "no_nutrition": "This product has no nutrition facts in Open Food Facts.",
     "filled_from_usda": "Missing values were filled in from USDA FoodData Central",
@@ -211,6 +218,23 @@ def product_url(base_url: str, code: str, api_version: str = OFF_API_VERSION) ->
     if not code.isdigit() or not code.isascii():
         raise ValueError("the product code must be digits")
     return f"{base_url.rstrip('/')}/api/v{api_version}/product/{code}?fields={','.join(fields_for(api_version))}"
+
+
+def label_url(base_url: str, code: str) -> str:
+    """The request for the nutrition object alone (:func:`trim_product` keeps its numbers for one serving)."""
+    if not code.isdigit() or not code.isascii():
+        raise ValueError("the product code must be digits")
+    return f"{base_url.rstrip('/')}/api/v{OFF_LABEL_API_VERSION}/product/{code}?fields=nutrition"
+
+
+def wants_serving(product: Mapping[str, Any]) -> bool:
+    """Is the label's own column worth asking for? US and Canadian labels are for one serving; others are for 100 g."""
+    return (
+        any(tag in (product.get("countries_tags") or []) for tag in US_CA_TAGS)
+        and _finite_number(product.get("serving_quantity")) is not None
+        and str(product.get("nutrition_data_per") or "") != "serving"
+        and not isinstance((product.get("nutrition") or {}).get("serving_set"), Mapping)
+    )
 
 
 def product_page(gtin14: str) -> str:
@@ -375,6 +399,20 @@ class OffClient:
             raise OffError("invalid_response", "Open Food Facts answered without a product")
         return FetchResult("found", product)
 
+    def fetch_label(self, code: str) -> Mapping[str, Any] | None:
+        """The product's nutrition object ({} when it has none), or None when it could not be had: the first answer stands without it."""
+        try:
+            status, body = self._get(label_url(self.base_url, code))
+            doc = json.loads(body) if status == 200 and body else None
+        except (OffError, UnicodeDecodeError, ValueError, RecursionError):
+            log.info("Open Food Facts did not give the numbers for one serving")
+            return None
+        product = doc.get("product") if isinstance(doc, dict) else None
+        if not isinstance(product, dict):
+            return None
+        nutrition = product.get("nutrition")
+        return nutrition if isinstance(nutrition, dict) else {}
+
     def _get(self, url: str) -> tuple[int, bytes | None]:
         try:
             with self._client() as client, client.stream("GET", url) as response:
@@ -527,9 +565,33 @@ def trim_product(product: Mapping[str, Any]) -> dict[str, Any]:
     nutrition = product.get("nutrition")
     if isinstance(nutrition, Mapping):
         aggregated = _trim_aggregated(nutrition.get("aggregated_set"))
-        if aggregated:
-            out["nutrition"] = {"aggregated_set": aggregated}
+        serving = _trim_aggregated(nutrition.get("serving_set")) or _serving_set(nutrition.get("input_sets"))
+        kept_sets = {name: value for name, value in (("aggregated_set", aggregated), ("serving_set", serving)) if value}
+        if kept_sets:
+            out["nutrition"] = kept_sets
+    if product.get("label_asked") is True:
+        out["label_asked"] = True
     return out
+
+
+LABEL_SOURCES = ("packaging", "manufacturer")  # typed from the package; the later one wins
+
+
+def _serving_set(sets: Any) -> dict[str, Any] | None:
+    """What the package lists for one serving as sold, from the nutrition object's ``input_sets``."""
+    nutrients: dict[str, Any] = {}
+    quantity: float | None = None
+    for source in LABEL_SOURCES:
+        for item in (sets if isinstance(sets, list) else [])[:20]:
+            if not isinstance(item, Mapping) or (item.get("source"), item.get("per"), item.get("preparation")) != (source, "serving", "as_sold"):
+                continue
+            trimmed = _trim_aggregated(item)
+            if trimmed and trimmed["nutrients"]:
+                nutrients.update(trimmed["nutrients"])
+                quantity = trimmed.get("per_quantity", quantity)
+    if not nutrients:
+        return None
+    return {"nutrients": nutrients, "per": "serving", "preparation": "as_sold", **({} if quantity is None else {"per_quantity": quantity})}
 
 
 def _trim_aggregated(value: Any) -> dict[str, Any] | None:
@@ -552,6 +614,9 @@ def _trim_aggregated(value: Any) -> dict[str, Any] | None:
         cleaned = clean_label(value.get(key), max_len=20)
         if cleaned:
             out[key] = cleaned.casefold()
+    quantity = _finite_number(value.get("per_quantity"))
+    if quantity is not None and out.get("per") == "serving":
+        out["per_quantity"] = quantity
     return out
 
 
@@ -566,12 +631,13 @@ _UNIT_TO_GRAMS: dict[str, tuple[float, float]] = {
 }
 
 
-def parse_nutrition_v35(product: Mapping[str, Any]) -> dict[str, float]:
+def parse_nutrition_v35(product: Mapping[str, Any], which: str = "aggregated_set") -> dict[str, float]:
     """Flat ``nutriments`` (``<name>_100g`` / ``<name>_serving``, OFF standard units) from the API 3.5+
     ``nutrition.aggregated_set`` (``per``: ``100g``, ``100ml`` or ``serving``; ``preparation``:
-    ``as_sold`` or ``prepared``; each nutrient ``{value, unit}``). Unknown units are skipped."""
+    ``as_sold`` or ``prepared``; each nutrient ``{value, unit}``). Unknown units are skipped. ``which``: ``serving_set`` for the
+    label's own column (:func:`_serving_set`)."""
     nutrition = product.get("nutrition")
-    aggregated = nutrition.get("aggregated_set") if isinstance(nutrition, Mapping) else None
+    aggregated = nutrition.get(which) if isinstance(nutrition, Mapping) else None
     if not isinstance(aggregated, Mapping) or not isinstance(aggregated.get("nutrients"), Mapping):
         return {}
     per = str(aggregated.get("per") or "100g").lower()
@@ -674,12 +740,21 @@ def _v35_per(product: Mapping[str, Any]) -> str | None:
     return str(aggregated.get("per") or "100g").lower()
 
 
+FIRST_WATER_RE = re.compile(r"\s*(?:[a-z]+ ){0,2}water\b", re.IGNORECASE)
+
+
+def _ready_to_drink(product: Mapping[str, Any]) -> bool:
+    """A drink filed under powders (a 325 mL shake under "milk powders"): its serving is in mL, and water is its first ingredient."""
+    return (str(product.get("serving_quantity_unit") or "").casefold() == "ml"
+            and bool(FIRST_WATER_RE.match(str(product.get("ingredients_text_en") or product.get("ingredients_text") or ""))))
+
+
 def is_liquid(product: Mapping[str, Any], categories: Iterable[str]) -> bool:
     """A drink or other liquid: a serving in mL, a label per 100 mL, or a beverage that is not a powder.
     The serving text ("100 mL") and the fluid count use this one test (review: a per-100 mL juice without a
     serving quantity read "100 mL" but counted no fluid)."""
     tags = set(categories)
-    if tags.intersection(DRY_TAGS):
+    if tags.intersection(DRY_TAGS) and not _ready_to_drink(product):
         return False
     unit = str(product.get("serving_quantity_unit") or "").casefold()
     per = str(product.get("nutrition_data_per") or _v35_per(product) or "").casefold()
@@ -711,8 +786,8 @@ def doubtful(nutrients: Mapping[str, float | None], serving_g: float, ingredient
 
     ``whole_serving:<key>``: on a US label, two or more minerals are a multiple of 10 mg per 100 g, as labels print them, and
     do not come out as one for the serving. Numbers worked out from the label do the opposite.
-    ``whole_serving_all``: the calories and macros show the same sign. They are kept, with the warning.
-    ``sodium_zero``: no sodium at all in a food with salt in its ingredients."""
+    ``whole_serving_all``: the calories and macros show the same sign.
+    ``sodium_zero``: no sodium, or a stray 0.00000007 g, in a food with salt in its ingredients."""
     codes: list[str] = []
     ratio = serving_g / 100.0
     if us_label and abs(ratio - 1.0) > 0.05:
@@ -733,18 +808,54 @@ def doubtful(nutrients: Mapping[str, float | None], serving_g: float, ingredient
                 kcal, *grams = [v / ratio for v in macros]  # type: ignore[operator]
                 if kcal >= 50 and abs(kcal - 10 * round(kcal / 10)) <= 0.2 and all(abs(g - round(g)) <= 0.04 for g in grams):
                     codes.append("whole_serving_all")
-    if nutrients.get("sodium_mg") == 0 and ingredients and SALT_WORD_RE.search(NOT_SALT_RE.sub(" ", ingredients.lower())):
+    sodium = nutrients.get("sodium_mg")
+    if sodium is not None and sodium < 0.5 and ingredients and SALT_WORD_RE.search(NOT_SALT_RE.sub(" ", ingredients.lower())):
         codes.append("sodium_zero")
     return codes
 
 
-def leave_out(nutrients: dict[str, float | None], codes: Iterable[str]) -> None:
-    """Make the numbers named by :func:`doubtful` unknown."""
+def settle(nutrients: dict[str, float | None], codes: Iterable[str], serving_g: float) -> list[str]:
+    """Put right the numbers named by :func:`doubtful`, and return the codes to keep. A mineral with a whole serving's amount in the per
+    100 g box is shown as the serving's (``per_serving:<key>``, with a note to check it; owner, 2026-12-26: "its not getting all the
+    data"). A sodium of 0 that cannot be right becomes unknown."""
+    kept: list[str] = []
     for code in codes:
-        if code.startswith("whole_serving:"):
-            nutrients[code.partition(":")[2]] = None
-        elif code == "sodium_zero":
+        name, _, key = code.partition(":")
+        if name == "whole_serving":
+            nutrients[key] = 10.0 * round(nutrients[key] * 100.0 / serving_g / 10)  # type: ignore[operator]
+            code = f"per_serving:{key}"
+        elif name == "whole_serving_all":
+            for other, amount in nutrients.items():
+                if amount is not None and other not in LABEL_MINERALS and other != "fluid_ml":
+                    nutrients[other] = amount * 100.0 / serving_g
+            code = "per_serving_all"
+        elif name == "sodium_zero":
             nutrients["sodium_mg"] = None
+        kept.append(code)
+    return kept
+
+
+SAME_LABEL = 0.15
+
+
+def _label_values(product: Mapping[str, Any], nutriments: Mapping[str, Any], serving_g: float) -> dict[str, float]:
+    """The label's own numbers for one serving (``<name>_serving``), or nothing when they do not fit the rest of the record: another
+    serving size, or calories that are not the serving's (the 100 g numbers typed into both columns)."""
+    nutrition = product.get("nutrition")
+    chosen = nutrition.get("serving_set") if isinstance(nutrition, Mapping) else None
+    if not isinstance(chosen, Mapping):
+        return {}
+    values = parse_nutrition_v35(product, "serving_set")
+    size = chosen.get("per_quantity")
+    if size is not None and abs(size - serving_g) > 0.05 * serving_g:
+        return {}
+    kcal = values.get("energy-kcal_serving")
+    per_100 = _finite_number(nutriments.get("energy-kcal_100g"))
+    if kcal is None or (per_100 is not None and abs(kcal - per_100 * serving_g / 100.0) > max(SAME_LABEL * kcal, 10.0)):
+        return {}
+    if "sodium_serving" not in values and "salt_serving" in values:
+        values["sodium_serving"] = values["salt_serving"] / SALT_PER_SODIUM
+    return values
 
 
 def map_product(product: Mapping[str, Any], gtin14: str, *, as_listed: bool = False) -> Mapped:
@@ -788,7 +899,13 @@ def map_product(product: Mapping[str, Any], gtin14: str, *, as_listed: bool = Fa
     # treated as having no usable nutrition facts, and the person enters it from the label.
     weight_unknown = per_serving_label and "no_serving" in quality
 
+    label = {} if as_listed or infix or per_serving_label or "no_serving" in quality else _label_values(product, nutriments, serving_g)
+    if "carbohydrates_serving" in label and "carbohydrates-total_serving" not in label:
+        nutriments = {k: v for k, v in nutriments.items() if not k.startswith("carbohydrates-total")}
+
     def value(name: str) -> float | None:
+        if f"{name}_serving" in label:
+            return label[f"{name}_serving"]
         return _per_value(nutriments, name, infix, per_serving_label, serving_g)
 
     nutrients: dict[str, float | None] = {}
@@ -832,8 +949,10 @@ def map_product(product: Mapping[str, Any], gtin14: str, *, as_listed: bool = Fa
             implausible.append(key)
     quality.extend(f"implausible:{key}" for key in implausible)
     if not as_listed and not per_serving_label and "no_serving" not in quality:
-        doubts = doubtful(nutrients, serving_g, ingredients, us_label)
-        leave_out(nutrients, doubts)
+        listed = [key for key in LABEL_MINERALS if f"{key.removesuffix('_mg')}_serving" in label]
+        rest = {key: None if key in listed else v for key, v in nutrients.items()}  # the label's own numbers are not doubted
+        doubts = settle(rest, doubtful(rest, serving_g, ingredients, us_label), serving_g)
+        nutrients.update({key: v for key, v in rest.items() if key not in listed})
         quality.extend(doubts)
         if US_TAG in countries:
             nutrients = as_printed(nutrients)
@@ -909,11 +1028,11 @@ def quality_items(codes: Iterable[str]) -> list[dict[str, str]]:
         if key:
             nutrient = NUTRIENT_BY_KEY.get(key)
             label = nutrient.label.lower() if nutrient else key
-            if code == "whole_serving" and items and items[-1]["code"] == code:  # one sentence for all of them
+            if code in ("whole_serving", "per_serving") and items and items[-1]["code"] == code:  # one sentence for all of them
                 items[-1]["message"] = f"{items[-1]['message'][:-1]}, {label}."
                 continue
             message = f"{message}: {label}."
-        elif code in ("whole_serving", "implausible", "filled_from_usda", "filled_from_off"):
+        elif code in ("whole_serving", "per_serving", "implausible", "filled_from_usda", "filled_from_off"):
             message = f"{message}."
         items.append({"code": code, "message": message})
     return items

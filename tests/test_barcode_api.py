@@ -1027,7 +1027,7 @@ def test_a_food_saved_before_the_check_is_put_right_once(client):
     conn.commit()
     assert barcode.recheck_off(conn) == 1
     row = conn.execute("SELECT * FROM foods WHERE id = ?", (food_id,)).fetchone()
-    assert (row["sodium_mg"], row["potassium_mg"], row["calcium_mg"]) == (None, None, None)
+    assert (row["sodium_mg"], row["potassium_mg"], row["calcium_mg"]) == (None, 320, 650)
     assert row["protein_g"] == 29.6
     assert barcode.recheck_off(conn) == 0
     conn.close()
@@ -1072,3 +1072,68 @@ def test_a_usda_food_saved_earlier_gets_its_label_numbers_once(client):
     assert (get(made), get(plain)) == ((160, 320), (159, 321))
     assert barcode.recheck_printed(conn) == 0
     conn.close()
+
+
+SHAKE_CODE = "0643843805984"
+# The Costco carton as Open Food Facts had it on 2026-12-26: the label's own numbers are in a column for one serving, which API 3.4 leaves out.
+SHAKE_PRODUCT = {
+    "code": SHAKE_CODE, "product_name": "Chocolate", "brands": "Premier Protein", "countries_tags": ["en:united-states"],
+    "serving_size": "1 shake (11 fl oz)", "serving_quantity": 325, "serving_quantity_unit": "ml", "nutrition_data_per": "100g",
+    "categories_tags": ["en:beverages", "en:dehydrated-beverages", "en:milk-powders"],
+    "ingredients_text": "Filtered water, milk protein concentrate, cocoa powder, salt",
+    "nutriments": {"energy-kcal_100g": 48.5, "proteins_100g": 9.1, "fat_100g": 0.9, "saturated-fat_100g": 0.3, "carbohydrates_100g": 1.2,
+                   "fiber_100g": 0.64, "sugars_100g": 0.32, "sodium_100g": 7.37557e-08, "potassium_100g": 0.32, "calcium_100g": 0.65},
+}
+SHAKE_COLUMN = {"energy-kcal": 160, "proteins": 30, "fat": 3, "saturated-fat": 1, "carbohydrates": 4, "fiber": 2, "sugars": 1, "sodium": 0.23,
+                "potassium": 0.32, "calcium": 0.65}
+SHAKE_LABEL = {"calories_kcal": 160, "protein_g": 30, "fat_g": 3, "sat_fat_g": 1, "carbs_g": 4, "fiber_g": 2, "sugar_g": 1, "sodium_mg": 230,
+               "potassium_mg": 320, "calcium_mg": 650, "fluid_ml": 325}
+
+
+def _shake_site(answers_label: list[bool]):
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        if request.url.path.startswith("/api/v3.6/"):
+            if not answers_label[0]:
+                return httpx2.Response(503, text="busy")
+            nutrients = {name: {"value": value, "unit": "kcal" if name == "energy-kcal" else "g"} for name, value in SHAKE_COLUMN.items()}
+            sets = [{"source": "packaging", "per": "serving", "per_quantity": 325, "preparation": "as_sold", "nutrients": nutrients}]
+            return httpx2.Response(200, json={"status": "success", "product": {"nutrition": {"input_sets": sets}}})
+        return httpx2.Response(200, json={"status": "success", "product": SHAKE_PRODUCT})
+    return httpx2.MockTransport(answer)
+
+
+def test_the_shake_reads_as_its_label_in_every_number(world: World, monkeypatch) -> None:
+    monkeypatch.setattr(barcode, "off_transport", lambda: _shake_site([True]))
+    food = world.scan(SHAKE_CODE, "ean_13").json()["food"]
+    assert {key: food["nutrients"][key] for key in SHAKE_LABEL} == SHAKE_LABEL
+    assert "counts_as_fluid" in food["flags"]
+    assert not [q for q in food["quality"] if q["code"].startswith(("whole", "per_serving", "sodium"))]
+
+
+def test_a_food_saved_without_its_label_column_is_asked_about_at_the_next_scan(world: World, fake_clock: FakeClock, monkeypatch) -> None:
+    up = [False]
+    monkeypatch.setattr(barcode, "off_transport", lambda: _shake_site(up))
+    first = world.scan(SHAKE_CODE, "ean_13").json()["food"]
+    # Without the column: the minerals are the serving's, with a note that names them; the sodium cannot be known.
+    assert (first["nutrients"]["potassium_mg"], first["nutrients"]["calcium_mg"], first["nutrients"]["fiber_g"]) == (320, 650, 2)
+    assert first["nutrients"]["sodium_mg"] is None
+    note = next(q["message"] for q in first["quality"] if q["code"] == "per_serving")
+    assert note.endswith("Check it against the package: potassium, calcium.")
+    up[0] = True
+    fake_clock.advance(minutes=11)
+    again = world.scan(SHAKE_CODE, "ean_13").json()["food"]
+    assert again["id"] == first["id"]
+    assert {key: again["nutrients"][key] for key in SHAKE_LABEL} == SHAKE_LABEL
+
+
+def test_the_label_column_is_used_only_when_it_fits_the_record() -> None:
+    sets = lambda kcal, size: {**SHAKE_PRODUCT, "nutrition": {"input_sets": [  # noqa: E731
+        {"source": "packaging", "per": "serving", "per_quantity": size, "preparation": "as_sold",
+         "nutrients": {"energy-kcal": {"value": kcal, "unit": "kcal"}, "proteins": {"value": 9.1, "unit": "g"}}}]}}
+    for kcal, size in ((48.5, 325), (160, 240)):
+        assert off.map_product(sets(kcal, size), "00643843805984").nutrients["protein_g"] == 30
+
+
+def test_a_drink_is_a_drink_and_a_powder_is_not() -> None:
+    powder = {**SHAKE_PRODUCT, "ingredients_text": "Whey protein, cocoa, salt"}
+    assert off.is_liquid(SHAKE_PRODUCT, SHAKE_PRODUCT["categories_tags"]) and not off.is_liquid(powder, powder["categories_tags"])

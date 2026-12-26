@@ -47,6 +47,7 @@ class Replay(httpx2.MockTransport):
 
     def __init__(self, *docs: dict[str, Any], handlers: dict[str, Callable[[httpx2.Request], httpx2.Response]] | None = None) -> None:
         self.requests: list[httpx2.Request] = []
+        self.label_requests: list[httpx2.Request] = []  # Open Food Facts asked for the numbers for one serving (off.label_url)
         self._docs = {_key(doc["request"]["url"]): doc for doc in docs}
         self._handlers = handlers or {}
         super().__init__(self._handle)
@@ -56,7 +57,7 @@ class Replay(httpx2.MockTransport):
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response:
         """A recorded exchange for this URL, else the first handler whose prefix matches, else 599."""
-        self.requests.append(request)
+        (self.label_requests if str(request.url).endswith("?fields=nutrition") else self.requests).append(request)
         doc = self._docs.get(_key(request.url))
         if doc is not None:
             return response_for(doc)

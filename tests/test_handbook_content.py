@@ -520,7 +520,7 @@ def _fk_grade(text: str) -> float | None:
     if len(words) < 80 or not sentences:
         return None
     syl = sum(_syllables(w) for w in words)
-    return 0.39 * len(words) / len(sentences) + 11.8 * syl / len(words) - 15.59
+    return 0.40 * len(words) / len(sentences) + 11.8 * syl / len(words) - 15.59
 
 
 def test_advisory_checks_only_warn():

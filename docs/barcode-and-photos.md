@@ -100,8 +100,15 @@ shows what it holds: 340 mL.
 Anyone can edit Open Food Facts, and its form asks for the amount in 100 g. Some people type the amount for the whole serving there. The app
 would then multiply it by the serving. It checks for this on US products of any size but 100 g: labels there round potassium, sodium,
 phosphorus and calcium to 10 mg ([FDA](https://www.fda.gov/media/117402/download)). When two or more are round for 100 g but
-not for the serving, they are left out and the food says why. If the calories and macros look the same way, they stay, with a warning.
-0 sodium in a food with salt in its ingredients is left out too. The rule is `doubtful` in `app/off.py`.
+not for the serving, the app shows them for one serving, and the food says to check them. It does the same with the calories and macros when
+they look that way too. 0 sodium in a food with salt in its ingredients is shown as not listed. The rules are `doubtful` and `settle` in
+`app/off.py`.
+
+### The label's own column
+
+An Open Food Facts page can hold two sets of numbers: one for 100 g and one for the serving, copied from the label. The version of its API
+the app uses gives only the first. So for US and Canadian products the app asks once more, for the second, and uses it when the serving size
+and the calories agree with the rest of the page. A food saved before this is looked up again at its next scan.
 
 ### How a lookup works
 

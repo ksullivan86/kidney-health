@@ -49,8 +49,12 @@
     implausible: 'A value was impossible for a food and was left out',
     whole_serving: 'Left out, because Open Food Facts seems to have a whole serving\'s amount in its per 100 g box. '
       + 'Copy it from the package',
+    per_serving: 'Open Food Facts has a whole serving\'s amount in its per 100 g box, so it is shown for one serving. '
+      + 'Check it against the package',
     whole_serving_all: 'These numbers look like one serving\'s, typed into the per 100 g boxes. The calories and carbohydrate '
       + 'here may be wrong. Check them against the package before you use them.',
+    per_serving_all: 'Open Food Facts has one serving\'s numbers in its per 100 g boxes, so they are shown for one serving. Check the '
+      + 'calories and carbohydrate against the package before you use them.',
     sodium_zero: 'Open Food Facts says 0 sodium, but the ingredients include salt. It was left out. Copy it from the package.',
     no_nutrition: 'This product has no nutrition facts in Open Food Facts.',
     filled_from_usda: 'Missing values were filled in from USDA FoodData Central',
@@ -97,12 +101,12 @@
       let message = Object.prototype.hasOwnProperty.call(QUALITY_MESSAGES, code) ? QUALITY_MESSAGES[code] : null;
       if (message == null) continue; // a code from a newer version this one does not know
       const last = out[out.length - 1];
-      if (key && code === 'whole_serving' && last && last.code === code) { // one sentence for all of them
+      if (key && (code === 'whole_serving' || code === 'per_serving') && last && last.code === code) { // one sentence for all of them
         last.message = `${last.message.slice(0, -1)}, ${NUT[key] ? NUT[key].label.toLowerCase() : key}.`;
         continue;
       }
       if (key) message = `${message}: ${NUT[key] ? NUT[key].label.toLowerCase() : key}.`;
-      else if (code === 'whole_serving' || code === 'implausible' || code === 'filled_from_usda' || code === 'filled_from_off') message = `${message}.`;
+      else if (code === 'whole_serving' || code === 'per_serving' || code === 'implausible' || code === 'filled_from_usda' || code === 'filled_from_off') message = `${message}.`;
       out.push({ code, message });
     }
     return out;
@@ -326,7 +330,26 @@
       const cleaned = label(get(value, key), 20);
       if (cleaned) out[key] = fold(cleaned);
     }
+    const quantity = finiteNumber(get(value, 'per_quantity'));
+    if (quantity != null && out.per === 'serving') out.per_quantity = quantity;
     return out;
+  }
+  // off._serving_set: what the package lists for one serving as sold, from the nutrition object's `input_sets`.
+  const LABEL_SOURCES = ['packaging', 'manufacturer']; // typed from the package; the later one wins
+  function servingSet(sets) {
+    const nutrients = {};
+    let quantity = null;
+    for (const source of LABEL_SOURCES) {
+      for (const item of (Array.isArray(sets) ? sets : []).slice(0, 20)) {
+        if (!isMapping(item) || get(item, 'source') !== source || get(item, 'per') !== 'serving' || get(item, 'preparation') !== 'as_sold') continue;
+        const trimmed = trimAggregated(item);
+        if (!trimmed || !Object.keys(trimmed.nutrients).length) continue;
+        Object.assign(nutrients, trimmed.nutrients);
+        if (trimmed.per_quantity != null) quantity = trimmed.per_quantity;
+      }
+    }
+    if (!Object.keys(nutrients).length) return null;
+    return { nutrients, per: 'serving', preparation: 'as_sold', ...(quantity == null ? {} : { per_quantity: quantity }) };
   }
   // off.pack_size: the whole pack's size in grams or millilitres from its printed size, or null.
   const PACK_UNITS = { floz: ['ml', 29.5735295625], dl: ['ml', 100], cl: ['ml', 10], ml: ['ml', 1] };
@@ -395,15 +418,24 @@
     const nutrition = get(product, 'nutrition');
     if (isMapping(nutrition)) {
       const aggregated = trimAggregated(get(nutrition, 'aggregated_set'));
-      if (aggregated) out.nutrition = { aggregated_set: aggregated };
+      const serving = trimAggregated(get(nutrition, 'serving_set')) || servingSet(get(nutrition, 'input_sets'));
+      if (aggregated || serving) out.nutrition = { ...(aggregated ? { aggregated_set: aggregated } : {}), ...(serving ? { serving_set: serving } : {}) };
     }
+    if (get(product, 'label_asked') === true) out.label_asked = true;
     return out;
   }
 
-  // off.parse_nutrition_v35: flat `nutriments` from the API 3.5+ nutrition.aggregated_set.
-  function parseNutritionV35(product) {
+  // off.wants_serving: is the label's own column worth asking for? US and Canadian labels are for one serving; others are for 100 g.
+  function wantsServing(product) {
     const nutrition = get(product, 'nutrition');
-    const aggregated = isMapping(nutrition) ? get(nutrition, 'aggregated_set') : null;
+    return US_CA_TAGS.some((t) => or(get(product, 'countries_tags'), []).includes(t)) && finiteNumber(get(product, 'serving_quantity')) != null
+      && str(or(get(product, 'nutrition_data_per'), '')) !== 'serving' && !(isMapping(nutrition) && isMapping(get(nutrition, 'serving_set')));
+  }
+
+  // off.parse_nutrition_v35: flat `nutriments` from the API 3.5+ nutrition.aggregated_set, or the label's own column (`serving_set`).
+  function parseNutritionV35(product, which = 'aggregated_set') {
+    const nutrition = get(product, 'nutrition');
+    const aggregated = isMapping(nutrition) ? get(nutrition, which) : null;
     if (!isMapping(aggregated) || !isMapping(get(aggregated, 'nutrients'))) return {};
     const per = str(or(get(aggregated, 'per'), '100g')).toLowerCase();
     const suffix = per === 'serving' ? '_serving' : '_100g';
@@ -454,10 +486,16 @@
     if (!isMapping(aggregated)) return null;
     return str(or(get(aggregated, 'per'), '100g')).toLowerCase();
   }
+  // off._ready_to_drink: a drink filed under powders has its serving in mL and water as its first ingredient.
+  const FIRST_WATER_RE = /^\s*(?:[a-z]+ ){0,2}water\b/i;
+  function readyToDrink(product) {
+    return fold(str(or(get(product, 'serving_quantity_unit'), ''))) === 'ml'
+      && FIRST_WATER_RE.test(str(or(or(get(product, 'ingredients_text_en'), get(product, 'ingredients_text')), '')));
+  }
   // off.is_liquid: a serving in mL, a label per 100 mL, or a beverage that is not a powder.
   function isLiquid(product, categories) {
     const tags = new Set(categories);
-    if (DRY_TAGS.some((t) => tags.has(t))) return false;
+    if (DRY_TAGS.some((t) => tags.has(t)) && !readyToDrink(product)) return false;
     const unit = fold(str(or(get(product, 'serving_quantity_unit'), '')));
     const per = fold(str(or(or(get(product, 'nutrition_data_per'), v35Per(product)), '')));
     return unit === 'ml' || per === '100ml' || tags.has('en:beverages');
@@ -506,14 +544,41 @@
         }
       }
     }
-    if (nutrients.sodium_mg === 0 && ingredients && SALT_WORD_RE.test(ingredients.toLowerCase().replace(NOT_SALT_RE, ' '))) codes.push('sodium_zero');
+    if (nutrients.sodium_mg != null && nutrients.sodium_mg < 0.5 && ingredients && SALT_WORD_RE.test(ingredients.toLowerCase().replace(NOT_SALT_RE, ' '))) codes.push('sodium_zero');
     return codes;
   }
-  function leaveOut(nutrients, codes) {
-    for (const code of codes) {
-      if (code.startsWith('whole_serving:')) nutrients[code.slice('whole_serving:'.length)] = null;
-      else if (code === 'sodium_zero') nutrients.sodium_mg = null;
-    }
+  // off.settle: put those numbers right, and return the codes to keep.
+  function settle(nutrients, codes, servingG) {
+    return codes.map((code) => {
+      if (code.startsWith('whole_serving:')) {
+        const key = code.slice('whole_serving:'.length);
+        nutrients[key] = 10 * KH.rules.pyRound(nutrients[key] * 100 / servingG / 10);
+        return `per_serving:${key}`;
+      }
+      if (code === 'whole_serving_all') {
+        for (const [key, amount] of Object.entries(nutrients)) {
+          if (amount != null && !LABEL_MINERALS.includes(key) && key !== 'fluid_ml') nutrients[key] = amount * 100 / servingG;
+        }
+        return 'per_serving_all';
+      }
+      if (code === 'sodium_zero') nutrients.sodium_mg = null;
+      return code;
+    });
+  }
+  // off._label_values: the label's own numbers for one serving, or nothing when they do not fit the rest of the record.
+  const SAME_LABEL = 0.15;
+  function labelValues(product, nutriments, servingG) {
+    const nutrition = get(product, 'nutrition');
+    const chosen = isMapping(nutrition) ? get(nutrition, 'serving_set') : null;
+    if (!isMapping(chosen)) return {};
+    const values = parseNutritionV35(product, 'serving_set');
+    const size = get(chosen, 'per_quantity');
+    if (size != null && Math.abs(size - servingG) > 0.05 * servingG) return {};
+    const kcal = values['energy-kcal_serving'];
+    const per100 = finiteNumber(get(nutriments, 'energy-kcal_100g'));
+    if (kcal == null || (per100 != null && Math.abs(kcal - per100 * servingG / 100) > Math.max(SAME_LABEL * kcal, 10))) return {};
+    if (values.sodium_serving == null && values.salt_serving != null) values.sodium_serving = values.salt_serving / SALT_PER_SODIUM;
+    return values;
   }
 
   // off.map_product: the fields of the server's `Mapped` (status, name, brand, category, serving_desc, serving_g,
@@ -554,7 +619,11 @@
     const perServingLabel = str(or(get(product, perKey), '')) === 'serving' || (v35 && v35Per(product) === 'serving');
     // Per-serving values without a serving weight cannot be used (review L6).
     const weightUnknown = perServingLabel && quality.includes('no_serving');
-    const value = (n) => perValue(nutriments, n, infix, perServingLabel, servingG);
+    const own = infix || perServingLabel || quality.includes('no_serving') ? {} : labelValues(product, nutriments, servingG);
+    if (own.carbohydrates_serving != null && own['carbohydrates-total_serving'] == null) {
+      nutriments = Object.fromEntries(Object.entries(nutriments).filter(([k]) => !k.startsWith('carbohydrates-total')));
+    }
+    const value = (n) => (own[`${n}_serving`] != null ? own[`${n}_serving`] : perValue(nutriments, n, infix, perServingLabel, servingG));
 
     const nutrients = {};
     let kcal = value('energy-kcal');
@@ -595,8 +664,10 @@
     }
     for (const key of implausible) quality.push(`implausible:${key}`);
     if (!perServingLabel && !quality.includes('no_serving')) {
-      const doubts = doubtful(nutrients, servingG, ingredients, usLabel);
-      leaveOut(nutrients, doubts);
+      const listed = LABEL_MINERALS.filter((key) => own[`${key.replace(/_mg$/, '')}_serving`] != null); // the label's own are not doubted
+      const rest = Object.fromEntries(Object.entries(nutrients).map(([key, v]) => [key, listed.includes(key) ? null : v]));
+      const doubts = settle(rest, doubtful(rest, servingG, ingredients, usLabel), servingG);
+      for (const [key, v] of Object.entries(rest)) if (!listed.includes(key)) nutrients[key] = v;
       quality.push(...doubts);
       if (countries.includes('en:united-states')) Object.assign(nutrients, KH.rules.asPrinted(nutrients));
     }
@@ -662,6 +733,6 @@
 
   KH.off = { LICENSE, ATTRIBUTION_TEXT, LICENSE_URL, HOME_URL, PRODUCT_PAGE_PREFIX, CONTRIBUTE_URL, USDA_LICENSE, USDA_HOME_URL,
     USDA_ATTRIBUTION_TEXT, METHOD_URL, QUALITY_MESSAGES, warning, productPage, attribution, usdaAttribution, qualityItems, safeHttpsUrl,
-    WEIGHT_UNKNOWN_CODES, WEIGHT_UNKNOWN_DETAIL, weightKnown, doubtful, leaveOut, py, finiteNumber, trimProduct, parseNutritionV35, isLiquid,
+    WEIGHT_UNKNOWN_CODES, WEIGHT_UNKNOWN_DETAIL, weightKnown, doubtful, settle, wantsServing, py, finiteNumber, trimProduct, parseNutritionV35, isLiquid,
     mapProduct, foodKwargs, row, packSize, FIELDS };
 })();

@@ -2302,7 +2302,8 @@ Attribution = {"text": "Product data © Open Food Facts contributors, ODbL",
             | {"text": "Product data: USDA FoodData Central (public domain, CC0)", "url": "https://fdc.nal.usda.gov/", "license": "CC0-1.0"}
 QualityNote = {"code": "crowd_sourced" | "potassium_unknown" | "phosphorus_unknown" | "sodium_from_salt" | "carbs_available"
                        | "prepared_values" | "ml_as_g" | "no_serving" | "serving_weight_unknown" | "energy_mismatch"
-                       | "implausible" | "whole_serving" | "whole_serving_all" | "sodium_zero" | "no_nutrition"
+                       | "implausible" | "whole_serving" | "whole_serving_all" | "per_serving" | "per_serving_all"
+                       | "sodium_zero" | "no_nutrition"
                        | "filled_from_usda" | "filled_from_off", "message": "..."}
 ```
 

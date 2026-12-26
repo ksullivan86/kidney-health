@@ -63,6 +63,7 @@ from .nutrients import NUTRIENT_KEYS, as_printed
 log = logging.getLogger(f"{brand.LOGGER_NAME}.barcode")
 router = APIRouter(prefix="/api/foods", tags=["barcode"], dependencies=[Depends(current_user)])
 
+LABEL_RETRY = timedelta(minutes=10)  # when Open Food Facts did not give the numbers for one serving
 REFRESH_AFTER = timedelta(hours=24)  # a found product is asked again at most once a day (note 03 R3)
 PURGE_EVERY = timedelta(hours=24)  # negative cache rows past their TTL are purged daily (§9 B11)
 LOOKUPS_PER_HOUR = 60  # per person (note 03 R3)
@@ -231,6 +232,24 @@ def _off_status_of(mapped: off.Mapped) -> OffStatus:
     return "no_nutrition" if mapped.status == "no_nutrition" else "found"
 
 
+def _label_owed(cached: CacheRow) -> bool:
+    """A US or Canadian product kept from before the label's own numbers were asked for (:func:`app.off.wants_serving`)."""
+    payload = cached.payload
+    return (cached.status == "found" and payload is not None and not payload.get("label_asked") and off.wants_serving(payload)
+            and cached.age() >= LABEL_RETRY)
+
+
+def ask_again(conn: sqlite3.Connection, row: sqlite3.Row, gtin14: str) -> bool:
+    """Should a scan of this saved Open Food Facts food ask there again? Yes when its numbers may be wrong or incomplete."""
+    if row["source"] != "off":
+        return False
+    cached = cache_get(conn, gtin14, "off")
+    if cached is None:
+        return False
+    doubted = any(code.startswith(DOUBTS) for code in foods.parse_list(row["quality_json"]))
+    return _label_owed(cached) or (doubted and cached.age() >= REFRESH_AFTER)
+
+
 def off_step(conn: sqlite3.Connection, ctx: "Ctx", gtin14: str) -> OffOutcome:
     if not ctx.off_enabled:
         return OffOutcome("disabled")
@@ -238,7 +257,8 @@ def off_step(conn: sqlite3.Connection, ctx: "Ctx", gtin14: str) -> OffOutcome:
         return OffOutcome("consent_required")
     cached = cache_get(conn, gtin14, "off")
     if cached is not None:
-        may_refresh = ctx.refresh and cached.age() >= REFRESH_AFTER  # at most once a day per product
+        # At most once a day per product, except that one saved before the label's own column was read is asked about now.
+        may_refresh = ctx.refresh and (cached.age() >= REFRESH_AFTER or _label_owed(cached))
         if cached.status == "found" and cached.payload is not None and not may_refresh:
             mapped = off.map_product(cached.payload, gtin14)
             return OffOutcome(_off_status_of(mapped), mapped, cached.fetched_at)
@@ -265,7 +285,12 @@ def off_step(conn: sqlite3.Connection, ctx: "Ctx", gtin14: str) -> OffOutcome:
     if result.status == "not_found":
         fetched_at = cache_put(conn, gtin14, "off", "not_found", None)
         return OffOutcome("not_found", fetched_at=fetched_at)
-    trimmed = off.trim_product(result.product or {})
+    product = off.trim_product(result.product or {})
+    if off.wants_serving(product) and not ctx.runtime.bucket.take():
+        nutrition = client.fetch_label(off_code(gtin14))
+        if nutrition is not None:
+            product = {**product, "nutrition": {**nutrition, "aggregated_set": None}, "label_asked": True}
+    trimmed = off.trim_product(product)
     mapped = off.map_product(trimmed, gtin14)
     fetched_at = cache_put(conn, gtin14, "off", mapped.status, trimmed)
     return OffOutcome(_off_status_of(mapped), mapped, fetched_at)
@@ -568,25 +593,29 @@ def recheck_printed(conn: sqlite3.Connection) -> int:
     return changed
 
 
+# Codes for numbers Open Food Facts seems to have wrong. A scan asks about such a food again, a day later at the earliest.
+DOUBTS = ("whole_serving", "per_serving", "sodium_zero")
+
+
 def recheck_off(conn: sqlite3.Connection) -> int:
     """Look again at the Open Food Facts foods saved before :func:`app.off.doubtful` existed, and make the numbers that were
-    probably typed wrong unknown. Entries already logged keep theirs. Runs at each start; a second run finds nothing. A stored
+    probably typed wrong right, or unknown. Entries already logged keep theirs. Runs at each start; a second run finds nothing. A stored
     number is a whole mg, which is only exact enough for servings of 100 g and up; a smaller one is checked at its next scan.
     Returns how many foods changed. Commits."""
     changed = 0
     for row in conn.execute("SELECT * FROM foods WHERE source = 'off' AND hidden = 0 AND serving_g >= 100").fetchall():
         codes = foods.parse_list(row["quality_json"])
-        if {"no_serving", "prepared_values"}.intersection(codes) or any(c.startswith("whole_serving") or c == "sodium_zero" for c in codes):
+        if {"no_serving", "prepared_values"}.intersection(codes) or any(c.startswith(DOUBTS) for c in codes):
             continue
         nutrients = {key: row[key] for key in NUTRIENT_KEYS}
         doubts = off.doubtful(nutrients, row["serving_g"], row["ingredients_text"], "carbs_available" not in codes)
         if not doubts:
             continue
-        off.leave_out(nutrients, doubts)
+        doubts = off.settle(nutrients, doubts, row["serving_g"])
         codes += doubts + [code for code, key in (("potassium_unknown", "potassium_mg"), ("phosphorus_unknown", "phosphorus_mg"))
                            if nutrients[key] is None and code not in codes]
-        conn.execute("UPDATE foods SET sodium_mg = ?, potassium_mg = ?, phosphorus_mg = ?, calcium_mg = ?, quality_json = ?, updated_at = ? WHERE id = ?",
-                     (*(nutrients[k] for k in off.LABEL_MINERALS), json.dumps(codes), clock.now_iso(), row["id"]))
+        conn.execute(f"UPDATE foods SET {', '.join(f'{key} = ?' for key in NUTRIENT_KEYS)}, quality_json = ?, updated_at = ? WHERE id = ?",
+                     (*(nutrients[key] for key in NUTRIENT_KEYS), json.dumps(codes), clock.now_iso(), row["id"]))
         changed += 1
     conn.commit()
     return changed
@@ -729,7 +758,8 @@ def lookup(body: BarcodeLookup, request: Request, user: CurrentUser, conn: sqlit
         stands = None  # the person did not pick Open Food Facts: its food is not the answer, whatever USDA says
     else:
         stands = row
-    kept = stands is not None and (not body.refresh or source == "local")  # answered without asking Open Food Facts again
+    refresh = body.refresh or (stands is not None and source != "local" and ask_again(conn, stands, gtin14))
+    kept = stands is not None and (not refresh or source == "local")  # answered without asking Open Food Facts again
 
     try:
         request.app.state.auth.limits.take("barcode", user.id)
@@ -748,7 +778,7 @@ def lookup(body: BarcodeLookup, request: Request, user: CurrentUser, conn: sqlit
         app_version=request.app.version,
         usda_branded=bool(store_.get(conn, "food.usda_branded_barcode")),
         negative_ttl_hours=ttl,
-        refresh=body.refresh,
+        refresh=refresh,
     )
     with rt.lock_for(gtin14):
         usda_outcome = usda_step(conn, ctx, gtin14)

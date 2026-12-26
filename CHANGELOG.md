@@ -5,6 +5,24 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## 0.40.0 — 2026-12-26
+
+Scanned US foods show every number from the label, and drinks are measured in mL and fl oz.
+
+### Upgrading from 0.39 (read this first)
+
+No new schema step. Change the image tag to `:0.40` and start it. A food you scanned before gets its missing numbers when you scan it again.
+
+### Fixed
+
+* The app uses the numbers for one serving that Open Food Facts copied from the label. It used to read only the ones for 100 g, so a shake
+  had no sodium, potassium or calcium, and 2.1 g of fiber where the label says 2.
+* When a whole serving's amount is in the per 100 g box, it is shown for one serving with a note to check it. It used to be left out.
+* A drink shows mL and fl oz. An 11 fl oz shake read "325 g" and "11.46 oz". It also counts as fluid now, even when Open Food Facts files it
+  under powders.
+* A food with no sodium or potassium listed says so, instead of a green tick.
+* **Correct the numbers** shows the barcode without the extra zero at the front.
+
 ## 0.39.0 — 2026-12-26
 
 Wrong numbers from Open Food Facts are caught, and USDA can be searched by name after a scan.

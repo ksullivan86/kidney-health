@@ -144,7 +144,7 @@
       if (value == null || !Number.isFinite(value)) continue;
       const step = steps.find(([limit]) => value <= limit)[1];
       const printed = step * pyRound(value / step);
-      if (value >= step && Math.abs(printed - value) <= LABEL_ROUNDING * value) out[key] = printed;
+      if (value >= step && Math.abs(printed - value) <= Math.max(LABEL_ROUNDING * value, 0.15 * step)) out[key] = printed;
     }
     return out;
   }
