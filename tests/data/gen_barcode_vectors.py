@@ -272,7 +272,7 @@ def additive_vectors(rng: random.Random) -> list[dict]:
 
 
 def quality_vectors() -> list[dict]:
-    lists = [[], list(off.QUALITY_MESSAGES), ["implausible:sodium_mg", "filled_from_usda:potassium_mg", "filled_from_off:phosphorus_mg"],
+    lists = [[], list(off.QUALITY_MESSAGES), ["whole_serving:potassium_mg", "whole_serving:calcium_mg", "implausible:sodium_mg", "filled_from_usda:potassium_mg", "filled_from_off:phosphorus_mg"],
              ["implausible", "filled_from_usda", "unknown_code", "crowd_sourced", "implausible:not_a_key"], ["potassium_unknown"]]
     return [{"codes": codes, "items": off.quality_items(codes)} for codes in lists]
 
@@ -292,6 +292,23 @@ OFF_HAND: list[tuple[str, str, object]] = [  # (id, GTIN-14, product: a dict or 
     ("salt_and_sodium_match", "03017624010701", {"countries_tags": ["en:germany"], "serving_quantity": 30, "serving_quantity_unit": "g",
                                                  "nutriments": {"energy-kcal_100g": 500, "salt_100g": 1.25, "sodium_100g": 0.5,
                                                                 "proteins_100g": 5, "fat_100g": 30, "carbohydrates_100g": 50}}),
+    ("shake_minerals_typed_whole", "00643843805984", {
+        "product_name": "Chocolate", "brands": "Premier Protein", "countries_tags": ["en:united-states"], "serving_size": "1 shake (11 fl oz)",
+        "serving_quantity": 325.3085, "serving_quantity_unit": "ml", "nutrition_data_per": "100g",
+        "ingredients_text": "Filtered water, milk protein concentrate, cocoa powder, salt, sucralose",
+        "nutriments": {"energy-kcal_100g": 48.5, "proteins_100g": 9.1, "fat_100g": 0.9, "carbohydrates_100g": 1.2, "sodium_100g": 0, "salt_100g": 0,
+                       "potassium_100g": 0.32, "calcium_100g": 0.65}}),
+    ("shake_all_typed_whole", "00643843805984", {
+        "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325.3085, "serving_quantity_unit": "ml",
+        "nutriments": {"energy-kcal_100g": 160, "proteins_100g": 30, "fat_100g": 3, "carbohydrates_100g": 4, "sodium_100g": 0.23,
+                       "potassium_100g": 0.32, "calcium_100g": 0.65}}),
+    ("shake_entered_right", "00643843805984", {
+        "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325, "serving_quantity_unit": "ml",
+        "nutriments": {"energy-kcal_100g": 49.2, "proteins_100g": 9.23, "fat_100g": 0.92, "carbohydrates_100g": 1.23, "sodium_100g": 0.0708,
+                       "potassium_100g": 0.0985, "calcium_100g": 0.2}}),
+    ("unsalted_zero_sodium", "00643843805984", {
+        "product_name": "Nuts", "countries_tags": ["en:united-states"], "serving_quantity": 28, "serving_quantity_unit": "g",
+        "ingredients_text": "Peanuts, no added salt", "nutriments": {"energy-kcal_100g": 600, "proteins_100g": 25, "sodium_100g": 0}}),
     ("salt_and_sodium_us", "00049000028911", {"countries_tags": ["en:united-states"], "nutriments": {"salt_100g": 1.25, "sodium_100g": 0.5}}),
     ("per_serving_only", "00049000028911", {"product_name": "Bar", "nutrition_data_per": "serving", "serving_quantity": "40",
                                            "serving_quantity_unit": "g", "serving_size": "1 bar (40 g)",

@@ -238,11 +238,27 @@
     food.source_url = KH.off.usdaAttribution().url;
   }
 
+  // barcode.recheck_off, for one food; true when it changed.
+  function recheckOff(food) {
+    const codes = (food.quality || []).map(String);
+    if (food.source !== 'off' || food.hidden || !(food.serving_g >= 100) || codes.some((c) => c === 'no_serving' || c === 'prepared_values'
+      || c === 'sodium_zero' || c.startsWith('whole_serving'))) return false;
+    const nutrients = { ...(food.nutrients || {}) };
+    const doubts = KH.off.doubtful(nutrients, food.serving_g, food.ingredients_text, !codes.includes('carbs_available'));
+    if (!doubts.length) return false;
+    KH.off.leaveOut(nutrients, doubts);
+    food.nutrients = nutrients;
+    food.quality = [...codes, ...doubts, ...[['potassium_unknown', 'potassium_mg'], ['phosphorus_unknown', 'phosphorus_mg']]
+      .filter(([code, key]) => nutrients[key] == null && !codes.includes(code)).map(([code]) => code)];
+    return true;
+  }
+
   Object.assign(MockApi.prototype, {
     // barcode.separate_sources, for the foods this phone or browser holds (it keeps no USDA answers): run when they are read back.
     _separateSources() {
       let n = 0;
       for (const f of this._foods || []) if (!f.hidden && mixed(f)) { takeOutOff(f); f.updated_at = this._stamp(); n += 1; }
+      for (const f of this._foods || []) if (recheckOff(f)) { f.updated_at = this._stamp(); n += 1; }
       return n;
     },
     // barcode._attributions_of_row

@@ -85,6 +85,14 @@ could not be reached. Foods saved from Open Food Facts before are not offered in
 and saved meals keep them, and a food whose numbers you corrected stays yours. The switch is the same one in the web app and the
 iPhone app: change it in either place.
 
+### Numbers that look typed wrong
+
+Anyone can edit Open Food Facts, and its form asks for the amount in 100 g. Some people type the amount for the whole serving there. The app
+would then multiply it by the serving. It checks for this on US products of any size but 100 g: labels there round potassium, sodium,
+phosphorus and calcium to 10 mg ([21 CFR 101.9](https://www.ecfr.gov/current/title-21/section-101.9)). When two or more are round for 100 g but
+not for the serving, they are left out and the food says why. If the calories and macros look the same way, they stay, with a warning.
+0 sodium in a food with salt in its ingredients is left out too. The rule is `doubtful` in `app/off.py`.
+
 ### How a lookup works
 
 1. The number is checked first: the GS1 check digit, then the kind of code. **In-store codes** for
@@ -95,7 +103,9 @@ iPhone app: change it in either place.
    one), then a shared product you scanned before. Your own copy always wins, so numbers corrected with
    **Not right? Correct the numbers** stay.
 3. **USDA FoodData Central, Branded Foods** (with a USDA key) is asked first. The numbers come from the maker. The app
-   tries the 12-, 13- and 14-digit forms of the barcode and accepts only an exact match.
+   tries the 12-, 13- and 14-digit forms of the barcode and accepts only an exact match. The box and the single
+   bottle often have different barcodes, and USDA may list only one. **Find it in USDA by name** then shows the closest products. The
+   person picks one, checks it against the label and saves it as their own food with the scanned barcode. The app never matches by itself.
 4. **Open Food Facts** is the backup, only if you turned on **Also use Open Food Facts**. The app asks it when USDA does not know the
    product, has no nutrition facts for it, cannot answer, or is not set up. A product found
    there is kept until someone taps refresh, at most once a day. "Not found" is remembered for 24 hours.

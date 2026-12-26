@@ -150,6 +150,11 @@ QUALITY_MESSAGES: dict[str, str] = {
                               "used. Enter the food from the package label.",
     "energy_mismatch": "The calories do not match the protein, fat and carbohydrate listed. One of them may be wrong.",
     "implausible": "A value was impossible for a food and was left out",
+    "whole_serving": "Left out, because Open Food Facts seems to have a whole serving's amount in its per 100 g box. "
+                     "Copy it from the package",
+    "whole_serving_all": "These numbers look like one serving's, typed into the per 100 g boxes. The calories and carbohydrate "
+                         "here may be wrong. Check them against the package before you use them.",
+    "sodium_zero": "Open Food Facts says 0 sodium, but the ingredients include salt. It was left out. Copy it from the package.",
     "no_nutrition": "This product has no nutrition facts in Open Food Facts.",
     "filled_from_usda": "Missing values were filled in from USDA FoodData Central",
     "filled_from_off": "Missing values were filled in from Open Food Facts",
@@ -688,6 +693,54 @@ def _serving(product: Mapping[str, Any], liquid: bool) -> tuple[float, str, list
     return 100.0, ("100 mL" if liquid else "100 g"), quality
 
 
+# US labels round these to the nearest 10 mg (21 CFR 101.9(c)(8)(iii); sodium above 140 mg, (c)(4)).
+LABEL_MINERALS = ("sodium_mg", "potassium_mg", "phosphorus_mg", "calcium_mg")
+SALT_WORD_RE = re.compile(r"(?<![a-z])(?:salt|sodium chloride)(?![a-z])")
+NOT_SALT_RE = re.compile(r"(?<![a-z])(?:(?:no|without|zero|low|potassium|substitute)[ -](?:added[ -])?salt|salt[ -](?:free|substitute))(?![a-z])")
+
+
+def doubtful(nutrients: Mapping[str, float | None], serving_g: float, ingredients: str | None, us_label: bool) -> list[str]:
+    """Quality codes for numbers that were probably typed wrong into Open Food Facts (owner, 2026-12-26: a 325 mL shake whose
+    label says 320 mg of potassium was listed with 320 mg in 100 g, so the app showed 1,041 mg). Pure.
+
+    ``whole_serving:<key>``: on a US label, two or more minerals are a multiple of 10 mg per 100 g, as labels print them, and
+    do not come out as one for the serving. Numbers worked out from the label do the opposite.
+    ``whole_serving_all``: the calories and macros show the same sign. They are kept, with the warning.
+    ``sodium_zero``: no sodium at all in a food with salt in its ingredients."""
+    codes: list[str] = []
+    ratio = serving_g / 100.0
+    if us_label and abs(ratio - 1.0) > 0.05:
+        typed: list[str] = []
+        off_step = False
+        for key in LABEL_MINERALS:
+            value = nutrients.get(key)
+            if value is None or value / ratio < 50:
+                continue
+            per_100 = value / ratio
+            if abs(per_100 - 10 * round(per_100 / 10)) <= max(0.2, per_100 / 1000):
+                typed.append(key)
+                off_step = off_step or abs(value - 10 * round(value / 10)) > 0.6
+        if len(typed) >= 2 and off_step:
+            codes.extend(f"whole_serving:{key}" for key in typed)
+            macros = [nutrients.get(key) for key in ("calories_kcal", "carbs_g", "protein_g", "fat_g")]
+            if all(v is not None for v in macros):
+                kcal, *grams = [v / ratio for v in macros]  # type: ignore[operator]
+                if kcal >= 50 and abs(kcal - 10 * round(kcal / 10)) <= 0.2 and all(abs(g - round(g)) <= 0.04 for g in grams):
+                    codes.append("whole_serving_all")
+    if nutrients.get("sodium_mg") == 0 and ingredients and SALT_WORD_RE.search(NOT_SALT_RE.sub(" ", ingredients.lower())):
+        codes.append("sodium_zero")
+    return codes
+
+
+def leave_out(nutrients: dict[str, float | None], codes: Iterable[str]) -> None:
+    """Make the numbers named by :func:`doubtful` unknown."""
+    for code in codes:
+        if code.startswith("whole_serving:"):
+            nutrients[code.partition(":")[2]] = None
+        elif code == "sodium_zero":
+            nutrients["sodium_mg"] = None
+
+
 def map_product(product: Mapping[str, Any], gtin14: str) -> Mapped:
     """Map an Open Food Facts product (fresh or trimmed) to the app's food model (note 03 R3)."""
     product = trim_product(product)
@@ -771,6 +824,10 @@ def map_product(product: Mapping[str, Any], gtin14: str) -> Mapped:
             nutrients[key] = None
             implausible.append(key)
     quality.extend(f"implausible:{key}" for key in implausible)
+    if not per_serving_label and "no_serving" not in quality:
+        doubts = doubtful(nutrients, serving_g, ingredients, us_label)
+        leave_out(nutrients, doubts)
+        quality.extend(doubts)
 
     no_nutrition = weight_unknown or str(product.get("no_nutrition_data") or "") == "on" or all(
         nutrients.get(k) is None for k in ("calories_kcal", "protein_g", "fat_g", "carbs_g")
@@ -843,8 +900,11 @@ def quality_items(codes: Iterable[str]) -> list[dict[str, str]]:
         if key:
             nutrient = NUTRIENT_BY_KEY.get(key)
             label = nutrient.label.lower() if nutrient else key
+            if code == "whole_serving" and items and items[-1]["code"] == code:  # one sentence for all of them
+                items[-1]["message"] = f"{items[-1]['message'][:-1]}, {label}."
+                continue
             message = f"{message}: {label}."
-        elif code in ("implausible", "filled_from_usda", "filled_from_off"):
+        elif code in ("whole_serving", "implausible", "filled_from_usda", "filled_from_off"):
             message = f"{message}."
         items.append({"code": code, "message": message})
     return items

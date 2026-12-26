@@ -999,3 +999,35 @@ def test_a_usda_record_of_the_wrong_shape_is_a_failed_lookup(world_only_usda: Wo
     assert r.status_code == 502, r.text
     with sqlite3.connect(world_only_usda.client.app.state.settings.db_path) as conn:
         assert conn.execute("SELECT COUNT(*) FROM barcode_cache").fetchone()[0] == 0  # not kept
+
+
+# --- Numbers typed wrong into Open Food Facts (owner, 2026-12-26) ------------------------------------------------ #
+
+SHAKE = {"calories_kcal": 157.8, "carbs_g": 3.9, "protein_g": 29.6, "fat_g": 2.9, "sodium_mg": 0, "potassium_mg": 1041, "phosphorus_mg": None,
+         "calcium_mg": 2115}
+
+
+def test_a_whole_servings_minerals_in_the_per_100_box_are_doubted():
+    """The label says 320 mg of potassium and 650 mg of calcium in the 325 mL shake."""
+    codes = off.doubtful(SHAKE, 325.3, "water, milk protein, salt", True)
+    assert codes == ["whole_serving:potassium_mg", "whole_serving:calcium_mg", "sodium_zero"]
+    right = {**SHAKE, "sodium_mg": 230, "potassium_mg": 320, "calcium_mg": 650}
+    assert off.doubtful(right, 325.3, "water, milk protein, salt", True) == []
+    assert off.doubtful({**SHAKE, "sodium_mg": 230}, 325.3, None, False) == []  # only US labels round this way
+
+
+def test_a_food_saved_before_the_check_is_put_right_once(client):
+    foods = foods_module
+    conn = sqlite3.connect(client.app.state.settings.db_path)
+    conn.row_factory = sqlite3.Row
+    food_id = foods.insert_food(conn, source="off", name="Chocolate", brand="Premier Protein", category=None, serving_desc="1 shake",
+                                serving_g=325.3, nutrients=SHAKE, flags=[], kidney_notes=None,
+                                provenance=foods.Provenance(gtin="00643843805984", source_license="ODbL-1.0", ingredients_text="water, salt",
+                                                            quality=("crowd_sourced", "ml_as_g", "phosphorus_unknown")))
+    conn.commit()
+    assert barcode.recheck_off(conn) == 1
+    row = conn.execute("SELECT * FROM foods WHERE id = ?", (food_id,)).fetchone()
+    assert (row["sodium_mg"], row["potassium_mg"], row["calcium_mg"]) == (None, None, None)
+    assert row["protein_g"] == 29.6
+    assert barcode.recheck_off(conn) == 0
+    conn.close()

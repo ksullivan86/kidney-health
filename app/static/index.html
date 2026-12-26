@@ -1858,6 +1858,8 @@
         </details>
         <!-- Numbers that do not match the label (js/views/add.js correctFood) -->
         <button class="link-btn" type="button" id="entry-fix" hidden>Not right? Correct the numbers</button>
+        <!-- An Open Food Facts food: USDA may list it under another barcode (js/views/add.js findInUsda) -->
+        <button class="link-btn" type="button" id="entry-usda" hidden>Look for it in USDA by name</button>
         <!-- Your own food with a barcode (design note 62; js/views/off_send.js) -->
         <button class="link-btn" type="button" id="entry-off-send" hidden>Send to Open Food Facts</button>
       </div>
@@ -2139,7 +2141,7 @@
     <div class="sheet-head">
       <div>
         <h2 id="sheet-usda-title" class="sheet-title">Search USDA FoodData Central</h2>
-        <div class="sheet-sub">Import a food into your database, then log it.</div>
+        <div class="sheet-sub" id="usda-sub">Import a food into your database, then log it.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>

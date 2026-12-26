@@ -134,7 +134,8 @@ The plain **New food** button opens the same form without the steps:
 
 ### Correct a food's numbers
 
-Labels change, and a database can be wrong. When you add a food or change an entry, tap **Not right? Correct the numbers** under its
+Labels change, and a database can be wrong. Some Open Food Facts pages have the amount for a whole serving where the amount in 100 g belongs.
+When the app sees signs of that, it leaves the number out and says so. When you add a food or change an entry, tap **Not right? Correct the numbers** under its
 nutrients. In the pantry it is next to the food. Copy the numbers from the label and tap **Save the correction**.
 
 It is saved as your own food. The next scan and search find yours, and no database changes it back. Days you already logged keep
@@ -188,7 +189,8 @@ photo. If the packet has a barcode, tap **Ignore barcodes** in the iPhone app's 
   for HTTPS.
 - **The camera shows a black picture.** Use the photo button instead.
 - **"Barcode lookups are off."** Ask your admin to switch on Open Food Facts, or use New food.
-- **"USDA does not list this barcode."** Tap **Add this food** and enter it from the label once. Or turn on **Also use Open Food
+- **"USDA does not list this barcode."** Tap **Find it in USDA by name**. The same product in another package, such as a single bottle, may
+  be there. Check its numbers against your label before you save it. Or tap **Add this food** and enter it from the label once. Or turn on **Also use Open Food
   Facts** at the top of Scan, and the app looks there too.
 - **"This is a store barcode for a weighed item."** Deli, meat and produce labels printed in the shop are
   only unique inside that shop, so the app does not look them up. Use New food.

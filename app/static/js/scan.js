@@ -529,6 +529,16 @@
       KH.views.add.openQuick({ name: name || '', gtin: digits, trigger: $('#btn-scan'), guide: true });
     } }, 'Add this food');
   }
+  // USDA may list the product under another package's barcode: the person looks for it by name (js/views/add.js findInUsda).
+  function byName(data) {
+    if ((data.checked || {}).usda !== 'not_found' || (KH.flags.MOCK && !KH.flags.DEVICE)) return null;
+    const code = lastCode ? lastCode.code : data.gtin;
+    return h('button', { class: 'btn secondary', type: 'button', id: 'scan-usda-name', onclick: () => {
+      const done = pick; const use = pickUse; pick = null; dlg.close();
+      KH.views.add.findInUsda({ code, q: data.name || '', trigger: $('#btn-scan'), saveText: use ? use.save : null,
+        onFood: done ? (food) => done({ food, code, name: food.name, added: true }) : null });
+    } }, 'Find it in USDA by name');
+  }
   function tryAgain(label = 'Try again') {
     return actionButton(label, 'secondary', async () => {
       if (KH.mock && KH.mock.serverApi) KH.mock.serverApi.forget(); // the iPhone app: ask the server again now, not in a minute
@@ -562,7 +572,7 @@
       panel(data.name ? 'No nutrition facts for this product' : 'Product not found',
         data.name ? h('p', { class: 'scan-product' }, data.name) : null,
         h('p', {}, detail),
-        h('div', { class: 'settings-actions' }, enterFromLabel(data.gtin, data.name)),
+        h('div', { class: 'settings-actions' }, enterFromLabel(data.gtin, data.name), byName(data)),
         contribute ? h('p', { class: 'hint' }, 'Want to help others? ', newTab(contribute, 'Add it to Open Food Facts'),
           ' (their free, open database; you can add the label photo and numbers there).') : null);
       return;
@@ -746,7 +756,8 @@
     clear(container);
     const atts = food ? attributionsOf(food) : [];
     const quality = (food && food.quality) || [];
-    const additives = (food && food.additives) || [];
+    // Phosphate and potassium additives matter with kidney disease; the general edition leaves them out (owner, 2026-12-26).
+    const additives = KH.rules.EDITION === 'general' ? [] : (food && food.additives) || [];
     if (!atts.length && !quality.length && !additives.length && !(food && (food.gtin || food.ingredients_text))) { container.hidden = true; return; }
     container.hidden = false;
     for (const a of atts) {

@@ -544,6 +544,30 @@ def separate_sources(conn: sqlite3.Connection) -> int:
     return changed
 
 
+def recheck_off(conn: sqlite3.Connection) -> int:
+    """Look again at the Open Food Facts foods saved before :func:`app.off.doubtful` existed, and make the numbers that were
+    probably typed wrong unknown. Entries already logged keep theirs. Runs at each start; a second run finds nothing. A stored
+    number is a whole mg, which is only exact enough for servings of 100 g and up; a smaller one is checked at its next scan.
+    Returns how many foods changed. Commits."""
+    changed = 0
+    for row in conn.execute("SELECT * FROM foods WHERE source = 'off' AND hidden = 0 AND serving_g >= 100").fetchall():
+        codes = foods.parse_list(row["quality_json"])
+        if {"no_serving", "prepared_values"}.intersection(codes) or any(c.startswith("whole_serving") or c == "sodium_zero" for c in codes):
+            continue
+        nutrients = {key: row[key] for key in NUTRIENT_KEYS}
+        doubts = off.doubtful(nutrients, row["serving_g"], row["ingredients_text"], "carbs_available" not in codes)
+        if not doubts:
+            continue
+        off.leave_out(nutrients, doubts)
+        codes += doubts + [code for code, key in (("potassium_unknown", "potassium_mg"), ("phosphorus_unknown", "phosphorus_mg"))
+                           if nutrients[key] is None and code not in codes]
+        conn.execute("UPDATE foods SET sodium_mg = ?, potassium_mg = ?, phosphorus_mg = ?, calcium_mg = ?, quality_json = ?, updated_at = ? WHERE id = ?",
+                     (*(nutrients[k] for k in off.LABEL_MINERALS), json.dumps(codes), clock.now_iso(), row["id"]))
+        changed += 1
+    conn.commit()
+    return changed
+
+
 def _take_out_off(conn: sqlite3.Connection, row: sqlite3.Row) -> None:
     """A mixed USDA food with no cached USDA answer: the numbers filled in from Open Food Facts become unknown."""
     try:

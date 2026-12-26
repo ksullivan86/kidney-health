@@ -352,7 +352,17 @@
   function drawFix() {
     if (fixBtn) fixBtn.hidden = !canFix(sheet.food) || !!(sheet.entry && sheet.entry.pending);
     if (KH.offSend) KH.offSend.draw(sheet.food); // js/views/off_send.js
+    usdaBtn.hidden = !(sheet.mode === 'add' && sheet.food && sheet.food.source === 'off' && sheet.food.gtin && !(MOCK && !KH.flags.DEVICE));
   }
+  // USDA does not have this barcode, but may list the product under another one, such as the single bottle's (owner, 2026-12-26).
+  const usdaBtn = $('#entry-usda');
+  usdaBtn.addEventListener('click', () => {
+    const food = sheet.food;
+    if (!food || sheet.busy) return;
+    const words = food.brand && !food.name.toLowerCase().includes(food.brand.toLowerCase()) ? `${food.brand} ${food.name}` : food.name;
+    entryDlg.close();
+    findInUsda({ code: KH.gtin.offCode(food.gtin), q: words, trigger: $('#food-search') });
+  });
   if (fixBtn) fixBtn.addEventListener('click', () => {
     const { food, entry, mode } = sheet;
     if (!food || sheet.busy) return;
@@ -532,6 +542,7 @@
     }
     const all = clear($('#entry-preview-all'));
     for (const n of NUTRIENTS) {
+      if (n.key === 'phosphorus_mg' && scaled[n.key] == null && KH.rules.EDITION === 'general') continue; // Feed Me: shown when it is listed
       all.append(h('div', { class: 'ng' }, h('span', {}, n.label), h('b', {}, scaled[n.key] == null ? 'not listed' : fmtWithUnit(scaled[n.key], n.key))));
     }
 
@@ -740,8 +751,13 @@
   // food is changed. Any other food becomes your own copy, with its barcode, so the next scan finds yours and nothing overwrites it.
   let fixing = null; // { food, onFixed } while Quick add is open for that
   const canFix = (f) => !!f && f.id != null && !(KH.off && !KH.off.weightKnown(f)); // "as prepared" values go with that product only
-  function correctFood(food, { trigger = null, onFixed = null } = {}) {
-    openQuick({ name: food.name, gtin: food.gtin || '', trigger, fix: { food, onFixed } });
+  function correctFood(food, { trigger = null, onFixed = null, code = null, saveText = null } = {}) {
+    openQuick({ name: food.name, gtin: code || food.gtin || '', trigger, saveText, fix: { food, onFixed, code } });
+  }
+  // A scanned barcode USDA does not have: the person finds the product in USDA by name, checks its numbers against the package, and
+  // saves it as their own food with the scanned barcode. Nothing is matched without them. `onFood` takes the food (the Pantry).
+  function findInUsda({ code, q = '', trigger = null, onFood = null, saveText = null }) {
+    openUsda(trigger, { code, q, saveText, onFood: onFood || ((food) => openEntrySheet('add', { food, trigger: $('#food-search') })) });
   }
   function fillFrom(f) {
     $('#q-serving-desc').value = f.serving_desc || '1 serving';
@@ -765,6 +781,7 @@
       await api.deleteFood(copy.id).catch(() => {}); // refused: no unchanged copy is left behind
       throw e;
     }
+    if (fixing && fixing.code) return mine; // another package of it: the one it came from stays where it is
     // Yours takes the place of the one it came from in the pantry. A slip here loses no correction.
     try {
       const { items } = await KH.request('GET', '/api/pantry');
@@ -783,13 +800,14 @@
     quickSaved = typeof onSaved === 'function' ? onSaved : null;
     quickOnly = false;
     quickDlg.classList.toggle('for-pantry', !!quickSaved || !!fix); // no meal and no servings to log
-    $('#sheet-quick-title').textContent = fix ? 'Correct the numbers' : 'New food'; // was "Quick add" (owner, 2026-12-19: it is how you add a food the list lacks)
+    $('#sheet-quick-title').textContent = fix && fix.code ? 'Check against your package' : fix ? 'Correct the numbers' : 'New food'; // was "Quick add" (owner, 2026-12-19: it is how you add a food the list lacks)
     const barcode = guide && !gtin && !onSaved; // New food from Add starts with the barcode
-    $('#sheet-quick-sub').textContent = fix ? `Copy them from the label. ${fix.food.source === 'custom' ? '' : 'It is saved as your own food, and a scan finds yours from then on. '}What you logged on other days keeps its numbers.`
+    $('#sheet-quick-sub').textContent = fix && fix.code ? 'These are USDA\'s numbers for a similar product. Change any that differ from your label. Your next scan of this barcode finds this food.'
+      : fix ? `Copy them from the label. ${fix.food.source === 'custom' ? '' : 'It is saved as your own food, and a scan finds yours from then on. '}What you logged on other days keeps its numbers.`
       : barcode ? 'Add a food from its pack, one short step at a time.'
       : guide ? 'For a food that is in no database. Three short steps from its pack.'
       : 'Not in the list? Add it from its label. It is saved as your own food, so you can log it again.';
-    $('#quick-save').textContent = fix ? 'Save the correction' : quickSaved ? saveText || 'Save and add to the pantry' : 'Log it';
+    $('#quick-save').textContent = fix && fix.code ? saveText || 'Save' : fix ? 'Save the correction' : quickSaved ? saveText || 'Save and add to the pantry' : 'Log it';
     $('#quick-save-only').hidden = !guide || !!quickSaved;
     quickForm.reset();
     KH.forms.clearFieldErrors(quickForm);
@@ -864,7 +882,7 @@
           gtin: body.gtin, ingredients_text: body.ingredients_text });
         if (!current()) return;
         quickDlg.close();
-        toast(`Corrected ${mine.name}.`, 'ok');
+        toast(fix.code ? `Saved ${mine.name}.` : `Corrected ${mine.name}.`, 'ok');
         if (fix.onFixed) await fix.onFixed(mine);
         return;
       }
@@ -947,13 +965,16 @@
   // The USDA sheet: "More from USDA" under the search results (the Search USDA button is gone, owner 2026-12-20).
   const usdaOpener = $('#btn-usda');
   if (usdaOpener) usdaOpener.addEventListener('click', (e) => openUsda(e.currentTarget));
-  function openUsda(trigger) {
+  let usdaFor = null; // { code, onFood }: the scanned barcode this search is for (findInUsda)
+  function openUsda(trigger, find = null) {
     const e = { currentTarget: trigger };
+    usdaFor = find;
+    $('#usda-sub').textContent = find ? 'Pick the one closest to your package. You check its numbers next.' : 'Import a food into your database, then log it.';
     usdaSheetTurn += 1;
     clear(usdaResults);
     usdaStatus.textContent = MOCK && !DEVICE ? USDA_DISABLED_MSG : '';
-    const typed = $('#food-search') ? $('#food-search').value.trim() : '';
-    if (typed && !$('#usda-q').value.trim()) $('#usda-q').value = typed; // carry on from the food search
+    const typed = find ? find.q : $('#food-search') ? $('#food-search').value.trim() : '';
+    if (find || (typed && !$('#usda-q').value.trim())) $('#usda-q').value = typed; // carry on from the food search
     sheets.open(usdaDlg, e.currentTarget, $('#usda-q'));
     if (typed && !(MOCK && !DEVICE)) usdaSearch();
   }
@@ -969,14 +990,14 @@
       const res = await api.usdaSearch(q);
       if (!current()) return;
       const foods = res.foods || [];
-      usdaStatus.textContent = foods.length ? `${foods.length} results. Tap one to import it.` : 'No results from USDA.';
+      usdaStatus.textContent = foods.length ? `${foods.length} ${foods.length === 1 ? 'result' : 'results'}. ${usdaFor ? 'Tap the closest one.' : 'Tap one to import it.'}` : 'No results from USDA.';
       for (const f of foods) {
         const btn = h('button', { class: 'row-btn', type: 'button' },
           s('svg', { class: 'rating', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: 'M12 4v16M4 12h16', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.6 })),
           h('div', { class: 'row-main' },
             h('div', { class: 'row-title' }, f.description),
             h('div', { class: 'row-sub' }, [f.brand, f.category, f.data_type].filter(Boolean).join(' · '))),
-          h('span', { class: 'muted small' }, 'Import'));
+          h('span', { class: 'row-nums' }, usdaFor ? 'Check' : 'Import'));
         btn.addEventListener('click', () => usdaImport(f, btn));
         usdaResults.append(h('li', {}, btn));
       }
@@ -991,10 +1012,12 @@
     btn.disabled = true;
     usdaStatus.textContent = `Importing “${f.description}”…`;
     const sheetTurn = usdaSheetTurn;
+    const find = usdaFor;
     try {
       const food = await api.usdaImport(f.fdc_id);
       if (sheetTurn !== usdaSheetTurn) { toast(`Imported ${food.name}`, 'ok'); return; } // the sheet was closed meanwhile: open nothing
       usdaDlg.close();
+      if (find) { correctFood(food, { code: find.code, saveText: find.saveText, trigger: $('#food-search'), onFixed: find.onFood }); return; }
       toast(`Imported ${food.name}`, 'ok');
       openEntrySheet('add', { food, trigger: $('#food-search') });
     } catch (err) {
@@ -1016,5 +1039,5 @@
   }
 
   router.register('add', () => initAdd());
-  KH.views.add = { initAdd, runSearch, renderSavedShortcuts, openEntrySheet, setServings, openQuick, openUsda, correctFood, canFix };
+  KH.views.add = { initAdd, runSearch, renderSavedShortcuts, openEntrySheet, setServings, openQuick, openUsda, findInUsda, correctFood, canFix };
 })();

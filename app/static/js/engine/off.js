@@ -47,6 +47,11 @@
       + 'used. Enter the food from the package label.',
     energy_mismatch: 'The calories do not match the protein, fat and carbohydrate listed. One of them may be wrong.',
     implausible: 'A value was impossible for a food and was left out',
+    whole_serving: 'Left out, because Open Food Facts seems to have a whole serving\'s amount in its per 100 g box. '
+      + 'Copy it from the package',
+    whole_serving_all: 'These numbers look like one serving\'s, typed into the per 100 g boxes. The calories and carbohydrate '
+      + 'here may be wrong. Check them against the package before you use them.',
+    sodium_zero: 'Open Food Facts says 0 sodium, but the ingredients include salt. It was left out. Copy it from the package.',
     no_nutrition: 'This product has no nutrition facts in Open Food Facts.',
     filled_from_usda: 'Missing values were filled in from USDA FoodData Central',
     filled_from_off: 'Missing values were filled in from Open Food Facts',
@@ -91,8 +96,13 @@
       if (KIDNEY_QUALITY.includes(code) && KH.rules && KH.rules.EDITION === 'general') continue;
       let message = Object.prototype.hasOwnProperty.call(QUALITY_MESSAGES, code) ? QUALITY_MESSAGES[code] : null;
       if (message == null) continue; // a code from a newer version this one does not know
+      const last = out[out.length - 1];
+      if (key && code === 'whole_serving' && last && last.code === code) { // one sentence for all of them
+        last.message = `${last.message.slice(0, -1)}, ${NUT[key] ? NUT[key].label.toLowerCase() : key}.`;
+        continue;
+      }
       if (key) message = `${message}: ${NUT[key] ? NUT[key].label.toLowerCase() : key}.`;
-      else if (code === 'implausible' || code === 'filled_from_usda' || code === 'filled_from_off') message = `${message}.`;
+      else if (code === 'whole_serving' || code === 'implausible' || code === 'filled_from_usda' || code === 'filled_from_off') message = `${message}.`;
       out.push({ code, message });
     }
     return out;
@@ -463,6 +473,46 @@
     return [100, liquid ? '100 mL' : '100 g', quality];
   }
 
+  // off.doubtful: codes for numbers that were probably typed wrong into Open Food Facts (a whole serving's amount in the per 100 g
+  // box; no sodium in a food with salt). off.leave_out makes them unknown.
+  const LABEL_MINERALS = ['sodium_mg', 'potassium_mg', 'phosphorus_mg', 'calcium_mg'];
+  const SALT_WORD_RE = /(?<![a-z])(?:salt|sodium chloride)(?![a-z])/;
+  const NOT_SALT_RE = /(?<![a-z])(?:(?:no|without|zero|low|potassium|substitute)[ -](?:added[ -])?salt|salt[ -](?:free|substitute))(?![a-z])/g;
+  function doubtful(nutrients, servingG, ingredients, usLabel) {
+    const codes = [];
+    const ratio = servingG / 100;
+    const round = KH.rules.pyRound;
+    if (usLabel && Math.abs(ratio - 1) > 0.05) {
+      const typed = [];
+      let offStep = false;
+      for (const key of LABEL_MINERALS) {
+        const value = nutrients[key];
+        if (value == null || value / ratio < 50) continue;
+        const per100 = value / ratio;
+        if (Math.abs(per100 - 10 * round(per100 / 10)) <= Math.max(0.2, per100 / 1000)) {
+          typed.push(key);
+          offStep = offStep || Math.abs(value - 10 * round(value / 10)) > 0.6;
+        }
+      }
+      if (typed.length >= 2 && offStep) {
+        for (const key of typed) codes.push(`whole_serving:${key}`);
+        const macros = ['calories_kcal', 'carbs_g', 'protein_g', 'fat_g'].map((k) => nutrients[k]);
+        if (macros.every((v) => v != null)) {
+          const [kcal, ...grams] = macros.map((v) => v / ratio);
+          if (kcal >= 50 && Math.abs(kcal - 10 * round(kcal / 10)) <= 0.2 && grams.every((g) => Math.abs(g - round(g)) <= 0.04)) codes.push('whole_serving_all');
+        }
+      }
+    }
+    if (nutrients.sodium_mg === 0 && ingredients && SALT_WORD_RE.test(ingredients.toLowerCase().replace(NOT_SALT_RE, ' '))) codes.push('sodium_zero');
+    return codes;
+  }
+  function leaveOut(nutrients, codes) {
+    for (const code of codes) {
+      if (code.startsWith('whole_serving:')) nutrients[code.slice('whole_serving:'.length)] = null;
+      else if (code === 'sodium_zero') nutrients.sodium_mg = null;
+    }
+  }
+
   // off.map_product: the fields of the server's `Mapped` (status, name, brand, category, serving_desc, serving_g,
   // nutrients, flags, kidney_notes, ingredients_text, additives, quality, us_label, country_known).
   function mapProduct(product, gtin14) {
@@ -541,6 +591,11 @@
       }
     }
     for (const key of implausible) quality.push(`implausible:${key}`);
+    if (!perServingLabel && !quality.includes('no_serving')) {
+      const doubts = doubtful(nutrients, servingG, ingredients, usLabel);
+      leaveOut(nutrients, doubts);
+      quality.push(...doubts);
+    }
 
     const noNutrition = weightUnknown || str(or(get(product, 'no_nutrition_data'), '')) === 'on'
       || ['calories_kcal', 'protein_g', 'fat_g', 'carbs_g'].every((k) => nutrients[k] == null);
@@ -603,6 +658,6 @@
 
   KH.off = { LICENSE, ATTRIBUTION_TEXT, LICENSE_URL, HOME_URL, PRODUCT_PAGE_PREFIX, CONTRIBUTE_URL, USDA_LICENSE, USDA_HOME_URL,
     USDA_ATTRIBUTION_TEXT, METHOD_URL, QUALITY_MESSAGES, warning, productPage, attribution, usdaAttribution, qualityItems, safeHttpsUrl,
-    WEIGHT_UNKNOWN_CODES, WEIGHT_UNKNOWN_DETAIL, weightKnown, py, finiteNumber, trimProduct, parseNutritionV35, isLiquid,
+    WEIGHT_UNKNOWN_CODES, WEIGHT_UNKNOWN_DETAIL, weightKnown, doubtful, leaveOut, py, finiteNumber, trimProduct, parseNutritionV35, isLiquid,
     mapProduct, foodKwargs, row, packSize, FIELDS };
 })();

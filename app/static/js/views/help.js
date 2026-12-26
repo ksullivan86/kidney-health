@@ -25,6 +25,7 @@
       { t: 'Find a food', at: '#food-search', b: 'Type a word or two, such as "white rice". One search looks through foods, your saved meals, recipes and pantry. Tap a result, set the amount, then tap [[Add to meal]].' },
       { t: 'Use the camera', at: '#btn-scan', b: '[[Scan]] opens the camera. Point it at a barcode and it reads by itself. With photo AI on, you can also take a photo of your meal or of a nutrition label. To use a photo you already have, close the camera with the X.' },
       { t: 'Fix wrong numbers', b: 'Open the food and tap [[Not right? Correct the numbers]]. Copy them from the label. The next scan and search find yours.' },
+      { t: 'USDA does not have the barcode', at: '#btn-scan', b: 'Tap [[Find it in USDA by name]]. The same product in another package is often there. You check its numbers against your label, and the next scan finds it.' },
       { t: 'Share the fix with everyone', b: 'Open your own food that has a barcode and tap [[Send to Open Food Facts]]. You see what will be public before you send it. It shows only when the server is set up for it.' },
       { t: 'Weigh it', b: 'With a kitchen scale set up, [[Use the kitchen scale]] shows when you set the amount. The weight fills in when it holds still.' },
       { t: 'Add a food the app does not know', at: '#btn-quick', b: '[[New food]] walks you through the pack: barcode, front, label, then check. You can also type it all in.' },
