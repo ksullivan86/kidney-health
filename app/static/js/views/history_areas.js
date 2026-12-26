@@ -331,7 +331,7 @@
         text: b.shares ? `${pct(b.shares[2])} high, ${pct(b.shares[1])} medium, ${pct(b.shares[0])} low (${plural(b.n, 'day', 'days')})` : '' }));
       return periodChart({ title: 'High, medium and low recovery days (%)', rows, kind: 'stack', max: 100, ticks: [0, 50, 100], series: [{ name: 'High, 67% and up', mark: 'r4' }, { name: 'Medium, 34 to 66%', mark: 'r2' }, { name: 'Low, under 34%', mark: 'r1' }], note: 'The three bands are Whoop’s own.' });
     };
-    const CHARTS = {
+    const CHARTS = new Map(Object.entries({
       body: () => [chartOf('Weight', ['weight_kg'], { note: averages() }), chartOf('Body fat', ['body_fat_pct']),
         chartOf('Muscle', ['muscle_kg']), chartOf('Body water', ['water_kg']), chartOf('Bone', ['bone_kg'], { note: 'The scale estimates fat, muscle, water and bone.' }),
         chartOf('Blood pressure', ['systolic', 'diastolic'], { names: ['Top number', 'Bottom number'], note: averages() }), chartOf('Pulse', ['pulse'])],
@@ -343,12 +343,13 @@
       activity: () => [active(), chartOf('Calories burned a day', ['burned_kcal'], { kind: 'bar', note: averages() }),
         col('calories_kcal') && col('burned_kcal') ? chartOf('Calories eaten and burned', ['calories_kcal', 'burned_kcal'], { names: ['Eaten', 'Burned'], note: 'Whoop estimates what you burn. Food you did not log is missing from the other line.' }) : null,
         chartOf('Strain', ['strain'], { kind: 'bar' }), chartOf('Workout time a day', ['workout_minutes'], { kind: 'bar' })],
-    };
+    }));
     function drawArea() {
       const area = AREAS[my.area] || AREAS[my.area = 'body'];
       body.append(choice('Part of your health', ORDER.map((n) => [n, n === 'recovery' ? 'Sleep' : AREAS[n].name]), my.area, (v) => go({ area: v })), h('h2', { class: 'hh-area-h' }, area.name));
       findBegin(area.keys);
-      const charts = CHARTS[my.area]().filter(Boolean);
+      const make = CHARTS.get(my.area);
+      const charts = typeof make === 'function' ? make().filter(Boolean) : [];
       const two = columns() === 2 ? 'hh-area two' : 'hh-area';
       const grid = h('div', { class: two }), late = h('div', { class: two });
       if (my.area === 'food') {
