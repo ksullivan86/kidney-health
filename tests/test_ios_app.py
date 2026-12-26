@@ -83,6 +83,9 @@ def test_no_code_names_another_health_type(word):
             continue  # the package's own guards list the words they refuse
         if word in ("dietary", "carbohydrate") and name.endswith("KidneyHealthCore/HealthWrite.swift"):
             continue  # the food list, checked type by type above
+        if word == "carbohydrate" and name.endswith("Phone/VoiceIntents.swift"):
+            assert "HealthKit" not in text and "HK" not in text
+            continue  # a word a person may say to Siri; the file never touches Apple Health
         assert word.lower() not in text.lower(), (name, word)
 
 
