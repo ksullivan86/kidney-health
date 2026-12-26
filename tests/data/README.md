@@ -634,6 +634,9 @@ The peptide log (design note 65).
 
 * Server: `app/peptides.py`. Browser twin: `app/static/js/engine/peptides.js` and the demo routes `app/static/js/mock/peptides.js`.
 * Made by `tests/data/gen_peptide_vectors.py`.
+
+Top-level keys:
+
 * `fixed`: the units, the places and the limits.
 * `script`: requests run in order, each with the server's `answer`, without `created_at`.
 
