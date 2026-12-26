@@ -85,7 +85,7 @@
     return out;
   }
   // Food flags about kidney disease: the general edition does not show them. Additives stay as plain facts.
-  const KIDNEY_FLAGS = new Set(['avoid_ckd', 'low_potassium_fruit']);
+  const KIDNEY_FLAGS = new Set(['avoid_ckd', 'low_potassium_fruit', 'phosphate_additive', 'potassium_additive']);
   const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // 0 = Monday, as in the contract
   const WEEKDAYS_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const RATING_LABEL = GENERAL ? {

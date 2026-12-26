@@ -25,7 +25,8 @@ def test_the_orders_follow_the_edition() -> None:
 
 
 def test_no_kidney_words_on_a_food_in_the_general_edition() -> None:
-    assert "const KIDNEY_FLAGS = new Set(['avoid_ckd', 'low_potassium_fruit']);" in CORE
+    assert "const KIDNEY_FLAGS = new Set(['avoid_ckd', 'low_potassium_fruit', 'phosphate_additive', 'potassium_additive']);" in CORE
+    assert "scan.flags.filter((fl) => !(KH.ui.GENERAL && KH.ui.KIDNEY_FLAGS.has(fl)))" in ADD
     assert "if ((KH.ui && KH.ui.GENERAL) && KH.ui.KIDNEY_FLAGS.has(fl)) continue;" in ADD
     assert "const kidneyNotes = !(KH.ui && KH.ui.GENERAL) && f && f.kidney_notes ? f.kidney_notes : '';" in ADD
     assert "(KH.ui && KH.ui.GENERAL) ? [part('calories_kcal', 'kcal', ''), protein, part('carbs_g', 'Carbs', ' g'), part('sodium_mg', 'Na', ' mg')]" in TODAY

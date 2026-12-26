@@ -726,7 +726,7 @@
     const warnings = evaluateWarnings(scaled, flags, scan.kidney_notes || '', false);
     renderWarnings($('#quick-warnings'), warnings, { emptyText: 'Enter the label values to see per-serving warnings.' });
     const scanEl = $('#q-ingredients-scan');
-    const marks = scan.flags.map((fl) => (FLAG[fl] ? FLAG[fl].label : fl));
+    const marks = scan.flags.filter((fl) => !(KH.ui.GENERAL && KH.ui.KIDNEY_FLAGS.has(fl))).map((fl) => (FLAG[fl] ? FLAG[fl].label : fl));
     scanEl.textContent = marks.length ? `Saving marks this food: ${marks.join(', ')}. ${scan.notes.filter((n) => !/no warning/.test(n)).join(' ')}`.trim() : '';
   }
   // Quick add, fresh; from a barcode that was not found, prefilled with its name and number (note 03 R7).
