@@ -611,7 +611,8 @@ What a replayer must get right:
 
 ## history_vectors.json
 
-The health history (design note 64): one number a day for everything a person recorded.
+The health history (design note 64): one number a day for everything a person recorded, the same by month, and the
+foods, meals, hours and workouts behind it (note 66).
 
 * Server: `app/history.py`. Browser twin: the demo route `app/static/js/mock/history.js`.
 * Made by `tests/data/gen_history_vectors.py`.
@@ -619,7 +620,9 @@ The health history (design note 64): one number a day for everything a person re
 
 Top-level keys:
 
-* `activity`: the `days` and `workouts` a Whoop account left. Put them in before the script.
+* `activity`: the `days` and `workouts` a Whoop account left, the `body` readings of a Withings scale, and `logged`, when each food was
+  logged. Put the first three in before the script, and the times before each `/api/history/habits` step.
+* `foods`: the ids the server gave the script's foods, in order. A food in an answer is compared by its place here.
 * `script`: requests run in order. `{{food:N}}` is the id of the N-th food the script made. Only `/api/history` steps have an `answer`.
 
 What a replayer must get right:

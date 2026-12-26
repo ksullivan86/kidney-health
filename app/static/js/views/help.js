@@ -132,7 +132,7 @@
       { t: 'Log one', at: '#peptides-new', b: 'Type the name, amount and unit. "Same as last time" puts in what you typed before.' },
       { t: 'Remember where', at: '#peptides-new', b: 'Pick the place, and the app shows the place you used last time.' },
       { t: 'Set how often', b: 'Type a number of days under [[I take it every (days)]]. Today then shows when the next one is, by your own schedule.' },
-      { t: 'Get a reminder', b: 'Tick [[Remind me when it is due]] and pick a time. You get one notification that day. It says it is time to log, and nothing else. It is off until you turn it on.' },
+      { t: 'Get a reminder', b: 'Tick [[Remind me when it is due]] and pick a time. It needs phone notifications. You get one notification that day. It says it is time to log, and nothing else. It is off until you turn it on.' },
       { t: 'See what changed', b: '[[See charts]] opens Health history. A dashed line marks each first log and each new amount.' },
       { t: 'Fix a mistake', b: 'Open "Every log" to edit or delete one.' },
       { t: 'What it will not do', b: 'It never suggests an amount or how to mix one, and it does not say if a peptide works. It is not for insulin.' },
