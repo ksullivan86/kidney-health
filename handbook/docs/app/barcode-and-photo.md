@@ -139,6 +139,17 @@ nutrients. In the pantry it is next to the food. Copy the numbers from the label
 It is saved as your own food. The next scan and search find yours, and no database changes it back. Days you already logged keep
 the numbers they had. If you were changing an entry, that entry gets the new ones.
 
+### Send your numbers to Open Food Facts
+
+If your server is set up for it, a food you made or corrected that has a barcode shows **Send to Open Food Facts** under its numbers.
+Open Food Facts is a free, public food list. Sending your numbers there helps the next person who scans that package.
+
+1. Tap **Send to Open Food Facts**. The app shows each fact next to what the list has now. Nothing is sent yet.
+2. Untick anything you did not read on the package.
+3. Tick **I read these facts on the package**, then tap **Send**.
+
+What you send is public and stays public. It comes from your server's account. Your name, notes and log are not sent.
+
 **Optional: let AI read the label.** If your admin switched on AI with photos and you opted in, tap **Scan** on
 **Add**, then **Label photo**, or **Read the label for me (AI)** under the photo in New food, sends the photo to
 the AI ([Optional AI](ai.md)). Your phone first redraws it, which

@@ -7,6 +7,18 @@ numbers come from and how far to trust them. The design behind this page is
 patient-facing version of this page is the handbook's
 [Barcodes and label photos](../handbook/docs/app/barcode-and-photo.md).
 
+## Send a label to Open Food Facts
+
+A food a person made or corrected, with a barcode, has **Send to Open Food Facts** on its sheet once the server has an account:
+
+1. Make an account at `world.openfoodfacts.org`. Its user name is public, so pick one that names no person and no home.
+2. Set `OFF_ACCOUNT_USER` to the user name (not the email address) and `OFF_ACCOUNT_PASSWORD_FILE` to a file with the password. Open Food
+   Facts lookups must be on too.
+
+The person sees every fact next to what is there now, unticks what they did not read on the package, and confirms. Then the
+barcode and those facts are sent, once. Their name, notes, log and amounts never are, and neither is an AI estimate. The rules
+are in [design note 62](dev/research/62-send-to-open-food-facts.md). To try it safely, point `OFF_BASE_URL` at your own test server.
+
 ## Barcodes
 
 ### What leaves your device
@@ -234,6 +246,7 @@ assistant's wider save; if that save fails, its food additions and links roll ba
 | `food.usda_branded_barcode` (`USDA_BRANDED_BARCODE`) | `true` | USDA branded lookups by barcode (needs a key) |
 | `food.off_consent` (personal) | `false` | Each person's agreement to send scans to Open Food Facts |
 | `food.scan_prefer_camera` (personal) | `true` | "Start the camera when I open Scan" (HTTPS only; note 03 R10 "Prefer live camera") |
+| `OFF_ACCOUNT_USER`, `OFF_ACCOUNT_PASSWORD_FILE` (**env only**) | unset | The server's account for sending a label there |
 | `OFF_BASE_URL` (**env only**) | `https://world.openfoodfacts.org` | Staging (`https://world.openfoodfacts.net`) or your own Product Opener; `https://` only (plain `http://` only for localhost), no path |
 
 * **Network**: allow `world.openfoodfacts.org:443` (and `api.nal.usda.gov:443` for USDA) — see

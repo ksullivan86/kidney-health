@@ -5,6 +5,25 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## 0.37.0 — 2026-12-26
+
+Send the numbers you fixed to Open Food Facts, so the next person who scans that package gets them right.
+
+### Upgrading from 0.36 (read this first)
+
+No new schema step. Change the image tag to `:0.37` and start it. To offer sending, set `OFF_ACCOUNT_USER` and `OFF_ACCOUNT_PASSWORD_FILE`
+([how](docs/barcode-and-photos.md#send-a-label-to-open-food-facts)). Without them nothing changes. Install the newest TestFlight build
+to see the button in the iPhone app.
+
+### Added
+
+* **Send to Open Food Facts**, on a food you made or corrected that has a barcode. You see each fact next to what is there now, pick what
+  to send and confirm that you read it on the package. Nothing is sent by itself. Your name, notes and log never are.
+
+### Fixed
+
+* A zero no longer shows as "-0".
+
 ## 0.36.0 — 2026-12-26
 
 Share a meal you logged with someone at home who is eating the same thing.

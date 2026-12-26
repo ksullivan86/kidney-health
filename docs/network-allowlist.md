@@ -25,7 +25,7 @@ listed below; what they receive and the AI address rules (`AI_PRIVATE_HOSTS`, `A
 | Host | Port | Needed when | Default |
 |---|---|---|---|
 | `api.nal.usda.gov` | 443 | A USDA FoodData Central key is set (`USDA_API_KEY_FILE`, or a key in Settings → Food data): food search, import, and branded-food barcode lookups (`food.usda_branded_barcode`) | off |
-| `world.openfoodfacts.org` | 443 | Barcode lookups are on (`food.off_enabled`, Settings → Food data, or the first-run checkbox) **and** the person scanning agreed (`food.off_consent`); only the barcode digits are sent ([`barcode-and-photos.md`](barcode-and-photos.md)). The env-only `OFF_BASE_URL` can point at staging (`world.openfoodfacts.net`) or your own Product Opener instead. `images.openfoodfacts.org` is **not** needed: the app shows no product images. | off |
+| `world.openfoodfacts.org` | 443 | Barcode lookups are on (`food.off_enabled`, Settings → Food data, or the first-run checkbox) **and** the person scanning agreed (`food.off_consent`); only the barcode digits are sent ([`barcode-and-photos.md`](barcode-and-photos.md)). The env-only `OFF_BASE_URL` can point at staging (`world.openfoodfacts.net`) or your own Product Opener instead. With `OFF_ACCOUNT_USER` and its password set, a person can also send one food's label facts there by hand ([how](barcode-and-photos.md#send-a-label-to-open-food-facts)). `images.openfoodfacts.org` is **not** needed: the app shows no product images. | off |
 | `api.openai.com` | 443 | AI with the `openai` preset | off (`AI_ENABLED=false`) |
 | `openrouter.ai` | 443 | AI with the `openrouter` preset | off |
 | `inference-api.nousresearch.com` | 443 | AI with the `nous_portal` preset | off |
