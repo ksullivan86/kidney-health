@@ -2303,7 +2303,7 @@ Attribution = {"text": "Product data © Open Food Facts contributors, ODbL",
 QualityNote = {"code": "crowd_sourced" | "potassium_unknown" | "phosphorus_unknown" | "sodium_from_salt" | "carbs_available"
                        | "prepared_values" | "ml_as_g" | "no_serving" | "serving_weight_unknown" | "energy_mismatch"
                        | "implausible" | "whole_serving" | "whole_serving_all" | "per_serving" | "per_serving_all"
-                       | "sodium_zero" | "no_nutrition"
+                       | "sodium_zero" | "two_amounts" | "no_nutrition"
                        | "filled_from_usda" | "filled_from_off", "message": "..."}
 ```
 

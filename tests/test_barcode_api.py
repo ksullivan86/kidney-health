@@ -1134,6 +1134,20 @@ def test_the_label_column_is_used_only_when_it_fits_the_record() -> None:
         assert off.map_product(sets(kcal, size), "00643843805984").nutrients["protein_g"] == 30
 
 
+def test_a_macro_typed_wrong_for_the_serving_gives_way_to_the_one_that_fits_the_calories() -> None:
+    def shake(**changed: float) -> off.Mapped:
+        nutrients = {name: {"value": v, "unit": "kcal" if name == "energy-kcal" else "g"} for name, v in {**SHAKE_COLUMN, **changed}.items()}
+        sets = [{"source": "packaging", "per": "serving", "per_quantity": 325, "preparation": "as_sold", "nutrients": nutrients}]
+        return off.map_product({**SHAKE_PRODUCT, "nutrition": {"input_sets": sets}}, "00643843805984")
+
+    # The real page on 2026-12-26: 1 g of fat for the serving, 0.9 g in 100 g, and 3 g on the label.
+    wrong = shake(fat=1)
+    assert {key: wrong.nutrients[key] for key in SHAKE_LABEL} == SHAKE_LABEL
+    assert "two_amounts:fat_g" in wrong.quality
+    assert off.quality_items(["two_amounts:fat_g"])[0]["message"].endswith("Check it against the package: fat.")
+    assert not [code for code in shake().quality if code.startswith("two_amounts")]
+
+
 def test_a_drink_is_a_drink_and_a_powder_is_not() -> None:
     powder = {**SHAKE_PRODUCT, "ingredients_text": "Whey protein, cocoa, salt"}
     assert off.is_liquid(SHAKE_PRODUCT, SHAKE_PRODUCT["categories_tags"]) and not off.is_liquid(powder, powder["categories_tags"])

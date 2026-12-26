@@ -20,6 +20,8 @@ No new schema step. Change the image tag to `:0.40` and start it. A food you sca
 * When a whole serving's amount is in the per 100 g box, it is shown for one serving with a note to check it. It used to be left out.
 * A drink shows mL and fl oz. An 11 fl oz shake read "325 g" and "11.46 oz". It also counts as fluid now, even when Open Food Facts files it
   under powders.
+* When Open Food Facts lists two amounts of fat, carbohydrate or protein that do not agree, the app shows the one that fits the calories
+  and asks you to check it. The Costco shake had 1 g of fat typed for the serving, and its label says 3 g.
 * A food with no sodium or potassium listed says so, instead of a green tick.
 * **Correct the numbers** shows the barcode without the extra zero at the front.
 

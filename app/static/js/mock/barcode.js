@@ -266,7 +266,7 @@
   }
 
   // barcode.ask_again, for a phone that looks things up itself: its saved food may be wrong or incomplete.
-  const askAgain = (row) => row.source === 'off' && (row.quality || []).some((c) => /^(whole_serving|per_serving|sodium_zero)/.test(String(c)));
+  const askAgain = (row) => row.source === 'off' && (row.quality || []).some((c) => /^(whole_serving|per_serving|sodium_zero|two_amounts)/.test(String(c)));
 
   Object.assign(MockApi.prototype, {
     // barcode.separate_sources, for the foods this phone or browser holds (it keeps no USDA answers): run when they are read back.

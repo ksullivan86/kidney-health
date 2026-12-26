@@ -594,7 +594,7 @@ def recheck_printed(conn: sqlite3.Connection) -> int:
 
 
 # Codes for numbers Open Food Facts seems to have wrong. A scan asks about such a food again, a day later at the earliest.
-DOUBTS = ("whole_serving", "per_serving", "sodium_zero")
+DOUBTS = ("whole_serving", "per_serving", "sodium_zero", "two_amounts")
 
 
 def recheck_off(conn: sqlite3.Connection) -> int:

@@ -313,6 +313,21 @@ OFF_HAND: list[tuple[str, str, object]] = [  # (id, GTIN-14, product: a dict or 
                 "sugars": {"value": 1, "unit": "g"}, "sodium": {"value": 0.23, "unit": "g"}, "potassium": {"value": 0.32, "unit": "g"},
                 "calcium": {"value": 0.65, "unit": "g"}}},
             {"source": "estimate", "per": "serving", "preparation": "as_sold", "nutrients": {"potassium": {"value": 9, "unit": "g"}}}]}}),
+    ("label_column_fat_typed_wrong", "00643843805984", {
+        "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325, "serving_quantity_unit": "ml",
+        "nutriments": {"energy-kcal_100g": 48.5, "proteins_100g": 9.1, "fat_100g": 0.9, "carbohydrates_100g": 1.2},
+        "nutrition": {"serving_set": {"per": "serving", "nutrients": {
+            "energy-kcal": {"value": 160, "unit": "kcal"}, "proteins": {"value": 30, "unit": "g"}, "fat": {"value": 1, "unit": "g"}, "carbohydrates": {"value": 4, "unit": "g"}}}}}),
+    ("label_column_carbs_typed_wrong", "00643843805984", {
+        "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325, "serving_quantity_unit": "ml",
+        "nutriments": {"energy-kcal_100g": 48.5, "proteins_100g": 9.1, "fat_100g": 0.9, "carbohydrates_100g": 1.2, "carbohydrates-total_100g": 1.23},
+        "nutrition": {"serving_set": {"per": "serving", "nutrients": {
+            "energy-kcal": {"value": 160, "unit": "kcal"}, "proteins": {"value": 30, "unit": "g"}, "fat": {"value": 3, "unit": "g"}, "carbohydrates": {"value": 14, "unit": "g"}, "carbohydrates-total": {"value": 14, "unit": "g"}}}}}),
+    ("label_column_100g_fat_wrong", "00643843805984", {
+        "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325, "serving_quantity_unit": "ml",
+        "nutriments": {"energy-kcal_100g": 48.5, "proteins_100g": 9.1, "fat_100g": 0.3, "carbohydrates_100g": 1.2},
+        "nutrition": {"serving_set": {"per": "serving", "nutrients": {
+            "energy-kcal": {"value": 160, "unit": "kcal"}, "proteins": {"value": 30, "unit": "g"}, "fat": {"value": 3, "unit": "g"}, "carbohydrates": {"value": 4, "unit": "g"}}}}}),
     ("label_column_repeats_100g", "00643843805984", {
         "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325, "serving_quantity_unit": "ml",
         "nutriments": {"energy-kcal_100g": 49, "proteins_100g": 9.1, "sodium_100g": 0.071},

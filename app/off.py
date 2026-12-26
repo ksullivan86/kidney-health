@@ -163,6 +163,7 @@ QUALITY_MESSAGES: dict[str, str] = {
                          "here may be wrong. Check them against the package before you use them.",
     "per_serving_all": "Open Food Facts has one serving's numbers in its per 100 g boxes, so they are shown for one serving. Check the "
                        "calories and carbohydrate against the package before you use them.",
+    "two_amounts": "Open Food Facts lists two amounts that do not agree. The one that fits the calories is shown. Check it against the package",
     "sodium_zero": "Open Food Facts says 0 sodium, but the ingredients include salt. It was left out. Copy it from the package.",
     "no_nutrition": "This product has no nutrition facts in Open Food Facts.",
     "filled_from_usda": "Missing values were filled in from USDA FoodData Central",
@@ -838,6 +839,39 @@ def settle(nutrients: dict[str, float | None], codes: Iterable[str], serving_g: 
 SAME_LABEL = 0.15
 
 
+MACROS = (("fat", 9, "fat_g"), ("carbohydrates", 4, "carbs_g"), ("proteins", 4, "protein_g"))
+
+
+def _misfit(values: dict[str, float], nutriments: Mapping[str, Any], serving_g: float) -> str | None:
+    """One macro typed wrong in the serving's column: it disagrees with the 100 g one, and only the 100 g one fits the calories. That
+    number is taken out of ``values``, so the 100 g one is used, and its key is returned. The real shake of 2026-12-26: 1 g of fat for
+    the serving, 0.9 g in 100 g (2.9 g in the 325 mL), and a label that says 3 g."""
+    grams = {name: values.get(f"{name}_serving") for name, _, _ in MACROS}
+    if any(v is None for v in grams.values()):
+        return None
+
+    def gap(changed: Mapping[str, float]) -> float:
+        return abs(values["energy-kcal_serving"] - sum(factor * changed.get(name, grams[name]) for name, factor, _ in MACROS))  # type: ignore[operator]
+
+    best: tuple[float, str, str] | None = None
+    for name, _, key in MACROS:
+        per_100 = _finite_number(nutriments.get(f"{name}_100g"))
+        if per_100 is None:
+            continue
+        other = per_100 * serving_g / 100.0
+        if abs(other - grams[name]) <= max(1.0, SAME_LABEL * max(other, grams[name])):  # type: ignore[operator, type-var]
+            continue
+        left = gap({name: other})
+        if gap({}) > 10 and left <= gap({}) / 2 and (best is None or left < best[0]):
+            best = (left, name, key)
+    if best is None:
+        return None
+    del values[f"{best[1]}_serving"]
+    if best[1] == "carbohydrates":
+        values.pop("carbohydrates-total_serving", None)
+    return best[2]
+
+
 def _label_values(product: Mapping[str, Any], nutriments: Mapping[str, Any], serving_g: float) -> dict[str, float]:
     """The label's own numbers for one serving (``<name>_serving``), or nothing when they do not fit the rest of the record: another
     serving size, or calories that are not the serving's (the 100 g numbers typed into both columns)."""
@@ -900,6 +934,7 @@ def map_product(product: Mapping[str, Any], gtin14: str, *, as_listed: bool = Fa
     weight_unknown = per_serving_label and "no_serving" in quality
 
     label = {} if as_listed or infix or per_serving_label or "no_serving" in quality else _label_values(product, nutriments, serving_g)
+    misfit = _misfit(label, nutriments, serving_g) if label else None
     if "carbohydrates_serving" in label and "carbohydrates-total_serving" not in label:
         nutriments = {k: v for k, v in nutriments.items() if not k.startswith("carbohydrates-total")}
 
@@ -954,6 +989,8 @@ def map_product(product: Mapping[str, Any], gtin14: str, *, as_listed: bool = Fa
         doubts = settle(rest, doubtful(rest, serving_g, ingredients, us_label), serving_g)
         nutrients.update({key: v for key, v in rest.items() if key not in listed})
         quality.extend(doubts)
+        if misfit:
+            quality.append(f"two_amounts:{misfit}")
         if US_TAG in countries:
             nutrients = as_printed(nutrients)
 

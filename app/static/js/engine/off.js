@@ -55,6 +55,7 @@
       + 'here may be wrong. Check them against the package before you use them.',
     per_serving_all: 'Open Food Facts has one serving\'s numbers in its per 100 g boxes, so they are shown for one serving. Check the '
       + 'calories and carbohydrate against the package before you use them.',
+    two_amounts: 'Open Food Facts lists two amounts that do not agree. The one that fits the calories is shown. Check it against the package',
     sodium_zero: 'Open Food Facts says 0 sodium, but the ingredients include salt. It was left out. Copy it from the package.',
     no_nutrition: 'This product has no nutrition facts in Open Food Facts.',
     filled_from_usda: 'Missing values were filled in from USDA FoodData Central',
@@ -581,6 +582,27 @@
     return values;
   }
 
+  // off._misfit: a macro of the serving's column that only fits the calories with its 100 g number.
+  const MACROS = [['fat', 9, 'fat_g'], ['carbohydrates', 4, 'carbs_g'], ['proteins', 4, 'protein_g']];
+  function misfit(values, nutriments, servingG) {
+    const grams = Object.fromEntries(MACROS.map(([name]) => [name, values[`${name}_serving`]]));
+    if (Object.values(grams).some((v) => v == null)) return null;
+    const gap = (changed) => Math.abs(values['energy-kcal_serving'] - MACROS.reduce((sum, [name, factor]) => sum + factor * (name in changed ? changed[name] : grams[name]), 0));
+    let best = null;
+    for (const [name, , key] of MACROS) {
+      const per100 = finiteNumber(get(nutriments, `${name}_100g`));
+      if (per100 == null) continue;
+      const other = per100 * servingG / 100;
+      if (Math.abs(other - grams[name]) <= Math.max(1, SAME_LABEL * Math.max(other, grams[name]))) continue;
+      const left = gap({ [name]: other });
+      if (gap({}) > 10 && left <= gap({}) / 2 && (!best || left < best[0])) best = [left, name, key];
+    }
+    if (!best) return null;
+    delete values[`${best[1]}_serving`];
+    if (best[1] === 'carbohydrates') delete values['carbohydrates-total_serving'];
+    return best[2];
+  }
+
   // off.map_product: the fields of the server's `Mapped` (status, name, brand, category, serving_desc, serving_g,
   // nutrients, flags, kidney_notes, ingredients_text, additives, quality, us_label, country_known).
   function mapProduct(product, gtin14) {
@@ -620,6 +642,7 @@
     // Per-serving values without a serving weight cannot be used (review L6).
     const weightUnknown = perServingLabel && quality.includes('no_serving');
     const own = infix || perServingLabel || quality.includes('no_serving') ? {} : labelValues(product, nutriments, servingG);
+    const wrong = own['energy-kcal_serving'] != null ? misfit(own, nutriments, servingG) : null;
     if (own.carbohydrates_serving != null && own['carbohydrates-total_serving'] == null) {
       nutriments = Object.fromEntries(Object.entries(nutriments).filter(([k]) => !k.startsWith('carbohydrates-total')));
     }
@@ -669,6 +692,7 @@
       const doubts = settle(rest, doubtful(rest, servingG, ingredients, usLabel), servingG);
       for (const [key, v] of Object.entries(rest)) if (!listed.includes(key)) nutrients[key] = v;
       quality.push(...doubts);
+      if (wrong) quality.push(`two_amounts:${wrong}`);
       if (countries.includes('en:united-states')) Object.assign(nutrients, KH.rules.asPrinted(nutrients));
     }
 
