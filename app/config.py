@@ -61,7 +61,7 @@ Keys (defaults in brackets):
   holds a ``kha_`` token the operator made. ``ASSISTANT_TOKENS_CAN_SAVE`` [false] lets every such token save food and recipes,
   ``ASSISTANT_TOKENS_CAN_REMEMBER`` [false] lets it remember tastes. The server keeps one token row for each
   (:func:`app.auth.api_tokens.sync_server_tokens`), so a family assistant can get each person's token from a secret store. Env only.
-* The Open Food Facts account that sends a food's label there (design note 60; :class:`OffAccountEnv`, ``Settings.off_account``):
+* The Open Food Facts account that sends a food's label there (design note 62; :class:`OffAccountEnv`, ``Settings.off_account``):
   ``OFF_ACCOUNT_USER`` and ``OFF_ACCOUNT_PASSWORD[_FILE]``. Both unset = nobody is offered it.
 * GitHub issues for accepted reports (design note 51; :class:`GithubIssuesEnv`, ``Settings.github_issues``):
   ``GITHUB_ISSUES_TOKEN[_FILE]`` (a fine-grained token with Issues read and write on one repository) and ``GITHUB_ISSUES_REPO``
@@ -651,7 +651,7 @@ OFF_ACCOUNT_USER_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 
 @dataclass(frozen=True)
 class OffAccountEnv:
-    """The server's one Open Food Facts account, for sending a food's label there (design note 60). The user name is public there;
+    """The server's one Open Food Facts account, for sending a food's label there (design note 62). The user name is public there;
     the password is never returned by any API."""
 
     user: str | None = None

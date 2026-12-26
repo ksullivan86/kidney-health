@@ -389,6 +389,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
     assert listed == [
         ("GET", "/push/v1/about"),
         ("GET", "/push/v1/api/foods/usda/search"), ("POST", "/push/v1/api/foods/usda/import"), ("POST", "/push/v1/api/foods/barcode"),
+        ("GET", "/push/v1/api/foods/off/send"), ("POST", "/push/v1/api/foods/off/preview"), ("POST", "/push/v1/api/foods/off/send"),
         # connected devices on the server (owner, 2026-11-26): each company by name; never start or the way back
         ("GET", "/push/v1/api/devices"), ("POST", "/push/v1/api/devices/withings/sync"), ("POST", "/push/v1/api/devices/whoop/sync"),
         ("DELETE", "/push/v1/api/devices/withings"), ("DELETE", "/push/v1/api/devices/whoop"),

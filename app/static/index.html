@@ -1856,6 +1856,8 @@
         </details>
         <!-- Numbers that do not match the label (js/views/add.js correctFood) -->
         <button class="link-btn" type="button" id="entry-fix" hidden>Not right? Correct the numbers</button>
+        <!-- Your own food with a barcode (design note 62; js/views/off_send.js) -->
+        <button class="link-btn" type="button" id="entry-off-send" hidden>Send to Open Food Facts</button>
       </div>
     </div>
     <div class="sheet-foot">
@@ -2180,6 +2182,39 @@
       <span class="spacer"></span>
       <button class="btn secondary" type="button" data-close>Cancel</button>
       <button class="btn primary" type="submit" id="share-meal-send">Share</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Send a food's label to Open Food Facts (design note 62; js/views/off_send.js) -->
+<dialog id="sheet-off-send" class="sheet" aria-labelledby="sheet-off-send-title" aria-describedby="sheet-off-send-sub">
+  <form method="dialog" class="sheet-form" id="off-send-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-off-send-title" class="sheet-title">Send to Open Food Facts</h2>
+        <div class="sheet-sub" id="sheet-off-send-sub">A free, public food list that anyone can use and correct.</div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <p class="label" id="off-send-food"></p>
+      <p id="off-send-intro" role="status"></p>
+      <div class="checks" id="off-send-lines" role="group" aria-label="What to send"></div>
+      <div id="off-send-confirm" hidden>
+        <p class="hint" id="off-send-public"></p>
+        <label class="check" for="off-send-label">
+          <input type="checkbox" id="off-send-label">
+          <span class="check-text">I read these facts on the package</span>
+        </label>
+      </div>
+      <div class="form-error" id="off-send-error" role="alert"></div>
+    </div>
+    <div class="sheet-foot">
+      <span class="spacer"></span>
+      <button class="btn secondary" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit" id="off-send-go" disabled>Send</button>
     </div>
   </form>
 </dialog>
@@ -3396,6 +3431,7 @@
 <script src="js/views/scale.js"></script>
 <script src="js/views/left.js"></script>
 <script src="js/views/shared_meals.js"></script>
+<script src="js/views/off_send.js"></script>
 <script src="js/views/make.js"></script>
 <script src="js/views/foodfacts.js"></script>
 <script src="js/views/foodpick.js"></script>

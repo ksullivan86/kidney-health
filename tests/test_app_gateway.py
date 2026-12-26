@@ -270,6 +270,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("POST", "/api/vision/pantry"),  # a photo of the pantry: the local AI only, as for the lab routes (note 41 §8)
         ("POST", "/api/vision/receipt"), ("POST", "/api/ai/read-receipt-text"),  # a receipt: the local AI only (note 53 step 4)
         ("GET", "/api/foods/usda/search"), ("POST", "/api/foods/usda/import"), ("POST", "/api/foods/barcode"),
+        ("GET", "/api/foods/off/send"), ("POST", "/api/foods/off/preview"), ("POST", "/api/foods/off/send"),
         ("PATCH", "/api/me/settings"), ("PATCH", "/api/me/ai"),
         ("GET", "/api/me/ai"), ("PUT", "/api/me/ai/route-choice"),  # the one AI switch: Auto, On device, Local, Cloud (2026-12-19)
         # connected devices (owner, 2026-11-26): status, Sync now, Disconnect, the Whoop days; never start or the way back
@@ -485,7 +486,9 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
-                                      "pantry", "pantry_takes", "shared_meals", "kitchen", "pantry_links", "recipe_apps"}
+                                      "pantry", "pantry_takes", "shared_meals", "kitchen", "pantry_links", "recipe_apps",
+                                      "off_send"}
+    assert about["services"]["off_send"] is False  # no Open Food Facts account on this server
     assert about["services"]["pantry"] is True and about["services"]["pantry_links"] is False  # the links follow lists.sync_enabled
     assert about["services"]["recipe_apps"] is False  # and so do the recipe apps
     assert about["capabilities"]["push"] is True

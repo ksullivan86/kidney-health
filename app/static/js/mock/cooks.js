@@ -72,6 +72,9 @@
   // The demo has no household, so there is nobody to share a meal with (design note 61).
   if (!(KH.flags && KH.flags.DEVICE)) route('GET', '/api/household/meal-offers', () => ({ people: [], offers: [], sent: [] }));
 
+  // The demo sends nothing to Open Food Facts (design note 62). The iPhone app asks its server (js/mock/server_kitchen.js).
+  if (!(KH.flags && KH.flags.DEVICE)) route('GET', '/api/foods/off/send', () => ({ on: false, account: null }));
+
   route('GET', '/api/cooks', function () {
     return { cooks: this._cookMine().sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : b.id - a.id)).map((r) => this._cookView(r)), shared: false };
   });

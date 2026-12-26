@@ -6770,6 +6770,19 @@ One pot that several people in a household fill from their own devices. It ends 
   After a bowl or a container is logged, the phone runs its sync, so Today shows it. What it kept before pairing is sent once.
   Offline, the page says the server cannot be reached. `tests/js/server_kitchen.mjs` runs it against the real routes.
 
+## Send a label to Open Food Facts (design note 62)
+
+A person's own food with a barcode, sent by hand. Off unless `OFF_ACCOUNT_USER` and `OFF_ACCOUNT_PASSWORD[_FILE]` are set and
+`food.off_enabled` is on.
+
+* **Screen** (`js/views/off_send.js`). `#entry-off-send` on the entry sheet, only for `source: custom` with a `gtin`, opens `#sheet-off-send`.
+* **Routes** (`app/off_send.py`). `GET /api/foods/off/send` gives `{on, account}`. `POST /api/foods/off/preview` takes the label's facts and gives
+  each line with what is there now, and `seen`. `POST /api/foods/off/send` takes the same facts, the ticked `fields`, `seen` and
+  `from_label: true`; 409 when the product is no longer what was shown. Limits: 40 previews and 15 sends an hour for each person.
+* **What leaves.** The barcode, the ticked facts, the account, a fixed comment and a general app name. Nothing about the person. One
+  write to `/cgi/product_jqm2.pl` through the checked transport, never repeated.
+* **Kept.** Only an audit row `food.off_sent`, without the food. The cached lookup for that barcode is dropped.
+
 ## Share a meal (design note 61)
 
 A logged meal, offered to people in the household who are eating the same thing.

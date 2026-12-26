@@ -181,6 +181,7 @@
 .visit-notes-line .link-btn { padding: 0; }
 .today-notes { margin: 0 0 12px; }
 .today-notes-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; border-left: 4px solid var(--accent); }
+#off-send-lines { grid-template-columns: 1fr; }
 .shared-meal-foods { margin: 4px 0 10px; padding-left: 1.1rem; }
 #add-shared-meals[hidden] { display: none; }
 #add-shared-meals { margin-bottom: 12px; }

@@ -92,7 +92,7 @@
   function fmtNum(v, key) {
     if (v == null || Number.isNaN(Number(v))) return '–';
     const r = roundVal(Number(v), key);
-    return upTo(isInt(key) ? 0 : 1).format(r);
+    return upTo(isInt(key) ? 0 : 1).format(r + 0); // + 0: never "-0"
   }
   function fmtWithUnit(v, key) { return `${fmtNum(v, key)} ${NUT[key].unit}`; }
   function fmtServings(n) {

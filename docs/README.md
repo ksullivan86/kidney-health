@@ -155,6 +155,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [58 iCloud sync](dev/research/58-icloud-sync.md)
 * [59 Ask without a server](dev/research/59-ask-without-a-server.md)
 * [61 Share a meal](dev/research/61-share-a-meal.md)
+* [62 Send a food's label to Open Food Facts](dev/research/62-send-to-open-food-facts.md)
 
 ## Research behind the numbers
 

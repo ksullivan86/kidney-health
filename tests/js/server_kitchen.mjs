@@ -74,6 +74,22 @@ async function alone() {
     same(sent.slice(1), [['POST', '/push/v1/api/household/meal-offers', { date: today, meal: 'lunch', to: [2], client_ids: [entry.client_id] }],
       ['POST', '/push/v1/api/household/meal-offers/7/add', { portion: 0.5 }]], 'the entries by client_id, and the answer');
   }
+  // A food's label for Open Food Facts (design note 62): the server's account sends it. An older server is never asked.
+  for (const has of [true, false]) {
+    const sent = [];
+    const p = await page((r) => {
+      if (r.kind === 'serverInfo') return { ok: true, paired: true, server: 'food.example.org' };
+      if (r.path === '/push/v1/about') return { ok: true, status: 200, json: JSON.stringify({ account: 'a', api_version: 1, services: has ? { off_send: true } : {} }) };
+      if (!/foods\/off/.test(r.path || '')) return { ok: true, status: 404, json: '{"detail":"Not Found"}' };
+      sent.push([r.method, r.path, r.body ? JSON.parse(r.body) : null]);
+      return { ok: true, status: 200, json: '{"on":true,"account":"food-log","lines":[]}' };
+    });
+    same((await p.req('GET', '/api/foods/off/send')).on, has, 'offered only when the server says so');
+    const label = { gtin: '049000028911', name: 'Cola' };
+    if (!has) { await refused(p.req('POST', '/api/foods/off/preview', label), 503, 'an older server'); same(sent.length, 0, 'is not asked'); continue; }
+    await p.req('POST', '/api/foods/off/preview', label);
+    same(sent.slice(1), [['POST', '/push/v1/api/foods/off/preview', label]], 'the label goes to the server');
+  }
   let up = true;
   const about = { account: 'a', api_version: 1, services: { kitchen: true } };
   const p = await page((r) => {

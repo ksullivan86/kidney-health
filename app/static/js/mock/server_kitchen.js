@@ -148,6 +148,16 @@
     });
   }
 
+  // A food's label for Open Food Facts (design note 62; js/views/off_send.js). The account is on the server, so it does the sending.
+  const OFF_SEND = '/api/foods/off/send';
+  M.route('GET', OFF_SEND, async () => ((await P.has('offSend')) ? shared('GET', OFF_SEND) : { on: false, account: null }));
+  for (const path of ['/api/foods/off/preview', OFF_SEND]) {
+    M.route('POST', path, async ({ body }) => {
+      if (!(await P.has('offSend'))) fail(503, 'Sending foods to Open Food Facts is not set up on this server.');
+      return shared('POST', path, body);
+    });
+  }
+
   for (const r of M.routes) {
     if (!KITCHEN.test(r.pattern.source.replace(/^\^|\\/g, ''))) continue;
     const local = r.handler;

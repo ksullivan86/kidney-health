@@ -130,6 +130,7 @@ class PreviewLine(BaseModel):
     label: str
     now: str | None = Field(description="What Open Food Facts has now. Null when it has nothing.")
     send: str = Field(description="What would be sent.")
+    yours: str | None = Field(description="The number for one serving as the person has it, when it was worked out for another amount.")
 
 
 class Preview(BaseModel):
@@ -203,20 +204,21 @@ def plan(product: Mapping[str, Any] | None, food: LabelFood, gtin14: str) -> dic
     for key in TEXTS:
         label, text = words[key]
         if empty[key] and text:
-            lines.append({"field": key, "label": label, "now": None, "send": text})
+            lines.append({"field": key, "label": label, "now": None, "send": text, "yours": None})
 
     foreign = mapped is not None and mapped.country_known and not mapped.us_label
     for key, _, unit, label in LINES:
         mine = food.nutrients.get(key)
         if mine is None or (key == "carbs_g" and foreign):  # outside the US and Canada carbohydrate leaves the fiber out
             continue
+        label_says = _number(mine)
         mine *= ours
         now = mapped.nutrients.get(key) if has_numbers else None
         now = None if now is None else now * theirs
         if now is not None and abs(now - mine) <= max(SAME * abs(mine), 0.005):
             continue
         lines.append({"field": key, "label": label, "now": None if now is None else f"{_number(now)} {unit}",
-                      "send": f"{_number(mine)} {unit}"})
+                      "send": f"{_number(mine)} {unit}", "yours": None if label_says == _number(mine) else f"{label_says} {unit}"})
     return {"exists": product is not None, "per": per, "amount": amount, "new_serving": per == "serving" and not sized, "lines": lines,
             "warnings": _warnings(food, resized, mapped)}
 
