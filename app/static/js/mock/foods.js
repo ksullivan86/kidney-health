@@ -203,7 +203,12 @@
     _foodReferenced(id) {
       return this._entries.some((e) => e.food_id === id) || this._templates.some((t) => t.items.some((it) => it.food_id === id));
     },
+    // foods.off_picked: whether this person uses Open Food Facts. When not, its foods are not offered in a scan or a search.
+    _offPicked() {
+      return !!this._effectiveSetting('food.off_enabled', null).value && !!this._effectiveSetting('food.off_consent', this._currentUser().id).value;
+    },
     _searchFoods(q, category, source, limit) {
+      const off = source || this._offPicked();
       const [query, words] = searchTerms(q);
       const last = new Map(); // food_id -> MAX(created_at) of its log entries
       for (const e of this._entries) { const l = last.get(e.food_id); if (l == null || e.created_at > l) last.set(e.food_id, e.created_at); }
@@ -211,7 +216,7 @@
       const mine = this._foods.filter((f) => f.source === 'custom' && !f.hidden && this._foodVisible(f));
       const fixed = Object.fromEntries(['gtin', 'fdc_id'].map((k) => [k, new Set(mine.map((f) => f[k]).filter((v) => v != null))]));
       const corrected = (f) => f.source !== 'custom' && (fixed.gtin.has(f.gtin) || fixed.fdc_id.has(f.fdc_id));
-      const rows = this._foods.filter((f) => !f.hidden && this._foodVisible(f) && !corrected(f) && (!category || f.category === category) && (!source || f.source === source)
+      const rows = this._foods.filter((f) => !f.hidden && this._foodVisible(f) && !corrected(f) && (off || f.source !== 'off') && (!category || f.category === category) && (!source || f.source === source)
         && words.every((w) => searchForms(w).some((x) => asciiLower(f.name).includes(x) || asciiLower(f.brand || '').includes(x))));
       rows.sort((a, b) => {
         const la = last.get(a.id), lb = last.get(b.id);

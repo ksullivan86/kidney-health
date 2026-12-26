@@ -58,6 +58,7 @@ from .db import get_db, table_exists
 from .foods import Provenance, UsdaError, UsdaMapped
 from .gtin import GtinError, classify, normalize, off_code
 from .models import BarcodeLookup, BarcodeResult
+from .nutrients import NUTRIENT_KEYS
 
 log = logging.getLogger(f"{brand.LOGGER_NAME}.barcode")
 router = APIRouter(prefix="/api/foods", tags=["barcode"], dependencies=[Depends(current_user)])
@@ -87,10 +88,10 @@ NO_NUTRITION_USDA = "USDA knows this product but has no nutrition facts for it. 
 NO_SERVING_WEIGHT = ("Open Food Facts lists this product's values per serving but not how much a serving weighs, so they "
                      "cannot be used. Enter them from the label.")
 UNREACHABLE = "The food databases could not be reached just now. Try again in a minute, or enter the food from its label."
+USDA_NOT_FOUND = "USDA does not list this barcode. Add it from its label, once: the app keeps the barcode for next time."
+USDA_UNREACHABLE = "USDA could not be reached just now, so this barcode was not looked up. Try again in a minute, or add it from its label."
 LOOKUPS_OFF = ("Barcode lookups are switched off on this server. Enter the food from its label, or ask your admin to "
                "turn on Open Food Facts lookups in Settings.")
-CONSENT_REQUIRED = ("To look this barcode up, turn on “Send barcodes I scan to Open Food Facts” in Settings → "
-                    "Food data. Or enter the food from its label.")
 
 
 # --------------------------------------------------------------------------- #
@@ -233,7 +234,7 @@ def _off_status_of(mapped: off.Mapped) -> OffStatus:
 def off_step(conn: sqlite3.Connection, ctx: "Ctx", gtin14: str) -> OffOutcome:
     if not ctx.off_enabled:
         return OffOutcome("disabled")
-    if not ctx.off_consent:
+    if not ctx.off_consent:  # this person did not pick Open Food Facts: it is not asked, not even as the backup
         return OffOutcome("consent_required")
     cached = cache_get(conn, gtin14, "off")
     if cached is not None:
@@ -471,6 +472,17 @@ def store(conn: sqlite3.Connection, assembled: Assembled) -> int:
     return int(existing["id"])
 
 
+def mixed(row: Mapping[str, Any]) -> bool:
+    """A USDA food with Open Food Facts' numbers in it. Versions before 0.34 saved these (:func:`separate_sources`)."""
+    return row["source"] == "usda" and "ODbL-1.0" in (row["source_license"] or "")
+
+
+def from_off(row: Mapping[str, Any]) -> bool:
+    """Whether a saved food holds Open Food Facts' data the person never corrected. It is never the last word on a scan: USDA is
+    asked again, and a person who did not pick Open Food Facts does not get it."""
+    return row["source"] == "off" or mixed(row) or off_copy(row)
+
+
 def off_copy(row: Mapping[str, Any]) -> bool:
     """A person's own food that is Open Food Facts' data as it came: it carries that licence and was never edited."""
     return row["source"] == "custom" and "ODbL-1.0" in (row["source_license"] or "") and row["created_at"] == row["updated_at"]
@@ -485,18 +497,66 @@ def replace_off_copy(conn: sqlite3.Connection, user_id: int, old_id: int, food_i
 
 
 def replace_off_food(conn: sqlite3.Connection, gtin14: str, food_id: int) -> None:
-    """USDA's food ``food_id`` takes the place of the shared Open Food Facts food of the same barcode: everyone who had
-    that one gets this one, their pantry counts this one, and the old row leaves the lists. The old row stays readable by
+    """USDA's food ``food_id`` takes the place of the shared foods of the same barcode that hold Open Food Facts' data: everyone
+    who had one gets this one, their pantry counts this one, and the old row leaves the lists. The old row stays readable by
     id, so past entries and saved meals keep the values they were logged with. No commit."""
-    old = conn.execute("SELECT id FROM foods WHERE source = 'off' AND gtin = ? AND owner_user_id IS NULL AND hidden = 0",
-                       (gtin14,)).fetchone()
-    if old is None:
-        return
-    conn.execute("""INSERT OR IGNORE INTO user_food_links (user_id, food_id, created_at)
-                    SELECT user_id, ?, ? FROM user_food_links WHERE food_id = ?""", (food_id, clock.now_iso(), old["id"]))
-    if table_exists(conn, "pantry_items"):
-        conn.execute("UPDATE pantry_items SET food_id = ? WHERE food_id = ?", (food_id, old["id"]))
-    conn.execute("UPDATE foods SET hidden = 1, updated_at = ? WHERE id = ?", (clock.now_iso(), old["id"]))
+    rows = conn.execute("""SELECT id FROM foods WHERE gtin = ? AND owner_user_id IS NULL AND hidden = 0 AND id != ?
+                           AND (source = 'off' OR (source = 'usda' AND source_license LIKE '%ODbL-1.0%'))""", (gtin14, food_id)).fetchall()
+    for old in rows:
+        conn.execute("""INSERT OR IGNORE INTO user_food_links (user_id, food_id, created_at)
+                        SELECT user_id, ?, ? FROM user_food_links WHERE food_id = ?""", (food_id, clock.now_iso(), old["id"]))
+        if table_exists(conn, "pantry_items"):
+            conn.execute("UPDATE pantry_items SET food_id = ? WHERE food_id = ?", (food_id, old["id"]))
+        conn.execute("UPDATE foods SET hidden = 1, updated_at = ? WHERE id = ?", (clock.now_iso(), old["id"]))
+
+
+# Quality codes and flags that only Open Food Facts' data gives a food.
+OFF_QUALITY = ("crowd_sourced", "carbs_available", "sodium_from_salt", "prepared_values", "no_serving", "serving_weight_unknown")
+
+
+def separate_sources(conn: sqlite3.Connection) -> int:
+    """Put right the foods that versions before 0.34 saved with both sources' numbers in one food (owner, 2026-12-26), and use USDA's
+    food where the server already holds USDA's answer for an Open Food Facts one. Without the network: from ``barcode_cache``, else
+    by taking out the numbers marked as Open Food Facts'. Foods a person corrected and everything already logged stay as they are.
+    Runs at each start; a second run finds nothing. Returns how many foods changed. Commits."""
+    changed = 0
+    rows = conn.execute("""SELECT * FROM foods WHERE hidden = 0 AND source_license LIKE '%ODbL-1.0%' AND gtin IS NOT NULL
+                           ORDER BY source = 'custom', id""").fetchall()
+    for row in rows:
+        if not from_off(row):
+            continue  # the person's own numbers
+        cached = cache_get(conn, row["gtin"], "usda")
+        fdc_id = _cached_fdc_id(cached) if cached is not None and cached.status == "found" else None
+        mapped = _cached_usda(cached, fdc_id) if cached is not None and fdc_id else None
+        usda = _usda_found(fdc_id, mapped, cached.fetched_at) if cached is not None and fdc_id and mapped is not None else UsdaOutcome("not_found")
+        assembled = assemble(row["gtin"], OffOutcome("skipped"), usda)
+        if assembled is not None:
+            food_id = store(conn, assembled)
+            replace_off_food(conn, row["gtin"], food_id)
+            if row["source"] == "custom":
+                replace_off_copy(conn, int(row["owner_user_id"]), int(row["id"]), food_id)
+        elif mixed(row):
+            _take_out_off(conn, row)
+        else:
+            continue
+        changed += 1
+    conn.commit()
+    return changed
+
+
+def _take_out_off(conn: sqlite3.Connection, row: sqlite3.Row) -> None:
+    """A mixed USDA food with no cached USDA answer: the numbers filled in from Open Food Facts become unknown."""
+    try:
+        codes = [str(q) for q in json.loads(row["quality_json"] or "[]")]
+    except (TypeError, ValueError):
+        codes = []
+    filled = [q.partition(":")[2] for q in codes if q.startswith("filled_from_off:")]
+    sets = [f"{key} = NULL" for key in NUTRIENT_KEYS if key in filled]
+    keep = [q for q in codes if not q.startswith("filled_from_") and q not in OFF_QUALITY]
+    keep += [code for code, key in (("potassium_unknown", "potassium_mg"), ("phosphorus_unknown", "phosphorus_mg"))
+             if key in filled and code not in keep]
+    conn.execute(f"UPDATE foods SET {''.join(s + ', ' for s in sets)}quality_json = ?, source_license = ?, source_url = ?, updated_at = ? WHERE id = ?",
+                 (json.dumps(keep), foods.USDA_LICENSE, foods.USDA_HOME_URL, clock.now_iso(), row["id"]))
 
 
 # --------------------------------------------------------------------------- #
@@ -520,19 +580,21 @@ class Ctx:
 
 
 def _result(conn: sqlite3.Connection, food_id: int, gtin14: str, source: str, attributions: list[dict[str, str]],
-            usda: str | None = None) -> dict[str, Any]:
-    """``usda``: what USDA said (``checked["usda"]``), for the warning on an Open Food Facts answer."""
+            usda: str | None = None, off_on: bool = False) -> dict[str, Any]:
+    """``usda``: what USDA said (``checked["usda"]``), for the warning on an Open Food Facts answer. ``off_on``: the person picked
+    Open Food Facts, so its pack size may be used."""
     stored = foods.fetch_food(conn, food_id)
     food = foods.row_to_food(stored)
     as_it_came = stored is not None and off_copy(stored)
     return {"food": food, "gtin": gtin14, "source": source, "attribution": attributions[0] if attributions else None,
-            "attributions": attributions, "quality": food["quality"], "pack": _pack_of(conn, gtin14),
+            "attributions": attributions, "quality": food["quality"], "pack": _pack_of(conn, gtin14, off_on),
             "warning": off.warning(usda) if source == "off" or as_it_came else None}
 
 
-def _pack_of(conn: sqlite3.Connection, gtin14: str) -> dict[str, Any] | None:
-    """The whole pack's printed size, from the cached answers: Open Food Facts ``quantity``, then FoodData Central ``packageWeight``."""
-    off_row = cache_get(conn, gtin14, "off")
+def _pack_of(conn: sqlite3.Connection, gtin14: str, off_on: bool) -> dict[str, Any] | None:
+    """The whole pack's printed size, from the cached answers: Open Food Facts ``quantity`` (only for a person who picked it), then
+    FoodData Central ``packageWeight``."""
+    off_row = cache_get(conn, gtin14, "off") if off_on else None
     size = off.pack_size((off_row.payload or {}).get("quantity")) if off_row is not None else None
     if size is None:
         usda_row = cache_get(conn, gtin14, "usda")
@@ -581,6 +643,8 @@ def _checked(o: OffOutcome, u: UsdaOutcome) -> dict[str, str]:
 
 def not_found_message(checked: dict[str, str]) -> str:
     """The 404 sentence, naming only the databases that were really asked ("not found" from each)."""
+    if checked.get("usda") == "not_found" and checked.get("off") in ("consent_required", "disabled"):
+        return USDA_NOT_FOUND
     asked = [SOURCE_NAMES[k] for k in ("usda", "off") if checked.get(k) == "not_found"]
     return NOT_FOUND.format(where=" or ".join(asked) or "the food databases")
 
@@ -606,25 +670,31 @@ def lookup(body: BarcodeLookup, request: Request, user: CurrentUser, conn: sqlit
         raise ApiProblem(400, CLASS_MESSAGES[kind], reason=kind, gtin=gtin14)
 
     row, source = _local(conn, user.id, gtin14)
-    kept = row is not None and (not body.refresh or source == "local")  # answered without asking Open Food Facts again
+    store_ = request.app.state.settings_store
+    off_enabled = bool(store_.get(conn, "food.off_enabled"))
+    off_consent = bool(store_.get(conn, "food.off_consent", user.id))
+    off_on = off_enabled and off_consent
     copy = row is not None and off_copy(row)
-    if row is not None and not copy and (source == "local" or (kept and source == "usda")):
-        return _result(conn, row["id"], gtin14, source, _attributions_of_row(row))
+    if row is not None and not from_off(row) and (source == "local" or not body.refresh):
+        return _result(conn, row["id"], gtin14, source, _attributions_of_row(row), off_on=off_on)
+    if row is not None and from_off(row) and not off_on:
+        stands = None  # the person did not pick Open Food Facts: its food is not the answer, whatever USDA says
+    else:
+        stands = row
+    kept = stands is not None and (not body.refresh or source == "local")  # answered without asking Open Food Facts again
 
     try:
         request.app.state.auth.limits.take("barcode", user.id)
     except ApiProblem:
         if not kept:
             raise
-        return _result(conn, row["id"], gtin14, source, _attributions_of_row(row), "paced")
-    store_ = request.app.state.settings_store
+        return _result(conn, stands["id"], gtin14, source, _attributions_of_row(stands), "paced", off_on)
     rt = runtime(request, int(store_.get(conn, "food.off_rate_per_minute")))
     ttl = int(store_.get(conn, "food.barcode_negative_ttl_hours"))
     _maybe_purge(conn, rt, ttl)
     ctx = Ctx(
         request=request, user=user, runtime=rt,
-        off_enabled=bool(store_.get(conn, "food.off_enabled")),
-        off_consent=bool(store_.get(conn, "food.off_consent", user.id)),
+        off_enabled=off_enabled, off_consent=off_consent,
         off_base_url=request.app.state.settings.off_base_url,
         off_contact=str(store_.get(conn, "food.off_contact")),
         app_version=request.app.version,
@@ -644,23 +714,19 @@ def lookup(body: BarcodeLookup, request: Request, user: CurrentUser, conn: sqlit
                 if row is not None and copy:
                     replace_off_copy(conn, user.id, int(row["id"]), food_id)
             conn.commit()
-            return _result(conn, food_id, gtin14, assembled.source, assembled.attributions, _usda_word(usda_outcome))
+            return _result(conn, food_id, gtin14, assembled.source, assembled.attributions, _usda_word(usda_outcome), off_on)
         conn.commit()  # the negative cache rows
-    if row is not None:  # nothing better was found: the food the person already has stands
-        return _result(conn, row["id"], gtin14, source, _attributions_of_row(row), _usda_word(usda_outcome))
+    if stands is not None:  # nothing better was found: the food the person already has stands
+        return _result(conn, stands["id"], gtin14, source, _attributions_of_row(stands), _usda_word(usda_outcome), off_on)
 
     checked = _checked(off_outcome, usda_outcome)
     statuses = (off_outcome.status, usda_outcome.status)
-    if off_outcome.status == "consent_required":
-        # Open Food Facts is on but this person has not agreed to it yet, and USDA did not find the product
-        # or could not be asked: offer Open Food Facts rather than claim it does not know the product (it was never asked).
-        raise ApiProblem(503, CONSENT_REQUIRED, reason="off_consent_required", gtin=gtin14, checked=checked)
     if "paced" in statuses:
         wait = max(off_outcome.retry_after, usda_outcome.retry_after, 1)
         raise ApiProblem(429, f"Too many barcode lookups on this server just now. Try again in {wait} seconds.",
                          headers={"Retry-After": str(wait)}, retry_after=wait, gtin=gtin14, checked=checked)
     if "error" in statuses:
-        raise ApiProblem(502, UNREACHABLE, gtin=gtin14, checked=checked)
+        raise ApiProblem(502, UNREACHABLE if off_on else USDA_UNREACHABLE, gtin=gtin14, checked=checked)
     asked = off_outcome.status in ("not_found", "no_nutrition") or usda_outcome.status in ("not_found", "no_nutrition")
     if not asked:
         usda_reason = usda_outcome.reason if usda_outcome.status == "unavailable" else None

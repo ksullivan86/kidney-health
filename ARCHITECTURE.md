@@ -2279,11 +2279,17 @@ Body `BarcodeLookup = {"code": "049000028911", "format": "ean_13" | "ean_8" | "u
 hyphens ignored). Order: normalise → classify → the person's own custom food with that GTIN → a shared
 food the person already has (linked) → per-person limit (60/hour, `429`) → **USDA FoodData Central Branded** (if a USDA key
 is usable for the person and `food.usda_branded_barcode`; 8 s a request, a failed lookup is tried once more, then 30 seconds without asking) → **Open
-Food Facts, the backup** (if `food.off_enabled` **and** the person's `food.off_consent`; the shared `barcode_cache` first), only when
+Food Facts, the backup** (only if `food.off_enabled` **and** the person's `food.off_consent`; the shared `barcode_cache` first), only when
 USDA has no answer or no nutrition facts → store one shared read-only row (the `usda` row of the record, or `off` per GTIN) → link
 it to the person. The two are never merged: a value USDA does not list stays unknown. When USDA answers for a product stored from
 Open Food Facts, the USDA row takes its place for everyone who had it (pantry items too; log entries keep their snapshot), and so does
 a person's own Open Food Facts copy they never edited.
+
+**Open Food Facts not picked means never used** (`foods.off_picked`; owner, 2026-12-26). It is not asked, and a saved food that holds its
+data (`barcode.from_off`: an `off` row, an unedited copy, or a `usda` row with `ODbL-1.0` in its licence from versions before 0.34) is
+not the answer to a scan; `GET /api/foods` leaves `off` rows out too, unless `source=off` asks for them. Entries, pantry items, meals
+and corrected copies keep theirs. `barcode.separate_sources` runs at each start and takes Open Food Facts' numbers out of old mixed rows,
+from the cached USDA answer or by the `filled_from_off:<nutrient>` marks. The page's twin does it when a phone's log is read back.
 
 ```json
 BarcodeResult = {"food": Food, "gtin": "00049000028911", "source": "off" | "usda" | "local",
@@ -2319,10 +2325,8 @@ QualityNote = {"code": "crowd_sourced" | "potassium_unknown" | "phosphorus_unkno
   or oversize answer) and no other answer exists. Upstream bodies are never echoed.
   On the iPhone, `reason: "server_unreachable"` when the paired server could not be asked; `backup: true` in the body (iPhone only)
   then asks Open Food Facts from the phone.
-* `503 {"detail", "reason": "lookups_off" | "off_consent_required" | <USDA key reason>, "gtin", "checked"}`:
-  no provider is on or usable for this person, or (`off_consent_required`) Open Food Facts is on, the person has
-  not agreed to it yet and USDA (when usable) did not find the product: Open Food Facts is offered rather than
-  a 404 for a database that was never asked.
+* `503 {"detail", "reason": "lookups_off" | <USDA key reason>, "gtin", "checked"}`: no provider is on or usable for this person.
+  `checked.off` is `consent_required` when the person did not pick Open Food Facts (up to 0.37 that was its own 503).
 * `refresh: true` asks the providers again only if the cached product is at least a day old; on a
   person's own custom food it has no effect.
 
@@ -2529,8 +2533,9 @@ int in the browser.
   potassium/phosphorus read **"not listed"** (never 0). A food with values only as prepared is logged in servings:
   the entry sheet hides **Grams** and says why (`KH.off.weightKnown`, twin of `foods.weight_known`; the demo's log
   and swaps refuse grams with the server's text, `tests/test_demo_servings_only.py` through `tests/js/demo_api.mjs`).
-  404 → *Enter from the label* (Quick add with the barcode and the photo prompt) and the Open Food Facts contribute link; 503 `off_consent_required` → the
-  consent panel (`PATCH /api/me/settings {"food.off_consent": true}` then the lookup again); 503 lookups off,
+  404 → *Enter from the label* (Quick add with the barcode and the photo prompt) and, for a person who uses Open Food Facts, its contribute link. **Also use Open Food Facts**
+  (`KH.scan.offSwitch`, `PATCH /api/me/settings {"food.off_consent": …}`) is at the top of the sheet and first in Settings; turning it
+  on after a miss looks the code up again; 503 lookups off,
   429 (with the wait), 502, 400 (the reason's text) each have their own panel and a way forward. Each lookup, and each
   opening or closing of the sheet, takes a new turn: an answer for an older turn is dropped, so a lookup that answers after
   the sheet was closed (or after another code was looked up) opens nothing (`tests/js/scan_late_reply.test.mjs`).
@@ -6277,9 +6282,10 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   * **Food services** (§7): with `both`, USDA search and import and barcode look-ups go to the server, with the key it would use
     for the person. A food it answers is kept on the phone at once (`_storeServerFood`: a USDA food by `fdc_id` and an Open Food
     Facts food by barcode as the one shared row, linked; the person's own as their own food) and named by the phone's id. A 503 or
-    no answer moves to the phone's own key (Keys and services), else the built-in list. The server's Open Food Facts question is
-    asked on the phone; once the person agrees, the page sends `food.off_consent` to the server and looks up again. With no answer
-    and the phone's own Open Food Facts off, the look-up says to try when the server can be reached. Any other answer is the server's.
+    no answer moves to the phone's own key (Keys and services), else the built-in list. **Also use Open Food Facts**
+    is one switch: a change on the phone counts there at once and is sent to the server (`M.serverAccount.tellOff`, also before each
+    look-up while the server has not heard it), and with nothing to send the server's is copied. The phone refuses an Open Food Facts
+    answer while its switch is off. Any other answer is the server's.
   * **The AI** (§6, D2, D3), in `js/mock/ai.js`: per feature, the server's AI when `GET /api/ai/status` says it is available for the
     person, else the iPhone's own (describe a meal, lab text), else none. Only no answer, 503 or 404 moves on; every other answer,
     a safety card, a consent question (409), a limit (429) or a failure, is the server's and is shown as it is. "Use only this

@@ -1665,11 +1665,11 @@ def section_demo(hx: Harness, state: dict[str, Any]) -> None:
         scan_sheet(page)
         page.fill("#scan-code", "049000028911")
         page.click("#scan-go")
-        page.wait_for_selector("#scan-result >> text=Look this up in Open Food Facts?")
+        page.wait_for_selector("#scan-result .scan-panel")
         hx.shot(page, "demo-consent-375")
         problems = layout_problems(page, "#scan-result")
-        check(area, "the consent panel fits a phone (no cut-off buttons, 44 px targets)", not problems, "; ".join(problems[:8]))
-        page.click("#scan-result >> text=Send barcodes to Open Food Facts and look up")
+        check(area, "the "not available" panel fits a phone (no cut-off buttons, 44 px targets)", not problems, "; ".join(problems[:8]))
+        page.check("#scan-off")  # looks the code up again
         page.wait_for_selector("#sheet-entry[open]")
         link = page.locator("#sheet-entry-provenance a").first
         check(area, "a recorded product opens with its ODbL attribution linking to the product page",

@@ -155,8 +155,8 @@ const ok = (fn, label) => { checks += 1; try { fn(); } catch (e) { e.message = `
 }
 
 // 7. Food lookups through the iPhone app (step 2): a stand-in for the app's "bridge" answers with recorded fixtures. The barcode
-//    route maps Open Food Facts with the server's rules (the stored row equals the demo's recorded Nutella row), asks the
-//    server's consent question first and turns the service on once agreed; USDA search and import map with KH.usda.
+//    route maps Open Food Facts with the server's rules (the stored row equals the demo's recorded Nutella row), and uses
+//    Open Food Facts only when the person picked it; USDA search and import map with KH.usda.
 {
   const fixture = (rel) => JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', rel), 'utf8')).body;
   const fresh = createFakeIndexedDB();
@@ -180,8 +180,8 @@ const ok = (fn, label) => { checks += 1; try { fn(); } catch (e) { e.message = `
     return { error: 'bad_request' };
   } } } };
   await assert.rejects(api.request('POST', '/api/foods/barcode', { code: '3017624010701', format: 'ean_13' }),
-    (e) => e.status === 503 && e.extra && e.extra.reason === 'off_consent_required');
-  ok(() => assert.equal(offOn, false), 'nothing is sent before the person agrees');
+    (e) => e.status === 404 && /USDA does not list this barcode/.test(e.detail) && e.extra.checked.usda === 'not_found');
+  ok(() => assert.ok(!offOn && !asked.includes('offProduct')), 'Open Food Facts is not asked unless the person picked it');
   await api.request('PATCH', '/api/me/settings', { 'food.off_consent': true });
   const found = await api.request('POST', '/api/foods/barcode', { code: '3017624010701', format: 'ean_13' });
   ok(() => assert.equal(offOn, true), 'agreeing in the page turns Open Food Facts on in the app');

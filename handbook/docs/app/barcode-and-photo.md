@@ -56,11 +56,12 @@ The server looks in this order and stops at the first match:
 | 1 | Foods you already saved with this barcode, and products you scanned before | nothing |
 | 2 | Products someone on your server looked up before | the same as 3 or 4: you get them only if you could look them up yourself |
 | 3 | **USDA FoodData Central, branded foods** (US products) | a USDA key, shared by the admin or your own |
-| 4, the backup | **Open Food Facts**, a free database that anyone can edit | the admin switches it on **and** you agree in **Settings → Food data** |
+| 4, the backup | **Open Food Facts**, a free database that anyone can edit | the admin allows it **and** you turn on **Also use Open Food Facts** |
 
 **Open Food Facts is off until your admin switches it on** in **Server administration → Server settings** or on the
 first-run setup screen ([architecture contract][ARCH], v0.3 item 8), and then each person decides for their own scans
-with **"Send barcodes I scan to Open Food Facts"**. Its data is shared under the Open Database License,
+with **Also use Open Food Facts**, at the top of Scan and first in **Settings**. While yours is off it is never used, not even as a
+backup: a scan tells you USDA does not have the barcode, or could not be reached, and you can add the food from its label. Its data is shared under the Open Database License,
 and the app shows "Product data © Open Food Facts contributors (ODbL)" on those foods
 ([Open Food Facts][OFF-API]; [ODbL][ODBL]). USDA data is public domain ([USDA API guide][FDC-API]).
 
@@ -187,8 +188,8 @@ photo. If the packet has a barcode, tap **Ignore barcodes** in the iPhone app's 
   for HTTPS.
 - **The camera shows a black picture.** Use the photo button instead.
 - **"Barcode lookups are off."** Ask your admin to switch on Open Food Facts, or use New food.
-- **"Turn on 'Send barcodes I scan to Open Food Facts'"**: your admin switched lookups on, but they only
-  happen for you after you agree in **Settings → Food data**.
+- **"USDA does not list this barcode."** Tap **Add this food** and enter it from the label once. Or turn on **Also use Open Food
+  Facts** at the top of Scan, and the app looks there too.
 - **"This is a store barcode for a weighed item."** Deli, meat and produce labels printed in the shop are
   only unique inside that shop, so the app does not look them up. Use New food.
 - **"Try again in a minute."** Open Food Facts allows each server 15 product lookups a minute, so

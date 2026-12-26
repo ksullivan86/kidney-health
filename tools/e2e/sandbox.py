@@ -791,11 +791,11 @@ class Run:
         self.press("#btn-scan", "Scan a barcode", wait=self.wait_fn("() => document.querySelector('#sheet-scan').open"))
         self.F.locator("#scan-code").fill("3017624010701")
         self.press("#scan-go", "Look up a recorded demo barcode",
-                   wait=self.wait_fn("() => document.querySelector('#sheet-entry').open || /Open Food Facts/.test(document.querySelector('#scan-result').textContent)"))
+                   wait=self.wait_fn("() => document.querySelector('#sheet-entry').open || !!document.querySelector('#scan-result .scan-panel')"))
         if not self.F.evaluate("document.querySelector('#sheet-entry').open"):
             self.shot("scan-consent")
-            self.checks("Scan: the Open Food Facts agreement", contrast=True)
-            self.press("#scan-result button.primary", "Agree and look up", wait=self.wait_fn("() => document.querySelector('#sheet-entry').open"))
+            self.checks("Scan: not looked up without Open Food Facts", contrast=True)
+            self.press("#scan-off", "Also use Open Food Facts", wait=self.wait_fn("() => document.querySelector('#sheet-entry').open"))
         prov = self.text("#sheet-entry-provenance")
         if "Open Food Facts contributors, ODbL" not in prov:
             self.issue("barcode", "The scanned product does not show its ODbL attribution", prov[:200], "high")

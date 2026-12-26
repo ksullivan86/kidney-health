@@ -76,6 +76,9 @@
   function attribution(gtin14) { return { text: ATTRIBUTION_TEXT, url: productPage(gtin14), license: LICENSE }; }
   function usdaAttribution() { return { text: USDA_ATTRIBUTION_TEXT, url: USDA_HOME_URL, license: USDA_LICENSE }; }
 
+  // off.KIDNEY_QUALITY: notes that matter with kidney disease; the general edition (Feed Me) does not show them.
+  const KIDNEY_QUALITY = ['potassium_unknown', 'phosphorus_unknown'];
+
   // off.quality_items: [{code, message}] in the stored order; a code may name a nutrient after a colon.
   function qualityItems(codes) {
     const NUT = KH.rules ? KH.rules.NUT : {};
@@ -85,6 +88,7 @@
       const at = text.indexOf(':');
       const code = at < 0 ? text : text.slice(0, at);
       const key = at < 0 ? '' : text.slice(at + 1);
+      if (KIDNEY_QUALITY.includes(code) && KH.brand && KH.brand.edition === 'general') continue;
       let message = Object.prototype.hasOwnProperty.call(QUALITY_MESSAGES, code) ? QUALITY_MESSAGES[code] : null;
       if (message == null) continue; // a code from a newer version this one does not know
       if (key) message = `${message}: ${NUT[key] ? NUT[key].label.toLowerCase() : key}.`;

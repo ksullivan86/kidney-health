@@ -5,6 +5,28 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## 0.38.0 — 2026-12-26
+
+Open Food Facts is used only when you pick it.
+
+### Upgrading from 0.37 (read this first)
+
+No new schema step. Change the image tag to `:0.38` and start it. At the first start the server takes Open Food Facts' numbers out of
+foods that an older version saved with both sources mixed. Your log and the foods you corrected stay as they are. Install the newest
+TestFlight build too. The first time it opens, Open Food Facts stays on only if both of the old switches in the iPhone app were on.
+
+### Changed
+
+* **Also use Open Food Facts** is one switch, at the top of Scan and first in Settings. It is the same switch in the web app and the
+  iPhone app. The second one, under Keys and services, is gone.
+* Off means never. A scan does not fall back to Open Food Facts, and foods saved from it are not offered in a scan or a search.
+
+### Fixed
+
+* The iPhone app's switch did not reach your server, so the server went on using Open Food Facts.
+* Packaged foods saved by an older version showed numbers from USDA and Open Food Facts together, and a new scan never replaced them.
+* When USDA does not have a barcode, or cannot be reached, the app now says which.
+
 ## 0.37.0 — 2026-12-26
 
 Send the numbers you fixed to Open Food Facts, so the next person who scans that package gets them right.

@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.37.0';
+  const APP_VERSION = '0.38.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -1162,17 +1162,40 @@
   function renderFood(keyMessage = null) {
     const body = $('#set-food-body');
     clear(body);
+    const settings = cache.mySettings;
+    // First, the one choice about scanned food: USDA, and Open Food Facts too or never (js/scan.js; also on the Scan sheet).
+    body.append(subtitle('Scanned food comes from USDA', 'set-off-h'));
+    const offHost = h('div', {});
+    body.append(offHost);
+    if (settings instanceof Error) offHost.append(failed(settings));
+    else if (!settings) offHost.append(loading());
+    else if (settings['food.off_consent']) {
+      KH.scan.offSwitch(offHost, { id: 'set-off-consent', item: settings['food.off_consent'], onSaved: (now) => { cache.mySettings = now; } });
+    }
+    const offAdmin = !KH.flags.DEVICE && cache.adminSettings && !(cache.adminSettings instanceof Error) && cache.adminSettings['food.off_enabled'];
+    if (offAdmin && offAdmin.locked_by_env) { // nothing to pick here, so it is said only when it stops the switch above
+      if (!offAdmin.value) body.append(h('p', { class: 'hint', id: 'set-off-server' }, `Open Food Facts is off for everyone on this server (${offAdmin.locked_by_env}).`));
+    } else if (offAdmin) {
+      const all = h('input', { type: 'checkbox', id: 'set-off-everyone' });
+      all.checked = offAdmin.value === true;
+      all.addEventListener('change', async () => {
+        all.disabled = true;
+        try { cache.adminSettings = (await A.updateAdminSettings({ 'food.off_enabled': all.checked })).settings; } catch (err) { all.checked = !all.checked; if (!err.handled) toastError(err); } finally { all.disabled = false; }
+      });
+      body.append(h('label', { class: 'check', for: 'set-off-everyone' }, all, h('span', { class: 'check-text' }, 'Allow Open Food Facts on this server',
+        h('span', { class: 'hint' }, 'You see this because you are an admin. Each person still picks for themselves.'))));
+    }
     // USDA. In the iPhone app the person's own key lives in the app (Keys and services), never in the page.
     if (KH.flags && KH.flags.DEVICE) {
       const phone = (() => { try { return window.webkit.messageHandlers.phone; } catch (e) { return null; } })();
       const using = h('p', { class: 'setting-status', id: 'set-food-using' }, 'Using this iPhone\'s keys.');
       if (KH.mock && KH.mock.serverApi) {
         KH.mock.serverApi.check().then((k) => { // design note 39 §7: no key moves between this iPhone and the server
-          if (k.state === 'both') using.textContent = 'Using your server\'s food lookups, with USDA first. There is nothing to turn on here.';
+          if (k.state === 'both') using.textContent = 'Using your server\'s USDA lookups. There is no key to add here.';
         }, () => null);
       }
-      body.append(subtitle('USDA FoodData Central and Open Food Facts', 'set-usda-h'), using,
-        h('p', { class: 'hint' }, 'With no server connected, add your own USDA key in Keys and services. Open Food Facts is the backup, and anyone can edit it.'),
+      body.append(subtitle('USDA FoodData Central', 'set-usda-h'), using,
+        h('p', { class: 'hint' }, 'With no server connected, add your own free USDA key in Keys and services.'),
         phone ? h('div', { class: 'settings-actions' }, action('Keys and services', 'secondary', async () => { phone.postMessage('keys'); }, { id: 'set-device-keys' })) : '');
     } else body.append(subtitle('USDA FoodData Central', 'set-usda-h'),
       h('p', { class: 'hint' }, 'Search hundreds of thousands of foods, including branded products, from the U.S. Department of Agriculture. The server looks them up for you.'));
@@ -1200,7 +1223,6 @@
       }
     }
     // Scanning: start the camera when the Scan sheet opens (note 03 R10, "Prefer live camera")
-    const settings = cache.mySettings;
     if (settings && !(settings instanceof Error) && settings['food.scan_prefer_camera']) {
       body.append(subtitle('Scanning', 'set-scan-h'));
       const item = settings['food.scan_prefer_camera'];
@@ -1223,41 +1245,6 @@
         h('label', { class: 'check', for: id }, box, h('span', { class: 'check-text' }, def ? def.label : 'Start the camera when I open Scan',
           h('span', { class: 'hint', id: `${id}-help` }, 'Only on a secure (HTTPS) address, where the browser allows the camera. The browser asks first, and the camera stops when you close Scan.'))),
         sourceLine(item.source, null, { id: `${id}-src` }), msg));
-    }
-    // Open Food Facts
-    body.append(subtitle('Barcode lookups: Open Food Facts', 'set-off-h'));
-    if (settings instanceof Error) body.append(failed(settings));
-    else if (!settings) body.append(loading());
-    else if (settings['food.off_consent']) {
-      const item = settings['food.off_consent'];
-      const def = REG.BY_KEY['food.off_consent'];
-      const id = 'set-off-consent';
-      const box = h('input', { type: 'checkbox', id, 'aria-describedby': `${id}-help ${id}-src` });
-      box.checked = item.value === true;
-      box.disabled = item.editable === false;
-      const msg = statusMsg(`${id}-msg`);
-      box.addEventListener('change', async () => {
-        box.disabled = true;
-        try {
-          const res = await api.updateMySettings({ 'food.off_consent': box.checked });
-          cache.mySettings = res.settings;
-          msg.textContent = box.checked ? 'Saved: barcodes you scan may be sent to Open Food Facts.' : `Saved: barcodes you scan stay on this ${KH.flags.DEVICE ? 'iPhone' : 'server'}.`;
-          const src = $(`#${id}-src`); if (src) src.replaceWith(sourceLine(res.settings['food.off_consent'].source, null, { id: `${id}-src` }));
-        } catch (err) { box.checked = !box.checked; if (!err.handled) toastError(err); } finally { box.disabled = cache.mySettings['food.off_consent'].editable === false; }
-      });
-      body.append(h('div', { class: 'setting-row' },
-        h('label', { class: 'check', for: id }, box, h('span', { class: 'check-text' }, def ? def.label : 'Send barcodes I scan to Open Food Facts',
-          h('span', { class: 'hint', id: `${id}-help` }, KH.flags.DEVICE
-            ? 'Only the barcode number is sent, and only for products the app does not know yet.'
-            : 'Only the barcode number is sent, and only for products this server does not know yet. It works when your admin has turned Open Food Facts lookups on.'))),
-        sourceLine(item.source, null, { id: `${id}-src` }), msg));
-    }
-    const offAdmin = cache.adminSettings && !(cache.adminSettings instanceof Error) && cache.adminSettings['food.off_enabled'];
-    if (offAdmin) {
-      const why = offAdmin.locked_by_env ? `Set by the server (${offAdmin.locked_by_env}), locked.`
-        : offAdmin.source === 'instance' ? 'An admin chose this (or the first-run setup did).' : 'That is the app default.';
-      body.append(h('p', { class: 'setting-status', id: 'set-off-server' }, `On this server Open Food Facts lookups are ${offAdmin.value ? 'on' : 'off'}. ${why}`,
-        offAdmin.locked_by_env ? null : ' Change it in Server administration → Server settings.'));
     }
     body.append(h('p', { class: 'hint' }, 'Product data from Open Food Facts is © Open Food Facts contributors, under the Open Database License (ODbL). USDA FoodData Central data is in the public domain.'));
     if (MOCK && !KH.flags.DEVICE) {

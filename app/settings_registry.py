@@ -220,8 +220,9 @@ register(
         model=bool,
         default=False,
         scope="user",
-        label="Send barcodes I scan to Open Food Facts",
-        help="Your own choice, used only when the admin has turned Open Food Facts lookups on.",
+        label="Also use Open Food Facts",
+        help="A public food list anyone can edit, so it is less accurate than USDA. It is asked only when USDA does not have the "
+        "barcode. Off: it is never used.",
     ),
     # Note 03 R10, user "Prefer live camera" (on, HTTPS only): js/scan.js reads it when the sheet opens.
     SettingDef(

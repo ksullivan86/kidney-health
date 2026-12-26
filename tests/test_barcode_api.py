@@ -121,7 +121,7 @@ def test_consent_is_needed_even_when_the_admin_turned_it_on(tmp_path, foods_json
     with signed_in_client(make_settings(tmp_path, foods_json), base_url=HTTPS_URL) as c:
         enable_off(c, consent=False)
         r = c.post("/api/foods/barcode", json={"code": "049000028911"})
-        assert r.status_code == 503 and r.json()["reason"] == "off_consent_required"
+        assert r.status_code == 503 and r.json()["reason"] == "not_configured"
         assert "Settings" in r.json()["detail"]
     assert off_replay.requests == [] and usda_replay.requests == []
 
@@ -284,28 +284,128 @@ def test_not_found_names_only_the_databases_asked(world: World) -> None:
 def test_not_found_by_usda_alone_does_not_name_open_food_facts(world_only_usda: World) -> None:
     body = world_only_usda.scan("0099999999990").json()
     assert body["checked"] == {"off": "disabled", "usda": "not_found"}
-    assert body["detail"].startswith("No product with this barcode in USDA FoodData Central. Enter it from the label")
+    assert body["detail"].startswith("USDA does not list this barcode.")
     assert barcode.not_found_message({"off": "not_found", "usda": "not_found"}).startswith(
         "No product with this barcode in USDA FoodData Central or Open Food Facts.")
 
 
-def test_open_food_facts_without_consent_is_offered_when_usda_does_not_know_it(tmp_path, foods_json, monkeypatch) -> None:
-    """Open Food Facts on, the person has not agreed yet, USDA usable but without the product: 503
-    off_consent_required (the UI offers Open Food Facts), never a 404 that says Open Food Facts was asked."""
+def test_open_food_facts_is_never_used_unless_the_person_picked_it(tmp_path, foods_json, monkeypatch) -> None:
+    """Owner, 2026-12-26: "it still using open food facts even when i only have usda selected". Not picked: never asked, not even as
+    the backup, and the answer says what USDA said."""
     off_replay, usda_replay = _patch_upstreams(monkeypatch)
     with signed_in_client(make_settings(tmp_path, foods_json, usda_api_key=USDA_KEY), base_url=HTTPS_URL) as c:
         enable_off(c, consent=False)
         w = World(c, off_replay, usda_replay)
         r = w.scan("3017624010701")  # Nutella: Open Food Facts knows it, USDA does not
-        assert r.status_code == 503 and r.json()["reason"] == "off_consent_required", r.text
+        assert r.status_code == 404 and r.json()["detail"] == barcode.USDA_NOT_FOUND
         assert r.json()["checked"] == {"off": "consent_required", "usda": "not_found"}
-        assert off_replay.requests == [] and usda_replay.requests  # USDA asked, Open Food Facts never without consent
+        assert off_replay.requests == [] and usda_replay.requests
         assert c.patch("/api/me/settings", json={"food.off_consent": True}).status_code == 200
         r = w.scan("3017624010701")
         assert r.status_code == 200 and r.json()["source"] == "off"
-        # A product USDA knows still answers at once without the Open Food Facts agreement.
+        food = r.json()["food"]
+        item = c.post("/api/pantry", json={"name": "Nutella", "food_id": food["id"], "place": "cupboard", "packs": 1}).json()
+        # Turned off again: the saved food is no answer either, nor in a search. The pantry keeps it.
         assert c.patch("/api/me/settings", json={"food.off_consent": False}).status_code == 200
-        assert w.scan("049000028911", "upc_a").status_code == 200
+        calls = len(off_replay.requests)
+        for refresh in (False, True):
+            r = w.scan("3017624010701", refresh=refresh)
+            assert r.status_code == 404 and r.json()["detail"] == barcode.USDA_NOT_FOUND
+        assert c.get("/api/foods", params={"q": "nutella"}).json()["foods"] == []
+        assert next(i for i in c.get("/api/pantry").json()["items"] if i["id"] == item["id"])["food_id"] == food["id"]
+        assert len(off_replay.requests) == calls
+        # An untouched copy of it is Open Food Facts' data too; a corrected one is the person's own.
+        copy = c.post(f"/api/foods/{food['id']}/copy").json()
+        assert w.scan("3017624010701").status_code == 404
+        body = {k: copy[k] for k in ("name", "brand", "category", "serving_desc", "serving_g", "flags", "kidney_notes", "gtin",
+                                     "ingredients_text")} | {"nutrients": {**copy["nutrients"], "calories_kcal": 540}}
+        conn = sqlite3.connect(c.app.state.settings.db_path)
+        conn.execute("UPDATE foods SET created_at = '2026-01-01T00:00:00Z' WHERE id = ?", (copy["id"],))
+        conn.commit()
+        conn.close()
+        assert c.put(f"/api/foods/{copy['id']}", json=body).status_code == 200
+        r = w.scan("3017624010701")
+        assert r.status_code == 200 and r.json()["source"] == "local" and r.json()["food"]["nutrients"]["calories_kcal"] == 540
+
+
+def test_without_open_food_facts_a_slow_usda_says_so(tmp_path, foods_json, monkeypatch) -> None:
+    off_replay, usda_replay = _patch_upstreams(monkeypatch)
+    with signed_in_client(make_settings(tmp_path, foods_json, usda_api_key=USDA_KEY), base_url=HTTPS_URL) as c:
+        enable_off(c)
+        w = World(c, off_replay, usda_replay)
+        real = foods_module.usda_find_by_gtin
+
+        def slow(gtin14: str, *args: Any, **kwargs: Any) -> None:
+            raise foods_module.UsdaError(502, "timeout")
+
+        monkeypatch.setattr(foods_module, "usda_find_by_gtin", slow)
+        assert w.scan("0028400161909").json()["source"] == "off"
+        assert c.patch("/api/me/settings", json={"food.off_consent": False}).status_code == 200
+        r = w.scan("0028400161909")
+        assert r.status_code == 502 and r.json()["detail"] == barcode.USDA_UNREACHABLE
+        monkeypatch.setattr(foods_module, "usda_find_by_gtin", real)
+        c.app.state.barcode.usda_paused_until = 0.0
+        assert w.scan("0028400161909").json()["source"] == "usda"
+
+
+def _old_mixed_food(conn: sqlite3.Connection) -> int:
+    """What versions before 0.34 saved: USDA's food with the gaps filled from Open Food Facts, linked to the first person."""
+    foods_module.insert_food(
+        conn, source="usda", fdc_id=1458203, name="CHIPS", brand="OLD", serving_desc="1 oz", serving_g=28.0,
+        nutrients={"calories_kcal": 160.0, "protein_g": 2.0, "carbs_g": 15.0, "fat_g": 10.0, "potassium_mg": 999.0},
+        flags=["processed"], provenance=foods_module.Provenance(
+            gtin="00028400161909", source_url=foods_module.USDA_HOME_URL, source_license="CC0-1.0 AND ODbL-1.0",
+            quality=("crowd_sourced", "filled_from_off:potassium_mg", "phosphorus_unknown")))
+    food_id = conn.execute("SELECT id FROM foods WHERE brand = 'OLD'").fetchone()[0]
+    foods_module.link_food(conn, conn.execute("SELECT MIN(id) FROM users").fetchone()[0], food_id)
+    conn.commit()
+    return food_id
+
+
+def _rows(client) -> sqlite3.Connection:
+    conn = sqlite3.connect(client.app.state.settings.db_path)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+@pytest.mark.parametrize("consent", [True, False])
+def test_an_old_food_with_both_sources_in_it_becomes_usdas_at_the_next_scan(world_usda: World, consent: bool) -> None:
+    """Owner, 2026-12-26: a bag of chips credited USDA and Open Food Facts together, with Open Food Facts off."""
+    c = world_usda.client
+    conn = _rows(c)
+    old = _old_mixed_food(conn)
+    assert c.patch("/api/me/settings", json={"food.off_consent": consent}).status_code == 200
+    body = world_usda.scan("0028400161909").json()
+    assert body["source"] == "usda" and body["food"]["id"] == old and body["warning"] is None
+    assert [a["license"] for a in body["attributions"]] == ["CC0-1.0"] and body["food"]["source_license"] == "CC0-1.0"
+    assert body["food"]["nutrients"]["potassium_mg"] != 999.0
+    assert not [q for q in body["quality"] if q["code"] in ("crowd_sourced", "filled_from_off")]
+    assert world_usda.off.requests == []
+
+
+def test_old_mixed_foods_are_put_right_at_the_start(world_usda: World) -> None:
+    c = world_usda.client
+    conn = _rows(c)
+    old = _old_mixed_food(conn)
+    mine = c.post(f"/api/foods/{old}/copy").json()["id"]
+    conn.execute("UPDATE foods SET potassium_mg = 111, updated_at = '2099-01-01T00:00:00Z' WHERE id = ?", (mine,))  # corrected by hand
+    conn.commit()
+    # Nothing kept from USDA: the numbers that came from Open Food Facts become unknown.
+    assert barcode.separate_sources(conn) == 1
+    row = conn.execute("SELECT * FROM foods WHERE id = ?", (old,)).fetchone()
+    assert row["potassium_mg"] is None and row["calories_kcal"] == 160 and row["source_license"] == "CC0-1.0"
+    assert json.loads(row["quality_json"]) == ["phosphorus_unknown", "potassium_unknown"]
+    assert conn.execute("SELECT potassium_mg FROM foods WHERE id = ?", (mine,)).fetchone()[0] == 111
+    assert barcode.separate_sources(conn) == 0
+    # With USDA's answer kept from an earlier lookup: its food, whole.
+    conn.execute("UPDATE foods SET hidden = 1 WHERE id = ?", (mine,))
+    conn.commit()
+    world_usda.scan("0028400161909", refresh=True)
+    conn.execute("UPDATE foods SET source_license = 'CC0-1.0 AND ODbL-1.0', calories_kcal = 1 WHERE id = ?", (old,))
+    conn.commit()
+    assert barcode.separate_sources(conn) == 1
+    row = conn.execute("SELECT * FROM foods WHERE id = ?", (old,)).fetchone()
+    assert row["calories_kcal"] != 1 and row["source_license"] == "CC0-1.0" and row["brand"] != "OLD"
 
 
 def test_negative_cache_is_purged_daily(world: World, fake_clock: FakeClock) -> None:
@@ -426,8 +526,8 @@ def test_a_usda_record_without_nutrition_leaves_it_to_open_food_facts(world_usda
     body = world_usda.scan("0028400161909").json()
     assert body["source"] == "off" and body["warning"].endswith("USDA lists this product without nutrition facts.")
     assert world_usda.client.patch("/api/me/settings", json={"food.off_consent": False}).status_code == 200
-    r = world_usda.scan("049000028911")
-    assert r.status_code == 503 and r.json()["reason"] == "off_consent_required"
+    r = world_usda.scan("0028400161909")
+    assert r.status_code == 404 and r.json()["detail"] == barcode.NO_NUTRITION_USDA and r.json()["name"]
 
 
 def test_a_saved_open_food_facts_food_gives_way_to_usda(world: World, monkeypatch) -> None:
@@ -644,7 +744,7 @@ def test_a_person_without_access_learns_nothing_from_the_cache(world: World) -> 
     world.scan("049000028911")
     sam = add_user(world.client, "sam")  # has not agreed to Open Food Facts
     r = world.scan("049000028911", client=sam)
-    assert r.status_code == 503 and r.json()["reason"] == "off_consent_required"
+    assert r.status_code == 503 and r.json()["reason"] == "not_configured"
     assert "food" not in r.json()
     assert sam.get("/api/foods", params={"q": "diet coke"}).json()["foods"] == []
 
@@ -857,9 +957,9 @@ def test_remap_barcodes_reruns_the_mapping_without_the_network(world: World, mon
     assert "0 expired" in out.getvalue()
 
 
-def test_refresh_without_an_answer_keeps_the_food_the_person_has(world: World, fake_clock: FakeClock) -> None:
+def test_refresh_without_an_answer_keeps_the_food_the_person_has(world: World, fake_clock: FakeClock, monkeypatch) -> None:
     food = world.scan("049000028911").json()["food"]
-    assert world.client.patch("/api/admin/settings", json={"food.off_enabled": False}).status_code == 200
+    monkeypatch.setattr(barcode, "off_step", lambda *args: barcode.OffOutcome("error"))
     fake_clock.advance(hours=25)
     r = world.scan("049000028911", refresh=True)
     assert r.status_code == 200 and r.json()["food"]["id"] == food["id"]

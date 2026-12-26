@@ -447,6 +447,7 @@
     for (const key of Object.keys(api)) delete api[key];
     Object.assign(api, state);
     if (typeof api._fillClientIds === 'function') api._fillClientIds(); // a log kept before every row had a client_id (note 39 §8.2)
+    if (typeof api._separateSources === 'function') api._separateSources(); // foods an older app saved with both sources in them (js/mock/barcode.js)
   }
 
   // Called once by main.js before the first request, in the demo only.

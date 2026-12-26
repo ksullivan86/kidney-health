@@ -153,29 +153,76 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   ok(() => assert.deepEqual([p3.gateway('/push/v1/api/foods/usda/search').length, p3.sent('usdaSearch').length], [0, 1]), 'about said no');
 }
 
-// 3. Barcodes through the server: its consent question, the food kept on the phone, and offline.
+// 3. Barcodes through the server: one Open Food Facts switch for the person (owner, 2026-12-26), told to the server; the food kept on
+//    the phone, and offline.
+const OFF = { 'food.off_consent': true };
 {
-  let consentOnServer = false;
+  let onServer = true; // the web app had it on; the phone does not
+  const checked = { off: 'consent_required', usda: 'not_found' };
   const gw = { 'GET /push/v1/about': about,
-    'POST /push/v1/api/foods/barcode': () => (consentOnServer
+    'POST /push/v1/api/foods/barcode': () => (onServer
       ? { food: offFood(4242), gtin: '03017624010701', source: 'off', attribution: null, attributions: [{ text: '© Open Food Facts contributors' }], quality: [] }
-      : { http: 503, json: { detail: 'To look this barcode up, turn on …', reason: 'off_consent_required', gtin: '03017624010701' } }),
-    'PATCH /push/v1/api/me/settings': (req) => { consentOnServer = JSON.parse(req.body)['food.off_consent'] === true; return { settings: {} }; } };
-  const { api, sent, gateway } = await page({ gw });
+      : { http: 404, json: { detail: 'USDA does not list this barcode.', gtin: '03017624010701', checked } }),
+    'PATCH /push/v1/api/me/settings': (req) => { onServer = JSON.parse(req.body)['food.off_consent'] === true; return { settings: {} }; } };
+  const { KH, api, sent, gateway } = await page({ gw });
   const scan = () => api.request('POST', '/api/foods/barcode', { code: '3017624010701', format: 'ean_13' });
-  await fails(scan(), 503, (e) => e.extra.reason === 'off_consent_required');
-  ok(() => assert.equal(gateway('/push/v1/api/me/settings').length, 0), 'nothing is agreed for the person');
-  await api.request('PATCH', '/api/me/settings', { 'food.off_consent': true });
+  await fails(scan(), 404, (e) => /USDA does not list/.test(e.detail) && e.extra.checked.usda === 'not_found');
+  ok(() => assert.deepEqual(JSON.parse(gateway('/push/v1/api/me/settings')[0].body), { 'food.off_consent': false }), 'an answer from Open Food Facts is refused, and the server told');
+  ok(() => assert.ok(!api._foods.some((f) => f.source === 'off')), 'and its food is not kept');
+  await api.request('PATCH', '/api/me/settings', OFF);
+  ok(() => assert.deepEqual([onServer, JSON.parse(gateway('/push/v1/api/me/settings')[1].body)], [true, OFF]), 'picked: the server knows at once, and gets nothing else');
   const got = await scan();
-  ok(() => assert.deepEqual(JSON.parse(gateway('/push/v1/api/me/settings')[0].body), { 'food.off_consent': true }), 'their answer goes to the server, alone');
   ok(() => assert.deepEqual([got.source, got.food.name, got.food.gtin], ['off', 'Nutella', '03017624010701']), 'the server\'s product');
   ok(() => assert.notEqual(got.food.id, 4242), 'named by the phone\'s own id');
   ok(() => assert.equal(sent('offProduct').length + sent('enableOff').length, 0), 'the phone itself asked nobody');
+  const before = gateway('/push/v1/api/foods/barcode').length;
   const local = await scan();
   ok(() => assert.equal(local.food.id, got.food.id), 'next time the phone has it');
-  ok(() => assert.equal(gateway('/push/v1/api/foods/barcode').length, 4), 'an Open Food Facts food is asked about again: USDA may have it');
+  ok(() => assert.equal(gateway('/push/v1/api/foods/barcode').length, before + 1), 'an Open Food Facts food is asked about again: USDA may have it');
   ok(() => assert.match(local.warning, /^From Open Food Facts, a public database anyone can edit\. It is less accurate than USDA\./), 'with the warning');
   ok(() => assert.match(local.warning, /Your server runs an older version/), 'an answer with no warning is an older server\'s, which asks Open Food Facts first');
+  const search = async () => (await api.request('GET', '/api/foods?q=nutella')).foods.filter((f) => f.source === 'off').length;
+  const shown = await search();
+  ok(() => assert.equal(shown, 1), 'in search while picked');
+  // Off again, with no connection: it counts at once, and the server hears before the next lookup.
+  const patch = gw['PATCH /push/v1/api/me/settings'];
+  gw['PATCH /push/v1/api/me/settings'] = 'offline';
+  await api.request('PATCH', '/api/me/settings', { 'food.off_consent': false });
+  ok(() => assert.equal(onServer, true));
+  const left = await search();
+  ok(() => assert.equal(left, 0), 'not in search once turned off');
+  api._serverAccount = JSON.parse(JSON.stringify(api._serverAccount)); // as saved and read back
+  gw['PATCH /push/v1/api/me/settings'] = patch;
+  KH.mock.serverApi.forget();
+  await fails(scan(), 404, (e) => e.extra.checked.usda === 'not_found');
+  ok(() => assert.equal(onServer, false), 'told before the server is asked');
+
+  // An older server keeps answering with the food it saved: not taken, and the person is told why.
+  const older = await page({ gw: { 'GET /push/v1/about': about, 'POST /push/v1/api/foods/barcode': { food: offFood(4242), gtin: '03017624010701', source: 'off' },
+    'PATCH /push/v1/api/me/settings': { settings: {} } } });
+  await fails(older.api.request('POST', '/api/foods/barcode', { code: '3017624010701', format: 'ean_13' }), 404, (e) => /only Open Food Facts' numbers/.test(e.detail));
+  // An older server's food with both sources in it: only USDA's part is kept. The phone's own old ones are put right when read back.
+  const both = { ...usdaFood(5), source_license: 'CC0-1.0 AND ODbL-1.0', nutrients: { ...usdaFood(5).nutrients, potassium_mg: 999 },
+    quality: [{ code: 'crowd_sourced', message: 'x' }, { code: 'filled_from_off', message: 'Missing values were filled in from Open Food Facts: potassium.' }] };
+  const mixed = await page({ gw: { 'GET /push/v1/about': about, 'POST /push/v1/api/foods/barcode': { food: both, gtin: both.gtin, source: 'usda', attributions: [{ text: 'a' }, { text: 'b' }] },
+    'PATCH /push/v1/api/me/settings': { settings: {} } } });
+  const clean = await mixed.api.request('POST', '/api/foods/barcode', { code: '049000028911', format: 'upc_a' });
+  ok(() => assert.deepEqual([clean.source, clean.food.nutrients.potassium_mg, clean.food.source_license, clean.attributions.length], ['usda', null, 'CC0-1.0', 1]));
+  ok(() => assert.ok(!clean.quality.some((q) => q.code === 'crowd_sourced' || q.code === 'filled_from_off')));
+  Object.assign(mixed.api._food(clean.food.id), { source_license: 'CC0-1.0 AND ODbL-1.0', quality: ['filled_from_off:potassium_mg'], nutrients: { ...clean.food.nutrients, potassium_mg: 999 } });
+  ok(() => assert.deepEqual([mixed.api._separateSources(), mixed.api._separateSources()], [1, 0]));
+  ok(() => assert.equal(mixed.api._food(clean.food.id).nutrients.potassium_mg, null));
+
+  // A phone from before there was one switch: on only when both of its two were; one that synced before tells the server.
+  for (const [page1, phone, want] of [[true, false, false], [false, true, false], [true, true, true]]) {
+    const told = [];
+    const p = await page({ gw: { 'GET /push/v1/about': about, 'POST /push/v1/api/foods/barcode': { http: 404, json: { detail: 'x', checked } },
+      'PATCH /push/v1/api/me/settings': (req) => { told.push(JSON.parse(req.body)); return { settings: {} }; } }, phone: { off: phone } });
+    p.api._settingsState().users[p.api._currentUser().id] = page1 ? { ...OFF } : {};
+    p.api._serverAccount = { v: 1, account: 'acct-1', pulledAt: new Date().toISOString(), foodIds: {} };
+    await fails(p.api.request('POST', '/api/foods/barcode', { code: '3017624010701', format: 'ean_13' }), 404);
+    ok(() => assert.deepEqual([told, p.api._offPicked()], [[{ 'food.off_consent': want }], want]));
+  }
 
   // Paired, and the server cannot be asked (offline, or 429 while its address is blocked): the person is told and nothing else is
   // asked, whatever this phone's own switches say. Open Food Facts only when they choose it.
@@ -187,6 +234,9 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
     const p = await page({ gw: gw2, phone: { off: true, usda: false } });
     await fails(p.api.request('POST', '/api/foods/barcode', code), 502, (e) => e.extra.reason === 'server_unreachable' && /could not be asked/.test(e.detail));
     ok(() => assert.equal(p.sent('offProduct').length, 0), `${label}: Open Food Facts is not asked on its own`);
+    await fails(p.api.request('POST', '/api/foods/barcode', { ...code, backup: true }), 502);
+    ok(() => assert.equal(p.sent('offProduct').length, 0), `${label}: nor when it is not picked`);
+    await p.api.request('PATCH', '/api/me/settings', OFF);
     await fails(p.api.request('POST', '/api/foods/barcode', { ...code, backup: true }), 404);
     ok(() => assert.equal(p.sent('offProduct').length, 1), `${label}: it is when the person chooses it`);
   }
@@ -197,8 +247,9 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   const nutella = { code: '3017624010701', format: 'ean_13' };
   const usda = { ...usdaFood(77), name: 'Nutella, USDA', gtin: '03017624010701', fdc_id: 555 };
   // A phone from before this version: the Open Food Facts food is saved, logged and in the pantry.
-  const old = async (options) => {
+  const old = async (options, picked = true) => {
     const p = await page(options);
+    if (picked) await p.api.request('PATCH', '/api/me/settings', OFF);
     const row = p.api._storeServerFood(offFood(1));
     const entry = await p.api.request('POST', '/api/log', { date: D, meal: 'snack', food_id: row.id, servings: 1 });
     p.api._pantry = { items: [{ id: 1, user_id: 1, food_id: row.id }], nextId: 2 };
@@ -218,6 +269,9 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   const kept = await away.api.request('POST', '/api/foods/barcode', nutella);
   ok(() => assert.equal(kept.food.id, away.row.id), 'a saved food is still answered when the server cannot be asked');
   ok(() => assert.match(kept.warning, /USDA could not be asked just now\.$/));
+
+  const awayOff = await old({ gw: { 'GET /push/v1/about': 'offline' }, phone: { usda: false } }, false);
+  await fails(awayOff.api.request('POST', '/api/foods/barcode', nutella), 502, (e) => e.extra.reason === 'server_unreachable');
 
   // The person's own copy: replaced while it is Open Food Facts' data as it came, left alone once edited.
   for (const edited of [false, true]) {
@@ -249,6 +303,9 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   ok(() => assert.equal(own.sent('offProduct').length, 0), 'and Open Food Facts is not asked');
   const none = await page({ paired: false, phone: { off: true, usda: false } });
   answers(none, false);
+  await fails(none.api.request('POST', '/api/foods/barcode', nutella), 503, (e) => e.extra.reason === 'not_connected' && /connect this app/.test(e.detail));
+  ok(() => assert.equal(none.sent('offProduct').length, 0), 'the old switch in the app\'s own settings no longer counts');
+  await none.api.request('PATCH', '/api/me/settings', OFF);
   const backup = await none.api.request('POST', '/api/foods/barcode', nutella);
   ok(() => assert.deepEqual([backup.source, backup.connect], ['off', true]));
   ok(() => assert.match(backup.warning, /Connect this app to your server/));

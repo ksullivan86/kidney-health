@@ -156,8 +156,8 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   - **Apple Health**: allow weight and blood pressure, and new readings are added to the log on the phone when the app is open.
     Readings from a watch are not added. A reading you delete or change in Health stays in the log on the phone, so delete or
     change it there too.
-  - **Keys and services**: look up more foods with your own free USDA key, or barcodes on Open Food Facts. Each is off until you
-    turn it on, and sends only the words you type or the barcode you scan.
+  - **Keys and services**: look up more foods with your own free USDA key. It is off until you turn it on, and sends only the words
+    you type or the barcode you scan.
   - **Your own AI**, also in Keys and services: no server is needed. See [Your own AI](#your-own-ai-on-the-iphone).
   - **Lock with Face ID or passcode**: off unless you turn it on. When it is on, the app is hidden as soon as you leave it, also in
     the app switcher, and asks for Face ID or your passcode when you come back. If you remove the iPhone's passcode, the lock turns

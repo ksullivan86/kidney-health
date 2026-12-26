@@ -65,13 +65,7 @@ struct KeysView: View {
                 Text("Talks to api.nal.usda.gov. A free key from api.data.gov allows about 1,000 lookups an hour. USDA FoodData Central data is public domain (CC0).")
             }
 
-            Section {
-                Toggle("Look up barcodes on Open Food Facts", isOn: Binding(get: { services.offOn }, set: { services.setOn(.openFoodFacts, $0) }))
-            } header: {
-                Text("Open Food Facts")
-            } footer: {
-                Text("Talks to world.openfoodfacts.org and sends only the barcode. No key is needed. Product data © Open Food Facts contributors, ODbL. It is written by volunteers, so check it against the package.")
-            }
+            // Open Food Facts has no switch here: the one switch is in the page, on Scan and at the top of Settings (owner, 2026-12-26).
             Section {
                 Text(own.ready
                      ? "Using \(ownUsing). Your server's AI is used first when this device is paired with one both ways."

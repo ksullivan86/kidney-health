@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from app import barcode, foods, log, meals, models, profile, settings_registry
+from app import barcode, foods, log, meals, meta, models, profile, settings_registry
 from app import handbook as handbook_module
 from app.auth import me as me_module
 from app.auth import routes as auth_routes
@@ -217,7 +217,7 @@ def test_attribution_links_are_https_and_open_safely() -> None:
 
 def _server_paths() -> list[re.Pattern[str]]:
     out = []
-    routers = [barcode.router, foods.router, log.router, profile.router, meals.router, meals.plan_router,
+    routers = [meta.router, barcode.router, foods.router, log.router, profile.router, meals.router, meals.plan_router,
                handbook_module.router, me_module.router, auth_routes.router]
     for router in routers:
         for r in router.routes:
@@ -312,10 +312,22 @@ def test_the_demo_answers_the_barcode_route_with_the_servers_reasons() -> None:
     server = (ROOT / "app" / "barcode.py").read_text(encoding="utf-8")
     for reason in set(re.findall(r"reason['\"]?\s*[:=]\s*['\"]([a-z_]+)['\"]", MOCK_BARCODE)) - {"server_unreachable"}:  # the phone's own
         assert reason in server, f"the demo answers reason {reason!r}, the server never does"
-    assert "off_consent_required" in MOCK_BARCODE
     # Every recorded product carries the ODbL licence and an https product page.
     block = MOCK_BARCODE.split("DEMO_PRODUCTS:BEGIN", 1)[1].split("DEMO_PRODUCTS:END", 1)[0]
     assert block.count("ODbL-1.0") >= 3 and "http://" not in block
+
+
+def test_the_food_data_choice_is_where_scanning_happens() -> None:
+    """Owner, 2026-12-26: "why the hell is the usda and open food facts setting buried". One switch: on the Scan sheet and first in
+    Settings, and none in the iPhone app's own screens."""
+    index = (ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    assert index.count('id="set-food"') == 1 and index.index('id="set-food"') < index.index('id="set-iphone"') < index.index('id="set-account"')
+    sheet = index[index.index('id="sheet-scan"'):]
+    assert sheet.index('id="scan-sources"') < sheet.index('id="scan-viewfinder"')
+    scan = (ROOT / "app" / "static" / "js" / "scan.js").read_text(encoding="utf-8")
+    assert "offSwitch(host, { id: 'scan-off'" in scan and "off_consent_required" not in scan
+    keys = (ROOT / "ios" / "KidneyHealth" / "Services" / "KeysView.swift").read_text(encoding="utf-8")
+    assert "services.offOn" not in keys
 
 
 def test_css_keeps_targets_and_motion_preferences() -> None:

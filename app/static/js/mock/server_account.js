@@ -17,14 +17,16 @@
    * The first time (note 39 §8.7 point 5): when this phone's profile and targets differ from the server's, one card shows both.
      The server's is shown until the person picks: "Keep your server's", or "Keep this iPhone's", which sends this phone's to the
      server. Food preferences only this phone had are sent to the server once, so nothing the person said is lost.
-   * This iPhone's own settings stay on the phone: the theme, the camera choice, its Open Food Facts switch, its keys and services,
-     the lock. The "OK to repeat" and "Not this meal" marks name rows by this phone's ids, so they stay too.
+   * "Also use Open Food Facts" (food.off_consent) is one switch for the person, on the phone and in the web app (owner, 2026-12-26).
+     A change here counts on the phone at once, offline too, and goes to the server with the next request that gets through
+     (`tellOff`; always before the server is asked about a barcode). With nothing to tell, the server's is copied here.
+   * This iPhone's own settings stay on the phone: the theme, the camera choice, its keys and services, the lock. The "OK to repeat" and "Not this meal" marks name rows by this phone's ids, so they stay too.
    On a phone that is not paired both ways, nothing here runs: the phone owns everything, as before.
 
    Saved with the rest of the log (js/mock/persist.js), in `_serverAccount`:
        { v: 1, account, pulledAt, profile: true once the server's profile was read, prefs: true once the preferences were,
          card: null | { server: <profile fields>, mine: <profile fields>, at }, foodIds: { <server food id>: <this phone's food id> },
-         message: null | 'the last problem, in words' }
+         off: { tell: true while the server has not been told this phone's Open Food Facts choice }, message: null | 'the last problem, in words' }
    No DOM. */
 (() => {
   'use strict';
@@ -34,6 +36,7 @@
 
   // The account settings that come from the server (app/settings_registry.py, scope "user"). Every other one stays on the phone.
   const ACCOUNT_KEYS = ['user.units.labs', 'user.units.weight', 'user.units.height', 'body.weight_alarm', 'body.bp_goal', 'guidance'];
+  const OFF = 'food.off_consent'; // see the top
   // Parts of `guidance` that name this phone's rows by their ids here: they stay on the phone and are never sent.
   const LOCAL_GUIDANCE = ['repeat_ok_foods', 'repeat_ok_meals', 'hidden_usual_meals'];
   // The fields of PUT /api/profile (models.ProfileUpdate) that the person edits.
@@ -141,6 +144,36 @@
     }
   }
 
+  // ---- "Also use Open Food Facts" ----
+  const offHere = (api) => !!api._effectiveSetting(OFF, uidOf(api)).value;
+  function setOffHere(api, on) {
+    const users = api._settingsState().users;
+    const mine = users[uidOf(api)] || (users[uidOf(api)] = {});
+    if (on) mine[OFF] = true; else delete mine[OFF];
+  }
+  // Once, on a phone from before there was one switch: it had two, the page's and the app's own under Keys and services. Open Food
+  // Facts stays on only when both were on, and a phone that synced before tells the server.
+  async function settleOff(api) {
+    const st = stateOf(api);
+    if (isDict(st.off)) return;
+    const services = M.device ? await M.device.lookup({ kind: 'services' }).catch(() => null) : null;
+    if (isDict(st.off)) return; // settled while the app answered
+    if (offHere(api) && !(services && services.off)) setOffHere(api, false);
+    st.off = { tell: !!st.pulledAt };
+  }
+  // The server is told what this phone's switch says, when it does not know yet. false: it could not be told now.
+  async function tellOff(api, again = false) {
+    await settleOff(api);
+    const st = stateOf(api);
+    if (!st.off.tell && !again) return true;
+    const on = offHere(api);
+    const res = await M.serverApi.call('PATCH', '/push/v1/api/me/settings', { body: { [OFF]: on } });
+    if (!(res.status >= 200 && res.status < 300)) return false;
+    if (offHere(api) === on) st.off.tell = false;
+    await save(api);
+    return true;
+  }
+
   // ---- food preferences: each food by this phone's id ----
   function phoneFoodFor(api, food) {
     if (!isDict(food)) return null;
@@ -223,6 +256,7 @@
     const api = M.instance;
     if (running || !api || !active(api)) return status();
     const st = stateOf(api);
+    await settleOff(api);
     const account = accountOf();
     if (st.account !== account) Object.assign(st, blank(), { account });
     if (!force && st.pulledAt && Date.now() - Date.parse(st.pulledAt) < PULL_EVERY_MS) return status();
@@ -238,9 +272,12 @@
         st.profile = true;
       }
       applyProfile(api, profile);
+      const told = await tellOff(api);
       const settings = await get(st, '/push/v1/api/me/settings');
       if (!settings) return status();
       applySettings(api, settings);
+      const off = isDict(settings.settings) ? settings.settings[OFF] : null;
+      if (told && !st.off.tell && isDict(off)) setOffHere(api, off.value === true);
       const prefs = await get(st, '/push/v1/api/guidance/preferences');
       if (!prefs) return status();
       if (!(await applyPrefs(api, st, prefs))) { st.message = 'Your server could not be reached. Your profile and settings are the ones it sent last.'; return status(); }
@@ -349,6 +386,20 @@
     await send('PATCH', '/push/v1/api/me/settings', out);
     return accountWrite(this, local(r, req, this));
   });
+  // The Open Food Facts switch: counts here at once, whatever the server says, and is told to it when it can be.
+  {
+    const r = M.routes.find((x) => x.method === 'PATCH' && String(x.pattern) === String(/^\/api\/me\/settings$/));
+    const rest = r && r.handler;
+    if (r) r.handler = async function (req) {
+      if (!isDict(req.body) || !(OFF in req.body)) return rest.call(this, req);
+      await settleOff(this);
+      const done = await rest.call(this, req);
+      stateOf(this).off.tell = true;
+      await save(this);
+      if (M.serverApi && (await M.serverApi.check()).state === 'both') await tellOff(this); // offline: with the next request that gets through
+      return done;
+    };
+  }
   // PUT / DELETE /api/guidance/preferences/{food_id} and the older "Not for me" routes: the food by the server's id.
   async function serverFood(api, rawId) {
     const id = Number(decodeURIComponent(rawId));
@@ -388,7 +439,7 @@
 
   M.serverAccount = {
     ACCOUNT_KEYS, LOCAL_GUIDANCE, PROFILE_FIELDS, NEEDS_SERVER,
-    pull, decide, status, active,
+    pull, decide, status, active, tellOff,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     // for the tests: the pure parts
     _blank: blank, _pick: pick, _applyProfile: applyProfile, _applySettings: applySettings, _profileBody: profileBody, _phoneFoodFor: phoneFoodFor,

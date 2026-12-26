@@ -17,8 +17,8 @@
    * Result → review → log: a found product opens the existing entry sheet (warnings, amount, eaten/planned); the
      entry sheet shows where the data came from (renderProvenance: attribution with a link only to an https URL,
      quality notes, the additives behind a flag, the ingredient list). Not found → "Enter from the label" (Quick add
-     with the barcode and the product name) and "Add it to Open Food Facts". Open Food Facts needs the person's
-     consent (food.off_consent): the sheet asks, says what is sent, and looks up again.
+     with the barcode and the product name). Open Food Facts is used only when the person picked it (food.off_consent):
+     one switch, at the top of this sheet and of Settings (offSwitch).
    * Quick add's label photo (R8): "Use a photo of the label" shows the photo beside the form (zoom 1×/2×/3×; the
      object URL is revoked when the photo is removed or the sheet closes; nothing is uploaded). When the server
      offers AI to this person, "Read the label for me" redraws the photo on the device (KH.ai.prepareJpeg: JPEG,
@@ -557,30 +557,14 @@
     }
     if (err.status === 404) {
       say(data.name ? `${data.name}: no nutrition facts.` : 'Not found.');
-      const contribute = KH.off.safeHttpsUrl(data.contribute_url);
+      const usesOff = !['consent_required', 'disabled'].includes((data.checked || {}).off);
+      const contribute = usesOff ? KH.off.safeHttpsUrl(data.contribute_url) : null;
       panel(data.name ? 'No nutrition facts for this product' : 'Product not found',
         data.name ? h('p', { class: 'scan-product' }, data.name) : null,
         h('p', {}, detail),
         h('div', { class: 'settings-actions' }, enterFromLabel(data.gtin, data.name)),
         contribute ? h('p', { class: 'hint' }, 'Want to help others? ', newTab(contribute, 'Add it to Open Food Facts'),
           ' (their free, open database; you can add the label photo and numbers there).') : null);
-      return;
-    }
-    if (err.status === 503 && data.reason === 'off_consent_required') {
-      say('Open Food Facts needs your agreement first.');
-      const agree = actionButton('Send barcodes to Open Food Facts and look up', 'primary', async (btn) => {
-        await KH.api.updateMySettings({ 'food.off_consent': true });
-        btn.textContent = 'Agreed';
-        if (lastCode) await lookup(lastCode.code, lastCode.format, { typed: lastCode.typed });
-      });
-      panel('Look this up in Open Food Facts?',
-        h('p', {}, KH.flags.DEVICE // the iPhone app: the phone asks, or the paired server does
-          ? 'The app does not know this product yet. It can ask Open Food Facts, a free database of packaged foods. '
-            + 'Only the barcode number is sent, and only for products the app does not know yet.'
-          : 'This server does not know this product yet. It can ask Open Food Facts, a free database of packaged foods. '
-            + 'Only the barcode number is sent, from your server, and only for products it does not know yet.'),
-        h('p', { class: 'hint' }, 'You can change this any time in Settings → Food data. Product data © Open Food Facts contributors, ODbL.'),
-        h('div', { class: 'settings-actions' }, agree, enterFromLabel(data.gtin, '', 'secondary')));
       return;
     }
     if (err.status === 429) {
@@ -592,17 +576,18 @@
     }
     if (err.status === 502 && data.reason === 'server_unreachable') { // the iPhone app, paired (js/mock/barcode.js)
       say('Your server could not be asked.');
-      const instead = actionButton('Use Open Food Facts', 'secondary', async () => {
+      const instead = offOn ? actionButton('Use Open Food Facts', 'secondary', async () => {
         if (lastCode) await lookup(lastCode.code, lastCode.format, { typed: lastCode.typed, backup: true });
-      });
+      }) : null;
       panel('Your server could not be asked', h('p', {}, detail),
-        h('p', { class: 'hint' }, 'Open Food Facts is a public database anyone can edit. It is less accurate than USDA.'),
+        instead ? h('p', { class: 'hint' }, 'Open Food Facts is a public database anyone can edit. It is less accurate than USDA.') : null,
         h('div', { class: 'settings-actions' }, tryAgain(), instead, enterFromLabel(data.gtin, '', 'secondary')));
       return;
     }
     if (err.status === 502) {
-      say('The food databases did not answer.');
-      panel('The food databases did not answer', h('p', {}, detail), h('div', { class: 'settings-actions' }, tryAgain(), enterFromLabel(data.gtin)));
+      const who = (data.checked || {}).off === 'error' ? 'The food databases' : 'USDA';
+      say(`${who} did not answer.`);
+      panel(`${who} did not answer`, h('p', {}, detail), h('div', { class: 'settings-actions' }, tryAgain(), enterFromLabel(data.gtin)));
       return;
     }
     if (err.status === 400 && data.reason) {
@@ -620,6 +605,46 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Where scanned food comes from: USDA, and Open Food Facts only when the person picks it (food.off_consent). One switch, drawn
+  // here and at the top of Settings (js/views/settings.js renderFood); a change in one shows in the other.
+  // ---------------------------------------------------------------------------
+  let offOn = false;
+  function offSwitch(host, { id, item, onSaved = null }) {
+    const def = KH.settings.BY_KEY['food.off_consent'];
+    const box = h('input', { type: 'checkbox', id, 'aria-describedby': `${id}-help` });
+    const msg = h('p', { class: 'status-msg', id: `${id}-msg`, role: 'status', 'aria-live': 'polite' });
+    box.checked = offOn = item.value === true;
+    box.disabled = item.editable === false;
+    box.addEventListener('change', async () => {
+      box.disabled = true;
+      try {
+        const res = await KH.api.updateMySettings({ 'food.off_consent': box.checked });
+        offOn = box.checked;
+        msg.textContent = offOn ? 'Saved. Open Food Facts is asked when USDA does not have a barcode.' : 'Saved. Only USDA is used.';
+        if (offOn && !KH.flags.DEVICE) {
+          const meta = await request('GET', '/api/meta').catch(() => null);
+          if (meta && meta.capabilities && meta.capabilities.barcode_off === false) msg.textContent = 'Saved, but your server has Open Food Facts turned off for everyone. An admin can allow it in Settings → Food data.';
+        }
+        if (onSaved) onSaved(res.settings);
+      } catch (err) { box.checked = !box.checked; if (!err.handled) toastError(err); } finally { box.disabled = item.editable === false; }
+    });
+    clear(host).append(h('div', { class: 'setting-row' },
+      h('label', { class: 'check', for: id }, box, h('span', { class: 'check-text' }, def.label, h('span', { class: 'hint', id: `${id}-help` }, def.help))), msg));
+    return box;
+  }
+  async function drawSources() {
+    const host = $('#scan-sources');
+    try {
+      const res = await KH.api.mySettings();
+      const item = res && res.settings ? res.settings['food.off_consent'] : null;
+      if (!item) { clear(host); return; }
+      offSwitch(host, { id: 'scan-off', item, onSaved: () => { // a barcode that was not found: look again with the new choice
+        if (lastCode && $('.scan-panel', resultEl)) lookup(lastCode.code, lastCode.format, { typed: lastCode.typed }).catch(toastError);
+      } });
+    } catch (e) { clear(host); } // offline: the switch is in Settings
+  }
+
+  // ---------------------------------------------------------------------------
   // Opening the sheet
   // ---------------------------------------------------------------------------
   let closed = null;
@@ -634,6 +659,8 @@
     clear(resultEl);
     say('');
     codeInput.value = '';
+    lastCode = null;
+    drawSources();
     KH.forms.clearFieldErrors($('#scan-form'));
     const canLive = liveSupported();
     $('#scan-camera-row').hidden = !canLive;
@@ -1129,5 +1156,5 @@
     return { codes, photos };
   }
   KH.scan = { open, scanMany, nativeScanAvailable, lookup, decodeFile, getDetector, decoder: () => decoderKind, liveSupported, stopCamera, attributionsOf,
-    renderProvenance, renderWarning, plainCode, quickOpened, guidePack, nameWithBrand, newTab, FORMATS };
+    offSwitch, renderProvenance, renderWarning, plainCode, quickOpened, guidePack, nameWithBrand, newTab, FORMATS };
 })();

@@ -1538,6 +1538,13 @@
       <ul class="settings-nav-list" id="settings-nav"></ul>
     </nav>
 
+    <!-- Where scanned food comes from, at the very top (owner, 2026-12-26: "why the hell is the usda and open food facts setting
+         buried"). The Open Food Facts switch is on the Scan sheet too (js/scan.js offSwitch). -->
+    <section class="card settings-section" id="set-food" data-title="Food data" aria-labelledby="set-food-h">
+      <h2 class="card-title" id="set-food-h">Food data</h2>
+      <div id="set-food-body" class="settings-body"></div>
+    </section>
+
     <!-- The iPhone app, first so nobody scrolls for it (owner, 2026-12-17; js/views/settings.js renderIphone): one button makes
          the token and shows the QR code here. Shown on the website while the server allows phone tokens. -->
     <section class="card settings-section" id="set-iphone" data-title="iPhone app" aria-labelledby="set-iphone-h" hidden>
@@ -1633,11 +1640,6 @@
     <section class="card settings-section" id="set-guidance" data-title="Meal guidance" aria-labelledby="set-guidance-h">
       <h2 class="card-title" id="set-guidance-h">Meal guidance</h2>
       <div id="set-guidance-body" class="settings-body"></div>
-    </section>
-
-    <section class="card settings-section" id="set-food" data-title="Food data" aria-labelledby="set-food-h">
-      <h2 class="card-title" id="set-food-h">Food data</h2>
-      <div id="set-food-body" class="settings-body"></div>
     </section>
 
     <section class="card settings-section" id="set-ai" data-title="AI features" aria-labelledby="set-ai-h">
@@ -2060,6 +2062,7 @@
       </button>
     </div>
     <div class="sheet-body">
+      <div id="scan-sources"></div>
       <section class="scan-part" aria-labelledby="scan-live-h">
         <h3 class="scan-h" id="scan-live-h">Camera</h3>
         <div class="scan-viewfinder" id="scan-viewfinder" hidden>

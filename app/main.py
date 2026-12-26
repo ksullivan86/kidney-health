@@ -78,7 +78,7 @@ from .settings_store import SettingsStore, default_store
 
 logger = logging.getLogger(brand.LOGGER_NAME)
 
-APP_VERSION = "0.37.0"
+APP_VERSION = "0.38.0"
 STATIC_DIR = DEFAULT_STATIC_DIR
 
 
@@ -102,6 +102,17 @@ def _startup_maintenance(conn: sqlite3.Connection, store: SettingsStore) -> None
         conn.commit()
         if removed:
             logger.info("audit log: removed %d entries past the retention period", removed)
+    if table_exists(conn, "barcode_cache"):
+        from .barcode import separate_sources
+
+        try:
+            changed = separate_sources(conn)
+        except Exception:  # the foods stay as they were; a scan still asks USDA about them
+            conn.rollback()
+            logger.exception("foods: Open Food Facts numbers could not be taken out of USDA foods")
+        else:
+            if changed:
+                logger.info("foods: %d now hold USDA's numbers only", changed)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

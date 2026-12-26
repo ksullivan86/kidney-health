@@ -180,7 +180,7 @@ final class FoodServices: ObservableObject {
     static func problem(_ code: String, _ message: String? = nil) -> [String: Any] {
         let text: [String: String] = [
             "bad_request": "The app could not read the request.",
-            "off_off": "Open Food Facts lookups are off. Turn them on in Settings → This device → Apple Health and server → Keys and services.",
+            "off_off": "Open Food Facts is off. Turn it on in Settings → Food data.",
             "usda_off": "USDA lookups are off. Add your key in Settings → This device → Apple Health and server → Keys and services.",
             "rate_limited": "Too many lookups just now. Try again in a little while.",
             "offline": "The phone could not reach the service. Check the connection and try again.",

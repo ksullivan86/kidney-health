@@ -73,9 +73,8 @@ def test_settings_and_scan_text_in_the_iphone_app() -> None:
     assert "Barcodes are read on this iPhone, and only the number is sent" in _fn(SETTINGS, "dataSources")
     food = _fn(SETTINGS, "renderFood")
     assert "const keys = KH.flags && KH.flags.DEVICE ? { providers: [] } : cache.myKeys;" in food
-    assert "'Only the barcode number is sent, and only for products the app does not know yet.'" in food
+    assert "KH.scan.offSwitch(offHost" in food
     assert "if (MOCK && !KH.flags.DEVICE) {" in food
-    assert "'The app does not know this product yet. It can ask Open Food Facts" in SCAN
 
 
 def test_plan_several_days_shows_no_null_without_marks() -> None:
@@ -102,7 +101,7 @@ def test_each_sentence_is_said_once() -> None:
     # Scan: the status line says the panel's title, not its sentence
     problem = SCAN[SCAN.index("function showProblem("):SCAN.index("// Opening the sheet")]
     assert "say(detail);\n    panel(" not in problem
-    assert "say('The food databases did not answer.');" in problem
+    assert "say(`${who} did not answer.`);" in problem
     assert "say('No connection.');" in problem
 
 

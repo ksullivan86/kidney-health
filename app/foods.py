@@ -25,7 +25,7 @@ import httpx2
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from .brand import LOGGER_NAME, USER_AGENT_USDA  # the names, not the module: ``brand`` is a food's field here
-from . import additives, credentials, egress
+from . import additives, credentials, egress, settings_store
 from .gtin import loose_gtin14, usda_candidates
 from .off import quality_items
 from .textclean import clean_label, clean_text
@@ -594,6 +594,12 @@ _NOT_CORRECTED = "(f.source = 'custom' OR (" + " AND ".join(
     for key in ("gtin", "fdc_id")) + "))"
 
 
+def off_picked(conn: sqlite3.Connection, user_id: int) -> bool:
+    """Whether this person uses Open Food Facts: the server has it on and they picked it. When not, its foods are not offered in a
+    scan or a search. The log, the pantry and saved meals keep the ones they already hold."""
+    return bool(settings_store.get_value(conn, "food.off_enabled")) and bool(settings_store.get_value(conn, "food.off_consent", int(user_id)))
+
+
 def search_foods(
     conn: sqlite3.Connection,
     user_id: int,
@@ -612,6 +618,8 @@ def search_foods(
     if source:
         where.append("f.source = ?")
         params.append(source)
+    elif not off_picked(conn, user_id):
+        where.append("f.source != 'off'")
     for w in words:
         forms = search_forms(w)
         where.append("(" + " OR ".join("LOWER(f.name) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(f.brand, '')) LIKE ? ESCAPE '\\'"

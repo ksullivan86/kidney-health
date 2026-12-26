@@ -372,13 +372,13 @@ class Journey:
         entry = self.save_entry(page, "breakfast")
         check(area, "barcode (USDA): logged", entry["food_name"].startswith("Diet Coke"))
         check(area, "Open Food Facts was not asked without the person's agreement", not self.off.requests, str(self.off.requests))
-        # b) A barcode only Open Food Facts knows: the agreement panel first.
-        self.watch.expect("/api/foods/barcode", 503)
+        # b) A barcode only Open Food Facts knows: not found until the person picks it.
+        self.watch.expect("/api/foods/barcode", 404)
         self.scan(page, NUTELLA)
-        page.wait_for_selector("#scan-result >> text=Look this up in Open Food Facts?")
+        page.wait_for_selector("#scan-result >> text=USDA does not list this barcode")
         self.shot(page, "04-barcode-off-consent")
-        check(area, "barcode (Open Food Facts): asks first, sends nothing before", not self.off.requests)
-        page.click("#scan-result >> text=Send barcodes to Open Food Facts and look up")
+        check(area, "barcode (Open Food Facts): not asked while it is not picked", not self.off.requests)
+        page.check("#scan-off")  # looks the code up again
         page.wait_for_selector("#sheet-entry[open]")
         prov = page.inner_text("#sheet-entry-provenance")
         link = page.get_attribute("#sheet-entry-provenance a", "href") or ""

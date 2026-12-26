@@ -74,12 +74,16 @@ ingredient list. Review the amount and log it.
 | Who | What | Where |
 |---|---|---|
 | Admin | Open Food Facts for the server: `food.off_enabled` | Server administration → Server settings, the first-run setup checkbox, or `OFF_ENABLED=true` |
-| Each person | "Send barcodes I scan to Open Food Facts": `food.off_consent` | Settings → Food data (it is personal: the admin's choice does not make it for you) |
+| Each person | **Also use Open Food Facts**: `food.off_consent` | At the top of the Scan sheet, and first in Settings (it is personal: the admin's choice does not make it for you) |
 | Admin or person | A USDA FoodData Central key (shared or your own) | Settings → Food data / Admin → Shared keys, or `USDA_API_KEY_FILE` |
 | Admin | USDA branded barcode lookups: `food.usda_branded_barcode` (on) | Server settings or `USDA_BRANDED_BARCODE` |
 
-If nothing is on for you, a scan answers "Barcode lookups are switched off on this server" (or asks you
-to agree in Settings) and offers **Add this food**. Your own foods with a barcode are always found.
+If nothing is on for you, a scan says so and offers **Add this food**. Your own foods with a barcode are always found.
+
+**Open Food Facts off means it is never used**, not even as the backup. A scan says what USDA said: it does not list the barcode, or it
+could not be reached. Foods saved from Open Food Facts before are not offered in a scan or a search while it is off. Your log, pantry
+and saved meals keep them, and a food whose numbers you corrected stays yours. The switch is the same one in the web app and the
+iPhone app: change it in either place.
 
 ### How a lookup works
 
@@ -92,22 +96,24 @@ to agree in Settings) and offers **Add this food**. Your own foods with a barcod
    **Not right? Correct the numbers** stay.
 3. **USDA FoodData Central, Branded Foods** (with a USDA key) is asked first. The numbers come from the maker. The app
    tries the 12-, 13- and 14-digit forms of the barcode and accepts only an exact match.
-4. **Open Food Facts** (if on and agreed) is the backup. The app asks it only when USDA does not know the product, has no
-   nutrition facts for it, cannot answer, or is not set up. If you have not agreed to it yet, the app asks first. A product found
+4. **Open Food Facts** is the backup, only if you turned on **Also use Open Food Facts**. The app asks it when USDA does not know the
+   product, has no nutrition facts for it, cannot answer, or is not set up. A product found
    there is kept until someone taps refresh, at most once a day. "Not found" is remembered for 24 hours.
-5. **The two are never mixed.** A value USDA does not list stays unknown.
+5. **The two are never mixed.** A value USDA does not list stays unknown. Versions before 0.34 did mix them. The server takes the Open
+   Food Facts numbers out of those foods when it starts, and the next scan fetches USDA's.
 6. A product from Open Food Facts shows a warning: it is not from USDA, anyone can edit it, and it can be wrong. It also says why
    USDA was not used. Check it against the label.
 7. When USDA later knows a product that was saved from Open Food Facts, the USDA food takes its place, in the pantry too. Your
    log and any copy you edited stay as they are.
 
-If USDA fails, the app asks it once more. If that fails too, it waits 30 seconds before it asks USDA again, and uses the backup in between.
+If USDA fails, the app asks it once more. If that fails too, it waits 30 seconds before it asks USDA again, and uses the backup in between if you turned it on.
 
 **After an update, start the new server too.** The iPhone app asks your server. A server from before 0.33 asks Open Food Facts first, and the
 app then says that the server needs an update.
 
 In the iPhone app a phone paired with a server always asks the server. If the server cannot be reached, the app says so and offers
-**Try again** or **Use Open Food Facts**.
+**Try again**, and **Use Open Food Facts** if you turned that on. The phone never takes an Open Food Facts answer while it is off, even
+from an older server.
 
 How the numbers are read (`app/off.py`; `ARCHITECTURE.md` "Open Food Facts client"):
 
@@ -191,8 +197,8 @@ scanned or opened before are in the offline food search, and what you log waits 
 server can be reached ([`install-on-your-phone.md`](install-on-your-phone.md#offline)).
 
 **In the demo** (`?mock=1` and the preview) Open Food Facts is "on" with three recorded products: Diet Coke
-`049000028911`, Kraft macaroni & cheese `021000658831` and Nutella `3017624010701`. It still asks for your
-agreement first, and any other barcode says it is not one of the three. The preview has no built-in
+`049000028911`, Kraft macaroni & cheese `021000658831` and Nutella `3017624010701`. Turn on **Also use Open Food Facts**
+first. Any other barcode says it is not one of the three. The preview has no built-in
 barcode reader and no camera: type the digits.
 
 ### Limits
@@ -244,7 +250,7 @@ assistant's wider save; if that save fails, its food additions and links roll ba
 | `food.off_rate_per_minute` (`OFF_RATE_PER_MINUTE`) | `10` (1–15) | Server-wide Open Food Facts budget |
 | `food.barcode_negative_ttl_hours` (`BARCODE_NEGATIVE_TTL_HOURS`) | `24` (1–720) | How long "not found" is remembered |
 | `food.usda_branded_barcode` (`USDA_BRANDED_BARCODE`) | `true` | USDA branded lookups by barcode (needs a key) |
-| `food.off_consent` (personal) | `false` | Each person's agreement to send scans to Open Food Facts |
+| `food.off_consent` (personal) | `false` | **Also use Open Food Facts**. Off: it is never used for this person |
 | `food.scan_prefer_camera` (personal) | `true` | "Start the camera when I open Scan" (HTTPS only; note 03 R10 "Prefer live camera") |
 | `OFF_ACCOUNT_USER`, `OFF_ACCOUNT_PASSWORD_FILE` (**env only**) | unset | The server's account for sending a label there |
 | `OFF_BASE_URL` (**env only**) | `https://world.openfoodfacts.org` | Staging (`https://world.openfoodfacts.net`) or your own Product Opener; `https://` only (plain `http://` only for localhost), no path |

@@ -35,7 +35,7 @@ from urllib.parse import urlsplit
 
 import httpx2
 
-from .brand import LOGGER_NAME, PROJECT_URL, USER_AGENT_OFF  # the names, not the module: ``brand`` is a food's field here
+from .brand import EDITION, LOGGER_NAME, PROJECT_URL, USER_AGENT_OFF  # the names, not the module: ``brand`` is a food's field here
 from . import additives, egress
 from .gtin import off_code
 from .textclean import clean_label, clean_text
@@ -154,6 +154,9 @@ QUALITY_MESSAGES: dict[str, str] = {
     "filled_from_usda": "Missing values were filled in from USDA FoodData Central",
     "filled_from_off": "Missing values were filled in from Open Food Facts",
 }
+
+# Notes that matter with kidney disease. The general edition (Feed Me) does not show them (owner, 2026-12-26).
+KIDNEY_QUALITY = ("potassium_unknown", "phosphorus_unknown")
 
 # What the entry sheet says at the top of an Open Food Facts food (owner, 2026-12-25). A note, never a stop.
 WARNING = ("From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. "
@@ -832,6 +835,8 @@ def quality_items(codes: Iterable[str]) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
     for stored in codes:
         code, _, key = str(stored).partition(":")
+        if code in KIDNEY_QUALITY and EDITION != "kidney":
+            continue
         message = QUALITY_MESSAGES.get(code)
         if message is None:
             continue  # a code from a newer version this one does not know
