@@ -43,3 +43,10 @@ def test_the_page_and_the_offline_cache_load_every_file():
     assert '<link rel="stylesheet" href="css/peptides.css">' in INDEX and "'/css/peptides.css'" in SW
     at = lambda path: INDEX.index(f'<script src="{path}"></script>')  # noqa: E731
     assert at("js/engine/peptides.js") < at("js/mock/peptides.js") < at("js/mock/import.js") < at("js/views/peptides.js")
+
+
+def test_the_reminder_is_a_tick_on_the_peptides_own_card_and_never_states_an_amount():
+    view = VIEW
+    assert "' Remind me when it is due'" in view and "box.checked = !!p.remind_at;" in view  # off until asked for
+    field = view[view.index("function reminderField("):view.index("function peptideCard(")]
+    assert "last_amount" not in field and "amountText" not in field

@@ -11,7 +11,7 @@ own rows; another person's id is ``404``. Test accounts may look but not use it 
 * ``POST /test``: one test notification to each of the person's devices, 5 an hour.
 
 :func:`loop` runs once a minute: a reminder goes out at its time, in its own time zone, at most once a day. A meal reminder is
-skipped when that meal already has eaten food logged today. The words are generic: no nutrient values, condition names, food
+skipped when that meal already has eaten food logged today. A peptide's reminder is set on the Peptides page (design note 65). The words are generic: no nutrient values, condition names, food
 names or the person's name, and never anything about lows, insulin, medicines or glucose. **Reminders are a convenience; a CGM's
 alerts are what to rely on for low blood sugar.**
 """
@@ -78,9 +78,10 @@ BODIES = {
     ("log_meal", "snack"): "Time to log a snack.",
     ("plan_tomorrow", None): "Time to plan tomorrow's meals.",
     ("weigh_in", None): "Time to log your weight.",
+    ("peptide", None): "Time to log your peptide.",  # set on the Peptides page, not in KINDS (app/peptides.py)
     ("meal_prep", None): "Time to prep your meals.",
 }
-PAGES = {"log_meal": "add", "plan_tomorrow": "plan", "weigh_in": "today", "meal_prep": "kitchen/prep"}
+PAGES = {"log_meal": "add", "plan_tomorrow": "plan", "weigh_in": "today", "peptide": "peptides", "meal_prep": "kitchen/prep"}
 KIND_LABELS = {"log_meal": "Log a meal", "plan_tomorrow": "Plan tomorrow", "weigh_in": "Log your weight", "meal_prep": "Meal prep"}
 
 
@@ -461,7 +462,10 @@ def run_due(conn: sqlite3.Connection, push: webpush.Sender, store: Any, public_u
         devices = devices_of(conn, row["user_id"])
         if devices and deliver(conn, push, row["user_id"], devices, payload_for(public_url, title, row["kind"], row["meal"])).sent:
             sent += 1
-    return sent
+    from .peptides import people_due  # this file learns who has one due, never of what
+
+    return sent + sum(1 for user_id in people_due(conn, now)
+                      if deliver(conn, push, user_id, devices_of(conn, user_id), payload_for(public_url, title, "peptide", None)).sent)
 
 
 def _tick(app: Any) -> None:

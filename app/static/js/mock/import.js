@@ -322,7 +322,8 @@
     ['created_at', TS, required], ['client_id', T.str({ nullable: true, after: validateClientId })]], {
     after: (r) => { viaRequestBody(() => M.instance._peptideBody(peptideRequest(r)), 'log'); return r; } });
   const scheduleModel = T.model('PeptideSchedule', [['name', short$(PR.LIMITS.max_name, 1), required],
-    ['every_days', (v, loc) => (v == null ? null : T.int({ ge: 1, le: PR.LIMITS.max_every_days })(v, loc)), required]]);
+    ['every_days', (v, loc) => (v == null ? null : T.int({ ge: 1, le: PR.LIMITS.max_every_days })(v, loc)), required],
+    ['remind_at', T.str({ nullable: true })], ['time_zone', T.str()]]);
   const weightRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, kg: r.kg, context: r.context, note: r.note || '' });
   const readingRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, systolic: r.systolic, diastolic: r.diastolic,
     pulse: r.pulse === undefined ? null : r.pulse, context: r.context, note: r.note || '' });

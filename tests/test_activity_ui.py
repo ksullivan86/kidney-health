@@ -169,4 +169,4 @@ def test_the_demo_has_sample_whoop_days_and_the_same_numbers_as_the_server() -> 
     assert got["back"]["active_day"]["level"] == 0 and got["badlevel"]["status"] == 422
     assert got["export"] == ["activity_days", "activity_workouts", "activity_extra"]
     assert got["devices"] == ["withings", "whoop"]
-    assert got["remove"]["removed"]["days"] == 45 and got["after"] == 0
+    assert got["remove"]["removed"]["days"] == 900 and got["after"] == 0

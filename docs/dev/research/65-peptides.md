@@ -13,7 +13,6 @@ We left out:
 * **The vial calculator and any amount the app works out.** A slip there is a wrong dose. The rule forbids it.
 * **The estimated level.** It needs a half-life for each peptide. For many of them no good number exists, and a curve looks like fact.
 * **A list of peptides with usual amounts.** The name is free text.
-* **A notification.** The Today card shows the next date. A reminder needs a new reminder kind on the server and in the iPhone app.
 
 ## Data
 
@@ -42,3 +41,13 @@ person's export and import, and goes with the account.
 
 In the iPhone app the server's log is the phone's log while the two are paired both ways. Logs made before that, or offline, are sent
 once.
+
+## The reminder (schema step 73)
+
+The owner asked on 2026-12-26: "if its optional then yes". It is a tick on the peptide's own card, off by default.
+
+* It goes out once, on the last log plus the person's own number of days, at the time they chose. A log on that day or later stops it.
+* The words are "Time to log your peptide." A lock screen is public, so there is no name, and there is never an amount.
+* In a browser the server sends it (`app/peptides.py people_due`, `app/reminders.py run_due`). In the iPhone app the phone gives it by itself
+  (`js/mock/phone_reminders.js`), also when the log is on a server: the phone keeps only the dates and times.
+* An import does not turn reminders on.

@@ -6,6 +6,7 @@
    * plan(reminders, now, eatenToday): the next 7 days as single notifications, soonest first, at most 60 (iOS keeps 64). Only
      reminders that are on, on their days, at their time, still in the future. A meal reminder for today is left out when that
      meal already has eaten food logged today (app/reminders.py run_due does the same). Times are the phone's own: local dates.
+   * A peptide's reminder (set on the Peptides page, js/mock/peptides.js) is one notification on its next day.
    * sync(): plans and sends { kind: 'reminders', action: 'schedule', items } to the app's bridge. It runs after each save of the
      log, after a reminder changes, and when the app comes back to the front. The app answers { ok, scheduled, permission }.
    * status(), allow(), test(), openSettings(): the Settings screen's questions to the app (js/views/reminders.js).
@@ -20,7 +21,7 @@
 
   const DAYS_AHEAD = 7;
   const MAX_PENDING = 60;
-  const SCREENS = { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today', meal_prep: 'kitchen/prep' }; // app/reminders.py PAGES
+  const SCREENS = { log_meal: 'add', plan_tomorrow: 'plan', weigh_in: 'today', meal_prep: 'kitchen/prep', peptide: 'peptides' }; // app/reminders.py PAGES
   const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
   const NO_APP = 'Update the app to use reminders.';
 
@@ -28,7 +29,7 @@
   const pad = (n) => String(n).padStart(2, '0');
   const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-  function plan(reminders, now, eatenToday, { days = DAYS_AHEAD, max = MAX_PENDING } = {}) {
+  function plan(reminders, now, eatenToday, { days = DAYS_AHEAD, max = MAX_PENDING, peptides = [] } = {}) {
     const eaten = new Set(eatenToday || []);
     const out = [];
     for (let offset = 0; offset < days; offset += 1) {
@@ -45,6 +46,13 @@
           meal: r.kind === 'log_meal' ? r.meal : null, t: at.getTime() });
       }
     }
+    // A peptide's reminder: once, on the next day of the person's own schedule, however far ahead that is.
+    peptides.forEach((p, i) => {
+      const m = TIME_RE.exec(String(p.remind_at || '')), d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.next || ''));
+      if (!m || !d) return;
+      const at = new Date(Number(d[1]), Number(d[2]) - 1, Number(d[3]), Number(m[1]), Number(m[2]));
+      if (at.getTime() > now.getTime()) out.push({ id: `reminder-peptide-${i}-${p.next}`, at: `${p.next}T${m[0]}`, kind: 'peptide', meal: null, t: at.getTime() });
+    });
     out.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     return out.slice(0, max).map(({ id, at, kind, meal }) => ({ id, at, kind, meal }));
   }
@@ -69,7 +77,9 @@
     if (!api || typeof api._remindersState !== 'function') return null;
     const today = isoDay(now);
     const eaten = (api._entries || []).filter((e) => e.date === today && e.status === 'eaten').map((e) => e.meal);
-    return plan(api._remindersState().reminders, now, eaten);
+    const me = api._peptideSummaries && !api._peptideDue && api._currentUser();
+    const peptides = api._peptideDue || (me ? api._peptideSummaries(me.id).filter((p) => p.next && p.remind_at) : []);
+    return plan(api._remindersState().reminders, now, eaten, { peptides });
   }
 
   let clock = () => new Date(); // tests set another

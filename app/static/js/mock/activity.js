@@ -24,7 +24,7 @@
     'sleep_need_minutes', 'sleep_efficiency_pct', 'sleep_consistency_pct'];
   const WORKOUT_DETAIL = ['avg_hr', 'max_hr', 'distance_m', 'zones'];
   const BODY_COLUMNS = ['date', 'time', 'fat_pct', 'muscle_kg', 'water_kg', 'bone_kg', 'source'];
-  const SAMPLE_DAYS = 45;
+  const SAMPLE_DAYS = 900; // about two and a half years, for Health history
   const SPORTS = [['walking', 45, 190, 6.8], ['cycling', 50, 420, 11.2], ['running', 35, 380, 12.4], ['yoga', 40, 120, 4.1]];
 
   function addDays(day, n) { return KH.util.addDays(day, n); }
@@ -37,18 +37,23 @@
     const workouts = [];
     for (let n = SAMPLE_DAYS - 1; n >= 0; n -= 1) {
       const date = addDays(t, -n);
-      const sport = n % 3 === 1 ? SPORTS[(n / 3 | 0) % SPORTS.length] : null;
+      const years = n / 365; // a slow change over the years
+      const sport = n % 3 === 1 || (n < 400 && n % 7 === 2) ? SPORTS[(n / 3 | 0) % SPORTS.length] : null;
+      const sleep = 380 + ((n * 11) % 90) - Math.round(years * 9);
       const quiet = 2150 + ((n * 37) % 160);
       const kcal = n === 0 ? 2780 : quiet + (sport ? sport[2] : 0);
-      days.push({ date, kcal, strain: Math.round((sport ? sport[3] + (n % 4) / 10 : 5.2 + (n % 5) / 10) * 10) / 10, recovery_pct: 48 + ((n * 13) % 45),
-        resting_hr: 58 + (n % 6), hrv_ms: 38 + ((n * 7) % 22) + 0.5, sleep_minutes: 380 + ((n * 11) % 90),
-        sleep_performance_pct: 72 + ((n * 5) % 25), finished: n !== 0, source: 'whoop' });
+      days.push({ date, kcal, strain: Math.round((sport ? sport[3] + (n % 4) / 10 : 5.2 + (n % 5) / 10) * 10) / 10, recovery_pct: 48 + ((n * 13) % 45) - Math.round(years * 5),
+        resting_hr: 58 + (n % 6) + Math.round(years * 2), hrv_ms: 38 + ((n * 7) % 22) + 0.5 - Math.round(years * 3), sleep_minutes: sleep,
+        sleep_performance_pct: 72 + ((n * 5) % 25), finished: n !== 0, source: 'whoop', avg_hr: 70 + (n % 7), spo2_pct: 95 + (n % 9) / 5, skin_temp_c: 33.4 + (n % 5) / 10,
+        respiratory_rate: 15.2 + (n % 8) / 10, light_minutes: Math.round(sleep * 0.53), deep_minutes: Math.round(sleep * 0.21), rem_minutes: sleep - Math.round(sleep * 0.53) - Math.round(sleep * 0.21),
+        awake_minutes: 25 + (n % 20), sleep_need_minutes: 465 + (n % 25), sleep_efficiency_pct: 88 + (n % 8), sleep_consistency_pct: 70 + (n % 15) });
       if (sport) {
         const start = n % 2 ? '07:10' : '18:05';
         const [h, m] = start.split(':').map(Number);
         const endMin = h * 60 + m + sport[1];
         const end = `${String((endMin / 60) | 0).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
-        workouts.push({ date, start_time: start, end_time: end, minutes: sport[1], sport: sport[0], kcal: sport[2], strain: sport[3], source: 'whoop' });
+        workouts.push({ date, start_time: start, end_time: end, minutes: sport[1], sport: sport[0], kcal: sport[2], strain: sport[3], source: 'whoop', avg_hr: 118 + (n % 25), max_hr: 150 + (n % 25), distance_m: null,
+          zones: [0.05, 0.2, 0.35, 0.25, 0.12, 0.03].map((q) => Math.round(q * sport[1])).join(',') });
       }
     }
     workouts.push({ date: t, start_time: '07:30', end_time: '08:20', minutes: 50, sport: 'cycling', kcal: 430, strain: 11.6, source: 'whoop' });

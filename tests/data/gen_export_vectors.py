@@ -90,12 +90,16 @@ def fill(client: Any, db_path: Path) -> None:
     conn = sqlite3.connect(db_path)
     try:
         conn.execute("""INSERT INTO activity_days (user_id, date, source, source_key, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes,
-                        sleep_performance_pct, finished, created_at, updated_at) VALUES (?, ?, 'whoop', 'whoop:cycle:1', 2210, 12.5, 64, 58, 41.0, 431, 88, 1, ?, ?)""",
+                        sleep_performance_pct, finished, avg_hr, spo2_pct, skin_temp_c, respiratory_rate, light_minutes, deep_minutes, rem_minutes, awake_minutes,
+                        sleep_need_minutes, sleep_efficiency_pct, sleep_consistency_pct, created_at, updated_at)
+                        VALUES (?, ?, 'whoop', 'whoop:cycle:1', 2210, 12.5, 64, 58, 41.0, 431, 88, 1, 71, 95.5, 33.7, 15.9, 220, 95, 116, 31, 470, 92, 74, ?, ?)""",
                      (uid, D1, NOW, NOW))
         conn.execute("""INSERT INTO activity_days (user_id, date, source, source_key, kcal, strain, finished, created_at, updated_at)
                         VALUES (?, ?, 'whoop', 'whoop:cycle:2', NULL, 3.0, 0, ?, ?)""", (uid, D2, NOW, NOW))
-        conn.execute("""INSERT INTO activity_workouts (user_id, date, start_time, end_time, minutes, sport, kcal, strain, source, source_key, created_at, updated_at)
-                        VALUES (?, ?, '17:05', '17:50', 45, 'Walking, brisk', 210, 6.25, 'whoop', 'whoop:workout:a', ?, ?)""", (uid, D1, NOW, NOW))
+        conn.execute("""INSERT INTO activity_workouts (user_id, date, start_time, end_time, minutes, sport, kcal, strain, source, source_key, avg_hr, max_hr, distance_m, zones, created_at, updated_at)
+                        VALUES (?, ?, '17:05', '17:50', 45, 'Walking, brisk', 210, 6.25, 'whoop', 'whoop:workout:a', 112, 141, 4100, '4,20,15,5,1,0', ?, ?)""", (uid, D1, NOW, NOW))
+        conn.execute("""INSERT INTO body_composition (user_id, date, time, fat_pct, muscle_kg, water_kg, bone_kg, source, source_key, created_at)
+                        VALUES (?, ?, '07:05', 24.3, 57.45, NULL, 3.01, 'withings', 'withings:1:body', ?)""", (uid, D1, NOW))
         # Fixed times, so the file is the same at every run (the twin copies them from the document either way).
         for table in ("log_entries", "foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "pantry_items",
                       "glucose_readings", "peptide_logs"):

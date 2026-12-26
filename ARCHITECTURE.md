@@ -7286,6 +7286,11 @@ The page `#history` looks at everything a person recorded over months and years.
 * **Route.** `GET /api/history?start=&end=` → `{start, end, first, series: {key: [[n, value, missing?], …]}}`, one number a day per
   measure, `n` days after `start`. `missing` counts that day's foods that do not list the nutrient. At most 3,660 days; no `start`
   means from the first day with data. It needs `current_user` and reads only that person's rows. It writes nothing.
+* **Years and habits** (design note 66). `GET /api/history/years?end=` → `{first, end, start: "YYYY-MM", months, series: {key: [[month,
+  average, days], …]}}`, the same measures by month. `GET /api/history/habits?start=&end=&zone=` → the foods eaten most (at most 30 by
+  times and 30 by calories), calories by meal and by hour, workouts by sport and minutes per heart rate zone. The log keeps a meal and
+  not a time, so an hour is when the food was logged, and only for food logged on the day it was eaten. Both read the rows each time
+  and store nothing: six years take about 0.2 seconds.
 * **What a day means.** `app/history.py` lists the keys. A day with nothing recorded is left out, never 0. Weights before and after
   dialysis have their own keys. A Whoop day that is still running gives no calories burned or strain.
 * **The arithmetic runs in the browser** (`js/engine/history.js`), so looking around costs the server nothing. Worked examples:
@@ -7293,6 +7298,10 @@ The page `#history` looks at everything a person recorded over months and years.
 * **What it may say.** A comparison needs 5 days on each side. "Changed more than usual" means more than twice the measure's own ups
   and downs, after neighbouring days that repeat each other are counted as fewer. "Moved with it" needs 21 days and passes a limit on
   chance finds. The page never names a cause, never changes a target and gives no advice.
+* **The years at a glance** sit on top of the overview: Body, Food, Sleep and recovery, Activity. Each opens its own page of charts,
+  `#history/area/<name>` (`js/views/history_areas.js`). A month with nothing recorded is a space in the line.
+* **Schema step 72** adds Whoop's night and workout details, `body_composition` (Withings), and how far back each connection has been
+  fetched (docs/devices.md).
 * **Five looks** (`js/views/history.js`): Overview, One measure, Compare, Before and after, One day. The place is in the address, so
   Back works.
 * **Private.** The page is only for the signed-in person. A Care team share does not open it, and no AI or assistant can read it.
@@ -7313,4 +7322,6 @@ estimated level, and no AI, assistant, Care team or iCloud code reads it (`tests
 * Units: `mcg`, `mg`, `mL`, `IU`, `units`, `sprays`, `tablets`. At most 30 logs a day and 100 names. Insulin names and brands are a 400.
 * Export: `peptide_logs`, `peptide_schedules` and `peptides.csv`. The import takes both back.
 * iPhone app: the same five routes under `/push/v1`. `services.peptides` in `/push/v1/about` says the server has them.
+* **An optional reminder** (schema step 73), off by default: `PUT /api/peptides/schedule` takes `remind_at` (HH:MM, null: off) and `time_zone`.
+  It goes out once, on the last log plus the person's own days, and only says "Time to log your peptide." The iPhone app gives it by itself.
 * Screens: `js/views/peptides.js`. The Today card and Add → Peptide show after a first log. Charts are on Health history.

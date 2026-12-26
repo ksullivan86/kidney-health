@@ -86,6 +86,7 @@
         h('button', { class: 'btn secondary', type: 'button', onclick: loadPage }, 'Try again')));
       return;
     }
+    const notices = res.show && KH.reminders ? await KH.reminders.hereOrPhone() : null;
     if (req !== pageReq) return;
     known = res.peptides;
     clear(page);
@@ -93,11 +94,36 @@
       page.append(h('section', { class: 'card' }, h('p', { class: 'empty-state' }, 'Nothing is logged yet. Write down what you take, and Health history shows what changed around it.')));
       return;
     }
-    res.peptides.forEach((p, i) => page.append(peptideCard(p, res.logs.filter((r) => P.keyOf(r.name) === P.keyOf(p.name)).reverse(), i)));
+    res.peptides.forEach((p, i) => page.append(peptideCard(p, res.logs.filter((r) => P.keyOf(r.name) === P.keyOf(p.name)).reverse(), i, notices)));
     page.append(h('p', { class: 'muted small' }, 'How do you feel on it? Write side effects in your ',
       h('button', { class: 'link-btn', type: 'button', onclick: (ev) => KH.symptoms.open({ trigger: ev.currentTarget }) }, 'Journal'), ', and Health history can set them side by side.'));
   }
-  function peptideCard(p, logs, i) {
+  // An optional reminder on the next day of the person's own schedule. Off until they tick it. It never says the name or an amount.
+  function reminderField(p, i, notices) {
+    const box = h('input', { type: 'checkbox', id: `pep-remind-${i}` }), time = h('input', { type: 'time', id: `pep-remind-at-${i}`, value: p.remind_at || '09:00', 'aria-label': `Time of the reminder for ${p.name}` });
+    const hint = h('p', { class: 'hint', id: `pep-remind-hint-${i}`, role: 'status' }, !notices ? 'Reminders need phone notifications, and those are not turned on here.'
+      : 'One notification on the day the next one is due. It only says it is time to log.');
+    box.checked = !!p.remind_at;
+    box.disabled = !notices && !p.remind_at;
+    time.hidden = !p.remind_at;
+    const save = async (at, focus) => {
+      await api.peptideSchedule({ name: p.name, every_days: p.every_days, remind_at: at, time_zone: KH.reminders.zone() });
+      toast(at ? `Reminder set for ${KH.reminders.timeText(at)}` : 'Reminder off', 'ok');
+      await loadPage();
+      const again = document.getElementById(focus); if (again) again.focus();
+    };
+    box.addEventListener('change', async () => {
+      if (box.checked && !p.every_days) { box.checked = false; hint.textContent = 'First type how often you take it, above, and tap Save.'; $(`#pep-every-${i}`).focus(); return; }
+      box.disabled = true;
+      try {
+        if (box.checked && !notices.on()) { const why = await notices.turnOn(); if (why && !notices.elsewhere()) { box.checked = false; hint.textContent = why; return; } }
+        await save(box.checked ? time.value || '09:00' : null, box.id);
+      } catch (err) { box.checked = !box.checked; toastError(err); } finally { box.disabled = false; }
+    });
+    time.addEventListener('change', async () => { if (!/^\d{2}:\d{2}$/.test(time.value)) return; try { await save(time.value, time.id); } catch (err) { toastError(err); } });
+    return h('div', { class: 'field pep-remind' }, h('div', { class: 'pep-every' }, h('label', { class: 'reminder-check', for: box.id }, box, ' Remind me when it is due'), time), hint);
+  }
+  function peptideCard(p, logs, i, notices) {
     const today = todayStr();
     const id = `pep-h-${i}`;
     const places = logs.filter((r) => r.site).slice(0, 4);
@@ -125,6 +151,7 @@
       h('div', { class: 'card-head' }, h('h2', { class: 'card-title', id }, p.name), h('button', { class: 'btn secondary', type: 'button', onclick: (ev) => openSheet({ name: p.name, trigger: ev.currentTarget }) }, 'Log it')),
       h('dl', { class: 'hh-facts' }, facts.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))),
       h('div', { class: 'field' }, h('label', { for: `pep-every-${i}` }, 'I take it every (days)'), h('div', { class: 'pep-every' }, days, save), hint),
+      reminderField(p, i, notices),
       h('button', { class: 'btn secondary', type: 'button', onclick: () => KH.views.history.openPeptide(p.name) }, 'See charts'), all);
   }
 

@@ -62,8 +62,10 @@ import test_test_accounts
 import test_feedback_roadmap
 import test_feedback_screenshots
 import test_connected_devices
+import test_device_history
 import test_activity
 import test_migration_m030
+import test_migration_m072
 import test_migration_m031
 import test_whoop
 import test_list_sync
@@ -289,8 +291,8 @@ MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_f
            "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_peptides": test_peptides, "test_shopping_lists": test_shopping_lists, "test_recipes": test_recipes, "test_prices": test_prices, "test_recipe_more": test_recipe_more, "test_body": test_body, "test_lab_photo": test_lab_photo,
            "test_log_if_match": test_log_if_match, "test_totp": test_totp,
            "test_passkeys": test_passkeys, "test_sharing": test_sharing, "test_oidc": test_oidc, "test_care_team": test_care_team,
-           "test_test_accounts": test_test_accounts, "test_connected_devices": test_connected_devices,
-           "test_whoop": test_whoop, "test_activity": test_activity, "test_migration_m030": test_migration_m030,
+           "test_test_accounts": test_test_accounts, "test_connected_devices": test_connected_devices, "test_device_history": test_device_history,
+           "test_whoop": test_whoop, "test_activity": test_activity, "test_migration_m030": test_migration_m030, "test_migration_m072": test_migration_m072,
            "test_care_team_full": test_care_team_full, "test_migration_m031": test_migration_m031,
            "test_list_sync": test_list_sync, "test_migration_m032": test_migration_m032,
            "test_reminders": test_reminders, "test_migration_m035": test_migration_m035, "test_care_notes": test_care_notes,

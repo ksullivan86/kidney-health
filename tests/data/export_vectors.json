@@ -19,12 +19,12 @@
  "doc": {
   "format": "kidney-health-export",
   "version": 1,
-  "exported_at": "2026-12-26T21:01:01.553252Z",
+  "exported_at": "2026-12-26T21:18:38.404518Z",
   "app_version": "0.45.0",
   "user": {
    "username": "admin",
    "display_name": "",
-   "created_at": "2026-12-26T21:01:00.648358Z",
+   "created_at": "2026-12-26T21:18:37.506538Z",
    "email": null,
    "email_confirmed_at": null
   },
@@ -54,7 +54,7 @@
    "pd_dialysate_kcal": null,
    "ckd_stage_chosen": false,
    "diabetes_chosen": false,
-   "updated_at": "2026-12-26T21:01:01.553302Z"
+   "updated_at": "2026-12-26T21:18:38.404589Z"
   },
   "settings": {},
   "log_entries": [
@@ -100,7 +100,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "f850a2da-c588-4415-9ae4-39f7bd3046b6",
+    "client_id": "623e32de-f2a6-4378-a0d2-df8dcf038268",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -153,7 +153,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "212c5f6b-6d89-485c-9e40-73d584ae8f74",
+    "client_id": "94cb3960-b0eb-491b-b683-4d2e643e834a",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -191,7 +191,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": "hypo",
-    "client_id": "8b33ccf1-a7ff-475c-99a6-f750a22f22f0",
+    "client_id": "159474c3-3e44-4179-8bc7-a7bccb12ac9d",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -229,7 +229,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": null,
-    "client_id": "3088ec55-51a8-478c-90db-770b0b67c507",
+    "client_id": "772f3753-39a9-4431-af19-3285d153026d",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -305,7 +305,7 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "27b02f84-6d80-46ad-8ab3-2f96a5c9189a"
+    "client_id": "d4521285-320f-42e9-aaa0-8fb0260d3726"
    },
    {
     "id": 397,
@@ -343,7 +343,7 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "63e7c771-2eb6-4084-b283-1d0f3420a396"
+    "client_id": "b494e8ec-279e-4712-8f71-5aecfa2a8560"
    },
    {
     "id": 398,
@@ -387,14 +387,14 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "7c533297-b6d1-4c96-8772-1da226799a83"
+    "client_id": "79d747de-5c82-4027-8ea4-59ee2ea2ff9c"
    }
   ],
   "linked_foods": [],
   "meal_templates": [
    {
     "id": 1,
-    "client_id": "2e60048b-e9b1-498d-b656-a7867a7499a4",
+    "client_id": "de1575f6-47c0-456a-a2f7-c02aa0bc4e79",
     "name": "@SUM(1+1) lunch",
     "note": "for work, packed",
     "meal_hint": null,
@@ -515,7 +515,7 @@
    },
    {
     "id": 2,
-    "client_id": "c4a29b93-9fb2-479b-8260-2d32dea36f86",
+    "client_id": "3a28e9c9-5fd7-4430-80d8-a23f05aec213",
     "name": "Just tea",
     "note": null,
     "meal_hint": null,
@@ -602,7 +602,7 @@
     "taken_on": "2026-10-05",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "cb89b6d3-9702-466b-8ad5-6e84ac175980"
+    "client_id": "1d593756-d77f-4cb8-aa3f-0bd0bcad5802"
    },
    {
     "id": 2,
@@ -614,7 +614,7 @@
     "taken_on": "2026-10-06",
     "note": "=fasting, early",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "bddddcd2-11bd-4d31-b604-c17154ad4beb"
+    "client_id": "27e4b622-c5d2-4dcf-aab4-58a0ed71a83e"
    },
    {
     "id": 3,
@@ -626,7 +626,7 @@
     "taken_on": "2026-10-07",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "32cb408d-e109-4139-9cbe-a370ce2c3cb6"
+    "client_id": "be60d5f7-8ecd-4d34-88a9-22f2460fbb9c"
    }
   ],
   "symptoms": [
@@ -638,7 +638,7 @@
     "severity": 1,
     "note": "after dialysis",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "33dbf6c7-babe-4299-8493-1f055a13a546"
+    "client_id": "bc5fc0b9-39dd-40e2-a8f6-9c4271a44ce4"
    },
    {
     "id": 2,
@@ -648,7 +648,7 @@
     "severity": 2,
     "note": "line one\nline two",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "66dce4d7-81e4-4d4b-ad52-1e5426c007fb"
+    "client_id": "a70a2243-e598-4638-aa86-836395b8886e"
    }
   ],
   "weights": [
@@ -663,7 +663,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "5ef1fb67-9dd6-468d-bd38-ea24f9a2e9e9"
+    "client_id": "ff96d2d0-07ec-483c-b7cc-a4fb9eb41327"
    },
    {
     "id": 2,
@@ -676,7 +676,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "e1680788-ce2b-49cb-aed2-4d9173c74a92"
+    "client_id": "6324ee3c-6251-4677-b6f2-203e89b931ba"
    }
   ],
   "blood_pressures": [
@@ -693,7 +693,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "579b8616-4c05-47ae-ad35-c251f3b77d11"
+    "client_id": "ac701937-f380-48c5-ade7-e67f2d6d1e2b"
    },
    {
     "id": 2,
@@ -708,14 +708,14 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "81b0f420-4b52-4262-a79c-e698da3416ef"
+    "client_id": "3ab58792-1229-4f0f-b843-8f2262526f78"
    }
   ],
   "ai_audit": [],
   "activity": [
    {
     "id": 2,
-    "at": "2026-12-26T21:01:01.028165Z",
+    "at": "2026-12-26T21:18:37.892229Z",
     "actor_user_id": 1,
     "ip_prefix": null,
     "action": "login.succeeded",
@@ -752,17 +752,17 @@
     "sleep_performance_pct": 88,
     "finished": true,
     "source": "whoop",
-    "avg_hr": null,
-    "spo2_pct": null,
-    "skin_temp_c": null,
-    "respiratory_rate": null,
-    "light_minutes": null,
-    "deep_minutes": null,
-    "rem_minutes": null,
-    "awake_minutes": null,
-    "sleep_need_minutes": null,
-    "sleep_efficiency_pct": null,
-    "sleep_consistency_pct": null
+    "avg_hr": 71,
+    "spo2_pct": 95.5,
+    "skin_temp_c": 33.7,
+    "respiratory_rate": 15.9,
+    "light_minutes": 220,
+    "deep_minutes": 95,
+    "rem_minutes": 116,
+    "awake_minutes": 31,
+    "sleep_need_minutes": 470,
+    "sleep_efficiency_pct": 92,
+    "sleep_consistency_pct": 74
    },
    {
     "date": "2026-10-06",
@@ -798,10 +798,10 @@
     "kcal": 210,
     "strain": 6.25,
     "source": "whoop",
-    "avg_hr": null,
-    "max_hr": null,
-    "distance_m": null,
-    "zones": null
+    "avg_hr": 112,
+    "max_hr": 141,
+    "distance_m": 4100,
+    "zones": "4,20,15,5,1,0"
    }
   ],
   "activity_extra": {
@@ -810,7 +810,17 @@
    "ceiling_kcal": null
   },
   "more_active_days": [],
-  "body_composition": [],
+  "body_composition": [
+   {
+    "date": "2026-10-05",
+    "time": "07:05",
+    "fat_pct": 24.3,
+    "muscle_kg": 57.45,
+    "water_kg": null,
+    "bone_kg": 3.01,
+    "source": "withings"
+   }
+  ],
   "care_suggestions": [],
   "reminders": [],
   "care_notes": [],
@@ -869,7 +879,8 @@
   "peptide_schedules": [
    {
     "name": "Tirzepatide",
-    "every_days": 7
+    "every_days": 7,
+    "remind_at": null
    }
   ],
   "shopping_lists": [],
@@ -968,9 +979,9 @@
   "symptoms.csv": "id,date,symptom,label,severity,note,created_at\r\n1,2026-10-05,tiredness,,1,after dialysis,2026-10-07T09:00:00Z\r\n2,2026-10-06,other,\"Dry mouth, \"\"bad\"\"\",2,\"line one\nline two\",2026-10-07T09:00:00Z\r\n",
   "weights.csv": "id,date,time,kg,context,note,source,source_key,created_at,updated_at\r\n1,2026-10-05,07:30,70.25,morning,'-before breakfast,manual,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n2,2026-10-06,,72.0,other,,manual,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n",
   "blood_pressure.csv": "id,date,time,systolic,diastolic,pulse,context,note,source,source_key,created_at,updated_at\r\n1,2026-10-05,07:35,128,78,66,morning,,manual,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n2,2026-10-06,,141,90,,other,\"after the stairs, tired\",manual,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n",
-  "activity.csv": "date,kcal,strain,recovery_pct,resting_hr,hrv_ms,sleep_minutes,sleep_performance_pct,finished,source,avg_hr,spo2_pct,skin_temp_c,respiratory_rate,light_minutes,deep_minutes,rem_minutes,awake_minutes,sleep_need_minutes,sleep_efficiency_pct,sleep_consistency_pct\r\n2026-10-05,2210,12.5,64,58,41.0,431,88,True,whoop,,,,,,,,,,,\r\n2026-10-06,,3.0,,,,,,False,whoop,,,,,,,,,,,\r\n",
-  "workouts.csv": "date,start_time,end_time,minutes,sport,kcal,strain,source,avg_hr,max_hr,distance_m,zones\r\n2026-10-05,17:05,17:50,45,\"Walking, brisk\",210,6.25,whoop,,,,\r\n",
-  "body_composition.csv": "date,time,fat_pct,muscle_kg,water_kg,bone_kg,source\r\n",
+  "activity.csv": "date,kcal,strain,recovery_pct,resting_hr,hrv_ms,sleep_minutes,sleep_performance_pct,finished,source,avg_hr,spo2_pct,skin_temp_c,respiratory_rate,light_minutes,deep_minutes,rem_minutes,awake_minutes,sleep_need_minutes,sleep_efficiency_pct,sleep_consistency_pct\r\n2026-10-05,2210,12.5,64,58,41.0,431,88,True,whoop,71,95.5,33.7,15.9,220,95,116,31,470,92,74\r\n2026-10-06,,3.0,,,,,,False,whoop,,,,,,,,,,,\r\n",
+  "workouts.csv": "date,start_time,end_time,minutes,sport,kcal,strain,source,avg_hr,max_hr,distance_m,zones\r\n2026-10-05,17:05,17:50,45,\"Walking, brisk\",210,6.25,whoop,112,141,4100,\"4,20,15,5,1,0\"\r\n",
+  "body_composition.csv": "date,time,fat_pct,muscle_kg,water_kg,bone_kg,source\r\n2026-10-05,07:05,24.3,57.45,,3.01,withings\r\n",
   "blood_sugar.csv": "id,date,time,mg_dl,context,note,source,created_at\r\n1,2026-10-05,07:20,62.0,before_meal,\"'=shaky, \"\"low\"\"\",manual,2026-10-07T09:00:00Z\r\n2,2026-10-06,,212.4,after_meal,,manual,2026-10-07T09:00:00Z\r\n",
   "peptides.csv": "id,date,time,name,amount,unit,site,note,created_at\r\n1,2026-10-05,08:00,Tirzepatide,2.5,mg,abdomen_left,\"'=after, \"\"lunch\"\"\",2026-10-07T09:00:00Z\r\n2,2026-10-06,,BPC-157,250.0,mcg,,,2026-10-07T09:00:00Z\r\n",
   "pantry.csv": "id,name,food_id,food_name,place,unit,packs,pack_g,open_g,tare_g,best_before,barcode,created_at,updated_at\r\n1,\"Oats, rolled\",396,\"Mum's \"\"special\"\" stew, with rice\",cupboard,g,2,500.0,320.0,35.0,2027-03-01,05000112637922,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n2,Bananas,22,\"Banana, raw\",fridge,g,6,,,,,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n3,\"'=Mystery tin, \"\"old\"\"\",,,freezer,g,0,,0.0,,,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n",

@@ -23,6 +23,7 @@
   'use strict';
   // Formatters made once (toLocale…String made a new one on each call: slow in long lists). The text is the same.
   const DAY_TIME = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const MONTH_YEAR = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
   const dateText = (f, d) => (Number.isNaN(d.getTime()) ? 'Invalid Date' : f.format(d)); // as toLocale…String
   const KH = window.KH;
   const { h, $, clear, request, toast, toastError, state } = KH;
@@ -36,7 +37,8 @@
   };
 
   const INTRO = 'Connect a Withings scale or blood pressure monitor, or a Whoop strap. This server then fetches your data every few hours: '
-    + 'Withings readings go to Weight and blood pressure, marked "from Withings"; Whoop days go to Trends, under Activity and recovery.';
+    + 'Withings readings go to Weight and blood pressure, marked "from Withings"; Whoop days go to Trends, under Activity and recovery. '
+    + 'Older data follows in the background, for Health history.';
   const NOT_SET_UP = '{name} is not set up on this server yet.';
   const DEVICE_INTRO = 'Connect a Withings scale or blood pressure monitor, or a Whoop strap. Withings readings go to Weight and blood '
     + 'pressure, marked "from Withings"; Whoop days go to Trends, under Activity and recovery. If your server has Withings or Whoop set up, '
@@ -92,9 +94,10 @@
   function countsText(c, providerId = 'withings') {
     if (!c) return '';
     if (providerId === 'whoop') return `${plural(c.days || 0, 'day', 'days')} and ${plural(c.workouts || 0, 'workout', 'workouts')}`;
-    return `${plural(c.weights || 0, 'weight', 'weights')} and ${plural(c.readings || 0, 'blood pressure reading', 'blood pressure readings')}`;
+    const weights = plural(c.weights || 0, 'weight', 'weights'), readings = plural(c.readings || 0, 'blood pressure reading', 'blood pressure readings');
+    return c.body ? `${weights}, ${readings} and ${plural(c.body, 'body fat, muscle and water reading', 'body fat, muscle and water readings')}` : `${weights} and ${readings}`;
   }
-  const countOf = (c, providerId) => (providerId === 'whoop' ? (c.days || 0) + (c.workouts || 0) : (c.weights || 0) + (c.readings || 0));
+  const countOf = (c, providerId) => (providerId === 'whoop' ? (c.days || 0) + (c.workouts || 0) : (c.weights || 0) + (c.readings || 0) + (c.body || 0));
   /** The words after a sync: what was added, or that nothing was new. */
   function syncText(result, provider = { id: 'withings', name: 'Withings' }) {
     if (!result || !result.added) return '';
@@ -103,12 +106,19 @@
     if (provider.id === 'whoop' && result.updated) return 'Brought today up to date from Whoop.';
     return `Nothing new from ${provider.name}.`;
   }
+  // How far back the data goes, and whether older data is still on its way (design note 66).
+  function historyText(c) {
+    if (!c.history || !c.last_success_at) return '';
+    const back = c.history.first ? dateText(MONTH_YEAR, new Date(`${c.history.first}T12:00:00`)) : '';
+    if (!c.history.done) return ` Older data is still being fetched${back ? `, back to ${back} so far` : ''}.`;
+    return back ? ` It goes back to ${back}.` : '';
+  }
   function statusText(provider) {
     const c = provider.connection;
     if (!c) return '';
     if (c.status === 'needs_reconnect') return `${provider.name} needs you to connect again.`;
     const last = c.last_success_at ? `Last sync ${whenText(c.last_success_at)}.` : 'Not synced yet.';
-    return `${last} ${countsText(c.imported, provider.id || 'withings')} came from ${provider.name}.`; // the pill before it says Connected
+    return `${last} ${countsText(c.imported, provider.id || 'withings')} came from ${provider.name}.${historyText(c)}`; // the pill before it says Connected
   }
   function whatText(provider) {
     const what = provider.what || [];

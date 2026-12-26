@@ -6,7 +6,9 @@ that does not exist):
 * ``GET /api/peptides?start=&end=`` (both required, at most ten years) → ``{logs, peptides, show}``.
 * ``POST /api/peptides`` ``{name, amount, unit, date, time?, site?, note?, client_id?}`` → 201, the stored log.
 * ``PUT /api/peptides/{id}`` the same body → 200. ``DELETE /api/peptides/{id}`` → 204.
-* ``PUT /api/peptides/schedule`` ``{name, every_days}`` → 200, the person's peptides. ``every_days`` null takes it away.
+* ``PUT /api/peptides/schedule`` ``{name, every_days, remind_at?, time_zone?}`` → 200, the person's peptides. ``every_days`` null
+  takes it away. ``remind_at`` (HH:MM) turns on a reminder for the next day by that schedule; null turns it off, and it is off until asked
+  for. The reminder (``app/reminders.py``) says it is time to log. It never says the name or an amount.
 
 **It records; it does not advise** (``docs/dev/two-apps.md``). There is no calculator, no mixing, no suggested amount or schedule, no
 estimated level and no word about whether a peptide works or is safe: many are not approved medicines. ``next`` is only the last date
@@ -19,17 +21,19 @@ from __future__ import annotations
 
 import math
 import sqlite3
-from datetime import date as _date, timedelta
+from datetime import date as _date, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from .auth.accounts import begin_immediate
 from .auth.deps import CurrentUser, current_user
+from .auth.errors import ApiProblem
 from .db import get_db, utcnow
 from .log import check_range, parse_date_param
 from .models import (MAX_PEPTIDE_NAMES, MAX_PEPTIDES_PER_DAY, MAX_SQLITE_INT, PeptideCreate, PeptideList, PeptideLog, PeptideNames,
                      PeptideSchedule)
+from .reminders import BAD_ZONE, is_due, zone_of
 
 router = APIRouter(prefix="/api/peptides", tags=["peptides"], dependencies=[Depends(current_user)])
 
@@ -60,13 +64,14 @@ def row_to_log(row: sqlite3.Row) -> dict[str, Any]:
 
 def summaries(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
     """Every peptide the person has logged, the last logged first."""
-    every = {r["name_key"]: r["every_days"] for r in conn.execute("SELECT name_key, every_days FROM peptide_schedules WHERE user_id = ?", (user_id,))}
+    every = {r["name_key"]: r for r in conn.execute("SELECT name_key, every_days, remind_at FROM peptide_schedules WHERE user_id = ?", (user_id,))}
     out: dict[str, dict[str, Any]] = {}
     for r in conn.execute(f"SELECT name_key, name, date, amount, unit, site FROM peptide_logs WHERE user_id = ? {ORDER}", (user_id,)):
         p = out.setdefault(r["name_key"], {"name": "", "count": 0, "first": r["date"]})
         p.update(name=r["name"], count=p["count"] + 1, last=r["date"], last_amount=r["amount"], last_unit=r["unit"], last_site=r["site"])
     for key, p in out.items():
-        p["every_days"] = every.get(key)
+        s = every.get(key)
+        p["every_days"], p["remind_at"] = (s["every_days"], s["remind_at"]) if s else (None, None)
         p["next"] = (_date.fromisoformat(p["last"]) + timedelta(days=p["every_days"])).isoformat() if p["every_days"] else None
     return sorted(sorted(out.values(), key=lambda p: key_of(p["name"])), key=lambda p: p["last"], reverse=True)
 
@@ -78,7 +83,7 @@ def export_rows(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
 
 
 def export_schedules(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]:
-    return sorted(({"name": p["name"], "every_days": p["every_days"]} for p in summaries(conn, int(user_id)) if p["every_days"]),
+    return sorted(({"name": p["name"], "every_days": p["every_days"], "remind_at": p["remind_at"]} for p in summaries(conn, int(user_id)) if p["every_days"]),
                   key=lambda s: key_of(s["name"]))
 
 
@@ -110,6 +115,27 @@ def _fetch(conn: sqlite3.Connection, user_id: int, log_id: int) -> sqlite3.Row:
 def _drop_unused_schedules(conn: sqlite3.Connection, user_id: int) -> None:
     conn.execute("DELETE FROM peptide_schedules WHERE user_id = ? AND name_key NOT IN (SELECT name_key FROM peptide_logs WHERE user_id = ?)",
                  (user_id, user_id))
+
+
+def people_due(conn: sqlite3.Connection, now: datetime) -> list[int]:
+    """Who gets a reminder at ``now`` (``app/reminders.py``): on the day their own schedule comes round, once, and only while nothing was
+    logged since. Two peptides at the same minute make one notification. The answer has no name and no amount."""
+    rows = conn.execute(
+        "SELECT s.user_id, s.name_key, s.every_days, s.remind_at AS time_local, s.remind_zone AS time_zone, s.remind_sent_on AS last_sent_on, "
+        "1 AS enabled, 127 AS days, (SELECT MAX(l.date) FROM peptide_logs l WHERE l.user_id = s.user_id AND l.name_key = s.name_key) AS last "
+        "FROM peptide_schedules s JOIN users u ON u.id = s.user_id WHERE s.remind_at IS NOT NULL AND u.status = 'active' "
+        "AND COALESCE(u.is_test_account, 0) = 0 AND EXISTS (SELECT 1 FROM push_subscriptions p WHERE p.user_id = s.user_id)").fetchall()
+    due: set[int] = set()
+    for row in rows:
+        today = is_due(row, now)
+        if today is None or row["last"] is None or (_date.fromisoformat(row["last"]) + timedelta(days=row["every_days"])).isoformat() != today:
+            continue
+        claimed = conn.execute("UPDATE peptide_schedules SET remind_sent_on = ? WHERE user_id = ? AND name_key = ? "
+                               "AND (remind_sent_on IS NULL OR remind_sent_on != ?)", (today, row["user_id"], row["name_key"], today)).rowcount
+        conn.commit()
+        if claimed:
+            due.add(int(row["user_id"]))
+    return sorted(due)
 
 
 @router.get("", response_model=PeptideList)
@@ -151,6 +177,11 @@ def set_schedule(body: PeptideSchedule, user: CurrentUser, conn: sqlite3.Connect
         conn.execute("INSERT INTO peptide_schedules (user_id, name_key, every_days, updated_at) VALUES (?, ?, ?, ?) "
                      "ON CONFLICT (user_id, name_key) DO UPDATE SET every_days = excluded.every_days, updated_at = excluded.updated_at",
                      (user.id, key, body.every_days, utcnow()))
+        if "remind_at" in body.model_fields_set:
+            if zone_of(body.time_zone) is None and body.time_zone:
+                raise ApiProblem(400, BAD_ZONE, field="time_zone")
+            conn.execute("UPDATE peptide_schedules SET remind_at = ?, remind_zone = ?, remind_sent_on = NULL WHERE user_id = ? AND name_key = ?",
+                         (body.remind_at, body.time_zone, user.id, key))
     conn.commit()
     return {"peptides": summaries(conn, user.id)}
 

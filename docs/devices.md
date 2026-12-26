@@ -53,7 +53,8 @@ record; a failed save leaves the whole batch unsaved.
 ## What a person sees with Whoop
 
 * **Settings → Withings and Whoop → Connect Whoop**: the same "before you connect" box, then Whoop's own sign-in page. Back in
-  the app, the server fetches the last 90 days at once.
+  the app, the server fetches the last 90 days at once. **Older data follows in the background**, back to the first day Whoop has.
+  Settings shows how far back it is. The same happens for people who were already connected.
 * Trends shows an **Activity and recovery** card once there is data: the average calories burned, strain, recovery, resting
   heart rate, HRV and sleep for the period, a chart of calories burned with a table of every day under it, and the workouts.
   Today's figure grows during the day: the server fetches it again at each round.
@@ -230,7 +231,8 @@ the same host to say yes.
   row does not open for someone else. `python -m app.admin rotate-secret-key` re-encrypts them. They are never logged and
   never returned by any API. Withings' access token lasts 3 hours and its refresh token a year; each refresh gives a new pair,
   which the server keeps at once.
-* **Fetching** asks Withings for weight (type 1), blood pressure (9 and 10) and pulse (11), real measures only, changed since
+* **Fetching** asks Withings for weight (type 1), blood pressure (9 and 10), pulse (11), body fat (6), muscle (76), water (77) and
+  bone (88), real measures only, changed since
   the last fetch. Values are decoded exactly (`value × 10^unit`), times are put on the person's clock in the time zone Withings
   gives, and the morning and evening labels follow the same rule as a phone shortcut. Values outside the app's plausibility
   ranges are skipped.
@@ -241,6 +243,29 @@ the same host to say yes.
   Most home servers have none, so the server asks instead.
 * **One process.** The background fetch runs inside the app every 10 minutes and syncs whoever is due, one after another. It
   never syncs a disabled account or a test account.
+
+## Everything the company kept
+
+The first fetch brings recent data. After that, each round of the background fetch also asks for one more stretch of older data, until
+there is nothing older (design note 66).
+
+* **Whoop**: 100 days at a time, newest first. **Withings**: a year at a time.
+* At most three such steps per company every 10 minutes. That is at most about 60 requests, under Whoop's limit of 100 a minute and
+  10,000 a day. Several years of Whoop take about an hour.
+* The place is kept in `device_connections.history_before`, so a restart carries on where it was. `history_done` ends it.
+* A failed step is tried again after 6 hours. It never marks the connection as broken: only the normal sync does that.
+* A reading the person deleted stays deleted, because older data passes through the same ledger.
+
+**What else is fetched since then.** No one has to connect again.
+
+* Whoop: sleep stages, sleep needed, efficiency and consistency, breathing rate, blood oxygen, skin temperature, average heart rate,
+  and each workout's heart rate, distance and minutes in each zone.
+* Withings: body fat, muscle, water and bone, from scales that measure them.
+
+**Not fetched:** steps and sleep from Withings. They need another permission (`user.activity`), so everyone connected would have to
+connect again.
+
+A phone that connects with its own developer app, without a server, still fetches 90 days of Whoop and a year of Withings.
 
 ## How it works (Whoop)
 
