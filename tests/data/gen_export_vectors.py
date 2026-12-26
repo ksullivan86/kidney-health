@@ -78,6 +78,10 @@ def fill(client: Any, db_path: Path) -> None:
     ok(client.post("/api/body/blood-pressure", json={"date": D2, "systolic": 141, "diastolic": 90, "context": "other", "note": "after the stairs, tired"}))
     ok(client.post("/api/glucose", json={"date": D1, "mg_dl": 62, "context": "before_meal", "time": "07:20", "note": "=shaky, \"low\""}))
     ok(client.post("/api/glucose", json={"date": D2, "mg_dl": 212.4, "context": "after_meal"}))
+    ok(client.post("/api/peptides", json={"name": "Tirzepatide", "amount": 2.5, "unit": "mg", "date": D1, "time": "08:00", "site": "abdomen_left",
+                                          "note": "=after, \"lunch\""}))
+    ok(client.post("/api/peptides", json={"name": "BPC-157", "amount": 250, "unit": "mcg", "date": D2}))
+    client.put("/api/peptides/schedule", json={"name": "Tirzepatide", "every_days": 7})
     ok(client.post("/api/pantry", json={"name": "Oats, rolled", "food_id": stew["id"], "packs": 2, "pack_g": 500, "open_g": 320.04, "tare_g": 35,
                                         "best_before": "2027-03-01", "barcode": "05000112637922"}))
     ok(client.post("/api/pantry", json={"name": "Bananas", "food_id": banana["id"], "place": "fridge", "packs": 6}))
@@ -94,7 +98,7 @@ def fill(client: Any, db_path: Path) -> None:
                         VALUES (?, ?, '17:05', '17:50', 45, 'Walking, brisk', 210, 6.25, 'whoop', 'whoop:workout:a', ?, ?)""", (uid, D1, NOW, NOW))
         # Fixed times, so the file is the same at every run (the twin copies them from the document either way).
         for table in ("log_entries", "foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "pantry_items",
-                      "glucose_readings"):
+                      "glucose_readings", "peptide_logs"):
             cols = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
             sets = ", ".join(f"{c} = ?" for c in ("created_at", "updated_at") if c in cols)
             conn.execute(f"UPDATE {table} SET {sets} WHERE {'user_id' if 'user_id' in cols else 'owner_user_id'} = ?",

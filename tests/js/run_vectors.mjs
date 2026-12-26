@@ -130,6 +130,7 @@ const MENU_LINK_VECTORS = join(ROOT, 'tests', 'data', 'menu_link_vectors.json');
 const SYMPTOMS_VECTORS = join(ROOT, 'tests', 'data', 'symptoms_vectors.json');
 const GLUCOSE_VECTORS = join(ROOT, 'tests', 'data', 'glucose_vectors.json');
 const HISTORY_VECTORS = join(ROOT, 'tests', 'data', 'history_vectors.json');
+const PEPTIDE_VECTORS = join(ROOT, 'tests', 'data', 'peptide_vectors.json');
 const SHOPPING_VECTORS = join(ROOT, 'tests', 'data', 'shopping_vectors.json');
 const PRICES_VECTORS = join(ROOT, 'tests', 'data', 'prices_vectors.json');
 const RECIPE_VECTORS = join(ROOT, 'tests', 'data', 'recipe_vectors.json');
@@ -1097,6 +1098,35 @@ function historyVectors() {
   const there = { start: '2025-03-01', end: '2025-03-05', first: '2025-03-01', series: { weight_kg: [[0, 82], [2, 81]], strain: [[1, 9.5]] } };
   expect('two answers as one', KH.mock.mergedHistory(here, there),
     { start: '2025-03-01', end: '2025-03-05', first: '2025-03-01', series: { weight_kg: [[0, 82], [2, 80], [4, 79]], strain: [[1, 9.5]] } });
+  return [checks, failures, `${doc.script.length} requests`];
+}
+
+// The peptide log (design note 65): KH.peptideRules' lists and the demo's /api/peptides routes against the server.
+function peptideVectors() {
+  const KH = loadDemo();
+  const P = KH.peptideRules;
+  const doc = JSON.parse(readFileSync(PEPTIDE_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  expect('units', P.UNITS, doc.fixed.units);
+  expect('places', P.SITES, doc.fixed.sites);
+  expect('limits', P.LIMITS, doc.fixed.limits);
+  const bare = (v) => (Array.isArray(v) ? v.map(bare) : v && typeof v === 'object'
+    ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'created_at').map(([k, x]) => [k, bare(x)])) : v);
+  const api = newDemo(KH);
+  doc.script.forEach((step, i) => {
+    let got;
+    try {
+      got = { ok: true, body: bare(plain(api.handle(step.method, step.path, step.body))) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, got, step.answer);
+  });
   return [checks, failures, `${doc.script.length} requests`];
 }
 
@@ -2254,6 +2284,7 @@ function main() {
   status |= report('symptoms', 'tests/data/symptoms_vectors.json vs app/static/js/engine/symptoms.js + js/mock/symptoms.js', symptomsVectors());
   status |= report('glucose', 'tests/data/glucose_vectors.json vs app/static/js/engine/glucose.js + js/mock/glucose.js', glucoseVectors());
   status |= report('history', 'tests/data/history_vectors.json vs app/static/js/mock/history.js', historyVectors());
+  status |= report('peptides', 'tests/data/peptide_vectors.json vs app/static/js/engine/peptides.js + js/mock/peptides.js', peptideVectors());
   status |= report('shopping', 'tests/data/shopping_vectors.json vs app/static/js/engine/shopping.js + js/mock/shopping_lists.js', shoppingVectors());
   status |= report('prices', 'tests/data/prices_vectors.json vs app/static/js/engine/prices.js + js/mock/prices.js', pricesVectors());
   status |= report('recipes', 'tests/data/recipe_vectors.json vs app/static/js/engine/recipes.js + js/mock/recipes.js', recipeVectors());

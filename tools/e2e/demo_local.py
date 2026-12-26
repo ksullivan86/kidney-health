@@ -54,8 +54,8 @@ EXPORT_KEYS = ["format", "version", "exported_at", "app_version", "user", "profi
                "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit", "activity", "food_preferences", "ai_usage",
                "ai_consents", "ai_provider", "builtin_foods", "care_suggestions", "reminders", "care_notes", "glucose_readings", "shopping_lists", "recipe_book", "food_prices", "batches", "preps", "pantry",
                "pantry_links"]
-# Whoop's keys come from a helper spread into the export (app/account.py _activity), so they are not in the list above.
-SPREAD_KEYS = ("activity_days", "activity_workouts", "activity_extra")
+# Whoop's keys come from a helper spread into the export (app/account.py _activity and _peptides), so they are not in the list above.
+SPREAD_KEYS = ("activity_days", "activity_workouts", "activity_extra", "more_active_days", "peptide_logs", "peptide_schedules")
 ENTRY = "Oat bar for the test"
 # a browser that grants the request (and remembers it across a reload, as persisted() does)
 PERSIST_YES = ("() => { Object.defineProperty(navigator, 'storage', { value: { persist: async () => { sessionStorage.setItem('stub-persisted', '1'); return true; }, "

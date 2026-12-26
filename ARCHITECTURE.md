@@ -7296,3 +7296,20 @@ The page `#history` looks at everything a person recorded over months and years.
   Back works.
 * **Private.** The page is only for the signed-in person. A Care team share does not open it, and no AI or assistant can read it.
 * **iPhone app.** With a server, the phone asks it through the gateway and fills in days it does not have itself, such as Whoop's.
+
+## Peptide log (design note 65)
+
+Schema step 71. A record of what the person typed. It never suggests, works out or judges an amount, has no mixing calculator and no
+estimated level, and no AI, assistant, Care team or iCloud code reads it (`tests/test_peptides.py`, marked `safety`).
+
+| Route | |
+|---|---|
+| `GET /api/peptides?start=&end=` | `{logs, peptides, show}`: the logs of those days, and every peptide with its first and last log, count, `every_days` and `next` |
+| `POST /api/peptides` | `{name, amount, unit, date, time?, site?, note?, client_id?}`; a repeated `client_id` answers 200 with the stored log |
+| `PUT`, `DELETE /api/peptides/{id}` | not yours is 404 |
+| `PUT /api/peptides/schedule` | `{name, every_days}`; `next` is only the last date plus these days, and null takes it away |
+
+* Units: `mcg`, `mg`, `mL`, `IU`, `units`, `sprays`, `tablets`. At most 30 logs a day and 100 names. Insulin names and brands are a 400.
+* Export: `peptide_logs`, `peptide_schedules` and `peptides.csv`. The import takes both back.
+* iPhone app: the same five routes under `/push/v1`. `services.peptides` in `/push/v1/about` says the server has them.
+* Screens: `js/views/peptides.js`. The Today card and Add → Peptide show after a first log. Charts are on Health history.

@@ -1,0 +1,22 @@
+/* Kidney Diet Log — the peptide log (js/views/peptides.js, design note 65). Its rows look like the blood sugar log's (css/glucose.css). */
+.pep-view { display: flex; flex-direction: column; gap: 14px; }
+.pep-view[hidden] { display: none; }
+#peptides-body { display: flex; flex-direction: column; gap: 14px; }
+.pep-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.pep-head .labs-back { flex-basis: 100%; text-align: left; }
+.pep-head h1 { margin: 0; }
+.pep-next { margin: 8px 0 0; font-weight: 600; }
+.pep-every { display: flex; gap: 8px; align-items: center; }
+.pep-every input { width: 6rem; }
+.pep-card > .btn { align-self: flex-start; margin: 10px 0 4px; }
+.pep-amount { display: flex; gap: 8px; }
+.pep-amount input { flex: 1 1 6rem; min-width: 0; }
+.pep-amount select { flex: 0 0 7rem; width: 7rem; }
+#peptide-known { flex-wrap: wrap; overflow: visible; margin: 0 0 6px; }
+#peptide-known[hidden] { display: none; }
+#peptide-form .field-row { display: flex; gap: 12px; flex-wrap: wrap; }
+#peptide-form .field-row .field { flex: 1 1 140px; min-width: 0; }
+#peptide-same { align-self: flex-start; padding: 0; min-height: var(--tap); }
+.hh-marks { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; margin: 0; }
+.hh-marks .link-btn { min-height: var(--tap); padding: 0; text-align: left; }
+.hh-since li { grid-template-columns: 6rem 1fr minmax(5.5rem, auto); }

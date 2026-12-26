@@ -71,6 +71,18 @@ test('Show hides a card, Meal ideas cannot be hidden, Reset puts everything back
   assert.equal(s.store.m.size, 0, 'the default layout stores nothing');
 });
 
+test('the peptide card has no row of its own and follows Weight and blood pressure', () => {
+  const s = setup();
+  s.container.append(s.page.h('section', { id: 'peptides-today' }));
+  s.KH.layout.apply('today');
+  const after = () => s.order()[s.order().indexOf('body-today') + 1];
+  assert.equal(after(), 'peptides-today');
+  s.$('#today-arrange').click();
+  s.$('#layout-up-today-body-today').click();
+  assert.equal(after(), 'peptides-today');
+  assert.ok(!JSON.stringify([...s.store.m.values()]).includes('peptides'), 'nothing about peptides is stored or synced');
+});
+
 test('each person on the device has their own layout', () => {
   const store = storage();
   const a = setup({ me: 1, store });

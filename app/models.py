@@ -1672,3 +1672,94 @@ class GlucoseOut(BaseModel):
 class GlucoseList(BaseModel):
     readings: list[GlucoseOut]  # oldest first: by date, then time (no time last), then entry order
     show: bool  # the Today card and the chart show: diabetes in the profile, or at least one reading ever
+
+
+# --------------------------------------------------------------------------- #
+# Peptide log (schema step 71; app/peptides.py; design note 65)
+# --------------------------------------------------------------------------- #
+
+PeptideUnit = Literal["mcg", "mg", "mL", "IU", "units", "sprays", "tablets"]
+PeptideSite = Literal["", "abdomen_left", "abdomen_right", "thigh_left", "thigh_right", "arm_left", "arm_right", "hip_left", "hip_right",
+                      "nose", "mouth", "skin", "other"]
+MAX_PEPTIDE_NAME = 80
+MAX_PEPTIDE_AMOUNT = 100_000  # only keeps a typing error out of the log; the app has no opinion on an amount
+MAX_PEPTIDES_PER_DAY = 30
+MAX_PEPTIDE_NAMES = 100
+MAX_PEPTIDE_EVERY_DAYS = 365
+NOT_FOR_INSULIN = "this log is not for insulin"
+# Insulins by name and by brand, so that no insulin amount gets in through this log.
+INSULIN_NAME = re.compile(
+    r"insulin|humalog|novolog|novorapid|lantus|tresiba|levemir|toujeo|basaglar|semglee|rezvoglar|apidra|fiasp|lyumjev|admelog|humulin|novolin|"
+    r"afrezza|soliqua|suliqua|xultophy|lispro|aspart|glargine|glulisine|degludec|detemir|icodec", re.IGNORECASE)
+
+
+def _peptide_name(v: str) -> str:
+    v = re.sub(r"[ \t]+", " ", v)
+    if _SYMPTOM_TEXT_BAD.search(v) or "\n" in v or "\r" in v:
+        raise ValueError("must be one line of plain text")
+    if INSULIN_NAME.search(v):
+        raise ValueError(NOT_FOR_INSULIN)
+    return v
+
+
+class PeptideCreate(_BodyRow):
+    """``POST /api/peptides`` and ``PUT /api/peptides/{id}``: what the person took, exactly as they type it. A record, never advice:
+    no amount is suggested, worked out or judged. Insulin is refused, because this app keeps no insulin amounts."""
+
+    name: str = Field(min_length=1, max_length=MAX_PEPTIDE_NAME)
+    amount: float = Field(gt=0, le=MAX_PEPTIDE_AMOUNT, allow_inf_nan=False)
+    unit: PeptideUnit
+    site: PeptideSite = ""
+    note: str = Field(default="", max_length=MAX_BODY_NOTE)
+    client_id: str | None = None  # the iPhone app sends what it kept: a repeat answers 200 with the stored log
+
+    _name = field_validator("name")(staticmethod(_peptide_name))
+    _note_null = field_validator("note", mode="before")(staticmethod(_body_note))
+    _note_plain = field_validator("note")(staticmethod(_check_body_note))
+    _client = field_validator("client_id")(staticmethod(validate_client_id))
+
+
+class PeptideSchedule(BaseModel):
+    """``PUT /api/peptides/schedule``: how often the person says they take it. ``None`` takes the schedule away."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    name: str = Field(min_length=1, max_length=MAX_PEPTIDE_NAME)
+    every_days: int | None = Field(ge=1, le=MAX_PEPTIDE_EVERY_DAYS)
+
+
+class PeptideLog(BaseModel):
+    id: int
+    date: str
+    time: str | None
+    name: str
+    amount: float
+    unit: PeptideUnit
+    site: PeptideSite
+    site_label: str
+    note: str
+    created_at: str
+
+
+class PeptideSummary(BaseModel):
+    """One peptide over all time: when it was first and last logged, and the person's own schedule."""
+
+    name: str
+    count: int
+    first: str
+    last: str
+    last_amount: float
+    last_unit: PeptideUnit
+    last_site: PeptideSite
+    every_days: int | None
+    next: str | None  # `last` plus `every_days`; None without a schedule
+
+
+class PeptideList(BaseModel):
+    logs: list[PeptideLog]  # oldest first: by date, then time (no time last), then entry order
+    peptides: list[PeptideSummary]  # last logged first
+    show: bool  # the Today card shows: something was logged once
+
+
+class PeptideNames(BaseModel):
+    peptides: list[PeptideSummary]

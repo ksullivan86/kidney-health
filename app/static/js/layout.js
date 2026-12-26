@@ -6,6 +6,7 @@
    * The order and the hidden cards are kept on this device, and by iCloud sync on the person's others, for the signed-in person (like the theme), and in memory when the
      browser keeps nothing.
    * A card with `keep: true` can move but not be hidden. Today's Meal ideas holds Treating a low, so it is always there.
+   * A card with `with: [ids]` brings those along right after it. They have no row of their own: Peptides shows only to someone who logs one.
    * A card the saved order does not name, such as one added since the layout was saved, keeps its place after the card it follows by default.
 
    Only the order and the hidden ids are stored; nothing about the person's health. */
@@ -62,10 +63,12 @@
     const v = read(page);
     const order = orderFor(p.cards, v.order);
     const hidden = new Set(hiddenFor(p.cards, v.hidden));
+    const byId = new Map(p.cards.map((c) => [c.id, c]));
     for (const id of order) {
       const el = p.container.querySelector(`#${id}`);
       if (!el) continue;
       p.container.append(el);
+      for (const follower of byId.get(id).with || []) { const f = p.container.querySelector(`#${follower}`); if (f) p.container.append(f); }
       el.classList.toggle('layout-hidden', hidden.has(id));
     }
     if (p.panel && !p.panel.hidden) drawPanel(page);

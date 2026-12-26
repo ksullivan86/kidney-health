@@ -12,7 +12,7 @@ import zipfile
 from conftest import ADMIN_PASSWORD, DAY, HTTPS_URL, USER_PASSWORD, TestClient, find_food
 
 FILES = {"export.json", "log.csv", "foods.csv", "meals.csv", "labs.csv", "symptoms.csv", "weights.csv", "blood_pressure.csv", "activity.csv", "workouts.csv", "pantry.csv",
-         "blood_sugar.csv", "README.txt"}
+         "blood_sugar.csv", "peptides.csv", "README.txt"}
 JSON_KEYS = {"format", "version", "exported_at", "app_version", "user", "profile", "settings", "log_entries",
              "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
              "activity",
@@ -24,6 +24,7 @@ JSON_KEYS = {"format", "version", "exported_at", "app_version", "user", "profile
              "care_notes",  # notes from the Care team (schema step 36)
              "pantry", "pantry_links",  # the pantry and its Grocy and Tandoor addresses (schema step 41)
              "glucose_readings",  # the blood sugar log (schema step 54)
+             "peptide_logs", "peptide_schedules",  # the peptide log (schema step 71)
              "shopping_lists", "recipe_book", "food_prices",  # shopping lists (schema step 55), recipe details (step 56), prices (step 59)
              "batches", "preps"}  # cooked pots (step 42) and meal prep (step 60)
 

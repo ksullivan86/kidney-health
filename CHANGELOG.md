@@ -7,6 +7,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
+### Upgrading from 0.44 (read this first)
+
+Schema step 71 runs at the first start, so make a backup first.
+
 ### Added
 
 * **Health history**: a page to look closely at everything you recorded, over months and years. Open it from Trends or from
@@ -17,6 +21,10 @@ the API. Security fixes are released as patch versions of the newest minor versi
   * **Compare** puts two measures side by side and says if they move together.
   * **Before and after** shows what was different after a day you pick.
   * **One day** lists a day next to what is usual for you.
+* **Peptides**: a log for a GLP-1 or any other peptide. Start from Profile → **Log a peptide**. After the first log it is on Today and Add.
+  * Write the name, amount, unit, time, place and a note, and set how often you take it. Today shows the next date.
+  * Health history gets a chart for each peptide, a dashed line at each first log and new amount, and averages for the days after a log.
+  * It is a record. It never suggests an amount or how to mix one, it refuses insulin, and no AI reads it.
 
 ## 0.44.0 — 2026-12-26
 

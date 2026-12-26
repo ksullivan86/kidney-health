@@ -158,6 +158,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [62 Send a food's label to Open Food Facts](dev/research/62-send-to-open-food-facts.md)
 * [63 Photos of pantry items](dev/research/63-pantry-photos.md)
 * [64 Health history](dev/research/64-health-history.md)
+* [65 Peptides](dev/research/65-peptides.md)
 
 ## Research behind the numbers
 

@@ -26,7 +26,7 @@
   const EXPORT_FORMAT = KH.brand.exportFormat;
   const SUPPORTED_VERSION = 1;
   const MAX_ENTRIES = 30000, MAX_CUSTOM_FOODS = 5000, MAX_LINKED_FOODS = 5000, MAX_BUILTIN_REFS = 5000, MAX_MEALS = 1000, MAX_MEAL_ITEMS = 100;
-  const MAX_LABS = 5000, MAX_SYMPTOMS = 20000, MAX_WEIGHTS = 20000, MAX_BLOOD_PRESSURES = 20000, MAX_GLUCOSE = 50000, MAX_PANTRY = 1000, MAX_SETTINGS = 200, MAX_SKIPPED_SHOWN = 100, MAX_MESSAGE_CHARS = 200, MAX_NOTE_CHARS = 1000;
+  const MAX_LABS = 5000, MAX_SYMPTOMS = 20000, MAX_WEIGHTS = 20000, MAX_BLOOD_PRESSURES = 20000, MAX_GLUCOSE = 50000, MAX_PEPTIDE_LOGS = 50000, MAX_PANTRY = 1000, MAX_SETTINGS = 200, MAX_SKIPPED_SHOWN = 100, MAX_MESSAGE_CHARS = 200, MAX_NOTE_CHARS = 1000;
   const MAX_NOT_FOR_ME = 500;
   const MAX_FOOD_PREFERENCES = 1000;
   const MAX_DEPTH = 32;
@@ -59,9 +59,9 @@
     + 'same name, food, place, amounts, date and barcode. So importing the same file '
     + 'again adds nothing. Your profile, targets and settings are replaced only if you choose "Also replace my profile, targets and settings".';
   const COUNT_KEYS = ['log_entries', 'custom_foods', 'shared_foods_kept_as_own', 'shared_foods_linked', 'built_in_foods_matched', 'meal_templates', 'lab_results',
-    'symptoms', 'weights', 'blood_pressures', 'food_preferences', 'pantry', 'glucose_readings', 'profile', 'settings'];
+    'symptoms', 'weights', 'blood_pressures', 'food_preferences', 'pantry', 'glucose_readings', 'peptide_logs', 'profile', 'settings'];
   const ALREADY_KEYS = ['log_entries', 'custom_foods', 'shared_foods_linked', 'meal_templates', 'lab_results', 'symptoms', 'weights', 'blood_pressures', 'food_preferences',
-    'pantry', 'glucose_readings'];
+    'pantry', 'glucose_readings', 'peptide_logs'];
   const TOO_DEEP = `This is not a ${KH.brand.name} export: the file is nested too deeply.`;
   const NOT_FINITE = 'The file holds a value that is not a finite number (NaN, Infinity or too large). A real export never does; nothing was imported.';
   const GAVE_UP = 'The file was not imported. ';
@@ -312,6 +312,16 @@
     ['context', T.lit(GR.CONTEXT_KEYS), required], ['note', short$(GR.LIMITS.max_note, 0, true)], ['source', T.lit(['manual', 'apple_health', 'import']), required],
     ['source_key', short$(BR.LIMITS.max_source_key, 0, true)], ['created_at', TS, required], ['client_id', T.str({ nullable: true, after: validateClientId })]], {
     after: (r) => { viaRequestBody(() => M.instance._glucoseBody(glucoseRequest(r)), 'reading'); return r; } });
+  // The peptide log (schema step 71): checked exactly like POST /api/peptides.
+  const PR = KH.peptideRules;
+  const peptideRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, name: r.name, amount: r.amount, unit: r.unit, site: r.site, note: r.note || '' });
+  const peptideModel = T.model('ImportPeptide', [
+    ['id', ID, required], ['date', T.str(), required], ['time', T.str({ nullable: true })], ['name', T.str(), required], ['amount', T.num({}), required],
+    ['unit', T.lit(PR.UNITS), required], ['site', T.lit(PR.SITES.map(([k]) => k)), required], ['note', short$(PR.LIMITS.max_note, 0, true)],
+    ['created_at', TS, required], ['client_id', T.str({ nullable: true, after: validateClientId })]], {
+    after: (r) => { viaRequestBody(() => M.instance._peptideBody(peptideRequest(r)), 'log'); return r; } });
+  const scheduleModel = T.model('PeptideSchedule', [['name', short$(PR.LIMITS.max_name, 1), required],
+    ['every_days', (v, loc) => (v == null ? null : T.int({ ge: 1, le: PR.LIMITS.max_every_days })(v, loc)), required]]);
   const weightRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, kg: r.kg, context: r.context, note: r.note || '' });
   const readingRequest = (r) => ({ date: r.date, time: r.time === undefined ? null : r.time, systolic: r.systolic, diastolic: r.diastolic,
     pulse: r.pulse === undefined ? null : r.pulse, context: r.context, note: r.note || '' });
@@ -408,7 +418,7 @@
     kind('builtin_foods', builtinRefModel, MAX_BUILTIN_REFS), kind('meal_templates', mealModel, MAX_MEALS), kind('lab_results', labModel, MAX_LABS),
     kind('symptoms', symptomModel, MAX_SYMPTOMS), kind('weights', weightModel, MAX_WEIGHTS), kind('blood_pressures', readingModel, MAX_BLOOD_PRESSURES),
     kind('food_preferences', preferenceModel, MAX_FOOD_PREFERENCES), kind('pantry', pantryModel, MAX_PANTRY),
-    kind('glucose_readings', glucoseModel, MAX_GLUCOSE),
+    kind('glucose_readings', glucoseModel, MAX_GLUCOSE), kind('peptide_logs', peptideModel, MAX_PEPTIDE_LOGS), kind('peptide_schedules', scheduleModel, PR.LIMITS.max_names),
     ...SKIPPED_SECTIONS.map((name) => [name, (v) => v]),
   ], {
     after: (doc) => {
@@ -467,7 +477,7 @@
     let doc;
     try { doc = EXPORT_FILE(data, []); } catch (e) { if (e instanceof Bad) throw refusal(e); throw e; }
     for (const key of ['settings']) if (doc[key] === undefined) doc[key] = {};
-    for (const [key] of [['log_entries'], ['custom_foods'], ['linked_foods'], ['builtin_foods'], ['meal_templates'], ['lab_results'], ['symptoms'], ['weights'], ['blood_pressures'], ['food_preferences'], ['pantry'], ['glucose_readings']]) {
+    for (const [key] of [['log_entries'], ['custom_foods'], ['linked_foods'], ['builtin_foods'], ['meal_templates'], ['lab_results'], ['symptoms'], ['weights'], ['blood_pressures'], ['food_preferences'], ['pantry'], ['glucose_readings'], ['peptide_logs'], ['peptide_schedules']]) {
       if (doc[key] === undefined) doc[key] = [];
     }
     if (doc.profile === undefined) doc.profile = null;
@@ -524,7 +534,8 @@
       const a = this.api;
       return { log_entries: a._entries.length, custom_foods: a._foods.filter((f) => f.source === 'custom').length, meal_templates: a._templates.length,
         lab_results: a._labsOf(this.userId).length, symptoms: a._symptomsOf(this.userId).length, weights: a._weightsOf(this.userId).length,
-        blood_pressures: a._readingsOf(this.userId).length, pantry: a._pantry ? a._pantryMine().length : 0, glucose_readings: a._glucoseOf(this.userId).length };
+        blood_pressures: a._readingsOf(this.userId).length, pantry: a._pantry ? a._pantryMine().length : 0, glucose_readings: a._glucoseOf(this.userId).length,
+        peptide_logs: a._peptidesOf(this.userId).length };
     }
     // -- foods
     foodKey(name, brand, category, servingDesc, servingG, values, flags, notes, gtin, hidden) {
@@ -773,6 +784,41 @@
         bump(this.counts, 'glucose_readings');
       });
     }
+    // -- the peptide log (schema step 71): an identical log is left out; a schedule is added where the name has none
+    importPeptides() {
+      const api = this.api;
+      const have = countOf(), perDay = new Map(), names = new Map();
+      const identityOf = (r, key) => tupleKey(r.date, r.time, key, PR.round4(r.amount), r.unit, r.site, r.note || '');
+      for (const r of api._peptideState().rows.filter((q) => q.user_id === this.userId)) {
+        const key = PR.keyOf(r.name);
+        bump(have, identityOf(r, key));
+        bump(perDay, r.date);
+        if (!names.has(key)) names.set(key, r.name);
+      }
+      this.doc.peptide_logs.forEach((p, index) => {
+        const rec = api._peptideBody(peptideRequest(p)), key = PR.keyOf(rec.name), identity = identityOf(rec, key);
+        if ((have.get(identity) || 0) > 0) { have.set(identity, have.get(identity) - 1); bump(this.already, 'peptide_logs'); return; }
+        const label = `${rec.name} on ${rec.date}`;
+        if ((perDay.get(rec.date) || 0) >= PR.LIMITS.max_per_day) {
+          this.skip('peptide_logs', index, label, `that day already has ${PR.LIMITS.max_per_day} logs, the most one day holds`);
+          return;
+        }
+        if (!names.has(key) && names.size >= PR.LIMITS.max_names) {
+          this.skip('peptide_logs', index, label, `you already have ${PR.LIMITS.max_names} different names, the most there can be`);
+          return;
+        }
+        if (!names.has(key)) names.set(key, rec.name);
+        api._insertPeptide(this.userId, rec, names.get(key), { createdAt: p.created_at,
+          clientId: this.freeId(api._peptideState().rows, p.client_id, (r) => r.user_id === this.userId) });
+        bump(perDay, rec.date);
+        bump(this.counts, 'peptide_logs');
+      });
+      const every = api._peptideEvery(this.userId);
+      for (const q of this.doc.peptide_schedules) {
+        const key = PR.keyOf(q.name);
+        if (q.every_days != null && names.has(key) && !every[key]) every[key] = q.every_days;
+      }
+    }
     importBloodPressures() {
       const api = this.api;
       const keys = api._bodyKeys('readings', this.userId);
@@ -879,7 +925,7 @@
     run() {
       const existing = this.existingCounts();
       if (Object.values(existing).some((n) => n > 0) && !this.merge) throw new Blocked(existing);
-      this.resolveFoods(); this.importEntries(); this.importMeals(); this.importLabs(); this.importSymptoms(); this.importWeights(); this.importBloodPressures(); this.importPreferences(); this.importPantry(); this.importGlucose();
+      this.resolveFoods(); this.importEntries(); this.importMeals(); this.importLabs(); this.importSymptoms(); this.importWeights(); this.importBloodPressures(); this.importPreferences(); this.importPantry(); this.importGlucose(); this.importPeptides();
       this.importProfileAndSettings();
     }
     skippedAnswer() {
@@ -892,7 +938,7 @@
     format: doc.format, version: doc.version, exported_at: doc.exported_at === undefined ? null : doc.exported_at, app_version: doc.app_version ? short(doc.app_version, 40) : null,
     records: { log_entries: doc.log_entries.length, custom_foods: doc.custom_foods.length, linked_foods: doc.linked_foods.length, meal_templates: doc.meal_templates.length,
       lab_results: doc.lab_results.length, symptoms: doc.symptoms.length, weights: doc.weights.length, blood_pressures: doc.blood_pressures.length,
-      food_preferences: doc.food_preferences.length, pantry: doc.pantry.length, glucose_readings: doc.glucose_readings.length, profile: doc.profile != null ? 1 : 0 },
+      food_preferences: doc.food_preferences.length, pantry: doc.pantry.length, glucose_readings: doc.glucose_readings.length, peptide_logs: doc.peptide_logs.length, profile: doc.profile != null ? 1 : 0 },
   });
   const zeroed = (keys) => Object.fromEntries(keys.map((k) => [k, 0]));
   const blockedAnswer = (existing, { dryRun, merge, replaceProfile, summary }) => ({
@@ -904,7 +950,7 @@
 
   // What the import touches, so a dry run can put it all back (the server runs it in a transaction it then rolls back).
   const TABLES = ['_foods', '_foodById', '_nextFoodId', '_entries', '_nextEntryId', '_templates', '_nextTemplateId', '_labs', '_nextLabId', '_symptoms', '_nextSymptomId',
-    '_weights', '_nextWeightId', '_readings', '_nextReadingId', '_foodPrefs', '_links', '_profile', '_settings', '_lastUs', '_pantry', '_glucose', '_nextGlucoseId'];
+    '_weights', '_nextWeightId', '_readings', '_nextReadingId', '_foodPrefs', '_links', '_profile', '_settings', '_lastUs', '_pantry', '_glucose', '_nextGlucoseId', '_peptides'];
   function snapshotTables(api) {
     api._foodPreferences(); // a copy saved before the preference profile (`_notForMe`) is converted first, so a dry run puts the new shape back
     const snap = {};
@@ -945,7 +991,7 @@
         this._audit(user.id, 'data.imported', 'user', user.id, { merge, profile: !!c.get('profile'), log_entries: c.get('log_entries') || 0, custom_foods: c.get('custom_foods') || 0,
           meal_templates: c.get('meal_templates') || 0, lab_results: c.get('lab_results') || 0, symptoms: c.get('symptoms') || 0, weights: c.get('weights') || 0,
           blood_pressures: c.get('blood_pressures') || 0, food_preferences: c.get('food_preferences') || 0, pantry: c.get('pantry') || 0,
-          glucose_readings: c.get('glucose_readings') || 0 });
+          glucose_readings: c.get('glucose_readings') || 0, peptide_logs: c.get('peptide_logs') || 0 });
         committed = true;
       }
     } catch (e) {

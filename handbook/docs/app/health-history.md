@@ -16,7 +16,7 @@ sources: [ARCH]
 
 **Trends → Health history** looks at everything you have recorded, over months and years. You can also open it from the
 **Last 7 days** card on **Today**. It uses what you have: food, weight, blood pressure, blood sugar, sleep and recovery from Whoop,
-workouts, your Journal and lab results. You do not need all of them.
+workouts, your Journal, lab results and your [peptide log](peptides.md). You do not need all of them.
 
 Choose **30 days**, **90 days**, **6 months**, **1 year** or **All** at the top.
 
@@ -29,6 +29,7 @@ Choose **30 days**, **90 days**, **6 months**, **1 year** or **All** at the top.
 - **Compare** draws two charts over the same days and says if the two move together. You can also check the day before or after,
   such as salt one day and weight the next.
 - **Before and after** is for a day when something changed, such as a new routine. It shows your averages before and after that day.
+  If you log peptides, each first log and new amount is a button here.
 - **One day** lists what you recorded that day next to what is usual for you.
 
 Touch a chart to read a day. On a keyboard, use the left and right arrow keys. **Every number** lists the values.

@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/symptoms.css">
 <link rel="stylesheet" href="css/glucose.css">
 <link rel="stylesheet" href="css/history.css">
+<link rel="stylesheet" href="css/peptides.css">
 <link rel="stylesheet" href="css/body.css">
 <link rel="stylesheet" href="css/visit.css">
 <link rel="stylesheet" href="css/settings.css">
@@ -461,6 +462,20 @@
       <div id="glucose-today-body" class="glucose-body"></div>
     </section>
 
+    <!-- Peptides (js/views/peptides.js, design note 65): shown only once something was logged. A record of what the person typed; never an amount to take. -->
+    <section class="card glucose-card" id="peptides-today" aria-labelledby="peptides-today-h" hidden>
+      <div class="card-head">
+        <h2 id="peptides-today-h" class="card-title">Peptides</h2>
+        <button class="btn secondary" type="button" id="peptides-add">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          Log
+        </button>
+      </div>
+      <p class="sr-only" id="peptides-live" role="status"></p>
+      <div id="peptides-today-body" class="glucose-body"></div>
+      <button class="link-btn" type="button" id="peptides-all">All peptide logs</button>
+    </section>
+
     <!-- End-of-day insights (js/views/guidance.js): a past day, or today once the main meals are logged or after 19:00 -->
     <section class="card guidance-insights" id="guidance-day-insights" aria-labelledby="guidance-day-insights-h" hidden>
       <div class="card-head">
@@ -516,6 +531,11 @@
       <button class="btn secondary" type="button" id="btn-glucose" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
         Blood sugar
+      </button>
+      <!-- Peptide (js/views/peptides.js, design note 65): only for someone who has logged one. Anyone else starts from Profile. -->
+      <button class="btn secondary" type="button" id="btn-peptide" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v4l-1.5 2.5V20a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V9.5L14 7V3M8.5 13h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Peptide
       </button>
     </div>
     <!-- Two cards keep Add short (owner, 2026-12-20): deciding what to eat in one, the pantry in the other, so adding to the pantry
@@ -926,6 +946,17 @@
     <div id="charts" class="charts"></div>
   </section>
 
+  <!-- ===================== PEPTIDES (js/views/peptides.js, design note 65): every log, and the person's own schedule. ===================== -->
+  <section id="view-peptides" class="view pep-view" aria-labelledby="peptides-title" hidden>
+    <div class="pep-head">
+      <button class="link-btn labs-back" type="button" id="peptides-back">Back to Today</button>
+      <h1 id="peptides-title" class="labs-title" tabindex="-1">Peptides</h1>
+      <button class="btn primary" type="button" id="peptides-new">Log a peptide</button>
+    </div>
+    <p class="muted small">A record of what you took, as you typed it. The app never suggests an amount. Ask the person who prescribed it.</p>
+    <div id="peptides-body"></div>
+  </section>
+
   <!-- ===================== HEALTH HISTORY (js/views/history.js, design note 64): everything recorded, over months and years. Only the person's own data. ===================== -->
   <section id="view-history" class="view hh-view" aria-labelledby="hh-title" hidden>
     <div class="hh-head">
@@ -1140,6 +1171,14 @@
           <button class="btn secondary" type="button" id="pf-open-labs">Lab results</button>
         </div>
         <div id="pf-labs-summary" class="labs-summary"><p class="muted small" id="pf-labs-intro">Add your latest blood test results: potassium and phosphate can change the suggested limits, and creatinine or eGFR shows which stage your kidney function suggests.</p></div>
+      </section>
+
+      <section class="card" aria-labelledby="pf-peptides-h">
+        <div class="card-head">
+          <h2 class="card-title" id="pf-peptides-h">Peptides</h2>
+          <button class="btn secondary" type="button" id="pf-peptide-log">Log a peptide</button>
+        </div>
+        <p class="hint">Do you take a GLP-1 or another peptide? Write down each one. Then Peptides shows on Today and Add, and Health history shows what changed around it.</p>
       </section>
 
       <section class="card" aria-labelledby="pf-targets-h">
@@ -2969,6 +3008,61 @@
   </form>
 </dialog>
 
+<!-- ===================== PEPTIDE SHEET (js/views/peptides.js: add or edit one log; nothing is saved until Save) ===================== -->
+<dialog id="sheet-peptide" class="sheet" aria-labelledby="sheet-peptide-title" aria-describedby="sheet-peptide-sub">
+  <form method="dialog" class="sheet-form" id="peptide-form" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-peptide-title" class="sheet-title">Log a peptide</h2>
+        <div class="sheet-sub" id="sheet-peptide-sub">A record of what you took. The app never suggests an amount.</div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="form-error" id="peptide-error" role="alert" hidden></div>
+      <div class="field">
+        <label for="peptide-name">Name</label>
+        <div class="chips" id="peptide-known" role="group" aria-label="Logged before" hidden></div>
+        <input id="peptide-name" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="peptide-amount">Amount</label>
+        <div class="pep-amount">
+          <input id="peptide-amount" type="text" inputmode="decimal" autocomplete="off">
+          <select id="peptide-unit" aria-label="Unit"></select>
+        </div>
+        <button class="link-btn" type="button" id="peptide-same" hidden></button>
+      </div>
+      <div class="field">
+        <label for="peptide-site">Where (optional)</label>
+        <select id="peptide-site" aria-describedby="peptide-site-hint"></select>
+        <span class="hint" id="peptide-site-hint"></span>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="peptide-date">Date</label>
+          <input id="peptide-date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="peptide-time">Time (optional)</label>
+          <input id="peptide-time" type="time">
+        </div>
+      </div>
+      <div class="field">
+        <label for="peptide-note">Note (optional)</label>
+        <textarea id="peptide-note" rows="2" maxlength="200"></textarea>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <span class="spacer"></span>
+      <button class="btn secondary" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit" id="peptide-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- ===================== BLOOD SUGAR SHEET (js/views/glucose.js: add or edit one reading; nothing is saved until Save) ===================== -->
 <dialog id="sheet-glucose" class="sheet" aria-labelledby="sheet-glucose-title" aria-describedby="sheet-glucose-sub">
   <form method="dialog" class="sheet-form" id="glucose-form" novalidate>
@@ -3358,6 +3452,7 @@
 <script src="js/engine/symptoms.js"></script>
 <script src="js/engine/body.js"></script>
 <script src="js/engine/glucose.js"></script>
+<script src="js/engine/peptides.js"></script>
 <script src="js/engine/history.js"></script>
 <script src="js/engine/shopping.js"></script>
 <script src="js/engine/prices.js"></script>
@@ -3420,6 +3515,7 @@
 <script src="js/mock/care.js"></script>
 <script src="js/mock/devices.js"></script>
 <script src="js/mock/activity.js"></script>
+<script src="js/mock/peptides.js"></script>
 <script src="js/mock/history.js"></script>
 <script src="js/mock/lists.js"></script>
 <script src="js/mock/scale.js"></script>
@@ -3475,6 +3571,7 @@
 <script src="js/views/symptoms.js"></script>
 <script src="js/views/body.js"></script>
 <script src="js/views/glucose.js"></script>
+<script src="js/views/peptides.js"></script>
 <script src="js/views/history.js"></script>
 <script src="js/views/body_trends.js"></script>
 <script src="js/views/activity.js"></script>

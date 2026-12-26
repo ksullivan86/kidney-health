@@ -239,6 +239,7 @@ nav:
       - app/weight-and-blood-pressure.md
       - app/blood-sugar.md
       - app/health-history.md
+      - app/peptides.md
       - app/reports-for-your-team.md
       - app/privacy.md
   - Self-hosting:

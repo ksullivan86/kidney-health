@@ -40,8 +40,8 @@
 .hh-pick select, .hh-pick input { width: 100%; }
 .hh-choice { max-width: 100%; }
 .hh-choice .seg { min-height: var(--tap); }
-.hh-daynav input { flex: 1 1 12rem; min-width: 0; width: auto; }
-.hh-daynav .btn { flex: 1 1 7rem; }
+.hh-daynav input { flex: 1 1 14rem; min-width: 0; width: auto; }
+.hh-daynav .btn { flex: 1 1 7rem; white-space: nowrap; }
 .hh-chart-h { font-size: 0.95rem; margin: 12px 0 2px; }
 .hh-chart { cursor: crosshair; max-width: 100%; border-radius: 6px; }
 .hh-chart:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

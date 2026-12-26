@@ -1,0 +1,1101 @@
+{
+ "fixed": {
+  "units": [
+   "mcg",
+   "mg",
+   "mL",
+   "IU",
+   "units",
+   "sprays",
+   "tablets"
+  ],
+  "sites": [
+   [
+    "",
+    ""
+   ],
+   [
+    "abdomen_left",
+    "Left belly"
+   ],
+   [
+    "abdomen_right",
+    "Right belly"
+   ],
+   [
+    "thigh_left",
+    "Left thigh"
+   ],
+   [
+    "thigh_right",
+    "Right thigh"
+   ],
+   [
+    "arm_left",
+    "Left upper arm"
+   ],
+   [
+    "arm_right",
+    "Right upper arm"
+   ],
+   [
+    "hip_left",
+    "Left hip or buttock"
+   ],
+   [
+    "hip_right",
+    "Right hip or buttock"
+   ],
+   [
+    "nose",
+    "Nose"
+   ],
+   [
+    "mouth",
+    "By mouth"
+   ],
+   [
+    "skin",
+    "On the skin"
+   ],
+   [
+    "other",
+    "Somewhere else"
+   ]
+  ],
+  "limits": {
+   "max_name": 80,
+   "max_amount": 100000,
+   "max_per_day": 30,
+   "max_names": 100,
+   "max_every_days": 365,
+   "max_note": 200
+  }
+ },
+ "script": [
+  {
+   "name": "nothing yet",
+   "method": "GET",
+   "path": "/api/peptides?start=2025-03-01&end=2025-03-12",
+   "answer": {
+    "ok": true,
+    "body": {
+     "logs": [],
+     "peptides": [],
+     "show": false
+    }
+   }
+  },
+  {
+   "name": "no schedule without a log",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "Tirzepatide",
+    "every_days": 7
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Nothing is logged under that name"
+   }
+  },
+  {
+   "name": "a first log",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-01",
+    "time": "08:15",
+    "site": "abdomen_left",
+    "note": " with breakfast "
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 1,
+     "date": "2025-03-01",
+     "time": "08:15",
+     "name": "Tirzepatide",
+     "amount": 2.5,
+     "unit": "mg",
+     "site": "abdomen_left",
+     "site_label": "Left belly",
+     "note": "with breakfast"
+    }
+   }
+  },
+  {
+   "name": "the same name in other letters keeps the first spelling",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "  tirzepatide ",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-08",
+    "site": "thigh_right"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "date": "2025-03-08",
+     "time": null,
+     "name": "Tirzepatide",
+     "amount": 2.5,
+     "unit": "mg",
+     "site": "thigh_right",
+     "site_label": "Right thigh",
+     "note": ""
+    }
+   }
+  },
+  {
+   "name": "another one, no time",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "BPC-157   blend",
+    "amount": 250,
+    "unit": "mcg",
+    "date": "2025-03-08"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 3,
+     "date": "2025-03-08",
+     "time": null,
+     "name": "BPC-157 blend",
+     "amount": 250.0,
+     "unit": "mcg",
+     "site": "",
+     "site_label": "",
+     "note": ""
+    }
+   }
+  },
+  {
+   "name": "four decimals are kept",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "GHK-Cu",
+    "amount": 0.12345,
+    "unit": "mL",
+    "date": "2025-03-03",
+    "site": "skin"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 4,
+     "date": "2025-03-03",
+     "time": null,
+     "name": "GHK-Cu",
+     "amount": 0.1235,
+     "unit": "mL",
+     "site": "skin",
+     "site_label": "On the skin",
+     "note": ""
+    }
+   }
+  },
+  {
+   "name": "never down to zero",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "GHK-Cu",
+    "amount": 1e-05,
+    "unit": "mL",
+    "date": "2025-03-04"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 5,
+     "date": "2025-03-04",
+     "time": null,
+     "name": "GHK-Cu",
+     "amount": 0.0001,
+     "unit": "mL",
+     "site": "",
+     "site_label": "",
+     "note": ""
+    }
+   }
+  },
+  {
+   "name": "a repeat from the phone, first time",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-09",
+    "client_id": "0f0e0d0c-0b0a-4908-8706-050403020100"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 6,
+     "date": "2025-03-09",
+     "time": null,
+     "name": "Tirzepatide",
+     "amount": 2.5,
+     "unit": "mg",
+     "site": "",
+     "site_label": "",
+     "note": ""
+    }
+   }
+  },
+  {
+   "name": "a repeat from the phone, again",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 5,
+    "unit": "mg",
+    "date": "2025-03-09",
+    "client_id": "0f0e0d0c-0b0a-4908-8706-050403020100"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 6,
+     "date": "2025-03-09",
+     "time": null,
+     "name": "Tirzepatide",
+     "amount": 2.5,
+     "unit": "mg",
+     "site": "",
+     "site_label": "",
+     "note": ""
+    }
+   }
+  },
+  {
+   "name": "not for Insulin glargine",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Insulin glargine",
+    "amount": 2.5,
+    "unit": "units",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: this log is not for insulin"
+   }
+  },
+  {
+   "name": "not for my LANTUS pen",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "my LANTUS pen",
+    "amount": 2.5,
+    "unit": "units",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: this log is not for insulin"
+   }
+  },
+  {
+   "name": "not for Xultophy 100",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Xultophy 100",
+    "amount": 2.5,
+    "unit": "units",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: this log is not for insulin"
+   }
+  },
+  {
+   "name": "no amount",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 0,
+    "unit": "mg",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "amount: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "a minus",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": -1,
+    "unit": "mg",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "amount: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "too much to be meant",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 100001,
+    "unit": "mg",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "amount: Input should be less than or equal to 100000"
+   }
+  },
+  {
+   "name": "a word for an amount",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": "some",
+    "unit": "mg",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "amount: Input should be a valid number, unable to parse string as a number"
+   }
+  },
+  {
+   "name": "an unknown unit",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 2.5,
+    "unit": "g",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "unit: Input should be 'mcg', 'mg', 'mL', 'IU', 'units', 'sprays' or 'tablets'"
+   }
+  },
+  {
+   "name": "an unknown place",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-01",
+    "site": "knee"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "site: Input should be '', 'abdomen_left', 'abdomen_right', 'thigh_left', 'thigh_right', 'arm_left', 'arm_right', 'hip_left', 'hip_right', 'nose', 'mouth', 'skin' or 'other'"
+   }
+  },
+  {
+   "name": "an empty name",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "  ",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at least 1 character"
+   }
+  },
+  {
+   "name": "a long name",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: String should have at most 80 characters"
+   }
+  },
+  {
+   "name": "two lines",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "a\nb",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-01"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "name: must be one line of plain text"
+   }
+  },
+  {
+   "name": "a long note",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-01",
+    "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "note: String should have at most 200 characters"
+   }
+  },
+  {
+   "name": "a bad date",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-02-30"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "date: date is not a valid calendar date"
+   }
+  },
+  {
+   "name": "a bad time",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-01",
+    "time": "25:00"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "time: must be a time such as 07:30 (HH:MM, 00:00 to 23:59)"
+   }
+  },
+  {
+   "name": "a field of its own",
+   "method": "POST",
+   "path": "/api/peptides",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 2.5,
+    "unit": "mg",
+    "date": "2025-03-01",
+    "dilution": 2
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "dilution: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "a schedule",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "TIRZEPATIDE",
+    "every_days": 7
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "peptides": [
+      {
+       "name": "Tirzepatide",
+       "count": 3,
+       "first": "2025-03-01",
+       "last": "2025-03-09",
+       "last_amount": 2.5,
+       "last_unit": "mg",
+       "last_site": "",
+       "every_days": 7,
+       "next": "2025-03-16"
+      },
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a schedule of none",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "GHK-Cu",
+    "every_days": null
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "peptides": [
+      {
+       "name": "Tirzepatide",
+       "count": 3,
+       "first": "2025-03-01",
+       "last": "2025-03-09",
+       "last_amount": 2.5,
+       "last_unit": "mg",
+       "last_site": "",
+       "every_days": 7,
+       "next": "2025-03-16"
+      },
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "too rarely",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "GHK-Cu",
+    "every_days": 366
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "every_days: Input should be less than or equal to 365"
+   }
+  },
+  {
+   "name": "too often",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "GHK-Cu",
+    "every_days": 0
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "every_days: Input should be greater than or equal to 1"
+   }
+  },
+  {
+   "name": "no days at all",
+   "method": "PUT",
+   "path": "/api/peptides/schedule",
+   "body": {
+    "name": "GHK-Cu"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "every_days: Field required"
+   }
+  },
+  {
+   "name": "everything",
+   "method": "GET",
+   "path": "/api/peptides?start=2025-03-01&end=2025-03-12",
+   "answer": {
+    "ok": true,
+    "body": {
+     "logs": [
+      {
+       "id": 1,
+       "date": "2025-03-01",
+       "time": "08:15",
+       "name": "Tirzepatide",
+       "amount": 2.5,
+       "unit": "mg",
+       "site": "abdomen_left",
+       "site_label": "Left belly",
+       "note": "with breakfast"
+      },
+      {
+       "id": 4,
+       "date": "2025-03-03",
+       "time": null,
+       "name": "GHK-Cu",
+       "amount": 0.1235,
+       "unit": "mL",
+       "site": "skin",
+       "site_label": "On the skin",
+       "note": ""
+      },
+      {
+       "id": 5,
+       "date": "2025-03-04",
+       "time": null,
+       "name": "GHK-Cu",
+       "amount": 0.0001,
+       "unit": "mL",
+       "site": "",
+       "site_label": "",
+       "note": ""
+      },
+      {
+       "id": 2,
+       "date": "2025-03-08",
+       "time": null,
+       "name": "Tirzepatide",
+       "amount": 2.5,
+       "unit": "mg",
+       "site": "thigh_right",
+       "site_label": "Right thigh",
+       "note": ""
+      },
+      {
+       "id": 3,
+       "date": "2025-03-08",
+       "time": null,
+       "name": "BPC-157 blend",
+       "amount": 250.0,
+       "unit": "mcg",
+       "site": "",
+       "site_label": "",
+       "note": ""
+      },
+      {
+       "id": 6,
+       "date": "2025-03-09",
+       "time": null,
+       "name": "Tirzepatide",
+       "amount": 2.5,
+       "unit": "mg",
+       "site": "",
+       "site_label": "",
+       "note": ""
+      }
+     ],
+     "peptides": [
+      {
+       "name": "Tirzepatide",
+       "count": 3,
+       "first": "2025-03-01",
+       "last": "2025-03-09",
+       "last_amount": 2.5,
+       "last_unit": "mg",
+       "last_site": "",
+       "every_days": 7,
+       "next": "2025-03-16"
+      },
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      }
+     ],
+     "show": true
+    }
+   }
+  },
+  {
+   "name": "two days",
+   "method": "GET",
+   "path": "/api/peptides?start=2025-03-08&end=2025-03-09",
+   "answer": {
+    "ok": true,
+    "body": {
+     "logs": [
+      {
+       "id": 2,
+       "date": "2025-03-08",
+       "time": null,
+       "name": "Tirzepatide",
+       "amount": 2.5,
+       "unit": "mg",
+       "site": "thigh_right",
+       "site_label": "Right thigh",
+       "note": ""
+      },
+      {
+       "id": 3,
+       "date": "2025-03-08",
+       "time": null,
+       "name": "BPC-157 blend",
+       "amount": 250.0,
+       "unit": "mcg",
+       "site": "",
+       "site_label": "",
+       "note": ""
+      },
+      {
+       "id": 6,
+       "date": "2025-03-09",
+       "time": null,
+       "name": "Tirzepatide",
+       "amount": 2.5,
+       "unit": "mg",
+       "site": "",
+       "site_label": "",
+       "note": ""
+      }
+     ],
+     "peptides": [
+      {
+       "name": "Tirzepatide",
+       "count": 3,
+       "first": "2025-03-01",
+       "last": "2025-03-09",
+       "last_amount": 2.5,
+       "last_unit": "mg",
+       "last_site": "",
+       "every_days": 7,
+       "next": "2025-03-16"
+      },
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      }
+     ],
+     "show": true
+    }
+   }
+  },
+  {
+   "name": "change one",
+   "method": "PUT",
+   "path": "/api/peptides/2",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 5,
+    "unit": "mg",
+    "date": "2025-03-08",
+    "time": "21:00"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "date": "2025-03-08",
+     "time": "21:00",
+     "name": "Tirzepatide",
+     "amount": 5.0,
+     "unit": "mg",
+     "site": "",
+     "site_label": "",
+     "note": ""
+    }
+   }
+  },
+  {
+   "name": "change one that is not there",
+   "method": "PUT",
+   "path": "/api/peptides/999",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 5,
+    "unit": "mg",
+    "date": "2025-03-08"
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Log not found"
+   }
+  },
+  {
+   "name": "change to nonsense",
+   "method": "PUT",
+   "path": "/api/peptides/2",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 0,
+    "unit": "mg",
+    "date": "2025-03-08"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "amount: Input should be greater than 0"
+   }
+  },
+  {
+   "name": "change a word",
+   "method": "PUT",
+   "path": "/api/peptides/first",
+   "body": {
+    "name": "Tirzepatide",
+    "amount": 5,
+    "unit": "mg",
+    "date": "2025-03-08"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "log_id: Input should be a valid integer, unable to parse string as an integer"
+   }
+  },
+  {
+   "name": "delete",
+   "method": "DELETE",
+   "path": "/api/peptides/1",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "delete",
+   "method": "DELETE",
+   "path": "/api/peptides/2",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "delete",
+   "method": "DELETE",
+   "path": "/api/peptides/999",
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "Log not found"
+   }
+  },
+  {
+   "name": "delete",
+   "method": "DELETE",
+   "path": "/api/peptides/6",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
+  },
+  {
+   "name": "the schedule went with the last log",
+   "method": "GET",
+   "path": "/api/peptides?start=2025-03-01&end=2025-03-12",
+   "answer": {
+    "ok": true,
+    "body": {
+     "logs": [
+      {
+       "id": 4,
+       "date": "2025-03-03",
+       "time": null,
+       "name": "GHK-Cu",
+       "amount": 0.1235,
+       "unit": "mL",
+       "site": "skin",
+       "site_label": "On the skin",
+       "note": ""
+      },
+      {
+       "id": 5,
+       "date": "2025-03-04",
+       "time": null,
+       "name": "GHK-Cu",
+       "amount": 0.0001,
+       "unit": "mL",
+       "site": "",
+       "site_label": "",
+       "note": ""
+      },
+      {
+       "id": 3,
+       "date": "2025-03-08",
+       "time": null,
+       "name": "BPC-157 blend",
+       "amount": 250.0,
+       "unit": "mcg",
+       "site": "",
+       "site_label": "",
+       "note": ""
+      }
+     ],
+     "peptides": [
+      {
+       "name": "BPC-157 blend",
+       "count": 1,
+       "first": "2025-03-08",
+       "last": "2025-03-08",
+       "last_amount": 250.0,
+       "last_unit": "mcg",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      },
+      {
+       "name": "GHK-Cu",
+       "count": 2,
+       "first": "2025-03-03",
+       "last": "2025-03-04",
+       "last_amount": 0.0001,
+       "last_unit": "mL",
+       "last_site": "",
+       "every_days": null,
+       "next": null
+      }
+     ],
+     "show": true
+    }
+   }
+  },
+  {
+   "name": "no end",
+   "method": "GET",
+   "path": "/api/peptides?start=2025-03-01",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "end is required (YYYY-MM-DD)"
+   }
+  },
+  {
+   "name": "a bad start",
+   "method": "GET",
+   "path": "/api/peptides?start=yesterday&end=2025-03-02",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "start: date must be formatted YYYY-MM-DD"
+   }
+  },
+  {
+   "name": "end before start",
+   "method": "GET",
+   "path": "/api/peptides?start=2025-03-06&end=2025-03-02",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "end must not be before start"
+   }
+  },
+  {
+   "name": "too long",
+   "method": "GET",
+   "path": "/api/peptides?start=2010-01-01&end=2025-03-01",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "range too large (max 3660 days)"
+   }
+  }
+ ]
+}

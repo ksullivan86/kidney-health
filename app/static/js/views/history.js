@@ -30,7 +30,7 @@
   const NOT_CAUSE = 'Two things that move together are not proof that one causes the other.';
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-  const my = { tab: 'overview', days: 90, measure: null, other: null, lag: 0, by: null, day: null, change: null, window: 30, data: null, req: 0, units: { weight: 'lb', glucose: 'mg' } };
+  const my = { tab: 'overview', days: 90, measure: null, other: null, lag: 0, by: null, day: null, change: null, window: 30, data: null, req: 0, units: { weight: 'lb', glucose: 'mg' }, logs: [], changes: [], wanted: null, since: null };
   const TABS = ['overview', 'measure', 'compare', 'change', 'day'];
   // A measure the person can see here: the general edition has no kidney tests and no dialysis weights unless they hold data.
   const allowed = (meta) => !(GENERAL && meta.lab && meta.lab !== 'a1c');
@@ -48,7 +48,7 @@
     if (name !== 'history' || !TABS.includes(tab)) return;
     my.tab = tab;
     const iso = /^\d{4}-\d{2}-\d{2}$/;
-    if (tab === 'measure' || tab === 'compare') { if (H.BY_KEY[a]) my.measure = a; if (H.BY_KEY[b]) my.other = b; }
+    if (tab === 'measure' || tab === 'compare') { if (H.BY_KEY[a]) my.measure = a; else if (/^pep_/.test(a || '')) my.wanted = a; if (H.BY_KEY[b]) my.other = b; }
     if (tab === 'change' && iso.test(a || '')) my.change = a;
     if (tab === 'day' && iso.test(a || '')) my.day = a;
   }
@@ -91,6 +91,9 @@
     }
     try { my.units.glucose = localStorage.getItem('kh.glucoseUnit') === 'mmol' ? 'mmol' : 'mg'; } catch (e) { /* private mode */ }
   }
+  // Every peptide log of the person (design note 65), empty when there are none or they cannot be read.
+  const peptideLogs = (today) => api.peptides(addDays(today, -3650), today).then((res) => res.logs || [], () => []);
+  const withPeptides = (t, logs) => (logs.length ? H.addPeptides(t, logs) : H.addPeptides(t, []));
   // The chosen days and as many before them, so every average has something to be set against.
   async function load() {
     const req = ++my.req;
@@ -99,9 +102,13 @@
     $('#hh-range-text').textContent = '';
     clear(body).append(h('p', { class: 'card empty-state', role: 'status' }, 'Loading your history…'));
     try {
-      const [answer] = await Promise.all([api.history(my.days ? addDays(today, -(my.days * 2 - 1)) : null, today), readUnits()]);
+      const [answer, logs] = await Promise.all([api.history(my.days ? addDays(today, -(my.days * 2 - 1)) : null, today), peptideLogs(today), readUnits()]);
       if (req !== my.req) return;
-      const t = H.table(answer, today);
+      const t = withPeptides(H.table(answer, today), logs);
+      my.logs = logs;
+      my.changes = H.changes(logs);
+      if (my.wanted && H.BY_KEY[my.wanted]) my.measure = my.wanted; // a place in the address that names a peptide, now that it is known
+      my.wanted = null;
       my.data = { answer, t, from: my.days ? Math.max(0, t.days - my.days) : 0, today };
       draw();
     } catch (e) {
@@ -244,12 +251,13 @@
   function tile(meta) {
     const c = col(meta.key);
     const st = H.stats(c, from());
+    const plainDays = plural(st.n, 'day', 'days');
     const diff = meta.sparse ? null : change(meta.key);
-    const main = meta.sparse ? (meta.lab ? fmt(meta, H.present(c, from()).pop()) : plural(st.n, 'day', 'days')) : averageFmt(meta, st.mean, { diff: !!meta.signed });
+    const main = meta.sparse ? (meta.lab || meta.peptide ? fmt(meta, H.present(c, from()).pop()) : plainDays) : averageFmt(meta, st.mean, { diff: !!meta.signed });
     return h('button', { class: 'card hh-tile', type: 'button', onclick: () => go({ tab: 'measure', measure: meta.key, by: null }, { focus: true }) },
       h('span', { class: 'hh-tile-name' }, meta.label), h('span', { class: 'hh-tile-value' }, main),
       sparkline(meta),
-      h('span', { class: 'hh-tile-foot' }, meta.lab ? `latest of ${plural(st.n, 'result', 'results')}` : meta.sparse ? 'recorded' : diff ? changeWords(meta, diff) : `${plural(st.n, 'day', 'days')} recorded`));
+      h('span', { class: 'hh-tile-foot' }, meta.lab ? `latest of ${plural(st.n, 'result', 'results')}` : meta.peptide ? `latest, ${plainDays} logged` : meta.sparse ? 'recorded' : diff ? changeWords(meta, diff) : `${plural(st.n, 'day', 'days')} recorded`));
   }
   function emptyCard() {
     return h('section', { class: 'card empty-state' }, h('p', {}, my.data.answer.first && my.days ? 'Nothing was recorded in this stretch. Try a longer one.'
@@ -306,6 +314,7 @@
     const read = h('p', { class: 'hh-readout', role: 'status' }, points.length ? 'Touch the chart to read a day.' : '');
     const dayBtn = h('button', { class: 'link-btn', type: 'button', hidden: true }, 'See this day');
     const chart = timeChart({ meta, points, line: roll, first, last: c.length - 1, w: width(),
+      marks: meta.peptide ? [] : marksHere(),
       readout: (p) => { read.textContent = p.text; dayBtn.hidden = by !== 'day'; dayBtn.onclick = () => go({ tab: 'day', day: iso(p.n) }, { focus: true }); } });
     body.append(h('section', { class: 'card', 'aria-labelledby': 'hh-m-h' },
       h('div', { class: 'hh-controls' }, picker('hh-measure', 'Measure', meta.key, here, (v) => go({ measure: v, by: null })),
@@ -313,6 +322,8 @@
       h('h2', { class: 'card-title', id: 'hh-m-h' }, `${meta.label} (${H.unitOf(meta, my.units)})`),
       chart, h('div', { class: 'hh-read' }, read, dayBtn),
       roll ? h('p', { class: 'muted small' }, 'Dots are days. The line is the average of each day and the six before it.') : null,
+      meta.peptide ? null : marksLine(),
+      my.data.t.otherUnits[meta.key] ? h('p', { class: 'muted small' }, `${plural(my.data.t.otherUnits[meta.key], 'log', 'logs')} in another unit not shown. The app does not convert units.`) : null,
       meta.sum ? h('p', { class: 'muted small' }, 'Today is left out until the day is over.') : null));
 
     const diff = change(meta.key), slope = meta.sparse ? null : H.slopePerWeek(c, first);
@@ -331,6 +342,7 @@
       partDays ? h('p', { class: 'muted small' }, `On ${plural(partDays, 'day', 'days')} some foods do not list ${meta.label.toLowerCase()}, so the real numbers may be higher.`) : null));
 
     if (meta.lab) { body.append(tableCard(meta, points)); return; }
+    if (meta.peptide) { const since = sinceCard(meta); if (since) body.append(since); }
     if (meta.sparse || meta.key === 'workout_minutes') body.append(splitCard(meta));
     if (!meta.sparse) {
       if (st.n >= 14) body.append(weekdayCard(meta, first));
@@ -338,6 +350,38 @@
       body.append(movesCard(meta));
     }
     body.append(tableCard(meta, points));
+  }
+
+  // ---- peptides on the charts ---------------------------------------------------------------------------------------------
+  // A dashed line on the day a peptide was first logged or its amount changed. Under the chart each one is a button to Before and after.
+  const changesHere = () => my.changes.filter((c) => place(c.date) >= from() && place(c.date) < my.data.t.days);
+  const marksHere = () => changesHere().map((c) => ({ n: place(c.date), text: `${c.text}, ${DATE_YEAR.format(parseDate(c.date))}` }));
+  function changeButtons(list) {
+    return list.map((c) => h('button', { class: 'link-btn', type: 'button', onclick: () => go({ tab: 'change', change: c.date }, { focus: true }) }, `${c.text}, ${DATE_SHORT.format(parseDate(c.date))}`));
+  }
+  function marksLine() {
+    const list = changesHere().slice(-6);
+    return list.length ? h('p', { class: 'hh-marks small' }, h('span', { class: 'muted' }, 'Dashed lines:'), changeButtons(list)) : null;
+  }
+  // One measure by how long ago the last log was: the day itself, a day later, and so on until the next is usual.
+  function sinceCard(meta) {
+    const inRange = columnsInRange(), marks = inRange[meta.key];
+    const gap = H.usualGap(marks);
+    if (!gap || gap < 2) return null;
+    const last = Math.min(gap, 14) - 1;
+    const list = H.MEASURES.filter((x) => allowed(x) && !x.sparse && inRange[x.key] && H.daysSince(inRange[x.key], marks, last).filter((d) => d.n >= 3).length >= 2);
+    if (!list.length) return null;
+    const x = list.find((q) => q.key === my.since) || list.find((q) => q.key === 'calories_kcal') || list[0];
+    const days = H.daysSince(inRange[x.key], marks, last);
+    const some = days.filter((d) => d.n >= 3).map((d) => H.shown(x, d.mean, my.units));
+    const zero = x.sum && !x.signed, low = zero ? 0 : Math.min(...some), high = Math.max(...some);
+    const at = (d) => (((H.shown(x, d.mean, my.units) - low) / (high - low || 1)) * 100).toFixed(1);
+    return h('section', { class: 'card', 'aria-labelledby': 'hh-q-h' }, h('h2', { class: 'card-title', id: 'hh-q-h' }, 'Days after a log'),
+      h('div', { class: 'hh-controls' }, picker('hh-since', 'Measure', x.key, list, (v) => go({ since: v }))),
+      h('ul', { class: 'hh-bars hh-since' }, days.map((d) => h('li', {}, h('span', { class: 'hh-bar-name' }, d.since === 0 ? 'Same day' : `${d.since} ${d.since === 1 ? 'day' : 'days'} after`),
+        h('span', { class: `hh-bar-track${zero ? '' : ' dots'}`, 'aria-hidden': 'true' }, d.n < 3 ? null : h('span', zero ? { class: 'hh-bar-fill', style: `width:${at(d)}%` } : { class: 'hh-bar-dot', style: `left:${at(d)}%` })),
+        h('span', { class: 'hh-bar-value' }, d.n < 3 ? 'too few days' : averageFmt(x, d.mean))))),
+      h('p', { class: 'muted small' }, `Averages of ${rangeWords()}.${zero ? '' : ' The dots run from the lowest on the left to the highest on the right.'} ${NOT_CAUSE}`));
   }
 
   function weekdayCard(meta, first) {
@@ -411,13 +455,14 @@
   // Days with a symptom or a workout against the other days.
   function splitCard(meta) {
     const inRange = columnsInRange(), mine = inRange[meta.key];
-    const mark = mine.map((v) => (meta.sparse ? v != null : v == null ? null : v > 0));
-    const word = meta.sparse ? `with ${meta.label.toLowerCase()}` : 'with a workout';
+    const start = meta.peptide ? mine.findIndex((v) => v != null) : 0; // the time before a first log is not "other days": see Before and after for that
+    const mark = mine.map((v, i) => (i < start ? null : meta.sparse ? v != null : v == null ? null : v > 0));
+    const word = meta.peptide ? `with ${meta.label}` : meta.sparse ? `with ${meta.label.toLowerCase()}` : 'with a workout';
     const rows = H.MEASURES.filter((x) => allowed(x) && !x.sparse && x.family !== meta.family && inRange[x.key] && !(x.from || []).includes(meta.family))
       .map((x) => [x, H.split(inRange[x.key], mark)]).filter(([, q]) => q).sort((a, b) => Number(b[1].clear) - Number(a[1].clear) || b[1].size - a[1].size);
     return h('section', { class: 'card', 'aria-labelledby': 'hh-s-h' }, h('h2', { class: 'card-title', id: 'hh-s-h' }, `Days ${word}`),
       rows.length ? twoColumns(rows, 'Other days', `Days ${word}`) : h('p', { class: 'muted' }, `It takes at least ${H.LIMITS.compare} days of each kind to compare.`),
-      h('p', { class: 'muted small' }, meta.sparse ? `A day with no entry counts as an other day. ${NOT_CAUSE}` : NOT_CAUSE));
+      h('p', { class: 'muted small' }, meta.sparse ? `${meta.peptide ? 'The days you logged it, against the other days since your first log here. A' : 'A'} day with no entry counts as an other day. ${NOT_CAUSE}` : NOT_CAUSE));
   }
   // Rows of [measure, compare()]: two averages and the change. The ones that changed more than usual first, the rest folded away.
   function twoColumns(rows, nameA, nameB) {
@@ -460,7 +505,7 @@
     const lineOf = (key) => (by === 'day' ? H.rolling(col(key)).map((v, n) => (v == null || n < first ? null : { n, v })) : null);
     const one = (meta) => {
       const points = pointsOf(meta.key, first, by);
-      const chart = timeChart({ meta, points, line: lineOf(meta.key), first, last, w, height: 160, readout: () => {}, onPick: (p) => {
+      const chart = timeChart({ meta, points, line: lineOf(meta.key), first, last, w, height: 160, marks: marksHere(), readout: () => {}, onPick: (p) => {
         charts.forEach((q) => { if (q !== chart) q.hhShow(p.n); });
         const both = [a, b].map((x) => { const v = by === 'day' ? col(x.key)[p.n] : H.mean(H.present(col(x.key), p.from, p.to + 1)); return `${x.label} ${averageFmt(x, v)}`; });
         read.textContent = `${by === 'day' ? when(p.n) : p.text.split(': ')[0]}: ${both.join(', ')}`;
@@ -470,7 +515,7 @@
     };
     body.append(h('section', { class: 'card', 'aria-labelledby': 'hh-x-h' }, h('h2', { class: 'card-title', id: 'hh-x-h' }, 'Side by side'),
       h('div', { class: 'hh-controls' }, picker('hh-a', 'First', a.key, here, (v) => go({ measure: v })), picker('hh-b', 'Second', b.key, here.filter((x) => x.key !== a.key), (v) => go({ other: v }))),
-      one(a), one(b), h('div', { class: 'hh-read' }, read)));
+      one(a), one(b), h('div', { class: 'hh-read' }, read), marksLine()));
 
     const inRange = columnsInRange();
     const both = H.pairs(inRange[a.key], inRange[b.key], my.lag);
@@ -521,7 +566,8 @@
     body.append(h('section', { class: 'card', 'aria-labelledby': 'hh-b-h' }, h('h2', { class: 'card-title', id: 'hh-b-h' }, 'Before and after a day'),
       h('p', { class: 'muted small' }, 'Pick the day something changed, such as a new routine, and see what was different after it.'),
       h('div', { class: 'hh-controls' }, h('div', { class: 'field hh-pick' }, h('label', { for: 'hh-change' }, 'The day it changed'), input),
-        choice('Days on each side', WINDOWS, my.window, (v) => go({ window: v }))), out));
+        choice('Days on each side', WINDOWS, my.window, (v) => go({ window: v }))),
+      my.changes.length ? h('p', { class: 'hh-marks small' }, h('span', { class: 'muted' }, 'From your peptide log:'), changeButtons(my.changes.slice(-6))) : null, out));
     const req = ++changeReq, main = my.req;
     const end = [addDays(my.change, my.window - 1), today].sort()[0];
     let t;
@@ -563,7 +609,7 @@
     const rows = H.MEASURES.filter((x) => allowed(x) && t.columns[x.key] && t.columns[x.key][30] != null);
     const workouts = (act && act.workouts) || [];
     clear(out);
-    if (!rows.length && !workouts.length) { out.append(h('p', { class: 'empty-state' }, 'Nothing was recorded this day.')); return; }
+    if (!rows.length && !workouts.length && !my.logs.some((r) => r.date === day)) { out.append(h('p', { class: 'empty-state' }, 'Nothing was recorded this day.')); return; }
     for (const [group, name] of H.GROUPS) {
       const list = rows.filter((x) => x.group === group);
       if (!list.length) continue;
@@ -572,6 +618,11 @@
         return h('div', {}, h('dt', {}, x.label), h('dd', {}, h('b', {}, fmt(x, t.columns[x.key][30], { diff: !!x.signed })),
           !x.sparse && usual.length >= H.LIMITS.compare ? h('span', { class: 'muted' }, ` usual ${averageFmt(x, H.mean(usual))}`) : null));
       })));
+    }
+    const taken = my.logs.filter((r) => r.date === day);
+    if (taken.length) {
+      out.append(h('h3', { class: 'hh-chart-h' }, 'Peptides'), h('dl', { class: 'hh-facts' }, taken.map((r) => h('div', {}, h('dt', {}, r.name),
+        h('dd', {}, h('b', {}, KH.peptideRules.amountText(r.amount, r.unit)), [r.time ? KH.bodyUi.fmtTime(r.time) : '', r.site_label].filter(Boolean).map((t) => ` · ${t}`).join(''))))));
     }
     if (workouts.length) {
       out.append(h('h3', { class: 'hh-chart-h' }, 'Workouts'), h('ul', { class: 'activity-workouts' }, workouts.map((w) => h('li', {},
@@ -610,5 +661,7 @@
     draw();
     return load();
   });
-  KH.views.history = { load, go };
+  /** js/views/peptides.js: the charts of one peptide. */
+  function openPeptide(name) { Object.assign(my, { tab: 'measure', measure: null, wanted: H.peptideKey(name), by: null, days: 0 }); router.show('history'); }
+  KH.views.history = { load, go, openPeptide };
 })();

@@ -30,7 +30,7 @@
     ['breathlessness', 'Breathlessness'], ['poor_appetite', 'Poor appetite'], ['other', 'Other symptom']];
   const m = (key, label, unit, group, digits, family, more = {}) => ({ key, label, unit, group, digits, family, ...more });
   const GROUPS = [['food', 'Food'], ['body', 'Weight and blood pressure'], ['recovery', 'Sleep and recovery'], ['activity', 'Activity'],
-    ['sugar', 'Blood sugar'], ['journal', 'Journal'], ['labs', 'Lab results']];
+    ['sugar', 'Blood sugar'], ['journal', 'Journal'], ['peptides', 'Peptides'], ['labs', 'Lab results']];
   const MEASURES = [
     ...FOOD.map(([key, label, unit, digits]) => m(key, label, unit, 'food', digits, 'food', { sum: true })),
     m('weight_kg', 'Weight', 'kg', 'body', 1, 'weight', { weight: true }),
@@ -58,6 +58,72 @@
     ...LABS.map(([key, label, unit, digits]) => m(`lab_${key}`, label, unit, 'labs', digits, `lab_${key}`, { sparse: true, lab: key })),
   ];
   const BY_KEY = Object.fromEntries(MEASURES.map((x) => [x.key, x]));
+
+  // ---- peptides (design note 65) --------------------------------------------------------------------------------------------
+  // Each peptide the person logged is a measure of its own: the amount logged that day, as typed. Never an estimated level.
+  const peptideKey = (name) => `pep_${encodeURIComponent(name.toLowerCase())}`;
+  /** Puts the logs of GET /api/peptides (oldest first) into a table as columns, and their names into MEASURES. A peptide's unit is the
+      one logged last; `t.otherUnits[key]` counts the logs in another unit, which are left out because the app does not convert. */
+  function addPeptides(t, logs) {
+    for (let i = MEASURES.length - 1; i >= 0; i -= 1) if (MEASURES[i].group === 'peptides') delete BY_KEY[MEASURES.splice(i, 1)[0].key];
+    const by = new Map();
+    for (const r of logs) { const key = peptideKey(r.name); if (!by.has(key)) by.set(key, []); by.get(key).push(r); }
+    t.otherUnits = {};
+    for (const [key, rows] of by) {
+      const { name, unit } = rows[rows.length - 1];
+      const mine = rows.filter((r) => r.unit === unit), column = new Array(t.days).fill(null);
+      let digits = 0;
+      for (const r of mine) {
+        const n = dayNumber(r.date) - t.origin;
+        if (n < 0 || n >= t.days) continue;
+        column[n] = Math.round(((column[n] || 0) + r.amount) * 10000) / 10000;
+        digits = Math.max(digits, (String(column[n]).split('.')[1] || '').length);
+      }
+      if (!column.some((v) => v != null)) continue;
+      const meta = m(key, name, unit, 'peptides', digits, key, { sparse: true, peptide: true });
+      MEASURES.push(meta);
+      BY_KEY[key] = meta;
+      t.columns[key] = column;
+      if (rows.length > mine.length) t.otherUnits[key] = rows.length - mine.length;
+    }
+    return t;
+  }
+  /** The days something changed: a first log, and an amount that differs from the one before and was not a single odd day.
+      [{ date, name, text }], oldest first. The text only repeats what was typed. */
+  function changes(logs) {
+    const by = new Map(), out = [];
+    for (const r of logs) { const k = r.name.toLowerCase(); if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+    const same = (a, b) => a.amount === b.amount && a.unit === b.unit;
+    for (const rows of by.values()) {
+      out.push({ date: rows[0].date, name: rows[0].name, text: `${rows[0].name}: first log` });
+      let now = rows[0];
+      for (let i = 1; i < rows.length; i += 1) {
+        const r = rows[i], next = rows[i + 1];
+        if (same(r, now) || (next && !same(next, r))) continue;
+        out.push({ date: r.date, name: r.name, text: `${r.name}: ${plainNumber(now.amount)}${now.unit === r.unit ? '' : ` ${now.unit}`} to ${plainNumber(r.amount)} ${r.unit}` });
+        now = r;
+      }
+    }
+    return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  }
+  const plainNumber = (v) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 }).format(v);
+  /** The days between logs that come up most (the middle one), or null with fewer than 4 logged days. */
+  function usualGap(marks) {
+    const at = [];
+    marks.forEach((v, i) => { if (v != null) at.push(i); });
+    if (at.length < 4) return null;
+    return Math.round(quantile(at.slice(1).map((n, i) => n - at[i]).sort((a, b) => a - b), 0.5));
+  }
+  /** A measure's average on the day of a log, one day after it, and so on up to `last`: [{ since, mean, n }]. Later days are left out. */
+  function daysSince(col, marks, last) {
+    const groups = Array.from({ length: last + 1 }, () => []);
+    let since = null;
+    for (let i = 0; i < col.length; i += 1) {
+      since = marks[i] != null ? 0 : since == null ? null : since + 1;
+      if (since != null && since <= last && col[i] != null) groups[since].push(col[i]);
+    }
+    return groups.map((v, i) => ({ since: i, mean: mean(v), n: v.length }));
+  }
 
   // ---- days ---------------------------------------------------------------------------------------------------------------
   const DAY_MS = 86400000;
@@ -288,6 +354,6 @@
     return `${Number(x) === 0 ? '' : sign}${text}${unit ? (u === '%' ? '%' : ` ${u}`) : ''}`;
   }
 
-  KH.healthHistory = { LIMITS, GROUPS, MEASURES, BY_KEY, dayNumber, isoOf, weekdayOf, table, present, mean, quantile, stats, rolling, slopePerWeek, buckets, weekdays,
+  KH.healthHistory = { peptideKey, addPeptides, changes, usualGap, daysSince, LIMITS, GROUPS, MEASURES, BY_KEY, dayNumber, isoOf, weekdayOf, table, present, mean, quantile, stats, rolling, slopePerWeek, buckets, weekdays,
     lag1, effectiveN, compare, beforeAfter, split, ranks, pearson, twoSided, pairs, correlate, related, movesWith, strengthWord, unitOf, shown, digitsOf, format };
 })();

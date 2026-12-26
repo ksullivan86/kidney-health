@@ -121,9 +121,17 @@
       { t: 'Pick how far back', at: '#hh-ranges', b: 'Choose 30 days, 90 days, 6 months, 1 year or [[All]].' },
       { t: 'Look at one thing', at: '#hh-tabs', b: '[[One measure]] shows its chart, average, direction, days of the week, a calendar, and what moved with it. Touch the chart to read a day.' },
       { t: 'Put two things side by side', at: '#hh-tabs', b: '[[Compare]] draws two charts over the same days and says if they move together, on the same day or a day apart.' },
-      { t: 'Check what a change did', at: '#hh-tabs', b: 'In [[Before and after]], pick the day something changed. It shows your averages before and after that day.' },
+      { t: 'Check what a change did', at: '#hh-tabs', b: 'In [[Before and after]], pick the day something changed, or one from your peptide log. It shows your averages before and after that day.' },
       { t: 'Go into one day', at: '#hh-tabs', b: '[[One day]] lists all you recorded that day next to what is usual for you.' },
       { t: 'What it cannot tell you', b: 'Two things that move together are not proof that one causes the other. Ask your care team before you change a treatment.' },
+    ] },
+    peptides: { title: 'Peptides', intro: 'Keep a record of each peptide you take, a GLP-1 or any other.', items: [
+      { t: 'Log one', at: '#peptides-new', b: 'Type the name, amount and unit. "Same as last time" puts in what you typed before.' },
+      { t: 'Remember where', at: '#peptides-new', b: 'Pick the place, and the app shows the place you used last time.' },
+      { t: 'Set how often', b: 'Type a number of days under [[I take it every (days)]]. Today then shows when the next one is, by your own schedule.' },
+      { t: 'See what changed', b: '[[See charts]] opens Health history. A dashed line marks each first log and each new amount.' },
+      { t: 'Fix a mistake', b: 'Open "Every log" to edit or delete one.' },
+      { t: 'What it will not do', b: 'It never suggests an amount or how to mix one, and it does not say if a peptide works. It is not for insulin.' },
     ] },
     trends: { title: 'Trends', intro: 'Look back over days and weeks.', items: [
       { t: 'Pick how far back', at: '#trends-title', b: 'Choose 7, 14 or 30 days. [[Health history]] goes back years.' },
