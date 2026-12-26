@@ -129,6 +129,8 @@ const MENU_LINK_ENGINE = 'app/static/js/engine/menu_link.js';
 const MENU_LINK_VECTORS = join(ROOT, 'tests', 'data', 'menu_link_vectors.json');
 const SYMPTOMS_VECTORS = join(ROOT, 'tests', 'data', 'symptoms_vectors.json');
 const GLUCOSE_VECTORS = join(ROOT, 'tests', 'data', 'glucose_vectors.json');
+const HISTORY_VECTORS = join(ROOT, 'tests', 'data', 'history_vectors.json');
+const PEPTIDE_VECTORS = join(ROOT, 'tests', 'data', 'peptide_vectors.json');
 const SHOPPING_VECTORS = join(ROOT, 'tests', 'data', 'shopping_vectors.json');
 const PRICES_VECTORS = join(ROOT, 'tests', 'data', 'prices_vectors.json');
 const RECIPE_VECTORS = join(ROOT, 'tests', 'data', 'recipe_vectors.json');
@@ -1061,6 +1063,71 @@ function glucoseVectors() {
     expect(`${method} of a foreign reading`, got, { status: 404, detail: 'Reading not found' });
   }
   return [checks, failures, `${doc.script.length} requests, ${doc.bands.length} band values`];
+}
+
+// The health history (design note 64): one number a day for everything recorded, the demo's /api/history against the server's.
+function historyVectors() {
+  const KH = loadDemo();
+  const doc = JSON.parse(readFileSync(HISTORY_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  const api = newDemo(KH);
+  Object.assign(api._activity(), { days: doc.activity.days.map((d) => ({ ...d })), workouts: doc.activity.workouts.map((w) => ({ ...w })) });
+  const foods = [];
+  const withFoods = (body) => body && Object.fromEntries(Object.entries(body).map(([k, v]) => {
+    const m = typeof v === 'string' && /^\{\{food:(\d+)\}\}$/.exec(v);
+    return [k, m ? foods[Number(m[1])] : v];
+  }));
+  doc.script.forEach((step, i) => {
+    let got;
+    try {
+      const body = api.handle(step.method, step.path, withFoods(step.body));
+      if (step.path === '/api/foods') foods.push(body.id);
+      got = { ok: true, body: plain(body) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, step.answer ? got : got.ok, step.answer || true);
+  });
+  // The iPhone app with a server: every day of either answer, and the phone's own number where both have one.
+  const here = { start: '2025-03-03', end: '2025-03-05', first: '2025-03-03', series: { weight_kg: [[0, 80], [2, 79]] } };
+  const there = { start: '2025-03-01', end: '2025-03-05', first: '2025-03-01', series: { weight_kg: [[0, 82], [2, 81]], strain: [[1, 9.5]] } };
+  expect('two answers as one', KH.mock.mergedHistory(here, there),
+    { start: '2025-03-01', end: '2025-03-05', first: '2025-03-01', series: { weight_kg: [[0, 82], [2, 80], [4, 79]], strain: [[1, 9.5]] } });
+  return [checks, failures, `${doc.script.length} requests`];
+}
+
+// The peptide log (design note 65): KH.peptideRules' lists and the demo's /api/peptides routes against the server.
+function peptideVectors() {
+  const KH = loadDemo();
+  const P = KH.peptideRules;
+  const doc = JSON.parse(readFileSync(PEPTIDE_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  expect('units', P.UNITS, doc.fixed.units);
+  expect('places', P.SITES, doc.fixed.sites);
+  expect('limits', P.LIMITS, doc.fixed.limits);
+  const bare = (v) => (Array.isArray(v) ? v.map(bare) : v && typeof v === 'object'
+    ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'created_at').map(([k, x]) => [k, bare(x)])) : v);
+  const api = newDemo(KH);
+  doc.script.forEach((step, i) => {
+    let got;
+    try {
+      got = { ok: true, body: bare(plain(api.handle(step.method, step.path, step.body))) };
+    } catch (e) {
+      got = e instanceof KH.mock.ApiError ? { ok: false, status: e.status, detail: e.detail } : { exception: String((e && e.stack) || e) };
+    }
+    expect(`step ${i} ${step.name} (${step.method} ${step.path})`, got, step.answer);
+  });
+  return [checks, failures, `${doc.script.length} requests`];
 }
 
 // Stored shopping lists (design note 53 step 2): KH.shoppingRules and the demo's /api/shopping-lists routes against the server.
@@ -2216,6 +2283,8 @@ function main() {
   status |= report('menu link', 'tests/data/menu_link_vectors.json vs app/static/js/engine/menu_link.js', menuLinkVectors());
   status |= report('symptoms', 'tests/data/symptoms_vectors.json vs app/static/js/engine/symptoms.js + js/mock/symptoms.js', symptomsVectors());
   status |= report('glucose', 'tests/data/glucose_vectors.json vs app/static/js/engine/glucose.js + js/mock/glucose.js', glucoseVectors());
+  status |= report('history', 'tests/data/history_vectors.json vs app/static/js/mock/history.js', historyVectors());
+  status |= report('peptides', 'tests/data/peptide_vectors.json vs app/static/js/engine/peptides.js + js/mock/peptides.js', peptideVectors());
   status |= report('shopping', 'tests/data/shopping_vectors.json vs app/static/js/engine/shopping.js + js/mock/shopping_lists.js', shoppingVectors());
   status |= report('prices', 'tests/data/prices_vectors.json vs app/static/js/engine/prices.js + js/mock/prices.js', pricesVectors());
   status |= report('recipes', 'tests/data/recipe_vectors.json vs app/static/js/engine/recipes.js + js/mock/recipes.js', recipeVectors());

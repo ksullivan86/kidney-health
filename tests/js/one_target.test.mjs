@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const source = readFileSync(new URL('../../app/static/js/views/profile.js', import.meta.url), 'utf8');
 const start = source.indexOf('  const TO_REACH =');
-const end = source.indexOf('  const KIND_WORDS', start);
+const end = source.indexOf('  const noKidneyDisease', start);
 assert.ok(start >= 0 && end > start);
 const context = vm.createContext({});
 vm.runInContext(source.slice(start, end), context);
@@ -25,6 +25,17 @@ test('an untouched box keeps every saved shape', () => {
       for (const key of ['potassium_mg', 'protein_g', 'fat_g', 'carbs_g']) assert.deepEqual(from(key, targetNumber(key, saved, kidney), saved, kidney), saved);
     }
   }
+});
+test('two boxes keep every saved shape, and moving between one box and two loses nothing', () => {
+  const both = (...args) => JSON.parse(JSON.stringify(context.targetFromEnds(...args) ?? null));
+  for (const saved of [null, 2500, { min: 2600 }, { max: 900 }, { min: 56, max: 56 }, { min: 56, max: 70 }]) {
+    const { min, max } = context.targetEnds(saved);
+    assert.deepEqual(both(min, max, saved), saved);
+    for (const kidney of [true, false]) if (saved) assert.deepEqual(from('protein_g', targetNumber('protein_g', saved, kidney), both(min, max, saved), kidney), saved);
+  }
+  assert.deepEqual(both(60, 80, null), { min: 60, max: 80 });
+  assert.deepEqual(both(60, null, { min: 56, max: 70 }), { min: 60 });
+  assert.equal(both(null, 80, { min: 56, max: 70 }), 80);
 });
 test('a limit stays a limit and a goal stays a goal', () => {
   assert.equal(from('potassium_mg', 2000, 2500, false), 2000);

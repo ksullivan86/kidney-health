@@ -14,6 +14,12 @@ final class DeviceRouteTests: XCTestCase {
         }
         XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/activity?start=2026-10-01&end=2026-11-26"))
         XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/activity/extra"))
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/history?start=2026-01-01&end=2026-12-26"))
+        XCTAssertNil(ServerAPI.route(method: "GET", path: "/push/v1/api/history?user=2"))
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/peptides?start=2026-01-01&end=2026-12-26"))
+        XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/peptides/schedule"))
+        XCTAssertNotNil(ServerAPI.route(method: "DELETE", path: "/push/v1/api/peptides/12"))
+        XCTAssertNil(ServerAPI.route(method: "DELETE", path: "/push/v1/api/peptides/all"))
         for (method, path) in [
             ("POST", "/push/v1/api/devices/withings/start"), ("POST", "/push/v1/api/devices/whoop/start"),
             ("GET", "/push/v1/api/devices/withings/callback?code=x&state=y"), ("POST", "/push/v1/api/devices/fitbit/sync"),

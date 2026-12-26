@@ -48,6 +48,8 @@ Run the commands from the repository root.
 | `fhir_labs_vectors.json` | `node tests/js/gen_fhir_labs_vectors.mjs` |
 | `guidance_vectors.json` | `python3 tests/data/gen_guidance_vectors.py` |
 | `glucose_vectors.json` | `python3 tests/data/gen_glucose_vectors.py` |
+| `history_vectors.json` | `python3 tests/data/gen_history_vectors.py` |
+| `peptide_vectors.json` | `python3 tests/data/gen_peptide_vectors.py` |
 | `import_vectors.json` | `python3 tests/data/gen_import_vectors.py` |
 | `kidney_function_vectors.json` | `python3 tests/data/gen_kidney_function_vectors.py` |
 | `lab_import_vectors.json` | `node tests/js/gen_lab_import_vectors.mjs` |
@@ -606,6 +608,37 @@ Top-level keys:
 What a replayer must get right:
 
 * The demo starts with no diabetes type chosen, like a fresh server's admin, so the first list answers `show: false`.
+
+## history_vectors.json
+
+The health history (design note 64): one number a day for everything a person recorded.
+
+* Server: `app/history.py`. Browser twin: the demo route `app/static/js/mock/history.js`.
+* Made by `tests/data/gen_history_vectors.py`.
+* The arithmetic on top of these numbers runs only in the browser. Its worked examples are in `tests/js/history_engine.test.mjs`.
+
+Top-level keys:
+
+* `activity`: the `days` and `workouts` a Whoop account left. Put them in before the script.
+* `script`: requests run in order. `{{food:N}}` is the id of the N-th food the script made. Only `/api/history` steps have an `answer`.
+
+What a replayer must get right:
+
+* A day with nothing recorded is left out. It is never 0.
+* A third number in a food point says how many of that day's foods do not list the nutrient. A day where none lists it is left out.
+* A Whoop day that is not finished gives no calories burned, strain or workout minutes.
+
+## peptide_vectors.json
+
+The peptide log (design note 65).
+
+* Server: `app/peptides.py`. Browser twin: `app/static/js/engine/peptides.js` and the demo routes `app/static/js/mock/peptides.js`.
+* Made by `tests/data/gen_peptide_vectors.py`.
+
+Top-level keys:
+
+* `fixed`: the units, the places and the limits.
+* `script`: requests run in order, each with the server's `answer`, without `created_at`.
 
 ## shopping_vectors.json
 

@@ -1,0 +1,90 @@
+/* Kidney Diet Log — Health history (js/views/history.js, design note 64). One hue for every measure: two are never on one chart. */
+.hh-view .hh-head { display: flex; flex-direction: column; }
+.hh-head p { margin: 0; }
+.hh-tabs { display: flex; max-width: 100%; overflow-x: auto; }
+.hh-tabs .seg { flex: 1 0 auto; min-height: var(--tap); white-space: nowrap; }
+.hh-ranges { align-self: flex-start; max-width: 100%; }
+.hh-ranges .seg { padding: 0 10px; }
+.hh-ranges[hidden] { display: none; }
+@media (max-width: 599.98px) {
+  /* Five looks in two rows, so none is off the edge */
+  .hh-tabs { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .hh-tabs .seg { grid-column: span 2; padding: 0 4px; white-space: normal; font-size: 0.82rem; }
+  .hh-tabs .seg:nth-child(n + 4) { grid-column: span 3; border-top: 1px solid var(--border); }
+  .hh-tabs .seg:nth-child(4) { border-left: 0; }
+  .hh-ranges:not([hidden]) { display: flex; align-self: stretch; }
+  .hh-ranges .seg { flex: 1 1 auto; padding: 0 4px; font-size: 0.82rem; }
+}
+.hh-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hh-body > * { min-width: 0; }
+
+.hh-group-h { font-size: 1rem; margin: 4px 0 8px; }
+.hh-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; }
+.hh-tile { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--text); cursor: pointer; padding: 12px; min-width: 0; }
+.hh-tile:hover, .hh-row:hover { background: var(--surface-2); }
+.hh-tile-name { font-size: 0.85rem; color: var(--text-2); overflow-wrap: anywhere; }
+.hh-tile-value { font-size: 1.2rem; font-weight: 700; }
+.hh-spark { display: block; width: 100%; height: 28px; margin: auto 0 0; }
+.hh-spark .hh-line { vector-effect: non-scaling-stroke; }
+.hh-tile-foot { font-size: 0.8rem; color: var(--text-3); }
+
+.hh-list { list-style: none; margin: 4px 0 8px; padding: 0; }
+.hh-list li + li { border-top: 1px solid var(--border); }
+.hh-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: var(--tap); padding: 8px 4px; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.hh-row-main { display: flex; flex-direction: column; min-width: 0; }
+.hh-row-main span { color: var(--text-2); font-size: 0.9rem; }
+.hh-row-side { color: var(--text-2); font-size: 0.85rem; text-align: right; flex: 0 1 auto; }
+
+.hh-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 4px 0 12px; }
+.hh-pick { flex: 1 1 13rem; min-width: 0; margin: 0; }
+.hh-pick select, .hh-pick input { width: 100%; }
+.hh-choice { max-width: 100%; }
+.hh-choice .seg { min-height: var(--tap); }
+.hh-daynav input { flex: 1 1 14rem; min-width: 0; width: auto; }
+.hh-daynav .btn { flex: 1 1 7rem; white-space: nowrap; }
+.hh-chart-h { font-size: 0.95rem; margin: 12px 0 2px; }
+.hh-chart { cursor: crosshair; max-width: 100%; border-radius: 6px; }
+.hh-chart:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hh-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.hh-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.hh-dot.faint { fill-opacity: 0.35; stroke: none; }
+.hh-dot.cloud { fill-opacity: 0.55; stroke-width: 1; }
+.hh-dot.picked { stroke-width: 2; }
+.hh-cross { stroke: var(--text-3); stroke-width: 1; }
+.hh-read { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: var(--tap); }
+.hh-readout { margin: 0; font-variant-numeric: tabular-nums; }
+.hh-facts { margin: 6px 0; }
+.hh-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.hh-facts > div:last-child { border-bottom: 0; }
+.hh-facts dt { color: var(--text-2); }
+.hh-facts dd { margin: 0; text-align: right; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.hh-bars { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
+.hh-bars li { display: grid; grid-template-columns: 2.6rem 1fr minmax(5.5rem, auto); gap: 8px; align-items: center; }
+.hh-bar-track { display: block; height: 16px; position: relative; }
+.hh-bar-track.dots { margin: 0 8px; background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat; }
+.hh-bar-dot { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); }
+.hh-bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.hh-bar-value { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+
+.hh-scroll { overflow-x: auto; max-width: 100%; }
+.hh-cal { width: auto; max-width: none; }
+.hh-cell { fill: var(--accent); cursor: pointer; }
+.hh-cell.none { fill: var(--surface-3); }
+.hh-cell.l1 { fill-opacity: 0.2; }
+.hh-cell.l2 { fill-opacity: 0.4; }
+.hh-cell.l3 { fill-opacity: 0.6; }
+.hh-cell.l4 { fill-opacity: 0.8; }
+.hh-cal-legend { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
+
+.hh-two th[scope="row"] { font-weight: 400; min-width: 6rem; }
+.hh-two th .link-btn { text-align: left; padding: 6px 0 2px; min-height: 0; }
+.hh-two .num { white-space: nowrap; }
+.hh-two th[scope="col"] { white-space: nowrap; }
+.hh-two td.change { font-weight: 600; }
+.hh-two small { display: block; font-weight: 400; color: var(--text-3); }
+.hh-figure { margin: 8px 0; max-width: 460px; }
+.hh-lag-label { margin: 4px 0; font-weight: 600; }
+.hh-say { margin: 12px 0 4px; }
+.hh-table .hh-numbers { list-style: none; margin: 6px 0 0; padding: 0; font-variant-numeric: tabular-nums; }
+.hh-numbers li { padding: 5px 0; border-top: 1px solid var(--border); }

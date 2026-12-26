@@ -39,9 +39,29 @@ Feed Me changes only that constant and deletes the kidney-only content. All logi
 * No dosing, anywhere. Lows are never blocked, delayed or warned against. Both hold for every choice and in both editions,
   and the safety tests run in both.
 * Every new number is cited: sodium 2,300 mg a day (Dietary Guidelines for Americans 2020–2025, the limit for adults);
-  protein 0.8 g per kg (Dietary Reference Intakes, RDA for adults). Calories use the EER equations already cited in note 05.
+  protein from 0.8 g per kg (Dietary Reference Intakes, RDA for adults) up to a share of the calories (see Protein below). Calories use the EER equations already cited in note 05.
 * "Not chosen" is not "none". A person who has not chosen keeps the kidney defaults, as today. Only a person who picks
   "No kidney disease", or the general edition, gets the general rules.
+
+### Protein
+
+Until 2026-12-26 the suggestion was the RDA itself, 0.8 g per kg. That is the least that covers nearly all healthy adults, and it read as a
+target for the day, which is too low for that. The owner's rule is that health numbers rest on data with no industry influence, so each
+source was checked for who paid.
+
+| Source | What it says | Used? |
+|---|---|---|
+| Nordic Nutrition Recommendations 2023 | 10–20 % of calories; 15 % to plan meals; 18 % for older adults (over 70) | Yes. Paid for by the Nordic Council of Ministers and national authorities; scientists with strong industry ties and reviews paid for by industry were left out. |
+| IOM 2005 RDA | 0.8 g per kg | Yes, as the floor |
+| Morton 2018, *Br J Sports Med* | gains level off near 1.62 g per kg (1.03 to 2.20) with strength training | No: an author had money from the US National Dairy Council, which also paid for some of the trials |
+| Nunes 2022, *J Cachexia Sarcopenia Muscle* | clearest gains from 1.6 g per kg with strength training | No: paid for by ILSI Europe, with authors from food companies |
+| Tagawa 2020 and 2022 | gains slow above 1.3 g per kg, or 1.5 with training | No: authors work for Meiji, which sells protein foods |
+| US Dietary Guidelines 2025–2030 | 1.2 to 1.6 g per kg | No: who influenced the number was not confirmed, and a review in *The Journal of Nutrition* says the evidence does not support it for everyone |
+
+What stays unsure: 15 % is an amount to plan with. It is not proof that more protein makes a healthy adult healthier. The screen says so.
+
+Safety: people with a kidney stage never see these amounts, and their rules did not change. A urine albumin of 30 mg/g or more can be early
+kidney disease (KDIGO 2024 Table 3), so then the suggestion stays at the RDA with no higher choice.
 
 ## 4. Steps
 

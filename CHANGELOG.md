@@ -13,6 +13,40 @@ the API. Security fixes are released as patch versions of the newest minor versi
   undo, without opening the app. Say "Hey Siri, log food in Kidney Health". Siri says back what it saved and asks when it is not sure.
   **Settings → Siri** lists the phrases. Logging works while the phone is locked; hearing your log needs it unlocked.
 
+## 0.47.0 — 2026-12-26
+
+A page for your whole health history, a log for peptides, and a better protein suggestion without kidney disease.
+
+Kidney Health and Feed Me now share their version numbers, so this release skips 0.45 and 0.46.
+
+### Upgrading from 0.44 (read this first)
+
+Schema step 71 runs at the first start, so make a backup first. Then change the image tag to `:0.47` and start it.
+
+### Changed
+
+* **Suggest targets** no longer gives people without kidney disease the bare minimum of protein as their target. It suggests 15 % of calories
+  (18 % after age 70), and you can pick the bare minimum, or more for strength training. The numbers for kidney disease did not change.
+* A target is just a target: the boxes, the suggestions, Today and Trends show one number without min or max.
+* **Set both a min and a max** in Profile → Daily targets gives two boxes for a nutrient, marked min and max. It is on if you saved a range of your own.
+* An open page takes a new version by itself when you have not typed anything on it. A refresh used to show the old version once more.
+* The setting for AI help with suggestions now says what it does. It is called **Let AI help pick from the suggestions**.
+
+### Added
+
+* **Health history**: a page to look closely at everything you recorded, over months and years. Open it from Trends or from
+  **Last 7 days** on Today. It covers food, weight, blood pressure, blood sugar, Whoop's sleep and recovery, workouts, the Journal
+  and lab results.
+  * **Overview** shows what changed most and a small chart for each measure.
+  * **One measure** shows its chart, average, direction, days of the week, a calendar, and what moved with it.
+  * **Compare** puts two measures side by side and says if they move together.
+  * **Before and after** shows what was different after a day you pick.
+  * **One day** lists a day next to what is usual for you.
+* **Peptides**: a log for a GLP-1 or any other peptide. Start from Profile → **Log a peptide**. After the first log it is on Today and Add.
+  * Write the name, amount, unit, time, place and a note, and set how often you take it. Today shows the next date.
+  * Health history gets a chart for each peptide, a dashed line at each first log and new amount, and averages for the days after a log.
+  * It is a record. It never suggests an amount or how to mix one, it refuses insulin, and no AI reads it.
+
 ## 0.44.0 — 2026-12-26
 
 One number for each target, and targets that rise on active days.

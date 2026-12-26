@@ -36,6 +36,7 @@ URL_INKER_2021 = "https://doi.org/10.1056/NEJMoa2102953"
 # For a person with no kidney disease (note 46): the general rules.
 URL_DRI_2005_MACRO = "https://doi.org/10.17226/10490"
 URL_DGA_2020 = "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf"
+URL_NNR_2023 = "https://pub.norden.org/nord2023-003/protein-.html"
 URL_FDA_DV = "https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels"
 URL_NASEM_2019_K_NA = "https://doi.org/10.17226/25353"
 URL_IOM_1997_P = "https://doi.org/10.17226/5776"
@@ -119,6 +120,8 @@ RULES: dict[str, dict[str, Any]] = {
     "E-G2": _rule("FDA Daily Values (2,000 calories a day for general nutrition advice)", "–", URL_FDA_DV,
                   "using it until age and height are known"),
     "P-G": _rule("IOM 2005 Dietary Reference Intakes, RDA 0.8 g/kg for adults", "DRI", URL_DRI_2005_MACRO),
+    "P-G2": _rule("Nordic Nutrition Recommendations 2023 (15 % of calories; 18 % after age 70; range 10–20 %)", "planning value",
+                  URL_NNR_2023),
     "K-G": _rule("NASEM 2019 Dietary Reference Intakes for Sodium and Potassium (Adequate Intake; no upper limit)", "DRI",
                  URL_NASEM_2019_K_NA),
     "PH-G": _rule("IOM 1997 Dietary Reference Intakes (RDA; upper limit 4000 mg/day to age 70, 3000 after)", "DRI",
@@ -222,6 +225,8 @@ SODIUM_MG = 2000  # NA-1
 SODIUM_GENERAL_MG = 2300  # NA-G (note 46)
 GENERAL_KCAL = 2000  # E-G2 (note 46)
 PROTEIN_GENERAL_G_PER_KG = 0.8  # P-G (note 46)
+# P-G2: shares of the calories, Nordic Nutrition Recommendations 2023. "more" is the top of their range.
+PROTEIN_ENERGY_SHARE = {"everyday": 0.15, "over_70": 0.18, "more": 0.20}
 # Goals for people without kidney disease (note 46), by age band. "unspecified" sex takes the higher value.
 POTASSIUM_AI: tuple[dict[str, int], ...] = (  # K-G: NASEM 2019 Adequate Intake, mg/day
     {"min_age": 14, "max_age": 18, "female": 2300, "male": 3000},
@@ -429,12 +434,17 @@ NOTES: dict[str, str] = {
     "W-G": "Weight basis: your weight, {w:g} kg.",
     "E-G1": "Calories: {kcal} kcal/day, the energy estimate for your age, sex, height, weight and activity.",
     "E-G2": "Calories: {kcal} kcal/day, the amount food labels use. Add your age and height for an estimate made for you.",
-    "P-G": "Protein: at least {min} g/day (0.8 g per kg of your weight).",
-    "K-G": "Potassium: a goal of {min} mg/day. There is no upper limit.",
-    "PH-G": "Phosphorus: {min} to {max} mg/day.",
-    "NA-G": "Sodium: less than 2300 mg/day.",
-    "F-G": "Fluid: a goal of {min} mL/day from drinks. Drink more when it is hot or you are active.",
-    "FB-G": "Fiber: at least {fib} g/day (14 g per 1000 kcal).",
+    "P-G": "Protein: {min} g/day is the bare minimum (0.8 g per kg of your weight). It covers the basic need of "
+           "nearly all healthy adults.",
+    "P-G2": "Protein: {min} g/day, {pct} % of your calories. Nordic health authorities plan meals with this "
+            "share. Governments paid for their work, and experts with strong food industry ties were left out. It"
+            " is a sensible everyday amount, not proof that more protein makes a healthy adult healthier.",
+    "P-G.albumin": " Your urine albumin result is raised, so the app does not suggest more. Ask your doctor.",
+    "K-G": "Potassium: {min} mg/day to reach. There is no upper limit.",
+    "PH-G": "Phosphorus: {min} mg/day to reach. The app also tells you above {max} mg, the safe upper limit.",
+    "NA-G": "Sodium: no more than 2300 mg/day.",
+    "F-G": "Fluid: {min} mL/day from drinks. Drink more when it is hot or you are active.",
+    "FB-G": "Fiber: {fib} g/day (14 g per 1000 kcal).",
     "END-G": "These are starting points only. Check them with your doctor or dietitian.",
     "END": "These are starting points only — confirm every target with your nephrologist and renal dietitian.",
 }

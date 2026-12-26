@@ -131,6 +131,7 @@
         glucose_readings: (this._glucoseOf ? this._glucoseOf(uid) : []).slice().sort(BR.compareRows).map((r) => ({ id: r.id, date: r.date, time: r.time,
           mg_dl: r.mg_dl, context: r.context, note: r.note || '', source: r.source, created_at: r.created_at,
           source_key: r.source_key == null ? null : r.source_key, client_id: r.client_id || null })),
+        ...(this._peptideExport ? this._peptideExport(uid) : { peptide_logs: [], peptide_schedules: [] }), // the peptide log (schema step 71)
         // the lists the person made (schema step 55, app/shopping_lists.py export_rows); the import skips them
         shopping_lists: this._shopListsOf ? this._shopListsOf(uid).slice().sort((a, b) => a.id - b.id).map((l) => ({ id: l.id, name: l.name,
           shared: false, created_at: l.created_at, updated_at: l.updated_at,
@@ -194,6 +195,7 @@
   const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source'];
   const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source'];
   const PANTRY_COLUMNS = ['id', 'name', 'food_id', 'food_name', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'created_at', 'updated_at'];
+  const PEPTIDE_COLUMNS = ['id', 'date', 'time', 'name', 'amount', 'unit', 'site', 'note', 'created_at'];
   const GLUCOSE_COLUMNS = ['id', 'date', 'time', 'mg_dl', 'context', 'note', 'source', 'created_at'];
   const pick = (names) => (row) => names.map((k) => (row[k] === undefined ? null : row[k]));
 
@@ -219,6 +221,7 @@ This archive holds everything this server stores about your account, in two form
 * activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
 * workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
 * blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).
+* peptides.csv - your peptide log as you typed it (empty if none).
 * pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
 
 export.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,
@@ -269,6 +272,7 @@ dietitian about your targets.
       ['activity.csv', csv(plainCols(DAY_COLUMNS, { strain: 'f', hrv_ms: 'f', finished: 'b' }), (doc.activity_days || []).map(pick(DAY_COLUMNS)))],
       ['workouts.csv', csv(plainCols(WORKOUT_COLUMNS, { strain: 'f' }), (doc.activity_workouts || []).map(pick(WORKOUT_COLUMNS)))],
       ['blood_sugar.csv', csv(plainCols(GLUCOSE_COLUMNS, { mg_dl: 'f' }), (doc.glucose_readings || []).map(pick(GLUCOSE_COLUMNS)))],
+      ['peptides.csv', csv(plainCols(PEPTIDE_COLUMNS, { amount: 'f' }), (doc.peptide_logs || []).map(pick(PEPTIDE_COLUMNS)))],
       ['pantry.csv', csv(plainCols(PANTRY_COLUMNS, { pack_g: 'f', open_g: 'f', tare_g: 'f' }), (doc.pantry || []).map(pick(PANTRY_COLUMNS)))],
     ];
   }

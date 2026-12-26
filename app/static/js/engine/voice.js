@@ -1,4 +1,4 @@
-/* Kidney Diet Log — what a person says to Siri, turned into foods, amounts and numbers (design note 64).
+/* Kidney Diet Log — what a person says to Siri, turned into foods, amounts and numbers (design note 66).
 
    Pure text work, with no AI and no network. js/mock/voice.js uses it on the log. tests/js/voice.test.mjs pins it.
    * digits: "two and a half cups" → "2.5 cups". Siri writes some numbers as words.

@@ -38,6 +38,8 @@ from . import recipe_apps  # /api/recipe-apps: recipes from Mealie, Tandoor, Kit
 from . import labs  # M2 targets: /api/labs
 from . import symptoms  # schema step 15: /api/symptoms
 from . import glucose  # schema step 54: /api/glucose (design note 54)
+from . import peptides  # schema step 71: /api/peptides (design note 65)
+from . import history  # /api/history: one number a day for the Health history page (design note 64)
 from . import shopping_lists  # schema step 55: /api/shopping-lists (design note 53 step 2)
 from . import recipes  # schema step 56: /api/recipes (design note 53 step 8)
 from . import prices  # schema step 59: /api/prices (design note 53 step 3)
@@ -80,7 +82,7 @@ from .settings_store import SettingsStore, default_store
 
 logger = logging.getLogger(brand.LOGGER_NAME)
 
-APP_VERSION = "0.44.0"
+APP_VERSION = "0.47.0"
 STATIC_DIR = DEFAULT_STATIC_DIR
 
 
@@ -266,6 +268,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(labs.router)
     app.include_router(symptoms.router)
     app.include_router(glucose.router)
+    app.include_router(history.router)
+    app.include_router(peptides.router)
     app.include_router(shopping_lists.router)
     app.include_router(recipes.router)
     app.include_router(prices.router)

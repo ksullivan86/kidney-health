@@ -334,6 +334,11 @@
             "title": "Pantry Takes",
             "type": "boolean"
           },
+          "peptides": {
+            "description": "The person's peptide log is on this server (schema step 71): the phone uses it instead of its own.",
+            "title": "Peptides",
+            "type": "boolean"
+          },
           "recipe_apps": {
             "description": "Recipes may be read from the person's own recipe app (`/api/recipe-apps`, `lists.sync_enabled`).",
             "title": "Recipe Apps",
@@ -365,6 +370,7 @@
           "list_sync",
           "pantry",
           "kitchen",
+          "peptides",
           "shared_meals",
           "pantry_takes",
           "pantry_photos",
@@ -6715,6 +6721,50 @@
         "title": "HelperUpdate",
         "type": "object"
       },
+      "History": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          },
+          "series": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Series",
+            "type": "object"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "first",
+          "series"
+        ],
+        "title": "History",
+        "type": "object"
+      },
       "Home": {
         "properties": {
           "id": {
@@ -12046,6 +12096,354 @@
           "message"
         ],
         "title": "PatternAlert",
+        "type": "object"
+      },
+      "PeptideCreate": {
+        "additionalProperties": false,
+        "description": "``POST /api/peptides`` and ``PUT /api/peptides/{id}``: what the person took, exactly as they type it. A record, never advice:\nno amount is suggested, worked out or judged. Insulin is refused, because this app keeps no insulin amounts.",
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          },
+          "site": {
+            "default": "",
+            "enum": [
+              "",
+              "abdomen_left",
+              "abdomen_right",
+              "thigh_left",
+              "thigh_right",
+              "arm_left",
+              "arm_right",
+              "hip_left",
+              "hip_right",
+              "nose",
+              "mouth",
+              "skin",
+              "other"
+            ],
+            "title": "Site",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "unit": {
+            "enum": [
+              "mcg",
+              "mg",
+              "mL",
+              "IU",
+              "units",
+              "sprays",
+              "tablets"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "name",
+          "amount",
+          "unit"
+        ],
+        "title": "PeptideCreate",
+        "type": "object"
+      },
+      "PeptideList": {
+        "properties": {
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/PeptideLog"
+            },
+            "title": "Logs",
+            "type": "array"
+          },
+          "peptides": {
+            "items": {
+              "$ref": "#/components/schemas/PeptideSummary"
+            },
+            "title": "Peptides",
+            "type": "array"
+          },
+          "show": {
+            "title": "Show",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "logs",
+          "peptides",
+          "show"
+        ],
+        "title": "PeptideList",
+        "type": "object"
+      },
+      "PeptideLog": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "site": {
+            "enum": [
+              "",
+              "abdomen_left",
+              "abdomen_right",
+              "thigh_left",
+              "thigh_right",
+              "arm_left",
+              "arm_right",
+              "hip_left",
+              "hip_right",
+              "nose",
+              "mouth",
+              "skin",
+              "other"
+            ],
+            "title": "Site",
+            "type": "string"
+          },
+          "site_label": {
+            "title": "Site Label",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "unit": {
+            "enum": [
+              "mcg",
+              "mg",
+              "mL",
+              "IU",
+              "units",
+              "sprays",
+              "tablets"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "time",
+          "name",
+          "amount",
+          "unit",
+          "site",
+          "site_label",
+          "note",
+          "created_at"
+        ],
+        "title": "PeptideLog",
+        "type": "object"
+      },
+      "PeptideNames": {
+        "properties": {
+          "peptides": {
+            "items": {
+              "$ref": "#/components/schemas/PeptideSummary"
+            },
+            "title": "Peptides",
+            "type": "array"
+          }
+        },
+        "required": [
+          "peptides"
+        ],
+        "title": "PeptideNames",
+        "type": "object"
+      },
+      "PeptideSchedule": {
+        "additionalProperties": false,
+        "description": "``PUT /api/peptides/schedule``: how often the person says they take it. ``None`` takes the schedule away.",
+        "properties": {
+          "every_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every Days"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "every_days"
+        ],
+        "title": "PeptideSchedule",
+        "type": "object"
+      },
+      "PeptideSummary": {
+        "description": "One peptide over all time: when it was first and last logged, and the person's own schedule.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "every_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every Days"
+          },
+          "first": {
+            "title": "First",
+            "type": "string"
+          },
+          "last": {
+            "title": "Last",
+            "type": "string"
+          },
+          "last_amount": {
+            "title": "Last Amount",
+            "type": "number"
+          },
+          "last_site": {
+            "enum": [
+              "",
+              "abdomen_left",
+              "abdomen_right",
+              "thigh_left",
+              "thigh_right",
+              "arm_left",
+              "arm_right",
+              "hip_left",
+              "hip_right",
+              "nose",
+              "mouth",
+              "skin",
+              "other"
+            ],
+            "title": "Last Site",
+            "type": "string"
+          },
+          "last_unit": {
+            "enum": [
+              "mcg",
+              "mg",
+              "mL",
+              "IU",
+              "units",
+              "sprays",
+              "tablets"
+            ],
+            "title": "Last Unit",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "required": [
+          "name",
+          "count",
+          "first",
+          "last",
+          "last_amount",
+          "last_unit",
+          "last_site",
+          "every_days",
+          "next"
+        ],
+        "title": "PeptideSummary",
         "type": "object"
       },
       "PeriodGoal": {
@@ -21909,7 +22307,7 @@
   "info": {
     "description": "Self-hosted food log with renal-diet and type 1 diabetes nutrient warnings, meal planning and period summaries.\n\nThis document is checked in as `docs/api/openapi.json`. `info.version` is the app's version; `info.x-api-version` is the API version, an integer that is raised only for a breaking change. Every error answer is `{\"detail\": string, ...}`; request validation is **400** with `errors`, never 422. Sign in with `POST /api/auth/login` (a cookie, see the `session` scheme); `/mcp` and `/push/v1/body` take bearer tokens.",
     "title": "Kidney Health Food Log",
-    "version": "0.44.0",
+    "version": "0.47.0",
     "x-api-version": 1
   },
   "openapi": "3.1.0",
@@ -30823,6 +31221,78 @@
         ]
       }
     },
+    "/api/history": {
+      "get": {
+        "operationId": "history_get_history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get History",
+        "tags": [
+          "history"
+        ]
+      }
+    },
     "/api/household": {
       "get": {
         "operationId": "household_get_household",
@@ -38516,6 +38986,286 @@
         "summary": "Put Photo",
         "tags": [
           "pantry"
+        ]
+      }
+    },
+    "/api/peptides": {
+      "get": {
+        "operationId": "peptides_list_logs",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeptideList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Logs",
+        "tags": [
+          "peptides"
+        ]
+      },
+      "post": {
+        "operationId": "peptides_create_log",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeptideCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeptideLog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Log",
+        "tags": [
+          "peptides"
+        ]
+      }
+    },
+    "/api/peptides/schedule": {
+      "put": {
+        "operationId": "peptides_set_schedule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeptideSchedule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeptideNames"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set Schedule",
+        "tags": [
+          "peptides"
+        ]
+      }
+    },
+    "/api/peptides/{log_id}": {
+      "delete": {
+        "operationId": "peptides_delete_log",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "log_id",
+            "required": true,
+            "schema": {
+              "title": "Log Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Log",
+        "tags": [
+          "peptides"
+        ]
+      },
+      "put": {
+        "operationId": "peptides_update_log",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "log_id",
+            "required": true,
+            "schema": {
+              "title": "Log Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeptideCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeptideLog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update Log",
+        "tags": [
+          "peptides"
         ]
       }
     },

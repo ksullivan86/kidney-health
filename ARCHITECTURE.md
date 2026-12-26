@@ -1292,7 +1292,8 @@ identity items of note 01 §10. Code: `app/auth/` (`deps`, `routes`, `me`, `admi
   shell version (`app/pwa.py` `ApiVersionMiddleware`; the same 12-hex hash as `/sw.js`). The page asks its
   controlling worker for the version it was served from (`postMessage('VERSION')` → `{type: "kdl-version",
   version}`), `KH.api` passes every answer's header to `KH.pwa.versionSeen`, and on a difference the page
-  fetches the new worker at once, whose install shows the "Update ready · Reload" toast. API changes stay
+  fetches the new worker at once, whose install shows the "Update ready · Reload" toast. A page nobody has used yet, or one in the background with nothing typed and no dialog
+  open, reloads by itself instead, at most once in ten minutes (`applyQuietly` in `js/pwa.js`). An open tab looks for an update every 15 minutes. API changes stay
   additive, so the old shell keeps working until the person reloads (a change that is not additive raises `API_VERSION`: "The API document and
   `GET /api/meta`").
 
@@ -6191,7 +6192,7 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   keeps the chosen one until the page has loaded, then calls `KH.quickAction(name)` (`js/main.js`), which waits for the page to
   start and only opens that screen: `scan` opens the camera's menu, and `meal`, `receipt`, `recipe` and `pantry` fall back to the
   nearest screen when their AI is off. It accepts only its names (also `add` and `quick`), and only in device mode.
-* **Siri, hands free** (2026-12-26, design note 64): log food, water, weight and blood pressure, add to the shopping list, hear what
+* **Siri, hands free** (2026-12-26, design note 66): log food, water, weight and blood pressure, add to the shopping list, hear what
   is left today, and undo, without opening the app. `Phone/VoiceIntents.swift` holds the App Intents and no rules. `Phone/VoiceTalk.swift`
   sends `{op, key, now, locked, answers…}` to `window.KHDevice.voice(json)` (`js/mock/voice.js`, device mode only) and does what the answer
   says: `{done, say}`, `{ask: pick | confirm | amount | text, slot, say, options?}` or `{stop, say}`. Each question is asked by Siri and
@@ -7291,3 +7292,39 @@ by itself, and nothing is read or stored.
 * The energy note, the additive insights and the notes under the Trends summary leave out their kidney text.
 
 The AI reason codes follow the same rule (`app/ai/guard.py` `true_reasons`, `js/engine/aimeal.js` `trueReasons`).
+
+## Health history (design note 64)
+
+The page `#history` looks at everything a person recorded over months and years. Buttons on Today (Last 7 days) and Trends open it.
+
+* **Route.** `GET /api/history?start=&end=` → `{start, end, first, series: {key: [[n, value, missing?], …]}}`, one number a day per
+  measure, `n` days after `start`. `missing` counts that day's foods that do not list the nutrient. At most 3,660 days; no `start`
+  means from the first day with data. It needs `current_user` and reads only that person's rows. It writes nothing.
+* **What a day means.** `app/history.py` lists the keys. A day with nothing recorded is left out, never 0. Weights before and after
+  dialysis have their own keys. A Whoop day that is still running gives no calories burned or strain.
+* **The arithmetic runs in the browser** (`js/engine/history.js`), so looking around costs the server nothing. Worked examples:
+  `tests/js/history_engine.test.mjs`. Demo twin: `js/mock/history.js`, vectors `tests/data/history_vectors.json`.
+* **What it may say.** A comparison needs 5 days on each side. "Changed more than usual" means more than twice the measure's own ups
+  and downs, after neighbouring days that repeat each other are counted as fewer. "Moved with it" needs 21 days and passes a limit on
+  chance finds. The page never names a cause, never changes a target and gives no advice.
+* **Five looks** (`js/views/history.js`): Overview, One measure, Compare, Before and after, One day. The place is in the address, so
+  Back works.
+* **Private.** The page is only for the signed-in person. A Care team share does not open it, and no AI or assistant can read it.
+* **iPhone app.** With a server, the phone asks it through the gateway and fills in days it does not have itself, such as Whoop's.
+
+## Peptide log (design note 65)
+
+Schema step 71. A record of what the person typed. It never suggests, works out or judges an amount, has no mixing calculator and no
+estimated level, and no AI, assistant, Care team or iCloud code reads it (`tests/test_peptides.py`, marked `safety`).
+
+| Route | |
+|---|---|
+| `GET /api/peptides?start=&end=` | `{logs, peptides, show}`: the logs of those days, and every peptide with its first and last log, count, `every_days` and `next` |
+| `POST /api/peptides` | `{name, amount, unit, date, time?, site?, note?, client_id?}`; a repeated `client_id` answers 200 with the stored log |
+| `PUT`, `DELETE /api/peptides/{id}` | not yours is 404 |
+| `PUT /api/peptides/schedule` | `{name, every_days}`; `next` is only the last date plus these days, and null takes it away |
+
+* Units: `mcg`, `mg`, `mL`, `IU`, `units`, `sprays`, `tablets`. At most 30 logs a day and 100 names. Insulin names and brands are a 400.
+* Export: `peptide_logs`, `peptide_schedules` and `peptides.csv`. The import takes both back.
+* iPhone app: the same five routes under `/push/v1`. `services.peptides` in `/push/v1/about` says the server has them.
+* Screens: `js/views/peptides.js`. The Today card and Add → Peptide show after a first log. Charts are on Health history.

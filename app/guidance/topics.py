@@ -117,6 +117,8 @@ GENERAL_PAGES: dict[str, str] = {
     "app/ai/": "Optional AI",
     "app/barcode-and-photo/": "Barcodes and label photos",
     "app/blood-sugar/": "Blood sugar",
+    "app/health-history/": "Health history",
+    "app/peptides/": "Peptides",
     "app/first-setup/": "First setup",
     "app/guidance/": "Meal guidance",
     "app/": "Using the app",

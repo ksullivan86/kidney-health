@@ -36,6 +36,7 @@
   // No kidney disease (note 46): the general rules.
   const URL_DRI_2005_MACRO = 'https://doi.org/10.17226/10490';
   const URL_DGA_2020 = 'https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf';
+  const URL_NNR_2023 = 'https://pub.norden.org/nord2023-003/protein-.html';
   const URL_FDA_DV = 'https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels';
   const URL_NASEM_2019_K_NA = 'https://doi.org/10.17226/25353';
   const URL_IOM_1997_P = 'https://doi.org/10.17226/5776';
@@ -103,6 +104,7 @@
     'E-G1': rule('NASEM 2023 DRI Energy Table S-1', 'DRI', URL_NASEM_2023_ENERGY),
     'E-G2': rule('FDA Daily Values (2,000 calories a day for general nutrition advice)', '–', URL_FDA_DV, 'using it until age and height are known'),
     'P-G': rule('IOM 2005 Dietary Reference Intakes, RDA 0.8 g/kg for adults', 'DRI', URL_DRI_2005_MACRO),
+    'P-G2': rule('Nordic Nutrition Recommendations 2023 (15 % of calories; 18 % after age 70; range 10–20 %)', 'planning value', URL_NNR_2023),
     'K-G': rule('NASEM 2019 Dietary Reference Intakes for Sodium and Potassium (Adequate Intake; no upper limit)', 'DRI', URL_NASEM_2019_K_NA),
     'PH-G': rule('IOM 1997 Dietary Reference Intakes (RDA; upper limit 4000 mg/day to age 70, 3000 after)', 'DRI', URL_IOM_1997_P),
     'NA-G': rule('Dietary Guidelines for Americans 2020–2025 (less than 2,300 mg/day from age 14)', '–', URL_DGA_2020),
@@ -187,12 +189,14 @@
     'W-G': 'Weight basis: your weight, {w:g} kg.',
     'E-G1': 'Calories: {kcal} kcal/day, the energy estimate for your age, sex, height, weight and activity.',
     'E-G2': 'Calories: {kcal} kcal/day, the amount food labels use. Add your age and height for an estimate made for you.',
-    'P-G': 'Protein: at least {min} g/day (0.8 g per kg of your weight).',
-    'K-G': 'Potassium: a goal of {min} mg/day. There is no upper limit.',
-    'PH-G': 'Phosphorus: {min} to {max} mg/day.',
-    'NA-G': 'Sodium: less than 2300 mg/day.',
-    'F-G': 'Fluid: a goal of {min} mL/day from drinks. Drink more when it is hot or you are active.',
-    'FB-G': 'Fiber: at least {fib} g/day (14 g per 1000 kcal).',
+    'P-G': 'Protein: {min} g/day is the bare minimum (0.8 g per kg of your weight). It covers the basic need of nearly all healthy adults.',
+    'P-G2': 'Protein: {min} g/day, {pct} % of your calories. Nordic health authorities plan meals with this share. Governments paid for their work, and experts with strong food industry ties were left out. It is a sensible everyday amount, not proof that more protein makes a healthy adult healthier.',
+    'P-G.albumin': ' Your urine albumin result is raised, so the app does not suggest more. Ask your doctor.',
+    'K-G': 'Potassium: {min} mg/day to reach. There is no upper limit.',
+    'PH-G': 'Phosphorus: {min} mg/day to reach. The app also tells you above {max} mg, the safe upper limit.',
+    'NA-G': 'Sodium: no more than 2300 mg/day.',
+    'F-G': 'Fluid: {min} mL/day from drinks. Drink more when it is hot or you are active.',
+    'FB-G': 'Fiber: {fib} g/day (14 g per 1000 kcal).',
     'END-G': 'These are starting points only. Check them with your doctor or dietitian.',
     END: 'These are starting points only — confirm every target with your nephrologist and renal dietitian.',
   };
@@ -258,6 +262,7 @@
   const SODIUM_GENERAL_MG = 2300; // NA-G (note 46)
   const GENERAL_KCAL = 2000; // E-G2 (note 46)
   const PROTEIN_GENERAL_G_PER_KG = 0.8; // P-G (note 46)
+  const PROTEIN_ENERGY_SHARE = { everyday: 0.15, over_70: 0.18, more: 0.20 }; // P-G2
   // Goals without kidney disease (note 46), by age band; "unspecified" sex takes the higher value.
   const POTASSIUM_AI = [{ min_age: 14, max_age: 18, female: 2300, male: 3000 }, { min_age: 19, max_age: 200, female: 2600, male: 3400 }]; // K-G
   const PHOSPHORUS_DRI = [{ min_age: 14, max_age: 18, rda: 1250, ul: 4000 }, { min_age: 19, max_age: 70, rda: 700, ul: 4000 },
@@ -401,8 +406,22 @@
       kcal = GENERAL_KCAL;
       apply('E-G2', pyFormat(NOTES['E-G2'], { kcal }));
     }
-    const protein = { min: toInt(PROTEIN_GENERAL_G_PER_KG * weight) };
-    apply('P-G', pyFormat(NOTES['P-G'], { min: protein.min }));
+    // targets.py _protein_general: the RDA is the floor, the suggestion is a share of the calories.
+    const floor = toInt(PROTEIN_GENERAL_G_PER_KG * weight);
+    const floorNote = pyFormat(NOTES['P-G'], { min: floor });
+    const uacr = inputs.lab_rules_enabled && has(inputs.labs, 'uacr') ? inputs.labs.uacr : null;
+    const raised = uacr != null
+      && K.albuminuriaCategory(uacr.entered_value != null ? uacr.entered_value : uacr.value, uacr.entered_unit || K.analyteDef('uacr').canonical_unit) !== 'A1';
+    let protein = { min: floor }, proteinChoices = null;
+    if (raised) apply('P-G', floorNote + NOTES['P-G.albumin']);
+    else {
+      apply('P-G', floorNote);
+      const share = PROTEIN_ENERGY_SHARE[age !== null && age > 70 ? 'over_70' : 'everyday'];
+      const amount = (s) => Math.max(floor, toInt(s * kcal / 4.0));
+      protein = { min: amount(share) };
+      proteinChoices = { floor, everyday: protein.min, more: amount(PROTEIN_ENERGY_SHARE.more) };
+      apply('P-G2', pyFormat(NOTES['P-G2'], { min: protein.min, pct: toInt(share * 100) }));
+    }
     const bandAge = age === null ? GENERAL_ADULT_AGE : age;
     const potassium = { min: bySex(band(POTASSIUM_AI, bandAge), inputs.sex) };
     apply('K-G', pyFormat(NOTES['K-G'], { min: potassium.min }));
@@ -429,10 +448,12 @@
       sodium_mg: SODIUM_GENERAL_MG, potassium_mg: potassium, phosphorus_mg: phosphorus, calcium_mg: calcium, fluid_ml: fluid };
     const labsUsed = {};
     for (const a of TARGET_LABS) labsUsed[a] = null;
+    if (raised) labsUsed.uacr = { value: K.displayValue('uacr', uacr.value), unit: K.analyteDef('uacr').canonical_unit, taken_on: uacr.taken_on };
     const derived = {
       mode: 'general', age, sex: inputs.sex, activity, bmi, reference_weight_kg: weight, weight_basis: h !== null ? 'actual' : 'actual_no_height',
       eer_kcal: eer === null ? null : toInt(eer), eer_kcal_per_kg: eer === null ? null : halfUp(eer / weight, 1),
       kcal_per_kg: halfUp(kcal / weight, 1), nutrition_risk: [], labs_used: labsUsed, lab_rules_enabled: !!inputs.lab_rules_enabled,
+      protein_choices: proteinChoices,
     };
     return { targets, notes, rules, derived, missing_inputs: missingInputs(inputs, 'general'), alerts };
   }
@@ -817,7 +838,7 @@
   function tables() {
     return {
       rules: RULES, rule_order: RULE_ORDER, notes: NOTES, potassium_note: POTASSIUM_NOTE, refusals: REFUSALS,
-      eer_coefficients: EER_COEFFICIENTS, activities: ACTIVITIES, activity_labels: ACTIVITY_LABELS, protein_g_per_kg: PROTEIN_G_PER_KG,
+      eer_coefficients: EER_COEFFICIENTS, activities: ACTIVITIES, activity_labels: ACTIVITY_LABELS, protein_g_per_kg: PROTEIN_G_PER_KG, protein_energy_share: PROTEIN_ENERGY_SHARE,
       potassium_ladder: POTASSIUM_LADDER, potassium_relaxed: POTASSIUM_RELAXED, potassium_caps: POTASSIUM_CAPS,
       phosphorus_default: PHOSPHORUS_DEFAULT, calcium_dri: CALCIUM_DRI, fluid_floor_text: FLUID_FLOOR_TEXT, target_labs: TARGET_LABS,
       default_fresh_days: DEFAULT_FRESH_DAYS, missing_input_order: MISSING_INPUT_ORDER,

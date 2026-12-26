@@ -9,7 +9,7 @@ reviewed_by: ""
 reviewed_on: null
 last_checked: 2026-10-07
 fact_checked: 2026-10-05
-sources: [NASEM19, IOM97, IOM05W, FDA20, ARCH, DG5, DG20, DG12, DG15, DG34, Q20, DG28a, DG53, NOTE05, K24, A26-5, A26-11, FDC, MEDLINE-K, NOTE28, ODRISCOLL20, GERMINI22]
+sources: [NASEM19, NNR23, IOM97, IOM05W, FDA20, ARCH, DG5, DG20, DG12, DG15, DG34, Q20, DG28a, DG53, NOTE05, K24, A26-5, A26-11, FDC, MEDLINE-K, NOTE28, ODRISCOLL20, GERMINI22]
 ---
 
 # Targets and warnings
@@ -142,7 +142,9 @@ and you can change or clear any of them.
 - **Potassium** at least 3,400 mg for men and 2,600 mg for women, with no upper limit ([NASEM 2019][NASEM19]).
 - **Phosphorus** 700 to 4,000 mg, or 700 to 3,000 mg after age 70 ([IOM 1997][IOM97]).
 - **Fluid** about 3,000 mL from drinks for men and 2,200 mL for women ([IOM 2005][IOM05W]).
-- **Sodium** under 2,300 mg, and **protein** at least 0.8 g/kg.
+- **Sodium** under 2,300 mg.
+- **Protein** 15 % of your calories, or 18 % after age 70, never below 0.8 g/kg ([Nordic Nutrition Recommendations 2023][NNR23]).
+  You can pick the bare minimum, or more for strength training. A raised urine albumin result keeps it at 0.8 g/kg.
 
 At 18 the teen values are used. Without a sex, the higher number is used.
 

@@ -202,7 +202,7 @@
     const n = (x) => `${fmtNum(x, fmtKey)} ${unit}`;
     if (v && typeof v === 'object') {
       if (v.min != null && v.max != null) return v.min === v.max ? `about ${n(v.min)}` : `${fmtNum(v.min, fmtKey)}–${n(v.max)}`;
-      if (v.min != null) return `min ${n(v.min)}`;
+      if (v.min != null) return n(v.min);
       if (v.max != null) return `up to ${n(v.max)}`;
       return null;
     }
@@ -1530,14 +1530,14 @@
     return more;
   }
 
-  // "Let AI re-order and explain" (guidance.ai_enrich, note 04): shown when this server offers AI.
+  // "Let AI help pick from the suggestions" (guidance.ai_enrich, note 04): shown when this server offers AI.
   function aiEnrichRow(check) {
     const slot = h('div', { class: 'g-ai-setting' });
     if (KH.ai && typeof KH.ai.status === 'function') {
       KH.ai.status().then((st) => {
         if (!st || !st.enabled || !document.contains(slot)) return;
-        slot.append(check('ai_enrich', 'Let AI re-order and explain suggestions',
-          'Adds “AI order”, “Ask AI to pick” and “Let AI choose” next to the app’s own suggestions, once AI ideas are on in Settings → AI features. The app still checks every number.'));
+        slot.append(check('ai_enrich', 'Let AI help pick from the suggestions',
+          'Adds a button to What fits now, swaps and day plans that puts the best fits first and says why. AI only chooses from foods the app already picked. It needs AI features turned on in Settings.'));
       }).catch(() => null);
     }
     return slot;

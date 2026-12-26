@@ -1,0 +1,18 @@
+Status: in progress
+# Health history and peptides
+
+Asked by Sully 2026-12-26: detailed analytics over everything recorded, and tracking for peptides, in both apps.
+
+Done:
+* `GET /api/history` (`app/history.py`), its demo twin (`js/mock/history.js`), the arithmetic (`js/engine/history.js`) and the page
+  (`js/views/history.js`, `css/history.css`). Walked in a real browser with 400 days of made-up data at phone, iPad and desktop size.
+* Tests, help, docs and the handbook page for it: PR #345.
+* Peptides (schema step 71, design note 65): server, twin, export and import, gateway and Swift routes, screens, Health history marks,
+  tests, vectors and docs. Walked in a real browser at phone, iPad and desktop size.
+
+Next:
+1. Its own PR after #345 merges.
+2. Feed Me takes both by merging upstream.
+
+Checks: `python -m pytest tests/test_peptides.py tests/test_peptides_ui.py tests/test_server_peptides_phone.py tests/test_migration_m071.py
+tests/test_history.py`, `node tests/js/run_vectors.mjs`.

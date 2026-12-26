@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.44.0';
+  const APP_VERSION = '0.47.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -674,10 +674,12 @@
     ['blood_pressures', 'blood pressure reading', 'blood pressure readings'],
     ['food_preferences', 'food preference', 'food preferences'],
     ['pantry', 'pantry item', 'pantry items'],
+    ['glucose_readings', 'blood sugar reading', 'blood sugar readings'],
+    ['peptide_logs', 'peptide log', 'peptide logs'],
     ['settings', 'setting', 'settings'],
   ];
   const IMPORT_SKIP_WHAT = { log_entries: 'Log entry', meal_templates: 'Saved meal', symptoms: 'Symptom', weights: 'Weight', blood_pressures: 'Blood pressure reading',
-    food_preferences: 'Food preference', pantry: 'Pantry item', settings: 'Setting' };
+    food_preferences: 'Food preference', pantry: 'Pantry item', glucose_readings: 'Blood sugar reading', peptide_logs: 'Peptide log', settings: 'Setting' };
   const IMPORT_SKIP_SHOWN = 12;
   const importCount = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function importLines(counts) {
@@ -692,7 +694,9 @@
       importCount(r.meal_templates || 0, 'saved meal', 'saved meals'), importCount(r.lab_results || 0, 'lab result', 'lab results'),
       importCount(r.symptoms || 0, 'symptom', 'symptoms'), importCount(r.weights || 0, 'weight', 'weights'),
       importCount(r.blood_pressures || 0, 'blood pressure reading', 'blood pressure readings'),
-      ...(r.pantry ? [importCount(r.pantry, 'pantry item', 'pantry items')] : [])].join(', ');
+      ...(r.pantry ? [importCount(r.pantry, 'pantry item', 'pantry items')] : []),
+      ...(r.glucose_readings ? [importCount(r.glucose_readings, 'blood sugar reading', 'blood sugar readings')] : []),
+      ...(r.peptide_logs ? [importCount(r.peptide_logs, 'peptide log', 'peptide logs')] : [])].join(', ');
   }
   function importBlock() {
     const wrap = h('div', { class: 'import-block', id: 'set-import' }, subtitle('Import from a file', 'set-import-h'));
@@ -963,7 +967,8 @@
     if (ev.action === 'app.server_used') return d.via ? `with “${d.via}”` : '';
     if (ev.action === 'data.imported') {
       return [[d.log_entries, 'entry', 'entries'], [d.custom_foods, 'food', 'foods'], [d.meal_templates, 'saved meal', 'saved meals'], [d.lab_results, 'lab result', 'lab results'], [d.symptoms, 'symptom', 'symptoms'],
-        [d.weights, 'weight', 'weights'], [d.blood_pressures, 'blood pressure reading', 'blood pressure readings'], [d.pantry, 'pantry item', 'pantry items']]
+        [d.weights, 'weight', 'weights'], [d.blood_pressures, 'blood pressure reading', 'blood pressure readings'], [d.pantry, 'pantry item', 'pantry items'],
+        [d.glucose_readings, 'blood sugar reading', 'blood sugar readings'], [d.peptide_logs, 'peptide log', 'peptide logs']]
         .filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join(', ') || 'nothing new';
     }
     if (ev.action === 'assistant.food_logged') return `${d.entries} ${d.entries === 1 ? 'entry' : 'entries'}, ${d.status}, ${d.meal} on ${d.date}, with “${d.via}”`;

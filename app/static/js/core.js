@@ -534,6 +534,13 @@
     addGlucose: (b) => request('POST', '/api/glucose', b),
     updateGlucose: (id, b) => request('PUT', `/api/glucose/${id}`, b),
     deleteGlucose: (id) => request('DELETE', `/api/glucose/${id}`),
+    peptides: (start, end) => request('GET', '/api/peptides?' + qs({ start, end })), // design note 65
+    addPeptide: (b) => request('POST', '/api/peptides', b),
+    updatePeptide: (id, b) => request('PUT', `/api/peptides/${id}`, b),
+    deletePeptide: (id) => request('DELETE', `/api/peptides/${id}`),
+    peptideSchedule: (b) => request('PUT', '/api/peptides/schedule', b),
+    // one number a day for everything recorded (design note 64); no start: from the first day with data
+    history: (start, end) => request('GET', '/api/history?' + qs({ start, end })),
     // activity and recovery from Whoop and the active-day calorie extra (ARCHITECTURE.md "Activity and recovery")
     activity: (start, end) => request('GET', '/api/activity?' + qs({ start, end })),
     setActivityExtra: (b) => request('PUT', '/api/activity/extra', b),
@@ -714,7 +721,7 @@
   // Ask is a tab too, but js/views/ask.js hides it unless the server's chat is available (arrow keys skip a hidden tab).
   // Trends has no tab since design note 53: Today's "See trends" opens it.
   const TAB_VIEWS = ['add', 'today', 'plan', 'kitchen', 'ask', 'profile']; // Add first (owner, 2026-12-22: the app opens on Add)
-  const VIEWS = [...TAB_VIEWS, 'settings', 'trends', 'labs', 'visit', 'notes', 'admin']; // notes: design note 37 (js/views/notes.js)
+  const VIEWS = [...TAB_VIEWS, 'settings', 'trends', 'history', 'peptides', 'labs', 'visit', 'notes', 'admin']; // notes: design note 37 (js/views/notes.js)
   const viewLoaders = {};
   function registerView(name, onShow) { viewLoaders[name] = onShow; }
   function showView(name, { focusTab = false } = {}) {

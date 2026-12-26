@@ -157,7 +157,9 @@ using the app; the pages below are for the people who run, maintain and check it
 * [61 Share a meal](dev/research/61-share-a-meal.md)
 * [62 Send a food's label to Open Food Facts](dev/research/62-send-to-open-food-facts.md)
 * [63 Photos of pantry items](dev/research/63-pantry-photos.md)
-* [64 Siri, hands free](dev/research/64-hands-free-siri.md)
+* [64 Health history](dev/research/64-health-history.md)
+* [65 Peptides](dev/research/65-peptides.md)
+* [66 Siri, hands free](dev/research/66-hands-free-siri.md)
 
 ## Research behind the numbers
 

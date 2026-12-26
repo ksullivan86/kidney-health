@@ -52,6 +52,7 @@ import test_body
 import test_care_team
 import test_care_team_full
 import test_glucose
+import test_peptides
 import test_recipes
 import test_recipe_more
 import test_prices
@@ -153,6 +154,10 @@ MATRIX: dict[str, tuple[str, ...]] = {
                         "test_body.test_deleting_an_account_deletes_its_rows_and_only_its_own"),  # step 18
     "glucose_readings": ("test_glucose.test_another_person_cannot_read_or_change_a_reading",
                          "test_glucose.test_deleting_an_account_deletes_its_readings_and_only_its_own"),  # step 54
+    "peptide_logs": ("test_peptides.test_another_person_cannot_read_or_change_a_log",
+                     "test_peptides.test_deleting_an_account_deletes_its_logs_and_only_its_own"),  # step 71
+    "peptide_schedules": ("test_peptides.test_another_person_cannot_read_or_change_a_log",
+                          "test_peptides.test_deleting_an_account_deletes_its_logs_and_only_its_own"),  # step 71
     "shopping_lists": ("test_shopping_lists.test_another_persons_list_is_404",  # step 55 (note 53): Just me or Household
                        "test_shopping_lists.test_household_lists_are_shared_and_just_me_lists_are_not",
                        "test_shopping_lists.test_deleting_an_account_deletes_its_own_lists_and_keeps_the_households"),
@@ -279,7 +284,7 @@ MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_f
            "test_feedback_screenshots": test_feedback_screenshots, "test_isolation": test_isolation, "test_export_delete": test_export_delete,
            "test_auth_coverage": test_auth_coverage, "test_api_tokens": test_api_tokens,
            "test_mcp_write": test_mcp_write, "test_data_import": test_data_import,
-           "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_shopping_lists": test_shopping_lists, "test_recipes": test_recipes, "test_prices": test_prices, "test_recipe_more": test_recipe_more, "test_body": test_body, "test_lab_photo": test_lab_photo,
+           "test_ai_chat_save": test_ai_chat_save, "test_symptoms": test_symptoms, "test_glucose": test_glucose, "test_peptides": test_peptides, "test_shopping_lists": test_shopping_lists, "test_recipes": test_recipes, "test_prices": test_prices, "test_recipe_more": test_recipe_more, "test_body": test_body, "test_lab_photo": test_lab_photo,
            "test_log_if_match": test_log_if_match, "test_totp": test_totp,
            "test_passkeys": test_passkeys, "test_sharing": test_sharing, "test_oidc": test_oidc, "test_care_team": test_care_team,
            "test_test_accounts": test_test_accounts, "test_connected_devices": test_connected_devices,

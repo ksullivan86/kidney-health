@@ -343,7 +343,7 @@
   profileForm.addEventListener('change', () => setUnsaved(true));
 
   // ---------------------------------------------------------------------------
-  // Targets editor: one number for each nutrient. Its label says "min", "max" or "about".
+  // Targets editor: one number for each nutrient. Min and max show only with "Set both a min and a max" ticked.
   // ---------------------------------------------------------------------------
   const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']); // amounts to reach without kidney disease
   const KEEPS_MAX = new Set(['potassium_mg', 'phosphorus_mg', 'calcium_mg']); // too much also matters: a saved upper number stays
@@ -373,9 +373,73 @@
     if (kind === 'max') return value;
     return KEEPS_MAX.has(key) && isRange(saved) && saved.max > value ? { min: value, max: saved.max } : { min: value };
   }
-  const KIND_WORDS = { min: ', min', max: ', max', about: ', about' };
+  /** Both ends of a target, for the two boxes: { min, max }, null for an empty box. */
+  function targetEnds(saved) {
+    if (saved == null) return { min: null, max: null };
+    return typeof saved === 'number' ? { min: null, max: saved } : { min: saved.min ?? null, max: saved.max ?? null };
+  }
+  /** The target to save from two boxes. Boxes nobody changed keep what was saved. */
+  function targetFromEnds(min, max, saved) {
+    const was = targetEnds(saved);
+    if (saved != null && min === was.min && max === was.max) return saved;
+    if (min == null) return max;
+    return max == null ? { min } : { min, max };
+  }
   const noKidneyDisease = () => !!(KH.brand && KH.brand.edition === 'general') || $('#pf-stage').value === 'none';
   let held = {}; // the targets the boxes were filled from
+  // "Set both a min and a max": a second box beside each number that can be a range. The tick stays on this browser. Until it
+  // is used, it is on for a person who saved a range of their own.
+  const BOTH_KEY = 'kdl-target-both';
+  const bothBox = $('#targets-both');
+  const maxBoxes = {}; // key → the box for the max
+  for (const el of $$('.tg-kind')) {
+    const key = el.dataset.kind, inp = $(`#tg-${key}`);
+    const max = h('input', { id: `tg-${key}-max`, type: 'number', inputmode: 'decimal', min: '0', step: 'any', placeholder: 'max', hidden: true,
+      'aria-label': `${NUT[key].label}, max (${NUT[key].unit})` });
+    const pair = h('div', { class: 'tg-pair' });
+    inp.replaceWith(pair);
+    pair.append(inp, max);
+    maxBoxes[key] = max;
+  }
+  function bothChoice(targets) {
+    let kept = null;
+    try { kept = localStorage.getItem(BOTH_KEY); } catch (e) { kept = null; }
+    if (kept != null) return kept === '1';
+    return Object.keys(maxBoxes).some((key) => isRange(targets[key]) && !(noKidneyDisease() && KEEPS_MAX.has(key)));
+  }
+  // The number boxes of one nutrient, filled from held[key].
+  function fillBox(inp) {
+    const key = inp.dataset.target, max = maxBoxes[key];
+    if (max) max.hidden = !bothBox.checked;
+    if (max && bothBox.checked) {
+      const ends = targetEnds(held[key]);
+      inp.value = ends.min ?? '';
+      max.value = ends.max ?? '';
+      inp.placeholder = 'min';
+    } else {
+      inp.value = targetNumber(key, held[key], kidneyBefore) ?? '';
+      inp.placeholder = 'not tracked';
+    }
+  }
+  function readBox(inp, kidney) {
+    const key = inp.dataset.target, max = maxBoxes[key];
+    if (!max || !bothBox.checked) return targetFrom(key, numOrNull(inp.value), held[key], kidney);
+    const lo = numOrNull(inp.value), hi = numOrNull(max.value);
+    if (lo != null && hi != null && lo > hi) throw Object.assign(new Error(`${NUT[key].label}: the min is above the max.`), { input: max });
+    return targetFromEnds(lo, hi, held[key]);
+  }
+  // Ticking moves what is in the boxes across. Nothing typed or saved is lost.
+  bothBox.addEventListener('change', (event) => {
+    event.stopPropagation();
+    const on = bothBox.checked;
+    bothBox.checked = !on;
+    let now;
+    try { now = readTargets(); } catch (err) { toast(err.message, 'error'); if (err.input) err.input.focus(); return; }
+    bothBox.checked = on;
+    try { localStorage.setItem(BOTH_KEY, on ? '1' : '0'); } catch (e) { /* storage unavailable: the tick lasts until the page is left */ }
+    for (const inp of $$('input[data-target]')) if (maxBoxes[inp.dataset.target]) { held[inp.dataset.target] = now[inp.dataset.target]; fillBox(inp); }
+    showKinds();
+  });
   let kidneyBefore = true;
 
   // `onlyGiven`: leave the boxes of targets the answer does not include (a suggestion never sets the snack carb
@@ -383,11 +447,12 @@
   function fillTargets(targets, { onlyGiven = false } = {}) {
     if (!onlyGiven) held = {};
     kidneyBefore = !noKidneyDisease();
+    if (!onlyGiven) bothBox.checked = bothChoice(targets);
     for (const inp of $$('input[data-target]')) {
       const key = inp.dataset.target;
       if (onlyGiven && !(key in targets)) continue;
       held[key] = targets[key] ?? null;
-      inp.value = targetNumber(key, held[key], kidneyBefore) ?? '';
+      fillBox(inp);
     }
     for (const inp of $$('input[data-target-goal]')) {
       const key = inp.dataset.targetGoal;
@@ -401,8 +466,8 @@
     for (const el of $$('.tg-kind')) {
       const key = el.dataset.kind, saved = held[key], kind = targetKind(key, saved, kidneyBefore);
       const text = (n) => `${fmtNum(n, key)} ${NUT[key].unit}`;
-      el.textContent = KIND_WORDS[kind];
-      $(`#tg-${key}-note`).textContent = !isRange(saved) ? '' : kind === 'min' && KEEPS_MAX.has(key) ? `You are also told above ${text(saved.max)}.`
+      el.textContent = bothBox.checked ? ', min and max' : '';
+      $(`#tg-${key}-note`).textContent = bothBox.checked || !isRange(saved) ? '' : kind === 'min' && KEEPS_MAX.has(key) ? `You are also told above ${text(saved.max)}.`
         : `Saved as ${fmtNum(saved.min, key)} to ${text(saved.max)}. A new number replaces both.`;
     }
   }
@@ -411,6 +476,7 @@
     const kidney = !noKidneyDisease();
     for (const inp of $$('input[data-target]')) {
       const key = inp.dataset.target;
+      if (bothBox.checked && maxBoxes[key]) continue;
       if (isRange(held[key]) && numOrNull(inp.value) === targetNumber(key, held[key], kidneyBefore)) inp.value = targetNumber(key, held[key], kidney);
     }
     kidneyBefore = kidney;
@@ -421,7 +487,7 @@
     const kidney = !noKidneyDisease();
     for (const inp of $$('input[data-target]')) {
       const key = inp.dataset.target;
-      targets[key] = targetFrom(key, numOrNull(inp.value), held[key], kidney);
+      targets[key] = readBox(inp, kidney);
     }
     for (const inp of $$('input[data-target-goal]')) {
       const v = numOrNull(inp.value);
@@ -674,15 +740,48 @@
 
   // ---- presenting the answer ----
   function unitOf(key) { return NUT[key] ? NUT[key].unit : 'g'; }
-  // "3,500 mg/day", "about 56 g/day", "56–70 g/day", "min 29 g/day", "no limit".
-  function targetText(key, v) {
-    const u = unitOf(key);
+  // "2,300 mg/day", "56–70 g/day", "no limit": one target, as in its box. With "Set both a min and a max" ticked it says "min",
+  // "max" or "about". Without kidney disease a range is one number; `whole` shows both ends.
+  function targetText(key, v, { whole = false } = {}) {
+    const u = unitOf(key), word = (w) => (bothBox.checked ? `${w} ` : '');
     if (v == null) return 'no limit';
-    if (typeof v === 'number') return `${fmtNum(v, key)} ${u}/day`;
+    if (key === 'carbs_per_meal_g' || key === 'carbs_per_snack_g') return `about ${fmtNum(v.max ?? v.min ?? v, key)} ${u}`;
+    if (typeof v === 'number') return `${word('max')}${fmtNum(v, key)} ${u}/day`;
+    if (!whole && !bothBox.checked && isRange(v) && noKidneyDisease()) return `${fmtNum(targetNumber(key, v, false), key)} ${u}/day`;
     const lo = v.min ?? null, hi = v.max ?? null;
-    if (lo != null && hi != null) return lo === hi ? `about ${fmtNum(hi, key)} ${u}/day` : `${fmtNum(lo, key)}–${fmtNum(hi, key)} ${u}/day`;
-    if (lo != null) return `min ${fmtNum(lo, key)} ${u}/day`;
-    return hi != null ? `${fmtNum(hi, key)} ${u}/day` : 'no limit';
+    if (lo != null && hi != null) return lo === hi ? `${word('about')}${fmtNum(hi, key)} ${u}/day` : `${fmtNum(lo, key)}–${fmtNum(hi, key)} ${u}/day`;
+    if (lo != null) return `${word('min')}${fmtNum(lo, key)} ${u}/day`;
+    return hi != null ? `${word('max')}${fmtNum(hi, key)} ${u}/day` : 'no limit';
+  }
+  // "50 g/day → 89 g/day". Two ranges with the same number in the box show both ends.
+  function changeText(key, a, b) {
+    const text = (whole) => [a, b].map((v, i) => (v == null && !i ? 'not tracked' : targetText(key, v, { whole })));
+    const short = text(false);
+    return short[0] === short[1] ? text(true) : short;
+  }
+  // Without kidney disease a person picks how much protein (design note 46 §3). The amounts come from the server.
+  const PROTEIN_PICKS = [
+    ['floor', 'Bare minimum', 'The least that covers nearly all healthy adults (0.8 g per kg).'],
+    ['everyday', 'Everyday', 'The share of calories Nordic health authorities plan meals with.'],
+    ['more', 'More, for strength training', 'The top of the same range, 20 % of your calories. With strength training it may help you gain muscle. '
+      + 'Without it, probably not. The reviews that give an exact amount for muscle have ties to food companies, so the app does not use them.'],
+  ];
+  function proteinPicker(res, saved) {
+    const amounts = res.derived.protein_choices;
+    const now = res.proteinPick || 'everyday';
+    return h('fieldset', { class: 'protein-picks' }, h('legend', { class: 'sr-only' }, 'How much protein'),
+      PROTEIN_PICKS.map(([id, label]) => h('label', { class: 'check', for: `protein-pick-${id}` },
+        h('input', { type: 'radio', name: 'protein_pick', id: `protein-pick-${id}`, value: id, checked: id === now,
+          onchange: () => {
+            res.proteinPick = id;
+            res.targets = { ...res.targets, protein_g: { min: amounts[id] } };
+            fillTargets({ protein_g: res.targets.protein_g }, { onlyGiven: true });
+            setUnsaved(true);
+            renderSuggestion(res, saved);
+            $(`#protein-pick-${id}`).focus();
+          } }),
+        h('span', {}, `${label}: ${fmtNum(amounts[id], 'protein_g')} g`))),
+      h('p', { class: 'hint' }, `${PROTEIN_PICKS.find(([id]) => id === now)[2]} If a kidney problem is possible, ask your doctor before you eat more protein.`));
   }
   function norm(v) {
     if (v == null) return null;
@@ -748,9 +847,10 @@
           if (!(k in t) || sameTarget(savedTargets[k], t[k])) continue;
           const decisive = prefixes.flatMap((p) => groups[p] || []).filter((x) => x.note).pop();
           const name = k === 'carbs_per_meal_g' ? 'Carbohydrate per meal' : label;
-          const fromText = savedTargets[k] == null ? 'not tracked' : targetText(k, savedTargets[k]);
-          changes.push(h('li', {}, h('b', {}, name), `: ${fromText} → `, h('b', {}, targetText(k, t[k])),
-            decisive && k !== 'carbs_per_meal_g' ? h('span', { class: 'why-short' }, `Why: ${firstSentence(decisive.note)}`) : null));
+          const [fromText, toText] = changeText(k, savedTargets[k], t[k]);
+          const picked = k === 'protein_g' && res.proteinPick && res.proteinPick !== 'everyday';
+          changes.push(h('li', {}, h('b', {}, name), `: ${fromText} → `, h('b', {}, toText),
+            decisive && k !== 'carbs_per_meal_g' && !picked ? h('span', { class: 'why-short' }, `Why: ${firstSentence(decisive.note)}`) : null));
         }
       }
       box.append(h('h3', { class: 'suggest-h' }, 'Compared with your saved targets'),
@@ -768,6 +868,7 @@
       const value = key === 'carbs_g' && mealCarbs && t.carbs_per_meal_g != null ? `${targetText(key, t[key])}, about ${t.carbs_per_meal_g} g per meal` : targetText(key, t[key]);
       list.append(h('div', { class: 'why-item' },
         h('div', { class: 'why-head' }, h('b', {}, label), h('span', { class: 'why-value' }, value)),
+        key === 'protein_g' && derived.protein_choices ? proteinPicker(res, saved) : null,
         its.length ? h('details', { class: 'why' }, h('summary', {}, 'Why this number?', h('span', { class: 'sr-only' }, ` (${label.toLowerCase()})`)), ...whyBlock(its)) : null));
     }
     box.append(h('h3', { class: 'suggest-h' }, anySaved ? 'Each suggested target' : 'Suggested targets'), list);

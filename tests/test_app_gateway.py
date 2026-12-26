@@ -276,6 +276,10 @@ def test_the_allow_list_is_pinned(anon_client):
         # connected devices (owner, 2026-11-26): status, Sync now, Disconnect, the Whoop days; never start or the way back
         ("GET", "/api/devices"), ("POST", "/api/devices/{provider_id}/sync"), ("DELETE", "/api/devices/{provider_id}"),
         ("GET", "/api/activity"), ("PUT", "/api/activity/extra"), ("PUT", "/api/activity/more"),
+        ("GET", "/api/history"),  # note 64
+        ("GET", "/api/peptides"), ("POST", "/api/peptides"), ("PUT", "/api/peptides/schedule"), ("PUT", "/api/peptides/{log_id}"),  # note 65
+        ("DELETE", "/api/peptides/{log_id}"),
+       
         # step 9: recipe pages, Instacart and the list app; never the list app's set-up (its address and key)
         ("GET", "/api/recipe-import"), ("POST", "/api/recipe-import/page"), ("POST", "/api/recipe-import/search"),
         ("POST", "/api/ai/read-recipe"),
@@ -489,7 +493,7 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
-                                      "pantry", "pantry_takes", "pantry_photos", "shared_meals", "kitchen", "pantry_links", "recipe_apps",
+                                      "pantry", "pantry_takes", "pantry_photos", "shared_meals", "kitchen", "peptides", "pantry_links", "recipe_apps",
                                       "off_send"}
     assert about["services"]["off_send"] is False  # no Open Food Facts account on this server
     assert about["services"]["pantry"] is True and about["services"]["pantry_links"] is False  # the links follow lists.sync_enabled

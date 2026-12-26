@@ -47,6 +47,7 @@
     if (dateLabel.textContent !== label) dateLabel.textContent = label;
     backToToday.hidden = state.date === todayStr();
     if (KH.symptoms) KH.symptoms.today(state.date).catch((e) => console.warn('Symptoms:', e)); // load independently of the food log
+    if (KH.peptides) KH.peptides.today(state.date).catch((e) => console.warn('Peptides:', e)); // js/views/peptides.js: hidden unless used
     if (KH.glucose) KH.glucose.today(state.date).catch((e) => console.warn('Blood sugar:', e)); // js/views/glucose.js: hidden unless used
     if (KH.body) KH.body.today(state.date).catch((e) => console.warn('Weight and blood pressure:', e));
     if (KH.notes) KH.notes.todayCard().catch((e) => console.warn('Notes:', e)); // new notes from the Care team (js/views/notes.js)
@@ -291,7 +292,6 @@
       unk ? h('div', { class: 'stat-foot not-listed' }, `${foodsNotListing(unk, key)}, so the total may be higher.`) : null);
   }
 
-  const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']);
   // A goal with only a minimum (fibre, note 05 §4.8): progress toward it, never "over".
   function goalBar(key, st) {
     const n = NUT[key] || { label: key, unit: '' };
@@ -302,9 +302,9 @@
     const unk = Number(st.unknown || 0); // foods that do not list it: progress may be further along
     const wrap = h('div', { class: `stat level-ok goal-only${reached ? ' goal-reached' : ''}` },
       h('div', { class: 'stat-label' }, n.label, levelPill('ok', reached ? 'Goal reached' : 'Goal')),
-      h('div', { class: 'stat-value' }, h('b', {}, atLeast(fmtNum(value, key), unk)), ` of min ${fmtNum(goal, key)} ${n.unit}`));
+      h('div', { class: 'stat-value' }, h('b', {}, atLeast(fmtNum(value, key), unk)), ` of ${fmtNum(goal, key)} ${n.unit}`));
     const track = h('div', { class: 'stat-track', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': goal, 'aria-valuenow': value,
-      'aria-label': `${n.label}: ${atLeastWords(fmtNum(value, key), unk)} of a minimum of ${fmtNum(goal, key)} ${n.unit}, ${p} percent${reached ? ', goal reached' : ''}`
+      'aria-label': `${n.label}: ${atLeastWords(fmtNum(value, key), unk)} of a target of ${fmtNum(goal, key)} ${n.unit}, ${p} percent${reached ? ', goal reached' : ''}`
         + (unk ? `; ${foodsNotListing(unk, key)}` : '') });
     track.append(h('div', { class: `stat-fill${value ? '' : ' empty'}`, style: `width:${Math.max(0, Math.min(100, p))}%` }));
     const foot = [reached ? `${p} % of goal · goal reached` : `${atLeast(String(p), unk)} % of goal · ${fmtNum(goal - value, key)} ${n.unit} to go`];
@@ -317,7 +317,7 @@
     if (st.target == null && st.min != null) return goalBar(key, st);
     // Without kidney disease a range is an amount to reach: one number, and the upper one only once it is passed.
     const oneNumber = !KH.activityRules.hasKidneyDisease(state.profile);
-    if (oneNumber && TO_REACH.has(key) && st.min != null && !KH.ui.isAboutTarget(st, key) && Number(st.value || 0) <= st.target) return goalBar(key, st);
+    if (KH.rules.isToReach(key, st, !oneNumber)) return goalBar(key, st);
     const n = NUT[key] || { label: key, unit: '' };
     const level = st.level || 'ok';
     const p = pct(st.fraction);
@@ -606,7 +606,7 @@
     { id: 'guidance-today', label: 'Meal ideas', keep: true },
     { id: 'meals', label: 'Meals' },
     { id: 'symptoms-today', label: 'Symptoms' },
-    { id: 'body-today', label: 'Weight and blood pressure' },
+    { id: 'body-today', label: 'Weight and blood pressure', with: ['peptides-today'] },
     { id: 'guidance-day-insights', label: 'How today went' },
     { id: 'totals-details', label: 'All nutrient totals' },
     { id: 'week-strip', label: 'Last 7 days' },

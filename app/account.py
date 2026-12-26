@@ -17,7 +17,8 @@
      "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
      "activity", "food_preferences", "ai_usage", "ai_consents", "ai_provider", "builtin_foods", "activity_days",
      "activity_workouts", "activity_extra", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links",
-     "glucose_readings", "shopping_lists", "recipe_book", "food_prices", "batches", "preps"}
+     "glucose_readings", "peptide_logs", "peptide_schedules", "shopping_lists", "recipe_book", "food_prices", "batches",
+     "preps"}
 
 ``activity_days``, ``activity_workouts`` and ``activity_extra`` (schema step 30; design note 28) are the person's Whoop days
 ``[{date, kcal, strain, recovery_pct, resting_hr, hrv_ms, sleep_minutes, sleep_performance_pct, finished, source}]``, workouts
@@ -116,6 +117,7 @@ This archive holds everything this server stores about your account, in two form
 * activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
 * workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
 * blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).
+* peptides.csv - your peptide log as you typed it (empty if none).
 * pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
 
 export.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,
@@ -347,6 +349,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "reminders": _reminders(conn, uid),  # schema step 35 (note 35): never the devices or their keys; the import skips it
         "care_notes": care_notes.export_rows(conn, uid),  # schema step 36 (note 37 §10); the person's notes only; the import skips it
         "glucose_readings": _glucose(conn, uid),  # schema step 54 (design note 54)
+        **_peptides(conn, uid),  # schema step 71 (design note 65)
         "shopping_lists": shopping_lists.export_rows(conn, uid),  # schema step 55 (note 53): the lists the person made; the import skips it
         "recipe_book": recipes.export_rows(conn, uid),  # schema step 56 (note 53 step 8): details and cooked days; the import skips it
         "food_prices": prices.export_rows(conn, uid),  # schema step 59 (note 53 step 3): what the person paid; the import skips it
@@ -355,6 +358,15 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "pantry": pantry.export_rows(conn, uid),  # schema step 41 (note 41 §4)
         "pantry_links": pantry.export_links(conn, uid),  # the addresses only, never a key; the import skips it
     }
+
+
+def _peptides(conn: sqlite3.Connection, uid: int) -> dict[str, list[dict[str, Any]]]:
+    """The peptide log and the person's own schedules; [] on an older schema."""
+    if not table_exists(conn, "peptide_logs"):
+        return {"peptide_logs": [], "peptide_schedules": []}
+    from .peptides import export_rows, export_schedules
+
+    return {"peptide_logs": export_rows(conn, uid), "peptide_schedules": export_schedules(conn, uid)}
 
 
 def _made(conn: sqlite3.Connection, uid: int, table: str, columns: tuple[str, ...]) -> list[dict[str, Any]]:
@@ -431,6 +443,10 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
 
     blood_sugar_csv = _csv(GLUCOSE_CSV_COLUMNS, ([row.get(k) for k in GLUCOSE_CSV_COLUMNS] for row in data["glucose_readings"]))
 
+    from .peptides import CSV_COLUMNS as PEPTIDE_CSV_COLUMNS
+
+    peptides_csv = _csv(PEPTIDE_CSV_COLUMNS, ([row.get(k) for k in PEPTIDE_CSV_COLUMNS] for row in data["peptide_logs"]))
+
     buffer = io.BytesIO()
     stamp = datetime.now(timezone.utc).timetuple()[:6]
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -446,6 +462,7 @@ def build_export(conn: sqlite3.Connection, user_id: int, *, app_version: str) ->
             ("activity.csv", activity_csv),
             ("workouts.csv", workouts_csv),
             ("blood_sugar.csv", blood_sugar_csv),
+            ("peptides.csv", peptides_csv),
             ("pantry.csv", pantry_csv),
             ("README.txt", README),
         ):

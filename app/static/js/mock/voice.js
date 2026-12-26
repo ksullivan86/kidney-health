@@ -1,4 +1,4 @@
-/* Kidney Diet Log — device mode only: what Siri may do on the log of this phone (owner, 2026-12-26; design note 64).
+/* Kidney Diet Log — device mode only: what Siri may do on the log of this phone (owner, 2026-12-26; design note 66).
 
    The iPhone app's Siri actions (ios/KidneyHealth/Phone/VoiceIntents.swift) hold no rules. Each one sends a request to
    window.KHDevice.voice(json) and says what comes back:
@@ -283,6 +283,7 @@
       return saveFoods(api, req, meal, [one]);
     }
     if (!said.text) stop('I did not hear a food. Nothing was saved.');
+    if (/\b(?:insulin|humalog|novolog|lantus)\b/.test(said.text)) stop('I only log food and drink. Nothing was saved.');
 
     const saved = api._templates.filter((t) => t.items.length && A.same(A.keysOf(t.name), A.keysOf(said.text)));
     if (saved.length === 1 && !A.findFood(api, said.text).row) return logSaved(api, req, meal, saved[0]);
@@ -398,18 +399,24 @@
   }
 
   // ---- what is left today
-  function leftLine(day, key) {
+  // The one number Today shows for a nutrient, and whether it is an amount to reach or one to stay under.
+  function goalOf(api, key, item) {
+    const reach = R.isToReach(key, item, KH.activityRules.hasKidneyDisease(api._profileView()));
+    return { goal: reach ? item.min : item.target, reach };
+  }
+  function leftLine(api, day, key) {
     const n = NUT[key];
     const item = day.status[key];
     const unit = UNIT_WORD[n.unit];
     const num = (v) => R.fmtNum(v, key);
     const label = n.label;
     if (!item) return `${label}: ${num(day.totals[key])} ${unit} so far. You have no target for it.`;
-    const target = item.target != null ? item.target : item.min;
-    const word = item.target != null ? R.statusWord(key, item) : 'minimum';
-    const gap = R.roundValue(key, target - item.value);
-    const start = `${label}: ${num(item.value)} of ${num(target)} ${unit}.`;
-    if (gap < 0) return word === 'minimum' ? `${start} You have reached your minimum.` : `${start} That is ${num(-gap)} over your ${word}.`;
+    const { goal, reach } = goalOf(api, key, item);
+    const word = reach ? 'target' : R.statusWord(key, item);
+    const gap = R.roundValue(key, goal - item.value);
+    const start = `${label}: ${num(item.value)} of ${num(goal)} ${unit}.`;
+    if (gap <= 0 && reach) return `${start} You have reached your target.`;
+    if (gap < 0) return `${start} That is ${num(-gap)} over your ${word}.`;
     return gap === 0 ? `${start} That is your ${word}.` : `${start} ${num(gap)} left.`;
   }
   function left(api, req) {
@@ -420,15 +427,19 @@
       const n = keys.filter((k) => day.unknown[k]);
       return n.length ? ` Some foods did not list ${joinAnd(n.map((k) => NUT[k].label.toLowerCase()))}, so the real ${n.length > 1 ? 'numbers are' : 'number is'} higher.` : '';
     };
-    if (NUTRIENT_KEYS.includes(req.topic)) return { state: 'done', say: `${leftLine(day, req.topic)}${missing([req.topic])}${planned}`, changed: false };
+    if (NUTRIENT_KEYS.includes(req.topic)) return { state: 'done', say: `${leftLine(api, day, req.topic)}${missing([req.topic])}${planned}`, changed: false };
     const keys = NUTRIENT_KEYS.filter((k) => day.status[k]);
     if (!keys.length) stop(`You have no daily targets yet. Set them in Profile in ${app()}.`);
-    const over = keys.filter((k) => { const s = day.status[k]; return s.target != null && s.value > s.target; });
-    const rest = keys.filter((k) => !over.includes(k));
-    const remains = (k) => { const s = day.status[k]; return `${R.fmtNum(Math.max(0, (s.target != null ? s.target : s.min) - s.value), k)} ${k === 'calories_kcal' ? 'calories' : `${UNIT_WORD[NUT[k].unit]} of ${NUT[k].label.toLowerCase()}`}`; };
+    const goals = Object.fromEntries(keys.map((k) => [k, goalOf(api, k, day.status[k])]));
+    const gap = (k) => R.roundValue(k, goals[k].goal - day.status[k].value);
+    const reached = keys.filter((k) => goals[k].reach && gap(k) <= 0);
+    const over = keys.filter((k) => !goals[k].reach && gap(k) < 0);
+    const rest = keys.filter((k) => !over.includes(k) && !reached.includes(k));
+    const remains = (k) => `${R.fmtNum(gap(k), k)} ${k === 'calories_kcal' ? 'calories' : `${UNIT_WORD[NUT[k].unit]} of ${NUT[k].label.toLowerCase()}`}`;
     const says = [];
     if (rest.length) says.push(`Left today: ${joinAnd(rest.map(remains))}.`);
-    if (over.length) says.push(`Over your target: ${joinAnd(over.map((k) => `${NUT[k].label.toLowerCase()} by ${R.fmtNum(day.status[k].value - day.status[k].target, k)} ${UNIT_WORD[NUT[k].unit]}`))}.`);
+    if (reached.length) says.push(`Target reached: ${joinAnd(reached.map((k) => NUT[k].label.toLowerCase()))}.`);
+    if (over.length) says.push(`Over your target: ${joinAnd(over.map((k) => `${NUT[k].label.toLowerCase()} by ${R.fmtNum(-gap(k), k)} ${UNIT_WORD[NUT[k].unit]}`))}.`);
     const next = day.entries.filter((e) => e.status === 'planned');
     const order = ['breakfast', 'lunch', 'snack', 'dinner'];
     const meal = order.slice(order.indexOf(defaultMealForNow())).find((k) => next.some((e) => e.meal === k));

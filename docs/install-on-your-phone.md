@@ -143,8 +143,8 @@ browser's site data removes them too.
 ## Keeping the app up to date
 
 When the server is upgraded, the app notices the new version the next time you open it and
-shows **Update ready** with a **Reload** button. Tap it to switch to the new version. Nothing
-you logged is lost: your log lives on the server, not in the app on the device.
+shows **Update ready** with a **Reload** button. Tap it to switch to the new version. A page
+where you have not typed anything reloads by itself. Nothing you logged is lost: your log lives on the server, not in the app on the device.
 
 ## Troubleshooting
 

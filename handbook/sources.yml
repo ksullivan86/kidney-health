@@ -2336,6 +2336,14 @@ IOM97:
   checked: 2026-12-17
   kind: guideline
   note: "Phosphorus RDA 700 mg/day from 19, 1250 mg/day at 14 to 18. Upper limit 4000 mg/day to age 70, 3000 mg/day after."
+NNR23:
+  cite: "Nordic Council of Ministers. Nordic Nutrition Recommendations 2023: Integrating Environmental Aspects. Copenhagen: Nord 2023:003; 2023. Chapter: Protein. doi:10.6027/nord2023-003"
+  short: "NNR 2023: protein as a share of calories"
+  url: https://pub.norden.org/nord2023-003/protein-.html
+  licence: "Cite and paraphrase only"
+  checked: 2026-12-26
+  kind: guideline
+  note: "Protein 10-20 E%; 15 E% for planning; 18 E% for older adults (over 70). Paid for by the Nordic Council of Ministers and national food and health authorities. Scientists with strong ties to industry were excluded as experts, and reviews paid for by industry were not used."
 IOM05W:
   cite: "Institute of Medicine. Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate. Washington, DC: The National Academies Press; 2005. doi:10.17226/10925"
   short: "IOM 2005: DRIs for water"

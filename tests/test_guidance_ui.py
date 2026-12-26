@@ -256,8 +256,8 @@ def test_answers_show_which_targets_they_used_and_when_saved() -> None:
     assert VIEW.count("targetsUsed(res.targets") == 2  # What fits now and the plan sheet
     assert "targets.profile_updated_at" in VIEW and "Using the targets in your profile, saved" in VIEW
     assert "Check them in Profile" in VIEW and "router.show('profile')" in VIEW
-    # A target of min == max reads "about X" (the Today rule), a min-only one "min X".
-    assert "v.min === v.max ? `about ${n(v.min)}`" in VIEW and "`min ${n(v.min)}`" in VIEW
+    # A target of min == max reads "about X" (the Today rule), a min-only one just "X".
+    assert "v.min === v.max ? `about ${n(v.min)}`" in VIEW and "return n(v.min);" in VIEW
 
 
 def test_settings_view_lists_the_guidance_keys() -> None:

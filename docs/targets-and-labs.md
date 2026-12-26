@@ -166,7 +166,11 @@ A household member without kidney disease can choose **No kidney disease** as th
 
 * **Calories:** the 2023 Dietary Reference Intakes estimate from age, sex, height, weight and activity.
   Without age and height, 2000 kcal, the amount food labels use (FDA Daily Values).
-* **Protein:** at least 0.8 g per kg of weight (the RDA), with no upper limit.
+* **Protein:** 15 % of calories, or 18 % after age 70: the shares the
+  [Nordic Nutrition Recommendations 2023](https://pub.norden.org/nord2023-003/protein-.html) plan meals with. It is never below
+  0.8 g per kg of weight (the RDA). Beside it a person can pick the bare minimum (the RDA) or 20 % of calories, the top of the Nordic
+  range, for strength training. A raised urine albumin (30 mg/g or more) in the last year keeps it at the RDA. Why these sources:
+  [design note 46](dev/research/46-no-kidney-disease.md#protein).
 * **Sodium:** less than 2300 mg a day (Dietary Guidelines for Americans 2020–2025).
 * **Potassium:** a goal of 3400 mg a day for men and 2600 mg for women (2019 Adequate Intake), with no upper limit.
 * **Phosphorus:** 700 to 4000 mg a day (RDA and upper limit; 3000 mg after age 70).
@@ -246,8 +250,8 @@ and the other import counts it as a duplicate.
   on peritoneal dialysis.
 * **Blood and urine tests**: the newest result of each test, the kidney-function line, and *Lab results*
   (opens the Labs view).
-* **Daily targets**: one number for each nutrient. Its label says "min", "max" or "about". A saved range stays until you type a new
-  number, and minerals still warn above their upper number. *Raise my targets on active days* is here too ([how it works](devices.md#the-active-day-calorie-extra)), *Warn at*, *"About" targets: on target up
+* **Daily targets**: one number for each nutrient. Tick
+  *Set both a min and a max* for two boxes. The tick is on by itself for a person who saved a range. A saved range stays until you type a new number, and minerals still warn above their upper number. *Raise my targets on active days* is here too ([how it works](devices.md#the-active-day-calorie-extra)), *Warn at*, *"About" targets: on target up
   to (% above)* (since 0.4.0, 0–10 %, default 0; see ARCHITECTURE.md "Tolerances (v0.3.1)") and *Week starts on*.
   When all targets are gone and a copy in `backups` or `backups-before-update` beside the database still has the person's own, Profile
   and Today offer to put them back (`app/earlier_targets.py`).
@@ -479,7 +483,7 @@ photo. Check each value against the report before you tick it."; a row whose dat
 needs your date before it can be ticked; only the ticked rows are saved, through `POST /api/labs/import`, so the potassium
 banner and "what this changed" work as for a file. The AI never says whether a result is normal, high or low.
 
-**Today** draws the fiber goal as progress toward "at least X g" (no "over" state) and a protein range
+**Today** draws the fiber goal as progress toward "X g" (no "over" state) and a protein range
 whose minimum equals its maximum as "about X g".
 
 **Demo and preview**: `js/mock/profile.js` and `js/mock/labs.js` answer every route above with the

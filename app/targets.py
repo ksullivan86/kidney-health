@@ -615,6 +615,35 @@ def suggest(inputs: Inputs, today: date) -> Suggestion:
     return Suggestion(targets, b.notes, b.rules, derived, missing_inputs(inputs, mode), alerts)
 
 
+def _uacr_used(uacr: Lab | None) -> dict[str, Any]:
+    if uacr is None:
+        return {}
+    return {"uacr": {"value": lab_display("uacr", uacr), "unit": units.analyte_def("uacr").canonical_unit, "taken_on": uacr.taken_on}}
+
+
+def _protein_general(
+    b: _Builder, inputs: Inputs, age: int | None, weight: float, calories: int
+) -> tuple[dict[str, int], dict[str, int] | None, Lab | None]:
+    """Protein without kidney disease (note 46 §3): the target, the amounts a person can pick, and the UACR when it was used.
+
+    The RDA is the floor. The suggestion is a share of the calories. A raised urine albumin can be early kidney disease,
+    so the RDA is then the only amount.
+    """
+    floor = _int(R.PROTEIN_GENERAL_G_PER_KG * weight)
+    note = R.NOTES["P-G"].format(min=floor)
+    uacr = inputs.labs.get("uacr") if inputs.lab_rules_enabled else None
+    if uacr is not None:
+        value = uacr.entered_value if uacr.entered_value is not None else uacr.value
+        if albuminuria_category(value, uacr.entered_unit or units.analyte_def("uacr").canonical_unit) != "A1":
+            b.apply("P-G", note + R.NOTES["P-G.albumin"])
+            return {"min": floor}, None, uacr
+    b.apply("P-G", note)
+    share = R.PROTEIN_ENERGY_SHARE["over_70" if age is not None and age > 70 else "everyday"]
+    everyday, more = (max(floor, _int(s * calories / 4.0)) for s in (share, R.PROTEIN_ENERGY_SHARE["more"]))
+    b.apply("P-G2", R.NOTES["P-G2"].format(min=everyday, pct=_int(share * 100)))
+    return {"min": everyday}, {"floor": floor, "everyday": everyday, "more": more}, None
+
+
 def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
     """No kidney disease (note 46): general rules from the Dietary Reference Intakes and the US Dietary Guidelines.
 
@@ -637,8 +666,7 @@ def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
         calories = R.GENERAL_KCAL
         b.apply("E-G2", R.NOTES["E-G2"].format(kcal=calories))
 
-    protein = {"min": _int(R.PROTEIN_GENERAL_G_PER_KG * weight)}
-    b.apply("P-G", R.NOTES["P-G"].format(min=protein["min"]))
+    protein, protein_choices, uacr = _protein_general(b, inputs, age, weight, calories)
     band_age = R.GENERAL_ADULT_AGE if age is None else age
     potassium = {"min": _by_sex(_band(R.POTASSIUM_AI, band_age), inputs.sex)}
     b.apply("K-G", R.NOTES["K-G"].format(min=potassium["min"]))
@@ -695,8 +723,9 @@ def _suggest_general(inputs: Inputs, age: int | None) -> Suggestion:
         "eer_kcal_per_kg": None if eer is None else _half_up(eer / weight, 1),
         "kcal_per_kg": _half_up(calories / weight, 1),
         "nutrition_risk": [],
-        "labs_used": {a: None for a in TARGET_LABS},
+        "labs_used": {a: None for a in TARGET_LABS} | _uacr_used(uacr),
         "lab_rules_enabled": inputs.lab_rules_enabled,
+        "protein_choices": protein_choices,
     }
     return Suggestion(targets, b.notes, b.rules, derived, missing_inputs(inputs, "general"), alerts)
 

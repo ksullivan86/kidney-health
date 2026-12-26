@@ -110,6 +110,14 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/activity"),
     ("PUT", "/api/activity/extra"),
     ("PUT", "/api/activity/more"),
+    # Health history (note 64): one number a day, so the phone can show what Whoop, Withings and the web app put on the server.
+    ("GET", "/api/history"),
+    # The peptide log (note 65): kept on the server while paired both ways, so the phone and the web app show the same.
+    ("GET", "/api/peptides"),
+    ("POST", "/api/peptides"),
+    ("PUT", "/api/peptides/schedule"),
+    ("PUT", "/api/peptides/{log_id}"),
+    ("DELETE", "/api/peptides/{log_id}"),
     # Two settings the phone needs before it may ask the server (§6.1, §7), and only those keys (BODY_KEYS): the person's own
     # Open Food Facts consent, and their AI opt-in.
     ("PATCH", "/api/me/settings"),
@@ -480,6 +488,7 @@ class AboutServices(BaseModel):
     list_sync: bool
     pantry: bool = Field(description="The person's pantry is on this server (`/api/pantry`): the phone uses it instead of its own.")
     kitchen: bool = Field(description="The person's batches, preps and pots are on this server: the phone uses them instead of its own.")
+    peptides: bool = Field(description="The person's peptide log is on this server (schema step 71): the phone uses it instead of its own.")
     shared_meals: bool = Field(description="A logged meal can be offered to people in the household (schema step 68).")
     pantry_takes: bool = Field(description="A pantry item can be marked weighed, and food taken out for a log entry (schema step 66).")
     pantry_photos: bool = Field(description="A pantry item can have a photo (schema step 69).")
@@ -551,7 +560,7 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
         "services": {"usda_search": usda, "barcode": caps["barcode"], "barcode_off": caps["barcode_off"],
                      "barcode_usda": caps["barcode_usda"], "recipe_import": recipe_import_api.web_enabled(request, conn),
                      "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn),
-                     "pantry": True, "pantry_takes": True, "pantry_photos": True, "shared_meals": True, "kitchen": True, "pantry_links": list_sync_api.enabled(request, conn),
+                     "pantry": True, "pantry_takes": True, "pantry_photos": True, "shared_meals": True, "kitchen": True, "peptides": True, "pantry_links": list_sync_api.enabled(request, conn),
                      "recipe_apps": list_sync_api.enabled(request, conn), "off_send": off_send.enabled(request, conn, person.id)},
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},

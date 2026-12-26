@@ -24,7 +24,7 @@ public enum ServerAPI {
 
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
         public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{reply_id}", "{suggestion_id}", "{item_id}", "{feedback_id}", "{screenshot_id}",
-                                                         "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}", "{offer_id}"]
+                                                         "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}", "{offer_id}", "{log_id}"]
 
         /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
         /// (a Mealie recipe is named by its slug).
@@ -83,6 +83,13 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/activity", query: ["start", "end"]),
         Route("PUT", "/push/v1/api/activity/extra"),
         Route("PUT", "/push/v1/api/activity/more"),
+        Route("GET", "/push/v1/api/history", query: ["start", "end"]),
+        // The peptide log (note 65): the server's while paired both ways.
+        Route("GET", "/push/v1/api/peptides", query: ["start", "end"]),
+        Route("POST", "/push/v1/api/peptides"),
+        Route("PUT", "/push/v1/api/peptides/schedule"),
+        Route("PUT", "/push/v1/api/peptides/{log_id}"),
+        Route("DELETE", "/push/v1/api/peptides/{log_id}"),
         // The person's answer to the server's Open Food Facts question (the consent its barcode lookups ask for), and the account
         // settings the server owns (step 8). Never this iPhone's own: its theme, its camera, the AI's trust.
         Route("PATCH", "/push/v1/api/me/settings",

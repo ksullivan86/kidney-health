@@ -103,7 +103,7 @@ def test_conditional_treatment_fields_start_hidden_and_are_driven_by_dialysis() 
 def test_targets_editor_has_one_box_for_each_nutrient() -> None:
     assert "data-range-" not in INDEX
     for key in ("potassium_mg", "phosphorus_mg", "fluid_ml", "protein_g", "calcium_mg", "fat_g"):
-        assert INDEX.count(f'data-target="{key}"') == 1 and INDEX.count(f'data-kind="{key}"') == 1  # "min", "max" or "about"
+        assert INDEX.count(f'data-target="{key}"') == 1 and INDEX.count(f'data-kind="{key}"') == 1  # "min and max" with two boxes
     assert 'data-target-goal="fiber_g"' in INDEX  # FB-1: a goal, never "over"
     view = JS["js/views/profile.js"]
     assert "targets[inp.dataset.targetGoal] = v == null ? null : { min: v };" in view

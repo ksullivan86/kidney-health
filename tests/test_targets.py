@@ -715,7 +715,7 @@ def test_the_catalogue_covers_every_rule_of_section_4_4():
            "CA-1", "CA-2", "CA-3", "F-0", "F-0o", "F-1", "F-2", "F-3", "F-4", "C-1", "FB-1", "L-ALB", "L-BIC22", "L-BIC18",
            "L-UACR-A1", "L-UACR-A2", "L-UACR-A3", "L-A1C", "G-1",
            # no kidney disease (note 46)
-           "W-G", "E-G1", "E-G2", "P-G", "K-G", "PH-G", "NA-G", "F-G", "FB-G"}
+           "W-G", "E-G1", "E-G2", "P-G", "P-G2", "K-G", "PH-G", "NA-G", "F-G", "FB-G"}
     assert set(R.RULES) == ids
     for rule_id, rule in R.RULES.items():
         assert rule["opinion"] == (rule["opinion_note"] is not None), rule_id
@@ -789,9 +789,9 @@ def test_no_kidney_disease_gets_no_kidney_limits():
     # Goals the meal planner can aim for, not kidney limits; labs do not change them. Unspecified sex takes the higher value.
     assert t["potassium_mg"] == {"min": 3400} and t["phosphorus_mg"] == {"min": 700, "max": 4000} and t["fluid_ml"] == {"min": 3000}
     assert t["sodium_mg"] == 2300
-    assert t["protein_g"] == {"min": 56}  # 0.8 g/kg x 70 kg, no upper bound
+    assert t["protein_g"] == {"min": 75}  # 15 % of 2000 kcal, no upper bound
     assert t["calories_kcal"] == 2000  # no age or height: the label amount
-    assert rule_ids(result) == ["W-G", "E-G2", "P-G", "K-G", "PH-G", "NA-G", "CA-0", "F-G", "C-1", "FB-G"]
+    assert rule_ids(result) == ["W-G", "E-G2", "P-G", "P-G2", "K-G", "PH-G", "NA-G", "CA-0", "F-G", "C-1", "FB-G"]
     assert result["derived"]["mode"] == "general"
     assert not any("nephrologist" in n or "renal" in n for n in result["notes"])
     assert result["notes"][-1] == R.NOTES["END-G"]
@@ -823,8 +823,31 @@ def test_no_kidney_disease_sets_goals_for_every_nutrient(sex, birth_month, k, p,
     result = run({"ckd_stage": "none", "sex": sex, "birth_month": birth_month})
     t = result["targets"]
     assert t["potassium_mg"] == {"min": k} and t["phosphorus_mg"] == p and t["fluid_ml"] == {"min": fluid}
-    assert note(result, "Potassium") == f"Potassium: a goal of {k} mg/day. There is no upper limit."
-    assert note(result, "Phosphorus") == f"Phosphorus: {p['min']} to {p['max']} mg/day."
+    assert note(result, "Potassium") == f"Potassium: {k} mg/day to reach. There is no upper limit."
+    assert note(result, "Phosphorus") == f"Phosphorus: {p['min']} mg/day to reach. The app also tells you above {p['max']} mg, the safe upper limit."
+
+
+def test_no_kidney_disease_protein_is_a_share_of_calories_with_the_rda_as_the_floor():
+    who = {"ckd_stage": "none", "height_cm": 180, "weight_kg": 61.9, "sex": "male", "activity": "inactive"}
+    result = run({**who, "birth_month": "1986-05"})
+    kcal = result["targets"]["calories_kcal"]
+    picks = result["derived"]["protein_choices"]
+    assert picks == {"floor": 50, "everyday": int(nutrients._half_up(kcal * 0.15 / 4, 0)), "more": int(nutrients._half_up(kcal * 0.20 / 4, 0))}
+    assert result["targets"]["protein_g"] == {"min": picks["everyday"]}
+    older = run({**who, "birth_month": "1950-05"})  # over 70: 18 %
+    assert older["targets"]["protein_g"] == {"min": int(nutrients._half_up(older["targets"]["calories_kcal"] * 0.18 / 4, 0))}
+    heavy = run({"ckd_stage": "none", "weight_kg": 150})  # 0.8 g/kg is above 15 % of 2000 kcal
+    assert heavy["targets"]["protein_g"] == {"min": 120} and set(heavy["derived"]["protein_choices"].values()) == {120}
+
+
+def test_a_raised_urine_albumin_keeps_protein_at_the_floor_and_kidney_stages_get_no_choices():
+    raised = run({"ckd_stage": "none"}, {"uacr": 80})
+    assert raised["targets"]["protein_g"] == {"min": 56} and raised["derived"]["protein_choices"] is None
+    assert raised["derived"]["labs_used"]["uacr"]["value"] == 80 and "P-G2" not in rule_ids(raised)
+    assert "Ask your doctor" in note(raised, "Protein")
+    normal = run({"ckd_stage": "none"}, {"uacr": 10})
+    assert normal["targets"]["protein_g"] == {"min": 75} and normal["derived"]["labs_used"]["uacr"] is None
+    assert "protein_choices" not in run({"ckd_stage": "4"})["derived"]
 
 
 def test_no_kidney_disease_keeps_the_refusals_and_the_potassium_alert():

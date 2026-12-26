@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Siri on the phone's own log (design note 64): js/engine/voice.js reads the words, js/mock/voice.js asks, saves and says it back.
+// Siri on the phone's own log (design note 66): js/engine/voice.js reads the words, js/mock/voice.js asks, saves and says it back.
 // Run by pytest (tests/test_voice.py) against the whole demo engine in device mode with a fake IndexedDB.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -244,6 +244,29 @@ test('what is left uses the day\'s own targets and gives no advice', async () =>
   assert.equal(locked.state, 'stop'); assert.doesNotMatch(locked.say, /\d/);
 });
 
+test('what is left is the number Today shows', async () => {
+  const p = await phone();
+  const set = (extra) => { p.api._profile = { ...p.api._profile, ...extra, targets: { potassium_mg: { min: 2600, max: 4000 }, calcium_mg: { min: 10, max: 2500 } } }; };
+  set({ ckd_stage: 'none', dialysis: 'none', transplant_date: null });
+  await p.log('2 slices of white bread for breakfast');
+  assert.match((await p.say({ op: 'left', topic: 'potassium_mg' })).say, /of 2,?600 milligrams\. .* left\.$/); // an amount to reach
+  assert.match((await p.say({ op: 'left', topic: 'calcium_mg' })).say, /You have reached your target\.$/);
+  const all = await p.say({ op: 'left', topic: 'all' });
+  assert.match(all.say, /Target reached: calcium\./); assert.doesNotMatch(all.say, /Over your target/);
+  if (p.KH.rules.EDITION === 'general') return;
+  set({ ckd_stage: '4' });
+  assert.match((await p.say({ op: 'left', topic: 'potassium_mg' })).say, /of 4,?000 milligrams\. .* left\.$/); // with kidney disease, the one to stay under
+});
+
+test('insulin and medicine are never logged', async () => {
+  const p = await phone();
+  for (const t of ['I took 5 units of insulin', '10 units of humalog for lunch', 'my metformin', '2.5 mg of tirzepatide']) {
+    const out = await p.raw({ op: 'log', text: t });
+    assert.equal(out.state, 'stop', t); assert.match(out.say, /Nothing was saved/);
+  }
+  assert.equal(p.entries().length, 0);
+});
+
 test('a number the food did not list is said', async () => {
   const p = await phone();
   p.api._profile.targets = { potassium_mg: { max: 2000 } };
@@ -279,6 +302,7 @@ test('water, weight, blood pressure and the shopping list, each with undo', asyn
 
 test('on hemodialysis a weight is asked before or after', async () => {
   const p = await phone();
+  if (p.KH.rules.EDITION === 'general') return; // Feed Me has no kidney fields
   p.api._profile.dialysis = 'hemodialysis';
   const out = await p.say({ op: 'measure', kind: 'weight', text: '80 kilos' }, true, 'Before dialysis');
   assert.equal(out.state, 'done', JSON.stringify(out)); assert.equal(p.api._weights[0].context, 'before_dialysis');

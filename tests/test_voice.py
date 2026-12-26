@@ -1,10 +1,13 @@
-"""Siri on the phone's own log (design note 64): the page's rules, and what the iPhone app may and may not do around them."""
+"""Siri on the phone's own log (design note 66): the page's rules, and what the iPhone app may and may not do around them."""
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 IOS = ROOT / "ios" / "KidneyHealth" / "Phone"
@@ -16,12 +19,16 @@ CARD = (ROOT / "app/static/js/views/siri.js").read_text(encoding="utf-8")
 
 
 def _code(text: str) -> str:
-    return re.sub(r"^\s*//.*$|(?<=\s)//.*$|/\*.*?\*/", "", text, flags=re.M | re.S)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"(^|\s)//[^\n]*", r"\1", text)
 
 
-def test_the_page_rules():
+@pytest.mark.parametrize("edition", ["kidney", "general"])
+def test_the_page_rules(edition):
+    """In both editions: this code is the same in Kidney Health and Feed Me."""
     assert shutil.which("node"), "Node.js 22 is needed (CLAUDE.md, Parity)"
-    done = subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "voice.test.mjs")], capture_output=True, text=True, timeout=300, check=False)
+    done = subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "voice.test.mjs")], capture_output=True, text=True, timeout=300, check=False,
+                          env={**os.environ, "KH_TEST_EDITION": edition})
     assert done.returncode == 0, done.stdout + done.stderr
 
 
@@ -70,7 +77,10 @@ def test_the_app_holds_no_rules_and_logs_nothing():
 
 
 def test_siri_uses_no_ai_and_speaks_of_no_dose():
-    code = _code(PAGE).lower()
+    code = _code(PAGE)
+    refusal = [ln for ln in code.splitlines() if "insulin" in ln]
+    assert len(refusal) == 1 and "stop('I only log food and drink. Nothing was saved.')" in refusal[0]
+    code = code.replace(refusal[0], "").lower()
     for word in ("/api/ai", "/api/vision", "kh.ai.", "insulin", "dose", "bolus", "/api/foods/barcode", "openfoodfacts"):
         assert word not in code, word
 

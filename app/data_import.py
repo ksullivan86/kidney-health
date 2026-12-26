@@ -90,7 +90,13 @@ from .models import (
     MAX_WEIGHTS_PER_DAY,
     MAX_GLUCOSE_PER_DAY,
     GlucoseContext,
+    MAX_PEPTIDE_NAMES,
     GlucoseCreate,
+    MAX_PEPTIDES_PER_DAY,
+    PeptideCreate,
+    PeptideSchedule,
+    PeptideSite,
+    PeptideUnit,
     MIN_SERVING_G,
     Analyte,
     BloodPressureContext,
@@ -135,6 +141,7 @@ MAX_SYMPTOMS = 20_000
 MAX_WEIGHTS = 20_000
 MAX_BLOOD_PRESSURES = 20_000
 MAX_GLUCOSE = 50_000
+MAX_PEPTIDE_LOGS = 50_000
 MAX_PANTRY = MAX_PANTRY_ITEMS  # the pantry's own limit (app/pantry.py MAX_ITEMS)
 MAX_SETTINGS = 200
 MAX_SKIPPED_SHOWN = 100  # skipped items listed in the answer; the total is always given
@@ -651,6 +658,44 @@ class ImportGlucose(_Strict):
         return self
 
 
+class ImportPeptide(_Strict):
+    """A log of ``export.json`` (schema step 71), checked exactly like ``POST /api/peptides``."""
+
+    id: Id
+    date: str
+    time: str | None = None
+    name: str
+    amount: Annotated[float, Field(allow_inf_nan=False)]
+    unit: PeptideUnit
+    site: PeptideSite
+    note: _short(MAX_BODY_NOTE) | None = None
+    created_at: Timestamp
+    client_id: str | None = None
+
+    @field_validator("client_id")
+    @classmethod
+    def _cid(cls, v: str | None) -> str | None:
+        return validate_client_id(v)
+
+    @field_validator("created_at")
+    @classmethod
+    def _time(cls, v: str) -> str:
+        return parse_timestamp(v)
+
+    def as_recorded(self) -> PeptideCreate:
+        return PeptideCreate(date=self.date, time=self.time, name=self.name, amount=self.amount, unit=self.unit, site=self.site, note=self.note or "")
+
+    @model_validator(mode="after")
+    def _as_recorded(self) -> "ImportPeptide":
+        try:
+            self.as_recorded()
+        except ValidationError as exc:
+            first = exc.errors(include_url=False, include_context=False, include_input=False)[0]
+            where = ".".join(str(p) for p in first["loc"]) or "log"
+            raise ValueError(f"{where}: {str(first['msg']).removeprefix('Value error, ')[:120]}") from None
+        return self
+
+
 class ImportBloodPressure(_Strict):
     """A blood pressure reading of ``export.json``, checked exactly like ``POST /api/body/blood-pressure``."""
 
@@ -787,6 +832,8 @@ class ExportFile(_Strict):
     food_preferences: Annotated[list[ImportFoodPreference], Field(max_length=MAX_FOOD_PREFERENCES)] = []
     pantry: Annotated[list[ImportPantryItem], Field(max_length=MAX_PANTRY)] = []
     glucose_readings: Annotated[list[ImportGlucose], Field(max_length=MAX_GLUCOSE)] = []
+    peptide_logs: Annotated[list[ImportPeptide], Field(max_length=MAX_PEPTIDE_LOGS)] = []
+    peptide_schedules: Annotated[list[PeptideSchedule], Field(max_length=MAX_PEPTIDE_NAMES)] = []
     # Accepted without looking inside, never read or stored.
     user: Any = None
     ai_audit: Any = None
@@ -1039,6 +1086,7 @@ class Importer:
             "blood_pressures": c.execute("SELECT COUNT(*) FROM blood_pressures WHERE user_id = ?", (u,)).fetchone()[0],
             "pantry": c.execute("SELECT COUNT(*) FROM pantry_items WHERE user_id = ?", (u,)).fetchone()[0],
             "glucose_readings": c.execute("SELECT COUNT(*) FROM glucose_readings WHERE user_id = ?", (u,)).fetchone()[0],
+            "peptide_logs": c.execute("SELECT COUNT(*) FROM peptide_logs WHERE user_id = ?", (u,)).fetchone()[0],
         }
 
     # -- foods ----------------------------------------------------------------------------------------------------
@@ -1372,6 +1420,44 @@ class Importer:
             per_day[rec.date] += 1
             self.counts["glucose_readings"] += 1
 
+    def import_peptides(self) -> None:
+        """Peptide logs (schema step 71): an identical log is left out. A schedule is added where the name has none."""
+        from .peptides import key_of, round4
+        c, u = self.conn, self.uid
+        have: Counter[tuple] = Counter()
+        names: dict[str, str] = {}
+        per_day: Counter[str] = Counter()
+        for r in c.execute("SELECT date, time, name, name_key, amount, unit, site, note FROM peptide_logs WHERE user_id = ? ORDER BY id", (u,)):
+            have[(r["date"], r["time"], r["name_key"], r["amount"], r["unit"], r["site"], r["note"])] += 1
+            names.setdefault(r["name_key"], r["name"])
+            per_day[r["date"]] += 1
+        for index, p in enumerate(self.doc.peptide_logs):
+            rec = p.as_recorded()
+            key, amount = key_of(rec.name), round4(rec.amount)
+            identity = (rec.date, rec.time, key, amount, rec.unit, rec.site, rec.note)
+            if have[identity] > 0:
+                have[identity] -= 1
+                self.already["peptide_logs"] += 1
+                continue
+            if per_day[rec.date] >= MAX_PEPTIDES_PER_DAY:
+                self.skip("peptide_logs", index, f"{rec.name} on {rec.date}",
+                          f"that day already has {MAX_PEPTIDES_PER_DAY} logs, the most one day holds")
+                continue
+            if key not in names and len(names) >= MAX_PEPTIDE_NAMES:
+                self.skip("peptide_logs", index, f"{rec.name} on {rec.date}", f"you already have {MAX_PEPTIDE_NAMES} different names, the most there can be")
+                continue
+            c.execute(
+                "INSERT INTO peptide_logs (user_id, date, time, name, name_key, amount, unit, site, note, client_id, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (u, rec.date, rec.time, names.setdefault(key, rec.name), key, amount, rec.unit, rec.site, rec.note,
+                 self.free_id("peptide_logs", p.client_id), p.created_at, p.created_at))
+            per_day[rec.date] += 1
+            self.counts["peptide_logs"] += 1
+        for s in self.doc.peptide_schedules:
+            if s.every_days is not None and key_of(s.name) in names:
+                c.execute("INSERT OR IGNORE INTO peptide_schedules (user_id, name_key, every_days, updated_at) VALUES (?, ?, ?, ?)",
+                          (u, key_of(s.name), s.every_days, utcnow()))
+
     def import_blood_pressures(self) -> None:
         c, u = self.conn, self.uid
         keys = {r[0] for r in c.execute("SELECT source_key FROM blood_pressures WHERE user_id = ? AND source_key IS NOT NULL", (u,))}
@@ -1518,6 +1604,7 @@ class Importer:
         self.import_preferences()
         self.import_pantry()
         self.import_glucose()
+        self.import_peptides()
         self.import_profile_and_settings()
 
     def skipped_answer(self) -> dict[str, Any]:
@@ -1528,9 +1615,9 @@ class Importer:
 
 COUNT_KEYS = ("log_entries", "custom_foods", "shared_foods_kept_as_own", "shared_foods_linked", "built_in_foods_matched",
               "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "food_preferences", "pantry", "glucose_readings",
-              "profile", "settings")
+              "peptide_logs", "profile", "settings")
 ALREADY_KEYS = ("log_entries", "custom_foods", "shared_foods_linked", "meal_templates", "lab_results", "symptoms",
-                "weights", "blood_pressures", "food_preferences", "pantry", "glucose_readings")
+                "weights", "blood_pressures", "food_preferences", "pantry", "glucose_readings", "peptide_logs")
 
 
 def _file_summary(doc: ExportFile) -> dict[str, Any]:
@@ -1542,7 +1629,7 @@ def _file_summary(doc: ExportFile) -> dict[str, Any]:
                     "lab_results": len(doc.lab_results), "symptoms": len(doc.symptoms),
                     "weights": len(doc.weights), "blood_pressures": len(doc.blood_pressures),
                     "food_preferences": len(doc.food_preferences), "pantry": len(doc.pantry),
-                    "glucose_readings": len(doc.glucose_readings),
+                    "glucose_readings": len(doc.glucose_readings), "peptide_logs": len(doc.peptide_logs),
                     "profile": 1 if doc.profile is not None else 0},
     }
 
@@ -1566,7 +1653,7 @@ def run_import(conn: sqlite3.Connection, user_id: int, raw: bytes, *, dry_run: b
             audit(conn, user_id, "data.imported", "user", user_id, ip=ip, merge=merge, profile=bool(importer.counts["profile"]),
                   **{k: int(importer.counts[k]) for k in ("log_entries", "custom_foods", "meal_templates", "lab_results",
                                                           "symptoms", "weights", "blood_pressures", "food_preferences", "pantry",
-                                                          "glucose_readings")})
+                                                          "glucose_readings", "peptide_logs")})
             conn.commit()
             committed = True
     except sqlite3.OperationalError as exc:
