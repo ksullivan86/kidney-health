@@ -21,6 +21,7 @@ from . import brand, carb_marks
 from . import auth, crypto, foods, log as log_router, mail, meals, profile, pwa, security
 from . import making  # schema step 40: /api/meals/{id}/photo and /make-order (design note 40, Make it)
 from . import pantry  # schema step 41: /api/pantry (design note 41)
+from . import pantry_photos  # schema step 69: photos of pantry items (design note 63)
 from . import pantry_links  # /api/pantry/links: Grocy and Tandoor (design note 41 §5)
 from . import batches  # schema step 42: /api/batches (design note 43, Cook a batch)
 from . import cooks  # schema step 61: /api/cooks (design note 57, Cook together)
@@ -246,6 +247,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(meals.router)
     app.include_router(making.router)
     app.include_router(pantry.router)
+    app.include_router(pantry_photos.router)
     app.include_router(pantry_links.router)
     app.include_router(batches.router)
     app.include_router(preps.router)

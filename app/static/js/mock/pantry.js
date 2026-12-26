@@ -1,7 +1,8 @@
 /* Kidney Diet Log — demo API: the pantry (twin of app/pantry.py, design note 41).
 
    GET/POST /api/pantry, PUT/DELETE /api/pantry/{id} and POST /api/pantry/use, with the server's checks and texts, checked by the
-   request script in tests/data/pantry_vectors.json. Taking stock out is KH.pantry.take (js/engine/pantry.js). Items live in
+   request script in tests/data/pantry_vectors.json. An item's photo (app/pantry_photos.py, design note 63) is kept with it; the demo, and
+   the iPhone app with no server, have the person's own photos only, never a product's. Taking stock out is KH.pantry.take (js/engine/pantry.js). Items live in
    `_pantry` (made on first use), so "Keep my data in this browser" and the iPhone app keep them with the rest of the demo. */
 (() => {
   'use strict';
@@ -11,11 +12,13 @@
   const P = KH.pantry;
 
   const MAX_ITEMS = 1000, MAX_GRAMS = 100000, MAX_PACKS = 999, MAX_USE = 200, NAME_MAX = 120;
+  const MAX_PHOTO_BYTES = 120000; // app/pantry_photos.py
   const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'home_id', 'weighed'];
   // The demo has no household, so no homes (design note 47): a home_id is checked like the server's, then not found.
   const noHome = (body) => { if (body && body.home_id != null) fail(404, 'That home was not found.'); };
   const BARCODE = /^\d{8,14}$/;
   const PLACE_RANK = { cupboard: 0, fridge: 1, freezer: 2 };
+  const photoRef = (it) => (it.photo ? { id: it.photo.sha, source: 'own', url: null } : null);
   const round1 = (g) => (g == null ? null : P.tenths(g) / 10);
 
   function itemBody(body) {
@@ -60,7 +63,7 @@
       if (it.food_id != null) { const f = this._food(it.food_id); if (f && this._foodVisible(f)) foodName = f.name; }
       return { id: it.id, name: it.name, food_id: it.food_id, food_name: foodName, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
         open_g: it.open_g, tare_g: it.tare_g, on_hand_g: P.onHand(it.packs, it.pack_g, it.open_g), best_before: it.best_before,
-        barcode: it.barcode, link_app: it.link_app || null, link_id: it.link_id || null, home_id: null, home: null, weighed_at: it.weighed_at || null, created_at: it.created_at, updated_at: it.updated_at };
+        barcode: it.barcode, link_app: it.link_app || null, link_id: it.link_id || null, home_id: null, home: null, weighed_at: it.weighed_at || null, photo: photoRef(it), created_at: it.created_at, updated_at: it.updated_at };
     },
     _pantrySorted() {
       return this._pantryMine().sort((a, b) => (PLACE_RANK[a.place] - PLACE_RANK[b.place]) || nocaseCompare(a.name, b.name) || (a.id - b.id));
@@ -133,7 +136,7 @@
 
   // ---- the routes on this page or phone ----
   const local = {
-    list() { return { items: this._pantrySorted().map((it) => this._pantryView(it)), household: null }; }, // the demo has no household
+    list() { return { items: this._pantrySorted().map((it) => this._pantryView(it)), household: null, photos_wanted: 0 }; }, // the demo has no household
     add({ body }) {
       const fields = itemBody(body);
       if (fields.food_id != null) this._foodOr404(fields.food_id);
@@ -174,7 +177,33 @@
       }
       return fail(405, 'Method Not Allowed');
     },
+    // Photos (app/pantry_photos.py): a page asks for them by id, a few at a time.
+    photos({ qp }) {
+      const ids = photoIds(qp('ids'));
+      return { photos: Object.fromEntries(this._pantryMine().filter((it) => it.photo && ids.includes(it.photo.sha)).map((it) => [it.photo.sha, it.photo.jpeg])) };
+    },
+    photoFoods() {
+      const out = new Map();
+      for (const it of this._pantryMine()) {
+        const f = it.photo && it.food_id != null && !out.has(it.food_id) ? this._food(it.food_id) : null;
+        if (f) out.set(f.id, { food_id: f.id, name: f.name, photo: it.photo.sha });
+      }
+      return { foods: [...out.values()].sort((a, b) => a.food_id - b.food_id) };
+    },
+    photoFind() { this._currentUser(); return { found: 0, more: false, wait: 0 }; },
+    photo({ method, id, body }) {
+      if (!['PUT', 'DELETE'].includes(method)) fail(405, 'Method Not Allowed');
+      let it = null;
+      const found = () => { it = this._pantryItem(id); };
+      const photo = method === 'PUT' ? M.photoBody(body, MAX_PHOTO_BYTES, found) : found();
+      if (photo) it.photo = photo; else delete it.photo;
+      return { photo: photoRef(it) };
+    },
   };
+  function photoIds(text) {
+    if (!/^[0-9a-f]+(,[0-9a-f]+)*$/.test(text || '')) fail(400, "ids: String should match pattern '^[0-9a-f]+(,[0-9a-f]+)*$'");
+    return text.split(',').slice(0, 16);
+  }
   function useBody(body) {
     const c = new Check(body);
     c.models('items', (ic) => {
@@ -255,7 +284,8 @@
     for (const it of [...mine]) {
       const body = await forServer(api, { name: it.name, food_id: it.food_id, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
         open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode });
-      await viaServer('POST', '/api/pantry', body);
+      const made = (await viaServer('POST', '/api/pantry', body)).json;
+      if (it.photo && isDict(made) && await serverHas('pantryPhotos')) await viaServer('PUT', `/api/pantry/${Number(made.id)}/photo`, { jpeg: it.photo.jpeg });
       const st = api._pantryState();
       st.items.splice(st.items.indexOf(it), 1);
       if (M.onWrite) M.onWrite(api, 'POST', '/api/pantry');
@@ -266,7 +296,7 @@
       await sendOwn(this);
       const res = await viaServer('GET', '/api/pantry');
       const items = isDict(res.json) && Array.isArray(res.json.items) ? res.json.items : [];
-      return { items: items.map((it) => shown(this, it)) };
+      return { items: items.map((it) => shown(this, it)), photos_wanted: Number(res.json && res.json.photos_wanted) || 0 };
     },
     async add({ body }) {
       itemBody(body); // checked here first, so a mistake reads the same with or without the server
@@ -305,6 +335,28 @@
       if (method === 'DELETE') { await viaServer('DELETE', `/api/pantry/${Number(id)}`); return null; }
       return fail(405, 'Method Not Allowed');
     },
+    // A server from before photos (services.pantry_photos) has none, and its items name none, so the screens offer none.
+    async photos({ qp }) {
+      const ids = photoIds(qp('ids'));
+      return (await serverHas('pantryPhotos')) ? (await viaServer('GET', `/api/pantry/photos?ids=${ids.join(',')}`)).json : { photos: {} };
+    },
+    async photoFoods() {
+      const res = (await serverHas('pantryPhotos')) ? (await viaServer('GET', '/api/pantry/photos/foods')).json : null;
+      const foods = isDict(res) && Array.isArray(res.foods) ? res.foods.filter(isDict) : [];
+      return { foods: foods.map((f) => ({ ...f, food_id: here(this, f.food_id, f.name) })).filter((f) => f.food_id != null) };
+    },
+    async photoFind({ body }) {
+      const none = { found: 0, more: false, wait: 0 };
+      if (!(await serverHas('pantryPhotos'))) return none;
+      const mine = isDict(body) && body.food_id != null ? await onServer(this, body.food_id) : null;
+      if (isDict(body) && body.food_id != null && mine == null) return none;
+      return (await viaServer('POST', '/api/pantry/photos/find', mine != null ? { food_id: mine } : {})).json;
+    },
+    async photo({ method, id, body }) {
+      if (!['PUT', 'DELETE'].includes(method)) fail(405, 'Method Not Allowed');
+      if (!(await serverHas('pantryPhotos'))) fail(404, 'Your server needs an update before it can keep photos.');
+      return (await viaServer(method, `/api/pantry/${Number(id)}/photo`, method === 'PUT' ? body : undefined)).json;
+    },
   };
   // The demo, and the iPhone app with no server: the routes here. Paired both ways with a server that has the pantry: its routes.
   const either = (name) => function (args) {
@@ -317,6 +369,10 @@
   route('POST', '/api/pantry/use', either('use'));
   route('GET', '/api/pantry/links', either('links'));
   route('*', /^\/api\/pantry\/links\/.+$/, either('link'));
+  route('GET', '/api/pantry/photos', either('photos'));
+  route('GET', '/api/pantry/photos/foods', either('photoFoods'));
+  route('POST', '/api/pantry/photos/find', either('photoFind'));
+  route('*', '/api/pantry/{id}/photo', either('photo'));
   route('*', '/api/pantry/{id}', either('item'));
   // Recipes from a recipe app (app/recipe_apps.py, design note 42). The demo, and the iPhone app with no server or with a server
   // that does not offer them (`services.recipe_apps` of GET /push/v1/about), answer as the server does with the switch off, so Make

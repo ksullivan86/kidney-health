@@ -117,6 +117,7 @@ class Runtime:
         self.bucket = off.TokenBucket(rate_per_minute)
         self.last_purge: float = 0.0
         self.usda_paused_until: float = 0.0
+        self.photos_paused_until: float = 0.0  # app/pantry_photos.py
         self._locks: weakref.WeakValueDictionary[str, threading.Lock] = weakref.WeakValueDictionary()
         self._guard = threading.Lock()
 

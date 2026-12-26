@@ -394,12 +394,12 @@
         + `${e.added_by ? `, added by ${e.added_by}` : ''}`;
     const btn = h('button', { class: `row-btn${planned ? ' planned' : ''}`, type: 'button', 'aria-label': label },
       ratingIcon(e.kidney_rating),
-      h('div', { class: 'row-main' },
+      KH.pics.onFood(h('div', { class: 'row-main' },
         h('div', { class: 'row-title' }, e.food_name, planned ? h('span', { class: 'badge planned' }, 'planned') : null,
           waiting ? h('span', { class: `badge ${e.failed || e.conflict || serverReview(e) ? 'failed' : 'pending'}` }, waiting) : null, KH.guidance ? KH.guidance.lowBadge(e) : null),
         h('div', { class: 'row-sub' }, h('span', { class: 'entry-servings' }, amount + leftText), e.note ? h('span', { class: 'entry-note' }, ` · ${e.note}`) : null,
           // Planned by someone on the person's Care team (design note 25).
-          e.added_by ? h('span', { class: 'entry-added-by' }, ` · Added by ${e.added_by}`) : null)),
+          e.added_by ? h('span', { class: 'entry-added-by' }, ` · Added by ${e.added_by}`) : null)), e.food_id),
       nums);
     btn.addEventListener('click', () => {
       if (!needsReview(e)) { views().add.openEntrySheet('edit', { entry: e, trigger: btn }); return; }

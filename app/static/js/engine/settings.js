@@ -177,7 +177,7 @@
       help: 'A barcode that Open Food Facts or USDA did not know is not asked again for this long.' },
     { key: 'food.off_consent', type: 'bool', default: false, scope: 'user', env: null,
       label: 'Also use Open Food Facts',
-      help: 'A public food list anyone can edit, so it is less accurate than USDA. It is asked only when USDA does not have the barcode. Off: it is never used.' },
+      help: 'A public food list anyone can edit, so it is less accurate than USDA. It is asked for a food only when USDA does not have the barcode, and for product photos. Off: it is never used.' },
     { key: 'food.off_contact', type: 'str', minLength: 3, maxLength: 200, pattern: '^[\\x20-\\x27\\x2a-\\x5b\\x5d-\\x7e]+$',
       default: 'https://github.com/ksullivan86/kidney-health', scope: 'instance', env: 'OFF_CONTACT',
       label: 'Contact sent to Open Food Facts',

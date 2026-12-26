@@ -29,7 +29,7 @@ export function loadDemo({ extra = [], navigator = { userAgent: 'node', onLine: 
     apply: () => noop,
     construct: () => noop,
   });
-  const context = vm.createContext({ console, URL, URLSearchParams, setTimeout, clearTimeout, setInterval, clearInterval, TextEncoder, TextDecoder, crypto });
+  const context = vm.createContext({ console, URL, URLSearchParams, setTimeout, clearTimeout, setInterval, clearInterval, TextEncoder, TextDecoder, crypto, atob, btoa });
   Object.assign(context, globals); // e.g. KDL_PREVIEW and KDL_DEVICE, read by core.js as it loads
   Object.assign(context, { document: noop, navigator, location: new URL('http://localhost/?mock=1'),
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} } });

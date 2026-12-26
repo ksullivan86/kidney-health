@@ -186,6 +186,20 @@
   }
   function making(api, id) { api._mealMaking = api._mealMaking || {}; return api._mealMaking[id] || (api._mealMaking[id] = {}); }
   function tidy(api, id) { const m = api._mealMaking && api._mealMaking[id]; if (m && !m.photo && !m.make_order) delete api._mealMaking[id]; }
+  // The checks of a photo sent as base64 (app/imagecheck.py reads the whole file on the server): { jpeg, sha }.
+  // `found` looks the row up: after the body's own checks and before the picture's, as on the server.
+  M.photoBody = function photoBody(body, maxBytes, found = () => {}) {
+    const c = new Check(body);
+    c.str('jpeg', { required: true, max: Math.floor(maxBytes * 4 / 3) + 8, nullable: false });
+    for (const k of Object.keys(c.body)) if (k !== 'jpeg') c.err(k, 'Extra inputs are not permitted');
+    const b = c.done();
+    found();
+    let raw;
+    try { raw = atob(b.jpeg); } catch (e) { fail(422, 'The photo could not be read.'); }
+    if (raw.length > maxBytes) fail(413, `The photo is larger than ${Math.floor(maxBytes / 1024)} KiB.`);
+    if (!raw.startsWith('\xff\xd8\xff')) fail(415, 'Send the photo as a JPEG (image/jpeg).');
+    return { jpeg: b.jpeg, sha: shortHash(b.jpeg) };
+  };
   route('*', '/api/meals/{id}/photo', function ({ method, id, body }) {
     const t = this._template(id);
     const m = this._mealMaking && this._mealMaking[t.id];
@@ -195,15 +209,9 @@
     }
     if (method === 'DELETE') { if (m) { delete m.photo; delete m.sha; tidy(this, t.id); } return null; }
     if (method !== 'PUT') return fail(405, 'Method Not Allowed');
-    const c = new Check(body);
-    c.str('jpeg', { required: true, max: Math.floor(MAX_PHOTO_BYTES * 4 / 3) + 8, nullable: false });
-    const b = c.done();
-    let raw;
-    try { raw = atob(b.jpeg); } catch (e) { fail(422, 'The photo could not be read.'); }
-    if (raw.length > MAX_PHOTO_BYTES) fail(413, `The photo is larger than ${Math.floor(MAX_PHOTO_BYTES / 1024)} KiB.`);
-    if (!raw.startsWith('\xff\xd8\xff')) fail(415, 'Send the photo as a JPEG (image/jpeg).');
+    const photo = M.photoBody(body, MAX_PHOTO_BYTES);
     const slot = making(this, t.id);
-    slot.photo = b.jpeg; slot.sha = shortHash(b.jpeg);
+    slot.photo = photo.jpeg; slot.sha = photo.sha;
     return this._templateView(t);
   });
   route('PUT', '/api/meals/{id}/make-order', function ({ id, body }) {

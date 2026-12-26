@@ -132,9 +132,10 @@
   const SOURCE_TAG = { builtin: 'Food list', usda: 'USDA', off: 'Open Food Facts', custom: 'Your food', user: 'Your food' };
   const tagPill = (text) => h('span', { class: 'food-source' }, text);
   const has = (name, q) => String(name || '').toLowerCase().includes(q.toLowerCase());
-  function extraRow(title, sub, tag, onClick) {
-    const btn = h('button', { class: 'row-btn', type: 'button' },
-      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, title, tagPill(tag)), sub ? h('div', { class: 'row-sub' }, sub) : null));
+  function extraRow(title, sub, tag, onClick, photo = null) {
+    const main = h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, title, tagPill(tag)), sub ? h('div', { class: 'row-sub' }, sub) : null);
+    if (photo) KH.pics.put(main, photo.id);
+    const btn = h('button', { class: 'row-btn', type: 'button' }, main);
     btn.addEventListener('click', () => onClick(btn));
     return h('li', { class: 'search-extra' }, btn);
   }
@@ -158,7 +159,7 @@
       ...pantry.filter((i) => has(i.name, q)).slice(0, 5).map((i) => extraRow(i.name, i.place ? `In the ${i.place}` : null, 'Pantry', async (b) => {
         if (!i.food_id) { if (KH.views.pantry) KH.views.pantry.edit(i, b); return; }
         try { openEntrySheet('add', { food: await api.food(i.food_id), trigger: b }); } catch (e) { toastError(e); }
-      })),
+      }, i.photo)),
     ];
     if (!rows.length) return;
     const empty = resultsEl.querySelector('.empty-state');
@@ -220,10 +221,10 @@
     for (const k of ROW_NUMBERS) nums.append(h('span', { class: 'n' }, `${NUT[k].short} `, h('b', {}, fmtNum(f.nutrients[k], k)), ` ${NUT[k].unit}`));
     const btn = h('button', { class: 'row-btn', type: 'button' },
       ratingIcon(f.kidney_rating),
-      h('div', { class: 'row-main' },
+      KH.pics.onFood(h('div', { class: 'row-main' },
         h('div', { class: 'row-title' }, f.name, f.brand ? h('span', { class: 'row-sub' }, ` (${f.brand})`) : null,
           f.source ? tagPill(SOURCE_TAG[f.source] || f.source) : null),
-        h('div', { class: 'row-sub' }, f.serving_desc, f.flags && f.flags.includes('hypo_treatment') ? ' · for treating a low' : '')),
+        h('div', { class: 'row-sub' }, f.serving_desc, f.flags && f.flags.includes('hypo_treatment') ? ' · for treating a low' : '')), f.id),
       nums);
     btn.addEventListener('click', () => openEntrySheet('add', { food: f, trigger: btn }));
     return btn;
@@ -331,6 +332,7 @@
     updatePreview();
     entryButtons();
     sheets.open(entryDlg, trigger, entryServings);
+    if (mode === 'add') KH.pics.findFood(food).then((found) => { if (found && entryCurrent(turn)) renderSheetFood(); });
     if (!food && entry && entry.food_id == null) {
       $('#entry-grams-hint').textContent = 'Serving size unavailable offline';
     } else if (!food && entry) {
@@ -441,8 +443,10 @@
   function renderSheetFood() {
     const f = sheet.food;
     const name = f ? f.name : sheet.entry.food_name;
-    const sub = $('#sheet-entry-food');
-    clear(sub);
+    const sub = h('div', {}); // new each time, so a photo that arrives late never stands beside another food
+    clear($('#sheet-entry-food')).append(sub);
+    const foodId = f ? f.id : sheet.entry.food_id;
+    KH.pics.onFood(sub, foodId, 'is-large');
     const rating = f ? f.kidney_rating : sheet.entry.kidney_rating;
     sub.append(h('span', { class: 'sheet-food-name' }, name), f && f.brand ? ` (${f.brand})` : '', f ? ` · ${f.serving_desc}` : '', ' ', f && rating !== 'red' && rating !== 'yellow' && unlisted(f.nutrients)
       ? h('span', { class: 'pill' }, unlisted(f.nutrients)) : levelPill(rating, rating === 'red' ? 'High concern' : rating === 'yellow' ? 'Moderate' : (KH.brand && KH.brand.edition === 'general') ? 'Nothing to watch' : 'Kidney-friendly'));

@@ -203,8 +203,8 @@
     const actions = h('span', { class: 'lists-row-actions' });
     const li = h('li', { class: `shop-item${it.ticked ? ' done' : ''}` },
       h('label', { class: 'check shop-check', for: id }, cb,
-        h('span', { class: 'check-text' }, h('span', { class: 'shop-name' }, it.name),
-          bits || who ? h('span', { class: 'hint' }, [bits, who].filter(Boolean).join(' · ')) : null)),
+        KH.pics.onFood(h('span', { class: 'check-text' }, h('span', { class: 'shop-name' }, it.name),
+          bits || who ? h('span', { class: 'hint' }, [bits, who].filter(Boolean).join(' · ')) : null), it.food_id)),
       actions);
     actions.append(h('button', { class: 'link-btn', type: 'button', 'aria-label': `Edit ${it.name}`, onclick: () => editRow(li, it) }, 'Edit'));
     cb.addEventListener('change', async () => {

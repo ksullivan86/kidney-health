@@ -59378,7 +59378,8 @@
        "link_id": null,
        "home_id": null,
        "home": null,
-       "weighed_at": null
+       "weighed_at": null,
+       "photo": null
       },
       {
        "name": "Rice bag",
@@ -59396,7 +59397,8 @@
        "link_id": null,
        "home_id": null,
        "home": null,
-       "weighed_at": null
+       "weighed_at": null,
+       "photo": null
       },
       {
        "name": "Soup jars",
@@ -59414,7 +59416,8 @@
        "link_id": null,
        "home_id": null,
        "home": null,
-       "weighed_at": null
+       "weighed_at": null,
+       "photo": null
       },
       {
        "name": "Tea",
@@ -59432,7 +59435,8 @@
        "link_id": null,
        "home_id": null,
        "home": null,
-       "weighed_at": null
+       "weighed_at": null,
+       "photo": null
       },
       {
        "name": "Bananas",
@@ -59450,7 +59454,8 @@
        "link_id": null,
        "home_id": null,
        "home": null,
-       "weighed_at": null
+       "weighed_at": null,
+       "photo": null
       },
       {
        "name": "Old tin",
@@ -59468,7 +59473,8 @@
        "link_id": null,
        "home_id": null,
        "home": null,
-       "weighed_at": null
+       "weighed_at": null,
+       "photo": null
       },
       {
        "name": "Old tin",
@@ -59486,7 +59492,8 @@
        "link_id": null,
        "home_id": null,
        "home": null,
-       "weighed_at": null
+       "weighed_at": null,
+       "photo": null
       },
       {
        "name": "Old tin",
@@ -59504,10 +59511,12 @@
        "link_id": null,
        "home_id": null,
        "home": null,
-       "weighed_at": null
+       "weighed_at": null,
+       "photo": null
       }
      ],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   }

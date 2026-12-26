@@ -560,7 +560,8 @@
     "ok": true,
     "body": {
      "items": [],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   },
@@ -599,6 +600,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -635,6 +637,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -669,6 +672,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -706,6 +710,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -743,6 +748,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -775,6 +781,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -797,6 +804,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -819,6 +827,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -841,6 +850,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -863,11 +873,13 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
      ],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   },
@@ -903,6 +915,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -1033,6 +1046,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1055,6 +1069,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1077,6 +1092,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1099,6 +1115,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1121,11 +1138,13 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
      ],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   },
@@ -1160,6 +1179,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -1232,6 +1252,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -1269,6 +1290,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -1358,6 +1380,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -1395,6 +1418,7 @@
      "home_id": null,
      "home": null,
      "weighed_at": null,
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
     }
@@ -1510,6 +1534,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1532,6 +1557,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1554,6 +1580,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1576,6 +1603,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1598,6 +1626,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1620,6 +1649,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1642,6 +1672,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1664,6 +1695,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1686,6 +1718,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1708,11 +1741,13 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
      ],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   },
@@ -1755,6 +1790,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1777,6 +1813,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1799,6 +1836,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1821,6 +1859,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1843,6 +1882,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1865,6 +1905,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1887,6 +1928,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1909,6 +1951,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1931,6 +1974,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -1953,11 +1997,13 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
      ],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   },
@@ -2013,6 +2059,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2035,6 +2082,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2057,6 +2105,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2079,6 +2128,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2101,6 +2151,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2123,6 +2174,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2145,6 +2197,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2167,6 +2220,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2189,6 +2243,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2211,11 +2266,13 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
      ],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   },
@@ -2304,6 +2361,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2326,6 +2384,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2348,6 +2407,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2370,6 +2430,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2392,6 +2453,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2414,6 +2476,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2436,6 +2499,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2458,6 +2522,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2480,6 +2545,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -2502,11 +2568,13 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
      ],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   },
@@ -2544,8 +2612,217 @@
      "home_id": null,
      "home": null,
      "weighed_at": "<ts>",
+     "photo": null,
      "created_at": "<ts>",
      "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "no photos yet",
+   "method": "GET",
+   "path": "/api/pantry/photos/foods",
+   "answer": {
+    "ok": true,
+    "body": {
+     "foods": []
+    }
+   }
+  },
+  {
+   "name": "a photo of the milk",
+   "method": "PUT",
+   "path": "/api/pantry/2/photo",
+   "body": {
+    "jpeg": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACgcHiMeGSgjISMtKygwPGRBPDc3PHtYXUlkkYCZlo+AjIqgtObDoKrarYqMyP/L2u71////m8H////6/+b9//j/wAALCAAQABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAL/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJAf/9k="
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "photo": {
+      "id": "<photo>",
+      "source": "own",
+      "url": null
+     }
+    }
+   }
+  },
+  {
+   "name": "the milk keeps it when it changes",
+   "method": "PUT",
+   "path": "/api/pantry/2",
+   "body": {
+    "name": "Milk",
+    "food_id": "{{food:2}}",
+    "place": "fridge",
+    "packs": 1
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "Milk",
+     "food_id": "{{food:2}}",
+     "food_name": "Milk (pantry vectors)",
+     "place": "fridge",
+     "unit": "g",
+     "packs": 1,
+     "pack_g": null,
+     "open_g": null,
+     "tare_g": null,
+     "on_hand_g": null,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "home_id": null,
+     "home": null,
+     "weighed_at": null,
+     "photo": {
+      "id": "<photo>",
+      "source": "own",
+      "url": null
+     },
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the food has it on other screens",
+   "method": "GET",
+   "path": "/api/pantry/photos/foods",
+   "answer": {
+    "ok": true,
+    "body": {
+     "foods": [
+      {
+       "food_id": "{{food:2}}",
+       "name": "Milk (pantry vectors)",
+       "photo": "<photo>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a photo of an item that is not there",
+   "method": "PUT",
+   "path": "/api/pantry/99/photo",
+   "body": {
+    "jpeg": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACgcHiMeGSgjISMtKygwPGRBPDc3PHtYXUlkkYCZlo+AjIqgtObDoKrarYqMyP/L2u71////m8H////6/+b9//j/wAALCAAQABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAL/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJAf/9k="
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That pantry item was not found."
+   }
+  },
+  {
+   "name": "no photo sent",
+   "method": "PUT",
+   "path": "/api/pantry/99/photo",
+   "body": {},
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "jpeg: Field required"
+   }
+  },
+  {
+   "name": "not base64",
+   "method": "PUT",
+   "path": "/api/pantry/2/photo",
+   "body": {
+    "jpeg": "%%%"
+   },
+   "answer": {
+    "ok": false,
+    "status": 422,
+    "detail": "The photo could not be read."
+   }
+  },
+  {
+   "name": "not a JPEG",
+   "method": "PUT",
+   "path": "/api/pantry/2/photo",
+   "body": {
+    "jpeg": "iVBORw0KGgoAAAANSUhEUg=="
+   },
+   "answer": {
+    "ok": false,
+    "status": 415,
+    "detail": "Send the photo as a JPEG (image/jpeg)."
+   }
+  },
+  {
+   "name": "something else with it",
+   "method": "PUT",
+   "path": "/api/pantry/2/photo",
+   "body": {
+    "jpeg": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACgcHiMeGSgjISMtKygwPGRBPDc3PHtYXUlkkYCZlo+AjIqgtObDoKrarYqMyP/L2u71////m8H////6/+b9//j/wAALCAAQABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAL/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJAf/9k=",
+    "x": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "x: Extra inputs are not permitted"
+   }
+  },
+  {
+   "name": "an id that is not one",
+   "method": "GET",
+   "path": "/api/pantry/photos?ids=x",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "ids: String should match pattern '^[0-9a-f]+(,[0-9a-f]+)*$'"
+   }
+  },
+  {
+   "name": "an id nobody has",
+   "method": "GET",
+   "path": "/api/pantry/photos?ids=00",
+   "answer": {
+    "ok": true,
+    "body": {
+     "photos": {}
+    }
+   }
+  },
+  {
+   "name": "product photos, with Open Food Facts not picked",
+   "method": "POST",
+   "path": "/api/pantry/photos/find",
+   "body": {},
+   "answer": {
+    "ok": true,
+    "body": {
+     "found": 0,
+     "more": false,
+     "wait": 0
+    }
+   }
+  },
+  {
+   "name": "take the photo away",
+   "method": "DELETE",
+   "path": "/api/pantry/2/photo",
+   "answer": {
+    "ok": true,
+    "body": {
+     "photo": null
+    }
+   }
+  },
+  {
+   "name": "the food has none now",
+   "method": "GET",
+   "path": "/api/pantry/photos/foods",
+   "answer": {
+    "ok": true,
+    "body": {
+     "foods": []
     }
    }
   },
@@ -3092,6 +3369,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -3114,6 +3392,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -3136,6 +3415,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": "<ts>",
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -3158,6 +3438,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -3180,6 +3461,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -3202,6 +3484,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -3212,11 +3495,11 @@
        "food_name": "Milk (pantry vectors)",
        "place": "fridge",
        "unit": "g",
-       "packs": 0,
+       "packs": 1,
        "pack_g": null,
        "open_g": null,
        "tare_g": null,
-       "on_hand_g": 0.0,
+       "on_hand_g": null,
        "best_before": null,
        "barcode": null,
        "link_app": null,
@@ -3224,6 +3507,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -3246,6 +3530,7 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       },
@@ -3268,11 +3553,13 @@
        "home_id": null,
        "home": null,
        "weighed_at": null,
+       "photo": null,
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
      ],
-     "household": null
+     "household": null,
+     "photos_wanted": 0
     }
    }
   },

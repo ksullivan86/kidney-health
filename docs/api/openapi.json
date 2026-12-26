@@ -324,6 +324,11 @@
             "title": "Pantry Links",
             "type": "boolean"
           },
+          "pantry_photos": {
+            "description": "A pantry item can have a photo (schema step 69).",
+            "title": "Pantry Photos",
+            "type": "boolean"
+          },
           "pantry_takes": {
             "description": "A pantry item can be marked weighed, and food taken out for a log entry (schema step 66).",
             "title": "Pantry Takes",
@@ -362,6 +367,7 @@
           "kitchen",
           "shared_meals",
           "pantry_takes",
+          "pantry_photos",
           "pantry_links",
           "off_send",
           "recipe_apps"
@@ -4917,6 +4923,26 @@
         "title": "FeedbackCreate",
         "type": "object"
       },
+      "FindIn": {
+        "additionalProperties": false,
+        "properties": {
+          "food_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          }
+        },
+        "title": "FindIn",
+        "type": "object"
+      },
       "FinishIn": {
         "additionalProperties": false,
         "properties": {
@@ -5574,6 +5600,45 @@
         "title": "FoodList",
         "type": "object"
       },
+      "FoodPhoto": {
+        "properties": {
+          "food_id": {
+            "title": "Food Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo": {
+            "title": "Photo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "food_id",
+          "name",
+          "photo"
+        ],
+        "title": "FoodPhoto",
+        "type": "object"
+      },
+      "FoodPhotos": {
+        "properties": {
+          "foods": {
+            "items": {
+              "$ref": "#/components/schemas/FoodPhoto"
+            },
+            "title": "Foods",
+            "type": "array"
+          }
+        },
+        "required": [
+          "foods"
+        ],
+        "title": "FoodPhotos",
+        "type": "object"
+      },
       "FoodPortion": {
         "additionalProperties": false,
         "description": "One food at one portion with its numbers, warnings and renal rating.",
@@ -5702,6 +5767,30 @@
           "username"
         ],
         "title": "ForgotBody",
+        "type": "object"
+      },
+      "Found": {
+        "properties": {
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "more": {
+            "description": "There are more to ask for: call again after `wait` seconds.",
+            "title": "More",
+            "type": "boolean"
+          },
+          "wait": {
+            "title": "Wait",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "found",
+          "more",
+          "wait"
+        ],
+        "title": "Found",
         "type": "object"
       },
       "FromPlanIn": {
@@ -11379,6 +11468,16 @@
             "title": "Packs",
             "type": "integer"
           },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "place": {
             "title": "Place",
             "type": "string"
@@ -11591,6 +11690,11 @@
             },
             "title": "Items",
             "type": "array"
+          },
+          "photos_wanted": {
+            "default": 0,
+            "title": "Photos Wanted",
+            "type": "integer"
           }
         },
         "required": [
@@ -12156,19 +12260,23 @@
         "title": "PeriodSummary",
         "type": "object"
       },
-      "PhotoIn": {
-        "additionalProperties": false,
+      "PhotoNow": {
         "properties": {
-          "jpeg": {
-            "maxLength": 533341,
-            "title": "Jpeg",
-            "type": "string"
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
-          "jpeg"
+          "photo"
         ],
-        "title": "PhotoIn",
+        "title": "PhotoNow",
         "type": "object"
       },
       "PhotoOut": {
@@ -12187,6 +12295,54 @@
           "sha"
         ],
         "title": "PhotoOut",
+        "type": "object"
+      },
+      "PhotoRef": {
+        "properties": {
+          "id": {
+            "description": "Names the picture for `GET /api/pantry/photos`. A new picture has a new id.",
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "description": "`own` (the person's or their household's photo) or `off` (Open Food Facts).",
+            "title": "Source",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The product's page at Open Food Facts, for the credit.",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "source"
+        ],
+        "title": "PhotoRef",
+        "type": "object"
+      },
+      "Photos": {
+        "properties": {
+          "photos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "object"
+          }
+        },
+        "required": [
+          "photos"
+        ],
+        "title": "Photos",
         "type": "object"
       },
       "PlanChange": {
@@ -21314,6 +21470,21 @@
         "title": "TestOut",
         "type": "object"
       },
+      "app__making__PhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "jpeg": {
+            "maxLength": 533341,
+            "title": "Jpeg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jpeg"
+        ],
+        "title": "PhotoIn",
+        "type": "object"
+      },
       "app__menu__Ingredient": {
         "properties": {
           "grams": {
@@ -21388,6 +21559,21 @@
           "link"
         ],
         "title": "TestOut",
+        "type": "object"
+      },
+      "app__pantry_photos__PhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "jpeg": {
+            "maxLength": 160008,
+            "title": "Jpeg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jpeg"
+        ],
+        "title": "PhotoIn",
         "type": "object"
       },
       "app__preps__EatIn": {
@@ -37236,7 +37422,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PhotoIn"
+                "$ref": "#/components/schemas/app__making__PhotoIn"
               }
             }
           },
@@ -37712,6 +37898,144 @@
         ]
       }
     },
+    "/api/pantry/photos": {
+      "get": {
+        "operationId": "pantry_get_photos",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "maxLength": 272,
+              "minLength": 1,
+              "pattern": "^[0-9a-f]+(,[0-9a-f]+)*$",
+              "title": "Ids",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Photos"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Photos",
+        "tags": [
+          "pantry"
+        ]
+      }
+    },
+    "/api/pantry/photos/find": {
+      "post": {
+        "operationId": "pantry_find_photos",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Found"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Find Photos",
+        "tags": [
+          "pantry"
+        ]
+      }
+    },
+    "/api/pantry/photos/foods": {
+      "get": {
+        "operationId": "pantry_get_food_photos",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodPhotos"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Food Photos",
+        "tags": [
+          "pantry"
+        ]
+      }
+    },
     "/api/pantry/use": {
       "post": {
         "operationId": "pantry_use",
@@ -37866,6 +38190,121 @@
           }
         ],
         "summary": "Replace Item",
+        "tags": [
+          "pantry"
+        ]
+      }
+    },
+    "/api/pantry/{item_id}/photo": {
+      "delete": {
+        "operationId": "pantry_delete_photo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoNow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Photo",
+        "tags": [
+          "pantry"
+        ]
+      },
+      "put": {
+        "operationId": "pantry_put_photo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__pantry_photos__PhotoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoNow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Put Photo",
         "tags": [
           "pantry"
         ]
