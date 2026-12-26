@@ -7,7 +7,7 @@
 Produced by the server's own code, ``app/history.py``, and replayed by ``node tests/js/run_vectors.mjs`` against the demo API
 ``app/static/js/mock/history.js``:
 
-* ``activity``: rows of ``activity_days`` and ``activity_workouts`` that a Whoop account would have left, put in before the script;
+* ``activity``: rows that a Whoop account and a Withings scale would have left, put in before the script, and when each food was logged;
 * ``script``: requests run in order on a fresh server (here) and a fresh demo (there), with the server's answers to the
   ``/api/history`` ones. ``{{food:N}}`` in a body is the id of the N-th food the script made.
 
@@ -30,18 +30,29 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 D = [f"2025-03-{n:02d}" for n in range(1, 13)]
 POST, GET = "POST", "GET"
-DAY_COLUMNS = ("date", "kcal", "strain", "recovery_pct", "resting_hr", "hrv_ms", "sleep_minutes", "sleep_performance_pct", "finished")
+DAY_COLUMNS = ("date", "kcal", "strain", "recovery_pct", "resting_hr", "hrv_ms", "sleep_minutes", "sleep_performance_pct", "finished",
+               "avg_hr", "spo2_pct", "skin_temp_c", "respiratory_rate", "light_minutes", "deep_minutes", "rem_minutes", "awake_minutes",
+               "sleep_need_minutes", "sleep_efficiency_pct", "sleep_consistency_pct")
+NO_DETAIL = (None,) * 11
 ACTIVITY = {
     "days": [
-        dict(zip(DAY_COLUMNS, (D[1], 2450, 12.345, 66, 52, 48.256, 431, 88, 1))),
-        dict(zip(DAY_COLUMNS, (D[2], 2100, 7.1, None, None, None, None, None, 1))),  # not worn at night; no workout: 0 minutes
-        dict(zip(DAY_COLUMNS, (D[4], 900, 3.2, 41, 58, 30.0, 300, 61, 0))),  # not finished: no calories, strain or workout minutes
+        dict(zip(DAY_COLUMNS, (D[1], 2450, 12.345, 66, 52, 48.256, 431, 88, 1, 71, 95.7, 33.8, 16.1, 220, 95, 116, 30, 470, 92, 74))),
+        dict(zip(DAY_COLUMNS, (D[2], 2100, 7.1, None, None, None, None, None, 1, *NO_DETAIL))),  # not worn at night; no workout: 0 minutes
+        dict(zip(DAY_COLUMNS, (D[4], 900, 3.2, 41, 58, 30.0, 300, 61, 0, 66, *NO_DETAIL[1:]))),  # not finished: no calories, strain or workout minutes
     ],
     "workouts": [
-        {"date": D[1], "start_time": "07:00", "end_time": "07:35", "minutes": 35, "sport": "running", "kcal": 300, "strain": 9.0},
+        {"date": D[1], "start_time": "07:00", "end_time": "07:35", "minutes": 35, "sport": "running", "kcal": 300, "strain": 9.0, "zones": "1,4,20,8,2,0"},
         {"date": D[1], "start_time": "18:00", "end_time": "18:20", "minutes": 20, "sport": "yoga", "kcal": 60, "strain": 2.0},
-        {"date": D[6], "start_time": "08:00", "end_time": "08:45", "minutes": 45, "sport": "cycling", "kcal": 400, "strain": 10.0},
+        {"date": D[6], "start_time": "08:00", "end_time": "08:45", "minutes": 45, "sport": "cycling", "kcal": 400, "strain": 10.0, "zones": "0,5,30,10,0,0"},
+        {"date": D[7], "start_time": "18:00", "end_time": None, "minutes": None, "sport": "yoga", "kcal": None, "strain": None},
     ],
+    "body": [
+        {"date": D[0], "time": "07:00", "fat_pct": 24.3, "muscle_kg": 57.45, "water_kg": 42.1, "bone_kg": 3.01},
+        {"date": D[0], "time": "21:00", "fat_pct": 24.9, "muscle_kg": 57.05, "water_kg": None, "bone_kg": None},
+        {"date": D[8], "time": "07:00", "fat_pct": 23.8, "muscle_kg": 57.6, "water_kg": 42.4, "bone_kg": 3.02},
+    ],
+    # When each logged food was written down, in the order it was logged: the last one three days late, so it has no hour.
+    "logged": [f"{D[0]}T19:31:07.123456Z", f"{D[0]}T23:59:59.000000Z", f"{D[2]}T02:10:00.000000Z", f"{D[2]}T12:00:00.000000Z", f"{D[7]}T18:00:00.000000Z"],
 }
 
 
@@ -79,6 +90,18 @@ def script() -> list[dict[str, Any]]:
     history("before the first day", "?start=2024-01-01&end=2024-01-31")
     history("ten years is allowed", "?start=2015-03-08&end=2025-03-14")
     history("longer is not", "?start=2015-03-07&end=2025-03-14")
+    add("more active", "PUT", "/api/activity/more", {"date": D[9], "level": 1})
+    add("more active on a day Whoop called quiet", "PUT", "/api/activity/more", {"date": D[2], "level": 2})
+    history("active days", f"?start={D[0]}&end={D[11]}")
+    history("years", f"/years?end={D[11]}")
+    history("years before the first day", "/years?end=2024-01-31")
+    history("years, a bad end", "/years?end=2025-13-01")
+    history("habits", f"/habits?start={D[0]}&end={D[11]}&zone=America/Los_Angeles")
+    history("habits on another clock", f"/habits?start={D[0]}&end={D[11]}&zone=Asia/Kolkata")
+    history("habits with no zone", f"/habits?start={D[0]}&end={D[3]}")
+    history("habits of days with nothing", f"/habits?start={D[10]}&end={D[11]}&zone=UTC")
+    history("habits in no place", f"/habits?start={D[0]}&end={D[1]}&zone=Mars/Base")
+    history("habits, end before start", f"/habits?start={D[5]}&end={D[1]}")
     history("end before start", f"?start={D[5]}&end={D[1]}")
     history("a bad start", "?start=yesterday")
     history("a bad end", "?end=2025-02-30")
@@ -102,6 +125,17 @@ def put_activity(conn: sqlite3.Connection, user_id: int) -> None:
     for i, w in enumerate(ACTIVITY["workouts"]):
         conn.execute(f"INSERT INTO activity_workouts (user_id, source, source_key, created_at, updated_at, {', '.join(w)}) "
                      f"VALUES (?, 'whoop', ?, ?, ?, {', '.join('?' * len(w))})", (user_id, f"whoop:workout:{i}", now, now, *w.values()))
+    for i, b in enumerate(ACTIVITY["body"]):
+        conn.execute(f"INSERT INTO body_composition (user_id, source, source_key, created_at, {', '.join(b)}) "
+                     f"VALUES (?, 'withings', ?, ?, {', '.join('?' * len(b))})", (user_id, f"withings:{i}:body", now, *b.values()))
+
+
+def put_times(db_path: str) -> None:
+    conn = sqlite3.connect(db_path)
+    with conn:
+        ids = [r[0] for r in conn.execute("SELECT id FROM log_entries ORDER BY id")]
+        conn.executemany("UPDATE log_entries SET created_at = ? WHERE id = ?", zip(ACTIVITY["logged"], ids, strict=True))
+    conn.close()
 
 
 def build() -> dict[str, Any]:
@@ -125,14 +159,16 @@ def build() -> dict[str, Any]:
             conn.close()
             foods: list[int] = []
             for step in steps:
+                if step["path"].startswith("/api/history/habits"):
+                    put_times(settings.db_path)
                 r = client.request(step["method"], step["path"], **({"json": with_foods(step["body"], foods)} if "body" in step else {}))
                 if step["path"] == "/api/foods":
                     foods.append(r.json()["id"])
                 if step["path"].startswith("/api/history"):
                     step["answer"] = {"ok": True, "body": r.json()} if r.status_code == 200 else {"ok": False, "status": r.status_code, "detail": r.json()["detail"]}
                 else:
-                    assert r.status_code == 201, (step, r.text)
-    return json.loads(json.dumps({"activity": ACTIVITY, "script": steps}))
+                    assert r.status_code in (200, 201), (step, r.text)
+    return json.loads(json.dumps({"activity": ACTIVITY, "foods": foods, "script": steps}))
 
 
 def main() -> int:

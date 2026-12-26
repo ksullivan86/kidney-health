@@ -248,6 +248,8 @@ MATRIX: dict[str, tuple[str, ...]] = {
                       "test_activity.test_people_never_see_or_change_each_others",
                       "test_activity.test_a_care_team_view_needs_the_activity_area",
                       "test_migration_m030.test_activity_tables_cascade_and_check"),
+    "body_composition": ("test_device_history.test_people_never_see_each_others_years",  # step 72 (note 66)
+                         "test_migration_m072.test_step_72_keeps_what_is_there_and_the_new_table_goes_with_the_account"),
     "activity_workouts": ("test_whoop.test_people_never_see_each_others_whoop",
                           "test_whoop.test_disconnect_revokes_with_the_persons_token_and_can_delete"),
     "more_active_days": ("test_activity.test_people_never_see_or_change_each_others",

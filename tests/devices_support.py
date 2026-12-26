@@ -104,8 +104,11 @@ class FakeWithings:
                 return self._answer(401)
             if self.measure_status:
                 return self._answer(self.measure_status)
-            since = int(form.get("lastupdate", "0"))
-            wanted = [g for g in self.groups if g.get("modified", g.get("date", 0)) > since]
+            if "startdate" in form:
+                wanted = [g for g in self.groups if int(form["startdate"]) <= g["date"] <= int(form["enddate"])]
+            else:
+                since = int(form.get("lastupdate", "0"))
+                wanted = [g for g in self.groups if g.get("modified", g.get("date", 0)) > since]
             offset = int(form.get("offset", "0"))
             page = wanted[offset:offset + self.page_size]
             more = offset + self.page_size < len(wanted)
@@ -229,6 +232,9 @@ class FakeWhoop:
             records = collections[url.path]
             if "start" in query:
                 records = [r for r in records if r.get("start", "") >= query["start"]]
+            if "end" in query:
+                records = [r for r in records if r["start"] < query["end"]]
+            records = sorted(records, key=lambda r: r["start"], reverse=True)  # Whoop answers newest first
             limit = min(int(query.get("limit", "10")), self.page_size)
             offset = int(query["nextToken"][1:]) if query.get("nextToken", "").startswith("p") else 0
             page = records[offset:offset + limit]

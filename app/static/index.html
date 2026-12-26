@@ -962,7 +962,6 @@
     <div class="hh-head">
       <button class="link-btn labs-back" type="button" id="hh-back">Back to Trends</button>
       <h1 id="hh-title" class="labs-title" tabindex="-1">Health history</h1>
-      <p class="muted small" id="hh-range-text"></p>
     </div>
     <div class="segmented hh-tabs" id="hh-tabs" role="group" aria-label="What to look at">
       <button type="button" class="seg" data-hh="overview" aria-pressed="true">Overview</button>
@@ -971,6 +970,8 @@
       <button type="button" class="seg" data-hh="change" aria-pressed="false">Before and after</button>
       <button type="button" class="seg" data-hh="day" aria-pressed="false">One day</button>
     </div>
+    <!-- The years at a glance (js/views/history_areas.js, design note 66): on the overview only. -->
+    <section id="hh-years" class="hh-years-box" aria-labelledby="hh-years-h" hidden></section>
     <div class="segmented small-seg hh-ranges" id="hh-ranges" role="group" aria-label="How far back">
       <button type="button" class="seg" data-days="30" aria-pressed="false">30 days</button>
       <button type="button" class="seg" data-days="90" aria-pressed="true">90 days</button>
@@ -978,6 +979,7 @@
       <button type="button" class="seg" data-days="365" aria-pressed="false">1 year</button>
       <button type="button" class="seg" data-days="0" aria-pressed="false">All</button>
     </div>
+    <p class="muted small hh-range-text" id="hh-range-text"></p>
     <div id="hh-body" class="hh-body"></div>
   </section>
 
@@ -3573,6 +3575,7 @@
 <script src="js/views/body.js"></script>
 <script src="js/views/glucose.js"></script>
 <script src="js/views/peptides.js"></script>
+<script src="js/views/history_areas.js"></script>
 <script src="js/views/history.js"></script>
 <script src="js/views/body_trends.js"></script>
 <script src="js/views/activity.js"></script>

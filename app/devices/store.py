@@ -32,7 +32,8 @@ from .base import ActivityDay, ProviderError, Reading, TokenSet, Workout
 STATUS_ACTIVE = "active"
 STATUS_NEEDS_RECONNECT = "needs_reconnect"
 _CHUNK = 400
-_TABLES = (("weights", "weights"), ("readings", "blood_pressures"), ("days", "activity_days"), ("workouts", "activity_workouts"))
+_TABLES = (("weights", "weights"), ("readings", "blood_pressures"), ("days", "activity_days"), ("workouts", "activity_workouts"),
+           ("body", "body_composition"))
 
 
 def purpose(provider: str) -> str:
@@ -76,10 +77,11 @@ def connect(conn: sqlite3.Connection, keyring: Keyring, user_id: int, provider: 
     same_account = external is None or row["external_user_id"] == external
     conn.execute(
         "UPDATE device_connections SET external_user_id = ?, tokens_enc = ?, key_id = ?, access_expires_at = ?, scopes = ?, "
-        "status = ?, last_error = NULL, next_sync_after = NULL, sync_cursor = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+        "status = ?, last_error = NULL, next_sync_after = NULL, sync_cursor = ?, history_before = ?, history_done = ?, updated_at = ? "
+        "WHERE id = ? AND user_id = ?",
         (external or row["external_user_id"], sealed, key_id, expires, tokens.scopes, STATUS_ACTIVE,
-         row["sync_cursor"] if same_account else None,
-         now, row["id"], user_id))
+         row["sync_cursor"] if same_account else None, row["history_before"] if same_account else None,
+         row["history_done"] if same_account else 0, now, row["id"], user_id))
     return int(row["id"])
 
 
@@ -141,6 +143,19 @@ def mark(conn: sqlite3.Connection, row: sqlite3.Row, *, error: str | None, curso
         conn.commit()
 
 
+def mark_history(conn: sqlite3.Connection, row: sqlite3.Row, before: int | None) -> None:
+    """How far back the older data has come (a Unix time), or None: all of it is here (no commit)."""
+    conn.execute("UPDATE device_connections SET history_before = COALESCE(?, history_before), history_done = ?, updated_at = ? "
+                 "WHERE id = ? AND user_id = ?", (before, int(before is None), utcnow(), row["id"], row["user_id"]))
+
+
+def _history_view(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
+    """``{done, first}``: whether all older data is here, and the oldest day from this company."""
+    firsts = [conn.execute(f"SELECT MIN(date) FROM {table} WHERE user_id = ? AND source = ?", (row["user_id"], row["provider"])).fetchone()[0]
+              for _, table in _TABLES]
+    return {"done": bool(row["history_done"]), "first": min((d for d in firsts if d), default=None)}
+
+
 def imported_counts(conn: sqlite3.Connection, user_id: int, provider: str) -> dict[str, int]:
     """How many of the person's weights, readings, activity days and workouts still say they came from ``provider``."""
     return {name: int(conn.execute(f"SELECT COUNT(*) FROM {table} WHERE user_id = ? AND source = ?", (user_id, provider)).fetchone()[0])
@@ -158,6 +173,7 @@ def view(conn: sqlite3.Connection, row: sqlite3.Row | None) -> dict[str, Any] | 
         "last_success_at": row["last_success_at"],
         "last_error": row["last_error"],
         "imported": imported_counts(conn, int(row["user_id"]), row["provider"]),
+        "history": _history_view(conn, row),
     }
 
 
@@ -214,10 +230,10 @@ def _keys(conn: sqlite3.Connection, table: str, user_id: int, keys: list[str]) -
 
 def add_readings(conn: sqlite3.Connection, user_id: int, provider: str, readings: list[Reading], *, commit: bool = True) -> dict[str, Any]:
     """Add what the person does not have yet and record every measure in the ledger, in one transaction (committed here).
-    Returns ``{added: {weights, readings}, already_there, skipped}``. With ``commit=False``, join the caller's write transaction."""
+    Returns ``{added: {weights, readings, body}, already_there, skipped}``. With ``commit=False``, join the caller's write transaction."""
     from ..auth.accounts import begin_immediate
 
-    added = {"weights": 0, "readings": 0}
+    added = {"weights": 0, "readings": 0, "body": 0}
     there = skipped = 0
     unique: dict[str, Reading] = {}
     for r in readings:
@@ -290,6 +306,12 @@ def add_readings(conn: sqlite3.Connection, user_id: int, provider: str, readings
                         rmarks.add(mark_r)
                         rday[reading.date] = rday.get(reading.date, 0) + 1
                         added["readings"] += 1
+            elif r.kind == "body":
+                row_id = int(conn.execute(
+                    "INSERT OR IGNORE INTO body_composition (user_id, date, time, fat_pct, muscle_kg, water_kg, bone_kg, source, source_key, "
+                    "created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (user_id, r.date, r.time, r.fat_pct, r.muscle_kg, r.water_kg, r.bone_kg, provider, key, now)).lastrowid or 0)
+                added["body"] += 1
             else:
                 skipped += 1
             conn.execute("INSERT OR IGNORE INTO device_imports (user_id, provider, external_id, kind, row_id, imported_at) "
@@ -306,8 +328,10 @@ def add_readings(conn: sqlite3.Connection, user_id: int, provider: str, readings
 # Activity days and workouts (Whoop)
 # --------------------------------------------------------------------------- #
 
-DAY_FIELDS = ("kcal", "strain", "recovery_pct", "resting_hr", "hrv_ms", "sleep_minutes", "sleep_performance_pct")
-WORKOUT_FIELDS = ("date", "start_time", "end_time", "minutes", "sport", "kcal", "strain")
+DAY_FIELDS = ("kcal", "strain", "recovery_pct", "resting_hr", "hrv_ms", "sleep_minutes", "sleep_performance_pct", "avg_hr", "spo2_pct",
+              "skin_temp_c", "respiratory_rate", "light_minutes", "deep_minutes", "rem_minutes", "awake_minutes", "sleep_need_minutes",
+              "sleep_efficiency_pct", "sleep_consistency_pct")
+WORKOUT_FIELDS = ("date", "start_time", "end_time", "minutes", "sport", "kcal", "strain", "avg_hr", "max_hr", "distance_m", "zones")
 LATEST_DAYS_AHEAD = 1  # a Whoop day dated after tomorrow (a clock far ahead) is not taken
 _DAY_SET = ", ".join(f"{f} = ?" for f in DAY_FIELDS)
 _WORKOUT_SET = ", ".join(f"{f} = ?" for f in WORKOUT_FIELDS)

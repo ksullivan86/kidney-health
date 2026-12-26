@@ -88,3 +88,52 @@
 .hh-say { margin: 12px 0 4px; }
 .hh-table .hh-numbers { list-style: none; margin: 6px 0 0; padding: 0; font-variant-numeric: tabular-nums; }
 .hh-numbers li { padding: 5px 0; border-top: 1px solid var(--border); }
+
+/* The years at a glance and the areas (js/views/history_areas.js, design note 66). One hue: parts of one bar are steps of it. */
+.hh-years-box[hidden] { display: none; }
+.hh-years-box > p { margin: 0 0 8px; }
+.hh-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; }
+.hh-year { display: flex; flex-direction: column; gap: 10px; text-align: left; font: inherit; color: var(--text); cursor: pointer; padding: 14px; min-width: 0; margin: 0; }
+.hh-year:hover { background: var(--surface-2); }
+.hh-year-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 1.05rem; }
+.hh-year-more { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+.hh-year-row { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; }
+.hh-year-name { font-size: 0.88rem; color: var(--text-2); }
+.hh-year-value { font-weight: 700; text-align: right; }
+.hh-year-foot { grid-column: 1 / -1; font-size: 0.8rem; color: var(--text-3); }
+.hh-months { grid-column: 1 / -1; display: block; width: 100%; height: 40px; margin: 2px 0; }
+.hh-months .axis { stroke: var(--border); vector-effect: non-scaling-stroke; }
+.hh-months .hh-line { vector-effect: non-scaling-stroke; }
+.hh-months .hh-lone { stroke-width: 5; }
+.hh-year-axis { position: relative; display: block; height: 1rem; font-size: 0.75rem; color: var(--text-3); }
+.hh-year-axis span { position: absolute; padding-left: 2px; }
+.hh-range-text { margin: 0; }
+.hh-range-text:empty { display: none; }
+.hh-area { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.hh-area.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hh-area:empty { display: none; }
+.hh-area-h { font-size: 1.15rem; margin: 0; }
+.hh-card-h { display: flex; justify-content: space-between; align-items: center; min-height: 36px; gap: 10px; }
+.hh-card-h .link-btn { flex: none; }
+.hh-line.second { stroke: var(--text-2); stroke-dasharray: 5 4; }
+.hh-dot.second { fill: var(--text-2); }
+.hh-part { fill: var(--accent); }
+.hh-part.picked { fill: var(--text); }
+.hh-part.r3 { fill-opacity: 0.7; }
+.hh-part.r2 { fill-opacity: 0.55; }
+.hh-part.r1 { fill-opacity: 0.3; }
+.hh-part.r0 { fill: var(--text-3); fill-opacity: 0.45; }
+.hh-key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; padding: 0; font-size: 0.85rem; color: var(--text-2); }
+.hh-key li { display: flex; align-items: center; gap: 6px; }
+.hh-key-mark { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+.hh-key-mark.r3 { opacity: 0.7; }
+.hh-key-mark.r2 { opacity: 0.55; }
+.hh-key-mark.r1 { opacity: 0.3; }
+.hh-key-mark.r0 { background: var(--text-3); opacity: 0.45; }
+.hh-key-mark.line { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px solid var(--accent); }
+.hh-key-mark.line.second { border-top: 2px dashed var(--text-2); }
+.hh-bars.hh-names li { grid-template-columns: 6.5rem 1fr minmax(5.5rem, auto); }
+.hh-bars.hh-wide { gap: 10px; }
+.hh-bars.hh-wide li { grid-template-columns: 1fr auto; gap: 2px 10px; }
+.hh-bars.hh-wide .hh-bar-name { overflow-wrap: anywhere; }
+.hh-bars.hh-wide .hh-bar-track { grid-column: 1 / -1; grid-row: 2; height: 10px; }

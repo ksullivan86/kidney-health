@@ -112,6 +112,8 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("PUT", "/api/activity/more"),
     # Health history (note 64): one number a day, so the phone can show what Whoop, Withings and the web app put on the server.
     ("GET", "/api/history"),
+    ("GET", "/api/history/years"),
+    ("GET", "/api/history/habits"),
     # The peptide log (note 65): kept on the server while paired both ways, so the phone and the web app show the same.
     ("GET", "/api/peptides"),
     ("POST", "/api/peptides"),

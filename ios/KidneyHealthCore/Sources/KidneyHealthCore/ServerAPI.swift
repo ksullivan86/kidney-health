@@ -84,6 +84,8 @@ public enum ServerAPI {
         Route("PUT", "/push/v1/api/activity/extra"),
         Route("PUT", "/push/v1/api/activity/more"),
         Route("GET", "/push/v1/api/history", query: ["start", "end"]),
+        Route("GET", "/push/v1/api/history/years", query: ["end"]),
+        Route("GET", "/push/v1/api/history/habits", query: ["start", "end", "zone"]),
         // The peptide log (note 65): the server's while paired both ways.
         Route("GET", "/push/v1/api/peptides", query: ["start", "end"]),
         Route("POST", "/push/v1/api/peptides"),

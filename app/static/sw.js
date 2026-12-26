@@ -190,6 +190,7 @@ const SHELL_URLS = [
   '/js/views/symptoms.js',
   '/js/views/glucose.js',
   '/js/views/history.js',
+  '/js/views/history_areas.js',
   '/js/views/peptides.js',
   '/js/views/body.js',
   '/js/views/body_trends.js',

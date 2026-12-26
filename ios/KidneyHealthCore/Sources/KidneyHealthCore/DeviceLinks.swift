@@ -37,7 +37,7 @@ public enum DeviceLinks {
     /// Withings: the measures, their types and pages (withings.py).
     public static let withingsMeasureURL = URL(string: "https://wbsapi.withings.net/measure")!
     public static let withingsSignatureURL = URL(string: "https://wbsapi.withings.net/v2/signature")!
-    public static let withingsTypes = "1,9,10,11"
+    public static let withingsTypes = "1,6,9,10,11,76,77,88"
     public static let withingsMaxPages = 50
     /// Whoop: the four v2 collections, 25 a page, at most 40 pages each (whoop.py).
     public static let whoopCollections = ["cycles": "/developer/v2/cycle", "recoveries": "/developer/v2/recovery",

@@ -394,7 +394,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("GET", "/push/v1/api/devices"), ("POST", "/push/v1/api/devices/withings/sync"), ("POST", "/push/v1/api/devices/whoop/sync"),
         ("DELETE", "/push/v1/api/devices/withings"), ("DELETE", "/push/v1/api/devices/whoop"),
         ("GET", "/push/v1/api/activity"), ("PUT", "/push/v1/api/activity/extra"), ("PUT", "/push/v1/api/activity/more"),
-        ("GET", "/push/v1/api/history"), ("GET", "/push/v1/api/peptides"), ("POST", "/push/v1/api/peptides"),
+        ("GET", "/push/v1/api/history"), ("GET", "/push/v1/api/history/years"), ("GET", "/push/v1/api/history/habits"), ("GET", "/push/v1/api/peptides"), ("POST", "/push/v1/api/peptides"),
         ("PUT", "/push/v1/api/peptides/schedule"), ("PUT", "/push/v1/api/peptides/{log_id}"), ("DELETE", "/push/v1/api/peptides/{log_id}"),
         ("PATCH", "/push/v1/api/me/settings"),
         ("GET", "/push/v1/api/ai/status"), ("PATCH", "/push/v1/api/me/ai"),

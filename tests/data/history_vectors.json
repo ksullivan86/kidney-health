@@ -10,7 +10,18 @@
     "hrv_ms": 48.256,
     "sleep_minutes": 431,
     "sleep_performance_pct": 88,
-    "finished": 1
+    "finished": 1,
+    "avg_hr": 71,
+    "spo2_pct": 95.7,
+    "skin_temp_c": 33.8,
+    "respiratory_rate": 16.1,
+    "light_minutes": 220,
+    "deep_minutes": 95,
+    "rem_minutes": 116,
+    "awake_minutes": 30,
+    "sleep_need_minutes": 470,
+    "sleep_efficiency_pct": 92,
+    "sleep_consistency_pct": 74
    },
    {
     "date": "2025-03-03",
@@ -21,7 +32,18 @@
     "hrv_ms": null,
     "sleep_minutes": null,
     "sleep_performance_pct": null,
-    "finished": 1
+    "finished": 1,
+    "avg_hr": null,
+    "spo2_pct": null,
+    "skin_temp_c": null,
+    "respiratory_rate": null,
+    "light_minutes": null,
+    "deep_minutes": null,
+    "rem_minutes": null,
+    "awake_minutes": null,
+    "sleep_need_minutes": null,
+    "sleep_efficiency_pct": null,
+    "sleep_consistency_pct": null
    },
    {
     "date": "2025-03-05",
@@ -32,7 +54,18 @@
     "hrv_ms": 30.0,
     "sleep_minutes": 300,
     "sleep_performance_pct": 61,
-    "finished": 0
+    "finished": 0,
+    "avg_hr": 66,
+    "spo2_pct": null,
+    "skin_temp_c": null,
+    "respiratory_rate": null,
+    "light_minutes": null,
+    "deep_minutes": null,
+    "rem_minutes": null,
+    "awake_minutes": null,
+    "sleep_need_minutes": null,
+    "sleep_efficiency_pct": null,
+    "sleep_consistency_pct": null
    }
   ],
   "workouts": [
@@ -43,7 +76,8 @@
     "minutes": 35,
     "sport": "running",
     "kcal": 300,
-    "strain": 9.0
+    "strain": 9.0,
+    "zones": "1,4,20,8,2,0"
    },
    {
     "date": "2025-03-02",
@@ -61,10 +95,57 @@
     "minutes": 45,
     "sport": "cycling",
     "kcal": 400,
-    "strain": 10.0
+    "strain": 10.0,
+    "zones": "0,5,30,10,0,0"
+   },
+   {
+    "date": "2025-03-08",
+    "start_time": "18:00",
+    "end_time": null,
+    "minutes": null,
+    "sport": "yoga",
+    "kcal": null,
+    "strain": null
    }
+  ],
+  "body": [
+   {
+    "date": "2025-03-01",
+    "time": "07:00",
+    "fat_pct": 24.3,
+    "muscle_kg": 57.45,
+    "water_kg": 42.1,
+    "bone_kg": 3.01
+   },
+   {
+    "date": "2025-03-01",
+    "time": "21:00",
+    "fat_pct": 24.9,
+    "muscle_kg": 57.05,
+    "water_kg": null,
+    "bone_kg": null
+   },
+   {
+    "date": "2025-03-09",
+    "time": "07:00",
+    "fat_pct": 23.8,
+    "muscle_kg": 57.6,
+    "water_kg": 42.4,
+    "bone_kg": 3.02
+   }
+  ],
+  "logged": [
+   "2025-03-01T19:31:07.123456Z",
+   "2025-03-01T23:59:59.000000Z",
+   "2025-03-03T02:10:00.000000Z",
+   "2025-03-03T12:00:00.000000Z",
+   "2025-03-08T18:00:00.000000Z"
   ]
  },
+ "foods": [
+  10,
+  11
+ ],
  "script": [
   {
    "name": "a food that lists everything",
@@ -415,6 +496,56 @@
      "end": "2025-03-12",
      "first": "2025-03-01",
      "series": {
+      "active_day": [
+       [
+        1.0,
+        1.0
+       ],
+       [
+        2.0,
+        0.0
+       ],
+       [
+        6.0,
+        1.0
+       ],
+       [
+        7.0,
+        1.0
+       ]
+      ],
+      "avg_hr": [
+       [
+        1.0,
+        71.0
+       ]
+      ],
+      "awake_minutes": [
+       [
+        1.0,
+        30.0
+       ]
+      ],
+      "body_fat_pct": [
+       [
+        0.0,
+        24.6
+       ],
+       [
+        8.0,
+        23.8
+       ]
+      ],
+      "bone_kg": [
+       [
+        0.0,
+        3.01
+       ],
+       [
+        8.0,
+        3.02
+       ]
+      ],
       "burned_kcal": [
        [
         1.0,
@@ -459,6 +590,12 @@
        [
         4.0,
         6.66
+       ]
+      ],
+      "deep_minutes": [
+       [
+        1.0,
+        95.0
        ]
       ],
       "diastolic": [
@@ -565,10 +702,26 @@
         4.95
        ]
       ],
+      "light_minutes": [
+       [
+        1.0,
+        220.0
+       ]
+      ],
       "mood": [
        [
         0.0,
         2.5
+       ]
+      ],
+      "muscle_kg": [
+       [
+        0.0,
+        57.25
+       ],
+       [
+        8.0,
+        57.6
        ]
       ],
       "phosphorus_mg": [
@@ -620,6 +773,18 @@
         41.0
        ]
       ],
+      "rem_minutes": [
+       [
+        1.0,
+        116.0
+       ]
+      ],
+      "respiratory_rate": [
+       [
+        1.0,
+        16.1
+       ]
+      ],
       "resting_hr": [
        [
         1.0,
@@ -641,6 +806,24 @@
         0.33
        ]
       ],
+      "skin_temp_c": [
+       [
+        1.0,
+        33.8
+       ]
+      ],
+      "sleep_consistency_pct": [
+       [
+        1.0,
+        74.0
+       ]
+      ],
+      "sleep_efficiency_pct": [
+       [
+        1.0,
+        92.0
+       ]
+      ],
       "sleep_level": [
        [
         1.0,
@@ -655,6 +838,12 @@
        [
         4.0,
         300.0
+       ]
+      ],
+      "sleep_need_minutes": [
+       [
+        1.0,
+        470.0
        ]
       ],
       "sleep_performance_pct": [
@@ -679,6 +868,12 @@
        [
         4.0,
         49.95
+       ]
+      ],
+      "spo2_pct": [
+       [
+        1.0,
+        95.7
        ]
       ],
       "strain": [
@@ -722,6 +917,16 @@
        [
         5.0,
         118.0
+       ]
+      ],
+      "water_kg": [
+       [
+        0.0,
+        42.1
+       ],
+       [
+        8.0,
+        42.4
        ]
       ],
       "weight_after_kg": [
@@ -775,6 +980,56 @@
      "end": "2025-03-12",
      "first": "2025-03-01",
      "series": {
+      "active_day": [
+       [
+        1.0,
+        1.0
+       ],
+       [
+        2.0,
+        0.0
+       ],
+       [
+        6.0,
+        1.0
+       ],
+       [
+        7.0,
+        1.0
+       ]
+      ],
+      "avg_hr": [
+       [
+        1.0,
+        71.0
+       ]
+      ],
+      "awake_minutes": [
+       [
+        1.0,
+        30.0
+       ]
+      ],
+      "body_fat_pct": [
+       [
+        0.0,
+        24.6
+       ],
+       [
+        8.0,
+        23.8
+       ]
+      ],
+      "bone_kg": [
+       [
+        0.0,
+        3.01
+       ],
+       [
+        8.0,
+        3.02
+       ]
+      ],
       "burned_kcal": [
        [
         1.0,
@@ -819,6 +1074,12 @@
        [
         4.0,
         6.66
+       ]
+      ],
+      "deep_minutes": [
+       [
+        1.0,
+        95.0
        ]
       ],
       "diastolic": [
@@ -925,10 +1186,26 @@
         4.95
        ]
       ],
+      "light_minutes": [
+       [
+        1.0,
+        220.0
+       ]
+      ],
       "mood": [
        [
         0.0,
         2.5
+       ]
+      ],
+      "muscle_kg": [
+       [
+        0.0,
+        57.25
+       ],
+       [
+        8.0,
+        57.6
        ]
       ],
       "phosphorus_mg": [
@@ -980,6 +1257,18 @@
         41.0
        ]
       ],
+      "rem_minutes": [
+       [
+        1.0,
+        116.0
+       ]
+      ],
+      "respiratory_rate": [
+       [
+        1.0,
+        16.1
+       ]
+      ],
       "resting_hr": [
        [
         1.0,
@@ -1001,6 +1290,24 @@
         0.33
        ]
       ],
+      "skin_temp_c": [
+       [
+        1.0,
+        33.8
+       ]
+      ],
+      "sleep_consistency_pct": [
+       [
+        1.0,
+        74.0
+       ]
+      ],
+      "sleep_efficiency_pct": [
+       [
+        1.0,
+        92.0
+       ]
+      ],
       "sleep_level": [
        [
         1.0,
@@ -1015,6 +1322,12 @@
        [
         4.0,
         300.0
+       ]
+      ],
+      "sleep_need_minutes": [
+       [
+        1.0,
+        470.0
        ]
       ],
       "sleep_performance_pct": [
@@ -1039,6 +1352,12 @@
        [
         4.0,
         49.95
+       ]
+      ],
+      "spo2_pct": [
+       [
+        1.0,
+        95.7
        ]
       ],
       "strain": [
@@ -1082,6 +1401,16 @@
        [
         5.0,
         118.0
+       ]
+      ],
+      "water_kg": [
+       [
+        0.0,
+        42.1
+       ],
+       [
+        8.0,
+        42.4
        ]
       ],
       "weight_after_kg": [
@@ -1135,6 +1464,24 @@
      "end": "2025-03-02",
      "first": "2025-03-01",
      "series": {
+      "active_day": [
+       [
+        0.0,
+        1.0
+       ]
+      ],
+      "avg_hr": [
+       [
+        0.0,
+        71.0
+       ]
+      ],
+      "awake_minutes": [
+       [
+        0.0,
+        30.0
+       ]
+      ],
       "burned_kcal": [
        [
         0.0,
@@ -1145,6 +1492,12 @@
        [
         0.0,
         360.0
+       ]
+      ],
+      "deep_minutes": [
+       [
+        0.0,
+        95.0
        ]
       ],
       "fluid_ml": [
@@ -1159,16 +1512,52 @@
         48.26
        ]
       ],
+      "light_minutes": [
+       [
+        0.0,
+        220.0
+       ]
+      ],
       "recovery_pct": [
        [
         0.0,
         66.0
        ]
       ],
+      "rem_minutes": [
+       [
+        0.0,
+        116.0
+       ]
+      ],
+      "respiratory_rate": [
+       [
+        0.0,
+        16.1
+       ]
+      ],
       "resting_hr": [
        [
         0.0,
         52.0
+       ]
+      ],
+      "skin_temp_c": [
+       [
+        0.0,
+        33.8
+       ]
+      ],
+      "sleep_consistency_pct": [
+       [
+        0.0,
+        74.0
+       ]
+      ],
+      "sleep_efficiency_pct": [
+       [
+        0.0,
+        92.0
        ]
       ],
       "sleep_level": [
@@ -1183,6 +1572,12 @@
         431.0
        ]
       ],
+      "sleep_need_minutes": [
+       [
+        0.0,
+        470.0
+       ]
+      ],
       "sleep_performance_pct": [
        [
         0.0,
@@ -1193,6 +1588,12 @@
        [
         0.0,
         190.0
+       ]
+      ],
+      "spo2_pct": [
+       [
+        0.0,
+        95.7
        ]
       ],
       "strain": [
@@ -1256,6 +1657,56 @@
      "end": "2025-03-14",
      "first": "2025-03-01",
      "series": {
+      "active_day": [
+       [
+        3647.0,
+        1.0
+       ],
+       [
+        3648.0,
+        0.0
+       ],
+       [
+        3652.0,
+        1.0
+       ],
+       [
+        3653.0,
+        1.0
+       ]
+      ],
+      "avg_hr": [
+       [
+        3647.0,
+        71.0
+       ]
+      ],
+      "awake_minutes": [
+       [
+        3647.0,
+        30.0
+       ]
+      ],
+      "body_fat_pct": [
+       [
+        3646.0,
+        24.6
+       ],
+       [
+        3654.0,
+        23.8
+       ]
+      ],
+      "bone_kg": [
+       [
+        3646.0,
+        3.01
+       ],
+       [
+        3654.0,
+        3.02
+       ]
+      ],
       "burned_kcal": [
        [
         3647.0,
@@ -1300,6 +1751,12 @@
        [
         3650.0,
         6.66
+       ]
+      ],
+      "deep_minutes": [
+       [
+        3647.0,
+        95.0
        ]
       ],
       "diastolic": [
@@ -1406,10 +1863,26 @@
         4.95
        ]
       ],
+      "light_minutes": [
+       [
+        3647.0,
+        220.0
+       ]
+      ],
       "mood": [
        [
         3646.0,
         2.5
+       ]
+      ],
+      "muscle_kg": [
+       [
+        3646.0,
+        57.25
+       ],
+       [
+        3654.0,
+        57.6
        ]
       ],
       "phosphorus_mg": [
@@ -1461,6 +1934,18 @@
         41.0
        ]
       ],
+      "rem_minutes": [
+       [
+        3647.0,
+        116.0
+       ]
+      ],
+      "respiratory_rate": [
+       [
+        3647.0,
+        16.1
+       ]
+      ],
       "resting_hr": [
        [
         3647.0,
@@ -1482,6 +1967,24 @@
         0.33
        ]
       ],
+      "skin_temp_c": [
+       [
+        3647.0,
+        33.8
+       ]
+      ],
+      "sleep_consistency_pct": [
+       [
+        3647.0,
+        74.0
+       ]
+      ],
+      "sleep_efficiency_pct": [
+       [
+        3647.0,
+        92.0
+       ]
+      ],
       "sleep_level": [
        [
         3647.0,
@@ -1496,6 +1999,12 @@
        [
         3650.0,
         300.0
+       ]
+      ],
+      "sleep_need_minutes": [
+       [
+        3647.0,
+        470.0
        ]
       ],
       "sleep_performance_pct": [
@@ -1520,6 +2029,12 @@
        [
         3650.0,
         49.95
+       ]
+      ],
+      "spo2_pct": [
+       [
+        3647.0,
+        95.7
        ]
       ],
       "strain": [
@@ -1563,6 +2078,16 @@
        [
         3651.0,
         118.0
+       ]
+      ],
+      "water_kg": [
+       [
+        3646.0,
+        42.1
+       ],
+       [
+        3654.0,
+        42.4
        ]
       ],
       "weight_after_kg": [
@@ -1613,6 +2138,1178 @@
     "ok": false,
     "status": 400,
     "detail": "range too large (max 3660 days)"
+   }
+  },
+  {
+   "name": "more active",
+   "method": "PUT",
+   "path": "/api/activity/more",
+   "body": {
+    "date": "2025-03-10",
+    "level": 1
+   }
+  },
+  {
+   "name": "more active on a day Whoop called quiet",
+   "method": "PUT",
+   "path": "/api/activity/more",
+   "body": {
+    "date": "2025-03-03",
+    "level": 2
+   }
+  },
+  {
+   "name": "active days",
+   "method": "GET",
+   "path": "/api/history?start=2025-03-01&end=2025-03-12",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-01",
+     "end": "2025-03-12",
+     "first": "2025-03-01",
+     "series": {
+      "active_day": [
+       [
+        1.0,
+        1.0
+       ],
+       [
+        2.0,
+        1.0
+       ],
+       [
+        6.0,
+        1.0
+       ],
+       [
+        7.0,
+        1.0
+       ],
+       [
+        9.0,
+        1.0
+       ]
+      ],
+      "avg_hr": [
+       [
+        1.0,
+        71.0
+       ]
+      ],
+      "awake_minutes": [
+       [
+        1.0,
+        30.0
+       ]
+      ],
+      "body_fat_pct": [
+       [
+        0.0,
+        24.6
+       ],
+       [
+        8.0,
+        23.8
+       ]
+      ],
+      "bone_kg": [
+       [
+        0.0,
+        3.01
+       ],
+       [
+        8.0,
+        3.02
+       ]
+      ],
+      "burned_kcal": [
+       [
+        1.0,
+        2450.0
+       ],
+       [
+        2.0,
+        2100.0
+       ]
+      ],
+      "calcium_mg": [
+       [
+        0.0,
+        60.0,
+        1.0
+       ],
+       [
+        4.0,
+        13.32
+       ]
+      ],
+      "calories_kcal": [
+       [
+        0.0,
+        480.0
+       ],
+       [
+        1.0,
+        360.0
+       ],
+       [
+        4.0,
+        66.6
+       ]
+      ],
+      "carbs_g": [
+       [
+        0.0,
+        30.0,
+        1.0
+       ],
+       [
+        4.0,
+        6.66
+       ]
+      ],
+      "deep_minutes": [
+       [
+        1.0,
+        95.0
+       ]
+      ],
+      "diastolic": [
+       [
+        0.0,
+        80.5
+       ],
+       [
+        5.0,
+        74.0
+       ]
+      ],
+      "energy": [
+       [
+        0.0,
+        1.0
+       ]
+      ],
+      "fat_g": [
+       [
+        0.0,
+        7.5,
+        1.0
+       ],
+       [
+        4.0,
+        1.67
+       ]
+      ],
+      "fiber_g": [
+       [
+        0.0,
+        3.75,
+        1.0
+       ],
+       [
+        4.0,
+        0.83
+       ]
+      ],
+      "fluid_ml": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        1.0,
+        0.0
+       ],
+       [
+        4.0,
+        0.0
+       ]
+      ],
+      "glucose_avg": [
+       [
+        0.0,
+        122.77
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "glucose_max": [
+       [
+        0.0,
+        212.3
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "glucose_min": [
+       [
+        0.0,
+        61.0
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "hrv_ms": [
+       [
+        1.0,
+        48.26
+       ],
+       [
+        4.0,
+        30.0
+       ]
+      ],
+      "lab_a1c": [
+       [
+        9.0,
+        6.4
+       ]
+      ],
+      "lab_potassium": [
+       [
+        2.0,
+        4.95
+       ]
+      ],
+      "light_minutes": [
+       [
+        1.0,
+        220.0
+       ]
+      ],
+      "mood": [
+       [
+        0.0,
+        2.5
+       ]
+      ],
+      "muscle_kg": [
+       [
+        0.0,
+        57.25
+       ],
+       [
+        8.0,
+        57.6
+       ]
+      ],
+      "phosphorus_mg": [
+       [
+        0.0,
+        135.0,
+        1.0
+       ],
+       [
+        4.0,
+        29.97
+       ]
+      ],
+      "potassium_mg": [
+       [
+        0.0,
+        315.0,
+        1.0
+       ],
+       [
+        4.0,
+        69.93
+       ]
+      ],
+      "protein_g": [
+       [
+        0.0,
+        15.45,
+        1.0
+       ],
+       [
+        4.0,
+        3.43
+       ]
+      ],
+      "pulse": [
+       [
+        0.0,
+        61.0
+       ]
+      ],
+      "recovery_pct": [
+       [
+        1.0,
+        66.0
+       ],
+       [
+        4.0,
+        41.0
+       ]
+      ],
+      "rem_minutes": [
+       [
+        1.0,
+        116.0
+       ]
+      ],
+      "respiratory_rate": [
+       [
+        1.0,
+        16.1
+       ]
+      ],
+      "resting_hr": [
+       [
+        1.0,
+        52.0
+       ],
+       [
+        4.0,
+        58.0
+       ]
+      ],
+      "sat_fat_g": [
+       [
+        0.0,
+        1.5,
+        1.0
+       ],
+       [
+        4.0,
+        0.33
+       ]
+      ],
+      "skin_temp_c": [
+       [
+        1.0,
+        33.8
+       ]
+      ],
+      "sleep_consistency_pct": [
+       [
+        1.0,
+        74.0
+       ]
+      ],
+      "sleep_efficiency_pct": [
+       [
+        1.0,
+        92.0
+       ]
+      ],
+      "sleep_level": [
+       [
+        1.0,
+        2.0
+       ]
+      ],
+      "sleep_minutes": [
+       [
+        1.0,
+        431.0
+       ],
+       [
+        4.0,
+        300.0
+       ]
+      ],
+      "sleep_need_minutes": [
+       [
+        1.0,
+        470.0
+       ]
+      ],
+      "sleep_performance_pct": [
+       [
+        1.0,
+        88.0
+       ],
+       [
+        4.0,
+        61.0
+       ]
+      ],
+      "sodium_mg": [
+       [
+        0.0,
+        320.0
+       ],
+       [
+        1.0,
+        190.0
+       ],
+       [
+        4.0,
+        49.95
+       ]
+      ],
+      "spo2_pct": [
+       [
+        1.0,
+        95.7
+       ]
+      ],
+      "strain": [
+       [
+        1.0,
+        12.35
+       ],
+       [
+        2.0,
+        7.1
+       ]
+      ],
+      "sugar_g": [
+       [
+        0.0,
+        4.5,
+        1.0
+       ],
+       [
+        4.0,
+        1.0
+       ]
+      ],
+      "symptom_cramps": [
+       [
+        3.0,
+        2.0
+       ]
+      ],
+      "symptom_nausea": [
+       [
+        1.0,
+        3.0
+       ]
+      ],
+      "systolic": [
+       [
+        0.0,
+        128.5
+       ],
+       [
+        5.0,
+        118.0
+       ]
+      ],
+      "water_kg": [
+       [
+        0.0,
+        42.1
+       ],
+       [
+        8.0,
+        42.4
+       ]
+      ],
+      "weight_after_kg": [
+       [
+        0.0,
+        79.6
+       ]
+      ],
+      "weight_before_kg": [
+       [
+        0.0,
+        81.7
+       ]
+      ],
+      "weight_kg": [
+       [
+        0.0,
+        80.25
+       ],
+       [
+        3.0,
+        79.95
+       ]
+      ],
+      "workout_minutes": [
+       [
+        1.0,
+        55.0
+       ],
+       [
+        2.0,
+        0.0
+       ],
+       [
+        6.0,
+        45.0
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "years",
+   "method": "GET",
+   "path": "/api/history/years?end=2025-03-12",
+   "answer": {
+    "ok": true,
+    "body": {
+     "first": "2025-03-01",
+     "end": "2025-03-12",
+     "start": "2025-03",
+     "months": 1,
+     "series": {
+      "active_day": [
+       [
+        0.0,
+        1.0,
+        5.0
+       ]
+      ],
+      "avg_hr": [
+       [
+        0.0,
+        71.0,
+        1.0
+       ]
+      ],
+      "awake_minutes": [
+       [
+        0.0,
+        30.0,
+        1.0
+       ]
+      ],
+      "body_fat_pct": [
+       [
+        0.0,
+        24.2,
+        2.0
+       ]
+      ],
+      "bone_kg": [
+       [
+        0.0,
+        3.01,
+        2.0
+       ]
+      ],
+      "burned_kcal": [
+       [
+        0.0,
+        2275.0,
+        2.0
+       ]
+      ],
+      "calcium_mg": [
+       [
+        0.0,
+        36.66,
+        2.0
+       ]
+      ],
+      "calories_kcal": [
+       [
+        0.0,
+        302.2,
+        3.0
+       ]
+      ],
+      "carbs_g": [
+       [
+        0.0,
+        18.33,
+        2.0
+       ]
+      ],
+      "deep_minutes": [
+       [
+        0.0,
+        95.0,
+        1.0
+       ]
+      ],
+      "diastolic": [
+       [
+        0.0,
+        77.25,
+        2.0
+       ]
+      ],
+      "energy": [
+       [
+        0.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "fat_g": [
+       [
+        0.0,
+        4.59,
+        2.0
+       ]
+      ],
+      "fiber_g": [
+       [
+        0.0,
+        2.29,
+        2.0
+       ]
+      ],
+      "fluid_ml": [
+       [
+        0.0,
+        0.0,
+        3.0
+       ]
+      ],
+      "glucose_avg": [
+       [
+        0.0,
+        116.39,
+        2.0
+       ]
+      ],
+      "glucose_max": [
+       [
+        0.0,
+        161.15,
+        2.0
+       ]
+      ],
+      "glucose_min": [
+       [
+        0.0,
+        85.5,
+        2.0
+       ]
+      ],
+      "hrv_ms": [
+       [
+        0.0,
+        39.13,
+        2.0
+       ]
+      ],
+      "lab_a1c": [
+       [
+        0.0,
+        6.4,
+        1.0
+       ]
+      ],
+      "lab_potassium": [
+       [
+        0.0,
+        4.95,
+        1.0
+       ]
+      ],
+      "light_minutes": [
+       [
+        0.0,
+        220.0,
+        1.0
+       ]
+      ],
+      "mood": [
+       [
+        0.0,
+        2.5,
+        1.0
+       ]
+      ],
+      "muscle_kg": [
+       [
+        0.0,
+        57.43,
+        2.0
+       ]
+      ],
+      "phosphorus_mg": [
+       [
+        0.0,
+        82.49,
+        2.0
+       ]
+      ],
+      "potassium_mg": [
+       [
+        0.0,
+        192.47,
+        2.0
+       ]
+      ],
+      "protein_g": [
+       [
+        0.0,
+        9.44,
+        2.0
+       ]
+      ],
+      "pulse": [
+       [
+        0.0,
+        61.0,
+        1.0
+       ]
+      ],
+      "recovery_pct": [
+       [
+        0.0,
+        53.5,
+        2.0
+       ]
+      ],
+      "rem_minutes": [
+       [
+        0.0,
+        116.0,
+        1.0
+       ]
+      ],
+      "respiratory_rate": [
+       [
+        0.0,
+        16.1,
+        1.0
+       ]
+      ],
+      "resting_hr": [
+       [
+        0.0,
+        55.0,
+        2.0
+       ]
+      ],
+      "sat_fat_g": [
+       [
+        0.0,
+        0.92,
+        2.0
+       ]
+      ],
+      "skin_temp_c": [
+       [
+        0.0,
+        33.8,
+        1.0
+       ]
+      ],
+      "sleep_consistency_pct": [
+       [
+        0.0,
+        74.0,
+        1.0
+       ]
+      ],
+      "sleep_efficiency_pct": [
+       [
+        0.0,
+        92.0,
+        1.0
+       ]
+      ],
+      "sleep_level": [
+       [
+        0.0,
+        2.0,
+        1.0
+       ]
+      ],
+      "sleep_minutes": [
+       [
+        0.0,
+        365.5,
+        2.0
+       ]
+      ],
+      "sleep_need_minutes": [
+       [
+        0.0,
+        470.0,
+        1.0
+       ]
+      ],
+      "sleep_performance_pct": [
+       [
+        0.0,
+        74.5,
+        2.0
+       ]
+      ],
+      "sodium_mg": [
+       [
+        0.0,
+        186.65,
+        3.0
+       ]
+      ],
+      "spo2_pct": [
+       [
+        0.0,
+        95.7,
+        1.0
+       ]
+      ],
+      "strain": [
+       [
+        0.0,
+        9.73,
+        2.0
+       ]
+      ],
+      "sugar_g": [
+       [
+        0.0,
+        2.75,
+        2.0
+       ]
+      ],
+      "symptom_cramps": [
+       [
+        0.0,
+        2.0,
+        1.0
+       ]
+      ],
+      "symptom_nausea": [
+       [
+        0.0,
+        3.0,
+        1.0
+       ]
+      ],
+      "systolic": [
+       [
+        0.0,
+        123.25,
+        2.0
+       ]
+      ],
+      "water_kg": [
+       [
+        0.0,
+        42.25,
+        2.0
+       ]
+      ],
+      "weight_after_kg": [
+       [
+        0.0,
+        79.6,
+        1.0
+       ]
+      ],
+      "weight_before_kg": [
+       [
+        0.0,
+        81.7,
+        1.0
+       ]
+      ],
+      "weight_kg": [
+       [
+        0.0,
+        80.1,
+        2.0
+       ]
+      ],
+      "workout_minutes": [
+       [
+        0.0,
+        33.33,
+        3.0
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "years before the first day",
+   "method": "GET",
+   "path": "/api/history/years?end=2024-01-31",
+   "answer": {
+    "ok": true,
+    "body": {
+     "first": null,
+     "end": "2024-01-31",
+     "start": "2024-01",
+     "months": 1,
+     "series": {}
+    }
+   }
+  },
+  {
+   "name": "years, a bad end",
+   "method": "GET",
+   "path": "/api/history/years?end=2025-13-01",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "end: date is not a valid calendar date"
+   }
+  },
+  {
+   "name": "habits",
+   "method": "GET",
+   "path": "/api/history/habits?start=2025-03-01&end=2025-03-12&zone=America/Los_Angeles",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-01",
+     "end": "2025-03-12",
+     "food_days": 3,
+     "kcal": 906.6,
+     "foods": [
+      {
+       "food_id": 11,
+       "name": "Vector bar",
+       "times": 2,
+       "days": 2,
+       "kcal": 540.0
+      },
+      {
+       "food_id": 10,
+       "name": "Vector porridge",
+       "times": 2,
+       "days": 2,
+       "kcal": 366.6
+      }
+     ],
+     "meals": [
+      {
+       "meal": "lunch",
+       "kcal": 906.6,
+       "days": 3
+      }
+     ],
+     "hours": [
+      [
+       11.0,
+       300.0
+      ],
+      [
+       15.0,
+       180.0
+      ],
+      [
+       18.0,
+       360.0
+      ]
+     ],
+     "sports": [
+      {
+       "sport": "yoga",
+       "times": 2,
+       "minutes": 20,
+       "kcal": 60,
+       "strain": 2.0
+      },
+      {
+       "sport": "cycling",
+       "times": 1,
+       "minutes": 45,
+       "kcal": 400,
+       "strain": 10.0
+      },
+      {
+       "sport": "running",
+       "times": 1,
+       "minutes": 35,
+       "kcal": 300,
+       "strain": 9.0
+      }
+     ],
+     "zone_minutes": [
+      1,
+      9,
+      50,
+      18,
+      2,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "name": "habits on another clock",
+   "method": "GET",
+   "path": "/api/history/habits?start=2025-03-01&end=2025-03-12&zone=Asia/Kolkata",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-01",
+     "end": "2025-03-12",
+     "food_days": 3,
+     "kcal": 906.6,
+     "foods": [
+      {
+       "food_id": 11,
+       "name": "Vector bar",
+       "times": 2,
+       "days": 2,
+       "kcal": 540.0
+      },
+      {
+       "food_id": 10,
+       "name": "Vector porridge",
+       "times": 2,
+       "days": 2,
+       "kcal": 366.6
+      }
+     ],
+     "meals": [
+      {
+       "meal": "lunch",
+       "kcal": 906.6,
+       "days": 3
+      }
+     ],
+     "hours": [],
+     "sports": [
+      {
+       "sport": "yoga",
+       "times": 2,
+       "minutes": 20,
+       "kcal": 60,
+       "strain": 2.0
+      },
+      {
+       "sport": "cycling",
+       "times": 1,
+       "minutes": 45,
+       "kcal": 400,
+       "strain": 10.0
+      },
+      {
+       "sport": "running",
+       "times": 1,
+       "minutes": 35,
+       "kcal": 300,
+       "strain": 9.0
+      }
+     ],
+     "zone_minutes": [
+      1,
+      9,
+      50,
+      18,
+      2,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "name": "habits with no zone",
+   "method": "GET",
+   "path": "/api/history/habits?start=2025-03-01&end=2025-03-04",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-01",
+     "end": "2025-03-04",
+     "food_days": 2,
+     "kcal": 840.0,
+     "foods": [
+      {
+       "food_id": 11,
+       "name": "Vector bar",
+       "times": 2,
+       "days": 2,
+       "kcal": 540.0
+      },
+      {
+       "food_id": 10,
+       "name": "Vector porridge",
+       "times": 1,
+       "days": 1,
+       "kcal": 300.0
+      }
+     ],
+     "meals": [
+      {
+       "meal": "lunch",
+       "kcal": 840.0,
+       "days": 2
+      }
+     ],
+     "hours": [
+      [
+       19.0,
+       300.0
+      ],
+      [
+       23.0,
+       180.0
+      ]
+     ],
+     "sports": [
+      {
+       "sport": "running",
+       "times": 1,
+       "minutes": 35,
+       "kcal": 300,
+       "strain": 9.0
+      },
+      {
+       "sport": "yoga",
+       "times": 1,
+       "minutes": 20,
+       "kcal": 60,
+       "strain": 2.0
+      }
+     ],
+     "zone_minutes": [
+      1,
+      4,
+      20,
+      8,
+      2,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "name": "habits of days with nothing",
+   "method": "GET",
+   "path": "/api/history/habits?start=2025-03-11&end=2025-03-12&zone=UTC",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-11",
+     "end": "2025-03-12",
+     "food_days": 0,
+     "kcal": 0.0,
+     "foods": [],
+     "meals": [],
+     "hours": [],
+     "sports": [],
+     "zone_minutes": null
+    }
+   }
+  },
+  {
+   "name": "habits in no place",
+   "method": "GET",
+   "path": "/api/history/habits?start=2025-03-01&end=2025-03-02&zone=Mars/Base",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "zone must be a time zone name, such as America/Los_Angeles"
+   }
+  },
+  {
+   "name": "habits, end before start",
+   "method": "GET",
+   "path": "/api/history/habits?start=2025-03-06&end=2025-03-02",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "end must not be before start"
    }
   },
   {

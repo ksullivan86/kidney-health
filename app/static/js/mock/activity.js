@@ -19,6 +19,11 @@
   const UNREACHABLE = 'Your server cannot be reached right now. Try again when this iPhone is online.';
   const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source'];
   const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source'];
+  // Only in the person's own export and Health history (app/activity.py DAY_DETAIL, WORKOUT_DETAIL; design note 66)
+  const DAY_DETAIL = ['avg_hr', 'spo2_pct', 'skin_temp_c', 'respiratory_rate', 'light_minutes', 'deep_minutes', 'rem_minutes', 'awake_minutes',
+    'sleep_need_minutes', 'sleep_efficiency_pct', 'sleep_consistency_pct'];
+  const WORKOUT_DETAIL = ['avg_hr', 'max_hr', 'distance_m', 'zones'];
+  const BODY_COLUMNS = ['date', 'time', 'fat_pct', 'muscle_kg', 'water_kg', 'bone_kg', 'source'];
   const SAMPLE_DAYS = 45;
   const SPORTS = [['walking', 45, 190, 6.8], ['cycling', 50, 420, 11.2], ['running', 35, 380, 12.4], ['yoga', 40, 120, 4.1]];
 
@@ -54,18 +59,18 @@
     _activity() {
       if (!this._activityState) {
         const days = this._sample === true ? sampleDays() : { days: [], workouts: [] }; // an empty start has no sample Whoop days
-        this._activityState = { ...days, more: [], extra: { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null } };
+        this._activityState = { ...days, body: [], more: [], extra: { enabled: false, share_pct: A.SHARE_DEFAULT, ceiling_kcal: null } };
       }
       return this._activityState;
     },
-    _activityView(start, end) {
+    _activityView(start, end, detail = false) {
       const st = this._activity();
       const pick = (row, cols) => Object.fromEntries(cols.map((k) => [k, row[k] === undefined ? null : row[k]]));
       return { start, end,
-        days: st.days.filter((d) => d.date >= start && d.date <= end).map((d) => pick(d, DAY_COLUMNS)),
+        days: st.days.filter((d) => d.date >= start && d.date <= end).map((d) => pick(d, detail ? [...DAY_COLUMNS, ...DAY_DETAIL] : DAY_COLUMNS)),
         workouts: st.workouts.filter((w) => w.date >= start && w.date <= end)
           .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0))
-          .map((w) => pick(w, WORKOUT_COLUMNS)),
+          .map((w) => pick(w, detail ? [...WORKOUT_COLUMNS, ...WORKOUT_DETAIL] : WORKOUT_COLUMNS)),
         more: (st.more || []).filter((m) => m.date >= start && m.date <= end).sort((a, b) => (a.date < b.date ? -1 : 1)).map((m) => ({ ...m })) };
     },
     // activity.day_targets: the day's targets, Whoop's part, and what Today shows (null: the setting is off).
@@ -95,8 +100,9 @@
     },
     _activityExport() {
       const st = this._activity();
-      const all = this._activityView('0000-01-01', '9999-12-31');
-      return { activity_days: all.days, activity_workouts: all.workouts, activity_extra: { ...st.extra }, more_active_days: all.more };
+      const all = this._activityView('0000-01-01', '9999-12-31', true);
+      return { activity_days: all.days, activity_workouts: all.workouts, activity_extra: { ...st.extra }, more_active_days: all.more,
+        body_composition: [...(st.body || [])].sort((a, b) => (`${a.date}${a.time}` < `${b.date}${b.time}` ? -1 : 1)).map((r) => Object.fromEntries(BODY_COLUMNS.map((k) => [k, r[k] === undefined ? null : r[k]]))) };
     },
     _activityRange(start, end) {
       const t = today();
@@ -203,5 +209,5 @@
     return fail(404, 'Not shared with you.');
   });
 
-  Object.assign(M, { ACTIVITY_DAY_COLUMNS: DAY_COLUMNS, ACTIVITY_WORKOUT_COLUMNS: WORKOUT_COLUMNS });
+  Object.assign(M, { ACTIVITY_DAY_COLUMNS: DAY_COLUMNS, ACTIVITY_WORKOUT_COLUMNS: WORKOUT_COLUMNS, ACTIVITY_DAY_DETAIL: DAY_DETAIL, ACTIVITY_WORKOUT_DETAIL: WORKOUT_DETAIL });
 })();

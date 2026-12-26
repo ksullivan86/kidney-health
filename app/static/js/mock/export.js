@@ -123,7 +123,7 @@
         ai_consents: [],
         ai_provider: null,
         builtin_foods: builtin,
-        ...(this._activityExport ? this._activityExport() : { activity_days: [], activity_workouts: [], activity_extra: null, more_active_days: [] }),
+        ...(this._activityExport ? this._activityExport() : { activity_days: [], activity_workouts: [], activity_extra: null, more_active_days: [], body_composition: [] }),
         care_suggestions: this._careExport ? this._careExport() : [], // suggestions from the Care team (js/mock/care.js)
         reminders: this._remindersExport ? this._remindersExport() : [], // reminders (js/mock/reminders.js); never the devices
         care_notes: this._careNotesExport ? this._careNotesExport() : [], // notes from the Care team (js/mock/care.js)
@@ -192,8 +192,11 @@
   const SYMPTOM_COLUMNS = ['id', 'date', 'symptom', 'label', 'severity', 'note', 'created_at'];
   const WEIGHT_COLUMNS = ['id', 'date', 'time', 'kg', 'context', 'note', 'source', 'source_key', 'created_at', 'updated_at'];
   const READING_COLUMNS = ['id', 'date', 'time', 'systolic', 'diastolic', 'pulse', 'context', 'note', 'source', 'source_key', 'created_at', 'updated_at'];
-  const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source'];
-  const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source'];
+  const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source',
+    'avg_hr', 'spo2_pct', 'skin_temp_c', 'respiratory_rate', 'light_minutes', 'deep_minutes', 'rem_minutes', 'awake_minutes',
+    'sleep_need_minutes', 'sleep_efficiency_pct', 'sleep_consistency_pct'];
+  const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source', 'avg_hr', 'max_hr', 'distance_m', 'zones'];
+  const BODY_COLUMNS = ['date', 'time', 'fat_pct', 'muscle_kg', 'water_kg', 'bone_kg', 'source'];
   const PANTRY_COLUMNS = ['id', 'name', 'food_id', 'food_name', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'created_at', 'updated_at'];
   const PEPTIDE_COLUMNS = ['id', 'date', 'time', 'name', 'amount', 'unit', 'site', 'note', 'created_at'];
   const GLUCOSE_COLUMNS = ['id', 'date', 'time', 'mg_dl', 'context', 'note', 'source', 'created_at'];
@@ -218,8 +221,9 @@ This archive holds everything this server stores about your account, in two form
 * weights.csv  - the weights you recorded, in kilograms, with the date, time and when they were taken (empty if none).
 * blood_pressure.csv - the blood pressure readings you recorded: top number (systolic) and bottom number (diastolic) in mmHg,
                  pulse, date, time and when they were taken (empty if none).
-* activity.csv - your days from Whoop: calories burned, strain, recovery, resting heart rate, HRV, sleep (empty if none).
-* workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain (empty if none).
+* activity.csv - your days from Whoop: calories burned, strain, recovery, heart rate, HRV, breathing, sleep (empty if none).
+* workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain, heart rate (empty if none).
+* body_composition.csv - body fat, muscle, water and bone from your Withings scale (empty if none).
 * blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).
 * peptides.csv - your peptide log as you typed it (empty if none).
 * pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).
@@ -269,8 +273,9 @@ dietitian about your targets.
       ['symptoms.csv', csv(plainCols(SYMPTOM_COLUMNS), (doc.symptoms || []).map(pick(SYMPTOM_COLUMNS)))],
       ['weights.csv', csv(plainCols(WEIGHT_COLUMNS, { kg: 'f' }), (doc.weights || []).map(pick(WEIGHT_COLUMNS)))],
       ['blood_pressure.csv', csv(plainCols(READING_COLUMNS), (doc.blood_pressures || []).map(pick(READING_COLUMNS)))],
-      ['activity.csv', csv(plainCols(DAY_COLUMNS, { strain: 'f', hrv_ms: 'f', finished: 'b' }), (doc.activity_days || []).map(pick(DAY_COLUMNS)))],
+      ['activity.csv', csv(plainCols(DAY_COLUMNS, { strain: 'f', hrv_ms: 'f', finished: 'b', spo2_pct: 'f', skin_temp_c: 'f', respiratory_rate: 'f' }), (doc.activity_days || []).map(pick(DAY_COLUMNS)))],
       ['workouts.csv', csv(plainCols(WORKOUT_COLUMNS, { strain: 'f' }), (doc.activity_workouts || []).map(pick(WORKOUT_COLUMNS)))],
+      ['body_composition.csv', csv(plainCols(BODY_COLUMNS, { fat_pct: 'f', muscle_kg: 'f', water_kg: 'f', bone_kg: 'f' }), (doc.body_composition || []).map(pick(BODY_COLUMNS)))],
       ['blood_sugar.csv', csv(plainCols(GLUCOSE_COLUMNS, { mg_dl: 'f' }), (doc.glucose_readings || []).map(pick(GLUCOSE_COLUMNS)))],
       ['peptides.csv', csv(plainCols(PEPTIDE_COLUMNS, { amount: 'f' }), (doc.peptide_logs || []).map(pick(PEPTIDE_COLUMNS)))],
       ['pantry.csv', csv(plainCols(PANTRY_COLUMNS, { pack_g: 'f', open_g: 'f', tare_g: 'f' }), (doc.pantry || []).map(pick(PANTRY_COLUMNS)))],

@@ -70,8 +70,9 @@ def test_the_columns_and_prefixes_in_the_twin_are_the_servers():
     assert js_list("SYMPTOM_COLUMNS") == list(symptoms.CSV_COLUMNS)
     assert js_list("WEIGHT_COLUMNS") == list(body.WEIGHT_CSV_COLUMNS)
     assert js_list("READING_COLUMNS") == list(body.READING_CSV_COLUMNS)
-    assert js_list("DAY_COLUMNS") == list(activity.DAY_COLUMNS)
-    assert js_list("WORKOUT_COLUMNS") == list(activity.WORKOUT_COLUMNS)
+    assert js_list("DAY_COLUMNS") == list(activity.DAY_COLUMNS + activity.DAY_DETAIL)
+    assert js_list("WORKOUT_COLUMNS") == list(activity.WORKOUT_COLUMNS + activity.WORKOUT_DETAIL)
+    assert js_list("BODY_COLUMNS") == list(activity.BODY_COLUMNS)
     assert js_list("FORMULA_PREFIXES") == list(log._FORMULA_PREFIXES)
     assert list(log.CSV_COLUMNS)[9:9 + len(NUTRIENT_KEYS)] == list(NUTRIENT_KEYS)
     assert brand.SLUG == "kidney-health"

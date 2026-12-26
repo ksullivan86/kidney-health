@@ -252,7 +252,7 @@ def test_the_export_holds_the_days_and_the_setting(client: TestClient) -> None:
     assert [d["kcal"] for d in doc["activity_days"]] == [2150, 2100, 3000]
     assert doc["activity_extra"] == {"enabled": True, "share_pct": 60, "ceiling_kcal": None}
     assert doc["more_active_days"] == [{"date": TODAY.isoformat(), "level": 1}]
-    assert csv_text.splitlines()[0] == ",".join(A.DAY_COLUMNS)
+    assert csv_text.splitlines()[0] == ",".join(A.DAY_COLUMNS + A.DAY_DETAIL)
     # The file goes back in without error; Whoop's own rows are not imported (connecting again fetches them).
     r = client.post("/api/me/import", json=doc, params={"dry_run": "true", "merge": "true"})
     assert r.status_code == 200, r.text

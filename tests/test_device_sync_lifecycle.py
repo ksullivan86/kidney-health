@@ -204,8 +204,8 @@ def test_ordinary_sync_commits_all_rows_ledger_and_cursor_together(device):
     client, provider, _, user_id = device
     response = client.post(f"/api/devices/{provider.id}/sync")
     assert response.status_code == 200 and response.json()["error"] is None
-    expected = {"weights": 1, "readings": 0, "days": 0, "workouts": 0} if provider.id == "withings" else {
-        "weights": 0, "readings": 0, "days": 1, "workouts": 1}
+    expected = {"weights": 1, "readings": 0, "days": 0, "workouts": 0, "body": 0} if provider.id == "withings" else {
+        "weights": 0, "readings": 0, "days": 1, "workouts": 1, "body": 0}
     assert response.json()["result"]["added"] == expected
     with connect(client.app.state.settings.db_path) as conn:
         assert store.connection(conn, user_id, provider.id)["sync_cursor"] == "old-cursor"

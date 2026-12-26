@@ -62,6 +62,11 @@ PROTEIN_MAX_RISE = (3, 2)
 DAY_COLUMNS = ("date", "kcal", "strain", "recovery_pct", "resting_hr", "hrv_ms", "sleep_minutes", "sleep_performance_pct",
                "finished", "source")
 WORKOUT_COLUMNS = ("date", "start_time", "end_time", "minutes", "sport", "kcal", "strain", "source")
+# Only in the person's own export and Health history (design note 66), never in a Care team view.
+DAY_DETAIL = ("avg_hr", "spo2_pct", "skin_temp_c", "respiratory_rate", "light_minutes", "deep_minutes", "rem_minutes", "awake_minutes",
+              "sleep_need_minutes", "sleep_efficiency_pct", "sleep_consistency_pct")
+WORKOUT_DETAIL = ("avg_hr", "max_hr", "distance_m", "zones")
+BODY_COLUMNS = ("date", "time", "fat_pct", "muscle_kg", "water_kg", "bone_kg", "source")
 
 
 # --------------------------------------------------------------------------- #
@@ -228,22 +233,26 @@ def more_days(conn: sqlite3.Connection, user_id: int, start: str, end: str) -> l
         "SELECT date, level FROM more_active_days WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date", (user_id, start, end))]
 
 
-def activity_view(conn: sqlite3.Connection, user_id: int, start: str, end: str) -> dict[str, Any]:
-    days = [{k: (bool(r[k]) if k == "finished" else r[k]) for k in DAY_COLUMNS} for r in conn.execute(
-        f"SELECT {', '.join(DAY_COLUMNS)} FROM activity_days WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date, source",
+def activity_view(conn: sqlite3.Connection, user_id: int, start: str, end: str, *, detail: bool = False) -> dict[str, Any]:
+    day_columns = DAY_COLUMNS + (DAY_DETAIL if detail else ())
+    workout_columns = WORKOUT_COLUMNS + (WORKOUT_DETAIL if detail else ())
+    days = [{k: (bool(r[k]) if k == "finished" else r[k]) for k in day_columns} for r in conn.execute(
+        f"SELECT {', '.join(day_columns)} FROM activity_days WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date, source",
         (user_id, start, end))]
-    workouts = [{k: r[k] for k in WORKOUT_COLUMNS} for r in conn.execute(
-        f"SELECT {', '.join(WORKOUT_COLUMNS)} FROM activity_workouts WHERE user_id = ? AND date BETWEEN ? AND ? "
+    workouts = [{k: r[k] for k in workout_columns} for r in conn.execute(
+        f"SELECT {', '.join(workout_columns)} FROM activity_workouts WHERE user_id = ? AND date BETWEEN ? AND ? "
         "ORDER BY date, start_time, id", (user_id, start, end))]
     return {"start": start, "end": end, "days": days, "workouts": workouts}
 
 
 def export_rows(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
     """Everything for the person's own export (``export.json``)."""
-    out = activity_view(conn, user_id, "0000-01-01", "9999-12-31")
+    out = activity_view(conn, user_id, "0000-01-01", "9999-12-31", detail=True)
     del out["start"], out["end"]
     out["extra"] = extra_setting(conn, user_id)
     out["more"] = more_days(conn, user_id, "0000-01-01", "9999-12-31")
+    out["body"] = [dict(r) for r in conn.execute(
+        f"SELECT {', '.join(BODY_COLUMNS)} FROM body_composition WHERE user_id = ? ORDER BY date, time, id", (user_id,))]
     return out
 
 
