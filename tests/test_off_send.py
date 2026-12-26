@@ -78,6 +78,13 @@ def test_off_without_an_account_or_with_open_food_facts_off(tmp_path, foods_json
     assert site.writes == []
 
 
+def test_a_password_without_a_user_name_is_off_and_quiet(tmp_path, foods_json, site, caplog) -> None:
+    with signed_in_client(make_settings(tmp_path, foods_json, off_account=OffAccountEnv(password="x" * 64)), base_url=HTTPS_URL) as c:
+        c.patch("/api/admin/settings", json={"food.off_enabled": True})
+        assert c.get(f"{URL}/send").json() == {"on": False, "account": None}
+    assert not [r for r in caplog.records if "off_send" in r.name or "OFF_ACCOUNT" in r.getMessage()]
+
+
 def test_the_admin_switch_turns_it_off_and_no_answer_has_the_password(client, site) -> None:
     got = client.get(f"{URL}/send")
     assert got.json() == {"on": True, "account": ACCOUNT.user}
@@ -90,7 +97,8 @@ def test_the_admin_switch_turns_it_off_and_no_answer_has_the_password(client, si
 def test_the_preview_shows_what_would_change_and_sends_nothing(client, site) -> None:
     got = preview(client)
     lines = {line["field"]: line for line in got["lines"]}
-    assert got["exists"] and got["account"] == ACCOUNT.user and "openfoodfacts.org" in got["page"]
+    assert got["exists"] and got["account"] == ACCOUNT.user
+    assert got["page"] == "https://world.openfoodfacts.org/product/0049000028911"
     assert "name" not in lines and "brand" not in lines  # text that is there is never replaced
     assert "phosphorus_mg" not in json.dumps(got)  # not on a US label
     assert lines["potassium_mg"]["send"].endswith(" mg")
