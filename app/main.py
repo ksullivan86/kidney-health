@@ -19,6 +19,7 @@ from fastapi.exceptions import RequestValidationError
 
 from . import brand, carb_marks
 from . import auth, crypto, foods, log as log_router, mail, meals, profile, pwa, security
+from . import earlier_targets  # lost daily targets, from the server's own database copies
 from . import making  # schema step 40: /api/meals/{id}/photo and /make-order (design note 40, Make it)
 from . import pantry  # schema step 41: /api/pantry (design note 41)
 from . import pantry_photos  # schema step 69: photos of pantry items (design note 63)
@@ -244,6 +245,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(off_send.router)  # before foods: /api/foods/off/...
     app.include_router(foods.router)
     app.include_router(log_router.router)
+    app.include_router(earlier_targets.router)
     app.include_router(meals.router)
     app.include_router(making.router)
     app.include_router(pantry.router)

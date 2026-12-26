@@ -16,6 +16,8 @@ No new schema step. Change the image tag to `:0.43` and start it.
 ### Fixed
 
 * Saving Profile sends only what you changed. Before, a form that had not loaded, or an old copy on a phone, could clear all your daily targets.
+* When your daily targets are gone and a copy of the database on the server still has them, Today and Profile show them with one button to
+  put them back.
 
 ### Added
 

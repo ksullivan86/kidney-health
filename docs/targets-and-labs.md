@@ -248,6 +248,8 @@ and the other import counts it as a duplicate.
 * **Daily targets**: the editor (protein and calcium as minimum–maximum; the same number in both boxes
   reads "about X"; fat as "at least" to "at most", saturated fat and sugars as "at most"; fiber as "at least", a goal that is never "over"), *Warn at*, *"About" targets: on target up
   to (% above)* (since 0.4.0, 0–10 %, default 0; see ARCHITECTURE.md "Tolerances (v0.3.1)") and *Week starts on*.
+  When all targets are gone and a copy in `backups` or `backups-before-update` beside the database still has the person's own, Profile
+  and Today offer to put them back (`app/earlier_targets.py`).
   The app suggests no amount for fat, saturated fat or sugars. Saving sends only the fields you changed.
 
 **Suggest targets** works from the *saved* profile: when the form differs from it the app asks the

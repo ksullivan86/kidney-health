@@ -516,6 +516,8 @@
     profile: () => request('GET', '/api/profile').then(noteCarbMarks),
     saveProfile: (b) => request('PUT', '/api/profile', b).then(noteCarbMarks),
     suggested: () => request('GET', '/api/profile/suggested-targets'),
+    earlierTargets: () => request('GET', '/api/profile/earlier-targets', undefined, { noQueue: true }),
+    putBackTargets: () => request('POST', '/api/profile/earlier-targets', undefined, { noQueue: true }),
     // lab results and kidney function (ARCHITECTURE.md "M2 API: targets and labs")
     labs: (params = {}) => request('GET', '/api/labs?' + qs(params)),
     addLab: (b) => request('POST', '/api/labs', b),

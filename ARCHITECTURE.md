@@ -336,6 +336,7 @@ and `/push/v1`" below), skip the cookie checks (`X-Requested-With`, `Sec-Fetch-S
   and `GET /api/meta`" below.
 
 ### Profile
+* `GET /api/profile/earlier-targets` → `{targets, saved_at}`, `POST` puts them back (`app/earlier_targets.py`): lost targets from the server's own copies
 * `GET /api/profile` → Profile
 * `PUT /api/profile` body ProfileUpdate (any subset of fields) → Profile
 * `GET /api/profile/suggested-targets` → `{"targets": Targets, "notes": [string]}` computed

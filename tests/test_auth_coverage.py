@@ -95,7 +95,7 @@ def test_every_api_route_requires_auth(anon_client):
 # "AI and photos", "M3: the handbook at /learn"). The walk above finds routes generically; this list also
 # fails when one of them is missing or renamed, so the contract and the app cannot drift apart unnoticed.
 V03_ROUTES = {
-    ("get", "/api/profile/suggested-targets"),
+    ("get", "/api/profile/suggested-targets"), ("get", "/api/profile/earlier-targets"), ("post", "/api/profile/earlier-targets"),
     ("post", "/api/labs"), ("get", "/api/labs"), ("delete", "/api/labs/{lab_id}"), ("get", "/api/labs/kidney-function"),
     ("post", "/api/labs/import"),  # v0.3.1
     ("get", "/api/guidance/next-meal"), ("get", "/api/guidance/swaps"), ("get", "/api/guidance/hypo-options"),

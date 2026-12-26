@@ -150,6 +150,9 @@
     if (!keys.length) {
       statusBarsEl.append(h('p', { class: 'empty-state' }, 'No targets set yet. ',
         h('button', { class: 'link-btn', type: 'button', onclick: () => router.show('profile') }, 'Set your weight and targets in Profile')));
+      const earlier = h('div', { class: 'notes', role: 'status', hidden: true });
+      statusBarsEl.append(earlier);
+      if (state.profile) KH.views.profile.offerEarlier(state.profile, earlier);
     }
     const untracked = ALWAYS_SHOWN.filter((k) => !keys.includes(k));
     for (const key of keys.concat(untracked).sort((a, b) => STATUS_ORDER.indexOf(a) - STATUS_ORDER.indexOf(b))) statusBarsEl.append(untracked.includes(key) ? totalLine(key, day, counts.planned > 0) : statusBar(key, day.status[key], counts.planned > 0 && day.projected_status ? day.projected_status[key] : null));

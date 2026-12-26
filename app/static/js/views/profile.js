@@ -285,10 +285,37 @@
     setUnsaved(false);
     renderTargetsStale();
     renderTargetsReview();
+    offerEarlier(p, $('#targets-earlier'));
     // A fresh database already has a profile row (with a creation timestamp); only call it
     // "saved" once the person has actually stored something.
     const hasContent = p.weight_kg != null || p.height_cm != null || !!p.name || !!p.birth_month || Object.values(p.targets || {}).some((v) => v != null);
     $('#profile-saved').textContent = p.updated_at && hasContent ? `Last saved ${dateText(DATE_TIME, new Date(p.updated_at))}` : '';
+  }
+
+  // The person has no targets now, but one of the server's own database copies has some (app/earlier_targets.py): show them with one
+  // button. Today shows the same box in Daily status (js/views/today.js).
+  async function offerEarlier(profile, box) {
+    clear(box);
+    box.hidden = true;
+    if (!profile || Object.values(profile.targets || {}).some((v) => v != null)) return;
+    let got;
+    try { got = await api.earlierTargets(); } catch (e) { return; } // offline, or a server from before this
+    if (!got || !got.targets || state.profile !== profile) return;
+    const name = { carbs_per_meal_g: 'Carbohydrate per meal', carbs_per_snack_g: 'Carbohydrate per snack' };
+    const button = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      button.disabled = true;
+      try {
+        state.profile = await api.putBackTargets();
+        state.dayLoadedFor = null; state.trends = null; state.summary = null; state.plan = null; state.planStart = null;
+        toast('Your targets are back', 'ok');
+        if (unsaved) { fillTargets(state.profile.targets); filled = { ...(filled || {}), targets: readTargets() }; box.hidden = true; } else renderProfile();
+        if (box.id !== 'targets-earlier') KH.views.today.loadDay();
+      } catch (e) { button.disabled = false; toastError(e); }
+    } }, 'Put them back');
+    clear(box).append(h('div', { class: 'notes-title' }, 'Your daily targets are empty'),
+      h('p', {}, `A copy on your server still has the ones you saved${got.saved_at ? ` (${dateText(DATE_TIME, new Date(got.saved_at))})` : ''}:`),
+      h('ul', {}, Object.entries(got.targets).map(([k, v]) => h('li', {}, `${name[k] || NUT[k].label}: ${targetText(k, v)}`))), button);
+    box.hidden = false;
   }
 
   // Unsaved changes. Typing, a tick or a suggestion marks the form. While it is marked, the Save row stays in view and says so,
@@ -868,5 +895,5 @@
     }).catch(toastError);
     loadLabsSummary();
   });
-  KH.views.profile = { setHeightUnit, setWeightUnit, renderProfile, fillTargets, readTargets, suggestTargetsIntoForm, targetText, sameTarget, renderTargetsReview, refusalFor };
+  KH.views.profile = { offerEarlier, setHeightUnit, setWeightUnit, renderProfile, fillTargets, readTargets, suggestTargetsIntoForm, targetText, sameTarget, renderTargetsReview, refusalFor };
 })();

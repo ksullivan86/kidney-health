@@ -171,6 +171,8 @@
 
   route('GET', '/api/profile', function () { return this._profileView(); });
   route('PUT', '/api/profile', function ({ body }) { return this._updateProfile(body); });
+  route('GET', '/api/profile/earlier-targets', function () { return { targets: null, saved_at: null }; }); // the server's copies: none here
+  route('POST', '/api/profile/earlier-targets', function () { M.fail(409, 'There are no earlier targets to put back.'); });
   route('GET', '/api/profile/suggested-targets', function () { return this._suggested(); });
 
   Object.assign(M, { pastDateError, birthMonthError, PROFILE_V03_FIELDS: V03_FIELDS, PROFILE_V03_DEFAULTS: V03_DEFAULTS,

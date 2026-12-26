@@ -59,7 +59,7 @@ def test_calcium_without_an_age_is_an_amount_to_reach_not_a_limit():
 
 def test_the_profile_form_keeps_amounts_to_reach_apart_from_limits():
     profile = js("views/profile.js")
-    assert "hi == null && (noKidneyDisease() || GOAL_KEYS.has(key))) targets[key] = { min: lo };" in profile
+    assert "hi == null && (noKidneyDisease() || GOAL_KEYS.has(key) || key === 'fat_g')) targets[key] = { min: lo };" in profile
     for key in ("potassium_mg", "phosphorus_mg", "fluid_ml"):
         assert f'data-range-min="{key}"' in INDEX and f'data-range-max="{key}"' in INDEX
         assert f'data-target="{key}"' not in INDEX  # one box turned "at least 2,600" into "at most 2,600"
