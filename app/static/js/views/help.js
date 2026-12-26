@@ -43,6 +43,7 @@
       { t: 'Treat a low blood sugar', at: '#guidance-today', b: '[[Treating a low]] shows what to take. It works offline. Treat the low first and log it later.' },
       { t: 'Get ideas', at: '#guidance-today', b: '[[Plan the rest of my day]] and [[What fits]] suggest foods that suit what is left of your targets.' },
       { t: 'Save a meal you eat often', at: '#meals', b: 'Tap [[Save as meal]] under a meal. Next time you can add it in one tap.' },
+      { t: 'Share a meal with someone eating the same thing', at: '#meals', b: 'Tap [[Share this meal]] under a meal and tick who is eating it too. They get your foods and numbers, choose how much they had, and tap once to add it. You both need to be in one household (Settings).' },
       { t: 'Write in your journal', at: '#symptoms-today', b: 'Under [[Journal]], note a symptom, your mood, energy or sleep, or anything about the day.' },
       { t: 'Log weight and blood pressure', at: '#body-today', b: 'Use [[Add weight]] and [[Add blood pressure]].' },
       { t: 'See how you are doing over time', at: '#week-strip-trends', b: '[[See Trends]] opens charts and the page to print for a visit.' },

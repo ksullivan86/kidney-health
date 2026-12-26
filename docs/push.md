@@ -283,7 +283,7 @@ phone, the person makes a new token and pairs again.
    | `GET /api/list-sync`, `POST /api/list-sync/preview`, `/api/list-sync/send` | sending the shopping list to the person's own list app |
    | `GET` and `POST /api/pantry`, `PUT` and `DELETE /api/pantry/{item_id}`, `POST /api/pantry/use` | the pantry: while paired both ways the phone's pantry is the server's, so the two never differ |
    | `GET` and `POST /api/batches`, `/api/preps` and `/api/cooks`, and the routes under them | batches, meal prep and pots cooked together: like the pantry, the phone uses the server's while paired both ways |
-   | `GET /api/household/menu`, `GET` and `POST /api/household/plan`, `DELETE /api/household/plan/{row_id}`, `POST /api/household/plan/cooked`, `/api/household/plan/{row_id}/eat` | what the household is cooking: its plan and menu, only on the server |
+   | `GET /api/household/menu`, `GET` and `POST /api/household/plan`, `DELETE /api/household/plan/{row_id}`, `POST /api/household/plan/cooked`, `/api/household/plan/{row_id}/eat`, and `/api/household/shared-meals` with its `fit`, `add` and `decline` | what the household is cooking: its plan and menu, only on the server |
    | `GET /api/pantry/links`, `POST /api/pantry/links/{app}/test`, `/api/pantry/links/grocy/import`, `/api/pantry/links/tandoor/on-hand` | using the person's own Grocy and Tandoor. Setting a link up (its address and key) is not on the list: it is done in the web app |
    | `GET /api/recipe-apps`, `GET /api/recipe-apps/{app}/recipes`, `GET /api/recipe-apps/{app}/recipes/{recipe_id}` | recipes from the person's own Mealie, Tandoor, KitchenOwl or Grocy. The phone matches each line with its own foods and saves the meal itself |
    | `GET /api/devices`, `POST /api/devices/{provider_id}/sync`, `DELETE /api/devices/{provider_id}` | Withings and Whoop on the server: the person's status, Sync now and Disconnect. Connecting is not on the list (below) |
@@ -331,7 +331,7 @@ What this server offers this person, so the phone can choose without trying each
  "gateway": [{"method": "GET", "path": "/api/ai/status"}, …],
  "ai": {"enabled": true, "available": true, "routes": {"meal_ideas": {…}, "labs": {…}, …}},
  "services": {"usda_search": true, "barcode": true, "barcode_off": false, "barcode_usda": true,
-              "recipe_import": false, "instacart": false, "list_sync": false, "pantry": true, "kitchen": true, "pantry_links": false,
+              "recipe_import": false, "instacart": false, "list_sync": false, "pantry": true, "shared_meals": true, "kitchen": true, "pantry_links": false,
               "recipe_apps": false},
  "capabilities": {…},
  "features": {"usda_search": true, "barcode": true, "ai": true, "changes": true},

@@ -7,7 +7,7 @@
      Nothing is in their log before that. The numbers are the sender's; the targets it is held against are their own.
    * A food that treated a low is never offered. The sender's notes are never sent.
 
-   KH.sharedMeals.load() runs with each load of Today. The demo has no household, so it shows nothing. The iPhone app asks its server
+   KH.sharedMeals.load() runs with each load of Today and Add. The demo has no household, so it shows nothing. The iPhone app asks its server
    (js/mock/server_kitchen.js). All text goes in with h() children (textContent). */
 (() => {
   'use strict';
@@ -16,6 +16,7 @@
   const { MEAL_LABEL, fmtServings, NUTRIENTS } = KH.rules;
   const box = $('#today-shared-meals');
   const dlg = $('#sheet-share-meal');
+  const pointer = $('#add-shared-meals'); // the app opens on Add, so a waiting meal is named there too
   if (!box || !dlg) return;
 
   const URL_ = '/api/household/shared-meals';
@@ -27,7 +28,7 @@
 
   const mealName = (key) => (MEAL_LABEL[key] || key).toLowerCase();
   const shareable = (entries) => entries.filter((e) => e.id != null && e.purpose !== 'hypo');
-  const amount = (it, times = 1) => `${fmtServings(it.servings * times)}${it.serving_desc ? ` × ${it.serving_desc}` : ''}`;
+  const amount = (it, times = 1) => `${fmtServings(it.servings * times)}${it.serving_desc ? ` of ${it.serving_desc}` : ''}`;
 
   async function load() {
     const mine = ++turn;
@@ -41,13 +42,19 @@
     clear(box);
     for (const offer of got.offers || []) box.append(offerCard(offer));
     box.hidden = !box.childElementCount;
+    clear(pointer);
+    pointer.hidden = box.hidden;
+    if (!box.hidden) {
+      const names = [...new Set(got.offers.map((o) => o.from_name))];
+      pointer.append(h('span', { class: 'today-notes-text' }, `${new Intl.ListFormat('en-US').format(names)} shared a meal with you`),
+        h('button', { class: 'btn primary', type: 'button', onclick: () => { KH.router.show('today'); window.scrollTo(0, 0); } }, 'See it'));
+    }
     if (!!had !== !!people.length && state.view === 'today' && state.day) KH.views.today.renderToday(); // the button comes or goes
   }
 
   // ---- The person it was sent to
 
   function offerCard(offer) {
-    const name = `portion-${offer.id}`;
     const day = offer.date === KH.util.todayStr() ? '' : `, ${KH.util.fmtDateLong(offer.date)}`;
     const title = `${offer.from_name} shared ${mealName(offer.meal)}${day}`;
     const foods = h('ul', { class: 'shared-meal-foods' });
@@ -66,12 +73,12 @@
         if (mine === asked) fit.textContent = fitText(got);
       } catch (e) { if (mine === asked) fit.textContent = ''; }
     }
-    const choices = PORTIONS.map(([value, label]) => {
-      const id = `${name}-${value * 10}`;
-      const input = h('input', { type: 'radio', name, id, value: String(value), checked: value === 1 });
-      input.addEventListener('change', () => { portion = value; draw(); });
-      return [input, h('label', { for: id }, label)];
-    });
+    const choices = PORTIONS.map(([value, label]) => h('button', { class: 'seg', type: 'button', 'aria-pressed': String(value === 1),
+      onclick: () => {
+        portion = value;
+        choices.forEach((c, i) => c.setAttribute('aria-pressed', String(PORTIONS[i][0] === value)));
+        draw();
+      } }, label));
     const answer = async (work) => {
       add.disabled = true; no.disabled = true;
       try { await work(); } catch (err) { if (!err.handled) toastError(err); }
@@ -89,7 +96,8 @@
     draw();
     return h('section', { class: 'card shared-meal', 'aria-label': title },
       h('h2', { class: 'card-title' }, title), foods,
-      h('fieldset', { class: 'field' }, h('legend', {}, `How much did you have, next to ${offer.from_name}?`), h('div', { class: 'segmented' }, choices)),
+      h('p', { class: 'label', id: `shared-portion-${offer.id}` }, `How much did you have, next to ${offer.from_name}?`),
+      h('div', { class: 'segmented', role: 'group', 'aria-labelledby': `shared-portion-${offer.id}` }, choices),
       fit, h('div', { class: 'settings-actions' }, add, no));
   }
 
@@ -123,7 +131,7 @@
       who.append(check(`share-meal-p-${p.user_id}`, p.user_id, p.name, people.length === 1, last ? STATE[last.state] : null));
     }
     const what = clear($('#share-meal-foods'));
-    for (const e of foods) what.append(check(`share-meal-f-${e.id}`, e.id, e.food_name, true, e.grams != null ? `${Math.round(e.grams)} g` : `${fmtServings(e.servings)} ${e.servings === 1 ? 'serving' : 'servings'}`));
+    for (const e of foods) what.append(check(`share-meal-f-${e.id}`, e.id, e.food_name, true, e.grams != null ? `${Math.round(e.grams)} g` : fmtServings(e.servings)));
     clear($('#share-meal-error'));
     $('#share-meal-send').disabled = false;
     sheets.open(dlg, trigger, who.querySelector('input'));

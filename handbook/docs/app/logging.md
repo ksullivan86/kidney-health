@@ -188,6 +188,19 @@ The iPhone app shows the same pots while it is paired with your server.
 
 Nothing is logged yet. The pot is now under **Batches** on the same page. Each person taps **Log a bowl** and weighs their own.
 
+## Share a meal with someone eating the same thing
+
+You logged dinner and fixed the numbers. Someone at home is eating the same dinner. They do not have to enter it again.
+
+1. Share a household first, in **Settings → Household**.
+2. On **Today**, tap **Share this meal** under the meal. Tick who is eating it too, and tap **Share**.
+3. They see it at the top of their **Today**. They pick **Half**, **Same**, **1½ times** or **Double**, and tap **Add to my dinner**.
+
+Nothing goes in their log until they add it. They get the foods and your numbers for that meal, and nothing else from your log. A food
+you used to treat a low is never shared. The app checks the meal against their own targets, not yours.
+
+If your food came out of the pantry, their portion comes out too when they add it.
+
 ## Keep track of your pantry
 
 The **Pantry** card on the **Add** tab keeps track of what is in your cupboard, fridge and freezer. **Add to pantry** opens the

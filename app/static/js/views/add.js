@@ -25,6 +25,7 @@
   let searchRequest = 0;
 
   async function initAdd() {
+    if (KH.sharedMeals) KH.sharedMeals.load().catch((e) => console.warn('Shared meals:', e)); // js/views/shared_meals.js
     if (KH.guidance) KH.guidance.add(); // reads state.addMealHint before a sheet consumes it
     if (!addInitialized) {
       addInitialized = true;
