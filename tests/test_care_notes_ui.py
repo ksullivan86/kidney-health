@@ -30,7 +30,7 @@ def test_the_page_has_the_notes_view_the_today_card_the_visit_line_and_the_sheet
     assert INDEX.index('id="projected-alerts"') < INDEX.index('id="today-notes"') < INDEX.index('id="status-heading"')
     # notes are never printed
     css = (STATIC / "css" / "visit.css").read_text(encoding="utf-8")
-    assert ".note-actions, .visit-notes-line, .today-notes, #view-notes { display: none !important; }" in css
+    assert ".note-actions, .visit-notes-line, .today-notes, #today-shared-meals, #view-notes { display: none !important; }" in css
 
 
 def test_notes_are_plain_text_and_never_reach_the_ai():
