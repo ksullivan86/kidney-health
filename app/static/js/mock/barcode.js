@@ -332,7 +332,7 @@
       if (now - (misses.get(gtin14) || -Infinity) < 24 * 3600 * 1000) return { status: 'not_found' };
       if (now < (this._usdaPausedUntil || 0)) return { status: 'error' };
       const failed = (error) => {
-        this._usdaPausedUntil = Date.now() + 120 * 1000;
+        this._usdaPausedUntil = Date.now() + 30 * 1000;
         return { status: error === 'rate_limited' ? 'paced' : 'error' };
       };
       const ask = async (request) => {
@@ -440,7 +440,8 @@
         const kind = r.source === 'local' ? 'local' : stored.source === 'custom' ? 'local' : r.source || stored.source;
         if (stored.source === 'usda') this._replaceOffFood(gtin14, stored.id, row);
         const result = this._barcodeResult(stored, gtin14, kind, attributions, M.isDict(r.pack) ? r.pack : null);
-        if (result.warning && typeof r.warning === 'string') result.warning = r.warning; // the server knows why USDA did not answer
+        // The server knows why USDA did not answer. An older one sends no `warning` at all, and asks Open Food Facts first.
+        if (result.warning) result.warning = typeof r.warning === 'string' ? r.warning : r.warning === undefined ? KH.off.warning('old_server') : result.warning;
         return result;
       });
     }

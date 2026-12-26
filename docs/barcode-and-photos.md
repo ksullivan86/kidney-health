@@ -89,7 +89,10 @@ to agree in Settings) and offers **Add this food**. Your own foods with a barcod
 7. When USDA later knows a product that was saved from Open Food Facts, the USDA food takes its place, in the pantry too. Your
    log and any copy you edited stay as they are.
 
-If USDA fails, the app waits 2 minutes before it asks USDA again, and uses the backup in between.
+If USDA fails, the app asks it once more. If that fails too, it waits 30 seconds before it asks USDA again, and uses the backup in between.
+
+**After an update, start the new server too.** The iPhone app asks your server. A server from before 0.33 asks Open Food Facts first, and the
+app then says that the server needs an update.
 
 In the iPhone app a phone paired with a server always asks the server. If the server cannot be reached, the app says so and offers
 **Try again** or **Use Open Food Facts**.

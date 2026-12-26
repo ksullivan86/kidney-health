@@ -62,6 +62,7 @@
     disabled: 'USDA lookups are not set up here.',
     not_configured: 'USDA lookups are not set up here.',
     not_allowed: 'USDA lookups are not set up for you.',
+    old_server: 'Your server runs an older version, which asks Open Food Facts first. Update the server, then scan it again.',
     not_connected: 'Connect this app to your server, or add your own USDA key, to look foods up in USDA first.',
   };
   const WARNING_NOT_ASKED = 'USDA could not be asked just now.';

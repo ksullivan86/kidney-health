@@ -2099,6 +2099,7 @@
     {"usda":"disabled","result":"From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. Check the numbers against the package. USDA lookups are not set up here."},
     {"usda":"not_configured","result":"From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. Check the numbers against the package. USDA lookups are not set up here."},
     {"usda":"not_allowed","result":"From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. Check the numbers against the package. USDA lookups are not set up for you."},
+    {"usda":"old_server","result":"From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. Check the numbers against the package. Your server runs an older version, which asks Open Food Facts first. Update the server, then scan it again."},
     {"usda":"not_connected","result":"From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. Check the numbers against the package. Connect this app to your server, or add your own USDA key, to look foods up in USDA first."},
     {"usda":"paced","result":"From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. Check the numbers against the package. USDA could not be asked just now."},
     {"usda":"error","result":"From Open Food Facts, a public database anyone can edit. It is less accurate than USDA. Check the numbers against the package. USDA could not be asked just now."},

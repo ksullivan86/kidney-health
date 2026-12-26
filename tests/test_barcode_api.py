@@ -387,10 +387,37 @@ def test_open_food_facts_answers_while_usda_fails_and_usda_gets_a_pause(world_us
     body = world_usda.scan("0028400161909").json()
     assert body["source"] == "off" and body["warning"].endswith("USDA could not be asked just now.")
     assert world_usda.scan("3017624010701").json()["source"] == "off"
-    assert len(asked) == 1  # not again right away: a scan must not wait for it each time
+    assert len(asked) == 2  # tried twice for the first scan, then not again right away: a scan must not wait for it each time
     fake_clock.advance(seconds=barcode.USDA_PAUSE_S + 1)
     world_usda.scan("0028400161909")
-    assert len(asked) == 2
+    assert len(asked) == 4
+
+
+def test_one_slow_answer_from_usda_does_not_lead_to_open_food_facts(world_usda: World, monkeypatch) -> None:
+    """Owner, 2026-12-26: a scan used Open Food Facts though USDA has the product."""
+    real, asked = foods_module.usda_find_by_gtin, []
+
+    def slow_once(gtin14: str, *args: Any, **kwargs: Any) -> Any:
+        asked.append(gtin14)
+        if len(asked) == 1:
+            raise foods_module.UsdaError(502, "timeout")
+        return real(gtin14, *args, **kwargs)
+
+    monkeypatch.setattr(foods_module, "usda_find_by_gtin", slow_once)
+    body = world_usda.scan("0028400161909").json()
+    assert body["source"] == "usda" and len(asked) == 2 and world_usda.off.requests == []
+
+
+@pytest.mark.parametrize("status", [429, 503])
+def test_a_refused_usda_key_is_not_tried_twice(world_usda: World, monkeypatch, status: int) -> None:
+    asked: list[str] = []
+
+    def refuse(gtin14: str, *args: Any, **kwargs: Any) -> None:
+        asked.append(gtin14)
+        raise foods_module.UsdaError(status, "no")
+
+    monkeypatch.setattr(foods_module, "usda_find_by_gtin", refuse)
+    assert world_usda.scan("0028400161909").json()["source"] == "off" and len(asked) == 1
 
 
 def test_a_usda_record_without_nutrition_leaves_it_to_open_food_facts(world_usda: World, monkeypatch) -> None:

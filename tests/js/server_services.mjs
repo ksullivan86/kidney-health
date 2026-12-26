@@ -175,6 +175,7 @@ const about = { json: { account: 'acct-1', api_version: 1, features: { sync: fal
   ok(() => assert.equal(local.food.id, got.food.id), 'next time the phone has it');
   ok(() => assert.equal(gateway('/push/v1/api/foods/barcode').length, 4), 'an Open Food Facts food is asked about again: USDA may have it');
   ok(() => assert.match(local.warning, /^From Open Food Facts, a public database anyone can edit\. It is less accurate than USDA\./), 'with the warning');
+  ok(() => assert.match(local.warning, /Your server runs an older version/), 'an answer with no warning is an older server\'s, which asks Open Food Facts first');
 
   // Paired, and the server cannot be asked (offline, or 429 while its address is blocked): the person is told and nothing else is
   // asked, whatever this phone's own switches say. Open Food Facts only when they choose it.

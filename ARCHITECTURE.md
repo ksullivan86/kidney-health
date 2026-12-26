@@ -2278,7 +2278,7 @@ Body `BarcodeLookup = {"code": "049000028911", "format": "ean_13" | "ean_8" | "u
 "unknown" (default), "refresh": false}` (unknown fields refused; `code` 1–64 characters, spaces and
 hyphens ignored). Order: normalise → classify → the person's own custom food with that GTIN → a shared
 food the person already has (linked) → per-person limit (60/hour, `429`) → **USDA FoodData Central Branded** (if a USDA key
-is usable for the person and `food.usda_branded_barcode`; 5 s a request, and 2 minutes without asking after a failure) → **Open
+is usable for the person and `food.usda_branded_barcode`; 8 s a request, a failed lookup is tried once more, then 30 seconds without asking) → **Open
 Food Facts, the backup** (if `food.off_enabled` **and** the person's `food.off_consent`; the shared `barcode_cache` first), only when
 USDA has no answer or no nutrition facts → store one shared read-only row (the `usda` row of the record, or `off` per GTIN) → link
 it to the person. The two are never merged: a value USDA does not list stays unknown. When USDA answers for a product stored from

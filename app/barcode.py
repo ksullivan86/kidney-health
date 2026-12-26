@@ -12,8 +12,8 @@ The phone decodes the barcode and sends only the digits. The lookup, in order:
 
    * **USDA FoodData Central Branded**, when a USDA key is available to the person (``food.usda_branded_barcode``).
      Up to three searches (12, 13 and 14 digits), an exact ``gtinUpc`` match, then the record (note 03 R4). A product
-     with nutrition facts there is the answer, and Open Food Facts is not asked. After a failed call USDA is left alone
-     for :data:`USDA_PAUSE_S`, so a scan does not wait for it each time.
+     with nutrition facts there is the answer, and Open Food Facts is not asked. A failed call is made once more; after a second failure USDA is
+     left alone for :data:`USDA_PAUSE_S`, so a scan does not wait for it each time.
    * **Open Food Facts**, the backup, when USDA has no answer or cannot be asked, and only when the admin turned it on
      (``food.off_enabled``, off by default) **and** the person agreed (``food.off_consent``). The instance-wide cache
      (``barcode_cache``) answers first; a found product is kept until a refresh (at most once per product per day), a
@@ -65,7 +65,7 @@ router = APIRouter(prefix="/api/foods", tags=["barcode"], dependencies=[Depends(
 REFRESH_AFTER = timedelta(hours=24)  # a found product is asked again at most once a day (note 03 R3)
 PURGE_EVERY = timedelta(hours=24)  # negative cache rows past their TTL are purged daily (§9 B11)
 LOOKUPS_PER_HOUR = 60  # per person (note 03 R3)
-USDA_PAUSE_S = 120.0  # after a failed USDA call
+USDA_PAUSE_S = 30.0  # after two failed USDA calls in a row
 
 register_limit(
     "barcode", LOOKUPS_PER_HOUR, 3600,
@@ -368,8 +368,16 @@ def usda_step(conn: sqlite3.Connection, ctx: "Ctx", gtin14: str) -> UsdaOutcome:
         if exc.status == 429:
             return UsdaOutcome("paced", reason="paused", retry_after=int(exc.headers.get("Retry-After", "60")))
         return UsdaOutcome("unavailable", reason=str(exc.extra.get("reason") or "not_configured"))
+    def find() -> tuple[int, dict[str, Any]] | None:
+        return foods.usda_find_by_gtin(gtin14, cred.api_key, guard=foods.guard_id(cred, ctx.user.id), own_key=cred.scope == "own")
+
     try:
-        hit = foods.usda_find_by_gtin(gtin14, cred.api_key, guard=foods.guard_id(cred, ctx.user.id), own_key=cred.scope == "own")
+        try:
+            hit = find()
+        except UsdaError as exc:
+            if exc.status in (429, 503):
+                raise
+            hit = find()  # USDA is sometimes slow: one failed answer must not send the person to Open Food Facts
     except UsdaError as exc:
         log.warning("USDA branded lookup failed: HTTP %d", exc.status)
         if exc.status == 429:

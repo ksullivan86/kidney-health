@@ -62,7 +62,7 @@ FOODS_JSON_VERSION_KEY = "foods_json_version"
 
 USDA_BASE_URL = "https://api.nal.usda.gov/fdc/v1"
 USDA_TIMEOUT_S = 10.0
-USDA_BARCODE_TIMEOUT_S = 5.0  # a scan waits for this answer before Open Food Facts is asked
+USDA_BARCODE_TIMEOUT_S = 8.0  # a scan waits for this answer before Open Food Facts is asked
 USDA_PAGE_SIZE = 25
 USDA_MAX_RESPONSE_BYTES = 2 * 1024 * 1024  # decoded; note 03 §9 B6 (2 MiB for FoodData Central records)
 USDA_BRANDED_PAGE_SIZE = 10

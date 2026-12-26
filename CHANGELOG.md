@@ -21,6 +21,8 @@ Install the newest TestFlight build to add screenshots from the iPhone app.
 
 ### Fixed
 
+* **Barcodes stay with USDA when it is slow.** One failed answer is tried again before Open Food Facts is used.
+* If the iPhone app is newer than your server and the server still asks Open Food Facts first, the app now says so.
 * The recipe editor shows the recipe's photo again. The browser had refused to show it.
 
 ## 0.34.0 — 2026-12-25
