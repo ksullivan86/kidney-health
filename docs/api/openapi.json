@@ -30650,6 +30650,277 @@
         ]
       }
     },
+    "/api/household/meal-offers": {
+      "get": {
+        "description": "Who the person can send a meal to, the meals waiting for them, and what became of theirs.",
+        "operationId": "household_shared_meals",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedMeals"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Shared Meals",
+        "tags": [
+          "household"
+        ]
+      },
+      "post": {
+        "description": "Offer these foods of one meal to people in the household. A meal still waiting is replaced, and a food someone already added\nis not offered to them again.",
+        "operationId": "household_offer_meal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Offer Meal",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/meal-offers/{offer_id}/add": {
+      "post": {
+        "description": "Put this portion of the meal in the person's own log, once.",
+        "operationId": "household_add_offer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Offer Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Added"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add Offer",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/meal-offers/{offer_id}/decline": {
+      "post": {
+        "operationId": "household_decline_offer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Offer Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Decline Offer",
+        "tags": [
+          "household"
+        ]
+      }
+    },
+    "/api/household/meal-offers/{offer_id}/fit": {
+      "get": {
+        "description": "The person's own day with this portion, against their own targets. It writes nothing.",
+        "operationId": "household_offer_fit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Offer Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "portion",
+            "required": false,
+            "schema": {
+              "default": 1.0,
+              "maximum": 10.0,
+              "minimum": 0.05,
+              "title": "Portion",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fit"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Offer Fit",
+        "tags": [
+          "household"
+        ]
+      }
+    },
     "/api/household/members/{member_id}": {
       "delete": {
         "operationId": "household_remove_member",
@@ -31162,277 +31433,6 @@
           }
         ],
         "summary": "Eat",
-        "tags": [
-          "household"
-        ]
-      }
-    },
-    "/api/household/shared-meals": {
-      "get": {
-        "description": "Who the person can send a meal to, the meals waiting for them, and what became of theirs.",
-        "operationId": "household_shared_meals",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SharedMeals"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Shared Meals",
-        "tags": [
-          "household"
-        ]
-      },
-      "post": {
-        "description": "Offer these foods of one meal to people in the household. A meal still waiting is replaced, and a food someone already added\nis not offered to them again.",
-        "operationId": "household_offer_meal",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OfferIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OfferResult"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "413": {
-            "$ref": "#/components/responses/PayloadTooLarge"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Offer Meal",
-        "tags": [
-          "household"
-        ]
-      }
-    },
-    "/api/household/shared-meals/{offer_id}/add": {
-      "post": {
-        "description": "Put this portion of the meal in the person's own log, once.",
-        "operationId": "household_add_offer",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "offer_id",
-            "required": true,
-            "schema": {
-              "maximum": 9223372036854775807,
-              "minimum": 1,
-              "title": "Offer Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Added"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "413": {
-            "$ref": "#/components/responses/PayloadTooLarge"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Add Offer",
-        "tags": [
-          "household"
-        ]
-      }
-    },
-    "/api/household/shared-meals/{offer_id}/decline": {
-      "post": {
-        "operationId": "household_decline_offer",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "offer_id",
-            "required": true,
-            "schema": {
-              "maximum": 9223372036854775807,
-              "minimum": 1,
-              "title": "Offer Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "413": {
-            "$ref": "#/components/responses/PayloadTooLarge"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Decline Offer",
-        "tags": [
-          "household"
-        ]
-      }
-    },
-    "/api/household/shared-meals/{offer_id}/fit": {
-      "get": {
-        "description": "The person's own day with this portion, against their own targets. It writes nothing.",
-        "operationId": "household_offer_fit",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "offer_id",
-            "required": true,
-            "schema": {
-              "maximum": 9223372036854775807,
-              "minimum": 1,
-              "title": "Offer Id",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "portion",
-            "required": false,
-            "schema": {
-              "default": 1.0,
-              "maximum": 10.0,
-              "minimum": 0.05,
-              "title": "Portion",
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Fit"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Offer Fit",
         "tags": [
           "household"
         ]

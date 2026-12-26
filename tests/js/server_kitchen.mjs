@@ -61,18 +61,18 @@ async function alone() {
     const p = await page((r) => {
       if (r.kind === 'serverInfo') return { ok: true, paired: true, server: 'food.example.org' };
       if (r.path === '/push/v1/about') return { ok: true, status: 200, json: JSON.stringify({ account: 'a', api_version: 1, services: has ? { shared_meals: true } : {} }) };
-      if (!/shared-meals/.test(r.path || '')) return { ok: true, status: 404, json: '{"detail":"Not Found"}' };
+      if (!/meal-offers/.test(r.path || '')) return { ok: true, status: 404, json: '{"detail":"Not Found"}' };
       sent.push([r.method, r.path, r.body ? JSON.parse(r.body) : null]);
       return { ok: true, status: 200, json: '{"people":[{"user_id":2,"name":"Terry"}],"offers":[],"sent":[],"already":[]}' };
     });
     const entry = await p.req('POST', '/api/log', { date: today, meal: 'lunch', food_id: builtin(p.api).id, servings: 1 });
-    same((await p.req('GET', '/api/household/shared-meals')).people.length, has ? 1 : 0, 'who to share with');
+    same((await p.req('GET', '/api/household/meal-offers')).people.length, has ? 1 : 0, 'who to share with');
     const body = { date: today, meal: 'lunch', to: [2], entries: [entry.id] };
-    if (!has) { await refused(p.req('POST', '/api/household/shared-meals', body), 404, 'an older server'); same(sent.length, 0, 'is not asked'); continue; }
-    await p.req('POST', '/api/household/shared-meals', body);
-    await p.req('POST', '/api/household/shared-meals/7/add', { portion: 0.5 });
-    same(sent.slice(1), [['POST', '/push/v1/api/household/shared-meals', { date: today, meal: 'lunch', to: [2], client_ids: [entry.client_id] }],
-      ['POST', '/push/v1/api/household/shared-meals/7/add', { portion: 0.5 }]], 'the entries by client_id, and the answer');
+    if (!has) { await refused(p.req('POST', '/api/household/meal-offers', body), 404, 'an older server'); same(sent.length, 0, 'is not asked'); continue; }
+    await p.req('POST', '/api/household/meal-offers', body);
+    await p.req('POST', '/api/household/meal-offers/7/add', { portion: 0.5 });
+    same(sent.slice(1), [['POST', '/push/v1/api/household/meal-offers', { date: today, meal: 'lunch', to: [2], client_ids: [entry.client_id] }],
+      ['POST', '/push/v1/api/household/meal-offers/7/add', { portion: 0.5 }]], 'the entries by client_id, and the answer');
   }
   let up = true;
   const about = { account: 'a', api_version: 1, services: { kitchen: true } };

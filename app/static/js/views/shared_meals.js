@@ -19,7 +19,7 @@
   const pointer = $('#add-shared-meals'); // the app opens on Add, so a waiting meal is named there too
   if (!box || !dlg) return;
 
-  const URL_ = '/api/household/shared-meals';
+  const URL_ = '/api/household/meal-offers';
   const PORTIONS = [[0.5, 'Half'], [1, 'Same'], [1.5, '1½ times'], [2, 'Double']];
   let people = [];
   let sent = [];

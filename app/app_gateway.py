@@ -167,11 +167,11 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/household/plan/cooked"),
     ("POST", "/api/household/plan/{row_id}/eat"),
     # Someone else is eating this too (note 60): one logged meal offered to people in the household, and the person's own answer
-    ("GET", "/api/household/shared-meals"),
-    ("POST", "/api/household/shared-meals"),
-    ("GET", "/api/household/shared-meals/{offer_id}/fit"),
-    ("POST", "/api/household/shared-meals/{offer_id}/add"),
-    ("POST", "/api/household/shared-meals/{offer_id}/decline"),
+    ("GET", "/api/household/meal-offers"),
+    ("POST", "/api/household/meal-offers"),
+    ("GET", "/api/household/meal-offers/{offer_id}/fit"),
+    ("POST", "/api/household/meal-offers/{offer_id}/add"),
+    ("POST", "/api/household/meal-offers/{offer_id}/decline"),
     # Recipes from the person's own recipe app (note 42): the apps they linked, a search and one recipe as a draft. Nothing is
     # saved by these; the phone saves the recipe as its own saved meal. The links themselves are set up in the web app only.
     ("GET", "/api/recipe-apps"),

@@ -158,11 +158,11 @@ public enum ServerAPI {
         Route("POST", "/push/v1/api/household/plan/cooked"),
         Route("POST", "/push/v1/api/household/plan/{row_id}/eat"),
         // Someone else is eating this too (note 60): a logged meal offered to people in the household, and the person's own answer
-        Route("GET", "/push/v1/api/household/shared-meals"),
-        Route("POST", "/push/v1/api/household/shared-meals"),
-        Route("GET", "/push/v1/api/household/shared-meals/{offer_id}/fit", query: ["portion"]),
-        Route("POST", "/push/v1/api/household/shared-meals/{offer_id}/add"),
-        Route("POST", "/push/v1/api/household/shared-meals/{offer_id}/decline"),
+        Route("GET", "/push/v1/api/household/meal-offers"),
+        Route("POST", "/push/v1/api/household/meal-offers"),
+        Route("GET", "/push/v1/api/household/meal-offers/{offer_id}/fit", query: ["portion"]),
+        Route("POST", "/push/v1/api/household/meal-offers/{offer_id}/add"),
+        Route("POST", "/push/v1/api/household/meal-offers/{offer_id}/decline"),
         // Report a problem or suggest something (note 51): what the person typed, their own list and the roadmap.
         Route("GET", "/push/v1/api/feedback"),
         Route("POST", "/push/v1/api/feedback"),

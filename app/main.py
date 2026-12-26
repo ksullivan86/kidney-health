@@ -26,7 +26,7 @@ from . import batches  # schema step 42: /api/batches (design note 43, Cook a ba
 from . import cooks  # schema step 61: /api/cooks (design note 57, Cook together)
 from . import preps  # schema step 60: /api/preps (design note 56, Meal prep)
 from . import household  # schema step 43: /api/household, a shared pantry and batches (design note 44 §2.1)
-from . import meal_offers  # schema step 68: /api/household/shared-meals, someone else is eating this too (design note 60)
+from . import meal_offers  # schema step 68: /api/household/meal-offers, someone else is eating this too (design note 60)
 from . import household_plan  # schema step 44: /api/household/plan, the household's meal plan (design note 44)
 from . import homes  # schema step 48: /api/household/homes and /days, a pantry in each home (design note 47)
 from . import menu  # schema step 62: whose recipes are on the household's menu (design note 44 §7)

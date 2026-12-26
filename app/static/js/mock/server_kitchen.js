@@ -126,7 +126,7 @@
 
   // Someone else is eating this too (design note 60; js/views/shared_meals.js). The server keeps the offers. The entries go by their
   // client_id, because this phone's entries have their own ids.
-  const SHARED = '/api/household/shared-meals';
+  const SHARED = '/api/household/meal-offers';
   const shared = async (method, path, body) => (await P.via(method, path, body)).json;
   const need = async () => { if (!(await P.has('sharedMeals'))) fail(404, 'You are not in a household.'); };
   M.route('GET', SHARED, async () => ((await P.has('sharedMeals')) ? shared('GET', SHARED) : { people: [], offers: [], sent: [] }));

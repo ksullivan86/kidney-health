@@ -1,11 +1,11 @@
 """Someone else is eating this too: offer a logged meal to people in the household (design note 60; schema step 68).
 
-* ``GET /api/household/shared-meals`` → ``{people, offers, sent}``: who the person can send to (empty outside a household), the
+* ``GET /api/household/meal-offers`` → ``{people, offers, sent}``: who the person can send to (empty outside a household), the
   meals waiting for them, and what became of the meals they sent.
-* ``POST /api/household/shared-meals`` ``{date, meal, to, entries | client_ids}``: offer those log entries to those people.
-* ``GET /api/household/shared-meals/{id}/fit?portion=``: the person's own day with that portion, against their own targets.
-* ``POST /api/household/shared-meals/{id}/add`` ``{portion}``: put that much of it in the person's own log.
-* ``POST /api/household/shared-meals/{id}/decline``.
+* ``POST /api/household/meal-offers`` ``{date, meal, to, entries | client_ids}``: offer those log entries to those people.
+* ``GET /api/household/meal-offers/{id}/fit?portion=``: the person's own day with that portion, against their own targets.
+* ``POST /api/household/meal-offers/{id}/add`` ``{portion}``: put that much of it in the person's own log.
+* ``POST /api/household/meal-offers/{id}/decline``.
 
 Nothing goes into anyone's log until they add it themselves. They get the foods, amounts and numbers of that one meal. The sender's
 notes, targets and other meals are never sent, and neither is a food that treated a low: that stays with the person who had the low.
@@ -44,7 +44,7 @@ from .pantry import MAX_GRAMS as PANTRY_MAX_GRAMS
 from .pantry import take_for_entry
 from .profile import get_profile
 
-router = APIRouter(prefix="/api/household/shared-meals", tags=["household"], dependencies=[Depends(current_user)])
+router = APIRouter(prefix="/api/household/meal-offers", tags=["household"], dependencies=[Depends(current_user)])
 
 DAYS = 7  # an offer nobody answers goes away
 MAX_ITEMS = 40  # as one POST /api/log/batch

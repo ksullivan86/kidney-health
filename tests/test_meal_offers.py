@@ -13,7 +13,7 @@ from test_batches import food
 from test_household import code, join
 from test_household import make as household
 
-URL = "/api/household/shared-meals"
+URL = "/api/household/meal-offers"
 Two = tuple[TestClient, TestClient]
 
 

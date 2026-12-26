@@ -441,11 +441,11 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/household/plan/cooked"),
         ("POST", "/push/v1/api/household/plan/{row_id}/eat"),
         # a logged meal offered to people in the household (note 60)
-        ("GET", "/push/v1/api/household/shared-meals"),
-        ("POST", "/push/v1/api/household/shared-meals"),
-        ("GET", "/push/v1/api/household/shared-meals/{offer_id}/fit"),
-        ("POST", "/push/v1/api/household/shared-meals/{offer_id}/add"),
-        ("POST", "/push/v1/api/household/shared-meals/{offer_id}/decline"),
+        ("GET", "/push/v1/api/household/meal-offers"),
+        ("POST", "/push/v1/api/household/meal-offers"),
+        ("GET", "/push/v1/api/household/meal-offers/{offer_id}/fit"),
+        ("POST", "/push/v1/api/household/meal-offers/{offer_id}/add"),
+        ("POST", "/push/v1/api/household/meal-offers/{offer_id}/decline"),
         # report a problem or suggest something (note 51): the person's own side only
         ("GET", "/push/v1/api/feedback"), ("POST", "/push/v1/api/feedback"), ("GET", "/push/v1/api/feedback/roadmap"),
         ("GET", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),

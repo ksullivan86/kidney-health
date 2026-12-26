@@ -6779,7 +6779,7 @@ A logged meal, offered to people in the household who are eating the same thing.
 * **Data** (schema step 68). `meal_offers`: one meal from one person to one other, with a snapshot of the sender's entries in
   `items_json`. `state` is `waiting`, `added` or `declined`. An answered row keeps only entry ids. Rows expire after 7 days and go when
   either person leaves the household (`household.release`).
-* **Routes** (`app/meal_offers.py`). `GET /api/household/shared-meals` gives `{people, offers, sent}`; `POST` it `{date, meal, to, entries |
+* **Routes** (`app/meal_offers.py`). `GET /api/household/meal-offers` gives `{people, offers, sent}`; `POST` it `{date, meal, to, entries |
   client_ids}`; `GET /{id}/fit?portion=` is the person's own day with it, as `projected_status`; `POST /{id}/add` `{portion}`; `POST
   /{id}/decline`. Only the person it was sent to can read or answer an offer. Entries with `purpose: hypo` are left out.
 * **Foods.** A custom food becomes the person's own copy, without its kidney note. An identical copy is used again.
