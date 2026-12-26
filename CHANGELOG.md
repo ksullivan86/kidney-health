@@ -5,11 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.45.0 — 2026-12-26
+
+A page for your whole health history, and a log for peptides.
 
 ### Upgrading from 0.44 (read this first)
 
-Schema step 71 runs at the first start, so make a backup first.
+Schema step 71 runs at the first start, so make a backup first. Then change the image tag to `:0.45` and start it.
 
 ### Added
 
