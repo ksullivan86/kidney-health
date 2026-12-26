@@ -251,7 +251,8 @@ made from a file too ([Users and keys](users-and-keys.md)).
 A variable locks its setting. To give only a **first value**, list the variable in
 `SETTINGS_INITIAL_ONLY` (a comma list, or `*` for all). On the first start that sees it, the server
 writes the value and notes it in the activity log. After that an admin can change it in the app, and a
-restart keeps their choice; changing the variable later does nothing ([design note 20][NOTE20]).
+restart keeps their choice. If you change the variable later, the server uses the new value at its next
+start, unless an admin has chosen one in the app ([design note 20][NOTE20]).
 
 | Variable | Default | Purpose |
 |---|---|---|
