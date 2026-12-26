@@ -4,13 +4,16 @@
    * Everyone who is signed in sees the button in the header on every screen (js/views/auth.js shows it), and Settings has a
      chip for it at the top. The sheet asks "Something is wrong" (what they were trying to do, what happened, "this looked wrong
      or unsafe"; test accounts also get "was this screen useful") or "I have an idea" (a title and more about it). They
-     can add up to three saved screenshots, redrawn on the device first. Only that is sent, with the screen's name; the server
+     can add up to ten saved screenshots, redrawn on the device first. The text goes first, then one screenshot at a time, and what
+     failed can be sent again ("Send the rest"). Only that is sent, with the screen's name; the server
      adds the app version and the time. No numbers from the log are copied in. A screenshot is for the sender and the admins
      only: never on the roadmap, never on GitHub. Below the form: what they sent, with its status and the admin's note, and the
      roadmap ("Coming up"), where they can +1 what others asked for.
    * Server administration → Test accounts: the state of tester and tester-helper, why they could not be made (if so), and
-     Reset test accounts. → Feedback: what people sent, filtered; set the status, write a note, edit the title and text, open
-     a GitHub issue after reading the exact text it sends, Export CSV and Delete done.
+     Reset test accounts. → Feedback: what people sent, filtered. Each has one main button: Send to GitHub, which shows
+     the exact text before it goes, or Copy the report while GitHub is not set up. Save the screenshots puts them on this device, to
+     hand to whoever fixes it, because they never go to GitHub. Then Mark done, and "Answer or change" for the status, a note, the
+     title and the text. Export CSV and Delete done.
 
    Not in the demo or the preview (index.html loads this file with data-preview="omit"; js/views/settings.js leaves the
    admin parts out with ?mock=1): the demo has no accounts of its own. All text goes in with h() children (textContent). */
@@ -31,6 +34,7 @@
     mine: () => request('GET', '/api/feedback'),
     send: (body) => request('POST', '/api/feedback', body),
     shot: (id, n, admin) => request('GET', `/api/${admin ? 'admin/' : ''}feedback/${encodeURIComponent(id)}/screenshots/${encodeURIComponent(n)}`),
+    addShot: (id, jpeg) => request('POST', `/api/feedback/${encodeURIComponent(id)}/screenshots`, { screenshot: jpeg }, { noQueue: true }),
     removeShot: (id, n) => request('DELETE', `/api/feedback/${encodeURIComponent(id)}/screenshots/${encodeURIComponent(n)}`),
     roadmap: () => request('GET', '/api/feedback/roadmap'),
     vote: (id, on) => request(on ? 'POST' : 'DELETE', `/api/feedback/${encodeURIComponent(id)}/vote`),
@@ -53,42 +57,50 @@
     ];
   }
 
-  // The screenshots of one item, each opened with a tap. The person who sent it can delete one.
+  // The screenshots of one item: one button shows them all, small, and a tap makes one large. The person who sent them can delete one.
   function shotsView(f, admin) {
     const shots = f.screenshots || [];
     if (!shots.length || !KH.mealPhoto) return null;
-    const box = h('div', { class: 'feedback-sent-shots' });
-    shots.forEach((s, i) => {
+    const label = shots.length === 1 ? 'screenshot' : `${shots.length} screenshots`;
+    const show = h('button', { class: 'btn secondary small', type: 'button', 'aria-expanded': 'false' }, `Show ${label}`);
+    const grid = h('div', { class: 'feedback-shots', hidden: true });
+    const picture = async (s, i) => {
       const name = shots.length > 1 ? `screenshot ${i + 1}` : 'screenshot';
-      const show = h('button', { class: 'btn secondary small', type: 'button', 'aria-expanded': 'false' }, `Show ${name}`);
-      const actions = h('div', { class: 'settings-actions' }, show);
-      const part = h('div', {}, actions);
-      let img = null;
-      show.addEventListener('click', async () => {
-        if (!img) {
-          show.disabled = true;
-          try {
-            const got = await A.shot(f.id, s.id, admin);
-            img = h('img', { class: 'feedback-shot-full', alt: `The ${name} sent with this`, src: KH.mealPhoto.url(got.jpeg), hidden: true });
-            img.addEventListener('load', () => URL.revokeObjectURL(img.src), { once: true });
-            part.append(img);
-          } catch (err) { if (!err.handled) toastError(err); return; } finally { show.disabled = false; }
-        }
-        img.hidden = !img.hidden;
-        show.setAttribute('aria-expanded', String(!img.hidden));
-        show.textContent = `${img.hidden ? 'Show' : 'Hide'} ${name}`;
+      const got = await A.shot(f.id, s.id, admin);
+      const img = h('img', { alt: `The ${name} sent with this`, src: KH.mealPhoto.url(got.jpeg) });
+      img.addEventListener('load', () => URL.revokeObjectURL(img.src), { once: true });
+      const big = h('button', { class: 'feedback-shot-open', type: 'button', 'aria-expanded': 'false', 'aria-label': `Make ${name} larger` }, img);
+      const part = h('figure', { class: 'feedback-shot' }, big);
+      big.addEventListener('click', () => {
+        const on = part.classList.toggle('large');
+        big.setAttribute('aria-expanded', String(on));
+        big.setAttribute('aria-label', `Make ${name} ${on ? 'smaller' : 'larger'}`);
       });
       if (!admin) {
         const drop = h('button', { class: 'btn secondary small', type: 'button', 'aria-label': `Delete ${name}` }, 'Delete');
+        const actions = h('div', { class: 'settings-actions' }, drop);
         drop.addEventListener('click', () => confirm.inline(actions, drop, {
           message: `Delete ${name}? What you wrote stays.`,
           onConfirm: async () => { await A.removeShot(f.id, s.id); renderMine(); return true; },
         }));
-        actions.append(drop);
+        part.append(actions);
       }
-      box.append(part);
+      return part;
+    };
+    show.addEventListener('click', async () => {
+      if (!grid.childElementCount) {
+        show.disabled = true;
+        try { for (const [i, s] of shots.entries()) grid.append(await picture(s, i)); } catch (err) {
+          clear(grid);
+          if (!err.handled) toastError(err);
+          return;
+        } finally { show.disabled = false; }
+      }
+      grid.hidden = !grid.hidden;
+      show.setAttribute('aria-expanded', String(!grid.hidden));
+      show.textContent = `${grid.hidden ? 'Show' : 'Hide'} ${label}`;
     });
-    return box;
+    return h('div', { class: 'feedback-sent-shots' }, h('div', { class: 'settings-actions' }, show), grid);
   }
 
   // One item the person sent: title (or kind), status, the admin's note.
@@ -108,13 +120,16 @@
   // a meal photo. The server takes at most 900,000 bytes each (app/feedback.py).
   const SHOT = { edge: 2000, maxBytes: 900000 };
   let maxShots = 0;
+  let oneByOne = false; // the server takes a screenshot in a request of its own; an older one takes them with the text
+  let sentId = null; // the text is sent and some screenshots are not: Send sends the rest
   let shots = [];
   let opened = 0; // which opening of the sheet, so a picture still being prepared does not land in the next report
 
   function renderShots() {
     const box = clear($('#feedback-shots'));
     $('#feedback-shots-field').hidden = !maxShots;
-    $('#feedback-shot-add').hidden = shots.length >= maxShots;
+    $('#feedback-shot-add').hidden = shots.length >= maxShots || sentId != null;
+    $('#feedback-shot-add').textContent = shots.length ? 'Add another screenshot' : 'Add screenshots';
     shots.forEach((jpeg, i) => {
       const img = h('img', { alt: `Screenshot ${i + 1}`, src: KH.mealPhoto.url(jpeg) });
       img.addEventListener('load', () => URL.revokeObjectURL(img.src), { once: true });
@@ -150,7 +165,8 @@
     const box = clear($('#feedback-mine'));
     let res;
     try { res = await A.mine(); } catch (err) { box.append(h('p', { class: 'hint' }, 'What you sent could not be loaded.')); return; }
-    maxShots = KH.mealPhoto ? res.max_screenshots || 0 : 0; // a server from before screenshots does not say it
+    oneByOne = !!res.max_screenshots_total;
+    maxShots = KH.mealPhoto ? res.max_screenshots_total || res.max_screenshots || 0 : 0; // a server from before screenshots does not say it
     renderShots();
     if (!res.feedback.length) { box.append(h('p', { class: 'hint' }, 'Nothing yet.')); return; }
     box.append(h('ul', { class: 'feedback-list' }, res.feedback.slice(0, 20).map(mineView)));
@@ -186,6 +202,13 @@
     $('#feedback-idea').hidden = !idea;
   }
 
+  // Once the text is sent, only the screenshots that failed are left to send.
+  function setSent(id) {
+    sentId = id;
+    $('#feedback-send').textContent = id == null ? 'Send' : 'Send the rest';
+    for (const el of $('#sheet-feedback').querySelectorAll('textarea, #feedback-title, input[type="radio"], #feedback-unsafe')) el.disabled = id != null;
+  }
+
   function open(trigger, { kind = 'bug' } = {}) {
     const dlg = $('#sheet-feedback');
     if (!dlg || !state.me) return;
@@ -206,6 +229,7 @@
     $('#feedback-send').disabled = false;
     opened += 1;
     shots = [];
+    setSent(null);
     renderShots();
     const first = kind === 'idea' ? $('#feedback-title') : trying;
     sheets.open(dlg, trigger, first);
@@ -222,7 +246,8 @@
     const err = clear($('#feedback-error'));
     const screen = dlg.dataset.screen || screenName();
     let body;
-    if (kindNow() === 'idea') {
+    if (sentId != null) body = null; // only screenshots are left
+    else if (kindNow() === 'idea') {
       const title = $('#feedback-title').value.trim();
       if (!title) { err.append(h('p', {}, 'Give your idea a short title.')); $('#feedback-title').focus(); return; }
       body = { screen, kind: 'idea', title, details: $('#feedback-details').value.trim() };
@@ -234,17 +259,36 @@
       const useful = tester() ? ((dlg.querySelector('input[name="fuseful"]:checked') || {}).value || null) : null;
       body = { screen, kind: 'bug', trying, happened, useful, unsafe: $('#feedback-unsafe').checked };
     }
-    if (shots.length) body.screenshots = shots.slice();
+    if (shots.length && !oneByOne) body.screenshots = shots.slice();
+    const turn = opened;
+    const here = () => turn === opened && dlg.open; // closed meanwhile: it goes on sending, and says how it went at the bottom of the screen
+    let id = sentId;
+    const left = oneByOne ? shots : []; // this report's own list: opening the sheet again starts another
     btn.disabled = true;
+    btn.textContent = 'Sending…';
     try {
-      await A.send(body);
-      shots = [];
-      dlg.close();
+      if (id == null) {
+        const item = await A.send(body);
+        id = item.id;
+        if (turn === opened && left.length) setSent(id);
+      }
+      const total = left.length;
+      while (left.length) {
+        if (turn === opened) btn.textContent = `Sending screenshot ${total - left.length + 1} of ${total}…`;
+        await A.addShot(id, left[0]);
+        left.shift();
+      }
+      if (turn === opened) { setSent(null); dlg.close(); }
       toast('Thank you. It was sent.', 'ok');
     } catch (ex) {
-      if (!ex.handled) err.append(h('p', {}, ex.detail || ex.message || 'It was not sent. Try again.'));
+      const why = ex.detail || ex.message || 'Try again.';
+      const said = id == null ? (ex.detail || ex.message || 'It was not sent. Try again.')
+        : `Your report was sent, but ${left.length === 1 ? 'a screenshot was' : `${left.length} screenshots were`} not. ${why}`;
+      if (!here()) toast(said, 'error');
+      else if (id != null || !ex.handled) err.append(h('p', {}, said));
+      if (here() && id != null) { renderShots(); renderMine(); }
     } finally {
-      btn.disabled = false;
+      if (turn === opened) { btn.disabled = false; setSent(sentId); }
     }
   }
 
@@ -274,6 +318,40 @@
     return q.toString();
   }
 
+  // The text of a report, to paste where help is asked for while GitHub is not set up: the same words an issue would have.
+  async function copyReport(p) {
+    try {
+      await navigator.clipboard.writeText(`${p.title}\n\n${p.text}`);
+      toast('Copied. Paste it where you ask for help.', 'ok');
+    } catch (e) { toast('This browser did not let the app copy. Select the text and copy it yourself.', 'error'); }
+  }
+
+  // The screenshots of one report as files, to hand to whoever fixes it. A phone or tablet opens its share sheet; a computer
+  // downloads them.
+  async function saveShots(f, btn) {
+    btn.disabled = true;
+    try {
+      const files = [];
+      for (const [i, s] of f.screenshots.entries()) {
+        const bytes = Uint8Array.from(atob((await A.shot(f.id, s.id, true)).jpeg), (c) => c.charCodeAt(0));
+        files.push(new File([bytes], `report-${f.id}-screenshot-${i + 1}.jpg`, { type: 'image/jpeg' }));
+      }
+      if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files })) {
+        try { await navigator.share({ files }); return; } catch (e) { if (e.name === 'AbortError') return; } // closed by the person; else download them
+      }
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        const a = h('a', { href: url, download: file.name, hidden: true });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        await new Promise((r) => { setTimeout(r, 250); }); // a browser drops downloads that start in the same moment
+      }
+      toast(files.length === 1 ? 'Saved to your downloads.' : `${files.length} screenshots saved to your downloads.`, 'ok');
+    } catch (err) { if (!err.handled) toastError(err); } finally { btn.disabled = false; }
+  }
+
   // One item for the admin: who, where, the text, then status, note, title and text to edit, and the GitHub issue.
   function adminView(f, githubOn) {
     const head = `${f.title || KIND[f.kind]} · ${f.username} · ${f.screen} · ${when(f.created_at)}`;
@@ -281,7 +359,7 @@
       f.votes ? `${f.votes} +1` : null, `app ${f.app_version}`].filter(Boolean).join(' · ');
     const li = h('li', { class: 'feedback-item', 'data-status': f.status }, h('span', { class: 'row-title' }, head), ...itemBody(f),
       shotsView(f, true), h('span', { class: 'row-sub' }, tags));
-    if (f.issue_url) li.append(h('p', {}, h('a', { href: f.issue_url, target: '_blank', rel: 'noopener noreferrer' }, 'GitHub issue')));
+    if (f.issue_url) li.append(h('p', {}, 'Sent to GitHub: ', h('a', { href: f.issue_url, target: '_blank', rel: 'noopener noreferrer' }, 'open the issue')));
     const id = `fb-${f.id}`;
     const status = h('select', { id: `${id}-status` }, Object.entries(ITEM_STATUS).map(([v, t]) => h('option', { value: v }, t)));
     status.value = f.status;
@@ -312,17 +390,36 @@
       details: details.value.trim(), admin_note: note.value.trim() }, 'Saved.')));
     quick.addEventListener('click', () => askFirst(quick, f.done ? 'new' : 'done', () => run(quick, { status: f.done ? 'new' : 'done' })));
     edit.append(h('div', { class: 'settings-actions' }, save));
+    const actions = h('div', { class: 'settings-actions' });
+    let preview = null;
     if (githubOn && f.issue_preview) {
-      const preview = h('div', { class: 'feedback-issue' },
-        h('p', { class: 'hint' }, 'This exact text goes to GitHub, where anyone can read it. Save your changes first.'
-          + (n ? ' Screenshots are never sent there.' : '')),
+      preview = h('div', { class: 'feedback-issue' },
+        h('p', { class: 'hint' }, 'This exact text goes to GitHub, where everyone who can open the repository can read it.'
+          + (n ? ' Screenshots are never sent there.' : '') + ' To change it, press Cancel, then “Answer or change”.'),
         h('p', {}, h('strong', {}, f.issue_preview.title)), h('p', {}, f.issue_preview.text));
-      const issue = h('button', { class: 'btn secondary small', type: 'button' }, 'Open a GitHub issue');
-      issue.addEventListener('click', () => run(issue, { open_issue: true }, 'GitHub issue opened.'));
-      preview.append(h('div', { class: 'settings-actions' }, issue));
-      edit.append(preview);
+      preview.id = `${id}-issue`;
+      preview.hidden = true;
+      const go = h('button', { class: 'btn primary small', type: 'button' }, 'Send it');
+      const cancel = h('button', { class: 'btn secondary small', type: 'button' }, 'Cancel');
+      const issue = h('button', { class: 'btn primary small', type: 'button', 'aria-expanded': 'false', 'aria-controls': preview.id }, 'Send to GitHub');
+      const show = (on) => { preview.hidden = !on; issue.setAttribute('aria-expanded', String(on)); (on ? go : issue).focus(); };
+      issue.addEventListener('click', () => show(preview.hidden));
+      cancel.addEventListener('click', () => show(false));
+      go.addEventListener('click', () => run(go, { open_issue: true }, 'Sent to GitHub.'));
+      preview.append(h('div', { class: 'settings-actions' }, go, cancel));
+      actions.append(issue);
+    } else if (f.issue_preview) {
+      const copy = h('button', { class: 'btn primary small', type: 'button' }, 'Copy the report');
+      copy.addEventListener('click', () => copyReport(f.issue_preview));
+      actions.append(copy);
     }
-    li.append(h('div', { class: 'settings-actions' }, quick), edit);
+    if (n) {
+      const keep = h('button', { class: 'btn secondary small', type: 'button' }, n === 1 ? 'Save the screenshot' : `Save the ${n} screenshots`);
+      keep.addEventListener('click', () => saveShots(f, keep));
+      actions.append(keep);
+    }
+    actions.append(quick);
+    li.append(actions, ...(preview ? [preview] : []), edit);
     return li;
   }
 
@@ -373,7 +470,9 @@
     box.append(h('p', { class: 'hint' }, `Problems and ideas people sent: ${c.new} new, ${c.accepted} accepted, ${c.declined} not planned, `
       + `${c.done_only} done${c.unsafe_open ? `, ${c.unsafe_open} open marked “wrong or unsafe”` : ''}. Only what they typed and added is kept, `
       + 'with the screen, the app version and the time. A screenshot is deleted when its item is done or not planned. Accepted ones show on everyone’s list by title, with no names.'));
-    if (!res.github_issues) box.append(h('p', { class: 'hint' }, 'To open GitHub issues from here, set GITHUB_ISSUES_TOKEN_FILE and GITHUB_ISSUES_REPO on the server.'));
+    if (!res.github_issues) box.append(h('p', { class: 'notice', id: 'feedback-no-github' }, 'This server is not connected to GitHub yet, so reports stay here. '
+      + 'Until it is, press Copy the report and paste the text where you ask for help. ',
+      h('a', { href: '/learn/self-hosting/configuration/#github-issues' }, 'How to connect it')));
     const pick = h('select', { id: 'feedback-filter', 'aria-label': 'Show' }, SHOW.map(([v, t]) => h('option', { value: v }, t)));
     pick.value = filter.show;
     pick.addEventListener('change', () => { filter = { ...filter, show: pick.value }; renderFeedback(); });

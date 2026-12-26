@@ -64,7 +64,7 @@
     'kitchen/recipes': { title: 'Recipes', intro: 'Your recipe book.', items: [
       { t: 'Move around the Kitchen', at: '.kx-switch', b: '[[Recipes]], [[Shopping]], [[Pantry]] and [[Prep]] each have their own page.' },
       { t: 'Write a recipe', at: '#recipes-new', b: '[[New recipe]] opens a full page for the foods, steps, photo and notes.' },
-      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From the web, a link or text]] finds a recipe on the web when your server can search, or reads a link or text you paste. You check each ingredient before it is saved.' },
+      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From the web, a link or text]] finds a recipe on the web when your server can search, or reads a link or text you paste. You check each ingredient before it is saved. If a food is not found, look it up at USDA or add it from its label.' },
       { t: 'Get a new idea', at: '#btn-ai-recipes', needs: '#ai-recipes-row', b: '[[Suggest recipes with AI]] makes recipes from foods you like. Nothing is saved until you save it.' },
       { t: 'Find one', at: '#recipes-chips', b: 'Search by name, tap a tag, or pick [[Favourites]], [[Want to try]] or [[I can make now]].' },
       { t: 'Cook one', b: 'Open a recipe and tap [[Cook]]. It shows one step at a time in large text.' },
@@ -198,7 +198,7 @@
     ] },
     app: { title: 'Finding your way', intro: 'What the buttons on every page do.', items: [
       { t: 'The tabs', b: '[[Add]] logs food. [[Today]] shows your day. [[Plan]] is for later days. [[Kitchen]] has recipes, shopping and the pantry. [[Profile]] holds your details and targets.' },
-      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server. [[Add a screenshot]] shows them what you saw.' },
+      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server. [[Add screenshots]] shows them what you saw, up to 10.' },
       { t: 'The sun or moon', at: '#theme-toggle', b: 'Switches between light and dark.' },
       { t: 'The gear', at: '#settings-open', b: 'Opens [[Settings]].' },
       { t: 'No connection?', b: 'You can still log food. A badge at the top shows what is waiting, and it is sent when you are back online.' },

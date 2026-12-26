@@ -5,6 +5,31 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Recipes with a food the app does not know, and problem reports that are easier to send.
+
+### Added
+
+* **No ingredient is a dead end.** When a recipe's food is not found, the search looks at USDA too, or you add the food from its
+  label and it goes into the recipe. This works wherever you pick a food: importing or writing a recipe, Plan, Prep and Cook.
+* In an imported recipe, type an amount in servings, grams or ounces, and add an ingredient the page left out.
+* Paste a recipe link in Add's search and tap **Read the recipe**.
+* **Up to 10 screenshots with a report**, instead of 3. If one does not go through, **Send the rest** tries only what is left.
+* Admins can save all of a report's screenshots at once.
+
+### Changed
+
+* Imported ingredients match better. "Boneless, skinless chicken breasts" finds chicken breast, and stock finds broth. Fried and
+  fast-food forms come last.
+* Each report has one main button for the admin: **Send to GitHub**, which shows the exact text first. If GitHub is not set up,
+  it is **Copy the report**, and the page says how to set it up in plain words.
+* Links in the GitHub text lose everything after `?` or `#`, because that part can identify a person.
+
+### API
+
+* `POST /api/feedback/{id}/screenshots` adds one picture to your own report. `POST /api/feedback` still takes up to 3.
+
 ## 0.49.0 — 2026-12-26
 
 A min and a max for just the nutrients you choose.

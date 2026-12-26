@@ -455,6 +455,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/household/meal-offers/{offer_id}/decline"),
         # report a problem or suggest something (note 51): the person's own side only
         ("GET", "/push/v1/api/feedback"), ("POST", "/push/v1/api/feedback"), ("GET", "/push/v1/api/feedback/roadmap"),
+        ("POST", "/push/v1/api/feedback/{feedback_id}/screenshots"),
         ("GET", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         ("DELETE", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         ("POST", "/push/v1/api/feedback/{feedback_id}/vote"), ("DELETE", "/push/v1/api/feedback/{feedback_id}/vote"),

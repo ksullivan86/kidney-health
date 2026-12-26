@@ -5,7 +5,9 @@ and 51; schema steps 28, 52 and 67).
   "this looked wrong or unsafe") or an idea (a title and details), and reads back their own with its status and the admin's
   note. The server adds only the screen name the app sends, the app version and the time. Nothing else is copied in: no
   numbers, no health data.
-* **Screenshots.** The person can add up to three saved pictures. A picture can show health data, so only they and the admins
+* **Screenshots.** The person can add up to ten saved pictures. The report goes first, then each picture in a request of its own
+  (``POST /api/feedback/{id}/screenshots``), so ten fit any body limit and a failed one can be sent again. A report may still
+  carry up to three itself, as older iPhone apps send them. A picture can show health data, so only they and the admins
   can open it (``GET /api/feedback/{id}/screenshots/{n}`` and the admin route), it is never on the roadmap and never sent to
   GitHub, and it is deleted when the item is done or declined, when the person removes it, or with their account.
 * ``/api/feedback/roadmap``: accepted and done items by title, with no names; a person can +1 an accepted one that is not
@@ -15,7 +17,7 @@ and 51; schema steps 28, 52 and 67).
 * ``/api/admin/test-accounts``: the switches, any problem and the accounts' state; ``POST …/reset`` puts both accounts back to
   the start (``app/test_accounts.py``).
 
-Limits: 2,000 characters a box, 50 a day for each account, 5,000 kept on the server. Three screenshots an
+Limits: 2,000 characters a box, 50 a day for each account, 5,000 kept on the server. Ten screenshots an
 item, 900 KB each, 200 MB on the server.
 """
 from __future__ import annotations
@@ -24,6 +26,7 @@ import base64
 import binascii
 import csv
 import io
+import re
 import sqlite3
 from datetime import datetime, timezone
 from typing import Annotated, Any, Literal
@@ -50,8 +53,9 @@ MAX_KEPT = 5000
 MAX_ROW_ID = 2**63 - 1
 MAX_TITLE = 120
 MAX_NOTE = 1000
-MAX_SHOTS = 3
-MAX_SHOT_BYTES = 900_000  # three of them as base64 fit in MAX_IMAGE_BYTES
+MAX_SHOTS = 10  # for one item
+MAX_SHOTS_WITH_REPORT = 3  # in the report's own request: three as base64 fit in MAX_IMAGE_BYTES
+MAX_SHOT_BYTES = 900_000
 MAX_SHOTS_KEPT_BYTES = 200_000_000  # all screenshots on the server together
 Useful = Literal["yes", "somewhat", "no"]
 Kind = Literal["bug", "idea"]
@@ -63,6 +67,7 @@ for _action in ("feedback.changed", "feedback.issue_opened"):
 register_body_limit("/api/feedback", "max_image_bytes")  # a report with screenshots
 
 register_limit("feedback", 20, 3600, "That is a lot of feedback in one hour. Try again later.")
+register_limit("feedback_screenshot", 200, 3600, "That is a lot of screenshots in one hour. Try again later.")
 register_limit("feedback_vote", 120, 3600, "That is a lot of +1s in one hour. Try again later.")
 
 router = APIRouter(prefix="/api/feedback", tags=["feedback"], dependencies=[Depends(current_user)])
@@ -96,7 +101,7 @@ class FeedbackCreate(BaseModel):
     details: str = Field(default="", max_length=MAX_TEXT)
     useful: Useful | None = None
     unsafe: bool = False
-    screenshots: list[Jpeg] = Field(default_factory=list, max_length=MAX_SHOTS, description="JPEG pictures as base64.")
+    screenshots: list[Jpeg] = Field(default_factory=list, max_length=MAX_SHOTS_WITH_REPORT, description="JPEG pictures as base64.")
 
     @field_validator("trying", "happened", "details")
     @classmethod
@@ -107,6 +112,11 @@ class FeedbackCreate(BaseModel):
     @classmethod
     def _one_line(cls, v: str) -> str:
         return clean_line(v)
+
+
+class ScreenshotIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    screenshot: Jpeg = Field(description="One JPEG picture as base64.")
 
 
 class ScreenshotOut(BaseModel):
@@ -136,9 +146,17 @@ class FeedbackChange(BaseModel):
         return None if v is None else clean_line(v)
 
 
+_LINK = re.compile(r"(https?://[^\s?#<>]+)[?#][^\s<>]*", re.IGNORECASE)
+
+
+def plain_links(text: str) -> str:
+    """Links without what follows ``?`` or ``#``: a link copied from a newsletter carries codes that say who it was sent to."""
+    return _LINK.sub(r"\1", text)
+
+
 def issue_text(row: sqlite3.Row, screenshots: int = 0) -> tuple[str, str]:
-    """``(title, text)``: exactly what a GitHub issue for this item would say. Nothing about the person. Of the screenshots it says
-    only how many there are."""
+    """``(title, text)``: exactly what a GitHub issue for this item would say. Nothing about the person, and links without their
+    tracking codes. Of the screenshots it says only how many there are."""
     title = row["title"] or clean_line(row["happened"] or row["trying"])[:MAX_TITLE] or "Feedback"
     parts = []
     if row["kind"] == "bug":
@@ -153,7 +171,7 @@ def issue_text(row: sqlite3.Row, screenshots: int = 0) -> tuple[str, str]:
     parts.append(f"Screen: {row['screen']}")
     if screenshots:
         parts.append("1 screenshot is kept in the app." if screenshots == 1 else f"{screenshots} screenshots are kept in the app.")
-    return title, "\n\n".join(parts)
+    return plain_links(title), plain_links("\n\n".join(parts))
 
 
 def _votes(conn: sqlite3.Connection, feedback_id: int) -> int:
@@ -178,6 +196,12 @@ def _checked(screenshots: list[str]) -> list[bytes]:
     return out
 
 
+def _room_for(conn: sqlite3.Connection, shots: list[bytes], message: str) -> None:
+    kept = int(conn.execute("SELECT COALESCE(SUM(LENGTH(jpeg)), 0) FROM feedback_screenshots").fetchone()[0])
+    if kept + sum(map(len, shots)) > MAX_SHOTS_KEPT_BYTES:
+        raise ApiProblem(409, message, reason="server_full")
+
+
 def _screenshot(conn: sqlite3.Connection, feedback_id: int, screenshot_id: int, user_id: int | None = None) -> dict[str, str]:
     """One picture; ``user_id`` limits it to what that person sent."""
     row = conn.execute("SELECT jpeg FROM feedback_screenshots WHERE id = ? AND feedback_id = ? AND (? IS NULL OR user_id = ?)",
@@ -187,7 +211,7 @@ def _screenshot(conn: sqlite3.Connection, feedback_id: int, screenshot_id: int, 
     return {"jpeg": base64.b64encode(row["jpeg"]).decode("ascii")}
 
 
-def _item(conn: sqlite3.Connection, row: sqlite3.Row, *, admin: bool = False, issues_on: bool = False) -> dict[str, Any]:
+def _item(conn: sqlite3.Connection, row: sqlite3.Row, *, admin: bool = False) -> dict[str, Any]:
     out = {"id": int(row["id"]), "kind": row["kind"], "title": row["title"], "screen": row["screen"], "trying": row["trying"],
            "happened": row["happened"], "details": row["happened"], "useful": row["useful"], "unsafe": bool(row["unsafe"]),
            "app_version": row["app_version"], "created_at": row["created_at"], "updated_at": row["updated_at"],
@@ -195,7 +219,7 @@ def _item(conn: sqlite3.Connection, row: sqlite3.Row, *, admin: bool = False, is
            "votes": _votes(conn, int(row["id"])), "screenshots": _screenshots(conn, int(row["id"]))}
     if admin:
         out.update(username=row["username"], done_at=row["done_at"])
-        if issues_on and not row["issue_url"]:
+        if not row["issue_url"]:
             title, text = issue_text(row, len(out["screenshots"]))
             out["issue_preview"] = {"title": title, "text": text}
     return out
@@ -219,11 +243,12 @@ def _issues(request: Request) -> github_issues.GithubIssues:
 
 @router.get("")
 def my_feedback(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    """``{feedback, max_length, max_title, max_screenshots}``: what you sent, newest first, with its status, the admin's note, its
-    +1s and the ids of its screenshots."""
+    """``{feedback, max_length, max_title, max_screenshots, max_screenshots_total}``: what you sent, newest first, with its status, the
+    admin's note, its +1s and the ids of its screenshots. ``max_screenshots`` is how many a report itself may carry (older iPhone
+    apps read it); ``max_screenshots_total`` is how many it may have, the rest sent one at a time."""
     rows = conn.execute("SELECT * FROM feedback WHERE user_id = ? ORDER BY id DESC LIMIT 200", (user.id,)).fetchall()
     return {"feedback": [_item(conn, r) for r in rows], "max_length": MAX_TEXT, "max_title": MAX_TITLE,
-            "max_screenshots": MAX_SHOTS}
+            "max_screenshots": MAX_SHOTS_WITH_REPORT, "max_screenshots_total": MAX_SHOTS}
 
 
 @router.get("/roadmap")
@@ -270,6 +295,34 @@ def unvote(feedback_id: FeedbackId, user: CurrentUser, conn: sqlite3.Connection 
     return {"votes": _votes(conn, feedback_id), "voted": False}
 
 
+@router.post("/{feedback_id}/screenshots", status_code=201)
+def add_screenshot(feedback_id: FeedbackId, body: ScreenshotIn, request: Request, user: CurrentUser,
+                   conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """Add one screenshot to something you sent. The item, with its screenshots. The same picture sent twice is kept once, so a
+    failed one can be sent again. ``409`` when the item is done or not planned, already has ten, or the server is full; anyone
+    else's item is ``404``."""
+    row = conn.execute("SELECT * FROM feedback WHERE id = ? AND user_id = ?", (feedback_id, user.id)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="feedback not found")
+    auth_context(request).limits.take("feedback_screenshot", f"user:{user.id}")
+    shot = _checked([body.screenshot])[0]
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")  # two at once cannot both be the tenth, and none lands on an item just marked done
+    row = conn.execute("SELECT * FROM feedback WHERE id = ? AND user_id = ?", (feedback_id, user.id)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="feedback not found")
+    if row["status"] in ("done", "declined"):
+        raise ApiProblem(409, "This one is closed, so it takes no more screenshots.", reason="closed")
+    if conn.execute("SELECT 1 FROM feedback_screenshots WHERE feedback_id = ? AND jpeg = ?", (feedback_id, shot)).fetchone() is None:
+        if len(_screenshots(conn, feedback_id)) >= MAX_SHOTS:
+            raise ApiProblem(409, f"It already has {MAX_SHOTS} screenshots, the most for one report.", reason="full")
+        _room_for(conn, [shot], "This server has no room for more screenshots. Your text was sent.")
+        conn.execute("INSERT INTO feedback_screenshots (feedback_id, user_id, jpeg, created_at) VALUES (?, ?, ?, ?)",
+                     (feedback_id, user.id, shot, utcnow()))
+    conn.commit()
+    return _item(conn, row)
+
+
 @router.get("/{feedback_id}/screenshots/{screenshot_id}", response_model=ScreenshotOut)
 def my_screenshot(feedback_id: FeedbackId, screenshot_id: ScreenshotId, user: CurrentUser,
                   conn: sqlite3.Connection = Depends(get_db)) -> dict[str, str]:
@@ -308,9 +361,7 @@ def send_feedback(body: FeedbackCreate, request: Request, user: CurrentUser, con
         raise ApiProblem(409, "The feedback list on this server is full. Ask the person who runs it to export it and clear what is done.")
     shots = _checked(body.screenshots)
     if shots:
-        kept = int(conn.execute("SELECT COALESCE(SUM(LENGTH(jpeg)), 0) FROM feedback_screenshots").fetchone()[0])
-        if kept + sum(map(len, shots)) > MAX_SHOTS_KEPT_BYTES:
-            raise ApiProblem(409, "This server has no room for more screenshots. Remove the screenshot and send the text.")
+        _room_for(conn, shots, "This server has no room for more screenshots. Remove the screenshot and send the text.")
     version = str(getattr(request.app, "version", "") or "unknown")[:40]
     now = utcnow()
     cur = conn.execute("INSERT INTO feedback (user_id, username, screen, kind, title, trying, happened, useful, unsafe, app_version, "
@@ -356,7 +407,8 @@ def list_feedback(request: Request, admin: AdminUser, state: State = "open", uns
     """``{feedback, counts, github_issues}``: what people sent, newest first, filtered by ``state`` (``open`` = new or accepted,
     ``done`` = done or declined, ``all``), or by one ``status``, by ``kind`` and by ``unsafe`` (only "looked wrong or unsafe");
     ``before`` pages back. ``counts``: ``open``, ``done``, ``unsafe_open`` and each status. ``github_issues``: whether this
-    server can open issues; then each item without one carries ``issue_preview``, the exact title and text it would send."""
+    server can open issues. Each item without one carries ``issue_preview``, the exact title and text an issue would have; an admin
+    copies it when issues are off."""
     where, params = _where(state, unsafe, status, kind)
     if before is not None:
         where += (" AND " if where else " WHERE ") + "id < ?"
@@ -366,7 +418,7 @@ def list_feedback(request: Request, admin: AdminUser, state: State = "open", uns
                      "SUM(status IN ('new', 'accepted') AND unsafe = 1), SUM(status = 'new'), SUM(status = 'accepted'), "
                      "SUM(status = 'declined'), SUM(status = 'done') FROM feedback").fetchone()
     on = _issues(request).enabled
-    return {"feedback": [_item(conn, r, admin=True, issues_on=on) for r in rows], "github_issues": on,
+    return {"feedback": [_item(conn, r, admin=True) for r in rows], "github_issues": on,
             "counts": {"open": int(c[0] or 0), "done": int(c[1] or 0), "unsafe_open": int(c[2] or 0), "new": int(c[3] or 0),
                        "accepted": int(c[4] or 0), "declined": int(c[5] or 0), "done_only": int(c[6] or 0)}}
 
@@ -428,7 +480,7 @@ def change_feedback(feedback_id: FeedbackId, body: FeedbackChange, request: Requ
         audit(conn, admin.id, "feedback.issue_opened", "feedback", feedback_id, ip=request_ip(request))
         conn.commit()
         row = _get(conn, feedback_id)
-    return _item(conn, row, admin=True, issues_on=issues.enabled)
+    return _item(conn, row, admin=True)
 
 
 @admin_router.delete("/feedback/done")

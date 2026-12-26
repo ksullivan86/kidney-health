@@ -58,7 +58,9 @@ Schema step 52 adds to `feedback`: `kind`, `title`, `status` (old rows: `done` i
 
 "it should also be able to include a saved screenshot of an error/bug". Kitchen Wall does the same.
 
-* Up to three saved pictures, for a problem or an idea. The page redraws each as a JPEG of at most 2,000 px and 900 KB; the server
+* Up to ten saved pictures, for a problem or an idea (three until 0.50; owner, 2026-12-26: "allow up to 10 screen shots"). The text goes
+  first and each picture in its own request, `POST /api/feedback/{id}/screenshots`, so no body limit is reached and one that failed can be
+  sent again. The page redraws each as a JPEG of at most 2,000 px and 900 KB; the server
   checks and rewrites it again (`imagecheck.check_jpeg`), so no metadata is kept.
 * A picture can show health data and kidney-health's repository is public. So a picture is for the sender and the admins only, it is
   never on the roadmap and never sent to GitHub. The issue says only "2 screenshots are kept in the app."

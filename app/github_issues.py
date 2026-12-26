@@ -44,7 +44,7 @@ class IssueError(Exception):
 
 
 MESSAGES = {
-    "off": "GitHub issues are not set up on this server (GITHUB_ISSUES_TOKEN and GITHUB_ISSUES_REPO).",
+    "off": "Sending reports to GitHub is not set up on this server yet.",
     "blocked": "The server refused the address GitHub resolves to.",
     "timeout": "GitHub did not answer in time. Try again.",
     "unreachable": "GitHub could not be reached. Try again later.",

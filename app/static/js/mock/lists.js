@@ -246,6 +246,7 @@
   for (const method of ['GET', 'DELETE']) {
     route(method, /^\/api\/feedback\/(\d+)\/screenshots\/(\d+)$/, ({ ids }) => feedbackVia(method, `/api/feedback/${ids[0]}/screenshots/${ids[1]}`));
   }
+  route('POST', '/api/feedback/{id}/screenshots', ({ id, body }) => feedbackVia('POST', `/api/feedback/${id}/screenshots`, body));
   route('POST', '/api/feedback/{id}/vote', ({ id }) => feedbackVia('POST', `/api/feedback/${id}/vote`));
   route('DELETE', '/api/feedback/{id}/vote', ({ id }) => feedbackVia('DELETE', `/api/feedback/${id}/vote`));
 

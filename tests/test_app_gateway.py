@@ -340,6 +340,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("POST", "/api/me/suggestions/{suggestion_id}/decline"),
         # report a problem or suggest something (note 51): the person's own side only, never the admin's
         ("GET", "/api/feedback"), ("POST", "/api/feedback"), ("GET", "/api/feedback/roadmap"),
+        ("POST", "/api/feedback/{feedback_id}/screenshots"),
         ("GET", "/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         ("DELETE", "/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         ("POST", "/api/feedback/{feedback_id}/vote"), ("DELETE", "/api/feedback/{feedback_id}/vote"),
