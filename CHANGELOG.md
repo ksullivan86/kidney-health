@@ -5,7 +5,14 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.41.0 — 2026-12-26
+
+The iPhone app asks only the AIs you tick.
+
+### Upgrading from 0.40 (read this first)
+
+No new schema step. Change the image tag to `:0.41` and start it. If you change a value listed in `SETTINGS_INITIAL_ONLY`, the server now uses
+it at the next start, unless an admin has chosen one in the app.
 
 ### Changed
 
