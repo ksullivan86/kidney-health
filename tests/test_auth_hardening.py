@@ -272,8 +272,8 @@ def test_waiting_sign_ins_do_not_stall_other_routes(tmp_path, foods_json, monkey
     with TestClient(create_app(settings), client=("127.0.0.1", 4000)) as c:  # an exempt (proxy) address
         sign_in(c)
         bucket = c.app.state.auth.throttle.global_bucket
-        bucket.wait_s = 3.0
-        bucket.rate = 1e-6  # empty budget: every sign-in waits the full 3 s, then gets 503
+        bucket.wait_s = 6.0
+        bucket.rate = 1e-6  # empty budget: every sign-in waits the full 6 s, then gets 503
         bucket.tokens = 0.0
         # The same client (one event loop and one AnyIO thread pool, like a real server) from 60 threads.
         results: list[int] = []
@@ -281,13 +281,12 @@ def test_waiting_sign_ins_do_not_stall_other_routes(tmp_path, foods_json, monkey
         for t in threads:
             t.start()
         time.sleep(0.5)  # every flood request is now waiting
-        started = time.monotonic()
         assert c.get("/healthz").status_code == 200
         assert c.get("/api/foods", params={"q": "apple"}).status_code == 200
-        elapsed = time.monotonic() - started
+        answered_first = not results  # a stalled route would answer only after a sign-in gave up its thread
         for t in threads:
             t.join(30)
-        assert elapsed < 1.5, elapsed
+        assert answered_first
         assert results.count(503) == 60
 
 

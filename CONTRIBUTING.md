@@ -72,6 +72,7 @@ runtime dependency v0.3 added is `cryptography`; propose any new one in an issue
 
 ```bash
 python -m pytest                    # the whole suite; must pass with no network
+python -m pytest -n auto --dist loadfile   # the same tests on all your CPUs at once, as CI does (it uses 4)
 python -m pytest -m safety          # only the health-data safety rules (see "The safety set" below)
 node tests/js/run_vectors.mjs       # the browser's copies of the server logic match the server
 swift test --package-path ios/KidneyHealthCore   # the iOS app's rules match the server (Swift 6.4 on Linux or a Mac)
@@ -83,6 +84,8 @@ ruff check .                        # Python lint: pycodestyle errors and pyflak
 * **Every behaviour change ships with tests**, including failure paths, limits and edge cases, not
   only the happy path. Tests never use the network: outbound calls go through fakes and recorded
   fixtures (`tests/fixtures/`).
+* **Tests run side by side.** Use `tmp_path` for files and port 0 for a server, so two tests never share one. A test that
+  guards against slow text matching measures CPU time (`time.process_time()`), so a busy machine does not fail it.
 * **The safety set.** The tests that enforce the rules in [Safety rules (health data)](#safety-rules-health-data)
   carry `@pytest.mark.safety`: no insulin or medicine dosing, a low is never blocked, warned against or limited, handbook
   text quoted word for word, the AI guard and the prefilter that answers a low before any model call, and nothing about

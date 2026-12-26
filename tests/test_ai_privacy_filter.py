@@ -156,9 +156,9 @@ HOSTILE = {
 @pytest.mark.parametrize("unit", list(HOSTILE.values()), ids=list(HOSTILE))
 def test_hostile_input_is_filtered_quickly(unit):
     text = (unit * (P.MAX_TEXT_CHARS // len(unit) + 1))[: P.MAX_TEXT_CHARS]
-    started = time.perf_counter()
+    started = time.process_time()
     P.filter_text(text, ["Ann Smith"])
-    assert time.perf_counter() - started < 10.0  # linear: well under a second on a laptop for 200,000 characters
+    assert time.process_time() - started < 10.0  # linear: well under a second on a laptop for 200,000 characters
 
 
 def test_a_text_part_over_the_limit_is_refused_not_sent_unfiltered():

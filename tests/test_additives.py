@@ -289,10 +289,10 @@ def test_scan_time_is_bounded_on_adversarial_text() -> None:
         "potassium " * 400, "potassium sodium " * 250, "e" + " " * 3998 + "1", "phosph" * 660, "(" * 4000,
         "di starch " * 400, "chlorure de " * 330, "aluminium " * 400, "e450 (" * 650, "a" * 4000,
     ]
-    start = time.perf_counter()
+    start = time.process_time()
     for text in samples:
         scan([], text, text[:200])
-    assert time.perf_counter() - start < 2.0
+    assert time.process_time() - start < 2.0
 
 
 def test_names_and_tags_of_the_same_additive_count_once() -> None:

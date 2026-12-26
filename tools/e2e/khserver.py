@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -89,15 +90,20 @@ def free_dir(path: Path) -> Path:
 
 
 def port_in_use(port: int, host: str = "127.0.0.1") -> bool:
-    import socket
-
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.settimeout(0.5)
         return sock.connect_ex((host, port)) == 0
 
 
+def free_port() -> int:
+    """A port nothing uses right now, so two runs on one machine do not meet."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
 class Server:
-    """``uvicorn app.main:app`` on 127.0.0.1:<port> with its own DATA_DIR and log file.
+    """``uvicorn app.main:app`` on 127.0.0.1:<port> with its own DATA_DIR and log file. Port 0 picks a free one.
 
     ``app_spec`` runs another ASGI app object instead (``module:attribute``, importable from the
     repository or from ``tools/e2e``), for example ``replay_app:app``: the real app with USDA FoodData
@@ -122,6 +128,8 @@ class Server:
         return f"http://{self.host}:{self.port}"
 
     def start(self, timeout: float = 60) -> "Server":
+        if self.port == 0:
+            self.port = free_port()
         if port_in_use(self.port):
             raise RuntimeError(f"port {self.port} is already in use; stop that server or pick another port")
         env = {k: v for k, v in os.environ.items() if k not in _CLEARED_ENV}
@@ -140,7 +148,8 @@ class Server:
             if self.proc.poll() is not None:
                 raise RuntimeError(f"server exited with {self.proc.returncode}:\n{self.log()}")
             try:
-                if httpx2.get(f"{self.base}/healthz", timeout=2).status_code == 200:
+                up = httpx2.get(f"{self.base}/healthz", timeout=2).status_code == 200
+                if up and f"Uvicorn running on {self.base} " in self.log():  # this server, not another one on the same port
                     return self
             except httpx2.HTTPError as exc:
                 last = exc

@@ -42,12 +42,12 @@ def test_runtime_lock_contents():
     assert pins["cryptography"] == "50.0.2"
     for needed in ("fastapi", "starlette", "uvicorn", "pydantic", "httpx2", "h11"):
         assert needed in pins, needed
-    for unwanted in ("httpx", "httpcore", "python-multipart", "argon2-cffi", "openai", "uvloop", "httptools", "watchfiles", "websockets", "pytest"):
+    for unwanted in ("httpx", "httpcore", "python-multipart", "argon2-cffi", "openai", "uvloop", "httptools", "watchfiles", "websockets", "pytest", "pytest-xdist", "execnet"):
         assert unwanted not in pins, unwanted
     major, minor, *_ = (int(x) for x in pins["h11"].split("."))
     assert (major, minor) >= (0, 16)
     dev = requirement_names(REPO / "requirements-dev.lock")
-    assert "pytest" in dev
+    assert "pytest" in dev and "pytest-xdist" in dev  # CI runs the tests on several CPUs (.github/workflows/ci.yml)
     assert all(dev[name] == version for name, version in pins.items()), "dev lock must use the runtime pins"
 
 

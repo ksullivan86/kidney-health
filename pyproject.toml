@@ -20,6 +20,8 @@ dev = ["pytest>=8,<9"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# Keep only the files of tests that failed: a full run left 3.5 GB behind, in memory on a machine whose /tmp is a RAM disk.
+tmp_path_retention_policy = "failed"
 markers = [
   "safety: health-data safety rules that must travel with any reused piece (CLAUDE.md): no dosing, never block or warn against treating a low, quoted handbook text, AI guard and prefilter",
 ]

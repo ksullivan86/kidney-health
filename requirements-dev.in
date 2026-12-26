@@ -4,6 +4,8 @@
 #   pip install --require-hashes --no-deps -r requirements-dev.lock
 -r requirements.in
 pytest>=9.0.3,<10
+# Runs the tests on several CPUs at once: `python -m pytest -n auto` (CI's test job; CONTRIBUTING.md).
+pytest-xdist>=3.9,<4
 # YAML parsing for the handbook content tests (front matter, sources.yml) and the deploy YAML checks, so
 # CI's test job runs them instead of skipping them.
 # Not on Python 3.15: PyYAML (6.0.3, the newest release) publishes no cp315 wheel yet, and the lock is

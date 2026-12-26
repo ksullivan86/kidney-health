@@ -71,7 +71,9 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --no-deps --require-hashes --only-binary=:all: -r requirements-dev.lock
       - name: Run tests (no network needed)
-        run: python -m pytest
+        # Every test still runs, on 4 CPUs at once. GitHub's machine has 4 CPUs.
+        # loadfile keeps the tests of one file together, in order. No test may share a port, a file or a folder with another.
+        run: python -m pytest -n 4 --dist loadfile
 
   js-parity:
     name: JS parity vectors (Node)
@@ -420,7 +422,7 @@ jobs:
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/pw/bin/python" tools/e2e/learn.py --site "$RUNNER_TEMP/learn" \
-            --server-python "$(command -v python)" --out "$RUNNER_TEMP/learn-e2e"
+            --server-python "$(command -v python)" --port 0 --out "$RUNNER_TEMP/learn-e2e"
 
   # Canary for the Material team's successor (note 08 §4.1): allowed to fail. Migrate when a
   # Zensical >= 0.1 release builds the handbook and passes the checks above.
