@@ -3,7 +3,6 @@ asked and shown only for a person who picked it."""
 from __future__ import annotations
 
 import base64
-import io
 import subprocess
 from pathlib import Path
 
@@ -23,12 +22,16 @@ ADDRESS = "https://images.openfoodfacts.org/images/products/064/384/380/5984/fro
 NOW = "2026-12-26T10:00:00.000000Z"
 
 
-def jpeg(shade: int = 90, size: tuple[int, int] = (40, 60), **more) -> bytes:
-    from PIL import Image
-
-    out = io.BytesIO()
-    Image.new("RGB", size, (shade, 120, 60)).save(out, "JPEG", **more)
-    return out.getvalue()
+def jpeg(shade: int = 90, size: tuple[int, int] | None = None, exif: bytes = b"") -> bytes:
+    """A small photo with no imaging library: ``shade`` changes its first quantization value, so each one is another picture."""
+    data = bytearray((Path(__file__).parent / "fixtures" / "ai" / "images" / "gray.jpg").read_bytes())
+    table = data.index(b"\xff\xdb")
+    data[table + 5] = 1 + shade
+    if size:
+        frame = data.index(b"\xff\xc0")
+        data[frame + 5:frame + 9] = size[1].to_bytes(2, "big") + size[0].to_bytes(2, "big")
+    app1 = b"\xff\xe1" + (len(exif) + 2).to_bytes(2, "big") + exif if exif else b""
+    return bytes(data[:2]) + app1 + bytes(data[2:])
 
 
 def b64(data: bytes) -> str:
@@ -88,10 +91,7 @@ def picture(client: TestClient, photo_id: str) -> bytes | None:
 def test_a_photo_is_added_shown_replaced_and_removed(client: TestClient) -> None:
     it = add(client)
     assert it["photo"] is None
-    from PIL import Image
-    exif = Image.Exif()
-    exif[271] = "Secret Camera"
-    put = client.put(f"/api/pantry/{it['id']}/photo", json={"jpeg": b64(jpeg(exif=exif))})
+    put = client.put(f"/api/pantry/{it['id']}/photo", json={"jpeg": b64(jpeg(exif=b"Exif\x00\x00Secret Camera"))})
     assert put.status_code == 200, put.text
     first = put.json()["photo"]
     assert first["source"] == "own" and first["url"] is None and item(client, it["id"])["photo"] == first
