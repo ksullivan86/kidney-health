@@ -14,7 +14,7 @@
   const KH = window.KH;
   const { h, $, clear, api, state, toast, toastError, router } = KH;
   const { NUT, NUTRIENTS, MEALS, ROLE_WORD, fmtNum, fmtWithUnit, fmtServings, pct } = KH.rules;
-  const { STATUS_ORDER, ROW_NUMBERS, STRIP_KEYS, INTERDIALYTIC_KEYS, LEVEL_TEXT, ratingIcon, levelPill, plusIcon, dashedIcon, checkIcon, isPlanned,
+  const { STATUS_ORDER, ALWAYS_SHOWN, ROW_NUMBERS, STRIP_KEYS, INTERDIALYTIC_KEYS, LEVEL_TEXT, ratingIcon, levelPill, plusIcon, dashedIcon, checkIcon, isPlanned,
     unknownOf, notListed, foodsNotListing, atLeast, atLeastWords } = KH.ui;
   const { todayStr, addDays, fmtDateLong, fmtDateShort, fmtMonthDay } = KH.util;
   const views = () => KH.views;
@@ -151,7 +151,8 @@
       statusBarsEl.append(h('p', { class: 'empty-state' }, 'No targets set yet. ',
         h('button', { class: 'link-btn', type: 'button', onclick: () => router.show('profile') }, 'Set your weight and targets in Profile')));
     }
-    for (const key of keys) statusBarsEl.append(statusBar(key, day.status[key], counts.planned > 0 && day.projected_status ? day.projected_status[key] : null));
+    const untracked = ALWAYS_SHOWN.filter((k) => !keys.includes(k));
+    for (const key of keys.concat(untracked).sort((a, b) => STATUS_ORDER.indexOf(a) - STATUS_ORDER.indexOf(b))) statusBarsEl.append(untracked.includes(key) ? totalLine(key, day, counts.planned > 0) : statusBar(key, day.status[key], counts.planned > 0 && day.projected_status ? day.projected_status[key] : null));
     // The active-day calorie extra from Whoop (design note 28): base and extra as separate lines (js/views/activity.js).
     if (day.calorie_extra && KH.activityViews) statusBarsEl.append(KH.activityViews.todayBlock(day.calorie_extra));
     const statusSub = $('#status-heading').nextElementSibling;
@@ -271,6 +272,21 @@
     if (KH.guidance) KH.guidance.today(day).catch((e) => console.warn('Meal guidance:', e));
   }
 
+  // A nutrient with no target: the day's total, with nothing to judge it against.
+  function totalLine(key, day, planned) {
+    const n = NUT[key];
+    const unk = unknownOf(day.unknown, key);
+    const eaten = (day.totals || {})[key] || 0;
+    const later = planned ? (day.projected_totals || {})[key] || 0 : eaten;
+    const laterUnk = planned ? unknownOf(day.projected_unknown, key) : unk;
+    return h('div', { class: `stat no-target${unk ? ' incomplete' : ''}` },
+      h('div', { class: 'stat-label' }, n.label),
+      h('div', { class: 'stat-value' }, h('b', {}, unk && !eaten ? 'not listed' : atLeast(fmtNum(eaten, key), unk)), unk && !eaten ? null : ` ${n.unit}`,
+        later > eaten ? h('span', { class: 'stat-proj-value' }, ` → ${atLeast(fmtNum(later, key), laterUnk)}`) : null),
+      h('div', { class: 'stat-foot' }, 'No target set'),
+      unk ? h('div', { class: 'stat-foot not-listed' }, `${foodsNotListing(unk, key)}, so the total may be higher.`) : null);
+  }
+
   // A goal with only a minimum (fibre, note 05 §4.8): progress toward it, never "over".
   function goalBar(key, st) {
     const n = NUT[key] || { label: key, unit: '' };
@@ -362,9 +378,9 @@
     const protein = !planned ? part('protein_g', 'Protein', ' g')
       : proteinUnknown && proteinUnknown >= entryCount ? 'protein not listed'
         : `${proteinUnknown ? '≥ ' : ''}+${fmtNum(totals.protein_g, 'protein_g')} g protein${proteinUnknown ? ` (${notListed(proteinUnknown)})` : ''}`;
-    const text = ((KH.ui && KH.ui.GENERAL) ? [part('calories_kcal', 'kcal', ''), protein, part('carbs_g', 'Carbs', ' g'), part('sodium_mg', 'Na', ' mg')]
+    const text = ((KH.ui && KH.ui.GENERAL) ? [part('calories_kcal', 'kcal', ''), protein, part('carbs_g', 'Carbs', ' g'), part('fat_g', 'Fat', ' g'), part('sodium_mg', 'Na', ' mg')]
       : [protein, part('potassium_mg', 'K', ''), part('phosphorus_mg', 'P', ''), part('sodium_mg', 'Na', ' mg')]).join(' · ');
-    const missing = ((KH.ui && KH.ui.GENERAL) ? ['calories_kcal', 'carbs_g', 'sodium_mg', 'protein_g'] : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'])
+    const missing = ((KH.ui && KH.ui.GENERAL) ? ['calories_kcal', 'carbs_g', 'fat_g', 'sodium_mg', 'protein_g'] : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'])
       .filter((k) => unknownOf(unknown, k));
     return h('span', { class: `tabular meal-sum${planned ? ' planned' : ''}${missing.length ? ' incomplete' : ''}` }, planned ? `Planned: ${text}` : text);
   }

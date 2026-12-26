@@ -1910,7 +1910,9 @@ lab validation messages, history, deletion, the kidney-function card, ~150 sugge
   *Kidneys and diabetes* (transplant date only without dialysis; dialysis days and urine on
   hemodialysis; urine, ultrafiltration and dialysate calories on peritoneal; weight relabelled dry
   weight on dialysis), *Blood and urine tests* (newest results, eGFR line, *Lab results*), *Daily
-  targets* (protein and calcium as ranges, fiber as a goal `{min}`). *Suggest targets* still needs the
+  targets* (protein, calcium and fat as ranges, saturated fat and sugars as maximums, fiber as a goal `{min}`). Saving sends only the
+  fields and targets that differ from what the form was filled with, and nothing when the profile never loaded. Today always shows
+  the day's fat (Feed Me: calories, carbohydrate and protein too), with "No target set" when there is none. *Suggest targets* still needs the
   form to match the saved profile; its panel shows the alert, the changes against the saved targets
   (reason: the deciding rule's first sentence), the derived values, every target with *Why this
   number?* (note, rule id, grade, *Expert opinion* badge with `opinion_note`, source link), lab notes,

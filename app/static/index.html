@@ -1203,6 +1203,24 @@
             <label for="tg-calories_kcal">Calories (kcal)</label>
             <input id="tg-calories_kcal" data-target="calories_kcal" type="number" inputmode="numeric" min="0" step="50" placeholder="not tracked">
           </div>
+          <div class="field range-field" role="group" aria-label="Fat (g)">
+            <span class="label" aria-hidden="true">Fat (g)</span>
+            <div class="range-inputs">
+              <label class="sr-only" for="tg-fat_g-min">Fat (g), at least</label>
+              <input id="tg-fat_g-min" data-range-min="fat_g" type="number" inputmode="numeric" min="0" step="1" placeholder="at least">
+              <span aria-hidden="true">to</span>
+              <label class="sr-only" for="tg-fat_g">Fat (g), at most</label>
+              <input id="tg-fat_g" data-range-max="fat_g" type="number" inputmode="numeric" min="0" step="1" placeholder="at most">
+            </div>
+          </div>
+          <div class="field">
+            <label for="tg-sat_fat_g">Saturated fat, at most (g)</label>
+            <input id="tg-sat_fat_g" data-target="sat_fat_g" type="number" inputmode="numeric" min="0" step="1" placeholder="not tracked">
+          </div>
+          <div class="field">
+            <label for="tg-sugar_g">Sugars, at most (g)</label>
+            <input id="tg-sugar_g" data-target="sugar_g" type="number" inputmode="numeric" min="0" step="1" placeholder="not tracked">
+          </div>
           <div class="field">
             <label for="tg-fiber_g">Fiber, at least (g)</label>
             <input id="tg-fiber_g" data-target-goal="fiber_g" type="number" inputmode="numeric" min="0" step="1" placeholder="not tracked" aria-describedby="tg-fiber-hint">

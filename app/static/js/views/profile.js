@@ -278,6 +278,7 @@
     fillAbout(p);
     syncConditionalFields();
     fillTargets(p.targets || {});
+    try { filled = formBody(readTargets()); } catch (e) { filled = {}; }
     $('#suggest-notes').hidden = true;
     $('#suggest-refusal').hidden = true;
     clearErrors();
@@ -293,6 +294,17 @@
   // Unsaved changes. Typing, a tick or a suggestion marks the form. While it is marked, the Save row stays in view and says so,
   // and coming back to Profile keeps what was typed (the saved values are not filled in again over it).
   let unsaved = false;
+  // What the form held when the saved profile was last filled in, or null before that. Saving sends only what the person changed: a
+  // form that never loaded, or an old copy of the profile, must not clear targets or details nobody touched (owner, 2026-12-26).
+  let filled = null;
+  const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  function changedOnly(body, from) {
+    const out = {};
+    for (const [k, v] of Object.entries(body)) if (k !== 'targets' && !sameValue(v, from[k])) out[k] = v;
+    const targets = Object.fromEntries(Object.entries(body.targets || {}).filter(([k, v]) => !sameValue(v, (from.targets || {})[k])));
+    if (Object.keys(targets).length) out.targets = targets;
+    return out;
+  }
   function setUnsaved(on) {
     unsaved = !!on;
     profileForm.classList.toggle('unsaved', unsaved);
@@ -351,7 +363,7 @@
       const lo = numOrNull(minInp.value), hi = numOrNull(maxInp.value);
       if (lo == null && hi == null) targets[key] = null;
       else if (lo == null) targets[key] = hi;
-      else if (hi == null && (noKidneyDisease() || GOAL_KEYS.has(key))) targets[key] = { min: lo };
+      else if (hi == null && (noKidneyDisease() || GOAL_KEYS.has(key) || key === 'fat_g')) targets[key] = { min: lo };
       else if (hi == null) throw new FormProblem(`${label} needs a maximum when a minimum is set`, maxInp);
       else if (lo > hi) throw new FormProblem(`${label} minimum must not exceed the maximum`, minInp);
       else targets[key] = { min: lo, max: hi };
@@ -426,6 +438,11 @@
   }
   sheets.onSubmit(profileForm, async (e) => {
     e.preventDefault();
+    if (!filled) {
+      clearErrors();
+      $('#profile-form-error').append(h('p', {}, 'Your saved profile has not loaded yet, so nothing was saved. Open Profile again when your server can be reached.'));
+      return;
+    }
     let targets;
     try { targets = readTargets(); } catch (err) {
       clearErrors();
@@ -433,7 +450,7 @@
       if (err.input) { fieldError(err.input, err.message); err.input.focus(); }
       return;
     }
-    const body = formBody(targets);
+    const body = changedOnly(formBody(targets), filled);
     const btn = $('#btn-save-profile');
     const before = state.profile;
     btn.disabled = true;

@@ -246,8 +246,9 @@ and the other import counts it as a duplicate.
 * **Blood and urine tests**: the newest result of each test, the kidney-function line, and *Lab results*
   (opens the Labs view).
 * **Daily targets**: the editor (protein and calcium as minimum–maximum; the same number in both boxes
-  reads "about X"; fiber as "at least", a goal that is never "over"), *Warn at*, *"About" targets: on target up
+  reads "about X"; fat as "at least" to "at most", saturated fat and sugars as "at most"; fiber as "at least", a goal that is never "over"), *Warn at*, *"About" targets: on target up
   to (% above)* (since 0.4.0, 0–10 %, default 0; see ARCHITECTURE.md "Tolerances (v0.3.1)") and *Week starts on*.
+  The app suggests no amount for fat, saturated fat or sugars. Saving sends only the fields you changed.
 
 **Suggest targets** works from the *saved* profile: when the form differs from it the app asks the
 person to save first. If entries change while a suggestion is loading, the app keeps them and asks

@@ -5,21 +5,22 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## 0.43.0 — 2026-12-27
+## 0.43.0 — 2026-12-26
 
-Newer base images, and the database's size for admins.
+Fat and more nutrients get a target, saving your profile no longer clears targets, and admins see the database's size.
 
 ### Upgrading from 0.42 (read this first)
 
 No new schema step. Change the image tag to `:0.43` and start it.
 
+### Fixed
+
+* Saving Profile sends only what you changed. Before, a form that had not loaded, or an old copy on a phone, could clear all your daily targets.
+
 ### Added
 
+* Fat, saturated fat and sugars can have a daily target. Fat is always on Today, in the meal totals and in the week, with or without a target.
 * Server administration shows how large the database is, pictures included, and how much room is left on that disk.
-
-### Security
-
-* The image is built on Chainguard's Python images of 25 December 2026.
 
 ## 0.42.0 — 2026-12-26
 

@@ -10,6 +10,7 @@ parity vectors (``tests/test_targets_vectors.py`` + ``node tests/js/run_vectors.
 from __future__ import annotations
 
 import re
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -235,3 +236,18 @@ def test_lab_dates_read_like_the_rest_of_the_app() -> None:
     profile = (STATIC / "js" / "views" / "profile.js").read_text(encoding="utf-8")
     assert not re.search(r"\$\{(?:saved|r)\.taken_on\}", labs), "an ISO date is read out or labelled"
     assert "(${v.taken_on})" not in profile and "KH.kidney.displayDate(v.taken_on)" in profile
+
+
+def test_fat_saturated_fat_and_sugars_have_a_target_and_fat_is_always_on_today():
+    for box in ('data-range-min="fat_g"', 'data-range-max="fat_g"', 'data-target="sat_fat_g"', 'data-target="sugar_g"'):
+        assert box in INDEX
+    core = (STATIC / "js" / "core.js").read_text(encoding="utf-8")
+    today = (STATIC / "js" / "views" / "today.js").read_text(encoding="utf-8")
+    assert "const ALWAYS_SHOWN = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'fat_g'] : ['fat_g'];" in core
+    assert "ALWAYS_SHOWN.filter((k) => !keys.includes(k))" in today
+
+
+def test_saving_the_profile_sends_only_what_changed():
+    runner = Path(__file__).parent / "js" / "profile_save_changed.test.mjs"
+    result = subprocess.run(["node", str(runner)], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr

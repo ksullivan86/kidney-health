@@ -31,18 +31,20 @@
   // The general edition (design note 46; Feed Me) leads with calories, carbs, protein and sodium. Potassium and phosphorus stay
   // as optional goals further down, so the meal planner can still aim for them.
   const GENERAL = !!(KH.brand && KH.brand.edition === 'general');
-  const KEY_NUMBERS = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg', 'potassium_mg']
+  const KEY_NUMBERS = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'fat_g', 'sodium_mg', 'potassium_mg']
     : ['carbs_g', 'protein_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
-  const ROW_NUMBERS = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg'] : ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
+  const ROW_NUMBERS = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'fat_g', 'sodium_mg'] : ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg'];
   const STATUS_ORDER = GENERAL
-    ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg', 'fiber_g', 'fluid_ml', 'potassium_mg', 'phosphorus_mg', 'calcium_mg']
-    : ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'fluid_ml', 'calories_kcal', 'calcium_mg', 'fiber_g'];
+    ? ['calories_kcal', 'carbs_g', 'protein_g', 'fat_g', 'sat_fat_g', 'sodium_mg', 'fiber_g', 'sugar_g', 'fluid_ml', 'potassium_mg', 'phosphorus_mg', 'calcium_mg']
+    : ['carbs_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'fluid_ml', 'calories_kcal', 'fat_g', 'sat_fat_g', 'calcium_mg', 'fiber_g', 'sugar_g'];
+  // Shown on Today with the day's total also when the person set no target for them.
+  const ALWAYS_SHOWN = GENERAL ? ['calories_kcal', 'carbs_g', 'protein_g', 'fat_g'] : ['fat_g'];
   const TREND_ORDER = GENERAL
-    ? ['calories_kcal', 'carbs_g', 'protein_g', 'sodium_mg', 'fluid_ml', 'potassium_mg', 'phosphorus_mg', 'calcium_mg']
-    : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'carbs_g', 'fluid_ml', 'calories_kcal', 'calcium_mg'];
-  const PLAN_CHIPS = GENERAL ? ['calories_kcal', 'protein_g', 'carbs_g', 'sodium_mg', 'fluid_ml', 'potassium_mg']
+    ? ['calories_kcal', 'carbs_g', 'protein_g', 'fat_g', 'sat_fat_g', 'sodium_mg', 'fiber_g', 'sugar_g', 'fluid_ml', 'potassium_mg', 'phosphorus_mg', 'calcium_mg']
+    : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'carbs_g', 'fluid_ml', 'calories_kcal', 'fat_g', 'sat_fat_g', 'calcium_mg', 'fiber_g', 'sugar_g'];
+  const PLAN_CHIPS = GENERAL ? ['calories_kcal', 'protein_g', 'carbs_g', 'fat_g', 'sodium_mg', 'fluid_ml', 'potassium_mg']
     : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g', 'carbs_g', 'fluid_ml'];
-  const STRIP_KEYS = GENERAL ? ['calories_kcal', 'protein_g', 'carbs_g', 'sodium_mg'] : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'];
+  const STRIP_KEYS = GENERAL ? ['calories_kcal', 'protein_g', 'carbs_g', 'fat_g', 'sodium_mg'] : ['potassium_mg', 'phosphorus_mg', 'sodium_mg', 'protein_g'];
   const INTERDIALYTIC_KEYS = ['potassium_mg', 'sodium_mg', 'fluid_ml'];
   // Feed Me calls the people who help you a "Health coach", not a "Care team" (owner, 2026-12-20: "it shouldnt be called care team it
   // should be a coach or heath coach"). The screens keep one wording; main.js rewords every text shown with these rules, in order, so
@@ -981,7 +983,7 @@
     flags: { PREVIEW, MOCK, MOCK_HD, DEVICE },
     keys: { THEME_KEY, SHOP_KEY },
     ui: {
-      GENERAL, KIDNEY_FLAGS, KEY_NUMBERS, ROW_NUMBERS, STATUS_ORDER, TREND_ORDER, PLAN_CHIPS, STRIP_KEYS, INTERDIALYTIC_KEYS, WEEKDAYS, WEEKDAYS_LONG, TEAM_WORDS, reword,
+      GENERAL, KIDNEY_FLAGS, KEY_NUMBERS, ROW_NUMBERS, STATUS_ORDER, ALWAYS_SHOWN, TREND_ORDER, PLAN_CHIPS, STRIP_KEYS, INTERDIALYTIC_KEYS, WEEKDAYS, WEEKDAYS_LONG, TEAM_WORDS, reword,
       RATING_LABEL, LEVEL_TEXT, ABOUT_LEVEL_TEXT, LEVEL_RATING, isAboutTarget, levelTextFor,
       ratingIcon, levelPill, plusIcon, dashedIcon, checkIcon, closeIcon, unknownOf, notListed, foodsNotListing, atLeast, atLeastWords,
       renderWarnings, selectedMeal, setMeal, selectedStatus, setStatus, isPlanned, scaledNutrients, impactOn,
