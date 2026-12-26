@@ -251,7 +251,8 @@
       return { date: d.date, value: d.totals ? d.totals[key] || 0 : 0, level, target: st.target, min: st.min, unknown, has: hasData(d) };
     });
     const last = [...points].reverse().find((p) => p.target != null || p.min != null) || {};
-    const kind = targetKind(last.target, last.min);
+    const found = targetKind(last.target, last.min), kidney = KH.activityRules.hasKidneyDisease(state.profile);
+    const kind = found === 'range' && !kidney && !KH.ui.showsRange(key, last.min, last.target, kidney) ? 'goal' : found; // as on Today
     const target = kind === 'goal' ? null : last.target;
     const goal = kind === 'goal' ? Number(last.min) : null;
     const min = kind === 'range' ? last.min : null;

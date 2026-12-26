@@ -316,19 +316,23 @@
 
   function statusBar(key, st, pst) {
     if (st.target == null && st.min != null) return goalBar(key, st);
-    // Without kidney disease a range is an amount to reach: one number, and the upper one only once it is passed.
+    // Without kidney disease a suggested mineral is an amount to reach: one number, and its upper level only once it is passed.
     const oneNumber = !KH.activityRules.hasKidneyDisease(state.profile);
-    if (oneNumber && TO_REACH.has(key) && st.min != null && !KH.ui.isAboutTarget(st, key) && Number(st.value || 0) <= st.target) return goalBar(key, st);
+    const both = KH.ui.showsRange(key, st.min, st.target, !oneNumber); // the person set a min and a max
+    if (oneNumber && !both && TO_REACH.has(key) && st.min != null && !KH.ui.isAboutTarget(st, key) && Number(st.value || 0) <= st.target) return goalBar(key, st);
     const n = NUT[key] || { label: key, unit: '' };
-    const level = st.level || 'ok';
     const p = pct(st.fraction);
     // A range whose minimum equals its maximum (protein "about 56 g", note 05 §4.8) reads as one number.
     const about = KH.ui.isAboutTarget(st, key); // never for a limit (nutrients.is_about)
-    const hasMin = st.min != null && !about && !oneNumber;
+    const hasMin = st.min != null && !about && (!oneNumber || both);
     const targetText = about ? `about ${fmtNum(st.target, key)}` : hasMin ? `${fmtNum(st.min, key)}–${fmtNum(st.target, key)}` : fmtNum(st.target, key);
     // Same word as the server's alerts: goal (calories, carbohydrate), maximum (ranges, info), limit.
     const isGoal = n.role === 'goal' || n.role === 'track';
-    const levelWord = (lv) => (about ? KH.ui.ABOUT_LEVEL_TEXT[lv] : lv === 'over' && hasMin ? 'Over max' : lv === 'over' && isGoal ? 'Over goal'
+    // Without kidney disease, a day between its own min and max is on target, not "near" a limit. Sodium, saturated fat and sugars stay limits.
+    const inside = oneNumber && hasMin && !['sodium_mg', 'sat_fat_g', 'sugar_g'].includes(key);
+    const calm = (lv) => (inside && lv === 'caution' ? 'ok' : lv);
+    const level = calm(st.level || 'ok');
+    const levelWord = (lv, value = st.value) => (inside && lv !== 'over' ? (Number(value || 0) >= st.min ? 'On target' : 'Goal') : about ? KH.ui.ABOUT_LEVEL_TEXT[lv] : lv === 'over' && hasMin ? 'Over max' : lv === 'over' && isGoal ? 'Over goal'
       : lv === 'caution' && isGoal ? 'Near goal' : LEVEL_TEXT[lv]);
     // Foods that do not list this value: the total may be higher, so it is never "OK" and nothing is "left".
     const unk = Number(st.unknown || 0);
@@ -338,8 +342,8 @@
     const hasProj = pst && pst.value != null && (pst.value > (st.value || 0) || Number(pst.unknown || 0) > unk);
     const pp = hasProj ? pct(pst.fraction) : p;
     const projUnk = hasProj ? Number(pst.unknown || 0) : unk;
-    const projLevel = hasProj ? (projUnk && (pst.level || 'ok') === 'ok' ? 'unknown' : pst.level || 'ok') : shown;
-    const projWord = (lv) => (lv === 'unknown' ? LEVEL_TEXT.unknown : levelWord(lv));
+    const projLevel = hasProj ? (projUnk && calm(pst.level || 'ok') === 'ok' ? 'unknown' : calm(pst.level || 'ok')) : shown;
+    const projWord = (lv) => (lv === 'unknown' ? LEVEL_TEXT.unknown : levelWord(lv, hasProj ? pst.value : st.value));
     const wrap = h('div', { class: `stat level-${shown}${hasMin ? ' has-min' : ''}${hasProj ? ' has-proj' : ''}${unk ? ' incomplete' : ''}` },
       h('div', { class: 'stat-label' }, n.label, levelPill(shown, levelText)),
       h('div', { class: 'stat-value' }, h('b', {}, nothingKnown ? 'not listed' : atLeast(fmtNum(st.value, key), unk)), ` / ${targetText} ${n.unit}`,

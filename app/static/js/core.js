@@ -111,6 +111,20 @@
   // `key` (optional): a limit (potassium, sodium, phosphorus, fluid) is never an "about" target (nutrients.is_about).
   const isAboutTarget = (st, key = null) => !!st && st.min != null && st.target != null && Number(st.min) === Number(st.target)
     && !(key && KH.rules.NUT[key] && KH.rules.NUT[key].role === 'limit');
+  // Targets with a min and a max. A range the person set always shows both numbers. Without kidney disease, a suggested mineral
+  // carries the official upper level as its max: that shows as one number, unless the person asked for both (kept on this device).
+  const UPPER_LEVELS = { phosphorus_mg: [3000, 4000], calcium_mg: [2000, 2500, 3000] }; // IOM 1997 and 2011 (design note 46)
+  const RANGES_KEY = 'kdl-target-ranges';
+  function rangesAsked() {
+    try { const v = JSON.parse(localStorage.getItem(RANGES_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function askRange(key, on) {
+    const keys = rangesAsked().filter((k) => k !== key);
+    try { localStorage.setItem(RANGES_KEY, JSON.stringify(on ? [...keys, key] : keys)); } catch (e) { /* storage unavailable: until the page is left */ }
+  }
+  const isUpperLevel = (key, max, kidney) => !kidney && (UPPER_LEVELS[key] || []).includes(Number(max));
+  const showsRange = (key, min, max, kidney) => min != null && max != null && Number(min) !== Number(max)
+    && (!isUpperLevel(key, max, kidney) || rangesAsked().includes(key));
   const levelTextFor = (st, level, key = null) => (isAboutTarget(st, key) ? ABOUT_LEVEL_TEXT : LEVEL_TEXT)[level] || level;
   const LEVEL_RATING = { ok: 'green', caution: 'yellow', over: 'red', medium: 'yellow', high: 'red', unknown: 'unknown' };
 
@@ -996,7 +1010,7 @@
     keys: { THEME_KEY, SHOP_KEY },
     ui: {
       GENERAL, KIDNEY_FLAGS, KEY_NUMBERS, ROW_NUMBERS, STATUS_ORDER, ALWAYS_SHOWN, TREND_ORDER, PLAN_CHIPS, STRIP_KEYS, INTERDIALYTIC_KEYS, WEEKDAYS, WEEKDAYS_LONG, TEAM_WORDS, reword,
-      RATING_LABEL, LEVEL_TEXT, ABOUT_LEVEL_TEXT, LEVEL_RATING, isAboutTarget, levelTextFor,
+      RATING_LABEL, LEVEL_TEXT, ABOUT_LEVEL_TEXT, LEVEL_RATING, isAboutTarget, levelTextFor, rangesAsked, askRange, isUpperLevel, showsRange,
       ratingIcon, levelPill, plusIcon, dashedIcon, checkIcon, closeIcon, unknownOf, notListed, foodsNotListing, atLeast, atLeastWords,
       renderWarnings, selectedMeal, setMeal, selectedStatus, setStatus, isPlanned, scaledNutrients, impactOn,
     },

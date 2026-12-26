@@ -54,3 +54,10 @@ test('a new number replaces a range, and a mineral keeps its upper number', () =
   assert.deepEqual(from('calcium_mg', 2600, { min: 1000, max: 2500 }, false), { min: 2600 });
 });
 test('an empty box is no target', () => { assert.equal(from('fat_g', null, 70, false), null); });
+test('fiber is a goal to reach for everyone', () => {
+  for (const kidney of [true, false]) {
+    assert.deepEqual(from('fiber_g', 30, null, kidney), { min: 30 });
+    assert.deepEqual(from('fiber_g', 35, { min: 30 }, kidney), { min: 35 });
+    assert.equal(targetNumber('fiber_g', { min: 30, max: 50 }, kidney), 30);
+  }
+});
