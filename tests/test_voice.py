@@ -73,3 +73,11 @@ def test_siri_uses_no_ai_and_speaks_of_no_dose():
     code = _code(PAGE).lower()
     for word in ("/api/ai", "/api/vision", "kh.ai.", "insulin", "dose", "bolus", "/api/foods/barcode", "openfoodfacts"):
         assert word not in code, word
+
+
+def test_siri_knows_the_app_by_the_name_people_see():
+    """The build names the bundle after its target, KidneyHealth, in both apps. Siri and the Shortcuts app get the brand's name."""
+    from app import brand
+
+    names = (IOS.parent / "en.lproj" / "InfoPlist.strings").read_text(encoding="utf-8")
+    assert dict(re.findall(r'^(\w+) = "(.*)";$', names, flags=re.M)) == {"CFBundleDisplayName": brand.NAME, "CFBundleName": brand.NAME}

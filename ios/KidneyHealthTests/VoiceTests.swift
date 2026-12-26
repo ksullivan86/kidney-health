@@ -70,6 +70,8 @@ final class VoiceTests: XCTestCase {
         XCTAssertEqual(LeftTodayIntent.authenticationPolicy, .requiresAuthentication) // reading the log needs the phone unlocked
         XCTAssertEqual(UndoVoiceIntent.authenticationPolicy, .requiresAuthentication)
         XCTAssertFalse(LogFoodIntent.openAppWhenRun)
+        let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+        XCTAssertEqual(name, Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "Siri knows the app by its name")
     }
 
     func testANameSiriHeardComesBackAsTheSameFood() async throws {

@@ -1,0 +1,3 @@
+/* The build names the bundle after its target, KidneyHealth. Siri and the Shortcuts app use the name people know. */
+CFBundleDisplayName = "Kidney Health";
+CFBundleName = "Kidney Health";
