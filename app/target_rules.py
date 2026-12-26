@@ -436,15 +436,15 @@ NOTES: dict[str, str] = {
     "E-G2": "Calories: {kcal} kcal/day, the amount food labels use. Add your age and height for an estimate made for you.",
     "P-G": "Protein: {min} g/day is the bare minimum (0.8 g per kg of your weight). It covers the basic need of "
            "nearly all healthy adults.",
-    "P-G2": "Protein: min {min} g/day, {pct} % of your calories. Nordic health authorities plan meals with this "
+    "P-G2": "Protein: {min} g/day, {pct} % of your calories. Nordic health authorities plan meals with this "
             "share. Governments paid for their work, and experts with strong food industry ties were left out. It"
             " is a sensible everyday amount, not proof that more protein makes a healthy adult healthier.",
     "P-G.albumin": " Your urine albumin result is raised, so the app does not suggest more. Ask your doctor.",
-    "K-G": "Potassium: min {min} mg/day. There is no upper limit.",
-    "PH-G": "Phosphorus: min {min} mg/day. The app also tells you above {max} mg, the safe upper limit.",
-    "NA-G": "Sodium: max 2300 mg/day.",
-    "F-G": "Fluid: min {min} mL/day from drinks. Drink more when it is hot or you are active.",
-    "FB-G": "Fiber: min {fib} g/day (14 g per 1000 kcal).",
+    "K-G": "Potassium: {min} mg/day to reach. There is no upper limit.",
+    "PH-G": "Phosphorus: {min} mg/day to reach. The app also tells you above {max} mg, the safe upper limit.",
+    "NA-G": "Sodium: no more than 2300 mg/day.",
+    "F-G": "Fluid: {min} mL/day from drinks. Drink more when it is hot or you are active.",
+    "FB-G": "Fiber: {fib} g/day (14 g per 1000 kcal).",
     "END-G": "These are starting points only. Check them with your doctor or dietitian.",
     "END": "These are starting points only — confirm every target with your nephrologist and renal dietitian.",
 }

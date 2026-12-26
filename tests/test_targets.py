@@ -823,8 +823,8 @@ def test_no_kidney_disease_sets_goals_for_every_nutrient(sex, birth_month, k, p,
     result = run({"ckd_stage": "none", "sex": sex, "birth_month": birth_month})
     t = result["targets"]
     assert t["potassium_mg"] == {"min": k} and t["phosphorus_mg"] == p and t["fluid_ml"] == {"min": fluid}
-    assert note(result, "Potassium") == f"Potassium: min {k} mg/day. There is no upper limit."
-    assert note(result, "Phosphorus") == f"Phosphorus: min {p['min']} mg/day. The app also tells you above {p['max']} mg, the safe upper limit."
+    assert note(result, "Potassium") == f"Potassium: {k} mg/day to reach. There is no upper limit."
+    assert note(result, "Phosphorus") == f"Phosphorus: {p['min']} mg/day to reach. The app also tells you above {p['max']} mg, the safe upper limit."
 
 
 def test_no_kidney_disease_protein_is_a_share_of_calories_with_the_rda_as_the_floor():

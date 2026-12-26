@@ -17,8 +17,8 @@ Schema step 71 runs at the first start, so make a backup first. Then change the 
 
 * **Suggest targets** no longer gives people without kidney disease the bare minimum of protein as their target. It suggests 15 % of calories
   (18 % after age 70), and you can pick the bare minimum, or more for strength training. The numbers for kidney disease did not change.
-* Suggested targets say min and max, like the boxes below them.
-* **Set both a min and a max** in Profile → Daily targets gives two boxes for a nutrient. It is on if you saved a range of your own.
+* A target is just a target: the boxes, the suggestions, Today and Trends show one number without min or max.
+* **Set both a min and a max** in Profile → Daily targets gives two boxes for a nutrient, marked min and max. It is on if you saved a range of your own.
 * An open page takes a new version by itself when you have not typed anything on it. A refresh used to show the old version once more.
 * The setting for AI help with suggestions now says what it does. It is called **Let AI help pick from the suggestions**.
 

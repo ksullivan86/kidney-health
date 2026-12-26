@@ -343,7 +343,7 @@
   profileForm.addEventListener('change', () => setUnsaved(true));
 
   // ---------------------------------------------------------------------------
-  // Targets editor: one number for each nutrient. Its label says "min", "max" or "about".
+  // Targets editor: one number for each nutrient. Min and max show only with "Set both a min and a max" ticked.
   // ---------------------------------------------------------------------------
   const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']); // amounts to reach without kidney disease
   const KEEPS_MAX = new Set(['potassium_mg', 'phosphorus_mg', 'calcium_mg']); // too much also matters: a saved upper number stays
@@ -385,7 +385,6 @@
     if (min == null) return max;
     return max == null ? { min } : { min, max };
   }
-  const KIND_WORDS = { min: ', min', max: ', max', about: ', about' };
   const noKidneyDisease = () => !!(KH.brand && KH.brand.edition === 'general') || $('#pf-stage').value === 'none';
   let held = {}; // the targets the boxes were filled from
   // "Set both a min and a max": a second box beside each number that can be a range. The tick stays on this browser. Until it
@@ -467,7 +466,7 @@
     for (const el of $$('.tg-kind')) {
       const key = el.dataset.kind, saved = held[key], kind = targetKind(key, saved, kidneyBefore);
       const text = (n) => `${fmtNum(n, key)} ${NUT[key].unit}`;
-      el.textContent = bothBox.checked ? ', min and max' : KIND_WORDS[kind];
+      el.textContent = bothBox.checked ? ', min and max' : '';
       $(`#tg-${key}-note`).textContent = bothBox.checked || !isRange(saved) ? '' : kind === 'min' && KEEPS_MAX.has(key) ? `You are also told above ${text(saved.max)}.`
         : `Saved as ${fmtNum(saved.min, key)} to ${text(saved.max)}. A new number replaces both.`;
     }
@@ -741,20 +740,20 @@
 
   // ---- presenting the answer ----
   function unitOf(key) { return NUT[key] ? NUT[key].unit : 'g'; }
-  // "max 2,300 mg/day", "about 56 g/day", "56–70 g/day", "min 29 g/day", "no limit": the words of the boxes. Without kidney
-  // disease a range is one number, as in its box; `whole` shows both ends.
+  // "2,300 mg/day", "56–70 g/day", "no limit": one target, as in its box. With "Set both a min and a max" ticked it says "min",
+  // "max" or "about". Without kidney disease a range is one number; `whole` shows both ends.
   function targetText(key, v, { whole = false } = {}) {
-    const u = unitOf(key);
+    const u = unitOf(key), word = (w) => (bothBox.checked ? `${w} ` : '');
     if (v == null) return 'no limit';
     if (key === 'carbs_per_meal_g' || key === 'carbs_per_snack_g') return `about ${fmtNum(v.max ?? v.min ?? v, key)} ${u}`;
-    if (typeof v === 'number') return `max ${fmtNum(v, key)} ${u}/day`;
-    if (!whole && !bothBox.checked && isRange(v) && noKidneyDisease()) return `${targetKind(key, v, false)} ${fmtNum(targetNumber(key, v, false), key)} ${u}/day`;
+    if (typeof v === 'number') return `${word('max')}${fmtNum(v, key)} ${u}/day`;
+    if (!whole && !bothBox.checked && isRange(v) && noKidneyDisease()) return `${fmtNum(targetNumber(key, v, false), key)} ${u}/day`;
     const lo = v.min ?? null, hi = v.max ?? null;
-    if (lo != null && hi != null) return lo === hi ? `about ${fmtNum(hi, key)} ${u}/day` : `${fmtNum(lo, key)}–${fmtNum(hi, key)} ${u}/day`;
-    if (lo != null) return `min ${fmtNum(lo, key)} ${u}/day`;
-    return hi != null ? `max ${fmtNum(hi, key)} ${u}/day` : 'no limit';
+    if (lo != null && hi != null) return lo === hi ? `${word('about')}${fmtNum(hi, key)} ${u}/day` : `${fmtNum(lo, key)}–${fmtNum(hi, key)} ${u}/day`;
+    if (lo != null) return `${word('min')}${fmtNum(lo, key)} ${u}/day`;
+    return hi != null ? `${word('max')}${fmtNum(hi, key)} ${u}/day` : 'no limit';
   }
-  // "min 50 g/day → min 89 g/day". Two ranges with the same number in the box show both ends.
+  // "50 g/day → 89 g/day". Two ranges with the same number in the box show both ends.
   function changeText(key, a, b) {
     const text = (whole) => [a, b].map((v, i) => (v == null && !i ? 'not tracked' : targetText(key, v, { whole })));
     const short = text(false);

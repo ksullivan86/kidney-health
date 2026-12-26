@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const source = readFileSync(new URL('../../app/static/js/views/profile.js', import.meta.url), 'utf8');
 const start = source.indexOf('  const TO_REACH =');
-const end = source.indexOf('  const KIND_WORDS', start);
+const end = source.indexOf('  const noKidneyDisease', start);
 assert.ok(start >= 0 && end > start);
 const context = vm.createContext({});
 vm.runInContext(source.slice(start, end), context);
