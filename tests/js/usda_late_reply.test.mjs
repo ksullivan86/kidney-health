@@ -55,7 +55,7 @@ for (const order of ['newest first', 'oldest first']) {
     else { older.resolve(s.foods('Apple pie', 'Apple juice')); await settle(); newer.resolve(s.foods('Apples, raw')); }
     await settle();
     assert.deepEqual(s.listed(), ['Apples, raw']);
-    assert.match(s.status(), /^1 results/);
+    assert.match(s.status(), /^1 result\./);
   });
 }
 
