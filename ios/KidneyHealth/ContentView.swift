@@ -1,4 +1,5 @@
 // The one screen: your server, Apple Health, and what was sent. Every other screen is in the web app.
+import AppIntents
 import KidneyHealthCore
 import SwiftUI
 
@@ -142,6 +143,15 @@ struct ContentView: View {
                     Button("Remove the token and every key", role: .destructive) { removingKeys = true }
                 } footer: {
                     Text("Keys and services finds more foods with your own USDA key or Open Food Facts, and adds your own AI key. No server is needed for either. The lock asks for Face ID or your passcode each time you come back to the app.")
+                }
+
+                Section {
+                    ShortcutsLink()
+                } header: {
+                    Text("Siri")
+                } footer: {
+                    Text("Say \u{201C}Log food in Kidney Health\u{201D} or \u{201C}What's left today in Kidney Health\u{201D}. "
+                         + "The button opens everything Siri can do here. The page's Settings, This device, lists the words to say.")
                 }
 
                 if let problem = SafetyCopy.problem {

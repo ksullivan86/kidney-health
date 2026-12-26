@@ -282,6 +282,11 @@ its link may go to the admin's page reader.
 **Kept in the browser, not on the server:** the light or dark theme, the shopping list's ticks, and the Today page's layout
 from **Arrange** (which cards come first and which are hidden, nothing else). They stay on that device.
 
+**Siri in the iPhone app.** Siri turns the person's voice into words under Apple's own terms and gives the app only the words. The app
+looks the food up in the log on the phone, then in USDA when that is on. No AI gets the words. The app keeps up to 40 names on the phone
+for Siri to recognize: saved meals and the foods logged most. They are cleared while the app's Face ID lock is on. Siri reads nothing from the log
+while the phone is locked.
+
 ## Who can see it
 
 * **You** see everything of yours, and can download it all (Settings → Account → Export) as a

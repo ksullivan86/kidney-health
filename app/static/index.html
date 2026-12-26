@@ -1649,6 +1649,12 @@
       <div id="set-reminders-body" class="settings-body"></div>
     </section>
 
+    <!-- What to say to Siri (design note 64; js/views/siri.js): shown in the iPhone app only. -->
+    <section class="card settings-section" id="set-siri" data-title="Siri" aria-labelledby="set-siri-h" hidden>
+      <h2 class="card-title" id="set-siri-h">Siri, hands free</h2>
+      <div id="set-siri-body" class="settings-body"></div>
+    </section>
+
     <section class="card settings-section" id="set-device" data-title="This device" aria-labelledby="set-device-h">
       <h2 class="card-title" id="set-device-h">This device</h2>
       <div id="set-device-body" class="settings-body"></div>
@@ -3367,6 +3373,7 @@
 <script src="js/engine/guidance/hypo.js"></script>
 <script src="js/engine/askjudge.js"></script>
 <script src="js/engine/askfood.js"></script>
+<script src="js/engine/voice.js"></script>
 <script src="js/engine/guidance/recipes.js"></script>
 <script src="js/engine/aimeal.js"></script>
 <script src="js/engine/brand.js"></script>
@@ -3408,6 +3415,7 @@
 <script src="js/mock/import.js"></script>
 <script src="js/mock/persist.js"></script>
 <script src="js/mock/device.js"></script>
+<script src="js/mock/voice.js"></script>
 <script src="js/mock/phone_reminders.js"></script>
 <script src="js/mock/server_api.js"></script>
 <script src="js/mock/server_sync.js"></script>
@@ -3481,6 +3489,7 @@
 <script src="js/views/ask-voice.js"></script>
 <script src="js/views/demo_local.js"></script>
 <script src="js/views/welcome.js"></script>
+<script src="js/views/siri.js"></script>
 <script src="js/views/help.js"></script>
 <!-- Design note 26: Send feedback and Server administration → Test accounts and Feedback. Not in the preview (no accounts there). -->
 <script src="js/views/feedback.js" data-preview="omit" data-device="keep"></script>

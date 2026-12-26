@@ -3186,6 +3186,7 @@
     renderWho();
     syncAdminEntry();
     renderCare().catch((err) => console.warn('Care team:', err));
+    if (KH.siri) KH.siri.render(); // before the buttons at the top are drawn (js/views/siri.js)
     renderNav();
     renderAccount();
     renderPrefs();

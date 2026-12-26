@@ -851,5 +851,5 @@
   const runTool = (api, name, args) => guarded(async () => ({ result: await TOOLS[name](api, args) }));
   const propose = (api, name, args, requestId) => guarded(() => CARDS[name](api, Object.fromEntries(Object.entries(args).filter(([k]) => k !== 'request_key')), requestId));
 
-  M.askHere = { runTool, propose };
+  M.askHere = { runTool, propose, findFood, itemAmount, namedAs, keysOf, same }; // the last five: js/mock/voice.js
 })();

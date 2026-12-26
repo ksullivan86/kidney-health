@@ -5,6 +5,14 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+### Added
+
+* **Siri, hands free, in the iPhone app.** Log food, water, weight and blood pressure, add to the shopping list, ask what is left today, and
+  undo, without opening the app. Say "Hey Siri, log food in Kidney Health". Siri says back what it saved and asks when it is not sure.
+  **Settings → Siri** lists the phrases. Logging works while the phone is locked; hearing your log needs it unlocked.
+
 ## 0.44.0 — 2026-12-26
 
 One number for each target, and targets that rise on active days.

@@ -6191,6 +6191,20 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   keeps the chosen one until the page has loaded, then calls `KH.quickAction(name)` (`js/main.js`), which waits for the page to
   start and only opens that screen: `scan` opens the camera's menu, and `meal`, `receipt`, `recipe` and `pantry` fall back to the
   nearest screen when their AI is off. It accepts only its names (also `add` and `quick`), and only in device mode.
+* **Siri, hands free** (2026-12-26, design note 64): log food, water, weight and blood pressure, add to the shopping list, hear what
+  is left today, and undo, without opening the app. `Phone/VoiceIntents.swift` holds the App Intents and no rules. `Phone/VoiceTalk.swift`
+  sends `{op, key, now, locked, answers…}` to `window.KHDevice.voice(json)` (`js/mock/voice.js`, device mode only) and does what the answer
+  says: `{done, say}`, `{ask: pick | confirm | amount | text, slot, say, options?}` or `{stop, say}`. Each question is asked by Siri and
+  the whole request is sent again with the answer in its slot; `key` makes a repeat save nothing twice. `js/engine/voice.js` (`KH.voiceText`)
+  turns the words into foods, amounts and numbers. Foods are looked up as in Ask: own and saved ones first, then USDA when it is on.
+  It asks when several foods fit, when the only match is not named in what was said, and when an amount is unclear. No AI is used.
+  * **One page.** `WebPage` (`WebShell/WebAppView.swift`) can start the page with no screen, inside background time; the screen takes the
+    same page over later, so two pages never save the same log. After a save by Siri, `KH.app.logChanged()` redraws Today and the list.
+  * **Locked phone.** Logging works and repeats only what was said. What is left, undo, and the usual or planned meal need the phone unlocked.
+    With the app's own Face ID lock on, Siri never reads the log, and the food names Siri knows are cleared.
+  * **Names.** `voice` op `names` gives up to 40 names (saved meals, usual and planned meals, foods logged most). They are kept in
+    `UserDefaults` (`voice.names`), written only when they change, and given to Siri on the device.
+  * Settings → Siri (`js/views/siri.js`) lists the phrases; `tests/test_voice.py` checks them against `Phone/AppShortcuts.swift`.
 * **Reminders (design note 35 §7)**: Settings → Reminders works with no server, as the iPhone's own notifications. The routes of
   `js/mock/reminders.js` keep the reminders with the log (and in the export). `js/mock/phone_reminders.js` plans the next 7 days
   (`plan`: reminders that are on, on their days, still in the future, at most 60, soonest first; today's meal reminder is left out
