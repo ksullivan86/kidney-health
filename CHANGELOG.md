@@ -5,13 +5,15 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## 0.45.0 — 2026-12-26
+## 0.47.0 — 2026-12-26
 
 A page for your whole health history, a log for peptides, and a better protein suggestion without kidney disease.
 
+Kidney Health and Feed Me now share their version numbers, so this release skips 0.45 and 0.46.
+
 ### Upgrading from 0.44 (read this first)
 
-Schema step 71 runs at the first start, so make a backup first. Then change the image tag to `:0.45` and start it.
+Schema step 71 runs at the first start, so make a backup first. Then change the image tag to `:0.47` and start it.
 
 ### Changed
 
