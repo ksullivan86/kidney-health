@@ -259,7 +259,7 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(stray["error"] as? String, "bad_request")
     }
 
-    func testAHomesPlaceIsRounded() {
+    @MainActor func testAHomesPlaceIsRounded() {
         let place = CLLocation(coordinate: CLLocationCoordinate2D(latitude: 45.123456, longitude: -122.987654), altitude: 0,
                                horizontalAccuracy: 64.6, verticalAccuracy: -1, timestamp: Date())
         let answer = HomePlace.reply(place)
@@ -278,7 +278,7 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(odd["error"] as? String, "bad_request")
     }
 
-    func testTheWaitingInvitesAreReadFromTheServersAnswer() {
+    @MainActor func testTheWaitingInvitesAreReadFromTheServersAnswer() {
         XCTAssertEqual(InviteCheck.ids(#"{"asks":[{"id":4,"household":"Lake","from_name":"Sam"},{"id":7}],"current":null}"#), [4, 7])
         XCTAssertEqual(InviteCheck.ids(#"{"asks":[]}"#), [])
         XCTAssertNil(InviteCheck.ids("<html>"))
