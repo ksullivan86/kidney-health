@@ -101,8 +101,10 @@
   }
   const same = (a, b) => sortedJson(a) === sortedJson(b);
   // Whether the person set anything in this phone's profile (an untouched one is never worth a question).
+  // In Feed Me the kidney stage always reads as chosen ("none"), so there it says nothing about the person.
+  const general = () => !!(KH.brand && KH.brand.edition === 'general');
   function hasProfile(view) {
-    return !!(view.ckd_stage_chosen || view.diabetes_chosen || (view.name && String(view.name).trim()) || view.weight_kg != null
+    return !!((!general() && view.ckd_stage_chosen) || view.diabetes_chosen || (view.name && String(view.name).trim()) || view.weight_kg != null
       || Object.keys(view.targets || {}).length);
   }
   function applyProfile(api, server) {
@@ -122,6 +124,8 @@
   // The server's profile came. What the person changed here while the phone was not paired both ways is never written over quietly:
   // the card keeps it until they choose.
   function takeProfile(api, st, profile) {
+    // Before 0.50 Feed Me asked this for a phone nobody had filled in: "Keep this iPhone's" would have emptied the server's targets.
+    if (st.card && general() && !hasProfile({ ...st.card.mine, diabetes_chosen: !!st.card.mine.diabetes && st.card.mine.diabetes !== 'none' })) st.card = null;
     const mine = pick(api._profileView());
     const theirs = pick(profile);
     if (st.card) st.card = same(st.card.mine, theirs) ? null : { ...st.card, server: theirs };
@@ -468,6 +472,6 @@
     pull, decide, status, active, tellOff,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     // for the tests: the pure parts
-    _blank: blank, _pick: pick, _applyProfile: applyProfile, _applySettings: applySettings, _profileBody: profileBody, _phoneFoodFor: phoneFoodFor,
+    _blank: blank, _pick: pick, _applyProfile: applyProfile, _applySettings: applySettings, _profileBody: profileBody, _phoneFoodFor: phoneFoodFor, _hasProfile: hasProfile, _takeProfile: takeProfile,
   };
 })();

@@ -67,6 +67,19 @@ async function alone() {
   ok(() => assert.equal(p.KH.serverReview.count(), 0), 'A1 nothing to review');
   await p.S.sendNow();
   ok(() => assert.equal(api._serverAccount, undefined), 'A1 nothing kept for a server');
+
+  // A2. Feed Me: the stage always reads as chosen, so an untouched phone is not "different", and a card made for one goes away.
+  const q = await page({ bridge: () => ({ error: 'not_paired' }) });
+  q.KH.brand = { ...q.KH.brand, edition: 'general' };
+  const blank = q.api._profileView();
+  ok(() => assert.equal(q.P._hasProfile(blank), false), 'A2 a phone nobody filled in has no profile of its own');
+  ok(() => assert.equal(q.P._hasProfile({ ...blank, targets: { sodium_mg: 2000 } }), true), 'A2 one with a target has');
+  const server = { ...plain(blank), name: 'Sam', targets: { sodium_mg: 1900 } };
+  const st = { ...q.P._blank(), profile: true, card: { server: q.P._pick(server), mine: q.P._pick(blank), at: 'x' } };
+  q.api._serverAccount = st;
+  q.P._takeProfile(q.api, st, server);
+  ok(() => assert.equal(st.card, null), 'A2 the empty card is gone');
+  ok(() => assert.equal(q.api._profileView().targets.sodium_mg, 1900), 'A2 and the server\'s targets are here');
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the real server
