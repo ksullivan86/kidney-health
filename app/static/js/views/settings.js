@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.42.0';
+  const APP_VERSION = '0.43.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -2851,6 +2851,7 @@
     box.append(kv([
       ['Server version', a.version],
       ['Database schema', String(a.schema_version)],
+      a.database ? ['Database size', `${fmtBytes(a.database.bytes)}, pictures included. ${fmtBytes(a.database.free_bytes)} free on that disk.`] : null,
       ['Sign-in', { local: 'Usernames and passwords', proxy: 'Sign-in proxy', none: 'No sign-in (AUTH_MODE=none)' }[a.auth_mode] || a.auth_mode],
       ['Accounts', `${a.accounts.active} active of ${a.accounts.total}`],
       ['HTTPS', a.https ? 'Yes' : 'No: see docs/https.md'],

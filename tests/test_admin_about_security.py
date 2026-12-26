@@ -61,3 +61,9 @@ def test_record_backup_adds_only_the_time(client):
     assert before is None and about["last_backup_at"] is not None
     events = [e for e in client.get("/api/admin/audit").json()["events"] if e["action"] == "backup.created"]
     assert len(events) == 1 and events[0]["details"] == {"target": "outside"} and events[0]["actor_user_id"] is None
+
+
+def test_the_database_size_and_the_free_space_are_shown(client):
+    client.get("/api/me")
+    size = client.get("/api/admin/about").json()["database"]
+    assert set(size) == {"bytes", "free_bytes"} and size["bytes"] > 50_000 and size["free_bytes"] > 0

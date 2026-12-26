@@ -22,7 +22,7 @@
 # Base images: literal `FROM image:tag@sha256:` lines so Dependabot (docker ecosystem, directory
 # /deploy, group "base-images") bumps them in one pull request. Chainguard's free tier publishes only
 # :latest and :latest-dev, so the digest is what pins the Python version: builder and runtime are
-# Python 3.15 (moved to 3.15 on 2026-10-15, last resolved on 2026-11-12; the 3.14 digests no longer
+# Python 3.15 (moved to 3.15 on 2026-10-15, last resolved on 2026-12-25; the 3.14 digests no longer
 # get security updates). The handbook stage is the one exception, see its comment. Re-resolve by hand with:
 #   crane digest cgr.dev/chainguard/python:latest-dev ; crane digest cgr.dev/chainguard/python:latest
 # The Debian fallback (deploy/Containerfile.debian) is built by CI on pull requests but not published.
@@ -34,7 +34,7 @@
 # Dependabot (which updates only literal FROM lines) leaves this pin alone instead of proposing a 3.15 digest that fails.
 ARG HANDBOOK_BASE=cgr.dev/chainguard/python:latest-dev@sha256:630df1be3733f7b38d1b535872904248adfe23fbea4befcb08da47cb7436ddb2
 
-FROM cgr.dev/chainguard/python:latest-dev@sha256:d810424026be55b9c07a3fa366a0910c3c2d27a90e8c81b4cd1f64c80b8d037d AS builder
+FROM cgr.dev/chainguard/python:latest-dev@sha256:ad5a42224ff6c572d6c7370aa902976604b1feb3572899c41d3ded774a497b21 AS builder
 # Root only in this throw-away stage (it creates /opt/venv); the runtime stage ends as 10001.
 # hadolint ignore=DL3002
 USER 0
@@ -111,7 +111,7 @@ RUN /opt/hb/bin/mkdocs build --strict -d /out/learn \
 # ---------------------------------------------------------------------------------------------------
 # Stage 3: runtime. Chainguard python:latest: no shell, no pip, no apk; glibc (manylinux wheels).
 # ---------------------------------------------------------------------------------------------------
-FROM cgr.dev/chainguard/python:latest@sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f
+FROM cgr.dev/chainguard/python:latest@sha256:7a4e243d92ce8af16120ca813b7ce38df49cc2c1c1e90d7a605b32a7c12f9146
 
 # OCI annotations. CI (docker/metadata-action) adds version, revision and created. The licences are
 # SPDX ids: the code's LICENSE, PolyForm Noncommercial 1.0.0 (personal and noncommercial use only),
