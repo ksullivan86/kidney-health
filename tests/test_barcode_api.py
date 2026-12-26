@@ -148,7 +148,8 @@ def test_diet_coke_from_open_food_facts(world: World) -> None:
     assert food["nutrients"]["fluid_ml"] == 355
     assert set(food["flags"]) == {"phosphate_additive", "counts_as_fluid", "processed"}
     assert food["additives"] == ["e338"]
-    assert [q["code"] for q in body["quality"]] == ["crowd_sourced", "ml_as_g", "potassium_unknown", "phosphorus_unknown"]
+    kidney = ["potassium_unknown", "phosphorus_unknown"] if off.EDITION == "kidney" else []  # Feed Me does not show these
+    assert [q["code"] for q in body["quality"]] == ["crowd_sourced", "ml_as_g", *kidney]
     assert body["quality"] == food["quality"]
     assert {(w["nutrient"], w["level"], w["flag"]) for w in food["warnings"]} >= {("phosphorus_mg", "high", "phosphate_additive")}
     request = world.off.requests[0]
