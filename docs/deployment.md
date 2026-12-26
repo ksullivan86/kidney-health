@@ -231,8 +231,8 @@ AI agent that writes the files for you. Write every choice in one place:
 3. **Choose what stays changeable.** A setting's variable locks it. Name the ones an admin may change
    later in `SETTINGS_INITIAL_ONLY`, or write `*` to make every one a first value. On the first start
    that sees a first value, the server writes it and notes it in the activity log. After that the app
-   owns it: an admin can change it or put it back to the default, and a restart keeps that. Changing the
-   variable later does nothing. A value an admin had already chosen is never overwritten.
+   owns it: an admin can change it or put it back to the default, and a restart keeps that. If you
+   change the variable later, the server follows it only while nobody has chosen a value in the app. A value an admin had already chosen is never overwritten.
 4. **Check before you start.** `python -m app.admin check` inside the container stops on any mistake and
    lists which settings are locked and which are first values.
 

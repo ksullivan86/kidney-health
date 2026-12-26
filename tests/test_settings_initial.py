@@ -117,6 +117,27 @@ def test_a_variable_added_to_the_list_later_is_written_on_the_next_start(conn):
     assert [r["key"] for r in audit_rows(conn)] == ["sharing.enabled", "push.enabled"]
 
 
+@pytest.mark.parametrize("old_mark", [False, True])
+def test_a_changed_first_value_is_followed_until_someone_chooses_in_the_app(conn, old_mark):
+    """Owner, 2026-12-26: two AI choices started on the cloud, and correcting the file changed nothing on the running server."""
+    def start(route: str) -> str:
+        s = store(SETTINGS_INITIAL_ONLY="AI_ROUTE_MEAL_IDEAS", AI_ROUTE_MEAL_IDEAS=route)
+        _initial_settings(conn, s)
+        return s.get(conn, "ai.route.meal_ideas")
+
+    assert start("cloud") == "cloud"
+    if old_mark:  # as an older version wrote it: the time only
+        conn.execute("UPDATE meta SET value = substr(value, 1, instr(value, ' ') - 1) WHERE key LIKE ?", (INITIAL_META_PREFIX + "%",))
+    assert start("cloud") == "cloud" and len(audit_rows(conn)) == 1
+    assert start("local_then_cloud") == "local_then_cloud"
+    assert audit_rows(conn)[-1] | {"actor": None} == {"actor": None, "key": "ai.route.meal_ideas", "old": "cloud", "new": "local_then_cloud",
+                                                      "env": "AI_ROUTE_MEAL_IDEAS"}
+    store().set_instance(conn, "ai.route.meal_ideas", "local", updated_by=1)
+    assert start("cloud") == "local"
+    store().set_instance(conn, "ai.route.meal_ideas", None)
+    assert start("cloud") == "local"  # put back to the default in the app: that is a choice too
+
+
 def test_the_server_writes_them_at_start_and_the_admin_page_can_change_them(tmp_path, foods_json, monkeypatch):
     from conftest import make_settings, signed_in_client
 

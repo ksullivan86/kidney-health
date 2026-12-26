@@ -118,7 +118,7 @@ def test_swaps_and_day_plans_stay_on_the_phone_and_a_low_is_never_sent() -> None
     assert "const PHONE_ONLY_MODES = ['swap', 'plan'];" in MOCK
     assert "PHONE_ONLY_MODES.includes(b.mode) ? Promise.resolve({ skip: 'phone_only' })" in MOCK
     assert "if (purpose === 'hypo' || food.hypo) {" in MOCK  # before anything is built or asked
-    assert MOCK.index("if (purpose === 'hypo' || food.hypo) {") < MOCK.index("const got = await onPhone(api, 'meal_ideas', task, build, dry);")
+    assert MOCK.index("if (purpose === 'hypo' || food.hypo) {") < MOCK.index("const got = await onPhone(api, 'meal_ideas', task, build, dry, ticked);")
 
 
 def test_the_servers_ai_order_rows_name_their_food() -> None:

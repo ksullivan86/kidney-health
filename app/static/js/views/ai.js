@@ -893,7 +893,7 @@
   // each AI on or off for a feature (saved). A feature's own screen shows only the AIs turned on there and ticks the ones to use
   // here; that pick is not saved. Only the ticked AIs are asked. All of them ticked: the order Settings gives (local first, then
   // the cloud). One server AI: this request goes to it (?ai=local or ?ai=cloud). On the iPhone, This device alone sends a photo
-  // to the phone's own AI (?ai=device); the text features then keep the Settings order.
+  // to the phone's own AI (?ai=device), and the text features send every tick (?only=local,device; js/mock/ai.js tickedAis).
   const picks = new Map(); // feature -> Set of ticked AIs on its screen now
   const onKeys = new Map(); // feature -> the AIs turned on in Settings that can do it, as last drawn
   const PICK_NOUN = { photos: 'this photo', describe: 'this meal', meal_ideas: 'these ideas', recipes: 'these recipes', chat: 'Ask' };
@@ -976,7 +976,7 @@
   }
   function pickQuery(feature, dry) {
     const some = picks.get(feature);
-    if (MOCK && DEVICE && feature === 'chat' && some && some.size < (onKeys.get(feature) || []).length) { // Ask takes any mix (js/mock/ai.js askOnly)
+    if (MOCK && DEVICE && feature !== 'photos' && some && some.size < (onKeys.get(feature) || []).length) { // any mix (js/mock/ai.js askOnly)
       return `?only=${[...some].join(',')}${dry ? '&dry_run=true' : ''}`;
     }
     const ai = pickFor(feature);

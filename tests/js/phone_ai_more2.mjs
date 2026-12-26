@@ -250,6 +250,37 @@ const POTATO = 'Potato, baked, with skin';
     (e) => e.extra.reason === 'not_on_server' && /own AI key or Apple/.test(e.detail));
 }
 
+// 6b. The ticks on a screen (owner, 2026-12-26: a pick for this recipe only). Only the ticked AIs are asked: with This device alone
+// nothing goes to the server or to the person's own AI, and Local alone never moves to another AI.
+{
+  const statusOn = { enabled: true, opted_in: true, available: true, reason: null, message: null, provider: { label: 'Home AI', host: 'ai.home.lan' },
+    consent: { text: { host: 'ai.home.lan', skip_preview: true } }, routing: { mode: 'routed' },
+    routes: Object.fromEntries(['meal_ideas', 'recipes', 'describe'].map((f) => [f, { feature: f, available: true, route: 'local_then_cloud' }])),
+    features: { next_meal: true, recipes: true, parse_meal: true } };
+  const about = { account: 'acct-1', api_version: 1, features: { sync: false, ai: { enabled: true } } };
+  const gw = { 'GET /push/v1/about': about, 'GET /push/v1/api/ai/status': statusOn };
+  const P = await page({ gw, own: OPENAI });
+  await P.KH.mock.serverApi.check();
+  const calls = [['/api/ai/recipes', { mode: 'suggest', dish: 'bowl', makes: 2, meal: 'dinner', date: D }], ['/api/ai/parse-meal', { text: 'rice and beans' }],
+    ['/api/ai/next-meal', { meal: 'dinner', date: D, mode: 'ideas' }]];
+  for (const [path, body] of calls) {
+    const seen = () => P.gateway(`/push/v1${path}`);
+    const [n, own, here] = [seen().length, P.sent('ownAI').length, P.sent('ai').length];
+    await P.api.request('POST', `${path}?only=device`, body);
+    ok(() => assert.deepEqual([seen().length, P.sent('ownAI').length, P.sent('ai').length], [n, own, here + 1]), `${path}: This device alone stays here`);
+    await fails(P.api.request('POST', `${path}?only=local`, body), 503);
+    ok(() => assert.ok(seen().at(-1).path.endsWith('?ai=local')), `${path}: Local alone asks the local AI`);
+    ok(() => assert.deepEqual([P.sent('ownAI').length, P.sent('ai').length], [own, here + 1]), `${path}: and no other AI`);
+    await P.api.request('POST', `${path}?only=cloud,device`, body);
+    ok(() => assert.ok(seen().at(-1).path.endsWith('?ai=cloud')), `${path}: Cloud, then this device`);
+    ok(() => assert.deepEqual([P.sent('ownAI').length, P.sent('ai').length], [own, here + 2]), `${path}: this device answers when the cloud cannot`);
+    await fails(P.api.request('POST', `${path}?only=robot`, body), 400);
+  }
+  const page6 = P.gateway('/push/v1/api/ai/read-recipe').length;
+  await fails(P.api.request('POST', '/api/ai/read-recipe?only=device', { url: 'https://example.org/r' }), 503, (e) => /Tick Local or Cloud/.test(e.detail));
+  ok(() => assert.equal(P.gateway('/push/v1/api/ai/read-recipe').length, page6), 'a web page is not sent to the server either');
+}
+
 // 7. The "AI order" bar: What fits says the phone's AI is there, and names it.
 {
   const { api } = await page();

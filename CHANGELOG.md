@@ -10,6 +10,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 ### Changed
 
 * **Allow photos to go to a Hermes agent** is shown in Server administration only when a Hermes agent is set up. It does nothing otherwise.
+* A first value from `SETTINGS_INITIAL_ONLY` that you change later is used at the next start, unless an admin has chosen one in the app.
+
+### Fixed
+
+* In the iPhone app, the AIs you tick on the recipe, meal ideas and Describe screens are the only ones asked. With only **This device** ticked, the
+  server's AI was still asked first.
 
 ## 0.40.0 — 2026-12-26
 
