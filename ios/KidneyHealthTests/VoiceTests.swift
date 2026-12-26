@@ -54,7 +54,8 @@ final class VoiceTests: XCTestCase {
         let time = BackgroundTime.begin("test")
         defer { time.end() }
         _ = await UIApplication.shared.open(URL(string: "https://localhost/")!)
-        for _ in 0..<100 where UIApplication.shared.applicationState != .background { try await Task.sleep(nanoseconds: 100_000_000) }
+        let leaving = Date() // Safari's first start takes long on a busy Mac, and this app is only "inactive" until it shows
+        while UIApplication.shared.applicationState != .background, Date().timeIntervalSince(leaving) < 90 { try await Task.sleep(nanoseconds: 100_000_000) }
         XCTAssertEqual(UIApplication.shared.applicationState, .background, "the app must really be in the background here, or this proves nothing")
         let water = try await talk("water", ["item": "glass"])
         XCTAssertEqual(water, "Logged 8 fluid ounces of water, 237 milliliters.")
