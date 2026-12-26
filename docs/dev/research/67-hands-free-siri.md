@@ -34,7 +34,7 @@ request, asks what the page asks, and says what the page says.
 * **A low comes first.** "4 glucose tablets for a low" is saved with no question, as a low treatment, and said back. When the food is not
   known, Siri says to treat the low first and log it later. A low-treatment food is never held up by a question about it.
 * A request sent twice saves once.
-* What is left uses the targets of Today, with the same wording for min and max. It gives numbers, no advice.
+* What is left uses the targets of Today: one number, or a min and a max when the person set both. It gives numbers, no advice.
 * Siri never speaks of insulin or medicine, and never stops anyone from logging a treatment for a low.
 * Food look-up is the person's own foods, then USDA when it is on. No AI.
 

@@ -246,16 +246,28 @@ test('what is left uses the day\'s own targets and gives no advice', async () =>
 
 test('what is left is the number Today shows', async () => {
   const p = await phone();
-  const set = (extra) => { p.api._profile = { ...p.api._profile, ...extra, targets: { potassium_mg: { min: 2600, max: 4000 }, calcium_mg: { min: 10, max: 2500 } } }; };
+  const set = (extra) => { p.api._profile = { ...p.api._profile, ...extra, targets: { phosphorus_mg: { min: 700, max: 4000 }, calcium_mg: { min: 10, max: 2500 } } }; };
   set({ ckd_stage: 'none', dialysis: 'none', transplant_date: null });
   await p.log('2 slices of white bread for breakfast');
-  assert.match((await p.say({ op: 'left', topic: 'potassium_mg' })).say, /of 2,?600 milligrams\. .* left\.$/); // an amount to reach
+  assert.match((await p.say({ op: 'left', topic: 'phosphorus_mg' })).say, /of 700 milligrams\. .* left\.$/); // an amount to reach
   assert.match((await p.say({ op: 'left', topic: 'calcium_mg' })).say, /You have reached your target\.$/);
   const all = await p.say({ op: 'left', topic: 'all' });
   assert.match(all.say, /Target reached: calcium\./); assert.doesNotMatch(all.say, /Over your target/);
   if (p.KH.rules.EDITION === 'general') return;
   set({ ckd_stage: '4' });
-  assert.match((await p.say({ op: 'left', topic: 'potassium_mg' })).say, /of 4,?000 milligrams\. .* left\.$/); // with kidney disease, the one to stay under
+  assert.match((await p.say({ op: 'left', topic: 'phosphorus_mg' })).say, /of 700 to 4,?000 milligrams\. .* left to your max\.$/); // with kidney disease, the one to stay under
+});
+
+test('a min and a max the person set are both said', async () => {
+  const p = await phone();
+  const set = (min, max, extra = {}) => { p.api._profile = { ...p.api._profile, ckd_stage: 'none', dialysis: 'none', transplant_date: null, ...extra, targets: { potassium_mg: { min, max } } }; };
+  const said = async () => (await p.say({ op: 'left', topic: 'potassium_mg' })).say;
+  await p.past('Banana, raw', 0);
+  set(2000, 3000); assert.match(await said(), /of 2,?000 to 3,?000 milligrams\. .* left to your min\.$/);
+  set(100, 3000); assert.match(await said(), /You are on target\.$/);
+  set(100, 200); assert.match(await said(), /over your max\.$/);
+  if (p.KH.rules.EDITION === 'general') return;
+  set(1000, 3000, { ckd_stage: '4' }); assert.match(await said(), /left to your max\.$/);
 });
 
 test('insulin and medicine are never logged', async () => {

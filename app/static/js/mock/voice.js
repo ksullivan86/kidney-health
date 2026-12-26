@@ -399,10 +399,13 @@
   }
 
   // ---- what is left today
-  // The one number Today shows for a nutrient, and whether it is an amount to reach or one to stay under.
+  // The number Today shows for a nutrient, and whether it is an amount to reach or one to stay under. `range`: the person set a min
+  // and a max, so both are said. Without kidney disease the min is then what there is to reach; sodium, saturated fat and sugars stay limits.
   function goalOf(api, key, item) {
-    const reach = R.isToReach(key, item, KH.activityRules.hasKidneyDisease(api._profileView()));
-    return { goal: reach ? item.min : item.target, reach };
+    const kidney = KH.activityRules.hasKidneyDisease(api._profileView());
+    const range = KH.ui.showsRange(key, item.min, item.target, kidney);
+    const reach = range ? !kidney && !['sodium_mg', 'sat_fat_g', 'sugar_g'].includes(key) && Number(item.value || 0) <= item.target : R.isToReach(key, item, kidney);
+    return { goal: reach ? item.min : item.target, reach, range };
   }
   function leftLine(api, day, key) {
     const n = NUT[key];
@@ -411,13 +414,13 @@
     const num = (v) => R.fmtNum(v, key);
     const label = n.label;
     if (!item) return `${label}: ${num(day.totals[key])} ${unit} so far. You have no target for it.`;
-    const { goal, reach } = goalOf(api, key, item);
-    const word = reach ? 'target' : R.statusWord(key, item);
+    const { goal, reach, range } = goalOf(api, key, item);
+    const word = range ? 'max' : reach ? 'target' : R.statusWord(key, item);
     const gap = R.roundValue(key, goal - item.value);
-    const start = `${label}: ${num(item.value)} of ${num(goal)} ${unit}.`;
-    if (gap <= 0 && reach) return `${start} You have reached your target.`;
+    const start = `${label}: ${num(item.value)} of ${range ? `${num(item.min)} to ${num(item.target)}` : num(goal)} ${unit}.`;
+    if (gap <= 0 && reach) return `${start} ${range ? 'You are on target' : 'You have reached your target'}.`;
     if (gap < 0) return `${start} That is ${num(-gap)} over your ${word}.`;
-    return gap === 0 ? `${start} That is your ${word}.` : `${start} ${num(gap)} left.`;
+    return gap === 0 ? `${start} That is your ${word}.` : `${start} ${num(gap)} left${range ? ` to your ${reach ? 'min' : 'max'}` : ''}.`;
   }
   function left(api, req) {
     if (req.locked) needsUnlock();
