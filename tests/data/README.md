@@ -100,10 +100,13 @@ Top-level keys:
 * `quiet_cases`: `{name: string, history: [number | null | boolean], quiet_kcal: int | null}`, the lower quartile of the finished days.
 * `extra_cases`: `{name, setting: {enabled, share_pct, ceiling_kcal}, target: number | {min, max} | null, burned: int | null,
   history: [int], calorie_extra: object | null, raised: number | object | null}`.
+* `active_cases`: `{name, setting, targets: object, whoop: object | null, level: 0 | 1 | 2, kidney: boolean, day: object,
+  active_day: object | null}`. `day` is the targets for that day, and `active_day` says why they went up. It is null when they did not.
 
 What a replayer must get right:
 
 * Only whole, positive numbers count as days; `true`, fractions, 0 and nulls do not.
+* Sodium, potassium, phosphorus, calcium, fluid and carbs per meal never go up. Protein does not with kidney disease.
 * The extra is never negative, is rounded half up to 10 kcal with whole-number arithmetic, and never passes the ceiling.
 * Only the calorie target changes; both ends of a range move by the same amount.
 
