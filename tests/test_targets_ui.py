@@ -105,7 +105,7 @@ def test_targets_editor_has_one_box_for_each_nutrient() -> None:
     for key in ("potassium_mg", "phosphorus_mg", "sodium_mg", "fluid_ml", "protein_g", "carbs_g", "calories_kcal", "fat_g", "sat_fat_g", "sugar_g",
                 "fiber_g", "calcium_mg"):
         assert INDEX.count(f'data-target="{key}"') == 1
-    assert "targets-both" not in INDEX  # one switch for all nutrients until 0.49.0; now each has its own
+    assert "targets-both" not in INDEX  # one switch for all nutrients until 0.50.0; now each has its own
     view = JS["js/views/profile.js"]
     assert "if (key === 'fiber_g') return 'min';" in view  # FB-1: a goal to reach
     assert "onclick: () => switchBoth(key) }, 'Min/max')" in view

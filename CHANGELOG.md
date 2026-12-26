@@ -5,11 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.50.0 — 2026-12-26
 
 Daily targets stay the same on your phone and on the web, and you can pull down to sync.
 
-There is no schema step.
+### Upgrading from 0.49 (read this first)
+
+There is no schema step. Change the image tag to `:0.50` and start it.
 
 ### Added
 
