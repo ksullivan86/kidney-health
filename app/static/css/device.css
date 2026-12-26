@@ -182,6 +182,6 @@ input[type=file].ai-file { max-width: 100%; color: var(--text-2); font-size: 0.9
 .pull-sync[data-state="ok"] .pull-icon { border-color: var(--ok); background: var(--ok); }
 .pull-sync[data-state="bad"] .pull-icon { border-color: var(--caution); background: var(--caution); }
 @media (prefers-reduced-motion: reduce) {
-  .pull-sync { transition: none !important; }
+  .pull-sync[data-state] { transition: none; }
   .pull-sync[data-state="busy"] .pull-icon { animation: none; }
 }
