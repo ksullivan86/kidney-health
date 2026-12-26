@@ -24,6 +24,7 @@ every entry ([architecture contract][ARCH]).
 |---|---|---|
 | Period summary | **Trends** (top card) | a one-screen answer to "how was your week?" |
 | Charts for 7, 14 or 30 days | **Trends** | spotting patterns: weekends, dialysis days, a food that keeps coming back |
+| Charts over months and years | **Trends** → **Health history** | what changed, and what changed at the same time ([Health history](health-history.md)) |
 | Export CSV | **Trends** → **Export CSV** | the dietitian's own analysis in a spreadsheet |
 | Last 7 days strip | bottom of **Today** | a quick look between visits |
 | Symptoms | **Today** → **Journal**; **Trends** → **Symptoms** | showing how a symptom went, with its dates |

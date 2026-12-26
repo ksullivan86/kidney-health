@@ -5,6 +5,19 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+### Added
+
+* **Health history**: a page to look closely at everything you recorded, over months and years. Open it from Trends or from
+  **Last 7 days** on Today. It covers food, weight, blood pressure, blood sugar, Whoop's sleep and recovery, workouts, the Journal
+  and lab results.
+  * **Overview** shows what changed most and a small chart for each measure.
+  * **One measure** shows its chart, average, direction, days of the week, a calendar, and what moved with it.
+  * **Compare** puts two measures side by side and says if they move together.
+  * **Before and after** shows what was different after a day you pick.
+  * **One day** lists a day next to what is usual for you.
+
 ## 0.44.0 — 2026-12-26
 
 One number for each target, and targets that rise on active days.

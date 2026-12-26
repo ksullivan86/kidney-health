@@ -48,7 +48,7 @@
       { t: 'Share a meal with someone eating the same thing', at: '#meals', b: 'Tap [[Share this meal]] under a meal and tick who is eating it too. They get your foods and numbers, choose how much they had, and tap once to add it. You both need to be in one household (Settings).' },
       { t: 'Write in your journal', at: '#symptoms-today', b: 'Under [[Journal]], note a symptom, your mood, energy or sleep, or anything about the day.' },
       { t: 'Log weight and blood pressure', at: '#body-today', b: 'Use [[Add weight]] and [[Add blood pressure]].' },
-      { t: 'See how you are doing over time', at: '#week-strip-trends', b: '[[See Trends]] opens charts and the page to print for a visit.' },
+      { t: 'See how you are doing over time', at: '#week-strip-trends', b: '[[See Trends]] opens charts and the page to print for a visit. [[Health history]] looks at everything over months and years.' },
       { t: 'Put the cards in your order', at: '#today-arrange', b: '[[Arrange]] moves cards up or down and hides the ones you do not use.' },
     ] },
     plan: { title: 'Plan', intro: 'Plan meals ahead, for one day or a whole week.', items: [
@@ -116,8 +116,17 @@
       { t: 'Put them on your plan', b: 'When they are ready, tick [[Put one a day on my plan]] and pick the first day.' },
       { t: 'Share them', b: 'People in one household see the same containers. Each person logs only what they eat.' },
     ] },
+    history: { title: 'Health history', intro: 'Look closely at everything you recorded, over months and years.', items: [
+      { t: 'See what changed', at: '#hh-tabs', b: '[[Overview]] shows what changed most against the days before, and a small chart for each thing you record. Tap one to look closer.' },
+      { t: 'Pick how far back', at: '#hh-ranges', b: 'Choose 30 days, 90 days, 6 months, 1 year or [[All]].' },
+      { t: 'Look at one thing', at: '#hh-tabs', b: '[[One measure]] shows its chart, average, direction, days of the week, a calendar, and what moved with it. Touch the chart to read a day.' },
+      { t: 'Put two things side by side', at: '#hh-tabs', b: '[[Compare]] draws two charts over the same days and says if they move together, on the same day or a day apart.' },
+      { t: 'Check what a change did', at: '#hh-tabs', b: 'In [[Before and after]], pick the day something changed. It shows your averages before and after that day.' },
+      { t: 'Go into one day', at: '#hh-tabs', b: '[[One day]] lists all you recorded that day next to what is usual for you.' },
+      { t: 'What it cannot tell you', b: 'Two things that move together are not proof that one causes the other. Ask your care team before you change a treatment.' },
+    ] },
     trends: { title: 'Trends', intro: 'Look back over days and weeks.', items: [
-      { t: 'Pick how far back', at: '#trends-title', b: 'Choose 7, 14 or 30 days.' },
+      { t: 'Pick how far back', at: '#trends-title', b: 'Choose 7, 14 or 30 days. [[Health history]] goes back years.' },
       { t: 'Read the charts', at: '#charts', b: 'Each bar is one day and the dashed line is your target. [[Show as table]] lists the numbers.' },
       { t: 'Get ready for a visit', at: '#visit-open', b: '[[Get ready for a visit: one printable page]] puts your averages, results and questions on one page.' },
       { t: 'Share the numbers', at: '#export-csv', b: '[[Export CSV]] saves a file a dietitian can open in a spreadsheet.' },

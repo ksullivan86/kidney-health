@@ -110,6 +110,8 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/activity"),
     ("PUT", "/api/activity/extra"),
     ("PUT", "/api/activity/more"),
+    # Health history (note 64): one number a day, so the phone can show what Whoop, Withings and the web app put on the server.
+    ("GET", "/api/history"),
     # Two settings the phone needs before it may ask the server (§6.1, §7), and only those keys (BODY_KEYS): the person's own
     # Open Food Facts consent, and their AI opt-in.
     ("PATCH", "/api/me/settings"),

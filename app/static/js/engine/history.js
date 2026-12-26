@@ -11,7 +11,7 @@
      (Benjamini and Hochberg 1995). Two things moving together is never called a cause.
    The limits are this project's own choices, not clinical numbers. Nothing here changes a target or gives advice.
 
-   Checked by tests/js/history_engine.mjs with worked examples. */
+   Checked by tests/js/history_engine.test.mjs with worked examples. */
 (() => {
   'use strict';
   const KH = (window.KH = window.KH || {});

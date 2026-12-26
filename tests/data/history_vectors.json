@@ -1,0 +1,1649 @@
+{
+ "activity": {
+  "days": [
+   {
+    "date": "2025-03-02",
+    "kcal": 2450,
+    "strain": 12.345,
+    "recovery_pct": 66,
+    "resting_hr": 52,
+    "hrv_ms": 48.256,
+    "sleep_minutes": 431,
+    "sleep_performance_pct": 88,
+    "finished": 1
+   },
+   {
+    "date": "2025-03-03",
+    "kcal": 2100,
+    "strain": 7.1,
+    "recovery_pct": null,
+    "resting_hr": null,
+    "hrv_ms": null,
+    "sleep_minutes": null,
+    "sleep_performance_pct": null,
+    "finished": 1
+   },
+   {
+    "date": "2025-03-05",
+    "kcal": 900,
+    "strain": 3.2,
+    "recovery_pct": 41,
+    "resting_hr": 58,
+    "hrv_ms": 30.0,
+    "sleep_minutes": 300,
+    "sleep_performance_pct": 61,
+    "finished": 0
+   }
+  ],
+  "workouts": [
+   {
+    "date": "2025-03-02",
+    "start_time": "07:00",
+    "end_time": "07:35",
+    "minutes": 35,
+    "sport": "running",
+    "kcal": 300,
+    "strain": 9.0
+   },
+   {
+    "date": "2025-03-02",
+    "start_time": "18:00",
+    "end_time": "18:20",
+    "minutes": 20,
+    "sport": "yoga",
+    "kcal": 60,
+    "strain": 2.0
+   },
+   {
+    "date": "2025-03-07",
+    "start_time": "08:00",
+    "end_time": "08:45",
+    "minutes": 45,
+    "sport": "cycling",
+    "kcal": 400,
+    "strain": 10.0
+   }
+  ]
+ },
+ "script": [
+  {
+   "name": "a food that lists everything",
+   "method": "POST",
+   "path": "/api/foods",
+   "body": {
+    "name": "Vector porridge",
+    "serving_desc": "1 bowl",
+    "serving_g": 100,
+    "nutrients": {
+     "calories_kcal": 200,
+     "protein_g": 10.333,
+     "carbs_g": 20,
+     "fat_g": 5,
+     "sat_fat_g": 1,
+     "fiber_g": 2.5,
+     "sugar_g": 3,
+     "sodium_mg": 150,
+     "potassium_mg": 210,
+     "phosphorus_mg": 90,
+     "calcium_mg": 40,
+     "fluid_ml": 0
+    }
+   }
+  },
+  {
+   "name": "a food without potassium",
+   "method": "POST",
+   "path": "/api/foods",
+   "body": {
+    "name": "Vector bar",
+    "serving_desc": "1 bar",
+    "serving_g": 50,
+    "nutrients": {
+     "calories_kcal": 180,
+     "sodium_mg": 95
+    }
+   }
+  },
+  {
+   "name": "log a food",
+   "method": "POST",
+   "path": "/api/log",
+   "body": {
+    "date": "2025-03-01",
+    "meal": "lunch",
+    "food_id": "{{food:0}}",
+    "servings": 1.5,
+    "status": "eaten"
+   }
+  },
+  {
+   "name": "log a food",
+   "method": "POST",
+   "path": "/api/log",
+   "body": {
+    "date": "2025-03-01",
+    "meal": "lunch",
+    "food_id": "{{food:1}}",
+    "servings": 1,
+    "status": "eaten"
+   }
+  },
+  {
+   "name": "log a food",
+   "method": "POST",
+   "path": "/api/log",
+   "body": {
+    "date": "2025-03-02",
+    "meal": "lunch",
+    "food_id": "{{food:1}}",
+    "servings": 2,
+    "status": "eaten"
+   }
+  },
+  {
+   "name": "log a food",
+   "method": "POST",
+   "path": "/api/log",
+   "body": {
+    "date": "2025-03-03",
+    "meal": "lunch",
+    "food_id": "{{food:0}}",
+    "servings": 1,
+    "status": "planned"
+   }
+  },
+  {
+   "name": "log a food",
+   "method": "POST",
+   "path": "/api/log",
+   "body": {
+    "date": "2025-03-05",
+    "meal": "lunch",
+    "food_id": "{{food:0}}",
+    "servings": 0.333,
+    "status": "eaten"
+   }
+  },
+  {
+   "name": "log a weight",
+   "method": "POST",
+   "path": "/api/body/weights",
+   "body": {
+    "date": "2025-03-01",
+    "kg": 80.1,
+    "context": "morning"
+   }
+  },
+  {
+   "name": "log a weight",
+   "method": "POST",
+   "path": "/api/body/weights",
+   "body": {
+    "date": "2025-03-01",
+    "kg": 80.4,
+    "context": "other"
+   }
+  },
+  {
+   "name": "log a weight",
+   "method": "POST",
+   "path": "/api/body/weights",
+   "body": {
+    "date": "2025-03-01",
+    "kg": 81.7,
+    "context": "before_dialysis"
+   }
+  },
+  {
+   "name": "log a weight",
+   "method": "POST",
+   "path": "/api/body/weights",
+   "body": {
+    "date": "2025-03-01",
+    "kg": 79.6,
+    "context": "after_dialysis"
+   }
+  },
+  {
+   "name": "log a weight",
+   "method": "POST",
+   "path": "/api/body/weights",
+   "body": {
+    "date": "2025-03-04",
+    "kg": 79.95,
+    "context": "other"
+   }
+  },
+  {
+   "name": "log a blood pressure",
+   "method": "POST",
+   "path": "/api/body/blood-pressure",
+   "body": {
+    "date": "2025-03-01",
+    "systolic": 131,
+    "diastolic": 82,
+    "pulse": 61,
+    "context": "other"
+   }
+  },
+  {
+   "name": "log a blood pressure",
+   "method": "POST",
+   "path": "/api/body/blood-pressure",
+   "body": {
+    "date": "2025-03-01",
+    "systolic": 126,
+    "diastolic": 79,
+    "pulse": null,
+    "context": "other"
+   }
+  },
+  {
+   "name": "log a blood pressure",
+   "method": "POST",
+   "path": "/api/body/blood-pressure",
+   "body": {
+    "date": "2025-03-06",
+    "systolic": 118,
+    "diastolic": 74,
+    "pulse": null,
+    "context": "other"
+   }
+  },
+  {
+   "name": "log a blood sugar",
+   "method": "POST",
+   "path": "/api/glucose",
+   "body": {
+    "date": "2025-03-01",
+    "mg_dl": 95,
+    "context": "other"
+   }
+  },
+  {
+   "name": "log a blood sugar",
+   "method": "POST",
+   "path": "/api/glucose",
+   "body": {
+    "date": "2025-03-01",
+    "mg_dl": 212.34,
+    "context": "other"
+   }
+  },
+  {
+   "name": "log a blood sugar",
+   "method": "POST",
+   "path": "/api/glucose",
+   "body": {
+    "date": "2025-03-01",
+    "mg_dl": 61,
+    "context": "other"
+   }
+  },
+  {
+   "name": "log a blood sugar",
+   "method": "POST",
+   "path": "/api/glucose",
+   "body": {
+    "date": "2025-03-03",
+    "mg_dl": 110,
+    "context": "other"
+   }
+  },
+  {
+   "name": "write in the journal",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-01",
+    "symptom": "mood",
+    "severity": 3
+   }
+  },
+  {
+   "name": "write in the journal",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-01",
+    "symptom": "mood",
+    "severity": 2
+   }
+  },
+  {
+   "name": "write in the journal",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-01",
+    "symptom": "energy",
+    "severity": 1
+   }
+  },
+  {
+   "name": "write in the journal",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-02",
+    "symptom": "sleep",
+    "severity": 2
+   }
+  },
+  {
+   "name": "write in the journal",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-02",
+    "symptom": "nausea",
+    "severity": 1
+   }
+  },
+  {
+   "name": "write in the journal",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-02",
+    "symptom": "nausea",
+    "severity": 3
+   }
+  },
+  {
+   "name": "write in the journal",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-04",
+    "symptom": "cramps",
+    "severity": 2
+   }
+  },
+  {
+   "name": "a note has no level",
+   "method": "POST",
+   "path": "/api/symptoms",
+   "body": {
+    "date": "2025-03-09",
+    "symptom": "note",
+    "severity": 1,
+    "note": "Long walk"
+   }
+  },
+  {
+   "name": "save a lab result",
+   "method": "POST",
+   "path": "/api/labs",
+   "body": {
+    "analyte": "potassium",
+    "value": 4.8,
+    "unit": "mmol/L",
+    "taken_on": "2025-03-03"
+   }
+  },
+  {
+   "name": "save a lab result",
+   "method": "POST",
+   "path": "/api/labs",
+   "body": {
+    "analyte": "potassium",
+    "value": 5.1,
+    "unit": "mmol/L",
+    "taken_on": "2025-03-03"
+   }
+  },
+  {
+   "name": "save a lab result",
+   "method": "POST",
+   "path": "/api/labs",
+   "body": {
+    "analyte": "a1c",
+    "value": 6.4,
+    "unit": "%",
+    "taken_on": "2025-03-10"
+   }
+  },
+  {
+   "name": "every day",
+   "method": "GET",
+   "path": "/api/history?start=2025-03-01&end=2025-03-12",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-01",
+     "end": "2025-03-12",
+     "first": "2025-03-01",
+     "series": {
+      "burned_kcal": [
+       [
+        1.0,
+        2450.0
+       ],
+       [
+        2.0,
+        2100.0
+       ]
+      ],
+      "calcium_mg": [
+       [
+        0.0,
+        60.0,
+        1.0
+       ],
+       [
+        4.0,
+        13.32
+       ]
+      ],
+      "calories_kcal": [
+       [
+        0.0,
+        480.0
+       ],
+       [
+        1.0,
+        360.0
+       ],
+       [
+        4.0,
+        66.6
+       ]
+      ],
+      "carbs_g": [
+       [
+        0.0,
+        30.0,
+        1.0
+       ],
+       [
+        4.0,
+        6.66
+       ]
+      ],
+      "diastolic": [
+       [
+        0.0,
+        80.5
+       ],
+       [
+        5.0,
+        74.0
+       ]
+      ],
+      "energy": [
+       [
+        0.0,
+        1.0
+       ]
+      ],
+      "fat_g": [
+       [
+        0.0,
+        7.5,
+        1.0
+       ],
+       [
+        4.0,
+        1.67
+       ]
+      ],
+      "fiber_g": [
+       [
+        0.0,
+        3.75,
+        1.0
+       ],
+       [
+        4.0,
+        0.83
+       ]
+      ],
+      "fluid_ml": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        1.0,
+        0.0
+       ],
+       [
+        4.0,
+        0.0
+       ]
+      ],
+      "glucose_avg": [
+       [
+        0.0,
+        122.77
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "glucose_max": [
+       [
+        0.0,
+        212.3
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "glucose_min": [
+       [
+        0.0,
+        61.0
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "hrv_ms": [
+       [
+        1.0,
+        48.26
+       ],
+       [
+        4.0,
+        30.0
+       ]
+      ],
+      "lab_a1c": [
+       [
+        9.0,
+        6.4
+       ]
+      ],
+      "lab_potassium": [
+       [
+        2.0,
+        4.95
+       ]
+      ],
+      "mood": [
+       [
+        0.0,
+        2.5
+       ]
+      ],
+      "phosphorus_mg": [
+       [
+        0.0,
+        135.0,
+        1.0
+       ],
+       [
+        4.0,
+        29.97
+       ]
+      ],
+      "potassium_mg": [
+       [
+        0.0,
+        315.0,
+        1.0
+       ],
+       [
+        4.0,
+        69.93
+       ]
+      ],
+      "protein_g": [
+       [
+        0.0,
+        15.45,
+        1.0
+       ],
+       [
+        4.0,
+        3.43
+       ]
+      ],
+      "pulse": [
+       [
+        0.0,
+        61.0
+       ]
+      ],
+      "recovery_pct": [
+       [
+        1.0,
+        66.0
+       ],
+       [
+        4.0,
+        41.0
+       ]
+      ],
+      "resting_hr": [
+       [
+        1.0,
+        52.0
+       ],
+       [
+        4.0,
+        58.0
+       ]
+      ],
+      "sat_fat_g": [
+       [
+        0.0,
+        1.5,
+        1.0
+       ],
+       [
+        4.0,
+        0.33
+       ]
+      ],
+      "sleep_level": [
+       [
+        1.0,
+        2.0
+       ]
+      ],
+      "sleep_minutes": [
+       [
+        1.0,
+        431.0
+       ],
+       [
+        4.0,
+        300.0
+       ]
+      ],
+      "sleep_performance_pct": [
+       [
+        1.0,
+        88.0
+       ],
+       [
+        4.0,
+        61.0
+       ]
+      ],
+      "sodium_mg": [
+       [
+        0.0,
+        320.0
+       ],
+       [
+        1.0,
+        190.0
+       ],
+       [
+        4.0,
+        49.95
+       ]
+      ],
+      "strain": [
+       [
+        1.0,
+        12.35
+       ],
+       [
+        2.0,
+        7.1
+       ]
+      ],
+      "sugar_g": [
+       [
+        0.0,
+        4.5,
+        1.0
+       ],
+       [
+        4.0,
+        1.0
+       ]
+      ],
+      "symptom_cramps": [
+       [
+        3.0,
+        2.0
+       ]
+      ],
+      "symptom_nausea": [
+       [
+        1.0,
+        3.0
+       ]
+      ],
+      "systolic": [
+       [
+        0.0,
+        128.5
+       ],
+       [
+        5.0,
+        118.0
+       ]
+      ],
+      "weight_after_kg": [
+       [
+        0.0,
+        79.6
+       ]
+      ],
+      "weight_before_kg": [
+       [
+        0.0,
+        81.7
+       ]
+      ],
+      "weight_kg": [
+       [
+        0.0,
+        80.25
+       ],
+       [
+        3.0,
+        79.95
+       ]
+      ],
+      "workout_minutes": [
+       [
+        1.0,
+        55.0
+       ],
+       [
+        2.0,
+        0.0
+       ],
+       [
+        6.0,
+        45.0
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "from the first day",
+   "method": "GET",
+   "path": "/api/history?end=2025-03-12",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-01",
+     "end": "2025-03-12",
+     "first": "2025-03-01",
+     "series": {
+      "burned_kcal": [
+       [
+        1.0,
+        2450.0
+       ],
+       [
+        2.0,
+        2100.0
+       ]
+      ],
+      "calcium_mg": [
+       [
+        0.0,
+        60.0,
+        1.0
+       ],
+       [
+        4.0,
+        13.32
+       ]
+      ],
+      "calories_kcal": [
+       [
+        0.0,
+        480.0
+       ],
+       [
+        1.0,
+        360.0
+       ],
+       [
+        4.0,
+        66.6
+       ]
+      ],
+      "carbs_g": [
+       [
+        0.0,
+        30.0,
+        1.0
+       ],
+       [
+        4.0,
+        6.66
+       ]
+      ],
+      "diastolic": [
+       [
+        0.0,
+        80.5
+       ],
+       [
+        5.0,
+        74.0
+       ]
+      ],
+      "energy": [
+       [
+        0.0,
+        1.0
+       ]
+      ],
+      "fat_g": [
+       [
+        0.0,
+        7.5,
+        1.0
+       ],
+       [
+        4.0,
+        1.67
+       ]
+      ],
+      "fiber_g": [
+       [
+        0.0,
+        3.75,
+        1.0
+       ],
+       [
+        4.0,
+        0.83
+       ]
+      ],
+      "fluid_ml": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        1.0,
+        0.0
+       ],
+       [
+        4.0,
+        0.0
+       ]
+      ],
+      "glucose_avg": [
+       [
+        0.0,
+        122.77
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "glucose_max": [
+       [
+        0.0,
+        212.3
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "glucose_min": [
+       [
+        0.0,
+        61.0
+       ],
+       [
+        2.0,
+        110.0
+       ]
+      ],
+      "hrv_ms": [
+       [
+        1.0,
+        48.26
+       ],
+       [
+        4.0,
+        30.0
+       ]
+      ],
+      "lab_a1c": [
+       [
+        9.0,
+        6.4
+       ]
+      ],
+      "lab_potassium": [
+       [
+        2.0,
+        4.95
+       ]
+      ],
+      "mood": [
+       [
+        0.0,
+        2.5
+       ]
+      ],
+      "phosphorus_mg": [
+       [
+        0.0,
+        135.0,
+        1.0
+       ],
+       [
+        4.0,
+        29.97
+       ]
+      ],
+      "potassium_mg": [
+       [
+        0.0,
+        315.0,
+        1.0
+       ],
+       [
+        4.0,
+        69.93
+       ]
+      ],
+      "protein_g": [
+       [
+        0.0,
+        15.45,
+        1.0
+       ],
+       [
+        4.0,
+        3.43
+       ]
+      ],
+      "pulse": [
+       [
+        0.0,
+        61.0
+       ]
+      ],
+      "recovery_pct": [
+       [
+        1.0,
+        66.0
+       ],
+       [
+        4.0,
+        41.0
+       ]
+      ],
+      "resting_hr": [
+       [
+        1.0,
+        52.0
+       ],
+       [
+        4.0,
+        58.0
+       ]
+      ],
+      "sat_fat_g": [
+       [
+        0.0,
+        1.5,
+        1.0
+       ],
+       [
+        4.0,
+        0.33
+       ]
+      ],
+      "sleep_level": [
+       [
+        1.0,
+        2.0
+       ]
+      ],
+      "sleep_minutes": [
+       [
+        1.0,
+        431.0
+       ],
+       [
+        4.0,
+        300.0
+       ]
+      ],
+      "sleep_performance_pct": [
+       [
+        1.0,
+        88.0
+       ],
+       [
+        4.0,
+        61.0
+       ]
+      ],
+      "sodium_mg": [
+       [
+        0.0,
+        320.0
+       ],
+       [
+        1.0,
+        190.0
+       ],
+       [
+        4.0,
+        49.95
+       ]
+      ],
+      "strain": [
+       [
+        1.0,
+        12.35
+       ],
+       [
+        2.0,
+        7.1
+       ]
+      ],
+      "sugar_g": [
+       [
+        0.0,
+        4.5,
+        1.0
+       ],
+       [
+        4.0,
+        1.0
+       ]
+      ],
+      "symptom_cramps": [
+       [
+        3.0,
+        2.0
+       ]
+      ],
+      "symptom_nausea": [
+       [
+        1.0,
+        3.0
+       ]
+      ],
+      "systolic": [
+       [
+        0.0,
+        128.5
+       ],
+       [
+        5.0,
+        118.0
+       ]
+      ],
+      "weight_after_kg": [
+       [
+        0.0,
+        79.6
+       ]
+      ],
+      "weight_before_kg": [
+       [
+        0.0,
+        81.7
+       ]
+      ],
+      "weight_kg": [
+       [
+        0.0,
+        80.25
+       ],
+       [
+        3.0,
+        79.95
+       ]
+      ],
+      "workout_minutes": [
+       [
+        1.0,
+        55.0
+       ],
+       [
+        2.0,
+        0.0
+       ],
+       [
+        6.0,
+        45.0
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "one day",
+   "method": "GET",
+   "path": "/api/history?start=2025-03-02&end=2025-03-02",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-02",
+     "end": "2025-03-02",
+     "first": "2025-03-01",
+     "series": {
+      "burned_kcal": [
+       [
+        0.0,
+        2450.0
+       ]
+      ],
+      "calories_kcal": [
+       [
+        0.0,
+        360.0
+       ]
+      ],
+      "fluid_ml": [
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "hrv_ms": [
+       [
+        0.0,
+        48.26
+       ]
+      ],
+      "recovery_pct": [
+       [
+        0.0,
+        66.0
+       ]
+      ],
+      "resting_hr": [
+       [
+        0.0,
+        52.0
+       ]
+      ],
+      "sleep_level": [
+       [
+        0.0,
+        2.0
+       ]
+      ],
+      "sleep_minutes": [
+       [
+        0.0,
+        431.0
+       ]
+      ],
+      "sleep_performance_pct": [
+       [
+        0.0,
+        88.0
+       ]
+      ],
+      "sodium_mg": [
+       [
+        0.0,
+        190.0
+       ]
+      ],
+      "strain": [
+       [
+        0.0,
+        12.35
+       ]
+      ],
+      "symptom_nausea": [
+       [
+        0.0,
+        3.0
+       ]
+      ],
+      "workout_minutes": [
+       [
+        0.0,
+        55.0
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "days with nothing",
+   "method": "GET",
+   "path": "/api/history?start=2025-03-11&end=2025-03-12",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2025-03-11",
+     "end": "2025-03-12",
+     "first": "2025-03-01",
+     "series": {}
+    }
+   }
+  },
+  {
+   "name": "before the first day",
+   "method": "GET",
+   "path": "/api/history?start=2024-01-01&end=2024-01-31",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2024-01-01",
+     "end": "2024-01-31",
+     "first": null,
+     "series": {}
+    }
+   }
+  },
+  {
+   "name": "ten years is allowed",
+   "method": "GET",
+   "path": "/api/history?start=2015-03-08&end=2025-03-14",
+   "answer": {
+    "ok": true,
+    "body": {
+     "start": "2015-03-08",
+     "end": "2025-03-14",
+     "first": "2025-03-01",
+     "series": {
+      "burned_kcal": [
+       [
+        3647.0,
+        2450.0
+       ],
+       [
+        3648.0,
+        2100.0
+       ]
+      ],
+      "calcium_mg": [
+       [
+        3646.0,
+        60.0,
+        1.0
+       ],
+       [
+        3650.0,
+        13.32
+       ]
+      ],
+      "calories_kcal": [
+       [
+        3646.0,
+        480.0
+       ],
+       [
+        3647.0,
+        360.0
+       ],
+       [
+        3650.0,
+        66.6
+       ]
+      ],
+      "carbs_g": [
+       [
+        3646.0,
+        30.0,
+        1.0
+       ],
+       [
+        3650.0,
+        6.66
+       ]
+      ],
+      "diastolic": [
+       [
+        3646.0,
+        80.5
+       ],
+       [
+        3651.0,
+        74.0
+       ]
+      ],
+      "energy": [
+       [
+        3646.0,
+        1.0
+       ]
+      ],
+      "fat_g": [
+       [
+        3646.0,
+        7.5,
+        1.0
+       ],
+       [
+        3650.0,
+        1.67
+       ]
+      ],
+      "fiber_g": [
+       [
+        3646.0,
+        3.75,
+        1.0
+       ],
+       [
+        3650.0,
+        0.83
+       ]
+      ],
+      "fluid_ml": [
+       [
+        3646.0,
+        0.0
+       ],
+       [
+        3647.0,
+        0.0
+       ],
+       [
+        3650.0,
+        0.0
+       ]
+      ],
+      "glucose_avg": [
+       [
+        3646.0,
+        122.77
+       ],
+       [
+        3648.0,
+        110.0
+       ]
+      ],
+      "glucose_max": [
+       [
+        3646.0,
+        212.3
+       ],
+       [
+        3648.0,
+        110.0
+       ]
+      ],
+      "glucose_min": [
+       [
+        3646.0,
+        61.0
+       ],
+       [
+        3648.0,
+        110.0
+       ]
+      ],
+      "hrv_ms": [
+       [
+        3647.0,
+        48.26
+       ],
+       [
+        3650.0,
+        30.0
+       ]
+      ],
+      "lab_a1c": [
+       [
+        3655.0,
+        6.4
+       ]
+      ],
+      "lab_potassium": [
+       [
+        3648.0,
+        4.95
+       ]
+      ],
+      "mood": [
+       [
+        3646.0,
+        2.5
+       ]
+      ],
+      "phosphorus_mg": [
+       [
+        3646.0,
+        135.0,
+        1.0
+       ],
+       [
+        3650.0,
+        29.97
+       ]
+      ],
+      "potassium_mg": [
+       [
+        3646.0,
+        315.0,
+        1.0
+       ],
+       [
+        3650.0,
+        69.93
+       ]
+      ],
+      "protein_g": [
+       [
+        3646.0,
+        15.45,
+        1.0
+       ],
+       [
+        3650.0,
+        3.43
+       ]
+      ],
+      "pulse": [
+       [
+        3646.0,
+        61.0
+       ]
+      ],
+      "recovery_pct": [
+       [
+        3647.0,
+        66.0
+       ],
+       [
+        3650.0,
+        41.0
+       ]
+      ],
+      "resting_hr": [
+       [
+        3647.0,
+        52.0
+       ],
+       [
+        3650.0,
+        58.0
+       ]
+      ],
+      "sat_fat_g": [
+       [
+        3646.0,
+        1.5,
+        1.0
+       ],
+       [
+        3650.0,
+        0.33
+       ]
+      ],
+      "sleep_level": [
+       [
+        3647.0,
+        2.0
+       ]
+      ],
+      "sleep_minutes": [
+       [
+        3647.0,
+        431.0
+       ],
+       [
+        3650.0,
+        300.0
+       ]
+      ],
+      "sleep_performance_pct": [
+       [
+        3647.0,
+        88.0
+       ],
+       [
+        3650.0,
+        61.0
+       ]
+      ],
+      "sodium_mg": [
+       [
+        3646.0,
+        320.0
+       ],
+       [
+        3647.0,
+        190.0
+       ],
+       [
+        3650.0,
+        49.95
+       ]
+      ],
+      "strain": [
+       [
+        3647.0,
+        12.35
+       ],
+       [
+        3648.0,
+        7.1
+       ]
+      ],
+      "sugar_g": [
+       [
+        3646.0,
+        4.5,
+        1.0
+       ],
+       [
+        3650.0,
+        1.0
+       ]
+      ],
+      "symptom_cramps": [
+       [
+        3649.0,
+        2.0
+       ]
+      ],
+      "symptom_nausea": [
+       [
+        3647.0,
+        3.0
+       ]
+      ],
+      "systolic": [
+       [
+        3646.0,
+        128.5
+       ],
+       [
+        3651.0,
+        118.0
+       ]
+      ],
+      "weight_after_kg": [
+       [
+        3646.0,
+        79.6
+       ]
+      ],
+      "weight_before_kg": [
+       [
+        3646.0,
+        81.7
+       ]
+      ],
+      "weight_kg": [
+       [
+        3646.0,
+        80.25
+       ],
+       [
+        3649.0,
+        79.95
+       ]
+      ],
+      "workout_minutes": [
+       [
+        3647.0,
+        55.0
+       ],
+       [
+        3648.0,
+        0.0
+       ],
+       [
+        3652.0,
+        45.0
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "longer is not",
+   "method": "GET",
+   "path": "/api/history?start=2015-03-07&end=2025-03-14",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "range too large (max 3660 days)"
+   }
+  },
+  {
+   "name": "end before start",
+   "method": "GET",
+   "path": "/api/history?start=2025-03-06&end=2025-03-02",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "end must not be before start"
+   }
+  },
+  {
+   "name": "a bad start",
+   "method": "GET",
+   "path": "/api/history?start=yesterday",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "start: date must be formatted YYYY-MM-DD"
+   }
+  },
+  {
+   "name": "a bad end",
+   "method": "GET",
+   "path": "/api/history?end=2025-02-30",
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "end: date is not a valid calendar date"
+   }
+  }
+ ]
+}

@@ -83,6 +83,7 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/activity", query: ["start", "end"]),
         Route("PUT", "/push/v1/api/activity/extra"),
         Route("PUT", "/push/v1/api/activity/more"),
+        Route("GET", "/push/v1/api/history", query: ["start", "end"]),
         // The person's answer to the server's Open Food Facts question (the consent its barcode lookups ask for), and the account
         // settings the server owns (step 8). Never this iPhone's own: its theme, its camera, the AI's trust.
         Route("PATCH", "/push/v1/api/me/settings",

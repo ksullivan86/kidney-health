@@ -7277,3 +7277,22 @@ by itself, and nothing is read or stored.
 * The energy note, the additive insights and the notes under the Trends summary leave out their kidney text.
 
 The AI reason codes follow the same rule (`app/ai/guard.py` `true_reasons`, `js/engine/aimeal.js` `trueReasons`).
+
+## Health history (design note 64)
+
+The page `#history` looks at everything a person recorded over months and years. Buttons on Today (Last 7 days) and Trends open it.
+
+* **Route.** `GET /api/history?start=&end=` → `{start, end, first, series: {key: [[n, value, missing?], …]}}`, one number a day per
+  measure, `n` days after `start`. `missing` counts that day's foods that do not list the nutrient. At most 3,660 days; no `start`
+  means from the first day with data. It needs `current_user` and reads only that person's rows. It writes nothing.
+* **What a day means.** `app/history.py` lists the keys. A day with nothing recorded is left out, never 0. Weights before and after
+  dialysis have their own keys. A Whoop day that is still running gives no calories burned or strain.
+* **The arithmetic runs in the browser** (`js/engine/history.js`), so looking around costs the server nothing. Worked examples:
+  `tests/js/history_engine.test.mjs`. Demo twin: `js/mock/history.js`, vectors `tests/data/history_vectors.json`.
+* **What it may say.** A comparison needs 5 days on each side. "Changed more than usual" means more than twice the measure's own ups
+  and downs, after neighbouring days that repeat each other are counted as fewer. "Moved with it" needs 21 days and passes a limit on
+  chance finds. The page never names a cause, never changes a target and gives no advice.
+* **Five looks** (`js/views/history.js`): Overview, One measure, Compare, Before and after, One day. The place is in the address, so
+  Back works.
+* **Private.** The page is only for the signed-in person. A Care team share does not open it, and no AI or assistant can read it.
+* **iPhone app.** With a server, the phone asks it through the gateway and fills in days it does not have itself, such as Whoop's.
