@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.48.0';
+  const APP_VERSION = '0.49.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),

@@ -5,7 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.49.0 — 2026-12-26
+
+Log food and ask what is left today with Siri, without touching your phone.
+
+### Upgrading from 0.48 (read this first)
+
+There is no schema step. Change the image tag to `:0.49` and start it.
 
 ### Added
 
