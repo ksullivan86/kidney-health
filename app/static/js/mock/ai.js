@@ -433,13 +433,24 @@
     return out;
   }
   // The query a photo or text route passes on to the server: the dry run, and which side of a pack a label photo shows.
-  const query = (qp) => {
+  const query = (qp, ticked = null) => {
+    const roles = ticked ? ['local', 'cloud'].filter((k) => ticked.has(k)) : [];
+    const ai = roles.length === 1 ? roles[0] : qp('ai');
     // A meal photo's note (2026-12-20) goes on to the server's AI as typed; the server cleans and caps it.
     const note = typeof qp('note') === 'string' ? qp('note').slice(0, 300) : '';
-    const parts = [qp('side') === 'front' ? 'side=front' : '', ['local', 'cloud'].includes(qp('ai')) ? `ai=${qp('ai')}` : '',
+    const parts = [qp('side') === 'front' ? 'side=front' : '', ['local', 'cloud'].includes(ai) ? `ai=${ai}` : '',
       note ? `note=${encodeURIComponent(note)}` : '', qp('dry_run') === 'true' ? 'dry_run=true' : ''].filter(Boolean);
     return parts.length ? `?${parts.join('&')}` : '';
   };
+  // The AIs ticked on a text feature's own screen (?only=local,device), or null for the order in Settings. Only those are asked: with
+  // This device alone nothing goes to the server (owner, 2026-12-26).
+  const tickedAis = (qp) => (qp('only') ? askOnly(qp('only')) : null);
+  const TICKED_GONE = 'The AI you ticked can\'t answer now. Tick another AI, or try again later.';
+  function viaTicked(api, featureRoute, path, qp, opts, more) {
+    const ticked = tickedAis(qp);
+    if (ticked && !ticked.has('local') && !ticked.has('cloud')) return Promise.resolve({ skip: 'not_ticked' });
+    return viaServer(api, featureRoute, 'POST', `${path}${query(qp, ticked)}`, opts, more);
+  }
   // Where each feature runs now, for Settings: 'server', 'own' (the person's own AI key), 'iphone' or null.
   function whereEach(ss, dev) {
     const out = {};
@@ -561,10 +572,10 @@
       if (!device()) fail(404, 'Not Found');
       const b = featureRoute === 'meal_ideas' ? nextMealBody(body) : recipesBody(body);
       const sent = featureRoute === 'meal_ideas' && PHONE_ONLY_MODES.includes(b.mode) ? Promise.resolve({ skip: 'phone_only' })
-        : viaServer(this, featureRoute, 'POST', `${path}${query(qp)}`, { body: forServer(body) });
+        : viaTicked(this, featureRoute, path, qp, { body: forServer(body) });
       return sent.then((got) => {
         if (got.value !== undefined) return got.value;
-        return (featureRoute === 'meal_ideas' ? mealIdeasHere : recipesHere)(this, b, qp('dry_run') === 'true', got.skip);
+        return (featureRoute === 'meal_ideas' ? mealIdeasHere : recipesHere)(this, b, qp('dry_run') === 'true', got.skip, tickedAis(qp));
       });
     });
   }
@@ -646,12 +657,12 @@
   const PHONE_ONLY = 'On this iPhone, AI swaps and AI day plans use your own AI key or Apple\'s on-device AI, not your server\'s AI, '
     + 'because they work on this iPhone\'s own log. Add your own key in Keys and services, or turn on Apple Intelligence.';
   // The phone's AIs for a feature route, in order: the own key, then the iPhone's model. [] when neither can run it.
-  async function phoneAis(api, featureRoute) {
+  async function phoneAis(api, featureRoute, ticked = null) {
     const [own, st] = await Promise.all([ownStatus(api), aiStatus()]);
     const out = [];
     if (ownRuns(own, featureRoute)) out.push({ kind: 'own', own });
     if (st.available) out.push({ kind: 'iphone' });
-    return out;
+    return ticked ? out.filter((ai) => ticked.has(ai.kind === 'own' ? 'own' : 'device')) : out;
   }
   // Ask one of the phone's AIs a meal ideas or recipe task. build(limit) gives { text, ids, condition, trimmed } with the data block
   // trimmed to `limit` characters, or null when even the smallest list does not fit. Returns { raw } (the model's JSON), { verdict }
@@ -689,12 +700,13 @@
     return got.verdict ? { provider: { ...PROVIDER }, req, verdict: got.verdict } : { provider: { ...PROVIDER }, req, raw: got.answer };
   }
   // The first answer of the phone's AIs, in order (the caller checked there is one).
-  function noPhoneAi(serverSkip) {
+  function noPhoneAi(serverSkip, ticked) {
     if (serverSkip === 'unreachable') fail(503, SERVER_GONE, { reason: 'server_unreachable' });
+    if (ticked) fail(503, TICKED_GONE, { reason: 'not_available' });
     fail(404, 'Not Found'); // no AI for this feature: its way without AI
   }
-  async function onPhone(api, featureRoute, task, build, dry) {
-    const ais = await phoneAis(api, featureRoute);
+  async function onPhone(api, featureRoute, task, build, dry, ticked) {
+    const ais = await phoneAis(api, featureRoute, ticked);
     if (!prefs(api).opt_in) unavailable('not_opted_in');
     let skipped = null;
     for (const ai of ais) {
@@ -710,12 +722,12 @@
     provider: got.provider, prompt_version: J().PROMPT_VERSION, audit_id: null, cached: false, notes });
 
   // app/ai/routes.py _prepare_next_meal and features.prepare_next_meal: meal ideas, AI order (rerank), AI swaps and AI day plans.
-  async function mealIdeasHere(api, b, dry, serverSkip) {
+  async function mealIdeasHere(api, b, dry, serverSkip, ticked) {
     const A = KH.aiMeal;
     const GE = KH.guidanceEngine;
-    if (!(await phoneAis(api, 'meal_ideas')).length) {
+    if (!(await phoneAis(api, 'meal_ideas', ticked)).length) {
       if (serverSkip === 'phone_only') fail(503, PHONE_ONLY, { reason: 'not_on_server' });
-      noPhoneAi(serverSkip);
+      noPhoneAi(serverSkip, ticked);
     }
     const day = b.date ? b.date : KH.util.todayStr();
     const off = api._guidanceGate(b.mode === 'plan' ? 'plan' : null);
@@ -772,7 +784,7 @@
       }
     };
     const task = b.mode === 'ideas' ? 'next_meal' : b.mode;
-    const got = await onPhone(api, 'meal_ideas', task, build, dry);
+    const got = await onPhone(api, 'meal_ideas', task, build, dry, ticked);
     if (got.dry) return { ...got.dry, feature: 'next_meal', mode: b.mode };
     const judged = b.mode === 'swap' || b.mode === 'plan' ? full : bridge; // what the server judges with
     let verdict = got.verdict;
@@ -791,10 +803,10 @@
   }
 
   // app/ai/routes.py _prepare_recipes and recipes.prepare_recipes, with cooking steps off.
-  async function recipesHere(api, b, dry, serverSkip) {
+  async function recipesHere(api, b, dry, serverSkip, ticked) {
     const A = KH.aiMeal;
     const GE = KH.guidanceEngine;
-    if (!(await phoneAis(api, 'recipes')).length) noPhoneAi(serverSkip);
+    if (!(await phoneAis(api, 'recipes', ticked)).length) noPhoneAi(serverSkip, ticked);
     const day = b.date ? b.date : KH.util.todayStr();
     const off = api._guidanceGate();
     if (off) return off;
@@ -837,7 +849,7 @@
         bridge = { ...bridge, foods };
       }
     };
-    const got = await onPhone(api, 'recipes', 'recipes', build, dry);
+    const got = await onPhone(api, 'recipes', 'recipes', build, dry, ticked);
     if (got.dry) return got.dry;
     let verdict = got.verdict;
     if (!verdict) {
@@ -1149,8 +1161,9 @@
     const c = new Check(body); // ReadRecipeBody
     extraKeys(c, body, ['url']);
     c.str('url', { required: true, min: 1, max: 900, nullable: false });
-    return viaServer(this, 'recipes', 'POST', `/api/ai/read-recipe${query(qp)}`, { body: c.done() }, { raw: true }).then((got) => {
+    return viaTicked(this, 'recipes', '/api/ai/read-recipe', qp, { body: c.done() }, { raw: true }).then((got) => {
       if (got.value !== undefined) return got.value;
+      if (got.skip === 'not_ticked') fail(503, 'This device can\'t read a web page itself. Tick Local or Cloud.', { reason: 'not_available' });
       return fail(503, SERVER_GONE, { reason: 'server_unreachable' });
     });
   });
@@ -1165,9 +1178,9 @@
     c.str('date');
     const b = c.done();
     // Note 39 §6.1: the server's AI first. Its own prefilter answers a low or a red flag; that answer is shown as it is.
-    return viaServer(this, 'describe', 'POST', `/api/ai/parse-meal${query(qp)}`, { body }).then((got) => {
+    return viaTicked(this, 'describe', '/api/ai/parse-meal', qp, { body }).then((got) => {
       if (got.value !== undefined) return got.value;
-      return parseMealHere(this, b, qp);
+      return parseMealHere(this, b, qp, got.skip, tickedAis(qp));
     });
   });
   // keep: the fields of a matched food the server's judge shows
@@ -1175,7 +1188,7 @@
   const searchFor = (api) => (words) => api._searchFoods(words, null, null, 3).map((f) => Object.fromEntries(MATCH_KEYS.map((k) => [k, f[k] === undefined ? null : f[k]])));
   // Step 2 and 3 of the order: the own key, then the iPhone's own model. The server's prefilter runs first: a low, an emergency or
   // a dose question gets the server's card and no AI is asked.
-  function parseMealHere(api, b, qp) {
+  function parseMealHere(api, b, qp, serverSkip, ticked) {
     const cards = J().prefilter(b.text, api._guidancePrefs().hypo_dose_g); // G7, G8, G2/G3: the AI is not asked
     if (cards) return cards;
     const dry = qp('dry_run') === 'true';
@@ -1185,8 +1198,10 @@
       if (!checked.ok) return { status: 'error', reason: 'schema', message: ERROR_TEXT.schema };
       return J().judgeParseMeal(checked.answer, searchFor(api), checked.malformed);
     };
-    return viaOwnKey(api, 'describe', 'parse_meal', { text }, dry, check).then(async (got) => {
+    const own = ticked && !ticked.has('own') ? Promise.resolve({ skip: 'not_ticked' }) : viaOwnKey(api, 'describe', 'parse_meal', { text }, dry, check);
+    return own.then(async (got) => {
       if (got.value !== undefined) return got.value;
+      if (ticked && !ticked.has('device')) noPhoneAi(serverSkip, ticked);
       if ((got.skip === 'unreachable' || got.skip === 'identity') && !(await aiStatus()).available) {
         if (got.skip === 'identity') fail(503, OWN_IDENTITY, { reason: 'identity' });
         fail(503, OWN_GONE, { reason: 'own_unreachable' });

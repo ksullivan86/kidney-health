@@ -136,7 +136,7 @@ def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
     assert "uploadPhoto(kind, blob, false, null, key, note)" in flow and "withConsent('photos'" in flow  # the cloud asks first
     assert "answers.set(key, answer)" in flow and "render(out, answers.get(key))" in flow  # each answer kept; nothing saved here
     assert "answers = new Map(); clear(tryBox)" in flow  # a new photo starts again
-    assert "if (tryAi === 'device')" in MOCK_AI and "`ai=${qp('ai')}`" in MOCK_AI
+    assert "if (tryAi === 'device')" in MOCK_AI and "['local', 'cloud'].includes(ai) ? `ai=${ai}`" in MOCK_AI
 
 
 def test_the_ticks_say_the_order_and_which_features_the_admin_keeps_off_an_ai():

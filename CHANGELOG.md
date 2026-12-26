@@ -20,6 +20,25 @@ server. Without it everything else works.
 * With **Also use Open Food Facts** on, products with a barcode get their photo by themselves. With it off, that site is never asked.
 * The photo shows in the pantry, and next to that food on Today, in food search, in Add food and on the shopping list.
 
+## 0.41.0 — 2026-12-26
+
+The iPhone app asks only the AIs you tick.
+
+### Upgrading from 0.40 (read this first)
+
+No new schema step. Change the image tag to `:0.41` and start it. If you change a value listed in `SETTINGS_INITIAL_ONLY`, the server now uses
+it at the next start, unless an admin has chosen one in the app.
+
+### Changed
+
+* **Allow photos to go to a Hermes agent** is shown in Server administration only when a Hermes agent is set up. It does nothing otherwise.
+* A first value from `SETTINGS_INITIAL_ONLY` that you change later is used at the next start, unless an admin has chosen one in the app.
+
+### Fixed
+
+* In the iPhone app, the AIs you tick on the recipe, meal ideas and Describe screens are the only ones asked. With only **This device** ticked, the
+  server's AI was still asked first.
+
 ## 0.40.0 — 2026-12-26
 
 Scanned US foods show every number from the label, and drinks are measured in mL and fl oz.

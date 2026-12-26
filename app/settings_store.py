@@ -23,6 +23,7 @@ The two tables are created by schema step 3 (``app/migrations/m003_accounts.py``
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 import json
 import logging
 import os
@@ -227,7 +228,8 @@ class SettingsStore:
         """Write each first value once (note 20; caller commits). Returns ``(key, old, new)`` for the audit log.
 
         A key whose first value was already considered (a ``meta`` row) is left alone, so a value changed or reset
-        in the app stays after a restart. A key that already has a stored value keeps it."""
+        in the app stays after a restart. A key that already has a stored value keeps it. When the variable changes and
+        nobody has chosen a value in the app, the new first value takes the old one's place (owner, 2026-12-26)."""
         if not self.tables_exist(conn):
             return []
         written = []
@@ -236,18 +238,43 @@ class SettingsStore:
             if not present:
                 continue
             marker = INITIAL_META_PREFIX + d.key
-            if conn.execute("SELECT 1 FROM meta WHERE key = ?", (marker,)).fetchone() is not None:
+            seen = conn.execute("SELECT value FROM meta WHERE key = ?", (marker,)).fetchone()
+            follows = seen is not None and self._still_first_value(conn, d.key, str(seen[0]))
+            if seen is not None and not (follows and self._validated_json(d, value) != self._stored_json(conn, d.key)):
                 current = self.effective(conn, d.key).value
                 if d.to_python_json(current) != d.to_python_json(value):
                     log.info("%s is a first value only (%s); the value chosen in the app is kept", d.env, INITIAL_ONLY_ENV)
                 continue
-            conn.execute("INSERT INTO meta (key, value) VALUES (?, ?)", (marker, utcnow()))
-            if conn.execute("SELECT 1 FROM instance_settings WHERE key = ?", (d.key,)).fetchone() is not None:
+            # "<time> <value>" when written here, "<time>" alone when the app already had a value.
+            chosen = not follows and self._stored_json(conn, d.key) is not None
+            mark = utcnow() if chosen else f"{utcnow()} {self._validated_json(d, value)}"
+            conn.execute("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (marker, mark))
+            if chosen:
                 continue
             old = d.to_python_json(self.effective(conn, d.key).value)
             new = d.to_python_json(self.set_instance(conn, d.key, value).value)
             written.append((d.key, old, new))
         return written
+
+    @staticmethod
+    def _stored_json(conn: sqlite3.Connection, key: str) -> str | None:
+        row = conn.execute("SELECT value_json FROM instance_settings WHERE key = ?", (key,)).fetchone()
+        return None if row is None else str(row[0])
+
+    @staticmethod
+    def _still_first_value(conn: sqlite3.Connection, key: str, mark: str) -> bool:
+        """Is the stored value the one :meth:`apply_initial` wrote, with no choice made in the app since?"""
+        row = conn.execute("SELECT value_json, updated_at, updated_by FROM instance_settings WHERE key = ?", (key,)).fetchone()
+        if row is None or row[2] is not None:
+            return False
+        at, _, written = mark.partition(" ")
+        if written:
+            return str(row[0]) == written
+        try:  # a mark from before 2026-12-26 has the time only: the value was written in the same moment
+            gap = datetime.fromisoformat(str(row[1])) - datetime.fromisoformat(at)
+        except ValueError:
+            return False
+        return timedelta(0) <= gap <= timedelta(seconds=1)
 
     # ------------------------------------------------------------------ cache
     def invalidate(self) -> None:
