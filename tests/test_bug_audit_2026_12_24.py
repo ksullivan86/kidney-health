@@ -60,7 +60,7 @@ def test_calcium_without_an_age_is_an_amount_to_reach_not_a_limit():
 def test_the_profile_form_keeps_amounts_to_reach_apart_from_limits():
     profile = js("views/profile.js")
     assert "if (!kidney && TO_REACH.has(key)) return 'min';" in profile
-    assert "targets[key] = targetFrom(key, numOrNull(inp.value), held[key], kidney);" in profile  # tests/js/one_target.test.mjs
+    assert "return targetFrom(key, numOrNull(inp.value), held[key], kidney);" in profile  # tests/js/one_target.test.mjs
 
 
 def test_a_meal_has_no_carbohydrate_warning_without_diabetes():
