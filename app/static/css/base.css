@@ -519,3 +519,4 @@ input[type="number"] { font-variant-numeric: tabular-nums; }
 .food-photo.is-large .food-photo-side { flex: none; }
 .food-photo.is-large .food-photo-actions { justify-content: center; }
 .food-photo.is-large .food-photo-credit { text-align: center; }
+.check-text.has-pic { justify-content: center; }
