@@ -412,7 +412,8 @@ Steps 6 and 7 of the note (`app/static/js/mock/server_changes.js`). The page own
 and only these three paths besides the gateway's.
 
 * **When.** After the new rows are sent (above): 10 seconds after a change is saved, when the app comes to the front, every 15
-  minutes while it is open, and on **Sync now**. Never while the app is closed. A check that finds nothing new saves nothing and
+  minutes while it is open, on **Sync now**, and when the person pulls down at the top of a main screen
+  (`app/static/js/pull_sync.js`). Never while the app is closed. A check that finds nothing new saves nothing and
   makes no safety copy.
 * **The account.** The phone keeps `account` from `GET /push/v1/about` with its cursor. A new token for the same account goes on
   from the same cursor. Another account, or another server, stops everything until the person chooses: send this iPhone's data
@@ -438,11 +439,13 @@ and only these three paths besides the gateway's.
   reads the feed once more from `0` for them; a saved meal of the phone with the same name as one of the server's becomes that row
   (the same: one row; different: the review).
 * **The profile, targets, account settings and food preferences** come from the server, because a Care team member may set them
-  (step 8, `app/static/js/mock/server_account.js`). Each run reads `GET /push/v1/api/profile`, `/api/me/settings` and
-  `/api/guidance/preferences` and copies them to the phone, which works offline from that copy. A change on the phone goes straight
+  (step 8, `app/static/js/mock/server_account.js`). Each run reads `GET /push/v1/api/profile`, and at most every 5 minutes also
+  `/api/me/settings` and `/api/guidance/preferences`, and copies them to the phone, which works offline from that copy. Opening a
+  screen that shows targets reads the profile too (`app/static/js/fresh.js`). A change on the phone goes straight
   to the server's route through the gateway and is kept only when the server took it. Offline the phone says "This needs a
   connection to your server." The first time, if the phone's own profile and targets differ, one card shows both: **Keep your
-  server's** or **Keep this iPhone's**. The phone's own settings stay on the phone: the theme, the camera, its keys and the lock.
+  server's** or **Keep this iPhone's**. The card comes back when they were changed on the phone while it was not paired both ways.
+  The phone's own settings stay on the phone: the theme, the camera, its keys and the lock.
 * **Notes and suggestions from the Care team** are read from the server each time they are shown (`app/static/js/mock/server_care.js`)
   and never kept on the phone: not in its saved data, its safety copy or its export. While the server cannot be reached the phone
   says so. **Add to my plan** makes the planned entries on the server, and a sync brings them to the phone at once, so it needs sync

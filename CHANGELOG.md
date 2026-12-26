@@ -5,6 +5,28 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Daily targets stay the same on your phone and on the web, and you can pull down to sync.
+
+There is no schema step.
+
+### Added
+
+* **Pull down to sync** in the iPhone and iPad app, at the top of any main screen. It says how it went. If your profile and targets could not
+  come along, it says that and shows the button that helps.
+
+### Fixed
+
+* Targets saved on the web did not show in an app that was still open, and targets saved in the app did not show in an open browser tab,
+  although both said they had synced. Both now show the new ones when you come back, open Profile or sync.
+* If the same target was changed on two devices, saving asks before it replaces the other one. What you typed and have not saved stays.
+* The app reads your targets on every sync. Before, it could skip them for five minutes and still say "Last synced" just now.
+* "Last synced" in Settings no longer covers for targets that did not come. Profile says it too, with a **Sync now** button.
+* Targets you changed on the phone while it was not connected to your server were replaced when you connected again. The app now asks
+  which ones to keep.
+* On a phone, the card that compares two versions broke long numbers over several lines.
+
 ## 0.49.0 — 2026-12-26
 
 A min and a max for just the nutrients you choose.

@@ -766,7 +766,10 @@
     window.scrollTo({ top: 0 });
     const load = viewLoaders[name];
     if (load) load();
+    if (KH.fresh) KH.fresh.opened(name); // targets saved on another device (js/fresh.js)
   }
+  // Loads the shown view's data again, without moving the page.
+  function reloadView() { const load = viewLoaders[state.view]; if (load) load(); }
   // Open a given date in the Today view (used by the Plan grid and the week strip).
   function openDay(date) {
     state.date = date;
@@ -1021,7 +1024,7 @@
     $, $$, h, s, clear,
     api, request, download, auth, state, toast, toastError, loadProfile, loadMeals, invalidateMeals, invalidateSharedCaches,
     theme: { stored: storedTheme, effective: effectiveTheme, apply: applyTheme, sync: syncThemeControls },
-    router: { VIEWS, TAB_VIEWS, register: registerView, show: showView, openDay },
+    router: { VIEWS, TAB_VIEWS, register: registerView, show: showView, reload: reloadView, openDay },
     sheets: { setup: setupDialog, open: openDialog, onSubmit },
     confirm: { inline: inlineConfirm, dismiss: dismissConfirm },
     forms: { splitFieldErrors, fieldError, clearFieldErrors },
