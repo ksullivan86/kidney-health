@@ -435,7 +435,10 @@
       if (direct != null) return direct;
     }
     const per100 = finiteNumber(get(nutriments, `${name}${infix}_100g`));
-    return per100 == null ? null : per100 * servingG / 100;
+    if (per100 == null) return null;
+    const workedOut = per100 * servingG / 100;
+    const serving = finiteNumber(get(nutriments, `${name}${infix}_serving`)); // the label's own number, when the two agree
+    return serving != null && Math.abs(serving - workedOut) <= 0.05 * workedOut ? serving : workedOut;
   }
   function hasAny(nutriments, infix) {
     return KEPT_NUTRIENTS.some((name) => ['_100g', '_serving'].some((s) => finiteNumber(get(nutriments, `${name}${infix}${s}`)) != null));
@@ -595,6 +598,7 @@
       const doubts = doubtful(nutrients, servingG, ingredients, usLabel);
       leaveOut(nutrients, doubts);
       quality.push(...doubts);
+      if (countries.includes('en:united-states')) Object.assign(nutrients, KH.rules.asPrinted(nutrients));
     }
 
     const noNutrition = weightUnknown || str(or(get(product, 'no_nutrition_data'), '')) === 'on'

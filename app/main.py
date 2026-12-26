@@ -103,7 +103,7 @@ def _startup_maintenance(conn: sqlite3.Connection, store: SettingsStore) -> None
         if removed:
             logger.info("audit log: removed %d entries past the retention period", removed)
     if table_exists(conn, "barcode_cache"):
-        from .barcode import recheck_off, separate_sources
+        from .barcode import recheck_off, recheck_printed, separate_sources
 
         try:
             changed = separate_sources(conn)
@@ -115,12 +115,15 @@ def _startup_maintenance(conn: sqlite3.Connection, store: SettingsStore) -> None
                 logger.info("foods: %d now hold USDA's numbers only", changed)
         try:
             changed = recheck_off(conn)
+            printed = recheck_printed(conn)
         except Exception:  # the foods stay as they were; the next scan checks them
             conn.rollback()
             logger.exception("foods: the Open Food Facts foods could not be checked")
         else:
             if changed:
                 logger.info("foods: numbers that look typed wrong were left out of %d Open Food Facts foods", changed)
+            if printed:
+                logger.info("foods: %d packaged foods now show the numbers their labels print", printed)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

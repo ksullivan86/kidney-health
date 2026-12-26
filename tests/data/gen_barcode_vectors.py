@@ -297,7 +297,7 @@ OFF_HAND: list[tuple[str, str, object]] = [  # (id, GTIN-14, product: a dict or 
         "serving_quantity": 325.3085, "serving_quantity_unit": "ml", "nutrition_data_per": "100g",
         "ingredients_text": "Filtered water, milk protein concentrate, cocoa powder, salt, sucralose",
         "nutriments": {"energy-kcal_100g": 48.5, "proteins_100g": 9.1, "fat_100g": 0.9, "carbohydrates_100g": 1.2, "sodium_100g": 0, "salt_100g": 0,
-                       "potassium_100g": 0.32, "calcium_100g": 0.65}}),
+                       "potassium_100g": 0.32, "calcium_100g": 0.65, "energy-kcal_serving": 160, "proteins_serving": 9.1}}),
     ("shake_all_typed_whole", "00643843805984", {
         "product_name": "Chocolate", "countries_tags": ["en:united-states"], "serving_quantity": 325.3085, "serving_quantity_unit": "ml",
         "nutriments": {"energy-kcal_100g": 160, "proteins_100g": 30, "fat_100g": 3, "carbohydrates_100g": 4, "sodium_100g": 0.23,

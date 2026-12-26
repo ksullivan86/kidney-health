@@ -453,7 +453,7 @@ def test_usda_answers_first_and_open_food_facts_gets_no_request(world_usda: Worl
     body = world_usda.scan("049000028911", "upc_a").json()
     food = body["food"]
     assert body["source"] == "usda" and food["fdc_id"] == 2742723 and body["warning"] is None
-    assert food["nutrients"]["potassium_mg"] == 0 and food["nutrients"]["sodium_mg"] == 39
+    assert food["nutrients"]["potassium_mg"] == 0 and food["nutrients"]["sodium_mg"] == 40  # USDA works out 39; the can says 40
     assert {"phosphate_additive", "counts_as_fluid"} <= set(food["flags"])  # from USDA's own ingredient list
     assert food["source_license"] == "CC0-1.0" and [a["license"] for a in body["attributions"]] == ["CC0-1.0"]
     searches = [r.url.params.get("query") for r in world_usda.usda.requests if r.url.path.endswith("/search")]
@@ -976,7 +976,7 @@ def test_assemble_takes_usda_and_never_mixes() -> None:
     um.kwargs["nutrients"]["calcium_mg"] = None
     both = assemble(gtin, OffOutcome("found", om), UsdaOutcome("found", 1458203, um))
     assert both is not None and both.source == "usda" and both.fdc_id == 1458203
-    assert both.kwargs["nutrients"]["potassium_mg"] == 391 and both.kwargs["nutrients"]["calcium_mg"] is None
+    assert both.kwargs["nutrients"]["potassium_mg"] == 390 and both.kwargs["nutrients"]["calcium_mg"] is None
     assert both.provenance.source_license == "CC0-1.0" and "crowd_sourced" not in both.provenance.quality
     backup = assemble(gtin, OffOutcome("found", om), UsdaOutcome("not_found"))
     assert backup is not None and backup.source == "off" and backup.provenance.quality[0] == "crowd_sourced"
@@ -1030,4 +1030,45 @@ def test_a_food_saved_before_the_check_is_put_right_once(client):
     assert (row["sodium_mg"], row["potassium_mg"], row["calcium_mg"]) == (None, None, None)
     assert row["protein_g"] == 29.6
     assert barcode.recheck_off(conn) == 0
+    conn.close()
+
+
+def test_a_us_packaged_food_shows_the_numbers_on_its_label():
+    """160 calories on the front of the shake; USDA's 46 in 100 mL gave 159 and Open Food Facts' 48.5 gave 158."""
+    from app.nutrients import as_printed
+
+    usda = {"calories_kcal": 159, "protein_g": 30.0, "carbs_g": 5.0, "fiber_g": 3.1, "sodium_mg": 190, "potassium_mg": 321, "calcium_mg": 649,
+            "phosphorus_mg": 548.55, "fat_g": 3.0, "sat_fat_g": 1.0, "sugar_g": 1.0, "fluid_ml": 345}
+    assert as_printed(usda) == {**usda, "calories_kcal": 160, "fiber_g": 3, "potassium_mg": 320, "calcium_mg": 650, "phosphorus_mg": 550}
+    assert as_printed(as_printed(usda)) == as_printed(usda)
+    assert as_printed({"carbs_g": 0.4, "sodium_mg": 3, "protein_g": 1.4, "potassium_mg": None}) == {
+        "carbs_g": 0.4, "sodium_mg": 3, "protein_g": 1.4, "potassium_mg": None}
+
+
+def test_a_whole_container_shows_what_it_holds():
+    """A US label counts a fluid ounce as 30 mL; the bottle holds 29.57."""
+    size = foods_module.container_ml
+    assert size(345.0, "1 Shake (11.5 fl oz) (345 mL)") == (340.0, "1 Shake (11.5 fl oz) (340 mL)")
+    assert size(360.0, "1 CAN (12 FL OZ) (360 mL)") == (355.0, "1 CAN (12 FL OZ) (355 mL)")
+    for right in ((355.0, "1 can (12 fl oz) (355 mL)"), (240.0, "1 cup (8 fl oz) (240 mL)"), (240.0, "8 fl oz (240 mL)"), (28.0, "1 bottle (28 g)")):
+        assert size(*right) is None
+
+
+def test_a_usda_food_saved_earlier_gets_its_label_numbers_once(client):
+    conn = sqlite3.connect(client.app.state.settings.db_path)
+    conn.row_factory = sqlite3.Row
+    nutrients = {"calories_kcal": 159, "carbs_g": 5.0, "potassium_mg": 321}
+    common = dict(name="Shake", brand=None, category=None, serving_desc="1 shake", serving_g=345.0, nutrients=nutrients, flags=[], kidney_notes=None)
+    made = foods_module.insert_food(conn, source="usda", fdc_id=2622653, provenance=foods_module.Provenance(gtin="00643843717157"), **common)
+    plain = foods_module.insert_food(conn, source="usda", fdc_id=171, **common)  # not a packaged food: USDA's own measurements stay
+    bottle = foods_module.insert_food(conn, source="usda", fdc_id=172, provenance=foods_module.Provenance(
+        gtin="00643843717157", quality=["ml_as_g"]), **{**common, "serving_desc": "1 Shake (11.5 fl oz) (345 mL)", "flags": ["counts_as_fluid"],
+                                                       "nutrients": {"calories_kcal": 160, "fluid_ml": 345}})
+    conn.commit()
+    assert barcode.recheck_printed(conn) == 2
+    assert tuple(conn.execute("SELECT serving_g, serving_desc, fluid_ml, calories_kcal FROM foods WHERE id = ?", (bottle,)).fetchone()) == (
+        340, "1 Shake (11.5 fl oz) (340 mL)", 340, 160)
+    get = lambda i: tuple(conn.execute("SELECT calories_kcal, potassium_mg FROM foods WHERE id = ?", (i,)).fetchone())  # noqa: E731
+    assert (get(made), get(plain)) == ((160, 320), (159, 321))
+    assert barcode.recheck_printed(conn) == 0
     conn.close()

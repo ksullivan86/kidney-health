@@ -88,6 +88,8 @@ MAP_HAND: list[tuple[str, int, object]] = [  # (id, fdc_id, record: a dict or ra
     ("blank_description", 3, _with(SR_BANANA, description="  ​ ")),
     ("long_text", 4, {"description": "Very long name " * 30, "brandOwner": "Owner " * 50, "ingredients": "water, " * 700 + "sodium phosphate",
                       "foodCategory": "Category " * 20}),
+    ("whole_bottle_real_size", 1000002, _with(BRANDED_SODA, servingSize=345, householdServingFullText="1 Shake (11.5 fl oz)",
+                                              labelNutrients={"calories": {"value": 159}})),
     ("no_nutrients_branded", 5, _with(BRANDED_SODA, foodNutrients=[], labelNutrients=...)),
     ("alcohol_by_nutrient", 6, {"description": "Beer, regular", "foodCategory": {"description": "Beverages"},
                                 "foodNutrients": [_nutrient("221", 1018, 3.9), _nutrient("208", 1008, 43), _nutrient("221", 1018, 0)]}),

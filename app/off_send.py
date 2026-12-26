@@ -177,7 +177,7 @@ def basis(product: Mapping[str, Any] | None) -> str:
 
 def plan(product: Mapping[str, Any] | None, food: LabelFood, gtin14: str) -> dict[str, Any]:
     """``{exists, per, serving, lines, warnings}`` for a product as read from Open Food Facts (None = not there)."""
-    mapped = off.map_product(product, gtin14) if product else None
+    mapped = off.map_product(product, gtin14, as_listed=True) if product else None
     per = basis(product)
     has_numbers = mapped is not None and mapped.status == "found" and "prepared_values" not in mapped.quality
     if mapped is not None and not has_numbers:

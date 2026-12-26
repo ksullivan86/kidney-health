@@ -38,6 +38,7 @@ import httpx2
 from .brand import EDITION, LOGGER_NAME, PROJECT_URL, USER_AGENT_OFF  # the names, not the module: ``brand`` is a food's field here
 from . import additives, egress
 from .gtin import off_code
+from .nutrients import as_printed
 from .textclean import clean_label, clean_text
 
 log = logging.getLogger(f"{LOGGER_NAME}.off")
@@ -115,6 +116,7 @@ HIGH_GI_MIN_SUGARS_PER_100 = 5.0  # g per 100 mL (note 03 R3)
 # category, but a product tagged both ways is flagged anyway: leaving a drink out of suggestions is the safe side.
 ALCOHOLIC_BEVERAGES_TAG = "en:alcoholic-beverages"
 SALT_TAG = "en:salts"
+US_TAG = "en:united-states"
 US_CA_TAGS = ("en:united-states", "en:canada")
 # Drink powders are tagged en:beverages too (en:dehydrated-beverages sits under both en:beverages and
 # en:dried-products-to-be-rehydrated in the OFF categories taxonomy, checked 2026-10-07): they are not a liquid.
@@ -640,7 +642,11 @@ def _per_value(nutriments: Mapping[str, Any], name: str, infix: str, per_serving
     per_100 = _finite_number(nutriments.get(f"{name}{infix}_100g"))
     if per_100 is None:
         return None
-    return per_100 * serving_g / 100.0
+    worked_out = per_100 * serving_g / 100.0
+    # A record can hold both, and the serving's is what the label says (160 calories, not 48.5 x 3.25 = 158). It is used only when
+    # the two agree: some records repeat the 100 g number as the serving's.
+    serving = _finite_number(nutriments.get(f"{name}{infix}_serving"))
+    return serving if serving is not None and abs(serving - worked_out) <= 0.05 * worked_out else worked_out
 
 
 def _has_any(nutriments: Mapping[str, Any], infix: str) -> bool:
@@ -693,7 +699,7 @@ def _serving(product: Mapping[str, Any], liquid: bool) -> tuple[float, str, list
     return 100.0, ("100 mL" if liquid else "100 g"), quality
 
 
-# US labels round these to the nearest 10 mg (21 CFR 101.9(c)(8)(iii); sodium above 140 mg, (c)(4)).
+# US labels print these in steps of 10 mg (:data:`app.nutrients.LABEL_STEPS`; sodium above 140 mg).
 LABEL_MINERALS = ("sodium_mg", "potassium_mg", "phosphorus_mg", "calcium_mg")
 SALT_WORD_RE = re.compile(r"(?<![a-z])(?:salt|sodium chloride)(?![a-z])")
 NOT_SALT_RE = re.compile(r"(?<![a-z])(?:(?:no|without|zero|low|potassium|substitute)[ -](?:added[ -])?salt|salt[ -](?:free|substitute))(?![a-z])")
@@ -741,8 +747,9 @@ def leave_out(nutrients: dict[str, float | None], codes: Iterable[str]) -> None:
             nutrients["sodium_mg"] = None
 
 
-def map_product(product: Mapping[str, Any], gtin14: str) -> Mapped:
-    """Map an Open Food Facts product (fresh or trimmed) to the app's food model (note 03 R3)."""
+def map_product(product: Mapping[str, Any], gtin14: str, *, as_listed: bool = False) -> Mapped:
+    """Map an Open Food Facts product (fresh or trimmed) to the app's food model (note 03 R3). ``as_listed``: keep its numbers as
+    they are there, wrong or not, for a person who is about to correct them (:func:`app.off_send.plan`)."""
     product = trim_product(product)
     code = off_code(gtin14)
     name = (
@@ -824,10 +831,12 @@ def map_product(product: Mapping[str, Any], gtin14: str) -> Mapped:
             nutrients[key] = None
             implausible.append(key)
     quality.extend(f"implausible:{key}" for key in implausible)
-    if not per_serving_label and "no_serving" not in quality:
+    if not as_listed and not per_serving_label and "no_serving" not in quality:
         doubts = doubtful(nutrients, serving_g, ingredients, us_label)
         leave_out(nutrients, doubts)
         quality.extend(doubts)
+        if US_TAG in countries:
+            nutrients = as_printed(nutrients)
 
     no_nutrition = weight_unknown or str(product.get("no_nutrition_data") or "") == "on" or all(
         nutrients.get(k) is None for k in ("calories_kcal", "protein_g", "fat_g", "carbs_g")

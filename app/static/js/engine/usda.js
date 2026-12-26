@@ -120,6 +120,16 @@
     return [100, '100 g'];
   }
 
+  // foods.container_ml: the real [serving_g, serving_desc] of a serving that is one whole container, or null when it is right.
+  const CONTAINER_RE = /^1 (?:shake|bottle|can|carton|container|box|pouch)\b[^0-9]*([0-9]+(?:\.[0-9]+)?) ?(?:fl\.? ?)?oz\b/i;
+  function containerMl(servingG, desc) {
+    const found = CONTAINER_RE.exec(desc || '');
+    const shown = `(${KH.rules.pyG(servingG)} mL)`;
+    if (!found || !desc.endsWith(shown) || Math.abs(Number(found[1]) * 30 - servingG) > 0.6) return null;
+    const real = Math.floor(Number(found[1]) * 29.5735 + 0.5);
+    return real === servingG ? null : [real, `${desc.slice(0, -shown.length)}(${KH.rules.pyG(real)} mL)`];
+  }
+
   // foods.map_usda_record: { kwargs: {name, brand, category, serving_desc, serving_g, nutrients, flags, kidney_notes},
   // gtin14, ingredients_text, additives, quality }, the server's UsdaMapped.
   function mapRecord(data, fdcId) {
@@ -149,7 +159,7 @@
       if (amount != null) per100g.set(key, amount);
     }
 
-    const [servingG, servingDesc] = servingOf(data);
+    let [servingG, servingDesc] = servingOf(data);
     const quality = [];
     if (servingDesc === '100 g' && !truthy(get(data, 'foodPortions')) && !truthy(get(data, 'servingSize'))) quality.push('no_serving');
     const unit = str(or(get(data, 'servingSizeUnit'), '')).toLowerCase();
@@ -167,7 +177,10 @@
         const value = labelValue(get(labels, labelKey));
         if (value != null) nutrients[key] = value;
       }
+      Object.assign(nutrients, KH.rules.asPrinted(nutrients)); // USDA works these out from its amounts for 100 g
     }
+
+    if (isMl) [servingG, servingDesc] = containerMl(servingG, servingDesc) || [servingG, servingDesc]; // after the numbers, which are for USDA's size
 
     const ingredients = T.cleanText(get(data, 'ingredients'), { maxLen: MAX_INGREDIENTS_CHARS, keepNewlines: true });
     const scan = KH.additives.scan([], ingredients, description);
@@ -233,5 +246,5 @@
     };
   }
 
-  KH.usda = { mapRecord, row, searchItem, categoryStr, NUTRIENT_NUMBERS, CATEGORY_MAP, LABEL_NUTRIENTS };
+  KH.usda = { containerMl, mapRecord, row, searchItem, categoryStr, NUTRIENT_NUMBERS, CATEGORY_MAP, LABEL_NUTRIENTS };
 })();

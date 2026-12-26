@@ -85,11 +85,21 @@ could not be reached. Foods saved from Open Food Facts before are not offered in
 and saved meals keep them, and a food whose numbers you corrected stays yours. The switch is the same one in the web app and the
 iPhone app: change it in either place.
 
+### The numbers on the package
+
+USDA and Open Food Facts keep amounts for 100 g, and those are rounded. Working a serving out from them lands beside the label: 158 or 159
+calories for a shake that says 160. A US label can only print certain steps, such as 10 calories above 50 or 1 g of protein
+([21 CFR 101.9](https://www.ecfr.gov/current/title-21/section-101.9), [FDA](https://www.fda.gov/media/117402/download)). So for US packaged foods a
+number within 4% of a step becomes that step. Other foods keep their numbers. The rule is `as_printed` in `app/nutrients.py`.
+
+US labels also count a fluid ounce as 30 mL, so USDA lists an 11.5 fl oz bottle as 345 mL. When the serving is the whole container, the app
+shows what it holds: 340 mL.
+
 ### Numbers that look typed wrong
 
 Anyone can edit Open Food Facts, and its form asks for the amount in 100 g. Some people type the amount for the whole serving there. The app
 would then multiply it by the serving. It checks for this on US products of any size but 100 g: labels there round potassium, sodium,
-phosphorus and calcium to 10 mg ([21 CFR 101.9](https://www.ecfr.gov/current/title-21/section-101.9)). When two or more are round for 100 g but
+phosphorus and calcium to 10 mg ([FDA](https://www.fda.gov/media/117402/download)). When two or more are round for 100 g but
 not for the serving, they are left out and the food says why. If the calories and macros look the same way, they stay, with a warning.
 0 sodium in a food with salt in its ingredients is left out too. The rule is `doubtful` in `app/off.py`.
 

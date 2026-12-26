@@ -73,6 +73,33 @@ def round_nutrients(values: Mapping[str, float | None]) -> dict[str, float | int
     return {key: round_value(key, values.get(key)) for key in NUTRIENT_KEYS}
 
 
+# The steps a US Nutrition Facts label prints: (value up to which the step holds, step). Calories 5 to 50, then 10; fat 0.5 g to 5 g,
+# then 1 g; sodium 5 mg to 140 mg, then 10 mg; carbohydrate, fiber, sugars and protein 1 g (21 CFR 101.9(c)). Potassium, phosphorus
+# and calcium 10 mg (FDA, Nutrition and Supplement Facts Labels: Questions and Answers, 2019, https://www.fda.gov/media/117402/download).
+LABEL_STEPS: dict[str, tuple[tuple[float, float], ...]] = {
+    "calories_kcal": ((50, 5), (math.inf, 10)), "fat_g": ((5, 0.5), (math.inf, 1)), "sat_fat_g": ((5, 0.5), (math.inf, 1)),
+    "sodium_mg": ((140, 5), (math.inf, 10)), "carbs_g": ((math.inf, 1),), "fiber_g": ((math.inf, 1),), "sugar_g": ((math.inf, 1),),
+    "protein_g": ((math.inf, 1),), "potassium_mg": ((math.inf, 10),), "phosphorus_mg": ((math.inf, 10),), "calcium_mg": ((math.inf, 10),),
+}
+LABEL_ROUNDING = 0.04
+
+
+def as_printed(values: Mapping[str, float | None]) -> dict[str, float | None]:
+    """A US packaged food's numbers for one serving, as its label prints them (owner, 2026-12-26: a shake with 160 calories on the
+    front showed 158 and 159). USDA and Open Food Facts keep amounts for 100 g, rounded, so working the serving out again lands
+    beside the label. A label can only print the steps above, so a number within 4% of one is that one. Others are left alone. Pure."""
+    out = dict(values)
+    for key, steps in LABEL_STEPS.items():
+        value = out.get(key)
+        if value is None or not math.isfinite(value):
+            continue
+        step = next(size for limit, size in steps if value <= limit)
+        printed = step * round(value / step)
+        if value >= step and abs(printed - value) <= LABEL_ROUNDING * value:
+            out[key] = printed
+    return out
+
+
 def empty_totals() -> dict[str, float]:
     return {key: 0.0 for key in NUTRIENT_KEYS}
 

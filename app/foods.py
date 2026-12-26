@@ -34,7 +34,7 @@ from .auth.errors import ApiProblem
 from .row_versions import IfMatch, check_if_match, precondition_failed
 from .db import get_db, get_meta, set_meta, utcnow
 from .models import Categories, Food, FoodCreate, FoodList, UsdaImport, UsdaSearchResult
-from .nutrients import NUTRIENT_BY_KEY, NUTRIENT_KEYS, food_warnings, kidney_rating, round_nutrients, round_value
+from .nutrients import NUTRIENT_BY_KEY, NUTRIENT_KEYS, as_printed, food_warnings, kidney_rating, round_nutrients, round_value
 
 log = logging.getLogger(f"{LOGGER_NAME}.foods")
 router = APIRouter(prefix="/api/foods", tags=["foods"], dependencies=[Depends(current_user)])
@@ -818,6 +818,22 @@ def _usda_serving(data: Mapping[str, Any]) -> tuple[float, str]:
     return 100.0, "100 g"
 
 
+FL_OZ_ML = 29.5735
+_CONTAINER_RE = re.compile(r"1 (?:shake|bottle|can|carton|container|box|pouch)\b[^0-9]*([0-9]+(?:\.[0-9]+)?) ?(?:fl\.? ?)?oz\b", re.IGNORECASE)
+
+
+def container_ml(serving_g: float, serving_desc: str) -> tuple[float, str] | None:
+    """The real size of a serving that is one whole container, or None when it is right already. US labels count a fluid ounce as
+    30 mL (21 CFR 101.9(b)(5)(viii)), so USDA lists an 11.5 fl oz bottle as 345 mL. The bottle holds, and prints, 340.
+    Twin: ``KH.usda.containerMl``."""
+    found = _CONTAINER_RE.match(serving_desc)
+    shown = f"({serving_g:g} mL)"
+    if not found or not serving_desc.endswith(shown) or abs(float(found[1]) * 30 - serving_g) > 0.6:
+        return None
+    real = float(math.floor(float(found[1]) * FL_OZ_ML + 0.5))
+    return None if real == serving_g else (real, serving_desc.removesuffix(shown) + f"({real:g} mL)")
+
+
 # labelNutrients (per serving, as printed on a branded label) → registry key. The FoodData Central
 # OpenAPI spells potassium "postassium"; both spellings are accepted (note 03 F3).
 USDA_LABEL_NUTRIENTS: dict[str, str] = {
@@ -917,6 +933,10 @@ def map_usda_record(data: Mapping[str, Any], fdc_id: int) -> UsdaMapped:
             value = _label_value(labels.get(label_key))
             if value is not None:
                 nutrients[key] = value
+        nutrients = as_printed(nutrients)  # USDA works these out from its amounts for 100 g: 159 for the 160 on the package
+
+    if is_ml:  # after the numbers above, which are for USDA's size
+        serving_g, serving_desc = container_ml(serving_g, serving_desc) or (serving_g, serving_desc)
 
     flags: list[str] = []
     ingredients = clean_text(data.get("ingredients"), max_len=additives.MAX_INGREDIENTS_CHARS, keep_newlines=True)

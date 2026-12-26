@@ -278,7 +278,7 @@ def test_diet_coke() -> None:
     assert (m.status, m.name, m.brand, m.category) == ("found", "Diet Coke Soft Drink", "Coke", "Beverages")
     assert (m.serving_g, m.serving_desc) == (354.9, "1 can (354.9 mL)")
     n = rounded(m)
-    assert n["sodium_mg"] == 40.1 and n["calories_kcal"] == 0 and n["carbs_g"] == 0
+    assert n["sodium_mg"] == 40 and n["calories_kcal"] == 0 and n["carbs_g"] == 0
     assert n["potassium_mg"] is None and n["phosphorus_mg"] is None  # unknown, never 0
     assert n["fluid_ml"] == 354.9
     assert m.flags == ["phosphate_additive", "counts_as_fluid", "processed"]

@@ -132,6 +132,22 @@
     const r = Number(`${k}e-${nd}`);
     return x < 0 ? -r : r;
   }
+  // nutrients.as_printed: a US packaged food's numbers for one serving, as its label prints them.
+  const LABEL_STEPS = { calories_kcal: [[50, 5], [Infinity, 10]], fat_g: [[5, 0.5], [Infinity, 1]], sat_fat_g: [[5, 0.5], [Infinity, 1]],
+    sodium_mg: [[140, 5], [Infinity, 10]], carbs_g: [[Infinity, 1]], fiber_g: [[Infinity, 1]], sugar_g: [[Infinity, 1]], protein_g: [[Infinity, 1]],
+    potassium_mg: [[Infinity, 10]], phosphorus_mg: [[Infinity, 10]], calcium_mg: [[Infinity, 10]] };
+  const LABEL_ROUNDING = 0.04;
+  function asPrinted(values) {
+    const out = { ...values };
+    for (const [key, steps] of Object.entries(LABEL_STEPS)) {
+      const value = out[key];
+      if (value == null || !Number.isFinite(value)) continue;
+      const step = steps.find(([limit]) => value <= limit)[1];
+      const printed = step * pyRound(value / step);
+      if (value >= step && Math.abs(printed - value) <= LABEL_ROUNDING * value) out[key] = printed;
+    }
+    return out;
+  }
   // nutrients._half_up: Decimal(repr(x)).quantize(10**-places, ROUND_HALF_UP).
   function halfUp(x, places) {
     x = Number(x);
@@ -515,7 +531,7 @@
     // display formatting
     isInt, roundVal, fmtNum, fmtWithUnit, fmtServings, pct,
     // Python-compatible numbers
-    pyRound, halfUp, isIntUnit, roundValue, roundNutrients, pyG, pyRepr, pyFmt, pyFsum, sqliteSum,
+    pyRound, asPrinted, halfUp, isIntUnit, roundValue, roundNutrients, pyG, pyRepr, pyFmt, pyFsum, sqliteSum,
     // warnings and ratings
     thresholdLevel, carbChoicesText, warningMessage, evaluateWarnings, ratingFromWarnings,
     // totals, daily status, alerts
