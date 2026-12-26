@@ -573,7 +573,7 @@
       h('div', { id: 'set-house-place-msg', role: 'status' }));
   }
   function placeButton(body, home) {
-    const btn = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `I am at ${home.name} now: save its place` }, home.lat != null ? 'Save its place again' : 'I am here now');
+    const btn = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `${home.lat != null ? 'Save its place again' : 'I am here now'}: ${home.name}` }, home.lat != null ? 'Save its place again' : 'I am here now');
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       try {

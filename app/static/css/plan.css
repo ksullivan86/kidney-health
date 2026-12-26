@@ -282,7 +282,7 @@
 /* The Kitchen's own menu (js/views/kitchen.js, design note 55): the switch on a phone, a sidebar on a wide screen. */
 .kx-top { margin-bottom: 12px; }
 .kx-switch { display: flex; width: 100%; }
-.kx-switch .seg { flex: 1 1 0; min-height: var(--tap); font-weight: 600; }
+.kx-switch .seg { flex: 1 1 0; min-height: var(--tap); padding: 0 4px; font-weight: 600; }
 .kx-layout { display: block; }
 .kx-rail { display: none; }
 .kx-page { min-width: 0; }
@@ -530,3 +530,5 @@
 .receipt-line-row select { flex: 1 1 auto; min-width: 0; }
 .receipt-total { font-weight: 600; }
 .kp-price { font-variant-numeric: tabular-nums; }
+#set-household .token-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#set-household .form-grid, #set-household .settings-actions { margin-top: 8px; }
