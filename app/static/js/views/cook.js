@@ -56,7 +56,7 @@
       if (!name.value.trim()) { name.focus(); toast('Give the pot a name.', 'error'); return; }
       open(await ask('POST', '/api/cooks', { name: name.value.trim() }));
     }));
-    const alone = h('p', { class: 'muted', hidden: true }, 'You are not in a household, so only you can add for now. To cook with others, open Settings → Household.');
+    const alone = h('p', { class: 'muted', hidden: true }, 'You are not in a household, so only you can add for now. To cook with others, join or start one in Settings → Household.');
     const grid = h('ul', { class: 'make-grid', role: 'list' });
     const recipes = h('div', { hidden: true }, h('h3', { class: 'make-h' }, 'Or start from a recipe'), grid);
     body.append(alone, h('div', { class: 'field' }, h('label', { for: 'cook-name' }, 'What are you making?'), h('div', { class: 'cook-start' }, name, empty)), recipes);

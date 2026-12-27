@@ -1,11 +1,12 @@
 /* Kidney Diet Log — Settings → Household: share one pantry and your batches with the people you live with (design note 44 §2.1;
    app/household.py).
 
-   * KH.household.render(body) fills the Settings section and answers whether it should show: false when the server has no
-     accounts (GET /api/household answers 404), in the demo, and in the iPhone app with no server (a household lives on the server).
+   * KH.household.render(body) fills the Settings section and answers whether it should show: false in the demo and when the server has no
+     accounts (GET /api/household answers 404). The iPhone app always shows it: with no server, or one that is too old, it says what is
+     missing and has the button for it (design note 68). A part that is only gone leaves nobody a way to find out.
    * It belongs to everyone in it (design note 68): each can rename it, invite people, look after the homes and leave. Nobody can take
      anyone else out, and it ends when the last one leaves.
-   * Not in one: the invites waiting for you, make a household, or join one with a code.
+   * Not in one: the invites waiting for you, how to join one, a code, or start one.
    * In one: who is in it, the people on this server to invite with one tap (or a user name to type, where the admin keeps the list
      off), who was asked, a code for anyone else, and Leave.
    * KH.household.loadInvites() shows an invite at the top of Today, and names it on Add, where the app opens.
@@ -78,10 +79,13 @@
   async function render(body, focusSel = null) {
     if (demo()) { clear(body); return false; }
     const ticket = ++drawSeq;
+    const missing = isDevice() ? await whatIsMissing() : null;
+    if (ticket !== drawSeq) return true;
+    if (missing) { clear(body).append(...notReady(body, missing)); watchFor(body); return true; }
     let res, asks;
     try { [res, asks] = await Promise.all([A.get(), A.myAsks()]); } catch (err) {
       if (ticket !== drawSeq) return true;
-      if (err && err.status === 404) { clear(body); return false; }
+      if (err && err.status === 404 && !isDevice()) { clear(body); return false; }
       clear(body).append(h('p', { class: 'form-error' }, `Could not load this: ${(err && (err.detail || err.message)) || 'unknown error'}`));
       return true;
     }
@@ -180,12 +184,74 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Not in a household: make one or join one
+  // The iPhone app with nothing to ask: no server, a server that is too old, or no answer
+  // ---------------------------------------------------------------------------
+  const SINCE = '0.53'; // the first version whose server shares its households with the app
+  async function whatIsMissing() {
+    const S = KH.mock.serverApi;
+    const { state: paired, about } = await S.check();
+    if (paired === 'both' && about && about.household) return null;
+    if (paired === 'offline') return { why: S.offlineText(), again: true };
+    if (paired === 'error') return { why: 'Your server did not answer as expected. Try again in a moment.', again: true };
+    if (paired === 'add_only') return { why: 'This app can only send to your server, not read from it. Connect it again to use a household here.', connect: 'Connect again' };
+    if (paired === 'both' || paired === 'old_server') return { why: `Your server does not share households with this app yet. It needs version ${SINCE} or newer. Ask whoever runs it to update it.`, again: true };
+    return { why: 'A household lives on a server, so everyone in it sees the same pantry. This app is not connected to one yet.', connect: 'Connect to your server' };
+  }
+  // Draws the section again once the app is connected, so nobody has to leave Settings and come back.
+  let watching = null;
+  function watchFor(body) {
+    if (watching) return;
+    const S = KH.mock.serverApi;
+    watching = S.subscribe(() => {
+      if (!$('#set-house-missing', body)) { watching(); watching = null; return; }
+      render(body);
+    });
+  }
+  let waiting = 0;
+  /** The connecting itself is in the app's own screen, which says nothing to the page: look every 2 seconds for 5 minutes. */
+  function lookWhileConnecting(body) {
+    clearInterval(waiting);
+    const until = Date.now() + 5 * 60000;
+    waiting = setInterval(() => {
+      if (Date.now() > until || state.view !== 'settings' || !$('#set-house-missing', body)) { clearInterval(waiting); return; }
+      KH.mock.serverApi.check({ force: true });
+    }, 2000);
+  }
+  function notReady(body, { why, connect = '', again = false }) {
+    const buttons = h('div', { class: 'settings-actions' });
+    if (connect) {
+      buttons.append(h('button', { class: 'btn primary', type: 'button', id: 'set-house-connect',
+        onclick: () => { try { window.webkit.messageHandlers.phone.postMessage('settings'); lookWhileConnecting(body); } catch (e) { toast('Open this in the iPhone app', 'error'); } } }, connect));
+    }
+    if (again) {
+      const btn = h('button', { class: 'btn secondary', type: 'button', id: 'set-house-again' }, 'Try again');
+      btn.addEventListener('click', async () => { btn.disabled = true; KH.mock.serverApi.forget(); await render(body); });
+      buttons.append(btn);
+    }
+    return [h('p', {}, INTRO), h('p', { class: 'setting-status', id: 'set-house-missing', role: 'status' }, why), buttons,
+      h('h4', { class: 'settings-minor' }, 'How you join one'), howToJoin('your name')];
+  }
+  /** The same three steps wherever someone asks how it works. */
+  const howToJoin = (who) => h('ol', { class: 'house-steps', id: 'set-house-how' },
+    h('li', {}, 'You both have an account on the same server.'),
+    h('li', {}, 'Someone in the household opens Settings → Household and taps ', h('b', {}, 'Invite'), ` next to ${who}.`),
+    h('li', {}, 'The invite shows here and at the top of Today. Tap ', h('b', {}, 'Join'), '.'));
+
+  // ---------------------------------------------------------------------------
+  // Not in a household: join one or start one
   // ---------------------------------------------------------------------------
   function notInOne(body, res) {
+    const me = !isDevice() && state.me ? state.me.display_name || state.me.username : '';
+    const look = h('button', { class: 'btn secondary', type: 'button', id: 'set-house-look' }, 'Look for an invite');
+    look.addEventListener('click', async () => {
+      look.disabled = true;
+      await render(body);
+      const card = $('.house-invite', body);
+      if (card) { card.scrollIntoView({ block: 'center' }); loadInvites(true); } else { toast('No invite yet'); const again = $('#set-house-look', body); if (again) again.focus(); }
+    });
     const name = h('input', { id: 'set-house-name', type: 'text', maxlength: 60, autocomplete: 'off', value: 'Home' });
     const moveNew = moveBox('set-house-move-new', res.mine);
-    const make = h('button', { class: 'btn primary', type: 'button', id: 'set-house-make' }, 'Make a household');
+    const make = h('button', { class: 'btn primary', type: 'button', id: 'set-house-make' }, 'Start a household');
     make.addEventListener('click', async () => {
       make.disabled = true;
       try {
@@ -210,18 +276,20 @@
     });
 
     return [
-      h('p', { class: 'hint' }, 'Is someone you live with in one already? Ask them to invite you. The invite shows here and on Today.'),
+      h('h4', { class: 'settings-minor' }, 'Join a household'),
+      howToJoin(me ? `your name, ${me}` : 'your name'),
+      h('div', { class: 'settings-actions' }, look),
       h('div', { id: 'set-house-tell' }),
-      h('h4', { class: 'settings-minor' }, 'Make a household'),
-      h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-name' }, 'Name'), name)),
-      ...(moveNew.el ? [h('p', {}, moveNew.el)] : []),
-      h('div', { class: 'settings-actions' }, make),
       h('h4', { class: 'settings-minor' }, 'Join with a code'),
       h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-code' }, 'Code'), code,
         h('span', { class: 'hint', id: 'set-house-code-hint' }, 'Anyone in the household can make a code. It works once, for 2 days.'))),
       ...(moveJoin.el ? [h('p', {}, moveJoin.el)] : []),
-      h('p', { class: 'hint' }, 'Anything you do not move stays yours and comes back if you leave.'),
       h('div', { class: 'settings-actions' }, join),
+      h('h4', { class: 'settings-minor' }, 'Start a household'),
+      h('p', {}, 'Nobody you live with has one yet? Start it here. Then tap Invite next to their names.'),
+      h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-name' }, 'Name'), name)),
+      ...(moveNew.el ? [h('p', {}, moveNew.el), h('p', { class: 'hint' }, 'Anything you do not move stays yours and comes back if you leave.')] : []),
+      h('div', { class: 'settings-actions' }, make),
     ];
   }
 
@@ -259,7 +327,8 @@
       onConfirm: async () => { await A.leave(); toast(`You left ${hh.name}`, 'ok'); await render(body, '#set-house-make'); return true; },
     }));
     actions.append(leave);
-    parts.push(h('h4', { class: 'settings-minor' }, 'Leave'),
+    parts.push(h('h4', { class: 'settings-minor', id: 'set-house-other-h' }, 'Join another household, or leave'),
+      h('p', {}, 'You can be in one household at a time. To join another, ask someone in it to invite you. The invite shows here and on Today, and when you tap Join you move over.'),
       h('p', { class: 'hint' }, 'Nobody can take anyone else out. The household ends when the last person leaves.'), actions);
     return parts;
   }
@@ -602,9 +671,10 @@
     };
     setTimeout(look, 150);
   }
-  /** This person can make or join a household here. */
+  /** Settings has something to say about a household here. */
   async function available() {
     if (demo()) return false;
+    if (isDevice()) return true;
     try { await A.get(); return true; } catch (e) { return false; }
   }
 

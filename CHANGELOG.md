@@ -22,6 +22,26 @@ Admins can open Server administration from the iPhone app, and the app fills in 
 * Name fields now ask for your name in the way that lets an iPhone offer it above the keyboard.
 * Signing in returns you to the page you opened, also through a sign-in service.
 
+## 0.56.0 — 2026-12-27
+
+Settings now says how to join a household.
+
+### Upgrading from 0.55 (read this first)
+
+There is no schema step. Change the image tag to `:0.56` and start it.
+
+### Changed
+
+* **Settings → Household** is near the top, and first in the menu at the top. It starts with how to join one. **Look for an invite**
+  checks at once. **Start a household** was called Make a household.
+* If you are in a household already, it says how to move to another one.
+* The pantry has **Join or start a household** for people who are not in one.
+
+### Fixed
+
+* The iPhone app hid Household when it was not connected to a server, or when the server was older than 0.53. It now says which one it is,
+  with a button to connect or try again.
+
 ## 0.55.0 — 2026-12-27
 
 Importing a recipe works again when a page holds something odd.

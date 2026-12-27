@@ -1608,6 +1608,13 @@
       <div id="set-iphone-body" class="settings-body"></div>
     </section>
 
+    <!-- A household that shares one pantry and its batches (design notes 44 and 68; js/views/household.js), near the top so nobody hunts for
+         how to join one (owner, 2026-12-26). Not in the demo, nor on a server without accounts. The iPhone app always shows it. -->
+    <section class="card settings-section" id="set-household" data-title="Household: join or invite" aria-labelledby="set-household-h" hidden>
+      <h2 class="card-title" id="set-household-h">Household</h2>
+      <div id="set-household-body" class="settings-body"></div>
+    </section>
+
     <section class="card settings-section" id="set-account" data-title="Account" aria-labelledby="set-account-h">
       <h2 class="card-title" id="set-account-h">Account</h2>
       <div id="set-account-body" class="settings-body"></div>
@@ -1623,13 +1630,6 @@
     <section class="card settings-section" id="set-care" data-title="Care team" aria-labelledby="set-care-h" hidden>
       <h2 class="card-title" id="set-care-h">Care team</h2>
       <div id="set-care-section" class="settings-body"></div>
-    </section>
-
-    <!-- A household that shares one pantry and its batches (design note 44 §2.1; js/views/household.js): shown only on a server with
-         accounts, never in the demo or the iPhone app. -->
-    <section class="card settings-section" id="set-household" data-title="Household" aria-labelledby="set-household-h" hidden>
-      <h2 class="card-title" id="set-household-h">Household</h2>
-      <div id="set-household-body" class="settings-body"></div>
     </section>
 
     <section class="card settings-section" id="set-prefs" data-title="Preferences" aria-labelledby="set-prefs-h">
