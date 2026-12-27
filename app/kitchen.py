@@ -423,7 +423,7 @@ def wall_homes(request: Request, caller: WallCaller, conn: sqlite3.Connection = 
 
 @router.get("/days", response_model=NoDays, summary="Always empty: households have no schedule any more", deprecated=True)
 def wall_days(request: Request, caller: WallCaller) -> dict[str, Any]:
-    """Kitchen Walls from before 0.63 still ask, and their meal plan would not open on a 404."""
+    """Kitchen Walls from before 0.64 still ask, and their meal plan would not open on a 404."""
     _available(request)
     return {"days": []}
 

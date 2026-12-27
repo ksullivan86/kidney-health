@@ -47445,7 +47445,7 @@
     "/push/v1/kitchen/days": {
       "get": {
         "deprecated": true,
-        "description": "Kitchen Walls from before 0.63 still ask, and their meal plan would not open on a 404.",
+        "description": "Kitchen Walls from before 0.64 still ask, and their meal plan would not open on a 404.",
         "operationId": "kitchen_wall_days",
         "responses": {
           "200": {

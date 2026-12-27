@@ -217,7 +217,7 @@ def test_the_token_is_the_households_and_ends_with_it(house):
 
 def test_the_wall_sees_the_locations_and_says_whose_pantry(house):
     """Locations (design notes 47 and 68): the wall lists them and one's pantry, and names the one food comes out of. There is no schedule: a
-    wall from before 0.63 still gets an empty answer when it asks for one, so its meal plan opens."""
+    wall from before 0.64 still gets an empty answer when it asks for one, so its meal plan opens."""
     owner, _ = house
     lake = owner.post("/api/household/homes", json={"name": "Lake"}).json()["id"]
     rice = food(owner, "Rice", 100)

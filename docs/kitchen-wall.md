@@ -80,9 +80,9 @@ Things to know:
 * **Locations.** A household is the people. A location is a place they cook in, such as Home, Lake or an address, and is called `home`
   in the API. Each pantry item has `home_id` and `home`; `GET pantry?home_id=` lists one location. `POST pantry/use`, `POST plan/cooked`
   and `GET menu` take an optional `home_id`: the location whose pantry is meant. Without it, it is the main one. Food is never taken from
-  another location. Send it only when `GET about` has `"locations": true` (0.63); an older server answers `400`. Locations are added in the
+  another location. Send it only when `GET about` has `"locations": true` (0.64); an older server answers `400`. Locations are added in the
   app and are not in `changes`: read them again when you refresh.
-* **No schedule.** Until 0.62 a household could set where it was on which days. That is gone. `today` in `GET homes` is always null, and
+* **No schedule.** Until 0.63 a household could set where it was on which days. That is gone. `today` in `GET homes` is always null, and
   `GET days` always answers `{"days": []}`, so that an older Kitchen Wall keeps working.
 * **Menu.** Each dish has `meal_id`, `name`, `by` (whose recipe), `meal_hint`, `ingredients`, `servings_made`, `steps`,
   `source_url`, a `picture` to draw (`plate`, `bowl`, `smoothie` or `oats-jar`) and `photo`, which changes when the photo does.

@@ -6785,7 +6785,7 @@ The household belongs to everyone in it: each may rename it, invite, look after 
 * **Which pantry food comes out of.** `POST /api/pantry/use`, `POST /api/household/plan/cooked`, `POST /api/recipes/{id}/cooked` and
   `POST /api/shopping-lists/{id}/clear-ticked` (where it goes in) take an optional `home_id`, and `GET /api/household/menu?home_id=` looks in that
   pantry. Without it, it is the main one (`homes.home_to_use`). Never another one's. An entry that is changed is put right in the pantry it came
-  from (`pantry.home_of_items`). The server does not know where anyone is and there is no schedule: `household_days` (step 48) is unread since 0.63.
+  from (`pantry.home_of_items`). The server does not know where anyone is and there is no schedule: `household_days` (step 48) is unread since 0.64.
   An app sends `home_id` only to a server whose `/push/v1/about` has `services.locations`; the wall's `GET about` has `locations`. The wall's `GET homes`
   has `today: null` and its `GET days` answers `{"days": []}`, for walls from before.
 * **The location you are at** (schema step 74, `homes.lat`, `homes.lon`; `js/engine/home_place.js`; note 68). `PUT /api/household/homes/{id}/place`

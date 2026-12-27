@@ -279,7 +279,7 @@ SHARED_OR_SYSTEM = {
                        "scoped by household_id (tests/test_kitchen_changes.py)",
     "kitchen_purged": "per household, how far old tombstones of kitchen_changes were removed (tests/test_kitchen_changes.py)",
     "homes": "a household's homes, scoped by household_id; another household's home is 404 (tests/test_homes.py)",
-    "household_days": "no route reads or writes it since 0.63: it was the schedule of where a household is",
+    "household_days": "no route reads or writes it since 0.64: it was the schedule of where a household is",
     "shopping_items": "the rows of a shopping list, reached only through a list the person sees; another person's list is 404 "
                       "(tests/test_shopping_lists.py)",
     "pantry_photos": "the photo of a pantry item, reached only through an item the person sees; another person's item is 404 "

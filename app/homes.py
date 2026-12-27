@@ -12,7 +12,7 @@ A household is the people. A location is a place with its own name, such as Home
 * ``DELETE /api/household/homes/{id}`` → 204. Not the main home, and not a home that still has pantry items (409).
 
 The server does not know where anyone is. A request that takes food out of a pantry names the ``home_id``; without one it is the
-main location's (:func:`home_to_use`). Until 0.62 a household could set where it was on which days. Nobody had asked for that
+main location's (:func:`home_to_use`). Until 0.63 a household could set where it was on which days. Nobody had asked for that
 (owner, 2026-12-27), so it is gone. Its table, ``household_days``, is still there and nothing reads it.
 
 Only people in a household have homes: anyone else gets 404, and a home of another household is 404. A household always has at
