@@ -90,7 +90,8 @@ SOURCE = (
     "(FNDDS, October 2024 release) and Foundation Foods (April 2025 release), "
     "https://fdc.nal.usda.gov/ - public domain. Nutrients are per the listed "
     "household serving, scaled from the USDA per-100 g values. Entries with a "
-    "negative fdc_id are not USDA records; their values come from product labels."
+    "negative fdc_id are not USDA records; their values come from product labels, "
+    "and mirin's from Japan's Standard Tables of Food Composition (MEXT, 2023)."
 )
 
 # Registry key -> (SR Legacy nutrient id, expected unit). Order = output order.
@@ -412,7 +413,7 @@ _MARKS = {"~": "near", "=": "close"}
 def hardly_counts(food: dict) -> bool:
     """A serving of it adds almost nothing the app follows: a recipe line that names it without an amount can be left out."""
     n = food["nutrients"]
-    limits = {"carbs_g": 5, "potassium_mg": 100, "phosphorus_mg": 100, "sodium_mg": 250}
+    limits = {"carbs_g": 5, "potassium_mg": 150, "phosphorus_mg": 100, "sodium_mg": 250}
     return (food["category"] in ("Fruits", "Vegetables", "Dairy & Alternatives", "Condiments & Sauces")
             and all(n[key] is not None and n[key] <= most for key, most in limits.items()))
 
@@ -440,9 +441,9 @@ def recipe_table(portions: dict[int, list[tuple[str, float]]], built: dict[int, 
                 fail(f"recipe_ingredients.py: {fid} {name}={g} is not a USDA portion: {portions.get(fid)}")
             grams[name] = g
         foods[str(fid)] = {"g": dict(sorted(grams.items())), **({"trace": True} if r["trace"] else {"small": True} if hardly_counts(built[fid]) else {}),
-                           **({"dry": True} if r["new"] and r["new"][0].startswith("Dry ") else {}), **{k: r[k] for k in ("cooked", "drained", "bone", "bones", "skin") if r[k]}}
-    if lost := sorted(r["skin"] for r in RECIPE_FOODS if r["skin"] and str(r["skin"]) not in foods):
-        fail(f"recipe_ingredients.py: skin= names foods that are not in the table: {lost}")
+                           **({"dry": True} if r["new"] and r["new"][0].startswith("Dry ") else {}), **{k: r[k] for k in ("cooked", "drained", "bone", "bones", "skin", "spoon") if r[k]}}
+    if lost := sorted(r[k] for r in RECIPE_FOODS for k in ("skin", "spoon") if r[k] and str(r[k]) not in foods):
+        fail(f"recipe_ingredients.py: skin= or spoon= names foods that are not in the table: {lost}")
     return {**{group: {k: fid for k, (name, fid) in words.items() if name == group} for group in ("words", "near", "close")}, "foods": foods}
 
 
@@ -482,7 +483,8 @@ def main() -> None:
     for e in curated:
         validate_entry(e, seen_names, seen_ids)
     wanted = {e["fdc_id"] for e in curated if "fdc_id" in e}
-    unlisted = sorted(r["fdc_id"] for r in RECIPE_FOODS if r["fdc_id"] not in wanted)
+    listed = wanted | {-e["manual_id"] for e in curated if "manual_id" in e}
+    unlisted = sorted(r["fdc_id"] for r in RECIPE_FOODS if r["fdc_id"] not in listed)
     if unlisted:
         fail(f"recipe_ingredients.py names foods that are not in the list and have no 'new' part: {unlisted}")
 

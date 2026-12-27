@@ -14,32 +14,33 @@
   const has = (obj, k) => k != null && Object.prototype.hasOwnProperty.call(obj, k);
 
   // ---- twins of the constants in kitchen.py ----
-  const PLAIN = new Set(('about above acacia additional also any approx approximately around arthur as at available baby back bag baker bar barilla '
-    + 'bashed beaten bell below bertolli best beth bia big bite bitesize blanched blend block bob boiled boiling bone boneless '
-    + 'bottle bottom bought box brewed brick broken bruised brushing bulb bunch bush c cabot cage called campari can canned '
-    + 'carapelli caught certified chilled choice chop chopped chunk chunky cleaned clove clover cm co coarse coarsely colavita cold '
-    + 'colored colorful coloured container cook cooked cooking cool cored count counter couple cracked creamy crisco crisp crosswise '
-    + 'crown crumble crumbled crushed crystal cube cubed cup cut dash day defrosted delallo deli deseeded desired deveined diagonal '
-    + 'diagonally diamond dice diced discard discarded divided dollop dozen drain drained drizzle drizzling duncan dusting each ear '
-    + 'egg end english equal everyday extra farm fashioned favorite favourite fed few fillet fine finely firm firmly flaky flat '
-    + 'flesh floret fluffy for free fresh freshly frontier frozen frying g gallon garnish generous generously gently ghirardelli '
-    + 'giant glen glug gold golden goldn good gourmet goya gram grass grate grated greasing green ground half halved handful happy '
-    + 'head heaped heaping hearty heinz hellmann hershey high hine homemade hot hothouse house hulled husked i if in inch info '
-    + 'inspired intact into item jar jarred joe juiced julienned jumbo just kg kikkoman kind king kirkland knob knorr known kraft '
-    + 'lake land large lb leaf lean leaving left leftover lengthwise level lifeway light lightly like little loaf log long loosely '
-    + 'lovely lrg lurpak maggi maldon marzetti mashed matchstick mature mazola mccann mccormick med medium melted mild mill mince '
-    + 'minced mini mission ml more morton muir my naked natural naturally nature needed nestle new nice note nub ok okay old on only '
-    + 'optional or orange organic ounce our over oz package packed packet pam part pasteurized pasture patted pcs peel peeled '
-    + 'persian philadelphia picked pickling piece pillsbury pinch pink pint pitted plain plump plus pompeian portion pot pound pre '
-    + 'preference preferred premium prepared pressed primal progresso punnet pure purple quaker quality quart quarter quartered '
-    + 'rainbow raised range rasher raw real recipe red refrigerated refrigerator regular removed removing required reserve reserved '
-    + 'rib ribbon rinse rinsed ripe ro roasted room roughly rustic salted sargento scant scoop scrubbed see seeded seedless segment '
-    + 'separate separated separately serve serving several shamrock sharp shaved shaving sheet shell shelled shredded shucked sifted '
-    + 'simply simplynature size sized sizzlefish skin skinless slab slice sliced sm small smashed smooth snipped soft softened some '
-    + 'splash split spoon sprig sprinkle sprinkling square squeezed stalk stem stemmed stick store string stringed strip style sub '
-    + 'such sustainable swanson t tablespoon tail tart taste tasty tb tbs tbsp teaspoon tel temp temperature tender thawed thick '
-    + 'thickly thin thinly thinner third thumb tightly tillamook tin tinned tiny to toasted toll top torn total trader trimmed tsp '
-    + 'tub type unbleached uncooked unit unpeeled unsalted use used usual variety velvety very vine warm warmed washed we wedge '
+  const PLAIN = new Set(('about above acacia add additional also any approx approximately around arthur as at available average baby back bag baker bar '
+    + 'barilla bashed beaten bell below bertolli best beth bia big bit bite bitesize blanched blend block bob boiled boiling bone '
+    + 'boneless bottle bottom bought box brand brewed brick broken bruised brushing bulb bunch bush c cabot cage called campari can '
+    + 'canned carapelli caught certified chilled choice chop chopped chunk chunky cleaned clove clover cm co coarse coarsely '
+    + 'colavita cold colored colorful coloured container cook cooked cooking cool cooled cooling cored count counter couple cracked '
+    + 'creamy crisco crisp crosswise crown crumble crumbled crushed crystal cube cubed cup cut dash day defrosted delallo deli '
+    + 'deseeded desired deveined diagonal diagonally diamond dice diced divided dollop dozen drain drained drizzle drizzling duncan '
+    + 'dusting each ear egg end english envelope equal everyday extra farm fashioned favorite favourite fed few fillet fine finely '
+    + 'firm firmly flaky flat flesh floret fluffy for frank free fresh freshly friendly frontier frozen frying g gallon garnish '
+    + 'generous generously gently ghirardelli giant glen glug gold golden goldn good gourmet goya gr gram grass grate grated '
+    + 'greasing green ground half halved handful happy head heaped heaping hearty heinz hellmann hershey high hine homemade hot '
+    + 'hothouse house huge hulled husked i if in inch info inspired intact into item jar jarred joe juiced julienned jumbo just kg '
+    + 'kikkoman kilo kind king kirkland knob knorr known kraft lake land large lb leaf lean leaving left leftover lengthwise level '
+    + 'lifeway light lightly like little loaf log long loosely lovely lrg lurpak made maggi maldon marzetti mashed massive '
+    + 'matchstick mature mazola mccann mccormick med medium melted mild mill mince minced mini mission ml more morton muir my naked '
+    + 'natural naturally nature needed nestle new nice note nub ok okay old on only optional or orange organic ounce our over oz ozs '
+    + 'package packed packet pam part pasteurized pasture patted pcs peel peeled persian philadelphia picked piece pillsbury pinch '
+    + 'pink pint pitted pkt plain plump plus pompeian portion pot pound pre prebaked preference preferred premium prepared pressed '
+    + 'primal progresso punnet pure purple quaker quality quart quarter quartered rainbow raised range rao rasher raw ready real '
+    + 'recipe red refrigerated refrigerator regular removed removing required reserve reserved rib ribbon rinse rinsed ripe ro '
+    + 'roasted room roughly rustic sachet salted sargento scant scoop scrubbed season see seeded seedless segment separate separated '
+    + 'separately serve serving several shamrock sharp shaved shaving sheet shell shelled short shredded shucked sifted simply '
+    + 'simplynature size sized sizzlefish skin skinless slice sliced sm small smashed smooth snipped soft softened some splash split '
+    + 'spoon sprig sprinkle sprinkling square squeezed stalk start stem stemmed stick store string stringed strip style sub such '
+    + 'sustainable swanson t tablespoon tail tart taste tasty tb tbs tbsp teaspoon tel temp temperature tender thawed thick thickly '
+    + 'thin thinly thinner third thumb tightly tillamook tin tinned tiny to toasted toll top torn total trader trimmed tsp tub type '
+    + 'unbaked unbleached uncooked uncut unit unpeeled unsalted use used usual variety velvety very vine warm warmed washed we wedge '
     + 'weighing weight well wheel whisked white whole wild wiped with without x yellow yolk you young your zest zested').split(' '));
   const SEASONING_PLAIN = new Set(('american black blend brown california ceylon crumbled crushed dark flake garden grain granule greek herb himalayan hungarian '
     + 'indian iodized italian kashmiri kosher light mexican mild mix pod powder powdered rubbed sea seasoning seed smoked spanish '
@@ -58,6 +59,7 @@
   const WHOLE_BIRD = /\b(?:whole|rotisserie|roaster|barbecued)\s+(?:\w+\s+)?(?:chickens?|turkeys?|ducks?)\b(?!\s+(?:breast|thigh|leg|wing|drum))/i;
   const PAREN = /\(([^()]*)\)/;
   const ABOUT = /^(?:about|approx(?:imately|\.)?|around|roughly|~|each about|total|weighing)\s*/i;
+  const WEIGHS = /\b(?:about|approx(?:imately|\.)?|around|roughly|weighing) (?=[0-9])/i;
   const PLUS = /^(?:plus|\+|and|&)\s+/i;
   const UP_TO_YOU = /\b(?:for|to) (?:serv|garnish|top|dust|greas|brush|fry|sprinkl|drizzl|roll|decorat|finish|coat|taste|deep|shallow|the pan)|\boptional|\bas (?:needed|required|desired)|\bif (?:needed|desired)|\bgarnish|\btoppings?\b|\bdesired\b|\bof (?:your )?choice/i;
   const TWO_FOODS = /^[0-9./ ]+(?:[a-z]+\.? )?each\b/i;
@@ -66,7 +68,7 @@
   const NOT_FOOD = /\b(?:food colou?ring|skewers?|toothpicks?|parchment|baking paper|aluminum foil|foil|kitchen twine|twine|cupcake liners?|thermometer|piping bag|baking dish|roasting pan|slow cooker|instant pot|ice cubes?|popsicle sticks?|edible flowers?|liquid smoke|xanthan gum|guar gum|candy eyes|citric acid|cooler)\b/i;
   const CITRUS = ['lemon', 'lime', 'orange'];
   const SIZES = [['extra large', 'extra large'], ['extra-large', 'extra large'], ['jumbo', 'jumbo'], ['large', 'large'], ['medium', 'medium'], ['small', 'small'], ['big', 'large']];
-  const COUNTS = new Set(('bag ball bar batch block bottle bouquet bowl box brick bulb bunch can carton chunk clove cm cob container cube dollop drizzle drop ear envelope filet '
+  const COUNTS = new Set(('bag baguette ball bar batch block bottle bouquet bowl box brick bulb bunch can carton chunk clove cm cob container cube dollop drizzle drop ear envelope filet '
     + 'fillet floret glug half handful head inch jar knob leaf link loaf log pack package packet pat piece pkg pkt punnet rack rasher recipe rib ring round '
     + 'sachet scoop sheet shot sleeve slice spear splash sprig square stalk stick strip thumb tin tub tube wedge wheel').split(' '));
   const SAME_COUNT = {'tin': 'can', 'packet': 'package', 'pkg': 'package', 'pkt': 'package', 'sachet': 'package', 'pack': 'package', 'rasher': 'slice', 'filet': 'fillet'};
@@ -76,6 +78,8 @@
   const PINCH_ML = ML.tsp / 16;
   const MORE_VOLUME = { pint: ML.cup * 2, quart: ML.cup * 4, gallon: ML.cup * 16 };
   const MAX_PHRASE = 6;
+  const MOST_COUNTED = 40; // "600 tomatoes": more of a thing than a recipe counts, so the line meant something else
+  const LEAST_BIRD_G = 500; // "1 - 3 pound chicken" is one chicken of 3 pounds, not a pound of it
   const PARENS = /\([^()]*\)/g;
   const noBrackets = (text) => (text || '').replace(PARENS, ' ');
   const brackets = (text) => [...text.matchAll(/\(([^()]*)\)/g)];
@@ -143,7 +147,8 @@
     if (!best) return [null, 'near', words];
     const [fdcId, group, start, length] = best;
     const food = T.foods[fdcId];
-    const left = words.filter((w, i) => !(i >= start && i < start + length) && i >= kindWords.length && !/^[0-9]+$/.test(w) && !isPlain(w, food));
+    const said = new Set(words.filter((w, i) => (i >= start && i < start + length) || i < kindWords.length)); // "1 garlic clove, roughly 2 garlic cloves"
+    const left = words.filter((w, i) => !said.has(w) && !(i >= start && i < start + length) && i >= kindWords.length && !/^[0-9]+$/.test(w) && !isPlain(w, food));
     if (left.length || group === 'near') { // "canned red kidney beans": again without the words that say nothing
       const bare = words.filter((w) => !PLAIN.has(w) && !/^[0-9]+$/.test(w));
       const again = phrase(bare);
@@ -182,8 +187,15 @@
     }
     return null;
   }
+  // The first size word of a text: "medium or 3 large" is medium
+  function sizeIn(text) {
+    const found = SIZES.map(([word, key]) => [text.search(new RegExp(`\\b${word}\\b`)), -word.length, key]).filter(([at]) => at >= 0);
+    found.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return found.length ? found[0][2] : null;
+  }
   function lineGrams(parsed, food) {
-    const { amount, unit, text } = parsed;
+    let { amount } = parsed;
+    const { unit, text } = parsed;
     const { g } = food;
     if (amount == null || !(amount > 0)) return null;
     const low = text.toLowerCase();
@@ -204,6 +216,12 @@
         grams = mass * (each && (unit == null || COUNT_UNITS.includes(unit)) ? amount : 1);
         break;
       }
+      const weighs = grams == null && unit == null ? WEIGHS.exec(parsed.note || '') : null;
+      if (weighs) { // "2 swordfish fillets, about 6 oz each"
+        const tail = parsed.note.slice(weighs.index + weighs[0].length);
+        const mass = massIn(tail);
+        if (mass != null) grams = mass * (/^[^,(;]{0,25}\beach\b/i.test(tail) ? amount : 1);
+      }
     }
     if (grams != null && has(food, 'bone') && !BONELESS.test(text) && (food.bones || BONES.test(text))) grams *= food.bone; // bought with its bones: what is eaten
     if (grams != null) return has(food, 'cooked') && !/\bcooked\b/.test(low) ? grams * food.cooked : grams;
@@ -223,14 +241,14 @@
       const word = unit === 'piece' ? 'each' : unit;
       return has(g, word) ? amount * g[word] : saidVolume(text, g);
     }
-    const head = wordsOf(plain);
-    let size = null;
-    for (const where of [plain.toLowerCase(), inBrackets]) {
-      const hit = SIZES.find(([word]) => said(word, where));
-      if (hit) { [, size] = hit; break; }
-    }
+    let head = wordsOf(plain);
+    if (head[0] === 'dozen') { amount *= 12; head = head.slice(1); }
+    if (amount > MOST_COUNTED || ['pearl', 'boiler', 'cipollini'].some((w) => head.includes(w))) return null;
+    let size = sizeIn(plain.toLowerCase()) || sizeIn(inBrackets);
     for (const [i, word] of head.slice(0, 5).entries()) {
       if (has(MORE_VOLUME, word)) return volumeG(amount, MORE_VOLUME[word], g, text);
+      if (word === 'baguette' && head.includes('slice')) continue;
+      if (word === 'inch' && !has(g, 'inch') && i && /^[0-9]+$/.test(head[i - 1])) continue; // "8 9-inch tortillas"
       if (!COUNTS.has(word) || (word === 'half' && i && head[i - 1] === 'in')) continue; // "6 tomatoes, sliced in half"
       const name = SAME_COUNT[word] || word;
       if (['stalk', 'rib', 'stick', 'head', 'slice', 'fillet', 'leaf', 'ear', 'cob', 'bulb'].includes(name) && has(g, size) && has(g, name) && g[name] === g.each) return amount * g[size];
@@ -313,6 +331,8 @@
     if (fdcId == null) return silent && UP_TO_YOU.test(text) ? skip : { ...skip, sure: false, leave_out: false };
     let food = T.foods[fdcId];
     if (has(food, 'skin') && SKIN_ON.test(text)) { fdcId = food.skin; food = T.foods[fdcId]; }
+    if (has(food, 'spoon') && (parsed.unit === 'tsp' || parsed.unit === 'tbsp')) { fdcId = food.spoon; food = T.foods[fdcId]; }
+    if (food.dry && CANNED.test(noBrackets(text).split(',')[0])) sure = false; // "1 can adzuki beans" for dry beans
     const close = group === 'close';
     if (silent) {
       const out = UP_TO_YOU.test(text) || (hardlyCounts(food) && allSeasoning(left));
@@ -326,6 +346,7 @@
     if (WHOLE_BIRD.test(text) && parsed.unit == null && !food.bones) { // USDA's weight is for one breast, and a bird's own weight has its bones
       sure = false;
       if (!brackets(text).some((m) => massIn(m[1]))) grams = null;
+    } else if (WHOLE_BIRD.test(text) && has(MASS_G, parsed.unit) && grams != null && grams < LEAST_BIRD_G) { sure = false; grams = null;
     } else if (BONES.test(text) && !has(food, 'bone')) sure = false; // the weight has the bones in it: the person says how much is eaten
     return { fdc_id: fdcId, sure, grams, leave_out: grams == null && sure && !!food.trace, close };
   }

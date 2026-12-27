@@ -51,12 +51,12 @@ PLAIN |= frozenset(P.words_of(
 # Colours, moods and more makers. "red onion" and "white beans" are in the table and are found first.
 PLAIN |= frozenset(P.words_of(
     "red yellow purple pink golden gold orange green white rainbow colored coloured colorful tart crisp clover acacia flaky fluffy smooth velvety creamy mature tasty mild sharp info med sm lrg pcs "
-    "unbleached blanched warmed whisked boiling boiled loaf sheet bar brick log wheel tub pot nub slab shaving shavings crumble crumbles dozen giant spoon seedless pickling hearty rustic split segment segments "
+    "unbleached blanched warmed whisked boiling boiled loaf sheet bar brick log wheel tub pot nub shaving shavings crumble crumbles dozen giant spoon seedless hearty rustic split segment segments "
     "flesh english persian hothouse campari vine campari bell each total weight weighing around roughly count gently tightly pressed drain rinse chop slice dice mince peel grate optional pasteurized "
     "lurpak cabot shamrock quaker duncan hines beth blends blend primal inspired sizzlefish naked marzetti mazola pam crisco land lake philadelphia hellmann heinz delallo barilla bertolli swanson "
     "pillsbury nestle toll house ghirardelli hershey baker mccann mission goya ro tel bush progresso muir glen sargento kraft tillamook crystal knorr maggi pompeian colavita carapelli frontier simply organic "
     "available deli counter also called known variety preference choice preferred usual thinner lengthwise crosswise diagonal diagonally bias matchstick matchsticks cubed bitesize lean refrigerator pre "
-    "sub ok okay leaving left over yolk-free tail-on peel-on shell stringed strings string removed removing discard discarded reserve reserved separate separately heaping zest"))
+    "sub ok okay leaving left over yolk-free tail-on peel-on shell stringed strings string removed removing reserve reserved separate separately heaping zest season start bit add gr ozs pkt pkts sachet sachets envelope envelopes kilo unbaked prebaked cooled cooling uncut average massive huge short regular brand frank rao friendly bought ready made"))
 # Said of a seasoning, these change nothing that counts. Of another food they might ("sweet", "smoked"), so the person looks.
 SEASONING_PLAIN = frozenset(P.words_of(
     "grain flake flakes powder powdered sweet indian kashmiri hungarian spanish american italian mexican turkish greek thai ceylon mild smoked blend seed seeds pod pods stick granule granules kosher sea table iodized "
@@ -77,6 +77,7 @@ _BONELESS = re.compile(r"\bboneless\b|\bbone removed\b|\bdeboned\b", re.IGNORECA
 _SKIN_ON = re.compile(r"\bskin[- ]?on\b|\bwith (?:the )?skin\b", re.IGNORECASE)
 _WHOLE_BIRD = re.compile(r"\b(?:whole|rotisserie|roaster|barbecued)\s+(?:\w+\s+)?(?:chickens?|turkeys?|ducks?)\b(?!\s+(?:breast|thigh|leg|wing|drum))", re.IGNORECASE)
 _ABOUT = re.compile(r"^(?:about|approx(?:imately|\.)?|around|roughly|~|each about|total|weighing)\s*", re.IGNORECASE)
+_WEIGHS = re.compile(r"\b(?:about|approx(?:imately|\.)?|around|roughly|weighing) (?=[0-9])", re.IGNORECASE)
 _PLUS = re.compile(r"^(?:plus|\+|and|&)\s+", re.IGNORECASE)
 CITRUS = frozenset(("lemon", "lime", "orange"))
 # The recipe gives no amount and says why: it is up to the cook, so the line is left out instead of asked about.
@@ -94,7 +95,7 @@ SIZES = (("extra large", "extra large"), ("extra-large", "extra large"), ("jumbo
 # Measure words a line can use for one of something. A food without a USDA weight for the word gets no amount.
 COUNTS = frozenset(("stick", "stalk", "rib", "sprig", "bunch", "head", "leaf", "ear", "cob", "clove", "slice", "strip", "rasher", "spear", "wedge", "cube", "envelope", "packet",
           "package", "pkg", "pkt", "sachet", "block", "brick", "sheet", "bulb", "can", "tin", "bottle", "carton", "floret", "square", "shot", "link", "fillet", "filet", "ring", "bag", "jar", "box",
-          "container", "handful", "bowl", "knob", "inch", "cm", "loaf", "rack", "piece", "pat", "drop", "splash", "drizzle", "glug", "chunk", "scoop",
+          "container", "handful", "baguette", "bowl", "knob", "inch", "cm", "loaf", "rack", "piece", "pat", "drop", "splash", "drizzle", "glug", "chunk", "scoop",
           "dollop", "punnet", "tub", "bar", "half", "thumb", "pack", "log", "ball", "wheel", "round", "tube", "sleeve", "bouquet", "batch", "recipe"))
 SAME_COUNT = {"tin": "can", "packet": "package", "pkg": "package", "pkt": "package", "sachet": "package", "pack": "package", "rasher": "slice", "filet": "fillet"}
 # One of these is one of the food where the table has no weight of its own for the word ("1 head cauliflower").
@@ -108,6 +109,8 @@ ML = P.VOLUME_ML
 PINCH_ML = ML["tsp"] / 16
 MORE_VOLUME = {"pint": ML["cup"] * 2, "quart": ML["cup"] * 4, "gallon": ML["cup"] * 16}
 MAX_PHRASE = 6
+MOST_COUNTED = 40  # "600 tomatoes": more of a thing than a recipe counts, so the line meant something else
+LEAST_BIRD_G = 500  # "1 - 3 pound chicken" is one chicken of 3 pounds, not a pound of it
 
 
 @lru_cache(maxsize=1)
@@ -190,7 +193,8 @@ def find_food(food_text: str, note: str | None, text: str) -> tuple[int | None, 
     fdc_id, group, start, length = best
     food = table()["foods"][str(fdc_id)]
     used = set(range(start, start + length)) | set(range(len(kind_words)))
-    left = [w for i, w in enumerate(words) if i not in used and not w.isdigit() and not _is_plain(w, food)]
+    said = {words[i] for i in used}  # "1 garlic clove, roughly 2 garlic cloves"
+    left = [w for i, w in enumerate(words) if i not in used and w not in said and not w.isdigit() and not _is_plain(w, food)]
     if left or group == "near":  # "canned red kidney beans": again without the words that say nothing
         bare = [w for w in words if w not in PLAIN and not w.isdigit()]
         again = _phrase(bare)
@@ -230,6 +234,12 @@ def _volume_g(amount: float, ml: float, g: dict[str, float], text: str) -> float
     return cups * g["cup"] if "cup" in g else None
 
 
+def _size_in(text: str) -> str | None:
+    """The first size word of ``text``: "medium or 3 large" is medium."""
+    found = [(m.start(), -len(word), key) for word, key in SIZES if (m := re.search(rf"\b{word}\b", text))]
+    return min(found)[2] if found else None
+
+
 def line_grams(parsed: dict[str, Any], food: dict[str, Any]) -> float | None:
     """What a read line weighs, for a food of the table."""
     amount, unit, text = parsed["amount"], parsed["unit"], parsed["text"]
@@ -256,6 +266,12 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any]) -> float | None:
                 each = after.startswith(m.group(0)) or re.search(r"\beach\b", low[m.start():]) is not None
                 grams = mass * (amount if each and (unit is None or unit in P.COUNT_UNITS) else 1)
                 break
+        said = _WEIGHS.search(parsed["note"] or "") if grams is None and unit is None else None
+        if said:  # "2 swordfish fillets, about 6 oz each"
+            tail = parsed["note"][said.end():]
+            mass = _mass_in(tail)
+            if mass is not None:
+                grams = mass * (amount if re.match(r"[^,(;]{0,25}\beach\b", tail, re.IGNORECASE) else 1)
     if grams is not None:
         if "bone" in food and not _BONELESS.search(text) and (food.get("bones") or _BONES.search(text)):
             grams *= food["bone"]  # bought with its bones: what is eaten
@@ -276,12 +292,20 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any]) -> float | None:
         word = "each" if unit == "piece" else unit
         return amount * g[word] if word in g else _said_volume(text, g)
     head = P.words_of(plain)
-    size = next((key for said in (plain.lower(), in_brackets) for word, key in SIZES if re.search(rf"\b{word}\b", said)), None)
+    if head[:1] == ["dozen"]:
+        amount, head = amount * 12, head[1:]
+    if amount > MOST_COUNTED or {"pearl", "boiler", "cipollini"} & set(head):
+        return None
+    size = _size_in(plain.lower()) or _size_in(in_brackets)
     for i, word in enumerate(head[:5]):
         if word == "half" and i and head[i - 1] == "in":  # "6 tomatoes, sliced in half"
             continue
         if word in MORE_VOLUME:
             return _volume_g(amount, MORE_VOLUME[word], g, text)
+        if word == "baguette" and "slice" in head:
+            continue
+        if word == "inch" and "inch" not in g and i and head[i - 1].isdigit():  # "8 9-inch tortillas"
+            continue
         if word in COUNTS:
             name = SAME_COUNT.get(word, word)
             if name in ("stalk", "rib", "stick", "head", "slice", "fillet", "leaf", "ear", "cob", "bulb") and size in g and name in g and g[name] == g.get("each"):
@@ -399,6 +423,11 @@ def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
     if "skin" in food and _SKIN_ON.search(text):
         fdc_id = food["skin"]
         food = table()["foods"][str(fdc_id)]
+    if "spoon" in food and parsed["unit"] in ("tsp", "tbsp"):
+        fdc_id = food["spoon"]
+        food = table()["foods"][str(fdc_id)]
+    if food.get("dry") and _CANNED.search(P._PARENS.sub(" ", text).split(",", 1)[0]):  # "1 can adzuki beans" for dry beans
+        sure = False
     close = group == "close"
     if silent:
         out = bool(_UP_TO_YOU.search(text)) or (_hardly_counts(food) and _all_seasoning(left))
@@ -411,6 +440,8 @@ def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
     if _WHOLE_BIRD.search(text) and parsed["unit"] is None and "bones" not in food:  # USDA's weight is for one breast, and a bird's own weight has its bones
         sure = False
         grams = grams if any(_mass_in(m.group(1)) for m in _PAREN.finditer(text)) else None
+    elif _WHOLE_BIRD.search(text) and parsed["unit"] in P.MASS_G and grams is not None and grams < LEAST_BIRD_G:
+        sure, grams = False, None
     elif _BONES.search(text) and "bone" not in food:  # the weight has the bones in it: the person says how much is eaten
         sure = False
     return {"fdc_id": fdc_id, "sure": sure, "grams": grams, "leave_out": grams is None and sure and bool(food.get("trace")), "close": close}

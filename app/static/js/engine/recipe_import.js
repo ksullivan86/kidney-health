@@ -393,14 +393,14 @@
   const UNITS = {
     fl_oz: ['fluid ounces', 'fluid ounce', 'fl. oz', 'fl oz', 'floz'],
     g: ['grams', 'gram', 'gms', 'gm', 'gr', 'g'],
-    kg: ['kilograms', 'kilogram', 'kgs', 'kg'],
-    oz: ['ounces', 'ounce', 'oz'],
+    kg: ['kilograms', 'kilogram', 'kilos', 'kilo', 'kgs', 'kg'],
+    oz: ['ounces', 'ounce', 'ozs', 'oz'],
     lb: ['pounds', 'pound', 'lbs', 'lb'],
     ml: ['millilitres', 'milliliters', 'millilitre', 'milliliter', 'mls', 'ml'],
     l: ['litres', 'liters', 'litre', 'liter', 'l'],
     cup: ['cups', 'cup', 'c'],
-    tbsp: ['tablespoons', 'tablespoon', 'tbsps', 'tbsp', 'tbs', 'tbl', 'tb'],
-    tsp: ['teaspoons', 'teaspoon', 'tsps', 'tsp', 'ts'],
+    tbsp: ['tablespoons', 'tablespoon', 'tablespoos', 'tableaspoons', 'tableaspoon', 'tbsps', 'tbsp', 'tbs', 'tbl', 'tb'],
+    tsp: ['teaspoons', 'teaspoon', 'teasoons', 'teasoon', 'tsps', 'tsp', 'ts'],
     pinch: ['pinches', 'pinch'],
     dash: ['dashes', 'dash'],
     clove: ['cloves', 'clove'],
@@ -479,7 +479,7 @@
     }
     return [value, rest.replace(/^\s+/, '')];
   }
-  const GLUED = /^(teaspoons?|tablespoons?|tbsp|cups?(?=(?:water|milk|whole|sugar|flour|butter|oil|cream|canola)))(?=[a-z])/i;
+  const GLUED = /^(teaspoons?|tablespoons?|tbsp|cups?(?!cakes?|boards?|s\b))(?=[a-z])/i;
   function takeUnit(text) {
     const low = text.toLowerCase();
     for (const [word, unit] of UNIT_WORDS) {
@@ -534,7 +534,7 @@
   const LABEL = /^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)/i;
   const EXTRA = /^(?:optional|garnish|topping|to serve)/i;
   const AMOUNT_LAST = /^([^0-9:,()]{2,60}):\s*([0-9].*)$/;
-  const ABOUT_FIRST = /^(?:(?:about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])/i;
+  const ABOUT_FIRST = /^(?:(?:info|about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])/i;
   const HEAPED = /^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+/i;
   const SPOON = /^([Tt])\.?(?=\s)/; // "2 T butter" is tablespoons, "1 t salt" teaspoons
   const TIMES = /^(?:[x×*]|,)\s*(?=[0-9])/i;

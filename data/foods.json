@@ -1,6 +1,6 @@
 {
  "version": "2026-12-27.1",
- "source": "USDA FoodData Central, SR Legacy (April 2018 release), and for a few recipe foods the survey foods (FNDDS, October 2024 release) and Foundation Foods (April 2025 release), https://fdc.nal.usda.gov/ - public domain. Nutrients are per the listed household serving, scaled from the USDA per-100 g values. Entries with a negative fdc_id are not USDA records; their values come from product labels.",
+ "source": "USDA FoodData Central, SR Legacy (April 2018 release), and for a few recipe foods the survey foods (FNDDS, October 2024 release) and Foundation Foods (April 2025 release), https://fdc.nal.usda.gov/ - public domain. Nutrients are per the listed household serving, scaled from the USDA per-100 g values. Entries with a negative fdc_id are not USDA records; their values come from product labels, and mirin's from Japan's Standard Tables of Food Composition (MEXT, 2023).",
  "foods": [
   {
    "fdc_id": 171688,
@@ -9591,6 +9591,32 @@
     "processed"
    ],
    "kidney_notes": "Cured bacon and processed cheese add sodium phosphate (~800 mg sodium); ask for egg only on the muffin."
+  },
+  {
+   "fdc_id": -20,
+   "name": "Mirin",
+   "category": "Condiments & Sauces",
+   "serving_desc": "1 tbsp (18 g)",
+   "serving_g": 18,
+   "nutrients": {
+    "calories_kcal": 43.4,
+    "protein_g": 0.1,
+    "fat_g": 0,
+    "sat_fat_g": 0,
+    "carbs_g": 7.8,
+    "fiber_g": 0,
+    "sugar_g": null,
+    "sodium_mg": 1,
+    "potassium_mg": 1,
+    "phosphorus_mg": 1,
+    "calcium_mg": 0,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "alcohol",
+    "ingredient"
+   ],
+   "kidney_notes": null
   },
   {
    "fdc_id": -10,
@@ -19984,6 +20010,181 @@
     "potassium_mg": 16,
     "phosphorus_mg": 12,
     "calcium_mg": 8,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170927,
+   "name": "Mace, ground",
+   "category": "Condiments & Sauces",
+   "serving_desc": "1 tsp (1.7 g)",
+   "serving_g": 1.7,
+   "nutrients": {
+    "calories_kcal": 8.1,
+    "protein_g": 0.1,
+    "fat_g": 0.6,
+    "sat_fat_g": 0.2,
+    "carbs_g": 0.9,
+    "fiber_g": 0.3,
+    "sugar_g": null,
+    "sodium_mg": 1,
+    "potassium_mg": 8,
+    "phosphorus_mg": 2,
+    "calcium_mg": 4,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172772,
+   "name": "Pancake mix, dry",
+   "category": "Grains & Breads",
+   "serving_desc": "1/3 cup (52 g)",
+   "serving_g": 52,
+   "nutrients": {
+    "calories_kcal": 191.4,
+    "protein_g": 5.1,
+    "fat_g": 1.6,
+    "sat_fat_g": 0.4,
+    "carbs_g": 38.3,
+    "fiber_g": 1.5,
+    "sugar_g": 8.3,
+    "sodium_mg": 563,
+    "potassium_mg": 99,
+    "phosphorus_mg": 312,
+    "calcium_mg": 179,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169923,
+   "name": "Orange juice, frozen concentrate",
+   "category": "Beverages",
+   "serving_desc": "1 fl oz (33 g)",
+   "serving_g": 33,
+   "nutrients": {
+    "calories_kcal": 48.8,
+    "protein_g": 0.8,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 11.6,
+    "fiber_g": 0.3,
+    "sugar_g": 9.8,
+    "sodium_mg": 2,
+    "potassium_mg": 208,
+    "phosphorus_mg": 20,
+    "calcium_mg": 13,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171977,
+   "name": "Clam juice, canned",
+   "category": "Condiments & Sauces",
+   "serving_desc": "1/4 cup (60 g)",
+   "serving_g": 60,
+   "nutrients": {
+    "calories_kcal": 1.2,
+    "protein_g": 0.2,
+    "fat_g": 0.0,
+    "sat_fat_g": 0.0,
+    "carbs_g": 0.1,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 129,
+    "potassium_mg": 89,
+    "phosphorus_mg": 68,
+    "calcium_mg": 8,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 2705590,
+   "name": "Malted milk powder",
+   "category": "Beverages",
+   "serving_desc": "1 tbsp (5.5 g)",
+   "serving_g": 5.5,
+   "nutrients": {
+    "calories_kcal": 20.5,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "sat_fat_g": 0.0,
+    "carbs_g": 5.1,
+    "fiber_g": 0.0,
+    "sugar_g": 4.0,
+    "sodium_mg": 29,
+    "potassium_mg": 0,
+    "phosphorus_mg": 0,
+    "calcium_mg": 50,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168579,
+   "name": "Pasilla chile, dried",
+   "category": "Vegetables",
+   "serving_desc": "1 pepper (7 g)",
+   "serving_g": 7,
+   "nutrients": {
+    "calories_kcal": 24.2,
+    "protein_g": 0.9,
+    "fat_g": 1.1,
+    "sat_fat_g": null,
+    "carbs_g": 3.6,
+    "fiber_g": 1.9,
+    "sugar_g": null,
+    "sodium_mg": 6,
+    "potassium_mg": 156,
+    "phosphorus_mg": 19,
+    "calcium_mg": 7,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169727,
+   "name": "Pasta, fresh, uncooked",
+   "category": "Grains & Breads",
+   "serving_desc": "4 1/2 oz (128 g)",
+   "serving_g": 128,
+   "nutrients": {
+    "calories_kcal": 368.6,
+    "protein_g": 14.5,
+    "fat_g": 2.9,
+    "sat_fat_g": 0.4,
+    "carbs_g": 70.1,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": 33,
+    "potassium_mg": 229,
+    "phosphorus_mg": 209,
+    "calcium_mg": 19,
     "fluid_ml": 0
    },
    "flags": [

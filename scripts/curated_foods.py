@@ -827,6 +827,10 @@ CURATED_FOODS = [
       "Cured bacon and processed cheese add sodium phosphate (~800 mg sodium); ask for egg only on the muffin."),
 
     # ------------------------------------------------------- Diabetes supplies
+    # Japan's Standard Tables of Food Composition (MEXT, 8th revision, 2023 supplement), item 16025 "hon-mirin", per 100 g; USDA lists none.
+    manual(20, "Mirin", COND, "1 tbsp", 18,
+           {"calories_kcal": 43.4, "protein_g": 0.1, "fat_g": 0, "sat_fat_g": 0, "carbs_g": 7.8, "fiber_g": 0, "sugar_g": None, "sodium_mg": 1,
+            "potassium_mg": 1, "phosphorus_mg": 1, "calcium_mg": 0}, ("alcohol", "ingredient")),
     manual(10, "Glucose tablet (4 g carb)", T1D, "1 tablet", 4,
            {"calories_kcal": 16, "carbs_g": 4, "sugar_g": 4},
            [HYPO, GI],

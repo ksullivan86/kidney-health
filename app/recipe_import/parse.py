@@ -290,14 +290,14 @@ ARTICLE_WORDS = ("a", "an")  # "a pinch": 1, only before a unit
 UNITS: dict[str, tuple[str, ...]] = {
     "fl_oz": ("fluid ounces", "fluid ounce", "fl. oz", "fl oz", "floz"),
     "g": ("grams", "gram", "gms", "gm", "gr", "g"),
-    "kg": ("kilograms", "kilogram", "kgs", "kg"),
-    "oz": ("ounces", "ounce", "oz"),
+    "kg": ("kilograms", "kilogram", "kilos", "kilo", "kgs", "kg"),
+    "oz": ("ounces", "ounce", "ozs", "oz"),
     "lb": ("pounds", "pound", "lbs", "lb"),
     "ml": ("millilitres", "milliliters", "millilitre", "milliliter", "mls", "ml"),
     "l": ("litres", "liters", "litre", "liter", "l"),
     "cup": ("cups", "cup", "c"),
-    "tbsp": ("tablespoons", "tablespoon", "tbsps", "tbsp", "tbs", "tbl", "tb"),
-    "tsp": ("teaspoons", "teaspoon", "tsps", "tsp", "ts"),
+    "tbsp": ("tablespoons", "tablespoon", "tablespoos", "tableaspoons", "tableaspoon", "tbsps", "tbsp", "tbs", "tbl", "tb"),
+    "tsp": ("teaspoons", "teaspoon", "teasoons", "teasoon", "tsps", "tsp", "ts"),
     "pinch": ("pinches", "pinch"),
     "dash": ("dashes", "dash"),
     "clove": ("cloves", "clove"),
@@ -382,7 +382,7 @@ def _number(match: re.Match[str]) -> float | None:
     return float(raw.replace(",", "") if _THOUSANDS.fullmatch(raw) else raw.replace(",", "."))
 
 
-_GLUED = re.compile(r"^(teaspoons?|tablespoons?|tbsp|cups?(?=(?:water|milk|whole|sugar|flour|butter|oil|cream|canola)))(?=[a-z])", re.IGNORECASE)
+_GLUED = re.compile(r"^(teaspoons?|tablespoons?|tbsp|cups?(?!cakes?|boards?|s\b))(?=[a-z])", re.IGNORECASE)
 
 
 def take_quantity(text: str) -> tuple[float | None, str]:
@@ -460,7 +460,7 @@ def _package(text: str) -> tuple[float, str, str] | None:
 _LABEL = re.compile(r"^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)", re.IGNORECASE)
 _EXTRA = re.compile(r"optional|garnish|topping|to serve", re.IGNORECASE)
 _AMOUNT_LAST = re.compile(r"^([^0-9:,()]{2,60}):\s*([0-9].*)$")
-_ABOUT_FIRST = re.compile(r"^(?:(?:about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])", re.IGNORECASE)
+_ABOUT_FIRST = re.compile(r"^(?:(?:info|about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])", re.IGNORECASE)
 _HEAPED = re.compile(r"^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+", re.IGNORECASE)
 _SPOON = re.compile(r"^([Tt])\.?(?=\s)")  # "2 T butter" is tablespoons, "1 t salt" teaspoons
 _TIMES = re.compile(r"^(?:[x×*]|,)\s*(?=[0-9])", re.IGNORECASE)
