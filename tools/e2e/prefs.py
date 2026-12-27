@@ -333,7 +333,7 @@ def part_taste(page: Any, api: Any, out: Path, tag: str) -> None:
     targets = api.json("GET", "/api/profile")["targets"]
     page.reload()
     page.click("#tab-profile")
-    page.wait_for_function("() => document.querySelector('#pf-stage').value === '4'", timeout=20000)
+    page.wait_for_function("() => document.querySelector('#pf-diabetes').value === 'type1'", timeout=20000)
     check(f"[{tag}] gout starts as No", page.input_value("#pf-gout") == "no")
     page.select_option("#pf-gout", "yes")
     page.locator("#pf-gout").scroll_into_view_if_needed()
