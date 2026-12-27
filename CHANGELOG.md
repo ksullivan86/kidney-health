@@ -11,16 +11,12 @@ Tell the app if you like spicy food, want low acid, or have gout.
 
 ### Upgrading from 0.57 (read this first)
 
-Schema step 75 runs at the first start, so make a backup first.
-
-Change the image tag to `:0.58` and start it.
-
-### Upgrading from 0.57 (read this first)
-
 Schema step 75 runs by itself at the first start. It adds one yes or no field, gout, to the profile. Back up first, as always.
 
 * An older version still starts on this database. But for anyone who saved their Meal guidance settings in this version, it uses the
   standard ones, such as "Everything" for How I eat and 15 g for a low. Their own settings are back when you update again.
+
+Change the image tag to `:0.58` and start it.
 
 ### Added
 
