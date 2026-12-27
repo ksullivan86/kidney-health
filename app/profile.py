@@ -123,6 +123,8 @@ GENERAL_EDITION_PROFILE: dict[str, Any] = {
 # The fields a general-edition profile update leaves out.
 KIDNEY_PROFILE_FIELDS = ("ckd_stage", "dialysis", "dialysis_days", "transplant_date", "urine_output_ml", "pd_uf_ml",
                          "pd_dialysate_kcal")
+# Only the general edition asks about gout (owner, 2026-12-27). Kidney Health never shows, keeps or uses it.
+GENERAL_ONLY_FIELDS = ("gout",)
 
 
 def row_to_profile(row: sqlite3.Row) -> dict[str, Any]:
@@ -133,6 +135,8 @@ def row_to_profile(row: sqlite3.Row) -> dict[str, Any]:
         # diabetes for now" and "Treating a low" to everyone). They can choose a type in Profile at any time.
         if not profile.get("diabetes_chosen", True):
             profile["diabetes"] = "none"
+    else:
+        profile["gout"] = False  # GENERAL_ONLY_FIELDS
     return profile
 
 
@@ -175,6 +179,8 @@ def apply_profile_changes(conn: sqlite3.Connection, user_id: int, data: dict[str
     stored targets instead of merging them key by key (an import of the person's own export, ``app/data_import.py``)."""
     if brand.EDITION == "general":
         data = {k: v for k, v in data.items() if k not in KIDNEY_PROFILE_FIELDS}
+    else:
+        data = {k: v for k, v in data.items() if k not in GENERAL_ONLY_FIELDS}
     sets: list[str] = []
     params: list[Any] = []
     for col in _NULLABLE_COLUMNS:

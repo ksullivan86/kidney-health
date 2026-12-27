@@ -98,7 +98,7 @@
         warn_fraction: p.warn_fraction, about_tolerance_pct: aboutTolerancePct(p.about_tolerance_pct),
         dialysis_days: [...p.dialysis_days], week_start: p.week_start === 'sunday' ? 'sunday' : 'monday', targets,
         ...v03, ckd_stage_chosen: p.ckd_stage_chosen !== false, diabetes_chosen: p.diabetes_chosen !== false, updated_at: p.updated_at,
-        ...(KH.brand && KH.brand.edition === 'general' ? { ...generalEdition(), ...(p.diabetes_chosen === false ? { diabetes: 'none' } : {}) } : {}) };
+        ...(KH.brand && KH.brand.edition === 'general' ? { ...generalEdition(), ...(p.diabetes_chosen === false ? { diabetes: 'none' } : {}) } : { gout: false }) }; // only Feed Me asks about gout (profile.GENERAL_ONLY_FIELDS)
     },
     _updateProfile(body) {
       // ProfileUpdate._empty_is_null: a blank string clears a v0.3 field (before any other check).
@@ -133,6 +133,7 @@
       checkBool(c, 'gout');
       const data = c.done();
       if (KH.brand && KH.brand.edition === 'general') for (const k of KIDNEY_PROFILE_FIELDS) delete data[k];
+      else delete data.gout;
       const p = this._profile;
       for (const col of ['weight_kg', 'height_cm', 'birth_month', 'activity', 'transplant_date', 'weight_6_months_ago_kg', 'urine_output_ml', 'pd_uf_ml',
         'pd_dialysate_kcal']) if (col in data) p[col] = data[col];

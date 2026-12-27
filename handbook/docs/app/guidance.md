@@ -9,7 +9,7 @@ reviewed_by: ""
 reviewed_on: null
 last_checked: 2026-12-27
 fact_checked: 2026-10-05
-sources: [NOTE06, NOTE04, NOTE69, ARCH, AKF-meal, A26-5, A26-6, DG12, Q20, FDC, DG7, FDApH, CFR114, PURINE26]
+sources: [NOTE06, NOTE04, NOTE69, ARCH, AKF-meal, A26-5, A26-6, DG12, Q20, FDC, DG7, FDApH, CFR114]
 ---
 
 # Meal guidance
@@ -65,7 +65,7 @@ switch **Learn from my log** turns all of this off: suggestions then use only yo
 usually eat. Nothing the app learned is stored; it is worked out again each time from your log. Changing a choice
 needs a connection to your server: without one the app says so and changes nothing.
 
-## Spicy food, acidic food and gout
+## Spicy food and acidic food
 
 **Settings → Meal guidance → Your food preferences** has two choices:
 
@@ -75,13 +75,7 @@ needs a connection to your server: without one the app says so and changes nothi
   fruit and other foods that a US government list puts at pH 4.6 or below ([FDA][FDApH]; [21 CFR 114.3][CFR114]). Coffee and soda are not on
   that list, so the app does not judge them. If acidic food hurts, ask your doctor.
 
-**Profile → Gout** moves meat, organ meat, poultry and fish down a little. These foods have more purines than dairy, beans and vegetables, and
-the body turns purines into uric acid. How much food changes gout is not clear: studies only watched what people ate, and there is no
-US advice on how much purine to eat ([USDA and NIH 2026][PURINE26]). So the app takes a small step and hides nothing. It gives no
-purine numbers and no advice about gout medicine.
-
-Your kidney and carbohydrate limits always come first. Gout does not change your targets. If you have a fluid limit, keep to
-it, even if you read that people with gout should drink more. **Treating a low** never changes.
+Your kidney and carbohydrate limits always come first. **Treating a low** never changes.
 
 ## How the rules decide
 
@@ -249,4 +243,4 @@ before you see it ([Optional AI](ai.md); [design note 04][NOTE04]).
 - [USDA FoodData Central][FDC]: food values in the example.
 - [NKF: carbohydrate counting with CKD][DG7]: one carbohydrate choice is 15 g.
 - [FDA: approximate pH of foods][FDApH] and [21 CFR 114.3][CFR114]: which foods are acidic.
-- [USDA and NIH: purine content of foods, 2026][PURINE26]: meat, fish and gout. [Design note 69][NOTE69]: what we left out and why.
+- [Design note 69][NOTE69]: what counts as spicy or acidic, and why.

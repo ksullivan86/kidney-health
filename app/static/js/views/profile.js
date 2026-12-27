@@ -70,6 +70,7 @@
       for (const id of ['#pf-stage', '#pf-dialysis']) $(id).closest('.field').hidden = true;
       $('#pf-transplant-field').hidden = true;
       $('#pf-kidney-h').textContent = 'Diabetes and gout';
+      $('#pf-gout-field').hidden = false; // only Feed Me asks about gout (owner, 2026-12-27)
       $('#pf-hyperk').closest('.check').hidden = true;
     }
     const onDialysis = dialysis !== 'none';

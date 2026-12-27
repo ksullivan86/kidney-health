@@ -244,8 +244,8 @@ and the other import counts it as a duplicate.
   *Activity on a usual day* (five radio choices: not chosen, then the four NASEM 2023 Table 7-1 levels
   described in plain words) and three yes/no boxes (frailty or low muscle mass, pregnant or
   breastfeeding, high potassium before or a potassium binder).
-* **Kidneys, diabetes and gout**: stage (labelled *Transplant kidney stage* when a transplant date is set),
-  dialysis, diabetes, gout (it changes no target, [design note 69](dev/research/69-spicy-acid-gout.md)), and only the fields that apply: the transplant date without dialysis; dialysis
+* **Kidneys and diabetes**: stage (labelled *Transplant kidney stage* when a transplant date is set),
+  dialysis, diabetes, and only the fields that apply: the transplant date without dialysis; dialysis
   days and urine volume on hemodialysis; urine volume, ultrafiltration and calories from dialysis fluid
   on peritoneal dialysis.
 * **Blood and urine tests**: the newest result of each test, the kidney-function line, and *Lab results*

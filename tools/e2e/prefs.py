@@ -21,7 +21,7 @@ passed over) and invites a second person with a preference of their own. Then, a
   Stop using this (then the food is under "Not learning about" with Learn again), Save as a meal (the saved-meal editor opens with
   the usual meal's foods and saves it), Not this meal and Show them again, the sentence of §4.10 word for word, the text for AI
   ideas saved through the same call as before, and Settings → AI features pointing to it;
-* ``taste``: a person with stage 4, type 1 diabetes and gout: Gout set and saved on Profile and still there after a reload, Not spicy and No
+* ``taste``: a person with stage 4 and type 1 diabetes: in Feed Me, Gout set and saved on Profile and still there after a reload; Not spicy and No
   acidic food picked under Your food preferences, no such food in What fits or the plan, the targets and Treating a low exactly as before;
 * ``low``: with every low-treatment food on "Not for me" the Treating a low sheet still lists them, with the line "Shown although
   you marked them Not for me.", and no row of it has a preference menu;
@@ -325,15 +325,8 @@ def part_low(page: Any, api: Any, out: Path, tag: str) -> None:
         api.call("DELETE", f"/api/guidance/preferences/{o['food_id']}")
 
 
-def part_taste(page: Any, api: Any, out: Path, tag: str) -> None:
-    """Stage 4, type 1 diabetes and gout (design note 69): suggestions follow the choices; targets and Treating a low do not move."""
-    before = api.json("GET", "/api/profile")
-    api.json("PUT", "/api/profile", {"ckd_stage": "4", "gout": False})
-    low = api.json("GET", "/api/guidance/hypo-options")
-    targets = api.json("GET", "/api/profile")["targets"]
-    page.reload()
-    page.click("#tab-profile")
-    page.wait_for_function("() => document.querySelector('#pf-diabetes').value === 'type1'", timeout=20000)
+def gout_walk(page: Any, api: Any, out: Path, tag: str, targets: Any) -> None:
+    """Gout set and saved on Profile, still there after a reload, and no target moves."""
     check(f"[{tag}] gout starts as No", page.input_value("#pf-gout") == "no")
     page.select_option("#pf-gout", "yes")
     page.locator("#pf-gout").scroll_into_view_if_needed()
@@ -347,6 +340,21 @@ def part_taste(page: Any, api: Any, out: Path, tag: str) -> None:
     page.click("#tab-profile")
     page.wait_for_function("() => document.querySelector('#pf-gout').value === 'yes'", timeout=20000)
     check(f"[{tag}] gout is still Yes after a reload", True)
+
+
+def part_taste(page: Any, api: Any, out: Path, tag: str) -> None:
+    """Stage 4, type 1 diabetes and gout (design note 69): suggestions follow the choices; targets and Treating a low do not move."""
+    before = api.json("GET", "/api/profile")
+    api.json("PUT", "/api/profile", {"ckd_stage": "4", "gout": False})
+    low = api.json("GET", "/api/guidance/hypo-options")
+    targets = api.json("GET", "/api/profile")["targets"]
+    page.reload()
+    page.click("#tab-profile")
+    page.wait_for_function("() => document.querySelector('#pf-diabetes').value === 'type1'", timeout=20000)
+    general = page.evaluate("KH.brand.edition") == "general"
+    check(f"[{tag}] only Feed Me asks about gout", page.locator("#pf-gout").is_visible() == general)
+    if general:
+        gout_walk(page, api, out, tag, targets)
     open_settings(page)
     for choice in ("set-g-spice-none", "set-g-acid-none"):
         page.locator(f"label[for={choice}]").scroll_into_view_if_needed()

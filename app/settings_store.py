@@ -130,6 +130,27 @@ class _Snapshot:
     users: dict[int, dict[str, str]]
 
 
+def _without_unknown_fields(text: str, exc: ValidationError) -> str | None:
+    """The stored value without the fields a newer version added, or None when those are not all that is wrong.
+
+    After going back to this version, a person keeps the rest of their choices: what they never want suggested, no grapefruit, their
+    carbs for a low. Only a stored value is read this way; the API still refuses a field it does not know."""
+    errors = exc.errors(include_url=False, include_input=False, include_context=False)
+    if any(e["type"] != "extra_forbidden" for e in errors):
+        return None
+    value = json.loads(text)
+    for e in errors:
+        *path, field = e["loc"]
+        at = value
+        try:
+            for part in path:
+                at = at[part]
+            del at[field]
+        except (KeyError, IndexError, TypeError):  # the place in the error is not a place in the value, as with a choice of types
+            return None
+    return json.dumps(value)
+
+
 class SettingsStore:
     """Effective settings for a database, with env locks from ``env`` (default ``os.environ``)."""
 
@@ -346,7 +367,16 @@ class SettingsStore:
     def _decode(self, definition: SettingDef, text: str, where: str) -> tuple[bool, Any]:
         try:
             return True, definition.from_json(text)
-        except (ValidationError, ValueError):
+        except ValidationError as exc:
+            known = _without_unknown_fields(text, exc)
+            if known is not None:
+                try:
+                    return True, definition.from_json(known)
+                except (ValidationError, ValueError):
+                    pass
+            log.warning("ignoring an invalid stored value for setting %s (%s); using the next level", definition.key, where)
+            return False, None
+        except ValueError:
             log.warning("ignoring an invalid stored value for setting %s (%s); using the next level", definition.key, where)
             return False, None
 
