@@ -180,8 +180,8 @@ def test_testflight_runs_by_hand_or_monthly_from_main_with_the_key_only_where_it
     assert code.count("scripts/testflight_due.py") == 1
     assert "environment: release" in code
     assert f'TEAM_ID: "{TEAM_ID}"' in code
-    # the key is read by the two steps that need it and nowhere else
-    assert code.count("${{ secrets.") == 6 and set(re.findall(r"secrets\.(\w+)", code)) == {"ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8"}
+    # the key is read by the three steps that need it and nowhere else
+    assert code.count("${{ secrets.") == 9 and set(re.findall(r"secrets\.(\w+)", code)) == {"ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8"}
     job_env = code[code.index("    env:\n"):code.index("    steps:\n")]
     assert "secrets." not in job_env
     # the key file is private to the job and removed however the job ends

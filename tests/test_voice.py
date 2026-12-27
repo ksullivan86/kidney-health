@@ -91,3 +91,26 @@ def test_siri_knows_the_app_by_the_name_people_see():
 
     names = (IOS.parent / "en.lproj" / "InfoPlist.strings").read_text(encoding="utf-8")
     assert dict(re.findall(r'^(\w+) = "(.*)";$', names, flags=re.M)) == {"CFBundleDisplayName": brand.NAME, "CFBundleName": brand.NAME}
+
+
+def test_no_text_of_an_app_intent_names_siri():
+    """Apple refused every build from 0.52.0 to 0.61.0 for one description with "Siri" in it (error 90626). No text there may
+    name it: titles, descriptions, summaries, parameters, choices and phrases."""
+    seen = 0
+    for path in sorted(IOS.parent.rglob("*.swift")):
+        text = _code(path.read_text(encoding="utf-8"))
+        if not re.search(r":[^{\n]*\b(AppIntent|AppEnum|AppEntity|AppShortcutsProvider)\b[^{\n]*\{", text):
+            continue
+        seen += 1
+        for words in re.findall(r'"((?:[^"\\\n]|\\.)*)"', text):
+            assert not re.search(r"\bsiri\b", words, re.I), f"{path.name}: {words}"
+    assert seen == 2  # AppShortcuts.swift and VoiceIntents.swift
+
+
+def test_the_wait_for_apples_answer():
+    done = subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "asc_uploads.test.mjs")], capture_output=True, text=True, timeout=120, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+    flow = (ROOT / ".github" / "workflows" / "testflight.yml").read_text(encoding="utf-8")
+    ours = set(re.findall(r"PRODUCT_BUNDLE_IDENTIFIER = ([\w.]+);", (ROOT / "ios" / "KidneyHealth.xcodeproj" / "project.pbxproj").read_text(encoding="utf-8")))
+    assert re.search(r"BUNDLE_ID: (\S+)", flow)[1] in ours
+    assert 'node scripts/asc_uploads.mjs wait "$GITHUB_RUN_NUMBER"' in flow

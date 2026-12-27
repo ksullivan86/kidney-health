@@ -174,14 +174,14 @@ struct AddToListIntent: AppIntent {
 }
 
 struct UndoVoiceIntent: AppIntent {
-    static let title: LocalizedStringResource = "Undo the last thing Siri saved"
-    static let description = IntentDescription("Takes back the last thing Siri saved. It asks first.")
+    static let title: LocalizedStringResource = "Undo the last thing saved by voice"
+    static let description = IntentDescription("Takes back the last thing saved by voice. It asks first.")
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     /// Only for the question: an action asks yes or no through one of its parameters.
     @Parameter(title: "Entry") var entry: String?
 
-    static var parameterSummary: some ParameterSummary { Summary("Undo the last thing Siri saved") }
+    static var parameterSummary: some ParameterSummary { Summary("Undo the last thing saved by voice") }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {

@@ -164,4 +164,33 @@ jobs:
           xcodebuild -exportArchive \
             -archivePath "$archive" -exportOptionsPlist "$options" -exportPath "$RUNNER_TEMP/export" \
             "${auth[@]}"
-          echo "Uploaded build $GITHUB_RUN_NUMBER. It shows in TestFlight once Apple has processed it (5 to 30 minutes)."
+          echo "Uploaded build $GITHUB_RUN_NUMBER. The next job waits for Apple to accept it."
+
+  # "Upload succeeded" only means the file arrived. Ten builds were then refused by Apple and nobody saw it (2026-12-27).
+  accepted:
+    name: did Apple accept the build?
+    needs: upload
+    if: "!cancelled() && needs.upload.result == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Wait for Apple's answer
+        env:
+          BUNDLE_ID: io.github.ksullivan86.kidneyhealth
+          PLATFORMS: IOS
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          # shellcheck disable=SC2086  # one word per platform
+          node scripts/asc_uploads.mjs wait "$GITHUB_RUN_NUMBER" $PLATFORMS

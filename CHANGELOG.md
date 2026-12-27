@@ -5,6 +5,17 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+The iPhone app gets updates again.
+
+### Fixed
+
+* **New versions reach the iPhone app again.** Apple refused every build since 0.52.0, because one text of the Siri feature used the
+  word "Siri". The text is changed. A release now also waits for Apple's answer and shows a refusal.
+* **Checking an imported recipe shows the recipe's own units.** "1/2 teaspoon cumin" now says 0.5 teaspoons, not 0.5 servings. Foods
+  without a spoon or cup amount show grams.
+
 ## 0.59.0 — 2026-12-27
 
 Treating a low never sets off the day's carb alert.
