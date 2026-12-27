@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Planned 2026-12-17. Not built. |
+| Status | Built, then changed on 2026-12-27: the days (`household_days`, §2 to §4) are gone, and a home is called a **location** on every screen. See [note 68](68-shared-households.md), "The location you are at". |
 | Owner's words | "something we need to is multi home pantry, for home and lake or anything else." "1 household serveral location but the meal plan can be shared somehow... id like to be able to plan both locations in the single meal plan (for ex id like to plan the next 5 days but will be at the lake for 3 days and back home for the last 2)" (2026-12-16) |
 | Who it is for | A household that cooks in more than one place: a house and a lake cabin, a holiday flat, a grandparent's kitchen. |
 | Builds on | The household and its plan ([note 44](44-kitchen-wall-link.md) §2.1), the pantry ([note 41](41-pantry.md)), the shopping list (`/api/plan/shopping`), the Kitchen Wall routes and change feed. |

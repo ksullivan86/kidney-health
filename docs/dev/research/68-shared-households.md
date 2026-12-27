@@ -3,16 +3,16 @@
 Asked for by the owner on 2026-12-26: "i dont want it to be mine it should belong to anyone who is given access, the person who invites
 people just started it. make it so it cant be removed it someone is still a member. it should be easy to invite anyone who is already on the
 server to the household and select there user name and they should get a notification in there ios app, web app and or email and they should be
-able to easily accept". And, for two homes with two pantries: open "the pantry of the home/household you are currently in", by location, "but
+able to easily accept". And, for two locations with two pantries: open "the pantry of the home/household you are currently in", by location, "but
 also switchable".
 
-It changes the household of [note 44](44-kitchen-wall-link.md) §2.1 and the homes of [note 47](47-homes.md).
+It changes the household of [note 44](44-kitchen-wall-link.md) §2.1 and the locations of [note 47](47-homes.md).
 
 ## Whose it is
 
 | Before | Now |
 |---|---|
-| Owners rename, invite, add homes, make Kitchen Wall tokens | Everyone in it does |
+| Owners rename, invite, add locations, make Kitchen Wall tokens | Everyone in it does |
 | An owner can take someone out | Nobody can. The server's admin can, for the day it is really needed |
 | The last owner cannot leave | Anyone can leave at any time |
 | Ends when the last one leaves | The same. There is no way to delete it before that |
@@ -52,18 +52,33 @@ dont see how you can join a household, nothing in settings says this" (2026-12-2
 * **Joining comes first.** Three steps with the person's own name in them, before any invite came. Then a code, then starting one.
 * **Someone already in one** reads how to move to another.
 
-## The home you are in
+## The location you are at
 
-* **Compared on the phone.** The server has where the homes are. The phone has where it is. Only the phone puts the two together, and it never sends
-  or keeps its own position.
-* **Rough on purpose.** A home's place is rounded to 3 decimals, about 100 m. That tells a house from a lake cabin and does not point at
+Changed on 2026-12-27. The owner: "you remove the schedule, I NEVER said todo this and said to only use GPS to detect and also give an option
+to look into other pantrys, also i am thinking household and home locations are going get mixed up in both kitchen wall and feedme, the
+household would be the group of people the move together but not all the time and home or location would be the lake or home or the address".
+
+**The words, the same in Kitchen Wall.** A **household** is the people. A **location** is a place, with the name someone gave it. "Home" is only
+ever such a name, never our word for a place or for the group. The code and the API keep `home`, so apps and servers of different ages still
+understand each other.
+
+* **No schedule.** The settings for which days the household is where are gone, with their routes. The table `household_days` stays, unread,
+  because removing it would break going back a version.
+* **Only the iPhone knows where you are.** The server has where the locations are, the phone has where it is, and only the phone puts the two
+  together. It never sends or keeps its own position.
+* **Everyone else is at the main location.** A web browser, a Kitchen Wall that names no location, a phone that is not allowed to look, or one
+  that is at none of them.
+* **Looking is not moving.** A button for each location shows its pantry, in the web app and the iPhone app. A line says you are looking somewhere
+  else, with the way back. What you look at stays until the phone is at another location.
+* **Food comes out of the pantry where you are when you use it,** whatever day the meal was planned for (`KH.homePlace.mine`, sent as `home_id`).
+  The screens name the location, and the ones for cooking let you pick another. When the pantry where you seem to be does not have the food
+  and another does, a web browser offers that one with no tick. A changed entry is put right in the pantry it came from.
+* **Planning for the lake from home.** The household's menu can be sorted by any location's pantry. The plan itself names no location.
+* **One tap to teach it.** When the phone is at a place it does not know, the pantry page asks which location that is.
+* **Rough on purpose.** A location's place is rounded to 3 decimals, about 100 m. That tells a house from a lake cabin and does not point at
   a front door. The wall never gets it.
 * **One look, while the app is open.** "When In Use" permission, asked only from a tap, one position to about 100 m, kept in memory for 5 minutes.
-* **Within 1 km counts as there.** A phone that gives only a rough position (Precise Location off) counts when just one home fits.
-* **The person's tap wins.** A home picked by hand stays until the phone is at another home. Without a position, the pantry opens at the home the
-  household is at that day, as before.
-* **The day's home stays a choice.** Food you log comes out of the pantry of the day's home, for everyone. When the phone is somewhere else, the
-  page offers **We are at Lake today** and does not change it by itself: one person at the store near the lake should not move the whole house.
+* **Within 1 km counts as there.** A phone that gives only a rough position (Precise Location off) counts when just one location fits.
 
 ## Kitchen Wall
 
@@ -72,5 +87,5 @@ a household, so the row keeps the name it was first found by (`asked_name`).
 
 ## Not built
 
-* Being in two households at once. Two homes in one household cover the house and the lake.
+* Being in two households at once. Two locations in one household cover the house and the lake.
 * Instant iPhone notifications, for the reason above.

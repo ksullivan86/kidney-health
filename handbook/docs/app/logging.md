@@ -320,7 +320,7 @@ When you start or join a household you can move your own pantry and batches into
 back if you leave. Everyone in the household sees the same pantry and the same batches, and anyone can change them. A bowl from a
 shared batch goes in the log of the person who eats it.
 
-The household belongs to everyone in it, whoever started it. Anyone in it can invite people, rename it and look after its homes. Nobody
+The household belongs to everyone in it, whoever started it. Anyone in it can invite people, rename it and look after its locations. Nobody
 can delete it or take another person out. You can leave at any time. What you added stays in the pantry, and if it names one of
 your own foods, the household keeps a copy of that food. The household ends when the last person leaves, and the pantry becomes theirs.
 
@@ -338,33 +338,33 @@ person decides with **Show my recipes on the menu** in the same place. It starts
 what you can make now and what is missing from the pantry. Anyone in the household can add or remove a meal, in the app or on a
 Kitchen Wall.
 
-After dinner, **Mark cooked** takes the food out of the pantry once. **Log my share** puts the portions you ate in your own log. It never
+After dinner, **Mark cooked** takes the food out of the pantry once. With more than one location, pick which one's pantry above the meals. **Log my share** puts the portions you ate in your own log. It never
 changes anyone else's.
 
-### More than one home
+### More than one location
 
-If your household cooks in more than one place, such as a house and a lake cabin, each place can have its own pantry.
+Your **household** is the people. A **location** is a place you cook in, with its own name, such as Home, Lake or an address. Each
+location has its own pantry.
 
-1. Open **Settings → Household**, type a name under **Name of a new home** and tap **Add a home**.
-2. Under **Where you are**, pick the home and the days you will be there, then tap **Save**. Days you have not set are at the main
-   home.
-3. The pantry now has a button for each home. It opens on the home you are at today. A new item goes in the home shown; to move an
-   item, open it and change **Home**.
+Open **Settings → Household**, type a name under **Name of a new location** and tap **Add a location**. The pantry then has a button for
+each one, in the web app and the iPhone app. Tap one to look into its pantry from anywhere. Looking does not change where you are, and
+**Back to** takes you back. A new item goes in the pantry you are looking at. To move an item, open it and change **Location**.
 
-Cooking a planned meal, and **Make it**, take food only from the home you are at that day.
+**In the iPhone app, the pantry opens where you are.** You need a server and two locations.
 
-**In the iPhone app, the pantry can open at the home you are in.** You need a server and two homes.
+1. On the pantry page, tap **Use my location**. iOS asks if the app may use it.
+2. When you are at a place the app does not know yet, it asks which one it is. Tap **I am at Lake**, for example. One person does this
+   once for each location.
 
-1. When you are at a home, open **Settings → Household** in the app and tap **I am here now** next to its name. iOS asks if the app
-   may use your location. One person does this once for each home.
-2. Everyone else ticks **Open the pantry of the home I am in**, there or on the pantry page.
+**In a web browser, the pantry opens at your main location,** because only the iPhone app knows where you are. The first in the list is the
+main one. **Make main** changes it.
 
-The buttons still let you pick the other home by hand. If you are at the lake but the day is set to your house, the pantry page
-offers **We are at Lake today**, so the food you log comes out of the right pantry.
+**Food you use comes out of the pantry where you are.** That goes for logging a food, **Make it**, meal prep and planned meals, whatever
+day they were planned for. In the iPhone app that is where the phone is. Otherwise it is the main location. The screen says which pantry
+it takes from. Where you can pick another, there is a list next to it.
 
-The app looks at your location only while it is open, and only to pick the home. Your location stays on your phone. The server keeps where each home
-is, to about 100 meters, for the people in your household. **Forget place** removes it. If you say no to location, pick the home by
-hand as before.
+The app looks at your location only while it is open, and only to pick the pantry. Where you are stays on your phone. The server keeps where each
+location is, to about 100 meters, for the people in your household. **Forget place** removes it. If you say no, tap the location you want.
 
 ## Change or delete an entry
 

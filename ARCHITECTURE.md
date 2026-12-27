@@ -6705,7 +6705,7 @@ A pot of soup or stew that bowls are logged from by weight.
 ## A household (design notes 44 §2.1 and 68)
 
 People on one server who share one pantry and its batches. Each keeps their own log, profile, labs, targets, notes and foods.
-The household belongs to everyone in it: each may rename it, invite, look after its homes and Kitchen Wall, and leave.
+The household belongs to everyone in it: each may rename it, invite, look after its locations and Kitchen Wall, and leave.
 
 * **Data** (schema step 43). `households`, `household_members` (a person is in one household at most; `role` is always `owner` since step 74 and is not read) and
   `household_invites` (the SHA-256 of a one-time code, 48 hours). `pantry_items.household_id` and `batches.household_id` mark the
@@ -6776,23 +6776,24 @@ The household belongs to everyone in it: each may rename it, invite, look after 
   "next", "more"}`, at most 200 a page, read in one snapshot; `row` has the shape of `GET pantry` or `GET plan`. Tombstones older
   than 180 days are removed daily (housekeeping `kitchen_tombstones`), and a cursor below what was removed is `410`
   `{"resync": true}`. Each read counts toward the token's 600 an hour.
-* **Homes** (schema step 48, `homes`, `household_days`, `pantry_items.home_id`; `app/homes.py`; design note 47). A household
-  cooks in one or more homes, such as a house and a lake cabin, each with its own pantry. The first home is the main one; a
-  household always has one (`homes.main_home` makes "Home"). An item in a household always names its home; one with none counts
-  as the main home's. `household_days` says where the household is on a date; a date with no row is at the main home. Routes:
-  `GET/POST /api/household/homes`, `PUT/DELETE /api/household/homes/{id}` (the main home, or one with items or future
-  days, cannot be removed: `409`), `GET/PUT /api/household/days` (up to 62 days). `GET /api/pantry?home_id=` lists one
-  home; items carry `home_id` and `home`; a create or change may name `home_id` (another household's is 404). `POST
-  /api/pantry/use` takes an optional `date`, and it and `POST /api/household/plan/cooked` take food only from the home of that
-  date, never from another. A pantry in no household has no homes. Screens: Settings → Household lists the homes and sets
-  where the household is (`js/views/household.js`); the Pantry sheet shows one home at a time when there are two or more
-  (`js/views/pantry.js`). The wall has `GET homes`, `GET days` and `PUT days` (a token that may change).
-* **The home you are in** (schema step 74, `homes.lat`, `homes.lon`; `js/engine/home_place.js`; note 68). `PUT /api/household/homes/{id}/place`
-  `{"lat", "lon"}` keeps where a home is, rounded to 3 decimals (about 100 m), and `DELETE` forgets it. Only people in the household
-  read it. The wall's `GET homes` never has it. In the iPhone app a person can turn on **Open the pantry of the home I am in**: the
-  page asks the app for one position (`{kind: "homePlace"}`, `Phone/HomePlace.swift`, while the app is open) and compares it on the phone.
-  The phone's position is never sent or stored. A home within 1 km opens. Otherwise the home of the day does. A home picked by hand
-  stays until the phone is at another one.
+* **Locations** (schema step 48, `homes`, `pantry_items.home_id`; `app/homes.py`; design notes 47 and 68). A household is the people. A
+  location is a place they cook in, such as Home, Lake or an address, each with its own pantry. On screen the word is always "location"; the
+  code and the API say `home`. The first one is the main one; a household always has one (`homes.main_home` makes "Home"). An item in a
+  household always names its home; one with none counts as the main home's. Routes: `GET/POST /api/household/homes`,
+  `PUT/DELETE /api/household/homes/{id}` (the main one, or one with items, cannot be removed: `409`). `GET /api/pantry?home_id=` lists one; items
+  carry `home_id` and `home`; a create or change may name `home_id` (another household's is 404).
+* **Which pantry food comes out of.** `POST /api/pantry/use`, `POST /api/household/plan/cooked`, `POST /api/recipes/{id}/cooked` and
+  `POST /api/shopping-lists/{id}/clear-ticked` (where it goes in) take an optional `home_id`, and `GET /api/household/menu?home_id=` looks in that
+  pantry. Without it, it is the main one (`homes.home_to_use`). Never another one's. An entry that is changed is put right in the pantry it came
+  from (`pantry.home_of_items`). The server does not know where anyone is and there is no schedule: `household_days` (step 48) is unread since 0.63.
+  An app sends `home_id` only to a server whose `/push/v1/about` has `services.locations`; the wall's `GET about` has `locations`. The wall's `GET homes`
+  has `today: null` and its `GET days` answers `{"days": []}`, for walls from before.
+* **The location you are at** (schema step 74, `homes.lat`, `homes.lon`; `js/engine/home_place.js`; note 68). `PUT /api/household/homes/{id}/place`
+  `{"lat", "lon"}` keeps where a location is, rounded to 3 decimals (about 100 m), and `DELETE` forgets it. Only people in the household
+  read it. The wall's `GET homes` never has it. In the iPhone app a person can turn on **Use my location**: the page asks the app for one position
+  (`{kind: "homePlace"}`, `Phone/HomePlace.swift`, while the app is open) and compares it on the phone. The phone's position is never sent or
+  stored. A location within 1 km is where the person is. Otherwise, and always in a web browser, it is the main one. `KH.homePlace.mine()` answers it for the
+  screens that use food up; `pick()` also remembers which other pantry someone is looking into, which moves nobody.
 
 ## Photos of pantry items
 

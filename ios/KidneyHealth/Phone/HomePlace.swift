@@ -1,4 +1,4 @@
-// Which home this phone is at (design note 68), so a household with two homes opens the right pantry.
+// Which location this phone is at (design note 68), so a household with two of them opens the right pantry.
 //
 // The page (js/engine/home_place.js) asks through the bridge:
 // * { kind: "homePlace", action: "status" }: { ok, permission: "allowed" | "denied" | "not_asked" }. Asks for nothing.
@@ -8,7 +8,7 @@
 //
 // Location is used only while the app is open, one position at a time: nothing follows the phone. The position goes to the page and
 // nowhere else. It is kept in memory for 5 minutes and is never written down, logged or sent. The page sends the server one place only
-// when someone taps "I am here now" to save where a home is. Refused, the person picks the home by hand, as before.
+// when someone taps "I am here now" or "I am at Lake" to save where a location is. Refused, the main location's pantry opens.
 import CoreLocation
 import Foundation
 import UIKit
@@ -58,7 +58,7 @@ final class HomePlace: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    /// Rounded to 3 decimals, about 100 m, which is all it takes to tell two homes apart.
+    /// Rounded to 3 decimals, about 100 m, which is all it takes to tell two locations apart.
     static func reply(_ place: CLLocation) -> [String: Any] {
         let round3 = { (number: Double) in (number * 1000).rounded() / 1000 }
         return ["ok": true, "lat": round3(place.coordinate.latitude), "lon": round3(place.coordinate.longitude),
@@ -83,7 +83,7 @@ final class HomePlace: NSObject, CLLocationManagerDelegate {
             round += 1
             let mine = round
             manager.requestLocation()
-            // Indoors iOS can take a long time: give up, and let the page use the home of the day.
+            // Indoors iOS can take a long time: give up, and let the page use the main location.
             Task {
                 try? await Task.sleep(for: .seconds(Self.waitFor))
                 if mine == round { found(nil) }

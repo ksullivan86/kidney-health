@@ -346,7 +346,7 @@ def test_the_bearer_paths_are_the_apps(committed):
 
 def test_the_kitchen_wall_routes_take_the_kitchen_token(committed):
     kitchen = {k: op for k, op in operations(committed).items() if k[1].startswith(security.KITCHEN_PREFIX)}
-    assert len(kitchen) == 17 and all(op["security"] == [{"kitchenToken": []}] for op in kitchen.values())
+    assert len(kitchen) == 16 and all(op["security"] == [{"kitchenToken": []}] for op in kitchen.values())
 
 
 # --------------------------------------------------------------------------- #
@@ -356,7 +356,7 @@ def test_the_kitchen_wall_routes_take_the_kitchen_token(committed):
 
 def test_the_versions(committed):
     assert committed["info"]["version"] == APP_VERSION
-    assert committed["info"]["x-api-version"] == API_VERSION == 2 and isinstance(API_VERSION, int)
+    assert committed["info"]["x-api-version"] == API_VERSION == 3 and isinstance(API_VERSION, int)
     assert committed["openapi"].startswith("3.1")
     assert "x-api-version" in committed["info"]["description"]
 

@@ -136,10 +136,21 @@
     const { body, foot } = screen('Plan a meal for the household', 'Everyone in your household sees it.');
     body.append(h('p', { class: 'muted' }, 'Loading the menu…'));
     show(trigger);
-    let menu;
-    try { menu = (await ask('GET', `/api/household/menu${st.at != null ? `?home_id=${st.at}` : ''}`)).menu; } catch (e) { clear(body).append(h('p', { class: 'form-error', role: 'alert' }, 'The menu could not be loaded. Close this and try again.')); return; }
+    // Several locations: the dishes are sorted by one location's pantry, so a meal for the lake can be planned from home.
+    let at = st.at;
+    const list = h('div', { id: 'house-dishes' });
+    let asked = 0;
+    async function dishes() {
+      const mine = ++asked;
+      let menu;
+      try { menu = (await ask('GET', `/api/household/menu${at != null ? `?home_id=${at}` : ''}`)).menu; } catch (e) { return mine === asked ? null : undefined; }
+      return mine === asked ? menu : undefined; // another location was picked meanwhile
+    }
+    const failed = () => h('p', { class: 'form-error', role: 'alert' }, 'The menu could not be loaded. Close this and try again.');
+    const first = await dishes();
     clear(body);
-    if (!menu.length) { body.append(h('p', { class: 'empty-state' }, 'There are no saved meals or recipes yet. Save one in Kitchen → Recipes first.')); return; }
+    if (!first) { body.append(failed()); return; }
+    if (!first.length) { body.append(h('p', { class: 'empty-state' }, 'There are no saved meals or recipes yet. Save one in Kitchen → Recipes first.')); return; }
     const today = util.todayStr();
     const day = h('input', { id: 'house-date', type: 'date', required: true, value: st.start > today ? st.start : today });
     const seg = h('div', { class: 'segmented meal-seg' }, MEALS.flatMap((m) => {
@@ -160,14 +171,28 @@
       toast(`${dish.name} is planned for ${util.fmtDateShort(day.value)}`, 'ok');
       await load();
     });
-    for (const [key, title] of GROUPS) {
-      const dishes = menu.filter((d) => d.group === key);
-      if (!dishes.length) continue;
-      body.append(h('h3', { class: 'preview-title' }, title), h('ul', { class: 'list house-list' }, dishes.map((d) => h('li', { class: 'house-row' }, pic(d),
-        h('div', { class: 'house-main' }, h('span', { class: 'prep-name' }, d.name),
-          h('span', { class: 'muted small' }, [`by ${d.by}`, d.missing.length ? `missing ${d.missing.slice(0, 3).join(', ')}${d.missing.length > 3 ? ` and ${d.missing.length - 3} more` : ''}` : null].filter(Boolean).join(' · '))),
-        btn('Plan it', 'secondary', plan(d), { 'aria-label': `Plan ${d.name}` })))));
+    const drawDishes = (menu) => {
+      clear(list);
+      for (const [key, title] of GROUPS) {
+        const some = menu.filter((d) => d.group === key);
+        if (!some.length) continue;
+        list.append(h('h3', { class: 'preview-title' }, title), h('ul', { class: 'list house-list' }, some.map((d) => h('li', { class: 'house-row' }, pic(d),
+          h('div', { class: 'house-main' }, h('span', { class: 'prep-name' }, d.name),
+            h('span', { class: 'muted small' }, [`by ${d.by}`, d.missing.length ? `missing ${d.missing.slice(0, 3).join(', ')}${d.missing.length > 3 ? ` and ${d.missing.length - 3} more` : ''}` : null].filter(Boolean).join(' · '))),
+          btn('Plan it', 'secondary', plan(d), { 'aria-label': `Plan ${d.name}` })))));
+      }
+    };
+    if (st.places) {
+      const pick = KH.views.pantry.locationSelect('house-menu-at', st.places.homes, at);
+      pick.addEventListener('change', async () => {
+        at = Number(pick.value);
+        const menu = await dishes();
+        if (menu) drawDishes(menu); else if (menu === null) clear(list).append(failed());
+      });
+      body.append(h('p', { class: 'make-take' }, h('label', { for: 'house-menu-at' }, 'By what is in the pantry at'), pick));
     }
+    drawDishes(first);
+    body.append(list);
     foot.append(h('p', { class: 'hint' }, 'Pick the day, meal and portions first, then tap Plan it next to a dish.'));
   }
   $('#house-add').addEventListener('click', (e) => openAdd(e.currentTarget));

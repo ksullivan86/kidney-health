@@ -294,7 +294,7 @@ while the phone is locked.
   into another server (see "Moving your data to another server" below).
 * **Other people on the same server** cannot see any of it, with one exception. People in a household see the name and user name of everyone
   with an account, so they can invite them. An admin can turn that list off (`HOUSEHOLD_PEOPLE_LIST=false`), and it never shows while anyone may register.
-* **People in your household** share its pantry, batches, meal plan, household shopping lists, and where its homes are if someone saved that
+* **People in your household** share its pantry, batches, meal plan, household shopping lists, and where its locations are if someone saved that
   (rounded to about 100 meters). The iPhone app compares your location with those places on the phone and never sends it.
 * **Your iPhone app**, if you pair it with a token **for the iPhone app, both ways** (only when the admin allows it). With it the app
   uses this server's AI, food services, recipe pages, Instacart and list app as you, and can read what those routes answer. It

@@ -2,6 +2,10 @@
 
 Status: complete, released in 0.53.0. Finding it in Settings came after (branch claude/project-thread-zptojg). The plan is [design note 68](../research/68-shared-households.md).
 
+**2026-12-27, after 0.62.** The schedule is gone, only the iPhone's location says where someone is, each location's pantry is one tap away, and the
+words are household (people) and location (place). Shared with Kitchen Wall. Checked with `tests/test_homes.py`, `tests/js/home_place.test.mjs` and
+`tools/e2e/households.py`. The same change goes into Feed Me. Not tried on a real iPhone yet.
+
 **Done**
 
 * Server: schema step 74, `app/household.py`, `app/household_asks.py`, homes with a place, the admin's way to take someone out.

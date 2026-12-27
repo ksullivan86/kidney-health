@@ -11,7 +11,7 @@
 * ``POST /api/household/leave`` → 204.
 
 **It belongs to everyone in it** (design note 68; schema step 74). Nobody owns a household, and the person who made it has no more say
-than anyone else: each may rename it, invite people, look after the homes and connect a Kitchen Wall. Nobody can take anyone else out
+than anyone else: each may rename it, invite people, look after its locations and connect a Kitchen Wall. Nobody can take anyone else out
 and nobody can delete it. A person leaves when they choose. It ends when the last one leaves. The server's admin can take a person out
 (``DELETE /api/admin/users/{id}/household``), for someone who cannot do it themselves.
 

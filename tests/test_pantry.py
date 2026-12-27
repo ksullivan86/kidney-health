@@ -143,4 +143,5 @@ def test_the_screen_is_wired_in() -> None:
     assert "innerHTML" not in view  # text only, built with h()
     make = (STATIC / "js" / "views" / "make.js").read_text(encoding="utf-8")
     assert "KH.views.pantry.use(used, take.home())" in make  # Make it takes what went in out of stock, after the meal is logged
-    assert make.index("KH.api.applyMeal") < make.index("KH.views.pantry.use(used)")
+    applied = make.index("KH.api.applyMeal")
+    assert applied < make.index("KH.views.pantry.use(used, take.home())")

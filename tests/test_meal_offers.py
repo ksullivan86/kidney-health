@@ -111,7 +111,7 @@ def test_the_pantry_goes_down_once_for_each_portion(home: Two) -> None:
     item = ana.post("/api/pantry", json={"name": "Rice", "food_id": rice, "packs": 0, "pack_g": 1000, "open_g": 1000}).json()
     left = lambda: next(i for i in ana.get("/api/pantry").json()["items"] if i["id"] == item["id"])["open_g"]  # noqa: E731
     taken, plain = log(ana, rice, 2, client_id="11111111-1111-4111-8111-111111111111"), log(ana, rice, 1)
-    ana.post("/api/pantry/use", json={"items": [{"food_id": rice, "grams": 200}], "entry": taken["client_id"], "date": DAY})
+    ana.post("/api/pantry/use", json={"items": [{"food_id": rice, "grams": 200}], "entry": taken["client_id"]})
     assert left() == 800
     send(ana, ben, [taken, plain])
     offer = ben.get(URL).json()["offers"][0]

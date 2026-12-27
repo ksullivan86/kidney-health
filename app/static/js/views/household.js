@@ -247,7 +247,7 @@
       const card = $('.house-invite', body);
       if (card) { card.scrollIntoView({ block: 'center' }); loadInvites(true); } else { toast('No invite yet'); const again = $('#set-house-look', body); if (again) again.focus(); }
     });
-    const name = h('input', { id: 'set-house-name', type: 'text', maxlength: 60, autocomplete: 'off', value: 'Home' });
+    const name = h('input', { id: 'set-house-name', type: 'text', maxlength: 60, autocomplete: 'off', value: 'Our household' });
     const moveNew = moveBox('set-house-move-new', res.mine);
     const make = h('button', { class: 'btn primary', type: 'button', id: 'set-house-make' }, 'Start a household');
     make.addEventListener('click', async () => {

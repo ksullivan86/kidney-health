@@ -59,7 +59,7 @@ All paths are under `/push/v1/kitchen/`. The bodies and answers are the same as 
 
 | Method and path | What it does | Same as |
 |---|---|---|
-| `GET about` | The household's name, whether the token may change things (`can_change`), the units and the API version. Use it to test a token. | |
+| `GET about` | The household's name, whether the token may change things (`can_change`), `locations`, the units and the API version. Use it to test a token. | |
 | `GET pantry` | The household's pantry. | `GET /api/pantry` |
 | `POST pantry` | Add an item. | `POST /api/pantry` |
 | `PUT pantry/{id}` | Change an item. | `PUT /api/pantry/{id}` |
@@ -69,24 +69,25 @@ All paths are under `/push/v1/kitchen/`. The bodies and answers are the same as 
 | `POST plan` | Plan a food, a saved meal or a dish on the menu for a day and meal. | `POST /api/household/plan` |
 | `PUT plan/{id}` | Move or change a planned meal. | `PUT /api/household/plan/{id}` |
 | `DELETE plan/{id}` | Remove a planned meal. | `DELETE /api/household/plan/{id}` |
-| `POST plan/cooked` | `{"date", "meal"}`: mark that meal cooked and take its grams out of the pantry. | `POST /api/household/plan/cooked` |
-| `GET homes` | The household's homes, in order, and the one it is at today. | `GET /api/household/homes` |
-| `GET days?start=&end=` | Which home the household is at on each day, up to 62 days. | `GET /api/household/days` |
-| `PUT days` | `{"start", "end", "home_id"}`: say where the household is on those days. | `PUT /api/household/days` |
+| `POST plan/cooked` | `{"date", "meal", "home_id"?}`: mark that meal cooked and take its grams out of the pantry. | `POST /api/household/plan/cooked` |
+| `GET homes` | The household's locations, in order. The first is the main one. | `GET /api/household/homes` |
 | `GET menu` | The dishes people of the household show, by what the pantry has. | |
 | `GET menu/{meal_id}/photo` | A dish's photo: `{"jpeg": base64, "sha"}`. | `GET /api/meals/{id}/photo` |
 | `GET changes?after=&limit=` | What changed in the pantry and the plan since the last read. | |
 
 Things to know:
 
-* **Homes.** A household may cook in more than one home, such as a house and a lake cabin. Each pantry item has `home_id` and
-  `home`; `GET pantry?home_id=` lists one home. `POST pantry/use` takes an optional `date` and, like `plan/cooked`, takes food only
-  from the home the household is at on that date. Homes are added in the app; the wall reads them with `GET homes` and reads or sets
-  the days with `days`. Homes and days are not in `changes`: read them again when you refresh.
+* **Locations.** A household is the people. A location is a place they cook in, such as Home, Lake or an address, and is called `home`
+  in the API. Each pantry item has `home_id` and `home`; `GET pantry?home_id=` lists one location. `POST pantry/use`, `POST plan/cooked`
+  and `GET menu` take an optional `home_id`: the location whose pantry is meant. Without it, it is the main one. Food is never taken from
+  another location. Send it only when `GET about` has `"locations": true` (0.63); an older server answers `400`. Locations are added in the
+  app and are not in `changes`: read them again when you refresh.
+* **No schedule.** Until 0.62 a household could set where it was on which days. That is gone. `today` in `GET homes` is always null, and
+  `GET days` always answers `{"days": []}`, so that an older Kitchen Wall keeps working.
 * **Menu.** Each dish has `meal_id`, `name`, `by` (whose recipe), `meal_hint`, `ingredients`, `servings_made`, `steps`,
   `source_url`, a `picture` to draw (`plate`, `bowl`, `smoothie` or `oats-jar`) and `photo`, which changes when the photo does.
   `group` is `ready`, `few` (one or two things missing, and at most half of the dish) or `shop`, and `missing` names what is not
-  there. The pantry is the one of the home the household is at today. With nothing in it, `has_pantry` is `false` and `group` is
+  there. The pantry is the one of `home_id`, or of the main location. With nothing in it, `has_pantry` is `false` and `group` is
   null. To plan a dish, send its `meal_id` to `POST plan`. The menu has no nutrition. It is not in `changes`: read it when someone
   opens it. A server from before the menu answers `404`.
 * **Units.** A pantry item has `unit`: `g`, `ml` or `pcs`. `pack_g` and `open_g` count that unit. Only `g` items come out of stock

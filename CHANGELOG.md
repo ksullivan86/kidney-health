@@ -5,6 +5,28 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Only your iPhone's location says where you are, and you can look into any location's pantry.
+
+There is no schema step. The API version is 3: `GET` and `PUT /api/household/days`, `today` in `GET /api/household/homes` and `date` in
+`POST /api/pantry/use` are gone. An older Kitchen Wall keeps working.
+
+### Changed
+
+* **The "Where you are" schedule is gone** from Settings → Household. Nobody has to say which days they are where.
+* **The iPhone app opens the pantry where you are.** Tap **Use my location** on the pantry page. At a place it does not know, it asks once
+  which location that is. A web browser opens the main location's pantry.
+* **Look into any location's pantry** with its button, in the web app and the iPhone app. It does not change where you are.
+* **Food comes out of the pantry where you are when you cook or log it,** whatever day a meal was planned for. The screen says which pantry,
+  and when you cook you can pick another. The household's menu can also be sorted by another location's pantry.
+* **Clearer words.** A household is the people. A location is a place, such as Home, Lake or an address. A new household is called "Our
+  household" until you name it.
+
+### Fixed
+
+* Changing the amount of a logged food puts it right in the pantry it came from, also when that is another location's.
+
 ## 0.62.0 — 2026-12-27
 
 The iPhone app gets updates again.
