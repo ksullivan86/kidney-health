@@ -5,9 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.57.0 — 2026-12-27
 
 Admins can open Server administration from the iPhone app, and the app fills in your name when it can.
+
+### Upgrading from 0.56 (read this first)
+
+There is no schema step. Change the image tag to `:0.57` and start it.
 
 ### Added
 
