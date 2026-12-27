@@ -35,6 +35,7 @@ router = APIRouter(prefix="/api/recipe-import", tags=["recipes"])
 
 SWITCH = "recipes.import_enabled"
 MATCHES_PER_LINE = 3
+MATCHES_READ = 12  # looked at, so that a plain food can go before a fried one
 MAX_PASTE_CHARS = 20_000
 PAGES_PER_HOUR = 20
 register_limit("recipe_page", PAGES_PER_HOUR, 3600, "You have read many recipe pages this hour. Try again later, or paste the ingredients.")
@@ -178,10 +179,12 @@ def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any]) -
     """Up to three foods for one ingredient line: the first of :func:`parse.search_terms` that finds any, the person's own food
     search (visible foods only)."""
     for query in P.search_terms(parsed["food_text"]):
-        foods = search_foods(conn, user_id, query, limit=MATCHES_PER_LINE)
+        foods = [f for f in search_foods(conn, user_id, query, limit=MATCHES_READ) if not P.is_pickle(f["name"], parsed["food_text"])]
         if foods:
+            foods = sorted(foods, key=lambda f: P.is_ready_made(f["name"], parsed["food_text"]))[:MATCHES_PER_LINE]
             return [{"food": {k: f.get(k) for k in FOOD_KEYS},
-                     "servings": P.recipe_servings(parsed["amount"], parsed["unit"], f["serving_desc"], f["serving_g"])}
+                     "servings": None if P.sold_dry(f["name"], parsed["text"]) else P.recipe_servings(
+                         parsed["amount"], parsed["unit"], f["serving_desc"], f["serving_g"], f.get("fdc_id"))}
                     for f in foods]
     return []
 

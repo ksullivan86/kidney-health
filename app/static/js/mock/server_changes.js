@@ -915,7 +915,7 @@
     const api = M.instance;
     const st = peek(api);
     const out = { active: active(api), running, account: st.account, host: st.host, first: !!st.first, syncedAt: st.syncedAt, outcome: st.outcome,
-      message: st.message || (st.outcome ? MESSAGES[st.outcome] : null), ask: st.ask ? { ...st.ask } : null, waiting: 0, refused: [],
+      message: st.message || (st.outcome === 'offline' ? `${M.serverApi.offlineText()} Changes wait on this iPhone and are sent later.` : st.outcome ? MESSAGES[st.outcome] : null), ask: st.ask ? { ...st.ask } : null, waiting: 0, refused: [],
       items: st.items.map((x) => ({ key: x.key, type: x.type, kind: x.kind, op: x.op || null, name: x.name, what: WHAT[x.kind],
         server: lines(x.kind, x.server), mine: lines(x.kind, x.mine) })),
       notices: st.notices.map((n) => n.text), review: st.items.length };

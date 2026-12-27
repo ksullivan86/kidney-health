@@ -136,7 +136,7 @@
     const { isMapping, get, truthy, or, iter, str } = py();
     const T = KH.textclean;
     const description = label(get(data, 'description'), 200) || `USDA food ${fdcId}`;
-    const brand = label(or(get(data, 'brandOwner'), get(data, 'brandName')), 200);
+    const brand = label(or(get(data, 'brandName'), get(data, 'brandOwner')), 200);
     let usdaCategory = categoryStr(get(data, 'foodCategory')) || categoryStr(get(data, 'brandedFoodCategory'));
     usdaCategory = label(usdaCategory, 100);
     const category = CATEGORY_MAP.has(usdaCategory || '') ? CATEGORY_MAP.get(usdaCategory || '') : usdaCategory;
@@ -241,7 +241,7 @@
       fdc_id: int(fdcId),
       description: KH.textclean.pyStrip(str(or(get(item, 'description'), ''))) || `USDA food ${str(fdcId)}`,
       data_type: get(item, 'dataType'),
-      brand: or(or(get(item, 'brandOwner'), get(item, 'brandName')), null),
+      brand: or(or(get(item, 'brandName'), get(item, 'brandOwner')), null),
       category: categoryStr(get(item, 'foodCategory')),
     };
   }

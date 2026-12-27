@@ -1716,6 +1716,12 @@
       <div id="set-reminders-body" class="settings-body"></div>
     </section>
 
+    <!-- What to say to Siri (design note 67; js/views/siri.js): shown in the iPhone app only. -->
+    <section class="card settings-section" id="set-siri" data-title="Siri" aria-labelledby="set-siri-h" hidden>
+      <h2 class="card-title" id="set-siri-h">Siri, hands free</h2>
+      <div id="set-siri-body" class="settings-body"></div>
+    </section>
+
     <section class="card settings-section" id="set-device" data-title="This device" aria-labelledby="set-device-h">
       <h2 class="card-title" id="set-device-h">This device</h2>
       <div id="set-device-body" class="settings-body"></div>
@@ -2397,8 +2403,8 @@
       <div class="field" id="feedback-shots-field" hidden>
         <div class="feedback-shots" id="feedback-shots"></div>
         <input type="file" id="feedback-shot-pick" accept="image/*" multiple hidden aria-label="Choose screenshots">
-        <button class="btn secondary" type="button" id="feedback-shot-add" aria-describedby="feedback-shots-hint">Add a screenshot</button>
-        <span class="hint" id="feedback-shots-hint">Only you and the admins can see these. Check that nothing private shows.</span>
+        <button class="btn secondary" type="button" id="feedback-shot-add" aria-describedby="feedback-shots-hint">Add screenshots</button>
+        <span class="hint" id="feedback-shots-hint">Up to 10. Only you and the admins can see these. Check that nothing private shows.</span>
       </div>
       <div class="form-error" id="feedback-error" role="alert"></div>
       <h3 class="settings-subtitle" id="feedback-mine-h">What you sent</h3>
@@ -3492,6 +3498,7 @@
 <script src="js/engine/guidance/hypo.js"></script>
 <script src="js/engine/askjudge.js"></script>
 <script src="js/engine/askfood.js"></script>
+<script src="js/engine/voice.js"></script>
 <script src="js/engine/guidance/recipes.js"></script>
 <script src="js/engine/aimeal.js"></script>
 <script src="js/engine/brand.js"></script>
@@ -3535,6 +3542,7 @@
 <script src="js/mock/import.js"></script>
 <script src="js/mock/persist.js"></script>
 <script src="js/mock/device.js"></script>
+<script src="js/mock/voice.js"></script>
 <script src="js/mock/phone_reminders.js"></script>
 <script src="js/mock/server_api.js"></script>
 <script src="js/mock/server_sync.js"></script>
@@ -3611,6 +3619,7 @@
 <script src="js/views/ask-voice.js"></script>
 <script src="js/views/demo_local.js"></script>
 <script src="js/views/welcome.js"></script>
+<script src="js/views/siri.js"></script>
 <script src="js/views/help.js"></script>
 <!-- Design note 26: Send feedback and Server administration → Test accounts and Feedback. Not in the preview (no accounts there). -->
 <script src="js/views/feedback.js" data-preview="omit" data-device="keep"></script>

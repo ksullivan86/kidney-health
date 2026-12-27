@@ -169,6 +169,7 @@ SEARCH_HAND: list[tuple[str, object]] = [
     ("description_number", {"fdcId": 5, "description": 42}),
     ("description_list", {"fdcId": 5, "description": ["a", "b's"]}),
     ("brand_name_only", {"fdcId": 5, "brandOwner": "", "brandName": "Lay's"}),
+    ("brand_both", {"fdcId": 5, "brandOwner": "Morgan Wholesale Building Material, Co.", "brandName": "ONE DEGREE ORGANIC FOODS"}),
     ("brand_neither", {"fdcId": 5, "brandOwner": "", "brandName": ""}),
     ("brand_number", {"fdcId": 5, "brandOwner": 7}),
     ("category_dict", {"fdcId": 5, "foodCategory": {"description": "Snacks", "id": 3}}),

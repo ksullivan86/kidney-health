@@ -5534,7 +5534,11 @@ A recipe from pasted ingredients (always) or from a web page the server reads (`
   in all, HTML only, the charset of the header or a `<meta>`. `PageError` codes: `bad_link`, `blocked`, `unreachable`, `timeout`,
   `too_large`, `not_html`, `http_error`, `too_many_redirects`. The page is never stored.
 * **`app/recipe_import/api.py`**: each line's food search is `foods.search_foods` (the person's visible foods) with the first
-  search term that finds any, up to 3 foods with `recipe_servings` for each. Limit `recipe_page` 20 an hour per person.
+  search term that finds any: 12 are read, 3 offered, with `recipe_servings` for each, ready-made and fried forms last
+  (`is_ready_made`) unless the line asks for one. `parse_line` keeps the food after a comma when only describing words came before
+  it; `search_terms` never tries a `WEAK_WORDS` word alone and adds `SAME_FOOD` names (stock → broth).
+  A volume of a food without a volume serving uses `CUP_G` (grams a cup by `fdc_id`, USDA SR Legacy portions). `sold_dry`: a cooked
+  grain or lentils for a line that does not say cooked gets no servings. Limit `recipe_page` 20 an hour per person.
 
 | Method and path | Auth | Body → response |
 |---|---|---|
@@ -5556,8 +5560,11 @@ through its paired server.
 
 **Screens.** `js/views/recipe_import.js` (`KH.recipeImportView`): Plan → Saved meals → **Import a recipe** (`#sheet-recipe-import`).
 Step 1: the link (only with `web`) or pasted lines, a name and Makes. Step 2: each line with a food choice (the matches, "Search
-for another food…", "Leave this out"), servings (empty when unknown) and **Checked**; Save is off until every line is checked.
-One serving's key numbers ("≥", "not listed"; a missing value is never 0), the warnings for one serving
+for another food…" or **Find this food** when nothing matched, "Leave this out"), an amount in servings, grams or ounces (empty
+when unknown; weights only when the food has `serving_g`) and **Checked**; **Add an ingredient** adds a line. The food search ends
+in `KH.foodPick.more`, shared with the recipe editor, Plan, Prep and Cook: USDA results where they may be asked, then **Add “…” as
+a new food**. A recipe link pasted in Add's search offers **Read the recipe**. the button says what is left (`Enter 1 amount`, `Check every line (3 of 14)`) and goes
+there, and a line with no amount cannot be checked. One serving's key numbers ("≥", "not listed"; a missing value is never 0), the warnings for one serving
 (`KH.rules.evaluateWarnings` over the chosen foods, additive flags, each food's `avoid_ckd` note; carbohydrate left out only when
 every counted food is a low treatment), and the fixed estimate sentence. Lines left out go into the note ("Not counted: …").
 Each opening owns its capability read, draft requests and save callback. Closing or reopening drops old read replies and
@@ -6192,6 +6199,20 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   keeps the chosen one until the page has loaded, then calls `KH.quickAction(name)` (`js/main.js`), which waits for the page to
   start and only opens that screen: `scan` opens the camera's menu, and `meal`, `receipt`, `recipe` and `pantry` fall back to the
   nearest screen when their AI is off. It accepts only its names (also `add` and `quick`), and only in device mode.
+* **Siri, hands free** (2026-12-26, design note 67): log food, water, weight and blood pressure, add to the shopping list, hear what
+  is left today, and undo, without opening the app. `Phone/VoiceIntents.swift` holds the App Intents and no rules. `Phone/VoiceTalk.swift`
+  sends `{op, key, now, locked, answers…}` to `window.KHDevice.voice(json)` (`js/mock/voice.js`, device mode only) and does what the answer
+  says: `{done, say}`, `{ask: pick | confirm | amount | text, slot, say, options?}` or `{stop, say}`. Each question is asked by Siri and
+  the whole request is sent again with the answer in its slot; `key` makes a repeat save nothing twice. `js/engine/voice.js` (`KH.voiceText`)
+  turns the words into foods, amounts and numbers. Foods are looked up as in Ask: own and saved ones first, then USDA when it is on.
+  It asks when several foods fit, when the only match is not named in what was said, and when an amount is unclear. No AI is used.
+  * **One page.** `WebPage` (`WebShell/WebAppView.swift`) can start the page with no screen, inside background time; the screen takes the
+    same page over later, so two pages never save the same log. After a save by Siri, `KH.app.logChanged()` redraws Today and the list.
+  * **Locked phone.** Logging works and repeats only what was said. What is left, undo, and the usual or planned meal need the phone unlocked.
+    With the app's own Face ID lock on, Siri never reads the log, and the food names Siri knows are cleared.
+  * **Names.** `voice` op `names` gives up to 40 names (saved meals, usual and planned meals, foods logged most). They are kept in
+    `UserDefaults` (`voice.names`), written only when they change, and given to Siri on the device.
+  * Settings → Siri (`js/views/siri.js`) lists the phrases; `tests/test_voice.py` checks them against `Phone/AppShortcuts.swift`.
 * **Reminders (design note 35 §7)**: Settings → Reminders works with no server, as the iPhone's own notifications. The routes of
   `js/mock/reminders.js` keep the reminders with the log (and in the export). `js/mock/phone_reminders.js` plans the next 7 days
   (`plan`: reminders that are on, on their days, still in the future, at most 60, soonest first; today's meal reminder is left out
@@ -6965,11 +6986,14 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   `GET /api/feedback/roadmap` lists accepted (most +1s first) and done items that have a title: `id, kind, title, status,
   votes, voted, mine`, no names. `POST`/`DELETE /api/feedback/{id}/vote`: accepted items only, not your own (`409`).
   `GET /api/admin/feedback` adds `status` and `kind` filters, counts per status, `github_issues`, and per item
-  `issue_preview` (the exact title and text an issue would carry). `PATCH /api/admin/feedback/{id}` takes `status`,
+  `issue_preview` (the exact title and text an issue would carry, links cut at `?` or `#`; there with issues off too, to copy). `PATCH /api/admin/feedback/{id}` takes `status`,
   `admin_note`, `title`, `details`, `open_issue` (and the older `done`); accepting needs a title; audited as
   `feedback.changed` / `feedback.issue_opened` with field names only.
-* **Screenshots.** Step 67, `feedback_screenshots` (cascades with the item and with the person). `POST /api/feedback` takes up to three
-  as base64 JPEG (`screenshots`), at most 900,000 bytes each, 200 MB on the server; `check_jpeg` rewrites each without metadata. Items
+* **Screenshots.** Step 67, `feedback_screenshots` (cascades with the item and with the person). An item has at most ten, 900,000 bytes
+  each, 200 MB on the server. The page sends the text first, then `POST /api/feedback/{id}/screenshots` `{screenshot}` (base64 JPEG) once
+  for each; the sender only, `409` `reason` `closed`, `full` or `server_full`, and the same picture twice is kept once. `POST
+  /api/feedback` still takes up to three itself (`screenshots`), for older iPhone apps: they read `max_screenshots` (3), newer pages
+  `max_screenshots_total` (10). `check_jpeg` rewrites each without metadata. Items
   carry `screenshots: [{id}]`. `GET`/`DELETE /api/feedback/{id}/screenshots/{n}` for the sender, `GET /api/admin/feedback/{id}/
   screenshots/{n}` for admins, 404 for anyone else. Done and declined delete them. Never on the roadmap, in the CSV or on GitHub.
 * **GitHub issues.** Off unless `GITHUB_ISSUES_TOKEN[_FILE]` and `GITHUB_ISSUES_REPO` are set. `POST
@@ -6982,7 +7006,8 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   admin's; without a both-ways pairing it says how to pair.
   Settings' chip row starts with **Report a problem or suggest something**. The sheet has the kind choice, the form, **What
   you sent** and **Coming up** with +1 buttons. "Was this screen useful" stays for test accounts. Server administration →
-  Feedback: filters, **Answer or change** (status, title, text, reply), **Open a GitHub issue** under the exact preview.
+  Feedback: filters, **Answer or change** (status, title, text, reply), **Send to GitHub** (the exact text, then **Send it**) or
+  **Copy the report** while issues are off, and **Save the screenshots**.
 * **Ask's `file_feedback`** (`app/ai/chat_feedback.py`, prompt rule 14, prompt version 2026-12-18.4): a card-only save tool
   like `set_food_preference` (`chat.CARD_ONLY_TOOLS`), in every trust mode; `save_now` refuses it. The card holds `kind`,
   `title`, `details` and `screen` "Ask AI" in editable boxes; on **Send** the page posts them to `POST /api/feedback`. Not an

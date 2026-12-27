@@ -6,6 +6,7 @@
      checks that each name is still in the app, so the help can't go stale when a button is renamed.
    * `at` is the part of the page an item is about. When it is on screen the item has a "Show me" button, which closes the sheet,
      scrolls there and marks it for a moment.
+   * `device` items are for the iPhone app only, `web` items for the web app only.
    * `needs` leaves an item out while that part is hidden (a feature that is off). `kidney` items are not in the general edition.
    * "Help for another page" opens the other lists, and the link to the handbook is at the end when there is one.
 
@@ -20,11 +21,13 @@
   const GENERAL = !!(KH.brand && KH.brand.edition === 'general');
   const DEVICE = !!(KH.flags && KH.flags.DEVICE);
 
+  const NAME = KH.brand ? KH.brand.name : 'this app';
   const TOPICS = {
     add: { title: 'Add', intro: 'Log what you eat and drink here.', items: [
       { t: 'Find a food', at: '#food-search', b: 'Type a word or two, such as "white rice". One search looks through foods, your saved meals, recipes and pantry. Tap a result, set the amount, then tap [[Add to meal]].' },
       { t: 'Use the camera', at: '#btn-scan', b: '[[Scan]] opens the camera. Point it at a barcode and it reads by itself. With photo AI on, you can also take a photo of your meal or of a nutrition label. To use a photo you already have, close the camera with the X.' },
-      { t: 'Fix wrong numbers', b: 'Open the food and tap [[Not right? Correct the numbers]]. Copy them from the label. The next scan and search find yours.' },
+      { t: 'Log with Siri', device: true, b: `Say "Hey Siri, log food in ${NAME}", then what you had, such as "two eggs for breakfast". It works while the phone is locked. Every phrase is in Settings under [[Siri, hands free]].` },
+      { t: 'Fix wrong numbers', b: 'Open the food and tap [[Your package says something else?]] or [[Not right? Correct the numbers]]. Copy them from the label. The next scan and search find yours. A packaged food also links to its page at USDA and Open Food Facts, so you can compare.' },
       { t: 'USDA does not have the barcode', at: '#btn-scan', b: 'Tap [[Find it in USDA by name]]. The same product in another package is often there. You check its numbers against your label, and the next scan finds it.' },
       { t: 'Share the fix with everyone', b: 'Open your own food that has a barcode and tap [[Send to Open Food Facts]]. You see what will be public before you send it. It shows only when the server is set up for it.' },
       { t: 'Weigh it', b: 'With a kitchen scale set up, [[Use the kitchen scale]] shows when you set the amount. The weight fills in when it holds still.' },
@@ -40,6 +43,7 @@
     today: { title: 'Today', intro: 'See how your day adds up, and change what you logged.', items: [
       { t: 'Change the day', at: '#date-label', b: 'Use the arrows, or tap the date to pick one.' },
       { t: 'Read the bars', at: '#status-card', b: '[[Daily status]] shows how much you have had against each target. The striped part is food you planned but have not eaten yet.' },
+      { t: 'Ask Siri what is left', device: true, b: `Say "Hey Siri, what's left today in ${NAME}". Unlock the phone first, so nobody else hears your numbers.` },
       { t: 'Change or delete a food', at: '#meals', b: 'Tap the food. You can change the amount, the meal or the day, or delete it. [[Left some]] takes off what you did not eat.' },
       { t: 'Mark planned food as eaten', at: '#meals', b: 'Tap [[Eaten]] next to a planned food, or [[Mark all eaten]] for the whole meal.' },
       { t: 'Treat a low blood sugar', at: '#guidance-today', b: '[[Treating a low]] shows what to take. It works offline. Treat the low first and log it later.' },
@@ -64,7 +68,7 @@
     'kitchen/recipes': { title: 'Recipes', intro: 'Your recipe book.', items: [
       { t: 'Move around the Kitchen', at: '.kx-switch', b: '[[Recipes]], [[Shopping]], [[Pantry]] and [[Prep]] each have their own page.' },
       { t: 'Write a recipe', at: '#recipes-new', b: '[[New recipe]] opens a full page for the foods, steps, photo and notes.' },
-      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From the web, a link or text]] finds a recipe on the web when your server can search, or reads a link or text you paste. You check each ingredient before it is saved.' },
+      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From the web, a link or text]] finds a recipe on the web when your server can search, or reads a link or text you paste. You check each ingredient before it is saved. If a food is not found, look it up at USDA or add it from its label.' },
       { t: 'Get a new idea', at: '#btn-ai-recipes', needs: '#ai-recipes-row', b: '[[Suggest recipes with AI]] makes recipes from foods you like. Nothing is saved until you save it.' },
       { t: 'Find one', at: '#recipes-chips', b: 'Search by name, tap a tag, or pick [[Favourites]], [[Want to try]] or [[I can make now]].' },
       { t: 'Cook one', b: 'Open a recipe and tap [[Cook]]. It shows one step at a time in large text.' },
@@ -86,6 +90,7 @@
     ] },
     'kitchen/lists': { title: 'Shopping', intro: 'Lists for the store, for you or your household.', items: [
       { t: 'Add something', at: '#lists-add', b: 'Type the item and the amount, then tap [[Add]]. Adding the same thing twice joins the amounts.' },
+      { t: 'Add with Siri', device: true, b: `Say "Hey Siri, add to my shopping list in ${NAME}", then one thing or several.` },
       { t: 'In the store', at: '#kitchen-lists', b: 'Tick things off as you go. [[Put ticked in the pantry]] then puts them away.' },
       { t: 'Keep more than one list', at: '#lists-new', b: '[[New list]] makes another, such as Costco run. A household list is seen by everyone in your household.' },
       { t: 'Fill the list quickly', at: '#shop-again', b: '[[Buy again]], [[Running low in the pantry]] and [[From a recipe]] add things with a tap. Each shows once it has something to offer.' },
@@ -183,6 +188,7 @@
     ] },
     settings: { title: 'Settings', intro: 'Everything here is optional. The buttons at the top jump to each part.', items: [
       { t: 'Keep your devices the same', at: '#set-icloud', needs: '#set-icloud', b: '[[Turn on iCloud sync]] keeps your food log, foods, saved meals, recipes, Journal notes and settings the same on all your devices. Turn it on on each one. Weight, blood pressure, symptoms, your profile and goals stay on each device.' },
+      { t: 'Use Siri', at: '#set-siri', device: true, b: '[[Siri, hands free]] lists what you can say. There is nothing to set up.' },
       { t: 'Put the app on your iPhone', at: '#set-iphone', needs: '#set-iphone', web: true, b: '[[Connect the iPhone app]] shows a code to scan. Nothing to type.' },
       { t: 'Use a kitchen scale', at: '#set-scales', b: '[[Kitchen scales]] lists the scales the app can use.' },
       { t: 'Share with family or a helper', at: '#set-care', b: 'Invite someone under [[Care team]]. You choose what they may see and do.' },
@@ -199,7 +205,7 @@
     ] },
     app: { title: 'Finding your way', intro: 'What the buttons on every page do.', items: [
       { t: 'The tabs', b: '[[Add]] logs food. [[Today]] shows your day. [[Plan]] is for later days. [[Kitchen]] has recipes, shopping and the pantry. [[Profile]] holds your details and targets.' },
-      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server. [[Add a screenshot]] shows them what you saw.' },
+      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server. [[Add screenshots]] shows them what you saw, up to 10.' },
       { t: 'The sun or moon', at: '#theme-toggle', b: 'Switches between light and dark.' },
       { t: 'The gear', at: '#settings-open', b: 'Opens [[Settings]].' },
       { t: 'No connection?', b: 'You can still log food. A badge at the top shows what is waiting, and it is sent when you are back online.' },
@@ -220,7 +226,7 @@
   function wanted(item) {
     if (item.kidney && GENERAL) return false;
     if (item.generalOnly && !GENERAL) return false;
-    if (item.web && DEVICE) return false;
+    if ((item.web && DEVICE) || (item.device && !DEVICE)) return false;
     const part = item.needs ? $(item.needs) : null;
     return !item.needs || (!!part && !part.hidden);
   }

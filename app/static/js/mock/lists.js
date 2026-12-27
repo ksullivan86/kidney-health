@@ -128,10 +128,11 @@
         if (!parsed.text) continue;
         let matches = [];
         for (const q of R.searchTerms(parsed.food_text)) {
-          const foods = this._searchFoods(q, null, null, 3);
+          const read = this._searchFoods(q, null, null, 12).filter((f) => !R.isPickle(f.name, parsed.food_text)); // as recipe_import/api.py match_line: a fried form goes last
+          const foods = [false, true].flatMap((made) => read.filter((f) => R.isReadyMade(f.name, parsed.food_text) === made)).slice(0, 3);
           if (foods.length) {
             matches = foods.map((f) => ({ food: Object.fromEntries(FOOD_KEYS.map((k) => [k, f[k] === undefined ? null : f[k]])),
-              servings: R.recipeServings(parsed.amount, parsed.unit, f.serving_desc, f.serving_g) }));
+              servings: R.soldDry(f.name, parsed.text) ? null : R.recipeServings(parsed.amount, parsed.unit, f.serving_desc, f.serving_g, f.fdc_id) }));
             break;
           }
         }
@@ -236,7 +237,13 @@
   async function feedbackVia(method, path, body) {
     if (!DEVICE) fail(503, 'The demo has no one to send this to.');
     const S = M.serverApi;
-    if (!S || !(await S.offers('feedback'))) fail(503, FEEDBACK_NOT_HERE);
+    if (!S) fail(503, FEEDBACK_NOT_HERE);
+    const { state } = await S.check({ force: method === 'POST' }); // sending: ask again now, not the answer of a minute ago
+    if (state === 'offline') fail(503, S.offlineText());
+    if (state === 'error') fail(503, 'Your server did not answer as expected. Try again in a minute.');
+    if (state === 'old_server') fail(503, 'Your server is too old to take reports from this app. Ask whoever runs it to update it.');
+    if (state === 'add_only') fail(503, 'Your server did not accept this app\'s pairing for sending reports. Pair this app again, both ways, in Settings, under This device.');
+    if (!(await S.offers('feedback'))) fail(503, FEEDBACK_NOT_HERE);
     return viaServer('feedback', method, path, body);
   }
   route('GET', '/api/feedback', () => feedbackVia('GET', '/api/feedback'));
@@ -245,6 +252,7 @@
   for (const method of ['GET', 'DELETE']) {
     route(method, /^\/api\/feedback\/(\d+)\/screenshots\/(\d+)$/, ({ ids }) => feedbackVia(method, `/api/feedback/${ids[0]}/screenshots/${ids[1]}`));
   }
+  route('POST', '/api/feedback/{id}/screenshots', ({ id, body }) => feedbackVia('POST', `/api/feedback/${id}/screenshots`, body));
   route('POST', '/api/feedback/{id}/vote', ({ id }) => feedbackVia('POST', `/api/feedback/${id}/vote`));
   route('DELETE', '/api/feedback/{id}/vote', ({ id }) => feedbackVia('DELETE', `/api/feedback/${id}/vote`));
 

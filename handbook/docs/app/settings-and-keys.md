@@ -50,9 +50,10 @@ Press the speech-bubble button at the top of any screen, or **Report a problem o
   blocked or warned against treating a low, or if the AI gave an insulin or medicine dose.
 * **I have an idea**: give it a short title and say what it would help you do.
 
-**Add a screenshot** takes up to three pictures you saved, so the person who runs your server can see what you saw. Only you and
+**Add screenshots** takes up to 10 pictures you saved, so the person who runs your server can see what you saw. Only you and
 the admins can open them. They are deleted when your report is done or not planned, and you can delete one yourself under **What you
-sent**. Look at each one before you send it: a screenshot of your log shows your health numbers.
+sent**. Look at each one before you send it: a screenshot of your log shows your health numbers. Your words go first, then one picture at a
+time. If a picture does not arrive, press **Send the rest**.
 
 Only what you type and add is sent, with the name of the screen, the app version and the time. Nothing from your log is added.
 

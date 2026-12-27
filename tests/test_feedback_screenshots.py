@@ -13,7 +13,7 @@ from app import feedback
 from app.migrations import m067_feedback_screenshots as m067
 from conftest import TestClient, add_user
 from test_feedback_roadmap import FakeGithub, admin, attach, conn_of, with_issues  # noqa: F401  (two are fixtures)
-from test_imagecheck import load
+from test_imagecheck import load, with_size
 
 EXIF = b"\xff\xe1\x00\x10Exif\x00\x00GPS-HERE"
 PICTURE = load("gray.jpg")
@@ -74,9 +74,44 @@ def test_a_screenshot_is_checked_and_loses_its_hidden_data(admin):  # noqa: F811
 
 def test_three_full_size_screenshots_fit_one_request(admin):  # noqa: F811
     sam = add_user(admin, "sam")
-    assert feedback.MAX_SHOTS * (feedback.MAX_SHOT_BYTES * 4 // 3 + 8) + 20_000 < admin.app.state.settings.max_image_bytes
+    assert feedback.MAX_SHOTS_WITH_REPORT * (feedback.MAX_SHOT_BYTES * 4 // 3 + 8) + 20_000 < admin.app.state.settings.max_image_bytes
     r = sam.post("/api/feedback", json={"screen": "Today", "happened": "x", "screenshots": [b64(b"\0" * feedback.MAX_SHOT_BYTES)] * 3})
     assert r.status_code == 415, r.text[:200]  # read and refused as no picture, not as too large
+
+
+def picture(n: int) -> str:
+    """The same picture with another width written in it, so each counts as its own."""
+    return b64(with_size(PICTURE, 40 + n, 40))
+
+
+def test_ten_go_one_at_a_time_and_a_repeat_is_kept_once(admin):  # noqa: F811
+    sam, ann = add_user(admin, "sam"), add_user(admin, "ann")
+    limits = sam.get("/api/feedback").json()
+    assert (limits["max_screenshots"], limits["max_screenshots_total"]) == (3, 10)
+    item = report(sam, 0)
+    path = f"/api/feedback/{item['id']}/screenshots"
+    for n in range(10):
+        r = sam.post(path, json={"screenshot": picture(n)})
+        assert r.status_code == 201 and len(r.json()["screenshots"]) == n + 1, r.text
+    again = sam.post(path, json={"screenshot": picture(4)})  # its first answer was lost, so the app sends it again
+    assert again.status_code == 201 and len(again.json()["screenshots"]) == 10
+    full = sam.post(path, json={"screenshot": picture(10)})
+    assert full.status_code == 409 and full.json()["reason"] == "full" and kept(admin) == 10
+    assert ann.post(path, json={"screenshot": picture(1)}).status_code == 404
+    assert admin.post(path, json={"screenshot": picture(1)}).status_code == 404  # not even an admin adds to someone's report
+    assert sam.post(path, json={"screenshot": b64(b"\x89PNG" + b"0" * 60)}).status_code == 415
+
+
+def test_a_closed_report_takes_no_more_and_a_full_server_says_so(admin, monkeypatch):  # noqa: F811
+    sam = add_user(admin, "sam")
+    item = report(sam, 0)
+    path = f"/api/feedback/{item['id']}/screenshots"
+    monkeypatch.setattr(feedback, "MAX_SHOTS_KEPT_BYTES", 10)
+    assert sam.post(path, json={"screenshot": b64(PICTURE)}).json()["reason"] == "server_full"
+    monkeypatch.undo()
+    admin.patch(f"/api/admin/feedback/{item['id']}", json={"done": True})
+    closed = sam.post(path, json={"screenshot": b64(PICTURE)})
+    assert closed.status_code == 409 and closed.json()["reason"] == "closed" and kept(admin) == 0
 
 
 def test_done_and_not_planned_delete_the_screenshots(admin):  # noqa: F811
@@ -135,4 +170,12 @@ def test_the_sheet_offers_saved_pictures_and_says_who_sees_them():
     index = (STATIC / "index.html").read_text(encoding="utf-8")
     pick = index[index.index('id="feedback-shot-pick"') - 30:][:200]
     assert 'accept="image/*"' in pick and "capture" not in pick
-    assert "Only you and the admins can see these. Check that nothing private shows." in index
+    assert "Up to 10. Only you and the admins can see these. Check that nothing private shows." in index
+
+
+def test_the_page_sends_the_report_first_and_then_each_picture():
+    page = (STATIC / "js" / "views" / "feedback.js").read_text(encoding="utf-8")
+    send = page[page.index("async function send(e)"):page.index("function setup()")]
+    assert send.index("await A.send(body)") < send.index("await A.addShot(")
+    assert "Send the rest" in page and "left.shift();" in send  # what failed can be sent again without writing it all again
+    assert "max_screenshots_total" in page

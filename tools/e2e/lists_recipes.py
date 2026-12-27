@@ -107,7 +107,7 @@ def walk_person(p: Pass, api: Api, grocy_port: int) -> None:
           and page.input_value("#ri-review-makes") == "4", page.input_value("#ri-review-name"))
     check(f"[{p.tag}] the estimate sentence is shown", "These numbers are estimates" in text_of(page, "#ri-estimate"))
     check(f"[{p.tag}] the link is kept", "https://recipes.test/garlic-chicken" in text_of(page, "#ri-source"))
-    check(f"[{p.tag}] Save is off until every line is checked", page.is_disabled("#recipe-import-go")
+    check(f"[{p.tag}] Save waits until every line is checked", not page.is_disabled("#recipe-import-go")
           and "Check every line" in text_of(page, "#recipe-import-go"))
     lines = page.locator("#ri-lines > li")
     check(f"[{p.tag}] five ingredient lines", lines.count() == 5, str(lines.count()))

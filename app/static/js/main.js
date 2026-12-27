@@ -79,7 +79,15 @@
       if (KH.pwa && KH.pwa.openShared) KH.pwa.openShared().catch((e) => console.warn('Shared recipe:', e));
       startedNow();
     }
-    KH.app = { start };
+    // Siri changed the log while this page is open (js/mock/voice.js): Today and the shopping list read it again.
+    function logChanged() {
+      state.dayLoadedFor = null; state.plan = null; state.trends = null; state.summary = null;
+      if (state.view === 'today' && KH.views.today && typeof KH.views.today.loadDay === 'function') KH.views.today.loadDay();
+      // The shopping list, unless the person is typing in it.
+      const typing = document.activeElement && document.activeElement.matches('input, textarea') && document.activeElement.value;
+      if (state.view === 'kitchen' && KH.views.kitchen.place().startsWith('lists') && !typing) router.show('kitchen');
+    }
+    KH.app = { start, logChanged };
 
     // The app's screens say "iPhone" in many places. On an iPad or a Mac they say that device instead (owner, 2026-12-20: "it should
     // say ... ipad or something else that is correct"). The app tells the page its device ("services"). Nothing changes on an iPhone.

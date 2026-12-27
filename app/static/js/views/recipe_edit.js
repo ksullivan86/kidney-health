@@ -257,14 +257,16 @@
       try { res = await api.foods(text); } catch (e) { if (mine === ed.search) toastError(e); return; }
       if (!ed || mine !== ed.search) return;
       const foods = res.foods || [];
-      if (!foods.length) found.append(h('li', { class: 'empty-state' }, 'No foods match.'));
+      if (!foods.length) found.append(h('li', { class: 'empty-state' }, 'Nothing in your food list matches.'));
+      const use = (f) => {
+        const last = ed.items[ed.items.length - 1];
+        ed.items.push({ food_id: f.id, name: f.name, desc: f.serving_desc, servings: 1, section: last ? last.section : '', note: '' });
+        redraw('#ed-foods', foodsBox, '#ed-food-q');
+      };
       for (const f of foods) {
-        found.append(h('li', {}, h('button', { class: 'row-btn compact', type: 'button', onclick: () => {
-          const last = ed.items[ed.items.length - 1];
-          ed.items.push({ food_id: f.id, name: f.name, desc: f.serving_desc, servings: 1, section: last ? last.section : '', note: '' });
-          redraw('#ed-foods', foodsBox, '#ed-food-q');
-        } }, h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, f.serving_desc)), h('span', { class: 'add-word' }, '+ Add'))));
+        found.append(h('li', {}, h('button', { class: 'row-btn compact', type: 'button', onclick: () => use(f) }, h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, f.serving_desc)), h('span', { class: 'add-word' }, '+ Add'))));
       }
+      KH.foodPick.more(found, { q: text, foods, live: () => !!ed && mine === ed.search && q.isConnected, onFood: use });
     };
     q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 200); });
     q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); run(); } });

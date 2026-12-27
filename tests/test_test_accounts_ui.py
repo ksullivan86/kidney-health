@@ -68,7 +68,7 @@ def test_server_administration_has_test_accounts_and_feedback_but_not_in_the_dem
     assert "['Test accounts', ['test_accounts.enabled', 'test_accounts.ai']]," in SETTINGS
     assert "const shown = (k) => all[k] && !(MOCK && k.startsWith('test_accounts.'))" in SETTINGS
     for text in ("'Reset test accounts'", "'Mark done'", "'Export CSV'", "'Delete done'", "docs/test-the-full-app.md",
-                 "'Open a GitHub issue'", "This exact text goes to GitHub, where anyone can read it."):
+                 "'Send to GitHub'", "'Copy the report'", "This exact text goes to GitHub, where everyone who can open the repository can read it."):
         assert text in FEEDBACK, text
     assert "request('POST', '/api/admin/test-accounts/reset')" in FEEDBACK
     assert "confirm.inline(actions, reset," in FEEDBACK  # Reset asks first

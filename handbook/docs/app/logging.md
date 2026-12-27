@@ -40,6 +40,8 @@ Meal ideas can move but can't be hidden, because it holds **Treating a low**.
 The builtin list has about 400 common foods from USDA FoodData Central, each with a household serving
 such as "1 cup (158 g)" ([USDA FoodData Central][FDC]).
 
+In the iPhone app you can also [log by voice with Siri](install.md#siri), without opening the app.
+
 ## Servings or grams
 
 You can enter **servings** (steps of ¼) or **grams**. If you weigh your food, type the grams and the app

@@ -1151,3 +1151,20 @@ def test_a_macro_typed_wrong_for_the_serving_gives_way_to_the_one_that_fits_the_
 def test_a_drink_is_a_drink_and_a_powder_is_not() -> None:
     powder = {**SHAKE_PRODUCT, "ingredients_text": "Whey protein, cocoa, salt"}
     assert off.is_liquid(SHAKE_PRODUCT, SHAKE_PRODUCT["categories_tags"]) and not off.is_liquid(powder, powder["categories_tags"])
+
+
+def test_a_usda_food_has_the_brand_on_the_package(client):
+    """A report, 2026-12-26: One Degree's oats were shown as "Morgan Wholesale Building Material, Co.", who the barcode is registered to."""
+    record = {"description": "SPROUTED ROLLED OATS", "brandOwner": "Morgan Wholesale Building Material, Co.", "brandName": "ONE DEGREE ORGANIC FOODS",
+              "servingSize": 35, "servingSizeUnit": "g", "householdServingFullText": "1/3 cup", "foodNutrients": []}
+    assert foods_module.map_usda_record(record, 9).kwargs["brand"] == "ONE DEGREE ORGANIC FOODS"
+    assert foods_module.brand_of({"brandOwner": "Acme"}) == "Acme"
+    conn = sqlite3.connect(client.app.state.settings.db_path)
+    conn.row_factory = sqlite3.Row
+    made = foods_module.insert_food(conn, source="usda", fdc_id=9, name="Oats", brand=record["brandOwner"], category=None, serving_desc="1/3 cup (35 g)",
+                                    serving_g=35.0, nutrients={}, flags=[], kidney_notes=None, provenance=foods_module.Provenance(gtin="00643843717157"))
+    barcode.cache_put(conn, "00643843717157", "usda", "found", {"fdc_id": 9, "record": record})
+    assert barcode.recheck_brands(conn) == 1
+    assert conn.execute("SELECT brand FROM foods WHERE id = ?", (made,)).fetchone()[0] == "ONE DEGREE ORGANIC FOODS"
+    assert barcode.recheck_brands(conn) == 0
+    conn.close()
