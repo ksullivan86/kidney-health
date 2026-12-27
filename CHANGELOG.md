@@ -7,7 +7,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## 0.55.0 — 2026-12-27
 
-
+Importing a recipe works again when a page holds something odd.
 
 ### Upgrading from 0.54 (read this first)
 
