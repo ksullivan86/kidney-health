@@ -25,7 +25,7 @@ SW = (STATIC / "sw.js").read_text(encoding="utf-8")
 def test_the_page_side(name: str) -> None:
     if shutil.which("node") is None:
         pytest.skip("node is not installed")
-    done = subprocess.run(["node", "--test", "--test-timeout=90000", str(ROOT / "tests" / "js" / name)],
+    done = subprocess.run(["node", "--test", "--test-timeout=30000", str(ROOT / "tests" / "js" / name)],
                           capture_output=True, text=True, timeout=180, check=False)
     assert done.returncode == 0, done.stdout[-4000:] + done.stderr[-2000:]
 

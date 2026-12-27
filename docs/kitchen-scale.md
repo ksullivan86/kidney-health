@@ -58,8 +58,7 @@ KITCHEN_SCALE_NAME=Plate scale
 KITCHEN_SCALES=Soup scale=http://soup-scale.home.arpa; Fine scale=http://fine-scale.home.arpa
 ```
 
-When you open the scale, the app tries each one and lists only the ones that answer. The iPhone app tries the server's
-scales first, and its own Bluetooth only when none of them gives a weight. If only one answers, it is used with no
+When you open the scale, the app tries each one and lists only the ones that answer. If only one answers, it is used with no
 question. Each scale is held on its own, so two people can weigh on two scales at once. **Settings → Kitchen scales** lists
 them.
 

@@ -6589,9 +6589,6 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
   about the scale. Opening the panel with more than one scale asks each `?live=true` for up to 4 s and offers only those
   `ready`; one alone is used with no picker. In the iPhone app the phone's own Bluetooth is the scale `phone`, and its switch
   (`service.kitchenScaleOff`, default on) is in Settings → Kitchen scales (bridge kind `scaleSetOn`).
-* **The kitchen's scale first.** The page asks the server's scales for 2.5 seconds before the phone's own Bluetooth joins in, and asks
-  again when one says it cannot be reached, because the server may still be connecting. A scale counts only once it sends a weight.
-  A scale has one Bluetooth link, and a phone that looks at the same moment could take it from the bridge.
 * **Demo and iPhone app** (`js/mock/scale.js`). The demo answers with a pretend scale (empty for 2 s, then 152.4 g that
   settles; Zero subtracts). The iPhone app uses the paired server's scale when `GET /api/scale` there says `available`, else its
   own Bluetooth through the bridge kinds `scaleStatus` (asks nothing), `scaleRead`, `scaleTare` and `scaleStop`. There is no

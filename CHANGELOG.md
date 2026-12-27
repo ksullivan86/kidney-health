@@ -26,9 +26,6 @@ There is no schema step. Change the image tag to `:0.51` and start it.
 
 ### Fixed
 
-* **The kitchen scale in the iPhone app.** The app looked for the scale over Bluetooth while the server was connecting to it too. A
-  scale takes only one connection, so the app could get in the way. The app now asks the server's scale first, and uses Bluetooth
-  only when that gives no weight. Not yet tried on a real scale.
 * **A packaged food shows the brand on its package.** It showed the company that registered the barcode, such as "Morgan Wholesale
   Building Material, Co." on One Degree's oats. Foods you already have are put right at the first start.
 * An imported recipe could not be saved when a checked line had no amount, and the button did not say so. It now says **Enter 1 amount**

@@ -19,7 +19,6 @@ function phone(world) {
   const api = KH.mock.start({ seed: false });
   const global = new KH.constructor.constructor('return globalThis')();
   const stops = [];
-  let reads = 0;
   const json = (status, body) => ({ ok: true, status, json: JSON.stringify(body) });
   global.webkit = { messageHandlers: { bridge: { postMessage: async (req) => {
     if (req.kind === 'serverInfo') return { ok: true, paired: true, server: 'https://food.home.example' };
@@ -35,8 +34,6 @@ function phone(world) {
     }
     if (req.kind === 'scaleStatus') return { ok: true, available: true, reason: null };
     if (req.kind === 'scaleRead') {
-      reads += 1;
-      if (world.silent) return { ok: true, available: true, state: 'ready', grams: null, recent: [], holder: null, mine: true };
       if (world.bluetooth === 'off') return { ok: true, available: true, state: 'bluetooth_off', grams: null, recent: [], holder: null, mine: true };
       const ready = world.has === 'phone';
       return { ok: true, available: true, state: ready ? 'ready' : 'connecting', grams: ready ? 180 : null, recent: ready ? readings(180) : [], holder: null, mine: true };
@@ -50,7 +47,7 @@ function phone(world) {
   const seen = [];
   const reader = KH.scaleLive.reader((v) => seen.push(v));
   open.push(reader);
-  return { KH, reader, seen, stops, reads: () => reads, last: () => seen[seen.length - 1] };
+  return { KH, reader, seen, stops, last: () => seen[seen.length - 1] };
 }
 
 test('the phone weighed last, then the bridge took the scale back: weighing goes through the server', async () => {
@@ -87,7 +84,7 @@ test('the bridge takes the scale while the screen is open: it is found again aft
   await wait(400);
   assert.equal(p.last().grams, 180);
   world.has = 'bridge';
-  for (let i = 0; i < 75 && p.last().grams !== 220; i++) await wait(200);
+  await wait(8000);
   assert.deepEqual([p.last().live, p.last().grams, p.KH.scaleEngine.chosen()], [true, 220, '1']);
 });
 
@@ -100,27 +97,4 @@ test('Bluetooth off is said, and turning it on is noticed', async () => {
   world.bluetooth = 'on';
   await wait(600);
   assert.equal(p.last().grams, 180);
-});
-
-test('a scale the bridge holds, on a server that is still connecting: the phone\'s Bluetooth stays out of it', async () => {
-  const world = { has: 'nobody' };
-  const p = phone(world);
-  const started = p.reader.start();
-  await wait(1500); // the server says unreachable, then its bridge answers, as in a browser
-  assert.equal(p.reads(), 0, 'the phone has not looked for the scale: it could have taken the bridge\'s only link');
-  world.has = 'bridge';
-  await started;
-  await wait(400);
-  assert.deepEqual([p.last().live, p.last().grams, p.KH.scaleEngine.chosen(), p.reads()], [true, 220, '1', 0]);
-});
-
-test('a phone that is connected but gets no weight does not count: the kitchen\'s scale is used', async () => {
-  const world = { has: 'phone', silent: true };
-  const p = phone(world);
-  p.reader.start();
-  await wait(3500);
-  assert.equal(p.last().live, false);
-  world.has = 'bridge';
-  for (let i = 0; i < 60 && !p.last().live; i++) await wait(200);
-  assert.deepEqual([p.last().live, p.last().grams, p.KH.scaleEngine.chosen()], [true, 220, '1']);
 });
