@@ -15,6 +15,8 @@ There is no schema step. Change the image tag to `:0.55` and start it.
 
 ### Fixed
 
+* **A window no longer closes when you select text and let go of the mouse outside it.** This lost a recipe you were typing. Only a
+  click that starts and ends outside the window closes it.
 * **Importing a recipe no longer stops with "Internal Server Error".** Half an emoji in a recipe, or a page service that sent a damaged
   answer, stopped the whole import. Now one odd line stays open for you to fill in, and the rest is read. When a page cannot be read,
   the app says so and offers another way. The server's log has the reason.

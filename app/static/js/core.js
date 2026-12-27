@@ -893,7 +893,15 @@
   }
 
   function setupDialog(dlg) {
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    // A press and a release both outside the sheet close it. A press inside that ends outside (selecting text with the mouse) is no
+    // click on the page behind, though the browser sends one.
+    const outside = (e) => {
+      const box = dlg.getBoundingClientRect();
+      return e.target === dlg && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+    };
+    let pressedOutside = false;
+    dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+    dlg.addEventListener('click', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
     $$('[data-close]', dlg).forEach((b) => b.addEventListener('click', () => dlg.close()));
     dlg.addEventListener('close', () => {
       if (dlg.contains(toastEl)) document.body.append(toastEl); // a toast shown in the sheet stays in view (toastHost)
