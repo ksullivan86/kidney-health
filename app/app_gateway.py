@@ -551,6 +551,12 @@ class AboutCareTeam(BaseModel):
     on: list[AboutCareMember] = Field(description="Whose Care team the person is on: name and role.")
 
 
+class AboutPerson(BaseModel):
+    name: str = Field(description="The name on the account, or empty. The phone's setup offers it when the profile has no name.")
+    admin: bool = Field(description="The account is an admin, so the app shows a button that opens this server's administration page "
+                                    "in Safari's sheet, with its own sign-in. It gives the token nothing: a gateway request is never an admin.")
+
+
 class About(BaseModel):
     account: str = Field(description="Opaque and stable for this person on this server; names neither. A new value means a "
                                      "different account or server.")
@@ -564,6 +570,7 @@ class About(BaseModel):
     features: AboutFeatures
     care_team: AboutCareTeam = Field(description="Read-only, for Settings → Care team on the phone (owner, 2026-11-26). Sharing "
                                                  "is changed in the web app.")
+    person: AboutPerson
 
 
 def account_key(request: Request, user_id: int) -> str:
@@ -593,6 +600,7 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},
         "care_team": sharing.care_team_summary(conn, request, person),
+        "person": {"name": user.display_name or "", "admin": user.role == "admin"},
     }
 
 

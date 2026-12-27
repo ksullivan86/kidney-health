@@ -197,6 +197,7 @@
       { t: 'Get reminders', at: '#set-reminders', needs: '#set-reminders', b: '[[Reminders]] sends a notification at times you pick.' },
       { t: 'Take your data with you', at: '#set-export', b: '[[Export my data (.zip)]] saves everything you logged.' },
       { t: 'Run the server', at: '#set-admin-link', needs: '#set-admin-link', b: 'Admins add people and set up AI in [[Open server administration]].' },
+      { t: 'Run the server', at: '#settings-nav-admin', needs: '#settings-nav-admin', b: '[[Server administration]] opens your server\'s own page. Sign in there to add people and set up AI.' },
     ] },
     admin: { title: 'Server administration', intro: 'For the person who runs the server.', items: [
       { t: 'Add people', at: '#set-admin', b: 'Make an invite link and send it to the person. You can\'t read anyone\'s log.' },

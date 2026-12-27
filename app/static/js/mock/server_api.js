@@ -21,10 +21,13 @@
    `usda_search` (or `usda`), `barcodes` (or `barcode`), `ai` ({ enabled, routes: { <feature>: { available } } }, the routes of
    GET /api/ai/status); and under `services` (step 9): `recipe_import`, `instacart`, `list_sync`, `pantry`, `pantry_links`,
    `recipe_apps`; and `care_team` (names, roles and areas of the person's Care team, for Settings → Care team, read-only).
+   `person` is the account's own name (the setup offers it when the profile has none) and whether it is an admin: then the app shows a
+   button that opens the server's administration page in Safari's sheet, where the server asks for its own sign-in. The gateway
+   itself never does an admin's work. Which server said so is kept on this device, so the button stays while it can't be reached.
    A feature it does not mention is tried; the server answers for itself.
    The AI's choice (server, then the iPhone's own, then none) is in js/mock/ai.js; the food lookups are in foods.js and barcode.js;
    recipe pages, Instacart and the list app in lists.js.
-   No DOM, nothing stored but the answer of `about` in memory. */
+   No DOM; the answer of `about` stays in memory. */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -37,6 +40,8 @@
   let known = null; // { state, server, about, at }
   let asking = null;
   let why = null; // why the last request got no answer, as the app said
+  const ADMIN_KEY = 'kh-server-admin'; // the address of the server where this person is an admin
+  let admin = false;
   const listeners = new Set();
   const emit = () => { for (const fn of [...listeners]) { try { fn(); } catch (e) { /* a view that threw must not stop the rest */ } } };
 
@@ -91,6 +96,8 @@
       offSend: service('off_send') === true, // a server from before this never offers it
       recipeApps: service('recipe_apps'), // recipes from the person's own recipe app (js/mock/pantry.js)
       changes: isDict(json.sync) && typeof json.sync.changes === 'boolean' ? json.sync.changes : pick('changes'), // the change feed (note 39 step 5)
+      name: isDict(json.person) && typeof json.person.name === 'string' ? json.person.name.trim().slice(0, 100) : '',
+      admin: isDict(json.person) && json.person.admin === true,
       careTeam: careTeamOf(json.care_team) }; // Settings → Care team, read-only (js/mock/server_care.js)
   }
 
@@ -105,9 +112,26 @@
 
   function remember(state, server = known ? known.server : null, about = null) {
     const before = known ? known.state : null;
+    const wasAdmin = admin;
     known = { state, server, about, at: Date.now() };
-    if (before !== state) emit();
+    admin = adminNow(state, server, about);
+    if (before !== state || wasAdmin !== admin) emit();
     return known;
+  }
+  function adminNow(state, server, about) {
+    try {
+      if (!about && ['offline', 'error'].includes(state)) return !!server && localStorage.getItem(ADMIN_KEY) === server;
+      if (about && about.admin && server) localStorage.setItem(ADMIN_KEY, server); else localStorage.removeItem(ADMIN_KEY);
+    } catch (e) { /* storage unavailable: only while the server answers */ }
+    return !!(about && about.admin);
+  }
+  // Opens the server's administration page in Safari's sheet; resolves when the person closes it. Throws in plain words.
+  async function openAdmin() {
+    const res = await ask({ kind: 'serverPage', page: 'admin' });
+    if (res.ok) { forget(); check().catch(() => null); return; } // what the server offers may have been changed there
+    if (res.error === 'not_paired') throw new Error('This app is not connected to a server.');
+    if (res.error === 'busy') throw new Error('Another screen is open. Close it, then try again.');
+    throw new Error('The administration page could not be opened. Open your server in Safari instead.');
   }
 
   // What the paired server offers this phone now. `force` asks again whatever the cache says.
@@ -283,7 +307,7 @@
 
   M.serverApi = {
     check, offers, unreachable, call, failWith, offlineText, forget, readAbout, base64, localize, foodHere, pairedHost,
-    status: () => known,
+    status: () => known, isAdmin: () => admin, openAdmin,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();

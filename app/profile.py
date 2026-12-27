@@ -45,12 +45,14 @@ _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def ensure_profile(conn: sqlite3.Connection, user_id: int) -> sqlite3.Row:
-    """Return ``user_id``'s profile row, creating it with schema defaults on first access."""
+    """Return ``user_id``'s profile row, creating it with schema defaults on first access. It starts with the name of
+    the account (what the person's sign-in service or the sign-up form gave), so nobody types it twice."""
     row = conn.execute("SELECT * FROM user_profiles WHERE user_id = ?", (int(user_id),)).fetchone()
     if row is None:
         conn.execute(
-            "INSERT OR IGNORE INTO user_profiles (user_id, updated_at, updated_by) VALUES (?, ?, ?)",
-            (int(user_id), utcnow(), int(user_id)),
+            "INSERT OR IGNORE INTO user_profiles (user_id, name, updated_at, updated_by) "
+            "VALUES (?, COALESCE((SELECT display_name FROM users WHERE id = ?), ''), ?, ?)",
+            (int(user_id), int(user_id), utcnow(), int(user_id)),
         )
         conn.commit()
         row = conn.execute("SELECT * FROM user_profiles WHERE user_id = ?", (int(user_id),)).fetchone()

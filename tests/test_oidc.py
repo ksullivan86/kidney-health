@@ -309,6 +309,28 @@ def test_signup_makes_a_user_account_with_a_free_username(admin, anon, provider)
         assert conn.execute("SELECT COUNT(*) FROM audit_log WHERE action = 'user.registered' AND details_json LIKE '%oidc_signup%'").fetchone()[0] == 2
 
 
+def test_the_providers_name_fills_an_empty_name_once_and_the_profile_starts_with_it(admin, anon, provider):
+    set_setting(admin, **{"auth.oidc.allow_signup": True})
+    sign_in_with_provider(anon, provider, claims={"sub": "new-1", "email": "pat@example.org", "name": "Pat Lee"})
+    assert anon.get("/api/profile").json()["name"] == "Pat Lee"
+    # Linked in Settings: an account without a name gets the provider's.
+    admin.patch("/api/me", json={"display_name": ""})
+    link_admin(admin, provider, name="Ana Diaz")
+    assert admin.get("/api/me").json()["display_name"] == "Ana Diaz"
+    # Cleared or changed later, it stays as the person left it, also after the next sign-in.
+    for name in ("", "Ana"):
+        admin.patch("/api/me", json={"display_name": name})
+        other = TestClient(admin.app, base_url=HTTPS_URL)
+        assert sign_in_with_provider(other, provider, claims={"sub": "admin-sub", "name": "Ana Diaz"}).headers["location"] == "/"
+        assert other.get("/api/me").json()["display_name"] == name
+
+
+def test_linking_never_replaces_a_name_the_person_has(admin, provider):
+    admin.patch("/api/me", json={"display_name": "Boss"})
+    link_admin(admin, provider, name="Someone Else")
+    assert admin.get("/api/me").json()["display_name"] == "Boss"
+
+
 def test_an_unverified_email_never_links(admin, anon, provider):
     set_setting(admin, **{"auth.oidc.link_by_email": True})
     admin_made_account(admin, "sam@example.org")

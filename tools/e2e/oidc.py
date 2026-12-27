@@ -156,6 +156,18 @@ def walk(base: str, idp: str, idp2: str, who: dict[str, Any], out: Path) -> None
         me = page.evaluate("() => fetch('/api/me').then((r) => r.json())")
         check("the button signs the admin in with no password", me.get("username") == "mum", str(me))
 
+        # 3b. The page asked for before the sign-in opens after it (the iPhone app opens /#admin this way)
+        page.evaluate("() => KH.auth.signOut()")
+        page.wait_for_selector("#login-oidc-btn", state="visible")
+        # khserver.py turns a bare "/" into "/#today"; the way back from the provider is a bare "/", so undo it here
+        page.add_init_script("if (location.hash === '#today' && sessionStorage.getItem('kh-oidc-return') === 'admin') history.replaceState(null, '', '/');")
+        page.goto("about:blank")
+        page.goto("/#admin")
+        page.wait_for_selector("#login-oidc-btn", state="visible")
+        page.click("#login-oidc-btn")
+        page.wait_for_selector("#view-admin:not([hidden])")
+        check("signing in from /#admin lands on Server administration", page.evaluate("location.hash") == "#admin")
+
         # 4. A second provider: its own button, its own link in Settings
         page.goto("/#settings")
         page.wait_for_selector("#set-oidc-link-google", state="visible")

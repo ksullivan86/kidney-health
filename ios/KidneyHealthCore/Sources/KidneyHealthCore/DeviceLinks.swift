@@ -55,6 +55,13 @@ public enum DeviceLinks {
         return parts.url
     }
 
+    /// The paired server's own web app at Server administration. Nil when the address is not https.
+    public static func adminPage(_ address: String) -> URL? {
+        guard let app = Settings.appURL(address), var parts = URLComponents(url: app, resolvingAgainstBaseURL: false) else { return nil }
+        parts.fragment = "admin"
+        return parts.url
+    }
+
     /// The sign-in address at the company, with the relay page as the way back and a fresh `state`.
     public static func authorize(_ company: DeviceCompany, clientID: String, state: String) -> URL? {
         var parts = URLComponents(string: company.authorizeURL)

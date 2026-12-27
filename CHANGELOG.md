@@ -5,6 +5,23 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Admins can open Server administration from the iPhone app, and the app fills in your name when it can.
+
+### Added
+
+* **Server administration in the iPhone and iPad app**, for admins only: the shield button at the top of the screen, and a button at the
+  top of Settings. It opens your server's own page, where you sign in as on the web. The app needs to be connected to the server both
+  ways, and the server needs this version.
+* **Your name is filled in from your account.** A new account made through a sign-in service such as Authentik starts with the name
+  that service has, in the account and in the profile. The app's setup shows it, and you can change it.
+
+### Changed
+
+* Name fields now ask for your name in the way that lets an iPhone offer it above the keyboard.
+* Signing in returns you to the page you opened, also through a sign-in service.
+
 ## 0.55.0 — 2026-12-27
 
 Importing a recipe works again when a page holds something odd.

@@ -150,7 +150,7 @@ final class FoodServices: ObservableObject {
             return await ServerSync.answer(kind, request)
         case "icloudStatus", "icloudFetch", "icloudSave", "icloudErase": // the person's own devices through iCloud (CloudSync.swift)
             return await CloudSync.shared.answer(kind, request)
-        case "deviceStatus", "deviceConnect", "deviceFetch", "deviceDisconnect", "serverPage": // Withings and Whoop (Devices.swift)
+        case "deviceStatus", "deviceConnect", "deviceFetch", "deviceDisconnect", "serverPage": // Withings and Whoop, and the server's own pages (Devices.swift)
             return await Devices.shared.answer(kind, request)
         case "usdaSearch":
             guard let q = (request["q"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !q.isEmpty, q.count <= 200 else {
