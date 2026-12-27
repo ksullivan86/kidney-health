@@ -4,7 +4,8 @@
 
 Waits for /healthz, then checks what a person needs from a fresh install running with
 AUTH_MODE=none: the food list loads and a meal can be logged (POST /api/log -> 201), which proves
-the read-only root filesystem leaves /data writable for SQLite. Then the handbook the image built
+the read-only root filesystem leaves /data writable for SQLite. Pasted recipe lines find their foods, which
+proves the image has every data file. Then the handbook the image built
 (note 08 §4.7): /learn/ and a topic page answer 200 with the handbook's own Content-Security-Policy
 (inline-script hashes, no Trusted Types), the app keeps its strict policy, a fingerprinted theme
 asset is cached as immutable, the search index loads, and an unknown page is a 404. Proxies from the
@@ -118,6 +119,14 @@ def main(base: str) -> int:
         print(f"FAIL: GET /api/log -> {status} {day}", file=sys.stderr)
         return 1
     print(f"ok   GET /api/log -> {len(day['entries'])} entries")
+
+    # A line only finds its food when the image holds data/recipe_foods.json: without it the line comes back with no match.
+    status, draft = call("POST", f"{base}/api/recipe-import/text", {"text": "1 cup rice\n2 tbsp olive oil"})
+    lines = draft.get("lines") or []
+    if status != 200 or len(lines) != 2 or not all(line.get("matches") for line in lines):
+        print(f"FAIL: POST /api/recipe-import/text -> {status} {str(draft)[:500]}", file=sys.stderr)
+        return 1
+    print("ok   POST /api/recipe-import/text -> 200, a food for each line")
     return check_handbook(base)
 
 
