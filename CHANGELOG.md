@@ -5,6 +5,22 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Settings now says how to join a household.
+
+### Changed
+
+* **Settings → Household** is near the top, and first in the menu at the top. It starts with how to join one. **Look for an invite**
+  checks at once. **Start a household** was called Make a household.
+* If you are in a household already, it says how to move to another one.
+* The pantry has **Join or start a household** for people who are not in one.
+
+### Fixed
+
+* The iPhone app hid Household when it was not connected to a server, or when the server was older than 0.53. It now says which one it is,
+  with a button to connect or try again.
+
 ## 0.55.0 — 2026-12-27
 
 Importing a recipe works again when a page holds something odd.

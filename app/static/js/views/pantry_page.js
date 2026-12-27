@@ -151,7 +151,7 @@
     }
     const settings = (label) => h('button', { class: 'link-btn', type: 'button', id: 'kp-household', onclick: () => KH.household.open(my.house ? '#set-house-invite-h' : '#set-household-h') }, label);
     if (my.house) els.homes.append(settings('Invite someone'));
-    else if (my.canShare) els.homes.append(settings('Share this pantry'));
+    else if (my.canShare) els.homes.append(settings('Join or start a household'));
 
     clear(els.chips);
     for (const [key, label, fn] of CHIPS) {

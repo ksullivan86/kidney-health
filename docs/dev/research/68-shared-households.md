@@ -42,6 +42,16 @@ on every server that runs this. We have no such key to give out. So the app look
 (`BGAppRefreshTask`). Apple chooses the time from how often the app is used, and never runs it after it was swiped away
 ([Apple](https://developer.apple.com/documentation/backgroundtasks/bgapprefreshtask)).
 
+## Finding it
+
+The first release hid the part of Settings in the iPhone app when it had no server, or an older one. The owner looked and found nothing: "i
+dont see how you can join a household, nothing in settings says this" (2026-12-26). So:
+
+* **Settings → Household is always there,** above Account, and its button is the first in the menu at the top. Only the demo and a server without accounts have none.
+* **It says what is missing** and has one button: connect, connect again, or try again. When the app gets connected it draws itself again.
+* **Joining comes first.** Three steps with the person's own name in them, before any invite came. Then a code, then starting one.
+* **Someone already in one** reads how to move to another.
+
 ## The home you are in
 
 * **Compared on the phone.** The server has where the homes are. The phone has where it is. Only the phone puts the two together, and it never sends

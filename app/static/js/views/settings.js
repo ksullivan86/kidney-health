@@ -3158,11 +3158,23 @@
       keys.addEventListener('click', () => phone.postMessage('keys'));
       const health = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-health' }, 'Apple Health');
       health.addEventListener('click', () => phone.postMessage('settings'));
-      // "Your server" is where the phone is paired: first, so nobody hunts for it (owner, 2026-12-17).
+      // "Your server" is where the phone is paired: near the front, so nobody hunts for it (owner, 2026-12-17).
       const server = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-server' }, 'Your server');
       server.addEventListener('click', () => phone.postMessage('settings'));
       nav.append(h('li', {}, server), h('li', {}, keys), h('li', {}, health));
     }
+    // Household comes first, where a phone shows it without a swipe (owner, 2026-12-26: "i dont see how you can join a household").
+    const jump = (sec) => {
+      const btn = h('button', { class: 'chip nav-chip', type: 'button' }, sec.dataset.title);
+      btn.addEventListener('click', () => {
+        const head = $('h2', sec);
+        sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
+      });
+      return h('li', {}, btn);
+    };
+    const house = $('#set-household');
+    if (!house.hidden) nav.prepend(jump(house));
     // Report a problem or suggest something (design note 51): the same sheet as the header button. Not in the demo; in the
     // iPhone app it goes to the paired server (js/mock/lists.js).
     if (KH.feedback && (!MOCK || (KH.flags && KH.flags.DEVICE))) {
@@ -3172,13 +3184,7 @@
     }
     for (const sec of $$('#view-settings .settings-section')) {
       if (sec.hidden || DEVICE_LEFT_OUT.has(sec.id)) continue;
-      const btn = h('button', { class: 'chip nav-chip', type: 'button' }, sec.dataset.title);
-      btn.addEventListener('click', () => {
-        const head = $('h2', sec);
-        sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
-      });
-      nav.append(h('li', {}, btn));
+      if (sec !== house) nav.append(jump(sec));
     }
   }
   // The header shield and Settings → Admin open Server administration; both only for admins (a role can change).

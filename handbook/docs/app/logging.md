@@ -295,11 +295,17 @@ still scan barcodes.
 People who live together can share one pantry and their batches of soup. Each person keeps their own food log, profile, lab
 results and their own foods. Everyone needs an account on the same server.
 
-1. One person opens **Settings → Household**, gives it a name and taps **Make a household**.
+1. One person opens **Settings → Household**, gives it a name and taps **Start a household**.
 2. Under **Invite someone** they find the other person's name and tap **Invite**. If the server does not list names, they type the
    user name.
 3. The other person sees the invite at the top of **Today**, in the web app or the iPhone app, and taps **Join** or **No thanks**.
    Nothing is shared before they say yes. An invite waits for 7 days.
+
+**To join one,** ask someone in it to invite you, as in step 2. The invite also shows in your own **Settings → Household**. Tap
+**Look for an invite** there if you do not want to wait.
+
+The iPhone app needs to be connected to the server. If it is not, or the server is older than version 0.53, **Settings → Household** says so
+and has a button for it.
 
 The person you invite can also get a notification or an email, if they turned those on and the server can send them. The iPhone app looks for
 invites by itself now and then. Apple decides when, so that notification can come hours late or not at all. The invite is always there
@@ -310,7 +316,7 @@ for 2 days.
 
 You can be in one household at a time. If you join another one, the app asks first, because you leave the one you are in.
 
-When you make or join a household you can move your own pantry and batches into it. Anything you do not move stays yours and comes
+When you start or join a household you can move your own pantry and batches into it. Anything you do not move stays yours and comes
 back if you leave. Everyone in the household sees the same pantry and the same batches, and anyone can change them. A bowl from a
 shared batch goes in the log of the person who eats it.
 
