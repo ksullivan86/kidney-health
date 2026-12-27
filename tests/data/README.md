@@ -1014,7 +1014,8 @@ person needs to look at it.
 Top-level keys:
 
 * `plain_words`: `[string]`, sorted: the words around a food that do not change which food it is.
-* `line_cases`: `{line: string, read: {fdc_id: number | null, sure: bool, grams: number | null, leave_out: bool}}`.
+* `line_cases`: `{line: string, read: {fdc_id: number | null, sure: bool, grams: number | null, close: bool, leave_out: bool}}`.
+* `each_cases`: `{line: string, lines: [string]}`: a line with one amount for several foods, and the lines it becomes.
 * `serving_cases`: `{line: string, food: {name, serving_desc, serving_g}, own: bool, servings: number | null}`.
 
 ## recipe_page_vectors.json

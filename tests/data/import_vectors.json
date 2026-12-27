@@ -269,7 +269,7 @@
     "id": 5,
     "date": "2026-10-05",
     "meal": "snack",
-    "food_id": 393,
+    "food_id": 394,
     "food_name": "Glucose tablet (4 g carb)",
     "servings": 4,
     "grams": null,
@@ -635,7 +635,7 @@
     "fdc_id": 173944
    },
    {
-    "id": 393,
+    "id": 394,
     "name": "Glucose tablet (4 g carb)",
     "fdc_id": -10
    },
@@ -2111,7 +2111,7 @@
     "created_at": "2026-10-05T12:30:00.123456Z"
    },
    {
-    "food_id": 393,
+    "food_id": 394,
     "name": "Glucose tablet (4 g carb)",
     "preference": "neutral",
     "created_at": "2026-10-05T12:30:00.123456Z",
@@ -56108,7 +56108,7 @@
        "id": 5,
        "date": "2026-10-05",
        "meal": "snack",
-       "food_id": 393,
+       "food_id": 394,
        "food_name": "Glucose tablet (4 g carb)",
        "servings": 4,
        "grams": null,
@@ -57040,7 +57040,7 @@
       "fdc_id": 173944
      },
      {
-      "id": 393,
+      "id": 394,
       "name": "Glucose tablet (4 g carb)",
       "fdc_id": -10
      },
