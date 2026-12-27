@@ -4,6 +4,7 @@ on CPU time (not the clock on the wall: other jobs on the same machine must not 
 ``scripts/bench_guidance.py``'s (one source); run that script for p50/p95 tables on real hardware."""
 from __future__ import annotations
 
+import gc
 import importlib.util
 import statistics
 import time
@@ -47,7 +48,17 @@ def test_evaluation_counts_stay_within_the_budget(scenario):
     assert counts["plan_meal_evaluations"] <= 1500
 
 
-def test_requests_stay_well_inside_generous_cpu_time_bounds(scenario):
+@pytest.fixture
+def only_our_own_garbage():
+    """Python's garbage collector looks through every object in the process. After thousands of other tests that is a lot, and the
+    time went on the request being measured. This sets those objects aside; what the request itself leaves behind still counts."""
+    gc.collect()
+    gc.freeze()
+    yield
+    gc.unfreeze()
+
+
+def test_requests_stay_well_inside_generous_cpu_time_bounds(scenario, only_our_own_garbage):
     _, path, user_id = scenario
     calls = BENCH.scenario(path, user_id)
     for name, bound in CPU_MS.items():
