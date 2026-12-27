@@ -861,7 +861,8 @@
     const out = { ckd_stage: stageChosen ? (profile.ckd_stage == null ? null : profile.ckd_stage) : null,
       dialysis: profile.dialysis == null ? null : profile.dialysis,
       diabetes: diabetesChosen ? (profile.diabetes == null ? null : profile.diabetes) : null,
-      preferences: [GE.pattern.WORDS[(tastes || {}).eating_pattern], (tastes || {}).no_grapefruit ? GE.pattern.NO_GRAPEFRUIT : null, clean(aiPrefs.preferences, 200)].filter(Boolean).join(' ') || null };
+      preferences: [profile.gout ? GE.pattern.GOUT_WORDS : null, GE.pattern.WORDS[(tastes || {}).eating_pattern], (tastes || {}).no_grapefruit ? GE.pattern.NO_GRAPEFRUIT : null,
+        GE.pattern.SPICE_WORDS[(tastes || {}).spice], GE.pattern.ACID_WORDS[(tastes || {}).acid], clean(aiPrefs.preferences, 200)].filter(Boolean).join(' ') || null };
     for (const key of TASTE_KEYS) out[key] = tasteNames((tastes || {})[key]);
     out.age_band = share ? ageBand(profile.birth_month, today) : null;
     out.sex = sex === 'female' || sex === 'male' ? sex : null;

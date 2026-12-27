@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.57.0';
+  const APP_VERSION = '0.58.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -1813,7 +1813,7 @@
     diabetes: 'Diabetes', warn_fraction: 'Warn at', about_tolerance_pct: 'Counts as on target within (%)', dialysis_days: 'Dialysis days',
     week_start: 'Week starts on', birth_month: 'Born', sex: 'Sex', activity: 'Activity', transplant_date: 'Transplant date',
     frail_or_sarcopenic: 'Frail', weight_6_months_ago_kg: 'Weight 6 months ago', pregnant_or_breastfeeding: 'Pregnant or breastfeeding',
-    hyperkalemia_history: 'High potassium before', urine_output_ml: 'Urine a day (ml)', pd_uf_ml: 'PD fluid removed (ml)',
+    hyperkalemia_history: 'High potassium before', gout: 'Gout', urine_output_ml: 'Urine a day (ml)', pd_uf_ml: 'PD fluid removed (ml)',
     pd_dialysate_kcal: 'PD calories (kcal)' };
   function profileValue(v, key = null) {
     if (v == null || v === '') return 'Not set';

@@ -162,6 +162,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [66 Several years at a glance, and the full history from Whoop and Withings](dev/research/66-years-of-health.md)
 * [67 Siri, hands free](dev/research/67-hands-free-siri.md)
 * [68 Shared households](dev/research/68-shared-households.md)
+* [69 Spicy food, acidic food and gout](dev/research/69-spicy-acid-gout.md)
 
 ## Research behind the numbers
 

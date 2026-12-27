@@ -1,4 +1,5 @@
 """What a food's name and group say. How a person eats: everything, no meat (pescatarian), or no meat and no fish (vegetarian). Note 06 §4.14; ``guidance.eating_pattern``.
+Also whether a food is spicy (``guidance.spice``) or acidic (``guidance.acid``), and what gout in the profile does (note 69).
 
 There is no list of ingredients for most foods, so :func:`holds` goes by the food's name and group. It can be wrong for a dish whose
 name does not say what is in it, and it is never an allergy filter. A food for treating a low is never left out (``skipped_ids``):
@@ -12,6 +13,8 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 from typing import TYPE_CHECKING, Iterable
+
+from . import rules as R
 
 if TYPE_CHECKING:
     from .vectors import FoodVec
@@ -61,6 +64,64 @@ _MAIN = re.compile(
     r"\b(soups?|stews?|chili|chowder|ramen|noodles?|pasta|spaghetti|macaroni|lasagna|ravioli|pizza|burgers?|hamburgers?|cheeseburgers?|hot ?dogs?|nuggets?|tacos?|burritos?|nachos|enchiladas?|curry|stir[- ]fry|casserole|pot pie|egg rolls?|sushi|meatloaf|meatballs?|rice|couscous|french fries|onion rings?|coleslaw|potato salad|sandwich|sub sandwich)\b", _FLAGS)
 
 
+# Spicy and acidic food, and gout (note 69). The sentences are for the AI, like the ones above.
+SPICE_WORDS = {"like": "Likes spicy food.", "none": "No spicy food: no chili, hot sauce or hot peppers."}
+ACID_WORDS = {"less": "Low acid: less citrus, tomato, vinegar and other sour food.",
+              "none": "No acidic food: no citrus, tomato, vinegar or other sour food."}
+GOUT_WORDS = ("Has gout: a little less meat, organ meat and fish, and no alcohol. Any limits in this data come first. "
+              "Say nothing about gout medicine, never tell them to drink more, and never advise against treating low blood sugar.")
+
+_MILD = re.compile(r"\b(mild|(not|non)[- ]spicy)\b|\btomato chili sauce\b", _FLAGS)
+_SPICY = re.compile(
+    r"\b(spicy|chil(i|e|ies|es|li|lies)|jalape(n|\u00f1)os?|serrano peppers?|habaneros?|cayenne|red pepper flakes|peppers?, hot|hot peppers?|"
+    r"chipotles?|sriracha|hot sauce|hot pepper sauce|pepper sauce|salsa|buffalo (wings?|sauce|chicken)|cajun|jerk|kimchi|gochujang|sambal|harissa|"
+    r"wasabi|curry|curries|vindaloo|kung pao|s[zi]e?chuan|arrabb?iata|diavolo|pepper jack|hot and sour|hot italian|chorizo|andouille|taco seasoning|"
+    r"enchiladas?)\b", _FLAGS)
+
+# Foods the FDA's list of approximate pH values puts at 4.6 or below, by the middle of the range it gives. 4.6 is where US rules draw the
+# line for an acid food (21 CFR 114.3). Salsa, marinara and lemonade count because they are made from foods on it. A food the list does not
+# have is not judged: soda, coffee and kiwi, for example. Note 69 has the table.
+# The first set counts in any group. A fruit's name counts only for the fruit, its juice, jam or sauce: strawberry ice cream is not on the list.
+_ACIDIC = re.compile(
+    r"\b(tomato(es)?|tomatillos?|ketchup|catsup|marinara|spaghetti sauce|chili sauce|vegetable juice|vinegars?|vinaigrettes?|(lemon|lime) juice|"
+    r"pickles?|sauerkraut|worcestershire( sauce)?|olives?, green|green olives?|(pimentos?|pimientos?), canned|marmalade|jam|jell(y|ies)|"
+    r"gelatin desserts?|jell-o|sherbet|grenadine|cheese, cream|salsa|pickled (cucumbers?|onions?|red cabbage))\b|^cream cheese\b", _FLAGS)
+_ACIDIC_FRUIT = re.compile(
+    r"\b(apples?|applesauce|apricots?|blackberr(y|ies)|blueberr(y|ies)|cherr(y|ies)|cranberr(y|ies)|clementines?|fruit cocktail|gooseberr(y|ies)|"
+    r"grapes?|grape ?fruits?|huckleberr(y|ies)|kumquats?|lemons?|lemonades?|limes?|limeades?|loganberr(y|ies)|mandarins?|mangos?|mangoes|nectarines?|"
+    r"oranges?|peach(es)?|pears?|persimmons?|pineapples?|plums?|pomegranates?|prunes?|quinces?|raisins?|raspberr(y|ies)|rhubarb|strawberr(y|ies)|"
+    r"tamarinds?|tangerines?)\b", _FLAGS)
+# Made with a little meat or fish, or only gelatin or fat: not what gout advice is about.
+_HARDLY_MEAT = re.compile(r"\b(gelatine?|jell-?o|marshmallows?|gummy|gummies|lard|tallow|worcestershire|caesar|pork rinds|seasoning)\b", _FLAGS)
+_FRUIT_GROUPS = frozenset({"Fruits", "Beverages", "Condiments & Sauces"})
+_NOT_ACIDIC = re.compile(
+    r"\b(tomato [a-z ]*soup|soup, [a-z ,]*tomato|beans?\b.*\btomato|jelly beans?|lemon ?grass|lemon pepper|grape ?seed oil|crab ?apples?|"
+    r"(lemon|lime|orange)( or (lemon|lime|orange))? (zest|peel)|prickly pears?|(iced|green|black|herbal) tea|sodas?|"
+    r"sports? drinks?|energy drinks?|flavou?red)\b|^(tea|water)\b", _FLAGS)
+
+
+@lru_cache(maxsize=8192)
+def spicy(name: str) -> bool:
+    """Whether the name says the food is hot. A dish whose name does not say so is not known to be."""
+    text = name.lower()
+    return bool(_SPICY.search(text)) and not _MILD.search(text)
+
+
+@lru_cache(maxsize=8192)
+def meat_or_fish(name: str, category: str | None) -> bool:
+    """Whether the food is meat, organ meat, poultry or fish: the foods with the most purines, and the ones gout moves down a little."""
+    return bool(holds(name, category)) and not _HARDLY_MEAT.search(name.lower())
+
+
+@lru_cache(maxsize=8192)
+def acidic(name: str, category: str | None) -> bool:
+    """Whether the food is one the FDA's pH list puts at 4.6 or below. False is "not known to be", never "not acidic"."""
+    text = name.lower()
+    if _NOT_ACIDIC.search(text):
+        return False
+    return bool(_ACIDIC.search(text)) or (category in _FRUIT_GROUPS and bool(_ACIDIC_FRUIT.search(text)))
+
+
 @lru_cache(maxsize=8192)
 def typical(name: str, category: str | None) -> str | None:
     """``breakfast`` for a food mostly eaten then, ``main`` for one mostly eaten at lunch or dinner, else None."""
@@ -106,8 +167,31 @@ def grapefruit(name: str) -> bool:
     return bool(_GRAPEFRUIT.search(name.lower()))
 
 
-def skipped_ids(pattern: str, no_grapefruit: bool, foods: "Iterable[FoodVec]") -> frozenset[int]:
+def skipped_ids(pattern: str, no_grapefruit: bool, foods: "Iterable[FoodVec]", spice: str = "any", acid: str = "any") -> frozenset[int]:
     """The foods that suggestions leave out for how this person eats. Never one for treating a low."""
-    if pattern not in (PESCATARIAN, VEGETARIAN) and not no_grapefruit:
+    if pattern not in (PESCATARIAN, VEGETARIAN) and not no_grapefruit and spice != "none" and acid != "none":
         return frozenset()
-    return frozenset(f.id for f in foods if not f.hypo and (not fits(pattern, f.name, f.category) or (no_grapefruit and grapefruit(f.name))))
+    return frozenset(f.id for f in foods if not f.hypo and (
+        not fits(pattern, f.name, f.category) or (no_grapefruit and grapefruit(f.name))
+        or (spice == "none" and spicy(f.name)) or (acid == "none" and acidic(f.name, f.category))))
+
+
+def nudges(spice: str, acid: str, gout: bool, foods: "Iterable[FoodVec]") -> dict[int, float]:
+    """Food id → points for the foods that "I like spicy food", "Low acid" and gout move up or down (note 69). They join the preference
+    term, which only reorders foods that already passed every limit. Never a food for treating a low."""
+    if spice != "like" and acid != "less" and not gout:
+        return {}
+    out: dict[int, float] = {}
+    for f in foods:
+        if f.hypo:
+            continue
+        v = 0.0
+        if spice == "like" and spicy(f.name):
+            v += R.PREF_SPICY
+        if acid == "less" and acidic(f.name, f.category):
+            v += R.PREF_ACIDIC
+        if gout and meat_or_fish(f.name, f.category):
+            v += R.PREF_GOUT
+        if v:
+            out[f.id] = v
+    return out

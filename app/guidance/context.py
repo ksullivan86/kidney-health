@@ -78,6 +78,7 @@ def load_profile(conn: sqlite3.Connection, user_id: int, day: str | None = None)
         dialysis=p["dialysis"] or "none",
         dialysis_days=tuple(p["dialysis_days"] or ()),
         diabetes=p["diabetes"] or "none",
+        gout=bool(p.get("gout")),
         targets_updated_at=p.get("updated_at"),
     )
 
@@ -127,6 +128,8 @@ def load_prefs(conn: sqlite3.Connection, store: SettingsStore, user_id: int) -> 
         exclude_categories=frozenset(setting_value(settings, "exclude_categories", ()) or ()),
         eating_pattern=str(setting_value(settings, "eating_pattern", pattern.EVERYTHING)),
         no_grapefruit=bool(setting_value(settings, "no_grapefruit", False)),
+        spice=str(setting_value(settings, "spice", "any")),
+        acid=str(setting_value(settings, "acid", "any")),
         food_pref=soft,
         like_categories=frozenset(setting_value(settings, "like_categories", ()) or ()),
         less_categories=frozenset(setting_value(settings, "less_categories", ()) or ()),
@@ -146,7 +149,7 @@ def explicit_preferences(conn: sqlite3.Connection, user_id: int, store: Settings
     (``like_categories``, ``less_categories``, ``exclude_categories``). Foods come most recently changed first, groups in
     the reverse of the order they were added (a group has no time of its own); each list holds at most 10 names. Only
     what the person chose: a ``neutral`` row, a learned signal and a hidden usual meal are never in it. ``eating_pattern`` is there only when
-    it is not everything."""
+    it is not everything; ``spice`` and ``acid`` only when they are not ``any``."""
     rows = conn.execute(
         """SELECT p.preference, f.name FROM food_preferences p JOIN foods f ON f.id = p.food_id
            WHERE p.user_id = ? AND p.preference IN ('like', 'less', 'not_for_me')
@@ -165,6 +168,7 @@ def explicit_preferences(conn: sqlite3.Connection, user_id: int, store: Settings
 
     eats = setting_value(settings, "eating_pattern", pattern.EVERYTHING)
     return {**({} if eats == pattern.EVERYTHING else {"eating_pattern": eats}), **({"no_grapefruit": True} if setting_value(settings, "no_grapefruit", False) else {}),
+            **{key: value for key in ("spice", "acid") if (value := setting_value(settings, key, "any")) != "any"},
             "likes": names("like", "like_categories"), "less_often": names("less", "less_categories"),
             "not_for_me": names(PREFERENCE_NOT_FOR_ME, "exclude_categories")}
 
@@ -456,9 +460,13 @@ def load(conn: sqlite3.Connection, user_id: int, day: str, *, store: SettingsSto
         history60 = all_history if options.history60 else ()
     combos = resolve_combos(foods, read_combos()) if options.combos else ()
     prefs = load_prefs(conn, store, user_id)
-    skipped = pattern.skipped_ids(prefs.eating_pattern, prefs.no_grapefruit, foods.values())
+    skipped = pattern.skipped_ids(prefs.eating_pattern, prefs.no_grapefruit, foods.values(), prefs.spice, prefs.acid)
     if skipped:  # left out of suggestions as "Not for me" foods are
         prefs = replace(prefs, exclude_food_ids=prefs.exclude_food_ids | skipped)
+    profile = load_profile(conn, user_id, day if options.activity_extra else None)
+    nudge = pattern.nudges(prefs.spice, prefs.acid, profile.gout, foods.values())
+    if nudge:
+        prefs = replace(prefs, nudge=nudge)
     planned30: tuple[PlannedEntry, ...] = ()
     eaten30: tuple[HistoryEntry, ...] | None = None
     if prefs.learn_from_log and (options.history or options.history60):
@@ -470,7 +478,7 @@ def load(conn: sqlite3.Connection, user_id: int, day: str, *, store: SettingsSto
             eaten30 = load_history(conn, user_id, start30, yesterday)
     return GuidanceContext(
         date=day,
-        profile=load_profile(conn, user_id, day if options.activity_extra else None),
+        profile=profile,
         prefs=prefs,
         foods=foods,
         day=entries,

@@ -28,7 +28,7 @@ from typing import Any, Iterable, Mapping
 
 from .. import brand
 
-RULES_VERSION = "2026-12-24.2"
+RULES_VERSION = "2026-12-27.1"
 
 MAIN_MEALS: tuple[str, ...] = ("breakfast", "lunch", "dinner")
 SNACK = "snack"
@@ -100,6 +100,9 @@ PREF_LESS = -2.0
 PREF_GROUP_LIKE = 0.5
 PREF_GROUP_LESS = -1.0
 PREF_SKIPPED = -0.5
+PREF_SPICY = 1.0  # note 69
+PREF_ACIDIC = -1.0
+PREF_GOUT = -0.5
 PREF_FOOD_CLAMP: tuple[float, float] = (-2.5, 1.0)
 PREF_MEAL_CLAMP: tuple[float, float] = (-1.5, 1.0)
 SKIP_WINDOW_DAYS = 30
@@ -443,6 +446,9 @@ RULE_DOCS: tuple[tuple[str, str], ...] = (
     ("PREF_GROUP_LIKE", "Score of a food whose food group the person likes"),
     ("PREF_GROUP_LESS", "Score of a food whose food group the person wants less often"),
     ("PREF_SKIPPED", "Score of a food that is planned again and again but not eaten (learned from the log; off with \"Learn from my log\")"),
+    ("PREF_SPICY", "Score of a food whose name says it is spicy, for a person who likes spicy food: the same as \"More like this\" (note 69)"),
+    ("PREF_ACIDIC", "Score of an acidic food for a person who chose low acid: the same as a food group they want less often (note 69)"),
+    ("PREF_GOUT", "Score of meat, organ meat and fish for a person with gout: small, because the evidence is weak and protein still matters (note 69)"),
     ("PREF_FOOD_CLAMP", "A food's preference terms together stay inside this range: a liked food gains at most +1, a food that is both less often and in a less-often group never vanishes (that is what \"Not for me\" is for)"),
     ("PREF_MEAL_CLAMP", "A whole meal's preference term, the mean of its foods' terms, stays inside this range"),
     ("SKIP_WINDOW_DAYS", "Days before today in which a planned entry left planned counts as skipped"),

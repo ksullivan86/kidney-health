@@ -299,6 +299,18 @@ def test_pressing_save_twice_adds_the_food_once():
     assert [r["result"] for r in first["results"]] == ["created", "created"] and [r["result"] for r in again["results"]] == ["existing", "existing"]
 
 
+def test_taste_and_gout_shape_both_the_same_way(tmp_path):
+    """No spicy or acidic food, and gout (design note 69): ideas and plans leave out and move the same foods, here as on the server."""
+    setup = [*SETUP, {"method": "PATCH", "path": "/api/me/settings", "body": {"guidance": {"spice": "none", "acid": "none"}}},
+             {"method": "PUT", "path": "/api/profile", "body": {"gout": True}}]
+    calls = [call("find_meals", meal="dinner"), call("plan_days", start=DAY, days=2)]
+    here = on_the_device(setup, calls)["calls"]
+    with a_server(tmp_path, setup) as client:
+        for case, answer in zip(calls, here):
+            compare(client, case, answer)
+    assert here[0]["result"]["ideas"]
+
+
 def test_how_the_person_eats_shapes_both_the_same_way(tmp_path):
     """Vegetarian (design note 06): the ideas, the plan and a dish the AI made up leave out meat and fish, here as on the server."""
     setup = [*SETUP, {"method": "PATCH", "path": "/api/me/settings", "body": {"guidance": {"eating_pattern": "vegetarian", "no_grapefruit": True}}}]

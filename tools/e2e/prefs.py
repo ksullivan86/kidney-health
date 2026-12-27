@@ -4,7 +4,7 @@ and the Pages demo.
 
     python tools/e2e/prefs.py                       # port 8085
     python tools/e2e/prefs.py --port 8085 --out /tmp/kh-prefs
-    python tools/e2e/prefs.py --only menu,settings  # parts: menu, swaps, plan, settings, low, offline, demo
+    python tools/e2e/prefs.py --only menu,settings  # parts: menu, swaps, plan, settings, taste, low, offline, demo
 
 Starts ``uvicorn app.main:app`` on a fresh ``DATA_DIR`` with ``AI_ENABLED`` (so the text for AI ideas has a place), finishes
 first-run setup, gives the first person targets, type 1 diabetes and a log (a usual lunch, foods eaten often, a food planned and
@@ -21,6 +21,8 @@ passed over) and invites a second person with a preference of their own. Then, a
   Stop using this (then the food is under "Not learning about" with Learn again), Save as a meal (the saved-meal editor opens with
   the usual meal's foods and saves it), Not this meal and Show them again, the sentence of §4.10 word for word, the text for AI
   ideas saved through the same call as before, and Settings → AI features pointing to it;
+* ``taste``: a person with stage 4, type 1 diabetes and gout: Gout set and saved on Profile and still there after a reload, Not spicy and No
+  acidic food picked under Your food preferences, no such food in What fits or the plan, the targets and Treating a low exactly as before;
 * ``low``: with every low-treatment food on "Not for me" the Treating a low sheet still lists them, with the line "Shown although
   you marked them Not for me.", and no row of it has a preference menu;
 * ``offline``: with the network gone a save says the server cannot be reached, changes nothing and queues nothing, and the lists say
@@ -58,7 +60,7 @@ OUT = Path(tempfile.gettempdir()) / "kidney-health-e2e" / "prefs"
 PORT = 8085
 RESULTS: list[dict[str, Any]] = []
 USER = "taste"
-PARTS = ("menu", "swaps", "plan", "settings", "low", "offline", "demo")
+PARTS = ("menu", "swaps", "plan", "settings", "taste", "low", "offline", "demo")
 TASTE_NOTE = ("Less often and Not for me are about taste. They are not an allergy filter: the app cannot tell whether a food "
               "contains an allergen, so check labels.")
 OFFLINE_WRITE = "Your server cannot be reached, so this change was not saved"
@@ -323,6 +325,60 @@ def part_low(page: Any, api: Any, out: Path, tag: str) -> None:
         api.call("DELETE", f"/api/guidance/preferences/{o['food_id']}")
 
 
+def part_taste(page: Any, api: Any, out: Path, tag: str) -> None:
+    """Stage 4, type 1 diabetes and gout (design note 69): suggestions follow the choices; targets and Treating a low do not move."""
+    before = api.json("GET", "/api/profile")
+    api.json("PUT", "/api/profile", {"ckd_stage": "4", "gout": False})
+    low = api.json("GET", "/api/guidance/hypo-options")
+    targets = api.json("GET", "/api/profile")["targets"]
+    page.reload()
+    page.click("#tab-profile")
+    page.wait_for_function("() => document.querySelector('#pf-diabetes').value === 'type1'", timeout=20000)
+    check(f"[{tag}] gout starts as No", page.input_value("#pf-gout") == "no")
+    page.select_option("#pf-gout", "yes")
+    page.locator("#pf-gout").scroll_into_view_if_needed()
+    page.evaluate("document.querySelector('#pf-kidney-h').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70)")
+    shot(page, out, f"taste-gout-{tag}")
+    with page.expect_response(lambda r: r.url.endswith("/api/profile") and r.request.method == "PUT"):
+        page.click("#btn-save-profile")
+    saved = api.json("GET", "/api/profile")
+    check(f"[{tag}] the server holds gout, and the targets did not move", saved["gout"] is True and saved["targets"] == targets, str(saved["targets"]))
+    page.reload()
+    page.click("#tab-profile")
+    page.wait_for_function("() => document.querySelector('#pf-gout').value === 'yes'", timeout=20000)
+    check(f"[{tag}] gout is still Yes after a reload", True)
+    open_settings(page)
+    for choice in ("set-g-spice-none", "set-g-acid-none"):
+        page.locator(f"label[for={choice}]").scroll_into_view_if_needed()
+        with page.expect_response(lambda r: r.url.endswith("/api/me/settings") and r.request.method == "PATCH"):
+            page.click(f"label[for={choice}]")
+    page.wait_for_function("() => /Saved/.test(document.querySelector('#set-g-taste-msg').textContent)", timeout=10000)
+    value = api.json("GET", "/api/me/settings")["settings"]["guidance"]["value"]
+    check(f"[{tag}] the server holds Not spicy and No acidic food", (value["spice"], value["acid"]) == ("none", "none"), str(value))
+    page.evaluate("document.querySelector('#set-g-spice').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70)")
+    shot(page, out, f"taste-settings-{tag}")
+    check(f"[{tag}] no sideways scroll", not overflow(page))
+    if page.viewport_size["width"] < 500:
+        tap_targets(page, tag)
+    names: list[str] = []
+    for meal in ("breakfast", "lunch", "dinner", "snack"):
+        open_fits(page, meal)
+        names += page.locator("#guidance-fits-body .g-food .row-title").all_inner_texts()
+    sour = [n for n in names if any(w in n.lower() for w in ("tomato", "orange", "lemon", "pineapple", "apple", "berr", "grape", "vinegar", "salsa", "chili"))]
+    check(f"[{tag}] What fits has foods, and none that is spicy or on the acidic list", names and not sour, str(sour))
+    shot(page, out, f"taste-fits-{tag}")
+    check(f"[{tag}] Treating a low is exactly as before", api.json("GET", "/api/guidance/hypo-options") == low)
+    open_tab(page, "today", "#guidance-today-actions .g-low-btn")
+    page.click("#guidance-today-actions .g-low-btn")
+    page.wait_for_selector("#sheet-guidance .g-low .g-foods .g-food", timeout=20000)
+    shown = page.locator("#sheet-guidance .g-low .g-foods .g-food .row-title").all_inner_texts()
+    check(f"[{tag}] the sheet lists the same foods, juice included", any("juice" in n.lower() for n in shown), str(shown))
+    shot(page, out, f"taste-low-{tag}")
+    page.click("#sheet-guidance [data-close]")
+    api.json("PATCH", "/api/me/settings", {"guidance": {}})
+    api.json("PUT", "/api/profile", {"ckd_stage": before["ckd_stage"], "gout": False})
+
+
 def tap_targets(page: Any, tag: str) -> None:
     small = page.evaluate("""() => {
       const bad = [];
@@ -455,7 +511,7 @@ def part_settings(page: Any, api: Any, out: Path, tag: str, mock: bool, phone: b
     meal_row.get_by_role("button", name=f"Save {meal_name} as a meal").click()
     page.wait_for_selector("#sheet-meal[open]", timeout=15000)
     foods = page.locator("#meal-items li.meal-item .row-title").all_inner_texts()
-    check(f"[{tag}] Save as a meal opens a new saved meal with the usual meal's foods", page.inner_text("#sheet-meal-title") == "New meal or combo"
+    check(f"[{tag}] Save as a meal opens a new saved meal with the usual meal's foods", page.inner_text("#sheet-meal-title") == "New saved meal"
           and page.input_value("#meal-name") == meal_name[:80] and len(foods) >= 2 and page.is_hidden("#meal-delete"), f"{foods} {page.input_value('#meal-name')}")
     check(f"[{tag}] its 'Meant for' is the meal it was eaten at", page.input_value("#meal-hint") in ("breakfast", "lunch", "dinner", "snack"), page.input_value("#meal-hint"))
     shot(page, out, f"settings-save-meal-{tag}")
@@ -594,6 +650,9 @@ def real_pass(browser: Any, admin: Any, sam: Any, ids: dict[str, int], base: str
         part_settings(page, admin, out, tag, mock=False, phone=width < 500)
         check(f"[{tag}] the second person's preference is on no page", "secret stew" not in page.inner_text("body").lower())
     reset(admin)
+    if "taste" in parts:
+        reset(admin)
+        part_taste(page, admin, out, tag)
     if "low" in parts:
         part_low(page, admin, out, tag)
     reset(admin)

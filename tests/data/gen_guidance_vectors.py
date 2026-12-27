@@ -17,7 +17,8 @@ current. Plain JSON in, plain JSON out, no clock, no randomness:
   ``date``, ``food_set`` (``fixture``: ids below 101, ``real``: 101 and up, ``all``), ``profile`` (``targets``, ``warn_fraction``, ``dialysis``, ``dialysis_days``,
   ``diabetes``), ``prefs`` (``carb_tolerance_g``, ``hypo_dose_g``, ``exclude_food_ids``,
   ``exclude_categories``, and the food preferences of note 09: ``food_pref`` as ``[food_id, "like" | "less" |
-  "neutral"]`` pairs, ``like_categories``, ``less_categories``, ``learn_from_log``, ``hidden_usual_meals``),
+  "neutral"]`` pairs, ``like_categories``, ``less_categories``, ``learn_from_log``, ``hidden_usual_meals``; and, for spicy and acidic food and
+  gout (note 69), ``nudge`` as ``[food_id, points]`` pairs, left out when there are none),
   ``tunables``, ``day`` (entries with their nutrient snapshot already multiplied by ``servings``), ``history``
   (eaten entries of the previous 14 days), ``history60``, ``planned30`` (``[food_id, date, meal]`` of the entries
   still planned on the last 30 days), ``saved_meals`` and ``combos`` (items as ``[food_id, servings]``).
@@ -134,6 +135,7 @@ def context_from(inp: Mapping[str, Any], all_foods: Mapping[int, FoodVec]) -> Gu
                     exclude_food_ids=frozenset(prefs["exclude_food_ids"]),
                     exclude_categories=frozenset(prefs["exclude_categories"]),
                     food_pref={int(fid): kind for fid, kind in prefs.get("food_pref", [])},
+                    nudge={int(k): float(v) for k, v in prefs.get("nudge", [])},
                     like_categories=frozenset(prefs.get("like_categories", [])),
                     less_categories=frozenset(prefs.get("less_categories", [])),
                     learn_from_log=bool(prefs.get("learn_from_log", True)),
@@ -267,7 +269,7 @@ def base_input(**kw: Any) -> dict[str, Any]:
         if key in ("targets", "dialysis", "dialysis_days", "diabetes", "warn_fraction"):
             out["profile"] = {**out["profile"], key: value}
         elif key in ("carb_tolerance_g", "hypo_dose_g", "exclude_food_ids", "exclude_categories", "food_pref", "like_categories",
-                     "less_categories", "learn_from_log", "hidden_usual_meals", "repeat_ok_food_ids", "repeat_ok_meal_ids"):
+                     "less_categories", "learn_from_log", "hidden_usual_meals", "nudge", "repeat_ok_food_ids", "repeat_ok_meal_ids"):
             out["prefs"] = {**out["prefs"], key: value}
         else:
             out[key] = value
@@ -430,6 +432,16 @@ def preference_cases() -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
             hidden_usual_meals=[usual_key], food_pref=[[rid("Banana, raw"), "neutral"]]), {"fn": "learned"}),
         ("PREF learned list: learn from my log off is empty", real_input(history=usual_rows, learn_from_log=False),
          {"fn": "learned"}),
+        # spicy, acidic, gout (note 69): points for foods that already fit, and nothing for a low treatment
+        ("TASTE gout moves meat down a little (explain)", base_input(nudge=[[3, R.PREF_GOUT]]),
+         {"fn": "what_fits", "meal": "dinner", "explain": True}),
+        ("TASTE low acid and spicy on the real list, stage 4", real_input(
+            nudge=[[rid("Apple, raw, with skin"), R.PREF_ACIDIC], [rid("Beef, chuck pot roast, braised"), R.PREF_GOUT + R.PREF_SPICY]]),
+         {"fn": "what_fits", "meal": "lunch", "limit": 20, "explain": True}),
+        ("TASTE a nudge joins a Less often food and is clamped", base_input(food_pref=[[3, "less"]], nudge=[[3, -1.5]]),
+         {"fn": "what_fits", "meal": "dinner", "explain": True}),
+        ("TASTE gout, plan the day, stage 4", real_input(nudge=[[rid("Beef, chuck pot roast, braised"), R.PREF_GOUT]]), {"fn": "plan_day"}),
+        ("TASTE hypo options never read a nudge", base_input(nudge=[[10, -1.5], [12, -1.5]]), {"fn": "hypo_options"}),
         # low treatments never read a preference (P4) and the floor (decision Q1)
         ("PREF hypo options ignore every soft preference", base_input(**soft), {"fn": "hypo_options"}),
         ("PREF hypo options: one of two low treatments is Not for me", base_input(exclude_food_ids=[10]), {"fn": "hypo_options"}),

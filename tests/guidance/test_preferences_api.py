@@ -600,3 +600,76 @@ def test_no_grapefruit_leaves_it_out_of_suggestions_and_tells_the_ai(real):
     assert real.get("/api/guidance/hypo-options").json() == before  # a low comes first
     block = prompts.person_block({"diabetes": "none"}, {}, date(2026, 12, 24), {"no_grapefruit": True})
     assert block["preferences"] == pattern.NO_GRAPEFRUIT
+
+
+# --------------------------------------------------------------------------- #
+# Spicy food, acidic food and gout (design note 69)
+# --------------------------------------------------------------------------- #
+
+
+def scored(client) -> dict[tuple[str, str], dict]:
+    """What fits at each meal, by meal and name."""
+    return {(meal, f["name"]): f for meal in ("breakfast", "lunch", "dinner", "snack") for f in lunch(client, meal=meal)["foods"]}
+
+
+def test_not_spicy_and_no_acidic_food_leave_them_out(real):
+    set_targets(real)
+    groups = {f["name"]: f["category"] for f in json.loads((ROOT / "data" / "foods.json").read_text(encoding="utf-8"))["foods"]}
+    assert any(pattern.acidic(n, groups.get(n)) for n in suggested(real))
+    assert patch_guidance(real, spice="none", acid="none").status_code == 200
+    seen = suggested(real)
+    assert seen and not [n for n in seen if pattern.spicy(n) or pattern.acidic(n, groups.get(n))]
+    assert real.get("/api/foods", params={"q": "orange juice"}).json()["foods"]  # search does not change
+    for bad in ({"spice": "hot"}, {"acid": "none at all"}):
+        assert patch_guidance(real, **bad).status_code == 400
+
+
+def test_low_acid_and_gout_only_change_the_order(real):
+    set_targets(real)
+    groups = {f["name"]: f["category"] for f in json.loads((ROOT / "data" / "foods.json").read_text(encoding="utf-8"))["foods"]}
+    before = scored(real)
+    assert patch_guidance(real, acid="less").status_code == 200
+    assert real.put("/api/profile", json={"gout": True}).json()["gout"] is True
+    after = scored(real)
+    moved = {"acidic": 0, "meat": 0, "same": 0}
+    for key in before.keys() & after.keys():
+        a, b, name = before[key], after[key], key[1]
+        kind = "acidic" if pattern.acidic(name, groups.get(name)) else "meat" if pattern.meat_or_fish(name, groups.get(name)) else "same"
+        want = {"acidic": R.PREF_ACIDIC, "meat": R.PREF_GOUT, "same": 0.0}[kind]
+        assert b["score"] - a["score"] == pytest.approx(want, abs=0.011), name
+        assert {k: v for k, v in a.items() if k not in ("score", "explain")} == {k: v for k, v in b.items() if k not in ("score", "explain")}
+        moved[kind] += 1
+    assert moved["meat"] and moved["same"], moved
+    acidic = [sum(pattern.acidic(n, groups.get(n)) for _, n in got) for got in (before, after)]
+    assert acidic[0] > acidic[1]  # others now come first in the twenty shown
+    assert any(pattern.meat_or_fish(n, groups.get(n)) for _, n in after)  # nothing is hidden
+
+
+@pytest.mark.safety
+def test_stage_4_type_1_and_gout_together_the_kidney_and_diabetes_rules_win(real):
+    """The person this app is most careful with. Gout and taste change no limit, no target, and nothing about treating a low."""
+    who = {"ckd_stage": "4", "dialysis": "none", "diabetes": "type1", "weight_kg": 70, "height_cm": 170, "birth_month": "1971-03", "sex": "female"}
+    set_targets(real, **who)
+    limits = real.get("/api/profile").json()["targets"]
+    suggested_targets = real.get("/api/profile/suggested-targets").json()
+    low = real.get("/api/guidance/hypo-options").json()
+    room = lunch(real)["room"]
+    assert low["options"] and low["card"]
+    assert patch_guidance(real, spice="none", acid="none").status_code == 200
+    profile = real.put("/api/profile", json={"gout": True}).json()
+    assert profile["gout"] is True and profile["targets"] == limits
+    after = real.get("/api/profile/suggested-targets").json()
+    assert after["targets"] == suggested_targets["targets"]  # no "drink more", no other protein
+    assert real.get("/api/guidance/hypo-options").json() == low
+    fits = lunch(real)
+    assert fits["room"] == room and fits["foods"]
+    assert real.put("/api/profile", json={"gout": None}).json()["gout"] is False
+
+
+def test_the_ai_is_told_about_taste_and_gout(tmp_path):
+    from app.ai import prompts
+
+    day = date(2026, 12, 27)
+    block = prompts.person_block({"diabetes": "type1", "gout": True}, {"preferences": "no olives"}, day, {"spice": "like", "acid": "none"})
+    assert block["preferences"] == " ".join([pattern.GOUT_WORDS, pattern.SPICE_WORDS["like"], pattern.ACID_WORDS["none"], "no olives"])
+    assert prompts.person_block({"gout": False}, {}, day, {"spice": "any", "acid": "any"})["preferences"] is None

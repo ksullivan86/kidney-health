@@ -94,6 +94,7 @@
    "urine_output_ml": null,
    "pd_uf_ml": null,
    "pd_dialysate_kcal": null,
+   "gout": true,
    "ckd_stage_chosen": true,
    "diabetes_chosen": true,
    "updated_at": "2026-10-05T12:30:00.123456Z"
@@ -59450,7 +59451,7 @@
    "answer": {
     "status": 200,
     "body": {
-     "rules_version": "2026-12-24.2",
+     "rules_version": "2026-12-27.1",
      "foods": [
       {
        "name": "Banana, raw",
@@ -59472,7 +59473,7 @@
    "answer": {
     "status": 200,
     "body": {
-     "rules_version": "2026-12-24.2",
+     "rules_version": "2026-12-27.1",
      "limit": 1000,
      "not_for_me_limit": 500,
      "foods": [
@@ -59560,6 +59561,7 @@
      "urine_output_ml": null,
      "pd_uf_ml": null,
      "pd_dialysate_kcal": null,
+     "gout": true,
      "ckd_stage_chosen": true,
      "diabetes_chosen": true
     }

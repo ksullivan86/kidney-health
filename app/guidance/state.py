@@ -112,6 +112,9 @@ class Prefs:
     exclude_categories: frozenset[str] = frozenset()
     eating_pattern: str = "everything"  # app/guidance/pattern.py; context.load adds the foods it leaves out to exclude_food_ids
     no_grapefruit: bool = False  # the same way
+    spice: str = "any"  # any | like | none (note 69): "none" joins exclude_food_ids, "like" joins nudge
+    acid: str = "any"  # any | less | none: "none" joins exclude_food_ids, "less" joins nudge
+    nudge: Mapping[int, float] = field(default_factory=dict)  # food id -> points for spice, acid and gout (pattern.nudges)
     food_pref: Mapping[int, str] = field(default_factory=dict)
     like_categories: frozenset[str] = frozenset()
     less_categories: frozenset[str] = frozenset()
@@ -143,6 +146,7 @@ class Profile:
     dialysis: str = "none"
     dialysis_days: tuple[int, ...] = ()
     diabetes: str = "type1"
+    gout: bool = False  # note 69: context.load turns it into Prefs.nudge
     targets_updated_at: str | None = None
 
 

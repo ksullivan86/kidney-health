@@ -9,14 +9,33 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 Treating a low never sets off the day's carb alert.
 
-### Upgrading from 0.58 (read this first)
-
-There is no schema step. Change the image tag and start it.
-
 ### Fixed
 
 * **Carbs and sugar that treated a low no longer cause an alert that the day is over its goal.** Meals already left them out. The day did not. The
   totals still count them, and so do the alerts for potassium, phosphorus, sodium and fluid.
+
+## 0.58.0 — 2026-12-27
+
+Tell the app if you like spicy food, want low acid, or have gout.
+
+### Upgrading from 0.57 (read this first)
+
+Schema step 75 runs by itself at the first start. It adds one yes or no field, gout, to the profile. Back up first, as always.
+
+* An older version still starts on this database. But for anyone who saved their Meal guidance settings in this version, it uses the
+  standard ones, such as "Everything" for How I eat and 15 g for a low. Their own settings are back when you update again.
+
+Change the image tag to `:0.58` and start it.
+
+### Added
+
+* **Spicy food** and **Acidic food** are in Settings → Meal guidance → Your food preferences. Pick **I like spicy food** or **Not spicy**, and
+  **Low acid** or **No acidic food**. Meal ideas, swaps, day plans, Ask and AI ideas follow it.
+* The app goes by the food's name. Acidic foods come from a list by the US Food and Drug Administration. Coffee and soda are not on
+  that list, so the app does not judge them.
+* **Gout** is in Profile, next to Diabetes. Meal ideas then put meat, organ meat and fish a little lower. The proof that food changes gout is
+  weak, so it is a small step and nothing is hidden.
+* Your limits still come first, and foods for treating a low never change. If you use AI for meal ideas or Ask, it is told what you picked.
 
 ## 0.57.0 — 2026-12-27
 

@@ -25,7 +25,7 @@
   };
   // Where a server error about a field is shown.
   const FIELD_INPUT = {
-    name: 'pf-name', weight_kg: 'pf-weight', get height_cm() { return heightInput().id; }, ckd_stage: 'pf-stage', dialysis: 'pf-dialysis', diabetes: 'pf-diabetes',
+    name: 'pf-name', weight_kg: 'pf-weight', get height_cm() { return heightInput().id; }, ckd_stage: 'pf-stage', dialysis: 'pf-dialysis', diabetes: 'pf-diabetes', gout: 'pf-gout',
     warn_fraction: 'pf-warn', about_tolerance_pct: 'pf-about-tol', week_start: 'pf-week-start', dialysis_days: 'pf-dd-0', birth_month: 'pf-birth-month', sex: 'pf-sex',
     activity: 'pf-act-none', transplant_date: 'pf-transplant-date', frail_or_sarcopenic: 'pf-frail', weight_6_months_ago_kg: 'pf-weight-6mo',
     pregnant_or_breastfeeding: 'pf-pregnant', hyperkalemia_history: 'pf-hyperk', urine_output_ml: 'pf-urine', pd_uf_ml: 'pf-uf',
@@ -69,7 +69,7 @@
     if (KH.brand && KH.brand.edition === 'general') {
       for (const id of ['#pf-stage', '#pf-dialysis']) $(id).closest('.field').hidden = true;
       $('#pf-transplant-field').hidden = true;
-      $('#pf-kidney-h').textContent = 'Diabetes';
+      $('#pf-kidney-h').textContent = 'Diabetes and gout';
       $('#pf-hyperk').closest('.check').hidden = true;
     }
     const onDialysis = dialysis !== 'none';
@@ -272,6 +272,7 @@
     $('#pf-stage').value = p.ckd_stage_chosen === false ? '' : (p.ckd_stage || '3b');
     $('#pf-dialysis').value = p.dialysis || 'none';
     $('#pf-diabetes').value = p.diabetes_chosen === false ? '' : (p.diabetes || 'type1');
+    $('#pf-gout').value = p.gout ? 'yes' : 'no';
     $('#pf-warn').value = Math.round((p.warn_fraction ?? 0.8) * 100);
     $('#pf-about-tol').value = p.about_tolerance_pct ?? 0;
     $('#pf-week-start').value = p.week_start === 'sunday' ? 'sunday' : 'monday';
@@ -330,7 +331,7 @@
   // The saved profile the form was filled from, and what the person was last told changed on another device since.
   let base = null;
   let told = null;
-  const FORM_FIELDS = ['name', 'weight_kg', 'height_cm', 'ckd_stage', 'dialysis', 'diabetes', 'warn_fraction', 'about_tolerance_pct', 'dialysis_days',
+  const FORM_FIELDS = ['name', 'weight_kg', 'height_cm', 'ckd_stage', 'dialysis', 'diabetes', 'gout', 'warn_fraction', 'about_tolerance_pct', 'dialysis_days',
     'week_start', 'birth_month', 'sex', 'activity', 'transplant_date', 'frail_or_sarcopenic', 'weight_6_months_ago_kg', 'pregnant_or_breastfeeding',
     'hyperkalemia_history', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal'];
   // The same target or value, whatever the order of its parts.
@@ -600,6 +601,7 @@
       ckd_stage: $('#pf-stage').value || null,
       dialysis: $('#pf-dialysis').value,
       diabetes: $('#pf-diabetes').value || null,
+      gout: $('#pf-gout').value === 'yes',
       warn_fraction: warnPct != null ? Math.min(1, Math.max(0.5, warnPct / 100)) : 0.8,
       // Schema step 9: empty means 0 (the number itself); the server refuses anything outside 0–10.
       about_tolerance_pct: aboutPct != null ? aboutPct : 0,

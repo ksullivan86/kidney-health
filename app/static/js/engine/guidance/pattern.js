@@ -1,11 +1,13 @@
 /* Kidney Diet Log — meal guidance: how a person eats, everything, no meat (pescatarian), or no meat and no fish (vegetarian).
    Twin of app/guidance/pattern.py, which explains the rules; tests/guidance/test_pattern.py asks both about the same names.
    It goes by the food's name and group, so it can be wrong, and it is never an allergy filter. A food for treating a low is never
-   left out. Plain script; needs rules.js. KH.guidanceEngine.pattern = { holds, fits, skippedIds, typical, outOfPlace, grapefruit, WORDS, NO_GRAPEFRUIT }. */
+   left out. Plain script; needs rules.js. KH.guidanceEngine.pattern = { holds, fits, skippedIds, nudges, typical, outOfPlace, grapefruit, spicy,
+   acidic, meatOrFish, WORDS, NO_GRAPEFRUIT, SPICE_WORDS, ACID_WORDS, GOUT_WORDS }. */
 (function (root) {
   'use strict';
   const KH = root.KH || (root.KH = {});
   const GE = KH.guidanceEngine || (KH.guidanceEngine = {});
+  const { R } = GE;
   const WORDS = { pescatarian: 'Pescatarian: no meat or poultry; fish is fine.', vegetarian: 'Vegetarian: no meat, poultry or fish.' };
   const NO_GRAPEFRUIT = 'No grapefruit, pomelo, tangelo or Seville orange: it does not mix with a medicine.';
   const GRAPEFRUIT = /\b(grape ?fruits?|pomelos?|pummelos?|tangelos?|minneolas?|(seville|sour|bitter) oranges?|oranges?, (seville|sour|bitter)|marmalade)\b/;
@@ -27,6 +29,31 @@
     + 'herring|snapper|swordfish|mahi|sea bass|shrimps?|prawns?|crab|lobster|clams?|oysters?|scallops?|mussels?|squid|calamari|octopus|'
     + 'eel|caviar|surimi|crayfish|crawfish|ceviche|worcestershire|caesar)\\b');
   const EGG = /\b(eggs?|omelets?|omelettes?|frittata)\b/;
+
+  // Spicy and acidic food, and gout (note 69; the rules and the sources are in pattern.py).
+  const SPICE_WORDS = { like: 'Likes spicy food.', none: 'No spicy food: no chili, hot sauce or hot peppers.' };
+  const ACID_WORDS = { less: 'Low acid: less citrus, tomato, vinegar and other sour food.',
+    none: 'No acidic food: no citrus, tomato, vinegar or other sour food.' };
+  const GOUT_WORDS = 'Has gout: a little less meat, organ meat and fish, and no alcohol. Any limits in this data come first. '
+    + 'Say nothing about gout medicine, never tell them to drink more, and never advise against treating low blood sugar.';
+  const MILD = new RegExp('\\b(mild|(not|non)[- ]spicy)\\b|\\btomato chili sauce\\b');
+  const SPICY = new RegExp('\\b(spicy|chil(i|e|ies|es|li|lies)|jalape(n|\\u00f1)os?|serrano peppers?|habaneros?|cayenne|red pepper flakes|'
+    + 'peppers?, hot|hot peppers?|chipotles?|sriracha|hot sauce|hot pepper sauce|pepper sauce|salsa|buffalo (wings?|sauce|'
+    + 'chicken)|cajun|jerk|kimchi|gochujang|sambal|harissa|wasabi|curry|curries|vindaloo|kung pao|s[zi]e?chuan|arrabb?iata|'
+    + 'diavolo|pepper jack|hot and sour|hot italian|chorizo|andouille|taco seasoning|enchiladas?)\\b');
+  const ACIDIC = new RegExp('\\b(tomato(es)?|tomatillos?|ketchup|catsup|marinara|spaghetti sauce|chili sauce|vegetable juice|vinegars?|vinaigrettes?|'
+    + '(lemon|lime) juice|pickles?|sauerkraut|worcestershire( sauce)?|olives?, green|green olives?|(pimentos?|'
+    + 'pimientos?), canned|marmalade|jam|jell(y|ies)|gelatin desserts?|jell-o|sherbet|grenadine|cheese, cream|salsa|'
+    + 'pickled (cucumbers?|onions?|red cabbage))\\b|^cream cheese\\b');
+  const ACIDIC_FRUIT = new RegExp('\\b(apples?|applesauce|apricots?|blackberr(y|ies)|blueberr(y|ies)|cherr(y|ies)|cranberr(y|ies)|clementines?|'
+    + 'fruit cocktail|gooseberr(y|ies)|grapes?|grape ?fruits?|huckleberr(y|ies)|kumquats?|lemons?|lemonades?|limes?|limeades?|'
+    + 'loganberr(y|ies)|mandarins?|mangos?|mangoes|nectarines?|oranges?|peach(es)?|pears?|persimmons?|pineapples?|plums?|'
+    + 'pomegranates?|prunes?|quinces?|raisins?|raspberr(y|ies)|rhubarb|strawberr(y|ies)|tamarinds?|tangerines?)\\b');
+  const NOT_ACIDIC = new RegExp('\\b(tomato [a-z ]*soup|soup, [a-z ,]*tomato|beans?\\b.*\\btomato|jelly beans?|lemon ?grass|lemon pepper|grape ?seed oil|'
+    + 'crab ?apples?|(lemon|lime|orange)( or (lemon|lime|orange))? (zest|peel)|prickly pears?|(iced|green|black|herbal) tea|'
+    + 'sodas?|sports? drinks?|energy drinks?|flavou?red)\\b|^(tea|water)\\b');
+  const HARDLY_MEAT = new RegExp('\\b(gelatine?|jell-?o|marshmallows?|gummy|gummies|lard|tallow|worcestershire|caesar|pork rinds|seasoning)\\b');
+  const FRUIT_GROUPS = new Set(['Fruits', 'Beverages', 'Condiments & Sauces']);
 
   // When a food is usually eaten (note 06 F10): 'breakfast', 'main' (lunch or dinner) or null.
   const BREAKFAST = /\b(cereals?|oatmeal|porridge|granola|muesli|cream of wheat|grits|pancakes?|waffles?|french toast|breakfast|overnight oats)\b/;
@@ -68,11 +95,31 @@
     return !found.has('meat') && (pattern === 'pescatarian' || !found.has('fish'));
   }
   const grapefruit = (name) => GRAPEFRUIT.test(String(name).toLowerCase());
+  const spicy = (name) => { const text = String(name).toLowerCase(); return SPICY.test(text) && !MILD.test(text); };
+  // False is "not known to be", never "not acidic".
+  function acidic(name, category) {
+    const text = String(name).toLowerCase();
+    return !NOT_ACIDIC.test(text) && (ACIDIC.test(text) || (FRUIT_GROUPS.has(category) && ACIDIC_FRUIT.test(text)));
+  }
+  const meatOrFish = (name, category) => holds(name, category).size > 0 && !HARDLY_MEAT.test(String(name).toLowerCase());
   // The foods that suggestions leave out for this way of eating. Never one for treating a low.
-  function skippedIds(pattern, noGrapefruit, foods) {
-    if (!Object.hasOwn(WORDS, pattern || '') && !noGrapefruit) return [];
-    return [...foods].filter((f) => !f.hypo && (!fits(pattern, f.name, f.category) || (noGrapefruit && grapefruit(f.name)))).map((f) => f.id);
+  function skippedIds(pattern, noGrapefruit, foods, spice = 'any', acid = 'any') {
+    if (!Object.hasOwn(WORDS, pattern || '') && !noGrapefruit && spice !== 'none' && acid !== 'none') return [];
+    return [...foods].filter((f) => !f.hypo && (!fits(pattern, f.name, f.category) || (noGrapefruit && grapefruit(f.name))
+      || (spice === 'none' && spicy(f.name)) || (acid === 'none' && acidic(f.name, f.category)))).map((f) => f.id);
+  }
+  // Points for spicy food, acidic food and gout, as [food id, points] pairs (pattern.nudges).
+  function nudges(spice, acid, gout, foods) {
+    if (spice !== 'like' && acid !== 'less' && !gout) return [];
+    const out = [];
+    for (const f of foods) {
+      if (f.hypo) continue;
+      const v = (spice === 'like' && spicy(f.name) ? R.PREF_SPICY : 0) + (acid === 'less' && acidic(f.name, f.category) ? R.PREF_ACIDIC : 0)
+        + (gout && meatOrFish(f.name, f.category) ? R.PREF_GOUT : 0);
+      if (v) out.push([f.id, v]);
+    }
+    return out;
   }
 
-  GE.pattern = { holds, fits, skippedIds, typical, outOfPlace, grapefruit, WORDS, NO_GRAPEFRUIT };
+  GE.pattern = { holds, fits, skippedIds, typical, outOfPlace, grapefruit, spicy, acidic, meatOrFish, nudges, WORDS, NO_GRAPEFRUIT, SPICE_WORDS, ACID_WORDS, GOUT_WORDS };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -21,10 +21,10 @@
   const GE = KH.guidanceEngine || (KH.guidanceEngine = {});
   const { NUTRIENT_KEYS } = KH.rules;
 
-  const RULES_VERSION = '2026-12-24.2';
+  const RULES_VERSION = '2026-12-27.1';
   // rules.rules_hash() of this RULES_VERSION (sha256 over the sorted JSON of the rules table, first 16 hex
   // digits). The runner checks it against the vectors and tests/test_guidance_ui.py against the server.
-  const RULES_HASH = '2bdb5f30e42e78ed';
+  const RULES_HASH = 'e163d0780e862521';
 
   const MAIN_MEALS = ['breakfast', 'lunch', 'dinner'];
   const SNACK = 'snack';
@@ -83,6 +83,9 @@
   const PREF_GROUP_LIKE = 0.5;
   const PREF_GROUP_LESS = -1.0;
   const PREF_SKIPPED = -0.5;
+  const PREF_SPICY = 1.0; // note 69
+  const PREF_ACIDIC = -1.0;
+  const PREF_GOUT = -0.5;
   const PREF_FOOD_CLAMP = [-2.5, 1.0];
   const PREF_MEAL_CLAMP = [-1.5, 1.0];
   const SKIP_WINDOW_DAYS = 30;
@@ -444,6 +447,7 @@
         hypo_dose_g: Number(prefs.hypo_dose_g == null ? HYPO_DOSE_G : prefs.hypo_dose_g),
         exclude_food_ids: new Set((prefs.exclude_food_ids || []).map(Number)), exclude_categories: new Set(prefs.exclude_categories || []),
         food_pref: new Map(pairsOf(prefs.food_pref).map(([k, v]) => [Number(k), v])),
+        nudge: new Map(pairsOf(prefs.nudge).map(([k, v]) => [Number(k), Number(v)])), // spicy, acidic, gout (pattern.nudges)
         like_categories: new Set(prefs.like_categories || []), less_categories: new Set(prefs.less_categories || []),
         learn_from_log: prefs.learn_from_log == null ? true : !!prefs.learn_from_log,
         hidden_usual_meals: new Set(prefs.hidden_usual_meals || []),
@@ -517,6 +521,9 @@
     ['PREF_GROUP_LIKE', 'Score of a food whose food group the person likes'],
     ['PREF_GROUP_LESS', 'Score of a food whose food group the person wants less often'],
     ['PREF_SKIPPED', 'Score of a food that is planned again and again but not eaten (learned from the log; off with "Learn from my log")'],
+    ['PREF_SPICY', 'Score of a food whose name says it is spicy, for a person who likes spicy food: the same as "More like this" (note 69)'],
+    ['PREF_ACIDIC', 'Score of an acidic food for a person who chose low acid: the same as a food group they want less often (note 69)'],
+    ['PREF_GOUT', 'Score of meat, organ meat and fish for a person with gout: small, because the evidence is weak and protein still matters (note 69)'],
     ['PREF_FOOD_CLAMP', 'A food\'s preference terms together stay inside this range: a liked food gains at most +1, a food that is both less often and in a less-often group never vanishes (that is what "Not for me" is for)'],
     ['PREF_MEAL_CLAMP', "A whole meal's preference term, the mean of its foods' terms, stays inside this range"],
     ['SKIP_WINDOW_DAYS', 'Days before today in which a planned entry left planned counts as skipped'],
@@ -601,7 +608,7 @@
     PROTEIN_AIM_FLOOR_G, MIN_SHOW_SCORE, GROUP_LIMITS, CATEGORY_LIMIT, DEFAULT_LIMIT, MAX_LIMIT, BEAM_WIDTH, BEAM_WIDTH_RANGE,
     PER_ROLE, POOL_PER_ROLE, POOL_PER_ROLE_RANGE, FAMILIAR_MARGIN, SLOT_HABIT_BONUS, OUT_OF_PLACE, SLOT_HABIT_MIN_DAYS, OFTEN_MIN_DAYS,
     HISTORY_DAYS, USUAL_HISTORY_DAYS, USUAL_MIN_ITEMS, USUAL_MAX_ITEMS, USUAL_MIN_DATES, PREF_LIKE, PREF_LESS, PREF_GROUP_LIKE,
-    PREF_GROUP_LESS, PREF_SKIPPED, PREF_FOOD_CLAMP, PREF_MEAL_CLAMP, SKIP_WINDOW_DAYS, SKIP_MIN_DATES, LEARNED_MAX,
+    PREF_GROUP_LESS, PREF_SKIPPED, PREF_SPICY, PREF_ACIDIC, PREF_GOUT, PREF_FOOD_CLAMP, PREF_MEAL_CLAMP, SKIP_WINDOW_DAYS, SKIP_MIN_DATES, LEARNED_MAX,
     SWAP_MIN_REDUCTION, SWAP_CARB_MATCH,
     SWAP_PROTEIN_MATCH, SWAP_MATCH_CARBS_MIN_G, SWAP_MATCH_PROTEIN_MIN_G, SWAP_MAX, SWAP_AI_MAX, PORTION_RANGE: [PORTION_MIN, PORTION_MAX],
     PORTION_MIN, PORTION_MAX, PORTION_OPTION_FRACTIONS, HYPO_PORTION_MAX, HYPO_WHOLE_UNITS, HYPO_SWAP_TRIGGER_MG, HYPO_INSIGHT_K_MG,

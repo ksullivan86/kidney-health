@@ -38,8 +38,9 @@ _NOT_NULL_COLUMNS = ("name", "ckd_stage", "dialysis", "diabetes", "warn_fraction
 _RESET_TO_DEFAULT: dict[str, Any] = {
     "sex": "unspecified", "frail_or_sarcopenic": 0, "pregnant_or_breastfeeding": 0, "hyperkalemia_history": 0,
     "about_tolerance_pct": 0,  # schema step 9
+    "gout": 0,  # schema step 75
 }
-_BOOL_COLUMNS = ("frail_or_sarcopenic", "pregnant_or_breastfeeding", "hyperkalemia_history")
+_BOOL_COLUMNS = ("frail_or_sarcopenic", "pregnant_or_breastfeeding", "hyperkalemia_history", "gout")
 _BIRTH_MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 

@@ -144,7 +144,7 @@ default at once ([design note 32][NOTE32]).
 
 | Sent to the AI provider | Never sent |
 |---|---|
-| Your CKD stage, dialysis type and diabetes type ("not chosen yet" if you have not picked them; with *Diabetes: None* the AI is told you have kidney disease only) | Your name, user name or email |
+| Your CKD stage, dialysis type and diabetes type ("not chosen yet" if you have not picked them; with *Diabetes: None* the AI is told you have kidney disease only), and gout if you said you have it | Your name, user name or email |
 | Your targets and today's totals and status | Your weight, height, exact age or dates |
 | Up to 40 candidate foods with their numbers (48 for AI recipes) | Entry notes, other people's data |
 | For **AI recipes**: the foods and amounts of a recipe you rework, and where one serving does not fit | The recipe's name, note, steps or link |

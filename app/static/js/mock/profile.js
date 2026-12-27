@@ -18,11 +18,11 @@
 
   // models.PROFILE_V03_FIELDS, in the model's field order.
   const V03_FIELDS = ['birth_month', 'sex', 'activity', 'transplant_date', 'frail_or_sarcopenic', 'weight_6_months_ago_kg',
-    'pregnant_or_breastfeeding', 'hyperkalemia_history', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal'];
+    'pregnant_or_breastfeeding', 'hyperkalemia_history', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal', 'gout'];
   const V03_DEFAULTS = { birth_month: null, sex: 'unspecified', activity: null, transplant_date: null, frail_or_sarcopenic: false,
     weight_6_months_ago_kg: null, pregnant_or_breastfeeding: false, hyperkalemia_history: false, urine_output_ml: null, pd_uf_ml: null,
-    pd_dialysate_kcal: null };
-  const BOOL_FIELDS = ['frail_or_sarcopenic', 'pregnant_or_breastfeeding', 'hyperkalemia_history'];
+    pd_dialysate_kcal: null, gout: false };
+  const BOOL_FIELDS = ['frail_or_sarcopenic', 'pregnant_or_breastfeeding', 'hyperkalemia_history', 'gout'];
   const MAX_AGE_YEARS = 120;
   const PY_TRUE = new Set(['1', 'on', 't', 'true', 'y', 'yes']);
   const PY_FALSE = new Set(['0', 'off', 'f', 'false', 'n', 'no']);
@@ -130,6 +130,7 @@
       c.num('urine_output_ml', { ge: 0, le: 5000 });
       c.num('pd_uf_ml', { ge: 0, le: 4000 });
       c.num('pd_dialysate_kcal', { ge: 0, le: 1000 });
+      checkBool(c, 'gout');
       const data = c.done();
       if (KH.brand && KH.brand.edition === 'general') for (const k of KIDNEY_PROFILE_FIELDS) delete data[k];
       const p = this._profile;

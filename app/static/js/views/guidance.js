@@ -1485,6 +1485,11 @@
     ['vegetarian', 'Vegetarian: no meat, poultry or fish']];
   const EATING_HINT = 'Suggestions, plans and AI ideas leave the rest out. The app goes by a food\'s name, so check labels. '
     + 'You can still search for and log anything, and foods for treating a low always show.';
+  const SPICE_CHOICES = [['any', 'No preference'], ['like', 'I like spicy food'], ['none', 'Not spicy']];
+  const SPICE_HINT = 'The app looks for words such as chili, jalapeño and salsa in a food\'s name. It cannot tell how hot a dish really is.';
+  const ACID_CHOICES = [['any', 'No preference'], ['less', 'Low acid: suggest acidic food less often'], ['none', 'No acidic food']];
+  const ACID_HINT = 'Acidic foods are citrus, tomato, vinegar, most fruit and other foods on a list by the US Food and Drug Administration. '
+    + 'Coffee and soda are not on that list, so the app does not judge them. Foods for treating a low always show.';
   const LEARN_OFF_HINT = 'Off: suggestions use only your limits and variety, not what you usually eat.';
   const LEARNED_SHOWN = 5; // learned items per kind before "Show more"
   const LEARNED_KINDS = [
@@ -1699,22 +1704,28 @@
 
     // ---- how I eat: everything, pescatarian, vegetarian --------------------------------------------------
     const eatsOut = pair('set-g-eating-pattern');
-    const eats = h('fieldset', { class: 'field', id: 'set-g-eating-pattern', 'aria-describedby': 'set-g-eating-pattern-hint' }, h('legend', {}, 'How I eat'));
-    let eatsNow = v.eating_pattern || 'everything';
-    for (const [value, label] of EATING_PATTERNS) {
-      const input = h('input', { type: 'radio', name: 'set-g-eating-pattern', id: `set-g-eats-${value}`, value });
-      input.checked = value === eatsNow;
-      input.disabled = locked;
-      input.addEventListener('change', async () => {
-        const radios = $$('input', eats);
-        for (const r of radios) r.disabled = true;
-        if (await save({ eating_pattern: value }, input, eatsOut)) eatsNow = value;
-        else for (const r of radios) r.checked = r.value === eatsNow;
-        for (const r of radios) r.disabled = locked;
-      });
-      eats.append(h('label', { class: 'check', for: input.id }, input, h('span', { class: 'check-text' }, label)));
-    }
-    eats.append(h('span', { class: 'hint', id: 'set-g-eating-pattern-hint' }, EATING_HINT));
+    // One question with a few answers, saved as soon as one is picked.
+    const pickOne = (key, legend, choices, idStart, hint, out) => {
+      const id = `set-g-${key.replace(/_/g, '-')}`;
+      const box = h('fieldset', { class: 'field', id, 'aria-describedby': `${id}-hint` }, h('legend', {}, legend));
+      let now = v[key] || choices[0][0];
+      for (const [value, label] of choices) {
+        const input = h('input', { type: 'radio', name: id, id: `${idStart}${value}`, value });
+        input.checked = value === now;
+        input.disabled = locked;
+        input.addEventListener('change', async () => {
+          const radios = $$('input', box);
+          for (const r of radios) r.disabled = true;
+          if (await save({ [key]: value }, input, out)) now = value;
+          else for (const r of radios) r.checked = r.value === now;
+          for (const r of radios) r.disabled = locked;
+        });
+        box.append(h('label', { class: 'check', for: input.id }, input, h('span', { class: 'check-text' }, label)));
+      }
+      box.append(h('span', { class: 'hint', id: `${id}-hint` }, hint));
+      return box;
+    };
+    const eats = pickOne('eating_pattern', 'How I eat', EATING_PATTERNS, 'set-g-eats-', EATING_HINT, eatsOut);
     const fruit = h('input', { type: 'checkbox', id: 'set-g-no-grapefruit', 'aria-describedby': 'set-g-no-grapefruit-hint' });
     fruit.checked = !!v.no_grapefruit;
     fruit.disabled = locked;
@@ -1722,6 +1733,11 @@
     root.append(eats, h('label', { class: 'check', for: fruit.id }, fruit, h('span', { class: 'check-text' }, 'No grapefruit')),
       h('p', { class: 'hint', id: 'set-g-no-grapefruit-hint' }, 'Grapefruit does not mix with some medicines. Pomelo, tangelo and Seville orange can act the same way. Ask your pharmacist if that includes yours.'),
       eatsOut.msg, eatsOut.err);
+
+    // ---- spicy and acidic food (design note 69) ----------------------------------------------------------
+    const tasteOut = pair('set-g-taste');
+    root.append(pickOne('spice', 'Spicy food', SPICE_CHOICES, 'set-g-spice-', SPICE_HINT, tasteOut),
+      pickOne('acid', 'Acidic food', ACID_CHOICES, 'set-g-acid-', ACID_HINT, tasteOut), tasteOut.msg, tasteOut.err);
 
     // ---- foods: More like this, Less often, Not for me --------------------------------------------------
     const foodsBox = h('div', { class: 'g-pref-foods' }, loadingNote('Loading…'));

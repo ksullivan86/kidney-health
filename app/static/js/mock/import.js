@@ -354,11 +354,11 @@
     ['transplant_date', T.str({ strip: true, nullable: true })], ['frail_or_sarcopenic', orNull(T.bool())],
     ['weight_6_months_ago_kg', T.num({ nullable: true })], ['pregnant_or_breastfeeding', orNull(T.bool())],
     ['hyperkalemia_history', orNull(T.bool())], ['urine_output_ml', T.num({ nullable: true })], ['pd_uf_ml', T.num({ nullable: true })],
-    ['pd_dialysate_kcal', T.num({ nullable: true })],
+    ['pd_dialysate_kcal', T.num({ nullable: true })], ['gout', orNull(T.bool())],
     ['id', idOrNull], ['updated_at', T.str({ max: 40, nullable: true })], ['ckd_stage_chosen', T.bool()], ['diabetes_chosen', T.bool()],
   ];
   const V03_BLANK_IS_NULL = ['birth_month', 'sex', 'activity', 'transplant_date', 'frail_or_sarcopenic', 'weight_6_months_ago_kg', 'pregnant_or_breastfeeding',
-    'hyperkalemia_history', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal'];
+    'hyperkalemia_history', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal', 'gout'];
   const PROFILE_FIELDS = PROFILE_TYPES.map((f) => f[0]);
   function checkProfile(v, loc) {
     if (!isDict(v)) throw new Bad(loc, 'Input should be a valid dictionary or instance of ImportProfile');

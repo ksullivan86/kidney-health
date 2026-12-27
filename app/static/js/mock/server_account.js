@@ -45,7 +45,7 @@
   // The fields of PUT /api/profile (models.ProfileUpdate) that the person edits.
   const PROFILE_FIELDS = ['name', 'weight_kg', 'height_cm', 'ckd_stage', 'dialysis', 'diabetes', 'warn_fraction', 'about_tolerance_pct',
     'dialysis_days', 'week_start', 'targets', 'birth_month', 'sex', 'activity', 'transplant_date', 'frail_or_sarcopenic',
-    'weight_6_months_ago_kg', 'pregnant_or_breastfeeding', 'hyperkalemia_history', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal'];
+    'weight_6_months_ago_kg', 'pregnant_or_breastfeeding', 'hyperkalemia_history', 'urine_output_ml', 'pd_uf_ml', 'pd_dialysate_kcal', 'gout'];
   const PULL_EVERY_MS = 5 * 60 * 1000;
   const MAX_LOOKUPS = 40; // foods looked up in one run; the rest follow in the next
   const NEEDS_SERVER = 'This needs a connection to your server.';
@@ -86,11 +86,12 @@
   }
 
   // ---- the profile and targets ----
+  // An older server, or a copy kept from before an update, does not have `gout`: that is "No", not a difference to ask about.
   function pick(view) {
     const out = {};
     for (const k of PROFILE_FIELDS) {
       const v = view[k];
-      out[k] = v === undefined ? null : JSON.parse(JSON.stringify(v));
+      out[k] = v === undefined ? (k === 'gout' ? false : null) : JSON.parse(JSON.stringify(v));
     }
     return out;
   }
@@ -129,7 +130,7 @@
     const mine = pick(api._profileView());
     const theirs = pick(profile);
     if (st.card) st.card = same(st.card.mine, theirs) ? null : { ...st.card, server: theirs };
-    else if (st.profile ? st.base && !same(mine, st.base) && !same(mine, theirs) : hasProfile(api._profileView()) && !same(mine, theirs)) {
+    else if (st.profile ? st.base && !same(mine, pick(st.base)) && !same(mine, theirs) : hasProfile(api._profileView()) && !same(mine, theirs)) {
       st.card = { server: theirs, mine, at: new Date().toISOString() };
     }
     st.profile = true;
@@ -412,6 +413,9 @@
       const there = isDict(now) && isDict(now.settings) && isDict(now.settings.guidance) && isDict(now.settings.guidance.value) ? now.settings.guidance.value : {};
       out.guidance = { ...out.guidance };
       for (const f of LOCAL_GUIDANCE) out.guidance[f] = Array.isArray(there[f]) ? there[f] : [];
+      // An older server refuses a field it does not know, so one still at its default is left out.
+      const plain = KH.settings.BY_KEY.guidance.default;
+      for (const f of Object.keys(out.guidance)) if (Object.keys(there).length && !(f in there) && JSON.stringify(out.guidance[f]) === JSON.stringify(plain[f])) delete out.guidance[f];
     }
     await send('PATCH', '/push/v1/api/me/settings', out);
     return accountWrite(this, local(r, req, this));

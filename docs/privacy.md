@@ -15,7 +15,7 @@ For each account, on the server's disk in one SQLite database (`kidney.db`):
 * the devices that are signed in (when, a shortened browser name and the first part of the network
   address), so people can sign out a lost phone;
 * everything the person enters: food log entries (eaten and planned), their own foods, saved meals,
-  their profile (weight, height, kidney stage, dialysis, diabetes type, targets) and settings;
+  their profile (weight, height, kidney stage, dialysis, diabetes type, gout, targets) and settings;
 * if the person chooses to add them (all optional): birth month (not the full date), the sex used in
   medical formulas, activity level, transplant date, pregnancy or breastfeeding, frailty, past weight,
   urine and dialysis volumes, and the lab results they type in (with the date taken). They are used
@@ -124,14 +124,14 @@ lookups or the optional AI the admin turns on), and then only what that feature 
 nothing until the person opts in and agrees to the destination shown, and never sends their name,
 account, weight, height, exact age, dates or notes ([ai.md](ai.md#what-is-sent-and-what-never-is)). Meal ideas and Ask
 word the person's condition from the profile in one sentence (kidney stage or "not chosen yet", dialysis, and a diabetes
-type only if there is one); describe-a-meal and photo requests carry no profile data
+type only if there is one), and say if they have gout; describe-a-meal and photo requests carry no profile data
 ([ai.md](ai.md#the-instructions-follow-your-profile)).
 
 If the admin turns on the **Ask** chat ([assistant.md](assistant.md#the-ask-screen-the-chat-inside-the-app)) and a
 person agrees to it (its own consent, separate from meal data and photos), each question sends the AI provider the
 person's messages in that conversation (the last 20, kept in the page only, never on the server) and the app's own
 numbers the assistant looks up with its read-only tools: targets, a day's totals, food names and nutrients, plus the
-same stage, dialysis, diabetes and preferences block as the other AI features (the preferences text and the foods and food
+same stage, dialysis, diabetes, gout and preferences block as the other AI features (the preferences text and the foods and food
 groups the person marked Like, Less often or Not for me, never what the app learned from the log). Never the name, user name,
 e-mail, weight, height, exact age or notes. A message that sounds like a low or an emergency is answered by the app and
 never sent. A question can take up to seven calls to the provider. What the provider does with it follows the
@@ -311,10 +311,10 @@ while the phone is locked.
   you chose (OpenAI, OpenRouter or Nous Portal), or the AI at the address you typed, only what the feature needs: the words of a meal you describe, cleaned as the
   server cleans them, and, only if you turn photos on, the photo of a meal or a label, redrawn without location data. For meal
   ideas, AI order, AI swaps, AI day plans and AI recipes it sends what your server would send its AI: the foods the app's rules chose (names and amounts), your
-  targets, today's totals, the week's average, your kidney stage, dialysis and diabetes type, your AI preferences and the foods you
+  targets, today's totals, the week's average, your kidney stage, dialysis, diabetes type and gout, your AI preferences and the foods you
   marked, and your age band and sex only if you agreed to share them. A swap also sends the food being swapped and the app's
   swaps for it; a day plan sends the plan's options (meal names, foods and amounts). It never sends a lab report, your name or your date of birth.
-  With **Ask** it sends the most: your questions, the conversation, your kidney stage, dialysis and diabetes type, the foods you
+  With **Ask** it sends the most: your questions, the conversation, your kidney stage, dialysis, diabetes type and gout, the foods you
   marked, and whatever Ask looks up to answer, such as your targets, a day's totals, your pantry or your saved meals.
   A request that holds your name or birth month is not sent. An address outside your home network must use HTTPS. Apple's AI on the iPhone gets the same for these features and, on
   iOS 27, a photo of a meal or a label; it runs on the phone and sends nothing. The key stays in the iPhone's Keychain, the server never sees it, and nothing about the request or the answer
