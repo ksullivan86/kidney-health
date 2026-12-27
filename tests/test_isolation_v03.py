@@ -112,7 +112,7 @@ MATRIX: dict[str, tuple[str, ...]] = {
                         "test_data_import.test_a_usda_food_is_linked_when_the_server_has_the_shared_row"),
     "meal_making": ("test_making.test_someone_elses_meal_is_not_found",),  # schema step 40: a saved meal's photo and order
     "household_members": ("test_household.test_another_household_never_sees_or_changes_ours",  # households, step 43 (note 44)
-                          "test_household.test_only_an_owner_invites_renames_and_removes",
+                          "test_household.test_nobody_can_take_another_out_or_delete_the_household",
                           "test_migration_m043.test_a_step_42_database_gains_the_tables_and_they_cascade"),
     "batches": ("test_batches.test_someone_elses_batch_is_not_found",  # Cook a batch, step 42 (note 43)
                 "test_household.test_another_household_never_sees_or_changes_ours",
@@ -269,9 +269,11 @@ SHARED_OR_SYSTEM = {
     "meta": "schema version and counters",
     "sqlite_sequence": "SQLite internal",
     "households": "a household's name only; who is in it is household_members (note 44 §2.1)",
-    "household_invites": "a household's one-time codes, hashed; only its owners list or cancel them (tests/test_household.py)",
+    "household_invites": "a household's one-time codes, hashed; only people in it list or cancel them (tests/test_household.py)",
+    "household_asks": "invites by user name; the household's are 404 to others, and only the person asked can answer one "
+                      "(tests/test_household.py)",
     "household_plan": "a household's meal plan, scoped by household_id; another household's row is 404 (tests/test_household_plan.py)",
-    "kitchen_tokens": "a household's Kitchen Wall tokens, hashed; only its owners make or remove them, and a token reaches only its "
+    "kitchen_tokens": "a household's Kitchen Wall tokens, hashed; only people in it make or remove them, and a token reaches only its "
                       "household (tests/test_kitchen.py)",
     "kitchen_changes": "which of a household's pantry items and planned meals changed; read only through a Kitchen Wall token, "
                        "scoped by household_id (tests/test_kitchen_changes.py)",

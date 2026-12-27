@@ -124,6 +124,23 @@
     });
   }
 
+  // The household itself, its invites and its homes (design note 68; js/views/household.js) are only on the server. With no server, or an
+  // older one, the phone is in no household. Its Kitchen Wall is set up in the web app.
+  const HH = '/api/household';
+  const HOUSEHOLD = [['GET', HH], ['POST', HH], ['PUT', HH], ['POST', `${HH}/leave`], ['POST', `${HH}/join`], ['POST', `${HH}/invites`],
+    ['DELETE', `${HH}/invites/{id}`], ['GET', `${HH}/people`], ['POST', `${HH}/asks`], ['DELETE', `${HH}/asks/{id}`], ['GET', `${HH}/asks/mine`],
+    ['POST', `${HH}/asks/{id}/accept`], ['POST', `${HH}/asks/{id}/decline`], ['GET', `${HH}/homes`], ['POST', `${HH}/homes`],
+    ['PUT', `${HH}/homes/{id}`], ['DELETE', `${HH}/homes/{id}`], ['PUT', `${HH}/homes/{id}/place`], ['DELETE', `${HH}/homes/{id}/place`],
+    ['GET', `${HH}/days`], ['PUT', `${HH}/days`]];
+  for (const [method, pattern] of HOUSEHOLD) {
+    M.route(method, pattern, async ({ path: at, query, body }) => {
+      if (!(await P.has('household'))) fail(404, 'Not Found');
+      const q = new URLSearchParams(query).toString();
+      const res = await P.via(method, q ? `${at}?${q}` : at, body == null ? undefined : body);
+      return res.status === 204 ? null : res.json;
+    });
+  }
+
   // Someone else is eating this too (design note 61; js/views/shared_meals.js). The server keeps the offers. The entries go by their
   // client_id, because this phone's entries have their own ids.
   const SHARED = '/api/household/meal-offers';

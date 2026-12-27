@@ -137,6 +137,9 @@ ACTIONS: set[str] = {
     "household.role_changed",
     "household.invite_created",
     "household.invite_cancelled",
+    "household.asked",  # invited someone by user name (design note 68; app/household_asks.py): never the name
+    "household.ask_cancelled",
+    "household.ask_declined",
     "kitchen_token.created",  # a household's Kitchen Wall token (design note 44 §3; app/kitchen.py); never the token
     "kitchen_token.removed",
     "kitchen.changed",  # a change the Kitchen Wall made to the pantry or the plan: what kind, never the values
@@ -223,6 +226,9 @@ USER_VISIBLE_ACTIONS = frozenset(
         "household.role_changed",
         "household.invite_created",
         "household.invite_cancelled",
+        "household.asked",
+        "household.ask_cancelled",
+        "household.ask_declined",
         "kitchen_token.created",
         "kitchen_token.removed",
         "kitchen.changed",

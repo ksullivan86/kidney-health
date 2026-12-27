@@ -147,6 +147,7 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   the pantry**.
 - Siri knows them too. Say the app's name with what you want, for example "Scan my food in Kidney Health" or "Add this receipt
   to Kidney Health". They are also in the Shortcuts app. Each one opens the screen; nothing is saved until you check it.
+- Siri can also log for you [without opening the app](#siri).
 - **Settings → Reminders** gives you a notification at a time you choose, to log a meal, plan tomorrow or log your weight
   ([Reminders in the iPhone app](settings-and-keys.md#reminders-iphone)). They stay on the iPhone.
 - Export your data now and then and keep the file somewhere safe. **Settings → Account → Your data → Export my data (.zip)** makes the same
@@ -178,6 +179,33 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
 - **Settings → This device → Your server** shows how many rows wait to be sent, when the app last synced, and any row your
   server refused. **Sync now** tries at once. With an older token, changes or deletions you make on the phone after a row was
   sent stay on the phone. The app keeps note of them and says how many there are.
+
+### Log with Siri, hands free { #siri }
+
+You can log food and ask about your day without opening the app or touching the iPhone. There is nothing to set up. Start with
+"Hey Siri" and always say the app's name.
+
+| Say | What happens |
+|---|---|
+| "Log food in Kidney Health" | Siri asks what you had. Answer in one go, such as "two eggs and a cup of coffee for breakfast". |
+| "Log coffee in Kidney Health" | Logs it in one sentence. This works for foods you log often and for your saved meals. |
+| "Log my usual breakfast in Kidney Health" | Siri reads out the breakfast you have most often and asks before it saves. |
+| "Log my planned lunch in Kidney Health" | Marks what you planned as eaten. |
+| "What's left today in Kidney Health" | Says what is left of your targets, and what is next on your plan. |
+| "How much protein do I have left in Kidney Health" | The same for one nutrient, such as sodium, potassium or carbs. |
+| "Log a glass of water in Kidney Health" | Or half a glass, a large glass or a bottle. |
+| "Log my weight in Kidney Health" | Siri asks for the number. "Log my blood pressure" works too. |
+| "Add to my shopping list in Kidney Health" | Then say one thing or several. |
+| "Undo that in Kidney Health" | Takes back the last thing Siri saved. |
+
+- **Siri says back what it saved.** When several foods fit, or the amount is not clear, it asks. If you do not answer, that food is not saved.
+- **After a low**, say "4 glucose tablets for a low". Siri saves it as a low treatment and asks nothing. Treat the low first and log it later.
+- **Which food it picks.** Your own foods and the ones you log most come first. Then it asks USDA, when you turned that on. No AI is used.
+- **When the iPhone is locked** you can still log. To hear what is in your log, unlock it first. With **Lock with Face ID or
+  passcode** on, Siri logs but never reads your log out.
+- Siri turns your voice into words the way you set it up in iOS. The app gets only the words.
+- The food names you log most are given to Siri on your iPhone, so it can recognize them. They are removed when you turn on the app's lock.
+- The list is also in the app, under **Settings → Siri**, and in the Shortcuts app, where you can give an action a shorter phrase of your own.
 
 ### With a token both ways
 

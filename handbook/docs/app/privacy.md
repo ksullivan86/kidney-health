@@ -29,6 +29,7 @@ or delete it.
 | Weights and blood pressure readings you write down (the number, the date and time, when you took it, your note), and the alarm and goal you set | server | in your export; never in a log or the activity list, and never sent to an AI provider or to an assistant ([Weight and blood pressure](weight-and-blood-pressure.md)) |
 | Your pantry: what is in your cupboard, fridge and freezer, and the address of your Grocy or Tandoor if you linked one | server | in your export, without the Grocy or Tandoor key ([Keep track of your pantry](logging.md#keep-track-of-your-pantry)) |
 | A household's shared pantry and batches: everyone in the household sees and changes them. Your log, profile, labs and own foods stay yours | server | the items you added are in your export ([Share the pantry with your household](logging.md#share-the-pantry-with-your-household)) |
+| Where a home of your household is, if someone saves it: rounded to about 100 meters | server | only people in the household can read it, and **Forget place** removes it. Where **you** are stays on your phone ([More than one home](logging.md#more-than-one-home)) |
 | Every log entry, your own foods, saved meals, your food preferences (More like this, Less often, Not for me) | server | what the app learns from your log is worked out each time and not stored and never sent to an AI; the foods and groups you marked yourself go to meal ideas and Ask only if you use them ([Optional AI](ai.md)) |
 | Settings, and your own API keys **encrypted** | server | keys are write-only ([Settings and keys](settings-and-keys.md)) |
 | Your activity: sign-ins, password and key changes, exports | server | kept for 365 days by default |
@@ -42,6 +43,8 @@ or delete it.
 - **You**, after signing in.
 - **Other people on the same server cannot.** Every request is checked against your account, and asking
   for someone else's entry gives "not found" ([architecture contract][ARCH]).
+- **Your name and user name** are the exception. People in a household on the same server see them in the list of who they can invite, with nothing
+  about your health. The admin can turn the list off.
 - **The admin** manages accounts but has **no screen to read your log** and no button to "become" you
   in the app ([design note 07][NOTE07]). Two honest limits:
     - The admin runs the server, so they can technically open the database file and any backup. Use a

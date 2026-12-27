@@ -31,6 +31,7 @@ from . import household  # schema step 43: /api/household, a shared pantry and b
 from . import off_send  # /api/foods/off, a label sent to Open Food Facts by hand (design note 62)
 from . import meal_offers  # schema step 68: /api/household/meal-offers, someone else is eating this too (design note 61)
 from . import household_plan  # schema step 44: /api/household/plan, the household's meal plan (design note 44)
+from . import household_asks  # schema step 74: invites into a household by user name (design note 68)
 from . import homes  # schema step 48: /api/household/homes and /days, a pantry in each home (design note 47)
 from . import menu  # schema step 62: whose recipes are on the household's menu (design note 44 §7)
 from . import kitchen  # schema step 45: the household's Kitchen Wall, its tokens and /push/v1/kitchen/ (design note 44 §3)
@@ -82,7 +83,7 @@ from .settings_store import SettingsStore, default_store
 
 logger = logging.getLogger(brand.LOGGER_NAME)
 
-APP_VERSION = "0.51.0"
+APP_VERSION = "0.53.0"
 STATIC_DIR = DEFAULT_STATIC_DIR
 
 
@@ -263,6 +264,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(kitchen.tokens_router)
     app.include_router(kitchen.router)
     app.include_router(household.router)
+    app.include_router(household_asks.router)
     app.include_router(homes.router)
     app.include_router(recipe_apps.router)
     app.include_router(meals.plan_router)

@@ -188,6 +188,29 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("DELETE", "/api/household/plan/{row_id}"),
     ("POST", "/api/household/plan/cooked"),
     ("POST", "/api/household/plan/{row_id}/eat"),
+    # The household itself (note 68): who is in it, invites and the person's answer, its homes, where each is, and the days. Its
+    # Kitchen Wall tokens stay in the web app.
+    ("GET", "/api/household"),
+    ("POST", "/api/household"),
+    ("PUT", "/api/household"),
+    ("POST", "/api/household/leave"),
+    ("POST", "/api/household/join"),
+    ("POST", "/api/household/invites"),
+    ("DELETE", "/api/household/invites/{invite_id}"),
+    ("GET", "/api/household/people"),
+    ("POST", "/api/household/asks"),
+    ("DELETE", "/api/household/asks/{ask_id}"),
+    ("GET", "/api/household/asks/mine"),
+    ("POST", "/api/household/asks/{ask_id}/accept"),
+    ("POST", "/api/household/asks/{ask_id}/decline"),
+    ("GET", "/api/household/homes"),
+    ("POST", "/api/household/homes"),
+    ("PUT", "/api/household/homes/{home_id}"),
+    ("DELETE", "/api/household/homes/{home_id}"),
+    ("PUT", "/api/household/homes/{home_id}/place"),
+    ("DELETE", "/api/household/homes/{home_id}/place"),
+    ("GET", "/api/household/days"),
+    ("PUT", "/api/household/days"),
     # Someone else is eating this too (note 61): one logged meal offered to people in the household, and the person's own answer
     ("GET", "/api/household/meal-offers"),
     ("POST", "/api/household/meal-offers"),
@@ -255,7 +278,7 @@ MAX_KEYS_BODY = 16384  # the meal guidance choices are one object
 NEVER_PREFIXES: tuple[str, ...] = (
     "/api/auth/", "/api/admin/", "/api/me/tokens", "/api/me/sessions", "/api/me/keys", "/api/me/ai/provider", "/api/me/ai/probe",
     "/api/me/import", "/api/me/export.zip", "/api/me/password", "/api/me/totp", "/api/me/passkeys", "/api/me/oidc",
-    "/api/me/email", "/api/me/shares", "/api/shared",
+    "/api/me/email", "/api/me/shares", "/api/shared", "/api/household/kitchen-tokens",
 )
 NEVER: frozenset[tuple[str, str]] = frozenset({
     ("DELETE", "/api/me"), ("PATCH", "/api/me"),
@@ -494,6 +517,7 @@ class AboutServices(BaseModel):
     kitchen: bool = Field(description="The person's batches, preps and pots are on this server: the phone uses them instead of its own.")
     peptides: bool = Field(description="The person's peptide log is on this server (schema step 71): the phone uses it instead of its own.")
     shared_meals: bool = Field(description="A logged meal can be offered to people in the household (schema step 68).")
+    household: bool = Field(description="The person's household and its homes can be seen and changed from here (schema step 74).")
     pantry_takes: bool = Field(description="A pantry item can be marked weighed, and food taken out for a log entry (schema step 66).")
     pantry_photos: bool = Field(description="A pantry item can have a photo (schema step 69).")
     pantry_links: bool = Field(description="Links to the person's own Grocy and Tandoor may be used (`lists.sync_enabled`).")
@@ -564,7 +588,7 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
         "services": {"usda_search": usda, "barcode": caps["barcode"], "barcode_off": caps["barcode_off"],
                      "barcode_usda": caps["barcode_usda"], "recipe_import": recipe_import_api.web_enabled(request, conn),
                      "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn),
-                     "pantry": True, "pantry_takes": True, "pantry_photos": True, "shared_meals": True, "kitchen": True, "peptides": True, "pantry_links": list_sync_api.enabled(request, conn),
+                     "pantry": True, "household": auth_context(request).settings.auth_mode != "none", "pantry_takes": True, "pantry_photos": True, "shared_meals": True, "kitchen": True, "peptides": True, "pantry_links": list_sync_api.enabled(request, conn),
                      "recipe_apps": list_sync_api.enabled(request, conn), "off_send": off_send.enabled(request, conn, person.id)},
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},

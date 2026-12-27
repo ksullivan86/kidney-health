@@ -304,7 +304,7 @@ def _security_schemes() -> dict[str, Any]:
             "scheme": "bearer",
             "bearerFormat": f"{brand.KITCHEN_TOKEN_PREFIX} followed by 43 characters",
             "description": (
-                f"A household's Kitchen Wall token (`Authorization: Bearer {brand.KITCHEN_TOKEN_PREFIX}...`), made by an owner of the household in "
+                f"A household's Kitchen Wall token (`Authorization: Bearer {brand.KITCHEN_TOKEN_PREFIX}...`), made by anyone in the household in "
                 "Settings, Household. It works only under `/push/v1/kitchen/`, only while the instance switch `kitchen.enabled` is on, and reaches only "
                 "that household's pantry and meal plan. A token made to read only gets 403 on every change. No cookie is read there, and any "
                 "`Origin` header is refused."

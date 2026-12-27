@@ -30,6 +30,52 @@ Recipes from a link or pasted ingredients need far less fixing by hand.
 * The recipe sheet no longer shows two scroll bars.
 * A food that shares only one word with the recipe is no longer chosen for you.
 
+## 0.53.0 — 2026-12-27
+
+A household belongs to everyone in it, inviting someone takes one tap, and the iPhone app can open the pantry of the home you are in.
+
+### Upgrading from 0.52 (read this first)
+
+Schema step 74 runs at the first start, so make a backup first. Then change the image tag to `:0.53` and start it. The step takes well
+under a second.
+
+* Everyone in a household is now equal. There is room for invites by name and for where a home is. Households, people, pantries and homes
+  stay as they are.
+* An older version still starts on this database. But there, anyone in a household can delete it or take someone else out, because
+  everyone now counts as its owner.
+* An iPhone app on an older version keeps working and syncing. Update it to get invites and the pantry by place.
+
+### Added
+
+* **Invite someone by name.** Settings → Household lists the people on your server. Tap **Invite**. They see it at the top of Today, in
+  the web app and the iPhone app, and tap **Join** or **No thanks**. They can also get a notification or an email, if those are set up.
+  Codes still work.
+* **The pantry of the home you are in.** With two homes, the iPhone app can open the right pantry by itself. Turn it on with **I am here
+  now** in Settings → Household. Your location stays on your phone, and you can always tap the other home.
+* The iPhone app has all of Settings → Household except Kitchen Wall.
+* Admins can take someone out of a household, and can turn off the list of names with `HOUSEHOLD_PEOPLE_LIST=false`.
+
+### Changed
+
+* **A household belongs to everyone in it.** Anyone can rename it, invite people and look after its homes and Kitchen Wall. Nobody can
+  delete it or take another person out. You can always leave, and it ends when the last person leaves.
+* A Kitchen Wall set up on the server keeps working when its household is renamed.
+* The API version is 2: `PUT` and `DELETE /api/household/members/{id}` are gone.
+
+## 0.52.0 — 2026-12-27
+
+Log food with Siri, without touching the phone.
+
+### Upgrading from 0.51 (read this first)
+
+There is no schema step. Change the image tag to `:0.52` and start it.
+
+### Added
+
+* **Siri, hands free, in the iPhone app.** Log food, water, weight and blood pressure, add to the shopping list, ask what is left today, and
+  undo, without opening the app. Say "Hey Siri, log food in Kidney Health". Siri says back what it saved and asks when it is not sure.
+  **Settings → Siri** lists the phrases. Logging works while the phone is locked; hearing your log needs it unlocked.
+
 ## 0.51.0 — 2026-12-26
 
 Recipes with a food the app does not know, and problem reports that are easier to send.
@@ -1657,7 +1703,6 @@ The full **Care team** (design note 29, schema step 31).
 * Going back to 0.17 after this keeps planning rights and drops the rest.
 
 ### The full Care team
-
 
 * **Switches for each person.** In Settings → Care team, **What they may see and do** has one switch for each thing a person may
   see (food log, lab results, weight and blood pressure, symptoms, activity and recovery) and do (plan meals and use the shopping

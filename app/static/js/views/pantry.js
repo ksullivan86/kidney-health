@@ -19,7 +19,7 @@
    4b. After a receipt is read (js/views/receipt.js), the lines the person ticked open in turn the same way ("Item 2 of 5, from
       your receipt"), with the food each line was linked to.
    5. Homes (design note 47): in a household with more than one home, a row of buttons picks the home shown. It opens on the home
-      the household is at today. A new item goes in the home shown; an item can be moved to another home.
+      the phone is at, else the one the household is at today (js/engine/home_place.js). A new item goes in the home shown; an item can be moved to another home.
    6. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
       the container's weight and the barcode are under "More".
 
@@ -51,7 +51,7 @@
     try {
       const res = await request('GET', '/api/household/homes', undefined, { noQueue: true });
       st.homes = res.homes;
-      if (!st.homes.some((x) => x.id === st.home)) st.home = res.today;
+      st.home = (await KH.homePlace.pick(st.homes, res.today)).home; // the home the phone is at, else today's (design note 68)
     } catch (e) { st.homes = []; st.home = null; }
   }
   const manyHomes = () => st.homes.length > 1;
@@ -147,7 +147,7 @@
     if (manyHomes()) {
       body.append(h('div', { class: 'segmented meal-seg', id: 'pantry-home', role: 'radiogroup', 'aria-label': 'Home' },
         st.homes.map((x) => [h('input', { type: 'radio', name: 'pantry-home', id: `pantry-home-${x.id}`, value: String(x.id), checked: x.id === st.home,
-          onchange: () => { st.home = x.id; showList(); } }), h('label', { for: `pantry-home-${x.id}` }, x.name)])));
+          onchange: () => { st.home = x.id; KH.homePlace.choose(x.id); showList(); } }), h('label', { for: `pantry-home-${x.id}` }, x.name)])));
     }
     linksSection(turn).then((section) => { if (section && turn === st.turn) body.append(section); });
     if (!items.length) {

@@ -160,6 +160,8 @@ using the app; the pages below are for the people who run, maintain and check it
 * [64 Health history](dev/research/64-health-history.md)
 * [65 Peptides](dev/research/65-peptides.md)
 * [66 Several years at a glance, and the full history from Whoop and Withings](dev/research/66-years-of-health.md)
+* [67 Siri, hands free](dev/research/67-hands-free-siri.md)
+* [68 Shared households](dev/research/68-shared-households.md)
 
 ## Research behind the numbers
 

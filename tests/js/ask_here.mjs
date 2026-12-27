@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs Ask's tools on this device's data (js/mock/ask_here.js) for tests/test_ask_here.py, which runs the same calls on the server.
 //
-//   echo '{"setup": [{"method": "PUT", "path": "/api/profile", "body": {...}}], "calls": [{"tool": "get_today", "args": {}}]}' | node tests/js/ask_here.mjs
+//   echo '{"now": "2026-12-26T12:00:00", "setup": [{"method": "PUT", "path": "/api/profile", "body": {...}}], "calls": [{"tool": "get_today", "args": {}}]}' | node tests/js/ask_here.mjs
 //   → {"setup": [answers], "calls": [{"result": {...}} | {"error": "..."} | {"pending": {...}, "questions": []}]}
 //
 // An empty account with the built-in foods of data/foods.json, as a new person has on the iPhone app and on a new server.
@@ -11,8 +11,13 @@ import { fileURLToPath } from 'node:url';
 import { loadDemo } from './demo_loader.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const { setup, calls, usda } = JSON.parse(readFileSync(0, 'utf8'));
-const KH = loadDemo();
+const { now, setup, calls, usda } = JSON.parse(readFileSync(0, 'utf8'));
+const NOW = new Date(now).getTime(); // local time; the clock stands still, as in the test
+class StoppedDate extends Date {
+  constructor(...args) { super(...(args.length ? args : [NOW])); }
+  static now() { return NOW; }
+}
+const KH = loadDemo({ globals: { Date: StoppedDate } });
 KH.flags = { ...KH.flags, DEBUG: true };
 const api = new KH.mock.MockApi({ foodsData: JSON.parse(readFileSync(join(ROOT, 'data', 'foods.json'), 'utf8')), seed: false });
 KH.mock.instance = api;

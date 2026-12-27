@@ -51,6 +51,7 @@
     if (KH.glucose) KH.glucose.today(state.date).catch((e) => console.warn('Blood sugar:', e)); // js/views/glucose.js: hidden unless used
     if (KH.body) KH.body.today(state.date).catch((e) => console.warn('Weight and blood pressure:', e));
     if (KH.notes) KH.notes.todayCard().catch((e) => console.warn('Notes:', e)); // new notes from the Care team (js/views/notes.js)
+    if (KH.household) KH.household.loadInvites().catch((e) => console.warn('Household invites:', e)); // js/views/household.js
     if (KH.sharedMeals) KH.sharedMeals.load().catch((e) => console.warn('Shared meals:', e)); // js/views/shared_meals.js
     if (state.dayLoadedFor !== state.date) mealsEl.style.opacity = '0.6';
     loadWeekStrip();
@@ -292,7 +293,6 @@
       unk ? h('div', { class: 'stat-foot not-listed' }, `${foodsNotListing(unk, key)}, so the total may be higher.`) : null);
   }
 
-  const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']);
   // A goal with only a minimum (fibre, note 05 §4.8): progress toward it, never "over".
   function goalBar(key, st) {
     const n = NUT[key] || { label: key, unit: '' };
@@ -319,7 +319,7 @@
     // Without kidney disease a suggested mineral is an amount to reach: one number, and its upper level only once it is passed.
     const oneNumber = !KH.activityRules.hasKidneyDisease(state.profile);
     const both = KH.ui.showsRange(key, st.min, st.target, !oneNumber); // the person set a min and a max
-    if (oneNumber && !both && TO_REACH.has(key) && st.min != null && !KH.ui.isAboutTarget(st, key) && Number(st.value || 0) <= st.target) return goalBar(key, st);
+    if (!both && KH.rules.isToReach(key, st, !oneNumber)) return goalBar(key, st);
     const n = NUT[key] || { label: key, unit: '' };
     const p = pct(st.fraction);
     // A range whose minimum equals its maximum (protein "about 56 g", note 05 §4.8) reads as one number.

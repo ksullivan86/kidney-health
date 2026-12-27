@@ -109,6 +109,33 @@ async function real() {
   await rejects(api.request('PUT', '/api/pantry/links/grocy', { base_url: 'https://grocy.example.com', key: 'k' }), 404, /web app/,
     'R11 a link is never set up from the phone');
 
+  // The household from the phone (design note 68): make it, two homes with their own pantry, invite by user name, and say yes to one.
+  const H = '/api/household';
+  ok(() => assert.equal(list.household, null), 'H1 in no household yet');
+  const people = await api.request('POST', H, { name: 'Home', move_mine: true });
+  ok(() => assert.equal(people.household.members.length, 1), 'H2 made on the server');
+  const lake = await api.request('POST', `${H}/homes`, { name: 'Lake' });
+  await api.request('PUT', `${H}/homes/${lake.id}/place`, { lat: 44.42, lon: -121.73 });
+  const homes = (await api.request('GET', `${H}/homes`)).homes;
+  ok(() => assert.deepEqual(plain(homes.map((x) => [x.name, x.lat])), [['Home', null], ['Lake', 44.42]]), 'H3 two homes, and where one is');
+  await api.request('POST', '/api/pantry', { name: 'Firewood snacks', home_id: lake.id });
+  const atLake = await api.request('GET', `/api/pantry?home_id=${lake.id}`);
+  ok(() => assert.deepEqual(plain(atLake.items.map((it) => it.name)), ['Firewood snacks']), 'H4 one home\'s pantry');
+  ok(() => assert.equal(atLake.household, 'Home'), 'H4 the list says whose it is');
+  const others = await api.request('GET', `${H}/people`);
+  ok(() => assert.deepEqual(plain(others.people.map((x) => x.username)), ['sam']), 'H5 who can be invited');
+  await api.request('POST', `${H}/asks`, { username: 'sam' });
+  const theirs = (await web('GET', `${H}/asks/mine`, undefined)).json;
+  ok(() => assert.deepEqual(theirs.asks, []), 'H6 the one who invites has no invite');
+  const mine = (await ask({ sam: { method: 'GET', path: `${H}/asks/mine` } })).json.asks;
+  ok(() => assert.equal(mine[0].household, 'Home'), 'H7 Sam sees it');
+  ok(() => assert.equal(mine.length, 1), 'H7 once');
+  await ask({ sam: { method: 'POST', path: `${H}/asks/${mine[0].id}/accept`, json: {} } });
+  const both = await api.request('GET', H);
+  ok(() => assert.deepEqual(plain(both.household.members.map((m) => m.name).sort()), ['admin', 'sam']), 'H8 Sam is in it');
+  const walls = await api.request('GET', `${H}/kitchen-tokens`).catch((e) => e.status);
+  ok(() => assert.equal(walls, 404), 'H9 Kitchen Wall tokens stay in the web app');
+
   offline = true;
   await rejects(api.request('GET', '/api/pantry'), 503, /cannot be reached/, 'R12 offline: said, not a stale list');
 }

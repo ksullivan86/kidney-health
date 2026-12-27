@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         MainActor.assumeIsolated { if application.isProtectedDataAvailable { FreshInstall.check() } }
         // Before launch ends, so a tapped reminder that opened the app is not lost (Phone/LocalReminders.swift).
         MainActor.assumeIsolated { LocalReminders.shared.install() }
+        MainActor.assumeIsolated { InviteCheck.shared.install() } // also before launch ends (Phone/InviteCheck.swift)
         Task { @MainActor in
             SyncModel.shared.startObserving()
             QuickActions.install()
@@ -63,7 +64,8 @@ struct RootView: View {
                 switch phase {
                 // In the background iOS pauses the app, so its timers stop and it could hold the scale's only Bluetooth
                 // link. Let go now, so someone else in the family can use the scale; the open scale panel reconnects on return.
-                case .background: lock.lockIfEnabled(); KitchenScale.shared.stop()
+                case .background: lock.lockIfEnabled(); KitchenScale.shared.stop(); InviteCheck.shared.schedule()
+                    Task { await VoiceNames.refresh() } // the foods Siri can hear in one sentence
                 case .inactive: lock.coverIfEnabled() // before iOS takes the app switcher's picture
                 case .active:
                     lock.uncover()

@@ -320,6 +320,28 @@ def test_the_allow_list_is_pinned(anon_client):
         ("DELETE", "/api/household/plan/{row_id}"),
         ("POST", "/api/household/plan/cooked"),
         ("POST", "/api/household/plan/{row_id}/eat"),
+        # the household itself (note 68); never its Kitchen Wall tokens
+        ("GET", "/api/household"),
+        ("POST", "/api/household"),
+        ("PUT", "/api/household"),
+        ("POST", "/api/household/leave"),
+        ("POST", "/api/household/join"),
+        ("POST", "/api/household/invites"),
+        ("DELETE", "/api/household/invites/{invite_id}"),
+        ("GET", "/api/household/people"),
+        ("POST", "/api/household/asks"),
+        ("DELETE", "/api/household/asks/{ask_id}"),
+        ("GET", "/api/household/asks/mine"),
+        ("POST", "/api/household/asks/{ask_id}/accept"),
+        ("POST", "/api/household/asks/{ask_id}/decline"),
+        ("GET", "/api/household/homes"),
+        ("POST", "/api/household/homes"),
+        ("PUT", "/api/household/homes/{home_id}"),
+        ("DELETE", "/api/household/homes/{home_id}"),
+        ("PUT", "/api/household/homes/{home_id}/place"),
+        ("DELETE", "/api/household/homes/{home_id}/place"),
+        ("GET", "/api/household/days"),
+        ("PUT", "/api/household/days"),
         # a logged meal offered to people in the household (note 61)
         ("GET", "/api/household/meal-offers"),
         ("POST", "/api/household/meal-offers"),
@@ -354,6 +376,7 @@ def test_the_allow_list_is_pinned(anon_client):
     for method in ("PUT", "DELETE"):
         assert (method, "/api/list-sync") not in ALLOWED
     assert ("POST", "/api/list-sync/test") not in ALLOWED
+    assert not [p for _, p in ALLOWED if "kitchen-tokens" in p]
     for method in ("PUT", "DELETE"):  # a pantry link's address and key are set up in the web app only
         assert (method, "/api/pantry/links/{app}") not in ALLOWED
     assert app_gateway.BODY_KEYS == {
@@ -495,6 +518,7 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
                                       "pantry", "pantry_takes", "pantry_photos", "shared_meals", "kitchen", "peptides", "pantry_links", "recipe_apps",
+                                      "household",
                                       "off_send"}
     assert about["services"]["off_send"] is False  # no Open Food Facts account on this server
     assert about["services"]["pantry"] is True and about["services"]["pantry_links"] is False  # the links follow lists.sync_enabled

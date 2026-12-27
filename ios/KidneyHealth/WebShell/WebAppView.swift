@@ -17,26 +17,15 @@ import WebKit
 struct WebAppView: UIViewRepresentable {
     let openPhoneSettings: (_ keys: Bool) -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(openPhoneSettings: openPhoneSettings) }
+    /// The page Siri started with no screen (WebPage) goes on as this one, so the log is never open in two pages.
+    func makeCoordinator() -> Coordinator {
+        let coordinator = WebPage.shared.waiting?.coordinator ?? Coordinator()
+        coordinator.openPhoneSettings = openPhoneSettings
+        return coordinator
+    }
 
     func makeUIView(context: Context) -> WKWebView {
-        let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: WebShellConfig.storeID)
-        configuration.setURLSchemeHandler(WebAppSchemeHandler(), forURLScheme: WebShellConfig.scheme)
-        // with a reply, so the page can say when a copy could not be saved
-        configuration.userContentController.addScriptMessageHandler(SafetyCopyHandler(), contentWorld: .page, name: "safetyCopy")
-        configuration.userContentController.add(context.coordinator, name: "phone")
-        if let bridge = context.coordinator.bridge { // the app's own services for the page (WebShellConfig.bridge)
-            configuration.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "bridge")
-        }
-        configuration.allowsInlineMediaPlayback = true // the barcode scanner's camera preview
-        let view = WKWebView(frame: .zero, configuration: configuration)
-        view.navigationDelegate = context.coordinator
-        view.allowsBackForwardNavigationGestures = false
-        view.isOpaque = false
-        view.backgroundColor = .systemBackground
-        view.load(URLRequest(url: WebShellConfig.url(WebShellConfig.startPath)))
-        return view
+        WebPage.shared.show(context.coordinator)
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {}
@@ -45,15 +34,13 @@ struct WebAppView: UIViewRepresentable {
         view.configuration.userContentController.removeScriptMessageHandler(forName: "safetyCopy", contentWorld: .page)
         view.configuration.userContentController.removeScriptMessageHandler(forName: "phone")
         view.configuration.userContentController.removeScriptMessageHandler(forName: "bridge", contentWorld: .page)
-        Task { @MainActor in WebShellConfig.pageGone() }
+        Task { @MainActor in WebShellConfig.pageGone(view) }
     }
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKDownloadDelegate {
-        let openPhoneSettings: (_ keys: Bool) -> Void
+        var openPhoneSettings: (_ keys: Bool) -> Void = { _ in }
         let bridge: WKScriptMessageHandlerWithReply? = WebShellConfig.bridge()
         private var downloads: [ObjectIdentifier: URL] = [:]
-
-        init(openPhoneSettings: @escaping (_ keys: Bool) -> Void) { self.openPhoneSettings = openPhoneSettings }
 
         // MARK: messages from the page
 
@@ -98,7 +85,7 @@ struct WebAppView: UIViewRepresentable {
 
         /// The page's process can be stopped by iOS while the app is in the background: load it again.
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            Task { @MainActor in WebShellConfig.pageGone() }
+            Task { @MainActor in WebShellConfig.pageGone(webView) }
             webView.load(URLRequest(url: WebShellConfig.url(WebShellConfig.startPath)))
         }
 
@@ -132,6 +119,52 @@ struct WebAppView: UIViewRepresentable {
         func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
             if let file = downloads.removeValue(forKey: ObjectIdentifier(download)) { try? FileManager.default.removeItem(at: file) }
         }
+    }
+}
+
+/// The one page that holds the log. The screen shows it, and an action with no screen (Siri) can start it in the background.
+@MainActor
+final class WebPage {
+    static let shared = WebPage()
+    /// A page started with no screen, until the screen takes it.
+    private(set) var waiting: (view: WKWebView, coordinator: WebAppView.Coordinator)?
+    /// The page a screen shows.
+    private weak var shown: WKWebView?
+
+    /// Starts the page when there is none. It is ready once WebShellConfig.pageLoaded was called.
+    func start() {
+        guard shown == nil, waiting == nil else { return }
+        let coordinator = WebAppView.Coordinator()
+        waiting = (Self.make(coordinator), coordinator)
+    }
+
+    /// The page for the screen: the one already started, or a new one.
+    fileprivate func show(_ coordinator: WebAppView.Coordinator) -> WKWebView {
+        let view: WKWebView
+        if let ready = waiting, ready.coordinator === coordinator { view = ready.view } else { view = Self.make(coordinator) }
+        waiting = nil
+        shown = view
+        return view
+    }
+
+    private static func make(_ coordinator: WebAppView.Coordinator) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: WebShellConfig.storeID)
+        configuration.setURLSchemeHandler(WebAppSchemeHandler(), forURLScheme: WebShellConfig.scheme)
+        // with a reply, so the page can say when a copy could not be saved
+        configuration.userContentController.addScriptMessageHandler(SafetyCopyHandler(), contentWorld: .page, name: "safetyCopy")
+        configuration.userContentController.add(coordinator, name: "phone")
+        if let bridge = coordinator.bridge { // the app's own services for the page (WebShellConfig.bridge)
+            configuration.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "bridge")
+        }
+        configuration.allowsInlineMediaPlayback = true // the barcode scanner's camera preview
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        view.navigationDelegate = coordinator
+        view.allowsBackForwardNavigationGestures = false
+        view.isOpaque = false
+        view.backgroundColor = .systemBackground
+        view.load(URLRequest(url: WebShellConfig.url(WebShellConfig.startPath)))
+        return view
     }
 }
 

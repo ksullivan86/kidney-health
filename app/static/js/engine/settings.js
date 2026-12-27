@@ -251,14 +251,20 @@
     { key: 'guidance.pool_per_role', type: 'int', min: 20, max: 2000, default: 200, scope: 'instance', env: 'GUIDANCE_POOL_PER_ROLE',
       label: 'Plan builder: foods considered per role',
       help: 'Lower it (for example to 120) if planning a day is slow on a small server such as a Raspberry Pi 4.' },
+    // Inviting someone into a household by user name (design note 68; app/household_asks.py).
+    { key: 'household.people_list', type: 'bool', default: true, scope: 'instance', env: 'HOUSEHOLD_PEOPLE_LIST',
+      label: 'Let people pick who to invite to their household from a list',
+      help: 'On by default, for a family server. People in a household see the name and user name of everyone with an account here, '
+        + 'and nothing else about them. Turn it off where people should not know who else has an account: they then type the exact user '
+        + 'name. The list never shows while anyone may register.' },
     { key: 'instance.name', type: 'str', minLength: 1, maxLength: 80, default: 'Kidney Health', scope: 'instance', env: 'INSTANCE_NAME',
       label: 'Server name', help: 'Shown on the sign-in, invite and password pages, and in Settings under About & privacy.' },
     // Instacart (design note 33; app/instacart.py). INSTACART_API_KEY_FILE and INSTACART_BASE_URL are env only.
     // A household's Kitchen Wall (design note 44 §3; app/kitchen.py). The tokens are rows of kitchen_tokens, never settings.
     { key: 'kitchen.enabled', type: 'bool', default: false, scope: 'instance', env: 'KITCHEN_ENABLED',
       label: 'Let households connect a Kitchen Wall',
-      help: 'Off by default. When on, an owner of a household can make a token in Settings → Household for the household\'s Kitchen Wall. '
-        + 'With it, the wall can read the household\'s pantry and meal plan and, if the owner allows it, change them and mark a planned meal cooked. '
+      help: 'Off by default. When on, anyone in a household can make a token in Settings → Household for the household\'s Kitchen Wall. '
+        + 'With it, the wall can read the household\'s pantry and meal plan and, if they allow it, change them and mark a planned meal cooked. '
         + 'It never sees anyone\'s log, profile, labs or notes. While off, no token can be made or used; turned on again, tokens that were not removed work again.' },
     { key: 'lists.instacart_enabled', type: 'bool', default: false, scope: 'instance', env: 'INSTACART_ENABLED',
       label: 'Let people open the shopping list at Instacart',

@@ -472,6 +472,15 @@
     if (!isLimit(key) && item.min != null && item.target != null && Number(item.min) === Number(item.target)) return 'target';
     return ROLE_WORD[NUT[key].role] || 'goal';
   }
+  // Amounts to reach without kidney disease. A range is then one number: its lower end, and the upper one only once it is passed.
+  // Today's bars and Siri both ask here, so they say the same number.
+  const TO_REACH = new Set(['potassium_mg', 'phosphorus_mg', 'fluid_ml', 'protein_g', 'calcium_mg']);
+  function isToReach(key, item, kidney) {
+    if (item.min == null) return false;
+    if (item.target == null) return true;
+    const exact = !isLimit(key) && Number(item.min) === Number(item.target); // "about 56 g"
+    return !kidney && TO_REACH.has(key) && !exact && Number(item.value || 0) <= Number(item.target);
+  }
   function buildAlerts(status, projected = false) {
     const alerts = [];
     for (const [key, item] of Object.entries(status)) {
@@ -536,6 +545,6 @@
     thresholdLevel, carbChoicesText, warningMessage, evaluateWarnings, ratingFromWarnings,
     // totals, daily status, alerts
     emptyTotals, addTotals, countUnknown, mergeUnknown, markUnknown, scaleNutrients, targetBounds, statusLevel, dailyStatus, finiteFraction, buildAlerts, mealCarbAlerts, summaryTarget,
-    ABOUT_TOLERANCE_MAX_PCT, aboutTolerance, isAbout, overAt, statusWord, carbTolerance,
+    ABOUT_TOLERANCE_MAX_PCT, aboutTolerance, isAbout, overAt, statusWord, isToReach, carbTolerance,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

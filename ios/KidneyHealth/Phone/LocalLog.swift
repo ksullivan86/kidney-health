@@ -21,7 +21,10 @@ final class PageBridge {
         ready = true
     }
 
-    func pageGone() { ready = false }
+    /// `view` is the page that went. An older one that iOS takes down late must not make the page now on the screen look gone.
+    func pageGone(_ view: WKWebView) {
+        if view === webView || webView == nil { ready = false }
+    }
 
     struct Unavailable: Error {}
 
@@ -36,6 +39,41 @@ final class PageBridge {
             throw Unavailable()
         }
         return parsed
+    }
+
+    /// One spoken request for the page's own rules (`window.KHDevice.voice`, js/mock/voice.js). Starts the page when the app runs with
+    /// no screen. Throws when the page did not answer in time: the caller then says it does not know.
+    func voice(_ request: String, seconds: Double) async throws -> Data {
+        WebPage.shared.start()
+        let end = Date().addingTimeInterval(seconds)
+        while !ready || webView == nil {
+            guard Date() < end else { throw Unavailable() }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        guard let webView else { throw Unavailable() }
+        let answer: Data? = await withCheckedContinuation { next in
+            let once = Once(next)
+            webView.callAsyncJavaScript("return await window.KHDevice.voice(request);", arguments: ["request": request],
+                                        in: nil, in: .page) { result in
+                once.finish(((try? result.get()) as? String).map { Data($0.utf8) })
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(max(1, end.timeIntervalSinceNow) * 1_000_000_000))
+                once.finish(nil)
+            }
+        }
+        guard let answer else { throw Unavailable() }
+        return answer
+    }
+
+    /// The first of an answer and the end of the wait.
+    @MainActor private final class Once {
+        private var next: CheckedContinuation<Data?, Never>?
+        init(_ next: CheckedContinuation<Data?, Never>) { self.next = next }
+        func finish(_ data: Data?) {
+            next?.resume(returning: data)
+            next = nil
+        }
     }
 
     /// The eaten rows of the last `days` days, for Apple Health (`window.KHDevice.eatenEntries`, HealthWriter).

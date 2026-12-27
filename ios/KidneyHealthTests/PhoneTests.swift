@@ -1,5 +1,6 @@
 // Design note 38, steps 2 and 3: Health rows for the log on this phone, the food services' rules, and the lock's default.
 @testable import KidneyHealth
+import CoreLocation
 import KidneyHealthCore
 import XCTest
 
@@ -256,5 +257,34 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(missing["error"] as? String, "bad_request")
         let stray = await own.answer(["task": "parse_meal", "text": "{}", "ids": [1]])
         XCTAssertEqual(stray["error"] as? String, "bad_request")
+    }
+
+    @MainActor func testAHomesPlaceIsRounded() {
+        let place = CLLocation(coordinate: CLLocationCoordinate2D(latitude: 45.123456, longitude: -122.987654), altitude: 0,
+                               horizontalAccuracy: 64.6, verticalAccuracy: -1, timestamp: Date())
+        let answer = HomePlace.reply(place)
+        XCTAssertEqual(answer["ok"] as? Bool, true)
+        XCTAssertEqual(answer["lat"] as? Double, 45.123)
+        XCTAssertEqual(answer["lon"] as? Double, -122.988)
+        XCTAssertEqual(answer["accuracy"] as? Double, 65)
+    }
+
+    /// The status asks for nothing, and an odd request is refused.
+    func testTheHomePlaceAnswersOnlyItsActions() async {
+        let status = await FoodServices.shared.answer(["kind": "homePlace", "action": "status"])
+        XCTAssertEqual(status["ok"] as? Bool, true)
+        XCTAssertTrue(["allowed", "denied", "not_asked"].contains(status["permission"] as? String ?? ""))
+        let odd = await FoodServices.shared.answer(["kind": "homePlace", "action": "follow"])
+        XCTAssertEqual(odd["error"] as? String, "bad_request")
+    }
+
+    @MainActor func testTheWaitingInvitesAreReadFromTheServersAnswer() {
+        XCTAssertEqual(InviteCheck.ids(#"{"asks":[{"id":4,"household":"Lake","from_name":"Sam"},{"id":7}],"current":null}"#), [4, 7])
+        XCTAssertEqual(InviteCheck.ids(#"{"asks":[]}"#), [])
+        XCTAssertNil(InviteCheck.ids("<html>"))
+        XCTAssertNil(InviteCheck.ids(#"{"detail":"no"}"#))
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: InviteCheck.path))
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String], [InviteCheck.taskID])
+        XCTAssertTrue(LocalReminders.allowedScreens.contains("today"))
     }
 }

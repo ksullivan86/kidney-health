@@ -132,6 +132,16 @@ def note_letter(to: str, place: str, link: str | None) -> Letter:
     ))
 
 
+def household_letter(to: str, place: str, link: str | None) -> Letter:
+    """Someone invited the person into their household (app/household_asks.py). No name of anyone, and no health word."""
+    place = _one_line(place)
+    return Letter(to, f"You are invited to join a household in {place}", (
+        f"Someone invited you to join their household in {place}, to share one pantry.\n\n"
+        + (f"Open the app to see who, and to say yes or no:\n\n{link}\n\n" if link else "Open the app to see who, and to say yes or no.\n\n")
+        + "Nothing is shared until you say yes. The invite ends by itself after 7 days.\n"
+    ))
+
+
 # --------------------------------------------------------------------------- #
 # Sending
 # --------------------------------------------------------------------------- #

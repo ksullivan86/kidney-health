@@ -387,6 +387,8 @@
     <div id="body-pointer" class="alerts" role="status" aria-live="polite" hidden></div>
     <!-- New notes from your Care team (design note 37; js/views/notes.js): shown only when there are unread ones. -->
     <div id="today-notes" class="today-notes" hidden></div>
+    <!-- Someone invited this person into their household (design note 68; js/views/household.js). -->
+    <div id="today-house-invites" hidden></div>
     <!-- Meals someone in the household shared, waiting for this person (design note 61; js/views/shared_meals.js). -->
     <div id="today-shared-meals" hidden></div>
 
@@ -507,6 +509,7 @@
   <!-- ===================== ADD ===================== -->
   <section id="view-add" class="view" role="tabpanel" aria-labelledby="tab-add" hidden>
     <h1 class="sr-only">Add food</h1>
+    <div class="card today-notes-card" id="add-house-invites" role="status" hidden></div>
     <div class="card today-notes-card" id="add-shared-meals" role="status" hidden></div>
     <div class="search-row">
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -1711,6 +1714,12 @@
     <section class="card settings-section" id="set-reminders" data-title="Reminders" aria-labelledby="set-reminders-h" hidden>
       <h2 class="card-title" id="set-reminders-h">Reminders</h2>
       <div id="set-reminders-body" class="settings-body"></div>
+    </section>
+
+    <!-- What to say to Siri (design note 67; js/views/siri.js): shown in the iPhone app only. -->
+    <section class="card settings-section" id="set-siri" data-title="Siri" aria-labelledby="set-siri-h" hidden>
+      <h2 class="card-title" id="set-siri-h">Siri, hands free</h2>
+      <div id="set-siri-body" class="settings-body"></div>
     </section>
 
     <section class="card settings-section" id="set-device" data-title="This device" aria-labelledby="set-device-h">
@@ -3458,6 +3467,7 @@
 <script src="js/engine/scale.js"></script>
 <script src="js/engine/amount.js"></script>
 <script src="js/engine/make.js"></script>
+<script src="js/engine/home_place.js"></script>
 <script src="js/engine/pantry.js"></script>
 <script src="js/engine/batch.js"></script>
 <script src="js/engine/visitprep.js"></script>
@@ -3490,6 +3500,7 @@
 <script src="js/engine/guidance/hypo.js"></script>
 <script src="js/engine/askjudge.js"></script>
 <script src="js/engine/askfood.js"></script>
+<script src="js/engine/voice.js"></script>
 <script src="js/engine/guidance/recipes.js"></script>
 <script src="js/engine/aimeal.js"></script>
 <script src="js/engine/brand.js"></script>
@@ -3533,6 +3544,7 @@
 <script src="js/mock/import.js"></script>
 <script src="js/mock/persist.js"></script>
 <script src="js/mock/device.js"></script>
+<script src="js/mock/voice.js"></script>
 <script src="js/mock/phone_reminders.js"></script>
 <script src="js/mock/server_api.js"></script>
 <script src="js/mock/server_sync.js"></script>
@@ -3609,6 +3621,7 @@
 <script src="js/views/ask-voice.js"></script>
 <script src="js/views/demo_local.js"></script>
 <script src="js/views/welcome.js"></script>
+<script src="js/views/siri.js"></script>
 <script src="js/views/help.js"></script>
 <!-- Design note 26: Send feedback and Server administration → Test accounts and Feedback. Not in the preview (no accounts there). -->
 <script src="js/views/feedback.js" data-preview="omit" data-device="keep"></script>

@@ -6210,6 +6210,20 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   keeps the chosen one until the page has loaded, then calls `KH.quickAction(name)` (`js/main.js`), which waits for the page to
   start and only opens that screen: `scan` opens the camera's menu, and `meal`, `receipt`, `recipe` and `pantry` fall back to the
   nearest screen when their AI is off. It accepts only its names (also `add` and `quick`), and only in device mode.
+* **Siri, hands free** (2026-12-26, design note 67): log food, water, weight and blood pressure, add to the shopping list, hear what
+  is left today, and undo, without opening the app. `Phone/VoiceIntents.swift` holds the App Intents and no rules. `Phone/VoiceTalk.swift`
+  sends `{op, key, now, locked, answers…}` to `window.KHDevice.voice(json)` (`js/mock/voice.js`, device mode only) and does what the answer
+  says: `{done, say}`, `{ask: pick | confirm | amount | text, slot, say, options?}` or `{stop, say}`. Each question is asked by Siri and
+  the whole request is sent again with the answer in its slot; `key` makes a repeat save nothing twice. `js/engine/voice.js` (`KH.voiceText`)
+  turns the words into foods, amounts and numbers. Foods are looked up as in Ask: own and saved ones first, then USDA when it is on.
+  It asks when several foods fit, when the only match is not named in what was said, and when an amount is unclear. No AI is used.
+  * **One page.** `WebPage` (`WebShell/WebAppView.swift`) can start the page with no screen, inside background time; the screen takes the
+    same page over later, so two pages never save the same log. After a save by Siri, `KH.app.logChanged()` redraws Today and the list.
+  * **Locked phone.** Logging works and repeats only what was said. What is left, undo, and the usual or planned meal need the phone unlocked.
+    With the app's own Face ID lock on, Siri never reads the log, and the food names Siri knows are cleared.
+  * **Names.** `voice` op `names` gives up to 40 names (saved meals, usual and planned meals, foods logged most). They are kept in
+    `UserDefaults` (`voice.names`), written only when they change, and given to Siri on the device.
+  * Settings → Siri (`js/views/siri.js`) lists the phrases; `tests/test_voice.py` checks them against `Phone/AppShortcuts.swift`.
 * **Reminders (design note 35 §7)**: Settings → Reminders works with no server, as the iPhone's own notifications. The routes of
   `js/mock/reminders.js` keep the reminders with the log (and in the export). `js/mock/phone_reminders.js` plans the next 7 days
   (`plan`: reminders that are on, on their days, still in the future, at most 60, soonest first; today's meal reminder is left out
@@ -6677,11 +6691,12 @@ A pot of soup or stew that bowls are logged from by weight.
 * **Not yet**: the export. The entries logged from a batch are
   ordinary entries and do sync and export.
 
-## A household (design note 44 §2.1)
+## A household (design notes 44 §2.1 and 68)
 
 People on one server who share one pantry and its batches. Each keeps their own log, profile, labs, targets, notes and foods.
+The household belongs to everyone in it: each may rename it, invite, look after its homes and Kitchen Wall, and leave.
 
-* **Data** (schema step 43). `households`, `household_members` (`owner` or `member`; a person is in one household at most) and
+* **Data** (schema step 43). `households`, `household_members` (a person is in one household at most; `role` is always `owner` since step 74 and is not read) and
   `household_invites` (the SHA-256 of a one-time code, 48 hours). `pantry_items.household_id` and `batches.household_id` mark the
   shared rows; `user_id` stays the person who added each one.
 * **The one check** (`app/household.py scope`). Every query on `pantry_items` and `batches` uses it: in a household, the
@@ -6690,16 +6705,25 @@ People on one server who share one pantry and its batches. Each keeps their own 
   row: names in the pantry and batches, a bowl logged from a batch, the same food named on a new pantry item. It does not join
   their food list.
 * **Leaving** (`household.release`, also run by `account.delete_user` and the test-account reset before the account goes). The
-  person's shared rows pass to someone who stays (the owner who took them out, else an owner, else the first to join, who becomes
-  an owner). A custom food of theirs that a shared row names is copied to that person, hidden from their food list, and the rows
-  point at the copy. Grocy links are cleared from the rows. The last person out keeps the rows as their own. The last owner cannot
-  leave while others are in it.
+  person's shared rows pass to the first to join of those who stay. A custom food of theirs that a shared row names is copied to that person, hidden from their food list, and the rows
+  point at the copy. Grocy links are cleared from the rows. The last person out keeps the rows as their own, and the household
+  ends. There is no route to delete a household or to take another person out of it. Only the server's admin can take someone out
+  (`DELETE /api/admin/users/{id}/household`).
 * **Routes** (`/api/household`): `GET`, `POST` (make, with `move_mine`), `PUT` (rename), `POST /invites`, `DELETE /invites/{id}`,
   `POST /join` (rate limited; a wrong, used or old code and a test account joining a real household are the same 404),
-  `POST /leave`, `PUT` and `DELETE /members/{user_id}`. Owner-only routes are 403 for a member. All are 404 with `AUTH_MODE=none`.
+  `POST /leave`. All are 404 with `AUTH_MODE=none`.
   `GET /api/pantry` names the household. Each change is in the person's activity list (`household.*`).
-* **Screens** (`js/views/household.js`, Settings → Household). Not in the demo or the iPhone app: the phone uses the server's
-  pantry through the gateway, so it sees the household's pantry when paired.
+* **Invites by user name** (schema step 74, `household_asks`; `app/household_asks.py`; note 68). `GET /people` lists the active
+  accounts not in the household, by name and user name only, to people in a household. `household.people_list` [true] turns it off,
+  and it is never shown while anyone may register. With it off, an invite to a name nobody has answers like any other.
+  `POST /asks` `{"username"}` (20 an hour) waits 7 days; `DELETE /asks/{id}` cancels it. The person asked reads `GET /asks/mine`
+  and answers with `POST /asks/{id}/accept` `{"move_mine", "leave_current"}` or `/decline`. Another person's is 404. Someone in another household must send
+  `leave_current`, else 409. An invite ends when the one who sent it leaves. `tell` sends a notification and an email where the server
+  can, with no name in either, at most one a day for each person and household.
+* **Screens** (`js/views/household.js`). Settings → Household, the invite card at the top of Today, and a line on Add. The iPhone app
+  has them when its server says `services.household`; the gateway carries the routes, never `/kitchen-tokens`. Not in the demo.
+  The app looks for invites in the background (`ios/KidneyHealth/Phone/InviteCheck.swift`: `BGAppRefreshTask`, at most once an hour,
+  only with notifications allowed) and shows its own notification.
 * **The meal plan** (schema step 44, `household_plan`; `app/household_plan.py`, `/api/household/plan`). What the house is cooking:
   a date, a meal, and a saved meal of the person who plans it or a food they may use, with servings and a note. `GET` takes a
   range of up to 62 days; `POST`, `PUT /{id}` (date, meal, servings, note) and `DELETE /{id}` are open to everyone in the household.
@@ -6710,7 +6734,7 @@ People on one server who share one pantry and its batches. Each keeps their own 
   `POST /cooked` `{"date", "meal"}` marks that meal's rows cooked and takes their grams out of the pantry, once (409 after):
   a food is servings times its serving in grams; a saved meal is each of its foods scaled by planned servings over the servings it
   makes. Nothing goes in anyone's log.
-* **Kitchen Wall** (schema step 45, `kitchen_tokens`; `app/kitchen.py`; guide `docs/kitchen-wall.md`; note 44 §3). An owner makes a
+* **Kitchen Wall** (schema step 45, `kitchen_tokens`; `app/kitchen.py`; guide `docs/kitchen-wall.md`; note 44 §3). Anyone in the household makes a
   token (`khk_` + 43 characters; only the SHA-256 is kept; shown once; read only or read and change; 5 a household) at
   `/api/household/kitchen-tokens`, and removes it there (the row is deleted). Everyone in the household sees the list. The wall's
   routes are under `/push/v1/kitchen/`: `about`, the pantry (list, add, change, remove, use) and the plan (list, add, change,
@@ -6718,13 +6742,13 @@ People on one server who share one pantry and its batches. Each keeps their own 
   default), the token, the address's sign-in throttle (the same generic 401 as the other tokens), 600 requests an hour a token,
   403 on a change for a read-only token. The security middleware refuses any `Origin` or browser `Sec-Fetch-Site` there, as on
   the gateway, and no cookie is read. A request runs as one person in the household with the role `user` (the maker while in it,
-  else an owner, else a member, who can use the app now). The token belongs to the household: it survives its maker leaving and
+  else the first to join who can use the app now). The token belongs to the household: it survives its maker leaving and
   goes with the household. Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
   changes never reach anyone's Grocy. `last_used_at` is written at most every 5 minutes.
 * **The menu** (schema step 62, `household_members.menu`; `app/menu.py`; note 44 §7). `GET /push/v1/kitchen/menu` lists the saved
   meals and recipes of each person who shows theirs, grouped by what the pantry of today's home has; `menu/{meal_id}/photo` is a
-  dish's photo. `PUT /api/household/menu` `{"show"}` is the person's own choice; with none, an owner's are shown and a member's are
-  not. It has names, amounts, steps, links and photos, never nutrition, ratings or notes. `POST plan`, from the wall or the app, takes
+  dish's photo. `PUT /api/household/menu` `{"show"}` is the person's own choice; it starts on for the person
+  who made the household and off for the others. It has names, amounts, steps, links and photos, never nutrition, ratings or notes. `POST plan`, from the wall or the app, takes
   any dish on it. `menu.stock`, `group` and `picture` are twins of `js/engine/make.js`.
 * **A token set by the server** (schema step 47, `kitchen_tokens.from_server`; `kitchen.sync_server_token`). The operator may give
   a `khk_` token in `KITCHEN_WALL_TOKEN_FILE` (file only), with `KITCHEN_WALL_HOUSEHOLD` (by name, case ignored; may be left out
@@ -6732,7 +6756,8 @@ People on one server who share one pantry and its batches. Each keeps their own 
   the server keeps exactly one `from_server = 1` row for it: added, moved, changed, or deleted when the setting is gone, names
   another token or no household matches (a warning in the log says why). When that exact token is presented with no row yet
   (compared in constant time), the same step runs once more, so a household made after the start needs no restart. The row shows
-  as "Set by the server", an owner's delete is `409`, and it does not count toward the 5. Tokens made in Settings are never touched.
+  as "Set by the server", its delete is `409`, and it does not count toward the 5. The row keeps the name it was tied by
+  (`asked_name`, step 74), so it stays with its household when that is renamed or another one is made. Tokens made in Settings are never touched.
 * **What changed** (schema step 46, `kitchen_changes` and `kitchen_purged`; `GET /push/v1/kitchen/changes?after&limit`). Triggers
   on `pantry_items` and `household_plan` keep one row per pantry item or planned meal of a household, its latest change, with an
   `AUTOINCREMENT` id as the wall's cursor. A person's own pantry (no household) is never in it. A deletion, or an item that leaves
@@ -6744,14 +6769,19 @@ People on one server who share one pantry and its batches. Each keeps their own 
   cooks in one or more homes, such as a house and a lake cabin, each with its own pantry. The first home is the main one; a
   household always has one (`homes.main_home` makes "Home"). An item in a household always names its home; one with none counts
   as the main home's. `household_days` says where the household is on a date; a date with no row is at the main home. Routes:
-  `GET/POST /api/household/homes`, `PUT/DELETE /api/household/homes/{id}` (owners; the main home, or one with items or future
-  days, cannot be removed: `409`), `GET/PUT /api/household/days` (any member; up to 62 days). `GET /api/pantry?home_id=` lists one
+  `GET/POST /api/household/homes`, `PUT/DELETE /api/household/homes/{id}` (the main home, or one with items or future
+  days, cannot be removed: `409`), `GET/PUT /api/household/days` (up to 62 days). `GET /api/pantry?home_id=` lists one
   home; items carry `home_id` and `home`; a create or change may name `home_id` (another household's is 404). `POST
   /api/pantry/use` takes an optional `date`, and it and `POST /api/household/plan/cooked` take food only from the home of that
   date, never from another. A pantry in no household has no homes. Screens: Settings → Household lists the homes and sets
   where the household is (`js/views/household.js`); the Pantry sheet shows one home at a time when there are two or more
-  (`js/views/pantry.js`). The wall has `GET homes`, `GET days` and `PUT days` (a token that may change). Not yet: shopping by home and the iPhone screens
-  (note 47 §7).
+  (`js/views/pantry.js`). The wall has `GET homes`, `GET days` and `PUT days` (a token that may change).
+* **The home you are in** (schema step 74, `homes.lat`, `homes.lon`; `js/engine/home_place.js`; note 68). `PUT /api/household/homes/{id}/place`
+  `{"lat", "lon"}` keeps where a home is, rounded to 3 decimals (about 100 m), and `DELETE` forgets it. Only people in the household
+  read it. The wall's `GET homes` never has it. In the iPhone app a person can turn on **Open the pantry of the home I am in**: the
+  page asks the app for one position (`{kind: "homePlace"}`, `Phone/HomePlace.swift`, while the app is open) and compares it on the phone.
+  The phone's position is never sent or stored. A home within 1 km opens. Otherwise the home of the day does. A home picked by hand
+  stays until the phone is at another one.
 
 ## Photos of pantry items
 

@@ -29,24 +29,27 @@ def test_the_section_shows_only_on_a_server_with_accounts() -> None:
             "hidden>") in INDEX
     assert "const show = await KH.household.render($('#set-household-body'));" in SETTINGS
     assert "renderHousehold().catch(" in SETTINGS
-    assert "if (MOCK || isDevice()) { clear(body); return false; }" in VIEW  # not in the demo or the iPhone app
+    assert "if (demo()) { clear(body); return false; }" in VIEW  # the iPhone app shows it when its server has households
     assert "if (err && err.status === 404) { clear(body); return false; }" in VIEW  # AUTH_MODE=none
 
 
 def test_the_words_say_what_is_shared_and_what_is_not() -> None:
     assert "Each person keeps their own food log, profile and lab results." in VIEW
-    assert "Their own food log is not changed." in VIEW
+    assert "Your food log, profile and lab results stay your own." in VIEW
+    assert "They choose yes or no in the app. Nothing is shared before that." in VIEW
+    assert "Nobody can take anyone else out. The household ends when the last person leaves." in VIEW
     assert "It works once, for 2 days." in VIEW
     for action in ("household.created", "household.joined", "household.left", "household.member_removed", "household.role_changed",
-                   "household.invite_created", "household.invite_cancelled"):
+                   "household.invite_created", "household.invite_cancelled", "household.asked", "household.ask_cancelled",
+                   "household.ask_declined"):
         assert f"'{action}':" in SETTINGS
 
 
 def test_the_kitchen_wall_block() -> None:
-    """Owners make and remove the household's Kitchen Wall tokens; the token is shown once; the words say what the wall never sees."""
+    """Anyone in the household makes and removes the household's Kitchen Wall tokens; the token is shown once; the words say what the wall never sees."""
     assert "request('GET', '/api/household/kitchen-tokens'" in VIEW
     assert "It never sees anyone\\'s food log, profile or lab results." in VIEW
-    assert "It is not shown again." in VIEW and "if (owner && res.enabled) {" in VIEW
+    assert "It is not shown again." in VIEW and "if (res.enabled) {" in VIEW
     assert "The wall that uses it stops working at once." in VIEW
     assert "request('PUT', '/api/household/menu', { show }" in VIEW and "'Show my recipes on the menu'" in VIEW  # each person's own choice
     for action in ("kitchen_token.created", "kitchen_token.removed", "kitchen.changed"):
@@ -68,12 +71,12 @@ def test_the_view_parses() -> None:
 
 
 def test_homes_in_settings_and_the_pantry() -> None:
-    """Homes (design note 47): owners add, rename, reorder and remove homes; anyone sets where the household is; the pantry shows
+    """Homes (design note 47): everyone adds, renames, reorders and removes homes and sets where the household is; the pantry shows
     one home at a time when there are two or more, and a new item goes in the home shown."""
     assert "request('GET', '/api/household/homes'" in VIEW and "request('PUT', '/api/household/days', body" in VIEW
     assert "Each home has its own pantry." in VIEW
     assert "Days you have not set are at the main home." in VIEW
-    assert "if (res.homes.length > 1) {" in VIEW and "if (owner && res.homes.length < 10) {" in VIEW
+    assert "if (res.homes.length > 1) {" in VIEW and "if (res.homes.length < 10) {" in VIEW
     assert "request('GET', '/api/household/homes', undefined, { noQueue: true })" in PANTRY
     assert "if (manyHomes()) items = items.filter((it) => it.home_id === st.home);" in PANTRY
     assert "else if (isNew && st.home != null) payload.home_id = st.home;" in PANTRY
@@ -82,3 +85,21 @@ def test_homes_in_settings_and_the_pantry() -> None:
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_the_pantry_view_parses() -> None:
     subprocess.run(["node", "--check", str(STATIC / "js" / "views" / "pantry.js")], check=True)
+
+
+def test_an_invite_shows_where_the_app_opens() -> None:
+    """Design note 68: the card on Today, and a line on Add that leads to it. Joining from another household asks first."""
+    assert INDEX.index('id="today-house-invites"') and INDEX.index('id="add-house-invites"')
+    assert "'/js/engine/home_place.js'," in SW and 'src="js/engine/home_place.js"' in INDEX
+    for view in ("today.js", "add.js"):
+        assert "KH.household.loadInvites(" in (STATIC / "js" / "views" / view).read_text(encoding="utf-8"), view
+    assert "confirmText: 'Leave and join'" in VIEW
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_which_home_the_phone_is_at() -> None:
+    subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "home_place.test.mjs")], check=True)
+
+
+def test_nothing_is_left_of_the_old_roles() -> None:
+    assert "role" not in re.sub(r"role: '|'role'|role=", "", VIEW) and "owner &&" not in VIEW

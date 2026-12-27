@@ -6,7 +6,7 @@ The plan behind it is [design note 44](dev/research/44-kitchen-wall-link.md).
 
 The menu is the dishes people can pick from, by what the pantry has: ready to make, missing one or two things, or a shop first.
 Each person decides whether their saved meals and recipes are on it, with **Show my recipes on the menu** in **Settings →
-Household**. It starts on for the household's owners and off for everyone else.
+Household**. It starts on for the person who made the household and off for everyone else.
 
 The wall never sees anyone's food log, profile, lab results or notes, and it writes to no one's log. Each person still logs what
 they ate in their own app.
@@ -16,13 +16,13 @@ they ate in their own app.
 1. The admin turns on **Let households connect a Kitchen Wall** in **Server administration → Server settings**, or sets
    `KITCHEN_ENABLED=true`. It is off by default.
 2. Someone makes a household in **Settings → Household** and invites the people they live with.
-3. An owner of the household opens **Settings → Household → Kitchen Wall**, gives the token a name and taps **Make a token**.
+3. Someone in the household opens **Settings → Household → Kitchen Wall**, gives the token a name and taps **Make a token**.
    Leave **Let it change the pantry and plan** ticked unless the wall should only show things.
 4. Copy the token and the server address into Kitchen Wall's settings. The token is shown once. Only its fingerprint is kept.
 
-To stop a wall, an owner taps **Remove** next to its token. It stops at once. A household can have 5 tokens.
+To stop a wall, anyone in the household taps **Remove** next to its token. It stops at once. A household can have 5 tokens.
 
-A token belongs to the household. It keeps working when the owner who made it leaves, and it ends when the household ends.
+A token belongs to the household. It keeps working when the person who made it leaves, and it ends when the household ends.
 
 ## Set it up on the server instead
 
@@ -44,7 +44,7 @@ value to both. Nobody has to make a token in Settings.
 The household still has to exist: someone makes it in **Settings → Household**. The token works from then on, with no restart.
 Until then the server logs why it does not work yet.
 
-The token shows in **Settings → Household → Kitchen Wall** as "Set by the server". An owner cannot remove it there, and it does
+The token shows in **Settings → Household → Kitchen Wall** as "Set by the server". Nobody can remove it there, and it does
 not count toward the 5. To change it, put a new token in the file and restart: the old one stops working. To end it, remove the
 setting and restart.
 
@@ -99,8 +99,8 @@ Things to know:
 * **Errors.** A missing, wrong or removed token, or Kitchen Wall turned off, is the same `401` with `WWW-Authenticate: Bearer`.
   Too many wrong tokens from one address get `429` with `Retry-After`. A row of another household is `404`.
 * **Limits.** 600 requests an hour for each token. Read the pantry and plan once a minute at most.
-* **Who it runs as.** Each request runs as one person in the household: the owner who made the token while they are in it,
-  otherwise an owner, otherwise a member. A planned food must be one that person may use or one the household's pantry names.
+* **Who it runs as.** Each request runs as one person in the household: the one who made the token while they are in it,
+  otherwise the first of the others to have joined. A planned food must be one that person may use or one the household's pantry names.
   Each change is in that person's activity list as "Kitchen Wall changed the pantry or meal plan".
 
 ## Keeping up with changes

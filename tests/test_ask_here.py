@@ -2,14 +2,18 @@
 
 The same person is set up on the server and in the page's own API (``tests/js/ask_here.mjs``): profile, a day's food, a saved meal,
 the pantry. Then every call an AI could make is run on both, and the answers must be the same: figures, warnings, alerts, the
-question asked when a food is not certain, and the card with what it would save. Making a card writes nothing. No network."""
+question asked when a food is not certain, and the card with what it would save. Making a card writes nothing. No network.
+
+Both sides read the same stopped clock (``NOW``), so a run that passes midnight answers for one day."""
 from __future__ import annotations
 
 import json
 import shutil
 import sqlite3
 import subprocess
+import sys
 from contextlib import contextmanager
+from datetime import date, datetime, tzinfo
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -19,7 +23,6 @@ from starlette.requests import Request
 from app.ai import chat as CH
 from app.ai import chat_save as CS
 from app.auth.models import load_user
-from app.log import today_local
 from app.main import create_app
 from app.mcp import tools as T
 from conftest import HTTPS_URL, TestClient, make_settings, sign_in
@@ -28,11 +31,46 @@ pytestmark = pytest.mark.safety
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "tests" / "js" / "ask_here.mjs"
-TODAY = today_local()
+NOW = datetime(2026, 12, 26, 12, 0)  # local time, for the server and the page
+TODAY = NOW.date().isoformat()
 DAY = "2026-10-05"
 TARGETS = {"calories_kcal": 2000, "potassium_mg": 2500, "phosphorus_mg": 1000, "sodium_mg": 2000, "protein_g": {"min": 42, "max": 56},
            "fluid_ml": 1500, "carbs_per_meal_g": 60, "carbs_per_snack_g": 20}
 REQUEST = "ask-request-1"
+
+
+class _AlsoReal(type):
+    """An ordinary date still counts as one of the stopped clock's."""
+
+    def __instancecheck__(cls, value: Any) -> bool:
+        return isinstance(value, cls.__mro__[1])
+
+
+class StoppedDatetime(datetime, metaclass=_AlsoReal):
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> datetime:
+        return NOW if tz is None else NOW.astimezone(tz)
+
+
+class StoppedDate(date, metaclass=_AlsoReal):
+    @classmethod
+    def today(cls) -> date:
+        return NOW.date()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def stopped_clock() -> Iterator[None]:
+    """Every module of the app reads ``NOW``. The page's own clock is stopped by ``ask_here.mjs``."""
+    with pytest.MonkeyPatch.context() as patch:
+        for name, module in list(sys.modules.items()):
+            if name.partition(".")[0] != "app":
+                continue
+            for attr, value in list(vars(module).items()):
+                if value is datetime:
+                    patch.setattr(module, attr, StoppedDatetime)
+                elif value is date:
+                    patch.setattr(module, attr, StoppedDate)
+        yield
 
 
 def food_ids() -> dict[str, int]:
@@ -114,7 +152,7 @@ CALLS: list[dict[str, Any]] = [
 
 def on_the_device(setup: list[dict[str, Any]], calls: list[dict[str, Any]], **more: Any) -> dict[str, Any]:
     assert shutil.which("node"), "Node.js 22 is needed to run the page's own API (CLAUDE.md, Parity)"
-    done = subprocess.run(["node", str(RUNNER)], input=json.dumps({"setup": setup, "calls": calls, **more}), capture_output=True, text=True, timeout=180, check=False)
+    done = subprocess.run(["node", str(RUNNER)], input=json.dumps({"now": NOW.isoformat(), "setup": setup, "calls": calls, **more}), capture_output=True, text=True, timeout=180, check=False)
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
 
@@ -202,6 +240,11 @@ def compare(client: TestClient, case: dict[str, Any], answer: dict[str, Any]) ->
 @pytest.mark.parametrize("index", range(len(CALLS)), ids=lambda i: f"{i}-{CALLS[i]['tool']}")
 def test_a_call_answers_the_same_here_and_on_the_server(server, device, index):
     compare(server, CALLS[index], device["calls"][index])
+
+
+def test_both_sides_read_the_stopped_clock(server, device):
+    today = CALLS.index(call("get_today"))
+    assert device["calls"][today]["result"]["date"] == on_the_server(server, "get_today", {})["result"]["date"] == TODAY
 
 
 def test_the_calls_reach_each_kind_of_answer(device):

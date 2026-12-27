@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.51.0';
+  const APP_VERSION = '0.53.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -60,6 +60,7 @@
     removeUserPasskeys: (id) => request('DELETE', `/api/admin/users/${id}/passkeys`),
     removeUserOidc: (id) => request('DELETE', `/api/admin/users/${id}/oidc`),
     endUserShares: (id) => request('DELETE', `/api/admin/users/${id}/shares`),
+    endUserHousehold: (id) => request('DELETE', `/api/admin/users/${id}/household`),
     invites: () => request('GET', '/api/admin/invites'),
     createInvite: (b) => request('POST', '/api/admin/invites', b),
     deleteInvite: (id) => request('DELETE', `/api/admin/invites/${encodeURIComponent(id)}`),
@@ -914,8 +915,10 @@
     'reminder.set': 'Reminder saved', 'reminder.removed': 'Reminder removed', 'reminder.device_added': 'Notifications turned on for a device',
     'reminder.device_removed': 'Notifications turned off for a device',
     'household.created': 'Household made', 'household.joined': 'Joined a household', 'household.left': 'Left the household',
-    'household.member_removed': 'Took someone out of the household', 'household.role_changed': 'Changed who owns the household',
+    'household.member_removed': 'Taken out of the household', 'household.role_changed': 'Changed who owns the household',
     'household.invite_created': 'Household code made', 'household.invite_cancelled': 'Household code cancelled',
+    'household.asked': 'Invited someone to the household', 'household.ask_cancelled': 'Household invite cancelled',
+    'household.ask_declined': 'Said no to a household invite',
     'kitchen_token.created': 'Kitchen Wall token made', 'kitchen_token.removed': 'Kitchen Wall token removed',
     'kitchen.changed': 'Kitchen Wall changed the pantry or meal plan',
     'test_accounts.created': 'Test account made', 'test_accounts.enabled': 'Test account turned on', 'test_accounts.disabled': 'Test account turned off',
@@ -2406,6 +2409,15 @@
       }));
       actions.append(end);
     }
+    if (u.household && !self) { // nobody in a household can take another person out (design note 68), so the admin can
+      const out = h('button', { class: 'btn secondary', type: 'button' }, 'Take out of household');
+      out.addEventListener('click', () => confirm.inline(actions, out, {
+        message: `Take ${name} out of their household? What they added to its pantry stays there. Their own food log is not changed.`,
+        confirmText: 'Take out',
+        onConfirm: async () => { await A.endUserHousehold(u.id); await done(`${name} is out of the household`); return true; },
+      }));
+      actions.append(out);
+    }
     if (!self && u.status === 'active') {
       const dis = h('button', { class: 'btn danger', type: 'button' }, 'Disable account');
       dis.addEventListener('click', () => confirm.inline(actions, dis, {
@@ -2598,6 +2610,7 @@
     ['Withings and Whoop', ['devices.enabled', 'devices.sync_hours']],
     ['Shopping list app and recipe import', ['lists.sync_enabled', 'recipes.import_enabled']],
     ['Instacart', ['lists.instacart_enabled']],
+    ['Household', ['household.people_list']],
     ['Kitchen Wall', ['kitchen.enabled']],
     // Design note 26: not in the demo (it has no accounts of its own to make).
     ['Test accounts', ['test_accounts.enabled', 'test_accounts.ai']],
@@ -3204,6 +3217,7 @@
     renderWho();
     syncAdminEntry();
     renderCare().catch((err) => console.warn('Care team:', err));
+    if (KH.siri) KH.siri.render(); // before the buttons at the top are drawn (js/views/siri.js)
     renderNav();
     renderAccount();
     renderPrefs();
