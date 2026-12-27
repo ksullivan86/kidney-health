@@ -41,7 +41,7 @@
     const k = M.serverApi.status() || {};
     const s = M.serverSync.status();
     if (s.sample) return { ok: false, text: 'This is the sample data, so nothing is synced.', button: null };
-    if (k.state === 'offline') return { ok: false, text: 'Not synced. Your server could not be reached.', button: null };
+    if (k.state === 'offline') return { ok: false, text: `Not synced. ${M.serverApi.offlineText()}`, button: null };
     if (k.state === 'add_only') {
       return { ok: false, text: 'What you logged was sent. Your profile and targets stay on this iPhone: it needs a token for the iPhone app, both ways.', button: ['Fix it', phoneSettings] };
     }

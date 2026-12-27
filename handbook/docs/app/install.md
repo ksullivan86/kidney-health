@@ -287,6 +287,9 @@ reloads by itself.
 
 ## If something goes wrong
 
+- **The iPhone app cannot reach your server, but the browser can.** Compare the address in the browser with the one the app shows. If
+  they differ, pair the app again. If the server is on the same Wi-Fi as the iPhone, the app also needs a switch that the browser does
+  not. Open the iPhone's **Settings** app, tap **Apps**, tap this app, and turn on **Local Network**.
 - **The icon is blank or shows a letter.** The phone could not fetch the icon. Open the address in the
   browser once, then remove the icon and add it again.
 - **The app shows an old version.** Close it fully, open it again and tap **Reload** when

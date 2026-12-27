@@ -317,7 +317,7 @@ def test_sending_to_the_server_goes_only_to_the_paired_server_with_the_keychain_
     for word in ("print(", "NSLog", "os_log", "Logger(", "debugPrint", "dump("):
         assert word not in sync, word
     # what goes back to the page: whether it is paired and the host, or the status, the server's JSON and Retry-After; never the token
-    assert set(re.findall(r'"(\w+)": ', sync)) == {"ok", "paired", "server", "error", "status", "json"}
+    assert set(re.findall(r'"(\w+)": ', sync)) == {"ok", "paired", "server", "error", "status", "json", "why"}
     assert 'out["retryAfter"] = wait' in sync and '"server": target.url.host' in sync
     services = CODE["KidneyHealth/Services/FoodServices.swift"]
     assert 'case "serverInfo", "serverSyncCheck", "serverSync", "serverApi":' in services and "ServerSync.answer(kind, request)" in services

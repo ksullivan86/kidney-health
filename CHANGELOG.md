@@ -21,11 +21,15 @@ There is no schema step. Change the image tag to `:0.51` and start it.
 * Paste a recipe link in Add's search and tap **Read the recipe**.
 * **Up to 10 screenshots with a report**, instead of 3. If one does not go through, **Send the rest** tries only what is left.
 * Admins can save all of a report's screenshots at once.
+* **Check the numbers yourself.** A packaged food links to its own page at USDA and at Open Food Facts. Nothing is sent until you tap.
 * **Your package says something else?** sits by the serving size of a packaged food. Makers change their packages, and USDA can still
   have the old label. Tap it and copy the numbers from yours.
 
 ### Fixed
 
+* **When the iPhone app cannot connect, it says what to do.** Syncing, pulling down and **Report a problem** now name the address that did
+  not answer, and say when iOS's **Local Network** switch is the cause. A report no longer tells you to pair a phone that is already
+  paired. If the server refuses the app's pairing, it says to pair again.
 * **A packaged food shows the brand on its package.** It showed the company that registered the barcode, such as "Morgan Wholesale
   Building Material, Co." on One Degree's oats. Foods you already have are put right at the first start.
 * An imported recipe could not be saved when a checked line had no amount, and the button did not say so. It now says **Enter 1 amount**

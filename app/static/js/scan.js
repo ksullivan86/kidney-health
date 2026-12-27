@@ -751,6 +751,14 @@
       container.append(' ', h('button', { class: 'link-btn', type: 'button', id: 'entry-connect-server', onclick: () => phone.postMessage('settings') }, 'Connect to your server'));
     }
   }
+  // The food's own page at each database, for a person who wants to compare (owner, 2026-12-26). Nothing is asked until they tap, and
+  // only the barcode or the record's number is in the link.
+  function checkLinks(food) {
+    const code = KH.gtin.offCode(food.gtin);
+    const usda = food.source === 'usda' && food.fdc_id > 0 ? `https://fdc.nal.usda.gov/food-details/${Number(food.fdc_id)}/nutrients`
+      : `https://fdc.nal.usda.gov/food-search?type=Branded&query=${encodeURIComponent(code)}`;
+    return [newTab(usda, 'USDA'), newTab(KH.off.productPage(food.gtin), 'Open Food Facts')];
+  }
   function renderProvenance(container, food) {
     if (!container) return;
     clear(container);
@@ -764,7 +772,10 @@
       const href = KH.off.safeHttpsUrl(a.url);
       container.append(h('p', { class: 'attribution' }, href ? newTab(href, a.text) : a.text));
     }
-    if (food.gtin) container.append(h('p', { class: 'hint' }, `Barcode ${KH.gtin.offCode(food.gtin)}`));
+    if (food.gtin) {
+      container.append(h('p', { class: 'hint' }, `Barcode ${KH.gtin.offCode(food.gtin)}`));
+      container.append(h('p', { class: 'hint food-check-links' }, 'Check the numbers yourself: ', ...checkLinks(food).flatMap((a, i) => (i ? [' · ', a] : [a]))));
+    }
     if (quality.length) {
       container.append(h('ul', { class: 'quality-notes', 'aria-label': 'About this data' }, quality.map((q) => h('li', {}, q.message))));
     }

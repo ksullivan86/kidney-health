@@ -69,7 +69,7 @@ async function page({ paired = true, gw = {}, phone = {} } = {}) {
       let a = gw[key];
       if (typeof a === 'function') a = a(req);
       if (a === undefined) return { ok: true, status: 404, json: '{"detail":"Not Found"}' };
-      if (a === 'offline') return { error: 'offline' };
+      if (a === 'offline') return { error: 'offline', ...(phone.why ? { why: phone.why } : {}) };
       return { ok: true, status: a.http || 200, json: JSON.stringify(a.http || a.json ? a.json : a), ...(a.retryAfter ? { retryAfter: a.retryAfter } : {}) };
     }
     if (req.kind === 'services') return { ok: true, usda: own.usda, off: own.off, scan: false };
@@ -86,6 +86,17 @@ async function page({ paired = true, gw = {}, phone = {} } = {}) {
   return { KH, api, log, own, sent, gateway };
 }
 const about = { json: { account: 'acct-1', api_version: 1, features: { sync: false, usda_search: true, barcodes: true, ai: { enabled: true } } } };
+
+// 0. A server that cannot be reached: the app says why, and a report does not send a paired person off to pair again (2026-12-26).
+{
+  const report = (p) => p.api.request('POST', '/api/feedback', { screen: 'Add', happened: 'x' });
+  const gone = { 'GET /push/v1/about': 'offline' };
+  await fails(report(await page({ gw: gone, phone: { why: 'local_network' } })), 503, (e) => /does not let .* use your home network/.test(e.detail) && /turn on Local Network/.test(e.detail));
+  await fails(report(await page({ gw: gone })), 503, (e) => /reached at food\.example\.org\. If it opens in this device's browser at another address, pair this app again/.test(e.detail) && /Local Network/.test(e.detail));
+  await fails(report(await page({ gw: gone, phone: { why: 'no_internet' } })), 503, (e) => /not connected to a network/.test(e.detail) && !/Local Network/.test(e.detail));
+  await fails(report(await page({ paired: false })), 503, (e) => /pair this iPhone/.test(e.detail));
+  await fails(report(await page({ gw: { 'GET /push/v1/about': { http: 401, json: {} } } })), 503, (e) => /did not accept .* Pair this app again, both ways/.test(e.detail));
+}
 
 // 1. The two kinds of token, from GET /push/v1/about; and with no server, nothing is asked of one.
 {

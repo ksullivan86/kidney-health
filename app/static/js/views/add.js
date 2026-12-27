@@ -197,7 +197,7 @@
   // no USDA key, or over its limit, just adds nothing; the USDA sheet says why.
   function usdaLater(q, reqId, foods) {
     clearTimeout(usdaTimer);
-    if (!KH.foodPick.canUsda(q)) return;
+    if (!KH.foodPick || !KH.foodPick.canUsda(q)) return;
     usdaTimer = setTimeout(async () => {
       const found = await KH.foodPick.usdaClosest(q, foods);
       if (reqId !== searchRequest || !found.length) return;

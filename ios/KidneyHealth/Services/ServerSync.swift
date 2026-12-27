@@ -14,8 +14,8 @@
 //
 // Every request goes only to the paired server, over HTTPS (Settings refuses anything else), with the token from the Keychain,
 // through URLSessionTransport: no cookies, no cache, no redirects. They answer { ok, status, json, retryAfter? } or
-// { error: "not_paired" | "offline" | "bad_request" | "refused" }. The token never goes to the page, no key of the phone's
-// (Keys and services) is ever sent to the server, and nothing here is logged.
+// { error: "not_paired" | "offline" | "bad_request" | "refused" }, and "offline" says why (KidneyHealthCore/Unreachable.swift).
+// The token never goes to the page, no key of the phone's (Keys and services) is ever sent to the server, and nothing here is logged.
 import Foundation
 import KidneyHealthCore
 
@@ -102,7 +102,8 @@ enum ServerSync {
         do {
             answer = try await send()
         } catch {
-            return ["error": "offline"] // no answer came back: the page keeps its queue, or uses the phone's own services
+            return ["error": "offline", "why": Unreachable.why(error).rawValue]
+            // no answer came back: the page keeps its queue, or uses the phone's own services
         }
         var out: [String: Any] = ["ok": true, "status": answer.status,
                                   "json": answer.body.count <= limit ? String(decoding: answer.body, as: UTF8.self) : ""]

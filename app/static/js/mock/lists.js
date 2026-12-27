@@ -237,7 +237,13 @@
   async function feedbackVia(method, path, body) {
     if (!DEVICE) fail(503, 'The demo has no one to send this to.');
     const S = M.serverApi;
-    if (!S || !(await S.offers('feedback'))) fail(503, FEEDBACK_NOT_HERE);
+    if (!S) fail(503, FEEDBACK_NOT_HERE);
+    const { state } = await S.check({ force: method === 'POST' }); // sending: ask again now, not the answer of a minute ago
+    if (state === 'offline') fail(503, S.offlineText());
+    if (state === 'error') fail(503, 'Your server did not answer as expected. Try again in a minute.');
+    if (state === 'old_server') fail(503, 'Your server is too old to take reports from this app. Ask whoever runs it to update it.');
+    if (state === 'add_only') fail(503, 'Your server did not accept this app\'s pairing for sending reports. Pair this app again, both ways, in Settings, under This device.');
+    if (!(await S.offers('feedback'))) fail(503, FEEDBACK_NOT_HERE);
     return viaServer('feedback', method, path, body);
   }
   route('GET', '/api/feedback', () => feedbackVia('GET', '/api/feedback'));
