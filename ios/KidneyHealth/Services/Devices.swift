@@ -118,11 +118,16 @@ final class Devices: NSObject, ObservableObject {
             }
             return ["ok": true, "relay": DeviceLinks.relayURL, "providers": providers]
         }
+        // The server's administration page (the page asks only when the server says this person is an admin). The person signs in
+        // there, so the server's own rules for admins hold, two-step sign-in included.
+        if kind == "serverPage", request["page"] as? String == "admin" {
+            return await openServerPage(DeviceLinks.adminPage(SyncModel.shared.address))
+        }
         guard let name = request["provider"] as? String, let company = DeviceCompany(rawValue: name) else { return ["error": "bad_request"] }
         switch kind {
         case "serverPage":
             guard request["page"] as? String == "devices" else { return ["error": "bad_request"] }
-            return await openServerPage(company)
+            return await openServerPage(DeviceLinks.serverPage(SyncModel.shared.address, company: company))
         case "deviceConnect":
             return await connect(company)
         case "deviceFetch":
@@ -137,9 +142,8 @@ final class Devices: NSObject, ObservableObject {
 
     // MARK: - The server's own page
 
-    private func openServerPage(_ company: DeviceCompany) async -> [String: Any] {
-        let address = SyncModel.shared.address
-        guard Keychain.read(.token) != nil, let url = DeviceLinks.serverPage(address, company: company), url.scheme == "https" else {
+    private func openServerPage(_ address: URL?) async -> [String: Any] {
+        guard Keychain.read(.token) != nil, let url = address, url.scheme == "https" else {
             return ["error": "not_paired"]
         }
         guard !pageOpen else { return ["error": "busy"] }

@@ -509,7 +509,7 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
     about = r.json()
     assert set(about) == {"account", "api_version", "app_version", "sync", "gateway", "ai", "services", "capabilities", "features",
-                          "care_team"}
+                          "care_team", "person"}
     assert about["care_team"] == {"enabled": False, "notes": False, "team": [], "on": []}  # the Care team is off by default
     assert about["features"] == {"usda_search": about["services"]["usda_search"], "barcode": about["services"]["barcode"], "ai": False,
                                  "changes": True}
@@ -537,6 +537,19 @@ def test_the_account_key_is_stable_per_person_and_names_no_one(secure_admin):
     s1 = call(admin.app, sams, "GET", ABOUT).json()["account"]
     assert a1 == a2 and a1 != s1
     assert "1" != a1 and "admin" not in a1 and "sam" not in s1
+
+
+def test_about_says_who_is_an_admin_and_the_token_still_opens_no_admin_route(secure_admin):
+    """The app shows an admin the button for the server's own administration page. It gives the token nothing."""
+    admin = secure_admin
+    sam = add_user(admin)
+    assert sam.patch("/api/me", json={"display_name": "Sam Lee"}).status_code == 200
+    mine, sams = make_sync(admin)["token"], make_sync(sam)["token"]
+    assert call(admin.app, mine, "GET", ABOUT).json()["person"]["admin"] is True
+    assert call(admin.app, sams, "GET", ABOUT).json()["person"] == {"name": "Sam Lee", "admin": False}
+    for path in ("/admin/users", "/admin/settings", "/admin/about", "/admin/audit"):
+        r = call(admin.app, mine, "GET", GATEWAY + path)
+        assert r.status_code == 404 and r.json() == {"detail": NOT_ON_LIST}, path
 
 
 def test_about_takes_get_only(admin, token):

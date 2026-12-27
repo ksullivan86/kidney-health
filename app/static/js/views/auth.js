@@ -263,7 +263,7 @@
   // ---------------------------------------------------------------------------
   function showScreen(name, { error = '', notice = '', focus = null } = {}) {
     if (name !== 'login' && KH.passkeys && KH.passkeys.stopConditional) KH.passkeys.stopConditional();
-    if (router.VIEWS.includes(state.view)) resumeView = state.view;
+    if (appStarted && router.VIEWS.includes(state.view)) resumeView = state.view; // before that, the view in the address (boot)
     state.view = 'auth';
     for (const v of router.VIEWS) { const p = $(`#view-${v}`); if (p) p.hidden = true; }
     $$('dialog[open]').forEach((d) => { try { d.close(); } catch (e) { /* already closed */ } });
@@ -523,6 +523,10 @@
     const oidcText = oidcResult ? KH.oidc.message(oidcResult.word, KH.oidc.labelOf(oidcResult.provider)) : '';
     if (!st.user) {
       const notice = takeReloadNotice();
+      if (oidcResult) { // the sign-in did not work: the next try still goes to the view asked for
+        const back = KH.oidc.takeReturn();
+        if (router.VIEWS.includes(back)) resumeView = back;
+      }
       if (st.auth_mode === 'proxy') showProxyScreen({ notice });
       else if (oidcResult) showLogin(oidcResult.ok ? { notice: oidcText } : { error: oidcText });
       else showLogin({ notice });
@@ -533,6 +537,9 @@
       const back = KH.oidc.takeReturn() || 'settings';
       try { history.replaceState(null, '', `#${router.VIEWS.includes(back) ? back : 'settings'}`); } catch (e) { /* sandboxed frame */ }
       setTimeout(() => toast(oidcText, oidcResult.ok ? 'ok' : 'error'), 300);
+    } else if (!initial && KH.oidc) { // just signed in with the provider: the view asked for before
+      const back = KH.oidc.takeReturn();
+      if (router.VIEWS.includes(back)) { try { history.replaceState(null, '', `#${back}`); } catch (e) { /* sandboxed frame */ } }
     }
     if (st.user.must_change_password) { showChange(st.user); return false; }
     state.me = st.user;
@@ -965,6 +972,8 @@
     } else if (route.screen === 'setup' && status().setup_required) showScreen('setup');
     else if (route.screen === 'forgot' && !state.me && status().email_reset) showForgot();
   });
+
+  if ($('#login-oidc')) $('#login-oidc').addEventListener('click', (e) => { if (e.target.closest('a')) KH.oidc.keepReturn(resumeView); });
 
   setupPwToggles();
   Object.assign(KH.auth, {

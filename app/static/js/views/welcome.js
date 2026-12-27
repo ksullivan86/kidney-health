@@ -75,9 +75,12 @@
     } catch (e) { toastError(e); }
   }
 
+  // The name on the person's account at their server, for a profile without one.
+  const accountName = () => { const k = KH.mock && KH.mock.serverApi ? KH.mock.serverApi.status() : null; return (k && k.about && k.about.name) || ''; };
   function stepAbout() {
     const p = state.profile || {};
-    const name = h('input', { type: 'text', id: 'welcome-name', maxlength: 100, autocomplete: 'given-name', value: p.name || '' });
+    // autocomplete "name": iOS offers the person's own name above the keyboard. An app cannot read it by itself.
+    const name = h('input', { type: 'text', id: 'welcome-name', name: 'name', maxlength: 100, autocomplete: 'name', value: p.name || accountName() });
     const stage = select('welcome-stage', STAGES, p.ckd_stage_chosen ? p.ckd_stage : '');
     const dialysis = select('welcome-dialysis', DIALYSIS, p.dialysis || 'none');
     const diabetes = select('welcome-diabetes', DIABETES, p.diabetes_chosen ? p.diabetes : '');
@@ -171,12 +174,12 @@
     const where = k.server ? k.server.replace(/^https?:\/\//, '') : 'your server';
     const S = KH.mock || {};
     try { if (S.serverAccount) await S.serverAccount.pull({ force: true }); await KH.loadProfile(true); } catch (e) { /* About you still works */ }
-    const name = state.profile && state.profile.name;
+    const name = (state.profile && state.profile.name) || accountName();
     show(step(1, 'Connect your server', [
       h('p', {}, k.state === 'both'
         ? `Connected to ${where}. What you add here also reaches your server, and the app uses your server's AI and food services.`
         : `Connected to ${where}, add only. What you add here reaches your server. For the server's AI and food services, make a token for "The iPhone app, both ways" instead.`),
-      name ? h('p', {}, `Your profile came from your server: ${name}. Check it on the next step.`) : null],
+      name ? h('p', {}, `Your name came from your server: ${name}. Check it on the next step.`) : null],
     actions(button('Next', 'primary', stepAbout, 'welcome-connected-next'))));
   }
 

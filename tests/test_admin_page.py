@@ -40,7 +40,7 @@ def test_only_admins_see_the_entries():
     # Settings keeps a link card, hidden unless the person is an admin
     assert 'id="set-admin-link" data-title="Admin" aria-labelledby="set-admin-link-h" hidden' in INDEX
     sync = _between(SETTINGS_JS, "function syncAdminEntry()", "\n  }\n")
-    assert "shield.hidden = !isAdmin();" in sync and "$('#set-admin-link').hidden = !isAdmin();" in sync
+    assert "shield.hidden = !(isAdmin() || serverAdmin());" in sync and "$('#set-admin-link').hidden = !isAdmin();" in sync
 
 
 def test_a_member_on_the_admin_view_gets_a_note_and_no_request():

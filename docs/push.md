@@ -337,7 +337,8 @@ What this server offers this person, so the phone can choose without trying each
  "capabilities": {…},
  "features": {"usda_search": true, "barcode": true, "ai": true, "changes": true},
  "care_team": {"enabled": true, "notes": true, "team": [{"name": "Dee", "role": "clinician", "areas": ["labs"]}],
-               "on": [{"name": "Ana", "role": "care_helper"}]}}
+               "on": [{"name": "Ana", "role": "care_helper"}]},
+ "person": {"name": "Sam Lee", "admin": true}}
 ```
 
 * `account` is the same for every token of this person on this server, and different for anyone else. It is a keyed hash of the
@@ -349,6 +350,9 @@ What this server offers this person, so the phone can choose without trying each
 * `care_team` is for Settings → Care team on the phone, which only shows it: whether the Care team and its notes are on, who is on
   the person's Care team (name, role, what they see) and whose Care team the person is on. The name is the display name, or the
   user name when someone has no display name. No ids, emails, links or invites.
+* `person` is the name on the account, which the app's setup offers when the profile has none, and whether the account is an admin.
+  An admin's app shows a shield button that opens this server's own administration page in a Safari sheet. The person signs in there,
+  with two-step sign-in if the server asks for it. The token itself can never do an admin's work.
 * `200` means the token works both ways. A token that only adds gets `401`, and a server older than this gets `404`.
 * An AI route answers `404` while the AI is off for the person, as on the web. The phone then uses its own AI.
 

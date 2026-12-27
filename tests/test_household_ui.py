@@ -24,13 +24,15 @@ def test_the_script_is_loaded_and_kept_offline() -> None:
     assert "'/js/views/household.js'," in SW
 
 
-def test_the_section_shows_only_on_a_server_with_accounts() -> None:
-    assert ('<section class="card settings-section" id="set-household" data-title="Household" aria-labelledby="set-household-h" '
+def test_the_section_is_hidden_only_in_the_demo_and_without_accounts() -> None:
+    assert ('<section class="card settings-section" id="set-household" data-title="Household: join or invite" aria-labelledby="set-household-h" '
             "hidden>") in INDEX
     assert "const show = await KH.household.render($('#set-household-body'));" in SETTINGS
     assert "renderHousehold().catch(" in SETTINGS
     assert "if (demo()) { clear(body); return false; }" in VIEW  # the iPhone app shows it when its server has households
-    assert "if (err && err.status === 404) { clear(body); return false; }" in VIEW  # AUTH_MODE=none
+    assert "if (err && err.status === 404 && !isDevice()) { clear(body); return false; }" in VIEW  # AUTH_MODE=none
+    assert INDEX.index('id="set-household"') < INDEX.index('id="set-account"')  # near the top
+    assert "if (!house.hidden) nav.prepend(jump(house));" in SETTINGS  # and the first button of the menu
 
 
 def test_the_words_say_what_is_shared_and_what_is_not() -> None:
@@ -99,6 +101,19 @@ def test_an_invite_shows_where_the_app_opens() -> None:
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_which_home_the_phone_is_at() -> None:
     subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "home_place.test.mjs")], check=True)
+
+
+def test_the_iphone_app_says_what_is_missing() -> None:
+    """It used to hide the section with no server, or an older one, and nothing said how to join (owner, 2026-12-26)."""
+    assert "if (missing) { clear(body).append(...notReady(body, missing)); watchFor(body); return true; }" in VIEW
+    for words in ("This app is not connected to one yet.", "It needs version ${SINCE} or newer.", "'Connect to your server'", "'Try again'"):
+        assert words in VIEW, words
+
+
+def test_how_to_join_is_there_before_an_invite() -> None:
+    assert VIEW.index("'Join a household')") < VIEW.index("'Join with a code')") < VIEW.index("h('h4', { class: 'settings-minor' }, 'Start a household')")
+    assert "'Look for an invite'" in VIEW and "'Join another household, or leave'" in VIEW
+    assert "'Join or start a household'" in (STATIC / "js" / "views" / "pantry_page.js").read_text(encoding="utf-8")
 
 
 def test_nothing_is_left_of_the_old_roles() -> None:

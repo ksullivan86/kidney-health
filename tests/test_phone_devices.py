@@ -98,7 +98,7 @@ def test_the_app_talks_only_to_the_companies_fixed_hosts_and_keeps_secrets_in_th
 
 def test_the_servers_page_opens_in_safaris_sheet_on_the_paired_server_only() -> None:
     app = _code("KidneyHealth/Services/Devices.swift")
-    assert "SFSafariViewController(url: url)" in app and "DeviceLinks.serverPage(address, company: company)" in app
+    assert "SFSafariViewController(url: url)" in app and "DeviceLinks.serverPage(SyncModel.shared.address, company: company)" in app
     assert 'Keychain.read(.token) != nil' in app
     core = _code("KidneyHealthCore/Sources/KidneyHealthCore/DeviceLinks.swift")
     assert 'parts.fragment = "/devices/open/\\(company.rawValue)"' in core and "Settings.appURL(address)" in core

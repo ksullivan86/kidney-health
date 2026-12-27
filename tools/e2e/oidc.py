@@ -149,12 +149,24 @@ def walk(base: str, idp: str, idp2: str, who: dict[str, Any], out: Path) -> None
         check("no sideways scroll in Settings", not page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1"))
 
         # 3. Signed out, the provider signs the admin in
-        page.evaluate("() => KH.auth.signOut()")
+        page.evaluate("() => { KH.auth.signOut(); }")  # not waited for: it reloads the page
         page.wait_for_selector("#login-oidc-btn", state="visible")
         page.click("#login-oidc-btn")
         page.wait_for_selector("#view-today:not([hidden])")
         me = page.evaluate("() => fetch('/api/me').then((r) => r.json())")
         check("the button signs the admin in with no password", me.get("username") == "mum", str(me))
+
+        # 3b. The page asked for before the sign-in opens after it (the iPhone app opens /#admin this way)
+        page.evaluate("() => { KH.auth.signOut(); }")  # not waited for: it reloads the page
+        page.wait_for_selector("#login-oidc-btn", state="visible")
+        # khserver.py turns a bare "/" into "/#today"; the way back from the provider is a bare "/", so undo it here
+        page.add_init_script("if (location.hash === '#today' && sessionStorage.getItem('kh-oidc-return') === 'admin') history.replaceState(null, '', '/');")
+        page.goto("about:blank")
+        page.goto("/#admin")
+        page.wait_for_selector("#login-oidc-btn", state="visible")
+        page.click("#login-oidc-btn")
+        page.wait_for_selector("#view-admin:not([hidden])")
+        check("signing in from /#admin lands on Server administration", page.evaluate("location.hash") == "#admin")
 
         # 4. A second provider: its own button, its own link in Settings
         page.goto("/#settings")
@@ -170,7 +182,7 @@ def walk(base: str, idp: str, idp2: str, who: dict[str, Any], out: Path) -> None
         listed = text_of(page, "#set-oidc-list")
         check("both links are listed, each with its name", "Authentik" in listed and "Google" in listed and "mum@example.net" in listed, listed)
         check("nothing is left to link", not page.is_visible("#set-oidc-link") and not page.is_visible("#set-oidc-link-google"))
-        page.evaluate("() => KH.auth.signOut()")
+        page.evaluate("() => { KH.auth.signOut(); }")  # not waited for: it reloads the page
         page.wait_for_selector("#login-oidc-btn-google", state="visible")
         check("the sign-in page shows a button for each provider",
               page.inner_text("#login-oidc-btn") == "Sign in with Authentik" and page.inner_text("#login-oidc-btn-google") == "Sign in with Google")

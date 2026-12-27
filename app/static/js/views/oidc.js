@@ -110,6 +110,10 @@
     try { if (back) sessionStorage.setItem(RETURN_KEY, back); } catch (e) { /* storage unavailable: back to Today */ }
     window.location.assign(url);
   }
+  /** Signing in leaves the page: the view to open afterwards (`#admin` opened from the iPhone app, or a bookmark). */
+  function keepReturn(view) {
+    try { if (view) sessionStorage.setItem(RETURN_KEY, view); else sessionStorage.removeItem(RETURN_KEY); } catch (e) { /* back to the first view */ }
+  }
   /** Where to go after a link or a confirmation came back (and forget it). */
   function takeReturn() {
     try {
@@ -248,6 +252,6 @@
 
   KH.oidc = {
     MESSAGES, message, parseResult, shortLabel, applyStatus, enabled, providers, labelOf, passwordMode, startInvite,
-    reauthProviders, reauthAvailable, reauth, takeReturn, block, itemLine,
+    reauthProviders, reauthAvailable, reauth, keepReturn, takeReturn, block, itemLine,
   };
 })();

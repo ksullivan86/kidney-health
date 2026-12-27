@@ -5138,7 +5138,8 @@ Code `app/app_gateway.py`, `GatewayCaller` in `app/auth/deps.py`, `app:sync` in 
 * **`GET /push/v1/about`** (in `BEARER_PATHS`; `405` for other methods): `{account, api_version, app_version, sync: {gateway, changes},
   gateway: [{method, path}], ai: {enabled, available, routes}, services: {usda_search, barcode, barcode_off, barcode_usda, recipe_import,
   instacart, list_sync}, capabilities, features: {usda_search, barcode, ai, changes}, care_team: {enabled, notes, team: [{name, role, areas}],
-  on: [{name, role}]}}` (`care_team` from `sharing.care_team_summary`, read-only, for the phone's Settings → Care team: `name` is the display
+  on: [{name, role}]}, person: {name, admin}}` (`person`: the account's display name, and whether its role is `admin`, read before the
+  gateway lowers the role; the phone only decides from it whether to show the administration button. `care_team` from `sharing.care_team_summary`, read-only, for the phone's Settings → Care team: `name` is the display
   name, or the user name when there is none; no id, email, link or invite; a share past its end date is left out). `account` is the first 32 hex characters of the HMAC-SHA256 of the person's id under the
   `SECRET_KEY` subkey `kidney-health/v1/app-account` (`brand.HKDF_APP_ACCOUNT_INFO`): stable per person and server, naming neither. `ai.routes`
   is `routes` of `GET /api/ai/status` (empty while the AI is off for the person); `capabilities` is `GET /api/meta`'s.
@@ -6536,6 +6537,11 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   base.css). `js/mock/devices.js` answers `GET /api/devices` with each provider's `where` (`server`, `phone` or null),
   `connect_via` (`server` when the server has it set up, else `phone` when the person saved a developer app), and both sides'
   connections. The server's connection wins: while it has the company, the phone's own waits (`syncDue` skips it).
+  * **Server administration** (owner, 2026-12-26): `{kind: 'serverPage', page: 'admin'}` opens `DeviceLinks.adminPage` (`/#admin` of the
+    paired https address) in the same sheet. `#admin-open` and `#settings-nav-admin` show while `M.serverAdmin.is()` (`js/mock/server_admin.js`): the last
+    `about` said so, kept per server address in `localStorage` for when the server can't be reached. No token goes to the page; the
+    person signs in, so `require_admin` and its two-step rule decide. A sign-in started at a view comes back to it, also through a
+    provider (`KH.oidc.keepReturn`). Tests: `tests/js/app_admin.mjs`, `tests/test_app_admin_page.py`, `tools/e2e/app_admin.py`.
   * **Bridge kinds** (`Services/Devices.swift`): `{kind: 'serverPage', page: 'devices', provider}` → Safari's sheet at
     `DeviceLinks.serverPage` (the paired https address only), answered on Done; `{kind: 'deviceStatus'}` → `{ok, relay,
     providers: {p: {app, connected}}}` (never an ID, secret or token); `{kind: 'deviceConnect', provider}` → `{ok}` or `{error:

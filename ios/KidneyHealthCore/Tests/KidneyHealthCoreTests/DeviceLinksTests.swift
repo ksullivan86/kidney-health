@@ -13,6 +13,13 @@ final class DeviceLinksTests: XCTestCase {
         XCTAssertNil(DeviceLinks.serverPage("http://kidney.example.org", company: .withings))
     }
 
+    func testTheServersAdministrationPageIsTheWebAppsOwn() {
+        XCTAssertEqual(DeviceLinks.adminPage("https://kidney.example.org")?.absoluteString, "https://kidney.example.org/#admin")
+        XCTAssertEqual(DeviceLinks.adminPage("https://example.org:8443/kidney/")?.absoluteString, "https://example.org:8443/kidney/#admin")
+        XCTAssertNil(DeviceLinks.adminPage("http://kidney.example.org"))
+        XCTAssertNil(DeviceLinks.adminPage(""))
+    }
+
     func testTheSignInAskAndTheWayBack() throws {
         let url = try XCTUnwrap(DeviceLinks.authorize(.withings, clientID: "client-1", state: "s-123456789"))
         let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)

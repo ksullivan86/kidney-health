@@ -1,6 +1,6 @@
 # Shared households
 
-Status: in progress. The plan is [design note 68](../research/68-shared-households.md).
+Status: complete, released in 0.53.0. Finding it in Settings came after (branch claude/project-thread-zptojg). The plan is [design note 68](../research/68-shared-households.md).
 
 **Done**
 

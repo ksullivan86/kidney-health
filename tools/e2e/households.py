@@ -32,13 +32,16 @@ RESULTS: list[tuple[str, bool, str]] = []
 SIZES = ((375, 812), (820, 1180), (1280, 850))
 HOME, LAKE = (45.523, -122.676), (44.425, -121.730)
 
+# The version that started it, for an app with a server that shares no households.
+ABOUT_OLD = json.dumps({"account": "a1", "api_version": 1, "sync": {"changes": False}, "services": {"pantry": True}})
+
 # The iPhone app's side of the bridge: the server's gateway through window.khGateway, and where the phone is from window.__at.
 BRIDGE = """
-window.__at = %s; window.__asked = [];
-window.webkit = { messageHandlers: { safetyCopy: { postMessage: () => {} }, phone: { postMessage: () => {} },
+window.__at = %s; window.__asked = []; window.__paired = true; window.__opened = [];
+window.webkit = { messageHandlers: { safetyCopy: { postMessage: () => {} }, phone: { postMessage: (m) => { window.__opened.push(m); } },
   bridge: { postMessage: async (r) => {
     if (r.kind === 'services') return { ok: true, off: false, usda: false, scan: false, device: 'iPhone' };
-    if (r.kind === 'serverInfo') return { ok: true, paired: true, server: 'food.example.org' };
+    if (r.kind === 'serverInfo') return { ok: true, paired: window.__paired, server: 'food.example.org' };
     if (r.kind === 'serverSyncCheck') return { ok: true, status: 200, json: '{"ok": true}' };
     if (r.kind === 'serverApi') return window.khGateway(r);
     if (r.kind === 'reminders') return { ok: true, permission: r.action === 'allow' ? 'allowed' : 'not_asked', pending: 0 };
@@ -105,6 +108,18 @@ def web(browser: Any, server: Server, people: dict[str, Api], out: Path) -> dict
     cal, c_err = context(browser, server, people["cal"], SIZES[1], "light")
     household(ana)
     shots(ana, out, "none-yet", "#set-household")
+    told = text(ana, "#set-house-how")
+    check("[ana] Settings says how to join before any invite, with your own name", "taps Invite next to your name, ana" in told, told)
+    ana.click("#set-house-look")
+    ana.wait_for_selector("text=No invite yet", timeout=20000)
+    ana.get_by_role("button", name="Household: join or invite").click()
+    check("[ana] the menu at the top of Settings leads there", True)
+    ben.goto("/#settings")
+    chip = ben.get_by_role("button", name="Household: join or invite")
+    ben.wait_for_selector("#set-house-look", timeout=20000)
+    ben.wait_for_timeout(500)  # the menu is drawn again as each part arrives
+    box = chip.bounding_box()
+    check("[ben] on a phone that button shows without a swipe", bool(box) and box["x"] >= 0 and box["x"] + box["width"] <= 375, str(box))
     ana.fill("#set-house-name", "Home")
     ana.click("#set-house-make")
     ana.wait_for_selector("#set-house-people-list li", timeout=20000)
@@ -187,6 +202,32 @@ def device_page(browser: Any, server: Server, base: str, token: str, at: tuple[f
     page.evaluate("KH.request('PUT', '/api/device/setup', { done: true }).then(() => document.getElementById('sheet-welcome').close())")
     page.wait_for_selector("#sheet-welcome[open]", state="hidden")
     return page, errors, sent
+
+
+def not_connected(browser: Any, server: Server, base: str, token: str, out: Path) -> dict[str, list[str]]:
+    """The iPhone app with no server, then with a server that is too old, then with this one: Household never just goes missing."""
+    page, errors, _ = device_page(browser, server, base, token, HOME)
+    old = json.dumps({"ok": True, "status": 200, "json": ABOUT_OLD})
+    page.evaluate("""(old) => { const b = window.webkit.messageHandlers.bridge; const real = b.postMessage; window.__old = false;
+        b.postMessage = async (r) => (window.__old && r.kind === 'serverApi' ? (r.path === '/push/v1/about' ? JSON.parse(old) : { ok: true, status: 404, json: '{}' }) : real(r));
+        window.__paired = false; window.KH.mock.serverApi.forget(); window.KH.router.show('settings'); }""", old)
+    page.wait_for_selector("#set-house-connect", timeout=20000)
+    shots(page, out, "phone-no-server", "#set-household")
+    page.evaluate("() => { window.__old = true; window.__paired = true; }")
+    page.click("#set-house-connect")
+    check("[phone] Connect to your server opens the app's own screen", page.evaluate("window.__opened.includes('settings')"))
+    page.wait_for_selector("#set-house-missing:has-text('version 0.53')", timeout=20000)  # by itself, once the app is connected
+    shots(page, out, "phone-old-server", "#set-household")
+    page.evaluate("() => { window.__old = false; }")
+    page.click("#set-house-again")
+    page.wait_for_selector("#set-house-look", timeout=20000)
+    shots(page, out, "phone-none-yet", "#set-household")
+    check("[phone] a server that has households: how to join and start one", page.is_visible("#set-house-make"))
+    pantry(page)
+    page.get_by_role("button", name="Join or start a household").click()
+    page.wait_for_function("() => { const t = document.getElementById('set-household-h').getBoundingClientRect().top; return t >= 0 && t < 500; }")
+    check("[phone] the pantry leads there too", True)
+    return {"phone dee": errors}
 
 
 def pantry(page: Any) -> None:
@@ -278,13 +319,14 @@ def main() -> None:
     threading.Thread(target=static.serve_forever, daemon=True).start()
     with Server(args.port, out / "data", env=env) as server, sync_playwright() as pw:
         ana = first_admin(server, "ana")
-        people = {"ana": ana, "ben": invite_user(server, ana, "ben"), "cal": invite_user(server, ana, "cal")}
+        people = {"ana": ana, "ben": invite_user(server, ana, "ben"), "cal": invite_user(server, ana, "cal"), "dee": invite_user(server, ana, "dee")}
         browser = pw.chromium.launch(executable_path=khserver.chromium_executable(), args=["--no-sandbox"])
         try:
             errors = web(browser, server, people, out)
             tokens = {who: people[who].json("POST", "/api/me/tokens", {"name": "iPhone", "family": "device", "kind": "app_sync"})["token"]
-                      for who in ("ben", "cal")}
+                      for who in ("ben", "cal", "dee")}
             errors |= phone(browser, server, people, f"http://127.0.0.1:{static.server_address[1]}", tokens, out)
+            errors |= not_connected(browser, server, f"http://127.0.0.1:{static.server_address[1]}", tokens["dee"], out)
             errors |= admin(browser, server, people, out)
             for who, found in errors.items():
                 check(f"[{who}] no console error, page error or dialog", not found, "; ".join(found[:5]))

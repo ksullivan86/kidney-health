@@ -448,7 +448,7 @@ def _finish(request: Request, conn: sqlite3.Connection, ctx: AuthContext, oc: oi
     issuer, subject = oc.issuer, claims["sub"]
     email = oidc.any_email(claims)
     if flow.purpose in ("link", "reauth"):
-        return _finish_signed_in(request, conn, ctx, oc, flow, issuer, subject, email, ip)
+        return _finish_signed_in(request, conn, ctx, oc, flow, claims, issuer, subject, email, ip)
 
     link = find_link(conn, issuer, subject)
     linked_by_email = False
@@ -487,7 +487,7 @@ def _finish(request: Request, conn: sqlite3.Connection, ctx: AuthContext, oc: oi
 
 
 def _finish_signed_in(request: Request, conn: sqlite3.Connection, ctx: AuthContext, oc: oidc.OidcClient, flow: oidc.Flow,
-                      issuer: str, subject: str, email: str | None, ip: str | None) -> Response:
+                      claims: dict[str, Any], issuer: str, subject: str, email: str | None, ip: str | None) -> Response:
     """Linking from Settings, or confirming with the provider: only in the session that started it."""
     user = identify(request, conn)
     info = getattr(request.state, "auth_session", None)
@@ -508,6 +508,7 @@ def _finish_signed_in(request: Request, conn: sqlite3.Connection, ctx: AuthConte
         if link_for_issuer(conn, user.id, issuer) is not None:
             raise oidc.OidcError("taken", "already_linked")
         add_link(conn, user.id, issuer, subject, email)
+        name_from_claims(conn, user.id, claims)
         audit(conn, user.id, "oidc.linked", "user", user.id, ip=ip, via="settings")
         conn.commit()
     return _result("linked", oc)
@@ -544,6 +545,7 @@ def _link_by_email(request: Request, conn: sqlite3.Connection, ctx: AuthContext,
     conn.execute("UPDATE users SET status = 'active', updated_at = ? WHERE id = ? AND status = 'pending_setup'", (utcnow(), user_id))
     tokens.void_reset_links(conn, user_id)  # the admin's setup link for this account stops working
     add_link(conn, user_id, issuer, subject, email)
+    name_from_claims(conn, user_id, claims)
     audit(conn, user_id, "oidc.linked", "user", user_id, ip=ip, via="email")
     return user_id
 
@@ -571,12 +573,24 @@ def pick_username(conn: sqlite3.Connection, claims: dict[str, Any]) -> str | Non
     return None
 
 
+def claimed_name(claims: dict[str, Any]) -> str:
+    return clean_display(claims.get("name") if isinstance(claims.get("name"), str) else "")
+
+
+def name_from_claims(conn: sqlite3.Connection, user_id: int, claims: dict[str, Any]) -> None:
+    """The provider's name for an account that has none, when the two are linked. Never at a later sign-in: a name the person
+    changed or cleared stays as they left it."""
+    name = claimed_name(claims)
+    if name:
+        conn.execute("UPDATE users SET display_name = ?, updated_at = ? WHERE id = ? AND COALESCE(display_name, '') = ''",
+                     (name, utcnow(), user_id))
+
+
 def _new_account(conn: sqlite3.Connection, claims: dict[str, Any], role: str) -> int:
     name = pick_username(conn, claims)
     if name is None:
         raise oidc.OidcError("name", "no_free_username")
-    display = clean_display(claims.get("name") if isinstance(claims.get("name"), str) else "")
-    return create_user(conn, username=name, username_norm=name, display_name=display, role=role)
+    return create_user(conn, username=name, username_norm=name, display_name=claimed_name(claims), role=role)
 
 
 def _create_from_invite(request: Request, conn: sqlite3.Connection, ctx: AuthContext, flow: oidc.Flow, claims: dict[str, Any],

@@ -158,7 +158,7 @@ const SHELL_URLS = [
   '/js/mock/device.js',
   '/js/mock/voice.js',
   '/js/mock/phone_reminders.js',
-  '/js/mock/server_api.js',
+  '/js/mock/server_api.js', '/js/mock/server_admin.js',
   '/js/mock/server_sync.js',
   '/js/mock/server_changes.js',
   '/js/mock/icloud_settings.js',

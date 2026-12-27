@@ -9,9 +9,12 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 Tell the app if you like spicy food, want low acid, or have gout.
 
-### Upgrading from 0.55 (read this first)
+### Upgrading from 0.57 (read this first)
 
-Schema step 75 runs by itself at the first start. Back up first, as always.
+Schema step 75 runs by itself at the first start. It adds one yes or no field, gout, to the profile. Back up first, as always.
+
+* An older version still starts on this database. But for anyone who saved their Meal guidance settings in this version, it uses the
+  standard ones, such as "Everything" for How I eat and 15 g for a low. Their own settings are back when you update again.
 
 ### Added
 
@@ -22,6 +25,47 @@ Schema step 75 runs by itself at the first start. Back up first, as always.
 * **Gout** is in Profile, next to Diabetes. Meal ideas then put meat, organ meat and fish a little lower. The proof that food changes gout is
   weak, so it is a small step and nothing is hidden.
 * Your limits still come first, and foods for treating a low never change. If you use AI for meal ideas or Ask, it is told what you picked.
+
+## 0.57.0 — 2026-12-27
+
+Admins can open Server administration from the iPhone app, and the app fills in your name when it can.
+
+### Upgrading from 0.56 (read this first)
+
+There is no schema step. Change the image tag to `:0.57` and start it.
+
+### Added
+
+* **Server administration in the iPhone and iPad app**, for admins only: the shield button at the top of the screen, and a button at the
+  top of Settings. It opens your server's own page, where you sign in as on the web. The app needs to be connected to the server both
+  ways, and the server needs this version.
+* **Your name is filled in from your account.** A new account made through a sign-in service such as Authentik starts with the name
+  that service has, in the account and in the profile. The app's setup shows it, and you can change it.
+
+### Changed
+
+* Name fields now ask for your name in the way that lets an iPhone offer it above the keyboard.
+* Signing in returns you to the page you opened, also through a sign-in service.
+
+## 0.56.0 — 2026-12-27
+
+Settings now says how to join a household.
+
+### Upgrading from 0.55 (read this first)
+
+There is no schema step. Change the image tag to `:0.56` and start it.
+
+### Changed
+
+* **Settings → Household** is near the top, and first in the menu at the top. It starts with how to join one. **Look for an invite**
+  checks at once. **Start a household** was called Make a household.
+* If you are in a household already, it says how to move to another one.
+* The pantry has **Join or start a household** for people who are not in one.
+
+### Fixed
+
+* The iPhone app hid Household when it was not connected to a server, or when the server was older than 0.53. It now says which one it is,
+  with a button to connect or try again.
 
 ## 0.55.0 — 2026-12-27
 

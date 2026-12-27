@@ -537,5 +537,7 @@
 .receipt-line-row select { flex: 1 1 auto; min-width: 0; }
 .receipt-total { font-weight: 600; }
 .kp-price { font-variant-numeric: tabular-nums; }
+#set-household .house-steps { margin: 4px 0; padding-left: 1.4em; }
+#set-household .house-steps li { margin: 4px 0; }
 #set-household .token-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 #set-household .form-grid, #set-household .settings-actions { margin-top: 8px; }

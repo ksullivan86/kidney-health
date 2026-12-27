@@ -66,7 +66,8 @@ Admins see a **shield button** next to the gear. It opens **Server administratio
 with **People** (accounts, invites, reset links), **Server settings** (sign-in and registration, food
 data, AI and the other server-wide switches), **Shared keys**, **Usage**, the **Activity log**, **About
 this server** and **AI providers**. Members never see the button or the page, and the server refuses
-every admin request from a member anyway. There is no page where an admin can read anyone else's log,
+every admin request from a member anyway. In the iPhone and iPad app, the same button and **Server administration** at the top of
+Settings open your server's page in a sheet. Sign in there as you do on the web. The app must be connected to the server both ways. There is no page where an admin can read anyone else's log,
 foods or keys.
 
 **AI providers** is where an admin adds the shared AI and chooses which one each feature uses. Under that choice, **How well each AI

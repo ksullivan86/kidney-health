@@ -51,6 +51,8 @@
       if (KH.sharing) KH.sharing.openPending().catch((e) => console.warn('Share link:', e));
       rewordPage(KH.ui.TEAM_WORDS);
       if (DEVICE) deviceWords().then(rewordPage).catch(() => {});
+      // Ask the paired server what it offers now, so an admin sees the administration button at once (js/views/settings.js).
+      if (DEVICE && KH.mock.serverAdmin) KH.mock.serverAdmin.check().then(KH.views.settings.syncAdminEntry).catch(() => null);
       // The iPhone app with no server (design note 38): the first-start setup, until it was finished (js/views/welcome.js).
       if (DEVICE && KH.welcome) KH.welcome.maybeShow().catch((e) => console.warn('Setup:', e));
       // With a server both ways (design note 39 step 6): rows that came from the server show on Today without a reload.
