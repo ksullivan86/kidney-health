@@ -17,7 +17,6 @@ from typing import Any
 
 import pytest
 
-from app.recipe_import import api as A
 from app.recipe_import import kitchen as K
 from app.recipe_import import parse as P
 from app.recipe_import.fetch import RecipeFetcher

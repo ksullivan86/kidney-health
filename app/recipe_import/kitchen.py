@@ -50,7 +50,7 @@ PLAIN |= frozenset(P.words_of(
 CHANGES = frozenset(("dry", "dried", "cooked", "light", "canned"))
 _CUT = re.compile(r"\bor\b|/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|"
                   r"\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[", re.IGNORECASE)
-_SWAP = re.compile(r"^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: and (juice|zest))?\s*(?:\([^()]*\))?\s*(?:of|from)\s+(.*)$", re.IGNORECASE)
+_SWAP = re.compile(r"^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: and (juice|zest))?(?: ?\([^()]*\))? ?(?:of|from) (.*)$", re.IGNORECASE)
 _CANNED = re.compile(r"\b(?:cans?|canned|tins?|tinned)\b", re.IGNORECASE)
 _JUICED = re.compile(r"\bjuice", re.IGNORECASE)
 _ZEST = re.compile(r"\bzest", re.IGNORECASE)
@@ -66,7 +66,7 @@ CITRUS = frozenset(("lemon", "lime", "orange"))
 _UP_TO_YOU = re.compile(r"\b(?:for|to) (?:serv|garnish|top|dust|greas|brush|fry|sprinkl|drizzl|roll|decorat|finish|coat|taste|deep|shallow|the pan)|\boptional|\bas (?:needed|required|desired)|"
                         r"\bif (?:needed|desired)|\bgarnish|\btoppings?\b|\bdesired\b|\bof (?:your )?choice", re.IGNORECASE)
 # "1 tsp each salt, cumin and paprika": more on the line than one food and one amount.
-_TWO_FOODS = re.compile(r"^[0-9./ ]+(?:[a-z.]+ )?each\b", re.IGNORECASE)
+_TWO_FOODS = re.compile(r"^[0-9./ ]+(?:[a-z]+\.? )?each\b", re.IGNORECASE)
 # Things on an ingredient list that nobody eats, or that hold nothing.
 _NOT_FOOD = re.compile(r"\b(?:food colou?ring|skewers?|toothpicks?|parchment|baking paper|aluminum foil|foil|kitchen twine|twine|cupcake liners?|thermometer|piping bag|baking dish|roasting pan|"
                        r"slow cooker|instant pot|ice cubes?|popsicle sticks?|edible flowers?)\b", re.IGNORECASE)

@@ -32,7 +32,7 @@
     + 'whole wild wiped with without x you young your zested').split(' '));
   const CHANGES = new Set(('canned cooked dried dry light').split(' '));
   const CUT = /\bor\b|\/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[/i;
-  const SWAP = /^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: and (juice|zest))?\s*(?:\([^()]*\))?\s*(?:of|from)\s+(.*)$/i;
+  const SWAP = /^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: and (juice|zest))?(?: ?\([^()]*\))? ?(?:of|from) (.*)$/i;
   const CANNED = /\b(?:cans?|canned|tins?|tinned)\b/i;
   const JUICED = /\bjuice/i;
   const ZEST = /\bzest/i;
@@ -44,7 +44,7 @@
   const ABOUT = /^(?:about|approx(?:imately|\.)?|around|roughly|~|each about|total|weighing)\s*/i;
   const PLUS = /^(?:plus|\+|and|&)\s+/i;
   const UP_TO_YOU = /\b(?:for|to) (?:serv|garnish|top|dust|greas|brush|fry|sprinkl|drizzl|roll|decorat|finish|coat|taste|deep|shallow|the pan)|\boptional|\bas (?:needed|required|desired)|\bif (?:needed|desired)|\bgarnish|\btoppings?\b|\bdesired\b|\bof (?:your )?choice/i;
-  const TWO_FOODS = /^[0-9./ ]+(?:[a-z.]+ )?each\b/i;
+  const TWO_FOODS = /^[0-9./ ]+(?:[a-z]+\.? )?each\b/i;
   const NOT_FOOD = /\b(?:food colou?ring|skewers?|toothpicks?|parchment|baking paper|aluminum foil|foil|kitchen twine|twine|cupcake liners?|thermometer|piping bag|baking dish|roasting pan|slow cooker|instant pot|ice cubes?|popsicle sticks?|edible flowers?)\b/i;
   const CITRUS = ['lemon', 'lime', 'orange'];
   const SIZES = [['extra large', 'extra large'], ['extra-large', 'extra large'], ['jumbo', 'jumbo'], ['large', 'large'], ['medium', 'medium'], ['small', 'small'], ['big', 'large']];
