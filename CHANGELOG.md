@@ -5,9 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.56.0 — 2026-12-27
 
 Settings now says how to join a household.
+
+### Upgrading from 0.55 (read this first)
+
+There is no schema step. Change the image tag to `:0.56` and start it.
 
 ### Changed
 
