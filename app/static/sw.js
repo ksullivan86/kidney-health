@@ -86,6 +86,8 @@ const SHELL_URLS = [
   '/js/engine/activity.js',
   '/js/engine/device_map.js',
   '/js/engine/recipe_import.js',
+  '/js/engine/recipe_foods.js',
+  '/js/engine/recipe_kitchen.js',
   '/js/engine/targets.js',
   '/js/engine/settings.js',
   '/js/engine/row_versions.js',

@@ -8,8 +8,8 @@
 * ``POST /api/recipe-import/text`` ``{text, name?, servings?}``: the same draft from pasted ingredient lines; no network.
 
 A draft is never saved here: each ingredient line comes back with up to three foods from the person's own food search and the
-servings worked out from the line's amount, or ``null`` when the food's serving does not allow it (never a guess, never 0). The
-person checks every line, then saves with the ordinary ``POST /api/meals``, where every rule of saved meals runs again. The page
+servings worked out from the line's amount, or ``null`` when the amount cannot be told (never a guess, never 0). ``sure`` lines
+were read from the ingredient table (:mod:`.kitchen`); the person checks the others, then saves with the ordinary ``POST /api/meals``, where every rule of saved meals runs again. The page
 itself is never stored.
 """
 from __future__ import annotations
@@ -25,8 +25,9 @@ from ..auth.deps import CurrentUser
 from ..auth.errors import ApiProblem
 from ..auth.ratelimit import register_limit
 from ..db import get_db
-from ..foods import search_foods
+from ..foods import access_clause, access_params, row_to_food, search_foods
 from ..models import MAX_RECIPE_SERVINGS, Number, SOURCE_URL_MAX
+from . import kitchen as K
 from . import parse as P
 from .fetch import MESSAGES, PageError, RecipeFetcher, check_page_url
 from .search import MAX_QUERY_CHARS, RecipeSearch, SEARCH_FAILED, SearchError
@@ -42,7 +43,7 @@ register_limit("recipe_page", PAGES_PER_HOUR, 3600, "You have read many recipe p
 SEARCHES_PER_HOUR = 40
 register_limit("recipe_search", SEARCHES_PER_HOUR, 3600, "You have searched for many recipes this hour. Try again later.")
 
-CHECK_TEXT = "Check each food the app chose, and fix it if it is wrong. Nothing is saved until you press Save."
+CHECK_TEXT = "The app chose a food and an amount for each line. It asks about the lines it is not sure of. Look over the rest: you can change any of them."
 ESTIMATE_TEXT = ("These numbers are estimates. Recipe sites rarely list potassium or phosphorus, so the app works them out from its "
                  "own food list. Cooking, soaking and draining change what ends up on the plate, and the app does not count that.")
 NO_RECIPE_TEXT = "This page has no recipe data the app can read. Paste the ingredients instead."
@@ -116,6 +117,9 @@ class Line(BaseModel):
     unit: str | None
     food_text: str
     note: str | None
+    grams: Number | None  # what the line weighs, from USDA's kitchen weights; null when it cannot be told
+    sure: bool  # the food and the amount are both known: the screen does not ask the person to check it
+    leave_out: bool  # not counted unless the person adds it: "salt to taste", "parsley for garnish"
     matches: list[Match]
 
 
@@ -175,18 +179,38 @@ def _recipe_in(page: str) -> dict[str, Any] | None:
 READER_MAY_HELP = ("http_error", "unreachable", "timeout", "too_large")
 
 
-def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any]) -> list[dict[str, Any]]:
-    """Up to three foods for one ingredient line: the first of :func:`parse.search_terms` that finds any, the person's own food
-    search (visible foods only)."""
+def _table_food(conn: sqlite3.Connection, user_id: int, fdc_id: int) -> dict[str, Any] | None:
+    """The app's own food for an ingredient, or the person's corrected copy of it."""
+    row = conn.execute(f"SELECT f.* FROM foods f WHERE f.fdc_id = ? AND f.hidden = 0 AND {access_clause('f')} "
+                       "ORDER BY (f.source = 'custom') DESC, (f.source = 'builtin') DESC, f.id LIMIT 1",
+                       (int(fdc_id), *access_params(user_id))).fetchone()
+    return row_to_food(row) if row is not None else None
+
+
+def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any]) -> dict[str, Any]:
+    """An ingredient line with its foods, best first (at most three): the food recipes mean by its words (:mod:`.kitchen`), then
+    what the person's own food search finds (visible foods only). ``sure`` is false when the person has to look at the line."""
+    read = K.read_line(parsed)
+    line = {**parsed, "grams": read["grams"], "sure": read["sure"], "leave_out": read["leave_out"]}
+    known = _table_food(conn, user_id, read["fdc_id"]) if read["fdc_id"] is not None else None
+    found: list[dict[str, Any]] = []
     for query in P.search_terms(parsed["food_text"]):
-        foods = [f for f in search_foods(conn, user_id, query, limit=MATCHES_READ) if not P.is_pickle(f["name"], parsed["food_text"])]
-        if foods:
-            foods = sorted(foods, key=lambda f: P.is_ready_made(f["name"], parsed["food_text"]))[:MATCHES_PER_LINE]
-            return [{"food": {k: f.get(k) for k in FOOD_KEYS},
-                     "servings": None if P.sold_dry(f["name"], parsed["text"]) else P.recipe_servings(
-                         parsed["amount"], parsed["unit"], f["serving_desc"], f["serving_g"], f.get("fdc_id"))}
-                    for f in foods]
-    return []
+        found = [f for f in search_foods(conn, user_id, query, limit=MATCHES_READ) if not P.is_pickle(f["name"], parsed["food_text"])]
+        if found:
+            break
+    foods = sorted(found, key=lambda f: P.is_ready_made(f["name"], parsed["food_text"]))
+    if known is not None:
+        theirs = [f for f in foods if f["source"] != "builtin" and K.same_food(f["name"], parsed["food_text"], read["fdc_id"])]
+        foods = [*theirs[:1], known, *foods]
+    elif read["fdc_id"] is not None:
+        line["sure"] = False
+    seen: set[int] = set()
+    foods = [f for f in foods if not (f["id"] in seen or seen.add(f["id"]))][:MATCHES_PER_LINE]
+    line["matches"] = [{"food": {k: f.get(k) for k in FOOD_KEYS},
+                        "servings": K.line_servings(line, f, own=known is not None and f["id"] == known["id"])} for f in foods]
+    if not line["leave_out"] and (not line["matches"] or line["matches"][0]["servings"] is None):
+        line["sure"] = False
+    return line
 
 
 def draft(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any], source_url: str | None) -> dict[str, Any]:
@@ -201,7 +225,7 @@ def draft_of_lines(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any
     for parsed in parsed_lines:
         if not parsed["text"]:
             continue
-        lines.append({**parsed, "matches": match_line(conn, user_id, parsed)})
+        lines.append(match_line(conn, user_id, parsed))
     if not lines:
         raise ApiProblem(422, NO_LINES_TEXT, code="no_lines")
     return {"name": recipe.get("name"), "servings_made": recipe.get("servings_made"), "steps": recipe.get("steps") or [],
@@ -248,7 +272,7 @@ def from_page(body: PageIn, request: Request, user: CurrentUser, conn: sqlite3.C
     if recipe is None:
         # "no_recipe" with a reader: the screen may ask the AI to copy the recipe from the page's words (POST /api/ai/read-recipe).
         raise ApiProblem(422, NO_RECIPE_TEXT, code="no_recipe", readable=reader.can_read)
-    return draft(conn, user.id, P.recipe_from_jsonld(recipe), url)
+    return draft(conn, user.id, P.recipe_from_jsonld(recipe), P.plain_link(url))
 
 
 @router.post("/search", response_model=WebRecipes)

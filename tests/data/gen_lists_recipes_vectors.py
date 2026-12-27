@@ -61,7 +61,11 @@ LINES = [
     "1 chicken, cut up", "10 1/2 oz soup", "  ", "1 cup/240 ml water", "3 ½ cups flour", "¾", "2 cans (15 oz each) beans",
     "1 pound boneless, skinless chicken breasts, trimmed", "Fresh, chopped parsley", "1 large, ripe, peeled", "chopped, , onion", "large,",
     "1.3333333730698 cups diced carrots (1 large)", "0.66666668653488 cup milk", "2.123456 cups flour", "1.125 lb beef", "0.9999 cup oil",
+    "2 T olive oil", "1 t salt", "1 TB butter", "2 ts sugar", "1 heaping cup blueberries", "1 14-ounce can coconut milk", "2 x 400 g tins chickpeas",
+    "2 16 oz packages pasta", "Flour: 500 g", "Ground beef, 300 g", "Optional: 1 tbsp honey", "\u200b1 cup oats", "250g sugar",
 ]
+LINKS = ["https://www.example.com/recipe/1/soup/?hid=abc&did=12&lctg=abc&utm_source=mail&utm_medium=email", "https://example.com/r?id=7&utm_campaign=x#steps",
+         "https://example.com/r?did=7", "https://example.com/r?fbclid=1&page=2", "https://example.com/r", "https://example.com/r?a=1&b=2", "not a link"]
 
 PASTES = ["For the sauce:\n1 cup tomato\n\n2 tsp sugar\nStep 3:\n", "\r\n1 egg\r\n  • 2 cups milk  \r\n",
           "\n".join(f"{i} g banana" for i in range(1, 66)), ""]
@@ -107,6 +111,7 @@ def build() -> dict[str, Any]:
         "recipe_cases": recipe_cases,
         "yield_cases": [{"value": v, "servings": P.yield_of(v)} for v in YIELDS],
         "line_cases": [{"line": line, "parsed": P.parse_line(line)} for line in LINES],
+        "link_cases": [{"url": u, "plain": P.plain_link(u)} for u in LINKS],
         "paste_cases": [{"text": t, "lines": list(P.lines_of_text(t)[0]), "cut": P.lines_of_text(t)[1]} for t in PASTES],
         "term_cases": [{"food": f, "terms": P.search_terms(f)} for f in FOODS],
         "serving_cases": [{"amount": a, "unit": u, "serving_desc": d, "serving_g": g, "servings": P.recipe_servings(a, u, d, g)}

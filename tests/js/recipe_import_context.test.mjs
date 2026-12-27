@@ -18,7 +18,8 @@ function setup() {
     rules: { NUT: {}, NUTRIENTS: [], fmtNum: String, evaluateWarnings: () => [] },
     ui: { KEY_NUMBERS: [], ratingIcon: () => null, renderWarnings() {} },
     util: { debounce: (fn) => fn },
-    recipeImport: { recipeServings: () => 1, searchText: () => '' },
+    recipeImport: { recipeServings: () => 1, searchText: () => '', foodWords: () => [] },
+    recipeKitchen: { readLine: () => ({ fdc_id: null }), lineServings: () => 1 },
     foodPick: { more(list, options) { more.push({ list, ...options }); } },
     request(method, path, body) { const d = deferred(); calls.push({ method, path, body, ...d }); return d.promise; },
     api: {

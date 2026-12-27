@@ -9,6 +9,7 @@
   background: var(--surface); color: var(--text);
   border-radius: 20px 20px 0 0; box-shadow: var(--shadow-lg);
 }
+.sheet:has(> .sheet-form) { overflow: hidden; } /* the body scrolls; a rounded height gave the sheet a second scroll bar */
 .sheet::backdrop { background: rgba(10, 14, 20, 0.55); }
 .sheet-form { display: flex; flex-direction: column; max-height: 92vh; max-height: 92dvh; }
 .sheet-head {

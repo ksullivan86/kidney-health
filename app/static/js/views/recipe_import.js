@@ -2,8 +2,10 @@
 
    Step 1: a recipe page's link (only when the server reads pages: GET /api/recipe-import says `web`), or pasted ingredients
    with a name and how many servings it makes. The server reads the page (never the browser) and answers a draft.
-   Step 2: every ingredient line with the food the app chose, its amount in servings, and a "Checked" box. The person can choose
-   another of the suggestions, search for another food, or leave a line out. Save stays off until every line is checked.
+   Step 2: every ingredient line with the food the app chose. A line the app is sure of (`sure`, from the ingredient table,
+   js/engine/recipe_kitchen.js) is one row with its weight and Change; "salt to taste" is left out and says so. Only the other
+   lines are open and ask for a food, an amount or a tick (owner, 2026-12-26: "lots of ingredients need manual setting"). The
+   person can choose another of the suggestions, search for another food, or leave a line out. Save waits for the open lines.
    A line with no match offers "Find this food": the search starts with the line's own words, USDA's closest foods come under the
    food list, and a food in neither can be added from its label (KH.foodPick.more). An amount can be typed in servings, grams or
    ounces, and "Add an ingredient" adds one the page left out (a family member, 2026-12-26: "Won't find the item and won't let me
@@ -284,8 +286,13 @@
     st.draft = draft;
     st.rows = draft.lines.map((line) => {
       const first = line.matches[0];
-      return { line, options: line.matches.map((m) => m.food), choice: first ? 0 : 'skip',
+      const row = { line, options: line.matches.map((m) => m.food), choice: first ? 0 : 'skip',
         servings: first && first.servings != null ? first.servings : null, unit: 'servings', checked: false };
+      if (first && !line.leave_out && !fits(line, first.food)) { row.choice = 'skip'; row.servings = null; row.unknown = true; } // offered, not chosen
+      if (line.leave_out) row.choice = 'skip'; // "salt to taste": the recipe gives no amount
+      row.checked = !!line.sure && (row.choice === 'skip' || row.servings != null);
+      row.open = !row.checked;
+      return row;
     });
     $('#recipe-import-back').hidden = !!st.fromApp;
     $('#sheet-recipe-import-sub').textContent = draft.app_name ? `From your ${draft.app_name}` : draft.source_url ? 'From a recipe page'
@@ -324,7 +331,7 @@
   function addRow() {
     if (st.busy) return;
     st.rows.push({ line: { text: 'Another ingredient', amount: null, unit: null, food_text: '', matches: [] }, options: [], choice: 'search', servings: null,
-      unit: 'servings', checked: false, added: true });
+      unit: 'servings', checked: false, open: true, added: true });
     $('#ri-lines').append(lineItem(st.rows[st.rows.length - 1], st.rows.length - 1));
     update();
   }
@@ -338,6 +345,8 @@
     const li = h('li', { class: 'ri-line', id: `ri-line-${i}` });
     const draw = () => {
       clear(li);
+      li.classList.toggle('ri-line-open', !!row.open);
+      if (!row.open) { li.append(settled(row, i, () => { row.open = true; draw(); const s = $(`#ri-food-${i}`); if (s) s.focus(); })); return; }
       const sel = h('select', { id: `ri-food-${i}`, 'aria-label': `Food for “${row.line.text}”` },
         ...row.options.map((f, k) => h('option', { value: String(k) }, `${f.name} (${f.serving_desc})`)),
         h('option', { value: 'search' }, 'Search for another food…'),
@@ -365,15 +374,20 @@
           const m = row.line.matches.find((x) => x.food.id === row.options[row.choice].id);
           row.servings = m ? m.servings : null;
         }
+        row.checked = row.choice === 'skip' || (typeof row.choice === 'number' && row.servings != null); // they chose it: no tick on top
         draw(); update();
         const again = $(`#ri-food-${i}`); if (again) again.focus();
       });
-      sv.addEventListener('input', () => { const v = Number(sv.value); row.servings = sv.value.trim() && v > 0 ? servingsOf(v, row.unit, food) : null; row.checked = false; ok.checked = false; update(); });
+      sv.addEventListener('input', () => { const v = Number(sv.value); row.servings = sv.value.trim() && v > 0 ? servingsOf(v, row.unit, food) : null; row.checked = ok.checked = row.servings != null; update(); });
       ok.addEventListener('change', () => {
         if (ok.checked && needsAmount(row)) { ok.checked = false; sv.focus(); toast('Enter the amount first, or leave this out.', 'error'); return; }
-        row.checked = ok.checked; update();
+        row.checked = ok.checked;
+        if (row.checked) { row.open = false; draw(); }
+        update();
+        if (row.checked) goToOpen(true);
       });
       li.append(h('div', { class: 'ri-line-text' }, food ? ratingIcon(food.kidney_rating, { decorative: true }) : null, h('b', {}, row.line.text)));
+      if (!row.line.sure && !row.added) li.append(h('p', { class: 'hint ri-why' }, whyAsked(row)));
       li.append(h('div', { class: 'ri-line-choice' }, sel));
       if (row.choice === 'search') li.append(searchBox(row, i, draw));
       if (food) {
@@ -384,8 +398,8 @@
         const notes = (food.warnings || []).filter((w) => w.nutrient === 'avoid_ckd' || ADDITIVE_FLAGS.includes(w.flag)).map((w) => w.message);
         if (notes.length) li.append(h('p', { class: 'hint ri-line-warn' }, notes.join(' · ')));
       } else if (row.choice === 'skip') {
-        li.append(h('p', { class: 'hint' }, row.line.matches.length ? 'Left out: not counted in the numbers.' : 'No food in your list matches this line. Find one, or leave it out: it is then not counted.'));
-        if (!row.line.matches.length) {
+        li.append(h('p', { class: 'hint' }, row.line.matches.length && !row.unknown ? 'Left out: not counted in the numbers.' : 'Find it, or leave it out: it is then not counted.'));
+        if (!row.line.matches.length || row.unknown) {
           li.append(h('div', { class: 'settings-actions' }, h('button', { class: 'btn primary small', type: 'button', id: `ri-find-${i}`, 'aria-label': `Find a food for “${row.line.text}”`,
             onclick: () => { if (st.busy) return; row.choice = 'search'; row.checked = false; draw(); update(); } }, 'Find this food')));
         }
@@ -395,6 +409,35 @@
     draw();
     return li;
   }
+
+  /** The first food is worth choosing: the ingredient table knows the line, or the food's name has every word of it. A food that
+      shares one word only ("pepperoncini rings" and onion rings) is in the list to pick, and that is all. */
+  function fits(line, food) {
+    if (KH.recipeKitchen.readLine(line).fdc_id != null) return true;
+    const name = `${food.name} ${food.brand || ''}`.toLowerCase();
+    return KH.recipeImport.foodWords(line.food_text).every((w) => name.includes(w));
+  }
+
+  /** Why a line is asked about, in a few words. */
+  function whyAsked(row) {
+    if (!row.line.matches.length || row.unknown) return 'The app does not know this food.';
+    if (row.line.matches[0].servings == null) return row.line.amount == null ? 'The recipe gives no amount.' : 'The app cannot tell how much this is.';
+    if (/\bbone[- ]?in\b|\bon the bone\b/i.test(row.line.text)) return 'This weight has the bones in it. Enter how much meat there is without them.';
+    return 'The app is not sure this is the right food.';
+  }
+
+  /** A line that needs nothing: its words, the food and its weight on one row, with Change. */
+  function settled(row, i, change) {
+    const food = typeof row.choice === 'number' ? row.options[row.choice] : null;
+    const grams = food && food.serving_g > 0 ? row.servings * food.serving_g : null;
+    const weight = grams == null ? `${fmtServings(row.servings)} × ${food ? food.serving_desc : ''}` : `${grams >= 10 ? Math.round(grams) : Math.round(grams * 10) / 10} g`;
+    return h('div', { class: 'ri-done' },
+      h('div', { class: 'ri-done-main' },
+        h('div', { class: 'ri-line-text' }, food ? ratingIcon(food.kidney_rating, { decorative: true }) : null, h('b', {}, row.line.text)),
+        h('div', { class: 'muted small' }, food ? `${food.name}, ${weight}` : 'Left out: not counted in the numbers.')),
+      h('button', { class: 'btn secondary small', type: 'button', id: `ri-change-${i}`, 'aria-label': `Change “${row.line.text}”`, onclick: () => { if (!st.busy) change(); } }, 'Change'));
+  }
+  const fmtServings = (v) => String(Math.round(v * 100) / 100);
 
   /** An amount typed in `unit` as servings of the food, at least the smallest a meal keeps. */
   function servingsOf(v, unit, food) {
@@ -413,10 +456,11 @@
       if (k < 0) { row.options.push(f); k = row.options.length - 1; }
       row.choice = k;
       if (row.added) row.line.text = f.name;
-      row.servings = dry(f, row) ? null : KH.recipeImport.recipeServings(row.line.amount, row.line.unit, f.serving_desc, f.serving_g, f.fdc_id);
-      row.checked = false;
+      row.servings = KH.recipeKitchen.lineServings(row.line, f);
+      row.checked = row.servings != null; // they chose the food and the line says how much
+      row.open = !row.checked;
       redraw(); update();
-      const sv = $(`#ri-sv-${i}`); if (sv) sv.focus();
+      const next = $(`#ri-sv-${i}`) || $(`#ri-change-${i}`); if (next) next.focus();
     };
     const run = async () => {
       if (!current(session, turn) || !input.isConnected) return;
@@ -487,18 +531,19 @@
     const allChecked = rows.every((r) => r.checked);
     const empty = rows.filter(needsAmount).length;
     const ready = allChecked && !empty && inc.length > 0 && $('#ri-review-name').value.trim();
-    const checked = rows.filter((r) => r.checked).length;
+    const open = rows.filter((r) => !r.checked).length;
     st.ready = !!ready;
     // Not ready: the button says what is left, and pressing it goes there (a report, 2026-12-26: stuck at "14 of 14").
     goButton(st.busy ? 'Saving…' : ready ? 'Save recipe' : empty ? `Enter ${empty} ${empty === 1 ? 'amount' : 'amounts'}`
-      : !allChecked ? `Check every line (${checked} of ${rows.length})` : !inc.length ? 'Choose a food' : 'Name the recipe', st.busy);
+      : !allChecked ? `Check ${open} ${open === 1 ? 'line' : 'lines'}` : !inc.length ? 'Choose a food' : 'Name the recipe', st.busy);
   }
 
   /** The first thing that keeps the recipe from being saved: an amount, a line not checked, no food at all, or the name. */
-  function goToOpen() {
+  function goToOpen(onlyLines = false) {
     const rows = lineRows();
     const row = rows.find(needsAmount) || rows.find((r) => !r.checked) || (rows.some((r) => typeof r.choice === 'number') ? null : rows[0]);
-    if (!row) { $('#ri-review-name').focus(); return; }
+    if (!row) { (onlyLines ? $('#recipe-import-go') : $('#ri-review-name')).focus(); return; }
+    if (!row.open) { row.open = true; drawRows(); }
     const i = st.rows.indexOf(row);
     const el = needsAmount(row) ? $(`#ri-sv-${i}`) : row.checked ? $(`#ri-food-${i}`) : $(`#ri-ok-${i}`);
     if (!el) return;

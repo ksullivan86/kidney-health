@@ -719,6 +719,166 @@
     "text": "0.9999 cup oil",
     "unit": "cup"
    }
+  },
+  {
+   "line": "2 T olive oil",
+   "parsed": {
+    "amount": 2.0,
+    "food_text": "olive oil",
+    "note": null,
+    "text": "2 T olive oil",
+    "unit": "tbsp"
+   }
+  },
+  {
+   "line": "1 t salt",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "salt",
+    "note": null,
+    "text": "1 t salt",
+    "unit": "tsp"
+   }
+  },
+  {
+   "line": "1 TB butter",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "butter",
+    "note": null,
+    "text": "1 TB butter",
+    "unit": "tbsp"
+   }
+  },
+  {
+   "line": "2 ts sugar",
+   "parsed": {
+    "amount": 2.0,
+    "food_text": "sugar",
+    "note": null,
+    "text": "2 ts sugar",
+    "unit": "tsp"
+   }
+  },
+  {
+   "line": "1 heaping cup blueberries",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "blueberries",
+    "note": null,
+    "text": "1 heaping cup blueberries",
+    "unit": "cup"
+   }
+  },
+  {
+   "line": "1 14-ounce can coconut milk",
+   "parsed": {
+    "amount": 14.0,
+    "food_text": "coconut milk",
+    "note": null,
+    "text": "1 14-ounce can coconut milk",
+    "unit": "oz"
+   }
+  },
+  {
+   "line": "2 x 400 g tins chickpeas",
+   "parsed": {
+    "amount": 800.0,
+    "food_text": "chickpeas",
+    "note": null,
+    "text": "2 x 400 g tins chickpeas",
+    "unit": "g"
+   }
+  },
+  {
+   "line": "2 16 oz packages pasta",
+   "parsed": {
+    "amount": 32.0,
+    "food_text": "pasta",
+    "note": null,
+    "text": "2 16 oz packages pasta",
+    "unit": "oz"
+   }
+  },
+  {
+   "line": "Flour: 500 g",
+   "parsed": {
+    "amount": 500.0,
+    "food_text": "Flour",
+    "note": null,
+    "text": "500 g Flour",
+    "unit": "g"
+   }
+  },
+  {
+   "line": "Ground beef, 300 g",
+   "parsed": {
+    "amount": 300.0,
+    "food_text": "Ground beef",
+    "note": null,
+    "text": "300 g Ground beef",
+    "unit": "g"
+   }
+  },
+  {
+   "line": "Optional: 1 tbsp honey",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "honey",
+    "note": null,
+    "text": "1 tbsp honey",
+    "unit": "tbsp"
+   }
+  },
+  {
+   "line": "​1 cup oats",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "oats",
+    "note": null,
+    "text": "1 cup oats",
+    "unit": "cup"
+   }
+  },
+  {
+   "line": "250g sugar",
+   "parsed": {
+    "amount": 250.0,
+    "food_text": "sugar",
+    "note": null,
+    "text": "250g sugar",
+    "unit": "g"
+   }
+  }
+ ],
+ "link_cases": [
+  {
+   "plain": "https://www.example.com/recipe/1/soup/",
+   "url": "https://www.example.com/recipe/1/soup/?hid=abc&did=12&lctg=abc&utm_source=mail&utm_medium=email"
+  },
+  {
+   "plain": "https://example.com/r?id=7#steps",
+   "url": "https://example.com/r?id=7&utm_campaign=x#steps"
+  },
+  {
+   "plain": "https://example.com/r?did=7",
+   "url": "https://example.com/r?did=7"
+  },
+  {
+   "plain": "https://example.com/r?page=2",
+   "url": "https://example.com/r?fbclid=1&page=2"
+  },
+  {
+   "plain": "https://example.com/r",
+   "url": "https://example.com/r"
+  },
+  {
+   "plain": "https://example.com/r?a=1&b=2",
+   "url": "https://example.com/r?a=1&b=2"
+  },
+  {
+   "plain": "not a link",
+   "url": "not a link"
   }
  ],
  "list_text_cases": [

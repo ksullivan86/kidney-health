@@ -126,25 +126,38 @@
       const lines = [];
       for (const parsed of parsedLines) {
         if (!parsed.text) continue;
-        let matches = [];
-        for (const q of R.searchTerms(parsed.food_text)) {
-          const read = this._searchFoods(q, null, null, 12).filter((f) => !R.isPickle(f.name, parsed.food_text)); // as recipe_import/api.py match_line: a fried form goes last
-          const foods = [false, true].flatMap((made) => read.filter((f) => R.isReadyMade(f.name, parsed.food_text) === made)).slice(0, 3);
-          if (foods.length) {
-            matches = foods.map((f) => ({ food: Object.fromEntries(FOOD_KEYS.map((k) => [k, f[k] === undefined ? null : f[k]])),
-              servings: R.soldDry(f.name, parsed.text) ? null : R.recipeServings(parsed.amount, parsed.unit, f.serving_desc, f.serving_g, f.fdc_id) }));
-            break;
-          }
-        }
-        lines.push({ ...parsed, matches });
+        lines.push(this._importLine(parsed));
       }
       if (!lines.length) fail(422, 'No ingredient lines were found. Paste one ingredient on each line.', { code: 'no_lines' });
       return { name: recipe.name || null, servings_made: recipe.servings_made ?? null, steps: recipe.steps || [], steps_cut: !!recipe.steps_cut,
         lines_cut: !!recipe.lines_cut, source_url: sourceUrl, lines, notice: CHECK_TEXT, estimate: ESTIMATE_TEXT };
     },
+    // Twin of match_line: the food recipes mean by the line's words (engine/recipe_kitchen.js), then this person's own search.
+    _importLine(parsed) {
+      const W = KH.recipeKitchen;
+      const read = W.readLine(parsed);
+      const line = { ...parsed, grams: read.grams, sure: read.sure, leave_out: read.leave_out };
+      const order = ['custom', 'builtin'];
+      const place = (f) => (order.includes(f.source) ? order.indexOf(f.source) : 2);
+      const known = read.fdc_id == null ? null : this._foods.filter((f) => f.fdc_id === read.fdc_id && !f.hidden && this._foodVisible(f))
+        .sort((x, y) => place(x) - place(y) || x.id - y.id).map((f) => this._foodView(f))[0] || null;
+      let found = [];
+      for (const q of R.searchTerms(parsed.food_text)) {
+        found = this._searchFoods(q, null, null, 12).filter((f) => !R.isPickle(f.name, parsed.food_text));
+        if (found.length) break;
+      }
+      let foods = [false, true].flatMap((made) => found.filter((f) => R.isReadyMade(f.name, parsed.food_text) === made)); // a fried form goes last
+      if (known) foods = [...foods.filter((f) => f.source !== 'builtin' && W.sameFood(f.name, parsed.food_text, read.fdc_id)).slice(0, 1), known, ...foods];
+      else if (read.fdc_id != null) line.sure = false;
+      foods = foods.filter((f, i) => foods.findIndex((x) => x.id === f.id) === i).slice(0, 3);
+      line.matches = foods.map((f) => ({ food: Object.fromEntries(FOOD_KEYS.map((k) => [k, f[k] === undefined ? null : f[k]])),
+        servings: W.lineServings(line, f, !!known && f.id === known.id) }));
+      if (!line.leave_out && (!foods.length || line.matches[0].servings == null)) line.sure = false;
+      return line;
+    },
   });
   const FOOD_KEYS = ['id', 'name', 'brand', 'category', 'source', 'serving_desc', 'serving_g', 'nutrients', 'flags', 'warnings', 'kidney_rating', 'hidden'];
-  const CHECK_TEXT = 'Check each food the app chose, and fix it if it is wrong. Nothing is saved until you press Save.';
+  const CHECK_TEXT = 'The app chose a food and an amount for each line. It asks about the lines it is not sure of. Look over the rest: you can change any of them.';
   const ESTIMATE_TEXT = 'These numbers are estimates. Recipe sites rarely list potassium or phosphorus, so the app works them out from its '
     + 'own food list. Cooking, soaking and draining change what ends up on the plate, and the app does not count that.';
 
@@ -343,7 +356,7 @@
     }
     const recipe = R.pageRecipe(answer.html);
     if (!recipe) fail(422, NO_RECIPE_TEXT, { code: 'no_recipe' });
-    return { ...api._importDraft(R.recipeFromJsonld(recipe), url), read_on: 'phone' };
+    return { ...api._importDraft(R.recipeFromJsonld(recipe), R.plainLink(url)), read_on: 'phone' };
   }
 
   route('GET', '/api/recipe-import', function () {
@@ -402,7 +415,7 @@
     if (M.checkSourceUrl(url) || (port && !['80', '443'].includes(port))) {
       fail(400, 'That link cannot be read. Use a web address that starts with http:// or https://.', { code: 'bad_link' });
     }
-    return this._importDraft(R.recipeFromJsonld(R.findRecipe(SAMPLE_PAGE)), url);
+    return this._importDraft(R.recipeFromJsonld(R.findRecipe(SAMPLE_PAGE)), R.plainLink(url));
   });
   route('POST', '/api/recipe-import/text', function ({ body }) {
     this._currentUser();

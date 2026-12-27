@@ -1,0 +1,1616 @@
+{
+ "line_cases": [
+  {
+   "line": "1 cup whole-wheat orzo",
+   "read": {
+    "fdc_id": 169738,
+    "grams": 122.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 tablespoon olive oil",
+   "read": {
+    "fdc_id": 171413,
+    "grams": 13.5,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1.3333333730698 cups diced carrots (1 large)",
+   "read": {
+    "fdc_id": 170393,
+    "grams": 170.67,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1.3333333730698 cups diced fennel bulb (1 medium bulb)",
+   "read": {
+    "fdc_id": 169385,
+    "grams": 116.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup chopped onion",
+   "read": {
+    "fdc_id": 170000,
+    "grams": 160.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 tablespoon minced garlic",
+   "read": {
+    "fdc_id": 169230,
+    "grams": 8.4,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1.5 teaspoons dried oregano",
+   "read": {
+    "fdc_id": 171328,
+    "grams": 1.5,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "4 cups reduced-sodium chicken broth",
+   "read": {
+    "fdc_id": 172888,
+    "grams": 960.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "0.5 teaspoon salt",
+   "read": {
+    "fdc_id": 173468,
+    "grams": 3.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "0.25 teaspoon ground pepper",
+   "read": {
+    "fdc_id": 170931,
+    "grams": 0.57,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 pound boneless, skinless chicken breast",
+   "read": {
+    "fdc_id": 171077,
+    "grams": 453.59,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "0.25 cup lemon juice",
+   "read": {
+    "fdc_id": 167747,
+    "grams": 61.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "0.5 cup crumbled feta cheese",
+   "read": {
+    "fdc_id": 173420,
+    "grams": 75.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 tablespoon minced fresh dill",
+   "read": {
+    "fdc_id": 172233,
+    "grams": 0.56,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 medium pineapple, peeled and cored",
+   "read": {
+    "fdc_id": 169124,
+    "grams": 905.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "12 slices bacon",
+   "read": {
+    "fdc_id": 167914,
+    "grams": 96.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "3 cloves garlic, minced",
+   "read": {
+    "fdc_id": 169230,
+    "grams": 9.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 head garlic",
+   "read": {
+    "fdc_id": 169230,
+    "grams": null,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 heads broccoli, cut into florets",
+   "read": {
+    "fdc_id": 170379,
+    "grams": 1216.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 bunch cilantro",
+   "read": {
+    "fdc_id": 169997,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 (14.5 oz) can diced tomatoes",
+   "read": {
+    "fdc_id": 170051,
+    "grams": 411.07,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 15-ounce cans black beans, drained and rinsed",
+   "read": {
+    "fdc_id": 175188,
+    "grams": 518.8,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 x 400 g tins chickpeas",
+   "read": {
+    "fdc_id": 173800,
+    "grams": 452.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 14 oz can coconut milk",
+   "read": {
+    "fdc_id": 170173,
+    "grams": 396.89,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "Salt and pepper, to taste",
+   "read": {
+    "fdc_id": 173468,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
+   "line": "Kosher salt",
+   "read": {
+    "fdc_id": 173468,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
+   "line": "Olive oil, for frying",
+   "read": {
+    "fdc_id": 171413,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
+   "line": "Fresh parsley, for garnish",
+   "read": {
+    "fdc_id": 170416,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 pinch cayenne pepper",
+   "read": {
+    "fdc_id": 170932,
+    "grams": 0.11,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "Juice of 1 lemon",
+   "read": {
+    "fdc_id": 167747,
+    "grams": 48.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "Zest and juice of 1 lime",
+   "read": {
+    "fdc_id": 168156,
+    "grams": 44.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 tablespoons lemon zest",
+   "read": {
+    "fdc_id": 167749,
+    "grams": 12.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "4 tablespoons butter, melted",
+   "read": {
+    "fdc_id": 173430,
+    "grams": 56.8,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 stick unsalted butter",
+   "read": {
+    "fdc_id": 173430,
+    "grams": 113.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 large eggs, beaten",
+   "read": {
+    "fdc_id": 171287,
+    "grams": 100.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "3 egg whites",
+   "read": {
+    "fdc_id": 172183,
+    "grams": 99.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 cups all-purpose flour, plus more for dusting",
+   "read": {
+    "fdc_id": 168894,
+    "grams": 250.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup packed brown sugar",
+   "read": {
+    "fdc_id": 168833,
+    "grams": 220.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup heavy cream",
+   "read": {
+    "fdc_id": 170859,
+    "grams": 238.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1/2 cup sour cream or Greek yogurt",
+   "read": {
+    "fdc_id": 171257,
+    "grams": 115.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "200 g pasta",
+   "read": {
+    "fdc_id": 169736,
+    "grams": 200.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "8 oz spaghetti",
+   "read": {
+    "fdc_id": 169736,
+    "grams": 226.8,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 cups cooked white rice",
+   "read": {
+    "fdc_id": 168878,
+    "grams": 316.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 1/2 cups long grain white rice",
+   "read": {
+    "fdc_id": 168877,
+    "grams": 277.5,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup dried lentils",
+   "read": {
+    "fdc_id": 172420,
+    "grams": 192.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup canned lentils",
+   "read": {
+    "fdc_id": 172421,
+    "grams": 198.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 lb ground beef",
+   "read": {
+    "fdc_id": 171796,
+    "grams": 453.59,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "Ground beef, 300 g",
+   "read": {
+    "fdc_id": 171796,
+    "grams": 300.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "Optional: 1/4 cup raisins",
+   "read": {
+    "fdc_id": 168165,
+    "grams": 41.25,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 large carrots, peeled and sliced",
+   "read": {
+    "fdc_id": 170393,
+    "grams": 144.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 large onion, finely chopped",
+   "read": {
+    "fdc_id": 170000,
+    "grams": 150.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 stalks celery, diced",
+   "read": {
+    "fdc_id": 169988,
+    "grams": 80.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 inch piece ginger, grated",
+   "read": {
+    "fdc_id": 169231,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
+   "line": "4 cups baby spinach",
+   "read": {
+    "fdc_id": 168462,
+    "grams": 120.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup shredded cheddar cheese",
+   "read": {
+    "fdc_id": 173414,
+    "grams": 113.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1/2 cup grated Parmesan",
+   "read": {
+    "fdc_id": 171247,
+    "grams": 50.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 slices bread",
+   "read": {
+    "fdc_id": 174924,
+    "grams": 58.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup dragon sauce",
+   "read": {
+    "fdc_id": null,
+    "grams": null,
+    "leave_out": false,
+    "sure": false
+   }
+  },
+  {
+   "line": "1 packet mystery mix",
+   "read": {
+    "fdc_id": null,
+    "grams": null,
+    "leave_out": false,
+    "sure": false
+   }
+  },
+  {
+   "line": "6 skewers",
+   "read": {
+    "fdc_id": null,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
+   "line": "Parchment paper",
+   "read": {
+    "fdc_id": null,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup water",
+   "read": {
+    "fdc_id": 173647,
+    "grams": 237.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 tbsp low sodium soy sauce",
+   "read": {
+    "fdc_id": 172473,
+    "grams": 28.4,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 tsp vanilla extract",
+   "read": {
+    "fdc_id": 173471,
+    "grams": 4.2,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 tbsp honey",
+   "read": {
+    "fdc_id": 169640,
+    "grams": 21.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 lb chicken thighs, bone-in, skin-on",
+   "read": {
+    "fdc_id": 173627,
+    "grams": 907.18,
+    "leave_out": false,
+    "sure": false
+   }
+  },
+  {
+   "line": "1 rotisserie chicken",
+   "read": {
+    "fdc_id": 171477,
+    "grams": null,
+    "leave_out": false,
+    "sure": false
+   }
+  },
+  {
+   "line": "2 cups shredded rotisserie chicken",
+   "read": {
+    "fdc_id": 171477,
+    "grams": 280.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 whole chicken (about 4 pounds)",
+   "read": {
+    "fdc_id": 171447,
+    "grams": 1814.37,
+    "leave_out": false,
+    "sure": false
+   }
+  },
+  {
+   "line": "1 whole chicken breast",
+   "read": {
+    "fdc_id": 171077,
+    "grams": 272.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 lb boneless, skinless chicken thighs",
+   "read": {
+    "fdc_id": 173627,
+    "grams": 907.18,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "4 salmon fillets",
+   "read": {
+    "fdc_id": 175167,
+    "grams": 680.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 green onions, sliced",
+   "read": {
+    "fdc_id": 170005,
+    "grams": 30.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 avocado",
+   "read": {
+    "fdc_id": 171705,
+    "grams": 201.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1/2 red bell pepper",
+   "read": {
+    "fdc_id": 170108,
+    "grams": 59.5,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 cup frozen peas",
+   "read": {
+    "fdc_id": 170016,
+    "grams": 134.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "heaping cup blueberries",
+   "read": {
+    "fdc_id": 171711,
+    "grams": null,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "2 T olive oil",
+   "read": {
+    "fdc_id": 171413,
+    "grams": 27.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "1 kg potatoes",
+   "read": {
+    "fdc_id": 170026,
+    "grams": 1000.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "some chives",
+   "read": {
+    "fdc_id": 169994,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  }
+ ],
+ "plain_words": [
+  "about",
+  "above",
+  "additional",
+  "any",
+  "approx",
+  "approximately",
+  "arthur",
+  "as",
+  "at",
+  "baby",
+  "back",
+  "bag",
+  "bashed",
+  "beaten",
+  "below",
+  "best",
+  "big",
+  "bite",
+  "block",
+  "bob",
+  "bone",
+  "boneless",
+  "bottle",
+  "bottom",
+  "bought",
+  "box",
+  "brewed",
+  "broken",
+  "bruised",
+  "brushing",
+  "bulb",
+  "bunch",
+  "c",
+  "cage",
+  "can",
+  "canned",
+  "caught",
+  "certified",
+  "chilled",
+  "chopped",
+  "chunk",
+  "chunky",
+  "cleaned",
+  "clove",
+  "cm",
+  "co",
+  "coarse",
+  "coarsely",
+  "cold",
+  "container",
+  "cook",
+  "cooked",
+  "cooking",
+  "cool",
+  "cored",
+  "couple",
+  "cracked",
+  "crown",
+  "crumbled",
+  "crushed",
+  "crystal",
+  "cube",
+  "cubed",
+  "cup",
+  "cut",
+  "dash",
+  "day",
+  "defrosted",
+  "deseeded",
+  "desired",
+  "deveined",
+  "diamond",
+  "diced",
+  "divided",
+  "dollop",
+  "drained",
+  "drizzle",
+  "drizzling",
+  "dusting",
+  "each",
+  "ear",
+  "egg",
+  "end",
+  "equal",
+  "everyday",
+  "extra",
+  "farm",
+  "fashioned",
+  "favorite",
+  "favourite",
+  "fed",
+  "few",
+  "fillet",
+  "fine",
+  "finely",
+  "firm",
+  "firmly",
+  "flat",
+  "floret",
+  "for",
+  "free",
+  "fresh",
+  "freshly",
+  "frozen",
+  "frying",
+  "g",
+  "gallon",
+  "garnish",
+  "generous",
+  "generously",
+  "glug",
+  "goldn",
+  "good",
+  "gourmet",
+  "gram",
+  "grass",
+  "grated",
+  "greasing",
+  "ground",
+  "half",
+  "halved",
+  "handful",
+  "happy",
+  "head",
+  "heaped",
+  "heaping",
+  "high",
+  "homemade",
+  "hot",
+  "hulled",
+  "husked",
+  "i",
+  "if",
+  "in",
+  "inch",
+  "intact",
+  "into",
+  "item",
+  "jar",
+  "jarred",
+  "joe",
+  "juiced",
+  "julienned",
+  "jumbo",
+  "just",
+  "kg",
+  "kikkoman",
+  "kind",
+  "king",
+  "kirkland",
+  "knob",
+  "large",
+  "lb",
+  "leaf",
+  "leftover",
+  "level",
+  "lifeway",
+  "light",
+  "lightly",
+  "like",
+  "little",
+  "long",
+  "loosely",
+  "lovely",
+  "maldon",
+  "mashed",
+  "mccormick",
+  "medium",
+  "melted",
+  "mill",
+  "minced",
+  "mini",
+  "ml",
+  "more",
+  "morton",
+  "my",
+  "natural",
+  "naturally",
+  "nature",
+  "needed",
+  "new",
+  "nice",
+  "note",
+  "old",
+  "on",
+  "only",
+  "optional",
+  "or",
+  "organic",
+  "ounce",
+  "our",
+  "oz",
+  "package",
+  "packed",
+  "packet",
+  "part",
+  "pasture",
+  "patted",
+  "peeled",
+  "piece",
+  "pinch",
+  "pint",
+  "pitted",
+  "plain",
+  "plump",
+  "plus",
+  "portion",
+  "pound",
+  "premium",
+  "prepared",
+  "punnet",
+  "pure",
+  "quality",
+  "quart",
+  "quarter",
+  "quartered",
+  "raised",
+  "range",
+  "raw",
+  "real",
+  "recipe",
+  "refrigerated",
+  "regular",
+  "removed",
+  "required",
+  "rib",
+  "ribbon",
+  "rinsed",
+  "ripe",
+  "roasted",
+  "room",
+  "roughly",
+  "salted",
+  "scant",
+  "scoop",
+  "scrubbed",
+  "see",
+  "seeded",
+  "separated",
+  "serve",
+  "serving",
+  "several",
+  "shaved",
+  "shelled",
+  "shredded",
+  "shucked",
+  "sifted",
+  "simply",
+  "simplynature",
+  "size",
+  "sized",
+  "skin",
+  "skinless",
+  "slice",
+  "sliced",
+  "small",
+  "smashed",
+  "snipped",
+  "soft",
+  "softened",
+  "some",
+  "splash",
+  "sprig",
+  "sprinkle",
+  "sprinkling",
+  "square",
+  "squeezed",
+  "stalk",
+  "stem",
+  "stemmed",
+  "stick",
+  "store",
+  "strip",
+  "style",
+  "such",
+  "sustainable",
+  "t",
+  "tablespoon",
+  "tail",
+  "taste",
+  "tb",
+  "tbs",
+  "tbsp",
+  "teaspoon",
+  "temp",
+  "temperature",
+  "tender",
+  "thawed",
+  "thick",
+  "thickly",
+  "thin",
+  "thinly",
+  "third",
+  "thumb",
+  "tin",
+  "tinned",
+  "tiny",
+  "to",
+  "toasted",
+  "top",
+  "torn",
+  "trader",
+  "trimmed",
+  "tsp",
+  "type",
+  "uncooked",
+  "unit",
+  "unpeeled",
+  "unsalted",
+  "use",
+  "used",
+  "variety",
+  "very",
+  "warm",
+  "washed",
+  "we",
+  "wedge",
+  "well",
+  "whole",
+  "wild",
+  "wiped",
+  "with",
+  "without",
+  "x",
+  "you",
+  "young",
+  "your",
+  "zested"
+ ],
+ "serving_cases": [
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "2 cups chopped onion",
+   "own": false,
+   "servings": 4.0
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "2 cups chopped onion",
+   "own": true,
+   "servings": 4.0
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "2 cups chopped onion",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "2 cups chopped onion",
+   "own": true,
+   "servings": 2.03
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "2 cups chopped onion",
+   "own": false,
+   "servings": 5.33
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "2 cups chopped onion",
+   "own": true,
+   "servings": 5.33
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "2 cups chopped onion",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "2 cups chopped onion",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "1 cup rice",
+   "own": false,
+   "servings": 2.0
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "1 cup rice",
+   "own": true,
+   "servings": 2.31
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "1 cup rice",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "1 cup rice",
+   "own": true,
+   "servings": 1.17
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "1 cup rice",
+   "own": false,
+   "servings": 3.08
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "1 cup rice",
+   "own": true,
+   "servings": 3.08
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "1 cup rice",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "1 cup rice",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "1 cup cooked rice",
+   "own": false,
+   "servings": 2.0
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "1 cup cooked rice",
+   "own": true,
+   "servings": 1.98
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "1 cup cooked rice",
+   "own": false,
+   "servings": 1.0
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "1 cup cooked rice",
+   "own": true,
+   "servings": 1.0
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "1 cup cooked rice",
+   "own": false,
+   "servings": 2.63
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "1 cup cooked rice",
+   "own": true,
+   "servings": 2.63
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "1 cup cooked rice",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "1 cup cooked rice",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "4 slices bread",
+   "own": false,
+   "servings": 1.45
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "4 slices bread",
+   "own": true,
+   "servings": 1.45
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "4 slices bread",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "4 slices bread",
+   "own": true,
+   "servings": 0.73
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "4 slices bread",
+   "own": false,
+   "servings": 1.93
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "4 slices bread",
+   "own": true,
+   "servings": 1.93
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "4 slices bread",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "4 slices bread",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "200 g pasta",
+   "own": false,
+   "servings": 2.5
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "200 g pasta",
+   "own": true,
+   "servings": 2.5
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "200 g pasta",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "200 g pasta",
+   "own": true,
+   "servings": 1.27
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "200 g pasta",
+   "own": false,
+   "servings": 3.33
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "200 g pasta",
+   "own": true,
+   "servings": 3.33
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "200 g pasta",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "200 g pasta",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "1 cup dragon sauce",
+   "own": false,
+   "servings": 2.0
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "1 cup dragon sauce",
+   "own": true,
+   "servings": 2.0
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "1 cup dragon sauce",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "1 cup dragon sauce",
+   "own": true,
+   "servings": 1.0
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "1 cup dragon sauce",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "1 cup dragon sauce",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "1 cup dragon sauce",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "1 cup dragon sauce",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "Salt to taste",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Chopped onion, bag",
+    "serving_desc": "1/2 cup (80 g)",
+    "serving_g": 80
+   },
+   "line": "Salt to taste",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "Salt to taste",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Rice, white, cooked",
+    "serving_desc": "1 cup (158 g)",
+    "serving_g": 158
+   },
+   "line": "Salt to taste",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "Salt to taste",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Bread",
+    "serving_desc": "2 slices (60 g)",
+    "serving_g": 60
+   },
+   "line": "Salt to taste",
+   "own": true,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "Salt to taste",
+   "own": false,
+   "servings": null
+  },
+  {
+   "food": {
+    "name": "Sauce",
+    "serving_desc": "1 serving",
+    "serving_g": null
+   },
+   "line": "Salt to taste",
+   "own": true,
+   "servings": null
+  }
+ ]
+}

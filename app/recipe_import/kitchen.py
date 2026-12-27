@@ -57,6 +57,8 @@ _ZEST = re.compile(r"\bzest", re.IGNORECASE)
 _NOTE_KIND = re.compile(r"\b(cooked|dried|frozen|hard[- ]boiled)\b", re.IGNORECASE)
 _NOT_KIND = re.compile(r"\b(?:uncooked|un-cooked|not cooked|pre-cooked|pat(?:ted)? dried)\b", re.IGNORECASE)
 _PAREN = re.compile(r"\(([^()]*)\)")
+_BONES = re.compile(r"\bbone[- ]?in\b|\bon the bone\b", re.IGNORECASE)
+_WHOLE_BIRD = re.compile(r"\b(?:whole|rotisserie|roaster|barbecued)\s+(?:\w+\s+)?(?:chickens?|turkeys?|ducks?)\b(?!\s+(?:breast|thigh|leg|wing|drum))", re.IGNORECASE)
 _ABOUT = re.compile(r"^(?:about|approx(?:imately|\.)?|around|roughly|~|each about|total|weighing)\s*", re.IGNORECASE)
 _PLUS = re.compile(r"^(?:plus|\+|and|&)\s+", re.IGNORECASE)
 CITRUS = frozenset(("lemon", "lime", "orange"))
@@ -253,7 +255,7 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any]) -> float | None:
                 return amount * g[size]
             if name in g:
                 return amount * g[name]
-            if name in ONE_OF and "each" in g:
+            if name in ONE_OF and "each" in g and "clove" not in g:  # a head of garlic is not a clove
                 return amount * g[size if size in g else "each"]
             if name == "leaf" and i:  # "basil leaves": the leaves are the food, not a count of it
                 continue
@@ -295,6 +297,31 @@ def _all_seasoning(words: list[str]) -> bool:
     return True
 
 
+def same_food(name: str, food_text: str, fdc_id: int) -> bool:
+    """``name`` is a food of the person's own, called what the line calls it ("WHOLE WHEAT ORZO" for "1 cup whole-wheat orzo")."""
+    words = P.words_of(name)
+    asked = _named(P._PARENS.sub(" ", food_text or "").strip())
+    if not words or any(w not in asked for w in words):
+        return False
+    found = _phrase(words)
+    return found is not None and found[0] == fdc_id
+
+
+def line_servings(line: dict[str, Any], food: dict[str, Any], *, own: bool = False) -> float | None:
+    """Servings of any food for a line that :func:`read_line` weighed. ``own``: the food is the table's, so its weight is used first.
+    For another food a weight or a cup on its own label counts before the table's weight. ``None``: the person types it."""
+    if not own and P.sold_dry(food["name"], line["text"]):
+        return None
+    said = P.recipe_servings(line["amount"], line["unit"], food["serving_desc"], food["serving_g"], food.get("fdc_id"))
+    grams, size = line.get("grams"), float(food["serving_g"] or 0)
+    weighed = P._round2(grams / size) if grams and size > 0 else None
+    if weighed is not None:
+        weighed = min(max(weighed, 0.01), 1000)
+    measured = line["unit"] in P.MASS_G or line["unit"] in ML
+    first, second = (said, weighed) if measured and not own else (weighed, said)
+    return first if first is not None else second
+
+
 def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
     """:func:`parse.parse_line`'s answer → which food, whether that is sure, its grams, and whether to leave the line out."""
     swap = _SWAP.match(parsed["text"])
@@ -323,4 +350,9 @@ def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
         grams = P._round2(grams)
         if not 0 < grams <= 50_000:
             grams = None
+    if _WHOLE_BIRD.search(text) and parsed["unit"] is None:  # USDA's weight is for one breast, and a bird's own weight has its bones
+        sure = False
+        grams = grams if any(_mass_in(m.group(1)) for m in _PAREN.finditer(text)) else None
+    elif _BONES.search(text):  # the weight has the bones in it: the person says how much is eaten
+        sure = False
     return {"fdc_id": fdc_id, "sure": sure, "grams": grams, "leave_out": grams is None and sure and bool(food.get("trace"))}

@@ -368,7 +368,7 @@
         "Egg roll, pork, heated",
         "Egg substitute, liquid",
         "Egg white",
-        "Eggplant, boiled"
+        "Egg yolk, raw"
       ]
     },
     {
@@ -381,7 +381,7 @@
         "Egg roll, pork, heated",
         "Egg substitute, liquid",
         "Egg white",
-        "Eggplant, boiled"
+        "Egg yolk, raw"
       ]
     },
     {
@@ -394,7 +394,7 @@
         "Egg roll, pork, heated",
         "Egg substitute, liquid",
         "Egg white",
-        "Eggplant, boiled"
+        "Egg yolk, raw"
       ]
     },
     {
@@ -405,20 +405,22 @@
         "Rice bowl with chicken, frozen",
         "Rice cakes, plain, unsalted",
         "Rice milk, unsweetened",
-        "Crisp rice cereal"
+        "Crisp rice cereal",
+        "Dry rice noodles",
+        "Dry rice, brown"
       ]
     },
     {
       "q": "milk",
       "names": [
         "Milk, 2% reduced fat",
+        "Milk, evaporated",
         "Milk, skim (nonfat)",
+        "Milk, sweetened condensed",
         "Milk, whole",
         "Milk chocolate bar",
-        "Milkshake, chocolate, thick",
-        "Almond milk, unsweetened",
-        "Chocolate milk, 2%",
-        "Mashed potatoes, with milk"
+        "Milk powder, nonfat",
+        "Milkshake, chocolate, thick"
       ]
     },
     {
@@ -428,10 +430,10 @@
         "Chicken breast, batter-fried",
         "Chicken breast, roasted, skinless",
         "Chicken broth, low sodium, canned",
+        "Chicken broth, reduced sodium",
+        "Chicken broth, regular",
         "Chicken drumstick, roasted, with skin",
-        "Chicken fillet sandwich, fast food",
-        "Chicken nuggets, fast food",
-        "Chicken pot pie, frozen"
+        "Chicken fillet sandwich, fast food"
       ]
     },
     {
@@ -439,6 +441,7 @@
       "names": [
         "Potato, baked, with skin",
         "Potato, boiled, peeled",
+        "Potato, raw, with skin",
         "Potato chips, salted",
         "Potato salad, home-style",
         "Mashed potatoes, fast food",
@@ -451,6 +454,7 @@
       "names": [
         "Potato, baked, with skin",
         "Potato, boiled, peeled",
+        "Potato, raw, with skin",
         "Potato chips, salted",
         "Potato salad, home-style",
         "Mashed potatoes, fast food",
@@ -463,6 +467,7 @@
       "names": [
         "Apple, raw, with skin",
         "Apple juice",
+        "Apple pie filling, canned",
         "Applesauce, unsweetened",
         "Pie, apple",
         "Pineapple juice",
@@ -475,6 +480,7 @@
       "names": [
         "Apple, raw, with skin",
         "Apple juice",
+        "Apple pie filling, canned",
         "Applesauce, unsweetened",
         "Pie, apple",
         "Pineapple juice",
@@ -485,24 +491,27 @@
     {
       "q": "bread",
       "names": [
+        "Bread, egg (challah)",
+        "Bread, French or sourdough",
         "Bread, multigrain",
         "Bread, raisin",
         "Bread, rye",
         "Bread, white",
         "Bread, whole-wheat",
-        "Fried chicken breast, fast food, with skin and breading",
-        "Naan bread, plain",
-        "Pita bread, white"
+        "Bread crumbs, dry, plain"
       ]
     },
     {
       "q": "tomatoes",
       "names": [
         "Tomato, raw",
+        "Tomatoes, canned, in juice",
+        "Tomatoes, crushed, canned",
+        "Tomatoes, sun-dried, in oil",
         "Tomato juice",
         "Tomato paste, no salt added",
         "Tomato sauce, canned",
-        "Soup, tomato, canned, prepared with water"
+        "Tomatoes with green chiles, canned"
       ]
     }
   ]

@@ -287,7 +287,7 @@ def test_a_mealie_recipe_becomes_a_draft_and_nothing_is_saved(on: TestClient) ->
     assert r.status_code == 200, r.text
     d = r.json()
     assert (d["app"], d["app_name"], d["name"], d["servings_made"], d["source_url"]) == ("mealie", "Mealie", "Chicken and rice", 4, None)
-    assert d["steps"] == ["Roast the chicken.", "Cook the rice in the water."] and "Check each food" in d["notice"]
+    assert d["steps"] == ["Roast the chicken.", "Cook the rice in the water."] and "not sure of" in d["notice"]
     lines = {line["text"]: line for line in d["lines"]}
     assert list(lines) == ["1 pound chicken breast", "2 cup water", "3 egg whites, large", "1 Prise salt", "1/2 cup apple juice"]
     chicken = lines["1 pound chicken breast"]

@@ -73,7 +73,7 @@ const URL1 = 'https://recipes.example.com/banana-rice';
   ok(() => assert.ok(draft.lines[0].matches[0].food.name.toLowerCase().includes('banana')), 'the banana is a banana');
   ok(() => assert.equal(global.pageScriptRan, undefined), 'nothing on the page runs');
   // the same draft as the server's parser gives for the same page (the recipe part; tests/data/recipe_page_vectors.json pins it)
-  ok(() => assert.equal(draft.notice, 'Check each food the app chose, and fix it if it is wrong. Nothing is saved until you press Save.'), 'the notice');
+  ok(() => assert.equal(draft.notice, 'The app chose a food and an amount for each line. It asks about the lines it is not sure of. Look over the rest: you can change any of them.'), 'the notice');
   // pasted ingredients still never leave the phone
   const before = kinds('fetchRecipePage').length + server().length;
   await api.request('POST', '/api/recipe-import/text', { text: '1 medium banana' });

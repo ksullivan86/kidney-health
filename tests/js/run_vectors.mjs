@@ -150,6 +150,7 @@ const ACTIVITY_ENGINE = 'app/static/js/engine/activity.js';
 const ACTIVITY_VECTORS = join(ROOT, 'tests', 'data', 'activity_vectors.json');
 const CARE_VECTORS = join(ROOT, 'tests', 'data', 'care_vectors.json');
 const RECIPE_ENGINE = 'app/static/js/engine/recipe_import.js';
+const RECIPE_KITCHEN_VECTORS = join(ROOT, 'tests', 'data', 'recipe_kitchen_vectors.json');
 const LISTS_RECIPES_VECTORS = join(ROOT, 'tests', 'data', 'lists_recipes_vectors.json');
 const SEARCH_RANK_VECTORS = join(ROOT, 'tests', 'data', 'search_rank_vectors.json');
 const AI_DEVICE_VECTORS = join(ROOT, 'tests', 'data', 'ai_device_vectors.json');
@@ -832,6 +833,29 @@ function searchRankVectors() {
   return [checks, failures, `${doc.rank_cases.length} ranks, ${doc.form_cases.length} words, ${doc.term_cases.length} queries, ${doc.order_cases.length} searches`];
 }
 
+// An ingredient line's food and weight: js/engine/recipe_kitchen.js against app/recipe_import/kitchen.py, with the shipped table.
+function recipeKitchenVectors() {
+  const context = vm.createContext({ console });
+  for (const file of [RECIPE_ENGINE, 'app/static/js/engine/recipe_foods.js', 'app/static/js/engine/recipe_kitchen.js']) {
+    vm.runInContext(readFileSync(join(ROOT, file), 'utf8'), context, { filename: file });
+  }
+  const KH = vm.runInContext('globalThis.KH', context);
+  const doc = JSON.parse(readFileSync(RECIPE_KITCHEN_VECTORS, 'utf8'));
+  const failures = [];
+  let checks = 0;
+  const expect = (label, got, want) => {
+    checks += 1;
+    if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
+  };
+  const table = JSON.parse(readFileSync(join(ROOT, 'data', 'recipe_foods.json'), 'utf8'));
+  for (const key of ['words', 'near', 'foods']) expect(`the table's ${key}`, KH.recipeFoods[key], table[key]);
+  expect('plain words', [...KH.recipeKitchen.PLAIN].sort(), doc.plain_words);
+  const read = (text) => { const p = KH.recipeImport.parseLine(text); return { ...p, ...KH.recipeKitchen.readLine(p) }; };
+  for (const c of doc.line_cases) expect(`read ${c.line}`, KH.recipeKitchen.readLine(KH.recipeImport.parseLine(c.line)), c.read);
+  for (const c of doc.serving_cases) expect(`servings of ${c.food.name}: ${c.line}`, KH.recipeKitchen.lineServings(read(c.line), c.food, c.own), c.servings);
+  return [checks, failures, `${doc.line_cases.length} lines, ${doc.serving_cases.length} amounts`];
+}
+
 function listsRecipesVectors() {
   const context = vm.createContext({ console });
   vm.runInContext(readFileSync(join(ROOT, RECIPE_ENGINE), 'utf8'), context, { filename: RECIPE_ENGINE });
@@ -854,6 +878,7 @@ function listsRecipesVectors() {
   });
   for (const c of doc.yield_cases) expect(`yield ${JSON.stringify(c.value)}`, R.yieldOf(c.value), c.servings);
   for (const c of doc.line_cases) expect(`line ${JSON.stringify(c.line)}`, R.parseLine(c.line), c.parsed);
+  for (const c of doc.link_cases) expect(`link ${c.url}`, R.plainLink(c.url), c.plain);
   for (const c of doc.paste_cases) {
     const [lines, cut] = R.linesOfText(c.text);
     expect(`paste ${JSON.stringify(c.text.slice(0, 30))}`, { lines, cut }, { lines: c.lines, cut: c.cut });
@@ -2316,6 +2341,7 @@ function main() {
   status |= report('care', 'tests/data/care_vectors.json vs app/static/js/mock/care.js', careVectors());
   status |= report('lists and recipes', 'tests/data/lists_recipes_vectors.json vs app/static/js/engine/recipe_import.js + js/mock/lists.js',
     listsRecipesVectors());
+  status |= report('recipe kitchen', 'tests/data/recipe_kitchen_vectors.json vs app/static/js/engine/recipe_kitchen.js', recipeKitchenVectors());
   status |= report('ai device', 'tests/data/ai_device_vectors.json vs app/static/js/engine/aijudge.js + lab_report.js', aiDeviceVectors());
   status |= report('ai meal', 'tests/data/ai_meal_vectors.json vs app/static/js/engine/aimeal.js', aiMealVectors());
   status |= report('food search', 'tests/data/search_rank_vectors.json vs app/static/js/mock/foods.js', searchRankVectors());

@@ -260,6 +260,22 @@ def recipe_from_jsonld(recipe: dict[str, Any]) -> dict[str, Any]:
             "lines": lines, "lines_cut": lines_cut}
 
 
+_TRACKING = re.compile(r"^(?:utm_[a-z_]+|fbclid|gclid|msclkid|igshid|mc_cid|mc_eid|_hsenc|_hsmi|lctg|lr_input|bvee|ueid)$", re.IGNORECASE)
+_NEWSLETTER = re.compile(r"[?&](?:lctg|lr_input|bvee)=", re.IGNORECASE)
+
+
+def plain_link(url: str) -> str:
+    """A recipe page's link without what a newsletter or an advert added to follow the reader: that part can name the person."""
+    head, mark, rest = url.partition("?")
+    if not mark:
+        return url
+    query, hash_, fragment = rest.partition("#")
+    mail = _NEWSLETTER.search(url) is not None
+    kept = [part for part in query.split("&")
+            if not _TRACKING.match(part.partition("=")[0]) and not (mail and part.partition("=")[0].lower() in ("hid", "did"))]
+    return head + ("?" + "&".join(kept) if kept else "") + hash_ + fragment
+
+
 # --------------------------------------------------------------------------- #
 # Ingredient lines
 # --------------------------------------------------------------------------- #

@@ -106,7 +106,8 @@ def test_the_demo_answers_with_a_fake_list_app_and_a_sample_page() -> None:
     assert page["name"] == "Lemon garlic chicken with rice" and page["servings_made"] == 4 and len(page["steps"]) == 4
     assert page["source_url"] == "https://recipes.example.com/anything"
     lines = {line["text"]: line for line in page["lines"]}
-    assert lines["1 tsp dried thyme"]["matches"] == []
+    thyme = lines["1 tsp dried thyme"]
+    assert thyme["matches"][0]["food"]["name"] == "Thyme, dried" and thyme["sure"] is True and thyme["grams"] == 1
     assert lines["2 cups cooked white rice"]["matches"][0]["servings"] == 2
     assert got["badLink"]["status"] == 400 and got["badLink"]["extra"] == {"code": "bad_link"}
     assert [line["text"] for line in got["text"]["lines"]] == ["2 cups cooked white rice", "1 tsp dried thyme"]

@@ -61,6 +61,7 @@ Run the commands from the repository root.
 | `pantry_vectors.json` | `python3 tests/data/gen_pantry_vectors.py` |
 | `phone_reminder_vectors.json` | none: written by hand |
 | `push_vectors.json` | `python3 tests/data/gen_push_vectors.py` |
+| `recipe_kitchen_vectors.json` | `python3 tests/data/gen_recipe_kitchen_vectors.py` |
 | `recipe_page_vectors.json` | `python3 tests/data/gen_recipe_page_vectors.py` |
 | `rules_vectors.json` | `python3 tests/data/gen_rules_vectors.py` |
 | `search_rank_vectors.json` | `python3 tests/data/gen_search_rank_vectors.py` |
@@ -825,6 +826,7 @@ Top-level keys:
 * `recipe_cases`: `{doc: any, found: bool, recipe: {name, servings_made, steps, steps_cut, lines, lines_cut} | null}`.
 * `yield_cases`: `{value: any, servings: number | null}`.
 * `line_cases`: `{line: string, parsed: {text, amount, unit, food_text, note}}`.
+* `link_cases`: `{url: string, plain: string}`, a page's link without its tracking parts.
 * `paste_cases`: `{text: string, lines: [string], cut: bool}`.
 * `term_cases`: `{food: string, terms: [string]}`, the searches to try, best first.
 * `serving_cases`: `{amount, unit, serving_desc, serving_g, servings: number | null}`.
@@ -996,6 +998,21 @@ What a replayer must get right:
 * The source is cleaned by NFC, removing control and format characters, and folding spaces. A tab is a control character, so it is removed, not turned into a space.
 * A reading from a watch is planned with `watch: true`: the route counts it and stores nothing.
 * The rows are dated far in the past or far in the future, so the "not more than one day ahead" rule holds on any day the file is replayed.
+
+## recipe_kitchen_vectors.json
+
+What a recipe means by an ingredient line: the food in the shipped table (`data/recipe_foods.json`), what the line weighs, and whether the
+person needs to look at it.
+
+* Server: `app/recipe_import/kitchen.py`.
+* Browser twin: `app/static/js/engine/recipe_kitchen.js` (`KH.recipeKitchen`), with the table in `app/static/js/engine/recipe_foods.js`.
+* Made by `tests/data/gen_recipe_kitchen_vectors.py`.
+
+Top-level keys:
+
+* `plain_words`: `[string]`, sorted: the words around a food that do not change which food it is.
+* `line_cases`: `{line: string, read: {fdc_id: number | null, sure: bool, grams: number | null, leave_out: bool}}`.
+* `serving_cases`: `{line: string, food: {name, serving_desc, serving_g}, own: bool, servings: number | null}`.
 
 ## recipe_page_vectors.json
 

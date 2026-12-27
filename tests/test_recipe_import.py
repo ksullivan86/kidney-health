@@ -18,11 +18,13 @@ from typing import Any
 import pytest
 
 from app.recipe_import import api as A
+from app.recipe_import import kitchen as K
 from app.recipe_import import parse as P
 from app.recipe_import.fetch import RecipeFetcher
 from conftest import HTTPS_URL, TestClient, add_user, make_settings, signed_in_client
 from lists_support import HOME, FakeSite, attach_site, page_html, recipe_jsonld
 
+ROOT = Path(__file__).resolve().parents[1]
 URL = "https://recipes.example.com/lemon-chicken"
 
 
@@ -180,22 +182,52 @@ def test_a_fried_form_is_suggested_last() -> None:
     assert not P.is_ready_made("Chicken breast, batter-fried", "fried chicken breast")
 
 
-def test_the_whole_food_list_answers_a_soup_sensibly(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The lines of a chicken and orzo soup (a family member's report, 2026-12-26) against the foods the app ships with."""
-    foods_file = Path(__file__).resolve().parents[1] / "data" / "foods.json"
-    names = [f["name"] for f in json.loads(foods_file.read_text(encoding="utf-8"))["foods"]]
+SHIPPED = {f["fdc_id"]: f["name"] for f in json.loads((ROOT / "data" / "foods.json").read_text(encoding="utf-8"))["foods"] if f.get("fdc_id")}
+SOUP = [  # a chicken and orzo soup (a family member's report, 2026-12-26): most of these had to be set by hand
+    ("1 cup whole-wheat orzo", "Dry pasta, whole-wheat", 122),
+    ("1 tablespoon olive oil", "Olive oil", 13.5),
+    ("1.3333333730698 cups diced carrots (1 large)", "Carrot, raw", 170.67),
+    ("1.3333333730698 cups diced fennel bulb (1 medium bulb)", "Fennel bulb, raw", 116),
+    ("1 cup chopped onion", "Onion, raw", 160),
+    ("1 tablespoon minced garlic", "Garlic, raw", 8.4),
+    ("1.5 teaspoons dried oregano", "Oregano, dried", 1.5),
+    ("4 cups reduced-sodium chicken broth", "Chicken broth, reduced sodium", 960),
+    ("0.5 teaspoon salt", "Salt, table", 3),
+    ("0.25 teaspoon ground pepper", "Black pepper, ground", 0.57),
+    ("1 pound boneless, skinless chicken breast", "Raw chicken breast, skinless", 453.59),
+    ("0.25 cup lemon juice", "Lemon juice, fresh", 61),
+    ("0.5 cup crumbled feta cheese", "Feta cheese", 75),
+    ("1 tablespoon minced fresh dill", "Dill, fresh", 0.56),
+]
 
-    def search(_conn: Any, _user: int, query: str, limit: int = 25) -> list[dict[str, Any]]:
-        hits = [n for n in names if all(w in n.lower() for w in query.split())]
-        return [{"id": i + 1, "name": n, "serving_desc": "1 cup", "serving_g": 100} for i, n in enumerate(sorted(hits))][:limit]
 
-    monkeypatch.setattr(A, "search_foods", search)
-    first = {}
-    for line in ("1 pound boneless, skinless chicken breasts", "4 cups reduced-sodium chicken stock", "2/3 cup whole-wheat orzo", "4 cups baby spinach"):
-        found = A.match_line(None, 1, P.parse_line(line))  # type: ignore[arg-type]
-        first[line.split()[-1]] = found[0]["food"]["name"] if found else None
-    assert first == {"breasts": "Chicken breast, roasted, skinless", "stock": "Chicken broth, low sodium, canned", "orzo": None,
-                     "spinach": "Spinach, boiled"}
+@pytest.mark.parametrize("line, food, grams", SOUP)
+def test_every_line_of_a_soup_needs_no_touch(line: str, food: str, grams: float) -> None:
+    got = K.read_line(P.parse_line(line))
+    assert (SHIPPED[got["fdc_id"]], got["grams"], got["sure"], got["leave_out"]) == (food, grams, True, False)
+
+
+@pytest.mark.parametrize("line, sure, grams, leave_out", [
+    ("Salt and pepper, to taste", True, None, True),  # the recipe gives no amount: not counted, and the screen says so
+    ("1 cup dragon sauce", False, None, False),  # no such food: the person is asked
+    ("1 rotisserie chicken", False, None, False),  # USDA's weight is for one breast
+    ("1 whole chicken (about 4 pounds)", False, 1814.37, False),
+    ("2 lb chicken thighs, bone-in, skin-on", False, 907.18, False),  # the weight has the bones in it
+    ("2 lb boneless, skinless chicken thighs", True, 907.18, False),
+])
+def test_the_app_asks_when_it_cannot_tell(line: str, sure: bool, grams: float | None, leave_out: bool) -> None:
+    got = K.read_line(P.parse_line(line))
+    assert (got["sure"], got["grams"], got["leave_out"]) == (sure, grams, leave_out)
+
+
+def test_every_food_of_the_table_is_in_the_shipped_list() -> None:
+    table = json.loads((ROOT / "data" / "recipe_foods.json").read_text(encoding="utf-8"))
+    used = set(table["words"].values()) | set(table["near"].values())
+    assert used <= set(SHIPPED) and {str(i) for i in used} <= set(table["foods"])
+
+
+def test_a_link_is_kept_without_its_tracking_parts() -> None:
+    assert P.plain_link("https://example.com/soup/?utm_source=mail&id=7") == "https://example.com/soup/?id=7"
 
 
 @pytest.mark.parametrize("amount, unit, desc, grams, want", [
@@ -228,7 +260,7 @@ def test_pasted_text_gives_lines_with_matches_and_unknowns(client: TestClient) -
     assert r.status_code == 200, r.text
     d = r.json()
     assert d["name"] == "Chicken" and d["servings_made"] == 4 and d["source_url"] is None and d["steps"] == []
-    assert "Check each food" in d["notice"] and "estimates" in d["estimate"]
+    assert "not sure of" in d["notice"] and "estimates" in d["estimate"]
     lines = {line["text"]: line for line in d["lines"]}
     assert list(lines) == ["1 lb chicken breast", "2 cups water", "3 large egg whites", "1/2 cup apple juice", "1 tsp dried thyme"]
     chicken = lines["1 lb chicken breast"]["matches"][0]
@@ -237,7 +269,8 @@ def test_pasted_text_gives_lines_with_matches_and_unknowns(client: TestClient) -
     assert lines["3 large egg whites"]["matches"][0]["servings"] == 3
     juice = lines["1/2 cup apple juice"]["matches"][0]
     assert juice["food"]["name"] == "Juice, apple" and juice["servings"] == 1 and "hypo_treatment" in juice["food"]["flags"]
-    assert lines["1 tsp dried thyme"]["matches"] == []  # no such food: unknown, never 0
+    thyme = lines["1 tsp dried thyme"]  # not in this test's food list: unknown, never 0
+    assert thyme["matches"] == [] and thyme["sure"] is False
     assert set(chicken["food"]) == {"id", "name", "brand", "category", "source", "serving_desc", "serving_g", "nutrients", "flags",
                                     "warnings", "kidney_rating", "hidden"}
 

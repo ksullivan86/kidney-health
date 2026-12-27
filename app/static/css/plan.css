@@ -141,6 +141,10 @@
 .ri-lines { margin: 8px 0; }
 .ri-line { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .ri-line:last-child { border-bottom: 0; }
+.ri-line-open { border-left: 4px solid var(--accent); padding-left: 10px; }
+.ri-done { display: flex; gap: 8px; align-items: center; }
+.ri-done-main { flex: 1 1 auto; min-width: 0; }
+.ri-why { margin: 0; }
 .ri-line-text { display: flex; gap: 8px; align-items: center; overflow-wrap: anywhere; }
 .ri-line-choice select { width: 100%; min-width: 0; }
 .ri-line-amount { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
