@@ -41,6 +41,8 @@ MAX_PLATE_ITEMS = 8
 MAX_PANTRY_ITEMS = 20  # a photo of one shelf (design note 41 §8)
 MAX_RECEIPT_LINES = 60  # the food lines of one receipt or order (design note 53 step 4)
 MAX_PHOTO_RECIPE_LINES = 60  # the ingredient lines copied from one recipe photo (app/recipe_import/parse.py MAX_LINES)
+MAX_FILL_LINES = 40  # ingredient lines of one recipe the app was not sure of (POST /api/ai/recipe-lines)
+MAX_FILL_GRAMS = 10_000  # the most one line of a recipe may weigh
 MAX_PHOTO_RECIPE_STEPS = 30  # its steps, before the app splits and cuts them to the saved-meal limit
 MAX_PHOTO_RECIPE_STEP_CHARS = 1500
 MAX_LAB_ROWS = 60  # result lines read from one report photo
@@ -217,6 +219,14 @@ def recipe_photo_schema() -> dict[str, Any]:
     return _object({"status": {"type": "string", "enum": ["ok", "not_recipe", "unsure"]}, "name": _nullable("string"),
                     "servings": _nullable("number"), "ingredients": _array(_str(), hi=MAX_PHOTO_RECIPE_LINES),
                     "steps": _array(_str(), hi=MAX_PHOTO_RECIPE_STEPS)})
+
+
+def recipe_lines_schema(count: int) -> dict[str, Any]:
+    """The ingredient lines the app was not sure of: for each one the food's plain name, the closest common food, and the grams
+    eaten. Never nutrients: the numbers come from the app's own food list."""
+    line = _object({"n": {"type": "integer", "minimum": 1, "maximum": count}, "food": _nullable("string"), "closest": _nullable("string"),
+                    "grams": _nullable("number")})
+    return _object({"status": {"type": "string", "enum": ["ok", "unsure"]}, "lines": _array(line, hi=count)})
 
 
 MAX_MENU_DISHES = 12  # the dishes copied from one menu photo, for the person to pick the one they ate
@@ -521,6 +531,24 @@ class RecipePhotoAnswer(BaseModel):
     servings: Annotated[float, Field(gt=0, le=1000, allow_inf_nan=False)] | None = None
     ingredients: Annotated[list[ShortText], Field(max_length=MAX_PHOTO_RECIPE_LINES)]
     steps: Annotated[list[Annotated[str, StringConstraints(max_length=MAX_PHOTO_RECIPE_STEP_CHARS)]], Field(max_length=MAX_PHOTO_RECIPE_STEPS)]
+
+
+class RecipeLineFill(BaseModel):
+    """One line the AI read. ``n`` and ``grams`` carry no bounds: the judge drops a bad one and keeps the others."""
+
+    model_config = _FORBID
+    n: int
+    food: ShortText | None = None
+    closest: ShortText | None = None
+    grams: Annotated[float, Field(allow_inf_nan=False)] | None = None
+
+
+class RecipeLinesAnswer(BaseModel):
+    """The food and the weight of recipe lines the app was not sure of (owner, 2026-12-26)."""
+
+    model_config = _FORBID
+    status: Literal["ok", "unsure"]
+    lines: Annotated[list[RecipeLineFill], Field(max_length=MAX_FILL_LINES)]
 
 
 class LabReportRow(BaseModel):

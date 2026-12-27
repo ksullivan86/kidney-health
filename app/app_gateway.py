@@ -136,6 +136,7 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/recipe-import/page"),
     ("POST", "/api/recipe-import/search"),
     ("POST", "/api/ai/read-recipe"),
+    ("POST", "/api/ai/recipe-lines"),
     ("GET", "/api/instacart"),
     ("POST", "/api/instacart/preview"),
     ("POST", "/api/instacart/send"),

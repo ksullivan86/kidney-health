@@ -210,13 +210,29 @@ def test_every_line_of_a_soup_needs_no_touch(line: str, food: str, grams: float)
     ("Salt and pepper, to taste", True, None, True),  # the recipe gives no amount: not counted, and the screen says so
     ("1 cup dragon sauce", False, None, False),  # no such food: the person is asked
     ("1 rotisserie chicken", False, None, False),  # USDA's weight is for one breast
-    ("1 whole chicken (about 4 pounds)", False, 1814.37, False),
-    ("2 lb chicken thighs, bone-in, skin-on", False, 907.18, False),  # the weight has the bones in it
+    ("1 whole chicken (about 4 pounds)", True, 1233.77, False),  # without its bones: USDA says how much of it they are
+    ("2 lb chicken thighs, bone-in, skin-on", True, 662.24, False),
+    ("1 can adzuki beans", False, None, False),  # the list has them dry only, and a can's weight is of cooked beans
+    ("1 cup gochujang", False, 275, False),  # a stand-in with much less sugar: the person looks at it
+    ("1/4 cup honey, for serving", True, 84.75, False),
+    ("honey", True, None, False),  # which food is sure; the screen still asks how much
     ("2 lb boneless, skinless chicken thighs", True, 907.18, False),
 ])
 def test_the_app_asks_when_it_cannot_tell(line: str, sure: bool, grams: float | None, leave_out: bool) -> None:
     got = K.read_line(P.parse_line(line))
     assert (got["sure"], got["grams"], got["leave_out"]) == (sure, grams, leave_out)
+
+
+def test_one_amount_for_several_foods_is_a_line_for_each(client: TestClient) -> None:
+    r = client.post("/api/recipe-import/text", json={"text": "1/2 tsp each onion powder, garlic powder and paprika\n1 cup grated asiago cheese"})
+    lines = r.json()["lines"]
+    assert [x["text"] for x in lines] == ["1/2 tsp onion powder", "1/2 tsp garlic powder", "1/2 tsp paprika", "1 cup grated asiago cheese"]
+    assert [x["close"] for x in lines] == [False, False, False, True]  # asiago: USDA's closest cheese, and the screen says so
+
+
+def test_many_foods_on_one_line_stay_within_the_limit(client: TestClient) -> None:
+    r = client.post("/api/recipe-import/text", json={"text": "\n".join(["1 tsp each salt, paprika and cumin"] * 30)})
+    assert len(r.json()["lines"]) == P.MAX_LINES and r.json()["lines_cut"] is True
 
 
 def test_every_food_of_the_table_is_in_the_shipped_list() -> None:

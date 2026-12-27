@@ -118,7 +118,9 @@
       return this._shopping(b.start, b.end).items.map(listItem);
     },
     _importDraft(recipe, sourceUrl) {
-      return this._importDraftOfLines(recipe, recipe.lines.map((text) => R.parseLine(text)), sourceUrl);
+      const texts = recipe.lines.flatMap((text) => KH.recipeKitchen.splitEach(text)); // "1 tsp each …": a line for each food
+      const cut = texts.length > R.MAX_LINES;
+      return this._importDraftOfLines(cut ? { ...recipe, lines_cut: true } : recipe, texts.slice(0, R.MAX_LINES).map((text) => R.parseLine(text)), sourceUrl);
     },
     // Twin of app/recipe_import/api.py draft_of_lines: lines already read (R.parseLine's shape), each matched with this person's
     // own foods. A recipe app's lines come here with their own amount and unit (js/mock/pantry.js, the iPhone app with a server).
@@ -136,7 +138,7 @@
     _importLine(parsed) {
       const W = KH.recipeKitchen;
       const read = W.readLine(parsed);
-      const line = { ...parsed, grams: read.grams, sure: read.sure, leave_out: read.leave_out };
+      const line = { ...parsed, grams: read.grams, sure: read.sure, close: read.close, leave_out: read.leave_out };
       const order = ['custom', 'builtin'];
       const place = (f) => (order.includes(f.source) ? order.indexOf(f.source) : 2);
       const known = read.fdc_id == null ? null : this._foods.filter((f) => f.fdc_id === read.fdc_id && !f.hidden && this._foodVisible(f))

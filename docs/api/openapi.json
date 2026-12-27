@@ -8476,6 +8476,10 @@
             ],
             "title": "Amount"
           },
+          "close": {
+            "title": "Close",
+            "type": "boolean"
+          },
           "food_text": {
             "title": "Food Text",
             "type": "string"
@@ -8544,6 +8548,7 @@
           "note",
           "grams",
           "sure",
+          "close",
           "leave_out",
           "matches"
         ],
@@ -16576,6 +16581,40 @@
           "history"
         ],
         "title": "RecipeDetail",
+        "type": "object"
+      },
+      "RecipeLinesBody": {
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "makes": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Makes"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "RecipeLinesBody",
         "type": "object"
       },
       "RecipeList": {
@@ -25899,6 +25938,97 @@
           }
         ],
         "summary": "Read Recipe",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/recipe-lines": {
+      "post": {
+        "description": "The ingredient lines the app was not sure of: the AI names each food and its weight. ``{status, lines: [{n, food, closest,\ngrams}]}``. The screen looks each food up in the app's own list; nothing is saved.",
+        "operationId": "ai_recipe_lines",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dry Run",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Send this one request to the server's local or cloud AI.",
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "local",
+                    "cloud"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Send this one request to the server's local or cloud AI.",
+              "title": "Ai"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeLinesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Recipe Lines",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Recipe Lines",
         "tags": [
           "ai"
         ]

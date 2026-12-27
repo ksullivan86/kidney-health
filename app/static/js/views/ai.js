@@ -112,6 +112,7 @@
     nextMeal: (b, dry) => request('POST', `/api/ai/next-meal${pickQuery('meal_ideas', dry)}`, b),
     recipes: (b, dry) => request('POST', `/api/ai/recipes${pickQuery('recipes', dry)}`, b),
     readRecipe: (url, dry) => request('POST', `/api/ai/read-recipe${pickQuery('recipes', dry)}`, { url }, { noQueue: true }),
+    recipeLines: (b, dry) => request('POST', `/api/ai/recipe-lines${pickQuery('recipes', dry)}`, b, { noQueue: true }),
     parseMeal: (b, dry) => request('POST', `/api/ai/parse-meal${pickQuery('describe', dry)}`, b),
     chat: (b, dry) => request('POST', `/api/ai/chat${pickQuery('chat', dry)}`, b),
     providers: () => request('GET', '/api/admin/ai-providers'),

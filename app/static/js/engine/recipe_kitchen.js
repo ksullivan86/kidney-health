@@ -3,7 +3,7 @@
    made by scripts/build_food_db.py). Pure: no DOM, no I/O. Tests: tests/data/recipe_kitchen_vectors.json through
    `node tests/js/run_vectors.mjs`, which check the word list too.
 
-   Exposes KH.recipeKitchen = { readLine, splitEach, lineServings, sameFood, PLAIN }. */
+   Exposes KH.recipeKitchen = { readLine, splitEach, lineServings, sameFood, knowsFood, dryForCan, hasBones, PLAIN }. */
 (() => {
   'use strict';
   const root = typeof window !== 'undefined' ? window : globalThis;
@@ -357,5 +357,15 @@
     return { fdc_id: fdcId, sure, grams, leave_out: grams == null && sure && !!food.trace, close };
   }
 
-  KH.recipeKitchen = { readLine, splitEach, lineServings, sameFood, PLAIN };
+  // For the lines AI fills in (js/views/recipe_import.js); the server never asks these.
+  /** "1 can adzuki beans" and dry beans: a can's weight is of cooked food. */
+  const dryForCan = (text, name) => CANNED.test(noBrackets(text).split(',')[0]) && /\bdry\b|\bdried\b/i.test(name);
+  /** The weight on the line has bones in it. */
+  const hasBones = (text) => BONES.test(text) || WHOLE_BIRD.test(text);
+  /** The table is sure which food the line means, whatever it says of the amount. */
+  function knowsFood(parsed) {
+    const [id, group, left] = findFood(parsed.food_text, parsed.note, parsed.text);
+    return id != null && group !== 'near' && !left.length && !TWO_FOODS.test(noBrackets(parsed.text));
+  }
+  KH.recipeKitchen = { readLine, splitEach, lineServings, sameFood, knowsFood, dryForCan, hasBones, PLAIN };
 })();

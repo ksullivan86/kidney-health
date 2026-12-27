@@ -866,7 +866,7 @@ def status_view(request: Request, conn: sqlite3.Connection, user: User) -> dict[
                      "lab_report_text": lab_report_text, "pantry_photo": pantry_photo, "receipt_photo": pantry_photo,
                      "recipe_photo": on("photos") and photos,
                      "recipe_text": on("recipes") and _reads_pages(request, conn),
-                     "receipt_text": receipt_text, "recipes": on("recipes"),
+                     "receipt_text": receipt_text, "recipes": on("recipes"), "recipe_lines": on("recipes"),
                      "recipe_steps": on("recipes") and bool(state.store.get(conn, "ai.recipe_steps"))},
         "voice": voice,
         "trust": _trust_view(conn, state, prefs),
@@ -1034,6 +1034,36 @@ async def read_recipe(body: ReadRecipeBody, request: Request, user: CurrentUser,
         return await dry_run_of(conn, user, request, prep)
     result = await run_call(request, conn, user, prep, background)
     result.setdefault("recipe", None)
+    return result
+
+
+class RecipeLinesBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lines: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]] = Field(min_length=1, max_length=schemas.MAX_FILL_LINES)
+    makes: Annotated[float, Field(gt=0, le=1000, allow_inf_nan=False)] | None = None
+
+
+def _prepare_recipe_lines(request: Request, conn: sqlite3.Connection, user: User, body: RecipeLinesBody, try_role: str | None) -> F.Prepared:
+    resolved = _resolve(request, conn, user, "recipes", try_role=try_role)
+    if not resolved.ok:
+        raise unavailable(resolved.reason or "not_configured")
+
+    def build(cfg: C.ProviderConfig) -> F.Prepared:
+        return F.prepare_recipe_lines(cfg, body.lines, body.makes)
+
+    return _with_cloud(resolved, build(resolved.cfg), build)  # type: ignore[arg-type]
+
+
+@router.post("/recipe-lines")
+async def recipe_lines(body: RecipeLinesBody, request: Request, user: CurrentUser, background: BackgroundTasks,
+                       dry_run: bool = Query(False), ai: TryAi = None, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    """The ingredient lines the app was not sure of: the AI names each food and its weight. ``{status, lines: [{n, food, closest,
+    grams}]}``. The screen looks each food up in the app's own list; nothing is saved."""
+    prep = await run_in_threadpool(_prepare_recipe_lines, request, conn, user, body, ai)
+    if dry_run:
+        return await dry_run_of(conn, user, request, prep)
+    result = await run_call(request, conn, user, prep, background)
+    result.setdefault("lines", [])
     return result
 
 

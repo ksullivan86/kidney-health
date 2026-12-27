@@ -802,6 +802,43 @@ def prepare_recipe_text(cfg: ProviderConfig, words: str) -> Prepared:
                     keep_response=False)
 
 
+RECIPE_LINES_NOTICE = "AI chose the food or the weight of some lines. They are marked. Look at them before you save."
+LINES_UNSURE = "The AI could not read these lines. Choose the foods yourself, or leave them out."
+
+
+def recipe_lines_judge(answer: schemas.RecipeLinesAnswer, count: int) -> dict[str, Any]:
+    """The lines the AI read, each at most once. A name is plain words only and a weight has to be one a recipe can have. The app
+    looks the food up in its own list (``js/views/recipe_import.js``), so no number of the food is ever the model's."""
+    from ..recipe_import import parse as RP
+
+    def name(text: str | None) -> str | None:
+        return " ".join(re.sub(r"[^\w%&'’ -]", " ", RP.text_of(text or "")).split())[:schemas.MAX_NAME_CHARS] or None
+
+    lines: dict[int, dict[str, Any]] = {}
+    for x in answer.lines if answer.status == "ok" else []:
+        food, closest = name(x.food), name(x.closest)
+        if not 1 <= x.n <= count or x.n in lines or not (food or closest):
+            continue
+        grams = round(x.grams, 1) if x.grams is not None and 0 < x.grams <= schemas.MAX_FILL_GRAMS else None
+        lines[x.n] = {"n": x.n, "food": food or closest, "closest": closest if food and closest != food else None, "grams": grams or None}
+    if not lines:
+        return {"status": "dropped_all", "message": LINES_UNSURE, "lines": [], "notice": None}  # the cloud AI is asked next, where allowed
+    return {"status": "ok", "lines": [lines[n] for n in sorted(lines)], "notice": RECIPE_LINES_NOTICE}
+
+
+def prepare_recipe_lines(cfg: ProviderConfig, lines: Sequence[str], makes: float | None) -> Prepared:
+    """Only the ingredient lines the app was not sure of go (owner, 2026-12-26: "maybe there can also be a local and cloud Ai help?")."""
+    schema = schemas.recipe_lines_schema(len(lines))
+    body = build_body(cfg, system=prompts.task_system_prompt(),
+                      user_text=prompts.user_message("recipe_lines", prompts.recipe_lines_data(lines, makes), mode=cfg.structured, schema=schema),
+                      schema=schema, schema_name="recipe_lines", mode=cfg.structured)
+    if cfg.preset_def.temperature is not None:
+        body["temperature"] = 0.0
+    return Prepared(feature="recipe_lines", cfg=cfg, body=with_estimate_room(cfg, body),
+                    validator=schemas.model_validator_for(schemas.RecipeLinesAnswer), judge=lambda answer: recipe_lines_judge(answer, len(lines)),
+                    purpose="text")
+
+
 MENU_PHOTO_NOTICE = "Copied by AI from your menu photo. Check the note, then read the meal photo."
 NOT_MENU = "This photo does not look like a menu. Take a photo or a screenshot of the dish on the menu."
 MENU_UNSURE = "The AI could not read this menu. Try a sharper photo, or type what the menu says."

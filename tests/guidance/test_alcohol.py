@@ -40,7 +40,8 @@ def _alcohol_ids(food_map) -> set[int]:
 def test_flag_is_registered_and_used_by_the_builtin_drinks():
     assert R.ALCOHOL_FLAG == "alcohol" and "alcohol" in FLAGS
     flagged = sorted(f["name"] for f in FOODS if "alcohol" in f["flags"])
-    assert flagged == ["Beer, light", "Beer, regular", "Coffee liqueur", "Spirits (gin, rum, vodka, whiskey), 80 proof", "Wine, red", "Wine, white"]
+    assert flagged == ["Beer, light", "Beer, regular", "Coffee liqueur", "Cooking wine, salted", "Cream liqueur", "Dessert wine", "Liqueur",
+                       "Mirin", "Spirits (gin, rum, vodka, whiskey), 80 proof", "Wine, red", "Wine, white"]
     for f in FOODS:
         name = f["name"].casefold()
         if f["category"] == "Beverages" and name.startswith(("beer", "wine", "spirits", "liqueur", "cider, hard")):
@@ -66,7 +67,7 @@ def test_alcohol_is_not_eligible_for_meals():
 
 def test_what_fits_never_lists_alcohol_and_explain_says_why(real_foods):
     alcohol = _alcohol_ids(real_foods)
-    assert len(alcohol) == 6
+    assert len(alcohol) == 11
     ctx = fx.context(food_map=real_foods, targets=fx.STAGE4_TARGETS, day=(), history=(), saved=())
     for meal in ("breakfast", "lunch", "dinner", "snack"):
         r = fits.what_fits(ctx, meal, limit=20, explain=True)

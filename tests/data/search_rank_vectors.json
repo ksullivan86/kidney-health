@@ -405,9 +405,9 @@
         "Rice bowl with chicken, frozen",
         "Rice cakes, plain, unsalted",
         "Rice milk, unsweetened",
+        "Rice noodles, cooked",
         "Crisp rice cereal",
-        "Dry rice noodles",
-        "Dry rice, brown"
+        "Dry rice noodles"
       ]
     },
     {
@@ -417,10 +417,10 @@
         "Milk, skim (nonfat)",
         "Milk, whole",
         "Milk, evaporated",
+        "Milk, evaporated, nonfat",
         "Milk, sweetened condensed",
         "Milk chocolate bar",
-        "Milkshake, chocolate, thick",
-        "Milk powder, nonfat"
+        "Milkshake, chocolate, thick"
       ]
     },
     {
@@ -468,11 +468,11 @@
         "Apple, raw, with skin",
         "Apple juice",
         "Applesauce, unsweetened",
+        "Apple butter",
         "Apple pie filling, canned",
         "Pie, apple",
         "Pineapple juice",
-        "Pineapple, canned in juice",
-        "Pineapple, raw"
+        "Pineapple, canned in juice"
       ]
     },
     {
@@ -481,11 +481,11 @@
         "Apple, raw, with skin",
         "Apple juice",
         "Applesauce, unsweetened",
+        "Apple butter",
         "Apple pie filling, canned",
         "Pie, apple",
         "Pineapple juice",
-        "Pineapple, canned in juice",
-        "Pineapple, raw"
+        "Pineapple, canned in juice"
       ]
     },
     {
@@ -498,7 +498,7 @@
         "Bread, whole-wheat",
         "Bread, egg (challah)",
         "Bread, French or sourdough",
-        "Bread crumbs, dry, plain"
+        "Bread, gluten free"
       ]
     },
     {
@@ -506,12 +506,12 @@
       "names": [
         "Tomato, raw",
         "Tomatoes, canned, in juice",
+        "Tomatoes, canned, no salt added",
         "Tomatoes, crushed, canned",
+        "Tomatoes, sun-dried, dry",
         "Tomatoes, sun-dried, in oil",
         "Tomato juice",
-        "Tomato paste, no salt added",
-        "Tomato sauce, canned",
-        "Tomatoes with green chiles, canned"
+        "Tomato paste, no salt added"
       ]
     },
     {
@@ -536,8 +536,8 @@
         "Corn flakes cereal",
         "Cornbread, from recipe",
         "Corned beef, cooked",
-        "Corn syrup, light",
-        "Cornmeal, dry"
+        "Corn syrup, dark",
+        "Corn syrup, light"
       ]
     },
     {

@@ -119,6 +119,7 @@ class Line(BaseModel):
     note: str | None
     grams: Number | None  # what the line weighs, from USDA's kitchen weights; null when it cannot be told
     sure: bool  # the food and the amount are both known: the screen does not ask the person to check it
+    close: bool  # USDA has no food of that name: the numbers are its closest food's, and the screen says so
     leave_out: bool  # not counted unless the person adds it: "salt to taste", "parsley for garnish"
     matches: list[Match]
 
@@ -191,7 +192,7 @@ def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any]) -
     """An ingredient line with its foods, best first (at most three): the food recipes mean by its words (:mod:`.kitchen`), then
     what the person's own food search finds (visible foods only). ``sure`` is false when the person has to look at the line."""
     read = K.read_line(parsed)
-    line = {**parsed, "grams": read["grams"], "sure": read["sure"], "leave_out": read["leave_out"]}
+    line = {**parsed, "grams": read["grams"], "sure": read["sure"], "close": read["close"], "leave_out": read["leave_out"]}
     known = _table_food(conn, user_id, read["fdc_id"]) if read["fdc_id"] is not None else None
     found: list[dict[str, Any]] = []
     for query in P.search_terms(parsed["food_text"]):
@@ -214,7 +215,11 @@ def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any]) -
 
 
 def draft(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any], source_url: str | None) -> dict[str, Any]:
-    return draft_of_lines(conn, user_id, recipe, [P.parse_line(text) for text in recipe["lines"]], source_url)
+    """Every line read and matched. A line that gives one amount for several foods ("1 tsp each …") becomes a line for each."""
+    texts = [part for text in recipe["lines"] for part in K.split_each(text)]
+    if len(texts) > P.MAX_LINES:
+        recipe = {**recipe, "lines_cut": True}
+    return draft_of_lines(conn, user_id, recipe, [P.parse_line(text) for text in texts[:P.MAX_LINES]], source_url)
 
 
 def draft_of_lines(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any], parsed_lines: list[dict[str, Any]],

@@ -386,7 +386,7 @@
   // Device mode with a server: the choice of AI (note 39 §6.1)
   // ---------------------------------------------------------------------------
   const FEATURE_ROUTE = { next_meal: 'meal_ideas', parse_meal: 'describe', label: 'photos', plate: 'photos', chat: 'chat', voice: 'chat',
-    lab_report: 'labs', lab_report_text: 'labs', recipes: 'recipes', recipe_steps: 'recipes', recipe_text: 'recipes' };
+    lab_report: 'labs', lab_report_text: 'labs', recipes: 'recipes', recipe_steps: 'recipes', recipe_text: 'recipes', recipe_lines: 'recipes' };
   // Ask needs this phone in step with the server both ways (see the top).
   const twoWay = () => { try { return !!(KH.mock.serverChanges && KH.mock.serverChanges.active()); } catch (e) { return false; } };
   const SERVER_GONE = 'Your server could not be reached, so this AI feature is not available right now. Try again later.';
@@ -1164,6 +1164,17 @@
     return viaTicked(this, 'recipes', '/api/ai/read-recipe', qp, { body: c.done() }, { raw: true }).then((got) => {
       if (got.value !== undefined) return got.value;
       if (got.skip === 'not_ticked') fail(503, 'This device can\'t read a web page itself. Tick Local or Cloud.', { reason: 'not_available' });
+      return fail(503, SERVER_GONE, { reason: 'server_unreachable' });
+    });
+  });
+
+  // Recipe lines the app is not sure of (app/ai/routes.py recipe_lines): the server's AI, local or cloud. The iPhone's own model is
+  // too small to know what an ingredient weighs.
+  route('POST', '/api/ai/recipe-lines', function ({ body, qp }) {
+    if (!device()) fail(404, 'Not Found');
+    return viaTicked(this, 'recipes', '/api/ai/recipe-lines', qp, { body }, { raw: true }).then((got) => {
+      if (got.value !== undefined) return got.value;
+      if (got.skip === 'not_ticked') fail(503, 'This device\'s own AI can\'t do this. Tick Local or Cloud.', { reason: 'not_available' });
       return fail(503, SERVER_GONE, { reason: 'server_unreachable' });
     });
   });

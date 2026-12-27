@@ -282,7 +282,7 @@ def test_the_allow_list_is_pinned(anon_client):
        
         # step 9: recipe pages, Instacart and the list app; never the list app's set-up (its address and key)
         ("GET", "/api/recipe-import"), ("POST", "/api/recipe-import/page"), ("POST", "/api/recipe-import/search"),
-        ("POST", "/api/ai/read-recipe"),
+        ("POST", "/api/ai/read-recipe"), ("POST", "/api/ai/recipe-lines"),
         ("GET", "/api/instacart"), ("POST", "/api/instacart/preview"), ("POST", "/api/instacart/send"),
         ("GET", "/api/list-sync"), ("POST", "/api/list-sync/preview"), ("POST", "/api/list-sync/send"),
         # the household's kitchen scale on the home network: the live weight and taking turns

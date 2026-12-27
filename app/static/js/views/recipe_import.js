@@ -23,6 +23,12 @@
    no recipe data can be read by AI from its words (POST /api/ai/read-recipe), offered with the AI ticks when the status says
    features.recipe_text; its lines are then read like pasted ingredients.
 
+   The lines still open (owner, 2026-12-26: "maybe there can also be a local and cloud Ai help?"): when the status says
+   features.recipe_lines, AI reads only those lines (POST /api/ai/recipe-lines) and names each food and its weight. It runs by
+   itself once the person has agreed to it and asked not to be shown each request, else from its button. The name is looked up like
+   a pasted line, so the food and its numbers are the app's own, and an amount the recipe gives wins over the AI's. A line filled in
+   this way is marked "AI". One the app still does not know stays open.
+
    KH.recipeImportView.openDraft({ trigger, draft, onSaved }) starts at step 2 with a recipe read from the person's recipe app
    (Make it, design note 42; GET /api/recipe-apps/{app}/recipes/{id}).
 
@@ -309,6 +315,7 @@
       draft.read_on === 'phone' ? h('p', { class: 'hint', id: 'ri-read-on' }, 'Read on this iPhone. Only the link went to that site, and nothing else left the phone.') : null,
       h('p', { class: 'notice', id: 'ri-notice' }, draft.notice),
       draft.lines_cut ? h('p', { class: 'hint' }, `Only the first ${draft.lines.length} ingredient lines were read.`) : null,
+      h('div', { id: 'ri-fill', role: 'status', hidden: true }),
       h('ul', { class: 'list ri-lines', id: 'ri-lines', 'aria-label': 'Ingredients to check' }),
       h('div', { class: 'settings-actions' }, h('button', { class: 'btn secondary small', type: 'button', id: 'ri-add', onclick: addRow }, 'Add an ingredient')),
       h('div', { class: 'preview' }, h('div', { class: 'preview-head' }, h('h3', { class: 'preview-title' }, 'One serving'), h('span', { class: 'muted small', id: 'ri-count' })),
@@ -322,6 +329,115 @@
     drawRows();
     update();
     $('#ri-review-name').focus();
+    offerFill();
+  }
+
+  // ---------------------------------------------------------------------------
+  // The lines still open: AI names the food and the weight
+  // ---------------------------------------------------------------------------
+  const FILL_MAX = 40; // app/ai/schemas.py MAX_FILL_LINES
+  const openLines = () => st.rows.filter((r) => !r.checked && !r.added).slice(0, FILL_MAX);
+  const lineCount = (n) => (n === 1 ? '1 line' : `${n} lines`);
+
+  async function offerFill() {
+    const session = st, turn = st.turn;
+    if (!openLines().length || !KH.ai) return;
+    const status = await KH.ai.status().catch(() => null);
+    if (!current(session, turn) || !(status && status.enabled && status.available && status.features && status.features.recipe_lines)) return;
+    const agreed = status.routes && status.routes.recipes && status.routes.recipes.consent;
+    if (agreed && agreed.skip_preview) { fillWithAi(null); return; } // they agreed and asked not to be shown each request
+    fillBox();
+  }
+  function fillBox(message = '') {
+    const box = $('#ri-fill'), n = openLines().length;
+    if (!box) return;
+    box.hidden = !n && !message;
+    clear(box).append(...[message ? h('p', { class: 'notice', id: 'ri-fill-note' }, message) : null].filter(Boolean));
+    if (!n) return;
+    const go = h('button', { class: 'btn secondary', type: 'button', id: 'ri-fill-go' }, message ? 'Try AI again' : `Let AI fill in ${lineCount(n)}`);
+    go.addEventListener('click', () => fillWithAi(go));
+    box.append(...[message ? null : h('p', { class: 'hint' }, 'AI sees only the lines that are still open, and nothing about you. The numbers still come from the app\'s food list.'),
+      KH.ai.aiSwitch('recipes'), h('div', { class: 'settings-actions' }, go)].filter(Boolean));
+  }
+
+  async function fillWithAi(btn) {
+    if (st.filling || st.busy) return;
+    const session = st, turn = st.turn;
+    const asked = openLines().map((row) => ({ row, was: stateOf(row) }));
+    if (!asked.length) return;
+    const body = { lines: asked.map(({ row }) => row.line.text.slice(0, 300)), makes: makes() };
+    st.filling = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'Reading…'; } else {
+      const box = clear($('#ri-fill'));
+      box.append(h('p', { class: 'hint' }, `AI is reading ${lineCount(asked.length)}…`));
+      box.hidden = false;
+    }
+    let message = '';
+    try {
+      const send = () => KH.ai.api.recipeLines(body);
+      const answer = btn ? await KH.ai.withConsent('text', send, () => KH.ai.api.recipeLines(body, true), btn, 'recipes') : await send();
+      if (!current(session, turn)) return;
+      if (!answer) { btn.disabled = false; btn.textContent = `Let AI fill in ${lineCount(asked.length)}`; return; } // they said no to the consent sheet
+      const read = answer.status === 'ok' ? answer.lines || [] : [];
+      const foods = read.length ? await foodsNamed(read) : new Map();
+      if (!current(session, turn)) return;
+      let done = 0;
+      for (const item of read) {
+        const { row, was } = asked[item.n - 1] || {};
+        if (row && stateOf(row) === was && st.rows.includes(row) && fillRow(row, item, foods)) done += 1; // a line they changed meanwhile is theirs
+      }
+      if (done) drawRows();
+      const who = answer.provider && answer.provider.label ? ` (${answer.provider.label})` : '';
+      message = done ? `AI${who} filled in ${done === asked.length ? lineCount(done) : `${done} of ${lineCount(asked.length)}`}. They are marked AI: look at them before you save.`
+        : answer.message || 'AI could not fill in these lines. Choose the foods yourself, or leave them out.';
+    } catch (err) {
+      if (!current(session, turn)) return;
+      message = (err && (err.detail || err.message)) || 'The AI did not answer. Choose the foods yourself, or try again.';
+    } finally { session.filling = false; }
+    fillBox(message);
+    update();
+  }
+  const stateOf = (row) => `${row.checked}|${row.choice}|${row.servings}`;
+
+  /** The foods the AI named, looked up like pasted lines ("100 g gouda"): only one the ingredient table is sure of counts. */
+  async function foodsNamed(read) {
+    const names = [...new Set(read.flatMap((x) => [x.food, x.closest]).filter(Boolean))];
+    const found = new Map();
+    for (let i = 0; i < names.length; i += 60) {
+      const part = names.slice(i, i + 60);
+      const draft = await A.text({ text: part.map((n) => `100 g ${n}`).join('\n') });
+      for (const line of draft.lines) {
+        const m = line.matches[0];
+        if (line.sure && !line.leave_out && m && m.servings != null) found.set(line.text.replace(/^100 g /, '').toLowerCase(), m.food);
+      }
+    }
+    return found;
+  }
+
+  /** One open line with the AI's answer. True when nothing is left to ask. */
+  function fillRow(row, item, foods) {
+    const K = KH.recipeKitchen, line = row.line;
+    const fitting = (f) => (f && !K.dryForCan(line.text, f.name) ? f : null);
+    const own = line.matches[0] && K.knowsFood(line) ? fitting(line.matches[0].food) : null; // the app knew the food, not how much
+    const named = (n) => (n ? fitting(foods.get(n.toLowerCase())) : null);
+    const first = named(item.food), like = named(item.closest);
+    const food = own || first || like || null;
+    if (!food) return false;
+    const bones = K.hasBones(line.text);
+    const told = line.grams;
+    // The recipe's own weight wins. With bones in it, the AI says how much of it is meat.
+    const grams = told == null ? item.grams : !bones ? told : item.grams != null && item.grams < told && item.grams >= told * 0.25 ? item.grams : null;
+    let k = row.options.findIndex((o) => o.id === food.id);
+    if (k < 0) { row.options.push(food); k = row.options.length - 1; }
+    row.choice = k;
+    row.unknown = false;
+    row.servings = grams > 0 && food.serving_g > 0 ? Math.max(0.01, Math.round(grams / food.serving_g * 100) / 100) : null;
+    const m = line.matches.find((x) => x.food.id === food.id);
+    if (m) m.servings = row.servings; else line.matches.push({ food, servings: row.servings });
+    row.ai = own ? 'weight' : !first && like ? 'closest' : 'food';
+    row.checked = row.servings != null;
+    row.open = !row.checked;
+    return row.checked;
   }
   function drawRows() {
     const list = clear($('#ri-lines'));
@@ -366,7 +482,7 @@
       }
       const ok = h('input', { type: 'checkbox', id: `ri-ok-${i}`, checked: row.checked || null });
       sel.addEventListener('change', () => {
-        row.checked = false;
+        row.checked = false; row.ai = null;
         if (sel.value === 'skip' && row.added) { st.rows.splice(st.rows.indexOf(row), 1); drawRows(); update(); $('#ri-add').focus(); return; }
         if (sel.value === 'search' || sel.value === 'skip') row.choice = sel.value;
         else {
@@ -378,7 +494,7 @@
         draw(); update();
         const again = $(`#ri-food-${i}`); if (again) again.focus();
       });
-      sv.addEventListener('input', () => { const v = Number(sv.value); row.servings = sv.value.trim() && v > 0 ? servingsOf(v, row.unit, food) : null; row.checked = ok.checked = row.servings != null; update(); });
+      sv.addEventListener('input', () => { const v = Number(sv.value); row.servings = sv.value.trim() && v > 0 ? servingsOf(v, row.unit, food) : null; row.ai = null; row.checked = ok.checked = row.servings != null; update(); });
       ok.addEventListener('change', () => {
         if (ok.checked && needsAmount(row)) { ok.checked = false; sv.focus(); toast('Enter the amount first, or leave this out.', 'error'); return; }
         row.checked = ok.checked;
@@ -420,6 +536,7 @@
 
   /** Why a line is asked about, in a few words. */
   function whyAsked(row) {
+    if (row.ai) return 'AI chose the food. Enter how much there is.';
     if (!row.line.matches.length || row.unknown) return 'The app does not know this food.';
     if (row.line.matches[0].servings == null) return row.line.amount == null ? 'The recipe gives no amount.' : 'The app cannot tell how much this is.';
     if (/\bbone[- ]?in\b|\bon the bone\b/i.test(row.line.text)) return 'This weight has the bones in it. Enter how much meat there is without them.';
@@ -434,9 +551,12 @@
     return h('div', { class: 'ri-done' },
       h('div', { class: 'ri-done-main' },
         h('div', { class: 'ri-line-text' }, food ? ratingIcon(food.kidney_rating, { decorative: true }) : null, h('b', {}, row.line.text)),
-        h('div', { class: 'muted small' }, food ? `${food.name}, ${weight}` : 'Left out: not counted in the numbers.')),
+        h('div', { class: 'muted small' }, row.ai && food ? h('span', { class: 'ai-tag' }, 'AI') : null,
+          food ? `${food.name}, ${weight}${closest(row) ? ' (closest food in the list)' : ''}` : row.line.amount == null ? 'No amount given, so it is not counted.' : 'Left out: not counted in the numbers.')),
       h('button', { class: 'btn secondary small', type: 'button', id: `ri-change-${i}`, 'aria-label': `Change “${row.line.text}”`, onclick: () => { if (!st.busy) change(); } }, 'Change'));
   }
+  /** The food stands in for one that USDA does not list: the app's own closest food, or the AI's. */
+  const closest = (row) => row.ai === 'closest' || (!!row.line.close && row.choice === 0 && !row.ai && row.options[0].source === 'builtin');
   const fmtServings = (v) => String(Math.round(v * 100) / 100);
 
   /** An amount typed in `unit` as servings of the food, at least the smallest a meal keeps. */
@@ -454,7 +574,7 @@
     const use = (f) => {
       let k = row.options.findIndex((o) => o.id === f.id);
       if (k < 0) { row.options.push(f); k = row.options.length - 1; }
-      row.choice = k;
+      row.choice = k; row.ai = null;
       if (row.added) row.line.text = f.name;
       row.servings = KH.recipeKitchen.lineServings(row.line, f);
       row.checked = row.servings != null; // they chose the food and the line says how much

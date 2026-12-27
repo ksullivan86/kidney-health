@@ -126,6 +126,7 @@ public enum ServerAPI {
         Route("POST", "/push/v1/api/recipe-import/page"),
         Route("POST", "/push/v1/api/recipe-import/search"),
         Route("POST", "/push/v1/api/ai/read-recipe", query: ["dry_run", "ai"]),
+        Route("POST", "/push/v1/api/ai/recipe-lines", query: ["dry_run", "ai"]),
         Route("GET", "/push/v1/api/instacart"),
         Route("POST", "/push/v1/api/instacart/preview"),
         Route("POST", "/push/v1/api/instacart/send"),

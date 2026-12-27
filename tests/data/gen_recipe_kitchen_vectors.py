@@ -106,7 +106,36 @@ heaping cup blueberries
 2 T olive oil
 1 kg potatoes
 some chives
+1 cup / 150g grated cheddar
+1 dozen eggs
+2 lbs. bone-in pork chops
+1 can adzuki beans
+1 cup dried adzuki beans
+1 tsp Old Bay seasoning
+1/2 cup sourdough discard
+1 cup pearl onions
+1 baguette
+2 tablespoons tomato puree
+1 cup tomato puree
+3 ozs prosciutto
+1 cup vegan mayonnaise
+2- to 4-pound pork shoulder, trimmed
+1 (3-lb) whole chicken
+Optional toppings: sour cream
+1 tsp liquid smoke
+1/4 cup mirin
+1 cup gochujang
+2 tablespoons coconut sugar
+2 lb chicken wings
+1 cup asiago cheese
+1 tbsp Worcestershire sauce
+honey
+1 cup quinoa
+2 cups oat milk
 """.splitlines()
+
+EACH_LINES = ["1/2 teaspoon each onion powder, garlic powder and paprika", "1/4 cup each: chopped parsley & chopped cilantro", "2 large eggs",
+              "1 tsp each dragon dust and salt", "2 chicken breasts, about 6 oz each", "1 tablespoon each"]
 
 FOODS: list[dict[str, Any]] = [
     {"name": "Chopped onion, bag", "serving_desc": "1/2 cup (80 g)", "serving_g": 80},
@@ -126,6 +155,7 @@ def build() -> dict[str, Any]:
     return {
         "plain_words": sorted(K.PLAIN),
         "line_cases": [{"line": t, "read": K.read_line(P.parse_line(t))} for t in LINES],
+        "each_cases": [{"line": t, "lines": K.split_each(t)} for t in EACH_LINES],
         "serving_cases": [{"line": t, "food": f, "own": own, "servings": K.line_servings(line_of(t), f, own=own)}
                           for t in SERVING_LINES for f in FOODS for own in (False, True)],
     }

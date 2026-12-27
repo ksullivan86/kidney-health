@@ -31,7 +31,7 @@ def _warnings(f: dict) -> list[dict]:
 
 def test_shape_categories_flags_and_count(foods):
     cooking = {name for name, f in foods.items() if "ingredient" in f["flags"]} - INGREDIENTS
-    assert (len(foods), len(cooking)) == (707, 312)  # the 312 are for reading recipes (scripts/recipe_ingredients.py)
+    assert (len(foods), len(cooking)) == (823, 428)  # the 428 are for reading recipes (scripts/recipe_ingredients.py)
     for f in foods.values():
         assert f["category"] in CATEGORIES, f["name"]
         assert set(f["flags"]) <= set(FLAGS), f["name"]
@@ -117,7 +117,8 @@ def test_ingredients_are_flagged_so_meal_guidance_never_suggests_them_alone(food
 
     flagged = {name for name, f in foods.items() if "ingredient" in f["flags"]}
     new = {r["fdc_id"] for r in RECIPE_FOODS if r["new"]}
-    assert flagged - INGREDIENTS == {name for name, f in foods.items() if f["fdc_id"] in new} and flagged >= INGREDIENTS
+    # Mirin is in no USDA list, so it is typed in with the hand-made foods (scripts/curated_foods.py)
+    assert flagged - INGREDIENTS == {name for name, f in foods.items() if f["fdc_id"] in new} | {"Mirin"} and flagged >= INGREDIENTS
 
 
 def test_role_overrides_are_valid_and_rare(foods):
