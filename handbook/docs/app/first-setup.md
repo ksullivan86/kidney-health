@@ -58,7 +58,6 @@ Open **Profile** and enter:
 | Dialysis | None, Hemodialysis or Peritoneal | |
 | Dialysis days | The weekdays of your hemodialysis sessions | lets the app total potassium, sodium and fluid between sessions ([Dialysis days](../eat/dialysis-days.md)) |
 | Diabetes | Type 1, Type 2 or None | **Not chosen yet** at first; until you pick, the app assumes type 1, so the Treating a low card stays available. Pick both before you ask for suggested targets |
-| Gout | No or Yes | **Yes** moves meat, organ meat and fish a little lower in meal ideas. It changes no target ([Meal guidance](guidance.md#spicy-food-acidic-food-and-gout)) |
 | Warn at (% of limit) | 80 % unless your team prefers another number | when a day turns from "ok" to "near limit" |
 | "About" targets: on target up to (% above) | 0 % unless your dietitian gives you a number (0–10 %) | how far above a one-number target, such as protein "about 56 g", still counts as on target ([Targets and warnings](targets-and-warnings.md#your-day)) |
 | Week starts on | Monday or Sunday | used by **Plan** and the shopping list |
@@ -98,7 +97,7 @@ the first note says which weight it used ([design note 05][NOTE05]).
 
 **Profile → About you** has optional details: birth month, the sex used in medical formulas, height,
 weight 6 months ago, activity level, frailty, pregnancy, and "I have had high potassium". On dialysis
-**Kidneys, diabetes and gout** also asks for your urine volume (and on peritoneal dialysis your ultrafiltration
+**Kidneys and diabetes** also asks for your urine volume (and on peritoneal dialysis your ultrafiltration
 and the calories from the dialysis fluid); without dialysis it asks for a transplant date if you have one.
 Lab results go in **Lab results** (Profile → Blood and urine tests). Each detail changes only some targets
 ([design note 05][NOTE05]):

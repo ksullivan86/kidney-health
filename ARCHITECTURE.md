@@ -1654,7 +1654,7 @@ Profile += {
   "urine_output_ml": null,             // 0–5000 (24 h)
   "pd_uf_ml": null,                    // 0–4000 (net ultrafiltration per day)
   "pd_dialysate_kcal": null,           // 0–1000
-  "gout": false                        // schema step 75; changes no target (design note 69)
+  "gout": false                        // schema step 75; Feed Me only, always false in Kidney Health (design note 69)
 }
 ```
 
@@ -1910,7 +1910,7 @@ lab validation messages, history, deletion, the kidney-function card, ~150 sugge
 ### Frontend (M2 targets; `docs/targets-and-labs.md` "In the app")
 
 * **Profile**: cards *About you* (the §4.2 fields; activity as five radios, "not chosen" first),
-  *Kidneys, diabetes and gout* (transplant date only without dialysis; dialysis days and urine on
+  *Kidneys and diabetes* (transplant date only without dialysis; dialysis days and urine on
   hemodialysis; urine, ultrafiltration and dialysate calories on peritoneal; weight relabelled dry
   weight on dialysis), *Blood and urine tests* (newest results, eGFR line, *Lab results*), *Daily
   targets* (protein, calcium and fat as ranges, saturated fat and sugars as maximums, fiber as a goal `{min}`). Saving sends only the
@@ -2104,7 +2104,7 @@ Taste ranks; it never filters, and it never touches a low. Everything below is i
   (`log_user_date`) for `planned30`, and the eaten rows only when something is planned.
 * **Spicy, acidic, gout** (design note 69): `pattern.skipped_ids` adds what `spice: none` and `acid: none` leave out to `exclude_food_ids`.
   `pattern.nudges` gives `Prefs.nudge` (food id → points): `PREF_SPICY` +1.0, `PREF_ACIDIC` -1.0, `PREF_GOUT` -0.5 for meat and fish when the
-  profile has `gout`. They are added to `L` below. A food for a low gets neither. The AI's person block gets a sentence for each.
+  profile has `gout` (Feed Me only). They are added to `L` below. A food for a low gets neither. The AI's person block gets a sentence for each.
 * **The term**: `pref(f) = clamp(P_food + P_group + L, -2.5, +1.0)` with `P_food` like +1.0 / less -2.0 / neutral 0,
   `P_group` +0.5 in `like_categories` / -1.0 in `less_categories`, and `L` = -0.5 for a skipped food (below). It is computed
   once per request (`score.pref_terms`, held by `HabitStats.pref`), cached per food with the static term, added in

@@ -330,8 +330,6 @@ Pages cite these by id, for example `[KDIGO 2024 CKD guideline][K24]`. The list 
   Licence: Public domain (US government work). Checked 2026-12-27. *A copy kept by a county health department; the FDA's own page is gone. The app counts a food as acidic when the middle of the range is 4.6 or below. Coffee and soda are not on the list. Paid for by the US government.*
 - **CFR114**: 21 CFR 114.3: Acidified foods, definitions. <https://www.law.cornell.edu/cfr/text/21/114.3>  
   Licence: Public domain (US government work). Checked 2026-12-27. *Acid foods are foods that have a natural pH of 4.6 or below.*
-- **PURINE26**: Heydorn K, et al. USDA and NIH Office of Dietary Supplements Database for the Purine Content of Foods, Release 3.0. US Department of Agriculture, Agricultural Research Service; September 2026. <https://www.ars.usda.gov/ARSUserFiles/80400535/Data/Purine/PURINEDATABASEDOCUMENTATION2026.pdf>  
-  Licence: Public domain (US government work). Checked 2026-12-27. *Paid for by USDA and the NIH Office of Dietary Supplements. Meat and organ meat have more purines than dairy, legumes and vegetables; studies of diet and gout are observational and the certainty is low; there is no US guidance on purine intake.*
 
 ## Patient information from charities and providers
 
@@ -632,5 +630,5 @@ Pages cite these by id, for example `[KDIGO 2024 CKD guideline][K24]`. The list 
   Licence: PolyForm Noncommercial 1.0.0 (project). Checked 2026-10-06.
 - **SECURITYMD**: kidney-health project. SECURITY.md: reporting vulnerabilities and verifying images. <https://github.com/ksullivan86/kidney-health/blob/main/SECURITY.md>  
   Licence: PolyForm Noncommercial 1.0.0 (project). Checked 2026-10-06.
-- **NOTE69**: kidney-health design note 69: spicy food, acidic food and gout. <https://github.com/ksullivan86/kidney-health/blob/main/docs/dev/research/69-spicy-acid-gout.md>  
+- **NOTE69**: kidney-health design note 69: spicy food and acidic food. <https://github.com/ksullivan86/kidney-health/blob/main/docs/dev/research/69-spicy-acid-gout.md>  
   Licence: PolyForm Noncommercial 1.0.0 (project). Checked 2026-12-27.

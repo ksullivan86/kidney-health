@@ -3,13 +3,17 @@
 The owner, 2026-12-27: "in food preferences can we add spicy/ nonspicy and also non acidic or low acid. also maybe just diabetes we can
 add gout".
 
+**Gout is in Feed Me only** (the owner, 2026-12-27: "I wanted that in feedme only"). It was in the 0.58.0 code of Kidney Health by mistake and reached nobody. Its Profile does not
+ask, `app/profile.py` neither keeps nor shows it (`GENERAL_ONLY_FIELDS`), and the empty column stays. The rules below stay in the shared
+code for Feed Me.
+
 ## What it does
 
 | Choice | Where | What changes |
 |---|---|---|
 | **Spicy food**: No preference, I like spicy food, Not spicy | Settings → Meal guidance → Your food preferences | "I like" adds 1 point to a food whose name says it is spicy. "Not spicy" leaves those foods out of suggestions. |
 | **Acidic food**: No preference, Low acid, No acidic food | the same place | "Low acid" takes 1 point off an acidic food. "No acidic food" leaves those foods out of suggestions. |
-| **Gout**: No, Yes | Profile, next to Diabetes | "Yes" takes half a point off meat, organ meat, poultry and fish. Nothing is left out. |
+| **Gout** (Feed Me only): No, Yes | Profile, next to Diabetes | "Yes" takes half a point off meat, organ meat, poultry and fish. Nothing is left out. |
 
 What fits, swaps, plans, starter and usual meals, Ask and AI ideas all follow it, because they all use the same score and the same list of
 foods to leave out. Search and the log do not change. Neither do meals the person saved.

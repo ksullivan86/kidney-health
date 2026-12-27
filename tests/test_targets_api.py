@@ -57,7 +57,7 @@ def test_profile_has_the_new_fields_with_defaults(client):
 def test_profile_put_stores_merges_and_clears_the_new_fields(client):
     body = {"birth_month": "1971-03", "sex": "male", "activity": "low_active", "transplant_date": "2019-04-02",
             "frail_or_sarcopenic": True, "weight_6_months_ago_kg": 80, "pregnant_or_breastfeeding": False,
-            "hyperkalemia_history": True, "urine_output_ml": 450, "pd_uf_ml": 700, "pd_dialysate_kcal": 320.5, "gout": True}
+            "hyperkalemia_history": True, "urine_output_ml": 450, "pd_uf_ml": 700, "pd_dialysate_kcal": 320.5}
     saved = client.put("/api/profile", json=body).json()
     assert {k: saved[k] for k in body} == body
     # other fields keep their values (merge semantics)
@@ -65,11 +65,10 @@ def test_profile_put_stores_merges_and_clears_the_new_fields(client):
     # empty or null clears: nullable fields to null, sex and the yes/no fields back to their defaults
     cleared = client.put("/api/profile", json={"birth_month": "", "sex": None, "activity": "", "transplant_date": None,
                                                "frail_or_sarcopenic": None, "hyperkalemia_history": None,
-                                               "urine_output_ml": "", "pd_dialysate_kcal": None, "gout": None}).json()
+                                               "urine_output_ml": "", "pd_dialysate_kcal": None}).json()
     assert cleared["birth_month"] is None and cleared["sex"] == "unspecified" and cleared["activity"] is None
     assert cleared["transplant_date"] is None and cleared["frail_or_sarcopenic"] is False and cleared["hyperkalemia_history"] is False
     assert cleared["urine_output_ml"] is None and cleared["pd_dialysate_kcal"] is None and cleared["pd_uf_ml"] == 700
-    assert cleared["gout"] is False
 
 
 @pytest.mark.parametrize(

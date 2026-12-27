@@ -294,4 +294,3 @@
 [NOTE69]: https://github.com/ksullivan86/kidney-health/blob/main/docs/dev/research/69-spicy-acid-gout.md "Design note 69"
 [FDApH]: https://riverstonehealth.org/wp-content/uploads/FDA-Approximate-pH-of-Foods.pdf "FDA: approximate pH of foods"
 [CFR114]: https://www.law.cornell.edu/cfr/text/21/114.3 "21 CFR 114.3"
-[PURINE26]: https://www.ars.usda.gov/ARSUserFiles/80400535/Data/Purine/PURINEDATABASEDOCUMENTATION2026.pdf "USDA and NIH: purine content of foods, 2026"

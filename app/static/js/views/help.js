@@ -160,9 +160,9 @@
     ] },
     profile: { title: 'Profile', intro: 'Tell the app about you, so its targets suit you.', items: [
       { t: 'Fill in about you', at: '#pf-about-h', b: 'Age, height, weight and activity are used to suggest targets. Leave out what you do not want to say.' },
-      { t: 'Kidneys, diabetes and gout', at: '#pf-kidney-h', kidney: true, b: 'Your CKD stage and dialysis change the suggested limits. Family members with healthy kidneys can pick [[No kidney disease]].' },
+      { t: 'Kidneys and diabetes', at: '#pf-kidney-h', kidney: true, b: 'Your CKD stage and dialysis change the suggested limits. Family members with healthy kidneys can pick [[No kidney disease]].' },
       { t: 'Diabetes', at: '#pf-kidney-h', generalOnly: true, b: 'If you have diabetes, choose the type here. Blood sugar logging then shows on Add and Today.' },
-      { t: 'Gout', at: '#pf-gout', b: 'Pick [[Yes]] and meal ideas put meat, organ meat and fish a little lower. It changes no target.' },
+      { t: 'Gout', at: '#pf-gout', generalOnly: true, b: 'Pick [[Yes]] and meal ideas put meat, organ meat and fish a little lower. It changes no target.' },
       { t: 'Get suggested targets', at: '#btn-suggest', b: '[[Suggest targets]] fills in starting numbers and says where each comes from. The numbers your care team gives you always come first, so type over them.' },
       { t: 'Active days', at: '#targets-active', b: 'Tick [[Raise my targets on active days]]. Whoop then raises them by itself, or tap [[I was more active today]] on Today.' },
       { t: 'Set a min and a max', at: '#pf-targets-h', b: 'Tap [[Min/max]] beside a nutrient for two boxes instead of one. It changes that nutrient only.' },

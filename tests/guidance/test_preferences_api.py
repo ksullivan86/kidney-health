@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Iterator
 
 import pytest
-from app import db
+from app import brand, db
 from app.guidance import context as C, pattern
 from app.guidance import rules as R
 from app.settings_store import SettingsStore
@@ -624,7 +624,8 @@ def test_not_spicy_and_no_acidic_food_leave_them_out(real):
         assert patch_guidance(real, **bad).status_code == 400
 
 
-def test_low_acid_and_gout_only_change_the_order(real):
+def test_low_acid_and_gout_only_change_the_order(real, monkeypatch):
+    monkeypatch.setattr(brand, "EDITION", "general")  # only Feed Me has gout
     set_targets(real)
     groups = {f["name"]: f["category"] for f in json.loads((ROOT / "data" / "foods.json").read_text(encoding="utf-8"))["foods"]}
     before = scored(real)
@@ -645,9 +646,26 @@ def test_low_acid_and_gout_only_change_the_order(real):
     assert any(pattern.meat_or_fish(n, groups.get(n)) for _, n in after)  # nothing is hidden
 
 
+def test_kidney_health_does_not_keep_show_or_use_gout(real, monkeypatch):
+    """The owner, 2026-12-27: gout is in Feed Me only. A yes saved by 0.58.0 is not read either."""
+    set_targets(real)
+    monkeypatch.setattr(brand, "EDITION", "general")
+    assert real.put("/api/profile", json={"gout": True}).json()["gout"] is True
+    monkeypatch.setattr(brand, "EDITION", "kidney")
+    assert real.get("/api/profile").json()["gout"] is False
+    with_answer = scored(real)
+    assert real.put("/api/profile", json={"gout": True}).json()["gout"] is False
+    monkeypatch.setattr(brand, "EDITION", "general")
+    real.put("/api/profile", json={"gout": False})
+    monkeypatch.setattr(brand, "EDITION", "kidney")
+    assert scored(real) == with_answer
+
+
 @pytest.mark.safety
-def test_stage_4_type_1_and_gout_together_the_kidney_and_diabetes_rules_win(real):
+@pytest.mark.parametrize("edition", ["kidney", "general"])
+def test_stage_4_type_1_and_gout_together_the_kidney_and_diabetes_rules_win(real, monkeypatch, edition):
     """The person this app is most careful with. Gout and taste change no limit, no target, and nothing about treating a low."""
+    monkeypatch.setattr(brand, "EDITION", edition)
     who = {"ckd_stage": "4", "dialysis": "none", "diabetes": "type1", "weight_kg": 70, "height_cm": 170, "birth_month": "1971-03", "sex": "female"}
     set_targets(real, **who)
     limits = real.get("/api/profile").json()["targets"]
@@ -657,7 +675,7 @@ def test_stage_4_type_1_and_gout_together_the_kidney_and_diabetes_rules_win(real
     assert low["options"] and low["card"]
     assert patch_guidance(real, spice="none", acid="none").status_code == 200
     profile = real.put("/api/profile", json={"gout": True}).json()
-    assert profile["gout"] is True and profile["targets"] == limits
+    assert profile["gout"] is (edition == "general") and profile["targets"] == limits
     after = real.get("/api/profile/suggested-targets").json()
     assert after["targets"] == suggested_targets["targets"]  # no "drink more", no other protein
     assert real.get("/api/guidance/hypo-options").json() == low

@@ -59561,7 +59561,7 @@
      "urine_output_ml": null,
      "pd_uf_ml": null,
      "pd_dialysate_kcal": null,
-     "gout": true,
+     "gout": false,
      "ckd_stage_chosen": true,
      "diabetes_chosen": true
     }
