@@ -239,6 +239,31 @@ PROFILE = {"targets": {"potassium_mg": 2500, "sodium_mg": 2000, "protein_g": {"m
            "warn_fraction": 0.8, "about_tolerance_pct": 5, "dialysis": "none", "dialysis_days": []}
 
 
+@pytest.mark.safety
+def test_a_low_treatment_never_makes_the_day_over(client):
+    """The day's carbohydrate and sugar alerts leave out what treated a low, eaten and planned. The totals and the other nutrients count it."""
+    targets = {"carbs_g": 100, "sugar_g": 30, "potassium_mg": 1000}
+    assert client.put("/api/profile", json={"targets": targets}).status_code == 200
+
+    def log(carbs: float, sugar: float, potassium: float = 0, **more: Any) -> None:
+        body = {"date": DAY, "meal": "snack", "name": "Food", "nutrients": {"carbs_g": carbs, "sugar_g": sugar, "potassium_mg": potassium}}
+        assert client.post("/api/log/quick", json={**body, **more}).status_code == 201
+
+    def said() -> dict[str, tuple[set[str], set[str]]]:
+        d = client.get("/api/log", params={"date": DAY}).json()
+        return {k: {a["nutrient"] for a in d[k] if a["meal"] is None} for k in ("alerts", "projected_alerts")}
+
+    log(60, 10)
+    log(45, 45, 1200, purpose="hypo")
+    log(45, 45, purpose="hypo", status="planned")
+    assert client.get("/api/log", params={"date": DAY}).json()["totals"]["carbs_g"] == 105
+    assert said() == {"alerts": {"potassium_mg"}, "projected_alerts": {"potassium_mg"}}
+    log(50, 25)
+    d = client.get("/api/log", params={"date": DAY}).json()
+    over = {a["nutrient"]: a["message"] for a in d["alerts"] if a["level"] == "over" and a["meal"] is None}
+    assert "155 / 100 g" in over["carbs_g"] and "sugar_g" in over, "food past the goal still says so, with the day's own number"
+
+
 def _nutrients(**values: float) -> dict[str, float | None]:
     return {key: values.get(key, 0) for key in NUTRIENT_KEYS}
 
@@ -280,6 +305,17 @@ def test_the_demo_twin_matches_the_server(tolerance):
     if tolerance == 10:
         assert [a["meal"] for a in js["alerts"] if a["nutrient"] == "carbs_g"] == ["lunch", "snack"]
         assert js["status"]["protein_g"]["level"] == "caution"  # 58.5 g against about 56 g, within 5 %
+
+
+@pytest.mark.parametrize("target", [50, 100, 150, 200])
+def test_the_demo_twin_leaves_a_low_out_of_the_day_alert_too(target):
+    rows = [{"status": s, "meal": "snack", "purpose": p, **_nutrients(carbs_g=c, sugar_g=c / 2, potassium_mg=300)}
+            for s, p, c in (("eaten", None, 90), ("eaten", "hypo", 45), ("planned", "hypo", 30), ("planned", None, 20))]
+    profile = {**PROFILE, "targets": {"carbs_g": target, "sugar_g": target / 2, "potassium_mg": 500}}
+    js = _js({"profile": profile, "carb_tolerance_g": 10,
+              "rows": [{"status": r["status"], "meal": r["meal"], "purpose": r["purpose"], "nutrients": {k: r[k] for k in NUTRIENT_KEYS}}
+                       for r in rows]})["day"]
+    assert _as_served(day_figures(rows, profile, 10)) == js
 
 
 def test_the_demo_twin_summary_matches_the_server():

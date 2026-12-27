@@ -5,6 +5,19 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Treating a low never sets off the day's carb alert.
+
+### Upgrading from 0.58 (read this first)
+
+There is no schema step. Change the image tag and start it.
+
+### Fixed
+
+* **Carbs and sugar that treated a low no longer cause an alert that the day is over its goal.** Meals already left them out. The day did not. The
+  totals still count them, and so do the alerts for potassium, phosphorus, sodium and fluid.
+
 ## 0.57.0 — 2026-12-27
 
 Admins can open Server administration from the iPhone app, and the app fills in your name when it can.

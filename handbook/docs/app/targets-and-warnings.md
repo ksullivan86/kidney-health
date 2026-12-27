@@ -67,7 +67,7 @@ treatments are logged like any food and never blocked or warned against.
   carbohydrate line in each meal and never says a meal is over. Your day's carbohydrate still counts.
 - **Carbohydrate you ate to treat a low** is left out of the meal's goal, so treating a low never makes a
   meal "over". It still counts in your day's totals, and an alert that shows anyway says how much it left
-  out ("not counting 15 g used to treat a low").
+  out ("not counting 15 g used to treat a low"). The day's carbohydrate and sugar alerts leave it out too.
 - **An "about" target** (protein "about 56 g") is over as soon as you pass it, unless you set
   **Profile → "About" targets: on target up to (% above)**, from 0 to 10 %. With 5 %, 58 g of protein
   reads **Near target** ("2 g above, within your tolerance") and 59 g reads **Above target**. No

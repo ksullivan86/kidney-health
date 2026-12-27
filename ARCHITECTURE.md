@@ -469,7 +469,8 @@ carbohydrate tolerance (`guidance.carb_tolerance_g`, 5–20 g, default 10; Smart
 the number meal guidance already uses) above its goal: "Dinner carbohydrate is more than 10 g over the
 per-meal goal: 75 / 60 g". Carbohydrate of entries that treated a low (`purpose = "hypo"`) is left out of the
 meal's goal, because treating a low is never warned against; it still counts in every total, and an alert that
-fires anyway says "(not counting 15 g used to treat a low)". An "about" target (minimum = maximum once rounded,
+fires anyway says "(not counting 15 g used to treat a low)". The day's carbohydrate and sugar alerts leave it out too (`log.LOW_KEYS`),
+eaten and planned; potassium, phosphorus, sodium and fluid from the same entries count as usual. An "about" target (minimum = maximum once rounded,
 such as protein "about 56 g") is `over` only above `Profile.about_tolerance_pct` (0–10 %, default 0 = the
 number itself), in the day status, the projected status and the period summary (`level`, `days_over`); its
 alerts name it "today's target". Limits and real ranges keep their line. `nutrients.over_at` /

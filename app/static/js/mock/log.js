@@ -274,6 +274,8 @@
       const plannedMeals = Object.fromEntries(MEAL_KEYS.map((m) => [m, emptyTotals()]));
       // log.day_figures (v0.3.1): carbohydrate eaten to treat a low, per meal, is left out of the meal's alert.
       const hypoMeals = {}, projectedHypoMeals = {};
+      const LOW_KEYS = ['carbs_g', 'sugar_g']; // log.LOW_KEYS
+      const lowEaten = { carbs_g: 0, sugar_g: 0 }, lowProjected = { carbs_g: 0, sugar_g: 0 };
       const counts = { eaten: 0, planned: 0 };
       // log.day_figures: every total says how many entries it misses (values not listed).
       const unknown = {}, plannedUnknown = {};
@@ -283,6 +285,11 @@
         if (row.purpose === HYPO_PURPOSE) {
           const carbs = Number((row.nutrients || {}).carbs_g || 0);
           projectedHypoMeals[row.meal] = (projectedHypoMeals[row.meal] || 0) + carbs;
+          for (const k of LOW_KEYS) {
+            const v = Number((row.nutrients || {})[k] || 0);
+            lowProjected[k] += v;
+            if (row.status !== 'planned') lowEaten[k] += v;
+          }
           if (row.status !== 'planned') hypoMeals[row.meal] = (hypoMeals[row.meal] || 0) + carbs;
         }
         if (row.status === 'planned') {
@@ -303,11 +310,17 @@
       const projectedStatus = markUnknown(dailyStatus(projected, p.targets, p.warn_fraction, about), projectedUnknown);
       // log.has_meal_carb_goals: a kidney-only profile (diabetes "none") has no per-meal carbohydrate alert (v0.3.1).
       const mealCarbs = (p.diabetes || 'type1') !== 'none';
-      const alerts = [...buildAlerts(status), ...(mealCarbs ? mealCarbAlerts(meals, p.targets.carbs_per_meal_g, false, p.targets.carbs_per_snack_g, tol, hypoMeals) : [])];
+      // log.day_figures judged(): carbohydrate and sugars without what treated a low, when that changes their level.
+      const judged = (values, shown, low) => {
+        if (!LOW_KEYS.some((k) => low[k])) return shown;
+        const rest = dailyStatus({ ...values, ...Object.fromEntries(LOW_KEYS.map((k) => [k, values[k] - low[k]])) }, p.targets, p.warn_fraction, about);
+        return Object.fromEntries(Object.entries(shown).map(([k, v]) => [k, LOW_KEYS.includes(k) && rest[k] && rest[k].level !== v.level ? rest[k] : v]));
+      };
+      const alerts = [...buildAlerts(judged(eaten, status, lowEaten)), ...(mealCarbs ? mealCarbAlerts(meals, p.targets.carbs_per_meal_g, false, p.targets.carbs_per_snack_g, tol, hypoMeals) : [])];
       let projectedAlerts = [];
       if (counts.planned) {
         const projectedMeals = Object.fromEntries(Object.keys(meals).map((m) => [m, addTotals({ ...meals[m] }, plannedMeals[m] || {})]));
-        projectedAlerts = [...buildAlerts(projectedStatus, true),
+        projectedAlerts = [...buildAlerts(judged(projected, projectedStatus, lowProjected), true),
           ...(mealCarbs ? mealCarbAlerts(projectedMeals, p.targets.carbs_per_meal_g, true, p.targets.carbs_per_snack_g, tol, projectedHypoMeals) : [])];
       }
       return { totals: roundNutrients(eaten), planned_totals: roundNutrients(planned), projected_totals: roundNutrients(projected),

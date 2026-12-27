@@ -459,6 +459,9 @@ def has_meal_carb_goals(profile: dict[str, Any]) -> bool:
     return profile.get("diabetes", "type1") != "none"
 
 
+LOW_KEYS = ("carbs_g", "sugar_g")  # what a low is treated with
+
+
 def day_figures(rows: list[sqlite3.Row], profile: dict[str, Any], carb_tolerance_g: Any = 0) -> dict[str, Any]:
     """Totals, status and alerts for one day's rows: eaten, planned and projected (eaten + planned).
 
@@ -473,7 +476,8 @@ def day_figures(rows: list[sqlite3.Row], profile: dict[str, Any], carb_tolerance
     true total may be higher). A total of 0 with an unknown count means "not listed", never "none".
 
     v0.3.1: a meal's carbohydrate alert fires only more than ``carb_tolerance_g`` above its goal and leaves out
-    entries that treated a low (they still count in every total); an "about" target is judged with the profile's
+    entries that treated a low (they still count in every total). So does the day's carbohydrate and sugar alert; every other
+    nutrient of theirs is judged as usual. An "about" target is judged with the profile's
     ``about_tolerance_pct``. ``carb_tolerance_g`` is returned so the UI draws the meal lines the same way. Without
     diabetes (``diabetes`` "none", a kidney-only profile) a meal has no carbohydrate goal, so there is no per-meal
     carbohydrate alert at all; the day's carbohydrate is judged like any nutrient.
@@ -484,6 +488,7 @@ def day_figures(rows: list[sqlite3.Row], profile: dict[str, Any], carb_tolerance
     planned_meals = {meal: empty_totals() for meal in MEALS}
     hypo_meals: dict[str, float] = {}
     projected_hypo_meals: dict[str, float] = {}
+    low_eaten, low_projected = dict.fromkeys(LOW_KEYS, 0.0), dict.fromkeys(LOW_KEYS, 0.0)
     unknown: dict[str, int] = {}
     planned_unknown: dict[str, int] = {}
     meal_unknown: dict[str, dict[str, int]] = {meal: {} for meal in MEALS}
@@ -494,6 +499,9 @@ def day_figures(rows: list[sqlite3.Row], profile: dict[str, Any], carb_tolerance
         if _is_hypo(row):
             carbs = float(raw.get("carbs_g") or 0.0)
             projected_hypo_meals[row["meal"]] = projected_hypo_meals.get(row["meal"], 0.0) + carbs
+            for key in LOW_KEYS:
+                low_projected[key] += float(raw.get(key) or 0.0)
+                low_eaten[key] += float(raw.get(key) or 0.0) if row["status"] != "planned" else 0.0
             if row["status"] != "planned":
                 hypo_meals[row["meal"]] = hypo_meals.get(row["meal"], 0.0) + carbs
         if row["status"] == "planned":
@@ -518,14 +526,23 @@ def day_figures(rows: list[sqlite3.Row], profile: dict[str, Any], carb_tolerance
     meal_carbs = has_meal_carb_goals(profile)
     status = mark_unknown(daily_status(eaten, targets, warn_fraction, about), unknown)
     projected_status = mark_unknown(daily_status(projected, targets, warn_fraction, about), projected_unknown)
-    alerts = build_alerts(status)
+
+    def judged(values: Mapping[str, float], shown: dict[str, Any], low: dict[str, float]) -> dict[str, Any]:
+        """``shown``, with the carbohydrate and sugars judged without what treated a low when that changes their level: treating a low is
+        never warned against. The totals on the page still count it."""
+        if not any(low.values()):
+            return shown
+        rest = daily_status({**values, **{k: values[k] - low[k] for k in LOW_KEYS}}, targets, warn_fraction, about)
+        return {k: rest[k] if k in LOW_KEYS and k in rest and rest[k]["level"] != v["level"] else v for k, v in shown.items()}
+
+    alerts = build_alerts(judged(eaten, status, low_eaten))
     if meal_carbs:
         alerts += meal_carb_alerts(meals, targets.get("carbs_per_meal_g"), targets.get("carbs_per_snack_g"),
                                    tolerance_g=tolerance, hypo_carbs=hypo_meals)
     projected_alerts: list[dict[str, Any]] = []
     if counts["planned"]:
         projected_meals = {meal: add_totals(dict(meals[meal]), planned_meals.get(meal, {})) for meal in meals}
-        projected_alerts = build_projected_alerts(projected_status)
+        projected_alerts = build_projected_alerts(judged(projected, projected_status, low_projected))
         if meal_carbs:
             projected_alerts += projected_meal_carb_alerts(
                 projected_meals, targets.get("carbs_per_meal_g"), targets.get("carbs_per_snack_g"),
