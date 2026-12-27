@@ -32,6 +32,30 @@ CPU_MS = {"next-meal": 100.0, "swaps": 50.0, "plan-day": 150.0, "insights/day": 
                  "hypo-options": 50.0}
 
 
+# GitHub's machines differ, and four test files run at once on each: the slowest took five times as long as a laptop and failed a
+# release with no server change (2026-12-27). So a fixed piece of work is timed beside every sample, and a machine that needs longer
+# for it than REFERENCE_MS gets that much more room. A fast machine never gets a tighter or a wider bound.
+REFERENCE_MS = 32.0
+
+
+def _reference_ms() -> float:
+    start = time.process_time()
+    sums: dict[int, float] = {}
+    for i in range(200_000):
+        sums[i % 997] = sums.get(i % 997, 0.0) + i * 0.5
+    return (time.process_time() - start) * 1000.0
+
+
+def _slowness(reference_samples: list[float]) -> float:
+    return max(1.0, statistics.median(reference_samples) / REFERENCE_MS)
+
+
+def test_only_a_slow_machine_gets_more_time():
+    assert _slowness([8.0, 9.0, 10.0]) == 1.0
+    assert _slowness([32.0]) == 1.0
+    assert _slowness([90.0, 96.0, 500.0]) == 3.0
+
+
 @pytest.fixture(scope="module", params=[1, 5], ids=["real-827", "synthetic-4135"])
 def scenario(request, tmp_path_factory):
     path = tmp_path_factory.mktemp(f"bench{request.param}") / "kidney.db"
@@ -63,12 +87,13 @@ def test_requests_stay_well_inside_generous_cpu_time_bounds(scenario, only_our_o
     calls = BENCH.scenario(path, user_id)
     for name, bound in CPU_MS.items():
         calls[name]()  # warm
-        samples = []
+        samples, reference = [], []
         for _ in range(5):
+            reference.append(_reference_ms())
             start = time.process_time()
             calls[name]()
             samples.append((time.process_time() - start) * 1000.0)
-        assert statistics.median(samples) < bound, (name, samples)
+        assert statistics.median(samples) < bound * _slowness(reference), (name, samples, reference)
 
 
 # Planning 60 days at once (design note 23 §12.1): about 2 s for 395 foods and 3 s for 2,000 on a laptop. One run, bounded

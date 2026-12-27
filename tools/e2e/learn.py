@@ -322,6 +322,8 @@ def run_viewport(browser: Any, server: khserver.Server, shots: Path, name: str, 
         page.screenshot(path=str(shots / f"{name}-7-app.png"))
         # A food warning links to its handbook page, in a new tab (an entry being typed is kept).
         page.click("#tab-add")
+        # This server has no USDA key. The search asks USDA after a short pause and is told so, when the click below comes later.
+        watch.expected.add(("/api/foods/usda/search", 503))
         page.fill("#food-search", "banana")
         banana = "#food-results li .row-btn:has-text('Banana')"
         page.wait_for_selector(banana)

@@ -5,9 +5,15 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.58.0 — 2026-12-27
 
 Tell the app if you like spicy food, want low acid, or have gout.
+
+### Upgrading from 0.57 (read this first)
+
+Schema step 75 runs at the first start, so make a backup first.
+
+Change the image tag to `:0.58` and start it.
 
 ### Upgrading from 0.57 (read this first)
 
