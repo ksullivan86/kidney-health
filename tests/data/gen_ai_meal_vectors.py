@@ -249,6 +249,8 @@ def cases() -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
         ("PERSON with consent and tastes", base(), {"fn": "person_block", "profile": {"ckd_stage": "3b", "dialysis": "none", "diabetes": "type2",
             "birth_month": "1971-03", "sex": "female", "name": "Robin"}, "ai_prefs": {"share_age_sex": True, "preferences": "  likes​ soup  "},
             "today": "2026-10-05", "tastes": {"likes": ["Tofu", "Tofu", "Rice"], "less_often": [], "not_for_me": ["Fish"]}}),
+        ("PERSON with gout, no spicy food and low acid", base(), {"fn": "person_block", "profile": {"ckd_stage": "4", "diabetes": "type1", "gout": True},
+            "ai_prefs": {"preferences": "no olives"}, "today": "2026-10-05", "tastes": {"spice": "none", "acid": "less"}}),
         ("PERSON no consent, defaults not chosen", base(), {"fn": "person_block", "profile": {"ckd_stage": "3b", "ckd_stage_chosen": False,
             "diabetes": "type1", "diabetes_chosen": False, "birth_month": "1971-03", "sex": "male"}, "ai_prefs": {}, "today": "2026-10-05"}),
         ("CAND dinner, fixture", base(), {"fn": "ai_candidates", "meal": "dinner"}),

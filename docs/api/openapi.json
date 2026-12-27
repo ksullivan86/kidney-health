@@ -15602,6 +15602,11 @@
             "title": "Frail Or Sarcopenic",
             "type": "boolean"
           },
+          "gout": {
+            "default": false,
+            "title": "Gout",
+            "type": "boolean"
+          },
           "height_cm": {
             "anyOf": [
               {
@@ -15896,6 +15901,17 @@
               }
             ],
             "title": "Frail Or Sarcopenic"
+          },
+          "gout": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gout"
           },
           "height_cm": {
             "anyOf": [

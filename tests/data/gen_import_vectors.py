@@ -118,7 +118,7 @@ def base_doc(ids: dict[str, int]) -> dict[str, Any]:
                     "about_tolerance_pct": 0, "dialysis_days": [0, 3], "week_start": "monday", "targets": {"potassium_mg": 2500, "protein_g": {"min": 50, "max": 60}},
                     "birth_month": "1971-03", "sex": "unspecified", "activity": "low_active", "transplant_date": None, "frail_or_sarcopenic": False,
                     "weight_6_months_ago_kg": None, "pregnant_or_breastfeeding": False, "hyperkalemia_history": True, "urine_output_ml": None,
-                    "pd_uf_ml": None, "pd_dialysate_kcal": None, "ckd_stage_chosen": True, "diabetes_chosen": True, "updated_at": T1},
+                    "pd_uf_ml": None, "pd_dialysate_kcal": None, "gout": True, "ckd_stage_chosen": True, "diabetes_chosen": True, "updated_at": T1},
         "settings": {"guidance": GUIDANCE, "ui.theme": "dark", "user.units.labs": "si", "food.scan_prefer_camera": True, "ai": {"opt_in": True, "provider": "own"},
                      "food.off_consent": True, "user.units.weight": "kg", "user.units.height": "cm", "body.weight_alarm": {"amount_kg": 1.5, "over": "days", "days": 2},
                      "body.bp_goal": {"systolic": 130, "diastolic": 80}},

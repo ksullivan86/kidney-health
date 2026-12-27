@@ -87,6 +87,7 @@ GUIDANCE_VALUES = [
     {"repeat_ok_foods": list(range(1, 202))}, {"repeat_ok_meals": [3, 3]}, {"repeat_ok_meals": list(range(1, 102))},
     {"repeat_ok_meals": [1.5]}, {"repeat_ok_meals": "1"},
     {"eating_pattern": "vegetarian"}, {"eating_pattern": "vegan"}, {"eating_pattern": None}, {"no_grapefruit": True}, {"no_grapefruit": "maybe"},
+    {"spice": "like"}, {"spice": "hot"}, {"acid": "less"}, {"acid": "none"}, {"acid": None},
     {"unknown_field": 1}, {"like_categories": ["a"], "unknown_field": 1},
     {"carb_tolerance_g": 4, "like_categories": ["Fruits"], "exclude_categories": ["Fruits"]},
 ]

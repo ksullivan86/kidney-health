@@ -5,6 +5,24 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Tell the app if you like spicy food, want low acid, or have gout.
+
+### Upgrading from 0.55 (read this first)
+
+Schema step 75 runs by itself at the first start. Back up first, as always.
+
+### Added
+
+* **Spicy food** and **Acidic food** are in Settings → Meal guidance → Your food preferences. Pick **I like spicy food** or **Not spicy**, and
+  **Low acid** or **No acidic food**. Meal ideas, swaps, day plans, Ask and AI ideas follow it.
+* The app goes by the food's name. Acidic foods come from a list by the US Food and Drug Administration. Coffee and soda are not on
+  that list, so the app does not judge them.
+* **Gout** is in Profile, next to Diabetes. Meal ideas then put meat, organ meat and fish a little lower. The proof that food changes gout is
+  weak, so it is a small step and nothing is hidden.
+* Your limits still come first, and foods for treating a low never change. If you use AI for meal ideas or Ask, it is told what you picked.
+
 ## 0.55.0 — 2026-12-27
 
 Importing a recipe works again when a page holds something odd.

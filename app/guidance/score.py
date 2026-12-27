@@ -135,7 +135,7 @@ def skip_stats(ctx: GuidanceContext) -> dict[int, SkipStat]:
 
 
 def pref_terms(ctx: GuidanceContext) -> PrefTerms:
-    """The preference terms of the request (§4.5): ``like`` +1.0, ``less`` -2.0, plus -0.5 for a skipped food.
+    """The preference terms of the request (§4.5): ``like`` +1.0, ``less`` -2.0, plus -0.5 for a skipped food and ``prefs.nudge``.
 
     A ``neutral`` food, and everyone who switched ``learn_from_log`` off, gets no learned term. ``not_for_me`` never
     reaches the scorer (it is not eligible)."""
@@ -152,6 +152,8 @@ def pref_terms(ctx: GuidanceContext) -> PrefTerms:
         for fid, stat in skip_stats(ctx).items():
             if stat.learned and p.food_pref.get(fid) != "neutral":
                 food[fid] = food.get(fid, 0.0) + R.PREF_SKIPPED
+    for fid, points in p.nudge.items():  # spicy, acidic, gout (note 69)
+        food[fid] = food.get(fid, 0.0) + points
     if not (food or p.like_categories or p.less_categories):
         return NO_PREFERENCES
     return PrefTerms(food=food, liked=frozenset(liked), like_categories=p.like_categories,

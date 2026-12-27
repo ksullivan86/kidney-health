@@ -151,6 +151,7 @@ be sent?" (`?dry_run=true`), and pinned by a snapshot test (`tests/test_ai_promp
 
 | Data | Sent? |
 |---|---|
+| Gout, and your choices for how you eat, grapefruit, spicy food and acidic food | Yes (meal features and Ask), as short sentences, and only what you chose |
 | CKD stage, dialysis type, diabetes type | Yes (meal features and Ask), in the data and as one sentence of the instructions ([The instructions follow your profile](#the-instructions-follow-your-profile)). A stage or diabetes type you have not chosen yet goes as "not chosen yet". Describe a meal and photos send none of it |
 | Your care team's targets; which nutrients are judged per day or per week; today's eaten and planned totals and status levels; 7-day averages of phosphorus and protein; the meal and the meals still open | Yes (meal features) |
 | Up to 40 candidate foods: id, name, serving, category, rating, numbers per portion, warning levels, a few flags, an "often" bit (true for a food you had on at least 2 of the last 14 days, the rule of "You often have this"), a "liked" bit (true only for a food you marked **Like**), the source (built-in, USDA, Open Food Facts, custom), and for the meal features the most quarters of it the app accepts in this meal (`max_quarters`) | Yes (meal features; AI recipes send up to 48, with numbers for one serving of each) |

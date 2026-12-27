@@ -984,7 +984,7 @@ class ShoppingList(BaseModel):
 
 PROFILE_V03_FIELDS: tuple[str, ...] = (
     "birth_month", "sex", "activity", "transplant_date", "frail_or_sarcopenic", "weight_6_months_ago_kg",
-    "pregnant_or_breastfeeding", "hyperkalemia_history", "urine_output_ml", "pd_uf_ml", "pd_dialysate_kcal",
+    "pregnant_or_breastfeeding", "hyperkalemia_history", "urine_output_ml", "pd_uf_ml", "pd_dialysate_kcal", "gout",
 )
 
 
@@ -1016,6 +1016,7 @@ class ProfileUpdate(BaseModel):
     urine_output_ml: float | None = Field(default=None, ge=0, le=5000, allow_inf_nan=False)
     pd_uf_ml: float | None = Field(default=None, ge=0, le=4000, allow_inf_nan=False)
     pd_dialysate_kcal: float | None = Field(default=None, ge=0, le=1000, allow_inf_nan=False)
+    gout: bool | None = None  # schema step 75
 
     @field_validator(*PROFILE_V03_FIELDS, mode="before")
     @classmethod
@@ -1068,6 +1069,7 @@ class Profile(BaseModel):
     urine_output_ml: Number | None = None
     pd_uf_ml: Number | None = None
     pd_dialysate_kcal: Number | None = None
+    gout: bool = False
     # False until the person picks a value in the Profile form (schema step 8); the stored default
     # (stage 3b, type 1 diabetes) still drives targets and guidance meanwhile.
     ckd_stage_chosen: bool = True

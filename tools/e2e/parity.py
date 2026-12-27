@@ -1210,7 +1210,7 @@ class Harness:
         base = {"name": "Targets", "weight_kg": 70, "height_cm": 170, "ckd_stage": "4", "dialysis": "none", "diabetes": "type1",
                 "birth_month": None, "sex": None, "activity": None, "transplant_date": None, "frail_or_sarcopenic": None,
                 "weight_6_months_ago_kg": None, "pregnant_or_breastfeeding": None, "hyperkalemia_history": None,
-                "urine_output_ml": None, "pd_uf_ml": None, "pd_dialysate_kcal": None}
+                "urine_output_ml": None, "pd_uf_ml": None, "pd_dialysate_kcal": None, "gout": None}
 
         S = "11a profile fields"
         self.lab_rules_at_default(S)
@@ -1218,12 +1218,12 @@ class Harness:
         for label, body in [
             ("every field set", {"birth_month": "1971-03", "sex": "female", "activity": "low_active", "transplant_date": "2019-05-02",
                                  "frail_or_sarcopenic": True, "weight_6_months_ago_kg": 74.5, "pregnant_or_breastfeeding": False,
-                                 "hyperkalemia_history": True, "urine_output_ml": 800, "pd_uf_ml": 900, "pd_dialysate_kcal": 350}),
+                                 "hyperkalemia_history": True, "urine_output_ml": 800, "pd_uf_ml": 900, "pd_dialysate_kcal": 350, "gout": True}),
             ("blank strings clear (sex back to unspecified, bools to false)", {"birth_month": "  ", "sex": "", "activity": "", "transplant_date": "",
                                                                                "frail_or_sarcopenic": "", "urine_output_ml": " ", "hyperkalemia_history": None}),
             ("strings are stripped and parsed", {"birth_month": " 1971-03 ", "transplant_date": " 2020-01-01 ", "urine_output_ml": " 800 ",
                                                  "pd_dialysate_kcal": "1e3", "weight_6_months_ago_kg": "80.25"}),
-            ("lax booleans", {"frail_or_sarcopenic": "Yes", "hyperkalemia_history": "off", "pregnant_or_breastfeeding": 0}),
+            ("lax booleans", {"frail_or_sarcopenic": "Yes", "hyperkalemia_history": "off", "pregnant_or_breastfeeding": 0, "gout": "yes"}),
             ("bool 1.0 and 1", {"frail_or_sarcopenic": 1.0, "hyperkalemia_history": 1}),
             ("birth month bad format", {"birth_month": "1971-13"}),
             ("birth month not a string", {"birth_month": 197103}),

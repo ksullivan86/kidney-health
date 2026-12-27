@@ -7,9 +7,9 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-10-07
+last_checked: 2026-12-27
 fact_checked: 2026-10-05
-sources: [NOTE06, NOTE04, ARCH, AKF-meal, A26-5, A26-6, DG12, Q20, FDC, DG7]
+sources: [NOTE06, NOTE04, NOTE69, ARCH, AKF-meal, A26-5, A26-6, DG12, Q20, FDC, DG7, FDApH, CFR114, PURINE26]
 ---
 
 # Meal guidance
@@ -64,6 +64,24 @@ its foods, and **Not this meal** stops it from being offered (**Show them again*
 switch **Learn from my log** turns all of this off: suggestions then use only your limits and variety, not what you
 usually eat. Nothing the app learned is stored; it is worked out again each time from your log. Changing a choice
 needs a connection to your server: without one the app says so and changes nothing.
+
+## Spicy food, acidic food and gout
+
+**Settings → Meal guidance → Your food preferences** has two choices:
+
+- **Spicy food.** **I like spicy food** moves it up. **Not spicy** leaves it out of suggestions. The app looks for words such as chili,
+  salsa and curry in a food's name. It cannot tell how hot a dish is.
+- **Acidic food.** **Low acid** moves it down. **No acidic food** leaves it out of suggestions. Acidic means citrus, tomato, vinegar, most
+  fruit and other foods that a US government list puts at pH 4.6 or below ([FDA][FDApH]; [21 CFR 114.3][CFR114]). Coffee and soda are not on
+  that list, so the app does not judge them. If acidic food hurts, ask your doctor.
+
+**Profile → Gout** moves meat, organ meat, poultry and fish down a little. These foods have more purines than dairy, beans and vegetables, and
+the body turns purines into uric acid. How much food changes gout is not clear: studies only watched what people ate, and there is no
+US advice on how much purine to eat ([USDA and NIH 2026][PURINE26]). So the app takes a small step and hides nothing. It gives no
+purine numbers and no advice about gout medicine.
+
+Your kidney and carbohydrate limits always come first. Gout does not change your targets. If you have a fluid limit, keep to
+it, even if you read that people with gout should drink more. **Treating a low** never changes.
 
 ## How the rules decide
 
@@ -176,6 +194,8 @@ In **Settings → Meal guidance**:
 | Carbs I take to treat a low | 15 g | 5–30 g, from your diabetes team; sizes the low-treatment options |
 | How I eat | Everything | **Pescatarian** leaves meat and poultry out of suggestions, plans and AI ideas; **Vegetarian** leaves out fish too. The app goes by a food's name, so check labels. You can still log anything, and foods for treating a low always show |
 | No grapefruit | off | leaves grapefruit, pomelo, tangelo and Seville orange out of suggestions, plans and AI ideas. Some medicines do not mix with them, so ask your pharmacist about yours |
+| Spicy food | No preference | **I like spicy food** moves it up; **Not spicy** leaves it out of suggestions, plans and AI ideas |
+| Acidic food | No preference | **Low acid** moves it down; **No acidic food** leaves it out of suggestions, plans and AI ideas |
 | Kinds of food: None, Like, Less often, Never suggest | None | one choice for each food category, for example Fish & Seafood. **Never suggest** leaves the whole kind out of suggestions (it stays searchable and loggable); **Like** and **Less often** only change the order |
 | Let AI help pick from the suggestions | off | shown when your server offers AI; see below |
 | Learn from my log | on | when off, suggestions use only your limits and variety, not what you usually eat |
@@ -228,3 +248,5 @@ before you see it ([Optional AI](ai.md); [design note 04][NOTE04]).
 - [Kalantar-Zadeh 2010][DG12]: phosphorus from additives.
 - [USDA FoodData Central][FDC]: food values in the example.
 - [NKF: carbohydrate counting with CKD][DG7]: one carbohydrate choice is 15 g.
+- [FDA: approximate pH of foods][FDApH] and [21 CFR 114.3][CFR114]: which foods are acidic.
+- [USDA and NIH: purine content of foods, 2026][PURINE26]: meat, fish and gout. [Design note 69][NOTE69]: what we left out and why.

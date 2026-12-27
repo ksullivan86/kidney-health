@@ -4,10 +4,12 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from app.guidance import pattern as P
+from app.guidance import rules as R
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILTIN = [(f["name"], f["category"]) for f in json.loads((ROOT / "data/foods.json").read_text(encoding="utf-8"))["foods"]]
@@ -42,18 +44,75 @@ def test_the_ways_of_eating() -> None:
     assert {"Egg, hard-boiled", "Pizza, cheese, frozen", "Soup, vegetarian vegetable, canned, prepared"} <= set(left)
 
 
+def food(i: int, name: str, category: str | None = None, hypo: bool = False) -> SimpleNamespace:
+    return SimpleNamespace(id=i, name=name, category=category, hypo=hypo)
+
+
 def test_the_browser_twin_says_the_same() -> None:
-    cases = [[n, c] for n, c, _ in NAMES] + [list(b) for b in BUILTIN]
-    twin = ROOT / "app/static/js/engine/guidance/pattern.js"
-    out = subprocess.run(["node", str(ROOT / "tests/js/pattern_twin.mjs"), str(twin)], input=json.dumps(cases),
-                         capture_output=True, text=True, check=True, timeout=30)
+    cases = [[n, c, False] for n, c, _ in NAMES] + [[n, c, i % 7 == 0] for i, (n, c) in enumerate(BUILTIN)] + [[n, c, False] for n, c in TASTE]
+    js = ROOT / "app/static/js/engine"
+    out = subprocess.run(["node", str(ROOT / "tests/js/pattern_twin.mjs"), *(str(js / f) for f in ("rules.js", "guidance/rules.js", "guidance/pattern.js"))],
+                         input=json.dumps(cases), capture_output=True, text=True, check=True, timeout=30)
     got = json.loads(out.stdout)
     assert got["words"] == P.WORDS
-    assert got["holds"] == [sorted(P.holds(n, c)) for n, c in cases]
-    assert got["no"] == P.NO_GRAPEFRUIT and got["grapefruit"] == [P.grapefruit(n) for n, _ in cases]
-    assert got["typical"] == [P.typical(n, c) for n, c in cases]
-    assert got["out"] == [[P.out_of_place(n, c, m) for n, c in cases] for m in ("breakfast", "lunch", "dinner", "snack")]
-    assert got["fits"] == [[P.fits(p, n, c) for n, c in cases] for p in EATS]
+    assert got["holds"] == [sorted(P.holds(n, c)) for n, c, _ in cases]
+    assert got["no"] == P.NO_GRAPEFRUIT and got["grapefruit"] == [P.grapefruit(n) for n, _, _ in cases]
+    assert got["typical"] == [P.typical(n, c) for n, c, _ in cases]
+    assert got["out"] == [[P.out_of_place(n, c, m) for n, c, _ in cases] for m in ("breakfast", "lunch", "dinner", "snack")]
+    assert got["fits"] == [[P.fits(p, n, c) for n, c, _ in cases] for p in EATS]
+    assert got["taste"] == [P.SPICE_WORDS, P.ACID_WORDS, P.GOUT_WORDS]
+    assert got["spicy"] == [P.spicy(n) for n, _, _ in cases]
+    assert got["acidic"] == [P.acidic(n, c) for n, c, _ in cases]
+    assert got["meat"] == [P.meat_or_fish(n, c) for n, c, _ in cases]
+    foods = [food(i, *case) for i, case in enumerate(cases)]
+    assert got["nudges"] == [[list(pair) for pair in P.nudges(*choice, foods).items()]
+                             for choice in (("any", "any", False), ("like", "less", True), ("none", "none", True))]
+    assert got["skipped"] == [sorted(P.skipped_ids("everything", False, foods, *choice))
+                              for choice in (("any", "any"), ("none", "any"), ("any", "none"), ("none", "none"))]
+
+
+FRUIT, DRINK, SAUCE, VEG = "Fruits", "Beverages", "Condiments & Sauces", "Vegetables"
+SPICY = ("Chili con carne", "Salsa", "Peppers, hot chili, red, raw", "Jalapeño peppers, canned", "Kimchi", "Curry, chicken", "Hot sauce")
+NOT_SPICY = ("Peppers, sweet, red, raw", "Tomato chili sauce", "Salsa, mild", "Black pepper", "Pepperoni", "Ginger root", "Hot dog", "Oatmeal")
+ACIDIC = (("Orange, raw", FRUIT), ("Orange juice", DRINK), ("Tomato sauce, canned", VEG), ("Tomatoes, red, raw", VEG), ("Vinegar, cider", SAUCE),
+          ("Pickles, dill", VEG), ("Strawberries, raw", FRUIT), ("Ketchup", SAUCE), ("Cream cheese", "Dairy"), ("Grapes, red", FRUIT))
+# Above 4.6 on the FDA's list, or not on it at all: the app must not claim a number nobody gave.
+NOT_JUDGED = (("Banana, raw", FRUIT), ("Watermelon, raw", FRUIT), ("Papaya, raw", FRUIT), ("Coffee, brewed", DRINK), ("Cola, regular", DRINK), ("Kiwi, raw", FRUIT),
+              ("Ice cream, strawberry", "Sweets & Snacks"), ("Soup, tomato, canned, prepared", "Soups"), ("Tuna, canned in water", FISH_GROUP), ("Yogurt, plain", "Dairy"))
+TASTE = [*((n, None) for n in SPICY + NOT_SPICY), *ACIDIC, *NOT_JUDGED]
+
+
+def test_what_counts_as_spicy() -> None:
+    assert [n for n in SPICY if not P.spicy(n)] == [] and [n for n in NOT_SPICY if P.spicy(n)] == []
+
+
+def test_what_counts_as_acidic() -> None:
+    """The FDA's approximate pH list (handbook source FDApH): 4.6 or below, by the middle of the range it gives."""
+    assert [n for n, c in ACIDIC if not P.acidic(n, c)] == [] and [n for n, c in NOT_JUDGED if P.acidic(n, c)] == []
+
+
+def test_what_gout_moves_down() -> None:
+    yes = ("Beef liver, braised", "Chicken breast, roasted", "Salmon, baked", "Sardines, canned", "Bacon, cooked")
+    no = ("Egg, scrambled", "Milk, 1%", "Lentils, boiled", "Spinach, raw", "Gelatin dessert (Jell-O)", "Tofu, firm", "Caesar dressing", "Asparagus, boiled")
+    assert all(P.meat_or_fish(n, None) for n in yes) and not any(P.meat_or_fish(n, None) for n in no)
+
+
+@pytest.mark.safety
+def test_a_food_for_a_low_is_never_skipped_or_moved() -> None:
+    foods = [food(1, "Orange juice", DRINK, True), food(2, "Orange juice", DRINK), food(3, "Jelly", None, True), food(4, "Chicken chili", None, True)]
+    assert P.skipped_ids("vegetarian", True, foods, "none", "none") == {2}
+    assert set(P.nudges("like", "less", True, foods)) == {2}
+
+
+def test_the_points_add_up_and_nothing_chosen_is_nothing() -> None:
+    foods = [food(1, "Chicken curry"), food(2, "Rice"), food(3, "Tomato sauce")]
+    assert P.nudges("any", "any", False, foods) == {} and P.nudges("none", "none", False, foods) == {}
+    assert P.nudges("like", "less", True, foods) == {1: R.PREF_SPICY + R.PREF_GOUT, 3: R.PREF_ACIDIC}
+
+
+def test_the_words_for_the_ai_give_no_medicine_or_drinking_advice() -> None:
+    assert "never tell them to drink more" in P.GOUT_WORDS and "nothing about gout medicine" in P.GOUT_WORDS
+    assert "limits in this data come first" in P.GOUT_WORDS and "never advise against treating low blood sugar" in P.GOUT_WORDS
 
 
 @pytest.mark.parametrize(("name", "category", "want"), [

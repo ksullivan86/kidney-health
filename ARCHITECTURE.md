@@ -1653,7 +1653,8 @@ Profile += {
   "hyperkalemia_history": false,
   "urine_output_ml": null,             // 0–5000 (24 h)
   "pd_uf_ml": null,                    // 0–4000 (net ultrafiltration per day)
-  "pd_dialysate_kcal": null            // 0–1000
+  "pd_dialysate_kcal": null,           // 0–1000
+  "gout": false                        // schema step 75; changes no target (design note 69)
 }
 ```
 
@@ -1909,7 +1910,7 @@ lab validation messages, history, deletion, the kidney-function card, ~150 sugge
 ### Frontend (M2 targets; `docs/targets-and-labs.md` "In the app")
 
 * **Profile**: cards *About you* (the §4.2 fields; activity as five radios, "not chosen" first),
-  *Kidneys and diabetes* (transplant date only without dialysis; dialysis days and urine on
+  *Kidneys, diabetes and gout* (transplant date only without dialysis; dialysis days and urine on
   hemodialysis; urine, ultrafiltration and dialysate calories on peritoneal; weight relabelled dry
   weight on dialysis), *Blood and urine tests* (newest results, eGFR line, *Lab results*), *Daily
   targets* (protein, calcium and fat as ranges, saturated fat and sugars as maximums, fiber as a goal `{min}`). Saving sends only the
@@ -2079,7 +2080,7 @@ nothing. `preference` is validated by the API (`like`, `less`, `not_for_me`, `ne
 one clear), `guidance.plan_days_ai_max` (instance, 31, 1–90, env `PLAN_DAYS_AI_MAX`: the cap for a plan whose ideas come from
 AI, never above `plan_days_max`; the several-days plan uses no AI yet, design note 23 §12.1), and the person's object
 `guidance` (scope `user`): `{enabled: true,
-carb_tolerance_g: 10 (5–20), hypo_dose_g: 15 (5–30), exclude_categories: [] (≤ 50), eating_pattern: everything | pescatarian | vegetarian, no_grapefruit: false, show_plan_builder:
+carb_tolerance_g: 10 (5–20), hypo_dose_g: 15 (5–30), exclude_categories: [] (≤ 50), eating_pattern: everything | pescatarian | vegetarian, no_grapefruit: false, spice: any | like | none, acid: any | less | none, show_plan_builder:
 true, show_insights: true, ai_enrich: false, learn_from_log: true, like_categories: [] (≤ 50),
 less_categories: [] (≤ 50), hidden_usual_meals: [] (≤ 50 usual-meal keys of at most 400 characters),
 plan_repeat_meals: [] (≤ 4 meals), plan_snack: false, repeat_ok_foods: [] (≤ 200 food ids), repeat_ok_meals: [] (≤ 100 saved
@@ -2101,6 +2102,9 @@ Taste ranks; it never filters, and it never touches a low. Everything below is i
   entries still `planned` on `date-30 … date-1`: food, date, meal; low treatments left out) and, only when the 60-day
   history was not loaded, `eaten30` (the eaten rows of the same days). `context.load` reads one more narrow query
   (`log_user_date`) for `planned30`, and the eaten rows only when something is planned.
+* **Spicy, acidic, gout** (design note 69): `pattern.skipped_ids` adds what `spice: none` and `acid: none` leave out to `exclude_food_ids`.
+  `pattern.nudges` gives `Prefs.nudge` (food id → points): `PREF_SPICY` +1.0, `PREF_ACIDIC` -1.0, `PREF_GOUT` -0.5 for meat and fish when the
+  profile has `gout`. They are added to `L` below. A food for a low gets neither. The AI's person block gets a sentence for each.
 * **The term**: `pref(f) = clamp(P_food + P_group + L, -2.5, +1.0)` with `P_food` like +1.0 / less -2.0 / neutral 0,
   `P_group` +0.5 in `like_categories` / -1.0 in `less_categories`, and `L` = -0.5 for a skipped food (below). It is computed
   once per request (`score.pref_terms`, held by `HabitStats.pref`), cached per food with the static term, added in
@@ -2242,7 +2246,7 @@ note 06 §4.12's 200 ms p95 in Chromium with 4× CPU throttling (numbers in `doc
   and the counts against 1,000 and 500), **Kinds of food** (a radio group per category: *None*, *Like*, *Less often*, *Never
   suggest*; each change saves the whole `guidance` object with `PATCH /api/me/settings`, `like_categories`, `less_categories` and
   `exclude_categories`; this replaces the old "Never suggest" checkboxes), **How I eat** (`eating_pattern`; `app/guidance/pattern.py`
-  finds meat and fish by a food's name and group, and the loader adds those foods to the ones left out, never one for a low), the **Learn from my log** switch ("Off: suggestions use
+  finds meat and fish by a food's name and group, and the loader adds those foods to the ones left out, never one for a low), **Spicy food** (`spice`) and **Acidic food** (`acid`), the **Learn from my log** switch ("Off: suggestions use
   only your limits and variety, not what you usually eat."), **Learned from your log** (items by kind with their `reason` and
   effect; a food has **Keep** (`PUT like`, or `less` when the effect is `less`) and **Stop using this** (`PUT neutral`); a usual
   meal has **Save as a meal** (`KH.views.plan.openMealEditor(null, trigger, draft)`: the foods and servings are read from the

@@ -463,6 +463,8 @@ class GuidancePreferences(BaseModel):
     exclude_categories: Annotated[list[CategoryName], Field(max_length=50)] = []  # "Never suggest"
     eating_pattern: Literal["everything", "pescatarian", "vegetarian"] = "everything"  # "How I eat" (app/guidance/pattern.py)
     no_grapefruit: bool = False  # "No grapefruit" (the same file)
+    spice: Literal["any", "like", "none"] = "any"  # "Spicy food" (the same file; note 69)
+    acid: Literal["any", "less", "none"] = "any"  # "Acidic food" (the same file; note 69)
     show_plan_builder: bool = True
     show_insights: bool = True
     ai_enrich: bool = False  # note 04: AI may re-rank and explain the rule results (opt-in)

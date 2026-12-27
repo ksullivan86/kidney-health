@@ -48,7 +48,7 @@ in [ARCHITECTURE.md](../ARCHITECTURE.md), "M2 API: guidance". The code is the pa
   learned from the log (a food planned again and again but not eaten) are a small number added to a food's score
   *after* every kidney and carbohydrate check, and never more than +1 or less than −2.5, so a preference can
   reorder foods that already fit but can never make one fit. They are not an allergy filter: the app cannot tell
-  whether a food contains an allergen, so check labels. "Not for me", "Never suggest" and *How I eat* are the only things that remove a food.
+  whether a food contains an allergen, so check labels. "Not for me", "Never suggest", *How I eat*, *Not spicy* and *No acidic food* are the only things that remove a food.
   The "Treating a low" options, card and every low-treatment swap read no preference and no learned signal at all.
 * **Never says "safe".** No "safe", "bad", "cheat", "unlimited", "don't worry"; every "high" or "low"
   comes with its number (CDC Clear Communication Index items 15–16).
@@ -177,6 +177,9 @@ learned is stored: it is computed from the log on every request.
 | food `less` | −2.0 | "Less often": a green food then ranks like an otherwise equal yellow one; it is lowered, never hidden |
 | food group in `like_categories` / `less_categories` | +0.5 / −1.0 | a nudge for every food of the group |
 | skipped food | −0.5 | planned again and again, not eaten (below); only with *Learn from my log*, never for a `neutral` food |
+| spicy food (`guidance.spice: like`) | +1.0 | the food's name says it is spicy |
+| acidic food (`guidance.acid: less`) | −1.0 | on the FDA's pH list at 4.6 or below |
+| meat and fish with `gout` in the profile | −0.5 | small, because the evidence is weak ([design note 69](dev/research/69-spicy-acid-gout.md)) |
 | together | clamped to −2.5 … +1.0 | `pref(f) = clamp(P_food + P_group + L, −2.5, +1.0)` |
 | a whole meal | clamped mean of its foods, −1.5 … +1.0 | saved, usual and starter meals follow the same taste |
 
@@ -222,7 +225,9 @@ Chromium by `tools/e2e/prefs.py`.
   or *Vegetarian*. What fits, swaps, plans, usual and starter meals and AI ideas then leave out foods with meat, or with meat and
   fish. `app/guidance/pattern.py` goes by the food's name and group, because most foods have no list of ingredients. Gelatin counts
   as meat. The person's own saved meals, search and the log do not change, and neither do the foods for treating a low. *No grapefruit* (`guidance.no_grapefruit`) leaves out grapefruit, pomelo, tangelo and Seville orange
-  the same way, for people whose medicine does not mix with them (FDA). The foods under *More like this*, *Less often* and *Not for me*, each
+  the same way, for people whose medicine does not mix with them (FDA). *Spicy food* (`guidance.spice`) and *Acidic food* (`guidance.acid`)
+  leave foods out (*Not spicy*, *No acidic food*) or move them up or down (*I like spicy food*, *Low acid*). A food the FDA's list does not
+  have, such as coffee or soda, is not judged. The foods under *More like this*, *Less often* and *Not for me*, each
   row with *Remove* (*Suggest again* for "Not for me"), the same menu to change it, and a count against the limits (1,000 in
   all, 500 "Not for me"). *Kinds of food*: one radio group per category with *None*, *Like*, *Less often* and *Never suggest*
   (it replaces the old "Never suggest" checkboxes); each choice saves the whole `guidance` object, and one choice per kind
@@ -559,7 +564,7 @@ Generated from `app/guidance/rules.py` (the same data as `GET /api/guidance/rule
 `python3 scripts/guidance_rules_doc.py`; `tests/guidance/test_docs.py` fails when it is stale.
 
 <!-- rules-table:start -->
-Rules version **2026-12-24.2** (hash `2bdb5f30e42e78ed`).
+Rules version **2026-12-27.1** (hash `e163d0780e862521`).
 
 | Name | Value | Basis |
 |---|---|---|
@@ -612,6 +617,9 @@ Rules version **2026-12-24.2** (hash `2bdb5f30e42e78ed`).
 | `PREF_GROUP_LIKE` | `0.5` | Score of a food whose food group the person likes |
 | `PREF_GROUP_LESS` | `-1.0` | Score of a food whose food group the person wants less often |
 | `PREF_SKIPPED` | `-0.5` | Score of a food that is planned again and again but not eaten (learned from the log; off with "Learn from my log") |
+| `PREF_SPICY` | `1.0` | Score of a food whose name says it is spicy, for a person who likes spicy food: the same as "More like this" (note 69) |
+| `PREF_ACIDIC` | `-1.0` | Score of an acidic food for a person who chose low acid: the same as a food group they want less often (note 69) |
+| `PREF_GOUT` | `-0.5` | Score of meat, organ meat and fish for a person with gout: small, because the evidence is weak and protein still matters (note 69) |
 | `PREF_FOOD_CLAMP` | `[-2.5, 1.0]` | A food's preference terms together stay inside this range: a liked food gains at most +1, a food that is both less often and in a less-often group never vanishes (that is what "Not for me" is for) |
 | `PREF_MEAL_CLAMP` | `[-1.5, 1.0]` | A whole meal's preference term, the mean of its foods' terms, stays inside this range |
 | `SKIP_WINDOW_DAYS` | `30` | Days before today in which a planned entry left planned counts as skipped |

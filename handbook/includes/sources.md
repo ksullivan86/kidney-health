@@ -291,3 +291,7 @@
 [NNR23]: https://pub.norden.org/nord2023-003/protein-.html "NNR 2023: protein as a share of calories"
 [IOM05W]: https://doi.org/10.17226/10925 "IOM 2005: DRIs for water"
 [FDA20]: https://www.fda.gov/food/nutrition-facts-label/lows-and-highs-percent-daily-value-nutrition-facts-label "FDA: the 5% and 20% Daily Value rule"
+[NOTE69]: https://github.com/ksullivan86/kidney-health/blob/main/docs/dev/research/69-spicy-acid-gout.md "Design note 69"
+[FDApH]: https://riverstonehealth.org/wp-content/uploads/FDA-Approximate-pH-of-Foods.pdf "FDA: approximate pH of foods"
+[CFR114]: https://www.law.cornell.edu/cfr/text/21/114.3 "21 CFR 114.3"
+[PURINE26]: https://www.ars.usda.gov/ARSUserFiles/80400535/Data/Purine/PURINEDATABASEDOCUMENTATION2026.pdf "USDA and NIH: purine content of foods, 2026"

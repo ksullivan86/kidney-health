@@ -73,6 +73,7 @@
         if (st.learned && p.food_pref.get(fid) !== 'neutral') food.set(fid, (food.has(fid) ? food.get(fid) : 0.0) + R.PREF_SKIPPED);
       }
     }
+    for (const [fid, points] of p.nudge) food.set(fid, (food.has(fid) ? food.get(fid) : 0.0) + points); // spicy, acidic, gout (note 69)
     if (!(food.size || p.like_categories.size || p.less_categories.size)) return NO_PREFERENCES;
     return makePrefTerms(food, liked, p.like_categories, p.less_categories);
   }
