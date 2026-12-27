@@ -32,6 +32,7 @@ There will be a second app: a food and health log for health-minded people in ge
    which Kidney Health version it includes.
    Both apps have the same version number from 0.47.0 on (the owner's choice, 26 December 2026). They are released together. If
    only one app has something new, the other skips that number.
+   A schema step that only one app needs is an empty step with the same number in the other, so the numbers never drift apart.
 4. **The general app has its own short handbook.** Its pages are listed in `GENERAL_PAGES` in `app/guidance/topics.py`. A page
    added or removed there needs the same change in that list. The app leaves out links to pages the list does not have.
 5. **The general app lists what it removed or changed from the base in `UPSTREAM.md`.** Merges then stay mechanical. When Kidney
