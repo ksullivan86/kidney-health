@@ -68,7 +68,7 @@ def test_the_profile_screen_hides_the_kidney_choices_in_the_general_edition():
     js = (ROOT / "app" / "static" / "js" / "views" / "profile.js").read_text(encoding="utf-8")
     block = js[js.index("if (KH.brand && KH.brand.edition === 'general') {"):]
     block = block[:block.index("}\n")]
-    for needle in ("'#pf-stage', '#pf-dialysis'", "#pf-transplant-field", "'Diabetes'"):
+    for needle in ("'#pf-stage', '#pf-dialysis'", "#pf-transplant-field", "'Diabetes and gout'"):
         assert needle in block
 
 

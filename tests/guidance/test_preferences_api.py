@@ -607,8 +607,9 @@ def test_no_grapefruit_leaves_it_out_of_suggestions_and_tells_the_ai(real):
 # --------------------------------------------------------------------------- #
 
 
-def scored(client) -> dict[str, dict]:
-    return {f["name"]: f for f in lunch(client)["foods"]}
+def scored(client) -> dict[tuple[str, str], dict]:
+    """What fits at each meal, by meal and name."""
+    return {(meal, f["name"]): f for meal in ("breakfast", "lunch", "dinner", "snack") for f in lunch(client, meal=meal)["foods"]}
 
 
 def test_not_spicy_and_no_acidic_food_leave_them_out(real):
@@ -631,15 +632,17 @@ def test_low_acid_and_gout_only_change_the_order(real):
     assert real.put("/api/profile", json={"gout": True}).json()["gout"] is True
     after = scored(real)
     moved = {"acidic": 0, "meat": 0, "same": 0}
-    for name in before.keys() & after.keys():
-        a, b = before[name], after[name]
+    for key in before.keys() & after.keys():
+        a, b, name = before[key], after[key], key[1]
         kind = "acidic" if pattern.acidic(name, groups.get(name)) else "meat" if pattern.meat_or_fish(name, groups.get(name)) else "same"
         want = {"acidic": R.PREF_ACIDIC, "meat": R.PREF_GOUT, "same": 0.0}[kind]
         assert b["score"] - a["score"] == pytest.approx(want, abs=0.011), name
         assert {k: v for k, v in a.items() if k not in ("score", "explain")} == {k: v for k, v in b.items() if k not in ("score", "explain")}
         moved[kind] += 1
-    assert all(moved.values()), moved
-    assert any(pattern.meat_or_fish(n, groups.get(n)) for n in after)  # nothing is hidden
+    assert moved["meat"] and moved["same"], moved
+    acidic = [sum(pattern.acidic(n, groups.get(n)) for _, n in got) for got in (before, after)]
+    assert acidic[0] > acidic[1]  # others now come first in the twenty shown
+    assert any(pattern.meat_or_fish(n, groups.get(n)) for _, n in after)  # nothing is hidden
 
 
 @pytest.mark.safety
