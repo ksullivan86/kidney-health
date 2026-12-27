@@ -13,6 +13,7 @@ Treating a low never sets off the day's carb alert.
 
 * **Carbs and sugar that treated a low no longer cause an alert that the day is over its goal.** Meals already left them out. The day did not. The
   totals still count them, and so do the alerts for potassium, phosphorus, sodium and fluid.
+* A kitchen scale reading that arrives at the moment the app looks no longer gets a time in the future.
 
 ## 0.58.0 — 2026-12-27
 
