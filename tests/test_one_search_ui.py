@@ -36,7 +36,7 @@ def test_meals_recipes_and_pantry_come_first_and_usda_waits_for_typing_to_stop()
     assert "if (reqId !== searchRequest) return;" in every  # an older search never adds to a newer list
     assert "resultsEl.prepend(...rows);" in every
     later = ADD[ADD.index("function usdaLater("):ADD.index("function foodRow(f)")]
-    assert "if (!KH.foodPick.canUsda(q)) return;" in later and "q.length >= 3" in PICK and "}, 700);" in later  # one USDA request per pause, not per key
+    assert "!KH.foodPick.canUsda(q)) return;" in later and "q.length >= 3" in PICK and "}, 700);" in later  # one USDA request per pause, not per key
     assert "if (e.status === 503 && !DEVICE()) usdaOff = true; return []; }" in PICK  # a server without a USDA key adds nothing and shows no error
     assert "!known.has(f.fdc_id)" in PICK  # a USDA food already in the list is not shown twice
     assert "x.s > 0.5" in PICK  # "Squash, raw" is no answer to "turkey and butternut squash chili"

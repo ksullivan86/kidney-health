@@ -1,4 +1,4 @@
-Status: in progress
+Status: complete
 # Daily targets did not sync between the web and the iPhone app
 
 Asked by Sully 2026-12-26: both sides said they had synced, and showed different targets. Pull down to sync in the app.
