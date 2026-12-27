@@ -101,7 +101,6 @@ PAGES: list[tuple[str, dict[str, Any]]] = [
                                                             "recipeIngredient": ["1&frac12; cups milk", "2 tbsp sugar &amp; spice",
                                                                                  "350&deg;F oven &#8211; 10&nbsp;min", "1 &notin; x &notit;",
                                                                                  "Bake at 180 &#x2103;", "&#128; &#0; &#xD800; &#x110000;"]}))}),
-    ("half an emoji", {"html": ld('{"@type": "Recipe", "name": "Soup \\ud83d", "recipeIngredient": ["1 cup rice \\ud83d", "2 eggs"]}')}),
     ("a main entity on a web page", {"html": ld(json.dumps({"@type": "WebPage", "mainEntity": {"@type": "schema:Recipe", "name": "Main",
                                                                                                 "recipeIngredient": "3 cups milk"}}))}),
     ("more than 60 lines and 20 steps", {"html": ld(json.dumps({"@type": "Recipe", "name": "Long",
@@ -251,8 +250,7 @@ def build() -> dict[str, Any]:
 
 
 def render() -> str:
-    text = json.dumps(build(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
-    return re.sub("[\ud800-\udfff]", lambda m: f"\\u{ord(m.group(0)):04x}", text)  # half an emoji has no UTF-8 form
+    return json.dumps(build(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
 
 
 def main() -> int:

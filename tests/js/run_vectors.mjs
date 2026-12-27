@@ -926,6 +926,9 @@ function recipePageVectors() {
   expect('messages', L.PAGE_MESSAGES, c0.messages);
   expect('no recipe, no lines', [L.NO_RECIPE_TEXT, L.NO_LINES_TEXT], [c0.no_recipe, c0.no_lines]);
   for (const c of doc.entity_cases) expect(`entity ${c.value}`, R.textOf(`x ${c.value} y`), c.text);
+  // Not in the vector file: the iPhone app's tests read it too, and Swift's JSON reader refuses half an emoji.
+  // The server's side is tests/test_recipe_search.py test_an_odd_line_never_breaks_the_import.
+  expect('half an emoji is dropped, a whole one stays', R.textOf('Soup \ud83d \u{1F35C}'), 'Soup \u{1F35C}');
   for (const c of doc.page_cases) {
     const page = c.html != null ? c.html : c.build.map(([text, times]) => text.repeat(times)).join('');
     expect(`page "${c.name}": blocks`, summed(R.ldJsonBlocks(page)), c.blocks);

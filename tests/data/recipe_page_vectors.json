@@ -3400,31 +3400,6 @@
   {
    "blocks": [
     {
-     "@type": "Recipe",
-     "name": "Soup \ud83d",
-     "recipeIngredient": [
-      "1 cup rice \ud83d",
-      "2 eggs"
-     ]
-    }
-   ],
-   "html": "<script type=\"application/ld+json\">{\"@type\": \"Recipe\", \"name\": \"Soup \\ud83d\", \"recipeIngredient\": [\"1 cup rice \\ud83d\", \"2 eggs\"]}</script>",
-   "name": "half an emoji",
-   "recipe": {
-    "lines": [
-     "1 cup rice",
-     "2 eggs"
-    ],
-    "lines_cut": false,
-    "name": "Soup",
-    "servings_made": null,
-    "steps": [],
-    "steps_cut": false
-   }
-  },
-  {
-   "blocks": [
-    {
      "@type": "WebPage",
      "mainEntity": {
       "@type": "schema:Recipe",
