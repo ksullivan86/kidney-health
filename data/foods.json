@@ -10842,6 +10842,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11217,6 +11218,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11242,6 +11244,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11267,6 +11270,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11292,6 +11296,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11317,6 +11322,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11342,6 +11348,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11742,6 +11749,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11767,6 +11775,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11792,6 +11801,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -11817,6 +11827,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -12289,9 +12300,10 @@
     "potassium_mg": 124,
     "phosphorus_mg": 54,
     "calcium_mg": 10,
-    "fluid_ml": 0
+    "fluid_ml": 41
    },
    "flags": [
+    "counts_as_fluid",
     "ingredient"
    ],
    "kidney_notes": null
@@ -12314,9 +12326,11 @@
     "potassium_mg": 191,
     "phosphorus_mg": 128,
     "calcium_mg": 164,
-    "fluid_ml": 0
+    "fluid_ml": 47
    },
    "flags": [
+    "counts_as_fluid",
+    "phosphate_additive",
     "ingredient"
    ],
    "kidney_notes": null
@@ -12344,7 +12358,7 @@
    "flags": [
     "ingredient"
    ],
-   "kidney_notes": null
+   "kidney_notes": "For recipes: cook eggs until the white and yolk are firm (raw egg can carry Salmonella)."
   },
   {
    "fdc_id": 170499,
@@ -14192,6 +14206,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -14242,6 +14257,8 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -14267,6 +14284,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -15567,6 +15585,8 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -15592,6 +15612,8 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -15617,6 +15639,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -15642,6 +15665,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -15992,6 +16016,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16017,6 +16042,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16139,9 +16165,11 @@
     "potassium_mg": 204,
     "phosphorus_mg": 43,
     "calcium_mg": 19,
-    "fluid_ml": 0
+    "fluid_ml": 234
    },
    "flags": [
+    "counts_as_fluid",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16164,9 +16192,11 @@
     "potassium_mg": 45,
     "phosphorus_mg": 10,
     "calcium_mg": 10,
-    "fluid_ml": 0
+    "fluid_ml": 244
    },
    "flags": [
+    "counts_as_fluid",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16189,9 +16219,11 @@
     "potassium_mg": 44,
     "phosphorus_mg": 20,
     "calcium_mg": 7,
-    "fluid_ml": 0
+    "fluid_ml": 215
    },
    "flags": [
+    "counts_as_fluid",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16214,9 +16246,11 @@
     "potassium_mg": 130,
     "phosphorus_mg": 31,
     "calcium_mg": 14,
-    "fluid_ml": 0
+    "fluid_ml": 234
    },
    "flags": [
+    "counts_as_fluid",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16239,9 +16273,11 @@
     "potassium_mg": 42,
     "phosphorus_mg": 7,
     "calcium_mg": 7,
-    "fluid_ml": 0
+    "fluid_ml": 217
    },
    "flags": [
+    "counts_as_fluid",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16267,6 +16303,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16289,9 +16326,11 @@
     "potassium_mg": 81,
     "phosphorus_mg": 30,
     "calcium_mg": 15,
-    "fluid_ml": 0
+    "fluid_ml": 107
    },
    "flags": [
+    "counts_as_fluid",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16314,9 +16353,11 @@
     "potassium_mg": 62,
     "phosphorus_mg": 39,
     "calcium_mg": 18,
-    "fluid_ml": 0
+    "fluid_ml": 104
    },
    "flags": [
+    "counts_as_fluid",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16364,12 +16405,13 @@
     "potassium_mg": 200,
     "phosphorus_mg": 19,
     "calcium_mg": 11,
-    "fluid_ml": 0
+    "fluid_ml": 111
    },
    "flags": [
+    "counts_as_fluid",
     "ingredient"
    ],
-   "kidney_notes": null
+   "kidney_notes": "Grapefruit interacts with several medicines (statins, some transplant and blood-pressure drugs), so ask your pharmacist first."
   },
   {
    "fdc_id": 174665,
@@ -16417,6 +16459,9 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
+    "high_gi",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16442,6 +16487,9 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
+    "high_gi",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16467,6 +16515,9 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
+    "high_gi",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16517,6 +16568,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16667,6 +16719,8 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16692,6 +16746,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16714,9 +16769,11 @@
     "potassium_mg": 10,
     "phosphorus_mg": 2,
     "calcium_mg": 0,
-    "fluid_ml": 0
+    "fluid_ml": 14
    },
    "flags": [
+    "counts_as_fluid",
+    "alcohol",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16817,6 +16874,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16839,9 +16897,10 @@
     "potassium_mg": 399,
     "phosphorus_mg": 255,
     "calcium_mg": 316,
-    "fluid_ml": 0
+    "fluid_ml": 218
    },
    "flags": [
+    "counts_as_fluid",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16917,6 +16976,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16942,6 +17002,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -16967,6 +17028,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -17017,6 +17079,8 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -17042,6 +17106,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null
@@ -17267,6 +17332,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -17292,6 +17358,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -17317,6 +17384,7 @@
     "fluid_ml": 0
    },
    "flags": [
+    "high_gi",
     "ingredient"
    ],
    "kidney_notes": null
@@ -17417,6 +17485,8 @@
     "fluid_ml": 0
    },
    "flags": [
+    "phosphate_additive",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null

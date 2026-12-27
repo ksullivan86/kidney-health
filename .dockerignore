@@ -7,6 +7,7 @@
 !app/
 !data/foods.json
 !data/combos.json
+!data/recipe_foods.json
 !LICENSE
 !requirements.lock
 

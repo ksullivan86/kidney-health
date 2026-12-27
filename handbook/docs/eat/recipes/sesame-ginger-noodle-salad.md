@@ -35,8 +35,6 @@ Takeout noodles can carry more than a day's sodium. This version gets its flavor
 
 Checked by `scripts/build_handbook.py`: sodium at most 600 mg per serving; "lower potassium" means at most 600 mg and "lower phosphorus" at most 300 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
 
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 21 mg potassium per serving; they are counted above.
-
 ## Ingredients
 
 | Ingredient | Amount | Grams |
@@ -46,13 +44,13 @@ Ingredients that are not in the app's food list (herbs, spices and a few others)
 | Cabbage, raw | 1 cup finely shredded cabbage | 70 g |
 | Bell pepper, red, raw | ½ cup red bell pepper, in thin strips | 75 g |
 | Cucumber, with peel, raw | ½ cup cucumber, in thin sticks | 52 g |
-| Scallions (green onions), raw | 2 tbsp sliced scallions (green onions) | 12 g |
+| Green onion (scallion), raw | 2 tbsp sliced scallions (green onions) | 12 g |
 | Sesame oil | 1 tbsp toasted sesame oil | 14 g |
 | Canola oil | 1 tbsp canola oil | 14 g |
 | Vinegar, cider | 2 tbsp cider or rice vinegar | 30 g |
 | Soy sauce, reduced sodium | 2 tsp reduced-sodium soy sauce | 9.5 g |
 | Honey | 2 tsp honey | 14 g |
-| Ginger root, fresh | 1 tsp grated fresh ginger | 2.0 g |
+| Ginger root, raw | 1 tsp grated fresh ginger | 2.0 g |
 | Garlic, raw | 1 clove garlic, grated | 3.0 g |
 
 ## Steps
@@ -83,10 +81,13 @@ Log one serving as these foods from the app's food list (grams per serving), or 
 - Cabbage, raw: 35 g
 - Bell pepper, red, raw: 38 g
 - Cucumber, with peel, raw: 26 g
+- Green onion (scallion), raw: 6.0 g
+- Sesame oil: 6.8 g
 - Canola oil: 7.0 g
 - Vinegar, cider: 15 g
 - Soy sauce, reduced sodium: 4.8 g
 - Honey: 7.0 g
+- Ginger root, raw: 1.0 g
 - Garlic, raw: 1.5 g
 
 ## Sources

@@ -226,6 +226,14 @@ def test_every_food_of_the_table_is_in_the_shipped_list() -> None:
     assert used <= set(SHIPPED) and {str(i) for i in used} <= set(table["foods"])
 
 
+def test_the_image_ships_the_table() -> None:
+    """The image takes only the data files it names, so a new one that is not named breaks every import."""
+    for file in (".dockerignore", "deploy/Containerfile", "deploy/Containerfile.debian"):
+        text = (ROOT / file).read_text(encoding="utf-8")
+        for name in ("foods.json", "combos.json", "recipe_foods.json"):
+            assert f"!data/{name}\n" in text or f"COPY data/{name} /opt/app/data/{name}\n" in text, (file, name)
+
+
 def test_a_link_is_kept_without_its_tracking_parts() -> None:
     assert P.plain_link("https://example.com/soup/?utm_source=mail&id=7") == "https://example.com/soup/?id=7"
 

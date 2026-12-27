@@ -8480,6 +8480,24 @@
             "title": "Food Text",
             "type": "string"
           },
+          "grams": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grams"
+          },
+          "leave_out": {
+            "title": "Leave Out",
+            "type": "boolean"
+          },
           "matches": {
             "items": {
               "$ref": "#/components/schemas/Match"
@@ -8497,6 +8515,10 @@
               }
             ],
             "title": "Note"
+          },
+          "sure": {
+            "title": "Sure",
+            "type": "boolean"
           },
           "text": {
             "title": "Text",
@@ -8520,6 +8542,9 @@
           "unit",
           "food_text",
           "note",
+          "grams",
+          "sure",
+          "leave_out",
           "matches"
         ],
         "title": "Line",

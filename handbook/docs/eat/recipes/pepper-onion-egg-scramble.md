@@ -29,13 +29,11 @@ Egg whites give protein with almost no phosphorus: 6 whites have about 22 g prot
 
 | Energy | Carb | Protein | Potassium | Phosphorus | Sodium | Fluid | Fiber |
 |---|---|---|---|---|---|---|---|
-| 370 kcal | 34 g | 23.0 g | 421 mg | 188 mg | 523 mg | none | 2.9 g |
+| 370 kcal | 34 g | 23.0 g | 422 mg | 188 mg | 523 mg | none | 2.9 g |
 
 </div>
 
 Checked by `scripts/build_handbook.py`: sodium at most 600 mg per serving; "lower potassium" means at most 600 mg and "lower phosphorus" at most 300 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
-
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 3 mg potassium per serving; they are counted above.
 
 ## Ingredients
 

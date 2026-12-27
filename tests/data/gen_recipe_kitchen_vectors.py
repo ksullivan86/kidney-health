@@ -89,6 +89,10 @@ Parchment paper
 1 tbsp honey
 2 lb chicken thighs, bone-in, skin-on
 1 rotisserie chicken
+6 cherry tomatoes sliced in half
+4 rashers smoked streaky bacon, finely chopped
+4 chicken breasts (, 150 - 180g / 5 - 6 oz each)
+soured cream to serve
 2 cups shredded rotisserie chicken
 1 whole chicken (about 4 pounds)
 1 whole chicken breast

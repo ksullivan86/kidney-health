@@ -604,6 +604,42 @@
    }
   },
   {
+   "line": "6 cherry tomatoes sliced in half",
+   "read": {
+    "fdc_id": 170457,
+    "grams": 102.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "4 rashers smoked streaky bacon, finely chopped",
+   "read": {
+    "fdc_id": 167914,
+    "grams": 32.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "4 chicken breasts (, 150 - 180g / 5 - 6 oz each)",
+   "read": {
+    "fdc_id": 171077,
+    "grams": 600.0,
+    "leave_out": false,
+    "sure": true
+   }
+  },
+  {
+   "line": "soured cream to serve",
+   "read": {
+    "fdc_id": 171257,
+    "grams": null,
+    "leave_out": true,
+    "sure": true
+   }
+  },
+  {
    "line": "2 cups shredded rotisserie chicken",
    "read": {
     "fdc_id": 171477,
@@ -794,6 +830,7 @@
   "desired",
   "deveined",
   "diamond",
+  "dice",
   "diced",
   "divided",
   "dollop",
@@ -921,6 +958,7 @@
   "pasture",
   "patted",
   "peeled",
+  "picked",
   "piece",
   "pinch",
   "pint",
@@ -940,6 +978,7 @@
   "quartered",
   "raised",
   "range",
+  "rasher",
   "raw",
   "real",
   "recipe",

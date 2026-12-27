@@ -31,7 +31,7 @@ CPU_MS = {"next-meal": 100.0, "swaps": 50.0, "plan-day": 150.0, "insights/day": 
                  "hypo-options": 50.0}
 
 
-@pytest.fixture(scope="module", params=[1, 5], ids=["real-395", "synthetic-2000"])
+@pytest.fixture(scope="module", params=[1, 5], ids=["real-707", "synthetic-3535"])
 def scenario(request, tmp_path_factory):
     path = tmp_path_factory.mktemp(f"bench{request.param}") / "kidney.db"
     user_id = BENCH.build_database(path, request.param)
@@ -41,7 +41,7 @@ def scenario(request, tmp_path_factory):
 def test_evaluation_counts_stay_within_the_budget(scenario):
     copies, path, user_id = scenario
     counts = BENCH.counts(path, user_id)
-    assert counts["foods"] == 395 * copies
+    assert counts["foods"] == 707 * copies
     assert counts["what_fits_food_evaluations"] <= 4 * counts["eligible"]
     assert counts["plan_food_evaluations"] <= 8000
     assert counts["plan_meal_evaluations"] <= 1500
@@ -78,7 +78,7 @@ def test_sixty_days_plan_within_a_generous_bound(scenario):
 def test_synthetic_copies_are_distinct_deterministic_foods():
     a = BENCH.synthetic_foods(3)
     b = BENCH.synthetic_foods(3)
-    assert a == b and len(a["foods"]) == 3 * 395
+    assert a == b and len(a["foods"]) == 3 * 707
     names = [f["name"] for f in a["foods"]]
     fdc = [f["fdc_id"] for f in a["foods"]]
     assert len(set(names)) == len(names) and len(set(fdc)) == len(fdc)
@@ -92,6 +92,6 @@ def test_bench_script_runs_and_reports(tmp_path, capsys):
     import json
 
     report = json.loads(out.read_text())
-    timings = report["sizes"]["395"]["timings_ms"]
+    timings = report["sizes"]["707"]["timings_ms"]
     assert set(CPU_MS) <= set(timings)
     assert BENCH.main(["--runs", "1", "--copies", "1", "--max-p95", "0.0001"]) == 1  # the gate fails loudly

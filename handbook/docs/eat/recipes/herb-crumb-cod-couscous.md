@@ -35,8 +35,6 @@ Cod is one of the lower-potassium fish: about 207 mg in 3 oz cooked, against abo
 
 Checked by `scripts/build_handbook.py`: sodium at most 600 mg per serving; "lower potassium" means at most 600 mg and "lower phosphorus" at most 300 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
 
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 20 mg potassium per serving; they are counted above.
-
 ## Ingredients
 
 | Ingredient | Amount | Grams |

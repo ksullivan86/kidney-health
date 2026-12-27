@@ -29,13 +29,11 @@ Stir-fry sauces from a jar are often very high in sodium. This sauce uses 1 tabl
 
 | Energy | Carb | Protein | Potassium | Phosphorus | Sodium | Fluid | Fiber |
 |---|---|---|---|---|---|---|---|
-| 374 kcal | 47 g | 23.3 g | 538 mg | 275 mg | 179 mg | none | 2.6 g |
+| 374 kcal | 47 g | 23.2 g | 538 mg | 275 mg | 179 mg | none | 2.6 g |
 
 </div>
 
 Checked by `scripts/build_handbook.py`: sodium at most 600 mg per serving; "lower potassium" means at most 600 mg and "lower phosphorus" at most 300 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
-
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 6 mg potassium per serving; they are counted above.
 
 ## Ingredients
 
@@ -47,7 +45,7 @@ Ingredients that are not in the app's food list (herbs, spices and a few others)
 | Bell pepper, red, raw | 1 cup red bell pepper strips | 150 g |
 | Onion, raw | ½ cup sliced onion | 80 g |
 | Garlic, raw | 2 cloves garlic, chopped | 6.0 g |
-| Ginger root, fresh | 1 tbsp grated fresh ginger | 6.0 g |
+| Ginger root, raw | 1 tbsp grated fresh ginger | 6.0 g |
 | Soy sauce, reduced sodium | 1 tbsp reduced-sodium soy sauce | 14 g |
 | Honey | 1 tbsp honey | 21 g |
 | Vinegar, cider | 1 tbsp cider or rice vinegar | 15 g |
@@ -83,9 +81,11 @@ Log one serving as these foods from the app's food list (grams per serving), or 
 - Bell pepper, red, raw: 38 g
 - Onion, raw: 20 g
 - Garlic, raw: 1.5 g
+- Ginger root, raw: 1.5 g
 - Soy sauce, reduced sodium: 3.6 g
 - Honey: 5.3 g
 - Vinegar, cider: 3.7 g
+- Cornstarch: 2.0 g
 - Rice, white, long-grain, cooked: 119 g
 
 ## Sources

@@ -45,7 +45,7 @@ PLAIN |= frozenset(P.words_of(
     "farm farms cage happy egg co tb tbs t c x unit units item items temp temperature nice lovely i use used my we our you can see note notes recipe above below required "
     "variety old fashioned style day everyday tiny little several couple whole intact stem on only part parts end ends top tops bottom cook cooked at refrigerated chunky shaved ribbon ribbons "
     "pint pints quart quarts gallon gallons punnet serving servings portion portions equal approx or mashed smashed broken bashed bruised grass-fed wild caught sustainable certified "
-    "patted wiped scrubbed shucked hulled husked quarter quarters third thirds crushed flat back light handfuls bite wedge splash drizzle glug dollop scoop square squares"))
+    "dice rasher rashers picked patted wiped scrubbed shucked hulled husked quarter quarters third thirds crushed flat back light handfuls bite wedge splash drizzle glug dollop scoop square squares"))
 # Kinds that do change the food. With the table's own entry they match ("dried basil"); without one the person looks.
 CHANGES = frozenset(("dry", "dried", "cooked", "light", "canned"))
 _CUT = re.compile(r"\bor\b|/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|"
@@ -177,7 +177,7 @@ def find_food(food_text: str, note: str | None, text: str) -> tuple[int | None, 
 
 def _mass_in(text: str) -> float | None:
     """Grams of a weight that is the whole of ``text`` or its start: ``about 1 1/2 pounds``, ``120g``."""
-    size, rest = P.take_quantity(_ABOUT.sub("", P.normalise_line(text)))
+    size, rest = P.take_quantity(_ABOUT.sub("", P.normalise_line(text).lstrip(" ,;")))
     if size is None:
         return None
     rest = rest[1:].lstrip() if rest.startswith("-") else rest
@@ -212,7 +212,7 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any]) -> float | None:
     cut = _CUT.search(plain)
     if cut and P.words_of(plain[:cut.start()]):
         plain = plain[:cut.start()]
-    in_brackets = " ".join(m.group(1) for m in _PAREN.finditer(low) if "cut" not in m.group(1) and "piece" not in m.group(1))
+    in_brackets = " ".join(m.group(1) for m in _PAREN.finditer(low) if not re.search("cut|piece|dice", m.group(1)))
     grams: float | None = None
     canned = bool(_CANNED.search(text))
     if unit in P.MASS_G:
@@ -247,6 +247,8 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any]) -> float | None:
     head = P.words_of(plain)
     size = next((key for said in (plain.lower(), in_brackets) for word, key in SIZES if re.search(rf"\b{word}\b", said)), None)
     for i, word in enumerate(head[:5]):
+        if word == "half" and i and head[i - 1] == "in":  # "6 tomatoes, sliced in half"
+            continue
         if word in MORE_VOLUME:
             return _volume_g(amount, MORE_VOLUME[word], g, text)
         if word in COUNTS:

@@ -5,6 +5,27 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Recipes from a link or pasted ingredients need far less fixing by hand.
+
+### Added
+
+* **The app fills in the food and the weight for most ingredient lines**, and opens only the lines it is not sure of. On 60 real
+  recipes, the lines left to fix fell from 293 to 92 of 785.
+* 312 cooking foods from USDA: raw meat and fish, dry pasta, rice and beans, flours, herbs, spices, broths and canned vegetables.
+* Weights for cups, spoons, cloves, slices, cans and "1 medium", from USDA.
+
+### Changed
+
+* "Salt to taste" and garnishes with no amount are left out, and the row says so.
+* The link kept with a recipe no longer has a newsletter's tracking code in it.
+
+### Fixed
+
+* The recipe sheet no longer shows two scroll bars.
+* A food that shares only one word with the recipe is no longer chosen for you.
+
 ## 0.51.0 — 2026-12-26
 
 Recipes with a food the app does not know, and problem reports that are easier to send.

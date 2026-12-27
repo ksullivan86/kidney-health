@@ -35,8 +35,6 @@ Pancake mixes and most baking powders contain phosphate additives, which your bo
 
 Checked by `scripts/build_handbook.py`: sodium at most 600 mg per serving; "lower potassium" means at most 600 mg and "lower phosphorus" at most 300 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
 
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 3 mg potassium per serving; they are counted above.
-
 ## Ingredients
 
 | Ingredient | Amount | Grams |
@@ -78,6 +76,7 @@ Log one serving as these foods from the app's food list (grams per serving), or 
 - Egg, whole, raw: 50 g
 - Almond milk, unsweetened: 98 g
 - Sugar, granulated: 6.3 g
+- Vanilla extract: 1.1 g
 - Butter, unsalted: 7.1 g
 - Cream cheese: 29 g
 - Blueberries, raw: 74 g

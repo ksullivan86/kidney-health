@@ -29,13 +29,11 @@ Plain popcorn is a whole grain with fiber and very little potassium or sodium. M
 
 | Energy | Carb | Protein | Potassium | Phosphorus | Sodium | Fluid | Fiber |
 |---|---|---|---|---|---|---|---|
-| 162 kcal | 23 g | 3.2 g | 83 mg | 88 mg | 3 mg | none | 3.8 g |
+| 162 kcal | 23 g | 3.2 g | 83 mg | 88 mg | 3 mg | none | 3.9 g |
 
 </div>
 
 Checked by `scripts/build_handbook.py`: sodium at most 140 mg per serving; "lower potassium" means at most 200 mg and "lower phosphorus" at most 100 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
-
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 3 mg potassium per serving; they are counted above.
 
 ## Ingredients
 

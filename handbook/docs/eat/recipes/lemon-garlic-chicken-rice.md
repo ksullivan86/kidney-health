@@ -35,8 +35,6 @@ A plain roast chicken breast becomes a full dinner with a lemon-garlic marinade,
 
 Checked by `scripts/build_handbook.py`: sodium at most 600 mg per serving; "lower potassium" means at most 600 mg and "lower phosphorus" at most 300 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
 
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 21 mg potassium per serving; they are counted above.
-
 ## Ingredients
 
 | Ingredient | Amount | Grams |
@@ -82,6 +80,7 @@ Log one serving as these foods from the app's food list (grams per serving), or 
 - Garlic, raw: 2.3 g
 - Rice, white, long-grain, cooked: 119 g
 - Butter, unsalted: 3.6 g
+- Parsley, fresh: 1.9 g
 - Green beans, boiled: 63 g
 
 ## Sources

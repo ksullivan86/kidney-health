@@ -35,8 +35,6 @@ Fruit crisps are often made with oats and nuts, which add phosphorus and potassi
 
 Checked by `scripts/build_handbook.py`: sodium at most 140 mg per serving; "lower potassium" means at most 200 mg and "lower phosphorus" at most 100 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
 
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 2 mg potassium per serving; they are counted above.
-
 ## Ingredients
 
 | Ingredient | Amount | Grams |
@@ -75,6 +73,7 @@ Log one serving as these foods from the app's food list (grams per serving), or 
 
 - Peaches, canned in juice: 83 g
 - Blueberries, raw: 25 g
+- Cornstarch: 1.3 g
 - Lemon juice, fresh: 2.5 g
 - Flour, all-purpose: 10 g
 - Sugar, brown: 6.9 g

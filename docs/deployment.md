@@ -36,7 +36,7 @@ Contents:
 | Runs as | UID **10001**, GID 10001 (works with any UID whose GID is 0, too); no capabilities |
 | Writes | only `/data` (`kidney.db`, its `-wal`/`-shm` files) and `/tmp`; the root filesystem can be read-only |
 | Secrets | files: `SECRET_KEY_FILE`, `USDA_API_KEY_FILE`, ... (never environment variables) |
-| Health | `GET /healthz` → `{"status":"ok","foods":395}`; in the image: `python -m app.healthcheck` |
+| Health | `GET /healthz` → `{"status":"ok","foods":707}`; in the image: `python -m app.healthcheck` |
 | Admin CLI | `python -m app.admin backup|check|restore-check|rotate-secret-key|reencrypt|settings|create-admin|reset-password` (no shell needed) |
 | Patient handbook | built into the image and served at **`/learn/`** (no sign-in, no internet needed); the app's **Learn** entry opens it |
 | Outbound network | none until you turn a feature on ([`network-allowlist.md`](network-allowlist.md)) |

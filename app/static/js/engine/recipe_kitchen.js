@@ -14,21 +14,22 @@
   const has = (obj, k) => k != null && Object.prototype.hasOwnProperty.call(obj, k);
 
   // ---- twins of the constants in kitchen.py ----
-  const PLAIN = new Set(('about above additional any approx approximately arthur as at baby back bag bashed beaten below best big bite block bob bone boneless bottle bottom '
-    + 'bought box brewed broken bruised brushing bulb bunch c cage can canned caught certified chilled chopped chunk chunky cleaned clove cm co coarse '
-    + 'coarsely cold container cook cooked cooking cool cored couple cracked crown crumbled crushed crystal cube cubed cup cut dash day defrosted deseeded '
-    + 'desired deveined diamond diced divided dollop drained drizzle drizzling dusting each ear egg end equal everyday extra farm fashioned favorite favourite '
-    + 'fed few fillet fine finely firm firmly flat floret for free fresh freshly frozen frying g gallon garnish generous generously glug goldn good gourmet '
-    + 'gram grass grated greasing ground half halved handful happy head heaped heaping high homemade hot hulled husked i if in inch intact into item jar '
-    + 'jarred joe juiced julienned jumbo just kg kikkoman kind king kirkland knob large lb leaf leftover level lifeway light lightly like little long loosely '
-    + 'lovely maldon mashed mccormick medium melted mill minced mini ml more morton my natural naturally nature needed new nice note old on only optional or '
-    + 'organic ounce our oz package packed packet part pasture patted peeled piece pinch pint pitted plain plump plus portion pound premium prepared punnet '
-    + 'pure quality quart quarter quartered raised range raw real recipe refrigerated regular removed required rib ribbon rinsed ripe roasted room roughly '
-    + 'salted scant scoop scrubbed see seeded separated serve serving several shaved shelled shredded shucked sifted simply simplynature size sized skin '
-    + 'skinless slice sliced small smashed snipped soft softened some splash sprig sprinkle sprinkling square squeezed stalk stem stemmed stick store strip '
-    + 'style such sustainable t tablespoon tail taste tb tbs tbsp teaspoon temp temperature tender thawed thick thickly thin thinly third thumb tin tinned '
-    + 'tiny to toasted top torn trader trimmed tsp type uncooked unit unpeeled unsalted use used variety very warm washed we wedge well whole wild wiped with '
-    + 'without x you young your zested').split(' '));
+  const PLAIN = new Set(('about above additional any approx approximately arthur as at baby back bag bashed beaten below best big bite block bob bone boneless bottle '
+    + 'bottom bought box brewed broken bruised brushing bulb bunch c cage can canned caught certified chilled chopped chunk chunky cleaned clove cm '
+    + 'co coarse coarsely cold container cook cooked cooking cool cored couple cracked crown crumbled crushed crystal cube cubed cup cut dash day '
+    + 'defrosted deseeded desired deveined diamond dice diced divided dollop drained drizzle drizzling dusting each ear egg end equal everyday '
+    + 'extra farm fashioned favorite favourite fed few fillet fine finely firm firmly flat floret for free fresh freshly frozen frying g gallon '
+    + 'garnish generous generously glug goldn good gourmet gram grass grated greasing ground half halved handful happy head heaped heaping high '
+    + 'homemade hot hulled husked i if in inch intact into item jar jarred joe juiced julienned jumbo just kg kikkoman kind king kirkland knob '
+    + 'large lb leaf leftover level lifeway light lightly like little long loosely lovely maldon mashed mccormick medium melted mill minced mini ml '
+    + 'more morton my natural naturally nature needed new nice note old on only optional or organic ounce our oz package packed packet part pasture '
+    + 'patted peeled picked piece pinch pint pitted plain plump plus portion pound premium prepared punnet pure quality quart quarter quartered '
+    + 'raised range rasher raw real recipe refrigerated regular removed required rib ribbon rinsed ripe roasted room roughly salted scant scoop '
+    + 'scrubbed see seeded separated serve serving several shaved shelled shredded shucked sifted simply simplynature size sized skin skinless '
+    + 'slice sliced small smashed snipped soft softened some splash sprig sprinkle sprinkling square squeezed stalk stem stemmed stick store strip '
+    + 'style such sustainable t tablespoon tail taste tb tbs tbsp teaspoon temp temperature tender thawed thick thickly thin thinly third thumb tin '
+    + 'tinned tiny to toasted top torn trader trimmed tsp type uncooked unit unpeeled unsalted use used variety very warm washed we wedge well '
+    + 'whole wild wiped with without x you young your zested').split(' '));
   const CHANGES = new Set(('canned cooked dried dry light').split(' '));
   const CUT = /\bor\b|\/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[/i;
   const SWAP = /^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: and (juice|zest))?\s*(?:\([^()]*\))?\s*(?:of|from)\s+(.*)$/i;
@@ -127,7 +128,7 @@
 
   // ---- How much ----
   function massIn(text) {
-    let [size, rest] = P.takeQuantity(P.normaliseLine(text).replace(ABOUT, ''));
+    let [size, rest] = P.takeQuantity(P.normaliseLine(text).replace(/^[ ,;]+/, '').replace(ABOUT, ''));
     if (size == null) return null;
     if (rest.startsWith('-')) rest = rest.slice(1).trimStart();
     const [unit] = P.takeUnit(rest);
@@ -164,7 +165,7 @@
     let plain = noBrackets(after).split(',')[0]; // without "(…)" and ", cut into large pieces"
     const cut = CUT.exec(plain);
     if (cut && wordsOf(plain.slice(0, cut.index)).length) plain = plain.slice(0, cut.index);
-    const inBrackets = brackets(low).map((m) => m[1]).filter((x) => !x.includes('cut') && !x.includes('piece')).join(' ');
+    const inBrackets = brackets(low).map((m) => m[1]).filter((x) => !/cut|piece|dice/.test(x)).join(' ');
     let grams = null;
     if (has(MASS_G, unit)) {
       grams = amount * MASS_G[unit];
@@ -203,7 +204,7 @@
     }
     for (const [i, word] of head.slice(0, 5).entries()) {
       if (has(MORE_VOLUME, word)) return volumeG(amount, MORE_VOLUME[word], g, text);
-      if (!COUNTS.has(word)) continue;
+      if (!COUNTS.has(word) || (word === 'half' && i && head[i - 1] === 'in')) continue; // "6 tomatoes, sliced in half"
       const name = SAME_COUNT[word] || word;
       if (['stalk', 'rib', 'stick', 'head', 'slice', 'fillet', 'leaf', 'ear', 'cob', 'bulb'].includes(name) && has(g, size) && has(g, name) && g[name] === g.each) return amount * g[size];
       if (has(g, name)) return amount * g[name];

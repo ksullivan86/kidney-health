@@ -5533,12 +5533,15 @@ A recipe from pasted ingredients (always) or from a web page the server reads (`
   and 443), `CheckedTransport` with private addresses refused, redirects followed by hand (3, each checked again), 2 MiB, 15 s
   in all, HTML only, the charset of the header or a `<meta>`. `PageError` codes: `bad_link`, `blocked`, `unreachable`, `timeout`,
   `too_large`, `not_html`, `http_error`, `too_many_redirects`. The page is never stored.
-* **`app/recipe_import/api.py`**: each line's food search is `foods.search_foods` (the person's visible foods) with the first
-  search term that finds any: 12 are read, 3 offered, with `recipe_servings` for each, ready-made and fried forms last
-  (`is_ready_made`) unless the line asks for one. `parse_line` keeps the food after a comma when only describing words came before
-  it; `search_terms` never tries a `WEAK_WORDS` word alone and adds `SAME_FOOD` names (stock → broth).
-  A volume of a food without a volume serving uses `CUP_G` (grams a cup by `fdc_id`, USDA SR Legacy portions). `sold_dry`: a cooked
-  grain or lentils for a line that does not say cooked gets no servings. Limit `recipe_page` 20 an hour per person.
+* **`app/recipe_import/kitchen.py`** (pure; JS twin `js/engine/recipe_kitchen.js`, vectors `tests/data/recipe_kitchen_vectors.json`):
+  `read_line` → `{fdc_id, sure, grams, leave_out}` from `data/recipe_foods.json` (`words`, `near`: a stand-in that is always asked
+  about, `foods`: USDA SR Legacy weights of a cup, a slice, "medium"…), written with the foods by `scripts/build_food_db.py` from
+  `scripts/recipe_ingredients.py`. `sure`: every word that names a food was understood. `leave_out`: a seasoning with no amount.
+  Whole birds and `bone-in` are never sure. The foods it adds have the `ingredient` flag, so guidance never suggests them.
+* **`app/recipe_import/api.py`** (`match_line`): the table's food first (or the person's own food of that name), then
+  `foods.search_foods` with the first search term that finds any: 12 are read, 3 offered, ready-made and fried forms last
+  (`is_ready_made`) unless the line asks for one. A line the table does not know is never `sure`. `plain_link` drops tracking parts
+  from the link that is kept. Limit `recipe_page` 20 an hour per person.
 
 | Method and path | Auth | Body → response |
 |---|---|---|
@@ -5548,7 +5551,8 @@ A recipe from pasted ingredients (always) or from a web page the server reads (`
 | `POST /api/recipe-import/page` | signed in | `{url}` → a draft. 404 while off; 400 `bad_link`; 422 with `code` (a fetch error, `no_recipe`, `no_lines`); 429 |
 | `POST /api/recipe-import/text` | signed in | `{text (≤ 20,000), name?, servings? (0–100)}` → a draft; 422 `no_lines` |
 
-A draft: `{name, servings_made, steps, steps_cut, lines_cut, source_url, lines: [{text, amount, unit, food_text, note, matches:
+A draft: `{name, servings_made, steps, steps_cut, lines_cut, source_url, lines: [{text, amount, unit, food_text, note,
+grams, sure, leave_out, matches:
 [{food: {id, name, brand, category, source, serving_desc, serving_g, nutrients, flags, warnings, kidney_rating, hidden},
 servings}]}], notice, estimate}`. Nothing is saved: the screen saves with `POST /api/meals` (every saved-meal rule runs).
 
@@ -5559,11 +5563,12 @@ that the link is public. `no_recipe` carries `readable`: the screen then offers 
 through its paired server.
 
 **Screens.** `js/views/recipe_import.js` (`KH.recipeImportView`): Plan → Saved meals → **Import a recipe** (`#sheet-recipe-import`).
-Step 1: the link (only with `web`) or pasted lines, a name and Makes. Step 2: each line with a food choice (the matches, "Search
+Step 1: the link (only with `web`) or pasted lines, a name and Makes. Step 2: a `sure` line is one row (food, weight, **Change**); a `leave_out` line says it is left out;
+the others are open with the reason, a food choice (the matches, "Search
 for another food…" or **Find this food** when nothing matched, "Leave this out"), an amount in servings, grams or ounces (empty
 when unknown; weights only when the food has `serving_g`) and **Checked**; **Add an ingredient** adds a line. The food search ends
 in `KH.foodPick.more`, shared with the recipe editor, Plan, Prep and Cook: USDA results where they may be asked, then **Add “…” as
-a new food**. A recipe link pasted in Add's search offers **Read the recipe**. the button says what is left (`Enter 1 amount`, `Check every line (3 of 14)`) and goes
+a new food**. A recipe link pasted in Add's search offers **Read the recipe**. The button says what is left (`Enter 1 amount`, `Check 3 lines`) and goes
 there, and a line with no amount cannot be checked. One serving's key numbers ("≥", "not listed"; a missing value is never 0), the warnings for one serving
 (`KH.rules.evaluateWarnings` over the chosen foods, additive flags, each food's `avoid_ckd` note; carbohydrate left out only when
 every counted food is a low treatment), and the fixed estimate sentence. Lines left out go into the note ("Not counted: …").

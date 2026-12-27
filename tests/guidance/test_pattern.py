@@ -73,4 +73,4 @@ def test_grapefruit_and_what_may_act_like_it() -> None:
     yes = ("Grapefruit, raw", "Grapefruit juice, white", "Pomelo", "Tangelo, raw", "Orange, Seville", "Orange marmalade")
     assert all(P.grapefruit(n) for n in yes)
     assert not any(P.grapefruit(n) for n in ("Grapes, red", "Orange, raw", "Orange juice", "Tangerine", "Lemon juice"))
-    assert [n for n, _ in BUILTIN if P.grapefruit(n)] == ["Grapefruit, raw"]
+    assert [n for n, _ in BUILTIN if P.grapefruit(n)] == ["Grapefruit, raw", "Grapefruit juice, fresh"]

@@ -29,13 +29,11 @@ Cream of Wheat is one of the lowest-potassium and lowest-phosphorus hot cereals:
 
 | Energy | Carb | Protein | Potassium | Phosphorus | Sodium | Fluid | Fiber |
 |---|---|---|---|---|---|---|---|
-| 222 kcal | 38 g | 3.8 g | 103 mg | 45 mg | 18 mg | none | 3.1 g |
+| 222 kcal | 38 g | 3.8 g | 102 mg | 46 mg | 18 mg | none | 3.1 g |
 
 </div>
 
 Checked by `scripts/build_handbook.py`: sodium at most 600 mg per serving; "lower potassium" means at most 600 mg and "lower phosphorus" at most 300 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
-
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 6 mg potassium per serving; they are counted above.
 
 ## Ingredients
 
@@ -73,6 +71,7 @@ Log one serving as these foods from the app's food list (grams per serving), or 
 - Apple, raw, with skin: 46 g
 - Butter, unsalted: 7.1 g
 - Sugar, brown: 4.6 g
+- Cinnamon, ground: 1.3 g
 
 ## Sources
 

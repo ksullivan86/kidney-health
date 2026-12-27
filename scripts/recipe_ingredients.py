@@ -50,7 +50,7 @@ r(171319, "chili powder; chilli powder; chile powder; ancho chili powder; ~taco 
 r(171329, "paprika; smoked paprika; sweet paprika; hungarian paprika; hot paprika", new=("Paprika", COND, "1 tsp", 2.3), trace=True)
 r(170923, "cumin; ground cumin; cumin seed; cumin powder", new=("Cumin", COND, "1 tsp", 2.1), trace=True)
 r(170922, "coriander seed; ground coriander; coriander powder; dry coriander", new=("Coriander, ground or seed", COND, "1 tsp", 1.8), trace=True)
-r(172231, "turmeric; tumeric; ground turmeric; turmeric powder", new=("Turmeric, ground", COND, "1 tsp", 3), trace=True)
+r(172231, "turmeric; tumeric; tumeric powder; ground turmeric; turmeric powder", new=("Turmeric, ground", COND, "1 tsp", 3), trace=True)
 r(170924, "curry powder; ~garam masala; ~tandoori masala; ~tikka masala paste; ~curry paste; ~red curry paste; ~green curry paste; ~ras el hanout; ~chai spice", new=("Curry powder", COND, "1 tsp", 2), trace=True)
 r(171320, "cinnamon; ground cinnamon; cinnamon powder; cinnamon stick; cinnamon sugar", new=("Cinnamon, ground", COND, "1 tsp", 2.6), trace=True)
 r(171326, "nutmeg; ground nutmeg", new=("Nutmeg, ground", COND, "1 tsp", 2.2), trace=True)
@@ -203,7 +203,7 @@ r(170877, "milk powder; dry milk; nonfat dry milk; powdered milk; nonfat milk po
   new=("Milk powder, nonfat", DAIRY, "1/4 cup", 30))
 r(170859, "heavy cream; heavy whipping cream; whipping cream; double cream; cream; thickened cream; ~whipped cream; ~single cream; ~light cream", cup=238, also={"cup": "USDA: half a cup of it is 119 g"})
 r(171255, "half and half; half half; half n half")
-r(171257, "sour cream; creme fraiche; light sour cream; mexican crema; crema; reduced fat sour cream")
+r(171257, "sour cream; soured cream; creme fraiche; light sour cream; mexican crema; crema; reduced fat sour cream")
 r(173418, "cream cheese; light cream cheese; reduced fat cream cheese; full fat cream cheese; ~mascarpone; ~mascarpone cheese; philadelphia cream cheese; "
           "neufchatel cheese", {"package": 227, "block": 227, "brick": 227}, also={"package": "8 oz", "block": "8 oz", "brick": "8 oz"})
 r(170886, "yogurt; plain yogurt; yoghurt; natural yogurt; low fat plain yogurt; plain yoghurt; natural yoghurt")
@@ -267,7 +267,7 @@ r(170457, "tomato; plum tomato; roma tomato; cherry tomato; grape tomato; vine t
 r(170051, "canned plum tomato; can plum tomato; canned cherry tomato; canned roma tomato; canned san marzano tomato; canned tomato; diced tomato; canned diced tomato; petite diced tomato; fire roasted tomato; fire roasted diced tomato; whole peeled tomato; whole tomato; "
           "peeled tomato; tinned tomato; stewed tomato; san marzano tomato; petite tomato; can tomato; chopped tinned tomato; can diced tomato", {"can": 411},
   new=("Tomatoes, canned, in juice", VEG, "1/2 cup", 120), also={"can": "the usual 14.5 oz"})
-r(170501, "crushed tomato; canned crushed tomato; tomato passata; passata; tomato puree; tomato purée; crushed san marzano tomato", new=("Tomatoes, crushed, canned", VEG, "1/2 cup", 121))
+r(170501, "crushed tomato; canned crushed tomato; tomato passata; passata; ~tomato puree; ~tomato purée; crushed san marzano tomato", new=("Tomatoes, crushed, canned", VEG, "1/2 cup", 121))
 r(170054, "tomato sauce; canned tomato sauce")
 r(170459, "tomato paste; double concentrated tomato paste", {"can": 170}, also={"can": "the usual 6 oz"})
 r(169384, "sun dried tomato; sundried tomato; sun tomato; oil packed sun dried tomato", {"each": 3}, new=("Tomatoes, sun-dried, in oil", VEG, "1/4 cup", 27.5))
@@ -638,3 +638,32 @@ r(168424, "kohlrabi", new=("Kohlrabi, raw", VEG, "1 cup", 135))
 r(173879, "kielbasa; polish sausage; ~smoked sausage; ~andouille sausage; ~andouille", {"each": 396, "link": 396}, new=("Kielbasa", MEAT, "3 oz", 85))
 r(172553, "lamb shoulder; ~leg of lamb; ~lamb leg; stewing lamb; diced lamb; lamb stew meat", new=("Raw lamb, shoulder", MEAT, "4 oz", 113))
 r(171978, "oyster; shucked oyster", {"each": 14}, new=("Raw oysters", FISH, "6 medium", 84))
+
+
+# ------------------------------------------------------------------ Marks, as on the same kind of food in the built-in list
+_BROTHS = ("Chicken broth, reduced sodium", "Chicken broth, regular", "Beef broth, reduced sodium", "Beef broth, regular", "Vegetable broth")
+_SOUPS = ("Soup, cream of mushroom, condensed", "Soup, cream of chicken, condensed")
+_CURED = ("Raw turkey bacon", "Canadian bacon", "Kielbasa")
+MARKS = {
+    # A liquid counts toward a fluid limit in a recipe as it does in a glass.
+    "counts_as_fluid": (*_BROTHS, *_SOUPS, "Milk, evaporated", "Kefir, plain, low fat", "Coconut milk, canned", "Grapefruit juice, fresh",
+                        "Coffee liqueur"),
+    # Phosphate leavening, cured meat, shellfish kept moist with phosphates, instant pudding, the stabiliser in canned milk.
+    "phosphate_additive": (*_CURED, "Flour, self-rising", "Cake mix, yellow, dry", "Biscuit dough, refrigerated", "Tortilla, whole-wheat",
+                           "Pudding mix, vanilla, instant, dry", "Pudding mix, chocolate, instant, dry", "Raw shrimp", "Raw scallops",
+                           "Milk, evaporated"),
+    "high_gi": ("Sugar, powdered", "Molasses", "Corn syrup, light", "Milk, sweetened condensed", "Frosting, vanilla", "Cake mix, yellow, dry",
+                "Pudding mix, vanilla, instant, dry", "Pudding mix, chocolate, instant, dry", "Butterscotch candies", "Pound cake",
+                "Gingersnap cookies", "Ladyfinger cookies", "Cherry pie filling, canned", "Apple pie filling, canned", "Cranberry sauce, canned",
+                "Chocolate, white", "Chocolate, semisweet (chips)", "Chocolate hazelnut spread", "Bread, French or sourdough"),
+    "processed": (*_BROTHS, *_SOUPS, *_CURED, "Chorizo", "Raw Italian sausage, pork", "Bouillon cube, chicken", "Onion soup mix, dry",
+                  "Cake mix, yellow, dry", "Biscuit dough, refrigerated", "Pudding mix, vanilla, instant, dry", "Tortilla, whole-wheat",
+                  "Pudding mix, chocolate, instant, dry", "Frosting, vanilla", "Soy sauce, tamari", "Fish sauce", "Oyster sauce", "Hoisin sauce",
+                  "Whipped topping, frozen", "Croutons, seasoned"),
+    "alcohol": ("Coffee liqueur",),
+}
+NOTES = {
+    "Egg yolk, raw": "For recipes: cook eggs until the white and yolk are firm (raw egg can carry Salmonella).",
+    "Grapefruit juice, fresh": "Grapefruit interacts with several medicines (statins, some transplant and blood-pressure drugs), so ask your "
+                               "pharmacist first.",
+}

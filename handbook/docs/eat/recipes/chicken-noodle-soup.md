@@ -29,13 +29,11 @@ A cup of canned chicken noodle soup has about 830 mg sodium. Made at home with l
 
 | Energy | Carb | Protein | Potassium | Phosphorus | Sodium | Fluid | Fiber |
 |---|---|---|---|---|---|---|---|
-| 232 kcal | 22 g | 21.4 g | 463 mg | 214 mg | 129 mg | 349 mL | 1.9 g |
+| 232 kcal | 22 g | 21.3 g | 463 mg | 214 mg | 129 mg | 349 mL | 2.0 g |
 
 </div>
 
 Checked by `scripts/build_handbook.py`: sodium at most 600 mg per serving; "lower potassium" means at most 600 mg and "lower phosphorus" at most 300 mg per serving. See [how recipes are checked](index.md#how-the-recipes-are-checked).
-
-Ingredients that are not in the app's food list (herbs, spices and a few others) add about 12 mg potassium per serving; they are counted above.
 
 ## Ingredients
 
@@ -87,6 +85,7 @@ Log one serving as these foods from the app's food list (grams per serving), or 
 - Water, tap: 119 g
 - Chicken breast, roasted, skinless: 43 g
 - Pasta, cooked: 47 g
+- Parsley, fresh: 1.9 g
 - Lemon juice, fresh: 3.8 g
 
 ## Sources
