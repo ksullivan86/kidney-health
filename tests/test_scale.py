@@ -355,6 +355,23 @@ def test_the_hub_reads_the_scale_and_lets_go(monkeypatch: pytest.MonkeyPatch) ->
         scale.close()
 
 
+def test_a_reading_that_arrives_during_a_look_is_not_from_the_future() -> None:
+    now = [100.0]
+
+    def clock() -> float:
+        # The reader thread gets in whenever the lock is free, just after the clock was read.
+        seen = now[0]
+        if not hub._lock.locked():
+            now[0] += 0.01
+            hub._readings.append((now[0], 12.3))
+        return seen
+
+    hub = Hub("ws://scale.invalid/snapshot", HalfDecentScale(), clock=clock, start_thread=False)
+    hub._state = "ready"
+    hub._readings.append((100.0, 12.3))
+    assert all(age >= 0 for age, _ in hub.view(1)["recent"])
+
+
 def test_an_unreachable_scale_is_said(monkeypatch: pytest.MonkeyPatch) -> None:
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))

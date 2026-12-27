@@ -88,8 +88,8 @@ class Hub:
                 self._thread.start()
 
     def view(self, user_id: int) -> dict[str, Any]:
-        now = self._clock()
         with self._lock:
+            now = self._clock()  # inside the lock, so no reading can be newer than this
             self._lapse(now)
             if self._hold is not None and self._hold.user_id == user_id:
                 self._hold.seen = now
