@@ -149,7 +149,7 @@
 .conflict-lines dt { color: var(--text-2); }
 .conflict-lines dd { margin: 0; overflow-wrap: anywhere; }
 .conflict-lines dd.differs { font-weight: 700; text-decoration: underline; }
-@media (max-width: 380px) { .conflict-lines { grid-template-columns: minmax(0, 1fr); } .conflict-lines dt { font-size: 0.78rem; } }
+@media (max-width: 480px) { .conflict-lines { grid-template-columns: minmax(0, 1fr); } .conflict-lines dt { font-size: 0.78rem; } }
 
 /* Sign-out with entries waiting: three choices; on a phone "Sign out and lose them" gets its own row. */
 #sheet-unsynced-foot { flex-wrap: wrap; }
@@ -165,3 +165,23 @@ input[type=file].ai-file::file-selector-button {
   background: var(--surface); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer;
 }
 input[type=file].ai-file { max-width: 100%; color: var(--text-2); font-size: 0.9rem; }
+
+/* ---------- pull down to sync (js/pull_sync.js, the iPhone and iPad app) ---------- */
+.pull-sync {
+  position: fixed; left: 50%; top: env(safe-area-inset-top, 0px); z-index: 62; transform: translate(-50%, calc(var(--pull, 0px) - 44px));
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(92vw, 420px); padding: 8px 14px; border-radius: 22px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 0.9rem; font-weight: 600;
+}
+.pull-sync[data-state="busy"], .pull-sync[data-state="ok"], .pull-sync[data-state="bad"] { transform: translate(-50%, 8px); transition: transform 0.18s ease-out; }
+.pull-text { min-width: 0; }
+.pull-foot:empty { display: none; }
+.pull-foot .btn { min-height: var(--tap); white-space: nowrap; }
+.pull-icon { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text-3); border-top-color: var(--accent); }
+.pull-sync[data-state="ready"] .pull-icon { border-color: var(--accent); }
+.pull-sync[data-state="busy"] .pull-icon { animation: kh-spin 0.9s linear infinite; }
+.pull-sync[data-state="ok"] .pull-icon { border-color: var(--ok); background: var(--ok); }
+.pull-sync[data-state="bad"] .pull-icon { border-color: var(--caution); background: var(--caution); }
+@media (prefers-reduced-motion: reduce) {
+  .pull-sync[data-state] { transition: none; }
+  .pull-sync[data-state="busy"] .pull-icon { animation: none; }
+}
