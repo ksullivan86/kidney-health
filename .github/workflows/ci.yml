@@ -226,12 +226,23 @@ jobs:
           kustomize build deploy/k8s-overlays/example > "$RUNNER_TEMP/rendered-overlay.yaml"
           # CRD schemas at a fixed commit: the catalog's Cilium 1.20.2 schema (2026-11-01) has a
           # \u escape in a pattern that kubeconform's Go regexp cannot compile ("could not find schema").
-          kubeconform -strict -summary \
-            -schema-location default \
-            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/6ec4c804fcb9b0a90fec9dd468aa57b984be150a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            "$RUNNER_TEMP/rendered.yaml" "$RUNNER_TEMP/rendered-overlay.yaml" \
-            deploy/k8s/secret.example.yaml deploy/k8s/ingress.example.yaml deploy/k8s/cilium-networkpolicy.example.yaml \
-            deploy/k8s/restore-pod.example.yaml
+          # The schemas come from raw.githubusercontent.com, which now and then drops a download. Only that is tried again, and what
+          # arrived is kept. A manifest with a mistake fails at once.
+          mkdir -p "$RUNNER_TEMP/schemas"
+          check() {
+            kubeconform -strict -summary -cache "$RUNNER_TEMP/schemas" \
+              -schema-location default \
+              -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/6ec4c804fcb9b0a90fec9dd468aa57b984be150a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+              "$RUNNER_TEMP/rendered.yaml" "$RUNNER_TEMP/rendered-overlay.yaml" \
+              deploy/k8s/secret.example.yaml deploy/k8s/ingress.example.yaml deploy/k8s/cilium-networkpolicy.example.yaml \
+              deploy/k8s/restore-pod.example.yaml
+          }
+          for try in 1 2 3 4; do
+            if check > "$RUNNER_TEMP/kubeconform.txt" 2>&1; then cat "$RUNNER_TEMP/kubeconform.txt"; exit 0; fi
+            cat "$RUNNER_TEMP/kubeconform.txt"
+            if [ "$try" = 4 ] || ! grep -q "failed downloading schema" "$RUNNER_TEMP/kubeconform.txt"; then exit 1; fi
+            sleep $((try * 10))
+          done
       - name: Compose files resolve (docker compose config)
         run: |
           set -euo pipefail
