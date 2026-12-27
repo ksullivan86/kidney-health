@@ -7,7 +7,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## 0.52.0 — 2026-12-27
 
-
+Log food with Siri, without touching the phone.
 
 ### Upgrading from 0.51 (read this first)
 
