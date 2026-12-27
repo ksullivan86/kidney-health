@@ -608,7 +608,8 @@ def search_foods(
     source: str | None = None,
     limit: int = 25,
 ) -> list[dict[str, Any]]:
-    """Visible foods matching ``q``; "recently logged first" uses only ``user_id``'s own log."""
+    """Visible foods matching ``q``; "recently logged first" uses only ``user_id``'s own log.
+    A food that only goes into other food (raw beef, dry lentils) comes after the ones a person eats as they are."""
     query, words = search_terms(q)
     where = ["f.hidden = 0", access_clause("f"), _NOT_CORRECTED]
     params: list[Any] = [*access_params(user_id), user_id, user_id]
@@ -632,14 +633,14 @@ def search_foods(
         LEFT JOIN (SELECT food_id, MAX(created_at) AS last_logged FROM log_entries WHERE user_id = ? GROUP BY food_id) l
                ON l.food_id = f.id
         WHERE {' AND '.join(where)}
-        ORDER BY (l.last_logged IS NULL), l.last_logged DESC, f.name COLLATE NOCASE, f.id
+        ORDER BY (l.last_logged IS NULL), l.last_logged DESC, (f.flags_json LIKE '%"ingredient"%'), f.name COLLATE NOCASE, f.id
     """
     params = [int(user_id), *params]
     if not words:
         rows = conn.execute(sql + " LIMIT ?", [*params, int(limit)]).fetchall()
     else:
         rows = conn.execute(sql, params).fetchall()
-        # Stable sort: rank first, then the SQL order (recently logged, then name).
+        # Stable sort: rank first, then the SQL order (recently logged, not an ingredient, then name).
         rows.sort(key=lambda r: search_rank(r["name"], r["brand"], query, words))
         rows = rows[: int(limit)]
     return [row_to_food(r) for r in rows]

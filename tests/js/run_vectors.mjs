@@ -825,7 +825,7 @@ function searchRankVectors() {
     const [query, words] = M.searchTerms(c.q);
     const low = (s) => String(s || '').toLowerCase();
     const rows = foods.filter((f) => words.every((w) => M.searchForms(w).some((x) => low(f.name).includes(x) || low(f.brand).includes(x))));
-    rows.sort((a, b) => (low(a.name) < low(b.name) ? -1 : low(a.name) > low(b.name) ? 1 : 0));
+    rows.sort((a, b) => M.isIngredient(a) - M.isIngredient(b) || (low(a.name) < low(b.name) ? -1 : low(a.name) > low(b.name) ? 1 : 0));
     const ranked = rows.map((f, i) => [f, i]).sort((a, b) => (M.searchRank(a[0].name, a[0].brand || null, query, words)
       - M.searchRank(b[0].name, b[0].brand || null, query, words)) || a[1] - b[1]).map(([f]) => f.name);
     expect(`order ${c.q}`, ranked.slice(0, 8), c.names);

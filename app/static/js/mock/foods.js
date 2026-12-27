@@ -60,6 +60,8 @@
     if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) forms.push(word.slice(0, -1));
     return [...new Set(forms)];
   }
+  // Only ever added to other food (raw beef, dry lentils): after the foods a person eats as they are.
+  const isIngredient = (f) => ((f.flags || []).includes('ingredient') ? 1 : 0);
   function searchRank(name, brand, query, words) {
     const n = name.toLowerCase();
     const head = n.split(',')[0].split(/\s+/).filter(Boolean).join(' ');
@@ -222,7 +224,7 @@
         const la = last.get(a.id), lb = last.get(b.id);
         if ((la == null) !== (lb == null)) return la == null ? 1 : -1;
         if (la != null && la !== lb) return la > lb ? -1 : 1;
-        return nocaseCompare(a.name, b.name) || a.id - b.id;
+        return isIngredient(a) - isIngredient(b) || nocaseCompare(a.name, b.name) || a.id - b.id;
       });
       if (words.length) rows.sort((a, b) => searchRank(a.name, a.brand, query, words) - searchRank(b.name, b.brand, query, words));
       return rows.slice(0, limit).map((f) => this._foodView(f));
@@ -414,5 +416,5 @@
     return fail(404, 'Not Found');
   });
 
-  Object.assign(M, { parseBuiltinItem, searchRank, searchForms, searchTerms, fallbackFoods, checkGtin });
+  Object.assign(M, { parseBuiltinItem, searchRank, isIngredient, searchForms, searchTerms, fallbackFoods, checkGtin });
 })();

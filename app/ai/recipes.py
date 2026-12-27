@@ -36,6 +36,9 @@ from .client import ProviderConfig, build_body
 RECIPE_PORTIONS: tuple[float, ...] = (0.25, 0.5, 1.0)  # a candidate is kept if one of these shares passes
 AI_RECIPE_FOODS_MAX = 48
 AI_RECIPE_INGREDIENTS_MIN = 4
+# The shipped ingredients an AI recipe may use: flour, sugar, butter, oils, vinegars, egg, salt, pepper and baking powder. The other
+# ones (raw meat, dry pasta, spices; scripts/recipe_ingredients.py) are for reading a recipe: an AI recipe counts cooked foods.
+AI_RECIPE_STAPLES = frozenset({168833, 168894, 170931, 171287, 171413, 172241, 172336, 172346, 172804, 173410, 173430, 173468, 173469})
 COOK_LATER = frozenset({"Beverages", "Sweets & Snacks", "Prepared & Fast Food"})  # categories a recipe rarely starts from
 # Foods the AI never adds, by name: table salt, and any salt substitute (a potassium salt). Grown from the golden set.
 NEVER_ADD = re.compile(r"\b(?:salt|salt substitutes?|salt replacers?|potassium chloride|lo-?salt|nu-?salt|no-?salt|lite salt)\b",
@@ -106,6 +109,8 @@ def recipe_candidates(ctx: GuidanceContext, target: Target, extra: Sequence[Food
     for f in ctx.foods.values():
         if recipe_ineligible(f, ctx) is not None or (f.id in exclude and not f.ingredient):
             continue  # ``exclude``: main foods of recipes already shown ("Other recipes"); oil, flour and the like stay
+        if f.ingredient and f.source == "builtin" and f.fdc_id not in AI_RECIPE_STAPLES:
+            continue
         best, _ = scorer.best_portion(f, RECIPE_PORTIONS)
         if best is None:
             continue

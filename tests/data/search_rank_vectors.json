@@ -368,7 +368,7 @@
         "Egg roll, pork, heated",
         "Egg substitute, liquid",
         "Egg white",
-        "Egg yolk, raw"
+        "Eggplant, boiled"
       ]
     },
     {
@@ -381,7 +381,7 @@
         "Egg roll, pork, heated",
         "Egg substitute, liquid",
         "Egg white",
-        "Egg yolk, raw"
+        "Eggplant, boiled"
       ]
     },
     {
@@ -394,7 +394,7 @@
         "Egg roll, pork, heated",
         "Egg substitute, liquid",
         "Egg white",
-        "Egg yolk, raw"
+        "Eggplant, boiled"
       ]
     },
     {
@@ -414,13 +414,13 @@
       "q": "milk",
       "names": [
         "Milk, 2% reduced fat",
-        "Milk, evaporated",
         "Milk, skim (nonfat)",
-        "Milk, sweetened condensed",
         "Milk, whole",
+        "Milk, evaporated",
+        "Milk, sweetened condensed",
         "Milk chocolate bar",
-        "Milk powder, nonfat",
-        "Milkshake, chocolate, thick"
+        "Milkshake, chocolate, thick",
+        "Milk powder, nonfat"
       ]
     },
     {
@@ -430,10 +430,10 @@
         "Chicken breast, batter-fried",
         "Chicken breast, roasted, skinless",
         "Chicken broth, low sodium, canned",
-        "Chicken broth, reduced sodium",
-        "Chicken broth, regular",
         "Chicken drumstick, roasted, with skin",
-        "Chicken fillet sandwich, fast food"
+        "Chicken fillet sandwich, fast food",
+        "Chicken nuggets, fast food",
+        "Chicken pot pie, frozen"
       ]
     },
     {
@@ -467,8 +467,8 @@
       "names": [
         "Apple, raw, with skin",
         "Apple juice",
-        "Apple pie filling, canned",
         "Applesauce, unsweetened",
+        "Apple pie filling, canned",
         "Pie, apple",
         "Pineapple juice",
         "Pineapple, canned in juice",
@@ -480,8 +480,8 @@
       "names": [
         "Apple, raw, with skin",
         "Apple juice",
-        "Apple pie filling, canned",
         "Applesauce, unsweetened",
+        "Apple pie filling, canned",
         "Pie, apple",
         "Pineapple juice",
         "Pineapple, canned in juice",
@@ -491,13 +491,13 @@
     {
       "q": "bread",
       "names": [
-        "Bread, egg (challah)",
-        "Bread, French or sourdough",
         "Bread, multigrain",
         "Bread, raisin",
         "Bread, rye",
         "Bread, white",
         "Bread, whole-wheat",
+        "Bread, egg (challah)",
+        "Bread, French or sourdough",
         "Bread crumbs, dry, plain"
       ]
     },
@@ -512,6 +512,42 @@
         "Tomato paste, no salt added",
         "Tomato sauce, canned",
         "Tomatoes with green chiles, canned"
+      ]
+    },
+    {
+      "q": "beans",
+      "names": [
+        "Bean sprouts, raw",
+        "Baked beans, canned",
+        "Black beans, cooked",
+        "Burrito, bean and cheese, fast food",
+        "Burrito, bean and cheese, frozen",
+        "Chili con carne with beans, canned",
+        "Green beans, boiled",
+        "Jelly beans"
+      ]
+    },
+    {
+      "q": "corn",
+      "names": [
+        "Corn, sweet, boiled",
+        "Corn, canned, drained",
+        "Corn, sweet, raw or frozen",
+        "Corn flakes cereal",
+        "Cornbread, from recipe",
+        "Corned beef, cooked",
+        "Corn syrup, light",
+        "Cornmeal, dry"
+      ]
+    },
+    {
+      "q": "salmon",
+      "names": [
+        "Salmon, Atlantic, farmed, cooked",
+        "Salmon, pink, canned, drained",
+        "Salmon, sockeye, cooked",
+        "Smoked salmon (lox)",
+        "Raw salmon"
       ]
     }
   ]

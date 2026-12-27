@@ -969,7 +969,8 @@
       && (!category || r.food.category === category) && (!source || r.food.source === source)
       && words.every((w) => (KH.mock && KH.mock.searchForms ? KH.mock.searchForms(w) : [w])
         .some((x) => lower(r.food.name).includes(x) || lower(r.food.brand || '').includes(x))));
-    rows.sort((a, b) => (a.seen_at < b.seen_at ? 1 : a.seen_at > b.seen_at ? -1 : 0) || String(a.food.name).localeCompare(String(b.food.name)));
+    rows.sort((a, b) => (a.seen_at < b.seen_at ? 1 : a.seen_at > b.seen_at ? -1 : 0)
+      || (KH.mock && KH.mock.isIngredient ? KH.mock.isIngredient(a.food) - KH.mock.isIngredient(b.food) : 0) || String(a.food.name).localeCompare(String(b.food.name)));
     if (words.length && KH.mock && KH.mock.searchRank) {
       rows = rows.map((r, i) => [r, i]).sort((a, b) => (KH.mock.searchRank(a[0].food.name, a[0].food.brand, q, words)
         - KH.mock.searchRank(b[0].food.name, b[0].food.brand, q, words)) || a[1] - b[1]).map(([r]) => r);

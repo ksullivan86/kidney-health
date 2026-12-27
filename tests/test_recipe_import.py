@@ -226,6 +226,13 @@ def test_every_food_of_the_table_is_in_the_shipped_list() -> None:
     assert used <= set(SHIPPED) and {str(i) for i in used} <= set(table["foods"])
 
 
+def test_a_food_for_cooking_comes_after_the_one_people_eat(web: TestClient) -> None:
+    for name, flags in (("Zed beans, boiled", []), ("Zed beans, bag, dry", ["ingredient"])):
+        body = {"name": name, "serving_desc": "1 cup", "serving_g": 100, "nutrients": {}, "flags": flags}
+        assert web.post("/api/foods", json=body).status_code == 201
+    assert [f["name"] for f in web.get("/api/foods?q=zed beans").json()["foods"]] == ["Zed beans, boiled", "Zed beans, bag, dry"]
+
+
 def test_the_image_ships_the_table() -> None:
     """The image takes only the data files it names, so a new one that is not named breaks every import."""
     for file in (".dockerignore", "deploy/Containerfile", "deploy/Containerfile.debian"):

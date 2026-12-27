@@ -64,6 +64,7 @@
   const RECIPE_PORTIONS = [0.25, 0.5, 1.0];
   const AI_RECIPE_FOODS_MAX = 48;
   const AI_RECIPE_INGREDIENTS_MIN = 4;
+  const AI_RECIPE_STAPLES = new Set([168833, 168894, 170931, 171287, 171413, 172241, 172336, 172346, 172804, 173410, 173430, 173468, 173469]);
   const COOK_LATER = ['Beverages', 'Sweets & Snacks', 'Prepared & Fast Food'];
   const NEVER_ADD = /\b(?:salt|salt substitutes?|salt replacers?|potassium chloride|lo-?salt|nu-?salt|no-?salt|lite salt)\b/i;
   const RECIPE_NOTICE = (label, model) => `AI recipe · ${label} · ${model} · checked against your targets · not medical advice`;
@@ -558,6 +559,7 @@
     let ranked = [];
     for (const f of ctx.foods.values()) {
       if (recipeIneligible(f, ctx) != null || (exclude.has(f.id) && !f.ingredient)) continue;
+      if (f.ingredient && f.source === 'builtin' && !AI_RECIPE_STAPLES.has(f.fdc_id)) continue;
       const [best] = scorer.bestPortion(f, RECIPE_PORTIONS);
       if (best == null) continue;
       ranked.push([best.score || 0.0, f]);

@@ -18,6 +18,7 @@ Recipes from a link or pasted ingredients need far less fixing by hand.
 
 ### Changed
 
+* In food search, foods that only go into other food (raw beef, dry lentils) come after the ones you eat as they are.
 * "Salt to taste" and garnishes with no amount are left out, and the row says so.
 * The link kept with a recipe no longer has a newsletter's tracking code in it.
 

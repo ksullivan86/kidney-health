@@ -46,17 +46,17 @@ RANK_CASES: list[tuple[str, str | None, str]] = [
     ("Milk, 1%", None, "milk"),
     ("Milk chocolate", None, "milk"),
 ]
-ORDER_QUERIES = ["egg", "eggs", "2 eggs", "rice", "milk", "chicken", "potato", "potatoes", "apple", "apples", "bread", "tomatoes"]
+ORDER_QUERIES = ["egg", "eggs", "2 eggs", "rice", "milk", "chicken", "potato", "potatoes", "apple", "apples", "bread", "tomatoes", "beans", "corn", "salmon"]
 TERM_QUERIES = ["2 eggs", "2", "1.5 cups rice", "1/2 apple", "milk 2%", "  Eggs  ", "", "7up", "100 200", "egg 2 3"]
 FORM_WORDS = ["eggs", "egg", "tomatoes", "potatoes", "peaches", "glass", "gas", "bus", "rice", "oats", "es", "chips", "cheeses"]
 
 
 def order(foods: list[dict[str, Any]], q: str, limit: int = 8) -> list[str]:
-    """search_foods for one person with no log: every word matches the name or brand, by name, then by rank (stable)."""
+    """search_foods for one person with no log: every word matches the name or brand; ingredients last, by name, then by rank (stable)."""
     query, words = search_terms(q)
     rows = [f for f in foods if all(any(x in f["name"].lower() or x in (f.get("brand") or "").lower() for x in search_forms(w))
                                     for w in words)]
-    rows.sort(key=lambda f: f["name"].lower())
+    rows.sort(key=lambda f: ("ingredient" in f["flags"], f["name"].lower()))
     rows.sort(key=lambda f: search_rank(f["name"], f.get("brand"), query, words))
     return [f["name"] for f in rows[:limit]]
 
