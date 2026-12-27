@@ -5,9 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.62.0 — 2026-12-27
 
 The iPhone app gets updates again.
+
+### Upgrading from 0.59 (read this first)
+
+There is no schema step. Change the image tag to `:0.62` and start it.
 
 ### Fixed
 
