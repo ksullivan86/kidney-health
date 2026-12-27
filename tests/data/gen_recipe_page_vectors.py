@@ -251,7 +251,8 @@ def build() -> dict[str, Any]:
 
 
 def render() -> str:
-    return json.dumps(build(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+    text = json.dumps(build(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+    return re.sub("[\ud800-\udfff]", lambda m: f"\\u{ord(m.group(0)):04x}", text)  # half an emoji has no UTF-8 form
 
 
 def main() -> int:
