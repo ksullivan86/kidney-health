@@ -263,6 +263,8 @@
     for (const key of keys) if (key === wanted[at]) at += 1;
     return wanted.length > 0 && at === wanted.length;
   }
+  /** The foods people eat as they are: without those that only go into other food (twin of app/mcp/tools.py _eaten). */
+  const eaten = (found) => found.filter((f) => !(f.flags || []).includes('ingredient'));
   function candidates(api, queries) {
     const out = new Map();
     for (const words of queries) {
@@ -287,7 +289,9 @@
     const wanted = keysOf(text);
     const typed = partsOf(text).map(keysOf);
     const exact = (name) => { const parts = partsOf(name).map(keysOf); return parts.length === typed.length && parts.every((p, i) => same(p, typed[i])); };
-    const named = partial ? [] : found.filter((f) => namedAs(f.name).some((n) => same(n, wanted)) || exact(f.name));
+    let named = partial ? [] : found.filter((f) => namedAs(f.name).some((n) => same(n, wanted)) || exact(f.name));
+    if (eaten(named).length) named = eaten(named); // "coffee" is the brewed one, not instant powder for a recipe
+    if (!partial && !named.length && eaten(found).length === 1) found = eaten(found); // "pork chop": every other match is raw, for cooking with
     if (named.length === 1) return { row: api._food(named[0].id), how: 'name' };
     if (!partial && found.length === 1 && wordOrders(found[0]).some((order) => inOrder(wanted, order))) return { row: api._food(found[0].id), how: 'only_match' };
     const shown = [...named, ...found.filter((f) => !named.includes(f))].slice(0, MAX_ALTERNATIVES);

@@ -490,6 +490,11 @@ def _alternative(food: Mapping[str, Any]) -> dict[str, Any]:
     return {"food_id": food["id"], "name": food["name"], "brand": food["brand"], "serving": food["serving_desc"]}
 
 
+def _eaten(found: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The foods people eat as they are: without those that only go into other food (raw meat, flour, instant coffee powder)."""
+    return [f for f in found if "ingredient" not in f["flags"]]
+
+
 def _candidates(call: Call, *queries: list[str]) -> list[dict[str, Any]]:
     """The app's search for each word list in turn (each needs every word in the name or brand), merged."""
     out: list[dict[str, Any]] = []
@@ -506,7 +511,7 @@ def find_food(call: Call, text: str) -> Found | dict[str, Any]:
     """The food the person means, or an ``unresolved`` entry. Certain only when exactly one candidate is named by
     the words (:func:`_named_as`: "apple" for "Apple, raw, with skin", "apple juice" for "Juice, apple"), or when
     the search finds a single food that has every word, whole and in order (:func:`_word_orders`: "chicken" for
-    "Chicken breast, roasted"); otherwise the alternatives, to ask, and never a guess."""
+    "Chicken breast, roasted"). A food only for cooking with never stands in the way of the one people eat. Otherwise the alternatives, to ask, and never a guess."""
     words = M.search_words(text)
     singular = [M.singular(w) for w in words]
     found = _candidates(call, words, singular if singular != words else [])
@@ -522,6 +527,9 @@ def find_food(call: Call, text: str) -> Found | dict[str, Any]:
     typed = [_keys(p) for p in _parts(text)]  # the exact name, commas and all ("Juice, apple" from search_foods)
     named = [] if partial else [f for f in found
                                 if wanted in _named_as(f["name"]) or typed == [_keys(p) for p in _parts(f["name"])]]
+    named = _eaten(named) or named  # "coffee" is the brewed one, not instant powder for a recipe
+    if not partial and not named and len(_eaten(found)) == 1:
+        found = _eaten(found)  # "pork chop": every other match is raw, for cooking with
     if len(named) == 1:
         how, food = "name", named[0]
     elif not partial and len(found) == 1 and any(_in_order(wanted, order) for order in _word_orders(found[0])):
