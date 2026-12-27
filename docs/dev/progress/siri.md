@@ -1,4 +1,4 @@
-Status: in progress (Siri, hands free; owner 2026-12-26; design note 67)
+Status: complete (Siri, hands free; released as 0.52.0 in both apps; design note 67). Left: a real voice on a real iPhone.
 
 Branch `claude/project-thread-oxd7zc`, built on `claude/active-targets` (0.44.0). Kidney Health first, then Feed Me.
 

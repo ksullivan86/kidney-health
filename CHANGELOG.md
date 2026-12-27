@@ -5,9 +5,20 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.53.0 — 2026-12-27
 
 A household belongs to everyone in it, inviting someone takes one tap, and the iPhone app can open the pantry of the home you are in.
+
+### Upgrading from 0.52 (read this first)
+
+Schema step 74 runs at the first start, so make a backup first. Then change the image tag to `:0.53` and start it. The step takes well
+under a second.
+
+* Everyone in a household is now equal. There is room for invites by name and for where a home is. Households, people, pantries and homes
+  stay as they are.
+* An older version still starts on this database. But there, anyone in a household can delete it or take someone else out, because
+  everyone now counts as its owner.
+* An iPhone app on an older version keeps working and syncing. Update it to get invites and the pantry by place.
 
 ### Upgrading (read this first)
 
