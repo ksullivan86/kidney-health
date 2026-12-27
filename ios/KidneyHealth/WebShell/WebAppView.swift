@@ -34,7 +34,7 @@ struct WebAppView: UIViewRepresentable {
         view.configuration.userContentController.removeScriptMessageHandler(forName: "safetyCopy", contentWorld: .page)
         view.configuration.userContentController.removeScriptMessageHandler(forName: "phone")
         view.configuration.userContentController.removeScriptMessageHandler(forName: "bridge", contentWorld: .page)
-        Task { @MainActor in WebShellConfig.pageGone() }
+        Task { @MainActor in WebShellConfig.pageGone(view) }
     }
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKDownloadDelegate {
@@ -85,7 +85,7 @@ struct WebAppView: UIViewRepresentable {
 
         /// The page's process can be stopped by iOS while the app is in the background: load it again.
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            Task { @MainActor in WebShellConfig.pageGone() }
+            Task { @MainActor in WebShellConfig.pageGone(webView) }
             webView.load(URLRequest(url: WebShellConfig.url(WebShellConfig.startPath)))
         }
 

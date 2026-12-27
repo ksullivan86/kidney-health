@@ -21,7 +21,10 @@ final class PageBridge {
         ready = true
     }
 
-    func pageGone() { ready = false }
+    /// `view` is the page that went. An older one that iOS takes down late must not make the page now on the screen look gone.
+    func pageGone(_ view: WKWebView) {
+        if view === webView || webView == nil { ready = false }
+    }
 
     struct Unavailable: Error {}
 

@@ -11,14 +11,16 @@ final class VoiceTests: XCTestCase {
         try await XCTUnwrap(PageBridge.shared.webView).callAsyncJavaScript(script, arguments: [:], in: nil, contentWorld: .page) as? String
     }
 
-    /// Waits until a page answers, and returns the seconds it took. GitHub's Macs can be ten times slower than a phone, so the wait is long.
+    /// Waits until a page answers, and returns the seconds it took. The first page on a new
+    /// simulator can take minutes on GitHub's Macs, so the wait is long. A page that never comes says what it was doing.
     @discardableResult
     private func ready(_ which: String, _ view: WKWebView? = nil) async throws -> Double {
         let start = Date()
-        while !PageBridge.shared.ready, Date().timeIntervalSince(start) < 180 { try await Task.sleep(nanoseconds: 100_000_000) }
+        while !PageBridge.shared.ready, Date().timeIntervalSince(start) < 480 { try await Task.sleep(nanoseconds: 100_000_000) }
         let took = Date().timeIntervalSince(start)
         guard PageBridge.shared.ready else {
-            XCTFail("\(which) did not start in \(Int(took)) s: loading \(String(describing: view?.isLoading)), progress \(view?.estimatedProgress ?? -1)")
+            let pages = ([view].compactMap { $0 } + onScreen()).map { "loading \($0.isLoading), progress \($0.estimatedProgress), \($0.url?.absoluteString ?? "no address")" }
+            XCTFail("\(which) did not start in \(Int(took)) s. Pages: \(pages)")
             throw CancellationError()
         }
         for _ in 0..<100 { // the log is read after the page has loaded
@@ -29,6 +31,11 @@ final class VoiceTests: XCTestCase {
         return took
     }
 
+    private func onScreen() -> [WKWebView] {
+        func pages(_ view: UIView) -> [WKWebView] { (view as? WKWebView).map { [$0] } ?? view.subviews.flatMap(pages) }
+        return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).flatMap(pages)
+    }
+
     private func talk(_ op: String, _ fields: [String: String] = [:], yes: Bool = true) async throws -> String {
         try await VoiceTalk.run(op, fields, pick: { _, names in names[0] }, confirm: { _ in yes }, words: { _ in "1 cup" })
     }
@@ -37,7 +44,10 @@ final class VoiceTests: XCTestCase {
     func testItLogsWithNoScreenAndInTheBackground() async throws {
         try await ready("the app's own page")
         let page = WebPage() // not in any window
-        PageBridge.shared.pageGone()
+        let own = try XCTUnwrap(PageBridge.shared.webView)
+        PageBridge.shared.pageGone(WKWebView())
+        XCTAssertTrue(PageBridge.shared.ready, "another page that went changes nothing")
+        PageBridge.shared.pageGone(own)
         page.start()
         let inFront = try await ready("a page with no screen", page.waiting?.view)
         XCTAssertTrue(PageBridge.shared.webView === page.waiting?.view)
@@ -61,7 +71,7 @@ final class VoiceTests: XCTestCase {
         XCTAssertEqual(water, "Logged 8 fluid ounces of water, 237 milliliters.")
 
         // and a page started while the app is in the background, as Siri does it
-        PageBridge.shared.pageGone()
+        PageBridge.shared.pageGone(try XCTUnwrap(PageBridge.shared.webView))
         let second = WebPage()
         second.start()
         let behind = try await ready("a page started in the background", second.waiting?.view)

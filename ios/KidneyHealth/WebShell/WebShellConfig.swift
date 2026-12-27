@@ -37,7 +37,7 @@ enum WebShellConfig {
         Task { await SyncModel.shared.syncToPhone() } // Apple Health readings that came in while the app was closed
     }
 
-    @MainActor static func pageGone() { PageBridge.shared.pageGone() }
+    @MainActor static func pageGone(_ view: WKWebView) { PageBridge.shared.pageGone(view) }
 
     /// The page replaced its log with a new one (Settings → This device → Start over): Apple Health readings go into the new log
     /// again, and the app asks whether its keys should go too.
