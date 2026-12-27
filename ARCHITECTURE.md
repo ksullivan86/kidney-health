@@ -7396,4 +7396,5 @@ estimated level, and no AI, assistant, Care team or iCloud code reads it (`tests
 * iPhone app: the same five routes under `/push/v1`. `services.peptides` in `/push/v1/about` says the server has them.
 * **An optional reminder** (schema step 73), off by default: `PUT /api/peptides/schedule` takes `remind_at` (HH:MM, null: off) and `time_zone`.
   It goes out once, on the last log plus the person's own days, and only says "Time to log your peptide." The iPhone app gives it by itself.
-* Screens: `js/views/peptides.js`. The Today card and Add → Peptide show after a first log. Charts are on Health history.
+* Screens: `js/views/peptides.js`. The cards on Add and Today show after a first log. Add leaves out a peptide not logged for 180 days.
+  **Log again** saves the person's own last name, amount and unit, now; it never copies a place on the body. Charts are on Health history.

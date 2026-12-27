@@ -535,12 +535,16 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
         Blood sugar
       </button>
-      <!-- Peptide (js/views/peptides.js, design note 65): only for someone who has logged one. Anyone else starts from Profile. -->
-      <button class="btn secondary" type="button" id="btn-peptide" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v4l-1.5 2.5V20a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V9.5L14 7V3M8.5 13h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Peptide
-      </button>
     </div>
+    <!-- Peptides (js/views/peptides.js, design note 65): only for someone who has logged one, below the ways to add food. Each row logs the
+         person's own last one again in one tap (owner, 2026-12-27). Anyone else starts from Profile. -->
+    <section class="card add-card" id="add-peptides" aria-labelledby="add-peptides-h" hidden>
+      <div class="card-head">
+        <h2 id="add-peptides-h" class="card-title">Peptides</h2>
+        <button class="btn secondary" type="button" id="btn-peptide">Log another</button>
+      </div>
+      <div id="add-peptides-body"></div>
+    </section>
     <!-- Two cards keep Add short (owner, 2026-12-20): deciding what to eat in one, the pantry in the other, so adding to the pantry
          is never mixed up with logging a meal. -->
     <section class="card add-card" id="add-plan-card" aria-labelledby="add-plan-h">
@@ -1191,7 +1195,7 @@
           <h2 class="card-title" id="pf-peptides-h">Peptides</h2>
           <button class="btn secondary" type="button" id="pf-peptide-log">Log a peptide</button>
         </div>
-        <p class="hint">Do you take a GLP-1 or another peptide? Write down each one. Then Peptides shows on Today and Add, and Health history shows what changed around it.</p>
+        <p class="hint">Do you take a GLP-1 or another peptide? Write down each one. Then Peptides shows on Add and Today, where one tap logs the same again, and Health history shows what changed around it.</p>
       </section>
 
       <section class="card" aria-labelledby="pf-targets-h">
@@ -3028,7 +3032,7 @@
   <form method="dialog" class="sheet-form" id="peptide-form" novalidate>
     <div class="sheet-head">
       <div>
-        <h2 id="sheet-peptide-title" class="sheet-title">Log a peptide</h2>
+        <h2 id="sheet-peptide-title" class="sheet-title" tabindex="-1">Log a peptide</h2>
         <div class="sheet-sub" id="sheet-peptide-sub">A record of what you took. The app never suggests an amount.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
@@ -3037,9 +3041,13 @@
     </div>
     <div class="sheet-body">
       <div class="form-error" id="peptide-error" role="alert" hidden></div>
+      <div class="field" id="peptide-earlier" role="group" aria-labelledby="peptide-earlier-h" hidden>
+        <span class="label" id="peptide-earlier-h">Your earlier logs</span>
+        <div class="chips" id="peptide-known"></div>
+        <span class="hint">Tap one to fill it in. You can change it before you save.</span>
+      </div>
       <div class="field">
         <label for="peptide-name">Name</label>
-        <div class="chips" id="peptide-known" role="group" aria-label="Logged before" hidden></div>
         <input id="peptide-name" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false">
       </div>
       <div class="field">
@@ -3048,7 +3056,6 @@
           <input id="peptide-amount" type="text" inputmode="decimal" autocomplete="off">
           <select id="peptide-unit" aria-label="Unit"></select>
         </div>
-        <button class="link-btn" type="button" id="peptide-same" hidden></button>
       </div>
       <div class="field">
         <label for="peptide-site">Where (optional)</label>

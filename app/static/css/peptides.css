@@ -15,11 +15,17 @@
 .pep-amount { display: flex; gap: 8px; }
 .pep-amount input { flex: 1 1 6rem; min-width: 0; }
 .pep-amount select { flex: 0 0 7rem; width: 7rem; }
-#peptide-known { flex-wrap: wrap; overflow: visible; margin: 0 0 6px; }
-#peptide-known[hidden] { display: none; }
+#peptide-known { flex-wrap: wrap; overflow: visible; margin: 0; }
+.pep-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; min-width: 0; }
+.pep-quick + .pep-quick { border-top: 1px solid var(--border); }
+.pep-quick-main { display: flex; flex-direction: column; flex: 1 1 7rem; min-width: 0; overflow-wrap: anywhere; }
+.pep-quick-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.pep-quick-actions .link-btn { min-height: var(--tap); padding: 0 6px; }
+.pep-quick-actions .btn { padding: 8px 12px; }
+.pep-where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex-basis: 100%; }
+.pep-where select { flex: 0 1 12rem; width: auto; min-width: 0; }
 #peptide-form .field-row { display: flex; gap: 12px; flex-wrap: wrap; }
 #peptide-form .field-row .field { flex: 1 1 140px; min-width: 0; }
-#peptide-same { align-self: flex-start; padding: 0; min-height: var(--tap); }
 .hh-marks { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; margin: 0; }
 .hh-marks .link-btn { min-height: var(--tap); padding: 0; text-align: left; }
 .hh-since li { grid-template-columns: 6rem 1fr minmax(5.5rem, auto); }

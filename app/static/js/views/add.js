@@ -27,6 +27,8 @@
   async function initAdd() {
     if (KH.household) KH.household.loadInvites().catch((e) => console.warn('Household invites:', e)); // js/views/household.js
     if (KH.sharedMeals) KH.sharedMeals.load().catch((e) => console.warn('Shared meals:', e)); // js/views/shared_meals.js
+    if (KH.peptides) KH.peptides.add().catch((e) => console.warn('Peptides:', e)); // js/views/peptides.js: hidden unless used
+    if (KH.glucose) KH.glucose.add().catch((e) => console.warn('Blood sugar:', e)); // js/views/glucose.js: hidden unless used
     if (KH.guidance) KH.guidance.add(); // reads state.addMealHint before a sheet consumes it
     if (!addInitialized) {
       addInitialized = true;

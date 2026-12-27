@@ -5,6 +5,21 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Logging a peptide again takes one tap, on Add.
+
+### Added
+
+* **Add** has a **Peptides** card once you have logged one. **Log again** saves your last amount with the time now, and **Undo** takes it
+  back. **Change** lets you edit it before you save.
+* The sheet to log a peptide lists your earlier logs. Tap one to fill it in.
+* **Edit** is beside a peptide you logged today, right on **Add**.
+
+### Fixed
+
+* **Blood sugar** and **Peptide** stayed hidden on Add until you had opened Today.
+
 ## 0.62.0 — 2026-12-27
 
 The iPhone app gets updates again.
