@@ -6534,7 +6534,7 @@ Design note 38 (step 1). `scripts/build_preview.py --device DIR` writes the Page
   `connect_via` (`server` when the server has it set up, else `phone` when the person saved a developer app), and both sides'
   connections. The server's connection wins: while it has the company, the phone's own waits (`syncDue` skips it).
   * **Server administration** (owner, 2026-12-26): `{kind: 'serverPage', page: 'admin'}` opens `DeviceLinks.adminPage` (`/#admin` of the
-    paired https address) in the same sheet. `#admin-open` and `#settings-nav-admin` show while `M.serverApi.isAdmin()`: the last
+    paired https address) in the same sheet. `#admin-open` and `#settings-nav-admin` show while `M.serverAdmin.is()` (`js/mock/server_admin.js`): the last
     `about` said so, kept per server address in `localStorage` for when the server can't be reached. No token goes to the page; the
     person signs in, so `require_admin` and its two-step rule decide. A sign-in started at a view comes back to it, also through a
     provider (`KH.oidc.keepReturn`). Tests: `tests/js/app_admin.mjs`, `tests/test_app_admin_page.py`, `tools/e2e/app_admin.py`.

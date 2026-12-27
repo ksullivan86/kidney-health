@@ -3161,13 +3161,12 @@
       // "Your server" is where the phone is paired: first, so nobody hunts for it (owner, 2026-12-17).
       const server = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-server' }, 'Your server');
       server.addEventListener('click', () => phone.postMessage('settings'));
-      nav.append(h('li', {}, server));
+      nav.append(h('li', {}, server), h('li', {}, keys), h('li', {}, health));
       if (serverAdmin()) {
         const admin = h('button', { class: 'chip nav-chip', type: 'button', id: 'settings-nav-admin' }, 'Server administration');
         admin.addEventListener('click', openAdmin);
-        nav.append(h('li', {}, admin));
+        nav.firstChild.after(h('li', {}, admin)); // next to Your server
       }
-      nav.append(h('li', {}, keys), h('li', {}, health));
     }
     // Report a problem or suggest something (design note 51): the same sheet as the header button. Not in the demo; in the
     // iPhone app it goes to the paired server (js/mock/lists.js).
@@ -3190,10 +3189,10 @@
   // The header shield and Settings → Admin open Server administration; both only for admins (a role can change).
   // In the iPhone app they show when the paired server says this person is its admin, and open the server's own page, which asks for
   // its own sign-in: the app's token can never do an admin's work (app/app_gateway.py).
-  const PAIRED = (KH.flags && KH.flags.DEVICE && KH.mock && KH.mock.serverApi) || null;
-  function serverAdmin() { return !!(PAIRED && PAIRED.isAdmin()); }
+  const PAIRED = (KH.flags && KH.flags.DEVICE && KH.mock && KH.mock.serverAdmin) || null;
+  function serverAdmin() { return !!(PAIRED && PAIRED.is()); }
   function openAdmin() {
-    if (PAIRED) PAIRED.openAdmin().catch(toastError);
+    if (PAIRED) PAIRED.open().catch(toastError);
     else router.show('admin');
   }
   if (PAIRED) PAIRED.subscribe(() => { if (!state.me) return; syncAdminEntry(); if (state.view === 'settings') renderNav(); });

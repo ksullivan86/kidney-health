@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Device mode: when the app shows the Server administration button (js/mock/server_api.js isAdmin) and what pressing it asks the
+// Device mode: when the app shows the Server administration button (js/mock/server_admin.js) and what pressing it asks the
 // app to open. Run by tests/test_app_admin_page.py.
 import assert from 'node:assert/strict';
 import { loadDemo } from './demo_loader.mjs';
@@ -20,7 +20,8 @@ function start() {
     if (app.offline) return { error: 'offline' };
     return { ok: true, status: app.status || 200, json: JSON.stringify(app.about || {}) };
   } } } };
-  return KH.mock.serverApi;
+  const S = KH.mock.serverApi, B = KH.mock.serverAdmin;
+  return { check: S.check, status: S.status, isAdmin: B.is, openAdmin: B.open, subscribe: B.subscribe };
 }
 const about = (person) => ({ account: 'a', ...(person ? { person } : {}) });
 const home = 'https://food.example.org';

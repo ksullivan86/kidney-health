@@ -23,11 +23,11 @@
    `recipe_apps`; and `care_team` (names, roles and areas of the person's Care team, for Settings → Care team, read-only).
    `person` is the account's own name (the setup offers it when the profile has none) and whether it is an admin: then the app shows a
    button that opens the server's administration page in Safari's sheet, where the server asks for its own sign-in. The gateway
-   itself never does an admin's work. Which server said so is kept on this device, so the button stays while it can't be reached.
+   itself never does an admin's work (js/mock/server_admin.js).
    A feature it does not mention is tried; the server answers for itself.
    The AI's choice (server, then the iPhone's own, then none) is in js/mock/ai.js; the food lookups are in foods.js and barcode.js;
    recipe pages, Instacart and the list app in lists.js.
-   No DOM; the answer of `about` stays in memory. */
+   No DOM, nothing stored but the answer of `about` in memory. */
 (() => {
   'use strict';
   const KH = window.KH;
@@ -40,8 +40,6 @@
   let known = null; // { state, server, about, at }
   let asking = null;
   let why = null; // why the last request got no answer, as the app said
-  const ADMIN_KEY = 'kh-server-admin'; // the address of the server where this person is an admin
-  let admin = false;
   const listeners = new Set();
   const emit = () => { for (const fn of [...listeners]) { try { fn(); } catch (e) { /* a view that threw must not stop the rest */ } } };
 
@@ -112,18 +110,10 @@
 
   function remember(state, server = known ? known.server : null, about = null) {
     const before = known ? known.state : null;
-    const wasAdmin = admin;
+    const was = known;
     known = { state, server, about, at: Date.now() };
-    admin = adminNow(state, server, about);
-    if (before !== state || wasAdmin !== admin) emit();
+    if (before !== state || (was && was.server) !== server || !!(was && was.about && was.about.admin) !== !!(about && about.admin)) emit();
     return known;
-  }
-  function adminNow(state, server, about) {
-    try {
-      if (!about && ['offline', 'error'].includes(state)) return !!server && localStorage.getItem(ADMIN_KEY) === server;
-      if (about && about.admin && server) localStorage.setItem(ADMIN_KEY, server); else localStorage.removeItem(ADMIN_KEY);
-    } catch (e) { /* storage unavailable: only while the server answers */ }
-    return !!(about && about.admin);
   }
   // Opens the server's administration page in Safari's sheet; resolves when the person closes it. Throws in plain words.
   async function openAdmin() {
@@ -307,7 +297,7 @@
 
   M.serverApi = {
     check, offers, unreachable, call, failWith, offlineText, forget, readAbout, base64, localize, foodHere, pairedHost,
-    status: () => known, isAdmin: () => admin, openAdmin,
+    status: () => known, openAdmin,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();

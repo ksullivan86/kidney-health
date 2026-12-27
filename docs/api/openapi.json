@@ -263,6 +263,26 @@
         "title": "AboutFeatures",
         "type": "object"
       },
+      "AboutPerson": {
+        "properties": {
+          "admin": {
+            "description": "The account is an admin, so the app shows a button that opens this server's administration page in Safari's sheet, with its own sign-in. It gives the token nothing: a gateway request is never an admin.",
+            "title": "Admin",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "The name on the account, or empty. The phone's setup offers it when the profile has no name.",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "admin"
+        ],
+        "title": "AboutPerson",
+        "type": "object"
+      },
       "AboutRoute": {
         "properties": {
           "method": {
@@ -22014,6 +22034,9 @@
             "title": "Gateway",
             "type": "array"
           },
+          "person": {
+            "$ref": "#/components/schemas/AboutPerson"
+          },
           "services": {
             "$ref": "#/components/schemas/AboutServices"
           },
@@ -22031,7 +22054,8 @@
           "services",
           "capabilities",
           "features",
-          "care_team"
+          "care_team",
+          "person"
         ],
         "title": "About",
         "type": "object"
