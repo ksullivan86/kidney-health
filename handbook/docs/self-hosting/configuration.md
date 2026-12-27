@@ -217,6 +217,21 @@ Agent profile, OpenAI, OpenRouter), the address rules and troubleshooting are in
 | `OIDC_ENABLED`, `OIDC_PROVIDERS`, `OIDC_ONLY` | `false`, empty, `false` | Sign in with Authentik, Google or another provider, up to four at once, and optionally only with them. See [Accounts and keys](users-and-keys.md#sign-in-with-authentik-or-google) and the operator guide for every variable. |
 | `AUTH_REQUIRE_TWO_STEP_ADMINS` | `false` | Admins must use two-step sign-in (also **Server administration → Server settings**): an admin opens Server administration only after turning it on in **Settings → Account → Two-step sign-in**. You can switch it on there only once your own two-step sign-in is on. No effect with a sign-in proxy ([design note 17][NOTE17]). |
 
+## Send reports to GitHub {#github-issues}
+
+People report problems and ideas in the app. Connect the server to GitHub, and an admin can send one there with **Send to GitHub** in
+**Server administration → Feedback**.
+
+1. On GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens** and press **Generate new token**.
+2. Under **Repository access**, pick **Only select repositories** and the one repository the reports go to.
+3. Under **Permissions**, set **Issues** to **Read and write**. Leave the rest alone.
+4. Save the token in a file on your server, and set `GITHUB_ISSUES_TOKEN_FILE` to the file and `GITHUB_ISSUES_REPO` to the repository
+   as `owner/name`.
+5. Restart the app. Each report now has a **Send to GitHub** button.
+
+You read the exact text before it goes. A person's name is never added, links lose the codes that follow the address, and screenshots stay
+on your server. To hand those to someone, use **Save the screenshots**.
+
 ## Meal guidance
 
 `GUIDANCE_ENABLED` (`true`), `GUIDANCE_POOL_PER_ROLE` (200), `GUIDANCE_BEAM_WIDTH` (16)

@@ -329,10 +329,26 @@ def _leading_word(text: str) -> tuple[str, int] | None:
 _BULLET = re.compile(r"^[\s\-*•▢□☐·]+")
 
 
+_LONG_DECIMAL = re.compile(r"(?<![\d.,])(\d{1,4})\.(\d{5,})(?![\d.,])")
+_NEAR = ((1 / 8, "1/8"), (1 / 6, "1/6"), (1 / 4, "1/4"), (1 / 3, "1/3"), (3 / 8, "3/8"), (1 / 2, "1/2"), (5 / 8, "5/8"), (2 / 3, "2/3"),
+         (3 / 4, "3/4"), (5 / 6, "5/6"), (7 / 8, "7/8"))
+
+
+def _short_number(match: re.Match[str]) -> str:
+    """Some pages write 1 1/3 as 1.3333333730698: the nearest cooking fraction, else three decimals."""
+    whole = int(match.group(1))
+    part = float(f"0.{match.group(2)}")
+    for value, words in _NEAR:
+        if abs(part - value) < 0.004:
+            return f"{whole} {words}" if whole else words
+    return f"{whole}.{match.group(2)[:3]}"
+
+
 def normalise_line(raw: str) -> str:
     """A line with its bullet gone, fractions as ``1/2`` (``1½`` → ``1 1/2``), the fraction slash as ``/``, spaces collapsed."""
     text = _SPACE.sub(" ", _CONTROL.sub(" ", raw or "")).strip()
     text = _BULLET.sub("", text)
+    text = _LONG_DECIMAL.sub(_short_number, text)
     text = _FRACTION_RE.sub(lambda m: (m.group(1) + " " if m.group(1) else "") + FRACTION_CHARS[m.group(2)], text)
     return _SPACE.sub(" ", text.replace("⁄", "/")).strip()
 
@@ -439,8 +455,12 @@ def parse_line(raw: str) -> dict[str, Any]:
     head, _, tail = rest.partition(",")
     food = _SPACE.sub(" ", _PARENS.sub(" ", head)).strip(" .;:-")
     note = tail.strip() or None
-    if not food and note:
-        food, note = note, None
+    while note and not _food_words(food):  # "boneless, skinless chicken breasts": the food's name comes after the comma
+        head, _, tail = note.partition(",")
+        more = _SPACE.sub(" ", _PARENS.sub(" ", head)).strip(" .;:-")
+        if food and not _food_words(more):
+            break
+        food, note = f"{food} {more}".strip(), tail.strip() or None
     return {"text": text, "amount": amount, "unit": unit, "food_text": food, "note": note}
 
 
@@ -475,8 +495,21 @@ def stem(word: str) -> str:
     return word
 
 
-def search_terms(food_text: str) -> list[str]:
-    """The searches to try for an ingredient's food words, best first: all words, the last two, the last one, the first one."""
+# Words that describe a food but do not name it. A search for one of them alone finds something else ("whole-wheat orzo" found
+# whole-wheat bread, "reduced-sodium chicken stock" found 2% milk), so it is never tried by itself.
+WEAK_WORDS = frozenset((
+    "low", "reduced", "lower", "less", "no", "non", "free", "fat", "sodium", "added", "whole", "wheat", "grain", "multigrain", "baby",
+    "young", "ground", "crumbled", "cooked", "frozen", "canned", "instant", "quick", "plain", "unsalted", "salted", "unsweetened",
+    "sweetened", "dry", "dark", "light", "white", "black", "red", "green", "yellow", "orange", "purple", "brown", "golden", "hot",
+    "cold", "warm", "sweet", "sour", "smoked", "roasted", "toasted", "thick", "thin", "store", "bought", "homemade", "prepared",
+    "all", "purpose", "seasoned", "italian", "greek", "french", "mexican",
+))
+# Another name for the same food, as the food list has it.
+SAME_FOOD = {"stock": "broth", "scallion": "green onion"}
+
+
+def _food_words(food_text: str) -> list[str]:
+    """The words of ``food_text`` that a food search can use, singular, at most the last five."""
     text = (food_text or "").lower()
     text = _PARENS.sub(" ", text)
     text = text.split(",", 1)[0].split("/", 1)[0]
@@ -490,14 +523,37 @@ def search_terms(food_text: str) -> list[str]:
         word = stem(word)
         if word not in words:
             words.append(word)
-    words = words[-5:]
+    return words[-5:]
+
+
+def search_terms(food_text: str) -> list[str]:
+    """The searches to try for an ingredient's food words, best first: all words, the last two, the last one, the first one, each
+    followed by the food's other name (:data:`SAME_FOOD`). A word that only describes the food is not tried alone."""
+    words = _food_words(food_text)
     if not words:
         return []
     out: list[str] = []
-    for query in (" ".join(words), " ".join(words[-2:]), words[-1], words[0]):
-        if query not in out:
-            out.append(query)
+    for part in (words, words[-2:], words[-1:], words[:1]):
+        if len(words) > 1 and all(word in WEAK_WORDS for word in part):
+            continue
+        for query in (" ".join(part), " ".join(SAME_FOOD.get(word, word) for word in part)):
+            if query not in out:
+                out.append(query)
     return out
+
+
+_READY_MADE = re.compile(r"\b(?:fried|fast food|breaded|breading)\b", re.IGNORECASE)
+
+
+def is_pickle(name: str, food_text: str) -> bool:
+    """A pickle for a line that does not ask for one ("fresh dill" is the herb)."""
+    return (name or "").lower().startswith("pickle") and "pickle" not in (food_text or "").lower()
+
+
+def is_ready_made(name: str, food_text: str) -> bool:
+    """A fried or fast-food form of a food the recipe does not ask for. It is suggested last: "chicken breasts" in a soup are not
+    batter-fried ones."""
+    return bool(_READY_MADE.search(name or "")) and not _READY_MADE.search(food_text or "")
 
 
 # --------------------------------------------------------------------------- #
@@ -506,6 +562,22 @@ def search_terms(food_text: str) -> list[str]:
 
 _SERVING_VOLUME = (("fl oz", "fl_oz"), ("fluid ounce", "fl_oz"), ("cups", "cup"), ("cup", "cup"), ("tablespoon", "tbsp"),
                    ("tbsp", "tbsp"), ("teaspoon", "tsp"), ("tsp", "tsp"), ("ml", "ml"))
+# Grams in one cup of the built-in foods whose own serving is a count or a weight ("1 medium (61 g)"), from USDA SR Legacy's
+# household portions (food_portion.csv, April 2018): the chopped, crumbled or grated cup where USDA has one, else the sliced or plain
+# one; for ripe olives, 16 tablespoons. By fdc_id. Pinned with the JS twin by the vectors.
+CUP_G = {
+    167587: 168, 167871: 140, 168153: 180, 168162: 174, 168165: 145, 168386: 168, 168390: 180, 168558: 143, 168576: 90,
+    168599: 137, 169094: 134, 169097: 180, 169105: 195, 169118: 140, 169230: 136, 169415: 118, 169418: 128, 169421: 137,
+    169426: 123, 169914: 143, 169928: 154, 169949: 165, 169988: 101, 169999: 149, 170178: 134, 170182: 109, 170187: 117,
+    170393: 128, 170457: 180, 170567: 92, 170853: 140, 170886: 245, 171251: 132, 171285: 245, 171287: 243, 171450: 140,
+    171477: 140, 171688: 125, 171697: 165, 171705: 146, 171715: 108, 172183: 243, 172187: 220, 172448: 252, 173033: 230,
+    173414: 132, 173420: 150, 173424: 136, 173709: 154, 173941: 130, 173944: 150, 174205: 118, 174209: 145, 175139: 149,
+}
+# Grains and lentils the list has cooked. A recipe's "1 cup rice" is dry, and dry holds about three times the carbohydrate, so the app
+# gives no amount for them unless the line says cooked.
+_COOKED_FOOD = re.compile(r"^(?:rice|pasta|egg noodles|couscous|quinoa|barley|oatmeal|cream of wheat|grits|lentils|split peas)\b.*\bcooked\b",
+                          re.IGNORECASE)
+_COOKED_LINE = re.compile(r"\b(?:cooked|canned|cans?|leftover|prepared)\b", re.IGNORECASE)
 _MASS_WORDS = ("oz", "ounce", "g", "gram", "grams", "lb", "pound", "kg")
 
 
@@ -521,9 +593,17 @@ def _round2(value: float) -> float:
     return math.floor(value * 100 + 0.5) / 100
 
 
-def recipe_servings(amount: float | None, unit: str | None, serving_desc: str, serving_g: float | None) -> float | None:
+def sold_dry(name: str, line: str) -> bool:
+    """The food is a cooked grain and the line does not say cooked: its amount is the person's to give."""
+    return bool(_COOKED_FOOD.search(name or "")) and not re.search(r"\buncooked\b", name, re.IGNORECASE) and (
+        not _COOKED_LINE.search(line or ""))
+
+
+def recipe_servings(amount: float | None, unit: str | None, serving_desc: str, serving_g: float | None,
+                    fdc_id: int | None = None) -> float | None:
     """Servings of a food for an ingredient's amount and unit, or ``None`` when the food's serving does not allow it (never a
-    guess): weight through the gram weight, volume through a volume serving, a count through a count serving."""
+    guess): weight through the gram weight, volume through a volume serving or USDA's weight of a cup (:data:`CUP_G`), a count through
+    a count serving."""
     if amount is None or not amount > 0 or not math.isfinite(amount):
         return None
     servings: float | None = None
@@ -538,6 +618,8 @@ def recipe_servings(amount: float | None, unit: str | None, serving_desc: str, s
             serving_unit = next((u for word, u in _SERVING_VOLUME if rest.startswith(word)), None)
             if serving_unit is not None:
                 servings = amount * VOLUME_ML[unit] / (qty * VOLUME_ML[serving_unit])
+        if servings is None and fdc_id in CUP_G and float(serving_g or 0) > 0:
+            servings = amount * VOLUME_ML[unit] / VOLUME_ML["cup"] * CUP_G[fdc_id] / float(serving_g or 0)
     elif unit is None or unit in COUNT_UNITS:
         quantity = serving_quantity(serving_desc)
         if quantity is not None:

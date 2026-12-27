@@ -376,7 +376,7 @@ def test_feedback_is_for_everyone_and_admins_read_it(on):
         assert client.post("/api/admin/test-accounts/reset").status_code == 403
     listed = on.get("/api/admin/feedback").json()
     assert listed["counts"] == {"open": 2, "done": 0, "unsafe_open": 1, "new": 2, "accepted": 0, "declined": 0, "done_only": 0}
-    assert listed["github_issues"] is False and "issue_preview" not in listed["feedback"][0]
+    assert listed["github_issues"] is False and "issue_preview" in listed["feedback"][0]  # the text to copy
     assert [f["username"] for f in on.get("/api/admin/feedback", params={"unsafe": True}).json()["feedback"]] == ["tester"]
     done = on.patch(f"/api/admin/feedback/{item['id']}", json={"done": True})
     assert done.status_code == 200 and done.json()["done"] is True

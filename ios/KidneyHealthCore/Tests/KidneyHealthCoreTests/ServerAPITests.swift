@@ -96,6 +96,7 @@ final class ServerAPITests: XCTestCase {
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/feedback"))
         XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/feedback/12/vote"))
         XCTAssertNil(ServerAPI.route(method: "POST", path: "/push/v1/api/feedback/x/vote"))
+        XCTAssertNotNil(ServerAPI.route(method: "POST", path: "/push/v1/api/feedback/12/screenshots"))
         XCTAssertNil(ServerAPI.route(method: "PATCH", path: "/push/v1/api/admin/feedback/12"))
         for (method, path) in [
             ("PUT", "/push/v1/api/pantry/links/grocy"), ("DELETE", "/push/v1/api/pantry/links/tandoor"),

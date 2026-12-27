@@ -821,6 +821,9 @@ the food search words, amounts in servings, and the words each shopping list lin
 Top-level keys:
 
 * `constants`: `max_lines`, `max_line_chars`, `max_steps` and `max_step_chars`.
+* `cup_cases`: an amount in cups or spoons and a food, and the number of servings it makes.
+* `cup_g`: the grams in one cup of a food, by its USDA number.
+* `dry_cases`: a recipe line and a food, and whether the line means the dry food (`dry`) or a pickle (`pickle`).
 * `text_cases`: `{value: any, text: string}`, a page value with its tags and entities removed.
 * `recipe_cases`: `{doc: any, found: bool, recipe: {name, servings_made, steps, steps_cut, lines, lines_cut} | null}`.
 * `yield_cases`: `{value: any, servings: number | null}`.

@@ -6,6 +6,10 @@
      way. Nothing goes in the pantry.
    * KH.foodPick.pantryList(onFood): the pantry as a list to pick from, with a search box. An item with no food linked is not listed,
      because the app does not know what is in it.
+   * KH.foodPick.more(list, { q, foods, live, onFood }): under a search of the food list, what to do when the food is not there. USDA's
+     closest foods come a moment after typing stops, and "Add it as a new food" takes the numbers from a label. A picked USDA food is
+     saved in the food list on the way. Without it, "No foods match" left the person stuck (a family member, 2026-12-26: "Won't find
+     the item and won't let me fix it"). `live()` says whether this search is still the one on screen.
    onFood gets { id, name, serving_g, serving_desc }; serving_g is null for a food only someone else in the household can open.
 
    Text only, built with h(). */
@@ -13,6 +17,8 @@
   'use strict';
   const KH = window.KH;
   const { h, clear, toast } = KH;
+  const DEVICE = () => !!(KH.flags && KH.flags.DEVICE);
+  const DEMO = () => !!(KH.flags && KH.flags.MOCK) && !DEVICE();
   const canScan = () => !!(KH.scan && typeof KH.scan.open === 'function');
 
   function scanButton(onFood, text = 'Scan a food') {
@@ -47,5 +53,47 @@
     return h('div', {}, q, status, list);
   }
 
-  KH.foodPick = { scanButton, pantryList };
+  let usdaOff = false; // the server said it has no USDA key: not asked again until the app is opened again
+  const canUsda = (q) => !usdaOff && q.length >= 3 && !DEMO();
+  const usdaWords = (q) => [...new Set(q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !['and', 'the', 'with', 'for'].includes(w)))]
+    .map((w) => (w.length > 4 ? w.replace(/(es|s)$/, '') : w));
+  // USDA also answers with foods that share one word ("Squash, raw" for a turkey and squash chili). Only foods with more than half of
+  // the words are given, the closest first, without those already in `foods`.
+  async function usdaClosest(q, foods = [], limit = 8) {
+    let res;
+    try { res = await KH.api.usdaSearch(q); } catch (e) { if (e.status === 503 && !DEVICE()) usdaOff = true; return []; }
+    const known = new Set(foods.map((f) => f.fdc_id).filter(Boolean));
+    const words = usdaWords(q);
+    const share = (f) => { const t = `${f.description} ${f.brand || ''}`.toLowerCase(); return words.filter((w) => t.includes(w)).length / (words.length || 1); };
+    return (res.foods || []).filter((f) => !known.has(f.fdc_id)).map((f) => ({ f, s: share(f) })).filter((x) => x.s > 0.5)
+      .sort((a, b) => b.s - a.s).map((x) => x.f).slice(0, limit);
+  }
+
+  function more(list, { q, foods = [], live, onFood }) {
+    const row = (title, sub, tag, onclick) => h('li', { class: 'food-pick-more' }, h('button', { type: 'button', class: 'row-btn compact', onclick },
+      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, title, tag ? h('span', { class: 'food-source' }, tag) : null), sub ? h('div', { class: 'row-sub' }, sub) : null)));
+    const quick = KH.views && KH.views.add && KH.views.add.openQuick;
+    const fresh = quick ? row(`Add “${q}” as a new food`, 'Type its numbers from a label.', null, (e) => quick({ name: q, trigger: e.currentTarget,
+      saveText: 'Save and use it', onSaved: ({ food }) => { if (live()) onFood(food); } })) : null;
+    if (fresh) list.append(fresh);
+    if (!canUsda(q)) return;
+    const wait = foods.length ? null : h('li', { class: 'empty-state', role: 'status' }, 'Looking in USDA’s food list…');
+    if (wait) list.insertBefore(wait, fresh);
+    setTimeout(async () => {
+      if (!live()) return;
+      const found = await usdaClosest(q, foods, 6);
+      if (!live()) return;
+      if (wait) wait.remove();
+      if (!found.length && !foods.length) list.insertBefore(h('li', { class: 'empty-state' }, 'USDA has nothing close. Try fewer or simpler words.'), fresh);
+      for (const f of found) {
+        list.insertBefore(row(f.description, [f.brand, f.category].filter(Boolean).join(' · ') || null, 'USDA', async (e) => {
+          const b = e.currentTarget;
+          b.disabled = true;
+          try { const food = await KH.api.usdaImport(f.fdc_id); if (live()) onFood(food); } catch (err) { if (live()) KH.toastError(err); } finally { b.disabled = false; }
+        }), fresh);
+      }
+    }, 600);
+  }
+
+  KH.foodPick = { scanButton, pantryList, canUsda, usdaClosest, more };
 })();

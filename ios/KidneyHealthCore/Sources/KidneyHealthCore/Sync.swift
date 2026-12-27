@@ -307,7 +307,8 @@ public enum ConnectionCheck: Equatable, Sendable {
         case .serverError(let status):
             return "The server had a problem (error \(status)). Try again later."
         case .offline:
-            return "The server could not be reached. Check the address and that this phone can reach it."
+            return "The server could not be reached. Check the address and that this phone can reach it. If the server is on this Wi-Fi, "
+                + "also open the Settings app, tap Apps, tap this app, and turn on Local Network."
         }
     }
 }

@@ -6,7 +6,7 @@ import { makePage, deferred, settle } from './fake_page.mjs';
 
 function setup() {
   const page = makePage();
-  const calls = [], searches = [], saves = [], toasts = [], callbacks = [];
+  const calls = [], searches = [], saves = [], toasts = [], callbacks = [], more = [];
   const KH = {
     ...page,
     h(tag, attrs, ...children) {
@@ -18,7 +18,8 @@ function setup() {
     rules: { NUT: {}, NUTRIENTS: [], fmtNum: String, evaluateWarnings: () => [] },
     ui: { KEY_NUMBERS: [], ratingIcon: () => null, renderWarnings() {} },
     util: { debounce: (fn) => fn },
-    recipeImport: { recipeServings: () => 1 },
+    recipeImport: { recipeServings: () => 1, searchText: () => '' },
+    foodPick: { more(list, options) { more.push({ list, ...options }); } },
     request(method, path, body) { const d = deferred(); calls.push({ method, path, body, ...d }); return d.promise; },
     api: {
       foods(body) { const d = deferred(); searches.push({ body, ...d }); return d.promise; },
@@ -45,7 +46,7 @@ function setup() {
     const input = $(`#ri-search-${i}`); input.value = word; input.fire('keydown', { key: 'Enter' });
     return input.parent.querySelector('ul');
   };
-  return { page, $, dlg, calls, searches, saves, toasts, callbacks, open, source, submit, food, draft, read, review, check, search };
+  return { page, $, dlg, calls, searches, saves, toasts, callbacks, more, open, source, submit, food, draft, read, review, check, search };
 }
 
 test('an older capability answer cannot reset the newer source form', async () => {

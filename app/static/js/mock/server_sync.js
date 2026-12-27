@@ -560,7 +560,7 @@
     const st = peek(api);
     const out = { sample: !!(api && api._sample === true), server: st.outcome === 'not_paired' ? null : st.server, waiting: 0, refused: [], stuck: [],
       changedSince: 0, deletedSince: 0, sentAt: st.sentAt, triedAt: st.triedAt,
-      outcome: st.outcome, message: st.message || (st.outcome ? MESSAGES[st.outcome] : null), waitUntil: st.waitUntil, running };
+      outcome: st.outcome, message: st.message || (st.outcome === 'offline' && M.serverApi ? `${M.serverApi.offlineText()} The rows wait on this iPhone and are sent later.` : st.outcome ? MESSAGES[st.outcome] : null), waitUntil: st.waitUntil, running };
     if (!api || out.sample) return out;
     const all = rowsOf(api);
     for (const [, kind] of LISTS) {

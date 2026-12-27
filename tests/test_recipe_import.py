@@ -17,6 +17,7 @@ from typing import Any
 
 import pytest
 
+from app.recipe_import import api as A
 from app.recipe_import import parse as P
 from app.recipe_import.fetch import RecipeFetcher
 from conftest import HTTPS_URL, TestClient, add_user, make_settings, signed_in_client
@@ -144,6 +145,8 @@ LINES = [
     ("350 g/12 oz flour", 350, "g", "flour", None),
     ("▢ 1 c. sugar", 1, "cup", "sugar", None),
     ("8 fl oz apple juice", 8, "fl_oz", "apple juice", None),
+    ("1 pound boneless, skinless chicken breasts, trimmed", 1, "lb", "boneless skinless chicken breasts", "trimmed"),
+    ("Fresh, chopped parsley", None, None, "Fresh chopped parsley", None),
 ]
 
 
@@ -161,9 +164,38 @@ def test_parse_line(line: str, amount: Any, unit: Any, food: str, note: Any) -> 
     ("Salt and pepper to taste", ["salt pepper", "pepper", "salt"]),
     ("", []),
     ("chopped", []),
+    ("whole-wheat orzo", ["whole wheat orzo", "wheat orzo", "orzo"]),  # never "whole", which found whole-wheat bread
+    ("reduced-sodium chicken stock", ["reduced sodium chicken stock", "reduced sodium chicken broth", "chicken stock", "chicken broth",
+                                      "stock", "broth"]),  # never "reduced", which found 2% milk
+    ("low sodium", []),
 ])
 def test_search_terms(food: str, terms: list[str]) -> None:
     assert P.search_terms(food) == terms
+
+
+def test_a_fried_form_is_suggested_last() -> None:
+    assert P.is_ready_made("Chicken breast, batter-fried", "boneless skinless chicken breasts")
+    assert P.is_ready_made("Coleslaw, fast food", "coleslaw")
+    assert not P.is_ready_made("Refried beans, canned", "beans")
+    assert not P.is_ready_made("Chicken breast, batter-fried", "fried chicken breast")
+
+
+def test_the_whole_food_list_answers_a_soup_sensibly(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The lines of a chicken and orzo soup (a family member's report, 2026-12-26) against the foods the app ships with."""
+    foods_file = Path(__file__).resolve().parents[1] / "data" / "foods.json"
+    names = [f["name"] for f in json.loads(foods_file.read_text(encoding="utf-8"))["foods"]]
+
+    def search(_conn: Any, _user: int, query: str, limit: int = 25) -> list[dict[str, Any]]:
+        hits = [n for n in names if all(w in n.lower() for w in query.split())]
+        return [{"id": i + 1, "name": n, "serving_desc": "1 cup", "serving_g": 100} for i, n in enumerate(sorted(hits))][:limit]
+
+    monkeypatch.setattr(A, "search_foods", search)
+    first = {}
+    for line in ("1 pound boneless, skinless chicken breasts", "4 cups reduced-sodium chicken stock", "2/3 cup whole-wheat orzo", "4 cups baby spinach"):
+        found = A.match_line(None, 1, P.parse_line(line))  # type: ignore[arg-type]
+        first[line.split()[-1]] = found[0]["food"]["name"] if found else None
+    assert first == {"breasts": "Chicken breast, roasted, skinless", "stock": "Chicken broth, low sodium, canned", "orzo": None,
+                     "spinach": "Spinach, boiled"}
 
 
 @pytest.mark.parametrize("amount, unit, desc, grams, want", [

@@ -186,10 +186,14 @@ See [Optional AI](ai.md) for what is sent and where.
    Tap **Read the photo**. The AI copies the ingredients and the steps, and the app then reads each line as if you had pasted
    it. The photo follows your AI choice for photos, like a label photo, and is not kept.
 2. The app shows each line with the food it chose from your food list and the amount in servings. Check every line:
-   * pick another suggestion, or **Search for another food…**;
-   * change the servings if they are wrong. If the box is empty, the app could not tell the amount from the line: type it in;
+   * pick another suggestion, or **Search for another food…**. When the app found nothing, tap **Find this food**. If your list
+     does not have it, the app looks at USDA when it can, or tap **Add as a new food** and copy the numbers from the label;
+   * change the amount if it is wrong. You can type servings, grams or ounces. If the box is empty, the app could not tell the
+     amount from the line: type it in. Rice, pasta, other grains and lentils are cooked in the food list and dry in a recipe, so
+     type how much it is cooked;
    * or choose **Leave this out**. A line left out is not counted, and the recipe's note names it.
    * Then tick **Checked**. **Save recipe** works only when every line is checked.
+   * If the recipe left something out, tap **Add an ingredient**.
 3. Under the lines you see one serving's numbers and kidney warnings. A food that does not list a value makes the number
    "at least" (or "not listed"); it is never counted as 0.
 

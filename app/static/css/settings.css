@@ -217,5 +217,8 @@
 .feedback-shots { display: flex; flex-wrap: wrap; gap: 10px; }
 .feedback-shot { margin: 0 0 8px; display: grid; gap: 6px; justify-items: center; }
 .feedback-shot img { height: 130px; max-width: 150px; object-fit: contain; border: 1px solid var(--border); border-radius: 8px; }
-.feedback-shot-full { display: block; max-width: 100%; max-height: 80vh; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; }
-.feedback-shot-full[hidden] { display: none; }
+.feedback-shots[hidden] { display: none; }
+.feedback-shot-open { padding: 0; border: 0; background: none; cursor: zoom-in; min-width: var(--tap); min-height: var(--tap); }
+.feedback-shot.large { flex: 1 1 100%; justify-items: start; }
+.feedback-shot.large .feedback-shot-open { cursor: zoom-out; }
+.feedback-shot.large img { height: auto; max-width: 100%; max-height: 80vh; }

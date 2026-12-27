@@ -13,6 +13,52 @@ the API. Security fixes are released as patch versions of the newest minor versi
   undo, without opening the app. Say "Hey Siri, log food in Kidney Health". Siri says back what it saved and asks when it is not sure.
   **Settings → Siri** lists the phrases. Logging works while the phone is locked; hearing your log needs it unlocked.
 
+## 0.51.0 — 2026-12-26
+
+Recipes with a food the app does not know, and problem reports that are easier to send.
+
+### Upgrading from 0.50 (read this first)
+
+There is no schema step. Change the image tag to `:0.51` and start it.
+
+### Added
+
+* **No ingredient is a dead end.** When a recipe's food is not found, the search looks at USDA too, or you add the food from its
+  label and it goes into the recipe. This works wherever you pick a food: importing or writing a recipe, Plan, Prep and Cook.
+* In an imported recipe, type an amount in servings, grams or ounces, and add an ingredient the page left out.
+* Paste a recipe link in Add's search and tap **Read the recipe**.
+* **Up to 10 screenshots with a report**, instead of 3. If one does not go through, **Send the rest** tries only what is left.
+* Admins can save all of a report's screenshots at once.
+* **Check the numbers yourself.** A packaged food links to its own page at USDA and at Open Food Facts. Nothing is sent until you tap.
+* **Your package says something else?** sits by the serving size of a packaged food. Makers change their packages, and USDA can still
+  have the old label. Tap it and copy the numbers from yours.
+
+### Fixed
+
+* **When the iPhone app cannot connect, it says what to do.** Syncing, pulling down and **Report a problem** now name the address that did
+  not answer, and say when iOS's **Local Network** switch is the cause. A report no longer tells you to pair a phone that is already
+  paired. If the server refuses the app's pairing, it says to pair again.
+* **A packaged food shows the brand on its package.** It showed the company that registered the barcode, such as "Morgan Wholesale
+  Building Material, Co." on One Degree's oats. Foods you already have are put right at the first start.
+* An imported recipe could not be saved when a checked line had no amount, and the button did not say so. It now says **Enter 1 amount**
+  and takes you there.
+* Cups and spoons now work for more foods, such as carrots, garlic and feta, with USDA's weight for a cup of each.
+* "1 cup rice" in a recipe is dry rice, but the app counted a cup of cooked rice, which has about a third of the carbohydrate. It now
+  asks how much it is cooked. Pasta, quinoa, lentils and other grains too. **Check the recipes you imported with these.**
+* An amount such as "1.3333333730698 cups" reads "1 1/3 cups". Fresh dill no longer finds a dill pickle.
+
+### Changed
+
+* Imported ingredients match better. "Boneless, skinless chicken breasts" finds chicken breast, and stock finds broth. Fried and
+  fast-food forms come last.
+* Each report has one main button for the admin: **Send to GitHub**, which shows the exact text first. If GitHub is not set up,
+  it is **Copy the report**, and the page says how to set it up in plain words.
+* Links in the GitHub text lose everything after `?` or `#`, because that part can identify a person.
+
+### API
+
+* `POST /api/feedback/{id}/screenshots` adds one picture to your own report. `POST /api/feedback` still takes up to 3.
+
 ## 0.50.0 — 2026-12-26
 
 Daily targets stay the same on your phone and on the web, and you can pull down to sync.

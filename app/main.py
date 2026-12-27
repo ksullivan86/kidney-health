@@ -82,7 +82,7 @@ from .settings_store import SettingsStore, default_store
 
 logger = logging.getLogger(brand.LOGGER_NAME)
 
-APP_VERSION = "0.50.0"
+APP_VERSION = "0.51.0"
 STATIC_DIR = DEFAULT_STATIC_DIR
 
 
@@ -107,7 +107,7 @@ def _startup_maintenance(conn: sqlite3.Connection, store: SettingsStore) -> None
         if removed:
             logger.info("audit log: removed %d entries past the retention period", removed)
     if table_exists(conn, "barcode_cache"):
-        from .barcode import recheck_off, recheck_printed, separate_sources
+        from .barcode import recheck_brands, recheck_off, recheck_printed, separate_sources
 
         try:
             changed = separate_sources(conn)
@@ -120,6 +120,7 @@ def _startup_maintenance(conn: sqlite3.Connection, store: SettingsStore) -> None
         try:
             changed = recheck_off(conn)
             printed = recheck_printed(conn)
+            recheck_brands(conn)
         except Exception:  # the foods stay as they were; the next scan checks them
             conn.rollback()
             logger.exception("foods: the Open Food Facts foods could not be checked")

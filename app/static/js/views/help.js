@@ -27,7 +27,7 @@
       { t: 'Find a food', at: '#food-search', b: 'Type a word or two, such as "white rice". One search looks through foods, your saved meals, recipes and pantry. Tap a result, set the amount, then tap [[Add to meal]].' },
       { t: 'Use the camera', at: '#btn-scan', b: '[[Scan]] opens the camera. Point it at a barcode and it reads by itself. With photo AI on, you can also take a photo of your meal or of a nutrition label. To use a photo you already have, close the camera with the X.' },
       { t: 'Log with Siri', device: true, b: `Say "Hey Siri, log food in ${NAME}", then what you had, such as "two eggs for breakfast". It works while the phone is locked. Every phrase is in Settings under [[Siri, hands free]].` },
-      { t: 'Fix wrong numbers', b: 'Open the food and tap [[Not right? Correct the numbers]]. Copy them from the label. The next scan and search find yours.' },
+      { t: 'Fix wrong numbers', b: 'Open the food and tap [[Your package says something else?]] or [[Not right? Correct the numbers]]. Copy them from the label. The next scan and search find yours. A packaged food also links to its page at USDA and Open Food Facts, so you can compare.' },
       { t: 'USDA does not have the barcode', at: '#btn-scan', b: 'Tap [[Find it in USDA by name]]. The same product in another package is often there. You check its numbers against your label, and the next scan finds it.' },
       { t: 'Share the fix with everyone', b: 'Open your own food that has a barcode and tap [[Send to Open Food Facts]]. You see what will be public before you send it. It shows only when the server is set up for it.' },
       { t: 'Weigh it', b: 'With a kitchen scale set up, [[Use the kitchen scale]] shows when you set the amount. The weight fills in when it holds still.' },
@@ -68,7 +68,7 @@
     'kitchen/recipes': { title: 'Recipes', intro: 'Your recipe book.', items: [
       { t: 'Move around the Kitchen', at: '.kx-switch', b: '[[Recipes]], [[Shopping]], [[Pantry]] and [[Prep]] each have their own page.' },
       { t: 'Write a recipe', at: '#recipes-new', b: '[[New recipe]] opens a full page for the foods, steps, photo and notes.' },
-      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From the web, a link or text]] finds a recipe on the web when your server can search, or reads a link or text you paste. You check each ingredient before it is saved.' },
+      { t: 'Bring in a recipe', at: '#btn-import-recipe', b: '[[From the web, a link or text]] finds a recipe on the web when your server can search, or reads a link or text you paste. You check each ingredient before it is saved. If a food is not found, look it up at USDA or add it from its label.' },
       { t: 'Get a new idea', at: '#btn-ai-recipes', needs: '#ai-recipes-row', b: '[[Suggest recipes with AI]] makes recipes from foods you like. Nothing is saved until you save it.' },
       { t: 'Find one', at: '#recipes-chips', b: 'Search by name, tap a tag, or pick [[Favourites]], [[Want to try]] or [[I can make now]].' },
       { t: 'Cook one', b: 'Open a recipe and tap [[Cook]]. It shows one step at a time in large text.' },
@@ -204,7 +204,7 @@
     ] },
     app: { title: 'Finding your way', intro: 'What the buttons on every page do.', items: [
       { t: 'The tabs', b: '[[Add]] logs food. [[Today]] shows your day. [[Plan]] is for later days. [[Kitchen]] has recipes, shopping and the pantry. [[Profile]] holds your details and targets.' },
-      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server. [[Add a screenshot]] shows them what you saw.' },
+      { t: 'The speech bubble', at: '#feedback-open', needs: '#feedback-open', b: '[[Report a problem or suggest something]] sends a message to the person who runs your server. [[Add screenshots]] shows them what you saw, up to 10.' },
       { t: 'The sun or moon', at: '#theme-toggle', b: 'Switches between light and dark.' },
       { t: 'The gear', at: '#settings-open', b: 'Opens [[Settings]].' },
       { t: 'No connection?', b: 'You can still log food. A badge at the top shows what is waiting, and it is sent when you are back online.' },

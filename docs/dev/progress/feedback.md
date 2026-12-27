@@ -17,6 +17,11 @@ Feed Me gets it on the next upstream merge.
   prompts, aijudge.js), card in ask.js; iPhone gateway routes (app_gateway ALLOWED, ServerAPI.swift, mock/lists.js);
   feedback.js kept in the device build. tests/test_ai_chat_feedback.py; test_ai_chat budget 7500 -> 7800 (the prompt grew).
 
+## Done on branch project-thread-3l368u (2026-12-26)
+* 10 screenshots: the text goes first, then one picture per request (`POST /api/feedback/{id}/screenshots`), "Send the rest"
+  after a failure. One admin button (Send to GitHub, or Copy the report), Save the N screenshots, links cut at `?` and `#`.
+* Checked in Chromium at 390 px: 12 pictures chosen, 10 kept, one upload cut off and sent again, saving 10, copying the text.
+
 ## Next
 1. (done above) Ask's file_feedback card (like set_food_preference: chat.py SAVE_TOOLS, chat_save.py, prompts.py, ask.js, fixtures).
    Asked the kidney-health thread first because it is editing Ask.

@@ -230,7 +230,8 @@
       if (mine !== run || turn !== st.turn) return;
       clear(list).append(...found.map((f) => h('li', {}, h('button', { type: 'button', class: 'row-btn compact', onclick: () => onFood(f) },
         h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · ')))))));
-      status.textContent = found.length || !text ? '' : 'No food has that name. Go back and scan its pack.';
+      status.textContent = found.length || !text ? '' : 'Nothing in your food list has that name.';
+      if (text) KH.foodPick.more(list, { q: text, foods: found, live: () => mine === run && turn === st.turn, onFood });
     };
     q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(find, 250); });
     setTimeout(() => { if (turn === st.turn) q.focus(); }, 50);

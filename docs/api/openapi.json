@@ -17878,6 +17878,22 @@
         "title": "SafetyAlert",
         "type": "object"
       },
+      "ScreenshotIn": {
+        "additionalProperties": false,
+        "properties": {
+          "screenshot": {
+            "description": "One JPEG picture as base64.",
+            "maxLength": 1200008,
+            "title": "Screenshot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "screenshot"
+        ],
+        "title": "ScreenshotIn",
+        "type": "object"
+      },
       "ScreenshotOut": {
         "properties": {
           "jpeg": {
@@ -22601,7 +22617,7 @@
   "info": {
     "description": "Self-hosted food log with renal-diet and type 1 diabetes nutrient warnings, meal planning and period summaries.\n\nThis document is checked in as `docs/api/openapi.json`. `info.version` is the app's version; `info.x-api-version` is the API version, an integer that is raised only for a breaking change. Every error answer is `{\"detail\": string, ...}`; request validation is **400** with `errors`, never 422. Sign in with `POST /api/auth/login` (a cookie, see the `session` scheme); `/mcp` and `/push/v1/body` take bearer tokens.",
     "title": "Kidney Health Food Log",
-    "version": "0.50.0",
+    "version": "0.51.0",
     "x-api-version": 1
   },
   "openapi": "3.1.0",
@@ -23443,7 +23459,7 @@
     },
     "/api/admin/feedback": {
       "get": {
-        "description": "``{feedback, counts, github_issues}``: what people sent, newest first, filtered by ``state`` (``open`` = new or accepted,\n``done`` = done or declined, ``all``), or by one ``status``, by ``kind`` and by ``unsafe`` (only \"looked wrong or unsafe\");\n``before`` pages back. ``counts``: ``open``, ``done``, ``unsafe_open`` and each status. ``github_issues``: whether this\nserver can open issues; then each item without one carries ``issue_preview``, the exact title and text it would send.",
+        "description": "``{feedback, counts, github_issues}``: what people sent, newest first, filtered by ``state`` (``open`` = new or accepted,\n``done`` = done or declined, ``all``), or by one ``status``, by ``kind`` and by ``unsafe`` (only \"looked wrong or unsafe\");\n``before`` pages back. ``counts``: ``open``, ``done``, ``unsafe_open`` and each status. ``github_issues``: whether this\nserver can open issues. Each item without one carries ``issue_preview``, the exact title and text an issue would have; an admin\ncopies it when issues are off.",
         "operationId": "admin_list_feedback",
         "parameters": [
           {
@@ -28825,7 +28841,7 @@
     },
     "/api/feedback": {
       "get": {
-        "description": "``{feedback, max_length, max_title, max_screenshots}``: what you sent, newest first, with its status, the admin's note, its\n+1s and the ids of its screenshots.",
+        "description": "``{feedback, max_length, max_title, max_screenshots, max_screenshots_total}``: what you sent, newest first, with its status, the\nadmin's note, its +1s and the ids of its screenshots. ``max_screenshots`` is how many a report itself may carry (older iPhone\napps read it); ``max_screenshots_total`` is how many it may have, the rest sent one at a time.",
         "operationId": "feedback_my_feedback",
         "responses": {
           "200": {
@@ -28946,6 +28962,76 @@
           }
         ],
         "summary": "Roadmap",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
+    "/api/feedback/{feedback_id}/screenshots": {
+      "post": {
+        "description": "Add one screenshot to something you sent. The item, with its screenshots. The same picture sent twice is kept once, so a\nfailed one can be sent again. ``409`` when the item is done or not planned, already has ten, or the server is full; anyone\nelse's item is ``404``.",
+        "operationId": "feedback_add_screenshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Feedback Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenshotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Feedback Add Screenshot",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add Screenshot",
         "tags": [
           "feedback"
         ]

@@ -862,6 +862,9 @@ function listsRecipesVectors() {
   for (const c of doc.serving_cases) {
     expect(`servings ${c.amount} ${c.unit} of ${c.serving_desc}`, R.recipeServings(c.amount, c.unit, c.serving_desc, c.serving_g), c.servings);
   }
+  for (const [id, grams] of Object.entries(doc.cup_g)) expect(`cup of ${id}`, R.recipeServings(1, 'cup', '1 piece', 1, Number(id)), grams);
+  for (const c of doc.cup_cases) expect(`cups of ${c.fdc_id}`, R.recipeServings(c.amount, c.unit, c.serving_desc, c.serving_g, c.fdc_id), c.servings);
+  for (const c of doc.dry_cases) expect(`dry ${c.name} ${c.line}`, [R.soldDry(c.name, c.line), R.isPickle(c.name, c.line)], [c.dry, c.pickle]);
   for (const c of doc.list_text_cases) {
     const got = L.listItem({ food_id: 1, food_name: c.food_name, servings: c.servings, serving_desc: c.serving_desc });
     expect(`list line ${c.food_name}`, { name: got.name, amount: got.amount, text: got.text }, { name: c.name, amount: c.amount, text: c.text });

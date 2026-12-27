@@ -6,6 +6,7 @@
    (KidneyHealthCore/ServerAPI.swift). The bridge message:
        { kind: 'serverApi', method, path: '/push/v1/…', body?: '<json>', jpeg?: '<base64>', ifMatch? }
          → { ok, status, json, retryAfter? } or { error: 'not_paired' | 'offline' | 'refused' | 'bad_request' | 'no_app' }
+   With 'offline' a newer app says why (KidneyHealthCore/Unreachable.swift); offlineText puts it in words for every screen.
    The token never reaches the page, and no key moves either way: the server's keys stay on the server, the phone's own keys
    (Keys and services) stay in the app.
 
@@ -35,6 +36,7 @@
   const isDict = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
   let known = null; // { state, server, about, at }
   let asking = null;
+  let why = null; // why the last request got no answer, as the app said
   const listeners = new Set();
   const emit = () => { for (const fn of [...listeners]) { try { fn(); } catch (e) { /* a view that threw must not stop the rest */ } } };
 
@@ -118,7 +120,7 @@
       if (!info.ok || !info.paired) return remember('not_paired', null);
       const server = typeof info.server === 'string' ? info.server.slice(0, 300) : null;
       const res = await ask({ kind: 'serverApi', method: 'GET', path: '/push/v1/about' });
-      if (res.error === 'offline') return remember('offline', server);
+      if (res.error === 'offline') { why = res.why || null; return remember('offline', server); }
       if (res.error === 'not_paired') return remember('not_paired', null);
       if (res.error) return remember('error', server);
       if (res.status === 200) {
@@ -142,6 +144,18 @@
     return flag !== false;
   }
 
+  // The server gave no answer: what to do about it. iOS's Local Network switch matters only for a server on the same Wi-Fi (Apple's
+  // TN3179), so it is a certain cause only when the app says so. The address is named: an old one is the other common cause.
+  function offlineText() {
+    const app = KH.brand ? KH.brand.name : 'this app';
+    const local = `open this device's Settings app, tap Apps, tap ${app}, and turn on Local Network`;
+    const at = known && known.server ? ` at ${known.server}` : '';
+    if (why === 'local_network') return `This device does not let ${app} use your home network, so your server could not be reached. To allow it, ${local}.`;
+    if (why === 'no_internet') return 'Your server could not be reached: this device is not connected to a network.';
+    if (why === 'certificate') return `Your server could not be reached${at}: its security certificate was not accepted. Ask whoever runs it to check it.`;
+    return `Your server could not be reached${at}. If it opens in this device's browser at another address, pair this app again. If it is on this Wi-Fi, also ${local}.`;
+  }
+
   // Is this phone paired both ways with a server that cannot be asked now (offline, busy or failing)?
   async function unreachable() { return ['offline', 'error'].includes((await check()).state); }
 
@@ -153,7 +167,7 @@
     if (jpeg) request.jpeg = jpeg;
     if (ifMatch) request.ifMatch = ifMatch;
     const res = await ask(request);
-    if (res.error === 'offline') { remember('offline'); return { offline: true }; }
+    if (res.error === 'offline') { why = res.why || null; remember('offline'); return { offline: true }; }
     if (res.error) return { error: res.error };
     if (res.status === 401 || res.status === 403) forget(); // the token changed or was revoked: ask `about` again next time
     return { status: res.status, json: parse(res), retryAfter: res.retryAfter || null };
@@ -268,7 +282,7 @@
   }
 
   M.serverApi = {
-    check, offers, unreachable, call, failWith, forget, readAbout, base64, localize, foodHere, pairedHost,
+    check, offers, unreachable, call, failWith, offlineText, forget, readAbout, base64, localize, foodHere, pairedHost,
     status: () => known,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

@@ -434,7 +434,8 @@ at the top of Settings. The sheet asks first: **Something is wrong** (what you w
 something looked wrong or unsafe) or **I have an idea** (a short title and more about it). Only what the person types is kept,
 with the screen's name, the app version and the time. Nothing from the log is added.
 
-**Add a screenshot** takes up to three saved pictures. The device redraws each one first, so its place and other hidden data
+**Add screenshots** takes up to 10 saved pictures. The text goes first, then one picture at a time, and **Send the rest** tries again
+what did not arrive. The device redraws each one first, so its place and other hidden data
 are gone. Only the person who sent it and the admins can open it. It is never on the list everyone sees, and never sent to GitHub. It is
 deleted when the item is done or not planned, when the person deletes it, or with their account. Backups made before then still hold it.
 
@@ -448,12 +449,16 @@ text. An item needs a title before you accept it, because everyone sees the titl
 done** (done and not planned) are there too. Changes are in the activity log, without the text.
 
 **GitHub issues.** Set `GITHUB_ISSUES_TOKEN_FILE` (a fine-grained token with Issues read and write on one repository) and
-`GITHUB_ISSUES_REPO` (`owner/name`). Each item without an issue then shows the exact title and text an issue would carry, and
-**Open a GitHub issue** sends it with the label `from-app` and the app version. Nothing about the person is sent, and no screenshot: the text only says how many are kept in the app. A public
-repository means anyone can read it, so edit the text first if it says something personal.
+`GITHUB_ISSUES_REPO` (`owner/name`). Each item without an issue then has a **Send to GitHub** button. It shows the exact title and
+text first, and **Send it** sends them with the label `from-app` and the app version. The person's name is never added, links lose
+what follows `?` or `#`, because a newsletter link says who it was sent to, and no screenshot goes: the text only says how many are
+kept in the app. A public repository means anyone can read it, so edit the text first if it says something personal.
+
+Until GitHub is set up, **Copy the report** copies the same text, to paste where you ask for help. **Save the screenshots** downloads
+an item's pictures, or opens the share sheet on a phone, so you can hand them to whoever fixes it.
 
 **When an account is deleted**, its new and not-planned items go with it. Accepted and done items stay on the list as "deleted
-account". Limits: 2,000 characters a box, 20 an hour and 50 a day for each account, 5,000 kept on the server. Screenshots: three an item, 200 MB on the
+account". Limits: 2,000 characters a box, 20 an hour and 50 a day for each account, 5,000 kept on the server. Screenshots: 10 an item, 200 MB on the
 server. When that is full, a report can still be sent without one.
 
 **Between testers.** **Server administration → Test accounts → Reset test accounts** deletes everything both accounts did and

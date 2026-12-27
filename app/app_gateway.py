@@ -203,6 +203,7 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/feedback"),
     ("POST", "/api/feedback"),
     ("GET", "/api/feedback/roadmap"),
+    ("POST", "/api/feedback/{feedback_id}/screenshots"),
     ("GET", "/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
     ("DELETE", "/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
     ("POST", "/api/feedback/{feedback_id}/vote"),

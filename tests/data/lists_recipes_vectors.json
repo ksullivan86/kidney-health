@@ -5,6 +5,170 @@
   "max_step_chars": 500,
   "max_steps": 20
  },
+ "cup_cases": [
+  {
+   "amount": 1.3333333333333333,
+   "fdc_id": 170393,
+   "serving_desc": "1 medium (61 g)",
+   "serving_g": 61,
+   "servings": 2.8,
+   "unit": "cup"
+  },
+  {
+   "amount": 1,
+   "fdc_id": 169230,
+   "serving_desc": "1 clove (3 g)",
+   "serving_g": 3,
+   "servings": 2.83,
+   "unit": "tbsp"
+  },
+  {
+   "amount": 0.5,
+   "fdc_id": 173420,
+   "serving_desc": "1 oz (28 g)",
+   "serving_g": 28,
+   "servings": 2.68,
+   "unit": "cup"
+  },
+  {
+   "amount": 2,
+   "fdc_id": 170393,
+   "serving_desc": "1 medium (61 g)",
+   "serving_g": 61,
+   "servings": 2.0,
+   "unit": null
+  },
+  {
+   "amount": 1,
+   "fdc_id": 170393,
+   "serving_desc": "1 medium (61 g)",
+   "serving_g": 0,
+   "servings": null,
+   "unit": "cup"
+  },
+  {
+   "amount": 1,
+   "fdc_id": 1,
+   "serving_desc": "1 medium (61 g)",
+   "serving_g": 61,
+   "servings": null,
+   "unit": "cup"
+  },
+  {
+   "amount": 1,
+   "fdc_id": 170393,
+   "serving_desc": "1/2 cup (80 g)",
+   "serving_g": 80,
+   "servings": 2.0,
+   "unit": "cup"
+  }
+ ],
+ "cup_g": {
+  "167587": 168,
+  "167871": 140,
+  "168153": 180,
+  "168162": 174,
+  "168165": 145,
+  "168386": 168,
+  "168390": 180,
+  "168558": 143,
+  "168576": 90,
+  "168599": 137,
+  "169094": 134,
+  "169097": 180,
+  "169105": 195,
+  "169118": 140,
+  "169230": 136,
+  "169415": 118,
+  "169418": 128,
+  "169421": 137,
+  "169426": 123,
+  "169914": 143,
+  "169928": 154,
+  "169949": 165,
+  "169988": 101,
+  "169999": 149,
+  "170178": 134,
+  "170182": 109,
+  "170187": 117,
+  "170393": 128,
+  "170457": 180,
+  "170567": 92,
+  "170853": 140,
+  "170886": 245,
+  "171251": 132,
+  "171285": 245,
+  "171287": 243,
+  "171450": 140,
+  "171477": 140,
+  "171688": 125,
+  "171697": 165,
+  "171705": 146,
+  "171715": 108,
+  "172183": 243,
+  "172187": 220,
+  "172448": 252,
+  "173033": 230,
+  "173414": 132,
+  "173420": 150,
+  "173424": 136,
+  "173709": 154,
+  "173941": 130,
+  "173944": 150,
+  "174205": 118,
+  "174209": 145,
+  "175139": 149
+ },
+ "dry_cases": [
+  {
+   "dry": true,
+   "line": "1 cup rice",
+   "name": "Rice, white, long-grain, cooked",
+   "pickle": false
+  },
+  {
+   "dry": false,
+   "line": "1 cup cooked rice",
+   "name": "Rice, white, long-grain, cooked",
+   "pickle": false
+  },
+  {
+   "dry": false,
+   "line": "1 can lentils",
+   "name": "Lentils, cooked",
+   "pickle": false
+  },
+  {
+   "dry": false,
+   "line": "1 cup black beans",
+   "name": "Black beans, cooked",
+   "pickle": false
+  },
+  {
+   "dry": true,
+   "line": "8 oz pasta",
+   "name": "Pasta, cooked",
+   "pickle": false
+  },
+  {
+   "dry": false,
+   "line": "",
+   "name": "",
+   "pickle": false
+  },
+  {
+   "dry": false,
+   "line": "1 tablespoon fresh dill",
+   "name": "Pickle, dill",
+   "pickle": true
+  },
+  {
+   "dry": false,
+   "line": "2 dill pickles",
+   "name": "Pickle, dill",
+   "pickle": false
+  }
+ ],
  "line_cases": [
   {
    "line": "2 cups white rice, rinsed",
@@ -454,6 +618,106 @@
     "note": null,
     "text": "2 cans (15 oz each) beans",
     "unit": "can"
+   }
+  },
+  {
+   "line": "1 pound boneless, skinless chicken breasts, trimmed",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "boneless skinless chicken breasts",
+    "note": "trimmed",
+    "text": "1 pound boneless, skinless chicken breasts, trimmed",
+    "unit": "lb"
+   }
+  },
+  {
+   "line": "Fresh, chopped parsley",
+   "parsed": {
+    "amount": null,
+    "food_text": "Fresh chopped parsley",
+    "note": null,
+    "text": "Fresh, chopped parsley",
+    "unit": null
+   }
+  },
+  {
+   "line": "1 large, ripe, peeled",
+   "parsed": {
+    "amount": 1.0,
+    "food_text": "large",
+    "note": "ripe, peeled",
+    "text": "1 large, ripe, peeled",
+    "unit": null
+   }
+  },
+  {
+   "line": "chopped, , onion",
+   "parsed": {
+    "amount": null,
+    "food_text": "chopped",
+    "note": ", onion",
+    "text": "chopped, , onion",
+    "unit": null
+   }
+  },
+  {
+   "line": "large,",
+   "parsed": {
+    "amount": null,
+    "food_text": "large",
+    "note": null,
+    "text": "large,",
+    "unit": null
+   }
+  },
+  {
+   "line": "1.3333333730698 cups diced carrots (1 large)",
+   "parsed": {
+    "amount": 1.3333333333333333,
+    "food_text": "diced carrots",
+    "note": null,
+    "text": "1 1/3 cups diced carrots (1 large)",
+    "unit": "cup"
+   }
+  },
+  {
+   "line": "0.66666668653488 cup milk",
+   "parsed": {
+    "amount": 0.6666666666666666,
+    "food_text": "milk",
+    "note": null,
+    "text": "2/3 cup milk",
+    "unit": "cup"
+   }
+  },
+  {
+   "line": "2.123456 cups flour",
+   "parsed": {
+    "amount": 2.125,
+    "food_text": "flour",
+    "note": null,
+    "text": "2 1/8 cups flour",
+    "unit": "cup"
+   }
+  },
+  {
+   "line": "1.125 lb beef",
+   "parsed": {
+    "amount": 1.125,
+    "food_text": "beef",
+    "note": null,
+    "text": "1.125 lb beef",
+    "unit": "lb"
+   }
+  },
+  {
+   "line": "0.9999 cup oil",
+   "parsed": {
+    "amount": 0.9999,
+    "food_text": "oil",
+    "note": null,
+    "text": "0.9999 cup oil",
+    "unit": "cup"
    }
   }
  ],
@@ -1184,8 +1448,7 @@
    "terms": [
     "low sodium chicken broth",
     "chicken broth",
-    "broth",
-    "low"
+    "broth"
    ]
   },
   {
@@ -1221,8 +1484,7 @@
    "terms": [
     "whole wheat flour dusting",
     "flour dusting",
-    "dusting",
-    "whole"
+    "dusting"
    ]
   },
   {
@@ -1278,6 +1540,65 @@
     "chicken thigh",
     "thigh",
     "chicken"
+   ]
+  },
+  {
+   "food": "whole-wheat orzo",
+   "terms": [
+    "whole wheat orzo",
+    "wheat orzo",
+    "orzo"
+   ]
+  },
+  {
+   "food": "reduced-sodium chicken stock",
+   "terms": [
+    "reduced sodium chicken stock",
+    "reduced sodium chicken broth",
+    "chicken stock",
+    "chicken broth",
+    "stock",
+    "broth"
+   ]
+  },
+  {
+   "food": "low sodium",
+   "terms": []
+  },
+  {
+   "food": "baby spinach",
+   "terms": [
+    "baby spinach",
+    "spinach"
+   ]
+  },
+  {
+   "food": "scallions",
+   "terms": [
+    "scallion",
+    "green onion"
+   ]
+  },
+  {
+   "food": "stock",
+   "terms": [
+    "stock",
+    "broth"
+   ]
+  },
+  {
+   "food": "red bell pepper",
+   "terms": [
+    "red bell pepper",
+    "bell pepper",
+    "pepper"
+   ]
+  },
+  {
+   "food": "white wine",
+   "terms": [
+    "white wine",
+    "wine"
    ]
   }
  ],

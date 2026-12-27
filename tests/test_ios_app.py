@@ -320,7 +320,7 @@ def test_sending_to_the_server_goes_only_to_the_paired_server_with_the_keychain_
     for word in ("print(", "NSLog", "os_log", "Logger(", "debugPrint", "dump("):
         assert word not in sync, word
     # what goes back to the page: whether it is paired and the host, or the status, the server's JSON and Retry-After; never the token
-    assert set(re.findall(r'"(\w+)": ', sync)) == {"ok", "paired", "server", "error", "status", "json"}
+    assert set(re.findall(r'"(\w+)": ', sync)) == {"ok", "paired", "server", "error", "status", "json", "why"}
     assert 'out["retryAfter"] = wait' in sync and '"server": target.url.host' in sync
     services = CODE["KidneyHealth/Services/FoodServices.swift"]
     assert 'case "serverInfo", "serverSyncCheck", "serverSync", "serverApi":' in services and "ServerSync.answer(kind, request)" in services
@@ -458,6 +458,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("POST", "/push/v1/api/household/meal-offers/{offer_id}/decline"),
         # report a problem or suggest something (note 51): the person's own side only
         ("GET", "/push/v1/api/feedback"), ("POST", "/push/v1/api/feedback"), ("GET", "/push/v1/api/feedback/roadmap"),
+        ("POST", "/push/v1/api/feedback/{feedback_id}/screenshots"),
         ("GET", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         ("DELETE", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         ("POST", "/push/v1/api/feedback/{feedback_id}/vote"), ("DELETE", "/push/v1/api/feedback/{feedback_id}/vote"),

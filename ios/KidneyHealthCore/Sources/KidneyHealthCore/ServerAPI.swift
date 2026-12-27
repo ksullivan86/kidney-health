@@ -186,6 +186,7 @@ public enum ServerAPI {
         Route("GET", "/push/v1/api/feedback"),
         Route("POST", "/push/v1/api/feedback"),
         Route("GET", "/push/v1/api/feedback/roadmap"),
+        Route("POST", "/push/v1/api/feedback/{feedback_id}/screenshots"),
         Route("GET", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         Route("DELETE", "/push/v1/api/feedback/{feedback_id}/screenshots/{screenshot_id}"),
         Route("POST", "/push/v1/api/feedback/{feedback_id}/vote"),

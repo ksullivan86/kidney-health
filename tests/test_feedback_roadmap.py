@@ -220,6 +220,16 @@ def test_issue_is_opened_with_only_the_text_the_admin_saw(with_issues):
     assert again.status_code == 409 and len(fake.calls) == 1
 
 
+def test_links_go_to_github_without_their_tracking_codes(with_issues):
+    """A link from a newsletter names its reader: "?hid=…" is a code made from their email address."""
+    said = "Won't find it https://food.example.com/recipe/1/soup/?hid=5437&utm_source=x#top and http://a.example/b?c"
+    with_issues.post("/api/feedback", json={"screen": "Add", "happened": said})
+    text = with_issues.get("/api/admin/feedback").json()["feedback"][0]
+    assert text["happened"] == said
+    assert "Won't find it https://food.example.com/recipe/1/soup/ and http://a.example/b\n" in text["issue_preview"]["text"]
+    assert "hid=" not in text["issue_preview"]["title"]
+
+
 def test_issue_failures_keep_the_change_and_say_why(with_issues):
     attach(with_issues.app, FakeGithub(status=403, answer={"message": "nope"}))
     item = idea(add_user(with_issues, "sam"))
@@ -237,7 +247,9 @@ def test_issue_failures_keep_the_change_and_say_why(with_issues):
 def test_issue_is_off_without_token_and_repo(admin):
     item = idea(add_user(admin, "sam"))
     r = admin.patch(f"/api/admin/feedback/{item['id']}", json={"open_issue": True})
-    assert r.status_code == 503 and "GITHUB_ISSUES_TOKEN" in r.json()["detail"]
+    assert r.status_code == 503 and r.json()["detail"] == "Sending reports to GitHub is not set up on this server yet."
+    listed = admin.get("/api/admin/feedback").json()  # the text is still there to copy
+    assert listed["github_issues"] is False and "Group by aisle" in listed["feedback"][0]["issue_preview"]["text"]
 
 
 def test_github_issues_env(tmp_path: Path):

@@ -83,6 +83,7 @@
     state.query = q;
     // While a search is typed, its results come right under the search box: the ideas and the saved meals step aside (css/add.css).
     $('#view-add').classList.toggle('searching', !!q);
+    if (/^https?:\/\/\S+$/i.test(q) && KH.recipeImportView) { renderLink(q); return; } // a pasted link is a recipe, not a food's name
     try {
       const res = await api.foods({ q, category: state.category, limit: 25 });
       if (reqId !== searchRequest) return;
@@ -108,6 +109,19 @@
     retry.addEventListener('click', () => runSearch());
     const why = String((err && (err.detail || err.message)) || 'something went wrong').replace(/\.$/, '');
     resultsEl.append(h('li', { class: 'empty-state' }, h('span', { role: 'alert' }, `Could not search: ${why}. `), retry));
+  }
+  function renderLink(url) {
+    clearTimeout(usdaTimer);
+    clear(resultsEl);
+    resultsHeading.textContent = 'A link';
+    resultsCount.textContent = '';
+    const read = h('button', { class: 'btn primary', type: 'button', id: 'results-read-recipe' }, 'Read the recipe');
+    read.addEventListener('click', () => KH.recipeImportView.open({ trigger: read, url, onSaved: (meal) => {
+      searchInput.value = '';
+      runSearch();
+      if (meal && meal.id && KH.views.recipes) KH.views.recipes.open(meal.id);
+    } }));
+    resultsEl.append(h('li', { class: 'empty-state' }, 'This is a web link. The app can read a recipe from it. ', h('span', { class: 'empty-actions' }, read)));
   }
   function renderResults(foods) {
     clear(resultsEl);
@@ -166,10 +180,6 @@
     if (empty && !foods.length) empty.firstChild.textContent = 'No foods match, but these do. ';
     resultsEl.prepend(...rows);
   }
-  // USDA FoodData Central, once typing stops (each search counts against the server's USDA key). A server with no USDA key, or
-  // over its limit, just adds nothing; the USDA sheet says why.
-  const searchWords = (q) => [...new Set(q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !['and', 'the', 'with', 'for'].includes(w)))]
-    .map((w) => (w.length > 4 ? w.replace(/(es|s)$/, '') : w));
   // A dish that is in no list, such as a restaurant meal (owner, 2026-12-24): the AI estimates it from its name. Shown under the
   // results when Describe a meal is on.
   async function offerEstimate(q, reqId) {
@@ -183,22 +193,14 @@
     resultsEl.after(h('div', { class: 'results-estimate' }, b));
   }
   let usdaTimer = null;
-  let usdaOff = false; // the server said it has no USDA key: not asked again until the app is opened again
+  // USDA FoodData Central, once typing stops (each search counts against the server's USDA key; js/views/foodpick.js). A server with
+  // no USDA key, or over its limit, just adds nothing; the USDA sheet says why.
   function usdaLater(q, reqId, foods) {
     clearTimeout(usdaTimer);
-    if (usdaOff || q.length < 3 || (MOCK && !KH.flags.DEVICE)) return;
+    if (!KH.foodPick || !KH.foodPick.canUsda(q)) return;
     usdaTimer = setTimeout(async () => {
-      let res;
-      try { res = await api.usdaSearch(q); } catch (e) { if (e.status === 503 && !KH.flags.DEVICE) usdaOff = true; return; }
-      if (reqId !== searchRequest) return;
-      const known = new Set(foods.map((f) => f.fdc_id).filter(Boolean));
-      // USDA also answers with foods that share one word ("Squash, raw" for a turkey and squash chili). Only foods with more than
-      // half of the words are shown, the closest first.
-      const words = searchWords(q);
-      const share = (f) => { const t = `${f.description} ${f.brand || ''}`.toLowerCase(); return words.filter((w) => t.includes(w)).length / (words.length || 1); };
-      const found = (res.foods || []).filter((f) => !known.has(f.fdc_id)).map((f) => ({ f, s: share(f) })).filter((x) => x.s > 0.5)
-        .sort((a, b) => b.s - a.s).map((x) => x.f).slice(0, 8);
-      if (!found.length) return;
+      const found = await KH.foodPick.usdaClosest(q, foods);
+      if (reqId !== searchRequest || !found.length) return;
       const empty = resultsEl.querySelector('.empty-state');
       if (empty) empty.remove();
       for (const f of found) {
@@ -453,6 +455,10 @@
     const servingsOnly = f && KH.off && !KH.off.weightKnown(f);
     $('#entry-serving-desc').textContent = !f ? '' : servingsOnly
       ? `1 serving = ${f.serving_desc}. Log it in servings: the values are for the product as prepared.` : `1 serving = ${f.serving_desc}`;
+    // Makers change a package's serving and recipe, and a list keeps the old label (a report, 2026-12-26: 1/3 cup here, 1/2 cup on the bag).
+    if (f && f.gtin && ['usda', 'off'].includes(f.source) && canFix(f) && !(sheet.entry && sheet.entry.pending)) {
+      $('#entry-serving-desc').append(' ', h('button', { class: 'link-btn', type: 'button', id: 'entry-fix-serving', onclick: () => fixBtn.click() }, 'Your package says something else?'));
+    }
     const chips = clear($('#sheet-entry-flags'));
     for (const fl of (f && f.flags) || []) {
       if ((KH.ui && KH.ui.GENERAL) && KH.ui.KIDNEY_FLAGS.has(fl)) continue; // general edition: no kidney flags

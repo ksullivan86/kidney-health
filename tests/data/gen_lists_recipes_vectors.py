@@ -59,6 +59,8 @@ LINES = [
     "3 1/4 cups water", "1⁄2 tsp salt", "1/0 cup nothing", "2 (8 ounce) packages cream cheese, softened", "1 (large) onion",
     "4 slices bread", "Juice of 1 lemon", "(optional) parsley", ", just a note", "1 l stock", "500ml milk", "2lbs beef",
     "1 chicken, cut up", "10 1/2 oz soup", "  ", "1 cup/240 ml water", "3 ½ cups flour", "¾", "2 cans (15 oz each) beans",
+    "1 pound boneless, skinless chicken breasts, trimmed", "Fresh, chopped parsley", "1 large, ripe, peeled", "chopped, , onion", "large,",
+    "1.3333333730698 cups diced carrots (1 large)", "0.66666668653488 cup milk", "2.123456 cups flour", "1.125 lb beef", "0.9999 cup oil",
 ]
 
 PASTES = ["For the sauce:\n1 cup tomato\n\n2 tsp sugar\nStep 3:\n", "\r\n1 egg\r\n  • 2 cups milk  \r\n",
@@ -67,7 +69,8 @@ PASTES = ["For the sauce:\n1 cup tomato\n\n2 tsp sugar\nStep 3:\n", "\r\n1 egg\r
 FOODS = ["boneless skinless chicken breasts", "diced tomatoes", "butter or margarine", "fresh berries (any kind)",
          "Salt and pepper to taste", "", "chopped", "low-sodium chicken broth", "large eggs", "Jalapeño peppers", "olive oil, for frying",
          "rice/quinoa", "whole wheat flour plus more for dusting", "a b c d e f g h", "dishes boxes glasses", "asparagus hummus",
-         "cheese for serving", "optional parsley", "dried thyme", "extra virgin olive oil", "chicken thighs, bone-in, skin-on"]
+         "cheese for serving", "optional parsley", "dried thyme", "extra virgin olive oil", "chicken thighs, bone-in, skin-on",
+         "whole-wheat orzo", "reduced-sodium chicken stock", "low sodium", "baby spinach", "scallions", "stock", "red bell pepper", "white wine"]
 
 SERVINGS = [
     (2, "cup", "1/2 cup (79 g)", 79), (1.5, "lb", "3 oz (85 g)", 85), (200, "g", "1 cup (140 g)", 140),
@@ -79,6 +82,13 @@ SERVINGS = [
     (8, None, "4 spears (60 g)", 60), (1, None, "1 cup, chopped (160 g)", 160), (2, "piece", "1 piece (30 g)", 30),
     (1, "tsp", "1 1/2 tsp (7 g)", 7), (3, None, "", 0), (1, "cup", "½ cup (60 g)", 60),
 ]
+
+CUPS = [(4 / 3, "cup", "1 medium (61 g)", 61, 170393), (1, "tbsp", "1 clove (3 g)", 3, 169230), (0.5, "cup", "1 oz (28 g)", 28, 173420),
+        (2, None, "1 medium (61 g)", 61, 170393), (1, "cup", "1 medium (61 g)", 0, 170393), (1, "cup", "1 medium (61 g)", 61, 1),
+        (1, "cup", "1/2 cup (80 g)", 80, 170393)]
+DRY = [("Rice, white, long-grain, cooked", "1 cup rice"), ("Rice, white, long-grain, cooked", "1 cup cooked rice"),
+       ("Lentils, cooked", "1 can lentils"), ("Black beans, cooked", "1 cup black beans"), ("Pasta, cooked", "8 oz pasta"), ("", ""),
+       ("Pickle, dill", "1 tablespoon fresh dill"), ("Pickle, dill", "2 dill pickles")]
 
 LIST_ITEMS = [("Banana, raw", 2, "1 medium (118 g)"), ("Chicken breast, roasted", 1, "3 oz (85 g)"), ("Rice", 0.5, "1/2 cup"),
               ("Milk", 1.255, "1 cup"), ("Water", 1200, "1 cup (240 g)"), ("Salt", 0.333, ""), ("Oil", 2.005, "1 tbsp")]
@@ -101,6 +111,10 @@ def build() -> dict[str, Any]:
         "term_cases": [{"food": f, "terms": P.search_terms(f)} for f in FOODS],
         "serving_cases": [{"amount": a, "unit": u, "serving_desc": d, "serving_g": g, "servings": P.recipe_servings(a, u, d, g)}
                           for a, u, d, g in SERVINGS],
+        "cup_g": P.CUP_G,
+        "cup_cases": [{"amount": a, "unit": u, "serving_desc": d, "serving_g": g, "fdc_id": i, "servings": P.recipe_servings(a, u, d, g, i)}
+                      for a, u, d, g, i in CUPS],
+        "dry_cases": [{"name": n, "line": t, "dry": P.sold_dry(n, t), "pickle": P.is_pickle(n, t)} for n, t in DRY],
         "list_text_cases": [{"food_name": n, "servings": s, "serving_desc": d,
                              **{k: v for k, v in vars(list_item({"food_id": 1, "food_name": n, "servings": s, "serving_desc": d})).items()
                                 if k in ("name", "amount", "text")}} for n, s, d in LIST_ITEMS],

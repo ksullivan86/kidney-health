@@ -16,8 +16,11 @@ handbook: **Planning, menus and shopping → Import a recipe**. Recipes themselv
    what you want to cook under **Find a recipe on the web** and tap a result. **Make it** has the same search under **Find on the
    web**, and Ask can search too.
 2. The app shows every ingredient line with the food it chose, the amount in servings, and a **Checked** box. The person can pick
-   another of the suggestions, search for another food, or **leave the line out**. **Save** stays off until every line is
-   checked.
+   another of the suggestions, **find another food**, or **leave the line out**. **Save** stays off until every line is
+   checked. The amount can be typed in servings, grams or ounces. **Add an ingredient** adds a line the page left out.
+
+   The search looks in the person's own list first, then at USDA when the server can. If neither has it, **Add as a new food**
+   opens the food form, and the new food goes straight into the line. So no ingredient is ever a dead end.
 3. Under the lines: one serving's potassium, phosphorus, sodium, protein, carbohydrate and the rest, the kidney warnings for one
    serving, and always this sentence: "These numbers are estimates. Recipe sites rarely list potassium or phosphorus, so the app
    works them out from its own food list. Cooking, soaking and draining change what ends up on the plate, and the app does not
@@ -36,10 +39,15 @@ What the app does with a line:
 
 * It reads the amount and unit ("1 ½ cups", "2 (15-ounce) cans", "a pinch of"), the food words, and keeps what comes after a comma
   as a note ("3 cloves garlic, minced").
+  Words in front of the food stay with it: "boneless, skinless chicken breasts" is chicken breast.
 * It searches the person's own foods and the built-in list with the food words, then fewer words, and offers up to three foods.
+  Describing words such as "whole" or "reduced" are never searched alone. Stock also finds broth, and scallions find green
+  onions. Fried and fast-food forms come last, unless the line asks for one.
 * It works out the servings only when the food's serving allows it: a weight through the food's gram weight, a volume through a
-  volume serving ("1/2 cup"), a count through a count serving ("1 large"). Otherwise the box is empty and the person types the
+  volume serving ("1/2 cup") or USDA's weight for a cup of that food (SR Legacy household portions), a count through a count serving ("1 large"). Otherwise the box is empty and the person types the
   number. **Never a guess, never 0.**
+* A recipe's rice, pasta, other grains and lentils are dry, and the list has them cooked. Unless the line says cooked, the app gives
+  no amount and asks for the cooked one.
 * A food that does not list a nutrient makes the total "at least" (or "not listed"), as everywhere in the app.
 * The page's own nutrition panel is never used: it usually leaves out potassium and phosphorus.
 * A food marked as a low treatment stays one in the recipe, as in any saved meal. Nothing here warns against treating a low.
