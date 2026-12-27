@@ -7,7 +7,7 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 ## Unreleased
 
-Nothing you can see. Schema step 76 runs by itself and changes nothing here: it is Feed Me's weight goal, and the two apps share their numbers.
+Schema step 76 runs by itself and changes nothing here: it is Feed Me's weight goal, and the two apps share their numbers.
 
 ## 0.58.0 — 2026-12-27
 
