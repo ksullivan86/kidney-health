@@ -287,12 +287,14 @@
     const c = new Check(body);
     c.num('servings', { required: true, gt: 0, le: L.servings });
     strictBool(c, 'use_pantry');
-    extras(c, ['servings', 'use_pantry']);
+    c.num('home_id', { int: true, ge: 1, maxId: true });
+    extras(c, ['servings', 'use_pantry', 'home_id']);
     const b = c.done();
     const t = this._recipeOr404(ids[0]);
     const day = KH.util.todayStr();
     let used = { used: [], missing: [] };
     if (b.use_pantry && this._pantryUse) {
+      M.noHome(b);
       const lines = this._recipeIngredients(t, b.servings, { grams: new Map(), present: new Set() }).filter((i) => i.grams).map((i) => [i.food_id, i.grams]);
       used = this._pantryUse(lines);
     }

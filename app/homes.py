@@ -1,17 +1,19 @@
-"""Homes: the places a household cooks in, each with its own pantry, and where the household is each day (design note 47;
-schema step 48).
+"""Locations: the places a household cooks in, each with its own pantry (design notes 47 and 68; schema step 48).
 
-* ``GET /api/household/homes`` → ``{"homes": [...], "today": home_id}``, in order. The first is the main home.
+A household is the people. A location is a place with its own name, such as Home, Lake or an address. On screen it is always
+"location"; in the code and the API it is a ``home``, as it was first called.
+
+* ``GET /api/household/homes`` → ``{"homes": [...]}``, in order. The first is the main location.
 * ``POST /api/household/homes`` ``{"name"}`` → the new home, last in order (201).
 * ``PUT /api/household/homes/{id}`` ``{"name", "position"}`` → renamed or moved.
 * ``PUT /api/household/homes/{id}/place`` ``{"lat", "lon"}`` → where the home is, kept to about 100 m; ``DELETE`` forgets it. The
-  iPhone app compares it with where the phone is, on the phone, to open the pantry of the home the person is in (design note 68). The
-  Kitchen Wall is never told it.
-* ``DELETE /api/household/homes/{id}`` → 204. Not the main home, and not a home that still has pantry items or future days
-  (409).
-* ``GET /api/household/days?start=&end=`` → ``{"days": [{"date", "home_id"}]}``: every date in the range, at most 62.
-* ``PUT /api/household/days`` ``{"start", "end", "home_id"}`` → the same list for that range, now at that home. Any member may
-  set where the household is.
+  iPhone app compares it with where the phone is, on the phone, to open the pantry of the location the person is at (design note 68).
+  The Kitchen Wall is never told it.
+* ``DELETE /api/household/homes/{id}`` → 204. Not the main home, and not a home that still has pantry items (409).
+
+The server does not know where anyone is. A request that takes food out of a pantry names the ``home_id``; without one it is the
+main location's (:func:`home_to_use`). Until 0.62 a household could set where it was on which days. Nobody had asked for that
+(owner, 2026-12-27), so it is gone. Its table, ``household_days``, is still there and nothing reads it.
 
 Only people in a household have homes: anyone else gets 404, and a home of another household is 404. A household always has at
 least one home: :func:`main_home` makes "Home" when it has none.
@@ -19,32 +21,27 @@ least one home: :func:`main_home` makes "Home" when it has none.
 from __future__ import annotations
 
 import sqlite3
-from datetime import date as date_cls
-from datetime import datetime
-from datetime import timedelta
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from fastapi import APIRouter, Depends, Request, Response
+from pydantic import BaseModel, ConfigDict, Field
 
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
 from .household import _available, member_of
-from .models import validate_date
 
 router = APIRouter(prefix="/api/household", tags=["household"], dependencies=[Depends(current_user)])
 
 NAME_MAX = 40
 MAX_HOMES = 10
-MAX_DAYS = 62
 PLACE_DECIMALS = 3  # of a degree: about 100 m
 MAIN_NAME = "Home"
-NOT_FOUND = "That home was not found."
-TAKEN = "The household already has a home with that name."
-FULL = f"A household has at most {MAX_HOMES} homes."
-MAIN = "The main home cannot be removed. Move another home to the top first."
-IN_USE = "That home still has pantry items or planned days. Move them to another home first."
+NOT_FOUND = "That location was not found."
+TAKEN = "The household already has a location with that name."
+FULL = f"A household has at most {MAX_HOMES} locations."
+MAIN = "The main location cannot be removed. Make another one the main location first."
+IN_USE = "That location still has pantry items. Move them to another location first."
 
 
 class HomeIn(BaseModel):
@@ -70,7 +67,6 @@ class PlacedHome(Home):
 
 class PlacedHomeList(BaseModel):
     homes: list[PlacedHome]
-    today: int
 
 
 class PlaceIn(BaseModel):
@@ -79,40 +75,9 @@ class PlaceIn(BaseModel):
     lon: float = Field(ge=-180, le=180, allow_inf_nan=False)
 
 
-class HomeList(BaseModel):
-    homes: list[Home]
-    today: int  # the home the household is at today
-
-
-class DaysIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    start: str
-    end: str
-    home_id: int = Field(ge=1, le=2**63 - 1)
-
-    @field_validator("start", "end")
-    @classmethod
-    def _date(cls, value: str) -> str:
-        return validate_date(value)
-
-
-class Day(BaseModel):
-    date: str
-    home_id: int
-
-
-class DayList(BaseModel):
-    days: list[Day]
-
-
 # --------------------------------------------------------------------------- #
 # Helpers other modules use
 # --------------------------------------------------------------------------- #
-
-
-def today_local() -> str:
-    """Today on the server's clock, as ``app.log.today_local`` (not imported: log is large)."""
-    return datetime.now().date().isoformat()
 
 
 def _ready(conn: sqlite3.Connection) -> bool:
@@ -133,12 +98,16 @@ def main_home(conn: sqlite3.Connection, household_id: int) -> int | None:
     return int(row[0])
 
 
-def home_on(conn: sqlite3.Connection, household_id: int, day: str) -> int | None:
-    """The home the household is at on ``day``: its row in ``household_days``, else the main home."""
-    if not _ready(conn):
+def home_to_use(conn: sqlite3.Connection, household_id: int | None, home_id: int | None) -> int | None:
+    """The home whose pantry a request means: ``home_id`` when it is one of the household's (else 404), else the main home.
+    None for a pantry that is in no household, where naming a home is a 404 too."""
+    if household_id is None:
+        if home_id is not None:
+            raise ApiProblem(404, NOT_FOUND)
         return None
-    row = conn.execute("SELECT home_id FROM household_days WHERE household_id = ? AND date = ?", (household_id, day)).fetchone()
-    return int(row[0]) if row is not None else main_home(conn, household_id)
+    if home_id is not None:
+        return int(home_or_404(conn, household_id, home_id)["id"])
+    return main_home(conn, household_id)
 
 
 def home_or_404(conn: sqlite3.Connection, household_id: int, home_id: int) -> sqlite3.Row:
@@ -181,7 +150,7 @@ def _list(conn: sqlite3.Connection, hid: int) -> dict[str, Any]:
            FROM homes h WHERE h.household_id = ? ORDER BY h.position, h.id""", (first, hid)).fetchall()
     homes = [{"id": int(r["id"]), "name": r["name"], "main": int(r["id"]) == first, "pantry": int(r["pantry"]),
               "lat": r["lat"], "lon": r["lon"]} for r in rows]
-    return {"homes": homes, "today": home_on(conn, hid, today_local())}
+    return {"homes": homes}
 
 
 def _renumber(conn: sqlite3.Connection, hid: int, order: list[int]) -> None:
@@ -267,54 +236,9 @@ def remove_home(home_id: int, request: Request, user: CurrentUser, conn: sqlite3
     home_or_404(conn, hid, home_id)
     if home_id == main_home(conn, hid):
         raise ApiProblem(409, MAIN, reason="home_is_main")
-    busy = conn.execute("SELECT 1 FROM pantry_items WHERE household_id = ? AND home_id = ? LIMIT 1", (hid, home_id)).fetchone() \
-        or conn.execute("SELECT 1 FROM household_days WHERE household_id = ? AND home_id = ? AND date >= ? LIMIT 1",
-                        (hid, home_id, today_local())).fetchone()
-    if busy:
+    if conn.execute("SELECT 1 FROM pantry_items WHERE household_id = ? AND home_id = ? LIMIT 1", (hid, home_id)).fetchone():
         raise ApiProblem(409, IN_USE, reason="home_in_use")
-    conn.execute("DELETE FROM homes WHERE id = ? AND household_id = ?", (home_id, hid))  # past days go with it (CASCADE)
+    conn.execute("DELETE FROM homes WHERE id = ? AND household_id = ?", (home_id, hid))
     _renumber(conn, hid, _ids(conn, hid))
     conn.commit()
     return Response(status_code=204)
-
-
-def _range(start: str, end: str) -> list[str]:
-    a, b = date_cls.fromisoformat(start), date_cls.fromisoformat(end)
-    if b < a or (b - a).days >= MAX_DAYS:
-        raise ApiProblem(400, f"Ask for 1 to {MAX_DAYS} days at a time, with the end on or after the start.")
-    return [(a + timedelta(days=i)).isoformat() for i in range((b - a).days + 1)]
-
-
-def days_between(conn: sqlite3.Connection, hid: int, start: str, end: str) -> list[dict[str, Any]]:
-    dates = _range(start, end)
-    first = main_home(conn, hid)
-    set_ = {r[0]: int(r[1]) for r in conn.execute(
-        "SELECT date, home_id FROM household_days WHERE household_id = ? AND date >= ? AND date <= ?", (hid, start, end))}
-    return [{"date": d, "home_id": set_.get(d, first)} for d in dates]
-
-
-@router.get("/days", response_model=DayList)
-def list_days(request: Request, user: CurrentUser, start: str = Query(), end: str = Query(),
-              conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    _available(request)
-    try:
-        start, end = validate_date(start), validate_date(end)
-    except ValueError as exc:
-        raise ApiProblem(400, str(exc)) from None
-    hid = member_of(conn, user.id)
-    out = {"days": days_between(conn, hid, start, end)}
-    conn.commit()
-    return out
-
-
-@router.put("/days", response_model=DayList)
-def set_days(body: DaysIn, request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    _available(request)
-    hid = member_of(conn, user.id)
-    home_or_404(conn, hid, body.home_id)
-    dates = _range(body.start, body.end)
-    conn.executemany("INSERT INTO household_days (household_id, date, home_id) VALUES (?, ?, ?) "
-                     "ON CONFLICT (household_id, date) DO UPDATE SET home_id = excluded.home_id",
-                     [(hid, d, body.home_id) for d in dates])
-    conn.commit()
-    return {"days": days_between(conn, hid, body.start, body.end)}

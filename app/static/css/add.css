@@ -87,6 +87,8 @@
 .pantry-food { font-weight: 600; }
 .pantry-results { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .make-take { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; }
+.make-take:has(select) { flex-wrap: wrap; align-items: center; }
+.make-take .location-pick { width: auto; max-width: 100%; min-height: 44px; }
 .pantry-links, .pantry-link-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pantry-list li { display: flex; align-items: center; gap: 4px; }
 .pantry-list .pantry-row { flex: 1 1 auto; min-width: 0; }
@@ -156,7 +158,7 @@
 .results-estimate { margin-top: 12px; }
 .results-estimate .btn { width: 100%; padding-block: 10px; }
 
-/* What the house is cooking (js/views/house_plan.js) */
+/* What the household is cooking (js/views/house_plan.js) */
 .house-meal + .house-meal { margin-top: 14px; }
 .house-when { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .house-list { list-style: none; margin: 0; padding: 0; }

@@ -300,13 +300,16 @@
   // ---- ticked rows ----
   function askClear(trigger, toPantry) {
     const n = my.items.filter((i) => i.ticked).length;
+    const extra = toPantry ? h('div', { class: 'make-take' }) : null;
+    const where = toPantry ? KH.views.pantry.askWhere(extra, 'lists-pantry-at', 'The pantry at') : () => null;
     KH.confirm.inline(els.foot, trigger, {
       message: toPantry ? `Add ${n} ticked ${n === 1 ? 'item' : 'items'} to the pantry and take ${n === 1 ? 'it' : 'them'} off the list?`
         : `Take ${n} ticked ${n === 1 ? 'item' : 'items'} off the list?`,
       confirmText: toPantry ? 'Add to the pantry' : 'Clear',
       tone: toPantry ? 'primary' : 'danger',
+      extra,
       onConfirm: async () => {
-        const res = await api.clearTicked(my.current.id, { to_pantry: toPantry });
+        const res = await api.clearTicked(my.current.id, { to_pantry: toPantry, ...(where() != null ? { home_id: where() } : {}) });
         if (res.to_pantry) {
           toast(`${res.to_pantry} ${res.to_pantry === 1 ? 'item is' : 'items are'} in the pantry now.`, 'ok');
           if (KH.views.kitchen) KH.views.kitchen.loadPantry();

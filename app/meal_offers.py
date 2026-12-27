@@ -41,7 +41,7 @@ from .household import membership
 from .models import MAX_SERVINGS, MAX_SQLITE_INT, EntryStatus, Meal, Number, validate_client_id, validate_date
 from .nutrients import NUTRIENT_KEYS, add_totals, count_unknown, empty_totals, round_nutrients, scale_nutrients
 from .pantry import MAX_GRAMS as PANTRY_MAX_GRAMS
-from .pantry import take_for_entry
+from .pantry import home_of_items, take_for_entry
 from .profile import get_profile
 
 router = APIRouter(prefix="/api/household/meal-offers", tags=["household"], dependencies=[Depends(current_user)])
@@ -290,7 +290,7 @@ def _add(conn: sqlite3.Connection, user_id: int, offer: sqlite3.Row, portion: fl
         took = _took(conn, int(offer["from_user_id"]), item["client_id"])
         weight = grams if grams is not None else servings * float(food["serving_g"])
         if took and 0 < weight <= PANTRY_MAX_GRAMS:
-            take_for_entry(conn, user_id, client_id, item["food_id"], weight, offer["date"],
+            take_for_entry(conn, user_id, client_id, item["food_id"], weight, home_of_items(conn, user_id, [int(t["id"]) for t in took]),
                            int(took[0]["id"]) if len(took) == 1 else None, entry_food=int(food["id"]))
     return added, skipped
 

@@ -214,12 +214,14 @@
     const list = this._shopList(user.id, id);
     const c = new Check(body || {});
     strictBool(c, 'to_pantry');
-    extras(c, ['to_pantry']);
+    c.num('home_id', { int: true, ge: 1, maxId: true });
+    extras(c, ['to_pantry', 'home_id']);
     const data = c.done();
     const st = this._shopState();
     const rows = st.items.filter((i) => i.list_id === list.id && i.ticked && !i.cleared_at).sort((a, b) => a.id - b.id);
     let moved = 0;
     if (data.to_pantry && this._pantryAdd) {
+      if (rows.length) M.noHome(data);
       for (const r of rows) {
         this._pantryAdd({ name: r.name.slice(0, 120), food_id: r.food_id, place: 'cupboard', unit: 'pcs', packs: 1, pack_g: null, open_g: null,
           tare_g: null, best_before: null, barcode: null });

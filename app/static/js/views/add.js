@@ -394,12 +394,19 @@
   const takeRow = $('#entry-take-row');
   function drawTake() { takeRow.hidden = !sheet.stock || selectedStatus($('#entry-status')) === 'planned'; }
   async function findStock(mode, food, turn) {
-    sheet.stock = null; sheet.takeItem = null; $('#entry-take').checked = true; drawTake();
+    sheet.stock = null; sheet.takeItem = null; sheet.takeHome = null; $('#entry-take').checked = true; drawTake();
     if (mode !== 'add' || !KH.views.pantry || !food || !food.serving_g || !KH.off.weightKnown(food)) return;
     const items = await KH.views.pantry.matching([food.id]);
     if (!entryCurrent(turn) || !items) return;
-    const mine = items.filter((it) => it.food_id === food.id && (it.unit || 'g') === 'g' && (it.packs > 0 || it.open_g > 0));
-    if (mine.length) { sheet.stock = mine; drawTake(); }
+    let mine = items.filter((it) => it.food_id === food.id && (it.unit || 'g') === 'g' && (it.packs > 0 || it.open_g > 0));
+    const from = mine.length ? await KH.views.pantry.holding(mine, [food.id]) : null; // several locations: the one the person is at
+    if (!entryCurrent(turn)) return;
+    if (from) mine = mine.filter((it) => from.homes.length && it.home_id === from.home);
+    if (!mine.length) return;
+    sheet.stock = mine; sheet.takeHome = from ? from.home : null;
+    $('#entry-take').checked = !from || from.tick;
+    $('#entry-take-text').textContent = from ? `Take it out of the pantry at ${mine[0].home}` : 'Take it out of the pantry';
+    drawTake();
   }
   $('#entry-status').addEventListener('change', drawTake);
   $('#entry-take-weigh').addEventListener('click', (e) => {
@@ -413,10 +420,10 @@
     });
   });
   // After the entry is saved. Answers what to add to the message.
-  async function takeStock(created, food, servings, grams, itemId) {
+  async function takeStock(created, food, servings, grams, itemId, home) {
     const g = grams != null ? grams : Math.round(servings * food.serving_g * 10) / 10;
     try {
-      const res = await KH.views.pantry.takeFor(created, { food_id: food.id, grams: g, ...(itemId ? { item_id: itemId } : {}) });
+      const res = await KH.views.pantry.takeFor(created, { food_id: food.id, grams: g, ...(itemId ? { item_id: itemId } : {}) }, home);
       return res.used.length ? '. Taken out of the pantry' : '';
     } catch (e) { return '. The pantry could not be updated'; }
   }
@@ -628,10 +635,10 @@
         if (grams != null) body.grams = grams;
         const purpose = KH.guidance ? KH.guidance.entry.purpose('add') : undefined;
         if (purpose) body.purpose = purpose;
-        const taking = !takeRow.hidden && $('#entry-take').checked && status === 'eaten' ? { food: sheet.food, item: sheet.takeItem } : null;
+        const taking = !takeRow.hidden && $('#entry-take').checked && status === 'eaten' ? { food: sheet.food, item: sheet.takeItem, home: sheet.takeHome } : null;
         const created = await api.addEntry(body);
         state.dayLoadedFor = null;
-        const out = taking ? await takeStock(created, taking.food, sv, grams, taking.item) : '';
+        const out = taking ? await takeStock(created, taking.food, sv, grams, taking.item, taking.home) : '';
         if (!current()) return;
         entryDlg.close();
         const when = date !== todayStr() ? `, ${fmtDateLong(date)}` : '';

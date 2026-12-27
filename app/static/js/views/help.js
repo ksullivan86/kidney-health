@@ -61,7 +61,7 @@
       { t: 'Plan several days', at: '#btn-plan-days', b: '[[Plan several days…]] fills several days at once. You check it before it is saved.' },
       { t: 'Repeat a day', at: '#btn-copy-day', b: '[[Copy day…]] copies one day\'s food to another day.' },
       { t: 'Save meals and combos', at: '#saved-meals-heading', b: '[[New meal or combo]] keeps foods you eat together. [[Add to a day]] puts one in your plan, and [[Fit to my targets]] adjusts the portions.' },
-      { t: 'Plan for the house', at: '#plan-house-h', needs: '#plan-house', b: '[[What the house is cooking]] is your household\'s plan. Tap [[Mark cooked]] to take the food out of the pantry, and [[Log my share]] to log what you ate.' },
+      { t: 'Plan for the household', at: '#plan-house-h', needs: '#plan-house', b: '[[What the household is cooking]] is your household\'s plan. Tap [[Mark cooked]] to take the food out of the pantry, and [[Log my share]] to log what you ate.' },
       { t: 'Suggest a swap for someone', b: 'When someone lets you suggest meals, pick their name at the top. Next to a food they planned, tap [[Suggest a swap]]. Their plan changes only if they tap [[Swap it]].' },
       { t: 'Shop for the plan', at: '#plan-open-shopping', b: '[[Open in Kitchen]] shows everything the week needs.' },
     ] },
@@ -96,7 +96,7 @@
       { t: 'Fill the list quickly', at: '#shop-again', b: '[[Buy again]], [[Running low in the pantry]] and [[From a recipe]] add things with a tap. Each shows once it has something to offer.' },
       { t: 'Shop for your plan', at: '#shopping-heading', b: '[[What the plan needs]] adds up the week. [[Add to my list]] puts what your pantry does not have on your list.' },
     ] },
-    'kitchen/pantry': { title: 'Pantry', intro: 'Keep track of the food you have at home.', items: [
+    'kitchen/pantry': { title: 'Pantry', intro: 'Keep track of the food you have.', items: [
       { t: 'Add by scanning', at: '#kp-scan', b: '[[Scan to add]] keeps going, so you can scan many packs in a row. When you check them, pick fridge, cupboard or freezer.' },
       { t: 'Add by hand', at: '#kp-add', b: '[[Add by hand]] is for things with no barcode. Type a name and the app picks the closest food.' },
       { t: 'Add a photo', b: 'Tap the camera on an item, or tap its photo to change it. With [[Also use Open Food Facts]] on in Settings, scanned products get their photo by themselves.' },
@@ -108,7 +108,7 @@
       { t: 'Save prices from a receipt', b: '[[Add a receipt]] reads a receipt when your server\'s own AI is on. You check each line first.' },
       { t: 'Let cooking update it', b: 'When you finish [[Make it]] or [[Cooked it]], the app can take out what you used.' },
       { t: 'Share it', at: '#kp-household', b: 'People in one household share a pantry. Tap [[Join or start a household]], or [[Invite someone]] if you are in one already.' },
-      { t: 'Two homes, two pantries', b: 'Add a second home in Settings, under [[Household]]. Its button then shows here. In the iPhone app, [[Open the pantry of the home I am in]] picks it for you, and you can still tap the other one.' },
+      { t: 'Two locations, two pantries', b: 'Add a location, such as the lake, in Settings under [[Household]]. Each one then has a button here, so you can look into its pantry from anywhere. In the iPhone app, tap [[Use my location]] and the pantry opens where you are.' },
     ] },
     'kitchen/prep': { title: 'Meal prep', intro: 'Make a few meals at once, then grab one each day.', items: [
       { t: 'Start a prep', at: '#prep-new', b: '[[New prep]] starts from a recipe, a food you scan, or your pantry. Then say how many containers and what goes in each. A scanned food does not have to be in the pantry.' },

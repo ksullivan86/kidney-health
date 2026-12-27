@@ -1,4 +1,4 @@
-"""Homes: one household, a pantry in each home, and where the household is each day (design note 47; schema step 48)."""
+"""Locations ("homes" in the code): one household, a pantry in each (design notes 47 and 68; schema step 48)."""
 from __future__ import annotations
 
 from app import homes as homes_module
@@ -8,7 +8,6 @@ from test_household import code, db, food, join, make
 from test_household_plan import plan
 
 DAY2 = "2026-10-06"
-DAY3 = "2026-10-07"
 
 
 def homes(client: TestClient) -> dict:
@@ -43,7 +42,7 @@ def test_a_household_starts_with_one_home(client: TestClient) -> None:
     make(client)
     listed = homes(client)
     assert [(h["name"], h["main"], h["pantry"]) for h in listed["homes"]] == [("Home", True, 0)]
-    assert listed["today"] == listed["homes"][0]["id"]
+    assert set(listed) == {"homes"}  # the server does not say, or know, where anyone is
 
 
 def test_each_home_has_its_own_pantry(client: TestClient) -> None:
@@ -69,28 +68,17 @@ def test_move_an_item_to_another_home(client: TestClient) -> None:
     assert kept.json()["home"] == "Lake"  # no home_id: it stays where it is
 
 
-def test_set_where_the_household_is_and_plan_both_homes(client: TestClient) -> None:
-    make(client)
-    lake = add_home(client, "Lake")
-    home = homes(client)["homes"][0]["id"]
-    got = client.put("/api/household/days", json={"start": DAY, "end": DAY2, "home_id": lake})
-    assert got.status_code == 200, got.text
-    days = client.get("/api/household/days", params={"start": DAY, "end": DAY3}).json()["days"]
-    assert days == [{"date": DAY, "home_id": lake}, {"date": DAY2, "home_id": lake}, {"date": DAY3, "home_id": home}]
-
-
-def test_cooked_takes_from_the_home_of_that_day(client: TestClient) -> None:
+def test_cooked_takes_from_the_home_it_names_whatever_the_day(client: TestClient) -> None:
     make(client)
     lake = add_home(client, "Lake")
     rice = food(client, "Rice", 100)
     stock(client, "Rice", rice, 500)
     stock(client, "Rice", rice, 300, home_id=lake)
-    client.put("/api/household/days", json={"start": DAY, "end": DAY, "home_id": lake})
-    plan(client, food_id=rice, servings=1)  # dinner on DAY, at the lake
-    plan(client, food_id=rice, servings=2, date=DAY2)  # dinner on DAY2, at home
-    assert client.post("/api/household/plan/cooked", json={"date": DAY, "meal": "dinner"}).status_code == 200
+    plan(client, food_id=rice, servings=1)
+    plan(client, food_id=rice, servings=2, date=DAY2)
+    assert client.post("/api/household/plan/cooked", json={"date": DAY, "meal": "dinner", "home_id": lake}).status_code == 200
     assert on_hand(client) == [("Rice", "Home", 500.0), ("Rice", "Lake", 200.0)]
-    assert client.post("/api/household/plan/cooked", json={"date": DAY2, "meal": "dinner"}).status_code == 200
+    assert client.post("/api/household/plan/cooked", json={"date": DAY2, "meal": "dinner"}).status_code == 200  # none named: the main one
     assert on_hand(client) == [("Rice", "Home", 300.0), ("Rice", "Lake", 200.0)]
 
 
@@ -99,15 +87,61 @@ def test_use_never_takes_from_another_home(client: TestClient) -> None:
     lake = add_home(client, "Lake")
     oats = food(client, "Oats")
     stock(client, "Oats", oats, 400, home_id=lake)
-    used = client.post("/api/pantry/use", json={"items": [{"food_id": oats, "grams": 50}], "date": DAY})
-    assert used.status_code == 200 and used.json()["missing"] == [oats]  # the household is at home on DAY
-    client.put("/api/household/days", json={"start": DAY, "end": DAY, "home_id": lake})
-    used = client.post("/api/pantry/use", json={"items": [{"food_id": oats, "grams": 50}], "date": DAY})
+    used = client.post("/api/pantry/use", json={"items": [{"food_id": oats, "grams": 50}]})
+    assert used.status_code == 200 and used.json()["missing"] == [oats]
+    used = client.post("/api/pantry/use", json={"items": [{"food_id": oats, "grams": 50}], "home_id": lake})
     assert used.json()["used"][0]["grams"] == 50.0
     assert on_hand(client) == [("Oats", "Lake", 350.0)]
 
 
-def test_everyone_changes_homes_and_days(two_clients: tuple[TestClient, TestClient]) -> None:
+def test_a_changed_entry_puts_it_right_where_it_came_from(client: TestClient) -> None:
+    """Two boxes at the lake: a bigger amount comes out of the lake's pantry too, though the change names no location."""
+    make(client)
+    lake = add_home(client, "Lake")
+    oats = food(client, "Oats")
+    stock(client, "Oats", oats, 1000)
+    for grams in (30, 200):
+        stock(client, "Oats", oats, grams, home_id=lake)
+    mark = "11111111-1111-4111-8111-111111111111"
+    entry = client.post("/api/log", json={"date": DAY, "meal": "lunch", "food_id": oats, "grams": 50, "client_id": mark})
+    assert entry.status_code == 201, entry.text
+    client.post("/api/pantry/use", json={"items": [{"food_id": oats, "grams": 50}], "entry": mark, "home_id": lake})
+    assert sum(g for _, home, g in on_hand(client) if home == "Lake") == 180.0
+    assert client.put(f"/api/log/{entry.json()['id']}", json={"grams": 100}).status_code == 200
+    assert sum(g for _, home, g in on_hand(client) if home == "Lake") == 130.0
+    assert sum(g for _, home, g in on_hand(client) if home == "Home") == 1000.0
+
+
+def test_ticked_shopping_goes_in_the_home_it_names(client: TestClient) -> None:
+    make(client)
+    lake = add_home(client, "Lake")
+    lists = client.get("/api/shopping-lists").json()["lists"][0]["id"]
+    for name in ("Tea", "Milk"):
+        item = client.post(f"/api/shopping-lists/{lists}/items", json={"name": name}).json()
+        item = item.get("item", item)
+        assert client.patch(f"/api/shopping-lists/{lists}/items/{item['id']}", json={"ticked": True}).status_code == 200
+        where = {"home_id": lake} if name == "Tea" else {}
+        assert client.post(f"/api/shopping-lists/{lists}/clear-ticked", json={"to_pantry": True, **where}).status_code == 200
+    assert sorted((i["name"], i["home"]) for i in client.get("/api/pantry").json()["items"]) == [("Milk", "Home"), ("Tea", "Lake")]
+
+
+def test_the_menu_looks_in_the_pantry_it_is_asked_for(client: TestClient) -> None:
+    make(client)
+    lake = add_home(client, "Lake")
+    main = homes(client)["homes"][0]["id"]
+    assert client.get("/api/household/menu").json()["home_id"] == main
+    assert client.get("/api/household/menu", params={"home_id": lake}).json()["home_id"] == lake
+
+
+def test_the_schedule_is_gone(client: TestClient) -> None:
+    """Which days the household is where: nobody asked for it (owner, 2026-12-27)."""
+    make(client)
+    home = homes(client)["homes"][0]["id"]
+    assert client.get("/api/household/days", params={"start": DAY, "end": DAY}).status_code == 404
+    assert client.put("/api/household/days", json={"start": DAY, "end": DAY, "home_id": home}).status_code in (404, 405)
+
+
+def test_everyone_changes_homes(two_clients: tuple[TestClient, TestClient]) -> None:
     first, sam = two_clients
     make(first)
     join(sam, code(first))
@@ -115,7 +149,6 @@ def test_everyone_changes_homes_and_days(two_clients: tuple[TestClient, TestClie
     assert lake.status_code == 201
     lake_id = lake.json()["id"]
     assert sam.put(f"/api/household/homes/{lake_id}", json={"name": "Cabin"}).status_code == 200
-    assert sam.put("/api/household/days", json={"start": DAY, "end": DAY, "home_id": lake_id}).status_code == 200
     assert first.get("/api/household/homes").json()["homes"][1]["name"] == "Cabin"
 
 
@@ -144,11 +177,14 @@ def test_another_households_home_is_404(two_clients: tuple[TestClient, TestClien
     rice = food(sam, "Rice")
     assert sam.post("/api/pantry", json={"name": "Rice", "food_id": rice, "home_id": lake}).status_code == 404
     assert sam.get("/api/pantry", params={"home_id": lake}).status_code == 404
-    assert sam.put("/api/household/days", json={"start": DAY, "end": DAY, "home_id": lake}).status_code == 404
+    assert sam.post("/api/pantry/use", json={"items": [{"food_id": rice, "grams": 5}], "home_id": lake}).status_code == 404
+    plan(sam, food_id=rice, servings=1)
+    assert sam.post("/api/household/plan/cooked", json={"date": DAY, "meal": "dinner", "home_id": lake}).status_code == 404
+    assert sam.get("/api/household/menu", params={"home_id": lake}).status_code == 404
     assert sam.put(f"/api/household/homes/{lake}", json={"name": "Mine"}).status_code == 404
     assert sam.delete(f"/api/household/homes/{lake}").status_code == 404
     assert kim.get("/api/household/homes").status_code == 404  # in no household
-    assert kim.get("/api/household/days", params={"start": DAY, "end": DAY}).status_code == 404
+    assert kim.post("/api/pantry/use", json={"items": [{"food_id": rice, "grams": 5}], "home_id": lake}).status_code == 404
     assert kim.post("/api/pantry", json={"name": "Rice", "home_id": lake}).status_code == 404
 
 
@@ -169,14 +205,6 @@ def test_rename_reorder_and_remove(client: TestClient) -> None:
     assert [h["name"] for h in homes(client)["homes"]] == ["Cabin"]
 
 
-def test_bad_days_are_refused(client: TestClient) -> None:
-    make(client)
-    home = homes(client)["homes"][0]["id"]
-    for start, end in ((DAY2, DAY), ("2026-08-01", "2026-10-05"), ("today", DAY)):
-        assert client.get("/api/household/days", params={"start": start, "end": end}).status_code == 400
-        assert client.put("/api/household/days", json={"start": start, "end": end, "home_id": home}).status_code == 400
-
-
 def test_a_pantry_in_no_household_has_no_home(client: TestClient) -> None:
     item = stock(client, "Rice", food(client, "Rice"), 100)
     assert (item["home_id"], item["home"]) == (None, None)
@@ -192,7 +220,7 @@ def test_the_last_one_out_keeps_the_items_without_a_home(client: TestClient) -> 
 
 
 def test_two_requests_can_make_the_first_home_at_once(two_clients: tuple[TestClient, TestClient]) -> None:
-    """Settings asks for the homes and the days together, and a new household has no home yet."""
+    """Two screens may ask for the homes together, and a new household has no home yet."""
     owner, _ = two_clients
     make(owner)
 

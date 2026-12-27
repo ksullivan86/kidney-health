@@ -29,7 +29,6 @@ from . import foods, homes, pantry_photos
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
-from .homes import today_local
 from .household import food_or_404, household_of, membership, scope
 from .models import validate_client_id, validate_date
 
@@ -79,13 +78,8 @@ class UseLine(BaseModel):
 class UseIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     items: list[UseLine] = Field(min_length=1, max_length=MAX_USE)
-    date: str | None = None  # in a household, take from the home it is at on this date (default today; design note 47)
+    home_id: int | None = Field(default=None, ge=1, le=2**63 - 1)  # in a household, the home whose pantry it comes out of (default: the main one)
     entry: str | None = None  # the client_id of the log entry this was eaten as (schema step 66)
-
-    @field_validator("date")
-    @classmethod
-    def _date(cls, value: str | None) -> str | None:
-        return None if value is None else validate_date(value)
 
     @field_validator("entry")
     @classmethod
@@ -388,24 +382,12 @@ def export_links(conn: sqlite3.Connection, user_id: int) -> list[dict[str, Any]]
             for r in conn.execute("SELECT app, base_url FROM pantry_links WHERE user_id = ? ORDER BY app", (int(user_id),))]
 
 
-def _home_for(conn: sqlite3.Connection, household_id: int | None, home_id: int | None) -> int | None:
-    """The home a new or moved item goes in: ``home_id`` when it is one of the household's (else 404), else the main home.
-    Always None for a pantry that is in no household."""
-    if household_id is None:
-        if home_id is not None:
-            raise ApiProblem(404, homes.NOT_FOUND)
-        return None
-    if home_id is not None:
-        return int(homes.home_or_404(conn, household_id, home_id)["id"])
-    return homes.main_home(conn, household_id)
-
-
 def add_item(conn: sqlite3.Connection, user_id: int, fields: dict[str, Any], link_app: str | None = None,
              link_id: str | None = None, home_id: int | None = None) -> int:
     """Insert one item into the person's pantry, their household's when they are in one, in ``home_id`` or the main home (the
     caller checked the fields and commits)."""
     where, params, household_id = scope(conn, user_id)
-    home = _home_for(conn, household_id, home_id)
+    home = homes.home_to_use(conn, household_id, home_id)
     count = conn.execute(f"SELECT COUNT(*) FROM pantry_items WHERE {where}", params).fetchone()[0]
     if count >= MAX_ITEMS:
         raise ApiProblem(409, f"The pantry holds at most {MAX_ITEMS} items. Remove some first.", reason="pantry_full")
@@ -449,7 +431,7 @@ def replace_item(item_id: int, body: PantryItemIn, user: CurrentUser, conn: sqli
     row = _row_or_404(conn, user.id, item_id)
     fields = _fields(conn, user.id, body)
     if body.home_id is not None:  # moved to another home of the household
-        home = _home_for(conn, row["household_id"], body.home_id)
+        home = homes.home_to_use(conn, row["household_id"], body.home_id)
         conn.execute("UPDATE pantry_items SET home_id = ? WHERE id = ?", (home, item_id))  # _row_or_404 checked the scope
     conn.execute(
         """UPDATE pantry_items SET name = ?, food_id = ?, place = ?, unit = ?, packs = ?, pack_g = ?, open_g = ?, tare_g = ?,
@@ -471,13 +453,12 @@ def delete_item(item_id: int, user: CurrentUser, conn: sqlite3.Connection = Depe
     return Response(status_code=204)
 
 
-def use_stock(conn: sqlite3.Connection, user_id: int, lines: list[tuple[int, float]], day: str | None = None,
+def use_stock(conn: sqlite3.Connection, user_id: int, lines: list[tuple[int, float]], home_id: int | None = None,
               item_id: int | None = None) -> dict[str, Any]:
     """Take each ``(food_id, grams)`` out of the person's pantry, or their household's, in order (the caller commits). In a
-    household only the home it is at on ``day`` (default today) is used: food at another home is never taken. ``item_id``: from
+    household only the pantry of ``home_id`` (default the main home) is used: food at another home is never taken. ``item_id``: from
     that item alone, wherever it is."""
-    hid = household_of(conn, user_id)
-    home_id = homes.home_on(conn, hid, day or today_local()) if hid is not None and _ready(conn) else None
+    home_id = homes.home_to_use(conn, household_of(conn, user_id), home_id) if _ready(conn) else None
     rows = [dict(r) for r in _rows(conn, user_id, home_id if item_id is None else None) if item_id is None or r["id"] == item_id]
     by_id = {r["id"]: r for r in rows}
     used: dict[int, dict[str, Any]] = {}
@@ -532,13 +513,13 @@ def _give_back(conn: sqlite3.Connection, user_id: int, client_id: str) -> dict[s
     return {"items": [int(c["id"]) for c in changes], "copy": next(((c["entry_food"], c["food"]) for c in changes if "entry_food" in c), None)}
 
 
-def take_for_entry(conn: sqlite3.Connection, user_id: int, client_id: str, food_id: int, grams: float, day: str | None = None,
+def take_for_entry(conn: sqlite3.Connection, user_id: int, client_id: str, food_id: int, grams: float, home_id: int | None = None,
                    item_id: int | None = None, entry_food: int | None = None) -> dict[str, Any]:
     """:func:`use_stock` for one log entry, remembered by its ``client_id``. What it took before is put back first, so sending it
     twice takes it once. The caller commits. ``entry_food``: the entry's own food when it is a copy of the pantry's
     (``app/meal_offers.py``), so a changed amount still finds the pantry's."""
     _give_back(conn, user_id, client_id)
-    result = use_stock(conn, user_id, [(food_id, grams)], day, item_id)
+    result = use_stock(conn, user_id, [(food_id, grams)], home_id, item_id)
     if result["used"]:
         conn.execute("INSERT INTO pantry_takes (user_id, client_id, changes_json, created_at) VALUES (?, ?, ?, ?)",
                      (int(user_id), client_id, json.dumps([{"id": u["id"], "grams": u["grams"],
@@ -546,8 +527,18 @@ def take_for_entry(conn: sqlite3.Connection, user_id: int, client_id: str, food_
     return result
 
 
+def home_of_items(conn: sqlite3.Connection, user_id: int, item_ids: list[int]) -> int | None:
+    """The home of the first of these items that is still in the person's scope and names one."""
+    where, params, _ = scope(conn, user_id)
+    for item_id in item_ids:
+        row = conn.execute(f"SELECT home_id FROM pantry_items WHERE id = ? AND home_id IS NOT NULL AND {where}", (item_id, *params)).fetchone()
+        if row is not None:
+            return int(row[0])
+    return None
+
+
 def follow_entry(conn: sqlite3.Connection, user_id: int, client_id: str | None, food_id: int | None = None,
-                 grams: float | None = None, day: str | None = None) -> None:
+                 grams: float | None = None) -> None:
     """A log entry that took food out of the pantry was changed (its food and grams now) or deleted (no ``grams``): the stock
     follows. An entry that took nothing changes nothing. The caller commits."""
     if client_id is None:
@@ -559,11 +550,12 @@ def follow_entry(conn: sqlite3.Connection, user_id: int, client_id: str | None, 
     if back["copy"] is not None and back["copy"][0] == food_id:
         food_id = back["copy"][1]
     only = back["items"][0] if len(back["items"]) == 1 else None
+    where, params, _ = scope(conn, user_id)
+    home_id = home_of_items(conn, user_id, back["items"])  # it came out of that home's pantry, wherever the person is now
     if only is not None:  # the same box again, when it still holds this food
-        where, params, _ = scope(conn, user_id)
         if conn.execute(f"SELECT 1 FROM pantry_items WHERE id = ? AND food_id = ? AND {where}", (only, food_id, *params)).fetchone() is None:
             only = None
-    take_for_entry(conn, user_id, client_id, food_id, grams, day, only, entry_food)
+    take_for_entry(conn, user_id, client_id, food_id, grams, home_id, only, entry_food)
 
 
 @router.post("/use", response_model=UseResult)
@@ -572,12 +564,12 @@ def use(body: UseIn, request: Request, user: CurrentUser, conn: sqlite3.Connecti
 
     if body.entry is not None:
         line = body.items[0]
-        result = take_for_entry(conn, user.id, body.entry, line.food_id, line.grams, body.date, line.item_id)
+        result = take_for_entry(conn, user.id, body.entry, line.food_id, line.grams, body.home_id, line.item_id)
     else:
         result = {"used": [], "missing": [], "unknown": [], "short": []}
         plain = [(line.food_id, line.grams) for line in body.items if line.item_id is None]
         for lines, item_id in [(plain, None), *(([(x.food_id, x.grams)], x.item_id) for x in body.items if x.item_id is not None)]:
-            for key, found in use_stock(conn, user.id, lines, body.date, item_id).items():
+            for key, found in use_stock(conn, user.id, lines, body.home_id, item_id).items():
                 if key in result:
                     result[key] += found
     conn.commit()

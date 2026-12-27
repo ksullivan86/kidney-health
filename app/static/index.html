@@ -653,8 +653,8 @@
     <!-- js/views/house_plan.js (design note 44 §7): shown only to people in a household. -->
     <section id="plan-house" class="card" aria-labelledby="plan-house-h" hidden>
       <div class="card-head">
-        <h2 id="plan-house-h" class="card-title">What the house is cooking</h2>
-        <button class="btn secondary" type="button" id="house-add">Plan a meal for the house</button>
+        <h2 id="plan-house-h" class="card-title">What the household is cooking</h2>
+        <button class="btn secondary" type="button" id="house-add">Plan a meal for the household</button>
       </div>
       <div id="plan-house-body"></div>
     </section>
@@ -1900,7 +1900,7 @@
       </div>
 
       <div class="entry-take" id="entry-take-row" hidden>
-        <label class="check" for="entry-take"><input type="checkbox" id="entry-take" checked><span class="check-text">Take it out of the pantry</span></label>
+        <label class="check" for="entry-take"><input type="checkbox" id="entry-take" checked><span class="check-text" id="entry-take-text">Take it out of the pantry</span></label>
         <button type="button" class="link-btn" id="entry-take-weigh">Weigh the box instead</button>
       </div>
       <div class="warnings" id="entry-warnings" aria-live="polite"></div>
@@ -3306,7 +3306,7 @@
   <form method="dialog" class="sheet-form" novalidate>
     <div class="sheet-head">
       <div>
-        <h2 id="sheet-house-title" class="sheet-title">Plan a meal for the house</h2>
+        <h2 id="sheet-house-title" class="sheet-title">Plan a meal for the household</h2>
         <div class="sheet-sub"></div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">

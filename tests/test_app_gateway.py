@@ -340,8 +340,6 @@ def test_the_allow_list_is_pinned(anon_client):
         ("DELETE", "/api/household/homes/{home_id}"),
         ("PUT", "/api/household/homes/{home_id}/place"),
         ("DELETE", "/api/household/homes/{home_id}/place"),
-        ("GET", "/api/household/days"),
-        ("PUT", "/api/household/days"),
         # a logged meal offered to people in the household (note 61)
         ("GET", "/api/household/meal-offers"),
         ("POST", "/api/household/meal-offers"),
@@ -517,7 +515,7 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
-                                      "pantry", "pantry_takes", "pantry_photos", "shared_meals", "kitchen", "peptides", "pantry_links", "recipe_apps",
+                                      "pantry", "pantry_takes", "locations", "pantry_photos", "shared_meals", "kitchen", "peptides", "pantry_links", "recipe_apps",
                                       "household",
                                       "off_send"}
     assert about["services"]["off_send"] is False  # no Open Food Facts account on this server

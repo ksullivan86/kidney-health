@@ -1,6 +1,6 @@
 {
  "about": "GET /api/meta on a fresh server, every switch at its default (design note 14 change 4); app_version is left out.",
- "api_version": 2,
+ "api_version": 3,
  "capability_keys": [
   "ai",
   "ai_next_meal",

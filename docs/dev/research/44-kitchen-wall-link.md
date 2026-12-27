@@ -37,7 +37,7 @@ Today every pantry item, saved meal, plan and batch belongs to one person. A kit
 * **Foods.** A shared item names a food. A member may use that food through the household row only: its name and nutrients show,
   and a member can log it from the batch or the plan. It does not join their food list. When the owner of a custom food leaves, the
   household keeps a copy.
-* **The meal plan.** `household_plan(id, household_id, date, meal, meal_id | food_id, servings, note)`: what the house is cooking.
+* **The meal plan.** `household_plan(id, household_id, date, meal, meal_id | food_id, servings, note)`: what the household is cooking.
   "Cooked" takes the grams out of the pantry once. Each person then logs their own share from it, so nobody else's log changes
   without them.
 * **Checks.** Every query on a shared table is scoped by the person's `household_id`; not in the household is 404. Leaving the
@@ -102,7 +102,7 @@ missing a few or need to shop. As built (`app/menu.py`, schema step 62):
   `PUT /api/household/menu`). Until they choose, an owner's are shown, because an owner connects the wall, and nobody else's are.
 * **What it shows.** Names, ingredients and amounts, steps, the link and the photo. No nutrition, rating or note.
 * `POST plan`, from the wall or the app, takes your own dishes and any dish on the menu.
-* **In the app.** Plan shows **What the house is cooking** for the week (`js/views/house_plan.js`): plan a dish from the same menu
+* **In the app.** Plan shows **What the household is cooking** for the week (`js/views/house_plan.js`): plan a dish from the same menu
   (`GET /api/household/menu`, with your own dishes too), mark a meal cooked, and log your share
   (`POST /api/household/plan/{id}/eat`). A share goes only in the log of the person who taps it. A paired iPhone uses the server's.
 * The menu is not in the change feed. It depends on every pantry item and recipe, so the wall reads it when someone opens it.

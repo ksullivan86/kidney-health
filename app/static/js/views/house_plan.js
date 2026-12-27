@@ -3,7 +3,7 @@
    A card under the week's grid, shown only to people in a household, for the week Plan shows:
    * Each planned meal by day, who planned it and whether it was cooked. "Log my share" puts what you ate in your own log.
      "Mark cooked" takes the meal's food out of the pantry, once.
-   * "Plan a meal for the house" picks a dish from the household's menu (app/menu.py), grouped by what the pantry has.
+   * "Plan a meal for the household" picks a dish from the household's menu (app/menu.py), grouped by what the pantry has.
 
    On an iPhone paired with a server this is the server's plan (js/mock/server_kitchen.js). Text only, built with h(). */
 (() => {
@@ -18,7 +18,7 @@
 
   const DEVICE = !!(KH.flags && KH.flags.DEVICE);
   const GROUPS = [['ready', 'Ready to make'], ['few', 'Missing a few'], ['shop', 'Need to shop'], [null, 'Dishes']];
-  const st = { turn: 0, start: null, end: null, plan: [] };
+  const st = { turn: 0, start: null, end: null, plan: [], places: null, at: null };
   const url = (tail = '') => `/api/household/plan${tail}`;
   const ask = (method, path, body) => request(method, path, body, { noQueue: true });
   const btn = (text, cls, onclick, extra = {}) => h('button', { type: 'button', class: `btn ${cls}`, onclick, ...extra }, text);
@@ -46,14 +46,26 @@
     const care = $('#care-plan');
     if (plan && care && !care.hidden) { card.hidden = true; card.dataset.careHid = '1'; } // planning for someone else (js/views/careplan.js)
     st.plan = plan || [];
-    if (plan) draw();
+    if (!plan) return;
+    draw();
+    // Several locations (design note 68): whose pantry "Mark cooked" and the menu use. It starts at the one the person is at.
+    const places = await KH.homePlace.mine();
+    if (turn !== st.turn) return;
+    if (!places || !st.places || places.home !== st.places.home || !places.homes.some((x) => x.id === st.at)) st.at = places ? places.home : null;
+    st.places = places;
+    if (places) draw();
   }
 
   function draw() {
     const body = clear($('#plan-house-body'));
     if (!st.plan.length) {
-      body.append(h('p', { class: 'empty-state' }, 'Nothing is planned for the house this week.'));
+      body.append(h('p', { class: 'empty-state' }, 'Nothing is planned for the household this week.'));
       return;
+    }
+    if (st.places) {
+      const pick = KH.views.pantry.locationSelect('house-at', st.places.homes, st.at);
+      pick.addEventListener('change', () => { st.at = Number(pick.value); });
+      body.append(h('p', { class: 'make-take' }, h('label', { for: 'house-at' }, 'Mark cooked takes food out of the pantry at'), pick));
     }
     const meals = new Map();
     for (const row of st.plan) {
@@ -75,7 +87,7 @@
   function item(row, when) {
     const actions = h('div', { class: 'house-actions' });
     if (!row.gone && row.date <= util.todayStr()) actions.append(btn('Log my share', 'secondary', (e) => openShare(row, e.currentTarget), { 'aria-label': `Log my share of ${row.name}` }));
-    const remove = btn('Remove', 'link-btn', () => confirm.inline(actions, remove, { message: `Take ${row.name} off the house plan? What anyone logged stays.`, confirmText: 'Remove',
+    const remove = btn('Remove', 'link-btn', () => confirm.inline(actions, remove, { message: `Take ${row.name} off the household's plan? What anyone logged stays.`, confirmText: 'Remove',
       onConfirm: async () => { await ask('DELETE', url(`/${row.id}`)); toast('Taken off the plan', 'ok'); await load(); return true; } }), { 'aria-label': `Remove ${row.name}, ${when}` });
     actions.append(remove);
     return h('li', { class: 'house-row' }, pic(row), h('div', { class: 'house-main' }, h('span', { class: 'prep-name' }, row.name),
@@ -83,9 +95,10 @@
       row.note ? h('span', { class: 'small' }, row.note) : null), actions);
   }
   async function cooked(date, meal) {
-    const res = await ask('POST', url('/cooked'), { date, meal });
+    const res = await ask('POST', url('/cooked'), { date, meal, ...(st.at != null ? { home_id: st.at } : {}) });
     const used = res.pantry.used.length;
-    toast(used ? `Marked cooked. ${used} ${used === 1 ? 'food' : 'foods'} came out of the pantry` : 'Marked cooked', 'ok');
+    const at = st.places ? ` at ${st.places.homes.find((x) => x.id === st.at).name}` : '';
+    toast(used ? `Marked cooked. ${used} ${used === 1 ? 'food' : 'foods'} came out of the pantry${at}` : 'Marked cooked', 'ok');
     await load();
   }
 
@@ -120,11 +133,11 @@
   }
 
   async function openAdd(trigger) {
-    const { body, foot } = screen('Plan a meal for the house', 'Everyone in your household sees it.');
+    const { body, foot } = screen('Plan a meal for the household', 'Everyone in your household sees it.');
     body.append(h('p', { class: 'muted' }, 'Loading the menu…'));
     show(trigger);
     let menu;
-    try { menu = (await ask('GET', '/api/household/menu')).menu; } catch (e) { clear(body).append(h('p', { class: 'form-error', role: 'alert' }, 'The menu could not be loaded. Close this and try again.')); return; }
+    try { menu = (await ask('GET', `/api/household/menu${st.at != null ? `?home_id=${st.at}` : ''}`)).menu; } catch (e) { clear(body).append(h('p', { class: 'form-error', role: 'alert' }, 'The menu could not be loaded. Close this and try again.')); return; }
     clear(body);
     if (!menu.length) { body.append(h('p', { class: 'empty-state' }, 'There are no saved meals or recipes yet. Save one in Kitchen → Recipes first.')); return; }
     const today = util.todayStr();

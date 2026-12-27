@@ -4,14 +4,14 @@
    * KH.household.render(body) fills the Settings section and answers whether it should show: false in the demo and when the server has no
      accounts (GET /api/household answers 404). The iPhone app always shows it: with no server, or one that is too old, it says what is
      missing and has the button for it (design note 68). A part that is only gone leaves nobody a way to find out.
-   * It belongs to everyone in it (design note 68): each can rename it, invite people, look after the homes and leave. Nobody can take
+   * It belongs to everyone in it (design note 68): each can rename it, invite people, look after its locations and leave. Nobody can take
      anyone else out, and it ends when the last one leaves.
    * Not in one: the invites waiting for you, how to join one, a code, or start one.
    * In one: who is in it, the people on this server to invite with one tap (or a user name to type, where the admin keeps the list
      off), who was asked, a code for anyone else, and Leave.
    * KH.household.loadInvites() shows an invite at the top of Today, and names it on Add, where the app opens.
-   * Homes (design note 47; app/homes.py): the places the household cooks in, each with its own pantry, and which home the
-     household is at on which days. In the iPhone app, where each home is, so the pantry can open at the one you are in.
+   * Locations (design notes 47 and 68; app/homes.py, "home" in the code): the places the household cooks in, each with its own
+     pantry. In the iPhone app, where each one is, so the pantry can open at the one you are at.
    * Kitchen Wall (design note 44 §3; app/kitchen.py): the household's wall tokens. Anyone in it makes one (shown once) or removes one,
      while the admin has kitchen.enabled on. Not in the iPhone app.
    * Each person's food log, profile, labs and own foods are never shared. The words say so where it matters.
@@ -47,8 +47,6 @@
     addHome: (body) => request('POST', '/api/household/homes', body, { noQueue: true }),
     changeHome: (id, body) => request('PUT', `/api/household/homes/${encodeURIComponent(id)}`, body, { noQueue: true }),
     removeHome: (id) => request('DELETE', `/api/household/homes/${encodeURIComponent(id)}`, undefined, { noQueue: true }),
-    days: (start, end) => request('GET', `/api/household/days?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`, undefined, { noQueue: true }),
-    setDays: (body) => request('PUT', '/api/household/days', body, { noQueue: true }),
   };
 
   const INTRO = 'Share one pantry and your batches of soup with the people you live with. Each person keeps their own food log, profile and lab results.';
@@ -132,7 +130,7 @@
     };
     yes.addEventListener('click', () => {
       if (!here) { tap(join); return; }
-      confirm.inline(actions, yes, { message: alone ? `Leave ${here.name} and join ${ask.household}? You are the only one in ${here.name}, so it ends, with its homes.`
+      confirm.inline(actions, yes, { message: alone ? `Leave ${here.name} and join ${ask.household}? You are the only one in ${here.name}, so it ends, with its locations.`
         : `Leave ${here.name} and join ${ask.household}? What you added to ${here.name} stays there.`, confirmText: 'Leave and join', onConfirm: join });
     });
     no.addEventListener('click', () => tap(async () => { await A.decline(ask.id); await done(false); }));
@@ -322,7 +320,7 @@
     leave.addEventListener('click', () => confirm.inline(actions, leave, {
       message: hh.members.length > 1
         ? `Leave ${hh.name}? What you added stays in its pantry. You get back your own pantry items that you did not move in. To come back, someone in it has to invite you.`
-        : `Leave ${hh.name}? You are the only one in it, so it ends, with its homes. Its pantry and batches become yours.`,
+        : `Leave ${hh.name}? You are the only one in it, so it ends, with its locations. Its pantry and batches become yours.`,
       confirmText: 'Leave',
       onConfirm: async () => { await A.leave(); toast(`You left ${hh.name}`, 'ok'); await render(body, '#set-house-make'); return true; },
     }));
@@ -500,30 +498,14 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Homes: a pantry in each, and where the household is each day
+  // Locations: the places the household cooks in, with a pantry in each. "Home" is only a name someone gives one (owner, 2026-12-27).
   // ---------------------------------------------------------------------------
-  const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-  const fmtDay = (iso) => { const d = new Date(`${iso}T12:00:00`); return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }); };
-
-  // The next 14 days as runs at one home: "Lake: Thu 17 Dec to Sat 19 Dec".
-  function runs(days, names) {
-    const out = [];
-    for (const d of days) {
-      const last = out[out.length - 1];
-      if (last && last.home_id === d.home_id) last.end = d.date; else out.push({ home_id: d.home_id, start: d.date, end: d.date });
-    }
-    return out.map((r) => `${names.get(r.home_id) || 'Home'}: ${fmtDay(r.start)}${r.end !== r.start ? ` to ${fmtDay(r.end)}` : ''}`);
-  }
-
   async function drawHomes(body, box, ticket) {
-    const today = new Date();
-    let res, days;
-    try { [res, days] = await Promise.all([A.homes(), A.days(isoDay(today), isoDay(addDays(today, 13)))]); } catch (err) { if (ticket === drawSeq) clear(box); return; }
+    let res;
+    try { res = await A.homes(); } catch (err) { if (ticket === drawSeq) clear(box); return; }
     if (ticket !== drawSeq) return;
-    const names = new Map(res.homes.map((x) => [x.id, x.name]));
-    const parts = [h('h4', { class: 'settings-minor', id: 'set-house-homes-h', tabindex: '-1' }, 'Homes'),
-      h('p', {}, 'Cook in more than one place, such as a house and a lake cabin? Each home has its own pantry. Say where you are on which days, and cooking a planned meal takes food from that home.')];
+    const parts = [h('h4', { class: 'settings-minor', id: 'set-house-homes-h', tabindex: '-1' }, 'Locations'),
+      h('p', {}, 'A location is a place with its own pantry, such as Home, Lake or an address. Your household is the people, wherever each of you is.')];
     const ul = h('ul', { class: 'list device-list', id: 'set-house-home-list', 'aria-labelledby': 'set-house-homes-h' });
     res.homes.forEach((home, i) => {
       const actions = h('div', { class: 'token-actions' });
@@ -540,14 +522,14 @@
       });
       actions.append(rename);
       if (i > 0) {
-        const top = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Make ${home.name} the main home` }, 'Make main');
+        const top = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Make ${home.name} the main location` }, 'Make main');
         top.addEventListener('click', async () => {
           top.disabled = true;
           try { await A.changeHome(home.id, { name: home.name, position: 0 }); await render(body, '#set-house-home-list'); } catch (err) { top.disabled = false; if (!err.handled) toastError(err); }
         });
         const rm = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Remove ${home.name}` }, 'Remove');
         rm.addEventListener('click', () => confirm.inline(actions, rm, {
-          message: `Remove ${home.name}? Move its pantry items and planned days to another home first.`,
+          message: `Remove ${home.name}? Move its pantry items to another location first.`,
           confirmText: 'Remove',
           onConfirm: async () => { await A.removeHome(home.id); toast(`${home.name} removed`, 'ok'); await render(body, '#set-house-home-list'); return true; },
         }));
@@ -562,50 +544,31 @@
         }));
         actions.append(forget);
       }
-      const sub = `${home.main ? 'Main home. ' : ''}${countText(home.pantry, 'pantry item', 'pantry items')}${home.id === res.today ? '. You are here today.' : '.'}${home.lat != null ? ' Its place is saved.' : ''}`;
+      const sub = `${home.main ? 'Main location. ' : ''}${countText(home.pantry, 'pantry item', 'pantry items')}.${home.lat != null ? ' Its place is saved.' : ''}`;
       ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, home.name), h('span', { class: 'row-sub' }, sub)), actions));
     });
     parts.push(ul);
     if (res.homes.length < 10) {
       const name = h('input', { id: 'set-house-home-name', type: 'text', maxlength: 40, autocomplete: 'off', placeholder: 'Lake' });
-      const add = h('button', { class: 'btn secondary', type: 'button', id: 'set-house-home-add' }, 'Add a home');
+      const add = h('button', { class: 'btn secondary', type: 'button', id: 'set-house-home-add' }, 'Add a location');
       add.addEventListener('click', async () => {
         add.disabled = true;
-        try { await A.addHome({ name: name.value.trim() }); toast('Home added', 'ok'); await render(body, '#set-house-home-name'); } catch (err) { add.disabled = false; if (!err.handled) toastError(err); }
+        try { await A.addHome({ name: name.value.trim() }); toast('Location added', 'ok'); await render(body, '#set-house-home-name'); } catch (err) { add.disabled = false; if (!err.handled) toastError(err); }
       });
-      parts.push(h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-home-name' }, 'Name of a new home'), name)),
+      parts.push(h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-home-name' }, 'Name of a new location'), name)),
         h('div', { class: 'settings-actions' }, add));
     }
     if (res.homes.length > 1) {
       parts.push(byPlaceBlock(body, res.homes));
-      parts.push(h('h4', { class: 'settings-minor', id: 'set-house-where-h' }, 'Where you are'),
-        h('ul', { class: 'list', id: 'set-house-where', 'aria-labelledby': 'set-house-where-h' }, ...runs(days.days, names).map((t) => h('li', {}, t))));
-      const pick = h('select', { id: 'set-house-where-home' }, ...res.homes.map((x) => h('option', { value: String(x.id) }, x.name)));
-      const from = h('input', { id: 'set-house-where-from', type: 'date', value: isoDay(today) });
-      const to = h('input', { id: 'set-house-where-to', type: 'date', value: isoDay(today) });
-      const save = h('button', { class: 'btn primary', type: 'button', id: 'set-house-where-save' }, 'Save');
-      save.addEventListener('click', async () => {
-        save.disabled = true;
-        try {
-          await A.setDays({ start: from.value, end: to.value || from.value, home_id: Number(pick.value) });
-          toast('Saved', 'ok'); await render(body, '#set-house-where');
-        } catch (err) { save.disabled = false; if (!err.handled) toastError(err); }
-      });
-      parts.push(h('div', { class: 'form-grid' },
-        h('div', { class: 'field' }, h('label', { for: 'set-house-where-home' }, 'At'), pick),
-        h('div', { class: 'field' }, h('label', { for: 'set-house-where-from' }, 'From'), from),
-        h('div', { class: 'field' }, h('label', { for: 'set-house-where-to' }, 'To'), to)),
-      h('p', { class: 'hint' }, 'Days you have not set are at the main home. Up to 62 days at a time.'),
-      h('div', { class: 'settings-actions' }, save));
     }
     clear(box).append(...parts);
   }
 
   // ---------------------------------------------------------------------------
-  // The pantry of the home you are in (design note 68; js/engine/home_place.js)
+  // The pantry of the location you are at (design note 68; js/engine/home_place.js)
   // ---------------------------------------------------------------------------
   const PLACE_SAYS = {
-    denied: 'This device does not let the app use your location. You can still pick the home by hand.',
+    denied: 'This device does not let the app use your location. You can still pick the location by hand.',
     rough: 'This device gives only a rough location. Turn on Precise Location for this app, then try again.',
     unknown: 'This device could not tell where it is. Try again in a moment.',
     old: 'Update the app to use this.',
@@ -632,27 +595,31 @@
     return true;
   }
   function byPlaceBlock(body, homes) {
-    if (!isDevice()) return h('p', { class: 'hint' }, 'The iPhone app can open the pantry of the home you are in. Turn that on in the app, in Settings → Household.');
+    if (!isDevice()) return h('p', { class: 'hint' }, 'In a web browser the pantry opens at the main location. The iPhone app can open it at the one you are at. Turn that on in the app, on the pantry page.');
     const cb = h('input', { type: 'checkbox', id: 'set-house-by-place', 'aria-describedby': 'set-house-by-place-hint' });
     cb.checked = KH.homePlace.on();
     cb.addEventListener('change', async () => { cb.disabled = true; cb.checked = await byPlace(cb.checked); cb.disabled = false; });
     const left = homes.filter((x) => x.lat == null).map((x) => x.name);
-    return h('div', {}, h('p', {}, h('label', { class: 'check', for: 'set-house-by-place' }, cb, h('span', { class: 'check-text' }, 'Open the pantry of the home I am in'))),
-      h('p', { class: 'hint', id: 'set-house-by-place-hint' }, `${left.length ? `When you are at ${new Intl.ListFormat('en-US', { type: 'disjunction' }).format(left)}, tap I am here now next to it, once for the whole household. ` : ''}Where you are stays on this device. Only the place of a home is saved, to about 100 meters, for the people in your household.`),
+    return h('div', {}, h('p', {}, h('label', { class: 'check', for: 'set-house-by-place' }, cb, h('span', { class: 'check-text' }, 'Open the pantry where I am'))),
+      h('p', { class: 'hint', id: 'set-house-by-place-hint' }, `${left.length ? `When you are at ${new Intl.ListFormat('en-US', { type: 'disjunction' }).format(left)}, tap I am here now next to it, once for the whole household. ` : ''}Where you are stays on this device. Only the place of a location is saved, to about 100 meters, for the people in your household.`),
       h('div', { id: 'set-house-place-msg', role: 'status' }));
+  }
+  /** The phone is at this location now: its place is saved for the whole household. Answers whether it was. */
+  async function savePlace(home) {
+    if (!(await byPlace(true))) return false;
+    const got = await KH.homePlace.phone('here');
+    if (!got.ok) { placeProblem('unknown'); return false; }
+    if (got.accuracy > KH.homePlace.SAVE_M) { placeProblem('rough'); return false; }
+    await A.place(home.id, { lat: got.lat, lon: got.lon });
+    toast(`The place of ${home.name} is saved`, 'ok');
+    return true;
   }
   function placeButton(body, home) {
     const btn = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `${home.lat != null ? 'Save its place again' : 'I am here now'}: ${home.name}` }, home.lat != null ? 'Save its place again' : 'I am here now');
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       try {
-        if (!(await byPlace(true))) return;
-        const got = await KH.homePlace.phone('here');
-        if (!got.ok) { placeProblem('unknown'); return; }
-        if (got.accuracy > 500) { placeProblem('rough'); return; }
-        await A.place(home.id, { lat: got.lat, lon: got.lon });
-        toast(`The place of ${home.name} is saved`, 'ok');
-        await render(body, '#set-house-homes-h');
+        if (await savePlace(home)) await render(body, '#set-house-homes-h');
       } catch (err) { if (!err.handled) toastError(err); } finally { btn.disabled = false; }
     });
     return btn;
@@ -678,5 +645,5 @@
     try { await A.get(); return true; } catch (e) { return false; }
   }
 
-  KH.household = { render, loadInvites, open, available, byPlace };
+  KH.household = { render, loadInvites, open, available, byPlace, savePlace };
 })();

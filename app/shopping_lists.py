@@ -194,6 +194,7 @@ class ItemChange(BaseModel):
 class ClearIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     to_pantry: StrictBool = False
+    home_id: int | None = Field(default=None, ge=1, le=2**63 - 1)  # the home whose pantry they go in (default: the main one)
 
 
 class FromPlanIn(BaseModel):
@@ -581,7 +582,7 @@ def delete_item(list_id: int, item_id: int, user: CurrentUser, conn: sqlite3.Con
 @router.post("/{list_id}/clear-ticked", response_model=ClearResult)
 def clear_ticked(list_id: int, body: ClearIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """Remove the ticked rows. With ``to_pantry`` each one is first added to the pantry as one pack (the person or their
-    household's, in the main home)."""
+    household's, in ``home_id`` or the main home)."""
     _list_or_404(conn, user.id, list_id)
     rows = conn.execute("SELECT * FROM shopping_items WHERE list_id = ? AND ticked = 1 AND cleared_at IS NULL ORDER BY id",
                         (int(list_id),)).fetchall()
@@ -596,7 +597,7 @@ def clear_ticked(list_id: int, body: ClearIn, user: CurrentUser, conn: sqlite3.C
                     food_id = None
             pantry.add_item(conn, user.id, {"name": row["name"][:pantry.NAME_MAX], "food_id": food_id, "place": "cupboard",
                                             "unit": "pcs", "packs": 1, "pack_g": None, "open_g": None, "tare_g": None,
-                                            "best_before": None, "barcode": None})
+                                            "best_before": None, "barcode": None}, home_id=body.home_id)
             moved += 1
     # The rows leave the list but stay for Buy again (schema step 58); only the newest KEEP_CLEARED are kept.
     conn.execute("UPDATE shopping_items SET cleared_at = ? WHERE list_id = ? AND ticked = 1 AND cleared_at IS NULL", (utcnow(), int(list_id)))

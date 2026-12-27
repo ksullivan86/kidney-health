@@ -3343,6 +3343,63 @@
    }
   },
   {
+   "name": "use: a location, in no household",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "grams": 1
+     }
+    ],
+    "home_id": 1
+   },
+   "answer": {
+    "ok": false,
+    "status": 404,
+    "detail": "That location was not found."
+   }
+  },
+  {
+   "name": "use: a location that is not a number",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "grams": 1
+     }
+    ],
+    "home_id": "lake"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "home_id: Input should be a valid integer, unable to parse string as an integer"
+   }
+  },
+  {
+   "name": "use: a day, which it took once",
+   "method": "POST",
+   "path": "/api/pantry/use",
+   "body": {
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "grams": 1
+     }
+    ],
+    "date": "2026-12-27"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "date: Extra inputs are not permitted"
+   }
+  },
+  {
    "name": "nothing was stored by the refusals",
    "method": "GET",
    "path": "/api/pantry",

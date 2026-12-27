@@ -334,6 +334,11 @@
             "title": "List Sync",
             "type": "boolean"
           },
+          "locations": {
+            "description": "`home_id` says which location's pantry food comes out of (`/api/pantry/use`, `/api/household/plan/cooked`).",
+            "title": "Locations",
+            "type": "boolean"
+          },
           "off_send": {
             "description": "A food's label can be sent to Open Food Facts (`/api/foods/off`).",
             "title": "Off Send",
@@ -399,6 +404,7 @@
           "shared_meals",
           "household",
           "pantry_takes",
+          "locations",
           "pantry_photos",
           "pantry_links",
           "off_send",
@@ -2836,6 +2842,19 @@
       "ClearIn": {
         "additionalProperties": false,
         "properties": {
+          "home_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Id"
+          },
           "to_pantry": {
             "default": false,
             "title": "To Pantry",
@@ -3370,6 +3389,19 @@
       "CookedIn": {
         "additionalProperties": false,
         "properties": {
+          "home_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Id"
+          },
           "servings": {
             "exclusiveMinimum": 0.0,
             "maximum": 100.0,
@@ -3558,24 +3590,6 @@
         "title": "Current",
         "type": "object"
       },
-      "Day": {
-        "properties": {
-          "date": {
-            "title": "Date",
-            "type": "string"
-          },
-          "home_id": {
-            "title": "Home Id",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "date",
-          "home_id"
-        ],
-        "title": "Day",
-        "type": "object"
-      },
       "DayAfter": {
         "additionalProperties": false,
         "properties": {
@@ -3663,22 +3677,6 @@
           "notes"
         ],
         "title": "DayInsightsResponse",
-        "type": "object"
-      },
-      "DayList": {
-        "properties": {
-          "days": {
-            "items": {
-              "$ref": "#/components/schemas/Day"
-            },
-            "title": "Days",
-            "type": "array"
-          }
-        },
-        "required": [
-          "days"
-        ],
-        "title": "DayList",
         "type": "object"
       },
       "DaySummary": {
@@ -4048,32 +4046,6 @@
           "counts"
         ],
         "title": "DayTotals",
-        "type": "object"
-      },
-      "DaysIn": {
-        "additionalProperties": false,
-        "properties": {
-          "end": {
-            "title": "End",
-            "type": "string"
-          },
-          "home_id": {
-            "maximum": 9.223372036854776e+18,
-            "minimum": 1.0,
-            "title": "Home Id",
-            "type": "integer"
-          },
-          "start": {
-            "title": "Start",
-            "type": "string"
-          }
-        },
-        "required": [
-          "start",
-          "end",
-          "home_id"
-        ],
-        "title": "DaysIn",
         "type": "object"
       },
       "DeleteMeBody": {
@@ -7089,27 +7061,6 @@
           "name"
         ],
         "title": "HomeIn",
-        "type": "object"
-      },
-      "HomeList": {
-        "properties": {
-          "homes": {
-            "items": {
-              "$ref": "#/components/schemas/Home"
-            },
-            "title": "Homes",
-            "type": "array"
-          },
-          "today": {
-            "title": "Today",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "homes",
-          "today"
-        ],
-        "title": "HomeList",
         "type": "object"
       },
       "Household": {
@@ -10285,7 +10236,7 @@
                 "type": "null"
               }
             ],
-            "description": "The home whose pantry was looked in: where the household is today.",
+            "description": "The location whose pantry was looked in: the one asked for, or the main one.",
             "title": "Home Id"
           },
           "menu": {
@@ -10897,6 +10848,23 @@
           "targets"
         ],
         "title": "NextMealResponse",
+        "type": "object"
+      },
+      "NoDays": {
+        "properties": {
+          "days": {
+            "description": "Always empty.",
+            "items": {
+              "type": "null"
+            },
+            "title": "Days",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "title": "NoDays",
         "type": "object"
       },
       "NotForMeFood": {
@@ -13382,15 +13350,10 @@
             },
             "title": "Homes",
             "type": "array"
-          },
-          "today": {
-            "title": "Today",
-            "type": "integer"
           }
         },
         "required": [
-          "homes",
-          "today"
+          "homes"
         ],
         "title": "PlacedHomeList",
         "type": "object"
@@ -21093,17 +21056,6 @@
       "UseIn": {
         "additionalProperties": false,
         "properties": {
-          "date": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Date"
-          },
           "entry": {
             "anyOf": [
               {
@@ -21114,6 +21066,19 @@
               }
             ],
             "title": "Entry"
+          },
+          "home_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Id"
           },
           "items": {
             "items": {
@@ -21441,6 +21406,27 @@
           "detail"
         ],
         "title": "ValidationProblem",
+        "type": "object"
+      },
+      "WallHomeList": {
+        "properties": {
+          "homes": {
+            "items": {
+              "$ref": "#/components/schemas/Home"
+            },
+            "title": "Homes",
+            "type": "array"
+          },
+          "today": {
+            "description": "Always null. It said where the household was by its schedule, which is gone.",
+            "title": "Today",
+            "type": "null"
+          }
+        },
+        "required": [
+          "homes"
+        ],
+        "title": "WallHomeList",
         "type": "object"
       },
       "Warning": {
@@ -22264,6 +22250,19 @@
             "title": "Date",
             "type": "string"
           },
+          "home_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Id"
+          },
           "meal": {
             "enum": [
               "breakfast",
@@ -22444,6 +22443,11 @@
             "title": "Household",
             "type": "string"
           },
+          "locations": {
+            "description": "`GET menu` and `POST plan/cooked` take `home_id`, the location whose pantry is meant.",
+            "title": "Locations",
+            "type": "boolean"
+          },
           "units": {
             "description": "What a pantry item may be counted in. Only `g` items come out of stock by weight.",
             "items": {
@@ -22456,6 +22460,7 @@
         "required": [
           "household",
           "can_change",
+          "locations",
           "units",
           "api_version"
         ],
@@ -22996,7 +23001,7 @@
     "description": "Self-hosted food log with renal-diet and type 1 diabetes nutrient warnings, meal planning and period summaries.\n\nThis document is checked in as `docs/api/openapi.json`. `info.version` is the app's version; `info.x-api-version` is the API version, an integer that is raised only for a breaking change. Every error answer is `{\"detail\": string, ...}`; request validation is **400** with `errors`, never 422. Sign in with `POST /api/auth/login` (a cookie, see the `session` scheme); `/mcp` and `/push/v1/body` take bearer tokens.",
     "title": "Kidney Health Food Log",
     "version": "0.62.0",
-    "x-api-version": 2
+    "x-api-version": 3
   },
   "openapi": "3.1.0",
   "paths": {
@@ -32698,113 +32703,6 @@
         ]
       }
     },
-    "/api/household/days": {
-      "get": {
-        "operationId": "household_list_days",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "start",
-            "required": true,
-            "schema": {
-              "title": "Start",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "end",
-            "required": true,
-            "schema": {
-              "title": "End",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DayList"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "List Days",
-        "tags": [
-          "household"
-        ]
-      },
-      "put": {
-        "operationId": "household_set_days",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DaysIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DayList"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "413": {
-            "$ref": "#/components/responses/PayloadTooLarge"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Set Days",
-        "tags": [
-          "household"
-        ]
-      }
-    },
     "/api/household/homes": {
       "get": {
         "operationId": "household_list_homes",
@@ -33680,6 +33578,28 @@
     "/api/household/menu": {
       "get": {
         "operationId": "household_read_menu",
+        "parameters": [
+          {
+            "description": "The location whose pantry to look in",
+            "in": "query",
+            "name": "home_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The location whose pantry to look in",
+              "title": "Home Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -33690,6 +33610,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -45764,7 +45687,7 @@
     },
     "/api/shopping-lists/{list_id}/clear-ticked": {
       "post": {
-        "description": "Remove the ticked rows. With ``to_pantry`` each one is first added to the pantry as one pack (the person or their\nhousehold's, in the main home).",
+        "description": "Remove the ticked rows. With ``to_pantry`` each one is first added to the pantry as one pack (the person or their\nhousehold's, in ``home_id`` or the main home).",
         "operationId": "shopping_lists_clear_ticked",
         "parameters": [
           {
@@ -47521,40 +47444,19 @@
     },
     "/push/v1/kitchen/days": {
       "get": {
+        "deprecated": true,
+        "description": "Kitchen Walls from before 0.63 still ask, and their meal plan would not open on a 404.",
         "operationId": "kitchen_wall_days",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "start",
-            "required": true,
-            "schema": {
-              "title": "Start",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "end",
-            "required": true,
-            "schema": {
-              "title": "End",
-              "type": "string"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DayList"
+                  "$ref": "#/components/schemas/NoDays"
                 }
               }
             },
             "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/BearerUnauthorized"
@@ -47571,56 +47473,7 @@
             "kitchenToken": []
           }
         ],
-        "summary": "Which home the household is at on each day",
-        "tags": [
-          "kitchen"
-        ]
-      },
-      "put": {
-        "operationId": "kitchen_wall_set_days",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DaysIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DayList"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/BearerUnauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "413": {
-            "$ref": "#/components/responses/PayloadTooLarge"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "kitchenToken": []
-          }
-        ],
-        "summary": "Say which home the household is at on some days",
+        "summary": "Always empty: households have no schedule any more",
         "tags": [
           "kitchen"
         ]
@@ -47634,7 +47487,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeList"
+                  "$ref": "#/components/schemas/WallHomeList"
                 }
               }
             },
@@ -47655,7 +47508,7 @@
             "kitchenToken": []
           }
         ],
-        "summary": "The household's homes and the one it is at today",
+        "summary": "The household's locations",
         "tags": [
           "kitchen"
         ]
@@ -47665,6 +47518,28 @@
       "get": {
         "description": "The saved meals and recipes of the people who show theirs: names, ingredients, steps and links. Never nutrition or notes.",
         "operationId": "kitchen_wall_menu",
+        "parameters": [
+          {
+            "description": "The location whose pantry to look in",
+            "in": "query",
+            "name": "home_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The location whose pantry to look in",
+              "title": "Home Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -47675,6 +47550,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/BearerUnauthorized"
@@ -47754,7 +47632,7 @@
         "operationId": "kitchen_wall_pantry",
         "parameters": [
           {
-            "description": "Only this home's items (design note 47)",
+            "description": "Only this location's items",
             "in": "query",
             "name": "home_id",
             "required": false,
@@ -47769,7 +47647,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Only this home's items (design note 47)",
+              "description": "Only this location's items",
               "title": "Home Id"
             }
           }

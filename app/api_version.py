@@ -14,4 +14,6 @@ It is not the app's version (``APP_VERSION`` in ``app/main.py``, which moves wit
 """
 from __future__ import annotations
 
-API_VERSION = 2  # 2: PUT and DELETE /api/household/members/{id} are gone (design note 68)
+# 2: PUT and DELETE /api/household/members/{id} are gone. 3: so are /api/household/days, `today` of /api/household/homes and `date` of
+# /api/pantry/use, the schedule nobody asked for (design note 68).
+API_VERSION = 3

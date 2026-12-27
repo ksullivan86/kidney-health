@@ -173,6 +173,9 @@ def script() -> list[dict[str, Any]]:
         ("too many grams", {"items": [{"food_id": f1, "grams": 100001}]}), ("an extra field", {"items": [{"food_id": f1, "grams": 1, "x": 1}]}),
         ("items not a list", {"items": 5}), ("an item not an object", {"items": [5]}), ("no items field", {}),
         ("an extra top field", {"items": [{"food_id": f1, "grams": 1}], "x": 1}),
+        ("a location, in no household", {"items": [{"food_id": f1, "grams": 1}], "home_id": 1}),
+        ("a location that is not a number", {"items": [{"food_id": f1, "grams": 1}], "home_id": "lake"}),
+        ("a day, which it took once", {"items": [{"food_id": f1, "grams": 1}], "date": "2026-12-27"}),
     ]:
         add(f"use: {name}", POST, f"{C}/use", body)
     add("nothing was stored by the refusals", GET, C)

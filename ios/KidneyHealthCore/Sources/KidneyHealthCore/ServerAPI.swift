@@ -172,13 +172,13 @@ public enum ServerAPI {
         Route("DELETE", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
         Route("POST", "/push/v1/api/cooks/{cook_id}/finish"),
         // What the household is cooking (note 44 §7)
-        Route("GET", "/push/v1/api/household/menu"),
+        Route("GET", "/push/v1/api/household/menu", query: ["home_id"]),
         Route("GET", "/push/v1/api/household/plan", query: ["start", "end"]),
         Route("POST", "/push/v1/api/household/plan"),
         Route("DELETE", "/push/v1/api/household/plan/{row_id}"),
         Route("POST", "/push/v1/api/household/plan/cooked"),
         Route("POST", "/push/v1/api/household/plan/{row_id}/eat"),
-        // The household itself (note 68): who is in it, invites and the person's answer, its homes, where each is, and the days.
+        // The household itself (note 68): who is in it, invites and the person's answer, its locations and where each is.
         // Its Kitchen Wall tokens stay in the web app.
         Route("GET", "/push/v1/api/household"),
         Route("POST", "/push/v1/api/household"),
@@ -199,8 +199,6 @@ public enum ServerAPI {
         Route("DELETE", "/push/v1/api/household/homes/{home_id}"),
         Route("PUT", "/push/v1/api/household/homes/{home_id}/place"),
         Route("DELETE", "/push/v1/api/household/homes/{home_id}/place"),
-        Route("GET", "/push/v1/api/household/days", query: ["start", "end"]),
-        Route("PUT", "/push/v1/api/household/days"),
         // Someone else is eating this too (note 61): a logged meal offered to people in the household, and the person's own answer
         Route("GET", "/push/v1/api/household/meal-offers"),
         Route("POST", "/push/v1/api/household/meal-offers"),

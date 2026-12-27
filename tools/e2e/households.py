@@ -4,10 +4,10 @@
     python3 tools/e2e/households.py --out /tmp/kh-households
 
 Ana (1280 px, dark) makes a household in Settings and invites Ben from the list of names. Ben (375 px) sees the invite on Add, where the
-app opens, and on Today, says no, is asked again and joins. Ben renames the household and adds a home at the lake. Cal (820 px, an iPad)
+app opens, and on Today, says no, is asked again and joins. Ben renames the household and adds a location at the lake. Cal (820 px, an iPad)
 joins with a code. Then the iPhone app's copy, paired as Ben through a stand-in for the app that carries each request to the server's
-gateway: Ben saves where the lake home is, which turns on "Open the pantry of the home I am in", and the pantry opens at the home the phone is at,
-and at the other after a tap. Cal, back in a household of their own, gets an invite on the phone and accepts it there. The admin takes
+gateway: Ben says "I am at Lake" once, on the pantry page, and from then on the pantry opens at the location the phone is at. Looking into the other
+one's pantry moves nobody: what is cooked still comes out of the pantry where the phone is. On the web the main location opens. Cal, back in a household of their own, gets an invite on the phone and accepts it there. The admin takes
 someone out. Every screen is saved at 375, 820 and 1280 px. No console error, page error, dialog or sideways scroll.
 """
 from __future__ import annotations
@@ -174,12 +174,55 @@ def web(browser: Any, server: Server, people: dict[str, Api], out: Path) -> dict
     ben.wait_for_selector("#view-kitchen:not([hidden])", timeout=20000)
     ben.wait_for_selector("text=Rice", timeout=20000)
     shots(ben, out, "pantry", "#view-kitchen")
+    view = ben.locator("#view-kitchen")
+    check("[ben] the web opens at the main location", "Firewood" not in text(ben, "#view-kitchen"))
+    view.get_by_role("button", name="Lake", exact=True).click()
+    ben.wait_for_selector("#view-kitchen >> text=Firewood snacks", timeout=20000)
+    check("[ben] and one tap looks into the other one's pantry", "looking into the pantry at Lake" in text(ben, "#kp-homes"), text(ben, "#kp-homes"))
+    shots(ben, out, "pantry-looking", "#view-kitchen")
+    ben.click("#kp-back")
+    ben.wait_for_selector("#view-kitchen >> text=Rice", timeout=20000)
+    ben.goto("/#settings")
+    ben.wait_for_selector("#set-house-homes button", timeout=20000)
+    said = text(ben, "#set-house-homes")
+    check("[ben] Settings has locations and no schedule", "locations" in said.lower() and ben.locator("#set-house-homes input[type=date]").count() == 0, said)
+    cooking(ben, people, homes, out)
+    ben.goto("/#kitchen/pantry")
+    ben.wait_for_selector("#view-kitchen >> text=Rice", timeout=20000)
     ben.locator("#view-kitchen").get_by_role("button", name="Invite someone").click()
     ben.wait_for_selector("#set-house-invite-h", timeout=20000)
     ben.wait_for_timeout(800)
     top = ben.eval_on_selector("#set-house-invite-h", "el => el.getBoundingClientRect().top")
     check("[ben] Invite someone in the pantry lands on the list", 0 <= top < 500, str(top))
     return {"ana": a_err, "ben": b_err, "cal": c_err}
+
+
+def cooking(ben: Any, people: dict[str, Api], homes: dict[str, int], out: Path) -> None:
+    """The same food in both pantries: the household's plan takes it from the one that is picked, which starts at the main one."""
+    api = people["ben"]
+    oats = api.json("POST", "/api/foods", {"name": "Lake oats", "category": "Grains & Breads", "serving_desc": "1 bowl", "serving_g": 100, "nutrients": {"calories_kcal": 380}})["id"]
+    for home in homes.values():
+        api.json("POST", "/api/pantry", {"name": "Lake oats", "food_id": oats, "open_g": 1000, "home_id": home})
+    today = ben.evaluate("KH.util.todayStr()")
+    for meal in ("breakfast", "dinner"):
+        api.json("POST", "/api/household/plan", {"date": today, "meal": meal, "food_id": oats, "servings": 1})
+    left = lambda: {i["home"]: i["on_hand_g"] for i in api.json("GET", "/api/pantry")["items"] if i["name"] == "Lake oats"}  # noqa: E731
+    ben.goto("/#plan")
+    ben.wait_for_selector("#house-at", timeout=20000)
+    shots(ben, out, "plan", "#plan-house")
+    ben.get_by_role("button", name="Mark cooked", exact=False).first.click()
+    ben.wait_for_selector("text=came out of the pantry at Home", timeout=20000)
+    check("[ben] cooked takes it from the main location", left() == {"Home": 900.0, "Lake": 1000.0}, str(left()))
+    ben.select_option("#house-at", label="Lake")
+    ben.get_by_role("button", name="Mark cooked", exact=False).first.click()
+    ben.wait_for_selector("text=came out of the pantry at Lake", timeout=20000)
+    check("[ben] or from the one picked", left() == {"Home": 900.0, "Lake": 900.0}, str(left()))
+    # Logging a food says whose pantry too.
+    ben.evaluate("(id) => KH.request('GET', '/api/foods/' + id).then((f) => KH.views.add.openEntrySheet('add', { food: f, trigger: document.body }))", oats)
+    ben.wait_for_selector("#entry-take-row:not([hidden])", timeout=20000)
+    check("[ben] logging says which pantry", "pantry at Home" in text(ben, "#entry-take-text"), text(ben, "#entry-take-text"))
+    ben.screenshot(path=str(out / "entry-take-375.png"))
+    ben.keyboard.press("Escape")
 
 
 def device_page(browser: Any, server: Server, base: str, token: str, at: tuple[float, float]) -> tuple[Any, list[str], list[str]]:
@@ -240,9 +283,16 @@ def phone(browser: Any, server: Server, people: dict[str, Api], base: str, token
     page.wait_for_selector("#set-house-homes button", timeout=30000)
     page.wait_for_timeout(500)
     shots(page, out, "phone-homes", "#set-house-homes")
-    lake = page.locator("#set-house-homes li", has_text="Lake").first
-    lake.get_by_role("button", name="I am here now", exact=False).click()
-    page.wait_for_timeout(1500)
+    before = len(sent)
+    pantry(page)
+    page.wait_for_selector("#kp-by-place", timeout=20000)
+    shots(page, out, "phone-pantry-offer", "#view-kitchen")
+    page.click("#kp-by-place")
+    page.wait_for_selector("#kp-homes >> text=Are you at one of these now?", timeout=20000)
+    shots(page, out, "phone-pantry-which", "#view-kitchen")
+    check("[phone] turning it on sends nothing", not [s for s in sent[before:] if "lat" in s])
+    page.get_by_role("button", name="I am at Lake", exact=True).click()
+    page.wait_for_selector("#view-kitchen >> text=Lake (you are here)", timeout=20000)
     homes = {h["name"]: h for h in people["ana"].json("GET", "/api/household/homes")["homes"]}
     check("[phone] the lake's place is saved for the household", (homes["Lake"]["lat"], homes["Lake"]["lon"]) == LAKE, str(homes["Lake"]))
     people["ben"].json("PUT", f"/api/household/homes/{homes['Home']['id']}/place", {"lat": HOME[0], "lon": HOME[1]})
@@ -253,7 +303,10 @@ def phone(browser: Any, server: Server, people: dict[str, Api], base: str, token
     shots(page, out, "phone-pantry-lake", "#view-kitchen")
     page.locator("#view-kitchen").get_by_role("button", name="Home", exact=True).first.click()
     page.wait_for_selector("#view-kitchen >> text=Rice", timeout=20000)
-    check("[phone] the other home is one tap away", True)
+    check("[phone] the other location is one tap away, and the page says you are only looking", "looking into the pantry at Home" in text(page, "#kp-homes"), text(page, "#kp-homes"))
+    shots(page, out, "phone-pantry-looking", "#view-kitchen")
+    mine = page.evaluate("KH.homePlace.mine().then((m) => m.homes.find((x) => x.id === m.home).name)")
+    check("[phone] looking moves nobody: food still comes out of the lake's pantry", mine == "Lake", mine)
     page.reload()
     page.evaluate("window.__at = %s" % json.dumps(HOME))
     page.wait_for_selector(".view:not([hidden])", timeout=30000)

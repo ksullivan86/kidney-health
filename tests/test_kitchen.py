@@ -215,8 +215,9 @@ def test_the_token_is_the_households_and_ends_with_it(house):
     assert call(owner.app, token, "GET", "/pantry").status_code == 401
 
 
-def test_the_wall_sees_the_homes_and_sets_the_days(house):
-    """Homes (design note 47): the wall lists the homes, one home's pantry and the days; a token that may change sets the days."""
+def test_the_wall_sees_the_locations_and_says_whose_pantry(house):
+    """Locations (design notes 47 and 68): the wall lists them and one's pantry, and names the one food comes out of. There is no schedule: a
+    wall from before 0.63 still gets an empty answer when it asks for one, so its meal plan opens."""
     owner, _ = house
     lake = owner.post("/api/household/homes", json={"name": "Lake"}).json()["id"]
     rice = food(owner, "Rice", 100)
@@ -228,10 +229,10 @@ def test_the_wall_sees_the_homes_and_sets_the_days(house):
     again = call(owner.app, reader, "GET", "/homes")
     assert again.json() == got.json() and "45.12" not in again.text  # where a home is stays with its people (design note 68)
     assert [i["home"] for i in call(owner.app, reader, "GET", "/pantry", params={"home_id": lake}).json()["items"]] == ["Lake"]
-    body = {"start": DAY, "end": DAY2, "home_id": lake}
-    assert call(owner.app, reader, "PUT", "/days", json=body).status_code == 403
     writer = make_token(owner)["token"]
-    assert call(owner.app, writer, "PUT", "/days", json=body).status_code == 200
-    days = call(owner.app, reader, "GET", "/days", params={"start": DAY, "end": DAY2}).json()["days"]
-    assert {d["home_id"] for d in days} == {lake}
-    assert call(owner.app, writer, "POST", "/pantry/use", json={"items": [{"food_id": rice, "grams": 100}], "date": DAY}).json()["used"][0]["grams"] == 100.0
+    assert got.json()["today"] is None and call(owner.app, reader, "GET", "/about").json()["locations"] is True
+    assert call(owner.app, reader, "GET", "/days", params={"start": DAY, "end": DAY2}).json() == {"days": []}
+    assert call(owner.app, writer, "PUT", "/days", json={"start": DAY, "end": DAY2, "home_id": lake}).status_code == 405
+    assert call(owner.app, reader, "GET", "/menu", params={"home_id": lake}).json()["home_id"] == lake
+    assert call(owner.app, reader, "GET", "/menu", params={"home_id": lake + 99}).status_code == 404
+    assert call(owner.app, writer, "POST", "/pantry/use", json={"items": [{"food_id": rice, "grams": 100}], "home_id": lake}).json()["used"][0]["grams"] == 100.0

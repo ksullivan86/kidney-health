@@ -332,9 +332,9 @@ food out of the pantry. The wall never sees anyone's food log, profile or lab re
 The wall can also show a menu: the dishes you can make now, the ones missing a thing or two, and the ones that need a shop. Each
 person decides with **Show my recipes on the menu** in the same place. It starts on for the person who made the household and off for others.
 
-### What the house is cooking
+### What the household is cooking
 
-**Plan** shows your household's meals for the week under your own. Tap **Plan a meal for the house** and pick a dish. The list says
+**Plan** shows your household's meals for the week under your own. Tap **Plan a meal for the household** and pick a dish. The list says
 what you can make now and what is missing from the pantry. Anyone in the household can add or remove a meal, in the app or on a
 Kitchen Wall.
 

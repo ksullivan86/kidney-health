@@ -484,13 +484,15 @@
   function askCooked(host, trigger) {
     const d = my.open;
     const take = h('input', { type: 'checkbox', id: 'recipe-take' });
+    const extra = h('div', { class: 'make-take' }, h('label', { class: 'check', for: take.id }, take, ' Take what it uses out of the pantry'));
+    const where = KH.views.pantry.askWhere(extra, 'recipe-take-at');
     KH.confirm.inline(host, trigger, {
       message: `Mark ${num(my.servings)} ${my.servings === 1 ? 'serving' : 'servings'} of ${d.recipe.name} as cooked today?`,
-      extra: h('label', { class: 'check', for: take.id }, take, ' Take what it uses out of the pantry'),
+      extra,
       confirmText: 'Cooked it',
       tone: 'primary',
       onConfirm: async () => {
-        const res = await api.cooked(d.recipe.id, { servings: my.servings, use_pantry: take.checked });
+        const res = await api.cooked(d.recipe.id, { servings: my.servings, use_pantry: take.checked, ...(take.checked && where() != null ? { home_id: where() } : {}) });
         d.recipe = res.recipe;
         const used = (res.used || []).length;
         toast(take.checked ? `Saved. ${used} ${used === 1 ? 'thing' : 'things'} taken from the pantry.` : 'Saved.', 'ok');

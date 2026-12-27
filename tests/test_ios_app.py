@@ -503,8 +503,6 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("DELETE", "/push/v1/api/household/homes/{home_id}"),
         ("PUT", "/push/v1/api/household/homes/{home_id}/place"),
         ("DELETE", "/push/v1/api/household/homes/{home_id}/place"),
-        ("GET", "/push/v1/api/household/days"),
-        ("PUT", "/push/v1/api/household/days"),
         # a logged meal offered to people in the household (note 61)
         ("GET", "/push/v1/api/household/meal-offers"),
         ("POST", "/push/v1/api/household/meal-offers"),

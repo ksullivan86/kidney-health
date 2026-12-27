@@ -17,7 +17,7 @@ import re
 import sqlite3
 from typing import Any, Mapping, Sequence
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import homes
@@ -65,7 +65,7 @@ class MenuMeal(BaseModel):
 
 class Menu(BaseModel):
     menu: list[MenuMeal]
-    home_id: int | None = Field(description="The home whose pantry was looked in: where the household is today.")
+    home_id: int | None = Field(description="The location whose pantry was looked in: the one asked for, or the main one.")
     has_pantry: bool
 
 
@@ -133,7 +133,7 @@ def meal_on_menu(conn: sqlite3.Connection, household_id: int, meal_id: int) -> s
         return None
 
 
-def menu_of(conn: sqlite3.Connection, user_id: int, household_id: int, *, own: bool = False) -> dict[str, Any]:
+def menu_of(conn: sqlite3.Connection, user_id: int, household_id: int, home_id: int | None = None, *, own: bool = False) -> dict[str, Any]:
     """The menu, as ``user_id`` (a member) reads the pantry: ready dishes first, then the fewest missing, then by name. With ``own``,
     their dishes are in it whatever they chose to show."""
     rows = conn.execute(
@@ -141,7 +141,7 @@ def menu_of(conn: sqlite3.Connection, user_id: int, household_id: int, *, own: b
             JOIN household_members m ON m.user_id = t.user_id JOIN users u ON u.id = t.user_id
             WHERE m.household_id = ? AND ({_SHOWN} OR (? AND t.user_id = ?)) ORDER BY t.updated_at DESC, t.id DESC LIMIT ?""",
         (household_id, own, user_id, MAX_MEALS)).fetchall()
-    home = homes.home_on(conn, household_id, homes.today_local())
+    home = homes.home_to_use(conn, household_id, home_id)
     pantry = pantry_items(conn, user_id, home)
     by = {int(r["id"]): r["by_name"] for r in rows}
     owners = dict.fromkeys(int(r["user_id"]) for r in rows)
@@ -165,12 +165,13 @@ def menu_of(conn: sqlite3.Connection, user_id: int, household_id: int, *, own: b
 
 
 @router.get("", response_model=Menu)
-def read_menu(request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+def read_menu(request: Request, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db),
+              home_id: int | None = Query(default=None, ge=1, le=2**63 - 1, description="The location whose pantry to look in")) -> dict[str, Any]:
     _available(request)
     hid = household_of(conn, user.id)
     if hid is None:
         raise ApiProblem(404, NOT_IN_ONE)
-    out = menu_of(conn, user.id, hid, own=True)
+    out = menu_of(conn, user.id, hid, home_id, own=True)
     conn.commit()  # homes.main_home may have made "Home"
     return out
 

@@ -1093,7 +1093,7 @@ def update_entry(entry_id: int, body: LogUpdate, user: CurrentUser, if_match: If
         raise lost_race(conn, user.id, entry_id)
     if amount_changed:  # what it took out of the pantry follows (a leftover does not: it never went back in the box)
         weight = grams if grams is not None else servings * float(food["serving_g"]) if weight_known(food) else None
-        pantry.follow_entry(conn, user.id, _column(row, "client_id"), int(food["id"]), weight, date)
+        pantry.follow_entry(conn, user.id, _column(row, "client_id"), int(food["id"]), weight)
     conn.commit()
     return row_to_entry(fetch_entry(conn, user.id, entry_id))
 

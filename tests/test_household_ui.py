@@ -73,11 +73,10 @@ def test_the_view_parses() -> None:
 
 
 def test_homes_in_settings_and_the_pantry() -> None:
-    """Homes (design note 47): everyone adds, renames, reorders and removes homes and sets where the household is; the pantry shows
-    one home at a time when there are two or more, and a new item goes in the home shown."""
-    assert "request('GET', '/api/household/homes'" in VIEW and "request('PUT', '/api/household/days', body" in VIEW
-    assert "Each home has its own pantry." in VIEW
-    assert "Days you have not set are at the main home." in VIEW
+    """Locations (design note 68): everyone adds, renames, reorders and removes them; the pantry shows one at a time when there are
+    two or more, and a new item goes in the one shown."""
+    assert "request('GET', '/api/household/homes'" in VIEW
+    assert "A location is a place with its own pantry, such as Home, Lake or an address. Your household is the people" in VIEW
     assert "if (res.homes.length > 1) {" in VIEW and "if (res.homes.length < 10) {" in VIEW
     assert "request('GET', '/api/household/homes', undefined, { noQueue: true })" in PANTRY
     assert "if (manyHomes()) items = items.filter((it) => it.home_id === st.home);" in PANTRY
@@ -87,6 +86,17 @@ def test_homes_in_settings_and_the_pantry() -> None:
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_the_pantry_view_parses() -> None:
     subprocess.run(["node", "--check", str(STATIC / "js" / "views" / "pantry.js")], check=True)
+
+
+def test_no_schedule_and_no_home_as_a_word_for_a_place() -> None:
+    """Only the iPhone's location says where someone is, and "Home" is a name a person gives a location (owner, 2026-12-27)."""
+    for path in STATIC.glob("js/**/*.js"):
+        code = path.read_text(encoding="utf-8")
+        assert "household/days" not in code and "Where you are'" not in code, path.name
+    for name in ("household", "pantry", "pantry_page", "house_plan"):
+        code = (STATIC / "js" / "views" / f"{name}.js").read_text(encoding="utf-8")
+        said = re.findall(r"'[^'\n]*\b(?:[Aa]|the|main|new|second|another) homes?\b[^'\n]*'", re.sub(r"^\s*//.*$|/\*.*?\*/", "", code, flags=re.M | re.S))
+        assert not said, (name, said)
 
 
 def test_an_invite_shows_where_the_app_opens() -> None:

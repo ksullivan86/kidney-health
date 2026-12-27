@@ -118,7 +118,8 @@
     M.route(method, path, async ({ path: at, query, body }) => {
       if (!(await P.has('kitchen'))) fail(404, 'You are not in a household.');
       const q = new URLSearchParams(query).toString();
-      const res = await P.via(method, q ? `${at}?${q}` : at, body == null ? undefined : body);
+      const sent = body && body.home_id != null && !(await P.has('locations')) ? { ...body, home_id: undefined } : body; // an older server refuses it
+      const res = await P.via(method, q ? `${at}?${q}` : at, sent == null ? undefined : sent);
       if (LOGS.test(at)) await inStep();
       return res.status === 204 ? null : res.json;
     });
@@ -130,8 +131,7 @@
   const HOUSEHOLD = [['GET', HH], ['POST', HH], ['PUT', HH], ['POST', `${HH}/leave`], ['POST', `${HH}/join`], ['POST', `${HH}/invites`],
     ['DELETE', `${HH}/invites/{id}`], ['GET', `${HH}/people`], ['POST', `${HH}/asks`], ['DELETE', `${HH}/asks/{id}`], ['GET', `${HH}/asks/mine`],
     ['POST', `${HH}/asks/{id}/accept`], ['POST', `${HH}/asks/{id}/decline`], ['GET', `${HH}/homes`], ['POST', `${HH}/homes`],
-    ['PUT', `${HH}/homes/{id}`], ['DELETE', `${HH}/homes/{id}`], ['PUT', `${HH}/homes/{id}/place`], ['DELETE', `${HH}/homes/{id}/place`],
-    ['GET', `${HH}/days`], ['PUT', `${HH}/days`]];
+    ['PUT', `${HH}/homes/{id}`], ['DELETE', `${HH}/homes/{id}`], ['PUT', `${HH}/homes/{id}/place`], ['DELETE', `${HH}/homes/{id}/place`]];
   for (const [method, pattern] of HOUSEHOLD) {
     M.route(method, pattern, async ({ path: at, query, body }) => {
       if (!(await P.has('household'))) fail(404, 'Not Found');

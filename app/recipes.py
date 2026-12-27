@@ -253,7 +253,7 @@ def _foods(conn: sqlite3.Connection, food_ids: Iterable[int]) -> dict[int, sqlit
 
 
 def _pantry(conn: sqlite3.Connection, user_id: int) -> tuple[dict[int, float], set[int]]:
-    """Grams on hand per food, and every food the pantry holds in any unit (the person's, or their household's at today's home)."""
+    """Grams on hand per food, and every food the pantry holds in any unit (the person's, or their household's at every location)."""
     if not table_exists(conn, "pantry_items"):
         return {}, set()
     grams: dict[int, float] = {}
@@ -462,6 +462,7 @@ class CookedIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     servings: float = Field(gt=0, le=MAX_SERVINGS)
     use_pantry: StrictBool = False
+    home_id: int | None = Field(default=None, ge=1, le=2**63 - 1)  # the home whose pantry it comes out of (default: the main one)
 
 
 class CookedResult(BaseModel):
@@ -659,7 +660,7 @@ def cooked(meal_id: int, body: CookedIn, user: CurrentUser, conn: sqlite3.Connec
     used: dict[str, Any] = {"used": [], "missing": []}
     if body.use_pantry and table_exists(conn, "pantry_items"):
         lines = [(i["food_id"], float(i["grams"])) for i in _ingredients(conn, row, body.servings, ({}, set())) if i["grams"]]
-        used = pantry.use_stock(conn, user.id, lines, day)
+        used = pantry.use_stock(conn, user.id, lines, body.home_id)
     cur = conn.execute("INSERT INTO recipe_cooks (meal_id, user_id, cooked_on, servings, created_at) VALUES (?, ?, ?, ?, ?)",
                        (meal_id, user.id, day, body.servings, utcnow()))
     conn.commit()

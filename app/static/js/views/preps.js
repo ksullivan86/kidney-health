@@ -85,18 +85,12 @@
     try { await work(); } catch (e) { toastError(e); } finally { button.disabled = false; }
   }
   function logChanged() { state.dayLoadedFor = null; state.trends = null; state.summary = null; }
-  async function takeOut(lines) {
+  async function takeOut(lines, home) {
     const used = lines.filter((l) => l.grams > 0).map((l) => ({ food_id: l.food_id, grams: round1(l.grams) }));
     if (!used.length) return '';
-    try { return await KH.views.pantry.use(used); } catch (e) { return 'The pantry could not be updated.'; }
+    try { return await KH.views.pantry.use(used, home); } catch (e) { return 'The pantry could not be updated.'; }
   }
-  // The tick box shows only when the pantry holds one of these foods.
-  function pantryTick(ids, turn) {
-    const box = h('input', { type: 'checkbox', id: 'prep-take', checked: true });
-    const row = h('p', { class: 'make-take', hidden: true }, box, h('label', { for: 'prep-take' }, 'Take it out of the pantry'));
-    if (ids.length) KH.views.pantry.matching(ids).then((items) => { if (items && turn === st.turn) row.hidden = false; });
-    return { row, on: () => !row.hidden && box.checked };
-  }
+  const pantryTick = (ids, turn) => KH.views.pantry.takeBox('prep-take', ids, () => turn === st.turn);
 
   // ---------------------------------------------------------------- the page
   async function load() {
@@ -477,7 +471,7 @@
       const saved = await put(prep, { made: true, place: where.value(), best_before: before.input.value || null, meal, ...(items ? { items } : {}) });
       const said = [`${boxes(saved.containers)} ready.`];
       // It is saved from here on: what fails below is said, and the sheet closes so nothing is done twice.
-      if (take.on()) said.push(await takeOut(lines));
+      if (take.on()) said.push(await takeOut(lines, take.home()));
       if (dates.length) {
         try { await planned(saved, dates, meal); logChanged(); said.push(`Planned for ${dates.length} ${dates.length === 1 ? 'day' : 'days'}.`); } catch (err) { said.push('The days could not be planned.'); }
       }
@@ -533,7 +527,7 @@
       }
       const meal = which.value();
       const res = await request('POST', `/api/preps/${prep.id}/eat`, { date: today, meal, ...(changed ? { amounts } : {}) }, { noQueue: true });
-      const note = take.on() ? await takeOut(lines) : '';
+      const note = take.on() ? await takeOut(lines, take.home()) : '';
       dlg.close();
       logChanged();
       toast([`Logged ${prep.name} for ${MEAL_LABEL[meal].toLowerCase()}. ${res.prep.left} left.`, note].filter(Boolean).join(' '), 'ok');

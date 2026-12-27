@@ -1,4 +1,4 @@
-"""The household's meal plan: what the house is cooking, day by day (design note 44 §2.1 and §4.3; schema step 44).
+"""The household's meal plan: what the household is cooking, day by day (design note 44 §2.1 and §4.3; schema step 44).
 
 * ``GET /api/household/plan?start=&end=`` → ``{"plan": [...]}``, by date, meal and id. At most 62 days at once.
 * ``POST /api/household/plan`` ``{"date", "meal", "meal_id" | "food_id", "servings", "note"}`` → the planned row (201).
@@ -86,6 +86,7 @@ class CookIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     date: str
     meal: Meal
+    home_id: int | None = Field(default=None, ge=1, le=2**63 - 1)  # the home whose pantry it comes out of (default: the main one)
 
     @field_validator("date")
     @classmethod
@@ -247,8 +248,8 @@ def grams_of_rows(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[tup
     return [(food_id, round(grams, 1)) for food_id, grams in totals.items() if grams > 0]
 
 
-def cook(conn: sqlite3.Connection, user_id: int, household_id: int, day: str, meal: str) -> dict[str, Any]:
-    """Mark the meal's planned rows cooked and take their grams out of the household's pantry, as ``user_id`` (a member). The
+def cook(conn: sqlite3.Connection, user_id: int, household_id: int, day: str, meal: str, home_id: int | None = None) -> dict[str, Any]:
+    """Mark the meal's planned rows cooked and take their grams out of the pantry of ``home_id`` (default the main home), as ``user_id`` (a member). The
     caller commits. 404 when nothing is planned, 409 when every row was already cooked."""
     rows = conn.execute("SELECT * FROM household_plan WHERE household_id = ? AND date = ? AND meal = ? ORDER BY id",
                         (household_id, day, meal)).fetchall()
@@ -262,7 +263,7 @@ def cook(conn: sqlite3.Connection, user_id: int, household_id: int, day: str, me
     conn.executemany("UPDATE household_plan SET cooked_at = ?, updated_at = ? WHERE id = ? AND household_id = ?",
                      [(now, now, i, household_id) for i in ids])
     lines = grams_of_rows(conn, todo)
-    result = use_stock(conn, user_id, lines, day) if lines else {"used": [], "missing": [], "unknown": [], "short": [], "grocy": None}
+    result = use_stock(conn, user_id, lines, home_id) if lines else {"used": [], "missing": [], "unknown": [], "short": [], "grocy": None}
     return {"cooked": ids, "pantry": result}
 
 
@@ -294,7 +295,7 @@ def cooked(body: CookIn, request: Request, user: CurrentUser, conn: sqlite3.Conn
 
     _available(request)
     hid = _household_or_404(conn, user.id)
-    result = cook(conn, user.id, hid, body.date, body.meal)
+    result = cook(conn, user.id, hid, body.date, body.meal, body.home_id)
     conn.commit()
     result["pantry"]["grocy"] = consume_in_grocy(request, conn, user.id, result["pantry"]["used"])
     return result

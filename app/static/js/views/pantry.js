@@ -18,8 +18,8 @@
       barcode already in the pantry gets the packs added. "Scan" on an item fills in its barcode with the Scan sheet.
    4b. After a receipt is read (js/views/receipt.js), the lines the person ticked open in turn the same way ("Item 2 of 5, from
       your receipt"), with the food each line was linked to.
-   5. Homes (design note 47): in a household with more than one home, a row of buttons picks the home shown. It opens on the home
-      the phone is at, else the one the household is at today (js/engine/home_place.js). A new item goes in the home shown; an item can be moved to another home.
+   5. Locations (design note 68; "home" in the code): in a household with more than one, a row of buttons picks the pantry shown. It
+      opens on the location the phone is at, else the main one (js/engine/home_place.js). A new item goes in the one shown; an item can be moved.
    6. The item form shows what most items need (name, food, where, packs, pack size, the open pack, best before). What is counted,
       the container's weight and the barcode are under "More".
 
@@ -45,13 +45,13 @@
   // shows the change. Opened from Add, it goes back to its own list.
   const done = () => { if (st.fromPage) dlg.close(); else showList(); };
 
-  // A household's homes (design note 47): with two or more, the list shows one home at a time and a new item goes in it.
+  // A household's locations (design note 47): with two or more, the list shows one at a time and a new item goes in it.
   async function loadHomes(house) {
     if (!house) { st.homes = []; st.home = null; return; }
     try {
       const res = await request('GET', '/api/household/homes', undefined, { noQueue: true });
       st.homes = res.homes;
-      st.home = (await KH.homePlace.pick(st.homes, res.today)).home; // the home the phone is at, else today's (design note 68)
+      st.home = (await KH.homePlace.pick(st.homes)).home; // the one the phone is at, else the main one (design note 68)
     } catch (e) { st.homes = []; st.home = null; }
   }
   const manyHomes = () => st.homes.length > 1;
@@ -145,7 +145,7 @@
     // A household's pantry (design note 44 §2.1): everyone in it sees and changes the same items.
     if (house) body.append(h('p', { class: 'hint', id: 'pantry-household' }, `Shared with everyone in ${house}.`));
     if (manyHomes()) {
-      body.append(h('div', { class: 'segmented meal-seg', id: 'pantry-home', role: 'radiogroup', 'aria-label': 'Home' },
+      body.append(h('div', { class: 'segmented meal-seg', id: 'pantry-home', role: 'radiogroup', 'aria-label': 'Location' },
         st.homes.map((x) => [h('input', { type: 'radio', name: 'pantry-home', id: `pantry-home-${x.id}`, value: String(x.id), checked: x.id === st.home,
           onchange: () => { st.home = x.id; KH.homePlace.choose(x.id); showList(); } }), h('label', { for: `pantry-home-${x.id}` }, x.name)])));
     }
@@ -283,7 +283,7 @@
 
     const homeSel = manyHomes() ? h('select', { id: 'pantry-item-home' },
       st.homes.map((x) => h('option', { value: String(x.id), selected: x.id === (isNew ? st.home : it.home_id) }, x.name))) : null;
-    const homeField = homeSel ? field('pantry-item-home', 'Home', homeSel) : null;
+    const homeField = homeSel ? field('pantry-item-home', 'Location', homeSel) : null;
     const placeSeg = h('div', { class: 'segmented meal-seg', id: 'pantry-place' },
       P.PLACES.map((p) => [h('input', { type: 'radio', name: 'pantry-place', id: `pantry-place-${p}`, value: p, checked: p === it.place }),
         h('label', { for: `pantry-place-${p}` }, PLACE_LABEL[p])]));
@@ -610,7 +610,7 @@
     weighNow();
   }
   // Takes what was eaten out of the pantry, tied to its log entry.
-  const takeFor = (entry, line) => request('POST', '/api/pantry/use', { items: [line], ...(entry && entry.client_id ? { entry: entry.client_id } : {}) });
+  const takeFor = (entry, line, home) => request('POST', '/api/pantry/use', { items: [line], ...(home != null ? { home_id: home } : {}), ...(entry && entry.client_id ? { entry: entry.client_id } : {}) });
 
   // ---------------------------------------------------------------- 3. set up from a photo (local AI only)
   async function photoOffered() {
@@ -1037,8 +1037,55 @@
     const wanted = new Set(foodIds);
     return items.some((it) => it.food_id != null && wanted.has(it.food_id)) ? items : null;
   }
-  async function use(lines) {
-    const res = await request('POST', '/api/pantry/use', { items: lines });
+  // A list to pick a location from, such as the one whose pantry food comes out of.
+  const locationSelect = (id, homes, value, label = 'Location') => h('select', { id, class: 'location-pick', 'aria-label': label },
+    homes.map((x) => h('option', { value: String(x.id), selected: x.id === value }, x.name)));
+  /** The locations whose pantry holds one of these foods, and the one to start at: where the person is, when it is there. When only
+      another one has it, that one is offered with no tick, unless the phone knows the person is not there. Null: nothing to say. */
+  async function holding(items, foodIds) {
+    const places = items.some((it) => it.home_id != null) ? await KH.homePlace.mine() : null; // only a household has locations
+    if (!places) return null;
+    const homes = places.homes.filter((x) => items.some((it) => it.home_id === x.id && foodIds.includes(it.food_id)));
+    const at = homes.some((x) => x.id === places.home);
+    return { homes: at || places.here == null ? homes : [], home: at ? places.home : (homes[0] || {}).id, tick: at };
+  }
+  /** A picker for the screens that ask every time, put in `host` once it is known that there are several locations. Answers a function
+      that gives the one picked, or null. The iPhone app keeps its recipes and lists itself, and has no use for it. */
+  function askWhere(host, id, label) {
+    let pick = null;
+    if (!(KH.flags && KH.flags.DEVICE)) {
+      request('GET', '/api/pantry', undefined, { noQueue: true }).then((r) => (r.household ? KH.homePlace.mine() : null)).then((places) => {
+        if (!places) return;
+        pick = locationSelect(id, places.homes, places.home, 'Which location\'s pantry');
+        host.append(...(label ? [h('label', { for: id }, label)] : []), pick);
+      }).catch(() => {});
+    }
+    return () => (pick ? Number(pick.value) : null);
+  }
+  /** "Take it out of the pantry", for the screens that use food up. It shows when a pantry holds one of these foods, and says which
+      location's when there are several. live(): the screen that asked is still open. */
+  function takeBox(id, foodIds, live) {
+    const box = h('input', { type: 'checkbox', id, checked: true });
+    const label = h('label', { for: id }, 'Take it out of the pantry');
+    const row = h('p', { class: 'make-take', hidden: true }, box, label);
+    let pick = null;
+    (async () => {
+      const items = foodIds.length ? await matching(foodIds) : null;
+      const from = items && await holding(items, foodIds);
+      if (!items || (from && !from.homes.length) || !live()) return;
+      if (from) {
+        label.textContent = 'Take it out of the pantry at';
+        box.checked = from.tick;
+        pick = locationSelect(`${id}-at`, from.homes, from.home, 'Which location\'s pantry');
+        pick.addEventListener('change', () => { box.checked = true; });
+        row.append(pick);
+      }
+      row.hidden = false;
+    })();
+    return { row, on: () => !row.hidden && box.checked, home: () => (pick ? Number(pick.value) : null) };
+  }
+  async function use(lines, home) {
+    const res = await request('POST', '/api/pantry/use', { items: lines, ...(home != null ? { home_id: home } : {}) });
     const parts = [];
     if (res.used.length) parts.push(`Taken from the pantry: ${res.used.map((u) => `${u.name} ${u.grams} g`).join(', ')}.`);
     if (res.short.length) parts.push('Some of it was more than the pantry had.');
@@ -1074,7 +1121,7 @@
     },
     // From the entry sheet: the grams that went from this box, and nothing saved here. give(grams, item).
     weighFor: (item, trigger, give) => fromPage(trigger, undefined, undefined, () => showWeigh(item, { mode: 'took', give })),
-    takeFor,
+    takeFor, takeBox, holding, locationSelect, askWhere,
     // The one scanner (owner, 2026-12-22): Add many, the same from Add and from the Kitchen.
     scan: (trigger, home, items) => fromPage(trigger, home, items, () => showPhoto()),
     // From a receipt (js/views/receipt.js): each ticked line opens in turn as a new item, as after a photo.

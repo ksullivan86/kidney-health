@@ -13,8 +13,8 @@
    * Add a receipt (js/views/receipt.js), when the server's own AI can read one, and the last price paid on each linked item's card
      (GET /api/prices/latest, design note 53 steps 3 and 4);
    * in a household, a button to invite someone, or to start one;
-   * in a household with several homes, buttons to pick the home shown. It opens on the home the phone is at, else the one the
-     household is at today (KH.homePlace, design note 68).
+   * in a household with several locations, buttons to look into each one's pantry. It opens on the one the phone is at, else the main
+     one (KH.homePlace, design note 68). Looking into another one changes only what is shown, and a line says so.
    Built with h(). Nothing is stored here. */
 (() => {
   'use strict';
@@ -29,7 +29,7 @@
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
   const els = { sub: $('#kitchen-pantry-sub'), actions: $('#kp-actions'), homes: $('#kp-homes'), q: $('#kp-q'), sort: $('#kp-sort'),
     chips: $('#kp-chips'), body: $('#kp-body') };
-  const my = { turn: 0, items: [], house: null, homes: [], home: null, today: null, here: null, chip: '', q: '', lists: [], prices: {}, ready: [], canShare: false };
+  const my = { turn: 0, items: [], house: null, homes: [], home: null, base: null, here: null, chip: '', q: '', lists: [], prices: {}, ready: [], canShare: false };
   const sheet = () => (KH.views && KH.views.pantry) || null;
 
   // ---- rules for this page ----------------------------------------------------------------------------------------------
@@ -77,9 +77,8 @@
       try {
         const res = await request('GET', '/api/household/homes', undefined, { noQueue: true });
         my.homes = res.homes || [];
-        my.today = res.today;
-        const found = await KH.homePlace.pick(my.homes, res.today, () => { if (!page.hidden && turn === my.turn) load(); });
-        my.home = found.home; my.here = found.here;
+        const found = await KH.homePlace.pick(my.homes, () => { if (!page.hidden && turn === my.turn) load(); });
+        my.home = found.home; my.base = found.base; my.here = found.here;
       } catch (e) { my.homes = []; my.home = null; my.here = null; }
     } else { my.homes = []; my.home = null; my.here = null; }
     if (turn !== my.turn) return;
@@ -117,22 +116,27 @@
   const homeArg = () => (many() ? my.home : undefined);
   const homeName = (id) => (my.homes.find((x) => x.id === id) || {}).name || 'Home';
 
-  // Under the homes' buttons: where the phone is, when the plan says another home, or the offer to open at the home the person is in.
+  // Under the locations' buttons: that this is another location's pantry, with the way back; which location the phone is at, when nobody
+  // has told the app yet; or the offer to open at the one the person is at.
   function placeNote() {
     const PL = KH.homePlace;
-    if (my.here != null && my.here !== my.today) {
-      const set = h('button', { class: 'btn secondary', type: 'button', id: 'kp-here-today' }, `We are at ${homeName(my.here)} today`);
-      set.addEventListener('click', async () => {
-        set.disabled = true;
-        const day = util.todayStr();
-        try { await request('PUT', '/api/household/days', { start: day, end: day, home_id: my.here }, { noQueue: true }); await load(); } catch (e) { set.disabled = false; toastError(e); }
-      });
-      return h('div', { class: 'kp-here' }, h('p', { class: 'hint' }, `You are at ${homeName(my.here)}. Today is set to ${homeName(my.today)}, so food you log comes out of the pantry there.`), set);
+    const line = (words, ...buttons) => h('div', { class: 'kp-here', role: 'status' }, h('p', { class: 'hint' }, words), ...buttons);
+    if (my.home !== my.base) {
+      return line(`You are looking into the pantry at ${homeName(my.home)}.`, h('button', { class: 'btn secondary', type: 'button', id: 'kp-back',
+        onclick: () => { my.home = my.base; PL.choose(my.base); draw(); } }, `Back to ${homeName(my.base)}`));
     }
-    if (my.here != null) return h('p', { class: 'hint' }, `You are at ${homeName(my.here)}.`);
+    const ask = my.here == null ? PL.unknown(my.homes) : [];
+    if (ask.length) {
+      return line('Are you at one of these now? Tap it once, and the app knows the place from then on.', ...ask.map((x) => h('button', { class: 'btn secondary', type: 'button',
+        onclick: async (e) => {
+          const button = e.currentTarget;
+          button.disabled = true;
+          try { if (await KH.household.savePlace(x)) await load(); } catch (err) { if (!err.handled) toastError(err); } finally { button.disabled = false; }
+        } }, `I am at ${x.name}`)));
+    }
     if (!PL.offered() || PL.on()) return null;
-    return h('button', { class: 'link-btn', type: 'button', id: 'kp-by-place',
-      onclick: () => (my.homes.some((x) => x.lat != null) ? KH.household.byPlace(true).then((ok) => { if (ok) load(); }) : KH.household.open('#set-house-homes-h')) }, 'Open the pantry of the home I am in');
+    return line('The app can open the pantry where you are.', h('button', { class: 'btn secondary', type: 'button', id: 'kp-by-place',
+      onclick: () => KH.household.byPlace(true).then((ok) => { if (ok) load(); }) }, 'Use my location'));
   }
 
   function draw() {
@@ -143,9 +147,9 @@
 
     clear(els.homes);
     if (many()) {
-      els.homes.append(h('div', { class: 'segmented meal-seg kp-homes', role: 'group', 'aria-label': 'Home' },
+      els.homes.append(h('div', { class: 'segmented meal-seg kp-homes', role: 'group', 'aria-label': 'Which location\'s pantry' },
         ...my.homes.map((x) => h('button', { type: 'button', class: 'seg', 'aria-pressed': x.id === my.home ? 'true' : 'false',
-          onclick: () => { my.home = x.id; KH.homePlace.choose(x.id); draw(); } }, x.name))));
+          onclick: () => { my.home = x.id; KH.homePlace.choose(x.id); draw(); } }, x.id === my.here ? `${x.name} (you are here)` : x.name))));
       const note = placeNote();
       if (note) els.homes.append(note);
     }

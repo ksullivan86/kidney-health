@@ -351,6 +351,7 @@ router = APIRouter(prefix="/push/v1/kitchen", tags=["kitchen"])
 class About(BaseModel):
     household: str
     can_change: bool
+    locations: bool = Field(description="`GET menu` and `POST plan/cooked` take `home_id`, the location whose pantry is meant.")
     units: list[str] = Field(description="What a pantry item may be counted in. Only `g` items come out of stock by weight.")
     api_version: int
 
@@ -359,13 +360,13 @@ class About(BaseModel):
 def about(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
     house = membership(conn, caller.user.id)
-    return {"household": house["name"] if house is not None else "", "can_change": caller.can_change,
+    return {"household": house["name"] if house is not None else "", "can_change": caller.can_change, "locations": True,
             "units": list(pantry.UNITS), "api_version": API_VERSION}
 
 
 @router.get("/pantry", response_model=pantry.PantryList, summary="The household's pantry")
 def wall_pantry(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db),
-                home_id: int | None = Query(default=None, ge=1, le=2**63 - 1, description="Only this home's items (design note 47)")) -> dict[str, Any]:
+                home_id: int | None = Query(default=None, ge=1, le=2**63 - 1, description="Only this location's items")) -> dict[str, Any]:
     _available(request)
     return pantry.list_items(user=caller.user, conn=conn, home_id=home_id)
 
@@ -401,35 +402,39 @@ def wall_pantry_use(body: pantry.UseIn, request: Request, caller: WallWriter,
                     conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """As ``POST /api/pantry/use``, but never in a person's own Grocy: that link and its key are theirs."""
     _available(request)
-    result = pantry.use_stock(conn, caller.user.id, [(line.food_id, line.grams) for line in body.items], body.date)
+    result = pantry.use_stock(conn, caller.user.id, [(line.food_id, line.grams) for line in body.items], body.home_id)
     _changed(conn, caller, request, "pantry_used")
     return result
 
 
-@router.get("/homes", response_model=homes.HomeList, summary="The household's homes and the one it is at today")
+class WallHomeList(BaseModel):
+    homes: list[homes.Home]
+    today: None = Field(default=None, description="Always null. It said where the household was by its schedule, which is gone.")
+
+
+class NoDays(BaseModel):
+    days: list[None] = Field(description="Always empty.")
+
+
+@router.get("/homes", response_model=WallHomeList, summary="The household's locations")
 def wall_homes(request: Request, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    return homes.list_homes(request=request, user=caller.user, conn=conn)
+    return {**homes.list_homes(request=request, user=caller.user, conn=conn), "today": None}
 
 
-@router.get("/days", response_model=homes.DayList, summary="Which home the household is at on each day")
-def wall_days(request: Request, caller: WallCaller, start: str = Query(), end: str = Query(),
-              conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    return homes.list_days(request=request, user=caller.user, start=start, end=end, conn=conn)
-
-
-@router.put("/days", response_model=homes.DayList, summary="Say which home the household is at on some days")
-def wall_set_days(body: homes.DaysIn, request: Request, caller: WallWriter, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    out = homes.set_days(body=body, request=request, user=caller.user, conn=conn)
-    _changed(conn, caller, request, "days_changed")
-    return out
+@router.get("/days", response_model=NoDays, summary="Always empty: households have no schedule any more", deprecated=True)
+def wall_days(request: Request, caller: WallCaller) -> dict[str, Any]:
+    """Kitchen Walls from before 0.63 still ask, and their meal plan would not open on a 404."""
+    _available(request)
+    return {"days": []}
 
 
 @router.get("/menu", response_model=menu.Menu, summary="The dishes to pick from, by what the pantry holds")
-def wall_menu(request: Request, response: Response, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+def wall_menu(request: Request, response: Response, caller: WallCaller, conn: sqlite3.Connection = Depends(get_db),
+              home_id: int | None = Query(default=None, ge=1, le=2**63 - 1, description="The location whose pantry to look in")) -> dict[str, Any]:
     """The saved meals and recipes of the people who show theirs: names, ingredients, steps and links. Never nutrition or notes."""
     _available(request)
     response.headers.update(NO_STORE)
-    out = menu.menu_of(conn, caller.user.id, caller.household_id)
+    out = menu.menu_of(conn, caller.user.id, caller.household_id, home_id)
     conn.commit()  # homes.main_home may have made "Home"
     return out
 
@@ -478,7 +483,7 @@ def wall_plan_cooked(body: household_plan.CookIn, request: Request, caller: Wall
                      conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """Marks the meal's planned rows cooked and takes their grams out of the pantry, once. Never in a person's own Grocy."""
     _available(request)
-    result = household_plan.cook(conn, caller.user.id, caller.household_id, body.date, body.meal)
+    result = household_plan.cook(conn, caller.user.id, caller.household_id, body.date, body.meal, body.home_id)
     _changed(conn, caller, request, "plan_cooked")
     return result
 

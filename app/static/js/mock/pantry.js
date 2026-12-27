@@ -14,8 +14,9 @@
   const MAX_ITEMS = 1000, MAX_GRAMS = 100000, MAX_PACKS = 999, MAX_USE = 200, NAME_MAX = 120;
   const MAX_PHOTO_BYTES = 120000; // app/pantry_photos.py
   const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'home_id', 'weighed'];
-  // The demo has no household, so no homes (design note 47): a home_id is checked like the server's, then not found.
-  const noHome = (body) => { if (body && body.home_id != null) fail(404, 'That home was not found.'); };
+  // The demo has no household, so no locations (design note 47): a home_id is checked like the server's, then not found.
+  const noHome = (body) => { if (body && body.home_id != null) fail(404, 'That location was not found.'); };
+  M.noHome = noHome;
   const BARCODE = /^\d{8,14}$/;
   const PLACE_RANK = { cupboard: 0, fridge: 1, freezer: 2 };
   const photoRef = (it) => (it.photo ? { id: it.photo.sha, source: 'own', url: null } : null);
@@ -145,6 +146,7 @@
     },
     use({ body }) {
       const b = useBody(body);
+      noHome(b);
       if (b.entry != null) return this._pantryTakeFor(b.entry, b.items[0].food_id, b.items[0].grams, b.items[0].item_id ?? null);
       const out = this._pantryUse(b.items.filter((it) => it.item_id == null).map((it) => [it.food_id, it.grams]));
       for (const it of b.items.filter((x) => x.item_id != null)) {
@@ -212,9 +214,9 @@
       ic.num('item_id', { int: true, ge: 1, maxId: true });
       for (const k of Object.keys(ic.body)) if (!['food_id', 'grams', 'item_id'].includes(k)) ic.err(k, 'Extra inputs are not permitted');
     }, { minLength: 1 });
-    c.date('date', { required: false }); // which day's home to take from, in a household (the demo has none)
+    c.num('home_id', { int: true, ge: 1, maxId: true }); // the location to take from, in a household (the demo has none)
     M.checkClientId(c, 'entry');
-    for (const k of Object.keys(c.body)) if (!['items', 'date', 'entry'].includes(k)) c.err(k, 'Extra inputs are not permitted');
+    for (const k of Object.keys(c.body)) if (!['items', 'home_id', 'entry'].includes(k)) c.err(k, 'Extra inputs are not permitted');
     const b = c.done();
     if (b.entry != null && b.items.length !== 1) M.failFields(['an entry is one food']);
     if (b.items.length > MAX_USE) fail(400, `items: List should have at most ${MAX_USE} items after validation, not ${b.items.length}`);
@@ -281,9 +283,10 @@
   async function sendOwn(api) {
     const mine = api._pantryMine();
     if (!mine.length) return;
+    const places = await serverHas('household') ? await KH.homePlace.mine() : null; // several locations: the one the phone is at
     for (const it of [...mine]) {
       const body = await forServer(api, { name: it.name, food_id: it.food_id, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
-        open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode });
+        open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode, ...(places ? { home_id: places.home } : {}) });
       const made = (await viaServer('POST', '/api/pantry', body)).json;
       if (it.photo && isDict(made) && await serverHas('pantryPhotos')) await viaServer('PUT', `/api/pantry/${Number(made.id)}/photo`, { jpeg: it.photo.jpeg });
       const st = api._pantryState();
@@ -314,7 +317,7 @@
         if (id == null) { if (!missingHere.includes(it.food_id)) missingHere.push(it.food_id); } else lines.push({ food_id: id, grams: it.grams, ...(it.item_id != null && takes ? { item_id: it.item_id } : {}) });
       }
       if (!lines.length) return { used: [], missing: missingHere, unknown: [], short: [], grocy: null };
-      const json = (await viaServer('POST', '/api/pantry/use', { items: lines, ...(b.date != null ? { date: b.date } : {}), ...(b.entry != null && takes ? { entry: b.entry } : {}) })).json;
+      const json = (await viaServer('POST', '/api/pantry/use', { items: lines, ...(b.home_id != null && await serverHas('locations') ? { home_id: b.home_id } : {}), ...(b.entry != null && takes ? { entry: b.entry } : {}) })).json;
       const back = (id) => (hereIds.has(id) ? hereIds.get(id) : id);
       return { ...json, used: (json.used || []).map((u) => ({ ...u, food_id: back(u.food_id) })),
         missing: [...(json.missing || []).map(back), ...missingHere], short: (json.short || []).map((s) => ({ ...s, food_id: back(s.food_id) })) };

@@ -169,19 +169,12 @@
     for (const m of st.meals) grid.append(card(m, null));
     body.append(grid, fromApps);
     // With a pantry, split the menu: what can be made now first, then what needs shopping, each meal saying what it needs.
-    // The pantry of the home the household is at today (design note 47), else every item.
+    // The pantry of the location the person is at (design note 68), else every item.
     let pantry = null;
-    let home = null;
-    const day = util.todayStr();
     try {
-      // Only a household has homes, and so a home for the day.
-      const first = await request('GET', '/api/pantry', undefined, { noQueue: true });
-      const days = first.household && await request('GET', `/api/household/days?start=${day}&end=${day}`, undefined, { noQueue: true });
-      home = days && days.days && days.days[0] ? days.days[0].home_id : null;
-    } catch (e) { home = null; }
-    if (turn !== st.turn) return;
-    try {
-      pantry = (await request('GET', home != null ? `/api/pantry?home_id=${encodeURIComponent(home)}` : '/api/pantry', undefined, { noQueue: true })).items;
+      const all = await request('GET', '/api/pantry', undefined, { noQueue: true });
+      const places = all.household ? await KH.homePlace.mine() : null; // only a household has locations
+      pantry = places ? all.items.filter((it) => it.home_id === places.home) : all.items;
     } catch (e) { pantry = null; }
     if (turn !== st.turn || !pantry || !pantry.length) return;
     st.pantry = pantry;
@@ -484,11 +477,9 @@
     // The pantry (design note 41): what went in comes out of stock, for today and for tomorrow alike (it went in the jar now).
     const used = st.steps.map((s) => ({ food_id: s.item.food_id, grams: st.amounts[s.index] && s.item.serving_g ? Math.round(st.amounts[s.index] * Number(s.item.serving_g) * 10) / 10 : 0 }))
       .filter((l) => l.grams > 0);
-    const take = h('input', { type: 'checkbox', id: 'make-take', checked: true });
-    const takeRow = h('p', { class: 'make-take', hidden: true }, take, h('label', { for: 'make-take' }, 'Take it out of the pantry'));
-    body.append(takeRow);
     const turn = st.turn;
-    if (used.length && KH.views.pantry) KH.views.pantry.matching(used.map((l) => l.food_id)).then((items) => { if (items && turn === st.turn) takeRow.hidden = false; });
+    const take = KH.views.pantry.takeBox('make-take', used.map((l) => l.food_id), () => turn === st.turn);
+    body.append(take.row);
     const log = btn('Log it', 'primary', async (e) => {
       const date = $('input[name="make-day"]:checked', dlg).value;
       const which = $('input[name="make-meal"]:checked', dlg).value;
@@ -499,8 +490,8 @@
         const res = await KH.api.applyMeal(meal.id, { date, meal: which, status, amounts: st.amounts });
         const n = res && res.entries ? res.entries.length : 0;
         let pantryNote = '';
-        if (!takeRow.hidden && take.checked) {
-          try { pantryNote = await KH.views.pantry.use(used); } catch (err) { pantryNote = 'The pantry could not be updated.'; }
+        if (take.on()) {
+          try { pantryNote = await KH.views.pantry.use(used, take.home()); } catch (err) { pantryNote = 'The pantry could not be updated.'; }
         }
         dlg.close();
         toast(`${status === 'eaten' ? 'Logged' : 'Planned'} ${meal.name} (${n} ${n === 1 ? 'food' : 'foods'}) for ${MEAL_LABEL[which].toLowerCase()}, ${status === 'eaten' ? 'today' : 'tomorrow'}.${pantryNote ? ` ${pantryNote}` : ''}`, 'ok');
@@ -509,7 +500,7 @@
       } catch (err) { button.disabled = false; toastError(err); }
     });
     if (!st.amounts.some((a) => a)) log.disabled = true;
-    const asBatch = btn('Save it as a batch', 'secondary', () => showBatchSave({ used, take: !takeRow.hidden && take.checked }));
+    const asBatch = btn('Save it as a batch', 'secondary', () => showBatchSave({ used, take: take.on(), home: take.home() }));
     if (!st.amounts.some((a) => a)) asBatch.disabled = true;
     body.append(h('p', { class: 'muted make-hint' }, 'Cooking a pot that several meals will come from? Save it as a batch, then log each bowl by weight.'), asBatch);
     foot.append(btn('Back', 'secondary', () => { st.at = st.steps.length - 1; startAgainAt(st.at); }), log);
@@ -540,7 +531,7 @@
   }
 
   // What went in, and the weight of the whole pot: the ingredients the app weighed, plus water and anything else.
-  function showBatchSave({ used, take }) {
+  function showBatchSave({ used, take, home }) {
     ++st.turn;
     scaleStop();
     const meal = st.meal;
@@ -574,7 +565,7 @@
       try {
         const batch = await request('POST', '/api/batches', { name: name.value.trim(), items, total_g, meal_id: meal.id }, { noQueue: true });
         let pantryNote = '';
-        if (take) { try { pantryNote = await KH.views.pantry.use(used); } catch (err) { pantryNote = 'The pantry could not be updated.'; } }
+        if (take) { try { pantryNote = await KH.views.pantry.use(used, home); } catch (err) { pantryNote = 'The pantry could not be updated.'; } }
         toast(`Saved ${batch.name}. Nothing is logged yet.${pantryNote ? ` ${pantryNote}` : ''}`, 'ok');
         showBatch(batch);
       } catch (err) { button.disabled = false; toastError(err); }

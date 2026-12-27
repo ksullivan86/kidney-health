@@ -234,19 +234,17 @@
     extra.addEventListener('input', draw);
     draw();
     const lines = inPot.filter((it) => weight(it) > 0).map((it) => ({ food_id: it.food_id, grams: round1(weight(it)) }));
-    const take = h('input', { type: 'checkbox', id: 'cook-take', checked: true });
-    const takeRow = h('p', { class: 'make-take', hidden: true }, take, h('label', { for: 'cook-take' }, 'Take it out of the pantry'));
-    if (lines.length) KH.views.pantry.matching(lines.map((l) => l.food_id)).then((items) => { if (items && turn === st.turn) takeRow.hidden = false; });
+    const take = KH.views.pantry.takeBox('cook-take', lines.map((l) => l.food_id), () => turn === st.turn);
     body.append(...[left.length ? h('p', { class: 'prep-past' }, `Nobody added: ${left.map((it) => it.food_name).join(', ')}. It is left out.`) : null,
       h('p', {}, `What you added weighs ${grams(known)}.`),
       h('div', { class: 'field' }, h('label', { for: 'cook-extra' }, 'Water and anything else not in the list, in grams'), extra,
         h('p', { class: 'muted make-hint' }, noWeight.length ? `The app has no weight for: ${noWeight.join(', ')}. Add their weight here too.` : 'Water has weight but no calories, so the app needs it to work out a bowl.')),
-      totalEl, takeRow, h('p', { class: 'muted' }, 'The pot becomes a batch. Everyone then logs their own bowl by weight.')].filter(Boolean));
+      totalEl, take.row, h('p', { class: 'muted' }, 'The pot becomes a batch. Everyone then logs their own bowl by weight.')].filter(Boolean));
     foot.append(btn('Back', 'secondary', () => open(cook)), btn('Save the batch', 'primary', (e) => press(e.currentTarget, async () => {
       if (!(total() >= KH.batch.MIN_GRAMS) || total() > KH.batch.MAX_GRAMS) { extra.focus(); toast('Enter the weight of what is in the pot.', 'error'); return; }
       const batch = await ask('POST', url(cook, '/finish'), { total_g: total() });
       let note = '';
-      if (!takeRow.hidden && take.checked) { try { note = await KH.views.pantry.use(lines); } catch (err) { note = 'The pantry could not be updated.'; } }
+      if (take.on()) { try { note = await KH.views.pantry.use(lines, take.home()); } catch (err) { note = 'The pantry could not be updated.'; } }
       dlg.close();
       toast(`${batch.name} is a batch now. Nothing is logged yet.${note ? ` ${note}` : ''}`, 'ok');
       make().openBatch(batch);
