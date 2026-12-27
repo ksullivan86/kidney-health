@@ -1,14 +1,16 @@
 """An ingredient line → the food recipes mean by it, and what the line weighs. Pure, offline.
 
-The words and weights are in ``data/recipe_foods.json``: about 270 cooking ingredients by the words recipes use for them, with USDA SR
-Legacy's weights of a cup, a slice, "1 medium" and so on (``scripts/recipe_ingredients.py`` lists them, ``scripts/build_food_db.py`` writes
+The words and weights are in ``data/recipe_foods.json``: about 500 cooking ingredients by the words recipes use for them, with USDA's
+weights of a cup, a slice, "1 medium" and so on (``scripts/recipe_ingredients.py`` lists them, ``scripts/build_food_db.py`` writes
 the file). :func:`read_line` answers::
 
-    {"fdc_id": 170000, "sure": True, "grams": 220.0, "leave_out": False}
+    {"fdc_id": 170000, "sure": True, "grams": 220.0, "leave_out": False, "close": False}
 
 * ``sure``: every word of the line that names a food was understood, so the person is not asked to check it.
+* ``close``: the food is the closest one USDA has ("panko" is dry bread crumbs). It is counted, and the screen says so.
 * ``grams``: what the line weighs, or ``None`` when it does not say or USDA has no weight for that measure. Never a guess.
-* ``leave_out``: a seasoning with no amount ("salt to taste"). It is not counted, and the screen says so.
+* ``leave_out``: a line with no amount whose food hardly counts: a seasoning ("salt to taste"), or a food that is ``small`` in the table
+  ("olive oil", "lettuce"). It is not counted, and the screen says so.
 
 A line whose food is not in the table answers ``fdc_id: None``; the app then uses the person's own food search and asks.
 
@@ -46,6 +48,19 @@ PLAIN |= frozenset(P.words_of(
     "variety old fashioned style day everyday tiny little several couple whole intact stem on only part parts end ends top tops bottom cook cooked at refrigerated chunky shaved ribbon ribbons "
     "pint pints quart quarts gallon gallons punnet serving servings portion portions equal approx or mashed smashed broken bashed bruised grass-fed wild caught sustainable certified "
     "dice rasher rashers picked patted wiped scrubbed shucked hulled husked quarter quarters third thirds crushed flat back light handfuls bite wedge splash drizzle glug dollop scoop square squares"))
+# Colours, moods and more makers. "red onion" and "white beans" are in the table and are found first.
+PLAIN |= frozenset(P.words_of(
+    "red yellow purple pink golden gold orange green white rainbow colored coloured colorful tart crisp clover acacia flaky fluffy smooth velvety creamy mature tasty mild sharp info med sm lrg pcs "
+    "unbleached blanched warmed whisked boiling boiled loaf sheet bar brick log wheel tub pot nub slab shaving shavings crumble crumbles dozen giant spoon seedless pickling hearty rustic split segment segments "
+    "flesh english persian hothouse campari vine campari bell each total weight weighing around roughly count gently tightly pressed drain rinse chop slice dice mince peel grate optional pasteurized "
+    "lurpak cabot shamrock quaker duncan hines beth blends blend primal inspired sizzlefish naked marzetti mazola pam crisco land lake philadelphia hellmann heinz delallo barilla bertolli swanson "
+    "pillsbury nestle toll house ghirardelli hershey baker mccann mission goya ro tel bush progresso muir glen sargento kraft tillamook crystal knorr maggi pompeian colavita carapelli frontier simply organic "
+    "available deli counter also called known variety preference choice preferred usual thinner lengthwise crosswise diagonal diagonally bias matchstick matchsticks cubed bitesize lean refrigerator pre "
+    "sub ok okay leaving left over yolk-free tail-on peel-on shell stringed strings string removed removing discard discarded reserve reserved separate separately heaping zest"))
+# Said of a seasoning, these change nothing that counts. Of another food they might ("sweet", "smoked"), so the person looks.
+SEASONING_PLAIN = frozenset(P.words_of(
+    "grain flake flakes powder powdered sweet indian kashmiri hungarian spanish american italian mexican turkish greek thai ceylon mild smoked blend seed seeds pod pods stick granule granules kosher sea table iodized "
+    "rubbed tellicherry black brown spice spices seasoning herb herbs crumbled crushed garden california himalayan light dark mix"))
 # Kinds that do change the food. With the table's own entry they match ("dried basil"); without one the person looks.
 CHANGES = frozenset(("dry", "dried", "cooked", "light", "canned"))
 _CUT = re.compile(r"\bor\b|/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|"
@@ -58,6 +73,8 @@ _NOTE_KIND = re.compile(r"\b(cooked|dried|frozen|hard[- ]boiled)\b", re.IGNORECA
 _NOT_KIND = re.compile(r"\b(?:uncooked|un-cooked|not cooked|pre-cooked|pat(?:ted)? dried)\b", re.IGNORECASE)
 _PAREN = re.compile(r"\(([^()]*)\)")
 _BONES = re.compile(r"\bbone[- ]?in\b|\bon the bone\b", re.IGNORECASE)
+_BONELESS = re.compile(r"\bboneless\b|\bbone removed\b|\bdeboned\b", re.IGNORECASE)
+_SKIN_ON = re.compile(r"\bskin[- ]?on\b|\bwith (?:the )?skin\b", re.IGNORECASE)
 _WHOLE_BIRD = re.compile(r"\b(?:whole|rotisserie|roaster|barbecued)\s+(?:\w+\s+)?(?:chickens?|turkeys?|ducks?)\b(?!\s+(?:breast|thigh|leg|wing|drum))", re.IGNORECASE)
 _ABOUT = re.compile(r"^(?:about|approx(?:imately|\.)?|around|roughly|~|each about|total|weighing)\s*", re.IGNORECASE)
 _PLUS = re.compile(r"^(?:plus|\+|and|&)\s+", re.IGNORECASE)
@@ -67,9 +84,11 @@ _UP_TO_YOU = re.compile(r"\b(?:for|to) (?:serv|garnish|top|dust|greas|brush|fry|
                         r"\bif (?:needed|desired)|\bgarnish|\btoppings?\b|\bdesired\b|\bof (?:your )?choice", re.IGNORECASE)
 # "1 tsp each salt, cumin and paprika": more on the line than one food and one amount.
 _TWO_FOODS = re.compile(r"^[0-9./ ]+(?:[a-z]+\.? )?each\b", re.IGNORECASE)
+_EACH = re.compile(r"\beach(?: of)?\b:?", re.IGNORECASE)
+_LIST = re.compile(r",|;|\+|&|\band\b", re.IGNORECASE)
 # Things on an ingredient list that nobody eats, or that hold nothing.
 _NOT_FOOD = re.compile(r"\b(?:food colou?ring|skewers?|toothpicks?|parchment|baking paper|aluminum foil|foil|kitchen twine|twine|cupcake liners?|thermometer|piping bag|baking dish|roasting pan|"
-                       r"slow cooker|instant pot|ice cubes?|popsicle sticks?|edible flowers?)\b", re.IGNORECASE)
+                       r"slow cooker|instant pot|ice cubes?|popsicle sticks?|edible flowers?|liquid smoke|xanthan gum|guar gum|candy eyes|citric acid|cooler)\b", re.IGNORECASE)
 
 SIZES = (("extra large", "extra large"), ("extra-large", "extra large"), ("jumbo", "jumbo"), ("large", "large"), ("medium", "medium"), ("small", "small"), ("big", "large"))
 # Measure words a line can use for one of something. A food without a USDA weight for the word gets no amount.
@@ -101,16 +120,16 @@ def table() -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 
 
-def _phrase(words: list[str]) -> tuple[int, bool, int, int] | None:
-    """The longest run of ``words`` in the table, the last one of equals: ``(fdc_id, near, start, length)``."""
+def _phrase(words: list[str]) -> tuple[int, str, int, int] | None:
+    """The longest run of ``words`` in the table, the last one of equals: ``(fdc_id, group, start, length)``. ``group`` is "words", "close"
+    (USDA's closest food, counted) or "near" (a stand-in the person looks at)."""
     t = table()
     for length in range(min(MAX_PHRASE, len(words)), 0, -1):
         for start in range(len(words) - length, -1, -1):
             key = " ".join(words[start:start + length])
-            if key in t["words"]:
-                return t["words"][key], False, start, length
-            if key in t["near"]:
-                return t["near"][key], True, start, length
+            for group in ("words", "close", "near"):
+                if key in t[group]:
+                    return t[group][key], group, start, length
     return None
 
 
@@ -138,8 +157,14 @@ def _named(text: str) -> list[str]:
     return first if found else second
 
 
-def find_food(food_text: str, note: str | None, text: str) -> tuple[int | None, bool, list[str]]:
-    """``(fdc_id, sure, other words)`` for a line's food words, the note after its comma and the whole line."""
+def _is_plain(word: str, food: dict[str, Any]) -> bool:
+    if word in CHANGES:
+        return word in ("dry", "dried") and bool(food.get("trace") or food.get("dry"))
+    return word in PLAIN or (bool(food.get("trace")) and word in SEASONING_PLAIN)
+
+
+def find_food(food_text: str, note: str | None, text: str) -> tuple[int | None, str, list[str]]:
+    """``(fdc_id, group, other words)`` (see :func:`_phrase`; the line is sure when ``group`` is not "near" and no words are left) for a line's food words, the note after its comma and the whole line."""
     words = _named(P._PARENS.sub(" ", food_text or "").strip())
     note = note or ""
     if words and words[-1] in CITRUS and _JUICED.search(note):
@@ -156,18 +181,22 @@ def find_food(food_text: str, note: str | None, text: str) -> tuple[int | None, 
         tail = [w for w in words if w not in extra]
         for skip in range(len(tail)):  # "cooked, shredded chicken": the kind goes in front of the food's own words
             other = _phrase([*extra, *tail[skip:]])
-            if other and other[2] == 0 and other[3] > len(extra) and (best is None or other[3] > best[3] or (other[3] == best[3] and best[1])):
+            if other and other[2] == 0 and other[3] > len(extra) and (best is None or other[3] > best[3] or (other[3] == best[3] and best[1] == "near")):
                 best = (other[0], other[1], len(extra) + skip, other[3] - len(extra))
                 words, kind_words = [*extra, *tail], extra
                 break
     if best is None:
-        return None, False, words
-    fdc_id, near, start, length = best
+        return None, "near", words
+    fdc_id, group, start, length = best
     food = table()["foods"][str(fdc_id)]
     used = set(range(start, start + length)) | set(range(len(kind_words)))
-    left = [w for i, w in enumerate(words) if i not in used and not w.isdigit()
-            and (w not in PLAIN if w not in CHANGES else not (w in ("dry", "dried") and (food.get("trace") or food.get("dry"))))]
-    return fdc_id, not near and not left, left
+    left = [w for i, w in enumerate(words) if i not in used and not w.isdigit() and not _is_plain(w, food)]
+    if left or group == "near":  # "canned red kidney beans": again without the words that say nothing
+        bare = [w for w in words if w not in PLAIN and not w.isdigit()]
+        again = _phrase(bare)
+        if again and again[3] == len(bare) and again[3] > length and again[1] != "near":
+            return again[0], again[1], []
+    return fdc_id, group, left
 
 
 # --------------------------------------------------------------------------- #
@@ -228,6 +257,8 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any]) -> float | None:
                 grams = mass * (amount if each and (unit is None or unit in P.COUNT_UNITS) else 1)
                 break
     if grams is not None:
+        if "bone" in food and not _BONELESS.search(text) and (food.get("bones") or _BONES.search(text)):
+            grams *= food["bone"]  # bought with its bones: what is eaten
         return grams * food["cooked"] if "cooked" in food and not re.search(r"\bcooked\b", low) else grams
     if unit in ML:
         grams = _volume_g(amount, ML[unit], g, text)
@@ -286,14 +317,18 @@ def _said_volume(text: str, g: dict[str, float]) -> float | None:
     return None
 
 
+def _hardly_counts(food: dict[str, Any]) -> bool:
+    return bool(food.get("trace") or food.get("small"))
+
+
 def _all_seasoning(words: list[str]) -> bool:
-    """Every food among ``words`` is a seasoning: "kosher salt and freshly ground pepper"."""
+    """Every food among ``words`` hardly counts: "kosher salt and olive oil"."""
     foods = table()["foods"]
     while words:
         found = _phrase(words)
         if found is None:
-            return all(w in PLAIN for w in words)
-        if not foods[str(found[0])].get("trace"):
+            return all(w in PLAIN or w in SEASONING_PLAIN for w in words)
+        if not _hardly_counts(foods[str(found[0])]):
             return False
         words = [*words[:found[2]], *words[found[2] + found[3]:]]
     return True
@@ -324,6 +359,24 @@ def line_servings(line: dict[str, Any], food: dict[str, Any], *, own: bool = Fal
     return first if first is not None else second
 
 
+def split_each(line: str) -> list[str]:
+    """"1/2 tsp each onion powder, garlic powder and paprika" → one line for each food. Any other line comes back as it is, and so does
+    one with a part that names no food."""
+    text = P.normalise_line(line)
+    found = _EACH.search(text[:40])
+    if found is None:
+        return [line]
+    amount, rest = P.take_quantity(text)
+    unit, more = P.take_unit(rest) if amount is not None else (None, "")
+    if amount is None or not _EACH.match(more):
+        return [line]
+    parts = [part.strip(" .") for part in _LIST.split(P._PARENS.sub(" ", text[found.end():]))]
+    parts = [part for part in parts if any(w not in PLAIN for w in P.words_of(part))]
+    if not parts or any(_phrase(P.words_of(part)) is None for part in parts):
+        return [line]
+    return [f"{text[:found.start()].strip()} {part}" for part in parts]
+
+
 def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
     """:func:`parse.parse_line`'s answer → which food, whether that is sure, its grams, and whether to leave the line out."""
     swap = _SWAP.match(parsed["text"])
@@ -333,28 +386,31 @@ def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
         parsed = {**inner, "food_text": f"{inner['food_text']} {kind}"}
     text = parsed["text"]
     silent = parsed["amount"] is None
-    skip = {"fdc_id": None, "sure": True, "grams": None, "leave_out": True}
+    skip = {"fdc_id": None, "sure": True, "grams": None, "leave_out": True, "close": False}
     if _NOT_FOOD.search(P._PARENS.sub(" ", text)) or (silent and (P.is_heading(text) or len(re.sub(r"[^A-Za-z]", "", text)) < 3)):
         return skip
-    fdc_id, sure, left = find_food(parsed["food_text"], parsed["note"], text)
+    fdc_id, group, left = find_food(parsed["food_text"], parsed["note"], text)
     if fdc_id is None and parsed["note"]:  # "1 red, yellow, or orange bell pepper"
-        fdc_id, sure, left = find_food(re.split(r"\bor\b", parsed["note"], flags=re.IGNORECASE)[-1], None, text)
-    if _TWO_FOODS.search(P._PARENS.sub(" ", text)):
-        sure = False
+        fdc_id, group, left = find_food(re.split(r"\bor\b", parsed["note"], flags=re.IGNORECASE)[-1], None, text)
+    sure = group != "near" and not left and not _TWO_FOODS.search(P._PARENS.sub(" ", text))
     if fdc_id is None:
-        return skip if silent and _UP_TO_YOU.search(text) else {"fdc_id": None, "sure": False, "grams": None, "leave_out": False}
+        return skip if silent and _UP_TO_YOU.search(text) else {**skip, "sure": False, "leave_out": False}
     food = table()["foods"][str(fdc_id)]
+    if "skin" in food and _SKIN_ON.search(text):
+        fdc_id = food["skin"]
+        food = table()["foods"][str(fdc_id)]
+    close = group == "close"
     if silent:
-        out = bool(_UP_TO_YOU.search(text)) or (bool(food.get("trace")) and _all_seasoning(left))
-        return {"fdc_id": fdc_id, "sure": sure or out, "grams": None, "leave_out": out}
+        out = bool(_UP_TO_YOU.search(text)) or (_hardly_counts(food) and _all_seasoning(left))
+        return {"fdc_id": fdc_id, "sure": sure or out, "grams": None, "leave_out": out, "close": close}
     grams = line_grams(parsed, food)
     if grams is not None:
         grams = P._round2(grams)
         if not 0 < grams <= 50_000:
             grams = None
-    if _WHOLE_BIRD.search(text) and parsed["unit"] is None:  # USDA's weight is for one breast, and a bird's own weight has its bones
+    if _WHOLE_BIRD.search(text) and parsed["unit"] is None and "bones" not in food:  # USDA's weight is for one breast, and a bird's own weight has its bones
         sure = False
         grams = grams if any(_mass_in(m.group(1)) for m in _PAREN.finditer(text)) else None
-    elif _BONES.search(text):  # the weight has the bones in it: the person says how much is eaten
+    elif _BONES.search(text) and "bone" not in food:  # the weight has the bones in it: the person says how much is eaten
         sure = False
-    return {"fdc_id": fdc_id, "sure": sure, "grams": grams, "leave_out": grams is None and sure and bool(food.get("trace"))}
+    return {"fdc_id": fdc_id, "sure": sure, "grams": grams, "leave_out": grams is None and sure and bool(food.get("trace")), "close": close}

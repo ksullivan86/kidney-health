@@ -458,6 +458,7 @@ def _package(text: str) -> tuple[float, str, str] | None:
 
 
 _LABEL = re.compile(r"^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)", re.IGNORECASE)
+_EXTRA = re.compile(r"optional|garnish|topping|to serve", re.IGNORECASE)
 _AMOUNT_LAST = re.compile(r"^([^0-9:,()]{2,60}):\s*([0-9].*)$")
 _ABOUT_FIRST = re.compile(r"^(?:(?:about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])", re.IGNORECASE)
 _HEAPED = re.compile(r"^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+", re.IGNORECASE)
@@ -468,7 +469,12 @@ _AMOUNT_IN_NOTE = re.compile(r"^([^0-9,()]{2,60}),\s*([0-9][0-9./ ]*\s?(?:g|kg|o
 
 def _amount_first(text: str) -> str:
     """"Optional: 1 tsp sugar" → "1 tsp sugar", and "green cabbage: 500 g, minced" → "500 g green cabbage, minced"."""
-    text = _ABOUT_FIRST.sub("", _LABEL.sub("", text))
+    label = _LABEL.match(text)
+    if label:
+        text = text[label.end():]
+        if text[:1] not in "0123456789" and _EXTRA.match(label.group(0)):  # "Optional toppings: cilantro": keep that it is up to the cook
+            text = f"{text} (optional)"
+    text = _ABOUT_FIRST.sub("", text)
     match = _AMOUNT_LAST.match(text)
     if match is None:
         match = _AMOUNT_IN_NOTE.match(text)

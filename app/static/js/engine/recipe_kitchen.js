@@ -3,7 +3,7 @@
    made by scripts/build_food_db.py). Pure: no DOM, no I/O. Tests: tests/data/recipe_kitchen_vectors.json through
    `node tests/js/run_vectors.mjs`, which check the word list too.
 
-   Exposes KH.recipeKitchen = { readLine, lineServings, sameFood, PLAIN }. */
+   Exposes KH.recipeKitchen = { readLine, splitEach, lineServings, sameFood, PLAIN }. */
 (() => {
   'use strict';
   const root = typeof window !== 'undefined' ? window : globalThis;
@@ -14,22 +14,36 @@
   const has = (obj, k) => k != null && Object.prototype.hasOwnProperty.call(obj, k);
 
   // ---- twins of the constants in kitchen.py ----
-  const PLAIN = new Set(('about above additional any approx approximately arthur as at baby back bag bashed beaten below best big bite block bob bone boneless bottle '
-    + 'bottom bought box brewed broken bruised brushing bulb bunch c cage can canned caught certified chilled chopped chunk chunky cleaned clove cm '
-    + 'co coarse coarsely cold container cook cooked cooking cool cored couple cracked crown crumbled crushed crystal cube cubed cup cut dash day '
-    + 'defrosted deseeded desired deveined diamond dice diced divided dollop drained drizzle drizzling dusting each ear egg end equal everyday '
-    + 'extra farm fashioned favorite favourite fed few fillet fine finely firm firmly flat floret for free fresh freshly frozen frying g gallon '
-    + 'garnish generous generously glug goldn good gourmet gram grass grated greasing ground half halved handful happy head heaped heaping high '
-    + 'homemade hot hulled husked i if in inch intact into item jar jarred joe juiced julienned jumbo just kg kikkoman kind king kirkland knob '
-    + 'large lb leaf leftover level lifeway light lightly like little long loosely lovely maldon mashed mccormick medium melted mill minced mini ml '
-    + 'more morton my natural naturally nature needed new nice note old on only optional or organic ounce our oz package packed packet part pasture '
-    + 'patted peeled picked piece pinch pint pitted plain plump plus portion pound premium prepared punnet pure quality quart quarter quartered '
-    + 'raised range rasher raw real recipe refrigerated regular removed required rib ribbon rinsed ripe roasted room roughly salted scant scoop '
-    + 'scrubbed see seeded separated serve serving several shaved shelled shredded shucked sifted simply simplynature size sized skin skinless '
-    + 'slice sliced small smashed snipped soft softened some splash sprig sprinkle sprinkling square squeezed stalk stem stemmed stick store strip '
-    + 'style such sustainable t tablespoon tail taste tb tbs tbsp teaspoon temp temperature tender thawed thick thickly thin thinly third thumb tin '
-    + 'tinned tiny to toasted top torn trader trimmed tsp type uncooked unit unpeeled unsalted use used variety very warm washed we wedge well '
-    + 'whole wild wiped with without x you young your zested').split(' '));
+  const PLAIN = new Set(('about above acacia additional also any approx approximately around arthur as at available baby back bag baker bar barilla '
+    + 'bashed beaten bell below bertolli best beth bia big bite bitesize blanched blend block bob boiled boiling bone boneless '
+    + 'bottle bottom bought box brewed brick broken bruised brushing bulb bunch bush c cabot cage called campari can canned '
+    + 'carapelli caught certified chilled choice chop chopped chunk chunky cleaned clove clover cm co coarse coarsely colavita cold '
+    + 'colored colorful coloured container cook cooked cooking cool cored count counter couple cracked creamy crisco crisp crosswise '
+    + 'crown crumble crumbled crushed crystal cube cubed cup cut dash day defrosted delallo deli deseeded desired deveined diagonal '
+    + 'diagonally diamond dice diced discard discarded divided dollop dozen drain drained drizzle drizzling duncan dusting each ear '
+    + 'egg end english equal everyday extra farm fashioned favorite favourite fed few fillet fine finely firm firmly flaky flat '
+    + 'flesh floret fluffy for free fresh freshly frontier frozen frying g gallon garnish generous generously gently ghirardelli '
+    + 'giant glen glug gold golden goldn good gourmet goya gram grass grate grated greasing green ground half halved handful happy '
+    + 'head heaped heaping hearty heinz hellmann hershey high hine homemade hot hothouse house hulled husked i if in inch info '
+    + 'inspired intact into item jar jarred joe juiced julienned jumbo just kg kikkoman kind king kirkland knob knorr known kraft '
+    + 'lake land large lb leaf lean leaving left leftover lengthwise level lifeway light lightly like little loaf log long loosely '
+    + 'lovely lrg lurpak maggi maldon marzetti mashed matchstick mature mazola mccann mccormick med medium melted mild mill mince '
+    + 'minced mini mission ml more morton muir my naked natural naturally nature needed nestle new nice note nub ok okay old on only '
+    + 'optional or orange organic ounce our over oz package packed packet pam part pasteurized pasture patted pcs peel peeled '
+    + 'persian philadelphia picked pickling piece pillsbury pinch pink pint pitted plain plump plus pompeian portion pot pound pre '
+    + 'preference preferred premium prepared pressed primal progresso punnet pure purple quaker quality quart quarter quartered '
+    + 'rainbow raised range rasher raw real recipe red refrigerated refrigerator regular removed removing required reserve reserved '
+    + 'rib ribbon rinse rinsed ripe ro roasted room roughly rustic salted sargento scant scoop scrubbed see seeded seedless segment '
+    + 'separate separated separately serve serving several shamrock sharp shaved shaving sheet shell shelled shredded shucked sifted '
+    + 'simply simplynature size sized sizzlefish skin skinless slab slice sliced sm small smashed smooth snipped soft softened some '
+    + 'splash split spoon sprig sprinkle sprinkling square squeezed stalk stem stemmed stick store string stringed strip style sub '
+    + 'such sustainable swanson t tablespoon tail tart taste tasty tb tbs tbsp teaspoon tel temp temperature tender thawed thick '
+    + 'thickly thin thinly thinner third thumb tightly tillamook tin tinned tiny to toasted toll top torn total trader trimmed tsp '
+    + 'tub type unbleached uncooked unit unpeeled unsalted use used usual variety velvety very vine warm warmed washed we wedge '
+    + 'weighing weight well wheel whisked white whole wild wiped with without x yellow yolk you young your zest zested').split(' '));
+  const SEASONING_PLAIN = new Set(('american black blend brown california ceylon crumbled crushed dark flake garden grain granule greek herb himalayan hungarian '
+    + 'indian iodized italian kashmiri kosher light mexican mild mix pod powder powdered rubbed sea seasoning seed smoked spanish '
+    + 'spice stick sweet table tellicherry thai turkish').split(' '));
   const CHANGES = new Set(('canned cooked dried dry light').split(' '));
   const CUT = /\bor\b|\/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[/i;
   const SWAP = /^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: and (juice|zest))?(?: ?\([^()]*\))? ?(?:of|from) (.*)$/i;
@@ -39,13 +53,17 @@
   const NOTE_KIND = /\b(cooked|dried|frozen|hard[- ]boiled)\b/i;
   const NOT_KIND = /\b(?:uncooked|un-cooked|not cooked|pre-cooked|pat(?:ted)? dried)\b/i;
   const BONES = /\bbone[- ]?in\b|\bon the bone\b/i;
+  const BONELESS = /\bboneless\b|\bbone removed\b|\bdeboned\b/i;
+  const SKIN_ON = /\bskin[- ]?on\b|\bwith (?:the )?skin\b/i;
   const WHOLE_BIRD = /\b(?:whole|rotisserie|roaster|barbecued)\s+(?:\w+\s+)?(?:chickens?|turkeys?|ducks?)\b(?!\s+(?:breast|thigh|leg|wing|drum))/i;
   const PAREN = /\(([^()]*)\)/;
   const ABOUT = /^(?:about|approx(?:imately|\.)?|around|roughly|~|each about|total|weighing)\s*/i;
   const PLUS = /^(?:plus|\+|and|&)\s+/i;
   const UP_TO_YOU = /\b(?:for|to) (?:serv|garnish|top|dust|greas|brush|fry|sprinkl|drizzl|roll|decorat|finish|coat|taste|deep|shallow|the pan)|\boptional|\bas (?:needed|required|desired)|\bif (?:needed|desired)|\bgarnish|\btoppings?\b|\bdesired\b|\bof (?:your )?choice/i;
   const TWO_FOODS = /^[0-9./ ]+(?:[a-z]+\.? )?each\b/i;
-  const NOT_FOOD = /\b(?:food colou?ring|skewers?|toothpicks?|parchment|baking paper|aluminum foil|foil|kitchen twine|twine|cupcake liners?|thermometer|piping bag|baking dish|roasting pan|slow cooker|instant pot|ice cubes?|popsicle sticks?|edible flowers?)\b/i;
+  const EACH = /\beach(?: of)?\b:?/i;
+  const LIST = /,|;|\+|&|\band\b/i;
+  const NOT_FOOD = /\b(?:food colou?ring|skewers?|toothpicks?|parchment|baking paper|aluminum foil|foil|kitchen twine|twine|cupcake liners?|thermometer|piping bag|baking dish|roasting pan|slow cooker|instant pot|ice cubes?|popsicle sticks?|edible flowers?|liquid smoke|xanthan gum|guar gum|candy eyes|citric acid|cooler)\b/i;
   const CITRUS = ['lemon', 'lime', 'orange'];
   const SIZES = [['extra large', 'extra large'], ['extra-large', 'extra large'], ['jumbo', 'jumbo'], ['large', 'large'], ['medium', 'medium'], ['small', 'small'], ['big', 'large']];
   const COUNTS = new Set(('bag ball bar batch block bottle bouquet bowl box brick bulb bunch can carton chunk clove cm cob container cube dollop drizzle drop ear envelope filet '
@@ -65,13 +83,13 @@
   const said = (word, text) => new RegExp(`\\b${word}\\b`).test(text);
 
   // ---- Which food ----
-  // [fdc_id, near, start, length] of the longest run of words in the table, the last one of equals
+  // [fdc_id, group, start, length] of the longest run of words in the table, the last one of equals. group: words, close (USDA's
+  // closest food, counted) or near (a stand-in the person looks at)
   function phrase(words) {
     for (let length = Math.min(MAX_PHRASE, words.length); length > 0; length -= 1) {
       for (let start = words.length - length; start >= 0; start -= 1) {
         const key = words.slice(start, start + length).join(' ');
-        if (has(T.words, key)) return [T.words[key], false, start, length];
-        if (has(T.near, key)) return [T.near[key], true, start, length];
+        for (const group of ['words', 'close', 'near']) if (has(T[group], key)) return [T[group][key], group, start, length];
       }
     }
     return null;
@@ -95,7 +113,11 @@
     }
     return found ? first : second;
   }
-  // [fdc_id, sure, other words]
+  function isPlain(word, food) {
+    if (CHANGES.has(word)) return (word === 'dry' || word === 'dried') && !!(food.trace || food.dry);
+    return PLAIN.has(word) || (!!food.trace && SEASONING_PLAIN.has(word));
+  }
+  // [fdc_id, group, other words]
   function findFood(foodText, rawNote, text) {
     let words = named(noBrackets(foodText).trim());
     const note = rawNote || '';
@@ -111,19 +133,23 @@
       const tail = words.filter((w) => !extra.includes(w));
       for (let skip = 0; skip < tail.length; skip += 1) { // "cooked, shredded chicken": the kind goes in front of the food's own words
         const other = phrase([...extra, ...tail.slice(skip)]);
-        if (other && other[2] === 0 && other[3] > extra.length && (!best || other[3] > best[3] || (other[3] === best[3] && best[1]))) {
+        if (other && other[2] === 0 && other[3] > extra.length && (!best || other[3] > best[3] || (other[3] === best[3] && best[1] === 'near'))) {
           best = [other[0], other[1], extra.length + skip, other[3] - extra.length];
           words = [...extra, ...tail]; kindWords = extra;
           break;
         }
       }
     }
-    if (!best) return [null, false, words];
-    const [fdcId, near, start, length] = best;
+    if (!best) return [null, 'near', words];
+    const [fdcId, group, start, length] = best;
     const food = T.foods[fdcId];
-    const left = words.filter((w, i) => !(i >= start && i < start + length) && i >= kindWords.length && !/^[0-9]+$/.test(w)
-      && (CHANGES.has(w) ? !((w === 'dry' || w === 'dried') && (food.trace || food.dry)) : !PLAIN.has(w)));
-    return [fdcId, !near && !left.length, left];
+    const left = words.filter((w, i) => !(i >= start && i < start + length) && i >= kindWords.length && !/^[0-9]+$/.test(w) && !isPlain(w, food));
+    if (left.length || group === 'near') { // "canned red kidney beans": again without the words that say nothing
+      const bare = words.filter((w) => !PLAIN.has(w) && !/^[0-9]+$/.test(w));
+      const again = phrase(bare);
+      if (again && again[3] === bare.length && again[3] > length && again[1] !== 'near') return [again[0], again[1], []];
+    }
+    return [fdcId, group, left];
   }
 
   // ---- How much ----
@@ -179,6 +205,7 @@
         break;
       }
     }
+    if (grams != null && has(food, 'bone') && !BONELESS.test(text) && (food.bones || BONES.test(text))) grams *= food.bone; // bought with its bones: what is eaten
     if (grams != null) return has(food, 'cooked') && !/\bcooked\b/.test(low) ? grams * food.cooked : grams;
     if (has(ML, unit)) {
       grams = volumeG(amount, ML[unit], g, text);
@@ -224,13 +251,14 @@
     return has(g, 'each') ? amount * g.each : saidVolume(text, g);
   }
 
-  // Every food among the words is a seasoning: "kosher salt and freshly ground pepper"
+  const hardlyCounts = (food) => !!(food.trace || food.small);
+  // Every food among the words hardly counts: "kosher salt and olive oil"
   function allSeasoning(list) {
     let words = list;
     while (words.length) {
       const found = phrase(words);
-      if (!found) return words.every((w) => PLAIN.has(w));
-      if (!T.foods[found[0]].trace) return false;
+      if (!found) return words.every((w) => PLAIN.has(w) || SEASONING_PLAIN.has(w));
+      if (!hardlyCounts(T.foods[found[0]])) return false;
       words = [...words.slice(0, found[2]), ...words.slice(found[2] + found[3])];
     }
     return true;
@@ -253,7 +281,20 @@
     const [first, second] = measured && !own ? [label, weighed] : [weighed, label];
     return first != null ? first : second;
   }
-  /** parseLine's answer → { fdc_id, sure, grams, leave_out } (kitchen.read_line). */
+  /** "1/2 tsp each onion powder, garlic powder and paprika" → one line for each food (kitchen.split_each). */
+  function splitEach(line) {
+    const text = P.normaliseLine(line);
+    const found = EACH.exec(text.slice(0, 40));
+    if (!found) return [line];
+    const [amount, rest] = P.takeQuantity(text);
+    const more = amount != null ? P.takeUnit(rest)[1] : '';
+    if (amount == null || !/^each(?: of)?\b/i.test(more)) return [line];
+    const parts = noBrackets(text.slice(found.index + found[0].length)).split(LIST).map((p) => p.replace(/^[ .]+|[ .]+$/g, ''))
+      .filter((p) => wordsOf(p).some((w) => !PLAIN.has(w)));
+    if (!parts.length || parts.some((p) => !phrase(wordsOf(p)))) return [line];
+    return parts.map((p) => `${text.slice(0, found.index).trim()} ${p}`);
+  }
+  /** parseLine's answer → { fdc_id, sure, grams, leave_out, close } (kitchen.read_line). */
   function readLine(line) {
     let parsed = line;
     const swap = SWAP.exec(parsed.text);
@@ -264,28 +305,30 @@
     }
     const { text } = parsed;
     const silent = parsed.amount == null;
-    const skip = { fdc_id: null, sure: true, grams: null, leave_out: true };
+    const skip = { fdc_id: null, sure: true, grams: null, leave_out: true, close: false };
     if (NOT_FOOD.test(noBrackets(text)) || (silent && (P.isHeading(text) || text.replace(/[^A-Za-z]/g, '').length < 3))) return skip;
-    let [fdcId, sure, left] = findFood(parsed.food_text, parsed.note, text);
-    if (fdcId == null && parsed.note) [fdcId, sure, left] = findFood(parsed.note.split(/\bor\b/i).pop(), null, text); // "1 red, yellow, or orange bell pepper"
-    if (TWO_FOODS.test(noBrackets(text))) sure = false;
-    if (fdcId == null) return silent && UP_TO_YOU.test(text) ? skip : { fdc_id: null, sure: false, grams: null, leave_out: false };
-    const food = T.foods[fdcId];
+    let [fdcId, group, left] = findFood(parsed.food_text, parsed.note, text);
+    if (fdcId == null && parsed.note) [fdcId, group, left] = findFood(parsed.note.split(/\bor\b/i).pop(), null, text); // "1 red, yellow, or orange bell pepper"
+    let sure = group !== 'near' && !left.length && !TWO_FOODS.test(noBrackets(text));
+    if (fdcId == null) return silent && UP_TO_YOU.test(text) ? skip : { ...skip, sure: false, leave_out: false };
+    let food = T.foods[fdcId];
+    if (has(food, 'skin') && SKIN_ON.test(text)) { fdcId = food.skin; food = T.foods[fdcId]; }
+    const close = group === 'close';
     if (silent) {
-      const out = UP_TO_YOU.test(text) || (!!food.trace && allSeasoning(left));
-      return { fdc_id: fdcId, sure: sure || out, grams: null, leave_out: out };
+      const out = UP_TO_YOU.test(text) || (hardlyCounts(food) && allSeasoning(left));
+      return { fdc_id: fdcId, sure: sure || out, grams: null, leave_out: out, close };
     }
     let grams = lineGrams(parsed, food);
     if (grams != null) {
       grams = round2(grams);
       if (!(grams > 0 && grams <= 50000)) grams = null;
     }
-    if (WHOLE_BIRD.test(text) && parsed.unit == null) { // USDA's weight is for one breast, and a bird's own weight has its bones
+    if (WHOLE_BIRD.test(text) && parsed.unit == null && !food.bones) { // USDA's weight is for one breast, and a bird's own weight has its bones
       sure = false;
       if (!brackets(text).some((m) => massIn(m[1]))) grams = null;
-    } else if (BONES.test(text)) sure = false; // the weight has the bones in it: the person says how much is eaten
-    return { fdc_id: fdcId, sure, grams, leave_out: grams == null && sure && !!food.trace };
+    } else if (BONES.test(text) && !has(food, 'bone')) sure = false; // the weight has the bones in it: the person says how much is eaten
+    return { fdc_id: fdcId, sure, grams, leave_out: grams == null && sure && !!food.trace, close };
   }
 
-  KH.recipeKitchen = { readLine, lineServings, sameFood, PLAIN };
+  KH.recipeKitchen = { readLine, splitEach, lineServings, sameFood, PLAIN };
 })();

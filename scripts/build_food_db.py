@@ -82,9 +82,12 @@ from recipe_ingredients import MARKS, NOTES, RECIPE_FOODS  # noqa: E402
 
 ZIP_URL = "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
 ZIP_NAME = "FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+# Two more USDA lists, for foods SR Legacy lacks (prosciutto, oat milk, coconut flour): the survey foods (FNDDS 2021-2023) and Foundation Foods.
+MORE_ZIPS = ("FoodData_Central_survey_food_csv_2024-10-31.zip", "FoodData_Central_foundation_food_csv_2025-04-24.zip")
 
 SOURCE = (
-    "USDA FoodData Central, SR Legacy (April 2018 release), "
+    "USDA FoodData Central, SR Legacy (April 2018 release), and for a few recipe foods the survey foods "
+    "(FNDDS, October 2024 release) and Foundation Foods (April 2025 release), "
     "https://fdc.nal.usda.gov/ - public domain. Nutrients are per the listed "
     "household serving, scaled from the USDA per-100 g values. Entries with a "
     "negative fdc_id are not USDA records; their values come from product labels."
@@ -132,19 +135,20 @@ def fail(msg: str) -> None:
 
 
 # --------------------------------------------------------------------- download
-def ensure_zip(cache_dir: Path) -> Path:
+def ensure_zip(cache_dir: Path, name: str = ZIP_NAME) -> Path:
     cache_dir.mkdir(parents=True, exist_ok=True)
-    target = cache_dir / ZIP_NAME
+    target = cache_dir / name
+    url = ZIP_URL.replace(ZIP_NAME, name)
     if target.exists() and zipfile.is_zipfile(target):
         log(f"Using cached {target}")
         return target
-    log(f"Downloading {ZIP_URL} -> {target}")
+    log(f"Downloading {url} -> {target}")
     ctx = ssl.create_default_context()  # honours SSL_CERT_FILE / system CA store
     opener = urllib.request.build_opener(
         urllib.request.ProxyHandler(),  # reads HTTPS_PROXY / NO_PROXY from the env
         urllib.request.HTTPSHandler(context=ctx),
     )
-    req = urllib.request.Request(ZIP_URL, headers={"User-Agent": "kidney-health-build-food-db/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "kidney-health-build-food-db/1.0"})
     fd, tmp_name = tempfile.mkstemp(dir=cache_dir, suffix=".part")
     try:
         with opener.open(req, timeout=120) as resp, os.fdopen(fd, "wb") as out:
@@ -189,10 +193,19 @@ def read_foods(zf: zipfile.ZipFile, wanted: set[int]) -> dict[int, str]:
 def read_food_nutrients(zf: zipfile.ZipFile, wanted: set[int]) -> dict[int, dict[int, float]]:
     per100: dict[int, dict[int, float]] = defaultdict(dict)
     wanted_s = {str(i) for i in wanted}
-    nutrient_s = {str(i) for i in NUTRIENT_IDS}
+    # The survey file names a nutrient by its older number (208 is energy, 1008 here). Foundation Foods gives energy as 2048 or 2047.
+    names = {r["nutrient_nbr"].removesuffix(".0"): int(r["id"]) for r in open_member(zf, "nutrient.csv") if int(r["id"]) in NUTRIENT_IDS}
+    names |= {str(i): i for i in NUTRIENT_IDS}
+    energy: dict[int, dict[str, float]] = defaultdict(dict)
     for r in open_member(zf, "food_nutrient.csv"):  # ~36 MB, streamed
-        if r["fdc_id"] in wanted_s and r["nutrient_id"] in nutrient_s:
-            per100[int(r["fdc_id"])][int(r["nutrient_id"])] = float(r["amount"])
+        if r["fdc_id"] not in wanted_s or not r["amount"]:
+            continue
+        if r["nutrient_id"] in ("2047", "2048"):
+            energy[int(r["fdc_id"])][r["nutrient_id"]] = float(r["amount"])
+        elif r["nutrient_id"] in names:
+            per100[int(r["fdc_id"])][names[r["nutrient_id"]]] = float(r["amount"])
+    for fid, values in energy.items():
+        per100[fid].setdefault(1008, values.get("2048", values.get("2047")))
     return per100
 
 
@@ -205,7 +218,9 @@ def read_portions(zf: zipfile.ZipFile, wanted: set[int]) -> dict[int, list[tuple
             continue
         unit = units.get(r["measure_unit_id"], "")
         unit = "" if unit == "undetermined" else unit
-        desc = " ".join(p for p in (r["amount"], unit, r["modifier"]) if p).strip()
+        desc = " ".join(p for p in (r["amount"], unit, r.get("portion_description"), r["modifier"]) if p).strip()
+        if r.get("portion_description"):  # a survey food: the words are there, and "modifier" is a code
+            desc = r["portion_description"]
         portions[int(r["fdc_id"])].append((desc, float(r["gram_weight"])))
     return portions
 
@@ -264,14 +279,14 @@ def validate_entry(e: dict, seen_names: set, seen_ids: set) -> None:
 def build_usda_entry(e: dict, descriptions: dict, per100: dict) -> dict:
     fid = e["fdc_id"]
     if fid not in descriptions:
-        fail(f"{e['name']!r}: fdc_id {fid} is not in SR Legacy food.csv")
+        fail(f"{e['name']!r}: fdc_id {fid} is not in USDA's food.csv")
     amounts = per100.get(fid, {})
     scale = e["serving_g"] / 100.0
     nutrients = {}
     for key, nid, _unit in NUTRIENTS:
         if nid in amounts:
             nutrients[key] = round_value(key, amounts[nid] * scale)
-        elif nid in OPTIONAL_IDS:
+        elif nid in OPTIONAL_IDS or key in e.get("unknown", ()):
             nutrients[key] = None
         else:
             fail(f"{e['name']!r} (fdc {fid}, {descriptions[fid]!r}): nutrient {nid} ({key}) is missing")
@@ -354,7 +369,7 @@ def recipe_entries() -> list[dict]:
     if unknown := sorted({n for group in (*MARKS.values(), NOTES) for n in group} - names):
         fail(f"recipe_ingredients.py marks foods it does not add: {unknown}")
     return [{"fdc_id": r["fdc_id"], "name": r["new"][0], "category": r["new"][1], "serving_desc": r["new"][2], "serving_g": r["new"][3],
-             "flags": [*(flag for flag, names in MARKS.items() if r["new"][0] in names), "ingredient"], "kidney_notes": NOTES.get(r["new"][0])}
+             "flags": [*(flag for flag, names in MARKS.items() if r["new"][0] in names), "ingredient"], "kidney_notes": NOTES.get(r["new"][0]), "unknown": r["unknown"]}
             for r in RECIPE_FOODS if r["new"]]
 
 
@@ -391,19 +406,31 @@ def measures_of(portions: list[tuple[str, float]]) -> dict[str, float]:
     return out
 
 
-def recipe_table(portions: dict[int, list[tuple[str, float]]]) -> dict:
-    """``{"words": {"olive oil": fdc_id}, "near": {"mirin": fdc_id}, "foods": {fdc_id: {"g": {...}, "trace": true, "cooked": 0.29}}}`` for the recipe import."""
-    words: dict[str, int] = {}
+_MARKS = {"~": "near", "=": "close"}
+
+
+def hardly_counts(food: dict) -> bool:
+    """A serving of it adds almost nothing the app follows: a recipe line that names it without an amount can be left out."""
+    n = food["nutrients"]
+    limits = {"carbs_g": 5, "potassium_mg": 100, "phosphorus_mg": 100, "sodium_mg": 250}
+    return (food["category"] in ("Fruits", "Vegetables", "Dairy & Alternatives", "Condiments & Sauces")
+            and all(n[key] is not None and n[key] <= most for key, most in limits.items()))
+
+
+def recipe_table(portions: dict[int, list[tuple[str, float]]], built: dict[int, dict]) -> dict:
+    """``{"words": {"olive oil": fdc_id}, "near": {"mirin": fdc_id}, "close": {"panko": fdc_id}, "foods": {fdc_id: {"g": {...}, "trace": true, "cooked": 0.29}}}`` for the recipe import."""
+    words: dict[str, tuple[str, int]] = {}
     foods: dict[str, dict] = {}
     for r in RECIPE_FOODS:
         fid = r["fdc_id"]
         if str(fid) in foods:
             fail(f"recipe_ingredients.py lists {fid} twice")
         for phrase in r["words"]:
-            key = ("~" if phrase.startswith("~") else "") + " ".join(words_of(phrase))
-            if not key or words.get(key, fid) != fid:
-                fail(f"recipe_ingredients.py: {phrase!r} ({key!r}) names both {words.get(key)} and {fid}")
-            words[key] = fid
+            key = " ".join(words_of(phrase))
+            entry = (_MARKS.get(phrase[0], "words"), fid)
+            if not key or words.get(key, entry) != entry:
+                fail(f"recipe_ingredients.py: {phrase!r} ({key!r}) names both {words.get(key)} and {entry}")
+            words[key] = entry
         grams = measures_of(portions.get(fid, []))
         if r["cup"]:
             grams["cup"] = r["cup"]
@@ -412,10 +439,11 @@ def recipe_table(portions: dict[int, list[tuple[str, float]]]) -> dict:
             if name not in r["also"] and not any(abs(g - k) <= max(0.06, 0.03 * k) for k in known):
                 fail(f"recipe_ingredients.py: {fid} {name}={g} is not a USDA portion: {portions.get(fid)}")
             grams[name] = g
-        foods[str(fid)] = {"g": dict(sorted(grams.items())), **({"trace": True} if r["trace"] else {}),
-                           **({"dry": True} if r["new"] and r["new"][0].startswith("Dry ") else {}), **{k: r[k] for k in ("cooked", "drained") if r[k]}}
-    near = {k[1:]: v for k, v in words.items() if k.startswith("~")}
-    return {"words": {k: v for k, v in words.items() if k[0] != "~"}, "near": near, "foods": foods}
+        foods[str(fid)] = {"g": dict(sorted(grams.items())), **({"trace": True} if r["trace"] else {"small": True} if hardly_counts(built[fid]) else {}),
+                           **({"dry": True} if r["new"] and r["new"][0].startswith("Dry ") else {}), **{k: r[k] for k in ("cooked", "drained", "bone", "bones", "skin") if r[k]}}
+    if lost := sorted(r["skin"] for r in RECIPE_FOODS if r["skin"] and str(r["skin"]) not in foods):
+        fail(f"recipe_ingredients.py: skin= names foods that are not in the table: {lost}")
+    return {**{group: {k: fid for k, (name, fid) in words.items() if name == group} for group in ("words", "near", "close")}, "foods": foods}
 
 
 def write_recipe_table(table: dict) -> None:
@@ -423,7 +451,7 @@ def write_recipe_table(table: dict) -> None:
     (REPO / "data" / "recipe_foods.json").write_text(text + "\n", encoding="utf-8")
     (REPO / "app" / "static" / "js" / "engine" / "recipe_foods.js").write_text(
         "/* Generated by scripts/build_food_db.py from scripts/recipe_ingredients.py: the words recipes use for a food, and what a\n"
-        "   kitchen measure of it weighs (USDA SR Legacy). The server reads the same table from data/recipe_foods.json. */\n"
+        "   kitchen measure of it weighs (USDA FoodData Central). The server reads the same table from data/recipe_foods.json. */\n"
         f"(() => {{ 'use strict'; const root = typeof window !== 'undefined' ? window : globalThis; (root.KH = root.KH || {{}}).recipeFoods = {text}; }})();\n", encoding="utf-8")
 
 
@@ -462,12 +490,17 @@ def main() -> None:
     with zipfile.ZipFile(zip_path) as zf:
         read_nutrient_units(zf)
         descriptions = read_foods(zf, wanted)
-        missing = sorted(wanted - set(descriptions))
-        if missing:
-            fail(f"fdc_ids not found in food.csv: {missing}")
         log(f"Reading food_nutrient.csv for {len(wanted)} foods ...")
         per100 = read_food_nutrients(zf, wanted)
         portions = read_portions(zf, wanted)
+    for name in MORE_ZIPS:
+        rest = wanted - set(descriptions)
+        with zipfile.ZipFile(ensure_zip(args.cache_dir, name)) as zf:
+            descriptions |= read_foods(zf, rest)
+            per100 |= read_food_nutrients(zf, rest)
+            portions |= read_portions(zf, rest)
+    if missing := sorted(wanted - set(descriptions)):
+        fail(f"fdc_ids not found in food.csv: {missing}")
 
     run_sanity(per100)
 
@@ -477,7 +510,7 @@ def main() -> None:
 
     check_portions(curated, portions, args.verbose)
     check_flag_invariants(foods)
-    write_recipe_table(recipe_table(portions))
+    write_recipe_table(recipe_table(portions, {f["fdc_id"]: f for f in foods}))
 
     doc = {"version": args.version, "source": SOURCE, "foods": foods}
     args.out.parent.mkdir(parents=True, exist_ok=True)

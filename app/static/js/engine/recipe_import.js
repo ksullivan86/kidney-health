@@ -532,6 +532,7 @@
     return text.slice(a, b);
   }
   const LABEL = /^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)/i;
+  const EXTRA = /^(?:optional|garnish|topping|to serve)/i;
   const AMOUNT_LAST = /^([^0-9:,()]{2,60}):\s*([0-9].*)$/;
   const ABOUT_FIRST = /^(?:(?:about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])/i;
   const HEAPED = /^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+/i;
@@ -540,7 +541,10 @@
   const AMOUNT_IN_NOTE = /^([^0-9,()]{2,60}),\s*([0-9][0-9./ ]*\s?(?:g|kg|oz|ounces?|lbs?|pounds?|ml|cups?|tbsp|tsp|tablespoons?|teaspoons?))$/i;
   // twin of parse._amount_first: "Optional: 1 tsp sugar" → "1 tsp sugar", "green cabbage: 500 g, minced" → "500 g green cabbage, minced"
   function amountFirst(line) {
-    const text = line.replace(LABEL, '').replace(ABOUT_FIRST, '');
+    const label = LABEL.exec(line);
+    let text = label ? line.slice(label[0].length) : line;
+    if (label && !/^[0-9]/.test(text) && EXTRA.test(label[0])) text += ' (optional)'; // "Optional toppings: cilantro": keep that it is up to the cook
+    text = text.replace(ABOUT_FIRST, '');
     let m = AMOUNT_LAST.exec(text);
     if (!m) { m = AMOUNT_IN_NOTE.exec(text); return m ? `${m[2]} ${m[1].trim()}` : text; }
     const comma = m[2].indexOf(',');
