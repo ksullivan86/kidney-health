@@ -12,9 +12,12 @@ Recipes from a link or pasted ingredients need far less fixing by hand.
 ### Added
 
 * **The app fills in the food and the weight for most ingredient lines**, and opens only the lines it is not sure of. On 60 real
-  recipes, the lines left to fix fell from 293 to 92 of 785.
-* 312 cooking foods from USDA: raw meat and fish, dry pasta, rice and beans, flours, herbs, spices, broths and canned vegetables.
-* Weights for cups, spoons, cloves, slices, cans and "1 medium", from USDA.
+  recipes, the lines left to fix fell from 293 to 23 of about 790. On 105 recipes it had not seen before, 94 of 100 lines needed nothing.
+* **AI can fill in the lines still open**, on your local AI first or a cloud AI if you allow it. It sees only those lines. It names the
+  food and the weight, and the numbers still come from the app's food list. Those lines are marked **AI**.
+* 432 cooking foods from USDA: raw meat and fish, dry pasta, rice and beans, flours, herbs, spices, sauces, cheeses and canned vegetables.
+* When USDA does not list a food, the closest one is used and the row says so.
+* Weights for cups, spoons, cloves, slices, cans and "1 medium", from USDA. Meat with bones is counted without them.
 
 ### Changed
 

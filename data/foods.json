@@ -12284,6 +12284,31 @@
    "kidney_notes": null
   },
   {
+   "fdc_id": 170851,
+   "name": "Ricotta cheese, whole milk",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1/2 cup (124 g)",
+   "serving_g": 124,
+   "nutrients": {
+    "calories_kcal": 186.0,
+    "protein_g": 9.3,
+    "fat_g": 12.6,
+    "sat_fat_g": 8.0,
+    "carbs_g": 9.0,
+    "fiber_g": 0.0,
+    "sugar_g": 0.3,
+    "sodium_mg": 136,
+    "potassium_mg": 272,
+    "phosphorus_mg": 191,
+    "calcium_mg": 255,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
    "fdc_id": 170171,
    "name": "Coconut cream, canned, sweetened",
    "category": "Condiments & Sauces",
@@ -13479,6 +13504,81 @@
     "potassium_mg": 73,
     "phosphorus_mg": 12,
     "calcium_mg": 2,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169250,
+   "name": "Lotus root, raw",
+   "category": "Vegetables",
+   "serving_desc": "10 slices (81 g)",
+   "serving_g": 81,
+   "nutrients": {
+    "calories_kcal": 59.9,
+    "protein_g": 2.1,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 14.0,
+    "fiber_g": 4.0,
+    "sugar_g": null,
+    "sodium_mg": 32,
+    "potassium_mg": 450,
+    "phosphorus_mg": 81,
+    "calcium_mg": 36,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169308,
+   "name": "Taro, raw",
+   "category": "Vegetables",
+   "serving_desc": "1 cup, sliced (104 g)",
+   "serving_g": 104,
+   "nutrients": {
+    "calories_kcal": 116.5,
+    "protein_g": 1.6,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 27.5,
+    "fiber_g": 4.3,
+    "sugar_g": 0.4,
+    "sodium_mg": 11,
+    "potassium_mg": 615,
+    "phosphorus_mg": 87,
+    "calcium_mg": 45,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169284,
+   "name": "Soybean sprouts, raw",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (35 g)",
+   "serving_g": 35,
+   "nutrients": {
+    "calories_kcal": 42.7,
+    "protein_g": 4.6,
+    "fat_g": 2.3,
+    "sat_fat_g": 0.3,
+    "carbs_g": 3.3,
+    "fiber_g": 0.4,
+    "sugar_g": null,
+    "sodium_mg": 5,
+    "potassium_mg": 169,
+    "phosphorus_mg": 57,
+    "calcium_mg": 23,
     "fluid_ml": 0
    },
    "flags": [

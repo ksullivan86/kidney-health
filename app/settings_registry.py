@@ -834,7 +834,7 @@ register(
         env="AI_ROUTE_RECIPES",
         label="Which AI suggests and reworks recipes",
         help="local, cloud, off, any or local_then_cloud (the cloud AI only when the local answer fails the app's checks). "
-        "Default local. It sends the foods and amounts of a recipe, never its name, note, steps or link, and the words of a web page a person asks it to read a recipe from.",
+        "Default local. It sends the foods and amounts of a recipe, never its name, note, steps or link, the ingredient lines of a recipe the app is not sure of, and the words of a web page a person asks it to read a recipe from.",
     ),
     SettingDef(
         key="ai.recipe_steps",

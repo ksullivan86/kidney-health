@@ -22,6 +22,9 @@ handbook: **Planning, menus and shopping → Import a recipe**. Recipes themselv
 
    The search looks in the person's own list first, then at USDA when the server can. If neither has it, **Add as a new food**
    opens the food form, and the new food goes straight into the line. So no ingredient is ever a dead end.
+
+   **AI can fill in the open lines.** With an AI for **Recipes**, the person taps **Let AI fill in …** and picks Local or Cloud. After
+   they agree once, it runs by itself for the next recipe. See [below](#ai-for-the-lines-still-open).
 3. Under the lines: one serving's potassium, phosphorus, sodium, protein, carbohydrate and the rest, the kidney warnings for one
    serving, and always this sentence: "These numbers are estimates. Recipe sites rarely list potassium or phosphorus, so the app
    works them out from its own food list. Cooking, soaking and draining change what ends up on the plate, and the app does not
@@ -41,11 +44,14 @@ What the app does with a line:
 * It reads the amount and unit ("1 ½ cups", "2 (15-ounce) cans", "a pinch of"), the food words, and keeps what comes after a comma
   as a note ("3 cloves garlic, minced").
   Words in front of the food stay with it: "boneless, skinless chicken breasts" is chicken breast.
-* It looks the food up in a table of about 400 cooking foods, by the words recipes use for them (`data/recipe_foods.json`). The
-  weights of a cup, a clove, a can or "1 medium" are USDA's (SR Legacy). A raw or dry food in the recipe is the raw or dry food in
+* It looks the food up in a table of more than 600 cooking foods, by the words recipes use for them (`data/recipe_foods.json`). The
+  weights of a cup, a clove, a can or "1 medium" are USDA's (SR Legacy, Foundation Foods and the survey foods). A raw or dry food in the recipe is the raw or dry food in
   the list, so a pound of chicken and a cup of dry orzo need no working out.
-* It is **sure** only when every word that names a food was understood. "1 cup dragon sauce", "1 rotisserie chicken" and "2 lb
-  bone-in thighs" are asked about.
+* It is **sure** only when every word that names a food was understood. "1 cup dragon sauce" and "1 rotisserie chicken" are asked
+  about.
+* When USDA does not list a food but has one much like it, the closest one is counted, and the row says **closest food in the list**.
+* A weight with bones in it ("2 lb bone-in thighs") is counted without them, using USDA's share of bone.
+* "1 tsp each salt, paprika and cumin" becomes a line for each.
 * The person's own food comes first when its name is what the line says, such as their brand of whole wheat orzo.
 * A food that is not in the table is searched for in the person's own foods and the built-in list, and always asked about.
 * When USDA has no weight for a measure, the box is empty and the person types the amount. **Never a guess, never 0.**
@@ -53,6 +59,16 @@ What the app does with a line:
 * A food that does not list a nutrient makes the total "at least" (or "not listed"), as everywhere in the app.
 * The page's own nutrition panel is never used: it usually leaves out potassium and phosphorus.
 * A food marked as a low treatment stays one in the recipe, as in any saved meal. Nothing here warns against treating a low.
+
+## AI for the lines still open
+
+* It needs an AI for **Recipes** ([`ai.md`](ai.md)). The local AI is asked first. The cloud AI is the backup, only where the owner and
+  the person allow it.
+* **Only the open lines are sent**, with how many servings the recipe makes. Not the recipe's name, its link or anything about the person.
+* The AI answers with the name of a food and a weight. The app looks the food up in its own list, so **the numbers are never the AI's**.
+* A weight the recipe gives is kept, whatever the AI says.
+* A line filled in this way is marked **AI**, and **Change** opens it. A food the app's list does not have stays open for the person.
+* In the iPhone app this runs on the paired server.
 
 ## Turn on web pages (server owner)
 
@@ -120,4 +136,4 @@ cannot, leave it off: pasting works with no network.
   `js/engine/recipe_import.js`, pinned by `tests/data/lists_recipes_vectors.json` (`tests/data/gen_lists_recipes_vectors.py`;
   `node tests/js/run_vectors.mjs`).
 * Screens: `js/views/recipe_import.js`. Tests: `tests/test_recipe_import.py` (a fake site behind the real transport,
-  `tests/lists_support.py`), `tests/test_lists_recipes_ui.py`, and the Chromium walk `tools/e2e/lists_recipes.py`.
+  `tests/lists_support.py`), `tests/test_lists_recipes_ui.py`, `tests/test_recipe_lines_ai.py`, and the Chromium walks `tools/e2e/lists_recipes.py` and `tools/e2e/recipe_ai.py`.

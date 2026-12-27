@@ -192,11 +192,17 @@ See [Optional AI](ai.md) for what is sent and where.
    The app opens only the lines it is not sure of, and says why. For each of those:
    * pick a suggestion, or **Search for another food…**. When the app does not know the food, tap **Find this food**. If your list
      does not have it, the app looks at USDA when it can, or tap **Add as a new food** and copy the numbers from the label;
-   * type the amount if the box is empty. You can type servings, grams or ounces. Meat with bones is always asked about, because
-     the recipe's weight has the bones in it;
+   * type the amount if the box is empty. You can type servings, grams or ounces. Meat with bones is counted without them.
+     When the app cannot tell how much of it is bone, it asks;
    * or choose **Leave this out**. A line left out is not counted, and the recipe's note names it.
    * If the food and the amount are already right, tick **Checked**. **Save recipe** works when no line is left open.
    * If the recipe left something out, tap **Add an ingredient**.
+
+   **AI can fill in the open lines** when your server has an AI for recipes. Tap **Let AI fill in …** and choose Local or Cloud. It
+   sees only those lines, and nothing about you. It names the food and its weight, and the numbers still come from the app's food list.
+   Each line it fills in is marked **AI**, so look at those before you save. Once you have agreed, it runs by itself.
+
+   "Closest food in the list" means USDA does not list that food, so the app counts one that is much like it.
 3. Under the lines you see one serving's numbers and kidney warnings. A food that does not list a value makes the number
    "at least" (or "not listed"); it is never counted as 0.
 

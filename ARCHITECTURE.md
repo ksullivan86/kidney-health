@@ -5534,10 +5534,11 @@ A recipe from pasted ingredients (always) or from a web page the server reads (`
   in all, HTML only, the charset of the header or a `<meta>`. `PageError` codes: `bad_link`, `blocked`, `unreachable`, `timeout`,
   `too_large`, `not_html`, `http_error`, `too_many_redirects`. The page is never stored.
 * **`app/recipe_import/kitchen.py`** (pure; JS twin `js/engine/recipe_kitchen.js`, vectors `tests/data/recipe_kitchen_vectors.json`):
-  `read_line` → `{fdc_id, sure, grams, leave_out}` from `data/recipe_foods.json` (`words`, `near`: a stand-in that is always asked
-  about, `foods`: USDA SR Legacy weights of a cup, a slice, "medium"…), written with the foods by `scripts/build_food_db.py` from
+  `read_line` → `{fdc_id, sure, grams, close, leave_out}` from `data/recipe_foods.json` (`words`; `close`: USDA's closest food for one
+  it does not list, counted and named as such; `near`: a stand-in that is always asked about; `foods`: USDA weights of a cup, a slice, "medium"…), written with the foods by `scripts/build_food_db.py` from
   `scripts/recipe_ingredients.py`. `sure`: every word that names a food was understood. `leave_out`: a seasoning with no amount.
-  Whole birds and `bone-in` are never sure. The foods it adds have the `ingredient` flag, so guidance never suggests them.
+  `split_each`: "1 tsp each salt and cumin" is a line for each. A weight with bones becomes the weight without them where USDA gives the
+  share; else the line is not sure. The foods come from USDA's SR Legacy, Foundation Foods and the survey foods (FNDDS). The foods it adds have the `ingredient` flag, so guidance never suggests them.
 * **`app/recipe_import/api.py`** (`match_line`): the table's food first (or the person's own food of that name), then
   `foods.search_foods` with the first search term that finds any: 12 are read, 3 offered, ready-made and fried forms last
   (`is_ready_made`) unless the line asks for one. A line the table does not know is never `sure`. `plain_link` drops tracking parts
@@ -5548,11 +5549,12 @@ A recipe from pasted ingredients (always) or from a web page the server reads (`
 | `GET /api/recipe-import` | signed in | `{web, search, max_lines, estimate}`. Always 200 |
 | `POST /api/recipe-import/search` | signed in | `{q (2–100)}` → `{recipes: [{title, url, site, text}]}`, at most 10. 404 without `RECIPE_SEARCH_URL` or with pages off; 502 `search_failed`; 429 after 40 an hour |
 | `POST /api/ai/read-recipe` | signed in | `{url}`, `?dry_run`, `?ai` → `{status, recipe}` as a recipe photo gives. The Recipes route and consent. 404 without `RECIPE_READER_URL` |
+| `POST /api/ai/recipe-lines` | signed in | `{lines (1–40 of ≤ 300), makes?}`, `?dry_run`, `?ai` → `{status, lines: [{n, food, closest, grams}]}`: a name and a weight for lines the app is not sure of, never nutrients. The Recipes route and consent (local first, then cloud) |
 | `POST /api/recipe-import/page` | signed in | `{url}` → a draft. 404 while off; 400 `bad_link`; 422 with `code` (a fetch error, `no_recipe`, `no_lines`); 429 |
 | `POST /api/recipe-import/text` | signed in | `{text (≤ 20,000), name?, servings? (0–100)}` → a draft; 422 `no_lines` |
 
 A draft: `{name, servings_made, steps, steps_cut, lines_cut, source_url, lines: [{text, amount, unit, food_text, note,
-grams, sure, leave_out, matches:
+grams, sure, close, leave_out, matches:
 [{food: {id, name, brand, category, source, serving_desc, serving_g, nutrients, flags, warnings, kidney_rating, hidden},
 servings}]}], notice, estimate}`. Nothing is saved: the screen saves with `POST /api/meals` (every saved-meal rule runs).
 
@@ -5572,6 +5574,10 @@ a new food**. A recipe link pasted in Add's search offers **Read the recipe**. T
 there, and a line with no amount cannot be checked. One serving's key numbers ("≥", "not listed"; a missing value is never 0), the warnings for one serving
 (`KH.rules.evaluateWarnings` over the chosen foods, additive flags, each food's `avoid_ckd` note; carbohydrate left out only when
 every counted food is a low treatment), and the fixed estimate sentence. Lines left out go into the note ("Not counted: …").
+**AI for the open lines** (owner, 2026-12-26): with `features.recipe_lines`, `#ri-fill` offers it, and after consent without "show me the
+request" it runs by itself. The screen looks the AI's food up through `/api/recipe-import/text` and takes it only when the table is
+sure of it. The recipe's own weight wins over the AI's. A filled line carries the mark **AI**. A line changed meanwhile is kept. The
+iPhone app asks through its paired server. Tests: `tests/test_recipe_lines_ai.py`, `tools/e2e/recipe_ai.py`.
 Each opening owns its capability read, draft requests and save callback. Closing or reopening drops old read replies and
 errors; an issued save still completes and refreshes its original caller, but cannot close or alter the newer sheet. Controls
 stay disabled while saving; failure restores the same checked draft. Searches are ordered per ingredient row, so independent

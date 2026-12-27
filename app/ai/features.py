@@ -826,7 +826,7 @@ def recipe_lines_judge(answer: schemas.RecipeLinesAnswer, count: int) -> dict[st
     return {"status": "ok", "lines": [lines[n] for n in sorted(lines)], "notice": RECIPE_LINES_NOTICE}
 
 
-def prepare_recipe_lines(cfg: ProviderConfig, lines: Sequence[str], makes: float | None) -> Prepared:
+def prepare_recipe_lines(cfg: ProviderConfig, lines: list[str], makes: float | None) -> Prepared:
     """Only the ingredient lines the app was not sure of go (owner, 2026-12-26: "maybe there can also be a local and cloud Ai help?")."""
     schema = schemas.recipe_lines_schema(len(lines))
     body = build_body(cfg, system=prompts.task_system_prompt(),

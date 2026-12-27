@@ -387,8 +387,8 @@
         if (row && stateOf(row) === was && st.rows.includes(row) && fillRow(row, item, foods)) done += 1; // a line they changed meanwhile is theirs
       }
       if (done) drawRows();
-      const who = answer.provider && answer.provider.label ? ` (${answer.provider.label})` : '';
-      message = done ? `AI${who} filled in ${done === asked.length ? lineCount(done) : `${done} of ${lineCount(asked.length)}`}. They are marked AI: look at them before you save.`
+      const who = { local: 'Local AI', cloud: 'Cloud AI', own: 'Your own AI' }[answer.answered_by] || 'AI';
+      message = done ? `${who} filled in ${done === asked.length ? lineCount(done) : `${done} of ${lineCount(asked.length)}`}. They are marked AI: look at them before you save.`
         : answer.message || 'AI could not fill in these lines. Choose the foods yourself, or leave them out.';
     } catch (err) {
       if (!current(session, turn)) return;
