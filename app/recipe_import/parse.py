@@ -19,6 +19,7 @@ import html
 import json
 import math
 import re
+import unicodedata
 from html.parser import HTMLParser
 from typing import Any
 
@@ -41,6 +42,7 @@ _TAG = re.compile(r"<[^<>]*>")  # [^<>] keeps it linear on text full of "<"
 _SPACE = re.compile(r"\s+")
 _SPACE_BEFORE_MARK = re.compile(r" ([.,;:!?)])")
 _CONTROL = re.compile(r"[\u0000-\u001f\u007f-\u009f]")
+_HIDDEN = re.compile(r"[\u200b-\u200f\u2060-\u2064\ufeff]")  # zero-width characters some sites put in their lines
 
 
 def text_of(value: Any) -> str:
@@ -278,8 +280,8 @@ UNITS: dict[str, tuple[str, ...]] = {
     "ml": ("millilitres", "milliliters", "millilitre", "milliliter", "mls", "ml"),
     "l": ("litres", "liters", "litre", "liter", "l"),
     "cup": ("cups", "cup", "c"),
-    "tbsp": ("tablespoons", "tablespoon", "tbsps", "tbsp", "tbs", "tbl"),
-    "tsp": ("teaspoons", "teaspoon", "tsps", "tsp"),
+    "tbsp": ("tablespoons", "tablespoon", "tbsps", "tbsp", "tbs", "tbl", "tb"),
+    "tsp": ("teaspoons", "teaspoon", "tsps", "tsp", "ts"),
     "pinch": ("pinches", "pinch"),
     "dash": ("dashes", "dash"),
     "clove": ("cloves", "clove"),
@@ -296,7 +298,7 @@ COUNT_UNITS = ("piece", "slice", "clove", "can")
 
 _NUM = r"[0-9]{1,3}(?:,[0-9]{3})+(?![0-9])|[0-9]+(?:\.[0-9]+|,[0-9]{1,2}(?![0-9]))?"  # "1,000", "1.5", "1,5"
 _THOUSANDS = re.compile(r"[0-9]{1,3}(?:,[0-9]{3})+")
-_QTY = re.compile(r"(?:([0-9]+)\s+([0-9]+)\s*/\s*([0-9]+)|([0-9]+)\s*/\s*([0-9]+)|(" + _NUM + r"))")
+_QTY = re.compile(r"(?:([0-9]+)(?:\s+(?:and|&)\s+|\s+|-(?=[0-9]\s?/))([0-9]+)\s*/\s*([0-9]+)|([0-9]+)\s*/\s*([0-9]+)|(" + _NUM + r"))")
 _RANGE_WORDS = ("-", "–", "—", "to", "or")
 _LETTERS = re.compile(r"[A-Za-z]+")
 _PARENS = re.compile(r"\([^()]*\)")  # [^()] keeps it linear on text full of "("
@@ -346,11 +348,11 @@ def _short_number(match: re.Match[str]) -> str:
 
 def normalise_line(raw: str) -> str:
     """A line with its bullet gone, fractions as ``1/2`` (``1½`` → ``1 1/2``), the fraction slash as ``/``, spaces collapsed."""
-    text = _SPACE.sub(" ", _CONTROL.sub(" ", raw or "")).strip()
+    text = _SPACE.sub(" ", _CONTROL.sub(" ", _HIDDEN.sub("", raw or ""))).strip()
     text = _BULLET.sub("", text)
     text = _LONG_DECIMAL.sub(_short_number, text)
     text = _FRACTION_RE.sub(lambda m: (m.group(1) + " " if m.group(1) else "") + FRACTION_CHARS[m.group(2)], text)
-    return _SPACE.sub(" ", text.replace("⁄", "/")).strip()
+    return _SPACE.sub(" ", text.replace("⁄", "/").replace("(s)", "s")).strip()
 
 
 def _number(match: re.Match[str]) -> float | None:
@@ -362,6 +364,9 @@ def _number(match: re.Match[str]) -> float | None:
         return int(match.group(4)) / den if den else None
     raw = match.group(6)
     return float(raw.replace(",", "") if _THOUSANDS.fullmatch(raw) else raw.replace(",", "."))
+
+
+_GLUED = re.compile(r"^(teaspoons?|tablespoons?|tbsp|cups?(?=(?:water|milk|whole|sugar|flour|butter|oil|cream|canola)))(?=[a-z])", re.IGNORECASE)
 
 
 def take_quantity(text: str) -> tuple[float | None, str]:
@@ -387,11 +392,14 @@ def take_unit(text: str) -> tuple[str | None, str]:
             after = low[len(word):]
             if after.startswith("."):
                 after = after[1:]
-            if after == "" or after[0] in " ,;)/":
+            if after == "" or after[0] in " ,;)/*":
                 rest = text[len(text) - len(after):].lstrip()
                 if rest.lower().startswith("of "):
                     rest = rest[3:].lstrip()
-                return unit, rest
+                return unit, rest.lstrip("* ")
+    match = _GLUED.match(text)  # "1 teaspoonvanilla": the page lost the space
+    if match:
+        return take_unit(match.group(1))[0], text[match.end():]
     return None, text
 
 
@@ -414,35 +422,77 @@ def _package(text: str) -> tuple[float, str, str] | None:
     size, after = take_quantity(inner)
     if size is None:
         return None
-    after = after[1:].lstrip() if after.startswith("-") else after
+    after = after[1:].lstrip() if after[:1] in ("-", "–") else after
     unit, after = take_unit(after)
     if unit is None or (unit not in MASS_G and unit not in VOLUME_ML):
         return None
+    if after.startswith("/"):  # "400 g / 14 oz can": the second size says the same
+        again, tail = take_quantity(after[1:].lstrip())
+        other, tail = _unit_of(tail) if again is not None else (None, tail)
+        if other in MASS_G or other in VOLUME_ML:
+            after = tail
     if match is None:
         rest = after
     elif after.strip():
         return None
     word = _leading_word(rest)
     if word is None or word[0].lower() not in CONTAINERS:
-        return None
+        return (size, unit, rest) if match is None and rest else None  # "2 16 oz mushrooms"
     return size, unit, rest[word[1]:]
+
+
+_LABEL = re.compile(r"^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)", re.IGNORECASE)
+_AMOUNT_LAST = re.compile(r"^([^0-9:,()]{2,60}):\s*([0-9].*)$")
+_ABOUT_FIRST = re.compile(r"^(?:(?:about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])", re.IGNORECASE)
+_HEAPED = re.compile(r"^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+", re.IGNORECASE)
+_SPOON = re.compile(r"^([Tt])\.?(?=\s)")  # "2 T butter" is tablespoons, "1 t salt" teaspoons
+_TIMES = re.compile(r"^(?:[x×*]|,)\s*(?=[0-9])", re.IGNORECASE)
+_AMOUNT_IN_NOTE = re.compile(r"^([^0-9,()]{2,60}),\s*([0-9][0-9./ ]*\s?(?:g|kg|oz|ounces?|lbs?|pounds?|ml|cups?|tbsp|tsp|tablespoons?|teaspoons?))$", re.IGNORECASE)
+
+
+def _amount_first(text: str) -> str:
+    """"Optional: 1 tsp sugar" → "1 tsp sugar", and "green cabbage: 500 g, minced" → "500 g green cabbage, minced"."""
+    text = _ABOUT_FIRST.sub("", _LABEL.sub("", text))
+    match = _AMOUNT_LAST.match(text)
+    if match is None:
+        match = _AMOUNT_IN_NOTE.match(text)
+        return f"{match.group(2)} {match.group(1).strip()}" if match else text
+    amount, comma, note = match.group(2).partition(",")
+    return f"{amount.strip()} {match.group(1).strip()}{comma}{note}"
+
+
+def _unit_of(rest: str) -> tuple[str | None, str]:
+    """:func:`take_unit`, also for "heaping cup", "-ounce" and a cook's "T" and "t"."""
+    spoon = _SPOON.match(rest)
+    if spoon:
+        return ("tbsp" if spoon.group(1) == "T" else "tsp"), rest[spoon.end():].lstrip()
+    unit, after = take_unit(rest)
+    if unit is None:
+        skip = _HEAPED.match(rest)
+        start = skip.end() if skip else 1 if rest[:1] in ("-", "–") else 0
+        if start:
+            other, tail = take_unit(rest[start:])
+            if other in VOLUME_ML or (other in MASS_G and not skip):
+                return other, tail
+    return unit, after
 
 
 def parse_line(raw: str) -> dict[str, Any]:
     """One ingredient line → ``{text, amount, unit, food_text, note}``. ``amount`` is ``None`` when the line has no number."""
-    text = normalise_line(raw)[:MAX_LINE_CHARS]
+    text = _amount_first(normalise_line(raw)[:MAX_LINE_CHARS])
     amount, rest = take_quantity(text)
     article = False
     if amount is None:
         amount, rest, article = _word_number(text)
     unit: str | None = None
     if amount is not None:
-        package = _package(rest)
+        times = _TIMES.match(rest)  # "2 x 400 g cans"
+        package = _package(rest[times.end():] if times else rest)
         if package is not None:
             size, unit, rest = package
             amount = amount * size
         else:
-            unit, rest = take_unit(rest)
+            unit, rest = _unit_of(rest)
             if unit is None and article:  # "a few sprigs": not a number after all
                 amount, rest = None, text
             elif unit is not None and rest.startswith("/"):  # "350 g/12 oz flour": the second measure says the same
@@ -493,6 +543,16 @@ def stem(word: str) -> str:
     if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
         return word[:-1]
     return word
+
+
+def words_of(text: str) -> list[str]:
+    """Every word of ``text`` in lower case, without accents and plurals: the form the ingredient table is written in."""
+    plain = "".join(ch for ch in unicodedata.normalize("NFD", (text or "").lower()) if not "\u0300" <= ch <= "\u036f")
+    out = []
+    for word in re.findall(r"[a-z]+|[0-9]+", plain.replace("'", "").replace("’", "")):
+        if word not in ("of", "and", "the", "a", "an"):
+            out.append("leaf" if word in ("leaves", "leaf") else "half" if word == "halves" else stem(word))
+    return out
 
 
 # Words that describe a food but do not name it. A search for one of them alone finds something else ("whole-wheat orzo" found

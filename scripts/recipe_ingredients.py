@@ -1,0 +1,640 @@
+"""Foods that recipes ask for, the words recipes use for them, and what a kitchen measure of each weighs.
+
+``scripts/build_food_db.py`` reads this file. Foods with a ``new`` part join the built-in list (``data/foods.json``); every row goes
+into ``data/recipe_foods.json`` and its JavaScript copy, where the recipe import looks up an ingredient line.
+
+    r(fdc_id, "words; other words", {"each": 61, "large": 72}, new=("Carrot, raw", VEG, "1 medium", 61))
+
+* ``~`` before a phrase: the food is the closest one in the list, not the same one ("~mirin" is white wine). The person is asked to look.
+* The words are matched as whole words, without their plural ("carrots" is "carrot"). The longest match wins.
+* Cup, tablespoon and teaspoon weights are read from USDA SR Legacy (``food_portion.csv``). The weights given here are counts: ``each``
+  (no size said), ``small``, ``medium``, ``large``, ``slice``, ``clove``, ``stalk``, ``can`` (drained) and so on. The build stops when one
+  of them is not a USDA portion of that food, unless it is in ``also`` with the reason beside it.
+* ``cup=`` is for a food whose cup USDA does not list, with the food it is taken from beside it.
+
+Raw meat and fish are named "Raw chicken breast", so that a search for "chicken breast" shows the cooked one first.
+"""
+from __future__ import annotations
+
+FRUIT = "Fruits"
+VEG = "Vegetables"
+GRAIN = "Grains & Breads"
+DAIRY = "Dairy & Alternatives"
+MEAT = "Meat, Poultry & Eggs"
+FISH = "Fish & Seafood"
+NUT = "Legumes, Nuts & Seeds"
+BEV = "Beverages"
+SWEET = "Sweets & Snacks"
+COND = "Condiments & Sauces"
+PREP = "Prepared & Fast Food"
+
+RECIPE_FOODS: list[dict] = []
+
+
+def r(fdc_id, words, counts=None, new=None, also=None, cup=None, trace=False, cooked=None, drained=None):
+    """``trace``: a herb or seasoning; without an amount it is left out instead of asked about. ``cooked``: grams of this (cooked)
+    food from one gram of the raw one, for a line that gives a raw weight. ``drained``: the part of a can's weight that is left without its liquid."""
+    RECIPE_FOODS.append({"fdc_id": fdc_id, "words": [w.strip() for w in words.split(";") if w.strip()], "counts": counts or {},
+                         "new": new, "also": also or {}, "cup": cup, "trace": trace, "cooked": cooked, "drained": drained})
+
+
+# ------------------------------------------------------------------ Salt, spices and herbs
+r(173468, "~garlic salt; ~celery salt; ~seasoned salt; ~onion salt; ~seasoning salt; salt; table salt; kosher salt; sea salt; flaky salt; pickling salt; pink salt; himalayan salt; coarse salt; rock salt; maldon salt; "
+          "salt pepper; salt black pepper", {"dash": 0.4}, trace=True)
+r(170931, "black pepper; pepper; peppercorn; ground pepper; black peppercorn; cracked pepper", {"dash": 0.1}, trace=True)
+r(170933, "white pepper; white peppercorn", new=("White pepper, ground", COND, "1 tsp", 2.4), trace=True)
+r(170932, "cayenne; cayenne pepper; red pepper powder; red pepper flake; chili flake; chilli flake; crushed red pepper; red chili flake; "
+          "red chili pepper flake; chili pepper flake; chipotle powder; chipotle chili powder; gochugaru; chile flake; hot pepper flake; "
+          "chipotle chile powder; ground chipotle", new=("Cayenne or red pepper flakes", COND, "1 tsp", 1.8), trace=True)
+r(171319, "chili powder; chilli powder; chile powder; ancho chili powder; ~taco seasoning; kashmiri chili powder", new=("Chili powder", COND, "1 tsp", 2.7), trace=True)
+r(171329, "paprika; smoked paprika; sweet paprika; hungarian paprika; hot paprika", new=("Paprika", COND, "1 tsp", 2.3), trace=True)
+r(170923, "cumin; ground cumin; cumin seed; cumin powder", new=("Cumin", COND, "1 tsp", 2.1), trace=True)
+r(170922, "coriander seed; ground coriander; coriander powder; dry coriander", new=("Coriander, ground or seed", COND, "1 tsp", 1.8), trace=True)
+r(172231, "turmeric; tumeric; ground turmeric; turmeric powder", new=("Turmeric, ground", COND, "1 tsp", 3), trace=True)
+r(170924, "curry powder; ~garam masala; ~tandoori masala; ~tikka masala paste; ~curry paste; ~red curry paste; ~green curry paste; ~ras el hanout; ~chai spice", new=("Curry powder", COND, "1 tsp", 2), trace=True)
+r(171320, "cinnamon; ground cinnamon; cinnamon powder; cinnamon stick; cinnamon sugar", new=("Cinnamon, ground", COND, "1 tsp", 2.6), trace=True)
+r(171326, "nutmeg; ground nutmeg", new=("Nutmeg, ground", COND, "1 tsp", 2.2), trace=True)
+r(170926, "ground ginger; ginger powder; dried ginger", new=("Ginger, ground", COND, "1 tsp", 1.8), trace=True)
+r(171321, "clove; ground clove; clove powder; whole clove spice; whole clove spice", new=("Cloves, ground", COND, "1 tsp", 2.1), trace=True)
+r(171315, "allspice; all spice; ground allspice", new=("Allspice, ground", COND, "1 tsp", 1.9), trace=True)
+r(170919, "cardamom; ground cardamom; cardamom pod", new=("Cardamom, ground", COND, "1 tsp", 2), trace=True)
+r(171332, "pumpkin pie spice; pumpkin spice; apple pie spice", new=("Pumpkin pie spice", COND, "1 tsp", 1.7), trace=True)
+r(171325, "garlic powder; granulated garlic", new=("Garlic powder", COND, "1 tsp", 3.1), trace=True)
+r(171327, "onion powder; granulated onion", new=("Onion powder", COND, "1 tsp", 2.4), trace=True)
+r(170929, "ground mustard; dry mustard; mustard powder; mustard seed; yellow mustard seed; black mustard seed; brown mustard seed",
+  new=("Mustard, dry or seed", COND, "1 tsp", 2), trace=True)
+r(171323, "fennel seed", new=("Fennel seed", COND, "1 tsp", 2), trace=True)
+r(170920, "celery seed", new=("Celery seed", COND, "1 tsp", 2), trace=True)
+r(170918, "caraway; caraway seed", new=("Caraway seed", COND, "1 tsp", 2.1), trace=True)
+r(171324, "fenugreek; fenugreek seed; fenugreek leaves", new=("Fenugreek seed", COND, "1 tsp", 3.7), trace=True)
+r(171316, "anise seed; aniseed; star anise", new=("Anise seed", COND, "1 tsp", 2.1), trace=True)
+r(170934, "saffron; saffron thread", new=("Saffron", COND, "1 tsp", 0.7), trace=True)
+r(170917, "bay leaf; bay leaves; bay", new=("Bay leaf", COND, "1 tsp, crumbled", 0.6), trace=True)
+r(171328, "oregano; dried oregano; oregano leaves; oregano powder; mexican oregano; italian seasoning; italian herb; italian herb seasoning; mixed herb; "
+          "za'atar; herbes de provence", new=("Oregano, dried", COND, "1 tsp", 1), trace=True)
+r(171317, "dried basil", new=("Basil, dried", COND, "1 tsp", 0.7), trace=True)
+r(170938, "thyme; dried thyme; ground thyme", new=("Thyme, dried", COND, "1 tsp", 1), trace=True)
+r(171333, "dried rosemary", new=("Rosemary, dried", COND, "1 tsp", 1.2), trace=True)
+r(170930, "dried parsley; parsley flake", new=("Parsley, dried", COND, "1 tsp", 0.5), trace=True)
+r(171322, "dried dill; dill weed; dried dill weed", new=("Dill weed, dried", COND, "1 tsp", 1), trace=True)
+r(170935, "sage; dried sage; ground sage; rubbed sage; ~sage leaves", new=("Sage, ground", COND, "1 tsp", 0.7), trace=True)
+r(170937, "tarragon; dried tarragon", new=("Tarragon, dried", COND, "1 tsp", 0.6), trace=True)
+r(170928, "marjoram; dried marjoram", new=("Marjoram, dried", COND, "1 tsp", 0.6), trace=True)
+r(171331, "poultry seasoning", new=("Poultry seasoning", COND, "1 tsp", 1.5), trace=True)
+r(171330, "poppy seed", new=("Poppy seeds", COND, "1 tsp", 2.8), trace=True)
+r(170416, "parsley; fresh parsley; flat leaf parsley; italian parsley; curly parsley; parsley leaves; parsley sprig", {"sprig": 1},
+  new=("Parsley, fresh", VEG, "1/4 cup, chopped", 15), trace=True)
+r(169997, "cilantro; fresh cilantro; coriander; fresh coriander; coriander leaves; cilantro leaves; cilantro stem; cilantro leaves stem; "
+          "coriander leaf", {"sprig": 2.2}, new=("Cilantro, fresh", VEG, "1/4 cup", 4), trace=True)
+r(172232, "basil; fresh basil; basil leaves; thai basil", {"leaf": 0.5, "each": 0.5}, new=("Basil, fresh", VEG, "1/4 cup, leaves", 6), trace=True)
+r(172233, "dill; fresh dill; dill sprig; dill frond", {"sprig": 0.2}, new=("Dill, fresh", VEG, "1/4 cup, sprigs", 2.2), trace=True)
+r(173473, "rosemary; fresh rosemary; rosemary leaves; rosemary sprig; rosemary needle", new=("Rosemary, fresh", VEG, "1 tbsp", 1.7), trace=True)
+r(173475, "mint; mint leaves; fresh mint; spearmint; ~peppermint; peppermint leaves", {"leaf": 0.15, "each": 0.15},
+  new=("Mint, fresh", VEG, "2 tbsp", 11.4), trace=True)
+r(169994, "chive; fresh chive", new=("Chives, fresh", VEG, "1 tbsp, chopped", 3), trace=True)
+r(168573, "lemongrass; lemon grass", new=("Lemongrass, raw", VEG, "1 tbsp", 4.8), trace=True)
+
+# ------------------------------------------------------------------ Baking
+r(168894, "flour; all purpose flour; plain flour; white flour; unbleached flour; ap flour; wheat flour; unbleached all purpose flour; all purpose white flour")
+r(168896, "bread flour; strong flour; high protein flour; strong white flour; strong bread flour; white bread flour; 00 flour",
+  new=("Flour, bread", GRAIN, "1/4 cup", 34.25))
+r(169723, "cake flour; pastry flour", new=("Flour, cake", GRAIN, "1/4 cup", 34.25))
+r(168895, "self rising flour; self raising flour", new=("Flour, self-rising", GRAIN, "1/4 cup", 31.25))
+r(168893, "whole wheat flour; wholemeal flour; white whole wheat flour; whole wheat pastry flour; wholewheat flour", new=("Flour, whole-wheat", GRAIN, "1/4 cup", 30))
+r(169714, "rice flour; white rice flour; glutinous rice flour; sweet rice flour", new=("Flour, rice", GRAIN, "1/4 cup", 39.5))
+r(169741, "oat flour", new=("Flour, oat", GRAIN, "1/4 cup", 26))
+r(169749, "masa harina; masa; corn flour", new=("Flour, corn (masa)", GRAIN, "1/4 cup", 28.5))
+r(168867, "cornmeal; yellow cornmeal; polenta; white cornmeal; corn meal", new=("Cornmeal, dry", GRAIN, "1/4 cup", 39.25))
+r(169715, "semolina; semolina flour", new=("Semolina, dry", GRAIN, "1/4 cup", 41.75))
+r(169698, "cornstarch; corn starch; cornflour; potato starch; tapioca starch; arrowroot; arrowroot starch; arrowroot powder; tapioca flour",
+  new=("Cornstarch", GRAIN, "1 tbsp", 8))
+r(172804, "baking powder")
+r(175040, "baking soda; baking soda; bicarbonate of soda; bicarb; bicarbonate soda; bicarb soda", new=("Baking soda", COND, "1 tsp", 4.6), trace=True)
+r(175041, "cream of tartar; cream tartar", new=("Cream of tartar", COND, "1 tsp", 3), trace=True)
+r(175043, "yeast; active dry yeast; instant yeast; dry yeast; dried yeast; rapid rise yeast; quick yeast", {"package": 7.2}, new=("Yeast, dry", COND, "1 tsp", 4), trace=True)
+r(173471, "vanilla; vanilla extract; vanilla essence; vanilla bean paste; pure vanilla extract; vanilla paste; almond extract; maple extract; "
+          "peppermint extract; lemon extract; coconut extract", new=("Vanilla extract", COND, "1 tsp", 4.2), trace=True)
+r(169593, "cocoa; cocoa powder; unsweetened cocoa powder; cacao powder; natural cocoa powder; unsweetened cocoa", new=("Cocoa powder, unsweetened", COND, "1 tbsp", 5.4))
+r(169594, "dutch process cocoa powder; dutch processed cocoa powder; dark cocoa powder; dutch cocoa powder; black cocoa powder; special dark cocoa powder",
+  new=("Cocoa powder, Dutch process", COND, "1 tbsp", 5.4))
+r(167568, "unsweetened chocolate; baking chocolate; unsweetened baking chocolate", {"square": 29}, new=("Chocolate, unsweetened, for baking", COND, "1 square", 29))
+r(167976, "chocolate chip; semisweet chocolate; semi sweet chocolate; semisweet chocolate chip; semi sweet chocolate chip; mini chocolate chip; "
+          "dark chocolate chip; bittersweet chocolate; bittersweet chocolate chip; ~chocolate; mini semisweet chocolate chip; chocolate chunk; "
+          "semisweet chocolate chunk; dark chocolate chunk", new=("Chocolate, semisweet (chips)", SWEET, "1 oz", 28.35))
+r(170273, "dark chocolate", cup=168, also={"cup": "the cup of semisweet chips, fdc 167976"})
+r(167587, "milk chocolate; milk chocolate chip", cup=168, also={"cup": "the cup of semisweet chips, fdc 167976"})
+r(167571, "~candy melt; ~white candy melt; white chocolate; white chocolate chip", new=("Chocolate, white", SWEET, "1 tbsp", 14))
+r(169655, "~sprinkle; ~rainbow sprinkle; ~nonpareil; ~sanding sugar; ~sparkling sugar; sugar; granulated sugar; white sugar; caster sugar; cane sugar; superfine sugar; granulated white sugar; fine sugar; castor sugar; "
+          "turbinado sugar; demerara sugar; raw sugar; ~coconut sugar; golden caster sugar", {"cube": 2.3})
+r(168833, "brown sugar; light brown sugar; dark brown sugar; palm sugar; muscovado sugar; soft brown sugar; light muscovado sugar; soft light brown sugar")
+r(169656, "powdered sugar; confectioner sugar; icing sugar; confectioner; confectioners sugar; confectioner's sugar; confectioners' sugar", new=("Sugar, powdered", SWEET, "1/4 cup", 30))
+r(169640, "honey; liquid honey; runny honey; clear honey")
+r(169661, "maple syrup; pure maple syrup; ~agave; ~agave nectar; ~agave syrup; ~golden syrup")
+r(168820, "molasses; treacle; blackstrap molasses; unsulphured molasses", new=("Molasses", SWEET, "1 tbsp", 20))
+r(168837, "corn syrup; light corn syrup; glucose syrup", new=("Corn syrup, light", SWEET, "1 tbsp", 22))
+r(171275, "sweetened condensed milk; condensed milk", {"can": 397}, new=("Milk, sweetened condensed", DAIRY, "1/4 cup", 76.5), also={"can": "the usual 14 oz"})
+r(169599, "gelatin; unflavored gelatin; gelatine; unflavoured gelatin; powdered gelatin", {"envelope": 7}, new=("Gelatin, unsweetened, dry", COND, "1 envelope", 7), trace=True)
+r(167995, "marshmallow; mini marshmallow; miniature marshmallow")
+r(174928, "breadcrumb; bread crumb; ~panko; ~panko breadcrumb; ~panko bread crumb; dry breadcrumb; plain breadcrumb; dried breadcrumb", new=("Bread crumbs, dry, plain", GRAIN, "1/4 cup", 27))
+r(172806, "seasoned breadcrumb; italian breadcrumb; italian bread crumb; seasoned bread crumb; italian seasoned breadcrumb", new=("Bread crumbs, dry, seasoned", GRAIN, "1/4 cup", 30))
+r(174957, "graham cracker; graham cracker crumb; ~digestive biscuit", {"each": 14, "sheet": 14}, also={"each": "2 squares", "sheet": "2 squares"})
+r(172718, "oreo; oreo cookie; chocolate sandwich cookie", {"each": 12})
+r(172790, "puff pastry; puff pastry sheet", {"sheet": 245, "each": 245}, new=("Puff pastry, frozen, unbaked", GRAIN, "1 shell", 47),
+  also={"sheet": "the sheet of the baked one, fdc 172738", "each": "the sheet of the baked one, fdc 172738"})
+r(172791, "phyllo; phyllo dough; filo pastry; phyllo sheet; filo; phyllo pastry", {"sheet": 19, "each": 19}, new=("Phyllo dough", GRAIN, "1 sheet", 19))
+r(167932, "pie crust; pie shell; pie dough; shortcrust pastry; pastry crust; unbaked pie crust; pie pastry; refrigerated pie crust", {"each": 229}, new=("Pie crust, refrigerated, unbaked", GRAIN, "1/8 crust", 28.6))
+r(172802, "wonton wrapper; egg roll wrapper; dumpling wrapper; gyoza wrapper; wonton skin", {"each": 8}, new=("Wonton wrappers", GRAIN, "1 wrapper", 8))
+
+# ------------------------------------------------------------------ Oils, vinegars and sauces
+r(171413, "olive oil; extra virgin olive oil; virgin olive oil; light olive oil; evoo; extra light olive oil")
+r(172336, "canola oil; oil; vegetable oil; neutral oil; cooking oil; rapeseed oil; sunflower oil; grapeseed oil; safflower oil; corn oil; soybean oil; "
+          "frying oil; grape seed oil; peanut oil; groundnut oil; neutral cooking oil; cooking spray; nonstick cooking spray; non stick cooking spray; "
+          "nonstick spray; oil spray; baking spray; olive oil spray", trace=True)
+r(173573, "avocado oil; avocado oil spray", new=("Avocado oil", COND, "1 tbsp", 14), trace=True)
+r(171016, "sesame oil; toasted sesame oil; sesame seed oil; roasted sesame oil; dark sesame oil; chili oil; chilli oil", new=("Sesame oil", COND, "1 tbsp", 13.6), trace=True)
+r(171412, "coconut oil", new=("Coconut oil", COND, "1 tbsp", 13.6))
+r(173584, "shortening; vegetable shortening; crisco", new=("Shortening, vegetable", COND, "1 tbsp", 12.8))
+r(171401, "lard; bacon grease; bacon fat; bacon dripping; duck fat", new=("Lard", COND, "1 tbsp", 12.8))
+r(173412, "ghee; clarified butter", new=("Ghee (clarified butter)", DAIRY, "1 tbsp", 12.8))
+r(172237, "vinegar; white vinegar; distilled white vinegar; distilled vinegar; rice vinegar; rice wine vinegar; ~seasoned rice vinegar; "
+          "unseasoned rice vinegar; white wine vinegar; champagne vinegar; cane vinegar; malt vinegar", new=("Vinegar, white", COND, "1 tbsp", 14.9), trace=True)
+r(172240, "red wine vinegar; sherry vinegar", new=("Vinegar, red wine", COND, "1 tbsp", 14.9), trace=True)
+r(173469, "cider vinegar; apple cider vinegar")
+r(172241, "balsamic vinegar; white balsamic vinegar; balsamic; ~balsamic glaze")
+r(174277, "soya sauce; dark soya sauce; light soya sauce; soy sauce; dark soy sauce; light soy sauce; shoyu; regular soy sauce")
+r(172473, "low sodium soy sauce; reduced sodium soy sauce; less sodium soy sauce; lower sodium soy sauce; lite soy sauce")
+r(174278, "tamari; tamari soy sauce; gluten free soy sauce", new=("Soy sauce, tamari", COND, "1 tbsp", 18))
+r(174531, "fish sauce", new=("Fish sauce", COND, "1 tbsp", 18))
+r(174529, "oyster sauce", new=("Oyster sauce", COND, "1 tbsp", 18))
+r(172886, "hoisin sauce; ~hoisin", new=("Hoisin sauce", COND, "1 tbsp", 16))
+r(171186, "sriracha; sriracha sauce; chili garlic sauce; sambal oelek; chilli sauce; chili sauce; chile garlic sauce")
+r(174527, "hot sauce; tabasco; tabasco sauce; hot pepper sauce; ~buffalo sauce; frank's red hot; ~buffalo wing sauce", {"dash": 0.6},
+  new=("Hot pepper sauce", COND, "1 tsp", 4.7), also={"dash": "half of USDA's 1/4 tsp"}, trace=True)
+r(171610, "worcestershire sauce; worcestershire", {"dash": 0.9}, also={"dash": "1/16 tsp of USDA's tablespoon"}, trace=True)
+r(172234, "mustard; yellow mustard; dijon mustard; dijon; whole grain mustard; spicy brown mustard; wholegrain mustard; stone ground mustard; "
+          "dijon style mustard; grainy mustard; brown mustard; english mustard")
+r(173472, "horseradish; prepared horseradish", new=("Horseradish, prepared", COND, "1 tbsp", 15), trace=True)
+r(168556, "ketchup; tomato ketchup; catsup")
+r(171009, "mayonnaise; mayo; light mayonnaise; kewpie mayonnaise; reduced fat mayonnaise; japanese mayonnaise")
+r(174523, "barbecue sauce; bbq sauce; barbeque sauce")
+r(171167, "teriyaki sauce")
+r(174524, "salsa; pico de gallo; chunky salsa")
+r(171824, "salsa verde; green salsa; ~enchilada sauce; ~green enchilada sauce; tomatillo salsa", new=("Salsa verde", COND, "2 tbsp", 30))
+r(171192, "marinara; marinara sauce; spaghetti sauce; pasta sauce; pizza sauce; tomato pasta sauce; ~tomato basil sauce", cup=264, also={"cup": "USDA: half a cup is 132 g"})
+r(171579, "pesto; basil pesto; pesto sauce", new=("Pesto", COND, "1/4 cup", 63))
+r(172442, "miso; miso paste; white miso; white miso paste; red miso; yellow miso paste; red miso paste; ~gochujang; ~doenjang", new=("Miso", COND, "1 tbsp", 17))
+r(170189, "tahini; sesame paste; tahini paste; chinese sesame paste", new=("Tahini", COND, "1 tbsp", 15))
+r(172238, "caper; nonpareil caper", new=("Capers", COND, "1 tbsp", 8.6), trace=True)
+r(173592, "ranch dressing; ranch")
+r(171019, "italian dressing; italian vinaigrette")
+r(168561, "pickle relish; sweet pickle relish; relish; sweet relish")
+r(168558, "pickle; dill pickle; dill pickle chip; dill pickle spear", {"each": 65, "slice": 7, "spear": 35, "large": 135}, also={"each": "a medium pickle, fdc 169379"})
+r(169641, "jam; strawberry jam; raspberry jam; apricot jam; preserve; apricot preserve; orange marmalade; marmalade; raspberry preserve; strawberry preserve; fig jam; cherry jam; blueberry jam; ~jelly; ~grape jelly; ~strawberry jelly; ~apple jelly; ~red pepper jelly; ~pepper jelly")
+
+# ------------------------------------------------------------------ Dairy and eggs
+r(173410, "salted butter", {"stick": 113, "pat": 5})
+r(173430, "butter; unsalted butter; sweet butter; sweet cream butter", {"stick": 113, "pat": 5})
+r(172346, "margarine; stick margarine; plant based butter", {"stick": 113})
+r(171265, "milk; whole milk; milk of choice; full fat milk")
+r(171267, "2% milk; 2 milk; reduced fat milk; low fat milk; lowfat milk; semi skimmed milk; 1% milk")
+r(171269, "skim milk; nonfat milk; fat free milk; skimmed milk; non fat milk")
+r(170874, "buttermilk; low fat buttermilk; lowfat buttermilk")
+r(170877, "milk powder; dry milk; nonfat dry milk; powdered milk; nonfat milk powder; dry milk powder; nonfat dry milk powder; skim milk powder; whole milk powder",
+  new=("Milk powder, nonfat", DAIRY, "1/4 cup", 30))
+r(170859, "heavy cream; heavy whipping cream; whipping cream; double cream; cream; thickened cream; ~whipped cream; ~single cream; ~light cream", cup=238, also={"cup": "USDA: half a cup of it is 119 g"})
+r(171255, "half and half; half half; half n half")
+r(171257, "sour cream; creme fraiche; light sour cream; mexican crema; crema; reduced fat sour cream")
+r(173418, "cream cheese; light cream cheese; reduced fat cream cheese; full fat cream cheese; ~mascarpone; ~mascarpone cheese; philadelphia cream cheese; "
+          "neufchatel cheese", {"package": 227, "block": 227, "brick": 227}, also={"package": "8 oz", "block": "8 oz", "brick": "8 oz"})
+r(170886, "yogurt; plain yogurt; yoghurt; natural yogurt; low fat plain yogurt; plain yoghurt; natural yoghurt")
+r(170894, "greek yogurt; plain greek yogurt; greek yoghurt; nonfat greek yogurt; nonfat plain greek yogurt; plain nonfat greek yogurt; ~skyr; "
+          "non fat greek yogurt; whole milk greek yogurt; full fat greek yogurt", cup=245, also={"cup": "a cup of plain yogurt, fdc 170887"})
+r(171247, "parmesan; parmesan cheese; grated parmesan; pecorino; pecorino romano; parmigiano reggiano; parmigiano; romano cheese; pecorino romano cheese; "
+          "pecorino cheese; parm; ~asiago cheese; parmigiano reggiano cheese; ~cotija cheese; ~cotija; vegetarian parmesan; parmesean cheese; grana padano; grana padano cheese")
+r(173414, "cheddar; cheddar cheese; sharp cheddar cheese; sharp cheddar; ~cheese; white cheddar cheese; extra sharp cheddar cheese; mild cheddar cheese; "
+          "shredded cheese; colby jack cheese; colby cheese; white cheddar; mature cheddar; red leicester cheese; yellow cheddar cheese", {"slice": 28})
+r(170847, "mozzarella; mozzarella cheese; part skim mozzarella; part skim mozzarella cheese; fresh mozzarella; fresh mozzarella cheese; "
+          "low moisture mozzarella; low moisture mozzarella cheese; burrata; burrata cheese; mozzarella ball", {"slice": 28},
+  cup=113, also={"cup": "low-moisture part-skim, shredded, fdc 171244", "slice": "1 oz, fdc 171244"})
+r(171288, "mexican blend cheese; mexican cheese; mexican cheese blend; mexican blend; shredded mexican cheese; oaxaca cheese",
+  new=("Cheese, Mexican blend", DAIRY, "1/4 cup, shredded", 28))
+r(170844, "monterey jack; monterey jack cheese; pepper jack; pepper jack cheese; jack cheese", {"slice": 28}, new=("Cheese, Monterey Jack", DAIRY, "1 oz", 28.35))
+r(170850, "provolone; provolone cheese", {"slice": 28, "each": 28}, new=("Cheese, provolone", DAIRY, "1 oz", 28.35))
+r(171242, "gruyere; gruyere cheese; comte cheese; fontina; fontina cheese", {"slice": 28}, new=("Cheese, Gruyere", DAIRY, "1 oz", 28.35))
+r(171241, "gouda; gouda cheese; smoked gouda; smoked gouda cheese", new=("Cheese, gouda", DAIRY, "1 oz", 28.35))
+r(171251, "swiss cheese; emmental cheese; swiss", {"slice": 28})
+r(170853, "american cheese; velveeta; processed cheese; velveeta cheese", {"slice": 21, "each": 21})
+r(172175, "blue cheese; gorgonzola; gorgonzola cheese; roquefort", new=("Cheese, blue", DAIRY, "1 oz", 28.35))
+r(173435, "goat cheese; soft goat cheese; chevre; goat's cheese", cup=150, also={"cup": "crumbled feta, fdc 173420"}, new=("Cheese, goat, soft", DAIRY, "1 oz", 28.35))
+r(172177, "brie; brie cheese; camembert", new=("Cheese, Brie", DAIRY, "1 oz", 28.35))
+r(172223, "queso fresco; paneer; farmer cheese; queso fresco cheese; ~halloumi", new=("Cheese, queso fresco", DAIRY, "1/4 cup, crumbled", 30.5))
+r(173420, "feta; feta cheese; crumbled feta; crumbled feta cheese")
+r(171248, "ricotta; ricotta cheese; part skim ricotta; part skim ricotta cheese; whole milk ricotta cheese; whole milk ricotta")
+r(172182, "cottage cheese; low fat cottage cheese")
+r(170171, "~coconut cream; cream of coconut", new=("Coconut cream, canned, sweetened", COND, "1 tbsp", 19))
+r(170173, "coconut milk; full fat coconut milk; canned coconut milk; unsweetened coconut milk; light coconut milk; lite coconut milk", {"can": 383}, new=("Coconut milk, canned", COND, "1/4 cup", 56.5), also={"can": "the usual 13.5 fl oz"})
+r(172194, "evaporated milk", {"can": 377}, new=("Milk, evaporated", DAIRY, "1/4 cup", 63), also={"can": "the usual 12 fl oz"})
+r(174832, "almond milk; unsweetened almond milk; unsweetened vanilla almond milk; ~plant milk; ~plant based milk; ~non dairy milk; ~dairy free milk; ~nut milk; ~cashew milk")
+r(175215, "soy milk; soya milk; unsweetened soy milk")
+r(171942, "rice milk")
+r(171287, "egg; whole egg; free range egg; beaten egg; egg wash; brown egg", {"each": 50, "small": 38, "medium": 44, "large": 50, "extra large": 56, "jumbo": 63})
+r(172184, "egg yolk; yolk", {"each": 17}, new=("Egg yolk, raw", MEAT, "1 large", 17))
+r(172183, "egg white; liquid egg white", {"each": 33})
+r(173424, "hard boiled egg; boiled egg; hard cooked egg", {"each": 50})
+r(167575, "vanilla ice cream; ice cream")
+
+# ------------------------------------------------------------------ Vegetables
+r(170000, "onion; yellow onion; white onion; red onion; brown onion; sweet onion; vidalia onion; spanish onion; ~pearl onion; cooking onion; ~boiler onion",
+  {"each": 110, "small": 70, "medium": 110, "large": 150, "slice": 14})
+r(170499, "shallot; banana shallot", {"each": 25}, new=("Shallot, raw", VEG, "1 tbsp, chopped", 10), also={"each": "2 1/2 tbsp chopped"})
+r(170005, "green onion; scallion; spring onion; salad onion", {"each": 15, "small": 5, "medium": 15, "large": 25, "stalk": 15}, new=("Green onion (scallion), raw", VEG, "1/4 cup, chopped", 25))
+r(169246, "leek", {"each": 89}, new=("Leek, raw", VEG, "1 leek", 89))
+r(169230, "garlic; garlic clove; clove garlic; minced garlic; garlic paste", {"each": 3, "clove": 3, "small": 3, "large": 3, "medium": 3})
+r(169231, "ginger; ginger root; fresh ginger; root ginger; gingerroot; ginger paste; fresh ginger root", {"slice": 2.2}, new=("Ginger root, raw", VEG, "1 tsp", 2), trace=True)
+r(170393, "carrot; baby carrot; shredded carrot; matchstick carrot", {"each": 61, "small": 50, "medium": 61, "large": 72, "stick": 7, "slice": 3})
+r(169988, "celery; celery stalk; celery stalks; celery rib; celery stick; rib celery; celery heart", {"each": 40, "stalk": 40, "small": 17, "medium": 40, "large": 64, "stick": 40, "rib": 40})
+r(170108, "red bell pepper; red pepper; red capsicum; sweet red pepper; roasted red pepper; roasted red bell pepper; jarred roasted red pepper; orange bell pepper; "
+          "yellow bell pepper; yellow pepper; orange pepper; sweet pepper; mini sweet pepper", {"each": 119, "small": 74, "medium": 119, "large": 164})
+r(170427, "green bell pepper; bell pepper; green pepper; capsicum; ~poblano; ~poblano pepper; green capsicum; ~poblano chile", {"each": 119, "small": 74, "medium": 119, "large": 164})
+r(168576, "jalapeno; jalapeno pepper; jalapeno chile", {"each": 14, "small": 14, "medium": 14, "large": 14})
+r(169395, "serrano; serrano pepper; serrano chile; thai chile; bird's eye chili; habanero; habanero pepper; scotch bonnet; scotch bonnet chile; scotch bonnet pepper; "
+          "thai chili; thai chilli", {"each": 6.1}, new=("Serrano pepper, raw", VEG, "1 pepper", 6.1), trace=True)
+r(170106, "red chilis; chilis; green chilis; chillies; red chillies; green chillies; birds eye chillies; birds eye chilli; red chili; red chilli; red chile; chili pepper; chilli; chile; green chili; green chilli; red chili pepper; red chile pepper; chili; hot pepper; green chile; chilli pepper; "
+          "fresno chile; fresno pepper; chilli pepper; birds eye chilli; red chilli pepper", {"each": 45, "small": 45, "medium": 45, "large": 45}, new=("Chili pepper, hot, raw", VEG, "1 pepper", 45))
+r(168577, "canned green chile; diced green chile; diced green chili; chopped green chile; chopped green chili", {}, new=("Green chiles, canned", VEG, "1/4 cup", 34.75))
+r(170457, "tomato; plum tomato; roma tomato; cherry tomato; grape tomato; vine tomato; beefsteak tomato; heirloom tomato; campari tomato; ripe tomato",
+  {"each": 123, "small": 91, "medium": 123, "large": 182, "cherry": 17, "roma": 62, "slice": 20})
+r(170051, "canned plum tomato; can plum tomato; canned cherry tomato; canned roma tomato; canned san marzano tomato; canned tomato; diced tomato; canned diced tomato; petite diced tomato; fire roasted tomato; fire roasted diced tomato; whole peeled tomato; whole tomato; "
+          "peeled tomato; tinned tomato; stewed tomato; san marzano tomato; petite tomato; can tomato; chopped tinned tomato; can diced tomato", {"can": 411},
+  new=("Tomatoes, canned, in juice", VEG, "1/2 cup", 120), also={"can": "the usual 14.5 oz"})
+r(170501, "crushed tomato; canned crushed tomato; tomato passata; passata; tomato puree; tomato purée; crushed san marzano tomato", new=("Tomatoes, crushed, canned", VEG, "1/2 cup", 121))
+r(170054, "tomato sauce; canned tomato sauce")
+r(170459, "tomato paste; double concentrated tomato paste", {"can": 170}, also={"can": "the usual 6 oz"})
+r(169384, "sun dried tomato; sundried tomato; sun tomato; oil packed sun dried tomato", {"each": 3}, new=("Tomatoes, sun-dried, in oil", VEG, "1/4 cup", 27.5))
+r(168462, "spinach; baby spinach; spinach leaves; baby spinach leaves", {"bunch": 340, "package": 284})
+r(169287, "frozen spinach; frozen chopped spinach", {"package": 284}, new=("Spinach, frozen", VEG, "1/2 cup", 78))
+r(168421, "kale; lacinato kale; tuscan kale; curly kale; kale leaves; baby kale; cavolo nero", new=("Kale, raw", VEG, "1 cup", 21))
+r(169387, "arugula; baby arugula; rocket; watercress; rocket leaves", new=("Arugula, raw", VEG, "1 cup", 20))
+r(169247, "romaine; romaine lettuce; lettuce; mixed green; salad green; mixed salad green; lettuce leaves; spring mix; butter lettuce; bibb lettuce; mixed lettuce; "
+          "romaine heart; salad leaves; little gem lettuce", {"head": 626, "leaf": 6})
+r(169248, "iceberg lettuce; iceberg; shredded iceberg lettuce", {"head": 539, "leaf": 15})
+r(169975, "cabbage; green cabbage; napa cabbage; white cabbage; savoy cabbage; coleslaw mix; shredded cabbage; chinese cabbage; cole slaw mix; pointed cabbage",
+  {"head": 908, "small": 714, "medium": 908, "large": 1248, "leaf": 23, "each": 908})
+r(169977, "red cabbage; purple cabbage", {"head": 839, "each": 839, "small": 567, "medium": 839, "large": 1134, "leaf": 23}, new=("Cabbage, red, raw", VEG, "1 cup, chopped", 89))
+r(170390, "bok choy; pak choi; baby bok choy", {"head": 840, "leaf": 14}, new=("Bok choy, raw", VEG, "1 cup, shredded", 70))
+r(170379, "~tenderstem broccoli; ~tenderstem; ~broccolini; broccoli; broccoli floret; broccoli crown; broccolini; tenderstem broccoli; broccoli stem", {"head": 608, "stalk": 151, "each": 608, "bunch": 608, "floret": 11},
+  also={"head": "USDA's bunch", "each": "USDA's bunch", "floret": "fdc 169330"})
+r(169986, "cauliflower; cauliflower floret; cauliflower rice; riced cauliflower", {"head": 588, "each": 588, "small": 265, "medium": 588, "large": 840, "floret": 13})
+r(170383, "brussels sprout; brussel sprout", {"each": 19}, new=("Brussels sprouts, raw", VEG, "1 cup", 88))
+r(168389, "asparagus; asparagus spear; asparagus stalk", {"each": 16, "spear": 16, "stalk": 16}, new=("Asparagus, raw", VEG, "1 cup", 134))
+r(169961, "green bean; french bean; string bean; haricot vert; fresh green bean", {"each": 5.5}, new=("Green beans, raw", VEG, "1 cup", 100))
+r(169228, "~japanese eggplant; ~chinese eggplant; ~asian eggplant; ~baby eggplant; eggplant; aubergine; japanese eggplant; italian eggplant", {"each": 548, "medium": 548, "large": 548}, new=("Eggplant, raw", VEG, "1 cup, cubes", 82))
+r(169291, "zucchini; courgette; yellow squash; summer squash; yellow summer squash; baby zucchini", {"each": 196, "small": 118, "medium": 196, "large": 323, "slice": 9.9},
+  new=("Zucchini, raw", VEG, "1 cup, sliced", 113))
+r(169295, "butternut squash; kabocha squash; winter squash; butternut pumpkin", new=("Butternut squash, raw", VEG, "1 cup, cubes", 140))
+r(168472, "acorn squash; delicata squash", {"each": 431, "medium": 431}, new=("Acorn squash, raw", VEG, "1 cup, cubes", 140))
+r(168450, "pumpkin puree; canned pumpkin; pumpkin purée; pumpkin; canned pumpkin puree; pure pumpkin puree", {"can": 425}, also={"can": "the usual 15 oz"})
+r(168409, "cucumber; english cucumber; persian cucumber; mini cucumber; seedless cucumber; kirby cucumber; lebanese cucumber", {"each": 301, "large": 301, "small": 158, "medium": 201},
+  also={"small": "fdc 169225", "medium": "fdc 169225"})
+r(169276, "radish; red radish", {"each": 4.5, "small": 2, "medium": 4.5, "large": 9})
+r(168451, "daikon; daikon radish; mooli", {"each": 338}, new=("Daikon radish, raw", VEG, "1 cup, slices", 116))
+r(169385, "fennel; fennel bulb; bulb fennel", {"each": 234, "bulb": 234, "small": 234, "medium": 234, "large": 234}, new=("Fennel bulb, raw", VEG, "1 cup, sliced", 87))
+r(169251, "mushroom; white mushroom; button mushroom; white button mushroom; mixed mushroom; mini portobello mushroom; oyster mushroom; chestnut mushroom", {"each": 18, "small": 10, "medium": 18, "large": 23})
+r(168434, "cremini mushroom; crimini mushroom; baby bella mushroom; brown mushroom; baby portobello mushroom", {"each": 20}, new=("Mushrooms, cremini, raw", VEG, "1 cup, sliced", 72))
+r(169242, "shiitake mushroom; shiitake; shitake mushroom", {"each": 19}, new=("Mushrooms, shiitake, raw", VEG, "1 mushroom", 19), cup=72, also={"cup": "sliced cremini, fdc 168434"})
+r(169255, "portobello mushroom; portabella mushroom; portobello", {"each": 84, "large": 84}, new=("Mushrooms, portobello, raw", VEG, "1 cup, diced", 86))
+r(170026, "potato; russet potato; yukon gold potato; red potato; baby potato; baking potato; gold potato; new potato; white potato; fingerling potato; baby yukon gold potato; "
+          "idaho potato; maris piper potato; floury potato; waxy potato", {"each": 213, "small": 170, "medium": 213, "large": 369}, new=("Potato, raw, with skin", VEG, "1/2 cup, diced", 75))
+r(168482, "sweet potato; yam; orange sweet potato", {"each": 130, "small": 130, "medium": 130, "large": 130}, new=("Sweet potato, raw", VEG, "1 cup, cubes", 133))
+r(169998, "corn; sweet corn; corn kernel; frozen corn; ear corn; sweet corn kernel; corn on the cob; sweetcorn; corn cob; fresh corn; frozen corn kernel; fresh corn kernel",
+  {"each": 102, "ear": 102, "cob": 102, "small": 73, "medium": 102, "large": 143}, new=("Corn, sweet, raw or frozen", VEG, "1/2 cup, kernels", 72.5),
+  also={"cob": "USDA's ear"})
+r(169214, "canned corn; canned sweet corn; whole kernel corn; can corn; canned whole kernel corn", {"can": 298}, new=("Corn, canned, drained", VEG, "1/2 cup", 82), drained=0.618)
+r(170016, "pea; frozen pea; green pea; sweet pea; petite pea; garden pea; petit pois; frozen green pea", {"package": 284}, new=("Peas, green, frozen", VEG, "1/2 cup", 67))
+r(170010, "snow pea; sugar snap pea; snap pea; mangetout", {"each": 3.4}, new=("Snow or snap peas, raw", VEG, "1 cup", 63))
+r(169145, "beet; beetroot; red beet; golden beet", {"each": 82, "small": 82, "medium": 82, "large": 82}, new=("Beets, raw", VEG, "1 cup", 136))
+r(170417, "parsnip", new=("Parsnip, raw", VEG, "1 cup, slices", 133))
+r(170465, "turnip", {"each": 122, "medium": 122, "small": 61, "large": 183}, new=("Turnip, raw", VEG, "1 cup, cubes", 130))
+r(168454, "rutabaga; swede", {"each": 386, "small": 192, "medium": 386, "large": 772}, new=("Rutabaga, raw", VEG, "1 cup, cubes", 140))
+r(169991, "swiss chard; chard; rainbow chard", {"leaf": 48}, new=("Swiss chard, raw", VEG, "1 cup", 36))
+r(170406, "collard; collard green; mustard green", new=("Collard greens, raw", VEG, "1 cup, chopped", 36))
+r(169260, "okra; frozen okra", new=("Okra, raw", VEG, "1 cup", 100))
+r(169096, "green olive; castelvetrano olive; pimento stuffed olive; pimiento stuffed olive", {"each": 2.7}, new=("Olives, green", VEG, "10 olives", 27),
+  cup=134, also={"cup": "16 tbsp of ripe olives, fdc 169094"})
+r(169094, "olive; black olive; kalamata olive; pitted kalamata olive; kalmatta olive; ripe olive; nicoise olive", {"each": 4.4, "small": 3.2, "large": 4.4})
+r(168386, "artichoke heart; marinated artichoke heart; canned artichoke heart; artichoke", {"each": 120})
+r(170472, "mixed vegetable; frozen mixed vegetable; stir fry vegetable")
+r(169279, "sauerkraut; ~kimchi")
+r(172448, "tofu; firm tofu; extra firm tofu; super firm tofu; ~tempeh", {"block": 324, "each": 324, "package": 324}, also={"block": "4 times USDA's 1/4 block", "each": "4 times USDA's 1/4 block", "package": "4 times USDA's 1/4 block"})
+r(172449, "silken tofu; soft tofu", new=("Tofu, soft", NUT, "1 cup, cubes", 248))
+r(169210, "bamboo shoot", new=("Bamboo shoots", VEG, "1/2 cup", 76))
+r(170067, "water chestnut", new=("Water chestnuts, canned", VEG, "1/2 cup, slices", 62))
+r(169957, "bean sprout; mung bean sprout", new=("Bean sprouts, raw", VEG, "1 cup", 104))
+r(170073, "jicama", {"each": 659, "small": 365, "medium": 659, "large": 1180}, new=("Jicama, raw", VEG, "1 cup, slices", 120))
+r(168566, "tomatillo", {"each": 34, "medium": 34}, new=("Tomatillo, raw", VEG, "1 medium", 34))
+
+# ------------------------------------------------------------------ Fruit
+r(167746, "lemon; whole lemon", {"each": 58, "small": 58, "medium": 58, "large": 84, "wedge": 7, "slice": 7}, new=("Lemon, raw, peeled", FRUIT, "1 fruit", 58), trace=True)
+r(167747, "lemon juice; fresh lemon juice; squeezed lemon juice; juice lemon; lemon juiced; lemon zested juiced; juice of lemon", {"each": 48, "small": 48, "medium": 48, "large": 48, "wedge": 5.9}, trace=True)
+r(167749, "lemon zest; lemon peel; zest lemon; lemon rind; grated lemon peel; grated lemon rind", new=("Lemon or lime zest", COND, "1 tsp", 2), trace=True)
+r(168155, "lime; lime wedge; persian lime; key lime", {"each": 67, "small": 67, "medium": 67, "large": 67}, new=("Lime, raw", FRUIT, "1 fruit", 67), trace=True)
+r(168156, "lime juice; fresh lime juice; juice lime; squeezed lime juice; lime juiced; juice of lime; key lime juice", {"each": 44, "small": 44, "medium": 44, "large": 44}, new=("Lime juice, fresh", COND, "1 tbsp", 15.1), trace=True)
+r(169103, "orange zest; orange peel; zest orange; orange rind; grated orange zest", new=("Orange zest", COND, "1 tsp", 2), trace=True)
+r(169097, "orange; navel orange; mandarin orange; blood orange", {"each": 131, "small": 96, "medium": 131, "large": 184})
+r(169098, "orange juice; fresh orange juice; juice orange; squeezed orange juice; orange juiced; juice of orange", {"each": 86, "small": 86, "medium": 86, "large": 86})
+r(171688, "apple; granny smith apple; gala apple; honeycrisp apple; red apple; green apple; fuji apple; cooking apple; golden delicious apple; bramley apple", {"each": 182, "small": 149, "medium": 182, "large": 223})
+r(171695, "applesauce; unsweetened applesauce; apple sauce; unsweetened apple sauce")
+r(173944, "banana; ripe banana; overripe banana; mashed banana; frozen banana", {"each": 118, "small": 101, "medium": 118, "large": 136})
+r(171711, "blueberry; blueberries; frozen blueberries; fresh blueberries; wild blueberries; mixed berries; mixed berry; ~berries; ~berry")
+r(167762, "strawberry; strawberries; fresh strawberries; frozen strawberries", {"each": 12, "small": 7, "medium": 12, "large": 18})
+r(167755, "raspberry; raspberries; fresh raspberries; frozen raspberries", {"each": 1.9})
+r(173946, "blackberry; blackberries")
+r(171722, "cranberry; cranberries; fresh cranberries; frozen cranberries")
+r(171723, "dried cranberry; dried cranberries; craisin", new=("Cranberries, dried, sweetened", FRUIT, "1/4 cup", 40))
+r(168165, "raisin; golden raisin; sultana; currant; dried currant; dark raisin")
+r(168191, "date; medjool date; pitted date; pitted medjool date; dried date", {"each": 24}, cup=147, also={"cup": "chopped deglet noor dates, fdc 171726"})
+r(173941, "dried apricot", {"each": 3.5})
+r(168162, "prune; pitted prune", {"each": 9.5})
+r(169928, "peach; fresh peach; ripe peach; yellow peach", {"each": 150, "small": 130, "medium": 150, "large": 175})
+r(169118, "pear; bosc pear; bartlett pear", {"each": 178, "small": 148, "medium": 178, "large": 230})
+r(169124, "pineapple; fresh pineapple; pineapple chunk; whole pineapple; pineapple tidbit; frozen pineapple; frozen pineapple chunk",
+  {"each": 905, "medium": 905, "small": 905, "large": 905, "slice": 84, "ring": 84})
+r(169126, "canned pineapple; crushed pineapple; pineapple in juice; can pineapple; canned crushed pineapple; canned pineapple chunk; tinned pineapple", {"slice": 47, "ring": 47})
+r(168187, "pineapple juice; unsweetened pineapple juice")
+r(169910, "mango; ripe mango; mango chunk; frozen mango; frozen mango chunk", {"each": 336, "medium": 336, "large": 336, "small": 336})
+r(171705, "~guacamole; avocado; ripe avocado; hass avocado", {"each": 201, "small": 201, "medium": 201, "large": 201})
+r(174683, "grape; seedless grape; red grape; green grape; red seedless grape", {"each": 4.9})
+r(171719, "cherry; cherries; fresh cherries; sweet cherries; pitted cherries; frozen cherries; dark sweet cherries", {"each": 8.2})
+r(169134, "pomegranate aril; pomegranate seed")
+r(173021, "fig; fresh fig", {"each": 50, "small": 40, "medium": 50, "large": 64})
+r(167765, "watermelon")
+r(168153, "kiwi; kiwifruit", {"each": 69})
+r(167758, "rhubarb", {"stalk": 51, "each": 51}, new=("Rhubarb, raw", FRUIT, "1 cup, diced", 122))
+r(170577, "sweetened coconut; sweetened shredded coconut; shredded sweetened coconut; coconut; coconut flake; shredded coconut; flaked coconut; sweetened flaked coconut; toasted coconut; "
+          "sweetened coconut flake", new=("Coconut, dried, sweetened", SWEET, "1/4 cup", 21.25))
+r(170170, "unsweetened coconut; unsweetened shredded coconut; desiccated coconut; unsweetened coconut flake; unsweetened flaked coconut; dried coconut", cup=93,
+  also={"cup": "shredded sweetened coconut, fdc 168586"}, new=("Coconut, dried, unsweetened", NUT, "1 oz", 28.35))
+r(167771, "apple juice; apple cider; unsweetened apple juice")
+r(170458, "tomato juice")
+r(171903, "cranberry juice; cranberry juice cocktail")
+
+# ------------------------------------------------------------------ Grains, pasta and bread
+r(168877, "rice; white rice; long grain rice; long grain white rice; jasmine rice; basmati rice; dry rice; uncooked rice; uncooked white rice; uncooked long grain white rice; basmati",
+  new=("Dry rice, white, long-grain", GRAIN, "1/4 cup", 46.25))
+r(168881, "arborio rice; short grain rice; sushi rice; risotto rice; carnaroli rice; short grain white rice", new=("Dry rice, white, short-grain", GRAIN, "1/4 cup", 50))
+r(169703, "brown rice; long grain brown rice; brown basmati rice; short grain brown rice; uncooked brown rice; brown jasmine rice", new=("Dry rice, brown", GRAIN, "1/4 cup", 46.25))
+r(169709, "instant rice; minute rice; instant white rice", new=("Dry rice, instant", GRAIN, "1/4 cup", 23.75))
+r(169726, "wild rice; uncooked wild rice", new=("Dry wild rice", GRAIN, "1/4 cup", 40))
+r(168878, "cooked rice; cooked white rice; leftover rice; steamed rice; cooked jasmine rice; cooked long grain rice; cooked basmati rice")
+r(169704, "cooked brown rice")
+r(169736, "trenette; casarecce; short cut pasta; acini de pepe; acini de pepe pasta; stelline; cavatelli; mafalda; pasta; spaghetti; penne; penne pasta; linguine; fettuccine; macaroni; elbow macaroni; rotini; rigatoni; orzo; orzo pasta; fusilli; farfalle; bow tie pasta; lasagna noodle; "
+          "angel hair pasta; shell pasta; pasta shell; jumbo shell; bucatini; ditalini; elbow pasta; lasagne sheet; ~noodle; cavatappi; ziti; tagliatelle; short pasta; dried pasta; "
+          "lasagna sheet; uncooked pasta; angel hair; vermicelli; jumbo pasta shell; fettuccine pasta; fettucine; dry pasta; medium shell; small shell; gemelli; campanelle; orecchiette; "
+          "pappardelle; no boil lasagna noodle; oven ready lasagna noodle; macaroni noodle; elbow noodle",
+  {"sheet": 19}, new=("Dry pasta", GRAIN, "2 oz", 57), cup=122, also={"cup": "elbows", "sheet": "no USDA portion: 1 lb holds about 24 sheets"})
+r(169738, "whole wheat pasta; whole wheat spaghetti; whole wheat orzo; whole wheat penne; whole grain pasta; whole wheat rotini; whole wheat linguine; whole wheat elbow macaroni; "
+          "whole wheat fettuccine; whole wheat macaroni; whole grain spaghetti; ~whole wheat couscous; ~whole wheat pearl couscous; whole wheat penne pasta; whole wheat fusilli; "
+          "whole wheat rotini pasta; whole grain orzo; whole wheat egg noodle", new=("Dry pasta, whole-wheat", GRAIN, "2 oz", 57), cup=122, also={"cup": "elbows"})
+r(169737, "cooked pasta; cooked spaghetti; cooked macaroni; cooked penne")
+r(169731, "egg noodle; wide egg noodle; dry egg noodle; extra wide egg noodle", new=("Dry egg noodles", GRAIN, "2 oz", 57))
+r(169742, "rice noodle; rice vermicelli; flat rice noodle; rice stick noodle; pad thai noodle; rice stick; dried rice noodle", new=("Dry rice noodles", GRAIN, "2 oz", 57))
+r(168906, "soba noodle; soba; udon noodle; udon", new=("Dry soba noodles", GRAIN, "2 oz", 57))
+r(171177, "ramen; ramen noodle; instant ramen noodle; instant ramen; instant noodle")
+r(169699, "couscous; pearl couscous; israeli couscous; dry couscous", new=("Dry couscous", GRAIN, "1/4 cup", 43.25))
+r(168874, "quinoa; white quinoa; red quinoa; tri color quinoa; uncooked quinoa; dry quinoa; tricolor quinoa", new=("Dry quinoa", GRAIN, "1/4 cup", 42.5))
+r(168917, "cooked quinoa")
+r(170284, "barley; pearl barley; pearled barley; ~farro; ~pearled farro", new=("Dry barley, pearled", GRAIN, "1/4 cup", 50))
+r(170688, "bulgur; bulgur wheat; cracked wheat", new=("Dry bulgur", GRAIN, "1/4 cup", 35))
+r(173904, "oat; rolled oat; old fashioned oat; quick oat; old fashioned rolled oat; oatmeal; quick cooking oat; porridge oat; steel cut oat; regular rolled oat; "
+          "jumbo oat; instant oat; gluten free rolled oat; gluten free oat", new=("Dry oats", GRAIN, "1/2 cup", 40.5))
+r(168872, "oat bran", new=("Oat bran, dry", GRAIN, "1/4 cup", 23.5))
+r(168892, "wheat germ", new=("Wheat germ", GRAIN, "2 tbsp", 14.4))
+r(174924, "bread; white bread; sandwich bread; bread slice; white sandwich bread; texas toast; soft white bread", {"slice": 29, "each": 29})
+r(172688, "whole wheat bread; whole grain bread; wholemeal bread; whole wheat sandwich bread; whole wheat toast", {"slice": 32, "each": 32})
+r(172684, "rye bread", {"slice": 32, "each": 32})
+r(172675, "french bread; baguette; sourdough bread; italian bread; crusty bread; sourdough; ciabatta; ciabatta bread; country bread; french baguette; ciabatta loaf", {"slice": 59}, cup=35, also={"slice": "a medium slice, toasted, fdc 174911", "cup": "cubes of white bread, fdc 174924"}, new=("Bread, French or sourdough", GRAIN, "1 oz", 28.35))
+r(172796, "hamburger bun; burger bun; hot dog bun; bun; brioche bun; slider bun; brioche burger bun; hot dog roll; hamburger roll", {"each": 44})
+r(172793, "dinner roll; ~roll; potato roll; slider roll; sweet dinner potato roll; hawaiian roll", {"each": 28}, new=("Dinner roll", GRAIN, "1 roll", 28))
+r(173242, "flour tortilla; tortilla; tortilla wrap; ~wrap; burrito size flour tortilla; burrito sized flour tortilla", {"each": 49, "large": 72, "medium": 32, "small": 32})
+r(174081, "whole wheat tortilla; whole wheat wrap; whole grain tortilla", {"each": 41}, new=("Tortilla, whole-wheat", GRAIN, "1 tortilla", 41))
+r(173241, "corn tortilla; white corn tortilla; yellow corn tortilla; street taco tortilla", {"each": 26, "small": 26, "medium": 26})
+r(174915, "pita; pita bread; pita pocket; pita round", {"each": 60, "large": 60, "small": 28})
+r(171845, "naan; naan bread; ~flatbread", {"each": 90})
+r(175063, "english muffin", {"each": 57})
+r(172752, "crouton; seasoned crouton", new=("Croutons, seasoned", GRAIN, "1/4 cup", 10))
+r(167558, "tortilla chip; corn chip")
+r(172746, "saltine; saltine cracker; oyster cracker", {"each": 3})
+r(174982, "ritz cracker; butter cracker; ritz", {"each": 3.2})
+r(174648, "corn flake; corn flakes cereal; cornflake")
+r(173887, "rice krispies; crisp rice cereal; rice krispies cereal; crispy rice cereal")
+r(169701, "hominy; canned hominy; white hominy", new=("Hominy, canned", GRAIN, "1/2 cup", 82.5))
+
+# ------------------------------------------------------------------ Beans, nuts and seeds
+r(175188, "black bean; canned black bean; can black bean", {"can": 266}, new=("Black beans, canned", NUT, "1/2 cup", 120), also={"can": "drained kidney beans, fdc 174285"}, drained=0.61)
+r(174285, "kidney bean; red kidney bean; canned kidney bean; dark red kidney bean; can kidney bean; red bean; light red kidney bean", {"can": 266},
+  new=("Kidney beans, canned, drained", NUT, "1/2 cup", 79), cup=158, also={"cup": "drained and rinsed, fdc 175243"}, drained=0.61)
+r(174286, "pinto bean; canned pinto bean; can pinto bean; chili bean", {"can": 277}, new=("Pinto beans, canned, drained", NUT, "1/2 cup", 84.5), cup=169, also={"cup": "drained and rinsed, fdc 173797"}, drained=0.627)
+r(175204, "white bean; cannellini bean; great northern bean; navy bean; butter bean; canned white bean; canned cannellini bean; white kidney bean; ~lima bean", {"can": 266},
+  new=("White beans, canned", NUT, "1/2 cup", 131), also={"can": "drained kidney beans, fdc 174285"}, drained=0.61)
+r(173800, "chickpea; garbanzo bean; canned chickpea; garbanzo; can chickpea; canned garbanzo bean", {"can": 253}, new=("Chickpeas, canned, drained", NUT, "1/2 cup", 76), cup=152,
+  also={"cup": "drained and rinsed, fdc 173801"}, drained=0.565)
+r(173734, "dried black bean; dry black bean", new=("Dry black beans", NUT, "1/4 cup", 48.5))
+r(173744, "dried kidney bean; dry kidney bean; dried red bean; dried pinto bean; dry pinto bean", new=("Dry kidney beans", NUT, "1/4 cup", 46))
+r(173745, "dried navy bean; dry navy bean; dried white bean; dried cannellini bean; dried great northern bean", new=("Dry navy beans", NUT, "1/4 cup", 52))
+r(173756, "dried chickpea; dry chickpea; dried garbanzo bean", new=("Dry chickpeas", NUT, "1/4 cup", 50))
+r(172420, "lentil; brown lentil; green lentil; french lentil; dry lentil; dried lentil; black lentil; puy lentil; french green lentil; dried green lentil", new=("Dry lentils", NUT, "1/4 cup", 48))
+r(174284, "red lentil; split red lentil; masoor dal; dried red lentil; pink lentil", new=("Dry red lentils", NUT, "1/4 cup", 48))
+r(172421, "cooked lentil; canned lentil")
+r(172428, "split pea; green split pea; dried split pea; yellow split pea", new=("Dry split peas", NUT, "1/4 cup", 49))
+r(172438, "refried bean; canned refried bean; refried black bean", {"can": 454}, also={"can": "the usual 16 oz"})
+r(175182, "baked bean")
+r(174289, "hummus")
+r(168410, "edamame; shelled edamame; frozen shelled edamame; frozen edamame", {"package": 432}, new=("Edamame, frozen", NUT, "1/2 cup", 59))
+r(174266, "peanut butter; creamy peanut butter; smooth peanut butter; crunchy peanut butter; natural peanut butter; chunky peanut butter", cup=258, also={"cup": "fdc 172470"})
+r(168588, "almond butter; natural almond butter", new=("Almond butter", NUT, "1 tbsp", 16))
+r(172430, "peanut; roasted peanut; dry roasted peanut; unsalted peanut; raw peanut; salted peanut; unsalted roasted peanut; unsalted dry roasted peanut", new=("Peanuts, unsalted", NUT, "1 oz", 28.35))
+r(170567, "almond; sliced almond; slivered almond; whole almond; almond flour; almond meal; ground almond; blanched almond; blanched almond flour; flaked almond; toasted almond; raw almond; "
+          "toasted sliced almond; toasted slivered almond", {"each": 1.2})
+r(170187, "walnut; walnut half; walnut piece; chopped walnut; toasted walnut; black walnut", {"each": 4}, also={"each": "7 nuts shelled = 28 g"})
+r(170182, "pecan; pecan half; pecan halves; chopped pecan; toasted pecan; pecan piece", {"each": 1.5, "half": 1.5}, also={"each": "19 halves an ounce", "half": "19 halves an ounce"})
+r(170162, "cashew; raw cashew; roasted cashew; cashew nut; unsalted cashew; whole cashew", cup=137, also={"cup": "dry roasted, fdc 169421"}, new=("Cashews, unsalted", NUT, "1 oz", 28.35))
+r(170184, "pistachio; shelled pistachio; unsalted pistachio; roasted pistachio", {"each": 0.7}, new=("Pistachios, unsalted", NUT, "1 oz", 28.35))
+r(170591, "pine nut; toasted pine nut; pignoli", new=("Pine nuts", NUT, "1 tbsp", 8.4))
+r(170581, "hazelnut; toasted hazelnut", {"each": 1.4}, new=("Hazelnuts", NUT, "1 oz", 28.35))
+r(170178, "macadamia; macadamia nut")
+r(170150, "sesame seed; toasted sesame seed; white sesame seed; black sesame seed; ~everything bagel seasoning; ~furikake", new=("Sesame seeds", NUT, "1 tbsp", 9), trace=True)
+r(170562, "sunflower seed; sunflower kernel; raw sunflower seed; shelled sunflower seed", new=("Sunflower seeds, unsalted", NUT, "1/4 cup", 35))
+r(170556, "pumpkin seed; pepita; raw pumpkin seed; toasted pepita", new=("Pumpkin seeds, unsalted", NUT, "1/4 cup", 32.25))
+r(170554, "chia seed; chia", cup=192, also={"cup": "16 tbsp of 12 g, the list's own serving"})
+r(169414, "flaxseed; ground flaxseed; flax meal; ground flax; flaxseed meal; flax seed; ground flax seed; flax")
+r(170148, "hemp seed; hemp heart; hulled hemp seed", new=("Hemp seeds", NUT, "3 tbsp", 30))
+
+# ------------------------------------------------------------------ Meat and poultry, raw
+r(171077, "chicken breast; boneless chicken breast; skinless chicken breast; chicken breast fillet; chicken tender; chicken tenderloin; chicken breast tender; chicken breast half; "
+          "chicken; chicken fillet; chicken strip; chicken cutlet; chicken breast cutlet; chicken breast tenderloin; diced chicken", {"each": 272, "breast": 272, "small": 272, "medium": 272, "large": 272},
+  new=("Raw chicken breast, skinless", MEAT, "4 oz", 113))
+r(173627, "chicken thigh; boneless chicken thigh; skinless chicken thigh; chicken thigh fillet; boneless skinless chicken thigh", {"each": 149, "thigh": 149},
+  new=("Raw chicken thigh, skinless", MEAT, "4 oz", 113))
+r(172373, "chicken drumstick; chicken leg; drumstick; chicken drum", {"each": 130}, new=("Raw chicken drumstick, with skin", MEAT, "4 oz", 113))
+r(172390, "chicken wing; chicken wingette; party wing; chicken wing flat", {"each": 107}, new=("Raw chicken wing, with skin", MEAT, "4 oz", 113))
+r(171447, "whole chicken; chicken piece; roasting chicken; chicken part", {"each": 920}, new=("Raw whole chicken, meat and skin", MEAT, "4 oz", 113), also={"each": "2 times USDA's half chicken, bone removed"})
+r(171116, "ground chicken; chicken mince; minced chicken", new=("Raw ground chicken", MEAT, "4 oz", 113))
+r(171477, "shredded chicken breast; cooked shredded chicken; pulled chicken; shredded rotisserie; cooked chicken; rotisserie chicken; cooked chicken breast; shredded cooked chicken; leftover chicken; grilled chicken; shredded rotisserie chicken; shredded chicken; "
+          "grilled chicken breast; roast chicken", {"each": 172, "breast": 172})
+r(172850, "ground turkey; lean ground turkey; turkey mince; minced turkey; ground turkey breast", new=("Raw ground turkey, 93% lean", MEAT, "4 oz", 113))
+r(174515, "turkey breast; boneless turkey breast; ~turkey; turkey tenderloin; turkey cutlet; turkey breast tenderloin; turkey breast cutlet", {}, new=("Raw turkey breast", MEAT, "4 oz", 113))
+r(171496, "cooked turkey; leftover turkey; roast turkey")
+r(171796, "ground beef; beef mince; minced beef; hamburger; mince; hamburger meat; ground chuck; ground meat", new=("Raw ground beef, 85% lean", MEAT, "4 oz", 113))
+r(174036, "80/20 ground beef; 80 ground beef; 80 lean ground beef; 80 20 ground beef; 80 20 ground chuck", new=("Raw ground beef, 80% lean", MEAT, "4 oz", 113))
+r(174030, "lean ground beef; 90 lean ground beef; ground sirloin; extra lean ground beef; 93 lean ground beef; 95 lean ground beef; 90 ground beef; lean beef mince",
+  new=("Raw ground beef, 90% lean", MEAT, "4 oz", 113))
+r(171206, "beef stew meat; stewing beef; beef chuck; stew meat; stew beef; beef stewing meat; ~beef; beef chunk; braising steak; stewing steak; diced beef; beef chuck stew meat",
+  new=("Raw beef, chuck for stew", MEAT, "4 oz", 113))
+r(169493, "chuck roast; beef chuck roast; pot roast; beef roast; boneless beef chuck roast; beef pot roast; boneless chuck roast", new=("Raw beef, chuck roast", MEAT, "4 oz", 113))
+r(169563, "flank steak; skirt steak; beef flank steak; hanger steak; flat iron steak; bavette steak; beef flank", {}, new=("Raw beef, flank steak", MEAT, "4 oz", 113))
+r(168726, "sirloin steak; top sirloin; sirloin; top sirloin steak; beef sirloin; ~steak; beef steak; sirloin tip steak; beef sirloin steak; beef top sirloin steak", {},
+  new=("Raw beef, sirloin steak", MEAT, "4 oz", 113))
+r(173402, "ribeye steak; rib eye steak; ribeye; rib eye; ribeye steak; beef ribeye; steak ribeye", {"each": 326}, new=("Raw beef, ribeye steak", MEAT, "4 oz", 113))
+r(171750, "strip steak; new york strip steak; ny strip steak; new york strip; new york steak", {"each": 267}, new=("Raw beef, strip steak", MEAT, "4 oz", 113))
+r(173988, "beef tenderloin; filet mignon; tenderloin steak; beef filet; beef tenderloin steak; beef fillet", {"each": 170}, new=("Raw beef, tenderloin", MEAT, "4 oz", 113))
+r(168664, "beef brisket; brisket", new=("Raw beef, brisket", MEAT, "4 oz", 113))
+r(170826, "short rib; beef short rib; boneless beef short rib; boneless short rib; bone in short rib; bone in beef short rib", new=("Raw beef, short ribs, boneless", MEAT, "4 oz", 113))
+r(173982, "round roast; top round roast; london broil; bottom round roast; top round steak; round steak; rump roast; eye of round roast; topside beef", new=("Raw beef, round roast", MEAT, "4 oz", 113))
+r(168372, "ground pork; pork mince; minced pork; lean ground pork", new=("Raw ground pork, 84% lean", MEAT, "4 oz", 113))
+r(168286, "pork chop; boneless pork chop; pork loin chop; boneless pork loin chop; bone in pork chop; center cut pork chop; pork loin; pork loin roast; boneless pork loin; boneless pork loin roast; ~pork; pork cutlet",
+  {"each": 170, "chop": 170}, new=("Raw pork loin chop", MEAT, "4 oz", 113))
+r(168312, "pork tenderloin; pork fillet", {"each": 505}, new=("Raw pork tenderloin", MEAT, "4 oz", 113))
+r(167843, "pork shoulder; pork butt; boston butt; pork shoulder roast; boneless pork shoulder; pork shoulder steak; bone in pork shoulder", new=("Raw pork shoulder", MEAT, "4 oz", 113))
+r(167853, "sparerib; pork sparerib; baby back rib; pork rib; back rib; rack baby back rib; st louis rib", new=("Raw pork ribs", MEAT, "4 oz", 113))
+r(167812, "pork belly", new=("Raw pork belly", MEAT, "4 oz", 113))
+r(167914, "bacon; thick cut bacon; streaky bacon; center cut bacon; bacon slice; smoked bacon; bacon strip; applewood smoked bacon; thick bacon; cooked bacon; bacon rasher; bacon bit; ~pancetta; "
+          "rindless bacon; smoked streaky bacon; bacon lardon; lardon", {"each": 8, "slice": 8, "strip": 8, "rasher": 8, "package": 128}, cup=112, cooked=0.29,
+  also={"each": "8.1 g a slice", "slice": "8.1 g a slice", "strip": "8.1 g a slice", "rasher": "8.1 g a slice", "package": "16 slices", "cup": "chopped cooked bacon: 14 slices"})
+r(174592, "turkey bacon", {"each": 16, "slice": 16, "strip": 16}, new=("Raw turkey bacon", MEAT, "1 slice", 16))
+r(167869, "canadian bacon; back bacon", {"each": 28.5, "slice": 28.5}, new=("Canadian bacon", MEAT, "2 slices", 57))
+r(167871, "ham; cooked ham; diced ham; ham steak; smoked ham; cubed ham; leftover ham", cup=140, also={"cup": "USDA's cup of this food"})
+r(173863, "deli ham; sliced ham; black forest ham; ~prosciutto; ~prosciutto slice; ham slice; ~parma ham; ~serrano ham", {"each": 13, "slice": 13})
+r(172941, "deli turkey; sliced turkey; smoked turkey; deli turkey breast; sliced deli turkey; turkey slice", {"slice": 28, "each": 28}, also={"slice": "1 oz, fdc 174572", "each": "1 oz, fdc 174572"})
+r(171631, "italian sausage; ~sausage; pork sausage; hot italian sausage; sweet italian sausage; mild italian sausage; bulk italian sausage; sausage link; sausage meat; ground sausage; breakfast sausage; "
+          "ground italian sausage; bulk pork sausage; bratwurst; pork sausage meat; ground pork sausage", {"each": 101, "link": 101}, new=("Raw Italian sausage, pork", MEAT, "1 link", 101))
+r(173859, "chorizo; mexican chorizo; spanish chorizo; chorizo sausage; pork chorizo", {"each": 60, "link": 60}, new=("Chorizo", MEAT, "1 link", 60))
+r(174575, "pepperoni; pepperoni slice", {"slice": 2, "each": 2}, also={"slice": "14 slices an ounce", "each": "14 slices an ounce"})
+r(174582, "salami; genoa salami; hard salami", {"slice": 9, "each": 9})
+r(174614, "hot dog; frankfurter; beef hot dog", {"each": 48})
+r(174370, "ground lamb; lamb mince; minced lamb; ~lamb", new=("Raw ground lamb", MEAT, "4 oz", 113))
+
+# ------------------------------------------------------------------ Fish and seafood, raw
+r(175167, "salmon; salmon fillet; salmon filet; skin on salmon fillet; atlantic salmon; wild salmon; salmon steak", {"each": 170, "fillet": 170}, new=("Raw salmon", FISH, "4 oz", 113),
+  also={"each": "a 6 oz piece", "fillet": "a 6 oz piece"})
+r(171955, "cod; cod fillet; white fish; white fish fillet; pacific cod; ~black cod; firm white fish fillet; firm white fish; whitefish", {"each": 231, "fillet": 231}, new=("Raw cod", FISH, "4 oz", 113))
+r(175176, "tilapia; tilapia fillet", {"each": 116, "fillet": 116}, new=("Raw tilapia", FISH, "1 fillet", 116))
+r(174200, "halibut; halibut fillet", new=("Raw halibut", FISH, "4 oz", 113))
+r(171964, "haddock; haddock fillet", {"each": 193, "fillet": 193}, new=("Raw haddock", FISH, "4 oz", 113))
+r(174196, "sole; flounder; sole fillet; flounder fillet", {"each": 163, "fillet": 163}, new=("Raw flounder or sole", FISH, "4 oz", 113))
+r(171959, "mahi mahi; mahi mahi fillet; mahi; mahimahi", {"each": 204, "fillet": 204}, new=("Raw mahi-mahi", FISH, "4 oz", 113))
+r(173717, "trout; trout fillet; rainbow trout", {"each": 79, "fillet": 79}, new=("Raw trout", FISH, "1 fillet", 79))
+r(175165, "catfish; catfish fillet", {"each": 159, "fillet": 159}, new=("Raw catfish", FISH, "4 oz", 113))
+r(173698, "snapper; red snapper; snapper fillet; red snapper fillet; rockfish; grouper; grouper fillet; sea bass; sea bass fillet", {"each": 218, "fillet": 218}, new=("Raw snapper", FISH, "4 oz", 113))
+r(173703, "swordfish; swordfish steak", {"each": 136}, new=("Raw swordfish", FISH, "4 oz", 113))
+r(175159, "tuna steak; ahi tuna; fresh tuna; yellowfin tuna; ahi tuna steak", new=("Raw tuna", FISH, "4 oz", 113))
+r(173709, "tuna; canned tuna; chunk light tuna; light tuna; tuna in water; can tuna; albacore tuna", {"can": 165})
+r(173724, "canned salmon; can salmon", {"can": 242})
+r(174210, "shrimp; prawn; large shrimp; jumbo shrimp; raw shrimp; king prawn; peeled shrimp; raw prawn; tiger prawn", {"each": 6, "large": 7, "medium": 6, "small": 5, "jumbo": 7}, new=("Raw shrimp", FISH, "4 oz", 113),
+  also={"jumbo": "USDA's large, its biggest"})
+r(174220, "scallop; sea scallop; bay scallop", {"each": 15, "large": 15, "small": 6}, new=("Raw scallops", FISH, "4 oz", 113),
+  also={"each": "USDA: 2 large or 5 small are 30 g", "large": "USDA: 2 large or 5 small are 30 g", "small": "USDA: 2 large or 5 small are 30 g"})
+r(174216, "mussel", {"each": 16}, new=("Raw mussels", FISH, "4 oz", 113))
+r(174214, "clam; littleneck clam", {"each": 14.5, "small": 9, "large": 20}, new=("Raw clams", FISH, "4 oz", 113))
+r(171966, "~crab; crab meat; crabmeat; lump crab meat; lump crabmeat; canned crab", {"can": 125}, new=("Crab, canned", FISH, "1/2 cup", 67.5))
+r(174183, "anchovy; anchovy fillet; anchovy filet; anchovies", {"each": 4, "fillet": 4}, new=("Anchovies, canned", FISH, "5 anchovies", 20), trace=True)
+r(171985, "smoked salmon; lox")
+
+# ------------------------------------------------------------------ Broths, soups and drinks
+r(172888, "low sodium chicken broth; reduced sodium chicken broth; low sodium chicken stock; reduced sodium chicken stock; less sodium chicken broth; lower sodium chicken broth; "
+          "unsalted chicken stock; no salt added chicken broth; low sodium broth; unsalted chicken broth; no salt added chicken stock", {"can": 411}, new=("Chicken broth, reduced sodium", PREP, "1 cup", 240),
+  also={"can": "14.5 oz"})
+r(174536, "chicken broth; chicken stock; broth; stock; bone broth; chicken bone broth; turkey stock; turkey broth; hot chicken stock; hot chicken broth", {"can": 411, "carton": 946},
+  new=("Chicken broth, regular", PREP, "1 cup", 249), also={"can": "14.5 oz", "carton": "32 fl oz"})
+r(172889, "low sodium beef broth; reduced sodium beef broth; low sodium beef stock; unsalted beef stock; less sodium beef broth; lower sodium beef broth; unsalted beef broth", {"can": 407, "carton": 923},
+  new=("Beef broth, reduced sodium", PREP, "1 cup", 219))
+r(171538, "beef broth; beef stock; beef bone broth", {"can": 435, "carton": 960}, new=("Beef broth, regular", PREP, "1 cup", 240))
+r(171583, "vegetable broth; vegetable stock; veggie stock; veggie broth; low sodium vegetable broth; low sodium vegetable stock; reduced sodium vegetable broth; mushroom broth", {"can": 390, "carton": 926},
+  new=("Vegetable broth", PREP, "1 cup", 221))
+r(171563, "chicken bouillon; bouillon cube; chicken bouillon cube; chicken stock cube; stock cube; bouillon; bouillon powder; chicken bouillon powder; ~vegetable bouillon cube; ~vegetable stock cube; "
+          "chicken stock pot; ~better than bouillon; chicken bouillon granule; ~beef bouillon cube; ~beef bouillon; ~chicken base", {"each": 4.8, "cube": 4.8}, new=("Bouillon cube, chicken", COND, "1 cube", 4.8),
+  cup=96, also={"cup": "1 teaspoon is 2 g, fdc 171562"})
+r(171155, "cream of mushroom soup; condensed cream of mushroom soup; cream mushroom soup; condensed cream mushroom soup", {"can": 298}, new=("Soup, cream of mushroom, condensed", PREP, "1/2 cup", 126), also={"can": "10.5 oz"})
+r(171146, "cream of chicken soup; condensed cream of chicken soup; cream chicken soup; condensed cream chicken soup", {"can": 305}, new=("Soup, cream of chicken, condensed", PREP, "1/2 cup", 126))
+r(173647, "water; warm water; cold water; hot water; boiling water; ice water; pasta water; lukewarm water; ice; ice cube; tap water; tepid water; room temperature water; cool water; filtered water; "
+          "reserved pasta water; crushed ice; pasta cooking water", cup=237, also={"cup": "8 fl oz"}, trace=True)
+r(174837, "white wine; dry white wine; wine; rice wine; shaoxing wine; ~mirin; sake; dry sherry; sherry; prosecco; champagne; dry vermouth; ~cooking wine; shaohsing wine; ~cooking sherry; chinese cooking wine")
+r(173190, "red wine; dry red wine; ~port; ~marsala; ~marsala wine; ~port wine")
+r(174815, "vodka; rum; whiskey; bourbon; brandy; tequila; gin; cognac; whisky; dark rum; white rum; blanco tequila; bourbon whiskey")
+r(168746, "beer; lager; stout; pale ale; dark beer", {"can": 356, "bottle": 356, "each": 356}, also={"bottle": "USDA's can"})
+r(171890, "coffee; brewed coffee; strong coffee; hot coffee; cold brew coffee; strong brewed coffee; cold brew; hot brewed coffee")
+r(171891, "espresso", {"shot": 30, "each": 30})
+r(171893, "espresso powder; instant coffee; instant espresso powder; instant coffee granule; instant espresso; instant coffee powder", new=("Coffee, instant, dry", BEV, "1 tsp", 1), trace=True)
+r(174842, "club soda; soda water; sparkling water; seltzer")
+r(174846, "ginger ale")
+r(174831, "coconut water")
+
+# ------------------------------------------------------------------ More of what real recipes ask for
+r(173033, "grapefruit; pink grapefruit", {"each": 256, "small": 200, "medium": 256, "large": 332}, also={"each": "2 times USDA's half", "small": "2 times USDA's half", "medium": "2 times USDA's half", "large": "2 times USDA's half"})
+r(173039, "grapefruit juice; fresh grapefruit juice", {"each": 196}, new=("Grapefruit juice, fresh", BEV, "1/2 cup", 123.5))
+r(169949, "plum; red plum", {"each": 66})
+r(169914, "nectarine", {"each": 142, "small": 129, "medium": 142, "large": 156})
+r(169130, "plantain; green plantain; ripe plantain", {"each": 270})
+r(174665, "dried fig", {"each": 8.4}, new=("Figs, dried", FRUIT, "1 fig", 8.4))
+r(167555, "pretzel; mini pretzel; pretzel twist; pretzel stick; pretzel crumb", {"each": 6}, also={"each": "10 twists = 60 g"})
+r(174946, "yellow cake mix; box yellow cake mix; vanilla cake mix; white cake mix; cake mix", {"package": 524, "box": 524, "each": 524}, new=("Cake mix, yellow, dry", GRAIN, "1/12 package", 43.7),
+  also={"each": "the package", "box": "the package"})
+r(168784, "vanilla pudding; instant vanilla pudding; vanilla pudding mix; instant vanilla pudding mix; vanilla instant pudding mix; vanilla instant pudding", {"package": 99, "box": 99}, new=("Pudding mix, vanilla, instant, dry", SWEET, "1/4 package", 25),
+  also={"box": "the package"})
+r(168779, "chocolate pudding; instant chocolate pudding; chocolate pudding mix; instant chocolate pudding mix; chocolate instant pudding mix", {"package": 99, "box": 99}, new=("Pudding mix, chocolate, instant, dry", SWEET, "1/4 package", 25),
+  also={"box": "the package"})
+r(168458, "nori; nori sheet; seaweed; sushi nori", {"sheet": 2.6, "each": 2.6}, new=("Seaweed, nori (laver)", VEG, "1 sheet", 2.6), also={"sheet": "10 sheets = 26 g", "each": "10 sheets = 26 g"}, trace=True)
+r(172704, "pound cake", {}, new=("Pound cake", SWEET, "1 piece", 49))
+r(172694, "angel food cake", {"each": 340})
+r(175290, "ground veal; veal mince", new=("Raw ground veal", MEAT, "4 oz", 113))
+r(175303, "goat meat; goat", new=("Raw goat meat", MEAT, "4 oz", 113))
+r(168570, "dried red chile; dried chile; dried red chili; dried chili; dried red chilli; dried chilli; dry red chili; dry red chilli; chile de arbol; dried chile de arbol; dried red pepper", {"each": 0.5, "small": 0.5, "large": 0.5}, new=("Chili pepper, dried", COND, "1 pepper", 0.5), trace=True)
+r(169396, "ancho chile; dried ancho chile; ancho chili; ~guajillo chile; ~dried guajillo chile; ~guajillo chili; ~dried chipotle", {"each": 17}, new=("Ancho chile, dried", VEG, "1 pepper", 17))
+r(168436, "dried shiitake mushroom; dried shiitake; dried mushroom; ~dried porcini mushroom; ~dried porcini", {"each": 3.6}, new=("Mushrooms, shiitake, dried", VEG, "4 mushrooms", 15))
+r(172668, "biscuit dough; refrigerated biscuit; refrigerated biscuit dough; buttermilk biscuit; flaky biscuit; canned biscuit; canned refrigerated biscuit", {"each": 58, "can": 398, "package": 398}, new=("Biscuit dough, refrigerated", GRAIN, "1 biscuit", 58), also={"can": "the package"})
+r(171165, "onion soup mix; dry onion soup mix", {"package": 39, "envelope": 39, "each": 39}, new=("Onion soup mix, dry", COND, "1 tbsp", 7.5), also={"envelope": "the packet", "each": "the packet", "package": "the packet"})
+r(169926, "papaya", {"small": 157, "large": 781})
+r(169092, "cantaloupe; cantaloupe melon", {"each": 552, "medium": 552, "large": 814})
+r(173665, "coffee liqueur; kahlua; ~liqueur; ~orange liqueur; ~creme de menthe; ~amaretto; ~triple sec; ~cointreau; ~grand marnier", new=("Coffee liqueur", BEV, "1 fl oz", 34.8))
+r(167974, "caramel; soft caramel; caramel candy", {"each": 10.1})
+r(172094, "cheese tortellini; tortellini; ~ravioli; ~cheese ravioli", new=("Cheese tortellini, fresh", GRAIN, "3/4 cup", 81))
+r(168559, "pimento; pimiento; diced pimento; jarred pimento", new=("Pimento, canned", VEG, "1 tbsp", 12), trace=True)
+r(168569, "heart palm; palm heart", {"each": 33}, new=("Hearts of palm, canned", VEG, "1/2 cup", 73))
+r(174956, "gingersnap; gingersnap cookie; ginger snap; ginger biscuit", {"each": 7}, new=("Gingersnap cookies", SWEET, "4 cookies", 28))
+r(174974, "vanilla wafer; nilla wafer; vanilla wafer cookie", {"each": 3.75}, also={"each": "8 wafers = 30 g"})
+r(170904, "kefir; plain kefir; milk kefir", new=("Kefir, plain, low fat", DAIRY, "1 cup", 243))
+r(172408, "duck; whole duck", new=("Raw duck, meat and skin", MEAT, "4 oz", 113))
+r(168403, "black eyed pea; frozen black eyed pea", new=("Black-eyed peas, frozen", VEG, "1/2 cup", 80))
+r(173961, "cranberry sauce; whole berry cranberry sauce; jellied cranberry sauce", new=("Cranberry sauce, canned", COND, "1/4 cup", 69))
+r(168824, "cherry pie filling; canned cherry pie filling", {"can": 595}, cup=264, also={"cup": "the light one, fdc 169062"}, new=("Cherry pie filling, canned", SWEET, "1/3 cup", 85))
+r(168822, "apple pie filling; canned apple pie filling", {"can": 595}, new=("Apple pie filling, canned", SWEET, "1/3 cup", 85))
+r(170053, "rotel; rotel tomato; tomato with green chile; tomato green chile; diced tomato green chile; diced tomato with green chile; tomato green chili; diced tomato green chili; rotel diced tomato; diced tomato green chilies", {"can": 283},
+  new=("Tomatoes with green chiles, canned", VEG, "1/2 cup", 120.5), also={"can": "the usual 10 oz"})
+r(168844, "~frosting; ~vanilla frosting; ~cream cheese frosting; ~icing", new=("Frosting, vanilla", SWEET, "2 tbsp", 33))
+r(167687, "whipped topping; cool whip; frozen whipped topping; ~extra creamy cool whip", new=("Whipped topping, frozen", DAIRY, "2 tbsp", 9.4))
+r(169378, "bread butter pickle; sweet pickle; sweet gherkin; gherkin", {"each": 25, "slice": 7.5}, new=("Pickles, sweet", COND, "4 chips", 30), also={"slice": "a chip"})
+r(168413, "~escarole", new=("Escarole, cooked", VEG, "1/2 cup", 75))
+r(173470, "fresh thyme; thyme leaves; thyme sprig; fresh thyme leaves; fresh thyme sprig; lemon thyme", new=("Thyme, fresh", VEG, "1 tsp", 0.8), trace=True)
+r(174288, "chickpea flour; besan; gram flour; garbanzo bean flour", new=("Flour, chickpea (besan)", GRAIN, "1/4 cup", 23))
+r(169717, "tapioca pearl; tapioca; instant tapioca; quick cooking tapioca; minute tapioca; small pearl tapioca", new=("Tapioca pearls, dry", GRAIN, "1/4 cup", 38))
+r(168883, "glutinous rice; sweet rice; sticky rice", new=("Dry rice, glutinous", GRAIN, "1/4 cup", 46.25))
+r(172673, "challah; challah bread; brioche; brioche bread; brioche loaf; egg bread", {"slice": 40}, cup=35, also={"cup": "cubes of white bread, fdc 174924"}, new=("Bread, egg (challah)", GRAIN, "1 slice", 40))
+r(174223, "squid; calamari", new=("Raw squid", FISH, "3 oz", 85))
+r(167972, "butterscotch candy; ~butterscotch chip", {"each": 5.3}, new=("Butterscotch candies", SWEET, "3 pieces", 16), also={"each": "3 pieces = 16 g"})
+r(168000, "nutella; chocolate hazelnut spread; hazelnut spread", new=("Chocolate hazelnut spread", SWEET, "2 tbsp", 37), cup=296, also={"cup": "16 tbsp of 18.5 g"})
+r(172821, "ladyfinger; ladyfinger cookie; savoiardi; savoiardi biscuit; lady finger; sponge finger", {"each": 11}, new=("Ladyfinger cookies", SWEET, "3 cookies", 33))
+r(172800, "taco shell; hard taco shell; corn taco shell; crunchy taco shell", {"each": 12.9}, new=("Taco shells, corn", GRAIN, "2 shells", 26))
+r(170190, "chestnut; roasted chestnut; cooked chestnut", {"each": 8.4}, new=("Chestnuts, roasted", NUT, "1/4 cup", 36))
+r(168424, "kohlrabi", new=("Kohlrabi, raw", VEG, "1 cup", 135))
+r(173879, "kielbasa; polish sausage; ~smoked sausage; ~andouille sausage; ~andouille", {"each": 396, "link": 396}, new=("Kielbasa", MEAT, "3 oz", 85))
+r(172553, "lamb shoulder; ~leg of lamb; ~lamb leg; stewing lamb; diced lamb; lamb stew meat", new=("Raw lamb, shoulder", MEAT, "4 oz", 113))
+r(171978, "oyster; shucked oyster", {"each": 14}, new=("Raw oysters", FISH, "6 medium", 84))

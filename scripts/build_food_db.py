@@ -20,7 +20,9 @@ That is all. The script:
    validates categories, flags, ids and the flag/nutrient invariants (a
    ``low_potassium_fruit`` serving must stay <= 200 mg potassium, a
    ``hypo_treatment`` serving <= 20 g carbohydrate);
-4. writes ``data/foods.json`` in the shape defined in ARCHITECTURE.md and
+4. writes ``data/foods.json`` in the shape defined in ARCHITECTURE.md, and the
+   recipe import's words and weights (``scripts/recipe_ingredients.py``) as
+   ``data/recipe_foods.json`` and ``app/static/js/engine/recipe_foods.js``, and
    prints a per-category count plus a few sanity checks against well-known
    values (banana potassium, milk phosphorus, ...).
 
@@ -59,6 +61,7 @@ import datetime as dt
 import io
 import json
 import os
+import re
 import shutil
 import ssl
 import sys
@@ -72,7 +75,10 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 
+sys.path.insert(0, str(REPO))
+from app.recipe_import.parse import words_of  # noqa: E402
 from curated_foods import CATEGORIES, CURATED_FOODS, FLAGS, ROLES  # noqa: E402
+from recipe_ingredients import RECIPE_FOODS  # noqa: E402
 
 ZIP_URL = "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
 ZIP_NAME = "FoodData_Central_sr_legacy_food_csv_2018-04.zip"
@@ -342,6 +348,81 @@ def check_portions(entries: list[dict], portions: dict, verbose: bool) -> None:
             log(f"  {name}: {g} g; USDA lists " + "; ".join(f"{d}={w:g} g" for d, w in cands))
 
 
+def recipe_entries() -> list[dict]:
+    """The foods of ``recipe_ingredients.py`` that join the built-in list. All are only added to other food."""
+    return [{"fdc_id": r["fdc_id"], "name": r["new"][0], "category": r["new"][1], "serving_desc": r["new"][2], "serving_g": r["new"][3],
+             "flags": ["ingredient"], "kidney_notes": None} for r in RECIPE_FOODS if r["new"]]
+
+
+CUP_KINDS = ("chopped", "diced", "cubes", "sliced", "shredded", "grated", "crumbled", "crushed", "mashed", "ground", "whole", "halves",
+             "slivered", "packed", "leaves")
+_PORTION = re.compile(r"^([0-9.]+) ?(cup|tablespoon|tbsp|teaspoon|tsp)s?\b(.*)$", re.IGNORECASE)
+
+
+def measures_of(portions: list[tuple[str, float]]) -> dict[str, float]:
+    """USDA's cup, tablespoon and teaspoon weights of a food: ``{"cup": 128, "cup grated": 110, "tsp": 2.6}``. ``cup`` is the first one
+    USDA lists, or 16 tablespoons where it lists none; a tablespoon is 3 teaspoons where it lists only those."""
+    out: dict[str, float] = {}
+    for desc, grams in portions:
+        m = _PORTION.match(desc)
+        if can := re.match(r"^1 can\b", desc):
+            out.setdefault(can.group(0)[2:], grams)
+        if not m or "in shell" in desc or "with hulls" in desc:
+            continue
+        unit = {"tablespoon": "tbsp", "teaspoon": "tsp"}.get(m.group(2).lower(), m.group(2).lower())
+        each = round(grams / float(m.group(1)), 2)
+        out.setdefault(unit, each)
+        if unit == "cup":
+            for kind in CUP_KINDS:
+                if re.search(rf"\b{kind}\b", m.group(3).replace("slices", "sliced").replace("shaved", "sliced")) and "unpacked" not in m.group(3):
+                    out.setdefault(f"cup {kind}", each)
+    if "cup" not in out:
+        ounce = next((g / float(m.group(1)) for d, g in portions if (m := re.match(r"^([0-9.]+) fl oz\b", d))), None)
+        if ounce:
+            out["cup"], out["tbsp"] = round(ounce * 8, 1), round(ounce / 2, 2)
+    if "tbsp" not in out and "tsp" in out:
+        out["tbsp"] = round(out["tsp"] * 3, 2)
+    if "cup" not in out and "tbsp" in out:
+        out["cup"] = round(out["tbsp"] * 16, 2)
+    return out
+
+
+def recipe_table(portions: dict[int, list[tuple[str, float]]]) -> dict:
+    """``{"words": {"olive oil": fdc_id}, "near": {"mirin": fdc_id}, "foods": {fdc_id: {"g": {...}, "trace": true, "cooked": 0.29}}}`` for the recipe import."""
+    words: dict[str, int] = {}
+    foods: dict[str, dict] = {}
+    for r in RECIPE_FOODS:
+        fid = r["fdc_id"]
+        if str(fid) in foods:
+            fail(f"recipe_ingredients.py lists {fid} twice")
+        for phrase in r["words"]:
+            key = ("~" if phrase.startswith("~") else "") + " ".join(words_of(phrase))
+            if not key or words.get(key, fid) != fid:
+                fail(f"recipe_ingredients.py: {phrase!r} ({key!r}) names both {words.get(key)} and {fid}")
+            words[key] = fid
+        grams = measures_of(portions.get(fid, []))
+        if r["cup"]:
+            grams["cup"] = r["cup"]
+        for name, g in r["counts"].items():
+            known = [w / (float(d.split()[0]) if re.match(r"[0-9.]+ ", d) else 1) for d, w in portions.get(fid, [])]
+            if name not in r["also"] and not any(abs(g - k) <= max(0.06, 0.03 * k) for k in known):
+                fail(f"recipe_ingredients.py: {fid} {name}={g} is not a USDA portion: {portions.get(fid)}")
+            grams[name] = g
+        foods[str(fid)] = {"g": dict(sorted(grams.items())), **({"trace": True} if r["trace"] else {}),
+                           **({"dry": True} if r["new"] and r["new"][0].startswith("Dry ") else {}), **{k: r[k] for k in ("cooked", "drained") if r[k]}}
+    near = {k[1:]: v for k, v in words.items() if k.startswith("~")}
+    return {"words": {k: v for k, v in words.items() if k[0] != "~"}, "near": near, "foods": foods}
+
+
+def write_recipe_table(table: dict) -> None:
+    text = json.dumps(table, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
+    (REPO / "data" / "recipe_foods.json").write_text(text + "\n", encoding="utf-8")
+    (REPO / "app" / "static" / "js" / "engine" / "recipe_foods.js").write_text(
+        "/* Generated by scripts/build_food_db.py from scripts/recipe_ingredients.py: the words recipes use for a food, and what a\n"
+        "   kitchen measure of it weighs (USDA SR Legacy). The server reads the same table from data/recipe_foods.json. */\n"
+        f"(() => {{ 'use strict'; (window.KH = window.KH || {{}}).recipeFoods = {text}; }})();\n", encoding="utf-8")
+
+
 def run_sanity(per100: dict) -> None:
     ok = True
     for fid, key, lo, hi, label in SANITY_PER_100G:
@@ -363,11 +444,15 @@ def main() -> None:
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
+    curated = [*CURATED_FOODS, *recipe_entries()]
     seen_names: set = set()
     seen_ids: set = set()
-    for e in CURATED_FOODS:
+    for e in curated:
         validate_entry(e, seen_names, seen_ids)
-    wanted = {e["fdc_id"] for e in CURATED_FOODS if "fdc_id" in e}
+    wanted = {e["fdc_id"] for e in curated if "fdc_id" in e}
+    unlisted = sorted(r["fdc_id"] for r in RECIPE_FOODS if r["fdc_id"] not in wanted)
+    if unlisted:
+        fail(f"recipe_ingredients.py names foods that are not in the list and have no 'new' part: {unlisted}")
 
     zip_path = ensure_zip(args.cache_dir)
     with zipfile.ZipFile(zip_path) as zf:
@@ -383,11 +468,12 @@ def main() -> None:
     run_sanity(per100)
 
     foods = []
-    for e in CURATED_FOODS:
+    for e in curated:
         foods.append(build_usda_entry(e, descriptions, per100) if "fdc_id" in e else build_manual_entry(e))
 
-    check_portions(CURATED_FOODS, portions, args.verbose)
+    check_portions(curated, portions, args.verbose)
     check_flag_invariants(foods)
+    write_recipe_table(recipe_table(portions))
 
     doc = {"version": args.version, "source": SOURCE, "foods": foods}
     args.out.parent.mkdir(parents=True, exist_ok=True)
