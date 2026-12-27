@@ -5,6 +5,12 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+### Changed
+
+* From this version on, going back one version keeps the settings that version knows. Only the newer ones are left out.
+
 ## 0.58.0 — 2026-12-27
 
 Tell the app if you like spicy food, want low acid, or have gout.
@@ -13,8 +19,9 @@ Tell the app if you like spicy food, want low acid, or have gout.
 
 Schema step 75 runs by itself at the first start. It adds one yes or no field, gout, to the profile. Back up first, as always.
 
-* An older version still starts on this database. But for anyone who saved their Meal guidance settings in this version, it uses the
-  standard ones, such as "Everything" for How I eat and 15 g for a low. Their own settings are back when you update again.
+* **Do not go back to an older version unless you must.** It starts on this database, but for anyone who saved their Meal guidance
+  settings in this version it uses the standard ones. **No grapefruit**, **Never suggest**, How I eat and the carbs for a low are then off
+  or back to 15 g. Foods marked **Not for me** stay marked. Their own settings are back when you update again.
 
 Change the image tag to `:0.58` and start it.
 
