@@ -647,7 +647,7 @@ def test_low_acid_and_gout_only_change_the_order(real, monkeypatch):
 
 
 def test_kidney_health_does_not_keep_show_or_use_gout(real, monkeypatch):
-    """The owner, 2026-12-27: gout is in Feed Me only. A yes saved by 0.58.0 is not read either."""
+    """The owner, 2026-12-27: gout is in Feed Me only. A yes saved by 0.59.0 is not read either."""
     set_targets(real)
     monkeypatch.setattr(brand, "EDITION", "general")
     assert real.put("/api/profile", json={"gout": True}).json()["gout"] is True

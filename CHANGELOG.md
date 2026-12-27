@@ -5,9 +5,16 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.59.0 — 2026-12-27
 
 Treating a low never sets off the day's carb alert.
+
+### Upgrading from 0.58 (read this first)
+
+Schema step 76 runs by itself at the first start and changes nothing here: it is Feed Me's weight goal, and the two apps share their
+numbers. Back up first, as always. Coming from 0.57, read the notes of 0.58 below too.
+
+Change the image tag to `:0.59` and start it.
 
 ### Changed
 
