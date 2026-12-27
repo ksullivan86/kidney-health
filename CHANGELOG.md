@@ -5,9 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.54.0 — 2026-12-27
 
 Recipes from a link or pasted ingredients need far less fixing by hand.
+
+### Upgrading from 0.53 (read this first)
+
+There is no schema step. Change the image tag to `:0.54` and start it.
 
 ### Added
 

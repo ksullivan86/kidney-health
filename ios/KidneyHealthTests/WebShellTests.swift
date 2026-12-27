@@ -38,6 +38,11 @@ final class WebShellTests: XCTestCase {
     }
 
     func testTheSafetyCopyIsWrittenToDocuments() throws {
+        // On the queue the app writes its copies on: the page of the app under test can save its own copy to the same file.
+        try SafetyCopy.queue.sync { try checkTheSafetyCopy() }
+    }
+
+    private func checkTheSafetyCopy() throws {
         let manager = FileManager.default
         let aside = { try manager.contentsOfDirectory(atPath: SafetyCopy.folder.path).filter { $0.contains(" before ") } }
         let clean = {
