@@ -62,11 +62,12 @@
   }
   // Only ever added to other food (raw beef, dry lentils): after the foods a person eats as they are.
   const isIngredient = (f) => ((f.flags || []).includes('ingredient') ? 1 : 0);
-  function searchRank(name, brand, query, words) {
+  function searchRank(name, brand, query, words, cooking = 0) {
     const n = name.toLowerCase();
-    const head = n.split(',')[0].split(/\s+/).filter(Boolean).join(' ');
+    const head = n.split(/[,(]/)[0].split(/\s+/).filter(Boolean).join(' ');
     const queries = query ? searchForms(query) : [];
-    if (queries.includes(head)) return 0;
+    if (head && searchForms(head).some((x) => queries.includes(x))) return 0;
+    if (cooking) return 5 + searchRank(name, brand, query, words);
     if (!query || queries.some((q) => n.startsWith(q))) return 1;
     const firsts = words.length ? searchForms(words[0]) : [];
     if (firsts.length && n.split(/[^a-z0-9]+/).some((tok) => tok && firsts.some((f) => tok.startsWith(f)))) return 2;
@@ -226,7 +227,7 @@
         if (la != null && la !== lb) return la > lb ? -1 : 1;
         return isIngredient(a) - isIngredient(b) || nocaseCompare(a.name, b.name) || a.id - b.id;
       });
-      if (words.length) rows.sort((a, b) => searchRank(a.name, a.brand, query, words) - searchRank(b.name, b.brand, query, words));
+      if (words.length) rows.sort((a, b) => searchRank(a.name, a.brand, query, words, isIngredient(a)) - searchRank(b.name, b.brand, query, words, isIngredient(b)));
       return rows.slice(0, limit).map((f) => this._foodView(f));
     },
     _foodBody(body) {

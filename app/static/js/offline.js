@@ -972,8 +972,8 @@
     rows.sort((a, b) => (a.seen_at < b.seen_at ? 1 : a.seen_at > b.seen_at ? -1 : 0)
       || (KH.mock && KH.mock.isIngredient ? KH.mock.isIngredient(a.food) - KH.mock.isIngredient(b.food) : 0) || String(a.food.name).localeCompare(String(b.food.name)));
     if (words.length && KH.mock && KH.mock.searchRank) {
-      rows = rows.map((r, i) => [r, i]).sort((a, b) => (KH.mock.searchRank(a[0].food.name, a[0].food.brand, q, words)
-        - KH.mock.searchRank(b[0].food.name, b[0].food.brand, q, words)) || a[1] - b[1]).map(([r]) => r);
+      rows = rows.map((r, i) => [r, i]).sort((a, b) => (KH.mock.searchRank(a[0].food.name, a[0].food.brand, q, words, KH.mock.isIngredient(a[0].food))
+        - KH.mock.searchRank(b[0].food.name, b[0].food.brand, q, words, KH.mock.isIngredient(b[0].food))) || a[1] - b[1]).map(([r]) => r);
     }
     return { foods: rows.slice(0, limit).map((r) => clone(r.food)), offline: true };
   }

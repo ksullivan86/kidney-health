@@ -25,7 +25,8 @@ There is no schema step. Change the image tag to `:0.54` and start it.
 
 ### Changed
 
-* In food search, foods that only go into other food (raw beef, dry lentils) come after the ones you eat as they are.
+* In food search, foods that only go into other food (raw beef, dry lentils) come after the ones you eat as they are,
+  unless you type their name. The same holds for Siri, Ask, photos and Describe.
 * "Salt to taste" and garnishes with no amount are left out, and the row says so.
 * The link kept with a recipe no longer has a newsletter's tracking code in it.
 

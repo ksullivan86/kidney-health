@@ -818,7 +818,7 @@ function searchRankVectors() {
     checks += 1;
     if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
   };
-  for (const c of doc.rank_cases) expect(`rank ${c.query} | ${c.name}`, M.searchRank(c.name, c.brand, c.query, c.words), c.rank);
+  for (const c of doc.rank_cases) expect(`rank ${c.query} | ${c.name}`, M.searchRank(c.name, c.brand, c.query, c.words, c.cooking), c.rank);
   for (const c of doc.form_cases) expect(`forms ${c.word}`, M.searchForms(c.word), c.forms);
   for (const c of doc.term_cases) expect(`terms ${JSON.stringify(c.q)}`, M.searchTerms(c.q), [c.query, c.words]);
   for (const c of doc.order_cases) {
@@ -826,8 +826,8 @@ function searchRankVectors() {
     const low = (s) => String(s || '').toLowerCase();
     const rows = foods.filter((f) => words.every((w) => M.searchForms(w).some((x) => low(f.name).includes(x) || low(f.brand).includes(x))));
     rows.sort((a, b) => M.isIngredient(a) - M.isIngredient(b) || (low(a.name) < low(b.name) ? -1 : low(a.name) > low(b.name) ? 1 : 0));
-    const ranked = rows.map((f, i) => [f, i]).sort((a, b) => (M.searchRank(a[0].name, a[0].brand || null, query, words)
-      - M.searchRank(b[0].name, b[0].brand || null, query, words)) || a[1] - b[1]).map(([f]) => f.name);
+    const ranked = rows.map((f, i) => [f, i]).sort((a, b) => (M.searchRank(a[0].name, a[0].brand || null, query, words, M.isIngredient(a[0]))
+      - M.searchRank(b[0].name, b[0].brand || null, query, words, M.isIngredient(b[0]))) || a[1] - b[1]).map(([f]) => f.name);
     expect(`order ${c.q}`, ranked.slice(0, 8), c.names);
   }
   return [checks, failures, `${doc.rank_cases.length} ranks, ${doc.form_cases.length} words, ${doc.term_cases.length} queries, ${doc.order_cases.length} searches`];

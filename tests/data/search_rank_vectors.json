@@ -8,6 +8,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -17,6 +18,7 @@
       "words": [
         "eggs"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -26,6 +28,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 1
     },
     {
@@ -35,6 +38,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 1
     },
     {
@@ -44,6 +48,7 @@
       "words": [
         "eggs"
       ],
+      "cooking": false,
       "rank": 1
     },
     {
@@ -53,6 +58,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 1
     },
     {
@@ -62,6 +68,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -71,6 +78,7 @@
       "words": [
         "rice"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -80,6 +88,7 @@
       "words": [
         "rice"
       ],
+      "cooking": false,
       "rank": 1
     },
     {
@@ -89,6 +98,7 @@
       "words": [
         "rice"
       ],
+      "cooking": false,
       "rank": 2
     },
     {
@@ -98,6 +108,7 @@
       "words": [
         "peaches"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -107,6 +118,7 @@
       "words": [
         "tomatoes"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -117,6 +129,7 @@
         "chicken",
         "breast"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -126,6 +139,7 @@
       "words": [
         "chicken"
       ],
+      "cooking": false,
       "rank": 1
     },
     {
@@ -135,6 +149,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 2
     },
     {
@@ -144,6 +159,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 3
     },
     {
@@ -153,6 +169,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 4
     },
     {
@@ -162,6 +179,7 @@
       "words": [
         "egg"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -172,6 +190,7 @@
         "apple",
         "raw"
       ],
+      "cooking": false,
       "rank": 2
     },
     {
@@ -181,6 +200,7 @@
       "words": [
         "milk"
       ],
+      "cooking": false,
       "rank": 0
     },
     {
@@ -190,7 +210,69 @@
       "words": [
         "milk"
       ],
+      "cooking": false,
       "rank": 1
+    },
+    {
+      "name": "Spaghetti squash, raw",
+      "brand": null,
+      "query": "spaghetti",
+      "words": [
+        "spaghetti"
+      ],
+      "cooking": true,
+      "rank": 6
+    },
+    {
+      "name": "Flour, all-purpose",
+      "brand": null,
+      "query": "flour",
+      "words": [
+        "flour"
+      ],
+      "cooking": true,
+      "rank": 0
+    },
+    {
+      "name": "Turnips, raw",
+      "brand": null,
+      "query": "turnip",
+      "words": [
+        "turnip"
+      ],
+      "cooking": true,
+      "rank": 0
+    },
+    {
+      "name": "Apple pie filling, canned",
+      "brand": null,
+      "query": "apple pie",
+      "words": [
+        "apple",
+        "pie"
+      ],
+      "cooking": true,
+      "rank": 6
+    },
+    {
+      "name": "Chickpeas (garbanzo), dry",
+      "brand": null,
+      "query": "chickpeas",
+      "words": [
+        "chickpeas"
+      ],
+      "cooking": true,
+      "rank": 0
+    },
+    {
+      "name": "White beans, canned",
+      "brand": null,
+      "query": "beans",
+      "words": [
+        "beans"
+      ],
+      "cooking": true,
+      "rank": 7
     }
   ],
   "form_cases": [
@@ -405,8 +487,8 @@
         "Rice bowl with chicken, frozen",
         "Rice cakes, plain, unsalted",
         "Rice milk, unsweetened",
-        "Rice noodles, cooked",
         "Crisp rice cereal",
+        "Rice noodles, cooked",
         "Dry rice noodles"
       ]
     },
@@ -468,11 +550,11 @@
         "Apple, raw, with skin",
         "Apple juice",
         "Applesauce, unsweetened",
-        "Apple butter",
-        "Apple pie filling, canned",
         "Pie, apple",
         "Pineapple juice",
-        "Pineapple, canned in juice"
+        "Pineapple, canned in juice",
+        "Pineapple, raw",
+        "Apple butter"
       ]
     },
     {
@@ -481,11 +563,11 @@
         "Apple, raw, with skin",
         "Apple juice",
         "Applesauce, unsweetened",
-        "Apple butter",
-        "Apple pie filling, canned",
         "Pie, apple",
         "Pineapple juice",
-        "Pineapple, canned in juice"
+        "Pineapple, canned in juice",
+        "Pineapple, raw",
+        "Apple butter"
       ]
     },
     {
@@ -517,14 +599,14 @@
     {
       "q": "beans",
       "names": [
-        "Bean sprouts, raw",
         "Baked beans, canned",
         "Black beans, cooked",
         "Burrito, bean and cheese, fast food",
         "Burrito, bean and cheese, frozen",
         "Chili con carne with beans, canned",
         "Green beans, boiled",
-        "Jelly beans"
+        "Jelly beans",
+        "Kidney beans, cooked"
       ]
     },
     {
@@ -536,8 +618,8 @@
         "Corn flakes cereal",
         "Cornbread, from recipe",
         "Corned beef, cooked",
-        "Corn syrup, dark",
-        "Corn syrup, light"
+        "Tortilla, corn",
+        "Popcorn, air-popped, unsalted"
       ]
     },
     {
@@ -548,6 +630,110 @@
         "Salmon, sockeye, cooked",
         "Smoked salmon (lox)",
         "Raw salmon"
+      ]
+    },
+    {
+      "q": "apple pie",
+      "names": [
+        "Pie, apple",
+        "Apple pie filling, canned"
+      ]
+    },
+    {
+      "q": "spaghetti",
+      "names": [
+        "Marinara / spaghetti sauce, jarred",
+        "Spaghetti squash, raw"
+      ]
+    },
+    {
+      "q": "chickpeas",
+      "names": [
+        "Chickpeas (garbanzo), cooked",
+        "Chickpeas, canned, drained",
+        "Chickpeas, canned, low sodium",
+        "Dry chickpeas",
+        "Flour, chickpea (besan)"
+      ]
+    },
+    {
+      "q": "turnip",
+      "names": [
+        "Turnips, boiled",
+        "Turnip, raw"
+      ]
+    },
+    {
+      "q": "swiss",
+      "names": [
+        "Cheese, Swiss",
+        "Swiss chard, raw"
+      ]
+    },
+    {
+      "q": "white",
+      "names": [
+        "Bread, white",
+        "Egg white",
+        "Mushrooms, white, raw",
+        "Pita bread, white",
+        "Rice, white, long-grain, cooked",
+        "Tuna, white (albacore), canned in water",
+        "Wine, white",
+        "White beans, canned"
+      ]
+    },
+    {
+      "q": "flour",
+      "names": [
+        "Flour, all-purpose",
+        "Flour, bread",
+        "Flour, buckwheat",
+        "Flour, cake",
+        "Flour, chickpea (besan)",
+        "Flour, coconut",
+        "Flour, corn (masa)",
+        "Flour, oat"
+      ]
+    },
+    {
+      "q": "coffee",
+      "names": [
+        "Coffee, brewed",
+        "Coffee, instant, dry",
+        "Coffee liqueur"
+      ]
+    },
+    {
+      "q": "instant coffee",
+      "names": [
+        "Coffee, instant, dry"
+      ]
+    },
+    {
+      "q": "cream",
+      "names": [
+        "Cream, light",
+        "Cream cheese",
+        "Cream of wheat, cooked",
+        "Heavy whipping cream",
+        "Ice cream, chocolate",
+        "Ice cream, vanilla",
+        "Non-dairy creamer, liquid",
+        "Soup, cream of mushroom, canned, prepared"
+      ]
+    },
+    {
+      "q": "chocolate",
+      "names": [
+        "Chocolate, semisweet (chips)",
+        "Chocolate, unsweetened, for baking",
+        "Chocolate, white",
+        "Chocolate milk, 2%",
+        "Cake, chocolate, with chocolate frosting",
+        "Cookies, chocolate chip",
+        "Cookies, chocolate sandwich (Oreo-type)",
+        "Dark chocolate, 70-85% cacao"
       ]
     }
   ]
