@@ -5573,7 +5573,7 @@ through its paired server.
 **Screens.** `js/views/recipe_import.js` (`KH.recipeImportView`): Plan → Saved meals → **Import a recipe** (`#sheet-recipe-import`).
 Step 1: the link (only with `web`) or pasted lines, a name and Makes. Step 2: a `sure` line is one row (food, weight, **Change**); a `leave_out` line says it is left out;
 the others are open with the reason, a food choice (the matches, "Search
-for another food…" or **Find this food** when nothing matched, "Leave this out"), an amount in servings, grams or ounces (empty
+for another food…" or **Find this food** when nothing matched, "Leave this out"), an amount in the recipe's own unit (`recipeUnit`: spoons, cups, cloves), grams, ounces or servings (empty
 when unknown; weights only when the food has `serving_g`) and **Checked**; **Add an ingredient** adds a line. The food search ends
 in `KH.foodPick.more`, shared with the recipe editor, Plan, Prep and Cook: USDA results where they may be asked, then **Add “…” as
 a new food**. A recipe link pasted in Add's search offers **Read the recipe**. The button says what is left (`Enter 1 amount`, `Check 3 lines`) and goes

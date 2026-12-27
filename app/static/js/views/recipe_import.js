@@ -7,7 +7,7 @@
    lines are open and ask for a food, an amount or a tick (owner, 2026-12-26: "lots of ingredients need manual setting"). The
    person can choose another of the suggestions, search for another food, or leave a line out. Save waits for the open lines.
    A line with no match offers "Find this food": the search starts with the line's own words, USDA's closest foods come under the
-   food list, and a food in neither can be added from its label (KH.foodPick.more). An amount can be typed in servings, grams or
+   food list, and a food in neither can be added from its label (KH.foodPick.more). An amount can be typed in the recipe's own unit, grams or
    ounces, and "Add an ingredient" adds one the page left out (a family member, 2026-12-26: "Won't find the item and won't let me
    fix it"). One serving's key numbers and kidney warnings are worked out here from the chosen foods, as the saved-meal editor does: a food that
    does not list a nutrient makes the figure "at least" (or "not listed"), never 0. The estimate sentence is always shown. Lines
@@ -53,6 +53,8 @@
   const ADDITIVE_FLAGS = ['phosphate_additive', 'potassium_additive'];
   const NOTE_MAX = 1000;
   const GRAMS = { g: 1, oz: 28.349523125 }; // an amount typed by weight
+  // The recipe's own units an amount can be shown and typed in. The food's weight per unit comes from the line itself.
+  const RECIPE_UNITS = { tsp: 'teaspoons', tbsp: 'tablespoons', cup: 'cups', fl_oz: 'fluid ounces', clove: 'cloves', slice: 'slices', pinch: 'pinches' };
 
   const dlg = $('#sheet-recipe-import');
   if (!dlg) return;
@@ -293,7 +295,7 @@
     st.rows = draft.lines.map((line) => {
       const first = line.matches[0];
       const row = { line, options: line.matches.map((m) => m.food), choice: first ? 0 : 'skip',
-        servings: first && first.servings != null ? first.servings : null, unit: 'servings', checked: false };
+        servings: first && first.servings != null ? first.servings : null, unit: null, checked: false };
       if (first && !line.leave_out && !fits(line, first.food)) { row.choice = 'skip'; row.servings = null; row.unknown = true; } // offered, not chosen
       if (line.leave_out) row.choice = 'skip'; // "salt to taste": the recipe gives no amount
       row.checked = !!line.sure && (row.choice === 'skip' || row.servings != null);
@@ -447,7 +449,7 @@
   function addRow() {
     if (st.busy) return;
     st.rows.push({ line: { text: 'Another ingredient', amount: null, unit: null, food_text: '', matches: [] }, options: [], choice: 'search', servings: null,
-      unit: 'servings', checked: false, open: true, added: true });
+      unit: null, checked: false, open: true, added: true });
     $('#ri-lines').append(lineItem(st.rows[st.rows.length - 1], st.rows.length - 1));
     update();
   }
@@ -470,16 +472,29 @@
       sel.value = String(row.choice);
       const food = typeof row.choice === 'number' ? row.options[row.choice] : null;
       const byWeight = !!food && food.serving_g > 0;
+      // The recipe's own unit first ("0.5 teaspoons"), then grams. Servings are only the last choice: they say nothing about a spice.
+      const own = byWeight ? recipeUnit(row.line, food) : null;
       if (!byWeight) row.unit = 'servings';
-      const shown = () => (row.servings == null ? '' : String(row.unit === 'servings' ? row.servings : Math.round(row.servings * food.serving_g / GRAMS[row.unit] * 10) / 10));
+      else if (!row.unit || (row.unit === 'recipe' && !own)) row.unit = own ? 'recipe' : 'g';
+      const gramsOf = (u) => (u === 'recipe' ? own.grams : GRAMS[u]);
+      const shown = () => {
+        if (row.servings == null) return '';
+        if (row.unit === 'servings') return String(row.servings);
+        const v = row.servings * food.serving_g / gramsOf(row.unit);
+        // Servings are kept to two decimals: do not show the recipe's "0.5 teaspoons" as 0.49.
+        if (row.unit === 'recipe' && Math.abs(v - row.line.amount) * gramsOf('recipe') / food.serving_g <= 0.0051) return String(Math.round(row.line.amount * 100) / 100);
+        return String(row.unit === 'recipe' ? Math.round(v * 100) / 100 : Math.round(v * 10) / 10);
+      };
       const sv = h('input', { id: `ri-sv-${i}`, type: 'number', inputmode: 'decimal', min: 0.01, step: 'any', value: shown(),
         'aria-label': `Amount for “${row.line.text}”`, 'aria-describedby': `ri-sv-hint-${i}` });
       const unit = byWeight ? h('select', { id: `ri-unit-${i}`, 'aria-label': `Unit for “${row.line.text}”` },
-        h('option', { value: 'servings' }, 'servings'), h('option', { value: 'g' }, 'grams'), h('option', { value: 'oz' }, 'ounces')) : null;
+        own ? h('option', { value: 'recipe' }, own.label) : null, h('option', { value: 'g' }, 'grams'), h('option', { value: 'oz' }, 'ounces'),
+        h('option', { value: 'servings' }, 'servings')) : null;
       if (unit) {
         unit.value = row.unit;
-        unit.addEventListener('change', () => { row.unit = unit.value; sv.value = shown(); sv.focus(); });
+        unit.addEventListener('change', () => { row.unit = unit.value; sv.value = shown(); one.hidden = row.unit !== 'servings'; sv.focus(); });
       }
+      const one = food ? h('span', { hidden: row.unit !== 'servings' }, `${unit ? '' : 'servings. '}One serving is ${food.serving_desc}.`) : null;
       const ok = h('input', { type: 'checkbox', id: `ri-ok-${i}`, checked: row.checked || null });
       sel.addEventListener('change', () => {
         row.checked = false; row.ai = null;
@@ -494,7 +509,7 @@
         draw(); update();
         const again = $(`#ri-food-${i}`); if (again) again.focus();
       });
-      sv.addEventListener('input', () => { const v = Number(sv.value); row.servings = sv.value.trim() && v > 0 ? servingsOf(v, row.unit, food) : null; row.ai = null; row.checked = ok.checked = row.servings != null; update(); });
+      sv.addEventListener('input', () => { const v = Number(sv.value); row.servings = sv.value.trim() && v > 0 ? servingsOf(v, row.unit === 'servings' ? null : gramsOf(row.unit), food) : null; row.ai = null; row.checked = ok.checked = row.servings != null; update(); });
       ok.addEventListener('change', () => {
         if (ok.checked && needsAmount(row)) { ok.checked = false; sv.focus(); toast('Enter the amount first, or leave this out.', 'error'); return; }
         row.checked = ok.checked;
@@ -510,7 +525,7 @@
         const ask = h('span', { hidden: row.servings != null }, dry(food, row) ? ' These numbers are for the cooked food. Enter how much it is cooked.' : ' The app cannot tell the amount from this line: enter it.');
         sv.addEventListener('input', () => { ask.hidden = row.servings != null; });
         li.append(h('div', { class: 'ri-line-amount' }, sv, unit, h('span', { class: 'muted small', id: `ri-sv-hint-${i}` },
-          `${unit ? '' : 'servings. '}One serving is ${food.serving_desc}.`, ask)));
+          one, ask)));
         const notes = (food.warnings || []).filter((w) => w.nutrient === 'avoid_ckd' || ADDITIVE_FLAGS.includes(w.flag)).map((w) => w.message);
         if (notes.length) li.append(h('p', { class: 'hint ri-line-warn' }, notes.join(' · ')));
       } else if (row.choice === 'skip') {
@@ -559,9 +574,18 @@
   const closest = (row) => row.ai === 'closest' || (!!row.line.close && row.choice === 0 && !row.ai && row.options[0].source === 'builtin');
   const fmtServings = (v) => String(Math.round(v * 100) / 100);
 
-  /** An amount typed in `unit` as servings of the food, at least the smallest a meal keeps. */
-  function servingsOf(v, unit, food) {
-    return unit === 'servings' ? v : Math.max(0.01, Math.round(v * GRAMS[unit] / food.serving_g * 100) / 100);
+  /** The unit the recipe uses for this line and what one of it weighs for this food: {label, grams}. null when the app cannot tell. */
+  function recipeUnit(line, food) {
+    const label = RECIPE_UNITS[line.unit];
+    if (!label || !(line.amount > 0)) return null;
+    const m = line.matches.find((x) => x.food.id === food.id);
+    const servings = m ? m.servings : KH.recipeKitchen.lineServings(line, food);
+    return servings > 0 ? { label, grams: servings * food.serving_g / line.amount } : null;
+  }
+
+  /** An amount typed as servings of the food, at least the smallest a meal keeps. `grams`: what one of its unit weighs, null for servings. */
+  function servingsOf(v, grams, food) {
+    return grams == null ? v : Math.max(0.01, Math.round(v * grams / food.serving_g * 100) / 100);
   }
 
   function searchBox(row, i, redraw) {

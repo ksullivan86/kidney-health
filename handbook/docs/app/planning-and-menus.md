@@ -192,7 +192,7 @@ See [Optional AI](ai.md) for what is sent and where.
    The app opens only the lines it is not sure of, and says why. For each of those:
    * pick a suggestion, or **Search for another food…**. When the app does not know the food, tap **Find this food**. If your list
      does not have it, the app looks at USDA when it can, or tap **Add as a new food** and copy the numbers from the label;
-   * type the amount if the box is empty. You can type servings, grams or ounces. Meat with bones is counted without them.
+   * type the amount if the box is empty. You can type it in the recipe's own unit (such as teaspoons), grams or ounces. Meat with bones is counted without them.
      When the app cannot tell how much of it is bone, it asks;
    * or choose **Leave this out**. A line left out is not counted, and the recipe's note names it.
    * If the food and the amount are already right, tick **Checked**. **Save recipe** works when no line is left open.
