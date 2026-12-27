@@ -236,7 +236,9 @@ def draft_of_lines(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any
         if not parsed["text"]:
             continue
         try:
-            lines.append(match_line(conn, user_id, parsed))
+            matched = match_line(conn, user_id, parsed)
+            Line.model_validate(matched)  # here, not when the whole answer is sent: a food with an odd value costs one line
+            lines.append(matched)
         except Exception:  # one odd line never costs the person the whole recipe: they pick its food themselves
             log.exception("recipe import: a line could not be matched")
             lines.append({**parsed, "grams": None, "sure": False, "close": False, "leave_out": False, "matches": []})

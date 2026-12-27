@@ -216,12 +216,13 @@ def test_a_failure_nobody_foresaw_leaves_the_person_a_way_on(client: TestClient,
     def one_fails(parsed: dict[str, Any]) -> dict[str, Any]:
         if "thyme" in parsed["text"]:
             raise KeyError("a fault")
-        return real(parsed)
+        return {**real(parsed), **({"grams": "many"} if "egg" in parsed["text"] else {})}
 
     monkeypatch.setattr(api.K, "read_line", one_fails)
     r = page(client)
     assert r.status_code == 200, r.text
     (odd,) = [x for x in r.json()["lines"] if "thyme" in x["text"]]
+    assert [x["matches"] for x in r.json()["lines"] if "egg" in x["text"]] == [[]]
     assert odd["matches"] == [] and not odd["sure"] and len(r.json()["lines"]) > 1 and "KeyError" in caplog.text
     monkeypatch.setattr(api.P, "recipe_from_jsonld", lambda recipe: 1 / 0)
     r = page(client)
