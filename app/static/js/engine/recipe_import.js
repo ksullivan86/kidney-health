@@ -420,9 +420,11 @@
   const NUM = '[0-9]{1,3}(?:,[0-9]{3})+(?![0-9])|[0-9]+(?:\\.[0-9]+|,[0-9]{1,2}(?![0-9]))?'; // "1,000", "1.5", "1,5"
   const THOUSANDS = /^[0-9]{1,3}(?:,[0-9]{3})+$/;
   const QTY = new RegExp(`^(?:([0-9]+)(?:\\s+(?:and|&)\\s+|\\s+|-(?=[0-9]\\s?/))([0-9]+)\\s*/\\s*([0-9]+)|([0-9]+)\\s*/\\s*([0-9]+)|(${NUM}))`);
-  const RANGE_WORDS = ['-', '–', '—', 'to', 'or'];
+  const RANGE_WORDS = ['- to ', '-to-', '- or ', '-', '–', '—', 'to', 'or'];
   const PARENS = /\([^()]*\)/g; // twin of parse._PARENS
   // twin of parse._range_end: where a range's second number starts, or null (no regex, so spaces cannot make it slow)
+  /** A text without what stands in brackets, also in brackets inside brackets. */
+  const noBrackets = (text) => [1, 2, 3].reduce((t) => t.replace(PARENS, ' '), text || '');
   function rangeEnd(rest) {
     const s = rest.trimStart();
     const start = rest.length - s.length;
@@ -460,6 +462,7 @@
     text = text.replace(BULLET, '');
     text = text.replace(LONG_DECIMAL, shortNumber);
     text = text.replace(FRACTION_RE, (all, digit, ch) => (digit ? `${digit} ` : '') + FRACTION_CHARS[ch]);
+    text = text.replace(/\) ?\)/g, ')').replace(/\( ?\(/g, '('); // some pages put every note in two pairs of brackets
     return text.replace(/⁄/g, '/').replaceAll('(s)', 's').replace(SPACE, ' ').trim();
   }
   function numberOf(m) {
@@ -485,7 +488,7 @@
     for (const [word, unit] of UNIT_WORDS) {
       if (!low.startsWith(word)) continue;
       let after = low.slice(word.length);
-      if (after.startsWith('.')) after = after.slice(1);
+      if (after.startsWith('.') || after.startsWith('+ ')) after = after.slice(1);
       if (after === '' || ' ,;)/*'.includes(after[0])) {
         let rest = text.slice(text.length - after.length).replace(/^\s+/, '');
         if (rest.toLowerCase().startsWith('of ')) rest = rest.slice(3).replace(/^\s+/, '');
@@ -532,7 +535,7 @@
     return text.slice(a, b);
   }
   const LABEL = /^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)/i;
-  const EXTRA = /^(?:optional|garnish|topping|to serve)/i;
+  const EXTRA = /^(?:optional|garnish|topping|to serve|for (?:serving|garnish|topping))/i;
   const AMOUNT_LAST = /^([^0-9:,()]{2,60}):\s*([0-9].*)$/;
   const ABOUT_FIRST = /^(?:(?:info|about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])/i;
   const HEAPED = /^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+/i;
@@ -566,6 +569,16 @@
     }
     return [unit, after];
   }
+  // Where the first comma outside brackets is ("wine (sherry, mirin or sake), warm"), or -1
+  function firstComma(text) {
+    let depth = 0;
+    for (let i = 0; i < text.length; i += 1) {
+      if (text[i] === '(' && text.includes(')', i)) depth += 1;
+      else if (text[i] === ')') depth = Math.max(0, depth - 1);
+      else if (text[i] === ',' && !depth) return i;
+    }
+    return -1;
+  }
   function parseLine(raw) {
     const text = amountFirst(normaliseLine(raw).slice(0, MAX_LINE_CHARS));
     let [amount, rest] = takeQuantity(text);
@@ -584,14 +597,14 @@
         }
       }
     } else { unit = null; rest = text; }
-    const comma = rest.indexOf(',');
+    const comma = firstComma(rest);
     const head = comma < 0 ? rest : rest.slice(0, comma);
     const tail = comma < 0 ? '' : rest.slice(comma + 1);
-    let food = stripChars(head.replace(PARENS, ' ').replace(SPACE, ' '), ' .;:-');
+    let food = stripChars(noBrackets(head).replace(SPACE, ' '), ' .;:-');
     let note = tail.trim() || null;
     while (note && !foodWords(food).length) { // "boneless, skinless chicken breasts": the food's name comes after the comma
       const at2 = note.indexOf(',');
-      const more = stripChars((at2 < 0 ? note : note.slice(0, at2)).replace(PARENS, ' ').replace(SPACE, ' '), ' .;:-');
+      const more = stripChars(noBrackets(at2 < 0 ? note : note.slice(0, at2)).replace(SPACE, ' '), ' .;:-');
       if (food && !foodWords(more).length) break;
       food = `${food} ${more}`.trim();
       note = (at2 < 0 ? '' : note.slice(at2 + 1)).trim() || null;
@@ -620,10 +633,11 @@
     return word;
   }
   /** Every word in lower case, without accents and plurals: the form the ingredient table is written in (parse.words_of). */
+  const CHILI_WORDS = new Set(['chili', 'chilis', 'chilies', 'chile', 'chiles', 'chilli', 'chillis', 'chillies']); // one word, spelled many ways
   function wordsOf(text) {
     const plain = (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '');
     return (plain.match(/[a-z]+|[0-9]+/g) || []).filter((w) => !['of', 'and', 'the', 'a', 'an'].includes(w))
-      .map((w) => (w === 'leaves' || w === 'leaf' ? 'leaf' : w === 'halves' ? 'half' : stem(w)));
+      .map((w) => (CHILI_WORDS.has(w) ? 'chili' : w === 'leaves' || w === 'leaf' ? 'leaf' : w === 'halves' ? 'half' : stem(w)));
   }
   // twins of parse.WEAK_WORDS (words that describe a food and are never searched alone) and parse.SAME_FOOD
   const WEAK_WORDS = new Set([
@@ -723,7 +737,8 @@
     return r >= 0.01 && r <= 1000 ? r : null;
   }
 
-  KH.recipeImport = { MAX_LINES, MAX_BLOCKS, MAX_BLOCK_CHARS, ldJsonBlocks, pageRecipe, MAX_LINE_CHARS, MAX_STEPS, MAX_STEP_CHARS, textOf, findRecipe, yieldOf, splitStep, stepsOf,
+  KH.recipeImport = {
+    noBrackets, MAX_LINES, MAX_BLOCKS, MAX_BLOCK_CHARS, ldJsonBlocks, pageRecipe, MAX_LINE_CHARS, MAX_STEPS, MAX_STEP_CHARS, textOf, findRecipe, yieldOf, splitStep, stepsOf,
     ingredientLines, isHeading, linesOfText, recipeFromJsonld, normaliseLine, takeQuantity, takeUnit, parseLine, stem, searchTerms, searchText, isReadyMade,
     servingQuantity, recipeServings, soldDry, isPickle, wordsOf, foodWords, plainLink, MASS_G, VOLUME_ML, COUNT_UNITS };
 })();

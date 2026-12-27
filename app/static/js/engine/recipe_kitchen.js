@@ -14,40 +14,44 @@
   const has = (obj, k) => k != null && Object.prototype.hasOwnProperty.call(obj, k);
 
   // ---- twins of the constants in kitchen.py ----
-  const PLAIN = new Set(('about above acacia add additional also any approx approximately around arthur as at available average baby back bag baker bar '
-    + 'barilla bashed beaten bell below bertolli best beth bia big bit bite bitesize blanched blend block bob boiled boiling bone '
-    + 'boneless bottle bottom bought box brand brewed brick broken bruised brushing bulb bunch bush c cabot cage called campari can '
-    + 'canned carapelli caught certified chilled choice chop chopped chunk chunky cleaned clove clover cm co coarse coarsely '
-    + 'colavita cold colored colorful coloured container cook cooked cooking cool cooled cooling cored count counter couple cracked '
-    + 'creamy crisco crisp crosswise crown crumble crumbled crushed crystal cube cubed cup cut dash day defrosted delallo deli '
-    + 'deseeded desired deveined diagonal diagonally diamond dice diced divided dollop dozen drain drained drizzle drizzling duncan '
-    + 'dusting each ear egg end english envelope equal everyday extra farm fashioned favorite favourite fed few fillet fine finely '
-    + 'firm firmly flaky flat flesh floret fluffy for frank free fresh freshly friendly frontier frozen frying g gallon garnish '
-    + 'generous generously gently ghirardelli giant glen glug gold golden goldn good gourmet goya gr gram grass grate grated '
-    + 'greasing green ground half halved handful happy head heaped heaping hearty heinz hellmann hershey high hine homemade hot '
-    + 'hothouse house huge hulled husked i if in inch info inspired intact into item jar jarred joe juiced julienned jumbo just kg '
-    + 'kikkoman kilo kind king kirkland knob knorr known kraft lake land large lb leaf lean leaving left leftover lengthwise level '
-    + 'lifeway light lightly like little loaf log long loosely lovely lrg lurpak made maggi maldon marzetti mashed massive '
-    + 'matchstick mature mazola mccann mccormick med medium melted mild mill mince minced mini mission ml more morton muir my naked '
-    + 'natural naturally nature needed nestle new nice note nub ok okay old on only optional or orange organic ounce our over oz ozs '
-    + 'package packed packet pam part pasteurized pasture patted pcs peel peeled persian philadelphia picked piece pillsbury pinch '
-    + 'pink pint pitted pkt plain plump plus pompeian portion pot pound pre prebaked preference preferred premium prepared pressed '
-    + 'primal progresso punnet pure purple quaker quality quart quarter quartered rainbow raised range rao rasher raw ready real '
-    + 'recipe red refrigerated refrigerator regular removed removing required reserve reserved rib ribbon rinse rinsed ripe ro '
-    + 'roasted room roughly rustic sachet salted sargento scant scoop scrubbed season see seeded seedless segment separate separated '
-    + 'separately serve serving several shamrock sharp shaved shaving sheet shell shelled short shredded shucked sifted simply '
-    + 'simplynature size sized sizzlefish skin skinless slice sliced sm small smashed smooth snipped soft softened some splash split '
-    + 'spoon sprig sprinkle sprinkling square squeezed stalk start stem stemmed stick store string stringed strip style sub such '
-    + 'sustainable swanson t tablespoon tail tart taste tasty tb tbs tbsp teaspoon tel temp temperature tender thawed thick thickly '
-    + 'thin thinly thinner third thumb tightly tillamook tin tinned tiny to toasted toll top torn total trader trimmed tsp tub type '
-    + 'unbaked unbleached uncooked uncut unit unpeeled unsalted use used usual variety velvety very vine warm warmed washed we wedge '
-    + 'weighing weight well wheel whisked white whole wild wiped with without x yellow yolk you young your zest zested').split(' '));
+  const PLAIN = new Set(('about above acacia add additional adjust also any approx approximately around arthur as at authentic available average baby '
+    + 'back bag baker bar barilla bashed beaten beautiful bell below bertolli best beth bia big bit bite bitesize blanched blend '
+    + 'block bob boiled boiling bone boneless bottle bottom bought box brand brewed brick broken bruised brushing bulb bunch bush c '
+    + 'cabot cage called campari can canned carapelli caught center centre certified chilled chinese choice chop chopped chunk '
+    + 'chunky classic cleaned clove clover cm co coarse coarsely colavita cold colored colorful coloured combination combo '
+    + 'consistency container cook cooked cooking cool cooled cooling cored count counter couple cracked creamy crisco crisp '
+    + 'crosswise crown crumble crumbled crunchy crushed crusher crystal cube cubed cup cut dash day defrosted delallo deli deseeded '
+    + 'desired deveined diagonal diagonally diamond dice diced divided dollop dozen drain drained drizzle drizzling duncan dusting '
+    + 'each ear egg eight end english envelope equal everyday extra family farm fashioned favorite favourite fed few fillet fine '
+    + 'finely firm firmly flaky flat flesh floret fluffy for frank free fresh freshly friendly frontier frozen frying g gallon '
+    + 'garnish generous generously gently ghirardelli giant glen glug gold golden goldn good gorgeous gourmet goya gr grainy gram '
+    + 'grass grate grated greasing green ground half halved handful happy head healthy heaped heaping hearty heinz hellmann hershey '
+    + 'high hine homemade hot hothouse house huge hulled husked i if in inch info inspired intact into item jar jarred joe juiced '
+    + 'julienned jumbo just kg kikkoman kilo kind king kirkland knob knorr known kraft lake land large lb leaf lean leaving left '
+    + 'leftover lengthwise level lifeway light lightly like little loaf log long loosely lovely lower lrg lurpak made maggi maldon '
+    + 'marzetti mashed massive matchstick mature mazola mccann mccormick med medium melt melted mild mill mince minced mini mission '
+    + 'ml moon more morton mouth muir my naked natural naturally nature needed nestle new nice note nub ok okay old on only optional '
+    + 'or orange organic orginal original ounce our over oz ozs package packed packet pale pam part pasteurized pasture patted pcs '
+    + 'peel peeled persian philadelphia picked piece pillsbury pinch pink pint pitted pkt plain plump plus pompeian portion pot '
+    + 'pound pre prebaked preference preferred premium prepared pressed primal private progresso punnet pure purple quaker quality '
+    + 'quart quarter quartered rainbow raised range rao rasher raw ready real recipe recipetin red refrigerated refrigerator regular '
+    + 'removed removing required reserve reserved rib ribbon rinse rinsed ripe ro roasted room roughly rustic sachet salted sargento '
+    + 'scant scoop scrubbed season secret see seeded seedless segment separate separated separately serve serving several shamrock '
+    + 'sharp shaved shaving sheet shell shelled short shredded shucked sifted simply simplynature size sized sizzlefish skin '
+    + 'skinless slice sliced sm small smashed smooth snipped soft softened some spicy splash split spoon sprig sprinkle sprinkling '
+    + 'square squeezed stalk start stem stemmed stick store string stringed strip style sub such sustainable swanson t tablespoon '
+    + 'tail tart taste tasty tb tbs tbsp teaspoon tel temp temperature ten tender thawed thick thickly thin thinly thinner third '
+    + 'thumb tightly tillamook tin tinned tiny to toasted toll top torn total trader traditional trimmed tsp tub type unbaked '
+    + 'unbleached uncooked uncut unit unpeeled unpitted unsalted unsweetened untoasted use used usual variety velvety very vine warm '
+    + 'warmed washed we wedge weighing weight well wheel whisked white whole wide wild winter wiped with without x yellow yolk you '
+    + 'young your zest zested').split(' '));
   const SEASONING_PLAIN = new Set(('american black blend brown california ceylon crumbled crushed dark flake garden grain granule greek herb himalayan hungarian '
     + 'indian iodized italian kashmiri kosher light mexican mild mix pod powder powdered rubbed sea seasoning seed smoked spanish '
     + 'spice stick sweet table tellicherry thai turkish').split(' '));
   const CHANGES = new Set(('canned cooked dried dry light').split(' '));
   const CUT = /\bor\b|\/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[/i;
   const SWAP = /^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: and (juice|zest))?(?: ?\([^()]*\))? ?(?:of|from) (.*)$/i;
+  const SIZE_WORDS = ['small', 'medium', 'large'];
   const CANNED = /\b(?:cans?|canned|tins?|tinned)\b/i;
   const JUICED = /\bjuice/i;
   const ZEST = /\bzest/i;
@@ -80,8 +84,7 @@
   const MAX_PHRASE = 6;
   const MOST_COUNTED = 40; // "600 tomatoes": more of a thing than a recipe counts, so the line meant something else
   const LEAST_BIRD_G = 500; // "1 - 3 pound chicken" is one chicken of 3 pounds, not a pound of it
-  const PARENS = /\([^()]*\)/g;
-  const noBrackets = (text) => (text || '').replace(PARENS, ' ');
+  const { noBrackets } = P;
   const brackets = (text) => [...text.matchAll(/\(([^()]*)\)/g)];
   const round2 = (v) => Math.floor(v * 100 + 0.5) / 100;
   const said = (word, text) => new RegExp(`\\b${word}\\b`).test(text);
@@ -102,7 +105,8 @@
   function named(whole) {
     let text = whole;
     let cut = CUT.exec(text);
-    while (cut && !wordsOf(text.slice(0, cut.index)).length) { text = text.slice(cut.index + cut[0].length); cut = CUT.exec(text); }
+    while (cut && wordsOf(text.slice(0, cut.index)).every((w) => SIZE_WORDS.includes(w))) { // "small to medium lettuce leaves"
+      text = text.slice(cut.index + cut[0].length); cut = CUT.exec(text); }
     if (!cut) return wordsOf(text);
     const first = wordsOf(text.slice(0, cut.index));
     if (!['or', '/'].includes(cut[0].toLowerCase())) return first;
@@ -180,8 +184,8 @@
   }
   // "1 head cabbage (about 6 cups)": the measure in brackets, for a count USDA has no weight for
   function saidVolume(text, g) {
-    for (const m of brackets(text)) {
-      const [size, rest] = P.takeQuantity(m[1].trim().replace(ABOUT, ''));
+    for (const part of brackets(text).flatMap((m) => m[1].split(','))) {
+      const [size, rest] = P.takeQuantity(part.trim().replace(ABOUT, ''));
       const unit = size != null ? P.takeUnit(rest)[0] : null;
       if (has(ML, unit)) return volumeG(size, ML[unit], g, text);
     }
@@ -209,8 +213,10 @@
       grams = amount * MASS_G[unit];
       if (CANNED.test(text) && has(food, 'drained')) grams *= food.drained;
     } else {
+      const second = has(ML, unit) ? P.takeUnit(after)[1] : '';
+      if (second.startsWith('/')) grams = massIn(second.slice(1)); // "1 cup / 150g / 5oz chicken"
       for (const m of brackets(text)) {
-        const mass = massIn(m[1]);
+        const mass = grams == null ? massIn(m[1]) : null;
         if (mass == null) continue;
         const each = after.startsWith(m[0]) || /\beach\b/.test(low.slice(m.index));
         grams = mass * (each && (unit == null || COUNT_UNITS.includes(unit)) ? amount : 1);

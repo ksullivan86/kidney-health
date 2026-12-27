@@ -315,9 +315,16 @@ COUNT_UNITS = ("piece", "slice", "clove", "can")
 _NUM = r"[0-9]{1,3}(?:,[0-9]{3})+(?![0-9])|[0-9]+(?:\.[0-9]+|,[0-9]{1,2}(?![0-9]))?"  # "1,000", "1.5", "1,5"
 _THOUSANDS = re.compile(r"[0-9]{1,3}(?:,[0-9]{3})+")
 _QTY = re.compile(r"(?:([0-9]+)(?:\s+(?:and|&)\s+|\s+|-(?=[0-9]\s?/))([0-9]+)\s*/\s*([0-9]+)|([0-9]+)\s*/\s*([0-9]+)|(" + _NUM + r"))")
-_RANGE_WORDS = ("-", "–", "—", "to", "or")
+_RANGE_WORDS = ("- to ", "-to-", "- or ", "-", "–", "—", "to", "or")
 _LETTERS = re.compile(r"[A-Za-z]+")
 _PARENS = re.compile(r"\([^()]*\)")  # [^()] keeps it linear on text full of "("
+
+
+def no_brackets(text: str) -> str:
+    """``text`` without what stands in brackets, also in brackets inside brackets."""
+    for _ in range(3):
+        text = _PARENS.sub(" ", text)
+    return text
 
 
 def _range_end(rest: str) -> int | None:
@@ -362,12 +369,17 @@ def _short_number(match: re.Match[str]) -> str:
     return f"{whole}.{match.group(2)[:3]}"
 
 
+_OPEN_TWICE = re.compile(r"\( ?\(")
+_CLOSE_TWICE = re.compile(r"\) ?\)")
+
+
 def normalise_line(raw: str) -> str:
     """A line with its bullet gone, fractions as ``1/2`` (``1½`` → ``1 1/2``), the fraction slash as ``/``, spaces collapsed."""
     text = _SPACE.sub(" ", _CONTROL.sub(" ", _HIDDEN.sub("", raw or ""))).strip()
     text = _BULLET.sub("", text)
     text = _LONG_DECIMAL.sub(_short_number, text)
     text = _FRACTION_RE.sub(lambda m: (m.group(1) + " " if m.group(1) else "") + FRACTION_CHARS[m.group(2)], text)
+    text = _OPEN_TWICE.sub("(", _CLOSE_TWICE.sub(")", text))  # some pages put every note in two pairs of brackets
     return _SPACE.sub(" ", text.replace("⁄", "/").replace("(s)", "s")).strip()
 
 
@@ -406,7 +418,7 @@ def take_unit(text: str) -> tuple[str | None, str]:
     for word, unit in _UNIT_WORDS:
         if low.startswith(word):
             after = low[len(word):]
-            if after.startswith("."):
+            if after.startswith(".") or after.startswith("+ "):  # "1 tsp+ chilli flakes"
                 after = after[1:]
             if after == "" or after[0] in " ,;)/*":
                 rest = text[len(text) - len(after):].lstrip()
@@ -458,7 +470,7 @@ def _package(text: str) -> tuple[float, str, str] | None:
 
 
 _LABEL = re.compile(r"^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)", re.IGNORECASE)
-_EXTRA = re.compile(r"optional|garnish|topping|to serve", re.IGNORECASE)
+_EXTRA = re.compile(r"optional|garnish|topping|to serve|for (?:serving|garnish|topping)", re.IGNORECASE)
 _AMOUNT_LAST = re.compile(r"^([^0-9:,()]{2,60}):\s*([0-9].*)$")
 _ABOUT_FIRST = re.compile(r"^(?:(?:info|about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])", re.IGNORECASE)
 _HEAPED = re.compile(r"^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+", re.IGNORECASE)
@@ -499,6 +511,19 @@ def _unit_of(rest: str) -> tuple[str | None, str]:
     return unit, after
 
 
+def _first_comma(text: str) -> tuple[str, str, str]:
+    """``str.partition`` at the first comma that is not inside brackets ("wine (sherry, mirin or sake), warm")."""
+    depth = 0
+    for i, ch in enumerate(text):
+        if ch == "(" and ")" in text[i:]:
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif ch == "," and not depth:
+            return text[:i], ",", text[i + 1:]
+    return text, "", ""
+
+
 def parse_line(raw: str) -> dict[str, Any]:
     """One ingredient line → ``{text, amount, unit, food_text, note}``. ``amount`` is ``None`` when the line has no number."""
     text = _amount_first(normalise_line(raw)[:MAX_LINE_CHARS])
@@ -524,12 +549,12 @@ def parse_line(raw: str) -> dict[str, Any]:
                     rest = after
     else:
         unit, rest = None, text
-    head, _, tail = rest.partition(",")
-    food = _SPACE.sub(" ", _PARENS.sub(" ", head)).strip(" .;:-")
+    head, _, tail = _first_comma(rest)
+    food = _SPACE.sub(" ", no_brackets(head)).strip(" .;:-")
     note = tail.strip() or None
     while note and not _food_words(food):  # "boneless, skinless chicken breasts": the food's name comes after the comma
         head, _, tail = note.partition(",")
-        more = _SPACE.sub(" ", _PARENS.sub(" ", head)).strip(" .;:-")
+        more = _SPACE.sub(" ", no_brackets(head)).strip(" .;:-")
         if food and not _food_words(more):
             break
         food, note = f"{food} {more}".strip(), tail.strip() or None
@@ -567,12 +592,17 @@ def stem(word: str) -> str:
     return word
 
 
+CHILI_WORDS = frozenset(("chili", "chilis", "chilies", "chile", "chiles", "chilli", "chillis", "chillies"))  # one word, spelled many ways
+
+
 def words_of(text: str) -> list[str]:
     """Every word of ``text`` in lower case, without accents and plurals: the form the ingredient table is written in."""
     plain = "".join(ch for ch in unicodedata.normalize("NFD", (text or "").lower()) if not "\u0300" <= ch <= "\u036f")
     out = []
     for word in re.findall(r"[a-z]+|[0-9]+", plain.replace("'", "").replace("’", "")):
         if word not in ("of", "and", "the", "a", "an"):
+            if word in CHILI_WORDS:
+                word = "chili"
             out.append("leaf" if word in ("leaves", "leaf") else "half" if word == "halves" else stem(word))
     return out
 
