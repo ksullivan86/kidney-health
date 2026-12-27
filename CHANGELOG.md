@@ -5,6 +5,10 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Nothing you can see. Schema step 76 runs by itself and changes nothing here: it is Feed Me's weight goal, and the two apps share their numbers.
+
 ## 0.58.0 — 2026-12-27
 
 Tell the app if you like spicy food, want low acid, or have gout.
