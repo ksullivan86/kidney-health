@@ -184,6 +184,62 @@ def test_no_recipe_data_says_whether_ai_may_read_the_words(client: TestClient) -
     assert page(client).json()["readable"] is False
 
 
+@pytest.mark.parametrize("line", ["1 cup rice \ud83d", "1/0 cup rice", "((((", "1 (0 ounce) can beans", "\u202e1 egg"])
+def test_an_odd_line_never_breaks_the_import(client: TestClient, line: str) -> None:
+    turn_on(client)
+    attach_site(client.app, FakeSite()).add("/chili", "no", status=402)
+    html = page_html(recipe_jsonld(name="Soup \ud83d", recipeIngredient=[line, "2 eggs"]))
+    answer = json.dumps({"data": {"rawHtml": html, "markdown": "Soup \ud83d"}}).encode()
+    client.app.state.recipe_search.direct = httpx2.MockTransport(lambda request: httpx2.Response(200, content=answer))
+    r = page(client)
+    assert r.status_code == 200, r.text
+    assert r.json()["name"] == "Soup" and [x["text"] for x in r.json()["lines"]][-1] == "2 eggs"
+    assert client.app.state.recipe_search.read(URL)[1] == "Soup"
+
+
+@pytest.mark.parametrize("answer", [b"", b"[" * 200_000, b"\xff{", b"[]", b'{"data": {"rawHtml": 5, "markdown": [], "metadata": "x"}}'])
+def test_an_odd_answer_from_the_reader_is_said_in_plain_words(client: TestClient, answer: bytes) -> None:
+    turn_on(client)
+    attach_site(client.app, FakeSite()).add("/chili", "no", status=402)
+    client.app.state.recipe_search.direct = httpx2.MockTransport(lambda request: httpx2.Response(200, content=answer))
+    r = page(client)
+    assert r.status_code == 422 and r.json()["code"] in ("unreachable", "no_recipe"), r.text
+
+
+def test_a_failure_nobody_foresaw_leaves_the_person_a_way_on(client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: Any) -> None:
+    from app.recipe_import import api
+
+    turn_on(client)
+    attach_site(client.app, FakeSite()).add("/chili", page_html(recipe_jsonld()))
+    real = api.K.read_line
+
+    def one_fails(parsed: dict[str, Any]) -> dict[str, Any]:
+        if "thyme" in parsed["text"]:
+            raise KeyError("a fault")
+        return real(parsed)
+
+    monkeypatch.setattr(api.K, "read_line", one_fails)
+    r = page(client)
+    assert r.status_code == 200, r.text
+    (odd,) = [x for x in r.json()["lines"] if "thyme" in x["text"]]
+    assert odd["matches"] == [] and not odd["sure"] and len(r.json()["lines"]) > 1 and "KeyError" in caplog.text
+    monkeypatch.setattr(api.P, "recipe_from_jsonld", lambda recipe: 1 / 0)
+    r = page(client)
+    assert r.status_code == 422 and r.json()["code"] == "no_recipe" and r.json()["readable"] is True and "Paste the ingredients" in r.json()["detail"]
+    assert "ZeroDivisionError" in caplog.text  # the owner's log says why
+
+
+def test_a_site_that_breaks_the_apps_own_look_is_still_read_by_the_reader(client: TestClient) -> None:
+    services = turn_on(client)
+
+    def broken(request: httpx2.Request) -> httpx2.Response:
+        raise EOFError("an answer nobody foresaw")
+
+    attach_site(client.app, FakeSite())
+    client.app.state.recipe_fetcher.direct = httpx2.MockTransport(broken)
+    assert page(client).status_code == 200 and len(services.to("reader.lan")) == 1
+
+
 def test_the_words_of_a_long_page_start_at_the_ingredients() -> None:
     text = S.page_text("# Chili\n![pic](https://x.example/p.jpg)\n[Jump](https://x.example/#r)\n" + "A long story.\n" * 3000
                        + "## Ingredients\n- 1 lb turkey\n" + "A comment.\n" * 3000)

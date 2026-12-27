@@ -28,7 +28,7 @@
   const SPACE = /\s+/g;
   const PY_SPACES = /[^\S\uFEFF]+/g; // Python's \s for text read from a page (JavaScript's \s also takes U+FEFF)
   const SPACE_BEFORE_MARK = / ([.,;:!?)])/g;
-  const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
+  const CONTROL = /[\u0000-\u001f\u007f-\u009f]|\p{Cs}/gu; // and half an emoji
   // Entities (twin of Python's html.unescape): numeric references with the HTML 5 rules for invalid ones, and named ones from
   // the HTML 4 list plus &apos; and the capital forms, with the legacy names that work without a ";" (longest first, as in HTML 5).
   // A name outside this list stays as typed; Python knows every HTML 5 name (tests/data/recipe_page_vectors.json pins the list).

@@ -84,7 +84,8 @@ _BLANKS = re.compile(r"\n\s*\n+")
 
 def page_text(markdown: str) -> str:
     """A page's words for the AI: no pictures, no link addresses, from the ingredients on when the page is long."""
-    text = _BLANKS.sub("\n", _LINK.sub(r"\1", _IMAGE.sub("", markdown or ""))).strip()
+    whole = (markdown or "").encode("utf-8", "ignore").decode("utf-8")  # half an emoji cannot be sent on
+    text = _BLANKS.sub("\n", _LINK.sub(r"\1", _IMAGE.sub("", whole))).strip()
     if len(text) <= MAX_PAGE_TEXT_CHARS:
         return text
     title = text[:300]
@@ -132,7 +133,7 @@ class RecipeSearch:
             return egress.run_with_deadline("recipe-search", call, deadline_s)
         except SearchError:
             raise
-        except (httpx2.HTTPError, egress.DeadlineExceeded, ValueError) as exc:
+        except (httpx2.HTTPError, httpx2.InvalidURL, egress.DeadlineExceeded, ValueError, RecursionError) as exc:
             log.warning("recipe search: no usable answer (%s)", type(exc).__name__)
             raise SearchError(type(exc).__name__) from None
 

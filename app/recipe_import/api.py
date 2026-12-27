@@ -14,12 +14,14 @@ itself is never stored.
 """
 from __future__ import annotations
 
+import logging
 import sqlite3
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from .. import brand
 from ..auth.context import auth_context
 from ..auth.deps import CurrentUser
 from ..auth.errors import ApiProblem
@@ -31,6 +33,8 @@ from . import kitchen as K
 from . import parse as P
 from .fetch import MESSAGES, PageError, RecipeFetcher, check_page_url
 from .search import MAX_QUERY_CHARS, RecipeSearch, SEARCH_FAILED, SearchError
+
+log = logging.getLogger(f"{brand.LOGGER_NAME}.recipe_import")
 
 router = APIRouter(prefix="/api/recipe-import", tags=["recipes"])
 
@@ -47,6 +51,7 @@ CHECK_TEXT = "The app chose a food and an amount for each line. It asks about th
 ESTIMATE_TEXT = ("These numbers are estimates. Recipe sites rarely list potassium or phosphorus, so the app works them out from its "
                  "own food list. Cooking, soaking and draining change what ends up on the plate, and the app does not count that.")
 NO_RECIPE_TEXT = "This page has no recipe data the app can read. Paste the ingredients instead."
+PAGE_FAILED_TEXT = "The app could not read this page. Paste the ingredients instead."
 NO_LINES_TEXT = "No ingredient lines were found. Paste one ingredient on each line."
 FOOD_KEYS = ("id", "name", "brand", "category", "source", "serving_desc", "serving_g", "nutrients", "flags", "warnings",
              "kidney_rating", "hidden")
@@ -230,7 +235,11 @@ def draft_of_lines(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any
     for parsed in parsed_lines:
         if not parsed["text"]:
             continue
-        lines.append(match_line(conn, user_id, parsed))
+        try:
+            lines.append(match_line(conn, user_id, parsed))
+        except Exception:  # one odd line never costs the person the whole recipe: they pick its food themselves
+            log.exception("recipe import: a line could not be matched")
+            lines.append({**parsed, "grams": None, "sure": False, "close": False, "leave_out": False, "matches": []})
     if not lines:
         raise ApiProblem(422, NO_LINES_TEXT, code="no_lines")
     return {"name": recipe.get("name"), "servings_made": recipe.get("servings_made"), "steps": recipe.get("steps") or [],
@@ -260,6 +269,16 @@ def from_page(body: PageIn, request: Request, user: CurrentUser, conn: sqlite3.C
     auth_context(request).limits.take("recipe_page", user.id)
     if conn.in_transaction:
         conn.commit()  # no write is held open while the page loads
+    try:
+        return _page_draft(request, conn, user.id, url)
+    except ApiProblem:
+        raise
+    except Exception:  # pages hold anything: the person gets a way on, and the log says what went wrong
+        log.exception("recipe import: a page could not be read")
+        raise ApiProblem(422, PAGE_FAILED_TEXT, code="no_recipe", readable=search_of(request).can_read) from None  # AI may read it
+
+
+def _page_draft(request: Request, conn: sqlite3.Connection, user_id: int, url: str) -> dict[str, Any]:
     reader = search_of(request)
     failed: PageError | None = None
     recipe = None
@@ -277,7 +296,7 @@ def from_page(body: PageIn, request: Request, user: CurrentUser, conn: sqlite3.C
     if recipe is None:
         # "no_recipe" with a reader: the screen may ask the AI to copy the recipe from the page's words (POST /api/ai/read-recipe).
         raise ApiProblem(422, NO_RECIPE_TEXT, code="no_recipe", readable=reader.can_read)
-    return draft(conn, user.id, P.recipe_from_jsonld(recipe), P.plain_link(url))
+    return draft(conn, user_id, P.recipe_from_jsonld(recipe), P.plain_link(url))
 
 
 @router.post("/search", response_model=WebRecipes)

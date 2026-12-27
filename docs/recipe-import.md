@@ -125,6 +125,10 @@ cannot, leave it off: pasting works with no network.
 | `too_many_redirects` | That link sends the app on to too many other addresses. |
 | `no_recipe` | This page has no recipe data the app can read. Paste the ingredients instead. |
 
+When something else goes wrong with a page, the app says it could not read it, also with the code `no_recipe`, and AI may read it
+where that is set up. The server's log has the reason. One line the app cannot handle stays open for the person, and the rest of
+the recipe is read as usual.
+
 ## For people who change the code
 
 * The table: `scripts/recipe_ingredients.py` lists the foods and words, and `scripts/build_food_db.py` writes the table, its

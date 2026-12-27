@@ -118,6 +118,11 @@ class RecipeFetcher:
             return egress.run_with_deadline("recipe", lambda: self._fetch(url), self.deadline_s)
         except egress.DeadlineExceeded:
             raise PageError("timeout") from None
+        except PageError:
+            raise
+        except Exception:  # a site can answer in ways nobody foresaw; the reader service may still get the page
+            log.exception("recipe import: a page could not be opened")
+            raise PageError("unreachable") from None
 
     def _fetch(self, url: str) -> str:
         current = check_page_url(url)
@@ -145,7 +150,7 @@ class RecipeFetcher:
                     raise PageError("blocked") from None
                 except httpx2.TimeoutException:
                     raise PageError("timeout") from None
-                except httpx2.HTTPError:
+                except (httpx2.HTTPError, httpx2.InvalidURL):
                     raise PageError("unreachable") from None
                 try:
                     return raw.decode(charset, errors="replace")

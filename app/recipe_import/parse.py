@@ -41,7 +41,7 @@ MAX_BLOCK_CHARS = 1_048_576
 _TAG = re.compile(r"<[^<>]*>")  # [^<>] keeps it linear on text full of "<"
 _SPACE = re.compile(r"\s+")
 _SPACE_BEFORE_MARK = re.compile(r" ([.,;:!?)])")
-_CONTROL = re.compile(r"[\u0000-\u001f\u007f-\u009f]")
+_CONTROL = re.compile(r"[\u0000-\u001f\u007f-\u009f\ud800-\udfff]")  # and half an emoji: it cannot be sent or stored
 _HIDDEN = re.compile(r"[\u200b-\u200f\u2060-\u2064\ufeff]")  # zero-width characters some sites put in their lines
 
 
