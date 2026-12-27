@@ -143,7 +143,7 @@ test('several scales: only those that answer are offered, and one that answers a
   KH.scale.sheetOpened();
   await settle();
   page.$('#entry-scale-open').fire('click');
-  await wait(900);
+  await wait(1900); // the plate scale is asked again for a second: a server that is still connecting says unreachable too
   assert.equal(KH.scaleEngine.chosen(), '2', 'the one scale that answered is used');
   assert.ok(calls.some(([m, p]) => m === 'POST' && p === '/api/scale/claim?scale=2'));
   assert.equal(page.$('#entry-scale-pick').hidden, true, 'one scale answered: no picker');

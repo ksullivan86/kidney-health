@@ -331,6 +331,9 @@
   // The lines that count: an added one does only once it has a food.
   const lineRows = () => st.rows.filter((r) => !r.added || typeof r.choice === 'number');
 
+  const dry = (food, row) => !!KH.recipeImport.soldDry && KH.recipeImport.soldDry(food.name, row.line.text);
+  const needsAmount = (r) => typeof r.choice === 'number' && !(r.servings > 0);
+
   function lineItem(row, i) {
     const li = h('li', { class: 'ri-line', id: `ri-line-${i}` });
     const draw = () => {
@@ -366,12 +369,15 @@
         const again = $(`#ri-food-${i}`); if (again) again.focus();
       });
       sv.addEventListener('input', () => { const v = Number(sv.value); row.servings = sv.value.trim() && v > 0 ? servingsOf(v, row.unit, food) : null; row.checked = false; ok.checked = false; update(); });
-      ok.addEventListener('change', () => { row.checked = ok.checked; update(); });
+      ok.addEventListener('change', () => {
+        if (ok.checked && needsAmount(row)) { ok.checked = false; sv.focus(); toast('Enter the amount first, or leave this out.', 'error'); return; }
+        row.checked = ok.checked; update();
+      });
       li.append(h('div', { class: 'ri-line-text' }, food ? ratingIcon(food.kidney_rating, { decorative: true }) : null, h('b', {}, row.line.text)));
       li.append(h('div', { class: 'ri-line-choice' }, sel));
       if (row.choice === 'search') li.append(searchBox(row, i, draw));
       if (food) {
-        const ask = h('span', { hidden: row.servings != null }, ' The app cannot tell the amount from this line: enter it.');
+        const ask = h('span', { hidden: row.servings != null }, dry(food, row) ? ' These numbers are for the cooked food. Enter how much it is cooked.' : ' The app cannot tell the amount from this line: enter it.');
         sv.addEventListener('input', () => { ask.hidden = row.servings != null; });
         li.append(h('div', { class: 'ri-line-amount' }, sv, unit, h('span', { class: 'muted small', id: `ri-sv-hint-${i}` },
           `${unit ? '' : 'servings. '}One serving is ${food.serving_desc}.`, ask)));
@@ -407,7 +413,7 @@
       if (k < 0) { row.options.push(f); k = row.options.length - 1; }
       row.choice = k;
       if (row.added) row.line.text = f.name;
-      row.servings = KH.recipeImport.recipeServings(row.line.amount, row.line.unit, f.serving_desc, f.serving_g);
+      row.servings = dry(f, row) ? null : KH.recipeImport.recipeServings(row.line.amount, row.line.unit, f.serving_desc, f.serving_g, f.fdc_id);
       row.checked = false;
       redraw(); update();
       const sv = $(`#ri-sv-${i}`); if (sv) sv.focus();
@@ -479,12 +485,29 @@
     for (const { food } of inc) for (const w of food.warnings || []) if (w.nutrient === 'avoid_ckd') warnings.unshift({ ...w, message: `${food.name}: ${w.message}` });
     renderWarnings($('#ri-warnings'), warnings, { emptyText: 'Nothing in one serving crosses a per-serving threshold.' });
     const allChecked = rows.every((r) => r.checked);
-    const bad = included().some((x) => x.row.servings == null || !(x.row.servings > 0));
-    const ready = allChecked && !bad && inc.length > 0 && $('#ri-review-name').value.trim();
-    goButton(st.busy ? 'Saving…' : ready ? 'Save recipe' : `Check every line (${rows.filter((r) => r.checked).length} of ${rows.length})`, !ready || st.busy);
+    const empty = rows.filter(needsAmount).length;
+    const ready = allChecked && !empty && inc.length > 0 && $('#ri-review-name').value.trim();
+    const checked = rows.filter((r) => r.checked).length;
+    st.ready = !!ready;
+    // Not ready: the button says what is left, and pressing it goes there (a report, 2026-12-26: stuck at "14 of 14").
+    goButton(st.busy ? 'Saving…' : ready ? 'Save recipe' : empty ? `Enter ${empty} ${empty === 1 ? 'amount' : 'amounts'}`
+      : !allChecked ? `Check every line (${checked} of ${rows.length})` : !inc.length ? 'Choose a food' : 'Name the recipe', st.busy);
+  }
+
+  /** The first thing that keeps the recipe from being saved: an amount, a line not checked, no food at all, or the name. */
+  function goToOpen() {
+    const rows = lineRows();
+    const row = rows.find(needsAmount) || rows.find((r) => !r.checked) || (rows.some((r) => typeof r.choice === 'number') ? null : rows[0]);
+    if (!row) { $('#ri-review-name').focus(); return; }
+    const i = st.rows.indexOf(row);
+    const el = needsAmount(row) ? $(`#ri-sv-${i}`) : row.checked ? $(`#ri-food-${i}`) : $(`#ri-ok-${i}`);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'center' });
   }
 
   async function save() {
+    if (!st.ready) { goToOpen(); return; }
     const session = st, turn = st.turn, onSaved = st.onSaved;
     const name = $('#ri-review-name').value.trim();
     const inc = included();

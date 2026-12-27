@@ -455,6 +455,10 @@
     const servingsOnly = f && KH.off && !KH.off.weightKnown(f);
     $('#entry-serving-desc').textContent = !f ? '' : servingsOnly
       ? `1 serving = ${f.serving_desc}. Log it in servings: the values are for the product as prepared.` : `1 serving = ${f.serving_desc}`;
+    // Makers change a package's serving and recipe, and a list keeps the old label (a report, 2026-12-26: 1/3 cup here, 1/2 cup on the bag).
+    if (f && f.gtin && ['usda', 'off'].includes(f.source) && canFix(f) && !(sheet.entry && sheet.entry.pending)) {
+      $('#entry-serving-desc').append(' ', h('button', { class: 'link-btn', type: 'button', id: 'entry-fix-serving', onclick: () => fixBtn.click() }, 'Your package says something else?'));
+    }
     const chips = clear($('#sheet-entry-flags'));
     for (const fl of (f && f.flags) || []) {
       if ((KH.ui && KH.ui.GENERAL) && KH.ui.KIDNEY_FLAGS.has(fl)) continue; // general edition: no kidney flags

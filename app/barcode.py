@@ -594,6 +594,22 @@ def recheck_printed(conn: sqlite3.Connection) -> int:
     return changed
 
 
+def recheck_brands(conn: sqlite3.Connection) -> int:
+    """Give USDA's packaged foods saved before :func:`app.foods.brand_of` the brand on the package, from the answer kept in
+    ``barcode_cache``. Runs at each start; a second run finds nothing. Returns how many foods changed. Commits."""
+    changed = 0
+    for row in conn.execute("SELECT id, fdc_id, gtin, brand FROM foods WHERE source = 'usda' AND gtin IS NOT NULL AND hidden = 0").fetchall():
+        cached = cache_get(conn, row["gtin"], "usda")
+        if cached is None or cached.status != "found" or _cached_fdc_id(cached) != row["fdc_id"]:
+            continue
+        name = foods.clean_label(foods.brand_of((cached.payload or {})["record"]), max_len=200)
+        if name and name != row["brand"]:
+            conn.execute("UPDATE foods SET brand = ?, updated_at = ? WHERE id = ?", (name, clock.now_iso(), row["id"]))
+            changed += 1
+    conn.commit()
+    return changed
+
+
 # Codes for numbers Open Food Facts seems to have wrong. A scan asks about such a food again, a day later at the earliest.
 DOUBTS = ("whole_serving", "per_serving", "sodium_zero", "two_amounts")
 

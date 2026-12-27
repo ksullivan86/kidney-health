@@ -44,8 +44,10 @@ What the app does with a line:
   Describing words such as "whole" or "reduced" are never searched alone. Stock also finds broth, and scallions find green
   onions. Fried and fast-food forms come last, unless the line asks for one.
 * It works out the servings only when the food's serving allows it: a weight through the food's gram weight, a volume through a
-  volume serving ("1/2 cup"), a count through a count serving ("1 large"). Otherwise the box is empty and the person types the
+  volume serving ("1/2 cup") or USDA's weight for a cup of that food (SR Legacy household portions), a count through a count serving ("1 large"). Otherwise the box is empty and the person types the
   number. **Never a guess, never 0.**
+* A recipe's rice, pasta, other grains and lentils are dry, and the list has them cooked. Unless the line says cooked, the app gives
+  no amount and asks for the cooked one.
 * A food that does not list a nutrient makes the total "at least" (or "not listed"), as everywhere in the app.
 * The page's own nutrition panel is never used: it usually leaves out potassium and phosphorus.
 * A food marked as a low treatment stays one in the recipe, as in any saved meal. Nothing here warns against treating a low.

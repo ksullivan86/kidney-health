@@ -888,7 +888,7 @@ def map_usda_record(data: Mapping[str, Any], fdc_id: int) -> UsdaMapped:
       ``potassium_additive`` and ``avoid_ckd`` are set for FDC data as for Open Food Facts.
     """
     description = clean_label(data.get("description"), max_len=200) or f"USDA food {fdc_id}"
-    brand = clean_label(data.get("brandOwner") or data.get("brandName"), max_len=200)
+    brand = clean_label(brand_of(data), max_len=200)
     usda_category = _usda_category_str(data.get("foodCategory")) or _usda_category_str(data.get("brandedFoodCategory"))
     usda_category = clean_label(usda_category, max_len=100)
     category = USDA_CATEGORY_MAP.get(usda_category or "", usda_category)
@@ -992,9 +992,15 @@ def usda_search_item(item: Mapping[str, Any]) -> dict[str, Any] | None:
         "fdc_id": int(fdc_id),
         "description": str(item.get("description") or "").strip() or f"USDA food {fdc_id}",
         "data_type": item.get("dataType"),
-        "brand": item.get("brandOwner") or item.get("brandName") or None,
+        "brand": brand_of(item) or None,
         "category": _usda_category_str(item.get("foodCategory")),
     }
+
+
+def brand_of(data: Mapping[str, Any]) -> Any:
+    """The brand on the package. ``brandOwner`` is the company the barcode is registered to, which can be another one: the owner of
+    One Degree's rolled oats is "Morgan Wholesale Building Material, Co." (a report, 2026-12-26)."""
+    return data.get("brandName") or data.get("brandOwner")
 
 
 def usda_provenance(mapped: UsdaMapped, *, retrieved_at: str | None = None) -> Provenance:

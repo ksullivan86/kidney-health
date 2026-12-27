@@ -128,11 +128,11 @@
         if (!parsed.text) continue;
         let matches = [];
         for (const q of R.searchTerms(parsed.food_text)) {
-          const read = this._searchFoods(q, null, null, 12); // as recipe_import/api.py match_line: a fried form goes last
+          const read = this._searchFoods(q, null, null, 12).filter((f) => !R.isPickle(f.name, parsed.food_text)); // as recipe_import/api.py match_line: a fried form goes last
           const foods = [false, true].flatMap((made) => read.filter((f) => R.isReadyMade(f.name, parsed.food_text) === made)).slice(0, 3);
           if (foods.length) {
             matches = foods.map((f) => ({ food: Object.fromEntries(FOOD_KEYS.map((k) => [k, f[k] === undefined ? null : f[k]])),
-              servings: R.recipeServings(parsed.amount, parsed.unit, f.serving_desc, f.serving_g) }));
+              servings: R.soldDry(f.name, parsed.text) ? null : R.recipeServings(parsed.amount, parsed.unit, f.serving_desc, f.serving_g, f.fdc_id) }));
             break;
           }
         }

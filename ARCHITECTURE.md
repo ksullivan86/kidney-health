@@ -5536,7 +5536,9 @@ A recipe from pasted ingredients (always) or from a web page the server reads (`
 * **`app/recipe_import/api.py`**: each line's food search is `foods.search_foods` (the person's visible foods) with the first
   search term that finds any: 12 are read, 3 offered, with `recipe_servings` for each, ready-made and fried forms last
   (`is_ready_made`) unless the line asks for one. `parse_line` keeps the food after a comma when only describing words came before
-  it; `search_terms` never tries a `WEAK_WORDS` word alone and adds `SAME_FOOD` names (stock → broth). Limit `recipe_page` 20 an hour per person.
+  it; `search_terms` never tries a `WEAK_WORDS` word alone and adds `SAME_FOOD` names (stock → broth).
+  A volume of a food without a volume serving uses `CUP_G` (grams a cup by `fdc_id`, USDA SR Legacy portions). `sold_dry`: a cooked
+  grain or lentils for a line that does not say cooked gets no servings. Limit `recipe_page` 20 an hour per person.
 
 | Method and path | Auth | Body → response |
 |---|---|---|
@@ -5561,8 +5563,8 @@ Step 1: the link (only with `web`) or pasted lines, a name and Makes. Step 2: ea
 for another food…" or **Find this food** when nothing matched, "Leave this out"), an amount in servings, grams or ounces (empty
 when unknown; weights only when the food has `serving_g`) and **Checked**; **Add an ingredient** adds a line. The food search ends
 in `KH.foodPick.more`, shared with the recipe editor, Plan, Prep and Cook: USDA results where they may be asked, then **Add “…” as
-a new food**. A recipe link pasted in Add's search offers **Read the recipe**. Save is off until every line is checked.
-One serving's key numbers ("≥", "not listed"; a missing value is never 0), the warnings for one serving
+a new food**. A recipe link pasted in Add's search offers **Read the recipe**. the button says what is left (`Enter 1 amount`, `Check every line (3 of 14)`) and goes
+there, and a line with no amount cannot be checked. One serving's key numbers ("≥", "not listed"; a missing value is never 0), the warnings for one serving
 (`KH.rules.evaluateWarnings` over the chosen foods, additive flags, each food's `avoid_ckd` note; carbohydrate left out only when
 every counted food is a low treatment), and the fixed estimate sentence. Lines left out go into the note ("Not counted: …").
 Each opening owns its capability read, draft requests and save callback. Closing or reopening drops old read replies and
@@ -6587,6 +6589,9 @@ iPhone app. `docs/kitchen-scale.md` is the guide; the protocol details are from 
   about the scale. Opening the panel with more than one scale asks each `?live=true` for up to 4 s and offers only those
   `ready`; one alone is used with no picker. In the iPhone app the phone's own Bluetooth is the scale `phone`, and its switch
   (`service.kitchenScaleOff`, default on) is in Settings → Kitchen scales (bridge kind `scaleSetOn`).
+* **The kitchen's scale first.** The page asks the server's scales for 2.5 seconds before the phone's own Bluetooth joins in, and asks
+  again when one says it cannot be reached, because the server may still be connecting. A scale counts only once it sends a weight.
+  A scale has one Bluetooth link, and a phone that looks at the same moment could take it from the bridge.
 * **Demo and iPhone app** (`js/mock/scale.js`). The demo answers with a pretend scale (empty for 2 s, then 152.4 g that
   settles; Zero subtracts). The iPhone app uses the paired server's scale when `GET /api/scale` there says `available`, else its
   own Bluetooth through the bridge kinds `scaleStatus` (asks nothing), `scaleRead`, `scaleTare` and `scaleStop`. There is no

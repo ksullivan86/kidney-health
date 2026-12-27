@@ -25,7 +25,11 @@
   const KH = window.KH;
   const $ = (sel) => document.querySelector(sel);
   const POLL_MS = 250;
-  const PROBE_MS = 4000;
+  const PROBE_MS = 6000;
+  // The server's scales are asked this long before the phone's own Bluetooth joins in. A scale has one Bluetooth link: a phone that
+  // looks for it at the same moment can take it from the kitchen's bridge (a report, 2026-12-26: "I was able to in the browser on
+  // the same device").
+  const PHONE_AFTER_MS = 2500;
   const MORE_MS = 1000; // once one answered, this long for the others
   const STUCK_MS = 5000;
   const withId = (path, id) => `${path}${path.includes('?') ? '&' : '?'}scale=${encodeURIComponent(id)}`;
@@ -43,6 +47,8 @@
   const SLOW_MS = 15000;
 
   const request = (method, path, body) => KH.request(method, path, body, { noQueue: true, quiet401: false });
+  // Connected is not enough: a scale counts once it sends a weight. A bridge whose scale is off, or a link that gives nothing, does not.
+  const weighs = (v) => !!v && v.state === 'ready' && (v.grams != null || (Array.isArray(v.recent) && v.recent.length > 0));
   const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
   // Is there a scale? Asks without connecting to it, and without naming one, so the answer is about all of them.
@@ -50,21 +56,24 @@
     try { const v = await request('GET', '/api/scale'); return !!(v && v.available); } catch (e) { return false; }
   }
 
-  // Asks each scale live until all have answered or PROBE_MS has passed; the ids that are ready, in the order given.
+  // Asks each scale live until one weighs or PROBE_MS has passed; the ids that weigh, in the order given. A server's scale may say it
+  // cannot be reached while the server is still connecting to it, so it is asked again; the phone joins in after PHONE_AFTER_MS.
   async function probe(ids, alive) {
     const ready = new Set();
     const gone = new Set(); // said it can't reach its scale, or could not be asked
     let until = Date.now() + PROBE_MS;
+    const phoneFrom = ids.length > 1 ? Date.now() + PHONE_AFTER_MS : 0;
     while (Date.now() < until && ready.size + gone.size < ids.length) {
       const before = ready.size;
-      await Promise.all(ids.filter((id) => !ready.has(id) && !gone.has(id)).map(async (id) => {
+      await Promise.all(ids.filter((id) => !ready.has(id) && !gone.has(id) && (id !== 'phone' || Date.now() >= phoneFrom)).map(async (id) => {
         try {
           const v = await request('GET', withId('/api/scale?live=true', id));
-          if (v && v.state === 'ready') ready.add(id);
-          else if (!v || v.available === false || ['unreachable', 'bluetooth_off', 'not_allowed'].includes(v.state)) gone.add(id);
+          if (weighs(v)) ready.add(id);
+          else if (!v || v.available === false || ['bluetooth_off', 'not_allowed'].includes(v.state)) gone.add(id);
         } catch (e) { gone.add(id); }
       }));
       if (!alive()) return [];
+      if (ready.size && !ready.has('phone') && ids.every((id) => id === 'phone' || ready.has(id) || gone.has(id))) break; // the kitchen's scale: no need for the phone's
       if (!before && ready.size) until = Math.min(until, Date.now() + MORE_MS);
       if (ready.size + gone.size < ids.length) await pause(300);
     }
@@ -145,7 +154,7 @@
       try { view = await request('GET', KH.scaleEngine.at('/api/scale?live=true')); } catch (e) { view = null; }
       r.inFlight = false;
       if (!r.open || turn !== r.turn) return;
-      const ready = !!view && view.state === 'ready';
+      const ready = weighs(view);
       if (ready) r.waitSince = null; else if (!r.waitSince) r.waitSince = Date.now();
       tell(view);
       if (!r.open || turn !== r.turn) return;

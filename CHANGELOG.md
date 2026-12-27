@@ -21,6 +21,22 @@ There is no schema step. Change the image tag to `:0.51` and start it.
 * Paste a recipe link in Add's search and tap **Read the recipe**.
 * **Up to 10 screenshots with a report**, instead of 3. If one does not go through, **Send the rest** tries only what is left.
 * Admins can save all of a report's screenshots at once.
+* **Your package says something else?** sits by the serving size of a packaged food. Makers change their packages, and USDA can still
+  have the old label. Tap it and copy the numbers from yours.
+
+### Fixed
+
+* **The kitchen scale in the iPhone app.** The app looked for the scale over Bluetooth while the server was connecting to it too. A
+  scale takes only one connection, so the app could get in the way. The app now asks the server's scale first, and uses Bluetooth
+  only when that gives no weight. Not yet tried on a real scale.
+* **A packaged food shows the brand on its package.** It showed the company that registered the barcode, such as "Morgan Wholesale
+  Building Material, Co." on One Degree's oats. Foods you already have are put right at the first start.
+* An imported recipe could not be saved when a checked line had no amount, and the button did not say so. It now says **Enter 1 amount**
+  and takes you there.
+* Cups and spoons now work for more foods, such as carrots, garlic and feta, with USDA's weight for a cup of each.
+* "1 cup rice" in a recipe is dry rice, but the app counted a cup of cooked rice, which has about a third of the carbohydrate. It now
+  asks how much it is cooked. Pasta, quinoa, lentils and other grains too. **Check the recipes you imported with these.**
+* An amount such as "1.3333333730698 cups" reads "1 1/3 cups". Fresh dill no longer finds a dill pickle.
 
 ### Changed
 
