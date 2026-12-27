@@ -20,10 +20,6 @@ under a second.
   everyone now counts as its owner.
 * An iPhone app on an older version keeps working and syncing. Update it to get invites and the pantry by place.
 
-### Upgrading (read this first)
-
-Schema step 74 runs at the first start, so make a backup first. Households, their people, pantries and homes stay as they are.
-
 ### Added
 
 * **Invite someone by name.** Settings → Household lists the people on your server. Tap **Invite**. They see it at the top of Today, in
