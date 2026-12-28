@@ -5,13 +5,17 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.64.0 — 2026-12-27
 
 Only your iPhone's location says where you are, and you can look into any location's pantry.
+
+### Upgrading from 0.63 (read this first)
 
 Schema step 77 runs by itself at the first start and changes nothing here: it is Feed Me's pantry activity, and the two apps share their
 numbers. The API version is 3: `GET` and `PUT /api/household/days`, `today` in `GET /api/household/homes` and `date` in
 `POST /api/pantry/use` are gone. An older Kitchen Wall keeps working.
+
+Change the image tag to `:0.64` and start it.
 
 ### Changed
 
