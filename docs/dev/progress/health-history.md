@@ -20,3 +20,6 @@ Next:
 
 Checks: `python -m pytest tests/test_peptides.py tests/test_peptides_ui.py tests/test_server_peptides_phone.py tests/test_migration_m071.py
 tests/test_history.py`, `node tests/js/run_vectors.mjs`.
+
+2026-12-27, faster peptide logging (design note 65, "Logging again"): Peptides card on Add, Log again, Change, Undo, earlier logs in the
+sheet. Walked in a real browser at 320, 390, 820 and 1280 px. Next: the same change in Feed Me.

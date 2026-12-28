@@ -39,8 +39,17 @@
     }
     return [...out.values()].sort((a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : keyOf(a.name) < keyOf(b.name) ? -1 : 1));
   }
+  /** What the person logged before, newest first: each name, amount and unit once, exactly as they typed it. A place is not part of it. */
+  function earlier(logs, max) {
+    const out = new Map();
+    for (const r of [...logs].sort(compareRows).reverse()) {
+      const k = JSON.stringify([keyOf(r.name), r.amount, r.unit]);
+      if (!out.has(k)) out.set(k, { name: r.name, amount: r.amount, unit: r.unit, date: r.date });
+    }
+    return [...out.values()].slice(0, max);
+  }
   /** "2.5 mg", as typed. */
   const amountText = (amount, unit) => `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 }).format(amount)} ${unit}`;
 
-  KH.peptideRules = { LIMITS, UNITS, SITES, SITE_NAMES, NOT_FOR_INSULIN, INSULIN_NAME, round4, keyOf, compareRows, rowToLog, summaries, amountText };
+  KH.peptideRules = { LIMITS, UNITS, SITES, SITE_NAMES, NOT_FOR_INSULIN, INSULIN_NAME, round4, keyOf, compareRows, rowToLog, summaries, earlier, amountText };
 })();

@@ -135,12 +135,13 @@
       { t: 'What it cannot tell you', b: 'Two things that move together are not proof that one causes the other. Ask your care team before you change a treatment.' },
     ] },
     peptides: { title: 'Peptides', intro: 'Keep a record of each peptide you take, a GLP-1 or any other.', items: [
-      { t: 'Log one', at: '#peptides-new', b: 'Type the name, amount and unit. "Same as last time" puts in what you typed before.' },
-      { t: 'Remember where', at: '#peptides-new', b: 'Pick the place, and the app shows the place you used last time.' },
+      { t: 'Log the same again', b: 'Tap [[Log again]], here or on Add. It saves what you logged last, with the time now. Tap [[Undo]] if that was a slip.' },
+      { t: 'Log something different', at: '#peptides-new', b: 'Tap [[Change]] to start from your last log, or [[Log a peptide]] and pick one of your earlier logs. Change what you like, then save.' },
+      { t: 'Remember where', b: 'After [[Log again]], pick the place under Where. The app shows the place you used last time.' },
       { t: 'Set how often', b: 'Type a number of days under [[I take it every (days)]]. Today then shows when the next one is, by your own schedule.' },
       { t: 'Get a reminder', b: 'Tick [[Remind me when it is due]] and pick a time. It needs phone notifications. You get one notification that day. It says it is time to log, and nothing else. It is off until you turn it on.' },
       { t: 'See what changed', b: '[[See charts]] opens Health history. A dashed line marks each first log and each new amount.' },
-      { t: 'Fix a mistake', b: 'Open "Every log" to edit or delete one.' },
+      { t: 'Fix a mistake', b: 'Tap [[Edit]] beside a log, on Add, Today or here. Open "Every log" for older ones.' },
       { t: 'What it will not do', b: 'It never suggests an amount or how to mix one, and it does not say if a peptide works. It is not for insulin.' },
     ] },
     trends: { title: 'Trends', intro: 'Look back over days and weeks.', items: [

@@ -149,7 +149,7 @@ def test_the_app_never_names_a_dose_or_how_to_mix_one():
     for sub in ("views", "engine", "mock"):
         shown[sub] = _js_code(ROOT / "app" / "static" / "js" / sub / "peptides.js")
     index = (ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
-    for start, end in (('id="peptides-today"', "</section>"), ('id="view-peptides"', "</section>"), ('<dialog id="sheet-peptide"', "</dialog>")):
+    for start, end in (('id="add-peptides"', "</section>"), ('id="peptides-today"', "</section>"), ('id="view-peptides"', "</section>"), ('<dialog id="sheet-peptide"', "</dialog>")):
         i = index.index(start)
         shown[start] = index[i:index.index(end, i)]
     for where, text in shown.items():

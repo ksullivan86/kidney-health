@@ -7,8 +7,8 @@ applies_to: [all]
 status: draft
 reviewed_by: ""
 reviewed_on: null
-last_checked: 2026-12-26
-fact_checked: 2026-12-26
+last_checked: 2026-12-27
+fact_checked: 2026-12-27
 sources: [ARCH]
 ---
 
@@ -18,12 +18,22 @@ This is a record of what you took, in your own words. It works for any peptide: 
 
 ## Log one
 
-1. The first time, open **Profile** and choose **Log a peptide**. After that, **Peptides** is on **Today** and under **Add**.
-2. Type the name and the amount, and choose the unit. Next time, tap the name instead. **Same as last time** puts in the amount you
-   typed before.
-3. If it helps, pick where, and add a note. The app shows the place you used last time.
+1. The first time, open **Profile** and choose **Log a peptide**. After that, **Peptides** is on **Add** and on **Today**.
+2. Type the name and the amount, and choose the unit.
+3. If it helps, pick where, and add a note.
 
-**All peptide logs** on **Today** opens the page with everything you logged. There you can edit or delete a log.
+## Log the next one
+
+On **Add**, each peptide has a row with your last dose.
+
+- **Log again** saves the same dose with the time now. **Undo** takes it back. If you logged a place before, the row asks **Where?**
+  and shows the last one. It does not fill in the place for you.
+- **Change** opens your last dose so you can change it before you save.
+- **Log another** shows your earlier logs. Tap one to fill it in, or type a new one.
+- **Edit** corrects a dose you logged today.
+
+A peptide you have not logged for 180 days leaves **Add**. **All peptide logs** on **Today** opens the page with everything you logged.
+There you can log an older dose again, edit it or delete it.
 
 ## Your own schedule
 

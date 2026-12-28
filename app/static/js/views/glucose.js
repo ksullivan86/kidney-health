@@ -246,5 +246,7 @@
     }
   }
 
-  KH.glucose = { today: loadToday, trends, open: openSheet };
+  // The app opens on Add, so Add → Blood sugar cannot wait for Today to be opened first.
+  const loadAdd = async () => { if (shownDate === null) await loadToday(todayStr()); };
+  KH.glucose = { today: loadToday, add: loadAdd, trends, open: openSheet };
 })();

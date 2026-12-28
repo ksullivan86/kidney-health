@@ -9,7 +9,8 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 Only your iPhone's location says where you are, and you can look into any location's pantry.
 
-There is no schema step. The API version is 3: `GET` and `PUT /api/household/days`, `today` in `GET /api/household/homes` and `date` in
+Schema step 77 runs by itself at the first start and changes nothing here: it is Feed Me's pantry activity, and the two apps share their
+numbers. The API version is 3: `GET` and `PUT /api/household/days`, `today` in `GET /api/household/homes` and `date` in
 `POST /api/pantry/use` are gone. An older Kitchen Wall keeps working.
 
 ### Changed
@@ -26,6 +27,25 @@ There is no schema step. The API version is 3: `GET` and `PUT /api/household/day
 ### Fixed
 
 * Changing the amount of a logged food puts it right in the pantry it came from, also when that is another location's.
+
+## 0.63.0 — 2026-12-27
+
+Logging a peptide again takes one tap, on Add.
+
+### Upgrading from 0.62 (read this first)
+
+There is no schema step. Change the image tag to `:0.63` and start it.
+
+### Added
+
+* **Add** has a **Peptides** card once you have logged one. **Log again** saves your last amount with the time now, and **Undo** takes it
+  back. **Change** lets you edit it before you save.
+* The sheet to log a peptide lists your earlier logs. Tap one to fill it in.
+* **Edit** is beside a peptide you logged today, right on **Add**.
+
+### Fixed
+
+* **Blood sugar** and **Peptide** stayed hidden on Add until you had opened Today.
 
 ## 0.62.0 — 2026-12-27
 

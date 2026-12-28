@@ -51,3 +51,16 @@ The owner asked on 2026-12-26: "if its optional then yes". It is a tick on the p
 * In a browser the server sends it (`app/peptides.py people_due`, `app/reminders.py run_due`). In the iPhone app the phone gives it by itself
   (`js/mock/phone_reminders.js`), also when the log is on a server: the phone keeps only the dates and times.
 * An import does not turn reminders on.
+
+## Logging again (2026-12-27)
+
+The owner asked for earlier doses "to repeat or add and edit", and for the log to be on Add.
+
+* **Add has a Peptides card**, below the ways to add food, only for someone who logged one in the last 180 days. It replaces the Peptide
+  button. That button stayed hidden until Today had been opened, although the app opens on Add. Blood sugar had the same fault.
+* **Log again** is one tap: the last name, amount and unit, with the date and time of now. Undo is in the same row.
+* **The place is asked for, not copied,** when it is a place on the body. People change it each time, and a copied place would be a wrong
+  record. By mouth, nose and skin are copied.
+* **Your earlier logs** in the sheet are the person's own, each name, amount and unit once, newest first. A tap fills the boxes, and nothing is
+  saved until Save.
+* All of it is in the browser, from the logs the server already gives. No schema step and no new route.
