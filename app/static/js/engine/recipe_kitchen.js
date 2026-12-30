@@ -133,7 +133,8 @@
     if (!cut) return wordsOf(text);
     const first = wordsOf(text.slice(0, cut.index));
     if (!['or', '/'].includes(cut[0].toLowerCase())) return first;
-    const rest = text.slice(cut.index + cut[0].length);
+    let rest = text.slice(cut.index + cut[0].length);
+    if (!phrase(first)) rest = P.takeUnit(P.takeQuantity(rest.trim())[1])[1]; // "Diamond Crystal or 3/4 tsp. Morton kosher salt"
     const later = CUT.exec(rest);
     const second = wordsOf(later ? rest.slice(0, later.index) : rest);
     const found = phrase(first);

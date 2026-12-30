@@ -5,6 +5,24 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+Recipes from a link need less fixing by hand.
+
+### Changed
+
+* **More ingredient lines are right without help.** On 740 recipes the app had never seen, 94 of 100 lines needed nothing. It was 91.
+  About 70 foods were added, such as canned vegetables, paneer, whole milk Greek yogurt and broth with no salt added.
+* **A line without an amount no longer asks**, such as "white rice" to serve with a chili. It is left out, and the row says so. Meat and
+  fish are still asked about.
+
+### Fixed
+
+* A can of beans or corn is counted without its liquid, however the recipe writes the size. "1 can (15 oz) black beans" was counted with it.
+* Canned vegetables were counted as fresh ones, with far too little sodium.
+* Broth "with no salt added" was counted with the salt of reduced sodium broth.
+* A whole chicken was sometimes counted as chicken breast, and "2 tomatoes (or one can)" as canned tomatoes.
+
 ## 0.66.0 — 2026-12-30
 
 Targets you change on another device show right away on every iPhone.

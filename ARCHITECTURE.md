@@ -5543,6 +5543,8 @@ A recipe from pasted ingredients (always) or from a web page the server reads (`
   `read_line` → `{fdc_id, sure, grams, close, leave_out}` from `data/recipe_foods.json` (`words`; `close`: USDA's closest food for one
   it does not list, counted and named as such; `near`: a stand-in that is always asked about; `foods`: USDA weights of a cup, a slice, "medium"…), written with the foods by `scripts/build_food_db.py` from
   `scripts/recipe_ingredients.py`. `sure`: every word that names a food was understood. `leave_out`: a seasoning with no amount.
+  `up_to_the_cook` (a whole recipe): any other line with no amount, except meat and fish, when at least half of three or more lines have one.
+  `drained`: the part of a can that is not liquid; -1 where USDA does not say, so a drained can gets no weight.
   `split_each`: "1 tsp each salt and cumin" is a line for each. A weight with bones becomes the weight without them where USDA gives the
   share; else the line is not sure. The foods come from USDA's SR Legacy, Foundation Foods and the survey foods (FNDDS). The foods it adds have the `ingredient` flag, so guidance never suggests them.
 * **`app/recipe_import/api.py`** (`match_line`): the table's food first (or the person's own food of that name), then

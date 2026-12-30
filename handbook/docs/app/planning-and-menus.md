@@ -187,7 +187,7 @@ See [Optional AI](ai.md) for what is sent and where.
    it. The photo follows your AI choice for photos, like a label photo, and is not kept.
 2. The app chooses a food and works out the weight for each line. A line it is sure of is one row, such as "Carrot, raw, 171 g".
    Look the rows over, and tap **Change** if one is wrong. Seasoning with no amount, such as "salt to taste", is left out, and the
-   row says so.
+   row says so. So is something to serve with the meal, such as "white rice" with no amount. Meat and fish with no amount are asked about.
 
    The app opens only the lines it is not sure of, and says why. For each of those:
    * pick a suggestion, or **Search for another food…**. When the app does not know the food, tap **Find this food**. If your list

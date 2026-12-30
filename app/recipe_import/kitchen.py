@@ -175,6 +175,8 @@ def _named(text: str) -> list[str]:
     if cut.group(0).lower() not in ("or", "/"):
         return first
     rest = text[cut.end():]
+    if _phrase(first) is None:  # "Diamond Crystal or 3/4 tsp. Morton kosher salt": the food comes after the second amount
+        rest = P.take_unit(P.take_quantity(rest.strip())[1])[1]
     later = _CUT.search(rest)
     second = P.words_of(rest[:later.start()] if later else rest)
     found = _phrase(first)

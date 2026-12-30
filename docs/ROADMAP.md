@@ -128,9 +128,10 @@ apps, a Health export, lab PDFs on the local model); the clinician review below.
 
 Added 2026-10-07 after comparing similar projects (for example Kidney Advisor, a browser-only CKD tracker on GitHub Pages that imports Apple Health blood pressure, lab CSVs and patient-portal C-CDA files). Each needs a design note in `docs/dev/research/` before it is built; sizes are rough.
 
-* **Recipes from a link: 99 of 100 lines with nothing to fix, then 99.9** (the owner, 2026-12-26). Now the app alone gets 97 of 100 on
-  60 known recipes and 94 on recipes it has not seen. Next: try the AI help ([recipe-import.md](recipe-import.md#ai-for-the-lines-still-open))
-  with real local and cloud AIs, count its wrong answers, and add the foods it still misses (curry pastes, sweet chili sauce, Old Bay).
+* **Recipes from a link: 99 of 100 lines with nothing to fix, then 99.9** (the owner, 2026-12-26). Now the app alone gets 94 of 100
+  on 740 recipes it had not seen, and about 1 in 200 of the lines it fills in is wrong ([how it was counted](recipe-import.md#how-well-it-works)).
+  What is left is mostly foods USDA does not list, so more words will not reach 99. Next: try the AI help ([recipe-import.md](recipe-import.md#ai-for-the-lines-still-open))
+  with real local and cloud AIs, count its wrong answers, and add the foods it still misses (curry pastes, sweet chili sauce, gochujang).
   A line with no amount ("jasmine rice") cannot be worked out without a guess, so 99.9 counts only lines that name a food and an amount.
 * **iCloud sync: what is left.** The food log, foods, saved meals, recipes, Journal notes and settings are built ([note 58](dev/research/58-icloud-sync.md)).
   It shows once the iCloud capability is on the App ID. Later: weight and blood pressure through Apple Health, which Apple does allow,
