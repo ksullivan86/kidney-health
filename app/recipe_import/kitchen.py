@@ -74,6 +74,7 @@ _SWAP = re.compile(r"^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )
 _SIZE_WORDS = frozenset(("small", "medium", "large"))
 _CANNED = re.compile(r"\b(?:cans?|canned|tins?|tinned)\b", re.IGNORECASE)
 _JUICED = re.compile(r"\bjuice", re.IGNORECASE)
+_SHARED = re.compile(r"\bhalf\b|\bslice|\bwedge|\brounds?\b", re.IGNORECASE)  # "2 lemons (1 juiced, 1 sliced)" is not all juice
 _ZEST = re.compile(r"\bzest", re.IGNORECASE)
 _NOTE_KIND = re.compile(r"\b(cooked|dried|frozen|hard[- ]boiled|unsweetened|full[- ]fat|low[- ]fat|fat[- ]free|non-?fat)\b", re.IGNORECASE)
 _NOT_KIND = re.compile(r"\b(?:uncooked|un-cooked|not cooked|pre-cooked)\b", re.IGNORECASE)
@@ -87,12 +88,18 @@ _PAREN = re.compile(r"\(([^()]*)\)")
 _BONES = re.compile(r"\bbone[- ]?in\b|\bon the bone\b", re.IGNORECASE)
 _BONELESS = re.compile(r"\bboneless\b|\bbone removed\b|\bdeboned\b", re.IGNORECASE)
 _SKIN_ON = re.compile(r"\bskin[- ]?on\b|\bwith (?:the )?skin\b", re.IGNORECASE)
-_WHOLE_BIRD = re.compile(r"\b(?:whole|rotisserie|roaster|barbecued)\s+(?:\w+\s+)?(?:chickens?|turkeys?|ducks?)\b(?!\s+(?:breast|thigh|leg|wing|drum))", re.IGNORECASE)
+_WHOLE_BIRD = re.compile(r"\b(?:whole|rotisserie|roaster|barbecued)\s+(?:[\w-]+\s+){0,3}(?:chickens?|turkeys?|ducks?)\b(?!\s+(?:breast|thigh|leg|wing|drum))", re.IGNORECASE)
 _ABOUT = re.compile(r"^(?:about|approx(?:imately|\.)?|around|roughly|~|each about|total|weighing)\s*", re.IGNORECASE)
 _WEIGHS = re.compile(r"\b(?:about|approx(?:imately|\.)?|around|roughly|weighing) (?=[0-9])", re.IGNORECASE)
 _ONLY_MASS = re.compile(r"^\s*(?:about |approx\.? |~ ?)?[0-9][0-9./ ]*(?:g|grams?|oz|ounces?|lbs?|pounds?|kg)\.?(?: total)?\s*(?:/.*)?$", re.IGNORECASE)
 _HALF_A = re.compile(r"^half (?:of )?(?:an? |one )?", re.IGNORECASE)  # "half of a medium red onion"
+# The food's name is only part of what the line says: "gammon or ham stock", "chicken or turkey andouille sausage", "optional add-ins: …".
+_MADE_OF = re.compile(r"\bor\b[^,(]*\b(?:stock|broth|sausages?|gravy|bacon|meatballs?|soup)\b", re.IGNORECASE)
+_VAGUE = re.compile(r"\b(?:add[- ]ins?|mix[- ]ins?|something)\b", re.IGNORECASE)
+_OR_JAM = re.compile(r"\([^()]*\bor\b[^()]*\b(?:jam|marmalade|preserves)\b", re.IGNORECASE)  # "1/3 cup orange (apricot or pineapple marmalade)"
+_MASS_EACH = re.compile(r"((?:[0-9]+ )?[0-9]+(?:[./][0-9]+)? ?-?(?:g|grams?|oz|ounces?|lbs?|pounds?)\b)[^,(;0-9]{0,25}\beach\b", re.IGNORECASE)
 _PLUS = re.compile(r"^(?:plus|\+|and|&)\s+", re.IGNORECASE)
+_DRAINED = re.compile(r"\bdrained\b", re.IGNORECASE)
 _LEAFY = re.compile(r"\b(?:fresh|freshly|lea(?:f|ves)|chopped|stems?|roots?|sprigs?|minced)\b", re.IGNORECASE)
 _BIRD_MEAT = re.compile(r"\b(?:cooked|shredded|pulled|meat|breasts?|leftover|diced|cubed|chopped)\b", re.IGNORECASE)
 CITRUS = frozenset(("lemon", "lime", "orange"))
@@ -112,7 +119,7 @@ SIZES = (("extra large", "extra large"), ("extra-large", "extra large"), ("jumbo
 COUNTS = frozenset(("stick", "stalk", "rib", "sprig", "bunch", "head", "leaf", "ear", "cob", "clove", "slice", "strip", "rasher", "spear", "wedge", "cube", "envelope", "packet",
           "package", "pkg", "pkt", "sachet", "block", "brick", "sheet", "bulb", "can", "tin", "bottle", "carton", "floret", "square", "shot", "link", "fillet", "filet", "ring", "bag", "jar", "box",
           "container", "handful", "baguette", "bowl", "knob", "inch", "cm", "loaf", "rack", "piece", "pat", "drop", "splash", "drizzle", "glug", "chunk", "scoop",
-          "dollop", "punnet", "tub", "bar", "half", "thumb", "pack", "log", "ball", "wheel", "round", "tube", "sleeve", "bouquet", "batch", "recipe"))
+          "dollop", "punnet", "tub", "bar", "half", "thumb", "pack", "log", "ball", "wheel", "round", "tube", "sleeve", "bouquet", "batch", "recipe", "serving", "portion"))
 SAME_COUNT = {"tin": "can", "packet": "package", "pkg": "package", "pkt": "package", "sachet": "package", "pack": "package", "rasher": "slice", "filet": "fillet"}
 # One of these is one of the food where the table has no weight of its own for the word ("1 head cauliflower").
 ONE_OF = frozenset(("stalk", "rib", "head", "ear", "cob", "bulb", "fillet", "link", "sheet"))
@@ -169,6 +176,8 @@ def _named(text: str) -> list[str]:
     later = _CUT.search(rest)
     second = P.words_of(rest[:later.start()] if later else rest)
     found = _phrase(first)
+    if found is None and second == ["water"]:  # "jackfruit in brine or water" is not water
+        return first
     for size in (1, 2):
         both = [*first, *second[-size:]]
         got = _phrase(both) if len(second) >= size else None
@@ -183,6 +192,11 @@ def _is_plain(word: str, food: dict[str, Any]) -> bool:
     return word in PLAIN or (bool(food.get("trace")) and word in SEASONING_PLAIN)
 
 
+def one_line(text: str) -> str:
+    """Brackets in brackets as one pair: "(juiced, (2 Tbsp))" → "(juiced, 2 Tbsp)"."""
+    return re.sub(r"\(([^()]*)\(([^()]*)\)([^()]*)\)", r"(\1\2\3)", text)
+
+
 def this_way(text: str) -> str:
     """The line without what it says after "or" or "if": "2 tomatoes (or one 14 oz can)" is two fresh tomatoes."""
     names = P.words_of(P.take_quantity(text)[1])
@@ -195,11 +209,13 @@ def this_way(text: str) -> str:
 def find_food(food_text: str, note: str | None, text: str) -> tuple[int | None, str, list[str], str]:
     """``(fdc_id, group, other words, the table's words for it)`` (see :func:`_phrase`; the line is sure when ``group`` is not "near" and no words are left) for a line's food words, the note after its comma and the whole line."""
     words = _named(P.no_brackets(food_text or "").strip())
-    note = note or ""
-    if words and words[-1] in CITRUS and _JUICED.search(note):
-        words = [*words, "juice"]
-    elif words and words[-1] in CITRUS and _ZEST.search(note):
-        words = [*words, "zest"]
+    said = f"{note or ''} {food_text or ''} {' '.join(m.group(1) for m in _PAREN.finditer(this_way(one_line(text))))}"
+    fruit = [w for w in words if w not in PLAIN or w in CITRUS]
+    if fruit and fruit[-1] in CITRUS and not _SHARED.search(said):  # "1 lime (juiced)", "1 orange zested"
+        if _JUICED.search(said):
+            words = [*fruit, "juice"]
+        elif _ZEST.search(said):
+            words = [*fruit, "zest"]
     mine = this_way(text)
     kinds = [] if _NOT_KIND.search(mine) else [m.group(1).lower() for m in _NOTE_KIND.finditer(_WIPED_DRY.sub(" ", mine))]
     if _CANNED.search(mine):
@@ -259,6 +275,8 @@ def _volume_g(amount: float, ml: float, g: dict[str, float], text: str) -> float
                 for name in (kind, *CUP_NEAR.get(kind, ())):
                     if f"cup {name}" in g:
                         return cups * g[f"cup {name}"]
+    if "cup packed" in g and re.search(r"(?<!loosely )(?<!lightly )\bpacked\b", low):  # "2 tbsp packed brown sugar"
+        return cups * g["cup packed"]
     if ml <= ML["tsp"] + 0.01 and "tsp" in g:
         return amount * ml / ML["tsp"] * g["tsp"]
     if ml <= ML["tbsp"] + 0.01 and "tbsp" in g:
@@ -270,6 +288,13 @@ def _size_in(text: str) -> str | None:
     """The first size word of ``text``: "medium or 3 large" is medium."""
     found = [(m.start(), -len(word), key) for word, key in SIZES if (m := re.search(rf"\b{word}\b", text))]
     return min(found)[2] if found else None
+
+
+def _one_each(mass: float, amount: float, food: dict[str, Any], text: str) -> bool:
+    """"4 strip steaks (7 ounces, 1 inch thick)": shared out, the weight is far too little for four, and it is right for one."""
+    g = food["g"]
+    known = g.get(_size_in(text.lower()) or "each", g.get("each"))
+    return bool(food.get("main")) and known is not None and amount > 1 and mass / amount < 0.35 * known and 0.4 * known <= mass <= 1.3 * known
 
 
 def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> float | None:
@@ -294,7 +319,10 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> f
     if unit in P.MASS_G:
         grams = amount * P.MASS_G[unit]
         if canned and "drained" in food:
-            grams *= food["drained"]
+            if food["drained"] > 0:
+                grams *= food["drained"]
+            elif _DRAINED.search(this_way(text)):
+                return None  # what the can holds without its liquid is on the label
     else:
         after = P.take_quantity(text)[1]
         second = P.take_unit(after)[1] if unit in ML else ""
@@ -305,9 +333,13 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> f
             if mass is None and grams is None and "," in m.group(1) and not _OTHER.search(m.group(1)):  # "(~10 pieces, 75g/2.5oz)"
                 mass = next((_mass_in(part) for part in m.group(1).split(",")[1:] if _ONLY_MASS.match(part)), None)
             if mass is not None:
-                each = after.startswith(m.group(0)) or re.search(r"\beach\b", low[m.start():]) is not None
+                each = after.startswith(m.group(0)) or re.search(r"\beach\b|\bshell-on\b", low[m.start():]) is not None or _one_each(mass, amount, food, text)
                 grams = mass * (amount if each and (unit is None or unit in P.COUNT_UNITS) else 1)
                 break
+        apiece = _MASS_EACH.search(text) if grams is None and unit is None else None  # "4 fillets (wild caught, about 250 grams each)"
+        if apiece:
+            mass = _mass_in(apiece.group(1))
+            grams = mass * amount if mass is not None else None
         said = _WEIGHS.search(parsed["note"] or "") if grams is None and unit is None else None
         if said:  # "2 swordfish fillets, about 6 oz each"
             tail = parsed["note"][said.end():]
@@ -443,6 +475,20 @@ def split_each(line: str) -> list[str]:
     return [f"{text[:found.start()].strip()} {part}" for part in parts]
 
 
+def _not_that(parsed: dict[str, Any], food: dict[str, Any], key: str, grams: float | None) -> bool:
+    """The words fit a food of the table and the rest of the line says it is something else, so the person looks."""
+    unit, amount = parsed["unit"], parsed["amount"] or 0
+    head = P.no_brackets(parsed["text"]).split(",", 1)[0]
+    if _VAGUE.search(head) or (_OR_JAM.search(parsed["text"]) and not {"jam", "marmalade", "preserve"} & set(key.split())):
+        return True
+    made = _MADE_OF.search(head)
+    if made and food.get("main") and not set(P.words_of(made.group(0))) & set(key.split()):
+        return True
+    ml = amount * ML.get(unit, 0)
+    return (key == "vanilla" and ml > ML["tbsp"] * 3) or (key == "chili" and ml > ML["cup"] / 2) or \
+        (key == "pepper" and (unit is None or grams is not None and grams > 60)) or (key == "chicken" and unit is None and grams is not None and grams >= 900 * amount)
+
+
 def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
     """:func:`parse.parse_line`'s answer → which food, whether that is sure, its grams, and whether to leave the line out."""
     part = _PART_FROM.match(parsed["text"]) if parsed["amount"] is None else None
@@ -464,6 +510,10 @@ def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
     sure = group != "near" and not left and not _TWO_FOODS.search(P.no_brackets(text))
     if fdc_id is None:
         return skip if silent and _UP_TO_YOU.search(text) else {**skip, "sure": False, "leave_out": False}
+    whole = _WHOLE_BIRD.search(this_way(text))
+    if key == "chicken" and whole and (parsed["unit"] is None or parsed["unit"] in P.MASS_G) and not _BIRD_MEAT.search(whole.group(0)):  # "1.6 kg whole free-range chicken"
+        key = "whole chicken"
+        fdc_id = table()["words"][key]
     food = table()["foods"][str(fdc_id)]
     if "skin" in food and _SKIN_ON.search(text):
         fdc_id = food["skin"]
@@ -485,6 +535,8 @@ def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
         grams = P._round2(grams)
         if not 0 < grams <= 50_000:
             grams = None
+    if _not_that(parsed, food, key, grams):
+        sure = False
     mine = this_way(text)
     if parsed["unit"] is not None and _BIRD_MEAT.search(mine) and "bones" not in food:  # "3 cups shredded rotisserie chicken" has no bones
         mine = ""

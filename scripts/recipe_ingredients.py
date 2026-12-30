@@ -85,7 +85,7 @@ r(170929, "ground mustard; dry mustard; mustard powder; mustard seed; yellow mus
 r(171323, "fennel seed", new=("Fennel seed", COND, "1 tsp", 2), trace=True)
 r(170920, "celery seed", new=("Celery seed", COND, "1 tsp", 2), trace=True)
 r(170918, "caraway; caraway seed", new=("Caraway seed", COND, "1 tsp", 2.1), trace=True)
-r(171324, "fenugreek; fenugreek seed; fenugreek leaves", new=("Fenugreek seed", COND, "1 tsp", 3.7), trace=True)
+r(171324, "fenugreek; fenugreek seed", new=("Fenugreek seed", COND, "1 tsp", 3.7), trace=True)
 r(171316, "star anise pod; anise seed; aniseed; star anise", new=("Anise seed", COND, "1 tsp", 2.1), trace=True)
 r(170934, "saffron; saffron thread", new=("Saffron", COND, "1 tsp", 0.7), trace=True)
 r(170917, "=kaffir lime leaf; =makrut lime leaf; =lime leaf; =shiso leaf; =curry leaf; =fresh curry leaf; =perilla leaf; =thai lime leaf; bay leaf; bay leaves; bay", new=("Bay leaf", COND, "1 tsp, crumbled", 0.6), trace=True)
@@ -223,8 +223,7 @@ r(170877, "skimmed milk powder; dried milk powder; dried milk; milk powder; dry 
 r(170859, "fresh cream; dairy cream; cold heavy cream; pure cream; liquid cream; heavy cream; heavy whipping cream; whipping cream; double cream; cream; thickened cream", cup=238, also={"cup": "USDA: half a cup of it is 119 g"})
 r(171255, "half half cream; half n half cream; half and half; half half; half n half")
 r(171257, "=vegan sour cream; =dairy free sour cream; full fat sour cream; =crema fresca; low fat creme fraiche; light creme fraiche; sour cream; soured cream; creme fraiche; light sour cream; mexican crema; crema; reduced fat sour cream")
-r(173418, "=soft cheese; brick style cream cheese; whipped cream cheese; =vegan cream cheese; =dairy free cream cheese; =cream cheese with chive; =chive onion cream cheese; =garlic herb cream cheese; =boursin; =boursin cheese; cream cheese; full fat cream cheese; ~mascarpone; ~mascarpone cheese; philadelphia cream cheese; "
-          "", {"package": 227, "block": 227, "brick": 227}, also={"package": "8 oz", "block": "8 oz", "brick": "8 oz"})
+r(173418, "=soft cheese; brick style cream cheese; whipped cream cheese; =vegan cream cheese; =dairy free cream cheese; =cream cheese with chive; =chive onion cream cheese; =garlic herb cream cheese; =boursin; =boursin cheese; cream cheese; full fat cream cheese; ~mascarpone; ~mascarpone cheese; philadelphia cream cheese", {"package": 227, "block": 227, "brick": 227}, also={"package": "8 oz", "block": "8 oz", "brick": "8 oz"})
 r(170886, "creamy yoghurt; natural unsweetened yoghurt; =vegan yogurt; =plain vegan yogurt; =dairy free yogurt; =coconut yogurt; =unsweetened vegan yogurt; unsweetened plain yogurt; =soy yogurt; =plain dairy free yogurt; set yogurt; yogurt; plain yogurt; yoghurt; natural yogurt; low fat plain yogurt; plain yoghurt; natural yoghurt")
 r(170894, "greek style yoghurt; greek style yogurt; natural greek style yoghurt; natural greek yogurt; low fat greek yogurt; fat free greek yogurt; 0 greek yogurt; 2 greek yogurt; 2% greek yogurt; =labneh; =skyr; =quark; full fat greek style yoghurt; protein greek yogurt; greek yogurt; plain greek yogurt; greek yoghurt; nonfat greek yogurt; nonfat plain greek yogurt; plain nonfat greek yogurt; "
           "non fat greek yogurt; whole milk greek yogurt; full fat greek yogurt", cup=245, also={"cup": "a cup of plain yogurt, fdc 170887"})
@@ -544,7 +543,7 @@ r(173859, "bulk mexican chorizo sausage; chourico; chouriço; mexican style chor
 r(174575, "pepperoni; pepperoni slice", {"slice": 2, "each": 2}, also={"slice": "14 slices an ounce", "each": "14 slices an ounce"})
 r(174582, "salami; genoa salami; hard salami", {"slice": 9, "each": 9})
 r(174614, "hot dog; frankfurter; beef hot dog", {"each": 48})
-r(174370, "ground lamb meat; =lamb; ground lamb; lamb mince; minced lamb", new=("Raw ground lamb", MEAT, "4 oz", 113))
+r(174370, "ground lamb meat; ground lamb; lamb mince; minced lamb", new=("Raw ground lamb", MEAT, "4 oz", 113))
 
 # ------------------------------------------------------------------ Fish and seafood, raw
 r(175167, "coho salmon; wild coho salmon; sockeye salmon; king salmon; boneless salmon; side salmon; whole salmon fillet; wild caught salmon; center cut salmon fillet; salmon side; wild salmon fillet; salmon portion; =sushi grade salmon; =arctic char; salmon; salmon fillet; salmon filet; skin on salmon fillet; atlantic salmon; wild salmon; salmon steak", {"each": 170, "fillet": 170}, new=("Raw salmon", FISH, "4 oz", 113),
@@ -730,7 +729,7 @@ r(169256, "mustard green; =turnip green; =broccoli rabe leaf; =dandelion green; 
 r(169394, "banana pepper; =pepperoncini; =pepperoncini pepper; =pepperoncini ring; =pepperoncino; =pickled banana pepper; =jarred pepperoncini; =banana pepper ring; =hungarian wax pepper", {"each": 46, "medium": 46, "small": 33}, new=("Banana pepper, raw", VEG, "1 medium", 46))
 r(170080, "=chipotle; =chipotle pepper; =chipotle chile; =chipotle chili; =chipotle chilli; =chipotle pepper adobo; =chipotle chile adobo; =chipotle chili adobo; =chipotle chilli adobo; =chipotle pepper adobo sauce; =chipotle chile adobo sauce; =chipotle chili adobo sauce; =chipotle chilli adobo sauce; =chipotle adobo; =chipotle adobo sauce; =canned chipotle pepper; =canned chipotle chile; pickled jalapeno; canned jalapeno; jarred jalapeno; pickled jalapeno slice; pickled jalapeno pepper; pickled jalapeno ring; jarred pickled jalapeno; jalapeno in brine; =pickled chile; =pickled chili; =pickled red chili", {"each": 22}, new=("Jalapeno peppers, pickled or canned", VEG, "1/4 cup, sliced", 26))
 r(169911, "honeydew; honeydew melon; =melon", {"each": 1280, "small": 1000, "large": 1280})
-r(169105, "tangerine; clementine; mandarin; satsuma; mandarin orange; =canned mandarin orange; =can mandarin orange; =mandarin orange segment; =canned mandarin orange segment", {"each": 88, "small": 76, "medium": 88, "large": 120})
+r(169105, "tangerine; clementine; mandarin; satsuma; mandarin orange; =can mandarin orange; =mandarin orange segment", {"each": 88, "small": 76, "medium": 88, "large": 120})
 r(168886, "rye flour; medium rye flour; dark rye flour; light rye flour; whole rye flour; wholemeal rye flour", new=("Flour, rye", GRAIN, "1/4 cup", 25.5))
 r(168147, "vital wheat gluten; wheat gluten; vital wheat gluten flour", new=("Vital wheat gluten", GRAIN, "1 oz", 28.35))
 r(169722, "wheat bran", new=("Wheat bran", GRAIN, "2 tbsp", 7.25))
@@ -908,7 +907,7 @@ more(168579, "=dried guajillo chili pepper; =guajillo chili pepper; dried pasill
 more(169396, "dried ancho chili pepper; ancho chili pepper; =dried mulato chili pepper")
 more(171186, "=thai chili paste; =sambal oelak; =sambal; =harissa paste; =rose harissa; =peri peri sauce; =piri piri sauce")
 more(174527, "sriracha hot sauce; cayenne pepper sauce; =buffalo sauce; =buffalo wing sauce; frank red hot original cayenne pepper sauce; red hot sauce")
-more(170931, "whole pepper; mixed peppercorn; cracked black peppercorn; fresh pepper; =pink peppercorn; =piquin pepper; grind black pepper; grind pepper; =black "
+more(170931, "whole pepper; mixed peppercorn; cracked black peppercorn; fresh pepper; =pink peppercorn; grind black pepper; grind pepper; =black "
      "pepper powder")
 more(171321, "pc clove; whole clove spice; clove whole")
 more(172231, "=turmeric root; =fresh turmeric; =fresh turmeric root")
@@ -1272,6 +1271,28 @@ more(172421, "cooked puy lentil; cooked french lentil; cooked green lentil; cook
 r(171971, "small cooked prawn; cooked peeled prawn; frozen cooked prawn; cooked king prawn; frozen cooked peeled prawn; cooked prawn; small frozen cooked peeled "
      "prawn; cooked shrimp; cooked baby shrimp; salad shrimp")
 more(172420, "black beluga lentil; beluga lentil; dry black lentil; dried puy lentil; dried french lentil")
+more(168448, "pumpkin flesh; diced pumpkin; pumpkin cube; pumpkin seeded")
+r(168184, "canned mandarin orange; mandarin orange in juice; canned mandarin orange segment; mandarin segment in juice; canned mandarin; canned mandarin segment",
+  new=("Mandarin oranges, canned, drained", FRUIT, "1/2 cup", 94.5), drained=-1)
+r(170069, "winter melon; wax gourd; waxgourd; ash gourd; fresh winter melon", new=("Winter melon (wax gourd), raw", VEG, "1 cup, cubes", 132))
+r(168393, "bitter melon; bitter gourd; goya melon", {"each": 124}, new=("Bitter melon, raw", VEG, "1 cup, pieces", 93))
+more(172553, "~lamb")
+more(174372, "=lamb rib chop; =lamb rib")
+more(168570, "=piquin pepper; =piquin chili pepper")
+more(170932, "pepper flake; hot pepper flake")
+more(168372, "~chinese sausage; ~lap cheong; ~lean chinese sausage")
+more(170847, "=light mozzarella cheese; =light mozzarella; =reduced fat mozzarella cheese; =reduced fat mozzarella; =low fat mozzarella cheese; =reduced fat grated mozzarella cheese; "
+     "=light grated mozzarella cheese; =reduced fat shredded mozzarella cheese; =low fat grated mozzarella cheese; =low fat shredded mozzarella cheese")
+more(2705762, "light or regular cream cheese; low fat soft cheese; reduced fat soft cheese")
+more(171206, "~beef bone; ~marrow bone; ~beef marrow bone; ~soup bone; ~beef soup bone; ~beef neck bone; ~oxtail")
+more(172448, "~bean curd skin; ~tofu skin; ~yuba; ~bean curd stick; ~dried bean curd; ~fermented bean curd; ~dried tofu")
+more(170393, "~carrot top; ~carrot green")
+more(171320, "~cinnamon sweet bit; ~cinnamon bit")
+# A leaf of fenugreek weighs what a leaf of oregano does (fdc 171328): a teaspoon is a gram, not the 3.7 of the seed.
+more(171324, "=fenugreek leaf; =dried fenugreek leaf; =kasoori methi; =kasuri methi; =methi leaf", own={k: {"tsp": 1, "tbsp": 3} for k in ("fenugreek leaf", "dried fenugreek leaf", "kasoori methi", "kasuri methi", "methi leaf")})
+# What is left of these when the liquid of the can is poured off is not in USDA's tables, so a drained can asks.
+for _wet in (168386, 169094, 169096, 169126, 169145, 169210, 169701, 170016, 170067, 168569, 172421):
+    more(_wet, drained=-1)
 
 # ------------------------------------------------------------------ Marks, as on the same kind of food in the built-in list
 _BROTHS = ("Chicken broth, reduced sodium", "Chicken broth, regular", "Beef broth, reduced sodium", "Beef broth, regular", "Vegetable broth")

@@ -21897,6 +21897,81 @@
     "ingredient"
    ],
    "kidney_notes": null
+  },
+  {
+   "fdc_id": 168184,
+   "name": "Mandarin oranges, canned, drained",
+   "category": "Fruits",
+   "serving_desc": "1/2 cup (94.5 g)",
+   "serving_g": 94.5,
+   "nutrients": {
+    "calories_kcal": 35.9,
+    "protein_g": 0.7,
+    "fat_g": 0.0,
+    "sat_fat_g": 0.0,
+    "carbs_g": 8.9,
+    "fiber_g": 1.1,
+    "sugar_g": 7.8,
+    "sodium_mg": 5,
+    "potassium_mg": 129,
+    "phosphorus_mg": 10,
+    "calcium_mg": 11,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170069,
+   "name": "Winter melon (wax gourd), raw",
+   "category": "Vegetables",
+   "serving_desc": "1 cup, cubes (132 g)",
+   "serving_g": 132,
+   "nutrients": {
+    "calories_kcal": 17.2,
+    "protein_g": 0.5,
+    "fat_g": 0.3,
+    "sat_fat_g": 0.0,
+    "carbs_g": 4.0,
+    "fiber_g": 3.8,
+    "sugar_g": null,
+    "sodium_mg": 147,
+    "potassium_mg": 8,
+    "phosphorus_mg": 25,
+    "calcium_mg": 25,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168393,
+   "name": "Bitter melon, raw",
+   "category": "Vegetables",
+   "serving_desc": "1 cup, pieces (93 g)",
+   "serving_g": 93,
+   "nutrients": {
+    "calories_kcal": 15.8,
+    "protein_g": 0.9,
+    "fat_g": 0.2,
+    "sat_fat_g": null,
+    "carbs_g": 3.4,
+    "fiber_g": 2.6,
+    "sugar_g": null,
+    "sodium_mg": 5,
+    "potassium_mg": 275,
+    "phosphorus_mg": 29,
+    "calcium_mg": 18,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
   }
  ]
 }

@@ -402,10 +402,15 @@ def one_pair(text: str) -> str:
     return text
 
 
+_NUMBERED = re.compile(r"^[0-9]{1,2}\. (?=[A-Z][a-z])")  # "3. Cherries" of a numbered list is not three cherries
+_OR_SO = re.compile(r"^([0-9]+)[- ]or[- ]so ", re.IGNORECASE)
+
+
 def normalise_line(raw: str) -> str:
     """A line with its bullet gone, fractions as ``1/2`` (``1½`` → ``1 1/2``), the fraction slash as ``/``, spaces collapsed."""
     text = _SPACE.sub(" ", _CONTROL.sub(" ", _HIDDEN.sub("", raw or ""))).strip()
     text = _BULLET.sub("", text)
+    text = _OR_SO.sub(r"\1 ", _NUMBERED.sub("", text))
     text = _LONG_DECIMAL.sub(_short_number, text)
     text = _FRACTION_RE.sub(lambda m: (m.group(1) + " " if m.group(1) else "") + FRACTION_CHARS[m.group(2)], text)
     text = _GLUED_STOP.sub(r"\1 ", _LOOSE_HYPHEN.sub(r"\1-", _COUNT_IN_BRACKETS.sub(r"\1 ", one_pair(text))))
