@@ -10,7 +10,7 @@ final class CloudRulesTests: XCTestCase {
     private func data(_ row: String, foods: String = "[]") -> String { "{\"v\":1,\"row\":\(row),\"foods\":\(foods)}" }
 
     func testOnlyFoodKindsHaveAName() {
-        for kind in ["food", "meal", "entry", "note"] { XCTAssertTrue(CloudRules.isName("\(kind)-\(id)")) }
+        for kind in ["food", "meal", "entry", "note", "pantry", "list", "item", "batch", "prep", "cook", "price", "activity"] { XCTAssertTrue(CloudRules.isName("\(kind)-\(id)")) }
         for name in ["weight-\(id)", "reading-\(id)", "lab-\(id)", "symptom-\(id)", "profile-\(id)", "entry-1", "entry-\(id.uppercased())", id, ""] {
             XCTAssertFalse(CloudRules.isName(name), name)
         }
@@ -39,6 +39,8 @@ final class CloudRulesTests: XCTestCase {
 
     func testHealthFieldsAreRefusedWhereverTheyAre() {
         XCTAssertFalse(CloudRules.allows(name: "food-\(id)", data: data("{\"name\":\"x\",\"kg\":70}")))
+        XCTAssertTrue(CloudRules.allows(name: "pantry-\(id)", data: data("{\"name\":\"Rice\",\"packs\":1,\"takes\":{}}")))
+        XCTAssertFalse(CloudRules.allows(name: "pantry-\(id)", data: data("{\"name\":\"Rice\",\"purpose\":\"hypo\"}")))
         XCTAssertFalse(CloudRules.allows(name: "entry-\(id)", data: data("{}", foods: "[{\"ref\":{},\"food\":{\"systolic\":120}}]")))
         XCTAssertFalse(CloudRules.allows(name: "meal-\(id)", data: "{\"v\":1,\"row\":{},\"foods\":[],\"labs\":[]}"))
         XCTAssertFalse(CloudRules.allows(name: "meal-\(id)", data: "not json"))

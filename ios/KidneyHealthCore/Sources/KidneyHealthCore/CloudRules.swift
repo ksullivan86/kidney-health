@@ -1,12 +1,14 @@
 // What may go to the person's iCloud (design note 58). The page builds each record (js/mock/icloud_sync.js) and holds the same
 // rules; the app checks them again before anything leaves. Apple's developer agreement and App Review Guideline 5.1.3 forbid
-// keeping health information in iCloud, so only the person's own foods, saved meals and recipes, the food log, the Journal's notes and
-// the settings below may go. An entry that treated a low is health information too, and is refused.
+// keeping health information in iCloud, so only the person's own foods, saved meals and recipes, the food log, the Journal's notes, the
+// kitchen (pantry, shopping lists, meal prep, prices) and the settings below may go. An entry that treated a low is health information too, and is refused.
 import Foundation
 
 public enum CloudRules {
     /// The kinds of row that may go. Nothing else is ever saved.
-    public static let kinds: Set<String> = ["food", "meal", "entry", "note"]
+    public static let kinds: Set<String> = ["food", "meal", "entry", "note"].union(kitchen)
+    /// The kitchen's kinds (js/mock/icloud_kitchen.js). "activity" is Feed Me's list of what went in and out of the pantry.
+    static let kitchen: Set<String> = ["pantry", "list", "item", "batch", "prep", "cook", "price", "activity"]
     /// The one record that holds the settings (js/mock/icloud_settings.js).
     public static let settingsName = "settings"
     public static let maxChanges = 100
@@ -18,6 +20,15 @@ public enum CloudRules {
         "entry": ["date", "meal", "food_name", "servings", "grams", "note", "status", "nutrients", "created_at", "updated_at", "food",
                   "group_id", "group_name"],
         "note": ["date", "note", "created_at"],
+        "pantry": ["name", "food", "food_name", "place", "unit", "packs", "pack_g", "open_g", "tare_g", "best_before", "barcode", "weighed_at",
+                   "counted_at", "takes", "photo", "created_at", "updated_at"],
+        "list": ["name", "position", "created_at", "updated_at"],
+        "item": ["list", "name", "amount", "note", "food", "food_name", "aisle", "ticked", "ticked_at", "cleared_at", "created_at", "updated_at"],
+        "batch": ["name", "recipe", "items", "total_g", "left_g", "counted_at", "created_at", "updated_at"],
+        "prep": ["name", "recipe", "items", "containers", "gone", "meal", "place", "prep_on", "best_before", "made_at", "uses", "created_at", "updated_at"],
+        "cook": ["name", "recipe", "lines", "created_at", "updated_at"],
+        "price": ["food", "food_name", "name", "price_cents", "amount", "unit", "store", "bought_on", "source"],
+        "activity": ["item", "name", "kind", "amount", "unit", "why", "meal", "entry", "at"],
     ]
     static let foodFields: Set<String> = ["name", "brand", "category", "source", "fdc_id", "serving_desc", "serving_g", "nutrients", "flags",
                                           "kidney_notes", "hidden", "gtin", "source_url", "source_license", "ingredients_text"]

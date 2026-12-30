@@ -16,7 +16,7 @@
    Nothing about a low treatment goes: what it took from the pantry, its container and its line in the activity stay on this device.
 
    The state is icloud_sync.js's: st.rows[kind][id] = { b: iCloud's version, m: that row, l?: this device's version of it when it differs },
-   and st.sending[id] = { v, m }, a row sent whose answer was not heard. With a paired server these rows are the server's
+   and st.sending[id] = [{ v, m }], a row sent whose answer was not heard yet. With a paired server these rows are the server's
    (js/mock/pantry.js, server_kitchen.js), and handedOver() says so: rows given to the server are not deletes.  No DOM. */
 (() => {
   'use strict';
@@ -154,7 +154,7 @@
 
   // What counts as the row's content. The names and numbers of its foods come with the foods, and a stamp is no change, except where
   // an amount is counted: there each change has its own, so two equal bowls eaten on two devices are not taken for one.
-  const STAMPED = new Set(['pantry', 'batch']);
+  const STAMPED = new Set(['pantry', 'batch', 'prep']);
   function slim(kind, R) {
     const { created_at, updated_at, food_name, ticked_at, ...out } = R; // eslint-disable-line no-unused-vars
     if (STAMPED.has(kind)) out.updated_at = R.updated_at;
@@ -264,7 +264,11 @@
       if (base && !counted(mine) && !counted(theirs)) out.left_g = grams(Math.max(0, Math.min(out.total_g, theirs.left_g + mine.left_g - base.left_g)));
       else { const from = base ? (counted(mine) && (!counted(theirs) || later(mine.counted_at, theirs.counted_at)) ? mine : theirs) : mineLater ? mine : theirs; out.left_g = Math.min(out.total_g, from.left_g); out.counted_at = from.counted_at; }
     }
-    if (kind === 'prep') out.uses = pickEach(base && base.uses, mine.uses, theirs.uses, mineLater);
+    if (kind === 'prep') {
+      out.uses = pickEach(base && base.uses, mine.uses, theirs.uses, mineLater);
+      if (base) out.gone = Math.max(0, theirs.gone + mine.gone - base.gone);
+      out.gone = Math.max(0, Math.min(out.gone, out.containers - Object.keys(out.uses).length));
+    }
     if (kind === 'cook') {
       const bare = ({ food_name, nutrients, at, ...l }) => l; // eslint-disable-line no-unused-vars
       const both = pickEach(base && base.lines, Object.fromEntries(Object.entries(mine.lines).map(([k, l]) => [k, bare(l)])),
@@ -448,7 +452,7 @@
     const { kind, id } = change;
     const row = idx[kind].get(id) || null;
     const rs = st.rows[kind][id] || null;
-    const sending = st.sending[id] || null;
+    const sending = list(st.sending[id]).find((s) => s.v === change.version) || null; // iCloud holds what this device sent: that is the base
     if (change.deleted) {
       delete st.sending[id];
       if (st.held[id]) return; // on its way back
@@ -470,9 +474,9 @@
     ctx.foods = change.foods;
     if (!row) {
       if (sending || rs) { // deleted here, and that has not been sent yet
-        const base = sending && sending.v === change.version ? sending.m : rs ? rs.m : null;
+        const base = sending ? sending.m : rs.m;
         delete st.sending[id];
-        if ((rs && rs.b === change.version) || (base && !written(kind, base, R))) { st.rows[kind][id] = { b: change.version, m: slim(kind, R) }; return; }
+        if ((rs && rs.b === change.version) || !written(kind, base, R)) { st.rows[kind][id] = { b: change.version, m: slim(kind, R) }; return; }
       }
       const other = twin(ctx, kind, id, R);
       if (!other) { agree(ctx, kind, id, change.version, R, put(ctx, kind, id, R, null)); return; }
@@ -483,7 +487,7 @@
     if (rs && rs.b === change.version) return; // nothing new there
     if (!shareable(ctx, kind, row)) { st.rows[kind][id] = { b: change.version, m: slim(kind, R) }; return; } // taken out of iCloud next
     if (!pending(ctx, kind, id, row)) { agree(ctx, kind, id, change.version, R, put(ctx, kind, id, R, row)); return; }
-    join(ctx, kind, id, change, sending && sending.v === change.version ? sending.m : rs ? rs.m : null, row);
+    join(ctx, kind, id, change, sending ? sending.m : rs ? rs.m : null, row);
   }
   function join(ctx, kind, id, change, base, row) {
     const R = change.row;
@@ -538,13 +542,14 @@
   function pack(ctx, w) {
     const foods = [];
     const R = record(ctx, w.kind, w.row, foods);
-    ctx.st.sending[w.id] = { v: w.version, m: slim(w.kind, R) };
+    const was = list(ctx.st.sending[w.id]).filter((s) => s.v !== w.version);
+    ctx.st.sending[w.id] = [...was, { v: w.version, m: slim(w.kind, R) }].slice(-3);
     return JSON.stringify({ v: 1, row: R, foods });
   }
   function answered(ctx, w, r) {
     const { st } = ctx;
     const { kind, id } = w;
-    const sent = st.sending[id];
+    const sent = list(st.sending[id]).find((s) => s.v === w.version);
     if (r.status === 'conflict') return false; // read like any change, with `sending` as it was: this copy never got there
     delete st.sending[id];
     if (r.status === 'refused') { if (w.version) st.refused[id] = { v: w.version, w: 'iCloud did not take it.' }; else delete st.rows[kind][id]; return true; }

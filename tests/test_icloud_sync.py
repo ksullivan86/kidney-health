@@ -10,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = (ROOT / "app/static/js/mock/icloud_sync.js").read_text(encoding="utf-8")
+KITCHEN = (ROOT / "app/static/js/mock/icloud_kitchen.js").read_text(encoding="utf-8")
 RULES = (ROOT / "ios/KidneyHealthCore/Sources/KidneyHealthCore/CloudRules.swift").read_text(encoding="utf-8")
 CARRIER = (ROOT / "ios/KidneyHealth/Services/CloudSync.swift").read_text(encoding="utf-8")
 
@@ -22,10 +23,19 @@ def test_devices_stay_in_step_and_no_health_information_leaves():
 
 
 @pytest.mark.safety
+def test_the_pantry_the_lists_and_the_prep_stay_in_step():
+    done = subprocess.run(["node", str(ROOT / "tests/js/icloud_kitchen.mjs")], capture_output=True, text=True, timeout=600, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+@pytest.mark.safety
 def test_the_page_and_the_app_hold_the_same_rule():
     assert re.search(r"const KINDS = \[([^\]]*)\]", PAGE).group(1) == "'food', 'meal', 'entry', 'symptom'"
     assert "NAMED = { food: 'food', meal: 'meal', entry: 'entry', symptom: 'note' }" in PAGE
-    assert 'kinds: Set<String> = ["food", "meal", "entry", "note"]' in RULES
+    assert 'kinds: Set<String> = ["food", "meal", "entry", "note"].union(kitchen)' in RULES
+    kitchen = re.search(r"const KINDS = \[([^\]]*)\]", KITCHEN).group(1).replace("'", '"')
+    assert f"kitchen: Set<String> = [{kitchen}]" in RULES
+    assert "!(kind === 'activity' && row.entry && ctx.low.has(row.entry))" in KITCHEN  # what treated a low stays
     assert "!(kind === 'symptom' && row.symptom !== 'note')" in PAGE  # symptoms, mood, energy and sleep stay
     assert "!(kind === 'entry' && row.purpose)" in PAGE
     assert '"purpose"' not in RULES  # an entry's mark is not a field that may go
