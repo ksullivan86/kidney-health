@@ -5,9 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.69.0 — 2026-12-30
 
 The iPhone app keeps your pantry, shopping lists and meal prep the same on all your devices.
+
+### Upgrading from 0.68 (read this first)
+
+There is no schema step. Change the image tag to `:0.69` and start it.
 
 ### Upgrading from 0.68 (read this first)
 
