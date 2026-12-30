@@ -129,9 +129,12 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   your network. Nothing is turned on until you tap **Turn on AI**. You can run the setup again in **Settings → This device**.
 - It starts empty. Everything you log stays on the iPhone unless you connect a server or turn on iCloud sync.
 - **iCloud sync** keeps your own iPhones and iPads the same without a server. Turn it on in **Settings → This device → iCloud** on
-  each one. Your food log, foods, saved meals, recipes, **Journal** notes and settings sync. Weight, blood pressure, lab results, symptoms,
+  each one. Your food log, foods, saved meals, recipes, pantry, shopping lists, meal prep, **Journal** notes and settings sync. Weight, blood pressure, lab results, symptoms,
   your profile and goals stay on each device, because Apple does not let apps keep health information in iCloud. If you change the
   same entry on two devices, the app shows both and you choose. While a server is connected, the server does this work.
+  In the kitchen the app never asks. If you take food from the pantry on two devices, both amounts come off. If you change the same
+  shopping item on two devices, both changes are kept, and where they clash the later one stays. Pantry photos and what your household
+  shares stay out of iCloud.
 - After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. With a
   large log, the copy is made every few minutes and when you leave the app. If you ever
   need your data back, open the app's **Settings → Account → Your data → Import from a file** and choose that copy.
@@ -220,6 +223,10 @@ You can log food and ask about your day without opening the app or touching the 
   checked with your server, and shows **Sync now** if they could not be read. If you change the same target on the phone and on the
   web, saving asks before it replaces the other one. The theme, the camera, the phone's
   own keys and the lock stay on the phone.
+- **Your pantry, shopping lists and meal prep are your server's.** The app shows the same ones as the web app, your household's
+  included. What you had on the phone before is added to your server once. In a shop with no signal you can still open your lists, tick
+  and add; the app sends it when the server can be reached. The pantry and meal prep need the server. Shopping lists in the app need
+  a server with 0.67 or newer.
 - **"1 to review"** at the top of the screen means a row or your profile needs your choice. Tap it to see the choices. On Today,
   such an entry says **needs review**.
 - **The first sync** of a phone that already has data compares each row with your server. If only one side changed a row, that

@@ -386,9 +386,10 @@
     if (!names.length) stop('I did not hear what to add. Nothing was saved.');
     const { lists } = await KH.request('GET', '/api/shopping-lists');
     const to = lists[0];
+    const there = (await KH.request('GET', `/api/shopping-lists/${to.id}`)).items; // the server's while paired (js/mock/server_shopping.js)
     const items = [];
     for (const name of names) {
-      const before = api._shopState().items.find((i) => i.list_id === to.id && !i.ticked && !i.cleared_at && KH.shoppingRules.nameKey(i.name) === KH.shoppingRules.nameKey(name));
+      const before = there.find((i) => !i.ticked && KH.shoppingRules.nameKey(i.name) === KH.shoppingRules.nameKey(name));
       const amount = before ? before.amount : null;
       const { item, merged } = await write(req, 'POST', `/api/shopping-lists/${to.id}/items`, { name }); // eslint-disable-line no-await-in-loop
       items.push({ type: 'list', list: to.id, id: item.id, was: merged ? amount : null, merged, updated: item.updated_at });
@@ -456,8 +457,12 @@
     const last = api._voiceLast;
     if (!last || !Array.isArray(last.items) || !last.items.length) stop('There is nothing from Siri to undo.');
     const changed = `You changed that after Siri saved it, so I left it as it is. You can change it in ${app()}.`;
+    const lists = new Map(); // the lists as they are now, the server's while paired
+    for (const id of new Set(last.items.filter((it) => it.type === 'list').map((it) => it.list))) {
+      lists.set(id, (await KH.request('GET', `/api/shopping-lists/${id}`).catch(() => ({ items: [] }))).items); // eslint-disable-line no-await-in-loop -- one list, as a rule
+    }
     const rowOf = (it) => (it.type === 'entry' ? api._entry(it.id) : it.type === 'weights' ? api._weights.find((r) => r.id === it.id)
-      : it.type === 'blood-pressure' ? api._readings.find((r) => r.id === it.id) : api._shopState().items.find((r) => r.id === it.id && !r.cleared_at));
+      : it.type === 'blood-pressure' ? api._readings.find((r) => r.id === it.id) : lists.get(it.list).find((r) => r.id === it.id));
     if (last.items.some((it) => !rowOf(it))) stop(changed);
     if (last.items.some((it) => (it.type === 'entry' && api._entryView(rowOf(it)).version !== it.version) || (it.type !== 'entry' && rowOf(it).updated_at !== it.updated))) stop(changed);
     confirm(req, 'ok', `Take off ${last.what}?`);

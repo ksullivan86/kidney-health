@@ -69,8 +69,11 @@
   async function here({ rows = false } = {}) {
     if (!ready()) return;
     await take();
-    if (rows) forget();
-    if (!drawIfChanged() && rows && state.view === 'today') KH.views.today.loadDay();
+    if (rows) { forget(); KH.invalidateMeals(); }
+    if (drawIfChanged() || !rows) return;
+    if (state.view === 'today') KH.views.today.loadDay();
+    if (state.view === 'plan' && !busy()) router.reload();
+    if (state.view === 'kitchen' && KH.views.kitchen) KH.views.kitchen.fresh();
   }
   /** A screen was opened (js/core.js). */
   function opened(view) {

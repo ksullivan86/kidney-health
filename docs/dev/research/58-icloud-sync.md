@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Built 2026-12-24, both apps. Waits for the iCloud capability on the App IDs. Not yet run against the real iCloud. |
+| Status | Built 2026-12-24, both apps. Pantry, shopping lists and meal prep added 2026-12-30. Tested with stand-ins for iCloud, not with the real one. |
 | Owner's words | "do everything on the roadmap", "sync as much as you can", "symptoms - is the journal in feedme, that should sync right?" and "make sure all the settings sync" (2026-12-24) |
 | Builds on | [Note 39](39-iphone-app-with-a-server.md): row IDs, versions, conflict cards |
 
@@ -46,9 +46,39 @@ Apple Health syncs through iCloud itself. Weight and blood pressure saved there 
   Apple can see that a record exists, whether it is a food, meal, entry, note or the settings, and when it was saved.
 * **USDA and Open Food Facts foods** travel inside the entries and meals that use them.
 
+## The kitchen (2026-12-30)
+
+Owner: "do it all and make sure you check it". The pantry with its prices, shopping lists, batches, meal prep and pots sync. None of it is
+health information. `js/mock/icloud_kitchen.js` has the rules, `CloudRules.swift` the same list of fields.
+
+* **No question cards.** A question for each egg would be a nuisance, so each kind has a rule that loses nothing that matters.
+* **Amounts are merged by what was taken**, not by the last number. 100 g taken on one device and 50 g on the other take 150 g. What an
+  entry took is known by the entry, so the same meal never takes twice. A count made by hand is newer than what was taken before it.
+* **Other fields merge one by one.** Where both devices changed the same field, the later change stays.
+* **A delete wins over a tick or a smaller amount, and loses to something the person wrote.** Food added again after a delete is new.
+* **The same thing made on two devices before they met becomes one**: a list with the same name, an item with the same name on it, the
+  same pantry item. Two batches never do, because two pots can have one name.
+* **A send whose answer was lost** is remembered with what it held, so it is known when it comes back.
+* **Food that treated a low stays out**, also as an amount taken from a pantry item: the item goes with its smaller amount only.
+* **Photos stay on the device.** They are large, and each device can take the product photo itself.
+* **The first sync after the update reads iCloud from the start once**, because the older app skipped these rows.
+
+With a server:
+
+* iCloud rests while one is paired. The pantry, batches, prep, pots and shopping lists are then the server's, a household's included, so
+  nothing a household shares can reach one person's iCloud.
+* The phone hands its own rows over once, each with its ID. A second device with the same rows from iCloud gets "already here"
+  ([push.md](../../push.md)). The rows then leave the phone, and that is not a delete for iCloud.
+* Shopping lists keep a copy on the phone for a shop with no signal. Ticks and new items wait and are sent in order.
+* Prices stay on the phone while paired. After leaving a server, iCloud's older copy comes back, and the server's stands on pairing again.
+
+Checks: `node tests/js/icloud_kitchen.mjs` has the rules one by one, then three devices that do 90 random things each run, offline and
+with lost answers, and must end the same. `node tests/js/server_shopping.mjs --relay` runs through `tests/test_server_shopping_phone.py`.
+`tools/e2e/icloud_kitchen.mjs` walks the screens on an iPhone and an iPad size.
+
 ## Left for later
 
-Pantry, shopping lists and meal prep; mood, sleep, weight and blood pressure through Apple Health; background sync.
+What a person marks on a recipe (favourites, ratings, collections); mood, sleep, weight and blood pressure through Apple Health; background sync.
 
 ## Turning it on
 

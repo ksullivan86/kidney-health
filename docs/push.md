@@ -283,6 +283,7 @@ phone, the person makes a new token and pairs again.
    | `GET /api/list-sync`, `POST /api/list-sync/preview`, `/api/list-sync/send` | sending the shopping list to the person's own list app |
    | `GET` and `POST /api/pantry`, `PUT` and `DELETE /api/pantry/{item_id}`, `POST /api/pantry/use` | the pantry: while paired both ways the phone's pantry is the server's, so the two never differ |
    | `GET` and `POST /api/batches`, `/api/preps` and `/api/cooks`, and the routes under them | batches, meal prep and pots cooked together: like the pantry, the phone uses the server's while paired both ways |
+   | `GET` and `POST /api/shopping-lists`, `/api/shopping-lists/{list_id}` and the routes under it | shopping lists: the phone uses the server's while paired both ways, with a copy to shop from when there is no signal |
    | `GET /api/household/menu`, `GET` and `POST /api/household/plan`, `DELETE /api/household/plan/{row_id}`, `POST /api/household/plan/cooked`, `/api/household/plan/{row_id}/eat`, and `/api/household/meal-offers` with its `fit`, `add` and `decline` | what the household is cooking: its plan and menu, only on the server |
    | `/api/household` with its `leave`, `join`, `invites`, `people`, `asks`, `homes` and `days` | Settings → Household: who is in it, invites and the answer to one, its homes and where each is. Never its Kitchen Wall tokens |
    | `GET /api/pantry/links`, `POST /api/pantry/links/{app}/test`, `/api/pantry/links/grocy/import`, `/api/pantry/links/tandoor/on-hand` | using the person's own Grocy and Tandoor. Setting a link up (its address and key) is not on the list: it is done in the web app |
@@ -332,7 +333,7 @@ What this server offers this person, so the phone can choose without trying each
  "gateway": [{"method": "GET", "path": "/api/ai/status"}, …],
  "ai": {"enabled": true, "available": true, "routes": {"meal_ideas": {…}, "labs": {…}, …}},
  "services": {"usda_search": true, "barcode": true, "barcode_off": false, "barcode_usda": true,
-              "recipe_import": false, "instacart": false, "list_sync": false, "pantry": true, "shared_meals": true, "kitchen": true, "household": true, "pantry_links": false,
+              "recipe_import": false, "instacart": false, "list_sync": false, "pantry": true, "shopping": true, "shared_meals": true, "kitchen": true, "household": true, "pantry_links": false,
               "recipe_apps": false},
  "capabilities": {…},
  "features": {"usda_search": true, "barcode": true, "ai": true, "changes": true},
@@ -345,6 +346,8 @@ What this server offers this person, so the phone can choose without trying each
   person's id, so it names neither the person nor the server. The phone keeps it to notice a different account or server. It changes
   if the server's `SECRET_KEY` is replaced; the phone then asks once.
 * `ai.routes` is `routes` of `GET /api/ai/status`; `capabilities` is that of `GET /api/meta`.
+* `services.shopping` means this server's shopping lists are open to the phone and that every "add" in the kitchen takes a `client_id`,
+  below. An older server does not say it, and the phone then keeps its own lists.
 * `features` repeats the four answers the phone needs first: `services.usda_search`, `services.barcode`, `ai.available` and
   `sync.changes`.
 * `care_team` is for Settings → Care team on the phone, which only shows it: whether the Care team and its notes are on, who is on
@@ -355,6 +358,13 @@ What this server offers this person, so the phone can choose without trying each
   with two-step sign-in if the server asks for it. The token itself can never do an admin's work.
 * `200` means the token works both ways. A token that only adds gets `401`, and a server older than this gets `404`.
 * An AI route answers `404` while the AI is off for the person, as on the web. The phone then uses its own AI.
+
+### What the phone adds to the kitchen, once
+
+The phone hands its own pantry, batches, meal prep, pots and shopping items to the server when it pairs. Each `POST` may carry the
+row's `client_id`. The server remembers it (`phone_rows`, schema step 78), so the same row from a second device, or sent again after an
+answer that was lost, is `409` with `reason: "already_here"` and the `id` it has. It is remembered after a delete too, so a deleted row
+does not come back. The IDs belong to one person and say nothing about anyone else's.
 
 ### The change feed
 

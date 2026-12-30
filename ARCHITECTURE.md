@@ -7305,7 +7305,7 @@ and keeps its state with the log in `_icloudSync`. It decides row by row with th
 `ios/KidneyHealth/Services/CloudSync.swift` carries four bridge messages (`icloudStatus`, `icloudFetch`, `icloudSave`, `icloudErase`)
 to one zone, `FoodLog`, of the person's private CloudKit database. `CloudRules.swift` checks every save again.
 
-* **What goes:** the person's own foods, saved meals and recipes, and food log entries. **What never goes:** weight, blood pressure, labs,
+* **What goes:** the person's own foods, saved meals and recipes, food log entries, and the kitchen (below). **What never goes:** weight, blood pressure, labs,
   symptoms, the profile, targets, and any entry with a `purpose` (a treated low). Apple's rules forbid health information in iCloud.
 * A record is `<kind>-<client_id>` with two encrypted fields, `rowVersion` and `rowData`. A save names the version it was made on and
   is refused as a conflict when iCloud holds another. A delete empties the record and keeps it.
@@ -7315,6 +7315,15 @@ to one zone, `FoodLog`, of the person's private CloudKit database. `CloudRules.s
   list in the app. `tests/test_icloud_sync.py` fails when a new personal setting is on neither list. Food likes, "OK to repeat" and
   "Not this meal" name foods by what they are, never by a device's row numbers. The weight alarm, blood pressure goal, carbs for a
   low, keys and passwords stay.
+* **The kitchen** (`js/mock/icloud_kitchen.js`, 2026-12-30): records `pantry-`, `list-`, `item-`, `batch-`, `prep-`, `cook-` and `price-…`.
+  No cards. Fields merge one by one against the copy both devices knew (`m` in the row's mark), amounts by what was taken, uses by the
+  entry's `client_id`, and the same thing made on two devices becomes one. `sending` holds up to three versions whose answer was not heard.
+  `level` in the state makes a device read iCloud from the start once when new kinds join. What a low took is never in a record. Pantry
+  photos stay on the device. `KH.views.kitchen.fresh()` draws the place on screen again after a sync, unless the person is busy there.
+* **Paired with a server** the kitchen is the server's (`server_kitchen.js`, `server_shopping.js`), and iCloud rests. Shopping lists go
+  through the gateway when `services.shopping` is true, with a copy and a queue on the phone for a shop with no signal. The phone's own rows
+  are posted once with `client_id`; `app/phone_rows.py` (step 78, `phone_rows`) answers 409 `already_here` to a second one. `handedOver`
+  then clears iCloud's marks of these rows, so their leaving is not a delete.
 * The app offers it only when Info.plist has `KHICloudContainer`, which goes in together with the iCloud entitlement.
 * Another Apple Account, or a copy deleted elsewhere, turns it off and keeps the log. A quiet sync writes nothing to the device.
 

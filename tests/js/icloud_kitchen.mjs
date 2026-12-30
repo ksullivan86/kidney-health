@@ -364,6 +364,9 @@ async function muddle(seed) {
     try { await acts[k](); } catch (e) { if (!e || !e.status) throw e; } // the app's own "no" is fine
   }
   await settle(...ps); await settle(...ps);
+  // An entry whose sending was never answered, then deleted elsewhere, is a question to the person (log rows only). Say: delete it here too.
+  for (const p of ps) for (const it of [...p.I.status().items]) await p.I.decide(it.key, 'server'); // eslint-disable-line no-await-in-loop
+  await settle(...ps); await settle(...ps);
   const label = `muddle ${seed} (after ${step})`;
   const first = await seen(ps[0]);
   for (const p of ps.slice(1)) eq(await seen(p), first, label);

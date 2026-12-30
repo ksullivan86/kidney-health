@@ -85,9 +85,7 @@
     function logChanged() {
       state.dayLoadedFor = null; state.plan = null; state.trends = null; state.summary = null;
       if (state.view === 'today' && KH.views.today && typeof KH.views.today.loadDay === 'function') KH.views.today.loadDay();
-      // The shopping list, unless the person is typing in it.
-      const typing = document.activeElement && document.activeElement.matches('input, textarea') && document.activeElement.value;
-      if (state.view === 'kitchen' && KH.views.kitchen.place().startsWith('lists') && !typing) router.show('kitchen');
+      if (state.view === 'kitchen') KH.views.kitchen.fresh(); // the shopping list and the rest, unless the person is typing in it
     }
     KH.app = { start, logChanged };
 

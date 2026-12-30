@@ -189,7 +189,7 @@
       { t: 'Choose who may write', b: 'In Settings, under [[Care team]], open a person to say what they may see and do.' },
     ] },
     settings: { title: 'Settings', intro: 'Everything here is optional. The buttons at the top jump to each part.', items: [
-      { t: 'Keep your devices the same', at: '#set-icloud', needs: '#set-icloud', b: '[[Turn on iCloud sync]] keeps your food log, foods, saved meals, recipes, Journal notes and settings the same on all your devices. Turn it on on each one. Weight, blood pressure, symptoms, your profile and goals stay on each device.' },
+      { t: 'Keep your devices the same', at: '#set-icloud', needs: '#set-icloud', b: '[[Turn on iCloud sync]] keeps your food log, foods, saved meals, recipes, pantry, shopping lists, meal prep, Journal notes and settings the same on all your devices. Turn it on on each one. Weight, blood pressure, symptoms, your profile and goals stay on each device.' },
       { t: 'Use Siri', at: '#set-siri', device: true, b: '[[Siri, hands free]] lists what you can say. There is nothing to set up.' },
       { t: 'Put the app on your iPhone', at: '#set-iphone', needs: '#set-iphone', web: true, b: '[[Connect the iPhone app]] shows a code to scan. Nothing to type.' },
       { t: 'Use a kitchen scale', at: '#set-scales', b: '[[Kitchen scales]] lists the scales the app can use.' },

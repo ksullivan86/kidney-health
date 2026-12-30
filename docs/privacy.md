@@ -303,10 +303,10 @@ while the phone is locked.
   the phone. It never sees the key of your list app. It sees only your own data, never as an
   admin, and the activity list shows "The iPhone app read your data" once a day. Revoke the token in Settings → Phone shortcuts and it
   stops at once ([push.md](push.md#the-iphone-app-both-ways)).
-* **Your own iCloud**, if you turn on iCloud sync in the iPhone app. Your food log, foods, saved meals, recipes, Journal notes and
-  settings go to your private iCloud storage, in fields iCloud encrypts. We cannot read them. Apple holds the key unless you
+* **Your own iCloud**, if you turn on iCloud sync in the iPhone app. Your food log, foods, saved meals, recipes, pantry with its prices,
+  shopping lists, meal prep, Journal notes and settings go to your private iCloud storage, in fields iCloud encrypts. We cannot read them. Apple holds the key unless you
   turn on Advanced Data Protection. Weight, blood pressure, lab results, symptoms, mood, energy, sleep, your profile, your goals and
-  food marked as treating a low never go. **Delete the iCloud copy** in Settings removes it.
+  food marked as treating a low never go. Pantry photos stay on the device. What a household shares is on its server and never goes to iCloud. **Delete the iCloud copy** in Settings removes it.
 * **Your own AI on the iPhone app**, if you add one in Keys and services (no server needed). The app then sends the AI company
   you chose (OpenAI, OpenRouter or Nous Portal), or the AI at the address you typed, only what the feature needs: the words of a meal you describe, cleaned as the
   server cleans them, and, only if you turn photos on, the photo of a meal or a label, redrawn without location data. For meal

@@ -141,6 +141,30 @@
   // ---- the pantry: a full page of its own (js/views/pantry_page.js) ---------------------------------------------------------
   function loadPantry() { if (KH.views.pantryPage) KH.views.pantryPage.load(); }
 
+  // ---- something changed elsewhere: a sync brought rows from another device (js/fresh.js, js/main.js) -------------------------
+  // The place on screen reads its rows again, without moving. Not while the person is in the middle of something there: then as soon as
+  // they are done. A recipe page and the recipe editor stay as they are, because someone may be cooking from it.
+  let late = false;
+  function busy() {
+    const view = $('#view-kitchen');
+    const at = document.activeElement;
+    return !!(document.querySelector('dialog[open]') || view.querySelector('.confirm-row, .lists-row-edit') || (at && view.contains(at) && at.matches('input:not([type="checkbox"]), textarea, select') && at.value));
+  }
+  function fresh() {
+    late = false;
+    if (state.view !== 'kitchen') return; // opening the tab reads everything
+    if (busy()) { late = true; return; }
+    loadLists();
+    loadCollections();
+    const sec = section(my.place);
+    if (sec === 'recipes' && KH.views.recipes) KH.views.recipes.load();
+    if (sec === 'lists' && KH.views.shopping) KH.views.shopping.load();
+    if (sec === 'pantry') loadPantry();
+    if (sec === 'prep' && KH.views.preps) KH.views.preps.load();
+  }
+  const whenDone = () => { if (late) setTimeout(() => { if (late && !busy()) fresh(); }, 300); };
+  for (const type of ['focusout', 'click', 'close']) document.addEventListener(type, whenDone, true);
+
   // The recipe book draws itself; Import and Suggest stay here.
   function renderRecipes() { if (KH.views.recipes) KH.views.recipes.load(); }
 
@@ -163,5 +187,5 @@
     go(my.place, { push: false });
   });
   KH.views = KH.views || {};
-  KH.views.kitchen = { renderRecipes, focusShopping, loadPantry, go, setCounts, loadLists, loadCollections, collectionName, place: () => my.place };
+  KH.views.kitchen = { renderRecipes, focusShopping, loadPantry, go, setCounts, loadLists, loadCollections, collectionName, fresh, place: () => my.place };
 })();

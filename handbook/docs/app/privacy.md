@@ -80,7 +80,7 @@ also wait until you set them up or agree ([design note 01][NOTE01]):
 | **Open in Instacart** | each food's name and amount, after you check the list | Instacart ([design note 33][NOTE33]) |
 | A recipe from a web page | a request for the link you pasted | that web site |
 | Reminders and new notes on your phone or computer | one encrypted message such as "Time to log lunch." or "You have a new note.", no health data | your device's push service: Apple, Google, Mozilla or Microsoft ([design note 35][NOTE35]) |
-| iCloud sync on the iPhone app, after you turn it on | your food log, foods, saved meals, recipes, **Journal** notes and settings, encrypted; never weight, blood pressure, lab results, symptoms, your profile or goals | your own iCloud; Apple holds the key unless you turn on Advanced Data Protection ([design note 58][NOTE58]) |
+| iCloud sync on the iPhone app, after you turn it on | your food log, foods, saved meals, recipes, pantry, shopping lists, meal prep, **Journal** notes and settings, encrypted; never weight, blood pressure, lab results, symptoms, your profile or goals | your own iCloud; Apple holds the key unless you turn on Advanced Data Protection ([design note 58][NOTE58]) |
 
 The handbook (**Learn**) loads nothing from the internet either.
 
