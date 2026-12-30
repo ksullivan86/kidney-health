@@ -11,11 +11,8 @@ The iPhone app keeps your pantry, shopping lists and meal prep the same on all y
 
 ### Upgrading from 0.68 (read this first)
 
-There is no schema step. Change the image tag to `:0.69` and start it.
-
-### Upgrading from 0.68 (read this first)
-
-The database gets one new, empty table (schema step 78). It is made at the first start. Going back to 0.68 works.
+The database gets one new, empty table (schema step 78). Back up first, then change the image tag to `:0.69` and start it. The table is made at
+the first start. Going back to 0.68 works.
 
 ### Added
 
