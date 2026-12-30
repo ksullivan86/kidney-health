@@ -21587,6 +21587,316 @@
     "ingredient"
    ],
    "kidney_notes": null
+  },
+  {
+   "fdc_id": 171540,
+   "name": "Soup, cream of celery, condensed",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "1/2 cup (126 g)",
+   "serving_g": 126,
+   "nutrients": {
+    "calories_kcal": 90.7,
+    "protein_g": 1.7,
+    "fat_g": 5.6,
+    "sat_fat_g": 1.4,
+    "carbs_g": 8.9,
+    "fiber_g": 0.8,
+    "sugar_g": 1.7,
+    "sodium_mg": 650,
+    "potassium_mg": 123,
+    "phosphorus_mg": 38,
+    "calcium_mg": 40,
+    "fluid_ml": 107
+   },
+   "flags": [
+    "counts_as_fluid",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168841,
+   "name": "Caramel or butterscotch sauce",
+   "category": "Sweets & Snacks",
+   "serving_desc": "2 tbsp (41 g)",
+   "serving_g": 41,
+   "nutrients": {
+    "calories_kcal": 88.6,
+    "protein_g": 0.5,
+    "fat_g": 0.0,
+    "sat_fat_g": 0.0,
+    "carbs_g": 23.4,
+    "fiber_g": 0.0,
+    "sugar_g": 23.4,
+    "sodium_mg": 140,
+    "potassium_mg": 27,
+    "phosphorus_mg": 16,
+    "calcium_mg": 20,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 174783,
+   "name": "Sweet potato chips, unsalted",
+   "category": "Grains & Breads",
+   "serving_desc": "1 oz (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 150.8,
+    "protein_g": 0.8,
+    "fat_g": 9.2,
+    "sat_fat_g": 0.8,
+    "carbs_g": 16.1,
+    "fiber_g": 2.5,
+    "sugar_g": 2.5,
+    "sodium_mg": 10,
+    "potassium_mg": 262,
+    "phosphorus_mg": 41,
+    "calcium_mg": 17,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 173344,
+   "name": "Pulled pork in barbecue sauce",
+   "category": "Meat, Poultry & Eggs",
+   "serving_desc": "1/2 cup (124.5 g)",
+   "serving_g": 124.5,
+   "nutrients": {
+    "calories_kcal": 209.2,
+    "protein_g": 16.4,
+    "fat_g": 5.5,
+    "sat_fat_g": 1.8,
+    "carbs_g": 23.3,
+    "fiber_g": 1.5,
+    "sugar_g": 18.9,
+    "sodium_mg": 829,
+    "potassium_mg": 380,
+    "phosphorus_mg": 200,
+    "calcium_mg": 55,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 2706366,
+   "name": "Shrimp, dried",
+   "category": "Fish & Seafood",
+   "serving_desc": "2 tbsp (16.9 g)",
+   "serving_g": 16.9,
+   "nutrients": {
+    "calories_kcal": 42.2,
+    "protein_g": 8.6,
+    "fat_g": 0.6,
+    "sat_fat_g": 0.1,
+    "carbs_g": 0.0,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 368,
+    "potassium_mg": 34,
+    "phosphorus_mg": 82,
+    "calcium_mg": 61,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172216,
+   "name": "Cheese, Mexican blend, reduced fat",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1/4 cup (28 g)",
+   "serving_g": 28,
+   "nutrients": {
+    "calories_kcal": 79.0,
+    "protein_g": 6.9,
+    "fat_g": 5.4,
+    "sat_fat_g": 3.2,
+    "carbs_g": 1.0,
+    "fiber_g": 0.0,
+    "sugar_g": 0.2,
+    "sodium_mg": 217,
+    "potassium_mg": 26,
+    "phosphorus_mg": 163,
+    "calcium_mg": 321,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172344,
+   "name": "Butter, light, unsalted",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1 tbsp (14 g)",
+   "serving_g": 14,
+   "nutrients": {
+    "calories_kcal": 69.9,
+    "protein_g": 0.5,
+    "fat_g": 7.7,
+    "sat_fat_g": 4.8,
+    "carbs_g": 0.0,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 5,
+    "potassium_mg": 10,
+    "phosphorus_mg": 5,
+    "calcium_mg": 7,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 2705762,
+   "name": "Cream cheese, light",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "2 tbsp (30 g)",
+   "serving_g": 30,
+   "nutrients": {
+    "calories_kcal": 79.2,
+    "protein_g": 2.7,
+    "fat_g": 6.8,
+    "sat_fat_g": 4.0,
+    "carbs_g": 1.7,
+    "fiber_g": 0.0,
+    "sugar_g": 1.3,
+    "sodium_mg": 144,
+    "potassium_mg": 53,
+    "phosphorus_mg": 74,
+    "calcium_mg": 55,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170682,
+   "name": "Dry amaranth",
+   "category": "Grains & Breads",
+   "serving_desc": "1/4 cup (48.2 g)",
+   "serving_g": 48.25,
+   "nutrients": {
+    "calories_kcal": 179.0,
+    "protein_g": 6.5,
+    "fat_g": 3.4,
+    "sat_fat_g": 0.7,
+    "carbs_g": 31.5,
+    "fiber_g": 3.2,
+    "sugar_g": 0.8,
+    "sodium_mg": 2,
+    "potassium_mg": 245,
+    "phosphorus_mg": 269,
+    "calcium_mg": 77,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 167785,
+   "name": "Mango nectar, canned",
+   "category": "Beverages",
+   "serving_desc": "1/2 cup (125.5 g)",
+   "serving_g": 125.5,
+   "nutrients": {
+    "calories_kcal": 64.0,
+    "protein_g": 0.1,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 16.5,
+    "fiber_g": 0.4,
+    "sugar_g": 15.6,
+    "sodium_mg": 6,
+    "potassium_mg": 30,
+    "phosphorus_mg": 3,
+    "calcium_mg": 21,
+    "fluid_ml": 109
+   },
+   "flags": [
+    "counts_as_fluid",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169893,
+   "name": "Bacon bits, meatless",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "1 tbsp (7 g)",
+   "serving_g": 7,
+   "nutrients": {
+    "calories_kcal": 33.3,
+    "protein_g": 2.2,
+    "fat_g": 1.8,
+    "sat_fat_g": 0.3,
+    "carbs_g": 2.0,
+    "fiber_g": 0.7,
+    "sugar_g": 0.0,
+    "sodium_mg": 124,
+    "potassium_mg": 10,
+    "phosphorus_mg": 15,
+    "calcium_mg": 7,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 167763,
+   "name": "Tamarind pulp",
+   "category": "Fruits",
+   "serving_desc": "1/4 cup (30 g)",
+   "serving_g": 30,
+   "nutrients": {
+    "calories_kcal": 71.7,
+    "protein_g": 0.8,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.1,
+    "carbs_g": 18.8,
+    "fiber_g": 1.5,
+    "sugar_g": 11.6,
+    "sodium_mg": 8,
+    "potassium_mg": 188,
+    "phosphorus_mg": 34,
+    "calcium_mg": 22,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
   }
  ]
 }

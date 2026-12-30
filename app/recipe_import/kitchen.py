@@ -57,6 +57,10 @@ PLAIN |= frozenset(P.words_of(
     "pillsbury nestle toll house ghirardelli hershey baker mccann mission goya ro tel bush progresso muir glen sargento kraft tillamook crystal knorr maggi pompeian colavita carapelli frontier simply organic "
     "available deli counter also called known variety preference choice preferred usual thinner lengthwise crosswise diagonal diagonally bias matchstick matchsticks cubed bitesize lean refrigerator pre "
     "sub ok okay leaving left over yolk-free tail-on peel-on shell stringed strings string removed removing reserve reserved separate separately heaping zest season start bit add gr ozs pkt pkts sachet sachets envelope envelopes kilo unbaked prebaked cooled cooling uncut average massive huge short regular brand frank rao friendly bought ready made adjust original orginal chinese recipetin family untoasted winter slices melt melts traditional classic authentic center centre pale crusher unsweetened healthy grainy moon moons secret private reserve wide unpitted spicy combination combo eight ten mouth jumbo medium-size consistency lower colossal grater keep gorgeous beautiful lovely crunchy crushed"))
+PLAIN |= frozenset(P.words_of(
+    "pc pkg pack lg carton tube basic simple easy early harvest grade sashimi rough round rounds disc discs tablet stoned eating sturdy buttery shaped grind shake swish squeeze "
+    "excess fully special strong unrefined refined navel jersey royal one their its so but my out up pete gerry el paso blue diamond haa juicy tossed stirred meaty fast super homestyle "
+    "higher welfare better meyer globe jarred fillet filet spiral uncured kid kids slightly unsulfured aluminum section sections tip tips"))
 # Said of a seasoning, these change nothing that counts. Of another food they might ("sweet", "smoked"), so the person looks.
 SEASONING_PLAIN = frozenset(P.words_of(
     "grain flake flakes powder powdered sweet indian kashmiri hungarian spanish american italian mexican turkish greek thai ceylon mild smoked blend seed seeds pod pods stick granule granules kosher sea table iodized "
@@ -87,6 +91,7 @@ _WHOLE_BIRD = re.compile(r"\b(?:whole|rotisserie|roaster|barbecued)\s+(?:\w+\s+)
 _ABOUT = re.compile(r"^(?:about|approx(?:imately|\.)?|around|roughly|~|each about|total|weighing)\s*", re.IGNORECASE)
 _WEIGHS = re.compile(r"\b(?:about|approx(?:imately|\.)?|around|roughly|weighing) (?=[0-9])", re.IGNORECASE)
 _ONLY_MASS = re.compile(r"^\s*(?:about |approx\.? |~ ?)?[0-9][0-9./ ]*(?:g|grams?|oz|ounces?|lbs?|pounds?|kg)\.?(?: total)?\s*(?:/.*)?$", re.IGNORECASE)
+_HALF_A = re.compile(r"^half (?:of )?(?:an? |one )?", re.IGNORECASE)  # "half of a medium red onion"
 _PLUS = re.compile(r"^(?:plus|\+|and|&)\s+", re.IGNORECASE)
 _LEAFY = re.compile(r"\b(?:fresh|freshly|lea(?:f|ves)|chopped|stems?|roots?|sprigs?|minced)\b", re.IGNORECASE)
 _BIRD_MEAT = re.compile(r"\b(?:cooked|shredded|pulled|meat|breasts?|leftover|diced|cubed|chopped)\b", re.IGNORECASE)
@@ -279,6 +284,7 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> f
         return None
     low = text.lower()
     plain = P.no_brackets(P.take_quantity(text)[1]).split(",", 1)[0]  # without "(…)" and ", cut into large pieces"
+    plain = _HALF_A.sub("", plain)
     cut = _CUT.search(plain)
     if cut and P.words_of(plain[:cut.start()]):
         plain = plain[:cut.start()]
