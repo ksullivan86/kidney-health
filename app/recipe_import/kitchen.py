@@ -202,7 +202,8 @@ def this_way(text: str) -> str:
     """The line without what it says after "or" or "if": "2 tomatoes (or one 14 oz can)" is two fresh tomatoes."""
     names = P.words_of(P.take_quantity(text)[1])
     for cut in _OTHER.finditer(text):
-        if len(P.words_of(P.take_quantity(text[:cut.start()])[1])) > 1 or len(names) < 3:
+        before = text[:cut.start()].rstrip()
+        if len(P.words_of(P.take_quantity(before)[1])) > (0 if before.endswith("(") else 1) or len(names) < 3:
             return text[:cut.start()]
     return text
 
@@ -395,6 +396,8 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> f
             return _said_volume(text, g)
     if "cucumber" in head and size is None and {"persian", "mini", "lebanese", "kirby", "baby"} & set(head):
         size = "small"
+    if own and "each" in own and size is None:  # "60 mini marshmallows"
+        return amount * own["each"]
     for word in ("cherry", "grape", "roma", "plum", "baby", "mini"):
         if word in head and head[-1] != word:
             named = {"grape": "cherry", "plum": "roma"}.get(word, word)

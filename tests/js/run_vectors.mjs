@@ -848,10 +848,16 @@ function recipeKitchenVectors() {
     if (!isDeepStrictEqual(plain(got), want)) failures.push({ label, got: plain(got), want });
   };
   const table = JSON.parse(readFileSync(join(ROOT, 'data', 'recipe_foods.json'), 'utf8'));
-  for (const key of ['words', 'near', 'close', 'foods']) expect(`the table's ${key}`, KH.recipeFoods[key], table[key]);
+  for (const key of ['words', 'near', 'close', 'own', 'foods']) expect(`the table's ${key}`, KH.recipeFoods[key], table[key]);
   expect('plain words', [...KH.recipeKitchen.PLAIN].sort(), doc.plain_words);
   const read = (text) => { const p = KH.recipeImport.parseLine(text); return { ...p, ...KH.recipeKitchen.readLine(p) }; };
   for (const c of doc.line_cases) expect(`read ${c.line}`, KH.recipeKitchen.readLine(KH.recipeImport.parseLine(c.line)), c.read);
+  for (const c of doc.recipe_cases) {
+    const parsed = c.lines.map((x) => KH.recipeImport.parseLine(x));
+    const answers = parsed.map((x) => KH.recipeKitchen.readLine(x));
+    KH.recipeKitchen.upToTheCook(parsed, answers);
+    expect(`recipe of ${c.lines[0]}`, answers, c.read);
+  }
   for (const c of doc.each_cases) expect(`split ${c.line}`, KH.recipeKitchen.splitEach(c.line), c.lines);
   for (const c of doc.serving_cases) expect(`servings of ${c.food.name}: ${c.line}`, KH.recipeKitchen.lineServings(read(c.line), c.food, c.own), c.servings);
   return [checks, failures, `${doc.line_cases.length} lines, ${doc.serving_cases.length} amounts`];

@@ -125,19 +125,16 @@
     // Twin of app/recipe_import/api.py draft_of_lines: lines already read (R.parseLine's shape), each matched with this person's
     // own foods. A recipe app's lines come here with their own amount and unit (js/mock/pantry.js, the iPhone app with a server).
     _importDraftOfLines(recipe, parsedLines, sourceUrl) {
-      const lines = [];
-      for (const parsed of parsedLines) {
-        if (!parsed.text) continue;
-        lines.push(this._importLine(parsed));
-      }
+      const read = parsedLines.filter((parsed) => parsed.text).map((parsed) => [parsed, KH.recipeKitchen.readLine(parsed)]);
+      KH.recipeKitchen.upToTheCook(read.map((x) => x[0]), read.map((x) => x[1]));
+      const lines = read.map(([parsed, answer]) => this._importLine(parsed, answer));
       if (!lines.length) fail(422, 'No ingredient lines were found. Paste one ingredient on each line.', { code: 'no_lines' });
       return { name: recipe.name || null, servings_made: recipe.servings_made ?? null, steps: recipe.steps || [], steps_cut: !!recipe.steps_cut,
         lines_cut: !!recipe.lines_cut, source_url: sourceUrl, lines, notice: CHECK_TEXT, estimate: ESTIMATE_TEXT };
     },
     // Twin of match_line: the food recipes mean by the line's words (engine/recipe_kitchen.js), then this person's own search.
-    _importLine(parsed) {
+    _importLine(parsed, read) {
       const W = KH.recipeKitchen;
-      const read = W.readLine(parsed);
       const line = { ...parsed, grams: read.grams, sure: read.sure, close: read.close, leave_out: read.leave_out };
       const order = ['custom', 'builtin'];
       const place = (f) => (order.includes(f.source) ? order.indexOf(f.source) : 2);

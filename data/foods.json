@@ -20633,7 +20633,7 @@
   },
   {
    "fdc_id": 169583,
-   "name": "Candy, M&M's milk chocolate",
+   "name": "M&M's, milk chocolate",
    "category": "Sweets & Snacks",
    "serving_desc": "1/4 cup (52 g)",
    "serving_g": 52,
@@ -20660,7 +20660,7 @@
   },
   {
    "fdc_id": 169582,
-   "name": "Candy, M&M's peanut",
+   "name": "M&M's, peanut",
    "category": "Sweets & Snacks",
    "serving_desc": "1/4 cup (42.5 g)",
    "serving_g": 42.5,
@@ -20686,7 +20686,7 @@
   },
   {
    "fdc_id": 168764,
-   "name": "Candy, Reese's Pieces",
+   "name": "Reese's Pieces",
    "category": "Sweets & Snacks",
    "serving_desc": "1/4 cup (47 g)",
    "serving_g": 47,
@@ -20713,7 +20713,7 @@
   },
   {
    "fdc_id": 167565,
-   "name": "Candy, Butterfinger bar",
+   "name": "Butterfinger bar",
    "category": "Sweets & Snacks",
    "serving_desc": "1 fun size bar (18 g)",
    "serving_g": 18,
@@ -20739,7 +20739,7 @@
   },
   {
    "fdc_id": 168757,
-   "name": "Candy, chocolate-covered toffee",
+   "name": "Toffee, chocolate-covered",
    "category": "Sweets & Snacks",
    "serving_desc": "1 bar (39 g)",
    "serving_g": 39,
@@ -20765,7 +20765,7 @@
   },
   {
    "fdc_id": 168765,
-   "name": "Candy, Rolo",
+   "name": "Rolo candies",
    "category": "Sweets & Snacks",
    "serving_desc": "7 pieces (42 g)",
    "serving_g": 42,
@@ -21277,7 +21277,7 @@
   },
   {
    "fdc_id": 171646,
-   "name": "Granola, homemade",
+   "name": "Homemade granola",
    "category": "Grains & Breads",
    "serving_desc": "1/4 cup (30.5 g)",
    "serving_g": 30.5,
@@ -22191,9 +22191,11 @@
     "potassium_mg": 680,
     "phosphorus_mg": 38,
     "calcium_mg": 16,
-    "fluid_ml": 0
+    "fluid_ml": 98
    },
    "flags": [
+    "counts_as_fluid",
+    "processed",
     "ingredient"
    ],
    "kidney_notes": null

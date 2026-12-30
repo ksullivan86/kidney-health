@@ -35,10 +35,11 @@ RECIPE_FOODS: list[dict] = []
 def r(fdc_id, words, counts=None, new=None, also=None, cup=None, trace=False, cooked=None, drained=None, bone=None, bones=False,
       skin=None, spoon=None, tsp=None, unknown=(), own=None):
     """``trace``: a herb or seasoning; without an amount it is left out instead of asked about. ``cooked``: grams of this (cooked)
-    food from one gram of the raw one, for a line that gives a raw weight. ``drained``: the part of a can's weight that is left without its liquid.
+    food from one gram of the raw one, for a line that gives a raw weight. ``drained``: the part of a can's weight that is left without its liquid; -1: USDA
+    does not say, so a drained can is asked about.
     ``bone``: the part of a raw weight that is eaten when the cut is bought with its bones (100% less USDA's "refuse" for that cut). It is used when
     the line says "bone-in", or always with ``bones``, for a cut that is sold that way, unless the line says "boneless". ``skin``: the food
-    to use when the line says "skin-on". ``spoon``: the food a tablespoon or teaspoon of it is ("2 tbsp tomato purée" ("2 tbsp tomato purée" is paste). ``tsp``: the same for a teaspoon ("1 tsp coriander" is the
+    to use when the line says "skin-on". ``spoon``: the food a tablespoon or teaspoon of it is ("2 tbsp tomato purée" is paste). ``tsp``: the same for a teaspoon ("1 tsp coriander" is the
     spice). ``own``: counts for a kind that weighs something else than the food it is listed with ({"mini marshmallow": {"each": 0.7}}); an empty
     one says USDA has no weight for it. ``unknown``: nutrients USDA has no figure for; the app shows them as not known, never as 0."""
     RECIPE_FOODS.append({"fdc_id": fdc_id, "words": [w.strip() for w in words.split(";") if w.strip()], "counts": counts or {},
@@ -1143,18 +1144,18 @@ more(170562, "roasted sunflower seed; toasted sunflower seed; hulled sunflower s
 # Foods USDA lists that recipes ask for and the app did not have.
 r(175199, "dried pinto bean; dry pinto bean; pinto bean dried; pinto bean dry; uncooked pinto bean", new=("Dry pinto beans", NUT, "1/4 cup", 48.25))
 r(169583, "m m; milk chocolate m m; m m candy; mini m m; miniature m m; plain m m; holiday m m; pastel m m; easter m m; christmas m m; red green m m; =chocolate "
-  "candy; =candy coated chocolate; =smarties", {"each": 0.7}, new=("Candy, M&M's milk chocolate", SWEET, "1/4 cup", 52))
-r(169582, "peanut m m", {"each": 2}, new=("Candy, M&M's peanut", SWEET, "1/4 cup", 42.5))
+  "candy; =candy coated chocolate; =smarties", {"each": 0.7}, new=("M&M's, milk chocolate", SWEET, "1/4 cup", 52))
+r(169582, "peanut m m", {"each": 2}, new=("M&M's, peanut", SWEET, "1/4 cup", 42.5))
 r(168763, "peanut butter cup; reese peanut butter cup; reese; reeses peanut butter cup; mini peanut butter cup; miniature peanut butter cup; miniature reeses "
   "peanut butter cup; mini reese peanut butter cup; reese peanut butter cup miniature; =vegan peanut butter cup; chocolate peanut butter cup; mini reese "
   "cup",
   {"each": 17}, own={"mini peanut butter cup": {"each": 7}, "miniature peanut butter cup": {"each": 7}, "miniature reeses peanut butter cup": {"each": 7}, "mini reese peanut butter cup": {"each": 7}, "reese peanut butter cup miniature": {"each": 7}, "mini reese cup": {"each": 7}})
-r(168764, "reese piece; =peanut butter candy", {"each": 0.8}, new=("Candy, Reese's Pieces", SWEET, "1/4 cup", 47), cup=188, also={"cup": "4 times USDA's quarter cup"})
+r(168764, "reese piece; =peanut butter candy", {"each": 0.8}, new=("Reese's Pieces", SWEET, "1/4 cup", 47), cup=188, also={"cup": "4 times USDA's quarter cup"})
 r(167565, "butterfinger; butterfinger candy bar; butterfinger candy; butterfinger bar; crushed butterfinger",
-  {"each": 60, "bar": 60}, new=("Candy, Butterfinger bar", SWEET, "1 fun size bar", 18))
+  {"each": 60, "bar": 60}, new=("Butterfinger bar", SWEET, "1 fun size bar", 18))
 r(168757, "=toffee; =toffee bit; =heath toffee bit; =heath bit; =heath bar; =heath toffee; =english toffee bit; =english toffee; =heath candy bar; =heath milk "
-  "chocolate toffee bit; skor bar; =chocolate toffee bit; =toffee piece; =toffee chip", {"each": 39, "bar": 39}, new=("Candy, chocolate-covered toffee", SWEET, "1 bar", 39))
-r(168765, "rolo; rolo candy; rolo caramel", {"each": 6}, new=("Candy, Rolo", SWEET, "7 pieces", 42))
+  "chocolate toffee bit; skor bar; =chocolate toffee bit; =toffee piece; =toffee chip", {"each": 39, "bar": 39}, new=("Toffee, chocolate-covered", SWEET, "1 bar", 39))
+r(168765, "rolo; rolo candy; rolo caramel", {"each": 6}, new=("Rolo candies", SWEET, "7 pieces", 42))
 r(167990, "candy cane; crushed candy cane; peppermint candy; crushed peppermint candy; peppermint candy cane; crushed peppermint candy cane; =crushed peppermint; "
   "hard candy; starlight mint; peppermint crunch; =peppermint crunch piece; =peppermint bit; crushed candy cane piece; =peppermint piece; =jolly rancher; "
   "mini candy cane; butterscotch hard candy; peppermint stick; peppermint hard candy; =peppermint baking chip",
@@ -1196,7 +1197,7 @@ r(175119, "mackerel; mackerel fillet; atlantic mackerel; =horse mackerel; =atlan
 r(172951, "spam; =luncheon meat; =pork luncheon meat", new=("Spam, canned", MEAT, "2 oz", 56))
 r(2710103, "wasabi paste; wasabi; prepared wasabi; =wasabi powder; =horseradish wasabi", new=("Wasabi paste", COND, "1 tsp", 5), trace=True)
 r(171646, "granola; homemade granola; healthy granola; vanilla granola; =gluten free granola; =grain free granola; =maple granola; =granola choice; =favorite "
-  "granola; =honey granola; =chocolate granola; =vegan granola", new=("Granola, homemade", GRAIN, "1/4 cup", 30.5))
+  "granola; =honey granola; =chocolate granola; =vegan granola", new=("Homemade granola", GRAIN, "1/4 cup", 30.5))
 r(2707811, "cornbread; prepared cornbread; cooked cornbread; crumbled cornbread; baked cornbread; =cornbread cube; =cubed cornbread; day old cornbread; stale "
   "cornbread; corn bread; =cornbread crumb; =cornbread muffin; cooled cornbread", new=("Cornbread", GRAIN, "1 piece", 65), own={"cornbread muffin": {}})
 r(171414, "french dressing; =catalina dressing; =french salad dressing; =catalina salad dressing", new=("French dressing", COND, "2 tbsp", 32))
@@ -1321,7 +1322,7 @@ r(173760, "canned black eyed pea; can black eyed pea; canned blackeyed pea; cann
 
 # ------------------------------------------------------------------ Marks, as on the same kind of food in the built-in list
 _BROTHS = ("Chicken broth, reduced sodium", "Chicken broth, regular", "Beef broth, reduced sodium", "Beef broth, regular", "Vegetable broth")
-_SOUPS = ("Soup, cream of mushroom, condensed", "Soup, cream of chicken, condensed", "Soup, cream of celery, condensed")
+_SOUPS = ("Soup, cream of mushroom, condensed", "Soup, cream of chicken, condensed", "Soup, cream of celery, condensed", "Soup, tomato, condensed")
 _CURED = ("Raw turkey bacon", "Canadian bacon", "Kielbasa")
 MARKS = {
     # A liquid counts toward a fluid limit in a recipe as it does in a glass.
@@ -1339,7 +1340,7 @@ MARKS = {
                 "Chocolate, white", "Chocolate, semisweet (chips)", "Chocolate hazelnut spread", "Bread, French or sourdough", "Bread, gluten free",
                 "Cane syrup", "Corn syrup, dark", "Chocolate syrup", "Grenadine syrup", "Gelatin dessert mix, dry", "Frosting, cream cheese",
                 "Marshmallow cream", "Candied fruit", "Sprinkles", "Cornbread mix, dry", "Pancake mix, dry", "Pita chips, salted", "Brownie mix, dry",
-                "Candy, M&M's milk chocolate", "Candy, Reese's Pieces", "Candy, Rolo", "Dulce de leche", "Pie crust, graham cracker", "Caramel or butterscotch sauce", "French fries, frozen, unprepared"),
+                "M&M's, milk chocolate", "Reese's Pieces", "Rolo candies", "Dulce de leche", "Pie crust, graham cracker", "Caramel or butterscotch sauce", "French fries, frozen, unprepared"),
     "processed": (*_BROTHS, *_SOUPS, *_CURED, "Chorizo", "Raw Italian sausage, pork", "Bouillon cube, chicken", "Onion soup mix, dry",
                   "Cake mix, yellow, dry", "Biscuit dough, refrigerated", "Pudding mix, vanilla, instant, dry", "Tortilla, whole-wheat",
                   "Pudding mix, chocolate, instant, dry", "Frosting, vanilla", "Soy sauce, tamari", "Fish sauce", "Oyster sauce", "Hoisin sauce",
@@ -1350,8 +1351,8 @@ MARKS = {
                   "Chow mein noodles, crisp", "Almonds, smoked, salted", "Gelatin dessert mix, dry", "Frosting, cream cheese", "Marshmallow cream",
                   "Sprinkles", "Chocolate syrup", "Protein powder, whey", "Brownie mix, dry", "Biscuit mix, dry", "Spam, canned", "Raw corned beef brisket",
                   "Pastrami, beef", "Potstickers, pork and vegetable, frozen", "Pierogies, potato or cheese, frozen", "French dressing",
-                  "Candy, M&M's milk chocolate", "Candy, M&M's peanut", "Candy, Reese's Pieces", "Candy, Butterfinger bar",
-                  "Candy, chocolate-covered toffee", "Candy, Rolo", "Pie crust, graham cracker", "French fries, frozen, unprepared", "Tostada shells, corn", "Bacon bits, meatless",
+                  "M&M's, milk chocolate", "M&M's, peanut", "Reese's Pieces", "Butterfinger bar",
+                  "Toffee, chocolate-covered", "Rolo candies", "Pie crust, graham cracker", "French fries, frozen, unprepared", "Tostada shells, corn", "Bacon bits, meatless",
                   "Pulled pork in barbecue sauce", "Caramel or butterscotch sauce", "Sweet potato chips, unsalted"),
     "alcohol": ("Coffee liqueur", "Liqueur", "Cream liqueur", "Dessert wine", "Cooking wine, salted"),
 }
