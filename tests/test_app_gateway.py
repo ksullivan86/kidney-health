@@ -314,6 +314,19 @@ def test_the_allow_list_is_pinned(anon_client):
         ("PUT", "/api/cooks/{cook_id}/items/{item_id}"),
         ("DELETE", "/api/cooks/{cook_id}/items/{item_id}"),
         ("POST", "/api/cooks/{cook_id}/finish"),
+        # shopping lists, for the same reason
+        ("GET", "/api/shopping-lists"),
+        ("POST", "/api/shopping-lists"),
+        ("GET", "/api/shopping-lists/suggest"),
+        ("GET", "/api/shopping-lists/{list_id}"),
+        ("PATCH", "/api/shopping-lists/{list_id}"),
+        ("DELETE", "/api/shopping-lists/{list_id}"),
+        ("GET", "/api/shopping-lists/{list_id}/again"),
+        ("POST", "/api/shopping-lists/{list_id}/items"),
+        ("PATCH", "/api/shopping-lists/{list_id}/items/{item_id}"),
+        ("DELETE", "/api/shopping-lists/{list_id}/items/{item_id}"),
+        ("POST", "/api/shopping-lists/{list_id}/clear-ticked"),
+        ("POST", "/api/shopping-lists/{list_id}/from-plan"),
         ("GET", "/api/household/menu"),
         ("GET", "/api/household/plan"),
         ("POST", "/api/household/plan"),
@@ -515,7 +528,7 @@ def test_about_answers_what_this_server_offers_this_person(admin, token):
     assert about["sync"] == {"gateway": True, "changes": app_gateway.CHANGE_FEED}
     assert about["ai"] == {"enabled": False, "available": False, "routes": {}}
     assert set(about["services"]) == {"usda_search", "barcode", "barcode_off", "barcode_usda", "recipe_import", "instacart", "list_sync",
-                                      "pantry", "pantry_takes", "locations", "pantry_photos", "shared_meals", "kitchen", "peptides", "pantry_links", "recipe_apps",
+                                      "pantry", "pantry_takes", "locations", "pantry_photos", "shared_meals", "kitchen", "shopping", "peptides", "pantry_links", "recipe_apps",
                                       "household",
                                       "off_send"}
     assert about["services"]["off_send"] is False  # no Open Food Facts account on this server

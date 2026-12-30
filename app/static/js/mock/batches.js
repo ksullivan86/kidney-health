@@ -26,7 +26,8 @@
     if (c.out.items && c.out.items.length > MAX_ITEMS) c.err('items', `List should have at most ${MAX_ITEMS} items after validation, not ${c.out.items.length}`);
     c.num('total_g', { required: true, ge: B.MIN_GRAMS, le: B.MAX_GRAMS, nullable: false });
     c.num('meal_id', { int: true, ge: 1, maxId: true });
-    only(c, ['name', 'items', 'total_g', 'meal_id']);
+    M.checkClientId(c);
+    only(c, ['name', 'items', 'total_g', 'meal_id', 'client_id']);
     return c.done();
   }
   function changeBody(body) {
@@ -69,6 +70,7 @@
   });
   route('POST', '/api/batches', function ({ body }) {
     const b = batchBody(body);
+    this._phoneKnown('batch', b.client_id);
     for (const it of b.items) this._foodOr404(it.food_id);
     const mealId = b.meal_id != null && this._templates.some((t) => t.id === b.meal_id) ? b.meal_id : null;
     if (this._batchMine().length >= MAX_BATCHES) fail(409, `You can keep at most ${MAX_BATCHES} batches. Remove one you have finished first.`);
@@ -78,6 +80,7 @@
     const row = { id: st.nextId++, user_id: this._currentUser().id, name: b.name, meal_id: mealId,
       items: b.items.map((it) => ({ food_id: it.food_id, servings: Number(it.servings) })), total_g: total, left_g: total, created_at: now, updated_at: now };
     st.rows.push(row);
+    this._phoneNote('batch', b.client_id, row.id);
     return this._batchView(row);
   });
   route('POST', '/api/batches/{id}/serve', function ({ id, body }) {

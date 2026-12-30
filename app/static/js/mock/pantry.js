@@ -13,7 +13,7 @@
 
   const MAX_ITEMS = 1000, MAX_GRAMS = 100000, MAX_PACKS = 999, MAX_USE = 200, NAME_MAX = 120;
   const MAX_PHOTO_BYTES = 120000; // app/pantry_photos.py
-  const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'home_id', 'weighed'];
+  const FIELDS = ['name', 'food_id', 'place', 'unit', 'packs', 'pack_g', 'open_g', 'tare_g', 'best_before', 'barcode', 'home_id', 'weighed', 'client_id'];
   // The demo has no household, so no locations (design note 47): a home_id is checked like the server's, then not found.
   const noHome = (body) => { if (body && body.home_id != null) fail(404, 'That location was not found.'); };
   M.noHome = noHome;
@@ -41,6 +41,7 @@
       else if (!BARCODE.test(v.trim())) c.err('barcode', "String should match pattern '^\\d{8,14}$'");
       else c.out.barcode = v.trim();
     }
+    M.checkClientId(c, 'client_id');
     if (c.has('weighed') && typeof c.body.weighed !== 'boolean') c.err('weighed', 'Input should be a valid boolean');
     for (const k of Object.keys(c.body)) if (!FIELDS.includes(k)) c.err(k, 'Extra inputs are not permitted');
     const b = c.done();
@@ -141,9 +142,13 @@
     list() { return { items: this._pantrySorted().map((it) => this._pantryView(it)), household: null, photos_wanted: 0 }; }, // the demo has no household
     add({ body }) {
       const fields = itemBody(body);
+      const cid = body.client_id ? body.client_id.toLowerCase() : null;
+      this._phoneKnown('pantry', cid);
       if (fields.food_id != null) this._foodOr404(fields.food_id);
       noHome(body);
-      return this._pantryView(this._pantryAdd(fields));
+      const it = this._pantryAdd(fields);
+      this._phoneNote('pantry', cid, it.id);
+      return this._pantryView(it);
     },
     use({ body }) {
       const b = useBody(body);
@@ -282,14 +287,23 @@
     return { ...body, food_id: await onServer(api, body.food_id) };
   }
   // The phone's own items, once: sent to the server, then removed here.
+  // Each goes with its `client_id` (app/phone_rows.py), so two devices that shared it through iCloud, or a phone whose answer was lost, do
+  // not add it twice. A server from before that cannot tell, so there an item iCloud knows is left out when the server has it by name.
   async function sendOwn(api) {
     const mine = api._pantryMine();
     if (!mine.length) return;
+    const once = await serverHas('shopping');
+    const shared = once ? null : (api._icloudSync && api._icloudSync.rows && api._icloudSync.rows.pantry) || {};
+    const have = once ? null : new Set((((await viaServer('GET', '/api/pantry')).json || {}).items || []).map((x) => `${x.name.toLowerCase()} ${x.place}`));
+    if (M.icloudKitchen) M.icloudKitchen.handedOver(api); // given to the server, not deleted
     const places = await serverHas('household') ? await KH.homePlace.mine() : null; // several locations: the one the phone is at
     for (const it of [...mine]) {
       const body = await forServer(api, { name: it.name, food_id: it.food_id, place: it.place, unit: it.unit || 'g', packs: it.packs, pack_g: it.pack_g,
-        open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode, ...(places ? { home_id: places.home } : {}) });
-      const made = (await viaServer('POST', '/api/pantry', body)).json;
+        open_g: it.open_g, tare_g: it.tare_g, best_before: it.best_before, barcode: it.barcode, ...(once ? { client_id: it.client_id || (it.client_id = M.newClientId()) } : {}), ...(places ? { home_id: places.home } : {}) });
+      let made = null;
+      try {
+        if (once || !shared[it.client_id] || !have.has(`${it.name.toLowerCase()} ${it.place}`)) made = (await viaServer('POST', '/api/pantry', body)).json;
+      } catch (e) { if (!e || e.status !== 409 || !e.extra || e.extra.reason !== 'already_here') throw e; }
       if (it.photo && isDict(made) && await serverHas('pantryPhotos')) await viaServer('PUT', `/api/pantry/${Number(made.id)}/photo`, { jpeg: it.photo.jpeg });
       const st = api._pantryState();
       st.items.splice(st.items.indexOf(it), 1);

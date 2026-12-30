@@ -181,6 +181,19 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("PUT", "/api/cooks/{cook_id}/items/{item_id}"),
     ("DELETE", "/api/cooks/{cook_id}/items/{item_id}"),
     ("POST", "/api/cooks/{cook_id}/finish"),
+    # Shopping lists (note 53): the server's while paired both ways, the person's own and their household's.
+    ("GET", "/api/shopping-lists"),
+    ("POST", "/api/shopping-lists"),
+    ("GET", "/api/shopping-lists/suggest"),
+    ("GET", "/api/shopping-lists/{list_id}"),
+    ("PATCH", "/api/shopping-lists/{list_id}"),
+    ("DELETE", "/api/shopping-lists/{list_id}"),
+    ("GET", "/api/shopping-lists/{list_id}/again"),
+    ("POST", "/api/shopping-lists/{list_id}/items"),
+    ("PATCH", "/api/shopping-lists/{list_id}/items/{item_id}"),
+    ("DELETE", "/api/shopping-lists/{list_id}/items/{item_id}"),
+    ("POST", "/api/shopping-lists/{list_id}/clear-ticked"),
+    ("POST", "/api/shopping-lists/{list_id}/from-plan"),
     # What the household is cooking (note 44 §7)
     ("GET", "/api/household/menu"),
     ("GET", "/api/household/plan"),
@@ -513,6 +526,8 @@ class AboutServices(BaseModel):
     list_sync: bool
     pantry: bool = Field(description="The person's pantry is on this server (`/api/pantry`): the phone uses it instead of its own.")
     kitchen: bool = Field(description="The person's batches, preps and pots are on this server: the phone uses them instead of its own.")
+    shopping: bool = Field(description="The person's shopping lists are on this server, and what the phone sends from before it was paired is taken "
+                                       "once by its `client_id` (schema step 78).")
     peptides: bool = Field(description="The person's peptide log is on this server (schema step 71): the phone uses it instead of its own.")
     shared_meals: bool = Field(description="A logged meal can be offered to people in the household (schema step 68).")
     household: bool = Field(description="The person's household and its homes can be seen and changed from here (schema step 74).")
@@ -594,7 +609,7 @@ def about_view(request: Request, conn: sqlite3.Connection, user: User, *, change
         "services": {"usda_search": usda, "barcode": caps["barcode"], "barcode_off": caps["barcode_off"],
                      "barcode_usda": caps["barcode_usda"], "recipe_import": recipe_import_api.web_enabled(request, conn),
                      "instacart": instacart.enabled(request, conn), "list_sync": list_sync_api.enabled(request, conn),
-                     "pantry": True, "household": auth_context(request).settings.auth_mode != "none", "pantry_takes": True, "locations": True, "pantry_photos": True, "shared_meals": True, "kitchen": True, "peptides": True, "pantry_links": list_sync_api.enabled(request, conn),
+                     "pantry": True, "household": auth_context(request).settings.auth_mode != "none", "pantry_takes": True, "locations": True, "pantry_photos": True, "shared_meals": True, "kitchen": True, "shopping": True, "peptides": True, "pantry_links": list_sync_api.enabled(request, conn),
                      "recipe_apps": list_sync_api.enabled(request, conn), "off_send": off_send.enabled(request, conn, person.id)},
         "capabilities": caps,
         "features": {"usda_search": usda, "barcode": caps["barcode"], "ai": bool(view and view["available"]), "changes": changes},

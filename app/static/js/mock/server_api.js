@@ -91,6 +91,7 @@
       pantry: service('pantry'), household: service('household') === true, pantryTakes: service('pantry_takes'), locations: service('locations') === true, pantryPhotos: service('pantry_photos') === true, sharedMeals: service('shared_meals') === true, pantryLinks: service('pantry_links'), // the server's pantry (js/mock/pantry.js)
       peptides: service('peptides') === true, // the server's peptide log (js/mock/peptides.js)
       kitchen: service('kitchen'), // the server's batches, preps and pots (js/mock/server_kitchen.js)
+      shopping: service('shopping') === true, // the server's shopping lists (js/mock/server_shopping.js), and rows taken once by client_id
       offSend: service('off_send') === true, // a server from before this never offers it
       recipeApps: service('recipe_apps'), // recipes from the person's own recipe app (js/mock/pantry.js)
       changes: isDict(json.sync) && typeof json.sync.changes === 'boolean' ? json.sync.changes : pick('changes'), // the change feed (note 39 step 5)

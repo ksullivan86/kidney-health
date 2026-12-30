@@ -88,6 +88,10 @@ def script() -> list[dict[str, Any]]:
     add("finish the stew", POST, f"{C}/1/finish", {"total_g": 1234.56})
     add("the pot is gone", GET, C)
     add("it is a batch", GET, "/api/batches")
+    phone = "0f8fad5b-d9cb-469f-a165-70867728950e"
+    add("a row of the iPhone app", POST, C, {"name": "From a phone", "client_id": phone.upper()})
+    add("the same row again is refused", POST, C, {"name": "From a phone", "client_id": phone})
+    add("a client_id that is none", POST, C, {"name": "From a phone", "client_id": "x"})
     return steps
 
 

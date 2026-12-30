@@ -99,6 +99,12 @@ def script() -> list[dict[str, Any]]:
     add("delete a list", DELETE, f"{c}/2")
     add("it is gone", GET, f"{c}/2")
     add("the lists at the end", GET, c)
+    phone = "0f8fad5b-d9cb-469f-a165-70867728950e"
+    add("a row of the iPhone app", POST, c, {"name": "From a phone", "client_id": phone.upper()})
+    add("the same row again is refused", POST, c, {"name": "From a phone", "client_id": phone})
+    add("a client_id that is none", POST, c, {"name": "From a phone", "client_id": "x"})
+    add("an item of the iPhone app", POST, f"{c}/1/items", {"name": "Tea", "client_id": phone})
+    add("and it again", POST, f"{c}/1/items", {"name": "Tea", "client_id": phone})
     return steps
 
 

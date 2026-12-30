@@ -20,6 +20,7 @@ from test_server_changes_phone import ROOT, App
 
 SCRIPT = str(ROOT / "tests" / "js" / "server_kitchen.mjs")
 IDS = [(re.compile(rf"^(/push/v1/api/{kind})/\d{{1,18}}(?=/|$)"), rf"\1/{{{one}_id}}") for kind, one in (("batches", "batch"), ("preps", "prep"), ("cooks", "cook"))]
+IDS += [(re.compile(r"^(/push/v1/api/shopping-lists)/\d{1,18}(?=/|$)"), r"\1/{list_id}"), (re.compile(r"^(/push/v1/api/pantry)/\d{1,18}(?=/|$)"), r"\1/{item_id}")]
 IDS += [(re.compile(r"/items/\d{1,18}$"), "/items/{item_id}"), (re.compile(r"^(/push/v1/api/household/plan)/\d{1,18}(?=/|$)"), r"\1/{row_id}")]
 
 
@@ -38,14 +39,9 @@ class PhoneApp(App):
                                                          headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"}))
 
 
-def test_a_household_cooks_together_from_a_phone_and_the_web(https_client) -> None:
-    admin = https_client
-    switches(admin)
-    sam = add_user(admin)
-    household(admin)
-    join(sam, code(admin))
-    app = PhoneApp(admin, {"first": make_sync(sam)["token"]})
-    proc = subprocess.Popen(["node", SCRIPT, "--relay"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+def relay(script: str, app: App) -> str:
+    """Run a page test against the real server; answers what it printed."""
+    proc = subprocess.Popen(["node", script, "--relay"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
     out: list[str] = []
     try:
         assert proc.stdout is not None and proc.stdin is not None
@@ -60,7 +56,18 @@ def test_a_household_cooks_together_from_a_phone_and_the_web(https_client) -> No
         if proc.poll() is None:
             proc.kill()
     assert proc.returncode == 0, "".join(out) + (proc.stderr.read() if proc.stderr else "")
-    assert "server kitchen (real server):" in "".join(out)
+    return "".join(out)
+
+
+def test_a_household_cooks_together_from_a_phone_and_the_web(https_client) -> None:
+    admin = https_client
+    switches(admin)
+    sam = add_user(admin)
+    household(admin)
+    join(sam, code(admin))
+    app = PhoneApp(admin, {"first": make_sync(sam)["token"]})
+    out = relay(SCRIPT, app)
+    assert "server kitchen (real server):" in out
     for route in ("POST /push/v1/api/preps/{prep_id}/eat", "POST /push/v1/api/batches/{batch_id}/serve", "PUT /push/v1/api/cooks/{cook_id}/items/{item_id}",
                   "POST /push/v1/api/cooks/{cook_id}/finish"):
         assert route in app.carried, route

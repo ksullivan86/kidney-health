@@ -4220,6 +4220,136 @@
      ]
     }
    }
+  },
+  {
+   "name": "a row of the iPhone app",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "From a phone",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "client_id": "0F8FAD5B-D9CB-469F-A165-70867728950E"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 2,
+     "name": "From a phone",
+     "meal_id": null,
+     "items": [
+      {
+       "food_id": "{{food:1}}",
+       "food_name": "Oats (prep vectors)",
+       "servings": 1.0,
+       "serving_desc": "1 serving (40 g)",
+       "serving_g": 40.0,
+       "nutrients": {
+        "calories_kcal": 150.0,
+        "protein_g": 5.0,
+        "fat_g": null,
+        "sat_fat_g": null,
+        "carbs_g": null,
+        "fiber_g": null,
+        "sugar_g": null,
+        "sodium_mg": null,
+        "potassium_mg": 140,
+        "phosphorus_mg": null,
+        "calcium_mg": null,
+        "fluid_ml": 0
+       },
+       "kidney_rating": "yellow",
+       "hidden": false,
+       "later": false
+      }
+     ],
+     "containers": 1,
+     "gone": 0,
+     "eaten": 0,
+     "planned": 0,
+     "left": 1,
+     "meal": "breakfast",
+     "place": "fridge",
+     "prep_on": null,
+     "best_before": null,
+     "made_at": null,
+     "totals": {
+      "calories_kcal": 150.0,
+      "protein_g": 5.0,
+      "fat_g": 0.0,
+      "sat_fat_g": 0.0,
+      "carbs_g": 0.0,
+      "fiber_g": 0.0,
+      "sugar_g": 0.0,
+      "sodium_mg": 0,
+      "potassium_mg": 140,
+      "phosphorus_mg": 0,
+      "calcium_mg": 0,
+      "fluid_ml": 0
+     },
+     "unknown": {
+      "fat_g": 1,
+      "sat_fat_g": 1,
+      "carbs_g": 1,
+      "fiber_g": 1,
+      "sugar_g": 1,
+      "sodium_mg": 1,
+      "phosphorus_mg": 1,
+      "calcium_mg": 1
+     },
+     "kidney_rating": "yellow",
+     "days": [],
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the same row again is refused",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "From a phone",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "client_id": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "This is on your server already."
+   }
+  },
+  {
+   "name": "a client_id that is none",
+   "method": "POST",
+   "path": "/api/preps",
+   "body": {
+    "name": "From a phone",
+    "items": [
+     {
+      "food_id": "{{food:1}}",
+      "servings": 1
+     }
+    ],
+    "containers": 1,
+    "client_id": "x"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "client_id: must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e"
+   }
   }
  ]
 }

@@ -23,7 +23,8 @@
       only(ic, ['food_id', 'servings']);
     });
     if (c.out.items && c.out.items.length > MAX_ITEMS) c.err('items', `List should have at most ${MAX_ITEMS} items after validation, not ${c.out.items.length}`);
-    only(c, ['name', 'meal_id', 'items']);
+    M.checkClientId(c);
+    only(c, ['name', 'meal_id', 'items', 'client_id']);
     return c.done();
   }
   function itemBody(body) {
@@ -80,6 +81,7 @@
   });
   route('POST', '/api/cooks', function ({ body }) {
     const b = cookBody(body);
+    this._phoneKnown('cook', b.client_id);
     let listed = [];
     if (b.meal_id != null) {
       const meal = this._templates.find((t) => t.id === b.meal_id);
@@ -93,6 +95,7 @@
     const now = this._stamp();
     const row = { id: st.nextId++, user_id: this._currentUser().id, name: b.name, meal_id: b.meal_id ?? null, items, next_item: items.length + 1, created_at: now, updated_at: now };
     st.rows.push(row);
+    this._phoneNote('cook', b.client_id, row.id);
     return this._cookView(row);
   });
   route('POST', '/api/cooks/{id}/items', function ({ id, body }) {

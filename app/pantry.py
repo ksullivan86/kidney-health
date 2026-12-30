@@ -25,12 +25,13 @@ from typing import Any, Iterable, Literal
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
-from . import foods, homes, pantry_photos
+from . import foods, homes, pantry_photos, phone_rows
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
 from .household import food_or_404, household_of, membership, scope
 from .models import validate_client_id, validate_date
+from .phone_rows import ClientId
 
 router = APIRouter(prefix="/api/pantry", tags=["pantry"], dependencies=[Depends(current_user)])
 
@@ -61,6 +62,7 @@ class PantryItemIn(BaseModel):
     barcode: str | None = Field(default=None, pattern=r"^\d{8,14}$")
     home_id: int | None = Field(default=None, ge=1, le=2**63 - 1)  # a home of the household (note 47); default: kept, or the main home
     weighed: StrictBool = False  # the amount was just read from a scale: PUT notes the time
+    client_id: ClientId = None  # the iPhone app's name for it: POST takes it once (app/phone_rows.py)
 
     @field_validator("best_before")
     @classmethod
@@ -421,7 +423,9 @@ def list_items(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db),
 
 @router.post("", response_model=PantryItem, status_code=201)
 def create_item(body: PantryItemIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    phone_rows.refuse_known(conn, user.id, "pantry", body.client_id)
     item_id = add_item(conn, user.id, _fields(conn, user.id, body), home_id=body.home_id)
+    phone_rows.note(conn, user.id, "pantry", body.client_id, item_id)
     conn.commit()
     return _one(conn, user.id, item_id)
 

@@ -75,28 +75,43 @@
   }
 
   // What this phone kept from before it was paired. A row the server refuses stays here, and the rest go on.
+  // Each goes with its `client_id`, as in js/mock/pantry.js.
   async function sendOwn(api) {
+    if (![api._batchMine(), api._prepMine(), api._cookMine()].some((rows) => rows.length)) return;
+    const once = await P.has('shopping');
+    const known = (api._icloudSync && api._icloudSync.rows) || {};
+    const at = Object.assign({}, known.batch, known.prep, known.cook);
+    const shared = (row) => !!(row.client_id && at[row.client_id]);
+    const have = new Set();
+    if (!once) for (const [path, key] of [['/api/batches', 'batches'], ['/api/preps', 'preps'], ['/api/cooks', 'cooks']]) for (const r of ((await P.via('GET', path)).json || {})[key] || []) have.add(r.name.toLowerCase());
+    const named = (row) => (once ? { client_id: row.client_id || (row.client_id = M.newClientId()) } : {});
+    if (M.icloudKitchen) M.icloudKitchen.handedOver(api); // given to the server, not deleted
     const one = async (state, row, send) => {
-      try { await send(); } catch (e) { if (!e || e.status === 503) throw e; return; }
+      try {
+        if (once || !shared(row) || !have.has(row.name.toLowerCase())) await send();
+      } catch (e) {
+        if (!e || e.status === 503) throw e;
+        if (!(e.extra && e.extra.reason === 'already_here')) return; // another device of the same person sent it
+      }
       state.rows.splice(state.rows.indexOf(row), 1);
       if (M.onWrite) M.onWrite(api, 'POST', '/api/batches');
     };
     const post = async (path, body) => (await P.via('POST', path, await outgoing(api, path, body))).json;
     for (const r of [...api._batchMine()]) {
       await one(api._batchState(), r, async () => {
-        const made = await post('/api/batches', { name: r.name, items: r.items, total_g: r.total_g });
+        const made = await post('/api/batches', { name: r.name, items: r.items, total_g: r.total_g, ...named(r) });
         if (r.left_g !== r.total_g) await P.via('PUT', `/api/batches/${made.id}`, { name: r.name, total_g: r.total_g, left_g: r.left_g });
       });
     }
     for (const r of [...api._prepMine()]) { // what was eaten is in the log already, so only the containers that are left go
       const left = r.made_at == null ? r.containers : api._prepView(r).left;
       await one(api._prepState(), r, async () => {
-        if (left > 0) await post('/api/preps', { name: r.name, items: r.items, containers: left, meal: r.meal, place: r.place, prep_on: r.prep_on, best_before: r.best_before, made: r.made_at != null });
+        if (left > 0) await post('/api/preps', { name: r.name, items: r.items, containers: left, meal: r.meal, place: r.place, prep_on: r.prep_on, best_before: r.best_before, made: r.made_at != null, ...named(r) });
       });
     }
     for (const r of [...api._cookMine()]) {
       await one(api._cookState(), r, async () => {
-        const made = await post('/api/cooks', { name: r.name, items: r.items.filter((it) => it.by == null).map((it) => ({ food_id: it.food_id, servings: it.servings })) });
+        const made = await post('/api/cooks', { name: r.name, items: r.items.filter((it) => it.by == null).map((it) => ({ food_id: it.food_id, servings: it.servings })), ...named(r) });
         for (const it of r.items) if (it.by != null) await post(`/api/cooks/${made.id}/items`, { food_id: it.food_id, servings: it.servings });
       });
     }

@@ -185,6 +185,10 @@ def script() -> list[dict[str, Any]]:
     add("recipe apps (note 42), while the admin has not allowed them", GET, "/api/recipe-apps")
     add("no recipes are listed then", GET, "/api/recipe-apps/mealie/recipes?q=oats")
     add("nor read", GET, "/api/recipe-apps/tandoor/recipes/12")
+    phone = "0f8fad5b-d9cb-469f-a165-70867728950e"
+    add("a row of the iPhone app", POST, C, {"name": "From a phone", "packs": 1, "client_id": phone.upper()})
+    add("the same row again is refused", POST, C, {"name": "From a phone", "packs": 1, "client_id": phone})
+    add("a client_id that is none", POST, C, {"name": "From a phone", "packs": 1, "client_id": "x"})
     return steps
 
 

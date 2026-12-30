@@ -409,6 +409,16 @@
     }
   }
 
+  // Twin of app/phone_rows.py: a row sent with a client_id is taken once. _phoneKnown refuses one that was sent before; _phoneNote
+  // remembers one that was made.
+  MockApi.prototype._phoneKnown = function phoneKnown(kind, clientId) {
+    const id = clientId && this._phoneRows && this._phoneRows[`${this._currentUser().id}:${kind}:${clientId}`];
+    if (id) fail(409, 'This is on your server already.', { reason: 'already_here', id });
+  };
+  MockApi.prototype._phoneNote = function phoneNote(kind, clientId, id) {
+    if (clientId) (this._phoneRows = this._phoneRows || {})[`${this._currentUser().id}:${kind}:${clientId}`] = id;
+  };
+
   // Schema step 38's _fill_ids for a log kept from before this version (js/mock/persist.js calls it after reading one back): every
   // synced row without a client_id gets one. A row the phone already sent to its server keeps the ID it was sent with (the queue of
   // js/mock/server_sync.js holds it as `c`), so the phone and the server agree.

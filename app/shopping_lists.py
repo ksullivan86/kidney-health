@@ -28,12 +28,13 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
-from . import homes, pantry
+from . import homes, pantry, phone_rows
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
 from .household import food_or_404, household_of
 from .log import parse_range
+from .phone_rows import ClientId
 
 router = APIRouter(prefix="/api/shopping-lists", tags=["shopping lists"], dependencies=[Depends(current_user)])
 
@@ -166,6 +167,7 @@ class ListIn(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     name: str = Field(min_length=1, max_length=NAME_MAX)
     shared: StrictBool = False
+    client_id: ClientId = None  # the iPhone app's name for it: taken once (app/phone_rows.py)
 
 
 class ListChange(BaseModel):
@@ -180,6 +182,7 @@ class ItemIn(BaseModel):
     amount: str = Field(default="", max_length=AMOUNT_MAX)
     note: str = Field(default="", max_length=NOTE_MAX)
     food_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
+    client_id: ClientId = None  # the iPhone app's name for it: taken once (app/phone_rows.py)
 
 
 class ItemChange(BaseModel):
@@ -470,7 +473,9 @@ def suggest(user: CurrentUser, q: str = Query(default="", max_length=ITEM_MAX),
 
 @router.post("", response_model=ShoppingListView, status_code=201)
 def new_list(body: ListIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    phone_rows.refuse_known(conn, user.id, "list", body.client_id)
     list_id = create_list(conn, user.id, body.name, body.shared)
+    phone_rows.note(conn, user.id, "list", body.client_id, list_id)
     conn.commit()
     return _view(_list_or_404(conn, user.id, list_id), user.id)
 
@@ -537,7 +542,9 @@ def new_item(list_id: int, body: ItemIn, user: CurrentUser, conn: sqlite3.Connec
     _list_or_404(conn, user.id, list_id)
     if body.food_id is not None:
         food_or_404(conn, user.id, body.food_id)
+    phone_rows.refuse_known(conn, user.id, "item", body.client_id)
     item_id, merged = add_item(conn, user.id, list_id, body.name, body.amount, body.note, body.food_id)
+    phone_rows.note(conn, user.id, "item", body.client_id, item_id)
     conn.commit()
     return {"item": _one_item(conn, user.id, item_id), "merged": merged}
 

@@ -3691,6 +3691,72 @@
     "status": 404,
     "detail": "Not Found"
    }
+  },
+  {
+   "name": "a row of the iPhone app",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "From a phone",
+    "packs": 1,
+    "client_id": "0F8FAD5B-D9CB-469F-A165-70867728950E"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 11,
+     "name": "From a phone",
+     "food_id": null,
+     "food_name": null,
+     "place": "cupboard",
+     "unit": "g",
+     "packs": 1,
+     "pack_g": null,
+     "open_g": null,
+     "tare_g": null,
+     "on_hand_g": null,
+     "best_before": null,
+     "barcode": null,
+     "link_app": null,
+     "link_id": null,
+     "home_id": null,
+     "home": null,
+     "weighed_at": null,
+     "photo": null,
+     "created_at": "<ts>",
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the same row again is refused",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "From a phone",
+    "packs": 1,
+    "client_id": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "This is on your server already."
+   }
+  },
+  {
+   "name": "a client_id that is none",
+   "method": "POST",
+   "path": "/api/pantry",
+   "body": {
+    "name": "From a phone",
+    "packs": 1,
+    "client_id": "x"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "client_id: must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e"
+   }
   }
  ]
 }

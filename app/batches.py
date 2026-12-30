@@ -25,6 +25,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from . import phone_rows
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
 from .db import get_db, table_exists, utcnow
@@ -35,6 +36,7 @@ from .meals import MealItems, parse_items, per_serving, worst_rating
 from .models import MAX_SERVINGS, Entry, EntryStatus, Meal, MealItem, Number, Rating, validate_date
 from .nutrients import add_totals, count_unknown, empty_totals, round_nutrients
 from .pantry import grams_of, tenths
+from .phone_rows import ClientId
 
 router = APIRouter(prefix="/api/batches", tags=["batches"], dependencies=[Depends(current_user)])
 
@@ -59,6 +61,7 @@ class BatchIn(BaseModel):
     items: list[BatchItemIn] = Field(min_length=1, max_length=MAX_ITEMS)
     total_g: float = Field(ge=MIN_GRAMS, le=MAX_GRAMS, allow_inf_nan=False)
     meal_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
+    client_id: ClientId = None  # the iPhone app's name for it: taken once (app/phone_rows.py)
 
 
 class BatchChange(BaseModel):
@@ -198,6 +201,7 @@ def list_batches(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) 
 
 @router.post("", response_model=Batch, status_code=201)
 def create_batch(body: BatchIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    phone_rows.refuse_known(conn, user.id, "batch", body.client_id)
     for item in body.items:
         get_food_or_404(conn, user.id, item.food_id)
     meal_id = None
@@ -216,6 +220,7 @@ def create_batch(body: BatchIn, user: CurrentUser, conn: sqlite3.Connection = De
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (user.id, household_id, body.name, meal_id, json.dumps(items), total, total, now, now),
     )
+    phone_rows.note(conn, user.id, "batch", body.client_id, int(cur.lastrowid))
     conn.commit()
     return _one(conn, user.id, int(cur.lastrowid))
 

@@ -81,7 +81,9 @@ export async function device(c, opts = {}) {
   await KH.mock.local.boot();
   const p = { KH, db, api: KH.mock.instance, I: KH.mock.icloud };
   const global = new KH.constructor.constructor('return globalThis')();
+  p.global = global;
   const own = new KH.constructor.constructor('t', 'return JSON.parse(t)'); // answers are objects of the page, as WebKit makes them
+  p.own = (v) => own(JSON.stringify(v));
   global.webkit = { messageHandlers: { bridge: { postMessage: async (req) => own(JSON.stringify(c.handle(plain(req), p))) } } };
   p.kept = opts.kept || new Map(); // the page's own storage
   global.localStorage = { getItem: (k) => (p.kept.has(k) ? p.kept.get(k) : null), setItem: (k, v) => { p.kept.set(k, String(v)); }, removeItem: (k) => { p.kept.delete(k); } };

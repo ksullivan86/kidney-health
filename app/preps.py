@@ -27,6 +27,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from . import phone_rows
 from .auth.accounts import begin_immediate
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
@@ -37,6 +38,7 @@ from .log import fetch_entry, fetch_entry_by_client_id, insert_entry, resolve_pu
 from .meals import MealItems, worst_rating
 from .models import MAX_SERVINGS, Entry, Meal, MealItem, Number, Rating, validate_date
 from .nutrients import add_totals, count_unknown, empty_totals, round_nutrients
+from .phone_rows import ClientId
 
 router = APIRouter(prefix="/api/preps", tags=["preps"], dependencies=[Depends(current_user)])
 
@@ -76,6 +78,7 @@ class _PrepFields(BaseModel):
 
 class PrepIn(_PrepFields):
     meal_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
+    client_id: ClientId = None  # the iPhone app's name for it: taken once (app/phone_rows.py)
 
 
 class PrepChange(_PrepFields):
@@ -280,6 +283,7 @@ def list_preps(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) ->
 
 @router.post("", response_model=Prep, status_code=201)
 def create_prep(body: PrepIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    phone_rows.refuse_known(conn, user.id, "prep", body.client_id)
     for item in body.items:
         get_food_or_404(conn, user.id, item.food_id)
     meal_id = None
@@ -296,6 +300,7 @@ def create_prep(body: PrepIn, user: CurrentUser, conn: sqlite3.Connection = Depe
         (user.id, household_id, body.name, meal_id, _items_json(body.items), body.containers, body.meal, body.place, body.prep_on,
          body.best_before, now if body.made else None, now, now),
     )
+    phone_rows.note(conn, user.id, "prep", body.client_id, int(cur.lastrowid))
     conn.commit()
     return _one(conn, user.id, int(cur.lastrowid))
 

@@ -25,7 +25,7 @@ public enum ServerAPI {
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
         public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{reply_id}", "{suggestion_id}", "{item_id}", "{feedback_id}", "{screenshot_id}",
                                                          "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}", "{offer_id}", "{log_id}",
-                                                         "{invite_id}", "{ask_id}", "{home_id}"]
+                                                         "{invite_id}", "{ask_id}", "{home_id}", "{list_id}"]
 
         /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
         /// (a Mealie recipe is named by its slug).
@@ -171,6 +171,19 @@ public enum ServerAPI {
         Route("PUT", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
         Route("DELETE", "/push/v1/api/cooks/{cook_id}/items/{item_id}"),
         Route("POST", "/push/v1/api/cooks/{cook_id}/finish"),
+        // Shopping lists (note 53): the server's while paired both ways.
+        Route("GET", "/push/v1/api/shopping-lists"),
+        Route("POST", "/push/v1/api/shopping-lists"),
+        Route("GET", "/push/v1/api/shopping-lists/suggest", query: ["q"]),
+        Route("GET", "/push/v1/api/shopping-lists/{list_id}"),
+        Route("PATCH", "/push/v1/api/shopping-lists/{list_id}"),
+        Route("DELETE", "/push/v1/api/shopping-lists/{list_id}"),
+        Route("GET", "/push/v1/api/shopping-lists/{list_id}/again"),
+        Route("POST", "/push/v1/api/shopping-lists/{list_id}/items"),
+        Route("PATCH", "/push/v1/api/shopping-lists/{list_id}/items/{item_id}"),
+        Route("DELETE", "/push/v1/api/shopping-lists/{list_id}/items/{item_id}"),
+        Route("POST", "/push/v1/api/shopping-lists/{list_id}/clear-ticked"),
+        Route("POST", "/push/v1/api/shopping-lists/{list_id}/from-plan"),
         // What the household is cooking (note 44 §7)
         Route("GET", "/push/v1/api/household/menu", query: ["home_id"]),
         Route("GET", "/push/v1/api/household/plan", query: ["start", "end"]),

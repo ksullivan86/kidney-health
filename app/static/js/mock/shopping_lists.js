@@ -122,10 +122,14 @@
     const c = new Check(body);
     c.str('name', { required: true, min: 1, max: L.name });
     strictBool(c, 'shared');
-    extras(c, ['name', 'shared']);
+    M.checkClientId(c);
+    extras(c, ['name', 'shared', 'client_id']);
     const data = c.done();
+    this._phoneKnown('list', data.client_id);
     if (data.shared) fail(409, 'Join or start a household first to share a list.', { reason: 'no_household' });
-    return this._shopListView(this._shopNewList(user.id, data.name), user.id);
+    const made = this._shopNewList(user.id, data.name);
+    this._phoneNote('list', data.client_id, made.id);
+    return this._shopListView(made, user.id);
   });
   route('GET', /^\/api\/shopping-lists\/([^/]+)$/, function ({ id }) {
     const user = this._currentUser();
@@ -169,11 +173,14 @@
     c.str('amount', { def: '', max: L.amount, nullable: false });
     c.str('note', { def: '', max: L.note, nullable: false });
     c.num('food_id', { int: true, ge: 1, maxId: true });
-    extras(c, ['name', 'amount', 'note', 'food_id']);
+    M.checkClientId(c);
+    extras(c, ['name', 'amount', 'note', 'food_id', 'client_id']);
     const data = c.done();
     if (data.food_id != null && !this._food(data.food_id)) fail(404, `food ${data.food_id} not found`);
     const foodId = data.food_id == null ? null : data.food_id;
+    this._phoneKnown('item', data.client_id);
     const [it, merged] = this._shopAdd(user.id, list, data.name, data.amount, data.note, foodId);
+    this._phoneNote('item', data.client_id, it.id);
     return { item: this._shopItemView(it, user.id), merged };
   });
   route('PATCH', /^\/api\/shopping-lists\/([^/]+)\/items\/([^/]+)$/, function ({ ids, body }) {

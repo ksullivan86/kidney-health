@@ -38,8 +38,8 @@
     for (const k of ['prep_on', 'best_before']) { c.date(k, { required: false }); if (!c.has(k)) c.out[k] = null; }
     bool(c, 'made');
     if (extra === 'gone') c.num('gone', { def: 0, ge: 0, le: MAX_CONTAINERS, int: true, nullable: false });
-    else c.num('meal_id', { int: true, ge: 1, maxId: true });
-    only(c, ['name', 'items', 'containers', 'meal', 'place', 'prep_on', 'best_before', 'made', extra]);
+    else { c.num('meal_id', { int: true, ge: 1, maxId: true }); M.checkClientId(c); }
+    only(c, ['name', 'items', 'containers', 'meal', 'place', 'prep_on', 'best_before', 'made', extra, ...(extra === 'gone' ? [] : ['client_id'])]);
     return c.done();
   }
   function planBody(body) {
@@ -132,6 +132,7 @@
   });
   route('POST', '/api/preps', function ({ body }) {
     const b = prepBody(body, 'meal_id');
+    this._phoneKnown('prep', b.client_id);
     for (const it of b.items) this._foodOr404(it.food_id);
     if (this._prepMine().length >= MAX_PREPS) fail(409, `You can keep at most ${MAX_PREPS} preps. Remove one you have finished first.`);
     const st = this._prepState();
@@ -140,6 +141,7 @@
       meal_id: b.meal_id != null && this._templates.some((t) => t.id === b.meal_id) ? b.meal_id : null,
       prep_on: b.prep_on, best_before: b.best_before, made_at: b.made ? now : null, uses: [], created_at: now, updated_at: now };
     st.rows.push(row);
+    this._phoneNote('prep', b.client_id, row.id);
     return this._prepView(row);
   });
   route('POST', '/api/preps/{id}/plan', function ({ id, body }) {

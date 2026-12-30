@@ -1641,6 +1641,98 @@
      "household": null
     }
    }
+  },
+  {
+   "name": "a row of the iPhone app",
+   "method": "POST",
+   "path": "/api/shopping-lists",
+   "body": {
+    "name": "From a phone",
+    "client_id": "0F8FAD5B-D9CB-469F-A165-70867728950E"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "id": 3,
+     "name": "From a phone",
+     "shared": false,
+     "mine": true,
+     "open": 0,
+     "ticked": 0,
+     "updated_at": "<ts>"
+    }
+   }
+  },
+  {
+   "name": "the same row again is refused",
+   "method": "POST",
+   "path": "/api/shopping-lists",
+   "body": {
+    "name": "From a phone",
+    "client_id": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "This is on your server already."
+   }
+  },
+  {
+   "name": "a client_id that is none",
+   "method": "POST",
+   "path": "/api/shopping-lists",
+   "body": {
+    "name": "From a phone",
+    "client_id": "x"
+   },
+   "answer": {
+    "ok": false,
+    "status": 400,
+    "detail": "client_id: must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e"
+   }
+  },
+  {
+   "name": "an item of the iPhone app",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/items",
+   "body": {
+    "name": "Tea",
+    "client_id": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "answer": {
+    "ok": true,
+    "body": {
+     "item": {
+      "id": 7,
+      "name": "Tea",
+      "amount": "",
+      "note": "",
+      "food_id": null,
+      "aisle": "drinks",
+      "ticked": false,
+      "ticked_at": null,
+      "added_by": "<who>",
+      "added_by_you": true,
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     "merged": false
+    }
+   }
+  },
+  {
+   "name": "and it again",
+   "method": "POST",
+   "path": "/api/shopping-lists/1/items",
+   "body": {
+    "name": "Tea",
+    "client_id": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "answer": {
+    "ok": false,
+    "status": 409,
+    "detail": "This is on your server already."
+   }
   }
  ]
 }

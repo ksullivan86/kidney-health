@@ -27,6 +27,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import phone_rows
 from .auth.accounts import begin_immediate
 from .auth.deps import CurrentUser, current_user
 from .auth.errors import ApiProblem
@@ -38,6 +39,7 @@ from .household import food_for, scope
 from .meals import MealItems, parse_items
 from .models import MAX_SERVINGS, MealItem
 from .pantry import grams_of, tenths
+from .phone_rows import ClientId
 
 router = APIRouter(prefix="/api/cooks", tags=["cooks"], dependencies=[Depends(current_user)])
 
@@ -59,6 +61,7 @@ class CookIn(BaseModel):
     name: str = Field(min_length=1, max_length=NAME_MAX)
     meal_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
     items: list[CookItemIn] | None = Field(default=None, max_length=MAX_ITEMS)
+    client_id: ClientId = None  # the iPhone app's name for it: taken once (app/phone_rows.py)
 
 
 class CookItemChange(BaseModel):
@@ -162,6 +165,7 @@ def list_cooks(user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) ->
 
 @router.post("", response_model=Cook, status_code=201)
 def create_cook(body: CookIn, user: CurrentUser, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    phone_rows.refuse_known(conn, user.id, "cook", body.client_id)
     listed: list[dict[str, Any]] = []
     if body.meal_id is not None:
         meal = conn.execute("SELECT items_json FROM meal_templates WHERE id = ? AND user_id = ?", (body.meal_id, user.id)).fetchone()
@@ -181,6 +185,7 @@ def create_cook(body: CookIn, user: CurrentUser, conn: sqlite3.Connection = Depe
     cur = conn.execute("""INSERT INTO cooks (user_id, household_id, name, meal_id, items_json, next_item, created_at, updated_at)
                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                        (user.id, household_id, body.name, body.meal_id, json.dumps(items), len(items) + 1, now, now))
+    phone_rows.note(conn, user.id, "cook", body.client_id, int(cur.lastrowid))
     conn.commit()
     return _one(conn, user.id, int(cur.lastrowid))
 

@@ -100,6 +100,10 @@ def script() -> list[dict[str, Any]]:
     add("remove it again", DELETE, f"{C}/2")
     add("what was logged from it stays", GET, f"/api/log?date={DAY}")
     add("the list at the end", GET, C)
+    phone = "0f8fad5b-d9cb-469f-a165-70867728950e"
+    add("a row of the iPhone app", POST, C, {"name": "From a phone", "items": one, "containers": 1, "client_id": phone.upper()})
+    add("the same row again is refused", POST, C, {"name": "From a phone", "items": one, "containers": 1, "client_id": phone})
+    add("a client_id that is none", POST, C, {"name": "From a phone", "items": one, "containers": 1, "client_id": "x"})
     return steps
 
 
