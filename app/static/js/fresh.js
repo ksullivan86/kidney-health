@@ -32,8 +32,9 @@
     const now = await api.profile();
     if (KH.offline && KH.offline.servedOffline && KH.offline.servedOffline(now)) return false; // this device's own copy, not the server's
     if (!now || state.profile !== before) return true; // saved here meanwhile: that answer is newer
-    // An answer kept for offline use can be older than what this page has.
-    if (before && now.updated_at && before.updated_at && now.updated_at < before.updated_at) return true;
+    // On the web an answer kept for offline use can be older than what this page has. In the iPhone app the phone's own copy is the
+    // one that counts: a change made here has the phone's clock, and one that runs ahead must not hide the server's newer targets.
+    if (!DEVICE && before && now.updated_at && before.updated_at && now.updated_at < before.updated_at) return true;
     if (text(now) !== text(before)) { state.profile = now; changed = true; forget(); }
     return true;
   }

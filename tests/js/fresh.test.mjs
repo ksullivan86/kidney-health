@@ -75,3 +75,10 @@ test('the app asks the server first; the demo never does', async () => {
   await demo.fire('focus');
   assert.equal(demo.log.reads, 0);
 });
+test('an iPhone whose clock runs ahead still shows newer targets from the server', async () => {
+  const p = page({ device: true });
+  p.state.profile.updated_at = '2026-12-26T15:00:00Z'; // changed on the phone, by its own clock
+  saveElsewhere(p); // later, but with the server's 11:00
+  await p.KH.fresh.here();
+  assert.equal(p.state.profile.targets.potassium_mg, 2300);
+});
