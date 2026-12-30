@@ -77,7 +77,7 @@ Then work through the hardening checklist for your engine ([Security](security.m
 ## If something goes wrong
 
 Start with [Troubleshooting](troubleshooting.md). The health check is `GET /healthz`
-(`{"status":"ok","foods":827}`); inside the image, `python -m app.healthcheck`.
+(`{"status":"ok","foods":900}`); inside the image, `python -m app.healthcheck`.
 
 ## Related pages
 

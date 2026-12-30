@@ -40,7 +40,7 @@ def test_rules_vectors_are_current() -> None:
 def test_rules_vectors_cover_every_food_at_three_amounts() -> None:
     doc = json.loads(VECTORS.read_text(encoding="utf-8"))
     foods = json.loads((ROOT / "data" / "foods.json").read_text(encoding="utf-8"))["foods"]
-    assert len(doc["foods"]) == len(foods) == 827
+    assert len(doc["foods"]) == len(foods) == 900
     assert doc["servings"] == [0.5, 1, 2.5]
     assert doc["nutrient_keys"] == list(NUTRIENT_KEYS)
     assert {(c["food"], c["servings"]) for c in doc["food_cases"]} == {(i, s) for i in range(len(foods)) for s in (0.5, 1, 2.5)}

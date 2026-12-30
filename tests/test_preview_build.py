@@ -81,7 +81,7 @@ def test_preview_fragment(tmp_path: Path, capsys) -> None:
     m = re.search(r'<script type="application/json" id="kdl-foods">(.*?)</script>', html, re.S)
     assert m, "embedded food database missing"
     foods = json.loads(m.group(1))
-    assert len(foods["foods"]) == 827
+    assert len(foods["foods"]) == 900
     assert foods == json.loads((ROOT / "data" / "foods.json").read_text(encoding="utf-8"))
 
     assert "window.KDL_PREVIEW = true" in html
