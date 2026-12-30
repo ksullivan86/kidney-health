@@ -67,7 +67,7 @@
   const MADE_OF = /\bor\b[^,(]*\b(?:stock|broth|sausages?|gravy|bacon|meatballs?|soup)\b/i; // "gammon or ham stock"
   const VAGUE = /\b(?:add[- ]ins?|mix[- ]ins?|something)\b/i;
   const OR_JAM = /\([^()]*\bor\b[^()]*\b(?:jam|marmalade|preserves)\b/i;
-  const MASS_EACH = /((?:[0-9]+ )?[0-9]+(?:[./][0-9]+)? ?-?(?:g|grams?|oz|ounces?|lbs?|pounds?)\b)[^,(;0-9]{0,25}\beach\b/i;
+  const MASS_EACH = /((?<![0-9])(?:[0-9]{1,4} )?[0-9]{1,5}(?:[./][0-9]{1,3})? ?-?(?:g|grams?|oz|ounces?|lbs?|pounds?)\b)[^,(;0-9]{0,25}\beach\b/i;
   const DRAINED = /\bdrained\b/i;
   const LEAFY = /\b(?:fresh|freshly|lea(?:f|ves)|chopped|stems?|roots?|sprigs?|minced)\b/i;
   const BIRD_MEAT = /\b(?:cooked|shredded|pulled|meat|breasts?|leftover|diced|cubed|chopped)\b/i;
