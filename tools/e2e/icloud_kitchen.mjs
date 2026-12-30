@@ -5,7 +5,7 @@
 //   python3 scripts/build_preview.py --device /tmp/khdev && node tools/e2e/icloud_kitchen.mjs /tmp/khdev /tmp/walk
 //
 // Needs Playwright for Node. Prints PASS and FAIL lines, keeps pictures in the second folder, and exits 1 when something failed.
-import http from 'node:http'; import { readFileSync, existsSync, mkdirSync } from 'node:fs'; import { dirname, extname, join } from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+import http from 'node:http'; import { readFileSync, readdirSync, mkdirSync } from 'node:fs'; import { dirname, extname, join, relative, sep } from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = createRequire('/usr/lib/node_modules/')('playwright'); }
 const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
@@ -13,7 +13,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { cloud } = await import('../../tests/js/icloud_lab.mjs');
 async function lab(dir, out) {
   mkdirSync(out,{recursive:true});
-  const srv = http.createServer((q,r)=>{ const p=join(dir, decodeURIComponent(q.url.split('?')[0])==='/'?'index.html':decodeURIComponent(q.url.split('?')[0])); if(!existsSync(p)){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':TYPES[extname(p)]||'application/octet-stream'}); r.end(readFileSync(p)); });
+  // Only the files the folder holds are served: the address is looked up in this list and never becomes a path.
+  const files = new Map(readdirSync(dir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>{ const p=join(f.parentPath,f.name); return ['/'+relative(dir,p).split(sep).join('/'), p]; }));
+  files.set('/', files.get('/index.html'));
+  const srv = http.createServer((q,r)=>{ const p=files.get(decodeURIComponent(q.url.split('?')[0])); if(!p){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':TYPES[extname(p)]||'application/octet-stream'}); r.end(readFileSync(p)); });
   await new Promise(k=>srv.listen(0,'127.0.0.1',k)); const base=`http://127.0.0.1:${srv.address().port}`;
   const browser = await pw.chromium.launch(); const c = cloud();
   const device = async (name, width, height, opt={}) => {

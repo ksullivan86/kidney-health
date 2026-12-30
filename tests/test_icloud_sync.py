@@ -32,7 +32,7 @@ def test_the_pantry_the_lists_and_the_prep_stay_in_step():
 def test_the_page_and_the_app_hold_the_same_rule():
     assert re.search(r"const KINDS = \[([^\]]*)\]", PAGE).group(1) == "'food', 'meal', 'entry', 'symptom'"
     assert "NAMED = { food: 'food', meal: 'meal', entry: 'entry', symptom: 'note' }" in PAGE
-    assert 'kinds: Set<String> = ["food", "meal", "entry", "note"].union(kitchen)' in RULES
+    assert 'kinds: Set<String> = kitchen.union(["food", "meal", "entry", "note"])' in RULES
     kitchen = re.search(r"const KINDS = \[([^\]]*)\]", KITCHEN).group(1).replace("'", '"')
     assert f"kitchen: Set<String> = [{kitchen}]" in RULES
     assert "!(kind === 'activity' && row.entry && ctx.low.has(row.entry))" in KITCHEN  # what treated a low stays

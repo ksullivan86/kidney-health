@@ -6,7 +6,7 @@ import Foundation
 
 public enum CloudRules {
     /// The kinds of row that may go. Nothing else is ever saved.
-    public static let kinds: Set<String> = ["food", "meal", "entry", "note"].union(kitchen)
+    public static let kinds: Set<String> = kitchen.union(["food", "meal", "entry", "note"])
     /// The kitchen's kinds (js/mock/icloud_kitchen.js). "activity" is Feed Me's list of what went in and out of the pantry.
     static let kitchen: Set<String> = ["pantry", "list", "item", "batch", "prep", "cook", "price", "activity"]
     /// The one record that holds the settings (js/mock/icloud_settings.js).
