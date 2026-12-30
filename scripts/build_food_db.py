@@ -420,10 +420,11 @@ def hardly_counts(food: dict) -> bool:
 
 def said_by_name(food: dict) -> dict:
     """What a food's own name says already. ``is``: a line may say it too ("fully cooked ham"). ``lean``: "full-fat" is another food.
-    ``main``: meat or fish, which a recipe is about, so a line without an amount is asked about."""
+    ``fresh``: not what a can holds. ``main``: meat or fish, which a recipe is about, so a line without an amount is asked about."""
     name = food["name"].lower()
     states = [word for word, said in (("cooked", r"cooked|roasted|boiled|baked"), ("canned", "canned"), ("dried", "dried|dry")) if re.search(said, name)]
     return {**({"is": states} if states else {}), **({"lean": True} if re.search(r"nonfat|low fat|part skim|reduced fat|2%|skim", name) else {}),
+            **({"fresh": True} if re.search(r"\braw\b|frozen", name) and food["category"] in ("Vegetables", "Fruits") else {}),
             **({"main": True} if food["category"] in ("Meat, Poultry & Eggs", "Fish & Seafood") else {})}
 
 

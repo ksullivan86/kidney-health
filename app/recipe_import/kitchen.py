@@ -178,10 +178,11 @@ def _named(text: str) -> list[str]:
     found = _phrase(first)
     if found is None and second == ["water"]:  # "jackfruit in brine or water" is not water
         return first
-    for size in (1, 2):
+    rest_found = _phrase(second)  # "grated or shredded parmesan cheese" is parmesan cheese, not grated cheese
+    for size in (2, 1):  # "long grain or basmati brown rice" is long grain brown rice
         both = [*first, *second[-size:]]
         got = _phrase(both) if len(second) >= size else None
-        if got and got[2] + got[3] == len(both) and got[3] > size and (found is None or got[3] > found[3]):
+        if got and got[2] + got[3] == len(both) and got[3] > size and (found is None or got[3] > found[3]) and not (found is None and rest_found and rest_found[3] >= got[3]):
             return both
     return first if found else second
 
@@ -315,14 +316,9 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> f
         plain = plain[:cut.start()]
     in_brackets = " ".join(m.group(1) for m in _PAREN.finditer(low) if not re.search("cut|piece|dice", m.group(1)))
     grams: float | None = None
-    canned = bool(_CANNED.search(this_way(text)))
+    poured_off = False  # the weight on the line is already without the liquid: "(240 g drained)"
     if unit in P.MASS_G:
         grams = amount * P.MASS_G[unit]
-        if canned and "drained" in food:
-            if food["drained"] > 0:
-                grams *= food["drained"]
-            elif _DRAINED.search(this_way(text)):
-                return None  # what the can holds without its liquid is on the label
     else:
         after = P.take_quantity(text)[1]
         second = P.take_unit(after)[1] if unit in ML else ""
@@ -333,7 +329,8 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> f
             if mass is None and grams is None and "," in m.group(1) and not _OTHER.search(m.group(1)):  # "(~10 pieces, 75g/2.5oz)"
                 mass = next((_mass_in(part) for part in m.group(1).split(",")[1:] if _ONLY_MASS.match(part)), None)
             if mass is not None:
-                each = after.startswith(m.group(0)) or re.search(r"\beach\b|\bshell-on\b", low[m.start():]) is not None or _one_each(mass, amount, food, text)
+                poured_off = _DRAINED.search(m.group(1)) is not None
+                each = after.startswith(m.group(0)) or (unit == "can" and "total" not in low and mass >= 100) or re.search(r"\beach\b|\bshell-on\b", low[m.start():]) is not None or _one_each(mass, amount, food, text)
                 grams = mass * (amount if each and (unit is None or unit in P.COUNT_UNITS) else 1)
                 break
         apiece = _MASS_EACH.search(text) if grams is None and unit is None else None  # "4 fillets (wild caught, about 250 grams each)"
@@ -347,6 +344,11 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> f
             if mass is not None:
                 grams = mass * (amount if re.match(r"[^,(;]{0,25}\beach\b", tail, re.IGNORECASE) else 1)
     if grams is not None:
+        if "drained" in food and not poured_off and (unit == "can" or _CANNED.search(this_way(text))):
+            if food["drained"] > 0:
+                grams *= food["drained"]
+            elif _DRAINED.search(this_way(text)):
+                return None  # what the can holds without its liquid is on the label
         if "bone" in food and not _BONELESS.search(text) and (food.get("bones") or _BONES.search(text)):
             grams *= food["bone"]  # bought with its bones: what is eaten
         return grams * food["cooked"] if "cooked" in food and not re.search(r"\bcooked\b", low) else grams
@@ -524,7 +526,7 @@ def read_line(parsed: dict[str, Any]) -> dict[str, Any]:
     if "tsp" in food and parsed["unit"] == "tsp" and key == "coriander" and not _LEAFY.search(text):  # a teaspoon of "coriander" is the spice
         fdc_id = food["tsp"]
         food = table()["foods"][str(fdc_id)]
-    if food.get("dry") and _CANNED.search(P.no_brackets(this_way(text)).split(",", 1)[0]):  # "1 can adzuki beans" for dry beans
+    if (food.get("dry") or food.get("fresh")) and (parsed["unit"] == "can" or _CANNED.search(P.no_brackets(this_way(text)).split(",", 1)[0])):  # "1 can adzuki beans" for dry beans
         sure = False
     close = group == "close"
     if silent:

@@ -21972,6 +21972,331 @@
     "ingredient"
    ],
    "kidney_notes": null
+  },
+  {
+   "fdc_id": 169254,
+   "name": "Mushrooms, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (78 g)",
+   "serving_g": 78,
+   "nutrients": {
+    "calories_kcal": 19.5,
+    "protein_g": 1.5,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 4.0,
+    "fiber_g": 1.9,
+    "sugar_g": 1.8,
+    "sodium_mg": 332,
+    "potassium_mg": 101,
+    "phosphorus_mg": 51,
+    "calcium_mg": 9,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170013,
+   "name": "Peas, green, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (87.5 g)",
+   "serving_g": 87.5,
+   "nutrients": {
+    "calories_kcal": 59.5,
+    "protein_g": 3.9,
+    "fat_g": 0.7,
+    "sat_fat_g": 0.1,
+    "carbs_g": 9.9,
+    "fiber_g": 4.3,
+    "sugar_g": 2.6,
+    "sodium_mg": 239,
+    "potassium_mg": 93,
+    "phosphorus_mg": 59,
+    "calcium_mg": 20,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169966,
+   "name": "Beets, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup, slices (85 g)",
+   "serving_g": 85,
+   "nutrients": {
+    "calories_kcal": 26.3,
+    "protein_g": 0.8,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 6.1,
+    "fiber_g": 1.5,
+    "sugar_g": 4.7,
+    "sodium_mg": 165,
+    "potassium_mg": 126,
+    "phosphorus_mg": 14,
+    "calcium_mg": 13,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169143,
+   "name": "Green beans, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (67.5 g)",
+   "serving_g": 67.5,
+   "nutrients": {
+    "calories_kcal": 14.2,
+    "protein_g": 0.7,
+    "fat_g": 0.3,
+    "sat_fat_g": 0.1,
+    "carbs_g": 2.8,
+    "fiber_g": 1.3,
+    "sugar_g": 1.0,
+    "sodium_mg": 181,
+    "potassium_mg": 65,
+    "phosphorus_mg": 15,
+    "calcium_mg": 25,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170396,
+   "name": "Carrots, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup, slices (73 g)",
+   "serving_g": 73,
+   "nutrients": {
+    "calories_kcal": 18.2,
+    "protein_g": 0.5,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 4.0,
+    "fiber_g": 1.1,
+    "sugar_g": 1.8,
+    "sodium_mg": 177,
+    "potassium_mg": 131,
+    "phosphorus_mg": 18,
+    "calcium_mg": 18,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170444,
+   "name": "Potatoes, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (90 g)",
+   "serving_g": 90,
+   "nutrients": {
+    "calories_kcal": 54.0,
+    "protein_g": 1.3,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 12.2,
+    "fiber_g": 2.1,
+    "sugar_g": null,
+    "sodium_mg": 197,
+    "potassium_mg": 206,
+    "phosphorus_mg": 25,
+    "calcium_mg": 4,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169286,
+   "name": "Spinach, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (107 g)",
+   "serving_g": 107,
+   "nutrients": {
+    "calories_kcal": 24.6,
+    "protein_g": 3.0,
+    "fat_g": 0.5,
+    "sat_fat_g": 0.1,
+    "carbs_g": 3.6,
+    "fiber_g": 2.6,
+    "sugar_g": 0.4,
+    "sodium_mg": 345,
+    "potassium_mg": 370,
+    "phosphorus_mg": 47,
+    "calcium_mg": 136,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169207,
+   "name": "Asparagus, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (121 g)",
+   "serving_g": 121,
+   "nutrients": {
+    "calories_kcal": 23.0,
+    "protein_g": 2.6,
+    "fat_g": 0.8,
+    "sat_fat_g": 0.2,
+    "carbs_g": 3.0,
+    "fiber_g": 1.9,
+    "sugar_g": 1.3,
+    "sodium_mg": 347,
+    "potassium_mg": 208,
+    "phosphorus_mg": 52,
+    "calcium_mg": 19,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172882,
+   "name": "Soup, tomato, condensed",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "1/2 cup (121 g)",
+   "serving_g": 121,
+   "nutrients": {
+    "calories_kcal": 79.9,
+    "protein_g": 1.8,
+    "fat_g": 0.5,
+    "sat_fat_g": 0.1,
+    "carbs_g": 18.4,
+    "fiber_g": 1.3,
+    "sugar_g": 10.0,
+    "sodium_mg": 456,
+    "potassium_mg": 680,
+    "phosphorus_mg": 38,
+    "calcium_mg": 16,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170569,
+   "name": "Brazil nuts",
+   "category": "Legumes, Nuts & Seeds",
+   "serving_desc": "1 oz (6 nuts) (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 186.8,
+    "protein_g": 4.1,
+    "fat_g": 19.0,
+    "sat_fat_g": 4.6,
+    "carbs_g": 3.3,
+    "fiber_g": 2.1,
+    "sugar_g": 0.7,
+    "sodium_mg": 1,
+    "potassium_mg": 187,
+    "phosphorus_mg": 206,
+    "calcium_mg": 45,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170160,
+   "name": "Almond paste",
+   "category": "Sweets & Snacks",
+   "serving_desc": "1 oz (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 129.8,
+    "protein_g": 2.6,
+    "fat_g": 7.9,
+    "sat_fat_g": 0.7,
+    "carbs_g": 13.6,
+    "fiber_g": 1.4,
+    "sugar_g": 10.3,
+    "sodium_mg": 3,
+    "potassium_mg": 89,
+    "phosphorus_mg": 73,
+    "calcium_mg": 49,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168446,
+   "name": "Potato flour",
+   "category": "Grains & Breads",
+   "serving_desc": "1/4 cup (40 g)",
+   "serving_g": 40,
+   "nutrients": {
+    "calories_kcal": 142.8,
+    "protein_g": 2.8,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 33.2,
+    "fiber_g": 2.4,
+    "sugar_g": 1.4,
+    "sodium_mg": 22,
+    "potassium_mg": 400,
+    "phosphorus_mg": 67,
+    "calcium_mg": 26,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 173760,
+   "name": "Black-eyed peas, canned",
+   "category": "Legumes, Nuts & Seeds",
+   "serving_desc": "1/2 cup (120 g)",
+   "serving_g": 120,
+   "nutrients": {
+    "calories_kcal": 92.4,
+    "protein_g": 5.7,
+    "fat_g": 0.7,
+    "sat_fat_g": 0.2,
+    "carbs_g": 16.4,
+    "fiber_g": 4.0,
+    "sugar_g": null,
+    "sodium_mg": 352,
+    "potassium_mg": 206,
+    "phosphorus_mg": 84,
+    "calcium_mg": 24,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
   }
  ]
 }

@@ -1293,6 +1293,31 @@ more(171324, "=fenugreek leaf; =dried fenugreek leaf; =kasoori methi; =kasuri me
 # What is left of these when the liquid of the can is poured off is not in USDA's tables, so a drained can asks.
 for _wet in (168386, 169094, 169096, 169126, 169145, 169210, 169701, 170016, 170067, 168569, 172421):
     more(_wet, drained=-1)
+# From a can: more salt than the fresh ones, so they are foods of their own. ``drained`` is USDA's can without its liquid over the whole can.
+r(169254, "canned mushroom; canned sliced mushroom; canned button mushroom; can mushroom; can sliced mushroom", {"can": 132}, new=("Mushrooms, canned, drained", VEG, "1/2 cup", 78))
+r(170013, "canned pea; canned green pea; canned sweet pea; can pea; can green pea; can sweet pea", {"can": 313}, new=("Peas, green, canned, drained", VEG, "1/2 cup", 87.5), drained=0.65)
+r(169966, "canned beet; canned sliced beet; canned diced beet; can beet; can sliced beet; canned beetroot", {"can": 294, "slice": 8}, new=("Beets, canned, drained", VEG, "1/2 cup, slices", 85), drained=0.67)
+r(169143, "canned green bean; can green bean; canned cut green bean; canned french cut green bean; canned french style green bean", {"can": 262}, new=("Green beans, canned, drained", VEG, "1/2 cup", 67.5), drained=0.62)
+r(170396, "canned carrot; can carrot; canned sliced carrot", {"can": 284}, new=("Carrots, canned, drained", VEG, "1/2 cup, slices", 73), drained=0.625)
+r(170444, "canned potato; can potato; canned whole potato; canned new potato; canned sliced potato", {"each": 35}, new=("Potatoes, canned, drained", VEG, "1/2 cup", 90), drained=-1)
+r(169286, "canned spinach; can spinach", new=("Spinach, canned, drained", VEG, "1/2 cup", 107), drained=-1)
+r(169207, "canned asparagus; can asparagus; canned asparagus spear", {"can": 248, "spear": 18}, new=("Asparagus, canned, drained", VEG, "1/2 cup", 121), drained=0.6)
+r(169930, "canned peach; can peach; canned sliced peach; canned diced peach; peach in juice; canned peach slice; sliced peach in juice; can sliced peach; =peach in syrup; canned peach half", drained=-1)
+r(169936, "canned pear; can pear; canned sliced pear; canned diced pear; pear in juice; =pear in syrup; canned pear half", drained=-1)
+r(172882, "condensed tomato soup; tomato soup; can tomato soup; canned tomato soup; canned condensed tomato soup", {"can": 294}, new=("Soup, tomato, condensed", PREP, "1/2 cup", 121), also={"can": "10.75 oz"}, cup=242)
+r(170569, "brazil nut; brazilnut", {"each": 5}, new=("Brazil nuts", NUT, "1 oz (6 nuts)", 28.35))
+r(170160, "almond paste; =marzipan", new=("Almond paste", SWEET, "1 oz", 28.35))
+r(168446, "potato flour", new=("Potato flour", GRAIN, "1/4 cup", 40))
+more(169214, "canned yellow corn; can yellow corn; can cream corn; canned cream corn; yellow corn drained")
+more(171247, "freshly grated parmesan cheese")
+more(170932, "korean pepper flake; =korean red pepper flake")
+more(168570, "=arbol pepper; =arbol chili pepper; =chile de arbol pepper")
+more(170106, "fresno chili pepper")
+more(171688, "honey crisp apple; honey crisp")
+more(173435, "chevre cheese")
+more(169247, "romain lettuce; romain")
+more(173904, "rolled old fashioned oat; old fashioned rolled oat")
+r(173760, "canned black eyed pea; can black eyed pea; canned blackeyed pea; canned black eye pea; canned cowpea; can blackeyed pea", {"can": 266}, new=("Black-eyed peas, canned", NUT, "1/2 cup", 120), also={"can": "drained kidney beans, fdc 174285"}, drained=0.61)
 
 # ------------------------------------------------------------------ Marks, as on the same kind of food in the built-in list
 _BROTHS = ("Chicken broth, reduced sodium", "Chicken broth, regular", "Beef broth, reduced sodium", "Beef broth, regular", "Vegetable broth")
