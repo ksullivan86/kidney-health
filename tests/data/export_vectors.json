@@ -19,12 +19,12 @@
  "doc": {
   "format": "kidney-health-export",
   "version": 1,
-  "exported_at": "2026-12-30T20:42:02.891836Z",
+  "exported_at": "2026-12-30T20:47:01.505862Z",
   "app_version": "0.66.0",
   "user": {
    "username": "admin",
    "display_name": "",
-   "created_at": "2026-12-30T20:42:01.991480Z",
+   "created_at": "2026-12-30T20:47:00.579926Z",
    "email": null,
    "email_confirmed_at": null
   },
@@ -55,7 +55,7 @@
    "pd_dialysate_kcal": null,
    "ckd_stage_chosen": false,
    "diabetes_chosen": false,
-   "updated_at": "2026-12-30T20:42:02.891897Z"
+   "updated_at": "2026-12-30T20:47:01.505921Z"
   },
   "settings": {},
   "log_entries": [
@@ -101,7 +101,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "0c54d966-79c0-406d-a7d0-5298bb8712f5",
+    "client_id": "ed1d441b-4b9a-4947-927b-54c08232df05",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -116,7 +116,7 @@
     "id": 2,
     "date": "2026-10-05",
     "meal": "lunch",
-    "food_id": 894,
+    "food_id": 901,
     "food_name": "Mum's \"special\" stew, with rice",
     "servings": 0.5,
     "grams": 150.0,
@@ -154,7 +154,7 @@
     ],
     "kidney_rating": "red",
     "purpose": null,
-    "client_id": "8dbfe40e-7f73-400f-8d15-da83339c2534",
+    "client_id": "a38caf64-41b8-428c-a17e-02ba70be3bcb",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -192,7 +192,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": "hypo",
-    "client_id": "371f2df6-a9d9-4365-87cd-9d634d8da88a",
+    "client_id": "4ffb3670-a009-4492-8681-4cba9388eb1b",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -207,7 +207,7 @@
     "id": 4,
     "date": "2026-10-07",
     "meal": "dinner",
-    "food_id": 895,
+    "food_id": 902,
     "food_name": "-Crème brûlée tea ＝",
     "servings": 1.0,
     "grams": null,
@@ -230,7 +230,7 @@
     "warnings": [],
     "kidney_rating": "green",
     "purpose": null,
-    "client_id": "3086c922-720b-4be7-b03a-256735424956",
+    "client_id": "68a8e9fd-94b1-4bf8-a1c0-ae1b5c638e92",
     "group_id": null,
     "group_name": null,
     "group_meal_id": null,
@@ -244,7 +244,7 @@
   ],
   "custom_foods": [
    {
-    "id": 894,
+    "id": 901,
     "name": "Mum's \"special\" stew, with rice",
     "brand": "=HYPERLINK(\"http://evil\")",
     "category": "Mixed dishes",
@@ -306,10 +306,10 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "573bbb70-2662-4605-8dda-8b683e85ad57"
+    "client_id": "1b9cffba-7bcb-4dcf-84b9-fa5bcf2fa1ae"
    },
    {
-    "id": 895,
+    "id": 902,
     "name": "-Crème brûlée tea ＝",
     "brand": null,
     "category": null,
@@ -344,10 +344,10 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "883d73b4-49b8-4e3b-9dde-6ab3cf629e34"
+    "client_id": "323304e0-885b-44f7-a74f-2493d94f54bf"
    },
    {
-    "id": 896,
+    "id": 903,
     "name": "Old crackers",
     "brand": null,
     "category": null,
@@ -388,14 +388,14 @@
     "quality": [],
     "additives": [],
     "ingredients_text": null,
-    "client_id": "7fc12b4a-877e-4c6d-9578-fb8763c548cc"
+    "client_id": "0c531a40-5d25-47a5-818e-f4d359919f6b"
    }
   ],
   "linked_foods": [],
   "meal_templates": [
    {
     "id": 1,
-    "client_id": "9c1acc65-2076-4b3e-9254-4fb3d4309d7a",
+    "client_id": "cbb0b830-c0a8-4ad1-8ebc-d9deab120ac0",
     "name": "@SUM(1+1) lunch",
     "note": "for work, packed",
     "meal_hint": null,
@@ -423,7 +423,7 @@
       "hidden": false
      },
      {
-      "food_id": 894,
+      "food_id": 901,
       "food_name": "Mum's \"special\" stew, with rice",
       "servings": 0.333,
       "serving_desc": "1 bowl, about 300 g",
@@ -445,7 +445,7 @@
       "hidden": false
      },
      {
-      "food_id": 896,
+      "food_id": 903,
       "food_name": "Old crackers",
       "servings": 1.0,
       "serving_desc": "4",
@@ -516,13 +516,13 @@
    },
    {
     "id": 2,
-    "client_id": "106a1a30-4629-4015-a9cd-822ea3acf953",
+    "client_id": "792b980f-9fdd-4060-b7b4-70bf7b1e306d",
     "name": "Just tea",
     "note": null,
     "meal_hint": null,
     "items": [
      {
-      "food_id": 895,
+      "food_id": 902,
       "food_name": "-Crème brûlée tea ＝",
       "servings": 1.0,
       "serving_desc": "1 cup",
@@ -603,7 +603,7 @@
     "taken_on": "2026-10-05",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "d64861a8-0878-4802-91af-2ddfd7d63282"
+    "client_id": "1cbb247e-c3c8-4b92-a3a3-b487980b3b9d"
    },
    {
     "id": 2,
@@ -615,7 +615,7 @@
     "taken_on": "2026-10-06",
     "note": "=fasting, early",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "5ad854ab-a856-4fcb-8f4e-8203fce7a26c"
+    "client_id": "ad2e6112-9a8c-4d97-9e30-3b8ce877c8f4"
    },
    {
     "id": 3,
@@ -627,7 +627,7 @@
     "taken_on": "2026-10-07",
     "note": "",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "60ef1f3a-2402-465e-b8f9-0d49ea9bb826"
+    "client_id": "88687ff0-149d-4ebe-b0de-6289c444af89"
    }
   ],
   "symptoms": [
@@ -639,7 +639,7 @@
     "severity": 1,
     "note": "after dialysis",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "d17815d4-531a-4d41-b6d2-cf02232c1aba"
+    "client_id": "0952fc3a-c6a9-4ee3-b591-16d6f5b779dd"
    },
    {
     "id": 2,
@@ -649,7 +649,7 @@
     "severity": 2,
     "note": "line one\nline two",
     "created_at": "2026-10-07T09:00:00Z",
-    "client_id": "743f9732-69a7-41ce-bd7b-624cf50d169d"
+    "client_id": "1007ec0d-11f0-4291-b96d-cbcb3b59154e"
    }
   ],
   "weights": [
@@ -664,7 +664,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "2fdcedcb-6242-497c-8b81-c88d58fc7f4d"
+    "client_id": "e39802bc-b6d1-4a61-95a8-7d2ae16ea69b"
    },
    {
     "id": 2,
@@ -677,7 +677,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "bea38b2c-f47d-449a-b517-177201242bb9"
+    "client_id": "14568f38-4ce4-4b35-a2f9-dabed273f868"
    }
   ],
   "blood_pressures": [
@@ -694,7 +694,7 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "a86ae7e7-0950-4b5c-8cfb-7a7754cfc92a"
+    "client_id": "e5e378ea-efb7-4271-b773-63a7d034355d"
    },
    {
     "id": 2,
@@ -709,14 +709,14 @@
     "source_key": null,
     "created_at": "2026-10-07T09:00:00Z",
     "updated_at": "2026-10-07T09:00:00Z",
-    "client_id": "c72d97c9-0d61-4adf-9c44-05f38154711f"
+    "client_id": "3107c81d-e935-436f-a398-7e7b2236f427"
    }
   ],
   "ai_audit": [],
   "activity": [
    {
     "id": 2,
-    "at": "2026-12-30T20:42:02.365064Z",
+    "at": "2026-12-30T20:47:00.990821Z",
     "actor_user_id": 1,
     "ip_prefix": null,
     "action": "login.succeeded",
@@ -897,7 +897,7 @@
    {
     "id": 1,
     "name": "Oats, rolled",
-    "food_id": 894,
+    "food_id": 901,
     "food_name": "Mum's \"special\" stew, with rice",
     "place": "cupboard",
     "unit": "g",
@@ -963,19 +963,19 @@
    "builtin",
    null
   ],
-  "894": [
+  "901": [
    "custom",
    null
   ],
-  "895": [
+  "902": [
    "custom",
    null
   ]
  },
  "files": {
-  "log.csv": "id,date,meal,status,food_id,food_name,servings,grams,note,calories_kcal,protein_g,fat_g,sat_fat_g,carbs_g,fiber_g,sugar_g,sodium_mg,potassium_mg,phosphorus_mg,calcium_mg,fluid_ml,created_at,updated_at,purpose,source,source_license\r\n1,2026-10-05,breakfast,eaten,22,\"Banana, raw\",1.5,,'+cmd|' /C calc'!A0,157.5,2.0,0.6,0.2,40.5,4.7,21.6,2,633,39,9,0,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z,,builtin,\r\n2,2026-10-05,lunch,eaten,894,\"Mum's \"\"special\"\" stew, with rice\",0.5,150.0,\"half, \"\"warm\"\"\",,6.2,,,10.0,,,351,205,60,,0,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z,,custom,\r\n3,2026-10-06,snack,eaten,394,Glucose tablet (4 g carb),4.0,,,64.0,0.0,0.0,0.0,16.0,0.0,16.0,0,0,0,0,0,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z,hypo,builtin,\r\n4,2026-10-07,dinner,planned,895,'-Crème brûlée tea ＝,1.0,,\"'@later\nmaybe\",,,,,,,,,50,,,240,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z,,custom,\r\n",
-  "foods.csv": "id,name,brand,category,source,fdc_id,serving_desc,serving_g,gtin,source_license,source_url,calories_kcal,protein_g,fat_g,sat_fat_g,carbs_g,fiber_g,sugar_g,sodium_mg,potassium_mg,phosphorus_mg,calcium_mg,fluid_ml,flags,kidney_notes\r\n894,\"Mum's \"\"special\"\" stew, with rice\",\"'=HYPERLINK(\"\"http://evil\"\")\",Mixed dishes,custom,,\"1 bowl, about 300 g\",300.0,,,,,12.3,,,20.0,,,701,410,120,,0,,\"Soak the potatoes first.\nThen boil them.\"\r\n895,'-Crème brûlée tea ＝,,,custom,,1 cup,240.5,,,,,,,,,,,,50,,,240,counts_as_fluid,\r\n896,Old crackers,,,custom,,4,20.0,,,,,,,,,,,180,,,,0,,\r\n",
-  "meals.csv": "meal_id,meal_name,note,food_id,food_name,servings\r\n1,'@SUM(1+1) lunch,\"for work, packed\",22,\"Banana, raw\",2.0\r\n1,'@SUM(1+1) lunch,\"for work, packed\",894,\"Mum's \"\"special\"\" stew, with rice\",0.333\r\n1,'@SUM(1+1) lunch,\"for work, packed\",896,Old crackers,1.0\r\n2,Just tea,,895,'-Crème brûlée tea ＝,1.0\r\n",
+  "log.csv": "id,date,meal,status,food_id,food_name,servings,grams,note,calories_kcal,protein_g,fat_g,sat_fat_g,carbs_g,fiber_g,sugar_g,sodium_mg,potassium_mg,phosphorus_mg,calcium_mg,fluid_ml,created_at,updated_at,purpose,source,source_license\r\n1,2026-10-05,breakfast,eaten,22,\"Banana, raw\",1.5,,'+cmd|' /C calc'!A0,157.5,2.0,0.6,0.2,40.5,4.7,21.6,2,633,39,9,0,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z,,builtin,\r\n2,2026-10-05,lunch,eaten,901,\"Mum's \"\"special\"\" stew, with rice\",0.5,150.0,\"half, \"\"warm\"\"\",,6.2,,,10.0,,,351,205,60,,0,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z,,custom,\r\n3,2026-10-06,snack,eaten,394,Glucose tablet (4 g carb),4.0,,,64.0,0.0,0.0,0.0,16.0,0.0,16.0,0,0,0,0,0,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z,hypo,builtin,\r\n4,2026-10-07,dinner,planned,902,'-Crème brûlée tea ＝,1.0,,\"'@later\nmaybe\",,,,,,,,,50,,,240,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z,,custom,\r\n",
+  "foods.csv": "id,name,brand,category,source,fdc_id,serving_desc,serving_g,gtin,source_license,source_url,calories_kcal,protein_g,fat_g,sat_fat_g,carbs_g,fiber_g,sugar_g,sodium_mg,potassium_mg,phosphorus_mg,calcium_mg,fluid_ml,flags,kidney_notes\r\n901,\"Mum's \"\"special\"\" stew, with rice\",\"'=HYPERLINK(\"\"http://evil\"\")\",Mixed dishes,custom,,\"1 bowl, about 300 g\",300.0,,,,,12.3,,,20.0,,,701,410,120,,0,,\"Soak the potatoes first.\nThen boil them.\"\r\n902,'-Crème brûlée tea ＝,,,custom,,1 cup,240.5,,,,,,,,,,,,50,,,240,counts_as_fluid,\r\n903,Old crackers,,,custom,,4,20.0,,,,,,,,,,,180,,,,0,,\r\n",
+  "meals.csv": "meal_id,meal_name,note,food_id,food_name,servings\r\n1,'@SUM(1+1) lunch,\"for work, packed\",22,\"Banana, raw\",2.0\r\n1,'@SUM(1+1) lunch,\"for work, packed\",901,\"Mum's \"\"special\"\" stew, with rice\",0.333\r\n1,'@SUM(1+1) lunch,\"for work, packed\",903,Old crackers,1.0\r\n2,Just tea,,902,'-Crème brûlée tea ＝,1.0\r\n",
   "labs.csv": "id,analyte,value,unit,entered_value,entered_unit,taken_on,note,created_at\r\n1,potassium,5.0,mmol/L,5.0,mmol/L,2026-10-05,,2026-10-07T09:00:00Z\r\n2,creatinine,1.244343891402715,mg/dL,110.0,µmol/L,2026-10-06,\"'=fasting, early\",2026-10-07T09:00:00Z\r\n3,phosphate,4.65,mg/dL,4.65,mg/dL,2026-10-07,,2026-10-07T09:00:00Z\r\n",
   "symptoms.csv": "id,date,symptom,label,severity,note,created_at\r\n1,2026-10-05,tiredness,,1,after dialysis,2026-10-07T09:00:00Z\r\n2,2026-10-06,other,\"Dry mouth, \"\"bad\"\"\",2,\"line one\nline two\",2026-10-07T09:00:00Z\r\n",
   "weights.csv": "id,date,time,kg,context,note,source,source_key,created_at,updated_at\r\n1,2026-10-05,07:30,70.25,morning,'-before breakfast,manual,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n2,2026-10-06,,72.0,other,,manual,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n",
@@ -985,7 +985,7 @@
   "body_composition.csv": "date,time,fat_pct,muscle_kg,water_kg,bone_kg,source\r\n2026-10-05,07:05,24.3,57.45,,3.01,withings\r\n",
   "blood_sugar.csv": "id,date,time,mg_dl,context,note,source,created_at\r\n1,2026-10-05,07:20,62.0,before_meal,\"'=shaky, \"\"low\"\"\",manual,2026-10-07T09:00:00Z\r\n2,2026-10-06,,212.4,after_meal,,manual,2026-10-07T09:00:00Z\r\n",
   "peptides.csv": "id,date,time,name,amount,unit,site,note,created_at\r\n1,2026-10-05,08:00,Tirzepatide,2.5,mg,abdomen_left,\"'=after, \"\"lunch\"\"\",2026-10-07T09:00:00Z\r\n2,2026-10-06,,BPC-157,250.0,mcg,,,2026-10-07T09:00:00Z\r\n",
-  "pantry.csv": "id,name,food_id,food_name,place,unit,packs,pack_g,open_g,tare_g,best_before,barcode,created_at,updated_at\r\n1,\"Oats, rolled\",894,\"Mum's \"\"special\"\" stew, with rice\",cupboard,g,2,500.0,320.0,35.0,2027-03-01,05000112637922,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n2,Bananas,22,\"Banana, raw\",fridge,g,6,,,,,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n3,\"'=Mystery tin, \"\"old\"\"\",,,freezer,g,0,,0.0,,,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n",
+  "pantry.csv": "id,name,food_id,food_name,place,unit,packs,pack_g,open_g,tare_g,best_before,barcode,created_at,updated_at\r\n1,\"Oats, rolled\",901,\"Mum's \"\"special\"\" stew, with rice\",cupboard,g,2,500.0,320.0,35.0,2027-03-01,05000112637922,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n2,Bananas,22,\"Banana, raw\",fridge,g,6,,,,,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n3,\"'=Mystery tin, \"\"old\"\"\",,,freezer,g,0,,0.0,,,,2026-10-07T09:00:00Z,2026-10-07T09:00:00Z\r\n",
   "README.txt": "Kidney Health export\n====================\n\nThis archive holds everything this server stores about your account, in two forms:\n\n* export.json  - every record, in a documented JSON format (\"kidney-health-export\", version 1). To move\n                 to another server, unzip it, then use Settings > Account > Your data > \"Import from a\n                 file\" on the new server and choose export.json.\n* log.csv      - your food log (eaten and planned entries) with the nutrient snapshot of each entry.\n* foods.csv    - foods you created, and shared foods you imported or scanned.\n* meals.csv    - your saved meals, one line per food.\n* labs.csv     - your lab results (empty if you have none).\n* symptoms.csv - the symptoms you recorded, with date and severity (1 mild, 2 moderate, 3 severe; empty if none).\n* weights.csv  - the weights you recorded, in kilograms, with the date, time and when they were taken (empty if none).\n* blood_pressure.csv - the blood pressure readings you recorded: top number (systolic) and bottom number (diastolic) in mmHg,\n                 pulse, date, time and when they were taken (empty if none).\n* activity.csv - your days from Whoop: calories burned, strain, recovery, heart rate, HRV, breathing, sleep (empty if none).\n* workouts.csv - your workouts from Whoop: date, start, end, sport, calories burned, strain, heart rate (empty if none).\n* body_composition.csv - body fat, muscle, water and bone from your Withings scale (empty if none).\n* blood_sugar.csv - your blood sugar readings in mg/dL, with date, time and when they were taken (empty if none).\n* peptides.csv - your peptide log as you typed it (empty if none).\n* pantry.csv   - what is in your cupboard, fridge and freezer: packs, grams and best-before date (empty if none).\n\nexport.json also holds your food preferences (the foods you marked More like this, Less often or Not for me,\nand the foods where you switched off what the app learned from your log; the food groups you chose are in\n\"settings\"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as\nthe server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.\nIf you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.\nIt also holds the shopping lists you made, and your recipes' tags, ratings, favourites and the days you cooked them.\n\nWhat is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any\nAPI keys you stored (not even part of them). The person who runs the server keeps backups of the\nwhole database; deleting your account does not reach those backups until they expire.\n\nWhere a food's data came from is in the \"source\" and \"source_license\" columns. Rows marked ODbL-1.0\ncontain information from Open Food Facts (https://world.openfoodfacts.org), which is made available\nunder the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/). Rows marked CC0-1.0\ncome from USDA FoodData Central (public domain).\n\nThe numbers are what the app recorded. They are not medical advice; talk to your kidney team or\ndietitian about your targets.\n"
  },
  "readme_brand": {

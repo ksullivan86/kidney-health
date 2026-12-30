@@ -29,32 +29,35 @@
     + 'grated grater greasing green grind ground haa half halved handful happy harvest head healthy heaped heaping hearty heinz '
     + 'hellmann hershey high higher hine homemade homestyle hot hothouse house huge hulled husked i if in inch info inspired intact '
     + 'into item its jar jarred jersey joe juiced juicy julienned jumbo just keep kg kid kikkoman kilo kind king kirkland knob knorr '
-    + 'known kraft lake land large lb leaf lean leaving left leftover lengthwise level lg lifeway light lightly like little loaf log '
-    + 'long loosely lovely lower lrg lurpak made maggi maldon marzetti mashed massive matchstick mature mazola mccann mccormick '
-    + 'meaty med medium melt melted meyer mild mill mince minced mini mission ml moon more morton mouth muir my naked natural '
-    + 'naturally nature navel needed nestle new nice note nub ok okay old on one only optional or orange organic orginal original '
-    + 'ounce our out over oz ozs pack package packed packet pale pam part paso pasteurized pasture patted pc pcs peel peeled persian '
-    + 'pete philadelphia picked piece pillsbury pinch pink pint pitted pkg pkt plain plump plus pompeian portion pot pound pre '
-    + 'prebaked preference preferred premium prepared pressed primal private progresso punnet pure purple quaker quality quart '
-    + 'quarter quartered rainbow raised range rao rasher raw ready real recipe recipetin red refined refrigerated refrigerator '
+    + 'known kraft lake land large lb leaf lean leaving left leftover lengthwise level leveled lg lifeway light lightly like little '
+    + 'loaf log long loosely lovely lower lrg lurpak made maggi maldon marzetti mashed massive matchstick mature mazola mccann '
+    + 'mccormick meaty med medium melt melted meyer mild mill mince minced mini mission ml moon more morton mouth muir my naked '
+    + 'natural naturally nature navel needed nestle new nice note nub ok okay old on one only optional or orange organic orginal '
+    + 'original ounce our out over oz ozs pack package packed packet pale pam part paso pasteurized pasture patted pc pcs peel '
+    + 'peeled persian pete philadelphia picked piece pillsbury pinch pink pint pitted pkg pkt plain plump plus pompeian portion pot '
+    + 'pound pre prebaked preference preferred premium prepared pressed primal private progresso punnet pure purple quaker quality '
+    + 'quart quarter quartered rainbow raised range rao rasher raw ready real recipe recipetin red refined refrigerated refrigerator '
     + 'regular removed removing required reserve reserved rib ribbon rinse rinsed ripe ro roasted room rough roughly round royal '
     + 'rustic sachet salted sargento sashimi scant scoop scrubbed season secret section see seeded seedless segment separate '
     + 'separated separately serve serving several shake shamrock shaped sharp shaved shaving sheet shell shelled short shredded '
     + 'shucked sifted simple simply simplynature size sized sizzlefish skin skinless slice sliced slightly sm small smashed smooth '
-    + 'snipped so soft softened some special spicy spiral splash split spoon sprig sprinkle sprinkling square squeeze squeezed stalk '
-    + 'start stem stemmed stick stirred stoned store string stringed strip strong sturdy style sub such super sustainable swanson '
-    + 'swish t tablespoon tablet tail tart taste tasty tb tbs tbsp teaspoon tel temp temperature ten tender thawed their thick '
-    + 'thickly thin thinly thinner third thumb tightly tillamook tin tinned tiny tip to toasted toll top torn tossed total trader '
-    + 'traditional trimmed tsp tub tube type unbaked unbleached uncooked uncured uncut unit unpeeled unpitted unrefined unsalted '
-    + 'unsulfured unsweetened untoasted up use used usual variety velvety very vine warm warmed washed we wedge weighing weight '
-    + 'welfare well wheel whisked white whole wide wild winter wiped with without x yellow yolk you young your zest zested').split(' '));
+    + 'snipped so soft softened some special spicy spiral splash split spoon spooned sprig sprinkle sprinkling square squeeze '
+    + 'squeezed stalk start stem stemmed stick stirred stone stoned store string stringed strip strong sturdy style sub such super '
+    + 'sustainable swanson swish t tablespoon tablet tail tart taste tasty tb tbs tbsp teaspoon tel temp temperature ten tender '
+    + 'thawed their thick thickly thin thinly thinner third thumb tightly tillamook tin tinned tiny tip to toasted toll top torn '
+    + 'tossed total trader traditional trimmed tsp tub tube type unbaked unbleached uncooked uncured uncut unit unpeeled unpitted '
+    + 'unrefined unsalted unsulfured unsweetened untoasted up use used usual variety velvety very vine warm warmed washed we wedge '
+    + 'weighing weight welfare well wheel whisked white whole wide wild winter wiped with without x yellow yolk you young your zest '
+    + 'zested').split(' '));
   const SEASONING_PLAIN = new Set(('american black blend brown california ceylon crumbled crushed dark flake garden grain granule greek herb himalayan hungarian '
     + 'indian iodized italian kashmiri kosher light mexican mild mix pod powder powdered rubbed sea seasoning seed smoked spanish '
     + 'spice stick sweet table tellicherry thai turkish').split(' '));
   const CHANGES = new Set(('canned cooked dried dry light').split(' '));
-  const CUT = /\bor\b|\/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|\bnot\b|\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[/i;
+  const CUT = /\bor\b|\/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|\bin (?:their|its) (?:own |natural )?juices?\b|\bfollowing\b|\baccording\b|\bas per\b|\bnot\b|\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[/i;
   const SWAP = /^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: (?:and|or) (juice|zest))?(?: ?\([^()]*\))? ?(?:of|from) (.*)$/i;
   const PART_FROM = /^(?:the )?(?:kernels|arils|seeds|leaves|florets|meat) (?:from|of) (?=(?:[0-9]|an? |one |two |three |half ))/i; // "kernels from 1 ear corn"
+  const JAR = /\bjars?\b/i; // beans in a jar have a liquid too
+  const NO_SALT = /\bno[- ](?:added[- ])?salt|\bno[- ]salt[- ]added|\bunsalted\b|\bsalt[- ]free\b/i;
   const SHARED = /\bhalf\b|\bslice|\bwedge|\brounds?\b/i; // "2 lemons (1 juiced, 1 sliced)" is not all juice
   const WIPED_DRY = /\b(?:wash|rins|clean|patt?|spun|wip|scrubb|hull|trimm|drain|peel|and|then|well|thoroughly|gently)(?:ed)?,? (?:and )?dr(?:ied|y)\b(?! (?:fruit|herb|cranberr|cherr|mushroom|bean|pasta|bread|yeast|mustard))|\bdried (?:with|on|well|off|thoroughly|completely|using|in)\b/i; // "mushrooms (washed and dried)" are not dried mushrooms
   const LOW_SODIUM = /(?<!or )(?<!if )(?<!use )(?<!using )(?<!than )(?<!for )(?<!not )\b(?:low(?:er)?[- ](?:in )?(?:sodium|salt)|reduced[- ](?:sodium|salt)|(?:salt|sodium)[- ]reduced|no[- ](?:added[- ])?salt|no[- ]salt[- ]added|unsalted|salt[- ]free)\b(?! (?:if|or regular))/i;
@@ -170,7 +173,7 @@
     const mine = thisWay(text);
     const kinds = NOT_KIND.test(mine) ? [] : [...mine.replace(new RegExp(WIPED_DRY.source, 'gi'), ' ').matchAll(new RegExp(NOTE_KIND.source, 'gi'))].map((m) => m[1].toLowerCase());
     if (CANNED.test(mine)) kinds.push('canned');
-    if (LOW_SODIUM.test(text)) kinds.push('low sodium');
+    if (LOW_SODIUM.test(text)) kinds.push(NO_SALT.test(text) && (words.includes('broth') || words.includes('stock')) ? 'unsalted' : 'low sodium');
     let best = phrase(words);
     let kindWords = [];
     for (const kind of kinds) {
@@ -285,7 +288,7 @@
         if (mass != null) grams = mass * (/^[^,(;]{0,25}\beach\b/i.test(tail) ? amount : 1);
       }
     }
-    if (grams != null && has(food, 'drained') && !pouredOff && (unit === 'can' || CANNED.test(thisWay(text)))) {
+    if (grams != null && has(food, 'drained') && !pouredOff && (unit === 'can' || CANNED.test(thisWay(text)) || JAR.test(thisWay(text)))) {
       if (food.drained > 0) grams *= food.drained;
       else if (DRAINED.test(thisWay(text))) return null; // what the can holds without its liquid is on the label
     }

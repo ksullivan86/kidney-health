@@ -22299,6 +22299,184 @@
     "ingredient"
    ],
    "kidney_notes": null
+  },
+  {
+   "fdc_id": 171278,
+   "name": "Milk, goat",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1 cup (244 g)",
+   "serving_g": 244,
+   "nutrients": {
+    "calories_kcal": 168.4,
+    "protein_g": 8.7,
+    "fat_g": 10.1,
+    "sat_fat_g": 6.5,
+    "carbs_g": 10.9,
+    "fiber_g": 0.0,
+    "sugar_g": 10.9,
+    "sodium_mg": 122,
+    "potassium_mg": 498,
+    "phosphorus_mg": 271,
+    "calcium_mg": 327,
+    "fluid_ml": 212
+   },
+   "flags": [
+    "counts_as_fluid",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171541,
+   "name": "Soup, cheese, condensed",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "1/2 cup (124 g)",
+   "serving_g": 124,
+   "nutrients": {
+    "calories_kcal": 101.7,
+    "protein_g": 1.0,
+    "fat_g": 4.9,
+    "sat_fat_g": 3.0,
+    "carbs_g": 14.0,
+    "fiber_g": 2.7,
+    "sugar_g": 4.6,
+    "sodium_mg": 858,
+    "potassium_mg": 46,
+    "phosphorus_mg": 41,
+    "calcium_mg": 45,
+    "fluid_ml": 101
+   },
+   "flags": [
+    "counts_as_fluid",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171304,
+   "name": "Greek yogurt, plain, whole milk",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1 cup (245 g)",
+   "serving_g": 245,
+   "nutrients": {
+    "calories_kcal": 237.7,
+    "protein_g": 22.1,
+    "fat_g": 12.2,
+    "sat_fat_g": 5.9,
+    "carbs_g": 9.8,
+    "fiber_g": 0.0,
+    "sugar_g": 9.8,
+    "sodium_mg": 86,
+    "potassium_mg": 345,
+    "phosphorus_mg": 331,
+    "calcium_mg": 245,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170845,
+   "name": "Cheese, mozzarella, whole milk",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1 oz (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 84.8,
+    "protein_g": 6.3,
+    "fat_g": 6.3,
+    "sat_fat_g": 3.9,
+    "carbs_g": 0.7,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 138,
+    "potassium_mg": 22,
+    "phosphorus_mg": 100,
+    "calcium_mg": 143,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 175247,
+   "name": "Pinto beans, canned, low sodium",
+   "category": "Legumes, Nuts & Seeds",
+   "serving_desc": "1/2 cup (120 g)",
+   "serving_g": 120,
+   "nutrients": {
+    "calories_kcal": 98.4,
+    "protein_g": 5.5,
+    "fat_g": 0.7,
+    "sat_fat_g": 0.1,
+    "carbs_g": 18.2,
+    "fiber_g": 5.5,
+    "sugar_g": 1.2,
+    "sodium_mg": 175,
+    "potassium_mg": 331,
+    "phosphorus_mg": 110,
+    "calcium_mg": 56,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168174,
+   "name": "Strawberries, frozen, sweetened",
+   "category": "Fruits",
+   "serving_desc": "1/2 cup (127.5 g)",
+   "serving_g": 127.5,
+   "nutrients": {
+    "calories_kcal": 122.4,
+    "protein_g": 0.7,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 33.0,
+    "fiber_g": 2.4,
+    "sugar_g": 30.6,
+    "sodium_mg": 4,
+    "potassium_mg": 125,
+    "phosphorus_mg": 17,
+    "calcium_mg": 14,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171696,
+   "name": "Applesauce, sweetened",
+   "category": "Fruits",
+   "serving_desc": "1/2 cup (123 g)",
+   "serving_g": 123,
+   "nutrients": {
+    "calories_kcal": 83.6,
+    "protein_g": 0.2,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 21.5,
+    "fiber_g": 1.5,
+    "sugar_g": 18.0,
+    "sodium_mg": 2,
+    "potassium_mg": 92,
+    "phosphorus_mg": 7,
+    "calcium_mg": 4,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
   }
  ]
 }

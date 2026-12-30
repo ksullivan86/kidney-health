@@ -227,12 +227,12 @@ r(171257, "=vegan sour cream; =dairy free sour cream; full fat sour cream; =crem
 r(173418, "=soft cheese; brick style cream cheese; whipped cream cheese; =vegan cream cheese; =dairy free cream cheese; =cream cheese with chive; =chive onion cream cheese; =garlic herb cream cheese; =boursin; =boursin cheese; cream cheese; full fat cream cheese; ~mascarpone; ~mascarpone cheese; philadelphia cream cheese", {"package": 227, "block": 227, "brick": 227}, also={"package": "8 oz", "block": "8 oz", "brick": "8 oz"})
 r(170886, "creamy yoghurt; natural unsweetened yoghurt; =vegan yogurt; =plain vegan yogurt; =dairy free yogurt; =coconut yogurt; =unsweetened vegan yogurt; unsweetened plain yogurt; =soy yogurt; =plain dairy free yogurt; set yogurt; yogurt; plain yogurt; yoghurt; natural yogurt; low fat plain yogurt; plain yoghurt; natural yoghurt")
 r(170894, "greek style yoghurt; greek style yogurt; natural greek style yoghurt; natural greek yogurt; low fat greek yogurt; fat free greek yogurt; 0 greek yogurt; 2 greek yogurt; 2% greek yogurt; =labneh; =skyr; =quark; full fat greek style yoghurt; protein greek yogurt; greek yogurt; plain greek yogurt; greek yoghurt; nonfat greek yogurt; nonfat plain greek yogurt; plain nonfat greek yogurt; "
-          "non fat greek yogurt; whole milk greek yogurt; full fat greek yogurt", cup=245, also={"cup": "a cup of plain yogurt, fdc 170887"})
+          "non fat greek yogurt", cup=245, also={"cup": "a cup of plain yogurt, fdc 170887"})
 r(171247, "=asiago cheese; =asiago; =vegan parmesan; =vegan parmesan cheese; parmesan romano cheese; =manchego; =manchego cheese; =parmesan blend; parmesan; parmesan cheese; grated parmesan; pecorino; pecorino romano; parmigiano reggiano; parmigiano; romano cheese; pecorino romano cheese; "
           "pecorino cheese; parm; parmigiano reggiano cheese; vegetarian parmesan; parmesean cheese; grana padano; grana padano cheese")
 r(173414, "=cheese; tasty cheese; mild cheddar; mature cheddar cheese; irish cheddar cheese; irish cheddar; =melting cheese; =quesadilla cheese; sharp yellow cheddar; =fiesta blend cheese; spicy cheddar cheese; yellow cheddar; marble cheese; =shredded melting cheese; =grated cheese; vintage cheddar; =havarti; =havarti cheese; =dill havarti; =muenster cheese; =hard cheese; =cheese slice; cheddar cheese slice; =red leicester; cheddar; cheddar cheese; sharp cheddar cheese; sharp cheddar; white cheddar cheese; extra sharp cheddar cheese; mild cheddar cheese; "
           "shredded cheese; colby jack cheese; colby cheese; white cheddar; mature cheddar; red leicester cheese; yellow cheddar cheese", {"slice": 28})
-r(170847, "bocconcini; mozzarella pearl; mozzarella cigliene; ciliegine; low fat mozzarella; mozzarella stick; string cheese; buffalo mozzarella; mozzarella; mozzarella cheese; part skim mozzarella; part skim mozzarella cheese; fresh mozzarella; fresh mozzarella cheese; "
+r(170847, "mozzarella pearl; mozzarella cigliene; ciliegine; low fat mozzarella; mozzarella stick; string cheese; buffalo mozzarella; mozzarella; mozzarella cheese; part skim mozzarella; part skim mozzarella cheese; fresh mozzarella; fresh mozzarella cheese; "
           "low moisture mozzarella; low moisture mozzarella cheese; burrata; burrata cheese; mozzarella ball", {"slice": 28},
   cup=113, also={"cup": "low-moisture part-skim, shredded, fdc 171244", "slice": "1 oz, fdc 171244"})
 r(171288, "asadero cheese; queso quesadilla; shredded mexican blend cheese; mexican style cheese; mexican style blend; mexican 4 cheese blend; mexican blend cheese; mexican cheese; mexican cheese blend; mexican blend; shredded mexican cheese; oaxaca cheese",
@@ -246,7 +246,7 @@ r(170853, "white american cheese; deli american cheese; american cheese; velveet
 r(172175, "blue cheese; gorgonzola; gorgonzola cheese; roquefort", new=("Cheese, blue", DAIRY, "1 oz", 28.35))
 r(173435, "garlic herb goat cheese; goat cheese crumble; goat cheese log; creamy goat cheese; herb goat cheese; goats cheese; goat cheese; soft goat cheese; chevre; goat's cheese", cup=150, also={"cup": "crumbled feta, fdc 173420"}, new=("Cheese, goat, soft", DAIRY, "1 oz", 28.35))
 r(172177, "brie; brie cheese; camembert", new=("Cheese, Brie", DAIRY, "1 oz", 28.35))
-r(172223, "crumbled queso fresco; =queso blanco; queso fresco; paneer; farmer cheese; queso fresco cheese; ~halloumi", new=("Cheese, queso fresco", DAIRY, "1/4 cup, crumbled", 30.5))
+r(172223, "crumbled queso fresco; =queso blanco; queso fresco; =paneer; farmer cheese; queso fresco cheese; ~halloumi", new=("Cheese, queso fresco", DAIRY, "1/4 cup, crumbled", 30.5))
 r(173420, "greek feta; feta crumble; feta cheese crumble; reduced fat feta cheese; cheese feta; fat free feta cheese; australian feta; fetta; cheese fetta; feta; feta cheese; crumbled feta; crumbled feta cheese")
 r(171248, "ricotta; ricotta cheese; part skim ricotta; part skim ricotta cheese")
 r(170851, "full fat ricotta; full fat ricotta cheese; whole milk ricotta; whole milk ricotta cheese", new=("Ricotta cheese, whole milk", DAIRY, "1/2 cup", 124))
@@ -573,15 +573,15 @@ r(174183, "anchovy paste; oil packed anchovy; anchovy fillet in oil; anchovy in 
 r(171985, "cold smoked salmon; hot smoked salmon; smoked salmon slice; smoked salmon; lox")
 
 # ------------------------------------------------------------------ Broths, soups and drinks
-r(172888, "reduced salt chicken stock; low salt chicken broth; low salt chicken stock; unsalted broth; unsalted stock; chicken broth low sodium; low sodium stock; =low sodium turkey broth; reduced sodium broth; fat free less sodium chicken broth; no sodium chicken broth; low sodium chicken bone broth; reduced salt stock; low sodium chicken broth; reduced sodium chicken broth; low sodium chicken stock; reduced sodium chicken stock; less sodium chicken broth; lower sodium chicken broth; "
-          "unsalted chicken stock; no salt added chicken broth; low sodium broth; unsalted chicken broth; no salt added chicken stock", {"can": 411}, new=("Chicken broth, reduced sodium", PREP, "1 cup", 240),
+r(172888, "reduced salt chicken stock; low salt chicken broth; low salt chicken stock; chicken broth low sodium; low sodium stock; =low sodium turkey broth; reduced sodium broth; fat free less sodium chicken broth; low sodium chicken bone broth; reduced salt stock; low sodium chicken broth; reduced sodium chicken broth; low sodium chicken stock; reduced sodium chicken stock; less sodium chicken broth; lower sodium chicken broth; "
+          "low sodium broth; ", {"can": 411}, new=("Chicken broth, reduced sodium", PREP, "1 cup", 240),
   also={"can": "14.5 oz"})
 r(174536, "=hot stock; =beef or chicken broth; =pork stock; =pork broth; =duck stock; =seafood stock; =fish stock; =fish broth; =shrimp stock; =low fodmap chicken stock; rotisserie chicken stock; chicken bone stock; hot broth; =lobster stock; =turkey bone broth; clear chicken stock; rich chicken stock; chicken broth; chicken stock; broth; stock; bone broth; chicken bone broth; turkey stock; turkey broth; hot chicken stock; hot chicken broth", {"can": 411, "carton": 946},
   new=("Chicken broth, regular", PREP, "1 cup", 249), also={"can": "14.5 oz", "carton": "32 fl oz"})
-r(172889, "low sodium beef broth; reduced sodium beef broth; low sodium beef stock; unsalted beef stock; less sodium beef broth; lower sodium beef broth; unsalted beef broth", {"can": 407, "carton": 923},
+r(172889, "low sodium beef broth; reduced sodium beef broth; low sodium beef stock; less sodium beef broth; lower sodium beef broth; ", {"can": 407, "carton": 923},
   new=("Beef broth, reduced sodium", PREP, "1 cup", 219))
 r(171538, "beef broth; beef stock; beef bone broth", {"can": 435, "carton": 960}, new=("Beef broth, regular", PREP, "1 cup", 240))
-r(171583, "veg stock; veg broth; reduced salt vegetable stock; vegetable stock broth; =no chicken broth; mushroom stock; hot vegetable stock; hot vegetable broth; unsalted vegetable stock; unsalted vegetable broth; =vegan chicken broth; vegetable broth low sodium; vegetable broth; vegetable stock; veggie stock; veggie broth; low sodium vegetable broth; low sodium vegetable stock; reduced sodium vegetable broth; mushroom broth", {"can": 390, "carton": 926},
+r(171583, "veg stock; veg broth; reduced salt vegetable stock; vegetable stock broth; =no chicken broth; mushroom stock; hot vegetable stock; hot vegetable broth; =vegan chicken broth; vegetable broth low sodium; vegetable broth; vegetable stock; veggie stock; veggie broth; low sodium vegetable broth; low sodium vegetable stock; reduced sodium vegetable broth; mushroom broth", {"can": 390, "carton": 926},
   new=("Vegetable broth", PREP, "1 cup", 221))
 r(171563, "chinese chicken stock powder; chinese chicken powder; =vegetable bouillon cube; =vegetable stock cube; =beef bouillon cube; =beef bouillon; =beef stock cube; =vegetable bouillon; =vegetable bouillon powder; =mushroom bouillon powder; =vegetable stock powder; chinese style chicken bouillon powder; chinese chicken bouillon powder; =beef bouillon powder; =beef bouillon granule; chicken boullion; chicken stock powder; chicken powder; =vegetable bouillon granule; =veg stock cube; =oxo cube; =beef stock powder; chicken broth powder; =mushroom seasoning; chicken stock concentrate powder; chicken bouillon; bouillon cube; chicken bouillon cube; chicken stock cube; stock cube; bouillon; bouillon powder; chicken bouillon powder; "
           "chicken stock pot; ~better than bouillon; chicken bouillon granule; ~chicken base", {"each": 4.8, "cube": 4.8}, new=("Bouillon cube, chicken", COND, "1 cube", 4.8),
@@ -887,9 +887,9 @@ more(170108, "sweet red bell pepper; sweet red pepper; mini sweet pepper; miniat
 more(171288, "=mexican shredded cheese; =mexican style shredded cheese")
 more(173414, "=italian cheese blend; =italian blend cheese; =melting cheese; american cheddar; =hard cheese; white cheddar cheese; mature cheddar; mature cheddar "
      "cheese; extra mature cheddar", {"stick": 28}, also={"stick": "an ounce"})
-more(170847, "mozzarella cheese shred; mozzarella shred; low moisture part skim mozzarella cheese; =whole milk mozzarella; =whole milk mozzarella cheese; =shredded "
+more(170847, "mozzarella cheese shred; mozzarella shred; low moisture part skim mozzarella cheese; =shredded "
      "whole milk mozzarella cheese; =ball mozzarella; =fresh mozzarella ball; =mini mozzarella ball; =small mozzarella ball; string cheese; mozzarella stick",
-     {"stick": 28}, also={"stick": "an ounce"}, own={"mini mozzarella ball": {}, "small mozzarella ball": {}, "mozzarella pearl": {}, "bocconcini": {}, "ciliegine": {}, "string cheese": {"each": 28, "stick": 28}, "mozzarella stick": {}})
+     {"stick": 28}, also={"stick": "an ounce"}, own={"mini mozzarella ball": {}, "small mozzarella ball": {}, "mozzarella pearl": {}, "ciliegine": {}, "string cheese": {"each": 28, "stick": 28}, "mozzarella stick": {}})
 more(170859, "=mexican cream; =mexican table cream; thickened cream; full fat cream; whipping cream; heavy; =clotted cream")
 more(172182, "=whole milk cottage cheese; =4 cottage cheese; =full fat cottage cheese; small curd cottage cheese; =4 milk small curd cottage cheese; =4 milk fat "
      "small curd cottage cheese; large curd cottage cheese")
@@ -1322,11 +1322,37 @@ r(173760, "canned black eyed pea; can black eyed pea; canned blackeyed pea; cann
 
 # ------------------------------------------------------------------ Marks, as on the same kind of food in the built-in list
 _BROTHS = ("Chicken broth, reduced sodium", "Chicken broth, regular", "Beef broth, reduced sodium", "Beef broth, regular", "Vegetable broth")
-_SOUPS = ("Soup, cream of mushroom, condensed", "Soup, cream of chicken, condensed", "Soup, cream of celery, condensed", "Soup, tomato, condensed")
+# Without added salt is far less than "reduced sodium": USDA's low sodium chicken broth has 72 mg a cup, the reduced one 554.
+r(171609, "unsalted chicken broth; unsalted chicken stock; unsalted broth; unsalted stock; no salt added chicken broth; no salt added chicken stock; no salt added broth; no salt added stock; "
+          "no sodium chicken broth; salt free chicken broth; salt free chicken stock; =unsalted vegetable broth; =unsalted vegetable stock; =no salt added vegetable broth; =no salt added vegetable stock; "
+          "=salt free vegetable broth; =salt free vegetable stock; =unsalted beef broth; =unsalted beef stock; =no salt added beef broth; =no salt added beef stock; =unsalted turkey stock; =unsalted bone broth; =unsalted chicken bone broth")
+r(171278, "goat milk", new=("Milk, goat", DAIRY, "1 cup", 244))
+more(172223, "=paneer cheese; =paneer cube; ~halloumi cheese")
+r(171541, "cheddar soup; cheddar cheese soup; condensed cheddar cheese soup; condensed cheese soup; condensed cheddar soup; nacho cheese soup", {"can": 305}, new=("Soup, cheese, condensed", PREP, "1/2 cup", 124), also={"can": "10.75 oz"}, cup=248)
+r(171304, "whole milk greek yogurt; full fat greek yogurt; whole milk plain greek yogurt; plain whole milk greek yogurt; greek yogurt whole milk; full fat plain greek yogurt; plain full fat greek yogurt", new=("Greek yogurt, plain, whole milk", DAIRY, "1 cup", 245), cup=245,
+  also={"cup": "a cup of plain yogurt, fdc 170887"})
+r(170845, "whole milk mozzarella; whole milk mozzarella cheese; bocconcini; bocconcini mozzarella; fresh bocconcini mozzarella; bocconcini cheese", new=("Cheese, mozzarella, whole milk", DAIRY, "1 oz", 28.35), cup=112,
+  also={"cup": "shredded"}, own={k: {} for k in ("bocconcini", "bocconcini mozzarella", "fresh bocconcini mozzarella", "bocconcini cheese")})
+r(175247, "low sodium pinto bean; reduced sodium pinto bean; no salt added pinto bean; unsalted pinto bean", {"can": 277}, new=("Pinto beans, canned, low sodium", NUT, "1/2 cup", 120), also={"can": "drained pinto beans, fdc 174286"}, drained=0.627)
+r(168174, "sweetened strawberry; frozen sweetened strawberry; frozen sweetened sliced strawberry; sweetened sliced strawberry; strawberry in syrup", {"package": 284}, new=("Strawberries, frozen, sweetened", FRUIT, "1/2 cup", 127.5))
+r(171696, "sweetened applesauce", new=("Applesauce, sweetened", FRUIT, "1/2 cup", 123))
+more(169736, "rigatoni pasta; rigatoni noodle")
+more(170051, "fire roasted diced tomato in juice; diced tomato in juice; tomato in juice; whole tomato in juice")
+more(169714, "=1 1 gluten free flour blend; =1 1 gluten free flour; =shiratamako; =joshinko; =mochiko")
+more(169583, "m ms minis; m ms; mini m ms; m m minis; m m s minis")
+more(168434, "baby portabello mushroom; portabella baby mushroom; cremini baby bella mushroom; baby portabella mushroom")
+more(173988, "filet mignon beef tenderloin steak; beef tenderloin filet mignon; filet mignon steak")
+more(168726, "beef top sirloin; beef top sirloin steak; top sirloin beef")
+more(168906, "buckwheat soba noodle; buckwheat noodle; buckwheat soba")
+more(173190, "merlot wine; cabernet wine; pinot noir wine; malbec; malbec wine")
+more(169709, "minute white rice")
+more(174536, "canned chicken broth; canned chicken stock")
+more(169736, "fettuccini pasta; fettuccini; fettuccini noodle")
+_SOUPS = ("Soup, cream of mushroom, condensed", "Soup, cream of chicken, condensed", "Soup, cream of celery, condensed", "Soup, tomato, condensed", "Soup, cheese, condensed")
 _CURED = ("Raw turkey bacon", "Canadian bacon", "Kielbasa")
 MARKS = {
     # A liquid counts toward a fluid limit in a recipe as it does in a glass.
-    "counts_as_fluid": (*_BROTHS, *_SOUPS, "Milk, evaporated", "Milk, evaporated, nonfat", "Oat milk", "Non-dairy milk, plain", "Kefir, plain, low fat",
+    "counts_as_fluid": (*_BROTHS, *_SOUPS, "Milk, goat", "Milk, evaporated", "Milk, evaporated, nonfat", "Oat milk", "Non-dairy milk, plain", "Kefir, plain, low fat",
                         "Coconut milk, canned", "Grapefruit juice, fresh", "Clam juice, canned", "Coffee liqueur", "Cream liqueur", "Liqueur", "Dessert wine", "Eggnog", "Pomegranate juice", "Mango nectar, canned"),
     # Phosphate leavening, cured meat, shellfish kept moist with phosphates, instant pudding, the stabiliser in canned milk.
     "phosphate_additive": (*_CURED, "Flour, self-rising", "Cake mix, yellow, dry", "Biscuit dough, refrigerated", "Tortilla, whole-wheat",

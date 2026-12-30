@@ -1160,6 +1160,7 @@
     {"desc":"1/2 cup (125.5 g)","output":{"cup":[2.0,"cup"]}},
     {"desc":"1/2 cup (126 g)","output":{"cup":[2.0,"cup"]}},
     {"desc":"1/2 cup (127 g)","output":{"cup":[2.0,"cup"]}},
+    {"desc":"1/2 cup (127.5 g)","output":{"cup":[2.0,"cup"]}},
     {"desc":"1/2 cup (128 g)","output":{"cup":[2.0,"cup"]}},
     {"desc":"1/2 cup (131 g)","output":{"cup":[2.0,"cup"]}},
     {"desc":"1/2 cup (132 g)","output":{"cup":[2.0,"cup"]}},
@@ -2458,7 +2459,14 @@
     {"name":"Brazil nuts","category":"Legumes, Nuts & Seeds","nutrients":{"calories_kcal":186.8,"sugar_g":0.7},"output":["savory"]},
     {"name":"Almond paste","category":"Sweets & Snacks","nutrients":{"calories_kcal":129.8,"sugar_g":10.3},"output":["sweet"]},
     {"name":"Potato flour","category":"Grains & Breads","nutrients":{"calories_kcal":142.8,"sugar_g":1.4},"output":["savory"]},
-    {"name":"Black-eyed peas, canned","category":"Legumes, Nuts & Seeds","nutrients":{"calories_kcal":92.4,"sugar_g":null},"output":["savory"]}
+    {"name":"Black-eyed peas, canned","category":"Legumes, Nuts & Seeds","nutrients":{"calories_kcal":92.4,"sugar_g":null},"output":["savory"]},
+    {"name":"Milk, goat","category":"Dairy & Alternatives","nutrients":{"calories_kcal":168.4,"sugar_g":10.9},"output":["savory"]},
+    {"name":"Soup, cheese, condensed","category":"Prepared & Fast Food","nutrients":{"calories_kcal":101.7,"sugar_g":4.6},"output":["savory"]},
+    {"name":"Greek yogurt, plain, whole milk","category":"Dairy & Alternatives","nutrients":{"calories_kcal":237.7,"sugar_g":9.8},"output":["savory"]},
+    {"name":"Cheese, mozzarella, whole milk","category":"Dairy & Alternatives","nutrients":{"calories_kcal":84.8,"sugar_g":0.0},"output":["savory"]},
+    {"name":"Pinto beans, canned, low sodium","category":"Legumes, Nuts & Seeds","nutrients":{"calories_kcal":98.4,"sugar_g":1.2},"output":["savory"]},
+    {"name":"Strawberries, frozen, sweetened","category":"Fruits","nutrients":{"calories_kcal":122.4,"sugar_g":30.6},"output":["fruity","sweet"]},
+    {"name":"Applesauce, sweetened","category":"Fruits","nutrients":{"calories_kcal":83.6,"sugar_g":18.0},"output":["fruity","sweet"]}
   ],
   "meal_taste_cases": [
     {"items":[[["sweet"],40],[["savory"],60]],"output":["savory","sweet"]},

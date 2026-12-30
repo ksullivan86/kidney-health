@@ -238,6 +238,9 @@ def test_the_app_asks_when_it_cannot_tell(line: str, sure: bool, grams: float | 
     ("2 tablespoons (15g) freshly grated or shredded parmesan cheese", "Parmesan cheese, grated", 15),
     ("4 strip steaks (7 ounces, 1 inch thick)", "Raw beef, strip steak", 793.79),  # each steak
     ("60 mini marshmallows", "Marshmallows", 42),
+    ("4 cups vegetable broth, no salt added", "Chicken broth, low sodium, canned", 960),  # USDA lists no such vegetable broth: the closest one
+    ("1 (660 g) jar chickpeas", "Chickpeas, canned, drained", 372.9),
+    ("1 cup full-fat Greek yogurt", "Greek yogurt, plain, whole milk", 245),
     ("1 teaspoon coriander", "Coriander, ground or seed", 1.8),
     ("1 tablespoon coriander, chopped", "Cilantro, fresh", 1),
     ("1 cup mushrooms (washed and dried with paper towel)", "Mushrooms, white, raw", 70),

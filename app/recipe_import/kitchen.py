@@ -60,7 +60,7 @@ PLAIN |= frozenset(P.words_of(
 PLAIN |= frozenset(P.words_of(
     "pc pkg pack lg carton tube basic simple easy early harvest grade sashimi rough round rounds disc discs tablet stoned eating sturdy buttery shaped grind shake swish squeeze "
     "excess fully special strong unrefined refined navel jersey royal one their its so but my out up pete gerry el paso blue diamond haa juicy tossed stirred meaty fast super homestyle "
-    "higher welfare better meyer globe jarred fillet filet spiral uncured kid kids slightly unsulfured aluminum section sections tip tips"))
+    "spooned leveled stone higher welfare better meyer globe jarred fillet filet spiral uncured kid kids slightly unsulfured aluminum section sections tip tips"))
 # Said of a seasoning, these change nothing that counts. Of another food they might ("sweet", "smoked"), so the person looks.
 SEASONING_PLAIN = frozenset(P.words_of(
     "grain flake flakes powder powdered sweet indian kashmiri hungarian spanish american italian mexican turkish greek thai ceylon mild smoked blend seed seeds pod pods stick granule granules kosher sea table iodized "
@@ -68,11 +68,12 @@ SEASONING_PLAIN = frozenset(P.words_of(
 # Kinds that do change the food. With the table's own entry they match ("dried basil"); without one the person looks.
 CHANGES = frozenset(("dry", "dried", "cooked", "light", "canned"))
 _CUT = re.compile(r"\bor\b|/|\bsuch as\b|\blike\b|\bplus\b|\bfor\b|\bto\b|\bas needed\b|\bif\b|\bfrom\b|\babout\b|\bpreferably\b|\bat room\b|\buntil\b|(?<!-)\bcut (?:in|into|to|crosswise|lengthwise|on)\b|"
-                  r"\bnot\b|\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[", re.IGNORECASE)
+                  r"\bin (?:their|its) (?:own |natural )?juices?\b|\bfollowing\b|\baccording\b|\bas per\b|\bnot\b|\bmixed with\b|\bbeaten with\b|\bwhisked with\b|\bi use\b|\bi used\b|\s-\s|\s–\s|;|:|\*|\+|\||\[", re.IGNORECASE)
 _PART_FROM = re.compile(r"^(?:the )?(?:kernels|arils|seeds|leaves|florets|meat) (?:from|of) (?=(?:[0-9]|an? |one |two |three |half ))", re.IGNORECASE)  # "kernels from 1 ear corn"
 _SWAP = re.compile(r"^(?:the )?(?:(?:finely )?grated |fresh(?:ly)? (?:squeezed )?)?(juice|zest|rind|peel)(?: (?:and|or) (juice|zest))?(?: ?\([^()]*\))? ?(?:of|from) (.*)$", re.IGNORECASE)
 _SIZE_WORDS = frozenset(("small", "medium", "large"))
 _CANNED = re.compile(r"\b(?:cans?|canned|tins?|tinned)\b", re.IGNORECASE)
+_JAR = re.compile(r"\bjars?\b", re.IGNORECASE)  # beans in a jar have a liquid too
 _JUICED = re.compile(r"\bjuice", re.IGNORECASE)
 _SHARED = re.compile(r"\bhalf\b|\bslice|\bwedge|\brounds?\b", re.IGNORECASE)  # "2 lemons (1 juiced, 1 sliced)" is not all juice
 _ZEST = re.compile(r"\bzest", re.IGNORECASE)
@@ -83,6 +84,7 @@ _WIPED_DRY = re.compile(r"\b(?:wash|rins|clean|patt?|spun|wip|scrubb|hull|trimm|
                         r"\bdried (?:with|on|well|off|thoroughly|completely|using|in)\b", re.IGNORECASE)
 # In a note after the food: "chicken stock, low sodium". Not when it is what somebody else may use ("or low sodium").
 _LOW_SODIUM = re.compile(r"(?<!or )(?<!if )(?<!use )(?<!using )(?<!than )(?<!for )(?<!not )\b(?:low(?:er)?[- ](?:in )?(?:sodium|salt)|reduced[- ](?:sodium|salt)|(?:salt|sodium)[- ]reduced|no[- ](?:added[- ])?salt|no[- ]salt[- ]added|unsalted|salt[- ]free)\b(?! (?:if|or regular))", re.IGNORECASE)
+_NO_SALT = re.compile(r"\bno[- ](?:added[- ])?salt|\bno[- ]salt[- ]added|\bunsalted\b|\bsalt[- ]free\b", re.IGNORECASE)
 _OTHER = re.compile(r"\bor\b|\binstead\b|\bif\b|\bsubstitute|\bsub\b", re.IGNORECASE)  # what comes after it is another way to do it
 _PAREN = re.compile(r"\(([^()]*)\)")
 _BONES = re.compile(r"\bbone[- ]?in\b|\bon the bone\b", re.IGNORECASE)
@@ -223,7 +225,7 @@ def find_food(food_text: str, note: str | None, text: str) -> tuple[int | None, 
     if _CANNED.search(mine):
         kinds.append("canned")
     if _LOW_SODIUM.search(text):
-        kinds.append("low sodium")
+        kinds.append("unsalted" if _NO_SALT.search(text) and {"broth", "stock"} & set(words) else "low sodium")
     best = _phrase(words)
     kind_words: list[str] = []
     for kind in kinds:
@@ -345,7 +347,7 @@ def line_grams(parsed: dict[str, Any], food: dict[str, Any], key: str = "") -> f
             if mass is not None:
                 grams = mass * (amount if re.match(r"[^,(;]{0,25}\beach\b", tail, re.IGNORECASE) else 1)
     if grams is not None:
-        if "drained" in food and not poured_off and (unit == "can" or _CANNED.search(this_way(text))):
+        if "drained" in food and not poured_off and (unit == "can" or _CANNED.search(this_way(text)) or _JAR.search(this_way(text))):
             if food["drained"] > 0:
                 grams *= food["drained"]
             elif _DRAINED.search(this_way(text)):
