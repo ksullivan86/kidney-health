@@ -148,7 +148,7 @@
   function busy() {
     const view = $('#view-kitchen');
     const at = document.activeElement;
-    return !!(document.querySelector('dialog[open]') || view.querySelector('.confirm-row, .lists-row-edit') || (at && view.contains(at) && at.matches('input:not([type="checkbox"]), textarea, select') && at.value));
+    return !!(document.querySelector('dialog[open]') || view.querySelector('.confirm-row, .lists-row-edit, #lists-editor:not([hidden])') || (at && view.contains(at) && at.matches('input:not([type="checkbox"]), textarea, select') && at.value));
   }
   function fresh() {
     late = false;

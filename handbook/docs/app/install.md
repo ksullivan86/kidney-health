@@ -133,8 +133,8 @@ on a Mac with Apple silicon. A Mac has no Apple Health, so the Health switches d
   your profile and goals stay on each device, because Apple does not let apps keep health information in iCloud. If you change the
   same entry on two devices, the app shows both and you choose. While a server is connected, the server does this work.
   In the kitchen the app never asks. If you take food from the pantry on two devices, both amounts come off. If you change the same
-  shopping item on two devices, both changes are kept, and where they clash the later one stays. Pantry photos and what your household
-  shares stay out of iCloud.
+  shopping item on two devices, both changes are kept, and where they clash the later one stays. What your household shares on a
+  server stays out of iCloud.
 - After each change it saves a copy of your data that you can find in the **Files** app, under **On My iPhone**. With a
   large log, the copy is made every few minutes and when you leave the app. If you ever
   need your data back, open the app's **Settings → Account → Your data → Import from a file** and choose that copy.

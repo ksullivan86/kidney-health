@@ -16,7 +16,7 @@
   const A = KH.activityRules;
   const DEVICE = !!(KH.flags && KH.flags.DEVICE === true);
   const isDict = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
-  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this iPhone is online.';
+  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this device is online.';
   const DAY_COLUMNS = ['date', 'kcal', 'strain', 'recovery_pct', 'resting_hr', 'hrv_ms', 'sleep_minutes', 'sleep_performance_pct', 'finished', 'source'];
   const WORKOUT_COLUMNS = ['date', 'start_time', 'end_time', 'minutes', 'sport', 'kcal', 'strain', 'source'];
   // Only in the person's own export and Health history (app/activity.py DAY_DETAIL, WORKOUT_DETAIL; design note 66)

@@ -60,7 +60,7 @@ health information. `js/mock/icloud_kitchen.js` has the rules, `CloudRules.swift
   same pantry item. Two batches never do, because two pots can have one name.
 * **A send whose answer was lost** is remembered with what it held, so it is known when it comes back.
 * **Food that treated a low stays out**, also as an amount taken from a pantry item: the item goes with its smaller amount only.
-* **Photos stay on the device.** They are large, and each device can take the product photo itself.
+* **An item's photo goes with it.** The app keeps it small (about 25 KB), so the record stays far below the limit of 200 KB.
 * **The first sync after the update reads iCloud from the start once**, because the older app skipped these rows.
 
 With a server:

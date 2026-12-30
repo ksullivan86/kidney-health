@@ -176,7 +176,7 @@
     return M.phoneServer.has('peptides').then(async (yes) => {
       if (!yes) {
         // Offline: a new log is kept here and sent later. The rest needs the server's log, so it says so instead of showing half of it.
-        if (what !== 'POST' && (await M.serverApi.unreachable())) fail(503, 'Your server cannot be reached right now. Try again when this iPhone is online.');
+        if (what !== 'POST' && (await M.serverApi.unreachable())) fail(503, 'Your server cannot be reached right now. Try again when this device is online.');
         const own = here[what](this, req);
         remember(this, null);
         return own;

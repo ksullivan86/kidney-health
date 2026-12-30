@@ -133,7 +133,7 @@
       ({ items, household: house = null, photos_wanted: wanted = 0 } = out);
       KH.pics.loaded(out);
     } catch (e) {
-      if (turn === st.turn) { clear(body); body.append(h('p', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.')); }
+      if (turn === st.turn) { clear(body); body.append(h('p', { class: 'form-error', role: 'alert' }, e && e.status === 503 && e.detail ? e.detail : 'Your pantry could not be loaded. Try again.')); }
       return;
     }
     await loadHomes(house);

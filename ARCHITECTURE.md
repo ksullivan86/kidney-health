@@ -7318,8 +7318,8 @@ to one zone, `FoodLog`, of the person's private CloudKit database. `CloudRules.s
 * **The kitchen** (`js/mock/icloud_kitchen.js`, 2026-12-30): records `pantry-`, `list-`, `item-`, `batch-`, `prep-`, `cook-` and `price-…`.
   No cards. Fields merge one by one against the copy both devices knew (`m` in the row's mark), amounts by what was taken, uses by the
   entry's `client_id`, and the same thing made on two devices becomes one. `sending` holds up to three versions whose answer was not heard.
-  `level` in the state makes a device read iCloud from the start once when new kinds join. What a low took is never in a record. Pantry
-  photos stay on the device. `KH.views.kitchen.fresh()` draws the place on screen again after a sync, unless the person is busy there.
+  `level` in the state makes a device read iCloud from the start once when new kinds join. What a low took is never in a record. An
+  item's photo is in its record. `KH.views.kitchen.fresh()` draws the place on screen again after a sync, unless the person is busy there.
 * **Paired with a server** the kitchen is the server's (`server_kitchen.js`, `server_shopping.js`), and iCloud rests. Shopping lists go
   through the gateway when `services.shopping` is true, with a copy and a queue on the phone for a shop with no signal. The phone's own rows
   are posted once with `client_id`; `app/phone_rows.py` (step 78, `phone_rows`) answers 409 `already_here` to a second one. `handedOver`

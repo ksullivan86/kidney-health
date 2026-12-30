@@ -285,7 +285,13 @@
   const FRESH_MS = 15000;
   let last = null; // { api, rows, at }
   async function look(api, fresh) {
-    if (!(await P.has('pantry'))) { stock.delete(api); return false; }
+    let there = false;
+    try { there = await P.uses(api, 'pantry'); } catch (e) { // no signal: the recipe opens all the same, with the pantry as last seen
+      if (!down(e)) throw e;
+      if (last && last.api === api) stock.set(api, last.rows); else stock.delete(api);
+      return !!last;
+    }
+    if (!there) { stock.delete(api); return false; }
     if (fresh || !last || last.api !== api || Date.now() - last.at > FRESH_MS) {
       const at = await KH.homePlace.mine();
       try { last = { api, rows: (await api.handle('GET', at ? `/api/pantry?home_id=${at.home}` : '/api/pantry')).items || [], at: Date.now() }; } catch (e) { if (!down(e)) throw e; last = null; }
@@ -315,7 +321,7 @@
     } else if (/cooked\$$/.test(src)) {
       r.handler = async function (args) {
         const b = args.body || {};
-        if (!b.use_pantry || !(await P.has('pantry'))) return local.call(this, args);
+        if (!b.use_pantry || !(await P.uses(this, 'pantry'))) return local.call(this, args);
         const { home_id: home, ...rest } = b;
         const meal = this._recipeOr404(args.ids[0]);
         const items = this._recipeIngredients(meal, Number(b.servings) || 1, { grams: new Map(), present: new Set() }).filter((i) => i.grams).map((i) => ({ food_id: i.food_id, grams: i.grams }));

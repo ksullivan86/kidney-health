@@ -240,7 +240,7 @@
   const SYNC_NOW_MIN_MS = 10 * 60 * 1000; // as the server's SYNC_NOW_MIN_S
   const FIRST_DAYS = { withings: 365, whoop: 90 }; // how far back the first sync reaches (withings.py, whoop.py FIRST_DAYS)
   const OVERLAP_S = 3 * 86400; // Whoop: later syncs look again at the last 3 days
-  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this iPhone is online.';
+  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this device is online.';
   const ERROR_WORDS = { auth: 'auth', rate_limited: 'rate_limited', offline: 'unreachable', unreachable: 'unreachable', scope: 'scope',
     provider_error: 'provider_error' };
   const CONNECT_ERRORS = {
@@ -248,7 +248,7 @@
     state: 'That sign-in did not come back from the one this iPhone started. Try again.',
     scope: '{name} did not let this iPhone read what it needs. Connect again and allow it.',
     no_app: 'Add your {name} developer app first: Settings → This device → Apple Health and server → Keys and services.',
-    offline: '{name} could not be reached. Try again when this iPhone is online.',
+    offline: '{name} could not be reached. Try again when this device is online.',
     refused: '{name} did not accept the sign-in. Check the client ID and secret in Keys and services, then try again.',
     busy: 'A sign-in is already open. Finish it or close it first.',
   };

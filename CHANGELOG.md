@@ -17,7 +17,7 @@ The database gets one new, empty table (schema step 78). It is made at the first
 
 * **iCloud sync for the kitchen.** With iCloud sync on, your pantry and its prices, shopping lists, batches, meal prep and pots are the same
   on your own iPhones and iPads, with no server. Two changes made at the same time are put together. Food taken on both devices comes
-  off once each. Pantry photos stay on the device that took them. Update the app on every device.
+  off once each. Photos of pantry items go too. Update the app on every device.
 * **The server's shopping lists in the iPhone app.** Connected to a server, the app now shows the same shopping lists as the web app, your
   household's included. With no signal you can still open them, tick and add; it is sent later. Needs this version on the server.
 
@@ -26,6 +26,7 @@ The database gets one new, empty table (schema step 78). It is made at the first
 * Connected to a server, recipes in the iPhone app now look in the server's pantry. They looked in an empty one on the phone, and **Cooked
   it** could be refused.
 * The same pantry sent to a server from two iPhones is added once.
+* Connected to a server but with no signal, Pantry and Prep say that the server cannot be reached. They said the pantry was empty.
 * Kitchen screens show what a sync brought without closing and opening them.
 
 ## 0.66.0 — 2026-12-30

@@ -49,7 +49,7 @@
       items = out.items.filter((it) => it.food_id != null && (it.packs > 0 || it.open_g > 0));
       q.hidden = items.length < 8;
       draw();
-    }, () => { status.textContent = 'Your pantry could not be loaded. Try again.'; });
+    }, (e) => { status.textContent = e && e.status === 503 && e.detail ? e.detail : 'Your pantry could not be loaded. Try again.'; });
     return h('div', {}, q, status, list);
   }
 

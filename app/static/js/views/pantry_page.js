@@ -66,7 +66,9 @@
     try { out = await request('GET', '/api/pantry', undefined, { noQueue: true }); } catch (e) {
       if (turn !== my.turn) return;
       els.sub.textContent = '';
-      clear(els.body).append(h('p', { class: 'form-error', role: 'alert' }, 'Your pantry could not be loaded. Try again.'));
+      clear(els.homes); clear(els.chips); // what was there is not shown as if it were now
+      clear(els.body).append(h('p', { class: 'form-error', role: 'alert' }, e && e.status === 503 && e.detail ? `Your pantry is on your server. ${e.detail}` : 'Your pantry could not be loaded. Try again.'),
+        h('button', { class: 'btn secondary', type: 'button', onclick: load }, 'Try again'));
       return;
     }
     if (turn !== my.turn) return;

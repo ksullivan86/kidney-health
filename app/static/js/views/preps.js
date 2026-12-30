@@ -107,7 +107,7 @@
       draw();
     } catch (e) {
       if (turn !== st.load) return;
-      clear($('#prep-body')).append(h('p', { class: 'form-error', role: 'alert' }, 'Your meal prep could not be loaded. Try again.'), btn('Try again', 'secondary', load));
+      clear($('#prep-body')).append(h('p', { class: 'form-error', role: 'alert' }, e && e.status === 503 && e.detail ? `Your meal prep is on your server. ${e.detail}` : 'Your meal prep could not be loaded. Try again.'), btn('Try again', 'secondary', load));
     }
   }
 

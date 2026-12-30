@@ -238,7 +238,7 @@
   // name and brand (GET /api/foods). A food that cannot be found keeps the item, without its food. Grocy and Tandoor are used
   // from the phone; their address and key are set up in the web app only (`setup_here: false`), so no key moves.
   const DEVICE = !!(KH.flags && KH.flags.DEVICE === true);
-  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this iPhone is online.';
+  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this device is online.';
   const isDict = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
   const onServerIds = new Map(); // a food id here → the server's, learned while the page is open
   const hereIds = new Map(); // the server's food id → the one here
@@ -247,6 +247,20 @@
     if (!S) return false;
     const k = await S.check();
     return k.state === 'both' && !!k.about && k.about[what] === true;
+  }
+  // Whether the pantry or the meal prep is the server's now. When the server cannot be reached, the phone's own (empty) one is not the
+  // answer: `_kitchenAt` remembers that server, so the screen says what is wrong instead of "Your pantry is empty".
+  async function onServersKitchen(api, what) {
+    if (await serverHas(what)) {
+      const { server: host } = await M.serverApi.check();
+      if (host && api._kitchenAt !== host) { api._kitchenAt = host; if (M.onWrite) M.onWrite(api, 'PUT', '/api/device/kitchen'); }
+      return true;
+    }
+    if (!M.serverApi || !api._kitchenAt) return false;
+    const k = await M.serverApi.check();
+    if ((k.state === 'offline' || k.state === 'error') && k.server === api._kitchenAt) fail(503, UNREACHABLE);
+    if (k.state === 'not_paired') { delete api._kitchenAt; if (M.onWrite) M.onWrite(api, 'PUT', '/api/device/kitchen'); }
+    return false;
   }
   async function viaServer(method, path, body) {
     const S = M.serverApi;
@@ -276,7 +290,7 @@
     hereIds.set(same[0].id, id);
     return same[0].id;
   }
-  if (DEVICE) M.phoneServer = { has: serverHas, via: viaServer, here, onServer }; // js/mock/server_kitchen.js
+  if (DEVICE) M.phoneServer = { has: serverHas, uses: onServersKitchen, via: viaServer, here, onServer }; // js/mock/server_kitchen.js
   function shown(api, item) {
     if (!isDict(item)) return item;
     return { ...item, food_id: here(api, item.food_id, item.food_name) };
@@ -382,7 +396,7 @@
   // The demo, and the iPhone app with no server: the routes here. Paired both ways with a server that has the pantry: its routes.
   const either = (name) => function (args) {
     if (!DEVICE) return local[name].call(this, args);
-    return serverHas('pantry').then((yes) => (yes ? server[name] : local[name]).call(this, args));
+    return onServersKitchen(this, 'pantry').then((yes) => (yes ? server[name] : local[name]).call(this, args));
   };
 
   route('GET', '/api/pantry', either('list'));

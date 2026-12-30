@@ -193,6 +193,6 @@
   for (const r of M.routes) {
     if (!KITCHEN.test(r.pattern.source.replace(/^\^|\\/g, ''))) continue;
     const local = r.handler;
-    r.handler = function (args) { return P.has('kitchen').then((yes) => (yes ? server(this, args) : local.call(this, args))); };
+    r.handler = function (args) { return P.uses(this, 'kitchen').then((yes) => (yes ? server(this, args) : local.call(this, args))); };
   }
 })();

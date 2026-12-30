@@ -267,7 +267,7 @@
     if (kind === 'prep') {
       out.uses = pickEach(base && base.uses, mine.uses, theirs.uses, mineLater);
       if (base) out.gone = Math.max(0, theirs.gone + mine.gone - base.gone);
-      out.gone = Math.max(0, Math.min(out.gone, out.containers - Object.keys(out.uses).length));
+      out.gone = Math.min(out.gone, out.containers); // a planned one may be thrown out: the page then says more are planned than left
     }
     if (kind === 'cook') {
       const bare = ({ food_name, nutrients, at, ...l }) => l; // eslint-disable-line no-unused-vars

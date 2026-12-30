@@ -60,7 +60,7 @@
 
   // ---- device mode: the server's services through the gateway ----
   const DEVICE = !!(KH.flags && KH.flags.DEVICE === true);
-  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this iPhone is online.';
+  const UNREACHABLE = 'Your server cannot be reached right now. Try again when this device is online.';
   const isDict = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
   const idMaps = new Map(); // "<what>|<start>|<end>" → Map(the id shown on this phone → the server's id); in memory only
   // What the server says of a service (its GET), or `off` when it is not offered both ways, is off there, or cannot be reached.

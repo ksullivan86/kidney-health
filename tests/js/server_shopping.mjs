@@ -131,6 +131,8 @@ async function real() {
   await a.KH.mock.local.flush();
   const a2 = make(await device(c, { db: a.db })); paired(a2, net, (r) => ask({ bridge: r }));
   same((await rows(a2, 'My list')).map((r) => r[0]), ['Eggs', 'Jam'], 'kept over a restart');
+  for (const path of ['/api/pantry', '/api/preps', '/api/batches']) await refused(a2.req('GET', path), 503, `${path} says the server is away, not that it is empty`); // eslint-disable-line no-await-in-loop
+  same((await a2.req('GET', '/api/recipes')).recipes.length >= 0, true, 'recipes open without the server');
   // meanwhile, on the other device
   net.up = true; again(b);
   const bl = await open(b, 'My list');
@@ -161,6 +163,7 @@ async function real() {
   net.paired = false; again(a2);
   same((await names(a2)).includes(home.name), false, 'the household\'s list is not left on the phone');
   same(a2.api._shopThere, null, 'nor kept');
+  same([(await a2.req('GET', '/api/pantry')).items.length, a2.api._kitchenAt ?? null], [0, null], 'the pantry is the phone\'s own again');
   a2.I.soon(1e8); await a2.sync();
   same((await names(a2)).includes('My list'), true, 'and iCloud goes on where it was');
   same(c.live('pantry').length, 1, 'nothing was deleted there');

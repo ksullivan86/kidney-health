@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { D, cloud, device, plain } from './icloud_lab.mjs';
 
 let checks = 0;
+const KHDAY = (n) => { const d = new Date(`${D}T12:00:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const eq = (a, b, label) => { checks += 1; assert.deepEqual(plain(a === undefined ? null : a), plain(b === undefined ? null : b), label); };
 const yes = (a, label) => { checks += 1; assert.ok(a, label); };
 const get = (p, path) => p.api.request('GET', path);
@@ -321,6 +322,22 @@ async function pair(c = cloud()) { const a = await device(c, { on: true }); cons
 
 // 13. Three devices do anything in any order, often offline and sometimes without hearing the answer. They end the same.
 function dice(seed) { let s = seed; return (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) % n; }; }
+// ---- 14. a container thrown out while the rest are planned: it stays out, though more are planned than left ----
+{
+  const c = cloud(); const a = await device(c, { on: true }); const b = await device(c, { on: true });
+  const f = banana(a).id; const prep = async (p) => (await get(p, '/api/preps')).preps[0];
+  await post(a, '/api/preps', { name: 'Jars', items: [{ food_id: f, servings: 1 }], containers: 4, meal: 'lunch', place: 'fridge', made: true });
+  await post(a, `/api/preps/${(await prep(a)).id}/plan`, { dates: [KHDAY(1), KHDAY(2)], meal: 'lunch' });
+  await settle(a, b);
+  await post(a, `/api/preps/${(await prep(a)).id}/eat`, { date: D, meal: 'snack' });
+  await post(b, `/api/preps/${(await prep(b)).id}/eat`, { date: D, meal: 'dinner' });
+  const x = await prep(b);
+  await put(b, `/api/preps/${x.id}`, { name: x.name, items: [{ food_id: f, servings: 1, later: false }], containers: 4, gone: 1, meal: 'lunch', place: 'fridge', made: true });
+  await settle(a, b);
+  await alike(a, b, 'thrown out with the rest planned');
+  eq([(await prep(a)).eaten, (await prep(a)).gone, (await prep(a)).left, (await prep(a)).planned], [2, 1, 1, 2], 'a container thrown out stays out');
+}
+
 async function muddle(seed) {
   const r = dice(seed);
   const c = cloud();
@@ -354,6 +371,9 @@ async function muddle(seed) {
       () => post(p, '/api/preps', { name: any(names), items: [{ food_id: f, servings: 1 }], containers: 1 + r(5), meal: 'lunch', place: 'fridge', made: true }),
       () => { const x = pr.length && any(pr); return x && x.left && post(p, `/api/preps/${x.id}/eat`, { date: D, meal: any(['lunch', 'dinner']) }); },
       () => pr.length && r(3) === 0 && del(p, `/api/preps/${any(pr).id}`),
+      () => { const x = pr.length && any(pr); return x && post(p, `/api/preps/${x.id}/plan`, { dates: [KHDAY(1 + r(3))], meal: 'lunch' }); },
+      () => { const x = pr.length && any(pr); return x && x.left && put(p, `/api/preps/${x.id}`, { ...Object.fromEntries(['name', 'containers', 'meal', 'place', 'prep_on', 'best_before'].map((k) => [k, x[k]])),
+        items: x.items.map((i) => ({ food_id: i.food_id, servings: i.servings, later: i.later })), made: true, gone: x.gone + 1 }); },
       () => co.length < 5 && post(p, '/api/cooks', { name: any(names), items: [{ food_id: f, servings: 1 }] }),
       () => { const x = co.length && any(co); const i = x && x.items.find((y) => !y.added); return i && put(p, `/api/cooks/${x.id}/items/${i.id}`, { servings: 1 + r(3), adding: true }); },
       () => { const x = co.length && any(co); return x && x.items.some((y) => y.added) && post(p, `/api/cooks/${x.id}/finish`, { total_g: 500 }); },
