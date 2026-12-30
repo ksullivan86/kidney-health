@@ -1,8 +1,8 @@
 /* Kidney Diet Log — device mode only: the same log on a person's own Apple devices through their iCloud, with no server (design
    note 58; ARCHITECTURE.md "Device mode").
 
-   What goes to iCloud: the person's own foods, saved meals and recipes, the food log, the Journal's notes, and the settings
-   (js/mock/icloud_settings.js). What never does: weight, blood pressure, lab results, symptoms, mood, energy, sleep, the profile,
+   What goes to iCloud: the person's own foods, saved meals and recipes, the food log, the Journal's notes, the settings
+   (js/mock/icloud_settings.js), and the pantry, shopping lists, meal prep and prices (js/mock/icloud_kitchen.js, with its own merging). What never does: weight, blood pressure, lab results, symptoms, mood, energy, sleep, the profile,
    targets, and any entry that treated a low. Apple's developer agreement (3.3.3 D) and App
    Review Guideline 5.1.3 forbid keeping health information in iCloud. KINDS and shareable() below are that rule on the page; the
    app checks it again before anything leaves (ios/KidneyHealthCore/Sources/KidneyHealthCore/CloudRules.swift).
@@ -14,7 +14,7 @@
                                            → { ok, results: [{ name, status, version?, data? }] }
        { kind: 'icloudErase' }             → { ok }
    or { error: 'offline' | 'wait' | 'full' | 'account' | 'reset' | 'no_zone' | 'purged' | 'keys_reset' | 'refused' | 'error', retryAfter? }.
-   A record's name is "<kind>-<client_id>" (a note's kind is "note"), or "settings"; `data` is JSON text { v: 1, row, foods }, which CloudKit encrypts. A save names `base`,
+   A record's name is "<kind>-<client_id>" (a note's kind is "note"; the kitchen's kinds are their own names), or "settings"; `data` is JSON text { v: 1, row, foods }, which CloudKit encrypts. A save names `base`,
    the version it was made on: null for a new row, 'deleted' to bring back a row this device itself took out. The app saves only
    when iCloud still has that version, else it answers 'conflict' with iCloud's copy, 'gone' (deleted) or 'missing' (never there).
    A delete keeps the record with no data, so every device learns of it.
@@ -25,27 +25,30 @@
 
    Saved with the log in `_icloudSync`: the server sync's state (js/mock/server_changes.js) and
        { on, user, cursor, zone, held: { <client_id>: 1 } entries taken out of iCloud because they became a low treatment,
-         refused: { <client_id>: { v, w } } }.  No DOM. */
+         refused: { <client_id>: { v, w } }, level: the kinds of row this device has read, sending: (js/mock/icloud_kitchen.js) }.  No DOM. */
 (() => {
   'use strict';
   const KH = window.KH;
   const M = KH.mock;
-  if (!KH.flags || KH.flags.DEVICE !== true || !M || !M.serverChanges || !M.icloudSettings) return;
+  if (!KH.flags || KH.flags.DEVICE !== true || !M || !M.serverChanges || !M.icloudSettings || !M.icloudKitchen) return;
 
   const E = M.serverChanges.engine;
   const T = M.icloudSettings;
+  const K = M.icloudKitchen;
   const KINDS = ['food', 'meal', 'entry', 'symptom']; // foods first: a meal or an entry names its food
   const NAMED = { food: 'food', meal: 'meal', entry: 'entry', symptom: 'note' }; // of the Journal, only its notes go
-  const KIND_OF = Object.fromEntries(Object.entries(NAMED).map(([kind, name]) => [name, kind]));
+  const KIND_OF = Object.fromEntries([...Object.entries(NAMED), ...K.KINDS.map((k) => [k, k])].map(([kind, name]) => [name, kind]));
+  const isKitchen = (kind) => K.KINDS.includes(kind);
   const SETTINGS = 'settings';
   const MAX_CHANGES = 100; // CloudRules.maxChanges
   const MAX_DATA = 200 * 1024; // CloudRules.maxData, in bytes
+  const MAX_SAVE = 1000 * 1000; // bytes in one save: CloudKit takes 2 MB
   const MAX_SENDS = 20; // requests in one run; the rest follows in a minute
   const MAX_PAGES = 200;
   const SEND_DELAY_MS = 10000;
   const EVERY_MS = 15 * 60 * 1000;
   const ERROR_PAUSE_MS = 5 * 60 * 1000;
-  const NAME_RE = /^(food|meal|entry|note)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+  const NAME_RE = /^([a-z]+)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
   const VERSION_RE = /^[0-9a-f]{16}$/;
   const isDict = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 
@@ -75,11 +78,11 @@
   let changedRows = 0;
   let changedSettings = false;
 
-  function blank() { return Object.assign(E.blank(), { on: false, user: null, cursor: '', zone: false, held: {}, refused: {}, settings: T.blank() }); }
+  function blank() { return Object.assign(E.blank(), { on: false, user: null, cursor: '', zone: false, held: {}, refused: {}, settings: T.blank(), level: 0 }); }
   function stateOf(api) {
     if (!isDict(api._icloudSync)) api._icloudSync = blank();
     if (!isDict(api._icloudSync.settings)) api._icloudSync.settings = T.blank();
-    return api._icloudSync;
+    return K.open(api._icloudSync);
   }
   const peek = (api) => (api && isDict(api._icloudSync) ? api._icloudSync : blank());
   const iso = (ms = Date.now()) => new Date(ms).toISOString();
@@ -193,6 +196,7 @@
     if (kind === 'food' && !(typeof r.name === 'string' && r.name && typeof r.serving_desc === 'string' && pos(r.serving_g) && isDict(r.nutrients))) return null;
     if (kind === 'meal' && !(typeof r.name === 'string' && r.name && Array.isArray(r.items) && r.items.every((it) => isDict(it) && isDict(it.food) && pos(it.servings)))) return null;
     if (kind === SETTINGS && !isDict(r.set)) return null;
+    if (isKitchen(kind) && !K.valid(kind, r)) return null;
     if (kind === 'symptom') {
       if (!(/^\d{4}-\d{2}-\d{2}$/.test(r.date) && typeof r.note === 'string')) return null;
       return { row: { date: r.date, symptom: 'note', label: '', severity: 1, note: r.note, created_at: r.created_at || null }, foods: [] };
@@ -200,10 +204,14 @@
     return { row: r, foods: Array.isArray(d.foods) ? d.foods : [] };
   }
 
-  function context(api, { assign = true } = {}) { return { api, st: stateOf(api), idx: E.indexOf(api, { assign }), foods: [], changed: 0, icloud: true }; }
+  function context(api, { assign = true } = {}) {
+    const ctx = { api, st: stateOf(api), idx: { ...E.indexOf(api, { assign }), ...K.indexOf(api, { assign }) }, foods: [], changed: 0, icloud: true, low: K.lowsOf(api), names: new Set() };
+    ctx.foodIn = (id, foods) => foodIn(ctx, id, foods);
+    return ctx;
+  }
 
   // ---- reading ----
-  const kindOf = (name) => { if (name === SETTINGS) return SETTINGS; const m = NAME_RE.exec(String(name)); return m ? KIND_OF[m[1]] : null; };
+  const kindOf = (name) => { if (name === SETTINGS) return SETTINGS; const m = NAME_RE.exec(String(name)); return (m && KIND_OF[m[1]]) || null; };
   function take(ctx, change) {
     const kind = kindOf(change.name);
     if (!kind) return;
@@ -216,6 +224,12 @@
       return;
     }
     const id = change.name.slice(change.name.indexOf('-') + 1);
+    if (isKitchen(kind)) {
+      if (change.deleted) { K.take(ctx, { kind, id, deleted: true }); return; }
+      const got = VERSION_RE.test(String(change.version)) ? unpack(kind, change.data) : null;
+      if (got && got !== 'newer') K.take(ctx, { kind, id, version: change.version, row: got.row, foods: got.foods });
+      return;
+    }
     const row = idx[kind].get(id);
     if (row && E.present(api, kind, row) && !shareable(kind, row)) { // became a low treatment here: iCloud's copy goes, this one stays
       if (change.deleted) { delete st.rows[kind][id]; st.held[id] = 1; } else st.rows[kind][id] = { b: change.version };
@@ -231,7 +245,7 @@
   // Reads everything new, then applies it in one save with the cursor. Foods come first, so a meal finds its food.
   async function receive(ctx) {
     const { api, st } = ctx;
-    let cursor = st.cursor || '';
+    let cursor = st.level === K.LEVEL ? st.cursor || '' : ''; // from the start once when a new kind of row syncs: the cursor passed them
     let whole = !cursor;
     const all = [];
     for (let page = 0; ; page += 1) {
@@ -251,19 +265,25 @@
       cursor = typeof res.next === 'string' ? res.next : cursor;
       if (!res.more) break;
     }
-    const order = (c) => { const k = kindOf(c.name); return k === SETTINGS ? KINDS.length : KINDS.indexOf(k); }; // settings last: they name foods and meals
+    // Settings after foods and meals, which they name. The kitchen's rows last; a list goes only after what became of its items.
+    const ALL = [...KINDS, SETTINGS, ...K.KINDS];
+    const order = (c) => { const k = kindOf(c.name); return k === 'list' && c.deleted ? ALL.length : ALL.indexOf(k); };
     const latest = [...new Map(all.map((c) => [c.name, c])).values()].sort((a, b) => order(a) - order(b));
     for (const c of latest) {
       const kind = kindOf(c.name);
       if (kind && !c.deleted && unpack(kind, c.data) === 'newer') { setOutcome(st, 'newer'); return false; } // read again after the update
     }
+    ctx.names = new Set(latest.map((c) => c.name));
+    ctx.low = K.lowsOf(ctx.api);
     for (const c of latest) take(ctx, c);
+    K.finish(ctx);
     if (whole) { // a row iCloud never heard of is sent again; its absence never deletes it here
       const seen = new Set(latest.map((c) => c.name));
-      for (const kind of KINDS) for (const id of Object.keys(st.rows[kind])) if (!seen.has(`${NAMED[kind]}-${id}`)) delete st.rows[kind][id];
+      for (const kind of [...KINDS, ...K.KINDS]) for (const id of Object.keys(st.rows[kind])) if (!seen.has(`${NAMED[kind] || kind}-${id}`)) delete st.rows[kind][id];
       if (!seen.has(SETTINGS)) T.sent(ctx, null, null);
     }
     st.cursor = cursor;
+    st.level = K.LEVEL;
     return true;
   }
 
@@ -285,7 +305,7 @@
         out.push({ kind, id, row: null, base: rs.b, version: null });
       }
     }
-    return out;
+    return [...out, ...K.waiting(ctx)];
   }
   function answered(ctx, w, r) {
     const { api, st, idx } = ctx;
@@ -295,6 +315,10 @@
       else if (r.status === 'conflict') take(ctx, r); // merged; the next round sends the result
       else if (r.status === 'refused') st.settings.ok = w.version; // not again until something changes
       else T.sent(ctx, r.status === 'gone' ? 'deleted' : null, null);
+      return;
+    }
+    if (isKitchen(kind)) {
+      if (!K.answered(ctx, w, r)) take(ctx, r.status === 'gone' ? { name: r.name, deleted: true } : r);
       return;
     }
     const local = idx[kind].get(id);
@@ -314,6 +338,7 @@
     const { api, st } = ctx;
     for (let n = 0; n < MAX_SENDS; n += 1) {
       const batch = [];
+      let size = 0;
       if (T.waiting(ctx)) {
         const { base, version, row } = T.record(ctx);
         const data = JSON.stringify({ v: 1, row, foods: [] });
@@ -321,16 +346,20 @@
         else batch.push({ kind: SETTINGS, id: null, version, change: { name: SETTINGS, base, version, data } });
       }
       for (const w of waiting(ctx)) {
-        if (batch.length >= MAX_CHANGES) break;
-        const data = w.version ? pack(ctx, w.kind, w.row) : null;
+        if (batch.length >= MAX_CHANGES || size > MAX_SAVE) break;
+        const data = !w.version ? null : isKitchen(w.kind) ? K.pack(ctx, w) : pack(ctx, w.kind, w.row);
+        if (data) size += bytes(data);
         if (w.version && (!data || bytes(data) > MAX_DATA)) {
+          delete st.sending[w.id];
           st.refused[w.id] = { v: w.version, w: data ? 'It is too large for iCloud.' : 'A food in it is no longer on this iPhone.' };
           ctx.changed += 1;
           continue;
         }
-        batch.push({ ...w, change: { name: `${NAMED[w.kind]}-${w.id}`, base: w.base, version: w.version, data } });
+        batch.push({ ...w, change: { name: `${NAMED[w.kind] || w.kind}-${w.id}`, base: w.base, version: w.version, data } });
       }
       if (!batch.length) return true;
+      // What is on its way is noted first: an answer that is never heard must not make a bowl count twice.
+      if (batch.some((w) => w.version && isKitchen(w.kind)) && !(await save(api))) { setOutcome(st, 'unsaved'); return false; }
       const res = await ask({ kind: 'icloudSave', changes: batch.map((w) => w.change) });
       if (res.error || !Array.isArray(res.results)) { stop(st, res.error ? res : { error: 'error' }); return false; }
       st.zone = true;
@@ -475,6 +504,7 @@
       const ctx = context(api, { assign: false });
       out.waiting = waiting(ctx).length + (T.unsent(st) ? 1 : 0);
       for (const kind of KINDS) for (const [id, row] of ctx.idx[kind]) if (st.refused[id]) out.refused.push({ text: E.nameOf(kind, row), why: st.refused[id].w });
+      for (const kind of K.KINDS) for (const [id, row] of ctx.idx[kind]) if (st.refused[id]) out.refused.push({ text: row.name, why: st.refused[id].w });
     } catch (e) { /* the counts wait for the next draw */ }
     return out;
   }
@@ -495,6 +525,7 @@
   } catch (e) { /* no timers */ }
 
   M.icloud = { KINDS, MAX_CHANGES, MAX_DATA, check, run, soon, status, turnOn, turnOff, erase, decide, clearNotices, takeChanged, takeSettings, needsReview,
+    handedOver: K.handedOver,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     _waiting: (api) => waiting(context(api)).map(({ kind, id, base, version }) => ({ kind, id, base, version })) };
 })();

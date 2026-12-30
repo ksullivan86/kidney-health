@@ -75,6 +75,7 @@
       const now = this._stamp();
       const it = { id: st.nextId++, user_id: this._currentUser().id, ...fields, link_app: link.app || null, link_id: link.id || null,
         created_at: now, updated_at: now };
+      if (link.client_id && !st.items.some((x) => x.client_id === link.client_id)) it.client_id = link.client_id; // two devices that clear one list make one item (icloud_kitchen.js)
       st.items.push(it);
       return it;
     },
@@ -168,6 +169,7 @@
         const it = this._pantryItem(id);
         if (fields.food_id != null) this._foodOr404(fields.food_id);
         noHome(body);
+        if (body.weighed || fields.packs !== it.packs || fields.open_g !== it.open_g) it.counted_at = this._stamp(); // the person says how much there is (icloud_kitchen.js)
         Object.assign(it, fields, { updated_at: this._stamp() }, body.weighed ? { weighed_at: this._stamp() } : {});
         return this._pantryView(it);
       }

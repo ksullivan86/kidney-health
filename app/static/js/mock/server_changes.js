@@ -954,7 +954,7 @@
     _touched() { changedRows += 1; emit(); }, // js/mock/server_account.js copied the server's profile or settings: the views redraw
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     // The rules for one row, shared with iCloud sync (js/mock/icloud_sync.js), which keeps a state of the same shape of its own.
-    engine: { blank, indexOf, present, versionOf, viewOf, applyChange, settle, removeRow, lines, nameOf, keyOf, itemOf, WHAT },
+    engine: { blank, indexOf, present, versionOf, viewOf, applyChange, settle, removeRow, resolveFood, lines, nameOf, keyOf, itemOf, WHAT },
     // for the tests: the pure parts
     _blank: blank, _applyChange: (api, c, opts) => { const ctx = context(api); ctx.foods = (opts && opts.foods) || []; applyChange(ctx, c, opts || {}); return ctx; },
     _waiting: (api) => waiting(context(api)).map((w) => w.change), _editBody: editBody, _lines: lines, _versionOf: versionOf,

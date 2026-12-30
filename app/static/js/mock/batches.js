@@ -102,6 +102,7 @@
       const row = this._batch(id);
       const total = round1(b.total_g), left = round1(b.left_g);
       if (left > total) fail(422, 'There cannot be more left than the whole batch weighed.');
+      if (left !== row.left_g) row.counted_at = this._stamp(); // the person says how much there is (icloud_kitchen.js)
       Object.assign(row, { name: b.name, total_g: total, left_g: left, updated_at: this._stamp() });
       return this._batchView(row);
     }

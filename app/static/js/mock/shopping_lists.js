@@ -224,7 +224,7 @@
       if (rows.length) M.noHome(data);
       for (const r of rows) {
         this._pantryAdd({ name: r.name.slice(0, 120), food_id: r.food_id, place: 'cupboard', unit: 'pcs', packs: 1, pack_g: null, open_g: null,
-          tare_g: null, best_before: null, barcode: null });
+          tare_g: null, best_before: null, barcode: null }, r.client_id && M.icloudKitchen ? { client_id: M.icloudKitchen.derived(r.client_id, 'pantry') } : {});
         moved += 1;
       }
     }

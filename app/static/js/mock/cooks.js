@@ -132,6 +132,7 @@
     const total = B.tenths(b.total_g) / 10;
     const batch = { id: st.nextId++, user_id: row.user_id, name: row.name, meal_id: row.meal_id != null && this._templates.some((t) => t.id === row.meal_id) ? row.meal_id : null,
       items: [...amounts].map(([food_id, servings]) => ({ food_id, servings })), total_g: total, left_g: total, created_at: now, updated_at: now };
+    if (row.client_id && M.icloudKitchen) batch.client_id = M.icloudKitchen.derived(row.client_id, 'batch'); // finished on two devices: one batch
     st.rows.push(batch);
     const pots = this._cookState();
     pots.rows.splice(pots.rows.indexOf(row), 1);
