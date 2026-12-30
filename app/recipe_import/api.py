@@ -193,10 +193,11 @@ def _table_food(conn: sqlite3.Connection, user_id: int, fdc_id: int) -> dict[str
     return row_to_food(row) if row is not None else None
 
 
-def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any]) -> dict[str, Any]:
+def match_line(conn: sqlite3.Connection, user_id: int, parsed: dict[str, Any], read: dict[str, Any] | None = None) -> dict[str, Any]:
     """An ingredient line with its foods, best first (at most three): the food recipes mean by its words (:mod:`.kitchen`), then
-    what the person's own food search finds (visible foods only). ``sure`` is false when the person has to look at the line."""
-    read = K.read_line(parsed)
+    what the person's own food search finds (visible foods only). ``sure`` is false when the person has to look at the line. ``read`` is
+    :func:`.kitchen.read_line`'s answer, when the whole recipe has been read already."""
+    read = K.read_line(parsed) if read is None else read
     line = {**parsed, "grams": read["grams"], "sure": read["sure"], "close": read["close"], "leave_out": read["leave_out"]}
     known = _table_food(conn, user_id, read["fdc_id"]) if read["fdc_id"] is not None else None
     found: list[dict[str, Any]] = []
@@ -231,12 +232,19 @@ def draft_of_lines(conn: sqlite3.Connection, user_id: int, recipe: dict[str, Any
                    source_url: str | None) -> dict[str, Any]:
     """The draft for lines already read (:func:`parse.parse_line`'s shape). A recipe app's ingredients come here with their own
     amount and unit (``app/recipe_apps.py``); every line is matched the same way."""
-    lines = []
+    parsed_lines = [parsed for parsed in parsed_lines if parsed["text"]]
+    reads: list[dict[str, Any] | None] = []
     for parsed in parsed_lines:
-        if not parsed["text"]:
-            continue
         try:
-            matched = match_line(conn, user_id, parsed)
+            reads.append(K.read_line(parsed))
+        except Exception:  # said in the log below, where the line is matched
+            reads.append(None)
+    understood = [(parsed, read) for parsed, read in zip(parsed_lines, reads) if read is not None]
+    K.up_to_the_cook([parsed for parsed, _ in understood], [read for _, read in understood])
+    lines = []
+    for parsed, read in zip(parsed_lines, reads):
+        try:
+            matched = match_line(conn, user_id, parsed, read)
             Line.model_validate(matched)  # here, not when the whole answer is sent: a food with an odd value costs one line
             lines.append(matched)
         except Exception:  # one odd line never costs the person the whole recipe: they pick its food themselves

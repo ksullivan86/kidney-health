@@ -9,9 +9,9 @@ the API. Security fixes are released as patch versions of the newest minor versi
 
 The iPhone app keeps your pantry, shopping lists and meal prep the same on all your devices.
 
-### Upgrading from 0.66 (read this first)
+### Upgrading from 0.68 (read this first)
 
-The database gets one new, empty table (schema step 78). It is made at the first start. Going back to 0.66 works.
+The database gets one new, empty table (schema step 78). It is made at the first start. Going back to 0.68 works.
 
 ### Added
 
@@ -28,6 +28,28 @@ The database gets one new, empty table (schema step 78). It is made at the first
 * The same pantry sent to a server from two iPhones is added once.
 * Connected to a server but with no signal, Pantry and Prep say that the server cannot be reached. They said the pantry was empty.
 * Kitchen screens show what a sync brought without closing and opening them.
+
+## 0.68.0 — 2026-12-30
+
+Recipes from a link need less fixing by hand.
+
+### Upgrading from 0.66 (read this first)
+
+There is no schema step. Change the image tag to `:0.68` and start it.
+
+### Changed
+
+* **More ingredient lines are right without help.** On 740 recipes the app had never seen, 94 of 100 lines needed nothing. It was 91.
+  About 70 foods were added, such as canned vegetables, paneer, whole milk Greek yogurt and broth with no salt added.
+* **A line without an amount no longer asks**, such as "white rice" to serve with a chili. It is left out, and the row says so. Meat and
+  fish are still asked about.
+
+### Fixed
+
+* A can of beans or corn is counted without its liquid, however the recipe writes the size. "1 can (15 oz) black beans" was counted with it.
+* Canned vegetables were counted as fresh ones, with far too little sodium.
+* Broth "with no salt added" was counted with the salt of reduced sodium broth.
+* A whole chicken was sometimes counted as chicken breast, and "2 tomatoes (or one can)" as canned tomatoes.
 
 ## 0.66.0 — 2026-12-30
 

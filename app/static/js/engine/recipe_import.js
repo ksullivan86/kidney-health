@@ -353,9 +353,12 @@
   function ingredientLines(value) {
     const items = Array.isArray(value) ? value : isStr(value) ? [value] : [];
     const lines = [];
-    for (const item of items.slice(0, 500)) { const t = textOf(item); if (t) lines.push(cpSlice(t, MAX_LINE_CHARS)); }
+    for (const item of items.slice(0, 500)) { const t = textOf(item); if (t && !isPageCode(t)) lines.push(cpSlice(t, MAX_LINE_CHARS)); }
     return [lines.slice(0, MAX_LINES), lines.length > MAX_LINES];
   }
+  // A bit of the page's own styling that ended up in its ingredient list
+  const PAGE_CODE = /mso-|^\/\*|\*\/$|^\{|\}$|^(?:font|margin|padding)(?:-[a-z]+)*:|^(?:false|true|null|undefined)$/i;
+  const isPageCode = (line) => PAGE_CODE.test(line);
   function isHeading(line) { return line.endsWith(':') && !/[0-9]/.test(line); }
   function linesOfText(text) {
     const lines = (text || '').split('\n').map((raw) => normaliseLine(raw).slice(0, MAX_LINE_CHARS)).filter((l) => l && !isHeading(l));
@@ -457,12 +460,36 @@
     const near = NEAR.find(([value]) => Math.abs(part - value) < 0.004);
     return near ? (n ? `${n} ${near[1]}` : near[1]) : `${n}.${digits.slice(0, 3)}`;
   }
+  const COUNT_IN_BRACKETS = /^\(([0-9]{1,2})\) ?(?=[0-9A-Za-z])/; // "(2) 15-ounce cans"
+  const LOOSE_HYPHEN = /^([0-9][0-9./ ]*)- (?=(?:ounces?|oz|lbs?|pounds?|cups?|inch)\b)/i; // "28- ounce can"
+  const GLUED_STOP = /^([0-9][0-9./ ]*(?:oz|lbs?|tbsp|tsp)\.)(?=[a-z])/i; // "14 oz.crushed tomatoes"
+  const NUMBERED = /^[0-9]{1,2}\. (?=[A-Z][a-z])/; // "3. Cherries" of a numbered list is not three cherries
+  const OR_SO = /^([0-9]+)[- ]or[- ]so /i;
+  /** Some pages put every note in two pairs of brackets: "((low sodium (or not)))" is "(low sodium (or not))" (parse.one_pair). */
+  function onePair(line) {
+    let text = line;
+    for (let turn = 0; turn < 6; turn += 1) {
+      const found = /\( ?\(/.exec(text);
+      if (!found) return text;
+      const from = found.index + found[0].length;
+      let depth = 2;
+      let end = text.length;
+      for (let i = from; i < text.length; i += 1) {
+        if (text[i] === '(') depth += 1; else if (text[i] === ')') depth -= 1;
+        if (depth === 0) { end = i; break; }
+      }
+      const inside = text.slice(from, end).trimEnd();
+      if (end < text.length && !inside.endsWith(')')) return text; // "((a) b)": two notes, not one in two pairs
+      text = `${text.slice(0, found.index)}(${inside}${text.slice(end + 1)}`;
+    }
+    return text;
+  }
   function normaliseLine(raw) {
     let text = (raw || '').replace(HIDDEN, '').replace(CONTROL, ' ').replace(SPACE, ' ').trim();
-    text = text.replace(BULLET, '');
+    text = text.replace(BULLET, '').replace(NUMBERED, '').replace(OR_SO, '$1 ');
     text = text.replace(LONG_DECIMAL, shortNumber);
     text = text.replace(FRACTION_RE, (all, digit, ch) => (digit ? `${digit} ` : '') + FRACTION_CHARS[ch]);
-    text = text.replace(/\) ?\)/g, ')').replace(/\( ?\(/g, '('); // some pages put every note in two pairs of brackets
+    text = onePair(text).replace(COUNT_IN_BRACKETS, '$1 ').replace(LOOSE_HYPHEN, '$1-').replace(GLUED_STOP, '$1 ');
     return text.replace(/⁄/g, '/').replaceAll('(s)', 's').replace(SPACE, ' ').trim();
   }
   function numberOf(m) {
@@ -499,11 +526,15 @@
     if (m) return [takeUnit(m[1])[0], text.slice(m[0].length)];
     return [null, text];
   }
+  const HALF_OF = /^(?:of )?(?:an?|one) /i; // "half of a red onion"
   function wordNumber(text) {
     const found = leadingWord(text);
     if (!found) return [null, text, false];
     const word = found[0].toLowerCase();
-    if (has(NUMBER_WORDS, word)) return [NUMBER_WORDS[word], text.slice(found[1]), false];
+    if (has(NUMBER_WORDS, word)) {
+      const rest = text.slice(found[1]);
+      return [NUMBER_WORDS[word], word === 'half' ? rest.replace(HALF_OF, '') : rest, false];
+    }
     if (ARTICLE_WORDS.includes(word)) return [1, text.slice(found[1]), true];
     return [null, text, false];
   }
@@ -523,6 +554,7 @@
       if (has(MASS_G, other) || has(VOLUME_ML, other)) after = tail2;
     }
     if (!m) rest = after;
+    else if (CONTAINERS.includes(after.trim().toLowerCase())) return [size, unit, rest]; // "2 (15-ounce cans) white beans"
     else if (after.trim()) return null;
     const word = leadingWord(rest);
     if (!word || !CONTAINERS.includes(word[0].toLowerCase())) return !m && rest ? [size, unit, rest] : null; // "2 16 oz mushrooms"
@@ -537,7 +569,7 @@
   const LABEL = /^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)/i;
   const EXTRA = /^(?:optional|garnish|topping|to serve|for (?:serving|garnish|topping))/i;
   const AMOUNT_LAST = /^([^0-9:,()]{2,60}):\s*([0-9].*)$/;
-  const ABOUT_FIRST = /^(?:(?:info|about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])/i;
+  const ABOUT_FIRST = /^(?:(?:info|up to|about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])/i;
   const HEAPED = /^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+/i;
   const SPOON = /^([Tt])\.?(?=\s)/; // "2 T butter" is tablespoons, "1 t salt" teaspoons
   const TIMES = /^(?:[x×*]|,)\s*(?=[0-9])/i;
@@ -739,6 +771,6 @@
 
   KH.recipeImport = {
     noBrackets, MAX_LINES, MAX_BLOCKS, MAX_BLOCK_CHARS, ldJsonBlocks, pageRecipe, MAX_LINE_CHARS, MAX_STEPS, MAX_STEP_CHARS, textOf, findRecipe, yieldOf, splitStep, stepsOf,
-    ingredientLines, isHeading, linesOfText, recipeFromJsonld, normaliseLine, takeQuantity, takeUnit, parseLine, stem, searchTerms, searchText, isReadyMade,
+    ingredientLines, isPageCode, isHeading, linesOfText, recipeFromJsonld, normaliseLine, takeQuantity, takeUnit, parseLine, stem, searchTerms, searchText, isReadyMade,
     servingQuantity, recipeServings, soldDry, isPickle, wordsOf, foodWords, plainLink, MASS_G, VOLUME_ML, COUNT_UNITS };
 })();

@@ -231,9 +231,17 @@ def ingredient_lines(value: Any) -> tuple[list[str], bool]:
     lines: list[str] = []
     for item in items[:500]:
         text = text_of(item)
-        if text:
+        if text and not is_page_code(text):
             lines.append(text[:MAX_LINE_CHARS])
     return lines[:MAX_LINES], len(lines) > MAX_LINES
+
+
+_PAGE_CODE = re.compile(r"mso-|^/\*|\*/$|^\{|\}$|^(?:font|margin|padding)(?:-[a-z]+)*:|^(?:false|true|null|undefined)$", re.IGNORECASE)
+
+
+def is_page_code(line: str) -> bool:
+    """A bit of the page's own styling that ended up in its ingredient list."""
+    return _PAGE_CODE.search(line) is not None
 
 
 def is_heading(line: str) -> bool:
@@ -370,16 +378,42 @@ def _short_number(match: re.Match[str]) -> str:
 
 
 _OPEN_TWICE = re.compile(r"\( ?\(")
-_CLOSE_TWICE = re.compile(r"\) ?\)")
+_COUNT_IN_BRACKETS = re.compile(r"^\(([0-9]{1,2})\) ?(?=[0-9A-Za-z])")  # "(2) 15-ounce cans"
+_LOOSE_HYPHEN = re.compile(r"^([0-9][0-9./ ]*)- (?=(?:ounces?|oz|lbs?|pounds?|cups?|inch)\b)", re.IGNORECASE)  # "28- ounce can"
+_GLUED_STOP = re.compile(r"^([0-9][0-9./ ]*(?:oz|lbs?|tbsp|tsp)\.)(?=[a-z])", re.IGNORECASE)  # "14 oz.crushed tomatoes"
+
+
+def one_pair(text: str) -> str:
+    """Some pages put every note in two pairs of brackets: ``((low sodium (or not)))`` → ``(low sodium (or not))``."""
+    for _ in range(6):
+        found = _OPEN_TWICE.search(text)
+        if found is None:
+            return text
+        depth, end = 2, len(text)
+        for i in range(found.end(), len(text)):
+            depth += (text[i] == "(") - (text[i] == ")")
+            if depth == 0:
+                end = i
+                break
+        inside = text[found.end():end].rstrip()
+        if end < len(text) and not inside.endswith(")"):  # "((a) b)": two notes, not one in two pairs
+            return text
+        text = f"{text[:found.start()]}({inside}{text[end + 1:]}"
+    return text
+
+
+_NUMBERED = re.compile(r"^[0-9]{1,2}\. (?=[A-Z][a-z])")  # "3. Cherries" of a numbered list is not three cherries
+_OR_SO = re.compile(r"^([0-9]+)[- ]or[- ]so ", re.IGNORECASE)
 
 
 def normalise_line(raw: str) -> str:
     """A line with its bullet gone, fractions as ``1/2`` (``1½`` → ``1 1/2``), the fraction slash as ``/``, spaces collapsed."""
     text = _SPACE.sub(" ", _CONTROL.sub(" ", _HIDDEN.sub("", raw or ""))).strip()
     text = _BULLET.sub("", text)
+    text = _OR_SO.sub(r"\1 ", _NUMBERED.sub("", text))
     text = _LONG_DECIMAL.sub(_short_number, text)
     text = _FRACTION_RE.sub(lambda m: (m.group(1) + " " if m.group(1) else "") + FRACTION_CHARS[m.group(2)], text)
-    text = _OPEN_TWICE.sub("(", _CLOSE_TWICE.sub(")", text))  # some pages put every note in two pairs of brackets
+    text = _GLUED_STOP.sub(r"\1 ", _LOOSE_HYPHEN.sub(r"\1-", _COUNT_IN_BRACKETS.sub(r"\1 ", one_pair(text))))
     return _SPACE.sub(" ", text.replace("⁄", "/").replace("(s)", "s")).strip()
 
 
@@ -431,13 +465,17 @@ def take_unit(text: str) -> tuple[str | None, str]:
     return None, text
 
 
+_HALF_OF = re.compile(r"^(?:of )?(?:an?|one) ", re.IGNORECASE)  # "half of a red onion"
+
+
 def _word_number(text: str) -> tuple[float | None, str, bool]:
     found = _leading_word(text)
     if found is None:
         return None, text, False
     word, end = found[0].lower(), found[1]
     if word in NUMBER_WORDS:
-        return float(NUMBER_WORDS[word]), text[end:], False
+        rest = text[end:]
+        return float(NUMBER_WORDS[word]), _HALF_OF.sub("", rest) if word == "half" else rest, False
     if word in ARTICLE_WORDS:
         return 1.0, text[end:], True
     return None, text, False
@@ -461,6 +499,8 @@ def _package(text: str) -> tuple[float, str, str] | None:
             after = tail
     if match is None:
         rest = after
+    elif after.strip().lower() in CONTAINERS:  # "2 (15-ounce cans) white beans"
+        return size, unit, rest
     elif after.strip():
         return None
     word = _leading_word(rest)
@@ -472,7 +512,7 @@ def _package(text: str) -> tuple[float, str, str] | None:
 _LABEL = re.compile(r"^(?:optional\b[^:0-9]{0,30}|for (?:the )?[^:0-9]{1,30}|(?:garnish|toppings?|to serve)):\s*(?=\S)", re.IGNORECASE)
 _EXTRA = re.compile(r"optional|garnish|topping|to serve|for (?:serving|garnish|topping)", re.IGNORECASE)
 _AMOUNT_LAST = re.compile(r"^([^0-9:,()]{2,60}):\s*([0-9].*)$")
-_ABOUT_FIRST = re.compile(r"^(?:(?:info|about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])", re.IGNORECASE)
+_ABOUT_FIRST = re.compile(r"^(?:(?:info|up to|about|approx(?:imately|\.)?|around|roughly|~|scant|heaping|heaped|generous|a generous|a scant|a heaping|a heaped)\s*)(?=[0-9])", re.IGNORECASE)
 _HEAPED = re.compile(r"^(?:level|heaping|heaped|scant|generous|rounded|packed|large|small|big|full)\s+", re.IGNORECASE)
 _SPOON = re.compile(r"^([Tt])\.?(?=\s)")  # "2 T butter" is tablespoons, "1 t salt" teaspoons
 _TIMES = re.compile(r"^(?:[x×*]|,)\s*(?=[0-9])", re.IGNORECASE)

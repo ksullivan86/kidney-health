@@ -31,7 +31,7 @@ def _warnings(f: dict) -> list[dict]:
 
 def test_shape_categories_flags_and_count(foods):
     cooking = {name for name, f in foods.items() if "ingredient" in f["flags"]} - INGREDIENTS
-    assert (len(foods), len(cooking)) == (827, 432)  # the 432 are for reading recipes (scripts/recipe_ingredients.py)
+    assert (len(foods), len(cooking)) == (900, 505)  # the 505 are for reading recipes (scripts/recipe_ingredients.py)
     for f in foods.values():
         assert f["category"] in CATEGORIES, f["name"]
         assert set(f["flags"]) <= set(FLAGS), f["name"]

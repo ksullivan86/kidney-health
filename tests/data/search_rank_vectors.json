@@ -500,9 +500,9 @@
         "Milk, whole",
         "Milk, evaporated",
         "Milk, evaporated, nonfat",
+        "Milk, goat",
         "Milk, sweetened condensed",
-        "Milk chocolate bar",
-        "Milkshake, chocolate, thick"
+        "Milk chocolate bar"
       ]
     },
     {
@@ -524,11 +524,11 @@
         "Potato, baked, with skin",
         "Potato, boiled, peeled",
         "Potato, raw, with skin",
+        "Potatoes, canned, drained",
         "Potato chips, salted",
         "Potato salad, home-style",
         "Mashed potatoes, fast food",
-        "Mashed potatoes, with milk",
-        "Sweet potato, baked"
+        "Mashed potatoes, with milk"
       ]
     },
     {
@@ -537,11 +537,11 @@
         "Potato, baked, with skin",
         "Potato, boiled, peeled",
         "Potato, raw, with skin",
+        "Potatoes, canned, drained",
         "Potato chips, salted",
         "Potato salad, home-style",
         "Mashed potatoes, fast food",
-        "Mashed potatoes, with milk",
-        "Sweet potato, baked"
+        "Mashed potatoes, with milk"
       ]
     },
     {

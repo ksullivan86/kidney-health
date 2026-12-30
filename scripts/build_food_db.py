@@ -418,10 +418,21 @@ def hardly_counts(food: dict) -> bool:
             and all(n[key] is not None and n[key] <= most for key, most in limits.items()))
 
 
+def said_by_name(food: dict) -> dict:
+    """What a food's own name says already. ``is``: a line may say it too ("fully cooked ham"). ``lean``: "full-fat" is another food.
+    ``fresh``: not what a can holds. ``main``: meat or fish, which a recipe is about, so a line without an amount is asked about."""
+    name = food["name"].lower()
+    states = [word for word, said in (("cooked", r"cooked|roasted|boiled|baked"), ("canned", "canned"), ("dried", "dried|dry")) if re.search(said, name)]
+    return {**({"is": states} if states else {}), **({"lean": True} if re.search(r"nonfat|low fat|part skim|reduced fat|2%|skim", name) else {}),
+            **({"fresh": True} if re.search(r"\braw\b|frozen", name) and food["category"] in ("Vegetables", "Fruits") else {}),
+            **({"main": True} if food["category"] in ("Meat, Poultry & Eggs", "Fish & Seafood") else {})}
+
+
 def recipe_table(portions: dict[int, list[tuple[str, float]]], built: dict[int, dict]) -> dict:
     """``{"words": {"olive oil": fdc_id}, "near": {"mirin": fdc_id}, "close": {"panko": fdc_id}, "foods": {fdc_id: {"g": {...}, "trace": true, "cooked": 0.29}}}`` for the recipe import."""
     words: dict[str, tuple[str, int]] = {}
     foods: dict[str, dict] = {}
+    own: dict[str, dict] = {}
     for r in RECIPE_FOODS:
         fid = r["fdc_id"]
         if str(fid) in foods:
@@ -441,10 +452,16 @@ def recipe_table(portions: dict[int, list[tuple[str, float]]], built: dict[int, 
                 fail(f"recipe_ingredients.py: {fid} {name}={g} is not a USDA portion: {portions.get(fid)}")
             grams[name] = g
         foods[str(fid)] = {"g": dict(sorted(grams.items())), **({"trace": True} if r["trace"] else {"small": True} if hardly_counts(built[fid]) else {}),
-                           **({"dry": True} if r["new"] and r["new"][0].startswith("Dry ") else {}), **{k: r[k] for k in ("cooked", "drained", "bone", "bones", "skin", "spoon") if r[k]}}
-    if lost := sorted(r[k] for r in RECIPE_FOODS for k in ("skin", "spoon") if r[k] and str(r[k]) not in foods):
+                           **({"dry": True} if r["new"] and r["new"][0].startswith("Dry ") else {}), **{k: r[k] for k in ("cooked", "drained", "bone", "bones", "skin", "spoon", "tsp") if r[k]},
+                           **said_by_name(built[fid])}
+        for phrase, weights in r["own"].items():
+            key = " ".join(words_of(phrase))
+            if words.get(key, ("", 0))[1] != fid:
+                fail(f"recipe_ingredients.py: own= weighs {phrase!r}, which is not a word for {fid}")
+            own[key] = weights
+    if lost := sorted(r[k] for r in RECIPE_FOODS for k in ("skin", "spoon", "tsp") if r[k] and str(r[k]) not in foods):
         fail(f"recipe_ingredients.py: skin= or spoon= names foods that are not in the table: {lost}")
-    return {**{group: {k: fid for k, (name, fid) in words.items() if name == group} for group in ("words", "near", "close")}, "foods": foods}
+    return {**{group: {k: fid for k, (name, fid) in words.items() if name == group} for group in ("words", "near", "close")}, "own": own, "foods": foods}
 
 
 def write_recipe_table(table: dict) -> None:

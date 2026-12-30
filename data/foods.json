@@ -1,5 +1,5 @@
 {
- "version": "2026-12-27.1",
+ "version": "2026-12-30.1",
  "source": "USDA FoodData Central, SR Legacy (April 2018 release), and for a few recipe foods the survey foods (FNDDS, October 2024 release) and Foundation Foods (April 2025 release), https://fdc.nal.usda.gov/ - public domain. Nutrients are per the listed household serving, scaled from the USDA per-100 g values. Entries with a negative fdc_id are not USDA records; their values come from product labels, and mirin's from Japan's Standard Tables of Food Composition (MEXT, 2023).",
  "foods": [
   {
@@ -20602,6 +20602,1878 @@
    "flags": [
     "counts_as_fluid",
     "phosphate_additive",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 175199,
+   "name": "Dry pinto beans",
+   "category": "Legumes, Nuts & Seeds",
+   "serving_desc": "1/4 cup (48.2 g)",
+   "serving_g": 48.25,
+   "nutrients": {
+    "calories_kcal": 167.4,
+    "protein_g": 10.3,
+    "fat_g": 0.6,
+    "sat_fat_g": 0.1,
+    "carbs_g": 30.2,
+    "fiber_g": 7.5,
+    "sugar_g": 1.0,
+    "sodium_mg": 6,
+    "potassium_mg": 672,
+    "phosphorus_mg": 198,
+    "calcium_mg": 55,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169583,
+   "name": "M&M's, milk chocolate",
+   "category": "Sweets & Snacks",
+   "serving_desc": "1/4 cup (52 g)",
+   "serving_g": 52,
+   "nutrients": {
+    "calories_kcal": 255.8,
+    "protein_g": 2.3,
+    "fat_g": 11.0,
+    "sat_fat_g": 6.8,
+    "carbs_g": 37.0,
+    "fiber_g": 1.5,
+    "sugar_g": 33.1,
+    "sodium_mg": 32,
+    "potassium_mg": 136,
+    "phosphorus_mg": 76,
+    "calcium_mg": 55,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169582,
+   "name": "M&M's, peanut",
+   "category": "Sweets & Snacks",
+   "serving_desc": "1/4 cup (42.5 g)",
+   "serving_g": 42.5,
+   "nutrients": {
+    "calories_kcal": 218.9,
+    "protein_g": 4.1,
+    "fat_g": 11.1,
+    "sat_fat_g": 4.3,
+    "carbs_g": 25.7,
+    "fiber_g": 1.6,
+    "sugar_g": 21.6,
+    "sodium_mg": 21,
+    "potassium_mg": 147,
+    "phosphorus_mg": 81,
+    "calcium_mg": 43,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168764,
+   "name": "Reese's Pieces",
+   "category": "Sweets & Snacks",
+   "serving_desc": "1/4 cup (47 g)",
+   "serving_g": 47,
+   "nutrients": {
+    "calories_kcal": 233.6,
+    "protein_g": 5.9,
+    "fat_g": 11.6,
+    "sat_fat_g": 7.7,
+    "carbs_g": 28.1,
+    "fiber_g": 1.4,
+    "sugar_g": 25.0,
+    "sodium_mg": 91,
+    "potassium_mg": 169,
+    "phosphorus_mg": 97,
+    "calcium_mg": 32,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 167565,
+   "name": "Butterfinger bar",
+   "category": "Sweets & Snacks",
+   "serving_desc": "1 fun size bar (18 g)",
+   "serving_g": 18,
+   "nutrients": {
+    "calories_kcal": 82.6,
+    "protein_g": 1.0,
+    "fat_g": 3.4,
+    "sat_fat_g": 1.7,
+    "carbs_g": 13.1,
+    "fiber_g": 0.4,
+    "sugar_g": 8.3,
+    "sodium_mg": 41,
+    "potassium_mg": 40,
+    "phosphorus_mg": 17,
+    "calcium_mg": 6,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168757,
+   "name": "Toffee, chocolate-covered",
+   "category": "Sweets & Snacks",
+   "serving_desc": "1 bar (39 g)",
+   "serving_g": 39,
+   "nutrients": {
+    "calories_kcal": 211.0,
+    "protein_g": 1.2,
+    "fat_g": 11.8,
+    "sat_fat_g": 7.3,
+    "carbs_g": 24.9,
+    "fiber_g": 0.5,
+    "sugar_g": 23.4,
+    "sodium_mg": 124,
+    "potassium_mg": 60,
+    "phosphorus_mg": 24,
+    "calcium_mg": 12,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168765,
+   "name": "Rolo candies",
+   "category": "Sweets & Snacks",
+   "serving_desc": "7 pieces (42 g)",
+   "serving_g": 42,
+   "nutrients": {
+    "calories_kcal": 199.1,
+    "protein_g": 2.1,
+    "fat_g": 8.8,
+    "sat_fat_g": 6.1,
+    "carbs_g": 28.5,
+    "fiber_g": 0.4,
+    "sugar_g": 26.9,
+    "sodium_mg": 79,
+    "potassium_mg": 79,
+    "phosphorus_mg": 30,
+    "calcium_mg": 61,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 174948,
+   "name": "Brownie mix, dry",
+   "category": "Grains & Breads",
+   "serving_desc": "1 oz (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 123.0,
+    "protein_g": 1.1,
+    "fat_g": 4.2,
+    "sat_fat_g": 0.7,
+    "carbs_g": 21.7,
+    "fiber_g": null,
+    "sugar_g": null,
+    "sodium_mg": 86,
+    "potassium_mg": 62,
+    "phosphorus_mg": 23,
+    "calcium_mg": 5,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 2705699,
+   "name": "Dulce de leche",
+   "category": "Sweets & Snacks",
+   "serving_desc": "1 tbsp (19 g)",
+   "serving_g": 19,
+   "nutrients": {
+    "calories_kcal": 59.9,
+    "protein_g": 1.3,
+    "fat_g": 1.4,
+    "sat_fat_g": 0.9,
+    "carbs_g": 10.5,
+    "fiber_g": 0.0,
+    "sugar_g": 9.5,
+    "sodium_mg": 25,
+    "potassium_mg": 66,
+    "phosphorus_mg": 37,
+    "calcium_mg": 48,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 173044,
+   "name": "Guava, raw",
+   "category": "Fruits",
+   "serving_desc": "1 fruit (55 g)",
+   "serving_g": 55,
+   "nutrients": {
+    "calories_kcal": 37.4,
+    "protein_g": 1.4,
+    "fat_g": 0.5,
+    "sat_fat_g": 0.1,
+    "carbs_g": 7.9,
+    "fiber_g": 3.0,
+    "sugar_g": 4.9,
+    "sodium_mg": 1,
+    "potassium_mg": 229,
+    "phosphorus_mg": 22,
+    "calcium_mg": 10,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170400,
+   "name": "Celeriac, raw",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (78 g)",
+   "serving_g": 78,
+   "nutrients": {
+    "calories_kcal": 32.8,
+    "protein_g": 1.2,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.1,
+    "carbs_g": 7.2,
+    "fiber_g": 1.4,
+    "sugar_g": 1.2,
+    "sodium_mg": 78,
+    "potassium_mg": 234,
+    "phosphorus_mg": 90,
+    "calcium_mg": 34,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168571,
+   "name": "Nopales (cactus), raw",
+   "category": "Vegetables",
+   "serving_desc": "1 cup, sliced (86 g)",
+   "serving_g": 86,
+   "nutrients": {
+    "calories_kcal": 13.8,
+    "protein_g": 1.1,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 2.9,
+    "fiber_g": 1.9,
+    "sugar_g": 1.0,
+    "sodium_mg": 18,
+    "potassium_mg": 221,
+    "phosphorus_mg": 14,
+    "calcium_mg": 141,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169108,
+   "name": "Passion fruit, raw",
+   "category": "Fruits",
+   "serving_desc": "1 fruit (18 g)",
+   "serving_g": 18,
+   "nutrients": {
+    "calories_kcal": 17.5,
+    "protein_g": 0.4,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 4.2,
+    "fiber_g": 1.9,
+    "sugar_g": 2.0,
+    "sodium_mg": 5,
+    "potassium_mg": 63,
+    "phosphorus_mg": 12,
+    "calcium_mg": 2,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169941,
+   "name": "Persimmon, raw",
+   "category": "Fruits",
+   "serving_desc": "1 fruit (168 g)",
+   "serving_g": 168,
+   "nutrients": {
+    "calories_kcal": 117.6,
+    "protein_g": 1.0,
+    "fat_g": 0.3,
+    "sat_fat_g": 0.0,
+    "carbs_g": 31.2,
+    "fiber_g": 6.0,
+    "sugar_g": 21.1,
+    "sodium_mg": 2,
+    "potassium_mg": 270,
+    "phosphorus_mg": 29,
+    "calcium_mg": 13,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171258,
+   "name": "Eggnog",
+   "category": "Beverages",
+   "serving_desc": "1/2 cup (127 g)",
+   "serving_g": 127,
+   "nutrients": {
+    "calories_kcal": 111.8,
+    "protein_g": 5.8,
+    "fat_g": 5.3,
+    "sat_fat_g": 3.3,
+    "carbs_g": 10.2,
+    "fiber_g": 0.0,
+    "sugar_g": 10.2,
+    "sodium_mg": 69,
+    "potassium_mg": 210,
+    "phosphorus_mg": 138,
+    "calcium_mg": 165,
+    "fluid_ml": 105
+   },
+   "flags": [
+    "counts_as_fluid",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 167787,
+   "name": "Pomegranate juice",
+   "category": "Beverages",
+   "serving_desc": "1/2 cup (124.5 g)",
+   "serving_g": 124.5,
+   "nutrients": {
+    "calories_kcal": 67.2,
+    "protein_g": 0.2,
+    "fat_g": 0.4,
+    "sat_fat_g": 0.1,
+    "carbs_g": 16.3,
+    "fiber_g": 0.1,
+    "sugar_g": 15.7,
+    "sodium_mg": 11,
+    "potassium_mg": 266,
+    "phosphorus_mg": 14,
+    "calcium_mg": 14,
+    "fluid_ml": 107
+   },
+   "flags": [
+    "counts_as_fluid",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168442,
+   "name": "French fries, frozen, unprepared",
+   "category": "Vegetables",
+   "serving_desc": "10 fries (89 g)",
+   "serving_g": 89,
+   "nutrients": {
+    "calories_kcal": 130.8,
+    "protein_g": 2.0,
+    "fat_g": 4.1,
+    "sat_fat_g": 0.9,
+    "carbs_g": 22.1,
+    "fiber_g": 1.7,
+    "sugar_g": 0.2,
+    "sodium_mg": 295,
+    "potassium_mg": 363,
+    "phosphorus_mg": 74,
+    "calcium_mg": 8,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170402,
+   "name": "Chayote, raw",
+   "category": "Vegetables",
+   "serving_desc": "1 cup, pieces (132 g)",
+   "serving_g": 132,
+   "nutrients": {
+    "calories_kcal": 25.1,
+    "protein_g": 1.1,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 6.0,
+    "fiber_g": 2.2,
+    "sugar_g": 2.2,
+    "sodium_mg": 3,
+    "potassium_mg": 165,
+    "phosphorus_mg": 24,
+    "calcium_mg": 22,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169974,
+   "name": "Burdock root, raw",
+   "category": "Vegetables",
+   "serving_desc": "1 cup, pieces (118 g)",
+   "serving_g": 118,
+   "nutrients": {
+    "calories_kcal": 85.0,
+    "protein_g": 1.8,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 20.5,
+    "fiber_g": 3.9,
+    "sugar_g": 3.4,
+    "sodium_mg": 6,
+    "potassium_mg": 363,
+    "phosphorus_mg": 60,
+    "calcium_mg": 48,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 167525,
+   "name": "Tostada shells, corn",
+   "category": "Grains & Breads",
+   "serving_desc": "1 tostada (12.3 g)",
+   "serving_g": 12.3,
+   "nutrients": {
+    "calories_kcal": 58.3,
+    "protein_g": 0.8,
+    "fat_g": 2.9,
+    "sat_fat_g": 0.9,
+    "carbs_g": 7.9,
+    "fiber_g": 0.7,
+    "sugar_g": null,
+    "sodium_mg": 81,
+    "potassium_mg": 29,
+    "phosphorus_mg": 25,
+    "calcium_mg": 9,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170377,
+   "name": "Fava beans, fresh",
+   "category": "Legumes, Nuts & Seeds",
+   "serving_desc": "1/2 cup (54.5 g)",
+   "serving_g": 54.5,
+   "nutrients": {
+    "calories_kcal": 39.2,
+    "protein_g": 3.1,
+    "fat_g": 0.3,
+    "sat_fat_g": 0.1,
+    "carbs_g": 6.4,
+    "fiber_g": 2.3,
+    "sugar_g": null,
+    "sodium_mg": 27,
+    "potassium_mg": 136,
+    "phosphorus_mg": 52,
+    "calcium_mg": 12,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 174218,
+   "name": "Raw octopus",
+   "category": "Fish & Seafood",
+   "serving_desc": "3 oz (85 g)",
+   "serving_g": 85,
+   "nutrients": {
+    "calories_kcal": 69.7,
+    "protein_g": 12.7,
+    "fat_g": 0.9,
+    "sat_fat_g": 0.2,
+    "carbs_g": 1.9,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 196,
+    "potassium_mg": 298,
+    "phosphorus_mg": 158,
+    "calcium_mg": 45,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 175163,
+   "name": "Raw yellowtail",
+   "category": "Fish & Seafood",
+   "serving_desc": "3 oz (85 g)",
+   "serving_g": 85,
+   "nutrients": {
+    "calories_kcal": 124.1,
+    "protein_g": 19.7,
+    "fat_g": 4.5,
+    "sat_fat_g": 1.1,
+    "carbs_g": 0.0,
+    "fiber_g": 0.0,
+    "sugar_g": null,
+    "sodium_mg": 33,
+    "potassium_mg": 357,
+    "phosphorus_mg": 133,
+    "calcium_mg": 20,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 175119,
+   "name": "Raw mackerel",
+   "category": "Fish & Seafood",
+   "serving_desc": "1 fillet (112 g)",
+   "serving_g": 112,
+   "nutrients": {
+    "calories_kcal": 229.6,
+    "protein_g": 20.8,
+    "fat_g": 15.6,
+    "sat_fat_g": 3.6,
+    "carbs_g": 0.0,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 101,
+    "potassium_mg": 352,
+    "phosphorus_mg": 243,
+    "calcium_mg": 13,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172951,
+   "name": "Spam, canned",
+   "category": "Meat, Poultry & Eggs",
+   "serving_desc": "2 oz (56 g)",
+   "serving_g": 56,
+   "nutrients": {
+    "calories_kcal": 176.4,
+    "protein_g": 7.5,
+    "fat_g": 14.9,
+    "sat_fat_g": 5.6,
+    "carbs_g": 2.6,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 790,
+    "potassium_mg": 229,
+    "phosphorus_mg": 85,
+    "calcium_mg": 0,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 2710103,
+   "name": "Wasabi paste",
+   "category": "Condiments & Sauces",
+   "serving_desc": "1 tsp (5 g)",
+   "serving_g": 5,
+   "nutrients": {
+    "calories_kcal": 14.6,
+    "protein_g": 0.1,
+    "fat_g": 0.5,
+    "sat_fat_g": 0.1,
+    "carbs_g": 2.3,
+    "fiber_g": 0.3,
+    "sugar_g": 0.7,
+    "sodium_mg": 170,
+    "potassium_mg": 9,
+    "phosphorus_mg": 1,
+    "calcium_mg": 2,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171646,
+   "name": "Homemade granola",
+   "category": "Grains & Breads",
+   "serving_desc": "1/4 cup (30.5 g)",
+   "serving_g": 30.5,
+   "nutrients": {
+    "calories_kcal": 149.1,
+    "protein_g": 4.2,
+    "fat_g": 7.4,
+    "sat_fat_g": 1.2,
+    "carbs_g": 16.4,
+    "fiber_g": 2.7,
+    "sugar_g": 6.0,
+    "sodium_mg": 8,
+    "potassium_mg": 164,
+    "phosphorus_mg": 131,
+    "calcium_mg": 23,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 2707811,
+   "name": "Cornbread",
+   "category": "Grains & Breads",
+   "serving_desc": "1 piece (65 g)",
+   "serving_g": 65,
+   "nutrients": {
+    "calories_kcal": 186.6,
+    "protein_g": 4.3,
+    "fat_g": 6.4,
+    "sat_fat_g": 1.2,
+    "carbs_g": 27.9,
+    "fiber_g": 1.0,
+    "sugar_g": 4.5,
+    "sodium_mg": 315,
+    "potassium_mg": 92,
+    "phosphorus_mg": 103,
+    "calcium_mg": 132,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171414,
+   "name": "French dressing",
+   "category": "Condiments & Sauces",
+   "serving_desc": "2 tbsp (32 g)",
+   "serving_g": 32,
+   "nutrients": {
+    "calories_kcal": 134.1,
+    "protein_g": 0.3,
+    "fat_g": 12.5,
+    "sat_fat_g": 1.9,
+    "carbs_g": 6.0,
+    "fiber_g": 0.8,
+    "sugar_g": 5.6,
+    "sodium_mg": 212,
+    "potassium_mg": 35,
+    "phosphorus_mg": 8,
+    "calcium_mg": 9,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168178,
+   "name": "Fruit cocktail, canned, drained",
+   "category": "Fruits",
+   "serving_desc": "1/2 cup (107 g)",
+   "serving_g": 107,
+   "nutrients": {
+    "calories_kcal": 74.9,
+    "protein_g": 0.5,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 20.1,
+    "fiber_g": 1.8,
+    "sugar_g": 18.3,
+    "sodium_mg": 6,
+    "potassium_mg": 96,
+    "phosphorus_mg": 13,
+    "calcium_mg": 7,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170685,
+   "name": "Dry buckwheat groats",
+   "category": "Grains & Breads",
+   "serving_desc": "1/4 cup (41 g)",
+   "serving_g": 41,
+   "nutrients": {
+    "calories_kcal": 141.9,
+    "protein_g": 4.8,
+    "fat_g": 1.1,
+    "sat_fat_g": 0.2,
+    "carbs_g": 30.7,
+    "fiber_g": 4.2,
+    "sugar_g": null,
+    "sodium_mg": 5,
+    "potassium_mg": 131,
+    "phosphorus_mg": 131,
+    "calcium_mg": 7,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169773,
+   "name": "Potstickers, pork and vegetable, frozen",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "5 pieces (145 g)",
+   "serving_g": 145,
+   "nutrients": {
+    "calories_kcal": 197.2,
+    "protein_g": 12.0,
+    "fat_g": 8.0,
+    "sat_fat_g": 2.5,
+    "carbs_g": 19.3,
+    "fiber_g": 2.0,
+    "sugar_g": 4.0,
+    "sodium_mg": 639,
+    "potassium_mg": 412,
+    "phosphorus_mg": 184,
+    "calcium_mg": 41,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169779,
+   "name": "Pierogies, potato or cheese, frozen",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "3 pierogies (114 g)",
+   "serving_g": 114,
+   "nutrients": {
+    "calories_kcal": 222.3,
+    "protein_g": 6.0,
+    "fat_g": 7.0,
+    "sat_fat_g": 1.5,
+    "carbs_g": 33.8,
+    "fiber_g": 1.0,
+    "sugar_g": 2.0,
+    "sodium_mg": 540,
+    "potassium_mg": 122,
+    "phosphorus_mg": 90,
+    "calcium_mg": 40,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 174687,
+   "name": "Jackfruit, raw",
+   "category": "Fruits",
+   "serving_desc": "1 cup, sliced (165 g)",
+   "serving_g": 165,
+   "nutrients": {
+    "calories_kcal": 156.8,
+    "protein_g": 2.8,
+    "fat_g": 1.1,
+    "sat_fat_g": 0.3,
+    "carbs_g": 38.4,
+    "fiber_g": 2.5,
+    "sugar_g": 31.5,
+    "sodium_mg": 3,
+    "potassium_mg": 739,
+    "phosphorus_mg": 35,
+    "calcium_mg": 40,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 174902,
+   "name": "Biscuit mix, dry",
+   "category": "Grains & Breads",
+   "serving_desc": "1/3 cup (40 g)",
+   "serving_g": 40,
+   "nutrients": {
+    "calories_kcal": 171.2,
+    "protein_g": 3.2,
+    "fat_g": 6.2,
+    "sat_fat_g": 1.6,
+    "carbs_g": 25.4,
+    "fiber_g": 0.8,
+    "sugar_g": 4.7,
+    "sodium_mg": 510,
+    "potassium_mg": 65,
+    "phosphorus_mg": 234,
+    "calcium_mg": 72,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172811,
+   "name": "Pie crust, graham cracker",
+   "category": "Grains & Breads",
+   "serving_desc": "1/8 of a 9 inch crust (30 g)",
+   "serving_g": 30,
+   "nutrients": {
+    "calories_kcal": 145.2,
+    "protein_g": 1.2,
+    "fat_g": 7.3,
+    "sat_fat_g": 1.5,
+    "carbs_g": 19.2,
+    "fiber_g": 0.4,
+    "sugar_g": 11.3,
+    "sodium_mg": 168,
+    "potassium_mg": 26,
+    "phosphorus_mg": 19,
+    "calcium_mg": 6,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170199,
+   "name": "Raw corned beef brisket",
+   "category": "Meat, Poultry & Eggs",
+   "serving_desc": "4 oz (113 g)",
+   "serving_g": 113,
+   "nutrients": {
+    "calories_kcal": 223.7,
+    "protein_g": 16.6,
+    "fat_g": 16.8,
+    "sat_fat_g": 5.3,
+    "carbs_g": 0.2,
+    "fiber_g": 0.0,
+    "sugar_g": null,
+    "sodium_mg": 1375,
+    "potassium_mg": 336,
+    "phosphorus_mg": 132,
+    "calcium_mg": 8,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170204,
+   "name": "Pastrami, beef",
+   "category": "Meat, Poultry & Eggs",
+   "serving_desc": "2 slices (56 g)",
+   "serving_g": 56,
+   "nutrients": {
+    "calories_kcal": 82.3,
+    "protein_g": 12.2,
+    "fat_g": 3.3,
+    "sat_fat_g": 1.5,
+    "carbs_g": 0.2,
+    "fiber_g": 0.0,
+    "sugar_g": 0.1,
+    "sodium_mg": 604,
+    "potassium_mg": 118,
+    "phosphorus_mg": 98,
+    "calcium_mg": 6,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171540,
+   "name": "Soup, cream of celery, condensed",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "1/2 cup (126 g)",
+   "serving_g": 126,
+   "nutrients": {
+    "calories_kcal": 90.7,
+    "protein_g": 1.7,
+    "fat_g": 5.6,
+    "sat_fat_g": 1.4,
+    "carbs_g": 8.9,
+    "fiber_g": 0.8,
+    "sugar_g": 1.7,
+    "sodium_mg": 650,
+    "potassium_mg": 123,
+    "phosphorus_mg": 38,
+    "calcium_mg": 40,
+    "fluid_ml": 107
+   },
+   "flags": [
+    "counts_as_fluid",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168841,
+   "name": "Caramel or butterscotch sauce",
+   "category": "Sweets & Snacks",
+   "serving_desc": "2 tbsp (41 g)",
+   "serving_g": 41,
+   "nutrients": {
+    "calories_kcal": 88.6,
+    "protein_g": 0.5,
+    "fat_g": 0.0,
+    "sat_fat_g": 0.0,
+    "carbs_g": 23.4,
+    "fiber_g": 0.0,
+    "sugar_g": 23.4,
+    "sodium_mg": 140,
+    "potassium_mg": 27,
+    "phosphorus_mg": 16,
+    "calcium_mg": 20,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "high_gi",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 174783,
+   "name": "Sweet potato chips, unsalted",
+   "category": "Grains & Breads",
+   "serving_desc": "1 oz (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 150.8,
+    "protein_g": 0.8,
+    "fat_g": 9.2,
+    "sat_fat_g": 0.8,
+    "carbs_g": 16.1,
+    "fiber_g": 2.5,
+    "sugar_g": 2.5,
+    "sodium_mg": 10,
+    "potassium_mg": 262,
+    "phosphorus_mg": 41,
+    "calcium_mg": 17,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 173344,
+   "name": "Pulled pork in barbecue sauce",
+   "category": "Meat, Poultry & Eggs",
+   "serving_desc": "1/2 cup (124.5 g)",
+   "serving_g": 124.5,
+   "nutrients": {
+    "calories_kcal": 209.2,
+    "protein_g": 16.4,
+    "fat_g": 5.5,
+    "sat_fat_g": 1.8,
+    "carbs_g": 23.3,
+    "fiber_g": 1.5,
+    "sugar_g": 18.9,
+    "sodium_mg": 829,
+    "potassium_mg": 380,
+    "phosphorus_mg": 200,
+    "calcium_mg": 55,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 2706366,
+   "name": "Shrimp, dried",
+   "category": "Fish & Seafood",
+   "serving_desc": "2 tbsp (16.9 g)",
+   "serving_g": 16.9,
+   "nutrients": {
+    "calories_kcal": 42.2,
+    "protein_g": 8.6,
+    "fat_g": 0.6,
+    "sat_fat_g": 0.1,
+    "carbs_g": 0.0,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 368,
+    "potassium_mg": 34,
+    "phosphorus_mg": 82,
+    "calcium_mg": 61,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172216,
+   "name": "Cheese, Mexican blend, reduced fat",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1/4 cup (28 g)",
+   "serving_g": 28,
+   "nutrients": {
+    "calories_kcal": 79.0,
+    "protein_g": 6.9,
+    "fat_g": 5.4,
+    "sat_fat_g": 3.2,
+    "carbs_g": 1.0,
+    "fiber_g": 0.0,
+    "sugar_g": 0.2,
+    "sodium_mg": 217,
+    "potassium_mg": 26,
+    "phosphorus_mg": 163,
+    "calcium_mg": 321,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172344,
+   "name": "Butter, light, unsalted",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1 tbsp (14 g)",
+   "serving_g": 14,
+   "nutrients": {
+    "calories_kcal": 69.9,
+    "protein_g": 0.5,
+    "fat_g": 7.7,
+    "sat_fat_g": 4.8,
+    "carbs_g": 0.0,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 5,
+    "potassium_mg": 10,
+    "phosphorus_mg": 5,
+    "calcium_mg": 7,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 2705762,
+   "name": "Cream cheese, light",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "2 tbsp (30 g)",
+   "serving_g": 30,
+   "nutrients": {
+    "calories_kcal": 79.2,
+    "protein_g": 2.7,
+    "fat_g": 6.8,
+    "sat_fat_g": 4.0,
+    "carbs_g": 1.7,
+    "fiber_g": 0.0,
+    "sugar_g": 1.3,
+    "sodium_mg": 144,
+    "potassium_mg": 53,
+    "phosphorus_mg": 74,
+    "calcium_mg": 55,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170682,
+   "name": "Dry amaranth",
+   "category": "Grains & Breads",
+   "serving_desc": "1/4 cup (48.2 g)",
+   "serving_g": 48.25,
+   "nutrients": {
+    "calories_kcal": 179.0,
+    "protein_g": 6.5,
+    "fat_g": 3.4,
+    "sat_fat_g": 0.7,
+    "carbs_g": 31.5,
+    "fiber_g": 3.2,
+    "sugar_g": 0.8,
+    "sodium_mg": 2,
+    "potassium_mg": 245,
+    "phosphorus_mg": 269,
+    "calcium_mg": 77,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 167785,
+   "name": "Mango nectar, canned",
+   "category": "Beverages",
+   "serving_desc": "1/2 cup (125.5 g)",
+   "serving_g": 125.5,
+   "nutrients": {
+    "calories_kcal": 64.0,
+    "protein_g": 0.1,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 16.5,
+    "fiber_g": 0.4,
+    "sugar_g": 15.6,
+    "sodium_mg": 6,
+    "potassium_mg": 30,
+    "phosphorus_mg": 3,
+    "calcium_mg": 21,
+    "fluid_ml": 109
+   },
+   "flags": [
+    "counts_as_fluid",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169893,
+   "name": "Bacon bits, meatless",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "1 tbsp (7 g)",
+   "serving_g": 7,
+   "nutrients": {
+    "calories_kcal": 33.3,
+    "protein_g": 2.2,
+    "fat_g": 1.8,
+    "sat_fat_g": 0.3,
+    "carbs_g": 2.0,
+    "fiber_g": 0.7,
+    "sugar_g": 0.0,
+    "sodium_mg": 124,
+    "potassium_mg": 10,
+    "phosphorus_mg": 15,
+    "calcium_mg": 7,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "phosphate_additive",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 167763,
+   "name": "Tamarind pulp",
+   "category": "Fruits",
+   "serving_desc": "1/4 cup (30 g)",
+   "serving_g": 30,
+   "nutrients": {
+    "calories_kcal": 71.7,
+    "protein_g": 0.8,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.1,
+    "carbs_g": 18.8,
+    "fiber_g": 1.5,
+    "sugar_g": 11.6,
+    "sodium_mg": 8,
+    "potassium_mg": 188,
+    "phosphorus_mg": 34,
+    "calcium_mg": 22,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168184,
+   "name": "Mandarin oranges, canned, drained",
+   "category": "Fruits",
+   "serving_desc": "1/2 cup (94.5 g)",
+   "serving_g": 94.5,
+   "nutrients": {
+    "calories_kcal": 35.9,
+    "protein_g": 0.7,
+    "fat_g": 0.0,
+    "sat_fat_g": 0.0,
+    "carbs_g": 8.9,
+    "fiber_g": 1.1,
+    "sugar_g": 7.8,
+    "sodium_mg": 5,
+    "potassium_mg": 129,
+    "phosphorus_mg": 10,
+    "calcium_mg": 11,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170069,
+   "name": "Winter melon (wax gourd), raw",
+   "category": "Vegetables",
+   "serving_desc": "1 cup, cubes (132 g)",
+   "serving_g": 132,
+   "nutrients": {
+    "calories_kcal": 17.2,
+    "protein_g": 0.5,
+    "fat_g": 0.3,
+    "sat_fat_g": 0.0,
+    "carbs_g": 4.0,
+    "fiber_g": 3.8,
+    "sugar_g": null,
+    "sodium_mg": 147,
+    "potassium_mg": 8,
+    "phosphorus_mg": 25,
+    "calcium_mg": 25,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168393,
+   "name": "Bitter melon, raw",
+   "category": "Vegetables",
+   "serving_desc": "1 cup, pieces (93 g)",
+   "serving_g": 93,
+   "nutrients": {
+    "calories_kcal": 15.8,
+    "protein_g": 0.9,
+    "fat_g": 0.2,
+    "sat_fat_g": null,
+    "carbs_g": 3.4,
+    "fiber_g": 2.6,
+    "sugar_g": null,
+    "sodium_mg": 5,
+    "potassium_mg": 275,
+    "phosphorus_mg": 29,
+    "calcium_mg": 18,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169254,
+   "name": "Mushrooms, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (78 g)",
+   "serving_g": 78,
+   "nutrients": {
+    "calories_kcal": 19.5,
+    "protein_g": 1.5,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 4.0,
+    "fiber_g": 1.9,
+    "sugar_g": 1.8,
+    "sodium_mg": 332,
+    "potassium_mg": 101,
+    "phosphorus_mg": 51,
+    "calcium_mg": 9,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170013,
+   "name": "Peas, green, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (87.5 g)",
+   "serving_g": 87.5,
+   "nutrients": {
+    "calories_kcal": 59.5,
+    "protein_g": 3.9,
+    "fat_g": 0.7,
+    "sat_fat_g": 0.1,
+    "carbs_g": 9.9,
+    "fiber_g": 4.3,
+    "sugar_g": 2.6,
+    "sodium_mg": 239,
+    "potassium_mg": 93,
+    "phosphorus_mg": 59,
+    "calcium_mg": 20,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169966,
+   "name": "Beets, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup, slices (85 g)",
+   "serving_g": 85,
+   "nutrients": {
+    "calories_kcal": 26.3,
+    "protein_g": 0.8,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 6.1,
+    "fiber_g": 1.5,
+    "sugar_g": 4.7,
+    "sodium_mg": 165,
+    "potassium_mg": 126,
+    "phosphorus_mg": 14,
+    "calcium_mg": 13,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169143,
+   "name": "Green beans, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (67.5 g)",
+   "serving_g": 67.5,
+   "nutrients": {
+    "calories_kcal": 14.2,
+    "protein_g": 0.7,
+    "fat_g": 0.3,
+    "sat_fat_g": 0.1,
+    "carbs_g": 2.8,
+    "fiber_g": 1.3,
+    "sugar_g": 1.0,
+    "sodium_mg": 181,
+    "potassium_mg": 65,
+    "phosphorus_mg": 15,
+    "calcium_mg": 25,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170396,
+   "name": "Carrots, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup, slices (73 g)",
+   "serving_g": 73,
+   "nutrients": {
+    "calories_kcal": 18.2,
+    "protein_g": 0.5,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 4.0,
+    "fiber_g": 1.1,
+    "sugar_g": 1.8,
+    "sodium_mg": 177,
+    "potassium_mg": 131,
+    "phosphorus_mg": 18,
+    "calcium_mg": 18,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170444,
+   "name": "Potatoes, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (90 g)",
+   "serving_g": 90,
+   "nutrients": {
+    "calories_kcal": 54.0,
+    "protein_g": 1.3,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 12.2,
+    "fiber_g": 2.1,
+    "sugar_g": null,
+    "sodium_mg": 197,
+    "potassium_mg": 206,
+    "phosphorus_mg": 25,
+    "calcium_mg": 4,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169286,
+   "name": "Spinach, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (107 g)",
+   "serving_g": 107,
+   "nutrients": {
+    "calories_kcal": 24.6,
+    "protein_g": 3.0,
+    "fat_g": 0.5,
+    "sat_fat_g": 0.1,
+    "carbs_g": 3.6,
+    "fiber_g": 2.6,
+    "sugar_g": 0.4,
+    "sodium_mg": 345,
+    "potassium_mg": 370,
+    "phosphorus_mg": 47,
+    "calcium_mg": 136,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 169207,
+   "name": "Asparagus, canned, drained",
+   "category": "Vegetables",
+   "serving_desc": "1/2 cup (121 g)",
+   "serving_g": 121,
+   "nutrients": {
+    "calories_kcal": 23.0,
+    "protein_g": 2.6,
+    "fat_g": 0.8,
+    "sat_fat_g": 0.2,
+    "carbs_g": 3.0,
+    "fiber_g": 1.9,
+    "sugar_g": 1.3,
+    "sodium_mg": 347,
+    "potassium_mg": 208,
+    "phosphorus_mg": 52,
+    "calcium_mg": 19,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 172882,
+   "name": "Soup, tomato, condensed",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "1/2 cup (121 g)",
+   "serving_g": 121,
+   "nutrients": {
+    "calories_kcal": 79.9,
+    "protein_g": 1.8,
+    "fat_g": 0.5,
+    "sat_fat_g": 0.1,
+    "carbs_g": 18.4,
+    "fiber_g": 1.3,
+    "sugar_g": 10.0,
+    "sodium_mg": 456,
+    "potassium_mg": 680,
+    "phosphorus_mg": 38,
+    "calcium_mg": 16,
+    "fluid_ml": 98
+   },
+   "flags": [
+    "counts_as_fluid",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170569,
+   "name": "Brazil nuts",
+   "category": "Legumes, Nuts & Seeds",
+   "serving_desc": "1 oz (6 nuts) (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 186.8,
+    "protein_g": 4.1,
+    "fat_g": 19.0,
+    "sat_fat_g": 4.6,
+    "carbs_g": 3.3,
+    "fiber_g": 2.1,
+    "sugar_g": 0.7,
+    "sodium_mg": 1,
+    "potassium_mg": 187,
+    "phosphorus_mg": 206,
+    "calcium_mg": 45,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170160,
+   "name": "Almond paste",
+   "category": "Sweets & Snacks",
+   "serving_desc": "1 oz (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 129.8,
+    "protein_g": 2.6,
+    "fat_g": 7.9,
+    "sat_fat_g": 0.7,
+    "carbs_g": 13.6,
+    "fiber_g": 1.4,
+    "sugar_g": 10.3,
+    "sodium_mg": 3,
+    "potassium_mg": 89,
+    "phosphorus_mg": 73,
+    "calcium_mg": 49,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168446,
+   "name": "Potato flour",
+   "category": "Grains & Breads",
+   "serving_desc": "1/4 cup (40 g)",
+   "serving_g": 40,
+   "nutrients": {
+    "calories_kcal": 142.8,
+    "protein_g": 2.8,
+    "fat_g": 0.1,
+    "sat_fat_g": 0.0,
+    "carbs_g": 33.2,
+    "fiber_g": 2.4,
+    "sugar_g": 1.4,
+    "sodium_mg": 22,
+    "potassium_mg": 400,
+    "phosphorus_mg": 67,
+    "calcium_mg": 26,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 173760,
+   "name": "Black-eyed peas, canned",
+   "category": "Legumes, Nuts & Seeds",
+   "serving_desc": "1/2 cup (120 g)",
+   "serving_g": 120,
+   "nutrients": {
+    "calories_kcal": 92.4,
+    "protein_g": 5.7,
+    "fat_g": 0.7,
+    "sat_fat_g": 0.2,
+    "carbs_g": 16.4,
+    "fiber_g": 4.0,
+    "sugar_g": null,
+    "sodium_mg": 352,
+    "potassium_mg": 206,
+    "phosphorus_mg": 84,
+    "calcium_mg": 24,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171278,
+   "name": "Milk, goat",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1 cup (244 g)",
+   "serving_g": 244,
+   "nutrients": {
+    "calories_kcal": 168.4,
+    "protein_g": 8.7,
+    "fat_g": 10.1,
+    "sat_fat_g": 6.5,
+    "carbs_g": 10.9,
+    "fiber_g": 0.0,
+    "sugar_g": 10.9,
+    "sodium_mg": 122,
+    "potassium_mg": 498,
+    "phosphorus_mg": 271,
+    "calcium_mg": 327,
+    "fluid_ml": 212
+   },
+   "flags": [
+    "counts_as_fluid",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171541,
+   "name": "Soup, cheese, condensed",
+   "category": "Prepared & Fast Food",
+   "serving_desc": "1/2 cup (124 g)",
+   "serving_g": 124,
+   "nutrients": {
+    "calories_kcal": 101.7,
+    "protein_g": 1.0,
+    "fat_g": 4.9,
+    "sat_fat_g": 3.0,
+    "carbs_g": 14.0,
+    "fiber_g": 2.7,
+    "sugar_g": 4.6,
+    "sodium_mg": 858,
+    "potassium_mg": 46,
+    "phosphorus_mg": 41,
+    "calcium_mg": 45,
+    "fluid_ml": 101
+   },
+   "flags": [
+    "counts_as_fluid",
+    "processed",
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171304,
+   "name": "Greek yogurt, plain, whole milk",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1 cup (245 g)",
+   "serving_g": 245,
+   "nutrients": {
+    "calories_kcal": 237.7,
+    "protein_g": 22.1,
+    "fat_g": 12.2,
+    "sat_fat_g": 5.9,
+    "carbs_g": 9.8,
+    "fiber_g": 0.0,
+    "sugar_g": 9.8,
+    "sodium_mg": 86,
+    "potassium_mg": 345,
+    "phosphorus_mg": 331,
+    "calcium_mg": 245,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 170845,
+   "name": "Cheese, mozzarella, whole milk",
+   "category": "Dairy & Alternatives",
+   "serving_desc": "1 oz (28.4 g)",
+   "serving_g": 28.35,
+   "nutrients": {
+    "calories_kcal": 84.8,
+    "protein_g": 6.3,
+    "fat_g": 6.3,
+    "sat_fat_g": 3.9,
+    "carbs_g": 0.7,
+    "fiber_g": 0.0,
+    "sugar_g": 0.0,
+    "sodium_mg": 138,
+    "potassium_mg": 22,
+    "phosphorus_mg": 100,
+    "calcium_mg": 143,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 175247,
+   "name": "Pinto beans, canned, low sodium",
+   "category": "Legumes, Nuts & Seeds",
+   "serving_desc": "1/2 cup (120 g)",
+   "serving_g": 120,
+   "nutrients": {
+    "calories_kcal": 98.4,
+    "protein_g": 5.5,
+    "fat_g": 0.7,
+    "sat_fat_g": 0.1,
+    "carbs_g": 18.2,
+    "fiber_g": 5.5,
+    "sugar_g": 1.2,
+    "sodium_mg": 175,
+    "potassium_mg": 331,
+    "phosphorus_mg": 110,
+    "calcium_mg": 56,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 168174,
+   "name": "Strawberries, frozen, sweetened",
+   "category": "Fruits",
+   "serving_desc": "1/2 cup (127.5 g)",
+   "serving_g": 127.5,
+   "nutrients": {
+    "calories_kcal": 122.4,
+    "protein_g": 0.7,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 33.0,
+    "fiber_g": 2.4,
+    "sugar_g": 30.6,
+    "sodium_mg": 4,
+    "potassium_mg": 125,
+    "phosphorus_mg": 17,
+    "calcium_mg": 14,
+    "fluid_ml": 0
+   },
+   "flags": [
+    "ingredient"
+   ],
+   "kidney_notes": null
+  },
+  {
+   "fdc_id": 171696,
+   "name": "Applesauce, sweetened",
+   "category": "Fruits",
+   "serving_desc": "1/2 cup (123 g)",
+   "serving_g": 123,
+   "nutrients": {
+    "calories_kcal": 83.6,
+    "protein_g": 0.2,
+    "fat_g": 0.2,
+    "sat_fat_g": 0.0,
+    "carbs_g": 21.5,
+    "fiber_g": 1.5,
+    "sugar_g": 18.0,
+    "sodium_mg": 2,
+    "potassium_mg": 92,
+    "phosphorus_mg": 7,
+    "calcium_mg": 4,
+    "fluid_ml": 0
+   },
+   "flags": [
     "ingredient"
    ],
    "kidney_notes": null

@@ -223,6 +223,57 @@ def test_the_app_asks_when_it_cannot_tell(line: str, sure: bool, grams: float | 
     assert (got["sure"], got["grams"], got["leave_out"]) == (sure, grams, leave_out)
 
 
+# Ways of writing a line that fresh recipes used and the app once got wrong or asked about (2026-12-30).
+@pytest.mark.parametrize("line, food, grams", [
+    ("1 can (15 oz) black beans, drained", "Black beans, canned", 259.4),  # the beans, not the liquid of the can
+    ("1 (15 oz) can black beans, drained", "Black beans, canned", 259.4),  # said the other way round: the same
+    ("1 can chickpeas (240 g drained)", "Chickpeas, canned, drained", 240),
+    ("2 cans (15 ounces) chickpeas", "Chickpeas, canned, drained", 480.52),  # each can
+    ("1 (14 1/2 ounce) can green beans", "Green beans, canned, drained", 254.86),  # more salt than fresh ones
+    ("1 cup green beans", "Green beans, raw", 100),
+    ("2 tomatoes (or one 14 oz can diced tomatoes)", "Tomato, raw", 246),
+    ("(2) 15-ounce cans kidney beans", "Kidney beans, canned, drained", 518.8),
+    ("half of a medium red onion", "Onion, raw", 55),
+    ("1 1/2 cups long grain or basmati brown rice", "Dry rice, brown", 277.5),
+    ("2 tablespoons (15g) freshly grated or shredded parmesan cheese", "Parmesan cheese, grated", 15),
+    ("4 strip steaks (7 ounces, 1 inch thick)", "Raw beef, strip steak", 793.79),  # each steak
+    ("60 mini marshmallows", "Marshmallows", 42),
+    ("4 cups vegetable broth, no salt added", "Chicken broth, low sodium, canned", 960),  # USDA lists no such vegetable broth: the closest one
+    ("1 (660 g) jar chickpeas", "Chickpeas, canned, drained", 372.9),
+    ("1 cup full-fat Greek yogurt", "Greek yogurt, plain, whole milk", 245),
+    ("1 teaspoon coriander", "Coriander, ground or seed", 1.8),
+    ("1 tablespoon coriander, chopped", "Cilantro, fresh", 1),
+    ("1 cup mushrooms (washed and dried with paper towel)", "Mushrooms, white, raw", 70),
+    ("1.6 kg whole free-range chicken", "Raw whole chicken, meat and skin", 1088),  # without its bones
+])
+def test_more_ways_of_writing_a_line(line: str, food: str, grams: float) -> None:
+    got = K.read_line(P.parse_line(line))
+    assert (SHIPPED[got["fdc_id"]], got["grams"], got["sure"]) == (food, grams, True)
+
+
+@pytest.mark.parametrize("line", ["2 cups gammon or ham stock", "1/2 cup add-ins: chocolate chips", "1/3 cup orange (apricot or pineapple marmalade)", "2 peppers", "1 cup vanilla",
+                                  "1 cup jackfruit in brine or water", "1 tbsp Cajun seasoning", "1 tbsp gochujang", "8 oz mascarpone"])
+def test_a_food_is_never_guessed(line: str) -> None:
+    assert K.read_line(P.parse_line(line))["sure"] is False
+
+
+def test_a_drained_can_usda_has_no_weight_for_is_asked_about() -> None:
+    assert K.read_line(P.parse_line("1 can (15 oz) sliced peaches, drained"))["grams"] is None
+    assert K.read_line(P.parse_line("1 can (15 oz) sliced peaches"))["grams"] == 425.24
+
+
+def test_things_to_serve_with_it_are_left_out_and_meat_is_asked_about(client: TestClient) -> None:
+    r = client.post("/api/recipe-import/text", json={"text": "1 lb ground turkey\n1 onion, chopped\n2 cups broth\nwhite rice\ndragon crackers\nchicken breast"})
+    lines = {x["text"]: x for x in r.json()["lines"]}
+    assert [lines[t]["leave_out"] for t in ("white rice", "dragon crackers", "chicken breast")] == [True, True, False]
+    r = client.post("/api/recipe-import/text", json={"text": "white rice\nonions\n1 cup milk"})  # a list without amounts: nothing is left out
+    assert [x["leave_out"] for x in r.json()["lines"]] == [False, False, False]
+
+
+def test_the_pages_own_styling_is_not_an_ingredient() -> None:
+    assert P.ingredient_lines(["1 cup milk", "mso-style-name: Normal", "font-family: Arial", "false", "2 eggs"])[0] == ["1 cup milk", "2 eggs"]
+
+
 def test_one_amount_for_several_foods_is_a_line_for_each(client: TestClient) -> None:
     r = client.post("/api/recipe-import/text", json={"text": "1/2 tsp each onion powder, garlic powder and paprika\n1 cup grated asiago cheese"})
     lines = r.json()["lines"]

@@ -132,7 +132,56 @@ Optional toppings: sour cream
 honey
 1 cup quinoa
 2 cups oat milk
+1 (15 oz) can black beans, drained
+1 can (15 oz) black beans, drained
+2 cans (15 ounces) chickpeas
+1 can chickpeas (240 g drained)
+1 can (15 oz) sliced peaches, drained
+1 (14 1/2 ounce) can green beans
+1 cup green beans
+1 (4 oz) can sliced mushrooms
+2 cans (15 oz) black-eyed peas
+2 (15-ounce cans) white beans
+(2) 15-ounce cans kidney beans
+1 28- ounce can crushed tomatoes
+14 oz.crushed tomatoes
+1 1/2 cups long grain or basmati brown rice
+2 tablespoons freshly grated or shredded parmesan cheese
+2 tomatoes (or one 14 oz can diced tomatoes)
+half of a medium red onion
+up to 3 tbsp olive oil
+3-or-so cups baby spinach
+4. Cherries
+Kernels from 2 ears corn
+2 tbsp packed brown sugar
+60 mini marshmallows
+60 wonton wrappers
+4 strip steaks (7 ounces, 1 inch thick)
+4 salmon fillets (wild caught, about 170 grams each)
+12 almonds (~10 pieces, 15g/0.5oz)
+2 cups gammon or ham stock
+1/2 cup add-ins: chocolate chips
+1/3 cup orange (apricot or pineapple marmalade)
+2 peppers
+1 cup vanilla
+1.6 kg whole free-range chicken
+4 chickens, 1 kg each
+1 lime (juiced)
+1 orange zested
+2 lemons (1 juiced, 1 sliced)
+1 teaspoon coriander
+1 tablespoon coriander, chopped
+2 cups chicken stock, low sodium
+1 cup mushrooms (washed and dried with paper towel)
+1 cup full-fat sour cream
+1 cup jackfruit in brine or water
+1/4 cup butter ((unsalted (or salted)))
+1/2 cup almond paste
 """.splitlines()
+
+# A whole recipe: most lines have an amount, so the ones without are things to serve with it.
+RECIPES = [["1 lb ground turkey", "1 onion, chopped", "1 can black beans", "2 cups broth", "white rice", "dragon crackers", "chicken breast", "tortillas 6"],
+           ["white rice", "onions", "1 cup milk"], ["white rice", "1 cup milk"]]
 
 EACH_LINES = ["1/2 teaspoon each onion powder, garlic powder and paprika", "1/4 cup each: chopped parsley & chopped cilantro", "2 large eggs",
               "1 tsp each dragon dust and salt", "2 chicken breasts, about 6 oz each", "1 tablespoon each"]
@@ -146,6 +195,13 @@ FOODS: list[dict[str, Any]] = [
 SERVING_LINES = ["2 cups chopped onion", "1 cup rice", "1 cup cooked rice", "4 slices bread", "200 g pasta", "1 cup dragon sauce", "Salt to taste"]
 
 
+def recipe_of(lines: list[str]) -> list[dict[str, Any]]:
+    parsed = [P.parse_line(text) for text in lines]
+    read = [K.read_line(line) for line in parsed]
+    K.up_to_the_cook(parsed, read)
+    return read
+
+
 def line_of(text: str) -> dict[str, Any]:
     parsed = P.parse_line(text)
     return {**parsed, **K.read_line(parsed)}
@@ -155,6 +211,7 @@ def build() -> dict[str, Any]:
     return {
         "plain_words": sorted(K.PLAIN),
         "line_cases": [{"line": t, "read": K.read_line(P.parse_line(t))} for t in LINES],
+        "recipe_cases": [{"lines": lines, "read": recipe_of(lines)} for lines in RECIPES],
         "each_cases": [{"line": t, "lines": K.split_each(t)} for t in EACH_LINES],
         "serving_cases": [{"line": t, "food": f, "own": own, "servings": K.line_servings(line_of(t), f, own=own)}
                           for t in SERVING_LINES for f in FOODS for own in (False, True)],

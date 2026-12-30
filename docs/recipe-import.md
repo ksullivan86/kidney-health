@@ -44,12 +44,19 @@ What the app does with a line:
 * It reads the amount and unit ("1 ½ cups", "2 (15-ounce) cans", "a pinch of"), the food words, and keeps what comes after a comma
   as a note ("3 cloves garlic, minced").
   Words in front of the food stay with it: "boneless, skinless chicken breasts" is chicken breast.
-* It looks the food up in a table of more than 600 cooking foods, by the words recipes use for them (`data/recipe_foods.json`). The
+* It looks the food up in a table of about 720 cooking foods, by the words recipes use for them (`data/recipe_foods.json`). The
   weights of a cup, a clove, a can or "1 medium" are USDA's (SR Legacy, Foundation Foods and the survey foods). A raw or dry food in the recipe is the raw or dry food in
   the list, so a pound of chicken and a cup of dry orzo need no working out.
 * It is **sure** only when every word that names a food was understood. "1 cup dragon sauce" and "1 rotisserie chicken" are asked
   about.
 * When USDA does not list a food but has one much like it, the closest one is counted, and the row says **closest food in the list**.
+* A can's weight includes its liquid. For beans, corn and other vegetables only the drained part is counted, with USDA's share. When USDA
+  does not say how much that is ("1 can peaches, drained"), the app asks.
+* Vegetables from a can are not counted as fresh ones, because they have more salt. Broth "with no salt added" is not counted as
+  "reduced sodium".
+* When most lines of a recipe have an amount, a line without one ("white rice") is something to serve with it. It is left out, and the
+  row says so. Meat and fish without an amount are asked about.
+* When the rest of the line says the food is something else ("gammon or ham stock"), the app asks.
 * A weight with bones in it ("2 lb bone-in thighs") is counted without them, using USDA's share of bone.
 * "1 tsp each salt, paprika and cumin" becomes a line for each.
 * The person's own food comes first when its name is what the line says, such as their brand of whole wheat orzo.
@@ -69,6 +76,16 @@ What the app does with a line:
 * A weight the recipe gives is kept, whatever the AI says.
 * A line filled in this way is marked **AI**, and **Change** opens it. A food the app's list does not have stays open for the person.
 * In the iPhone app this runs on the paired server.
+
+## How well it works
+
+Counted on 2026-12-30, without AI. 40 recipe sites gave about 1,000 recipes. A quarter was used to find what was wrong; the other
+three quarters were kept apart and counted once, before anyone looked at them.
+
+* **94 of 100 ingredient lines needed no help** on the recipes kept apart (8,715 lines). Version 0.66 got 91.
+* Of 1,260 lines the app filled in by itself, read one by one, about 1 in 200 had a wrong food or weight. In 0.66 it was 1 in 70.
+* The rest are mostly foods USDA does not list, a recipe inside the recipe ("1 batch pizza dough") and lines with no amount that can be
+  weighed ("a handful of cheese"). The app asks about those. It does not guess to make the number higher.
 
 ## Turn on web pages (server owner)
 
@@ -140,4 +157,5 @@ the recipe is read as usual.
   `js/engine/recipe_import.js`, pinned by `tests/data/lists_recipes_vectors.json` (`tests/data/gen_lists_recipes_vectors.py`;
   `node tests/js/run_vectors.mjs`).
 * Screens: `js/views/recipe_import.js`. Tests: `tests/test_recipe_import.py` (a fake site behind the real transport,
-  `tests/lists_support.py`), `tests/test_lists_recipes_ui.py`, `tests/test_recipe_lines_ai.py`, and the Chromium walks `tools/e2e/lists_recipes.py` and `tools/e2e/recipe_ai.py`.
+  `tests/lists_support.py`), `tests/test_lists_recipes_ui.py`, `tests/test_recipe_lines_ai.py`, and the Chromium walks `tools/e2e/lists_recipes.py` `tools/e2e/recipe_ai.py` and
+  `tools/e2e/recipe_links.py` (the same recipes on the web page and the iPhone app's page; give it links to try real pages).
