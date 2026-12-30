@@ -157,7 +157,7 @@
     loadLists();
     loadCollections();
     const sec = section(my.place);
-    if (sec === 'recipes' && KH.views.recipes) KH.views.recipes.load();
+    if (KH.views.recipes) KH.views.recipes.load(); // also from another place: the list and the counts are kept until the tab opens again
     if (sec === 'lists' && KH.views.shopping) KH.views.shopping.load();
     if (sec === 'pantry') loadPantry();
     if (sec === 'prep' && KH.views.preps) KH.views.preps.load();

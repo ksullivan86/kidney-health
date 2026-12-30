@@ -384,6 +384,11 @@
             "title": "Shared Meals",
             "type": "boolean"
           },
+          "shopping": {
+            "description": "The person's shopping lists are on this server, and what the phone sends from before it was paired is taken once by its `client_id` (schema step 78).",
+            "title": "Shopping",
+            "type": "boolean"
+          },
           "usda_search": {
             "description": "USDA search and import with the key this server would use for this person.",
             "title": "Usda Search",
@@ -400,6 +405,7 @@
           "list_sync",
           "pantry",
           "kitchen",
+          "shopping",
           "peptides",
           "shared_meals",
           "household",
@@ -1841,6 +1847,17 @@
       "BatchIn": {
         "additionalProperties": false,
         "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/BatchItemIn"
@@ -7749,6 +7766,17 @@
             "title": "Amount",
             "type": "string"
           },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
           "food_id": {
             "anyOf": [
               {
@@ -8846,6 +8874,17 @@
       "ListIn": {
         "additionalProperties": false,
         "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
           "name": {
             "maxLength": 40,
             "minLength": 1,
@@ -12064,6 +12103,17 @@
             ],
             "title": "Best Before"
           },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
           "food_id": {
             "anyOf": [
               {
@@ -14944,6 +14994,17 @@
               }
             ],
             "title": "Best Before"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
           },
           "containers": {
             "maximum": 60.0,
@@ -22108,6 +22169,17 @@
       "app__cooks__CookIn": {
         "additionalProperties": false,
         "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
           "items": {
             "anyOf": [
               {
