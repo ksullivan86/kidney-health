@@ -92,6 +92,7 @@ def script() -> list[dict[str, Any]]:
     add("a row of the iPhone app", POST, C, {"name": "From a phone", "client_id": phone.upper()})
     add("the same row again is refused", POST, C, {"name": "From a phone", "client_id": phone})
     add("a client_id that is none", POST, C, {"name": "From a phone", "client_id": "x"})
+    add("remove it", DELETE, f"{C}/5")
     return steps
 
 

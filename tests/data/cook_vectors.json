@@ -2290,6 +2290,15 @@
     "status": 400,
     "detail": "client_id: must be a UUID such as 0f8fad5b-d9cb-469f-a165-70867728950e"
    }
+  },
+  {
+   "name": "remove it",
+   "method": "DELETE",
+   "path": "/api/cooks/5",
+   "answer": {
+    "ok": true,
+    "body": null
+   }
   }
  ]
 }

@@ -48,7 +48,7 @@ const DIR = process.argv[2] || '/tmp/khdev'; const OUT = process.argv[3] || '/tm
 const L = await lab(DIR, OUT); const a = await L.device('iphone',390,844), b = await L.device('ipad',834,1112);
 let bad=0; const ok=(n,v,more='')=>{ if(!v) bad++; console.log((v?'PASS ':'FAIL ')+n+(v?'':'  '+JSON.stringify(more).slice(0,600))); };
 const flat=(s)=>s.replace(/\s+/g,' ');
-for (const d of [a,b]) { await d.tap('#welcome-next'); await d.page.selectOption('#welcome-stage','3a'); await d.page.selectOption('#welcome-diabetes','none'); await d.tap('#welcome-about-next'); await d.tap('#welcome-icloud'); await d.page.waitForTimeout(500); await d.tap('#welcome-backup-next'); await d.tap('#welcome-ai-next'); await d.tap('#welcome-done'); await d.page.waitForTimeout(300); }
+for (const d of [a,b]) { await d.tap('#welcome-next'); for (const [id,v] of [['stage','3a'],['diabetes','none']]) if (await d.page.locator('#welcome-'+id).isVisible()) await d.page.selectOption('#welcome-'+id,v); await d.tap('#welcome-about-next'); await d.tap('#welcome-icloud'); await d.page.waitForTimeout(500); await d.tap('#welcome-backup-next'); await d.tap('#welcome-ai-next'); await d.tap('#welcome-done'); await d.page.waitForTimeout(300); }
 const w=(d,ms=500)=>d.page.waitForTimeout(ms);
 const both=async()=>{ await a.sync(); await b.sync(); await a.sync(); };
 const body=async(d,s)=>flat(await d.text(s));

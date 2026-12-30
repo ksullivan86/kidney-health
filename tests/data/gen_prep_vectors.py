@@ -96,14 +96,15 @@ def script() -> list[dict[str, Any]]:
     for name, body in [("no date", {"meal": "lunch"}), ("an unknown meal", {"date": DAY, "meal": "tea"}), ("amounts not a list", {"date": DAY, "meal": "lunch", "amounts": 1}),
                        ("an amount below 0", {"date": DAY, "meal": "lunch", "amounts": [-1, 1, 1]}), ("an extra field", {"date": DAY, "meal": "lunch", "x": 1})]:
         add(f"eat: {name}", POST, f"{C}/1/eat", body)
-    add("remove the rice", DELETE, f"{C}/2")
-    add("remove it again", DELETE, f"{C}/2")
-    add("what was logged from it stays", GET, f"/api/log?date={DAY}")
-    add("the list at the end", GET, C)
     phone = "0f8fad5b-d9cb-469f-a165-70867728950e"
     add("a row of the iPhone app", POST, C, {"name": "From a phone", "items": one, "containers": 1, "client_id": phone.upper()})
     add("the same row again is refused", POST, C, {"name": "From a phone", "items": one, "containers": 1, "client_id": phone})
     add("a client_id that is none", POST, C, {"name": "From a phone", "items": one, "containers": 1, "client_id": "x"})
+    add("remove it", DELETE, f"{C}/3")
+    add("remove the rice", DELETE, f"{C}/2")
+    add("remove it again", DELETE, f"{C}/2")
+    add("what was logged from it stays", GET, f"/api/log?date={DAY}")
+    add("the list at the end", GET, C)
     return steps
 
 
