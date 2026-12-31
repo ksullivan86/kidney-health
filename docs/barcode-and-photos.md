@@ -139,7 +139,8 @@ and the calories agree with the rest of the page. A food saved before this is lo
 5. **The two are never mixed.** A value USDA does not list stays unknown. Versions before 0.34 did mix them. The server takes the Open
    Food Facts numbers out of those foods when it starts, and the next scan fetches USDA's.
 6. A product from Open Food Facts shows a warning: it is not from USDA, anyone can edit it, and it can be wrong. It also says why
-   USDA was not used. Check it against the label.
+   USDA was not used. Its tag is red and says **Open Food Facts: double check** everywhere the food shows. Compare the numbers with the
+   label, then tap **They match my label**, and the tag is no longer red. If the product's numbers change later, it turns red again.
 7. When USDA later knows a product that was saved from Open Food Facts, the USDA food takes its place, in the pantry too. Your
    log and any copy you edited stay as they are.
 

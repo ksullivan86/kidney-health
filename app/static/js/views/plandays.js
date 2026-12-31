@@ -365,7 +365,7 @@
     if (!items.length) { sec.append(h('p', { class: 'hint' }, 'This plan adds no food.')); return sec; }
     sec.append(h('p', { class: 'hint' }, `${plural(items.length, 'food', 'foods')}, each once with the total for ${rangeText(res.start, res.end)}.`));
     sec.append(h('ul', { class: 'compact-items g-days-shop-list', role: 'list' }, items.map((it) => h('li', {},
-      h('span', { class: 'ci-name' }, it.food_name),
+      h('span', { class: 'ci-name' }, it.food_name, KH.foodSource.byId(it.food_id)),
       h('span', { class: 'ci-amt muted' }, `${fmtServings(it.servings)}${it.serving_desc ? ` of ${it.serving_desc}` : ''}${it.grams ? ` · ${fmtNum(it.grams, 'fluid_ml')} g` : ''} · ${plural(it.days, 'day', 'days')}`)))));
     const text = h('textarea', { class: 'shopping-text', rows: '6', readonly: true, hidden: true, 'aria-label': 'Shopping list as text', id: 'g-days-shop-text' });
     const listText = () => KH.views.plan.shoppingText({ start: res.start, end: res.end, items }, new Set());

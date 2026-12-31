@@ -745,7 +745,13 @@
     const last = food && lastWarning && lastWarning.id === food.id ? lastWarning : null;
     const text = last ? last.text : food && food.source === 'off' ? KH.off.warning() : '';
     container.hidden = !text;
-    container.textContent = text;
+    clear(container);
+    if (!text) return;
+    const checked = h('div', {}); // the person's own check against the label (js/views/food_sources.js)
+    const say = () => { const done = !KH.foodSource.needsCheck(food); clear(checked).append(done ? '' : text); container.classList.toggle('checked', done); };
+    say();
+    container.append(KH.foodSource.tag(food), checked);
+    if (food.gtin) container.append(KH.foodSource.checkRow(food, { onChange: say }));
     const phone = (() => { try { return KH.flags.DEVICE ? window.webkit.messageHandlers.phone : null; } catch (e) { return null; } })();
     if (last && last.connect && phone) { // the iPhone app with no server: its own screen connects one
       container.append(' ', h('button', { class: 'link-btn', type: 'button', id: 'entry-connect-server', onclick: () => phone.postMessage('settings') }, 'Connect to your server'));

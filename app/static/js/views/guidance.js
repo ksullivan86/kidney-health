@@ -403,7 +403,7 @@
     return h('li', { class: 'g-food', 'data-food-id': item.food_id },
       h('div', { class: 'g-food-main' }, ratingOf(item),
         h('div', { class: 'g-food-text' },
-          h('div', { class: 'row-title', id: nameId }, item.name),
+          h('div', { class: 'row-title', id: nameId }, item.name, KH.foodSource.byId(item.food_id)),
           h('div', { class: 'row-sub' }, item.portion_text),
           item.fit_text ? h('div', { class: 'g-fit tabular' }, item.fit_text) : null,
           reason ? h('div', { class: 'g-reason' }, reason) : null,

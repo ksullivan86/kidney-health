@@ -146,7 +146,6 @@
   // One search for everything (owner, 2026-12-20: "a full search that searches usda but also basically everything else in feedme
   // and tags what it is"). Foods come first from GET /api/foods; your saved meals, recipes and pantry items that match are put
   // above them, and USDA's own results below once typing stops. Each row says where it came from.
-  const SOURCE_TAG = { builtin: 'Food list', usda: 'USDA', off: 'Open Food Facts', custom: 'Your food', user: 'Your food' };
   const tagPill = (text) => h('span', { class: 'food-source' }, text);
   const has = (name, q) => String(name || '').toLowerCase().includes(q.toLowerCase());
   function extraRow(title, sub, tag, onClick, photo = null) {
@@ -228,7 +227,7 @@
       ratingIcon(f.kidney_rating),
       KH.pics.onFood(h('div', { class: 'row-main' },
         h('div', { class: 'row-title' }, f.name, f.brand ? h('span', { class: 'row-sub' }, ` (${f.brand})`) : null,
-          f.source ? tagPill(SOURCE_TAG[f.source] || f.source) : null),
+          f.source ? KH.foodSource.tag(f) : null),
         h('div', { class: 'row-sub' }, f.serving_desc, f.flags && f.flags.includes('hypo_treatment') ? ' · for treating a low' : '')), f.id),
       nums);
     btn.addEventListener('click', () => openEntrySheet('add', { food: f, trigger: btn }));

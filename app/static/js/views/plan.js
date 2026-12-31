@@ -445,7 +445,7 @@
       : scale === 1 ? count : `${count} × ${scale}`;
     for (const it of t.items) {
       items.append(h('li', {}, ratingIcon(it.kidney_rating, { decorative: true }),
-        h('span', { class: 'ci-name' }, it.food_name, it.hidden ? h('span', { class: 'food-source' }, 'hidden') : null),
+        h('span', { class: 'ci-name' }, it.food_name, KH.foodSource.byId(it.food_id), it.hidden ? h('span', { class: 'food-source' }, 'hidden') : null),
         h('span', { class: 'ci-amt muted' }, fmtServings(it.servings * scale))));
     }
     const scaled = scaledNutrients(t.totals, scale);
@@ -592,7 +592,7 @@
       const rm = h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Remove ${it.food_name}` }, closeIcon());
       rm.addEventListener('click', () => { if (!currentMealEditor(editing) || editing.saving) return; editing.items.splice(idx, 1); renderMealItems(); });
       ul.append(h('li', { class: 'meal-item' }, ratingIcon(it.kidney_rating, { decorative: true }),
-        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, it.food_name, it.hidden ? h('span', { class: 'food-source' }, 'hidden') : null), h('div', { class: 'row-sub' }, it.serving_desc || '')),
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, it.food_name, KH.foodSource.byId(it.food_id), it.hidden ? h('span', { class: 'food-source' }, 'hidden') : null), h('div', { class: 'row-sub' }, it.serving_desc || '')),
         h('div', { class: 'meal-item-sv' }, inp, h('span', { class: 'muted small' }, 'srv')),
         rm));
     });
@@ -642,7 +642,7 @@
       };
       for (const f of foods) {
         const b = h('button', { class: 'row-btn compact', type: 'button' }, ratingIcon(f.kidney_rating, { decorative: true }),
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, f.serving_desc)),
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name, KH.foodSource.warn(f)), h('div', { class: 'row-sub' }, f.serving_desc)),
           h('span', { class: 'add-word' }, plusIcon(), 'Add'));
         b.addEventListener('click', () => { if (live()) use(f); });
         ul.append(h('li', {}, b));

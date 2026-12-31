@@ -1,7 +1,7 @@
 /* Kidney Diet Log — device mode only: the first-start setup of the iPhone app with no server (design note 38; owner, 2026-11-21:
    "on first start or if it's not set up it should walk through a simple setup and connecting to an optional server").
 
-   Five short steps in one sheet (#sheet-welcome), in the order the owner asked for on 2026-12-20 ("first offer to add a server
+   Six short steps in one sheet (#sheet-welcome), in the order the owner asked for on 2026-12-20 ("first offer to add a server
    where it would grab the name and other data and then do the i cloud sync and also it should walk through enabling AI"):
    1. Welcome and your server: where the data lives, then "Do you have a server?". Connecting one (the log both ways, the server's
       AI and keys, the care team; note 39) brings your name and profile from it. No server, or try the sample data first.
@@ -10,7 +10,8 @@
    3. Backups and your other devices: iCloud backups include the log; the server keeps your other devices in step.
    4. AI, optional: what each AI this device can use means for privacy and accuracy (on the device, the server's local AI, the
       server's cloud AI), Turn on AI or Not now, then the one Auto | On device | Local | Cloud switch.
-   5. Done.
+   5. Your food sources (owner, 2026-12-31): which are on, what each is good for and how accurate it is (js/views/food_sources.js).
+   6. Done.
    The setup shows at every start until it is finished; Settings → This device → Run the setup again shows it once more, with a Close button.
 
    Shown only in device mode (KH.flags.DEVICE). Nothing leaves the page; DOM built with KH.h and textContent only. */
@@ -44,7 +45,7 @@
   // One step: the sheet's own head (step and title, and Close when reopened from Settings), body and foot, like every other sheet.
   const step = (n, title, children, foot) => [
     h('div', { class: 'sheet-head' }, h('div', {}, h('h2', { id: 'welcome-title', class: 'sheet-title' }, title),
-      h('div', { class: 'sheet-sub' }, `Setting up, step ${n} of 5`)), closable ? closeButton() : null),
+      h('div', { class: 'sheet-sub' }, `Setting up, step ${n} of 6`)), closable ? closeButton() : null),
     h('div', { class: 'sheet-body' }, ...children), foot];
   const choice = (input, title, hint) => h('label', { class: 'choice', for: input.id }, input,
     h('span', { class: 'choice-text' }, h('b', {}, title), h('span', { class: 'hint' }, hint)));
@@ -236,7 +237,7 @@
     const on = !!(me && me.settings && me.settings.opt_in);
     const said = h('p', { class: 'status-msg', role: 'status', 'aria-live': 'polite' });
     const switchBox = h('div', { id: 'welcome-ai-switch' });
-    const next = button(levels.length && !on ? 'Not now' : 'Next', 'primary', stepDone, 'welcome-ai-next');
+    const next = button(levels.length && !on ? 'Not now' : 'Next', 'primary', stepSources, 'welcome-ai-next');
     const turnOn = levels.length && !on ? button('Turn on AI', 'secondary', async () => {
       turnOn.disabled = true;
       try {
@@ -259,9 +260,15 @@
     ], actions(button('Back', 'secondary', stepBackups), turnOn, next)));
   }
 
+  // Which food sources are on, what each is good for and how accurate it is. After the server and the AI, which decide what is on.
+  function stepSources() {
+    show(step(5, KH.foodSource.TITLE, [KH.foodSource.list()],
+      actions(button('Back', 'secondary', stepAi), button('Next', 'primary', stepDone, 'welcome-sources-next'))));
+  }
+
   function stepDone() {
     stopWatching();
-    show(step(5, 'You are set', [
+    show(step(6, 'You are set', [
       h('p', {}, 'Add what you eat from the Add tab. Export your data now and then and keep the file somewhere safe.')],
     actions(button('Start', 'primary', async () => {
         try { await setup({ done: true }); } catch (e) { toastError(e); return; }

@@ -18,8 +18,7 @@
     return [...MAIN, ...NUTRIENTS.map((n) => n.key).filter((k) => !MAIN.includes(k) && targets[k] != null)];
   }
   function source(food) {
-    if (food.source === 'off') return 'Open Food Facts';
-    if (food.source === 'usda') return 'USDA';
+    if (food.source === 'off' || food.source === 'usda') return KH.foodSource.NAMES[food.source];
     return food.source === 'custom' ? 'Your own food' : 'The app\'s food list';
   }
   function table(food, keys) {
@@ -32,20 +31,21 @@
   }
   function block(food) {
     const main = mainKeys();
-    const warning = h('p', { class: 'source-warning', role: 'note' });
+    const warning = h('div', { class: 'source-warning', role: 'note' });
     const from = h('div', { class: 'provenance' });
     if (KH.scan) { KH.scan.renderWarning(warning, food); KH.scan.renderProvenance(from, food); }
     return h('div', { class: 'food-facts' },
       h('p', { class: 'facts-serving' }, [food.brand, `1 serving is ${food.serving_desc || `${food.serving_g} g`}`].filter(Boolean).join(' · ')),
       table(food, main),
       h('details', { class: 'inline-details' }, h('summary', {}, 'All nutrients'), table(food, NUTRIENTS.map((x) => x.key).filter((k) => !main.includes(k)))),
-      h('p', { class: 'hint' }, `From: ${source(food)}`), warning, from);
+      food.source === 'off' ? null : h('p', { class: 'hint' }, 'From: ', KH.foodSource.warn(food) || source(food)), warning, from);
   }
   function line(food) {
     const n = food.nutrients || {};
+    const red = KH.foodSource.warn(food);
     const text = [food.brand || null, say(n.calories_kcal, 'calories_kcal') === 'not listed' ? 'calories not listed' : say(n.calories_kcal, 'calories_kcal'),
-      n.protein_g == null ? null : `${say(n.protein_g, 'protein_g')} protein`, n.carbs_g == null ? null : `${say(n.carbs_g, 'carbs_g')} carbs`, source(food)].filter(Boolean).join(' · ');
-    const box = h('details', { class: 'inline-details facts-line' }, h('summary', {}, text));
+      n.protein_g == null ? null : `${say(n.protein_g, 'protein_g')} protein`, n.carbs_g == null ? null : `${say(n.carbs_g, 'carbs_g')} carbs`, red ? null : source(food)].filter(Boolean).join(' · ');
+    const box = h('details', { class: 'inline-details facts-line' }, h('summary', {}, text, red));
     box.addEventListener('toggle', () => { if (box.open && !box.querySelector('.food-facts')) box.append(block(food)); });
     return box;
   }

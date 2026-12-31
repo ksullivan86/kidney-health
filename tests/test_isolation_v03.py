@@ -85,6 +85,8 @@ import test_pantry_takes
 import test_recipe_apps
 import test_migration_m041
 import test_migration_m078
+import test_food_checks
+import test_migration_m079
 import test_phone_rows
 from ai_support import FakeProvider, attach, chat
 from conftest import DAY, HTTPS_URL, TestClient, add_user, find_food, sign_in
@@ -137,6 +139,8 @@ MATRIX: dict[str, tuple[str, ...]] = {
                      "test_migration_m041.test_a_step_40_database_gains_the_tables_and_they_cascade"),
     "phone_rows": ("test_phone_rows.test_the_marks_are_per_person",  # rows the iPhone app sent, step 78
                    "test_migration_m078.test_a_step_77_database_gains_the_table_and_it_cascades"),
+    "food_checks": ("test_food_checks.test_a_check_is_the_persons_own_and_ends_when_the_numbers_change",  # Open Food Facts foods checked, step 79
+                    "test_migration_m079.test_a_step_78_database_gains_the_table_and_it_cascades"),
     "pantry_takes": ("test_pantry_takes.test_another_person_cannot_touch_it",  # what an entry took out, step 66
                      "test_pantry_takes.test_the_step_runs_twice"),
     "pantry_links": ("test_pantry_links.test_another_person_never_sees_or_uses_a_link",
@@ -306,7 +310,7 @@ MODULES = {"test_reset_email": test_reset_email, "test_feedback_roadmap": test_f
            "test_app_sync": test_app_sync, "test_migration_m037": test_migration_m037, "test_migration_m038": test_migration_m038,
            "test_sync_feed": test_sync_feed, "test_making": test_making,
            "test_batches": test_batches, "test_preps": test_preps, "test_migration_m060": test_migration_m060, "test_cooks": test_cooks, "test_meal_offers": test_meal_offers, "test_migration_m068": test_migration_m068, "test_migration_m070": test_migration_m070, "test_migration_m061": test_migration_m061, "test_migration_m042": test_migration_m042, "test_pantry": test_pantry, "test_pantry_links": test_pantry_links, "test_pantry_takes": test_pantry_takes, "test_recipe_apps": test_recipe_apps,
-           "test_migration_m041": test_migration_m041, "test_migration_m078": test_migration_m078, "test_phone_rows": test_phone_rows, "test_household": test_household, "test_migration_m043": test_migration_m043}
+           "test_migration_m041": test_migration_m041, "test_migration_m078": test_migration_m078, "test_phone_rows": test_phone_rows, "test_food_checks": test_food_checks, "test_migration_m079": test_migration_m079, "test_household": test_household, "test_migration_m043": test_migration_m043}
 
 
 def _tables_with_people(conn: sqlite3.Connection) -> dict[str, list[str]]:

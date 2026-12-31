@@ -93,7 +93,7 @@
     try { found = ((await api.foods({ q: text, limit: 8 })) || {}).foods || []; } catch (e) { if (turn === st.searchTurn) say('The food list could not be searched. Try again.'); return; }
     if (turn !== st.searchTurn || panel.hidden) return;
     const mine = st.entry ? st.entry.food_id : null;
-    results.replaceChildren(...found.filter((f) => f.id !== mine).map((f) => h('button', { type: 'button', class: 'btn secondary', onclick: () => choose(f) }, f.name)));
+    results.replaceChildren(...found.filter((f) => f.id !== mine).map((f) => h('button', { type: 'button', class: 'btn secondary', onclick: () => choose(f) }, f.name, KH.foodSource.warn(f))));
     if (!results.childElementCount) say('Nothing found. Try another word.'); else say('');
   }
 

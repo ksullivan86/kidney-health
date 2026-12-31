@@ -547,6 +547,7 @@
     appUserId = st.user.id;
     setSignedInChrome(true);
     $('#view-auth').hidden = true;
+    KH.foodSource.firstRun(st.user); // an account just made with a sign-in provider
     return true;
   }
 
@@ -652,6 +653,7 @@
         const res = await request('POST', '/api/auth/setup', body, { quiet401: true });
         await loadStatus().catch(() => null);
         enterApp(res.user, { notice: 'Welcome. Your account is the admin of this server; invite others from Server administration (the shield button at the top).' });
+        KH.foodSource.firstRun(res.user);
       } catch (err) {
         if (err.status === 409) { showLogin({ notice: 'This server is already set up. Sign in instead.' }); return; }
         showApiError(err, form, btn);
@@ -673,6 +675,7 @@
       try {
         const res = await request('POST', '/api/auth/register', body, { quiet401: true });
         enterApp(res.user, { notice: `Welcome to ${instanceName()}. Start with Profile to set your targets.` });
+        KH.foodSource.firstRun(res.user);
       } catch (err) { showApiError(err, form, btn); }
     });
   });

@@ -235,7 +235,7 @@
       note.addEventListener('input', () => { it.note = note.value; });
       const small = (label, input, extra) => h('label', { class: 'kx-edit-mini', for: input.id }, h('span', { class: 'kx-edit-mini-l' }, label), input, extra || null);
       ol.append(h('li', { class: 'kx-edit-food' },
-        h('div', { class: 'kx-edit-food-name' }, h('b', {}, it.name), h('span', { class: 'muted small' }, ` · ${num(it.servings)} × ${it.desc || 'serving'}`)),
+        h('div', { class: 'kx-edit-food-name' }, h('b', {}, it.name), KH.foodSource.byId(it.food_id), h('span', { class: 'muted small' }, ` · ${num(it.servings)} × ${it.desc || 'serving'}`)),
         h('div', { class: 'kx-edit-food-fields' },
           small('Servings', sv),
           small('Section', sec),
@@ -264,7 +264,7 @@
         redraw('#ed-foods', foodsBox, '#ed-food-q');
       };
       for (const f of foods) {
-        found.append(h('li', {}, h('button', { class: 'row-btn compact', type: 'button', onclick: () => use(f) }, h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, f.serving_desc)), h('span', { class: 'add-word' }, '+ Add'))));
+        found.append(h('li', {}, h('button', { class: 'row-btn compact', type: 'button', onclick: () => use(f) }, h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name, KH.foodSource.warn(f)), h('div', { class: 'row-sub' }, f.serving_desc)), h('span', { class: 'add-word' }, '+ Add'))));
       }
       KH.foodPick.more(found, { q: text, foods, live: () => !!ed && mine === ed.search && q.isConnected, onFood: use });
     };

@@ -152,6 +152,8 @@ def walk(browser, base: str, width: int, height: int, scheme: str) -> None:
     page.click("#welcome-about-next")
     page.click("#welcome-backup-next")
     page.click("#welcome-ai-next")
+    page.wait_for_selector("#welcome-body #source-off")  # step 5: the food sources (owner, 2026-12-31)
+    page.click("#welcome-sources-next")
     page.click("#welcome-done")
     page.wait_for_timeout(300)
     focus = page.evaluate("document.activeElement && document.activeElement.id")

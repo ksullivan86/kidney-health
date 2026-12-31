@@ -258,6 +258,8 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("PUT", "/api/guidance/preferences/{food_id}"),
     ("DELETE", "/api/guidance/preferences/{food_id}"),
     ("GET", "/api/foods"),
+    ("GET", "/api/foods/checks"),  # Open Food Facts foods checked against the label, both ways (schema step 79)
+    ("PUT", "/api/foods/checks/{gtin}"),
     ("GET", "/api/foods/{food_id}"),
     # The Care team's notes and suggestions for the person (notes 37 and 29; owner, 2026-11-26): read, mark read with the version
     # shown, delete; add a suggestion to the plan or say no thanks. Each route finds a row only by the person's own id. Sharing

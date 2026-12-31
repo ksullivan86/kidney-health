@@ -1792,7 +1792,7 @@
     </div>
     <div class="sheet-body">
       <!-- An Open Food Facts food: less accurate than USDA (js/scan.js renderWarning). It stops nothing. -->
-      <p id="sheet-entry-warning" class="source-warning" role="note" hidden></p>
+      <div id="sheet-entry-warning" class="source-warning" role="note" hidden></div>
       <div id="sheet-entry-flags" class="flag-chips"></div>
       <p id="sheet-entry-notes" class="food-notes" hidden></p>
       <!-- Where the data came from (js/scan.js renderProvenance): attribution, quality notes, additives, ingredients -->
@@ -2729,6 +2729,23 @@
 
 <!-- ===================== DEMO ONLY: KEEP MY DATA IN THIS BROWSER (js/views/demo_local.js, js/mock/persist.js) =====================
      Opened from the demo banner. Off by default: nothing is stored until "I understand" is ticked and the button pressed. -->
+<!-- ===================== WHERE FOOD NUMBERS COME FROM (js/views/food_sources.js): after an account is made, and from Settings, Food data ===================== -->
+<dialog id="sheet-sources" class="sheet" aria-labelledby="sheet-sources-title" aria-describedby="sheet-sources-sub">
+  <div class="sheet-form">
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-sources-title" class="sheet-title">Where your food numbers come from</h2>
+        <div class="sheet-sub" id="sheet-sources-sub"></div>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheet-sources-body"></div>
+    <div class="sheet-foot"><button class="btn primary" type="button" data-close>Done</button></div>
+  </div>
+</dialog>
+
 <!-- ===================== THE IPHONE APP ONLY: FIRST-START SETUP (js/views/welcome.js, design note 38) ===================== -->
 <dialog id="sheet-welcome" class="sheet welcome-sheet" aria-labelledby="welcome-title">
   <div class="sheet-form" id="welcome-body"></div>
@@ -3519,11 +3536,13 @@
 <script src="js/engine/guidance/recipes.js"></script>
 <script src="js/engine/aimeal.js"></script>
 <script src="js/engine/brand.js"></script>
+<script src="js/engine/food_checks.js"></script>
 <script src="js/core.js"></script>
 <script src="js/learn.js"></script>
 <script src="js/offline.js"></script>
 <script src="js/mock/core.js"></script>
 <script src="js/mock/foods.js"></script>
+<script src="js/mock/food_checks.js"></script>
 <script src="js/mock/barcode.js"></script>
 <script src="js/mock/profile.js"></script>
 <script src="js/mock/labs.js"></script>
@@ -3576,6 +3595,7 @@
 <script src="js/layout.js"></script>
 <script src="js/views/pics.js"></script>
 <script src="js/views/today.js"></script>
+<script src="js/views/food_sources.js"></script>
 <script src="js/views/add.js"></script>
 <script src="js/web_scale.js"></script>
 <script src="js/views/scale.js"></script>

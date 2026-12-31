@@ -164,7 +164,7 @@
         if (it.best_before) parts.push(it.best_before < today ? `Best before ${dateText(it.best_before)}, now past` : `Best before ${dateText(it.best_before)}`);
         if (!it.food_id) parts.push('No food matched yet');
         list.append(h('li', {}, h('button', { type: 'button', class: 'make-row pantry-row', onclick: () => showItem(it) }, it.photo ? KH.pics.img(it.photo.id, 'is-row') : null,
-          h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.name), h('span', { class: 'make-row-sub' }, parts.join(' · ')))),
+          h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.name, KH.foodSource.byId(it.food_id)), h('span', { class: 'make-row-sub' }, parts.join(' · ')))),
           (it.unit || 'g') === 'g' ? btn('Weigh', 'link-btn', () => showWeigh(it), { 'aria-label': `Weigh ${it.name}` }) : ''));
       }
       body.append(h('h3', { class: 'make-h' }, PLACE_LABEL[place]), list);
@@ -236,7 +236,7 @@
         results.append(h('li', {}, btn(f.name, 'link-btn', () => {
           showFood(f.id, f.name); clear(results); search.value = ''; auto = false;
           if (!name.value.trim()) name.value = f.name;
-        })));
+        }), KH.foodSource.warn(f)));
       }
       if (!found.length) results.append(h('li', { class: 'muted' }, 'No food by that name.'));
     });
@@ -257,7 +257,7 @@
     fixFood.hidden = !foodId;
     const picks = h('ul', { class: 'pantry-results', role: 'list' });
     for (const f of (walking && draft.candidates) || []) {
-      picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { showFood(f.id, f.name); auto = false; })));
+      picks.append(h('li', {}, btn(f.brand ? `${f.name} (${f.brand})` : f.name, 'link-btn', () => { showFood(f.id, f.name); auto = false; }), KH.foodSource.warn(f)));
     }
     // The food is picked from the name (owner, 2026-12-21: "why does it need to be linked? that seems like alot more work"): the
     // closest match from the AI, or else the top food search result for the name, as you type. It shows, so a wrong one can be

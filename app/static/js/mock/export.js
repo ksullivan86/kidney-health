@@ -152,6 +152,7 @@
         food_prices: (this._pricesOf ? this._pricesOf(uid) : []).slice().sort((a, b) => (a.bought_on < b.bought_on ? -1 : a.bought_on > b.bought_on ? 1 : a.id - b.id))
           .map((r) => ({ food_id: r.food_id, name: r.name, price_cents: r.price_cents, amount: r.amount, unit: r.unit, store: r.store,
             bought_on: r.bought_on, source: r.source })),
+        food_checks: this._checksOf ? this._checkRows(uid) : [], // schema step 79 (app/food_checks.py export_rows); the import skips it
         batches,
         preps,
         pantry,

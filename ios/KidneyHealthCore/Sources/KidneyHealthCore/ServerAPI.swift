@@ -25,7 +25,7 @@ public enum ServerAPI {
         /// The path segments that stand for one row's id: 1 to 18 digits and nothing else.
         public static let idSegments: Set<Substring> = ["{food_id}", "{note_id}", "{reply_id}", "{suggestion_id}", "{item_id}", "{feedback_id}", "{screenshot_id}",
                                                          "{batch_id}", "{prep_id}", "{cook_id}", "{row_id}", "{offer_id}", "{log_id}",
-                                                         "{invite_id}", "{ask_id}", "{home_id}", "{list_id}"]
+                                                         "{invite_id}", "{ask_id}", "{home_id}", "{list_id}", "{gtin}"]
 
         /// The path segments that stand for a recipe's id in the person's recipe app: 1 to 100 letters, digits, `-` and `_`
         /// (a Mealie recipe is named by its slug).
@@ -260,6 +260,8 @@ public enum ServerAPI {
         Route("DELETE", "/push/v1/api/guidance/preferences/{food_id}"),
         Route("GET", "/push/v1/api/foods", query: ["q", "source", "limit"]),
         Route("GET", "/push/v1/api/foods/{food_id}"),
+        Route("GET", "/push/v1/api/foods/checks"), // Open Food Facts foods checked against the label, both ways, by barcode
+        Route("PUT", "/push/v1/api/foods/checks/{gtin}"),
         // The Care team's notes and suggestions for the person (notes 37 and 29; owner, 2026-11-26): read the notes, mark one read
         // with the version shown (If-Match), delete one; add a suggestion to the plan or say no thanks. Never sharing itself.
         Route("GET", "/push/v1/api/me/notes", query: ["before", "limit"]),

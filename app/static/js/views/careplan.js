@@ -416,7 +416,7 @@
       clear(results).append(...foods.map((f) => {
         const b = h('button', { class: 'link-btn', type: 'button' }, `${f.name}${f.serving_desc ? ` (${f.serving_desc})` : ''}`);
         b.addEventListener('click', () => { ++searchReq; clear(results); onPick(f); });
-        return h('li', {}, b);
+        return h('li', {}, b, KH.foodSource.warn(f));
       }));
       if (!foods.length) results.append(h('li', { class: 'muted small' }, 'No food found.'));
     }, 250);

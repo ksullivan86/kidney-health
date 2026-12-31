@@ -143,7 +143,7 @@
   };
 
   // ---- marks on a food or a saved meal, one key each ----
-  const PREFIXES = ['like:', 'repeat:', 'again:', 'hide:'];
+  const PREFIXES = ['like:', 'repeat:', 'again:', 'hide:', 'check:'];
   const PREFERENCES = ['like', 'less', 'not_for_me', 'neutral'];
   const MAX_KEY = 1000;
   function foodName(ctx, food) {
@@ -198,14 +198,16 @@
     for (const [id, p] of api._foodPreferences()) { const n = N.byId.get(id); if (n) out.set(`like:${n}`, p.preference); }
     for (const id of listOf(api, 'repeat_ok_foods')) { const n = N.byId.get(id); if (n) out.set(`repeat:${n}`, true); }
     for (const id of listOf(api, 'repeat_ok_meals')) { const c = N.mealId.get(id); if (c) out.set(`again:${c}`, true); }
+    for (const r of api._checkRows(api._currentUser().id)) if (r.mark !== null) out.set(`check:${r.gtin}`, r.mark); // Open Food Facts foods checked against the label
     for (const key of listOf(api, 'hidden_usual_meals')) { const k = hideKey(N, key); if (k && k.length <= MAX_KEY) out.set(k, true); }
     return out;
   }
-  const isMark = (key) => PREFIXES.some((p) => key.startsWith(p)) && key.length <= MAX_KEY && !(key.startsWith('hide:') && !/^hide:(breakfast|lunch|dinner|snack):./.test(key));
+  const isMark = (key) => PREFIXES.some((p) => key.startsWith(p)) && key.length <= MAX_KEY && !(key.startsWith('check:') && !/^check:\d{14}$/.test(key)) && !(key.startsWith('hide:') && !/^hide:(breakfast|lunch|dinner|snack):./.test(key));
   // This device's id behind a mark, or null while its food or meal is not here.
   function target(N, key) {
     if (key.startsWith('hide:')) return hideHere(N, key);
     const rest = key.slice(key.indexOf(':') + 1);
+    if (key.startsWith('check:')) return rest; // by barcode, so the food need not be here yet
     const id = key.startsWith('again:') ? N.mealName.get(rest) : N.byName.get(rest);
     return id === undefined ? null : id;
   }
@@ -215,6 +217,12 @@
       if (v === null) { api._foodPreferences().delete(id); return true; }
       if (!PREFERENCES.includes(v)) return false;
       try { api._storePreference(id, v, 'person'); return true; } catch (e) { return false; } // the list is full here
+    }
+    if (key.startsWith('check:')) {
+      if (v !== null && !M.foodChecks.goodMark(v)) return false;
+      api._keepCheck(api._currentUser().id, id, { mark: v, checked_at: new Date().toISOString() });
+      if (KH.foodSource) KH.foodSource.forget();
+      return true;
     }
     const field = { repeat: 'repeat_ok_foods', again: 'repeat_ok_meals', hide: 'hidden_usual_meals' }[key.slice(0, key.indexOf(':'))];
     return setInList(api, field, id, v === true);

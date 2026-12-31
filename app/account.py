@@ -17,7 +17,7 @@
      "custom_foods", "linked_foods", "meal_templates", "lab_results", "symptoms", "weights", "blood_pressures", "ai_audit",
      "activity", "food_preferences", "ai_usage", "ai_consents", "ai_provider", "builtin_foods", "activity_days",
      "activity_workouts", "activity_extra", "body_composition", "care_suggestions", "reminders", "care_notes", "pantry", "pantry_links",
-     "glucose_readings", "peptide_logs", "peptide_schedules", "shopping_lists", "recipe_book", "food_prices", "batches",
+     "food_checks", "glucose_readings", "peptide_logs", "peptide_schedules", "shopping_lists", "recipe_book", "food_prices", "batches",
      "preps"}
 
 ``activity_days``, ``activity_workouts`` and ``activity_extra`` (schema step 30; design note 28) are the person's Whoop days
@@ -89,7 +89,7 @@ import zipfile
 from datetime import datetime, timezone
 from typing import Any, Iterable, Sequence
 
-from . import brand, household
+from . import brand, food_checks, household
 from .audit import USER_VISIBLE_ACTIONS, audit, list_events
 from .db import table_columns, table_exists, utcnow
 
@@ -343,6 +343,7 @@ def export_data(conn: sqlite3.Connection, user_id: int, *, app_version: str, ent
         "ai_audit": _per_user_table(conn, "ai_audit", uid),
         "activity": list_events(conn, actor_user_id=uid, actions=USER_VISIBLE_ACTIONS, limit=500),
         "food_preferences": _food_preferences(conn, uid),
+        "food_checks": food_checks.export_rows(conn, uid),  # schema step 79: Open Food Facts foods checked against the label; the import skips it
         "ai_usage": _ai_rows(conn, "ai_usage", uid, "day, provider_id"),
         "ai_consents": _ai_rows(conn, "ai_consents", uid, "provider_id, purpose"),
         "ai_provider": _own_ai_provider(conn, uid),

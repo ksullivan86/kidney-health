@@ -291,6 +291,7 @@
     const account = accountOf();
     if (st.account !== account) Object.assign(st, blank(), { account });
     const before = mineNow(api);
+    let checksChanged = false;
     const was = JSON.stringify([st.message, st.card, st.pulledAt, st.profile, st.base]);
     try {
       const profile = await get(st, '/push/v1/api/profile');
@@ -310,6 +311,7 @@
       const prefs = await get(st, '/push/v1/api/guidance/preferences');
       if (!prefs) return status();
       if (!(await applyPrefs(api, st, prefs))) { st.message = 'Your server could not be reached. Your profile and settings are the ones it sent last.'; return status(); }
+      if (M.foodChecks) checksChanged = (await M.foodChecks.sync(api)) === true; // foods checked against the label, both ways
       st.pulledAt = new Date().toISOString();
       st.message = null;
       st.failed = null;
@@ -317,7 +319,7 @@
       st.failed = st.failed || 'profile';
       st.message = 'Your server could not send your profile and settings just now. The app tries again later.';
     } finally {
-      const data = mineNow(api) !== before;
+      const data = checksChanged || mineNow(api) !== before;
       // Nothing new: nothing is written (the time it was read is kept with the next save).
       if (data || JSON.stringify([st.message, st.card, st.pulledAt, st.profile, st.base]) !== was) await save(api, data);
       if (data && M.serverChanges) { try { M.serverChanges._touched(); } catch (e) { /* views redraw on their own */ } }

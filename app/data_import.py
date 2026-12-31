@@ -159,7 +159,7 @@ IMPORTED_SETTINGS: tuple[str, ...] = ("guidance", "ui.theme", "user.units.labs",
 SKIPPED_SECTIONS: tuple[str, ...] = ("user", "ai_audit", "activity", "ai_usage", "ai_consents", "ai_provider", "activity_days",
                                      "activity_workouts", "activity_extra", "more_active_days", "body_composition", "care_suggestions", "reminders",
                                      "care_notes", "pantry_links",
-                                     "shopping_lists", "recipe_book", "food_prices", "batches", "preps")
+                                     "shopping_lists", "recipe_book", "food_prices", "food_checks", "batches", "preps")
 
 NOT_IMPORTED: tuple[str, ...] = (
     "Your username, password and sign-in sessions",
@@ -855,6 +855,7 @@ class ExportFile(_Strict):
     shopping_lists: Any = None  # schema step 55: shopping lists are not imported
     recipe_book: Any = None  # schema step 56: recipe details and cooked days are not imported
     food_prices: Any = None  # schema step 59: prices are not imported
+    food_checks: Any = None  # schema step 79: a check is not imported, so the person looks at the label again
     batches: Any = None  # schema step 42: batches are not imported
     preps: Any = None  # schema step 60: preps are not imported
 

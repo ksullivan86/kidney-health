@@ -24,9 +24,11 @@ class StepEightApp(App):
     def bridge(self, req: dict[str, Any]) -> dict[str, Any]:
         if req.get("kind") == "serverApi":
             plain = req["path"].split("?", 1)[0]
-            if (req["method"], plain) not in self.allowed and (req["method"], ID_SEGMENT.sub("/{food_id}", plain)) in self.allowed:
-                self.carried.append(f"{req['method']} {ID_SEGMENT.sub('/{food_id}', plain)}")
-                self.allowed = self.allowed | {(req["method"], plain)}
+            for segment in ("/{food_id}", "/{gtin}"):
+                pattern = ID_SEGMENT.sub(segment, plain)
+                if (req["method"], plain) not in self.allowed and (req["method"], pattern) in self.allowed:
+                    self.carried.append(f"{req['method']} {pattern}")
+                    self.allowed = self.allowed | {(req["method"], plain)}
         return super().bridge(req)
 
 

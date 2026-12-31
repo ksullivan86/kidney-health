@@ -1056,7 +1056,7 @@
         const id = uid('ai-m');
         const radio = h('input', { type: 'radio', name, id, value: String(m.food.id), checked: i === 0 });
         radio.addEventListener('change', () => { if (m.servings) servings.value = String(m.servings); });
-        choices.append(h('label', { class: 'check', for: id }, radio, h('span', { class: 'check-text' }, m.food.name,
+        choices.append(h('label', { class: 'check', for: id }, radio, h('span', { class: 'check-text' }, m.food.name, KH.foodSource.warn(m.food),
           h('span', { class: 'hint' }, `${m.food.serving_desc}${m.servings ? ` · about ${m.servings} serving${m.servings === 1 ? '' : 's'}` : ''}`))));
       });
       const noneId = uid('ai-m');

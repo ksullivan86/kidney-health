@@ -252,7 +252,7 @@
         priceText(it) ? h('p', { class: 'muted small kp-price' }, priceText(it)) : null,
         h('p', { class: 'muted small' }, [it.food_name ? `Food: ${it.food_name}` : 'Not linked to a food', it.best_before && !past && !soon ? `best before ${dateText(it.best_before)}` : '',
           it.tare_g != null ? `empty box ${P.qty(it.tare_g)}` : '']
-          .filter(Boolean).join(' · ')))),
+          .filter(Boolean).join(' · '), KH.foodSource.byId(it.food_id)))),
       foot);
   }
 

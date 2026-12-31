@@ -7410,3 +7410,14 @@ estimated level, and no AI, assistant, Care team or iCloud code reads it (`tests
   It goes out once, on the last log plus the person's own days, and only says "Time to log your peptide." The iPhone app gives it by itself.
 * Screens: `js/views/peptides.js`. The cards on Add and Today show after a first log. Add leaves out a peptide not logged for 180 days.
   **Log again** saves the person's own last name, amount and unit, now; it never copies a place on the body. Charts are on Health history.
+
+### Food sources and checked foods (0.73, schema step 79, design note 76)
+
+* `app/food_checks.py`: `GET /api/foods/checks` → `{checks: [{gtin, mark, checked_at}], double_check: [food_id]}` and `PUT /api/foods/checks/{gtin}`
+  with `{mark: str | null, at?}` → the same. `mark` is the serving weight and every nutrient the API shows, in thousandths, `-` for a number
+  that is not listed. A check fits only while the mark does. The newest `checked_at` wins, and a later one than now counts as now.
+  `double_check` also names foods in the household's kitchen. Both routes are on the gateway's list (`/push/v1/api/foods/checks`).
+* `js/engine/food_checks.js` (`markOf`) is the twin. `js/mock/food_checks.js` keeps the checks in device mode and trades them with the server.
+  `check:<gtin>` is their key in the iCloud settings record.
+* `KH.foodSource` (`js/views/food_sources.js`): `tag`, `warn` and `byId` draw the tag, `checkRow` the button, `list` the sources. Every
+  screen that lists foods uses one of them. `KH.foodSource.extra` lets the other edition add a source.

@@ -567,7 +567,8 @@
       h('div', { class: 'ri-done-main' },
         h('div', { class: 'ri-line-text' }, food ? ratingIcon(food.kidney_rating, { decorative: true }) : null, h('b', {}, row.line.text)),
         h('div', { class: 'muted small' }, row.ai && food ? h('span', { class: 'ai-tag' }, 'AI') : null,
-          food ? `${food.name}, ${weight}${closest(row) ? ' (closest food in the list)' : ''}` : row.line.amount == null ? 'No amount given, so it is not counted.' : 'Left out: not counted in the numbers.')),
+          food ? `${food.name}, ${weight}${closest(row) ? ' (closest food in the list)' : ''}` : row.line.amount == null ? 'No amount given, so it is not counted.' : 'Left out: not counted in the numbers.',
+          food ? KH.foodSource.warn(food) : null)),
       h('button', { class: 'btn secondary small', type: 'button', id: `ri-change-${i}`, 'aria-label': `Change “${row.line.text}”`, onclick: () => { if (!st.busy) change(); } }, 'Change'));
   }
   /** The food stands in for one that USDA does not list: the app's own closest food, or the AI's. */
@@ -619,7 +620,7 @@
         if (!foods.length) ul.append(h('li', { class: 'empty-state' }, 'Nothing in your food list matches.'));
         for (const f of foods) {
           const b = h('button', { class: 'row-btn compact', type: 'button' }, ratingIcon(f.kidney_rating, { decorative: true }),
-            h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, f.serving_desc)));
+            h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name, KH.foodSource.warn(f)), h('div', { class: 'row-sub' }, f.serving_desc)));
           b.addEventListener('click', () => {
             if (!current(session, turn) || !input.isConnected || st.busy) return;
             use(f);

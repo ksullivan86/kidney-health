@@ -261,7 +261,7 @@
       const down = h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Move ${s.item.food_name} later`, disabled: i === st.steps.length - 1, onclick: () => move(i, 1) }, '↓');
       list.append(h('li', { class: 'make-row' },
         picture(`${PICS}${KH.make.picture(s.item.food_name)}.svg`, '', 'make-row-img'),
-        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, s.item.food_name), h('span', { class: 'make-row-sub' }, amountText(s.item))),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, s.item.food_name, KH.foodSource.byId(s.item.food_id)), h('span', { class: 'make-row-sub' }, amountText(s.item))),
         h('span', { class: 'make-row-move' }, up, down)));
     });
     body.append(hero, photoRow, h('h3', { class: 'make-h' }, 'In this order'), list,
@@ -455,7 +455,7 @@
       const g = servings && s.item.serving_g ? servings * Number(s.item.serving_g) : null;
       list.append(h('li', { class: 'make-row' },
         picture(`${PICS}${KH.make.picture(s.item.food_name)}.svg`, '', 'make-row-img'),
-        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, s.item.food_name),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, s.item.food_name, KH.foodSource.byId(s.item.food_id)),
           h('span', { class: 'make-row-sub' }, !servings ? 'Left out' : [g != null ? grams(g) : fmtServings(servings), k != null ? ` · ${kcal(k)}` : '']))));
     }
     const today = util.todayStr();
@@ -606,7 +606,7 @@
     for (const it of batch.items) {
       const g = it.serving_g ? Number(it.servings) * Number(it.serving_g) : null;
       inside.append(h('li', { class: 'make-row' }, picture(`${PICS}${KH.make.picture(it.food_name)}.svg`, '', 'make-row-img'),
-        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name, KH.foodSource.byId(it.food_id)),
           h('span', { class: 'make-row-sub' }, g != null ? grams(g) : fmtServings(Number(it.servings))))));
     }
     body.append(h('fieldset', { class: 'field' }, h('legend', {}, 'For'), daySeg),

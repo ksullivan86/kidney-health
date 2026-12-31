@@ -26,7 +26,7 @@ JSON_KEYS = {"format", "version", "exported_at", "app_version", "user", "profile
              "pantry", "pantry_links",  # the pantry and its Grocy and Tandoor addresses (schema step 41)
              "glucose_readings",  # the blood sugar log (schema step 54)
              "peptide_logs", "peptide_schedules",  # the peptide log (schema step 71)
-             "shopping_lists", "recipe_book", "food_prices",  # shopping lists (schema step 55), recipe details (step 56), prices (step 59)
+             "shopping_lists", "recipe_book", "food_prices", "food_checks",  # shopping lists (schema step 55), recipe details (step 56), prices (step 59)
              "batches", "preps"}  # cooked pots (step 42) and meal prep (step 60)
 
 

@@ -5714,6 +5714,97 @@
         "title": "Food",
         "type": "object"
       },
+      "FoodCheck": {
+        "properties": {
+          "checked_at": {
+            "title": "Checked At",
+            "type": "string"
+          },
+          "gtin": {
+            "title": "Gtin",
+            "type": "string"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The numbers that were checked; null when the person took the check back.",
+            "title": "Mark"
+          }
+        },
+        "required": [
+          "gtin",
+          "mark",
+          "checked_at"
+        ],
+        "title": "FoodCheck",
+        "type": "object"
+      },
+      "FoodCheckBody": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "pattern": "^(-|[0-9]{1,10})(\\.(-|[0-9]{1,10})){1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mark"
+          }
+        },
+        "required": [
+          "mark"
+        ],
+        "title": "FoodCheckBody",
+        "type": "object"
+      },
+      "FoodChecks": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/FoodCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "double_check": {
+            "description": "Foods from Open Food Facts that this person can see and has not checked.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Double Check",
+            "type": "array"
+          }
+        },
+        "required": [
+          "checks",
+          "double_check"
+        ],
+        "title": "FoodChecks",
+        "type": "object"
+      },
       "FoodCreate": {
         "properties": {
           "brand": {
@@ -30227,6 +30318,106 @@
           }
         ],
         "summary": "List Categories",
+        "tags": [
+          "foods"
+        ]
+      }
+    },
+    "/api/foods/checks": {
+      "get": {
+        "operationId": "foods_list_checks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodChecks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Checks",
+        "tags": [
+          "foods"
+        ]
+      }
+    },
+    "/api/foods/checks/{gtin}": {
+      "put": {
+        "operationId": "foods_put_check",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gtin",
+            "required": true,
+            "schema": {
+              "title": "Gtin",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodCheckBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodChecks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Put Check",
         "tags": [
           "foods"
         ]

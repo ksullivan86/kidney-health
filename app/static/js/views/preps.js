@@ -180,7 +180,7 @@
       if (mine !== run || turn !== st.turn) return;
       one.hidden = !found.length;
       clear(one).append(h('h3', { class: 'make-h' }, 'One food by itself'), h('ul', { class: 'list compact-list' }, found.map((f) => h('li', {}, h('button', { type: 'button', class: 'row-btn compact', onclick: () => fromFood(f, pick) },
-        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · '))))))));
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name, KH.foodSource.warn(f)), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · '))))))));
     };
     const fill = () => {
       const want = q.value.trim().toLowerCase();
@@ -223,7 +223,7 @@
       }
       if (mine !== run || turn !== st.turn) return;
       clear(list).append(...found.map((f) => h('li', {}, h('button', { type: 'button', class: 'row-btn compact', onclick: () => onFood(f) },
-        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · ')))))));
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name, KH.foodSource.warn(f)), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · ')))))));
       status.textContent = found.length || !text ? '' : 'Nothing in your food list has that name.';
       if (text) KH.foodPick.more(list, { q: text, foods: found, live: () => mine === run && turn === st.turn, onFood });
     };
@@ -270,7 +270,7 @@
       day.addEventListener('click', () => { later[i] = true; mark(); });
       mark();
       list.append(h('li', { class: 'make-row prep-food' }, pics(it.food_name),
-        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name, KH.foodSource.byId(it.food_id)),
           h('span', { class: 'prep-food-row' }, h('span', { class: 'prep-amount' }, input, byWeight ? 'g' : 'servings'),
             h('span', { class: 'segmented small-seg', role: 'group', 'aria-label': `When ${it.food_name} goes in` }, now, day)))));
     });
@@ -340,7 +340,7 @@
     now.forEach((it, i) => {
       const tick = h('input', { type: 'checkbox', id: `prep-tick-${i}` });
       list.append(h('li', {}, h('label', { class: 'make-row prep-tick', for: tick.id }, tick, pics(it.food_name),
-        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name, KH.foodSource.byId(it.food_id)),
           h('span', { class: 'make-row-sub' }, prep.containers > 1 ? `${amount(it)} in each · ${amount(it, it.servings * prep.containers)} in all` : amount(it))))));
     });
     const scaleRow = h('div', {});
@@ -495,7 +495,7 @@
         const input = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: byWeight ? '0.1' : '0.25', id: `prep-add-${i}`, value: String(weighed && weighed.has(it.food_id) ? weighed.get(it.food_id) : start0),
           'aria-label': `${it.food_name}, ${byWeight ? 'grams' : 'servings'}` });
         inputs.set(it, { input, start: start0 });
-        list.append(h('li', { class: 'make-row' }, pics(it.food_name), h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name)),
+        list.append(h('li', { class: 'make-row' }, pics(it.food_name), h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name, KH.foodSource.byId(it.food_id))),
           h('span', { class: 'prep-amount' }, input, byWeight ? 'g' : 'servings')));
       });
       const scaleRow = h('div', {});
@@ -557,7 +557,7 @@
     const facts = [ready ? `${PLACE[prep.place]}.` : null, prep.best_before ? `Best before ${util.fmtDateShort(prep.best_before)}.` : null, dayList(prep) ? `${dayList(prep)}.` : null, short(prep)].filter(Boolean);
     if (facts.length) body.append(h('p', {}, facts.join(' ')));
     const foods = (title, items) => (items.length ? [h('h3', { class: 'make-h' }, title), h('ul', { class: 'make-list' }, items.map((it) => h('li', { class: 'make-row' }, pics(it.food_name),
-      h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name), h('span', { class: 'make-row-sub' }, amount(it))))))] : []);
+      h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name, KH.foodSource.byId(it.food_id)), h('span', { class: 'make-row-sub' }, amount(it))))))] : []);
     body.append(...foods('In each container', prep.items.filter((it) => !it.later)), ...foods('Add on the day', prep.items.filter((it) => it.later)));
     const tools = h('div', { class: 'make-photo-row' });
     if (free > 0) tools.append(btn('Put on my plan', 'secondary', () => planScreen(prep, free)));

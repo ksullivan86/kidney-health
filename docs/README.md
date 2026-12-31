@@ -163,6 +163,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [67 Siri, hands free](dev/research/67-hands-free-siri.md)
 * [68 Shared households](dev/research/68-shared-households.md)
 * [69 Spicy food, acidic food and gout](dev/research/69-spicy-acid-gout.md)
+* [76 Where food numbers come from, and the red Open Food Facts tag](dev/research/76-food-sources.md)
 
 ## Research behind the numbers
 

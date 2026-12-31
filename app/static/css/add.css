@@ -206,3 +206,20 @@
 .prep-tick { cursor: pointer; }
 .prep-tick input { width: 24px; height: 24px; flex: none; }
 .prep-tick:has(input:checked) .make-row-main { opacity: 0.6; text-decoration: line-through; }
+
+/* ---------- Where a food's numbers come from (js/views/food_sources.js) ---------- */
+/* Red and in words: an Open Food Facts food the person has not checked against the label yet (owner, 2026-12-31). */
+.food-source.needs-check { display: inline-block; color: var(--over-text); background: var(--over-tint); border: 1px solid var(--over); border-radius: 999px; padding: 1px 8px; }
+.food-check { margin-top: 8px; }
+.food-check .hint { margin: 0 0 6px; }
+.food-check-done { margin: 0; }
+.source-warning > .food-source { margin: 0 0 4px; }
+.food-source-items { list-style: none; margin: 0; padding: 0; }
+.food-source-item { padding: 12px 0; border-top: 1px solid var(--border); }
+.food-source-item:first-child { border-top: 0; padding-top: 0; }
+.food-source-item p { margin: 4px 0 0; }
+.food-source-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.trust { font-weight: 700; }
+.trust.doubt { color: var(--over-text); }
+.food-source-missing { border-top: 1px solid var(--border); padding-top: 12px; }
+.food-source-item .setting-row .hint { display: none; } /* the lines above say it already */

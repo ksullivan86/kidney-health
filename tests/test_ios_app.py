@@ -543,6 +543,7 @@ def test_the_server_api_bridge_carries_only_its_allow_list():
         ("GET", "/push/v1/api/guidance/preferences"), ("PUT", "/push/v1/api/guidance/preferences/{food_id}"),
         ("DELETE", "/push/v1/api/guidance/preferences/{food_id}"),
         ("GET", "/push/v1/api/foods"), ("GET", "/push/v1/api/foods/{food_id}"),
+        ("GET", "/push/v1/api/foods/checks"), ("PUT", "/push/v1/api/foods/checks/{gtin}"),
         # the Care team's notes and suggestions for the person (owner, 2026-11-26); never sharing itself
         ("GET", "/push/v1/api/me/notes"), ("POST", "/push/v1/api/me/notes/{note_id}/read"), ("DELETE", "/push/v1/api/me/notes/{note_id}"),
         ("POST", "/push/v1/api/me/notes/{note_id}/replies"), ("PUT", "/push/v1/api/me/notes/{note_id}/replies/{reply_id}"),

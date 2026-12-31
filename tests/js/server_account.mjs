@@ -250,6 +250,21 @@ async function realRuns() {
   await web('PUT', '/api/profile', { targets: { protein_g: null } });
   await syncNow(p);
 
+  // S5d. Foods checked against the label go both ways, and the newest wins.
+  const LINE = '/api/foods/checks';
+  await api.request('PUT', `${LINE}/00049000028911`, { mark: '355000.40000.-' });
+  await web('PUT', `${LINE}/00028400421584`, { mark: '28000.1.-' });
+  await syncNow(p);
+  const marksOf = (view) => plain(view.checks).map((c) => `${c.gtin} ${c.mark}`);
+  const both = ['00028400421584 28000.1.-', '00049000028911 355000.40000.-'];
+  ok(() => assert.deepEqual(marksOf(api._checksView(api._currentUser().id)), both), 'S5d the phone has the check made on the web');
+  ok(() => assert.deepEqual(marksOf(api._checksView(api._currentUser().id)).length, 2), 'S5d and keeps its own');
+  const there = (await web('GET', LINE)).json;
+  ok(() => assert.deepEqual(marksOf(there), both), 'S5d the server has the check made on the phone');
+  await web('PUT', `${LINE}/00049000028911`, { mark: null });
+  await syncNow(p);
+  ok(() => assert.equal(api._checksOf(api._currentUser().id)['00049000028911'].mark, null), 'S5d taken back on the web, so on the phone');
+
   // S6. A Care team or the web changes a target: it reaches the phone at the next sync.
   await web('PUT', '/api/profile', { targets: { sodium_mg: { min: null, max: 1800 } } });
   await syncNow(p);

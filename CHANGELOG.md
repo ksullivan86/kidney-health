@@ -5,6 +5,22 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## 0.73.0 — 2026-12-31
+
+See where your food numbers come from, and which ones to double check.
+
+### Upgrading from 0.72 (read this first)
+
+Schema step 79 adds one small, empty table. Change the image tag to `:0.73` and start it. Install the new iPhone app too: it sends the foods you
+checked to your server.
+
+### Added
+
+* **Setup shows your food sources.** It says which are on, what each is good for and how accurate it is. You can read it again in
+  Settings, under Food data.
+* **Open Food Facts foods have a red tag: "double check".** Volunteers fill in that list, so its numbers can be wrong. Compare the food with
+  the label and tap "They match my label". The tag stays off for that food unless its numbers change.
+
 ## 0.72.0 — 2026-12-31
 
 The screens now use American words.

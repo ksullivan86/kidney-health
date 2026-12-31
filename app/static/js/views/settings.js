@@ -1175,7 +1175,7 @@
     // First, the one choice about scanned food: USDA, and Open Food Facts too or never (js/scan.js; also on the Scan sheet).
     body.append(subtitle('Scanned food comes from USDA', 'set-off-h'));
     const offHost = h('div', {});
-    body.append(offHost);
+    body.append(offHost, h('p', {}, h('button', { class: 'link-btn', type: 'button', id: 'set-sources', onclick: (e) => KH.foodSource.open({ trigger: e.currentTarget }) }, 'What each food source is good for, and how accurate it is')));
     if (settings instanceof Error) offHost.append(failed(settings));
     else if (!settings) offHost.append(loading());
     else if (settings['food.off_consent']) {

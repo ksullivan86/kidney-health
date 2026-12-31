@@ -365,6 +365,7 @@ def test_the_allow_list_is_pinned(anon_client):
         ("GET", "/api/profile"), ("PUT", "/api/profile"), ("GET", "/api/me/settings"),
         ("GET", "/api/guidance/preferences"), ("PUT", "/api/guidance/preferences/{food_id}"), ("DELETE", "/api/guidance/preferences/{food_id}"),
         ("GET", "/api/foods"), ("GET", "/api/foods/{food_id}"),
+        ("GET", "/api/foods/checks"), ("PUT", "/api/foods/checks/{gtin}"),
         # the Care team's notes and suggestions for the person (owner, 2026-11-26); never sharing itself
         ("GET", "/api/me/notes"), ("POST", "/api/me/notes/{note_id}/read"), ("DELETE", "/api/me/notes/{note_id}"),
         ("POST", "/api/me/notes/{note_id}/replies"), ("PUT", "/api/me/notes/{note_id}/replies/{reply_id}"),

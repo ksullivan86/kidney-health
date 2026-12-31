@@ -429,7 +429,7 @@
       const ticked = my.ticks.has(k);
       const btn = h('button', { class: `recipe-ing ${i.status}${ticked ? ' ticked' : ''}`, type: 'button', 'aria-pressed': ticked ? 'true' : 'false' },
         h('span', { class: 'recipe-ing-tick', 'aria-hidden': 'true' }, ticked ? '✓' : ''),
-        h('span', { class: 'recipe-ing-name' }, i.name, i.note ? h('span', { class: 'recipe-ing-note' }, `, ${i.note}`) : null),
+        h('span', { class: 'recipe-ing-name' }, i.name, KH.foodSource.byId(i.food_id), i.note ? h('span', { class: 'recipe-ing-note' }, `, ${i.note}`) : null),
         h('span', { class: 'recipe-ing-amount' }, amountOf(i)),
         h('span', { class: `recipe-ing-status ${i.status}` }, STATUS[i.status] || ''));
       btn.addEventListener('click', () => {

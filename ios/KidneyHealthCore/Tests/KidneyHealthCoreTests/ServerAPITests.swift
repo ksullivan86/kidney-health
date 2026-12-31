@@ -55,13 +55,15 @@ final class ServerAPITests: XCTestCase {
         XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/guidance/preferences/42"))
         XCTAssertNotNil(ServerAPI.route(method: "DELETE", path: "/push/v1/api/guidance/preferences/42"))
         XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/foods/7"))
+        XCTAssertNotNil(ServerAPI.route(method: "GET", path: "/push/v1/api/foods/checks"))
+        XCTAssertNotNil(ServerAPI.route(method: "PUT", path: "/push/v1/api/foods/checks/00049000028911"))
         XCTAssertEqual(ServerAPI.route(method: "GET", path: "/push/v1/api/foods?q=rice&source=builtin&limit=25")?.query.map(\.name), ["q", "source", "limit"])
         let settings = ServerAPI.route(method: "PATCH", path: "/push/v1/api/me/settings")!.route
         XCTAssertTrue(settings.allows(["body.bp_goal": ["systolic": 130]]))
         XCTAssertFalse(settings.allows(["ui.theme": "dark"]))
         XCTAssertFalse(settings.allows(["ai": [:]]))
         for (method, path) in [
-            ("PUT", "/push/v1/api/foods/7"), ("DELETE", "/push/v1/api/foods/7"), ("POST", "/push/v1/api/foods"),
+            ("PUT", "/push/v1/api/foods/7"), ("PUT", "/push/v1/api/foods/checks/x"), ("DELETE", "/push/v1/api/foods/7"), ("POST", "/push/v1/api/foods"),
             ("GET", "/push/v1/api/foods/usda"), ("GET", "/push/v1/api/foods/7/copy"), ("GET", "/push/v1/api/foods/-1"),
             ("PUT", "/push/v1/api/guidance/preferences/x"), ("PUT", "/push/v1/api/guidance/preferences/"),
             ("PUT", "/push/v1/api/guidance/preferences/1/2"), ("GET", "/push/v1/api/profile/suggested-targets"),

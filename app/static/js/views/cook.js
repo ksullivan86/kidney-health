@@ -92,7 +92,7 @@
       $('.sheet-sub', dlg).textContent = added.length ? `${grams(total)} in the pot` : 'Nothing is in the pot yet';
       $('.sheet-sub', dlg).hidden = false;
       const row = (it, side) => h('li', { class: 'make-row cook-row' }, pic(it.food_name),
-        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name),
+        h('span', { class: 'make-row-main' }, h('span', { class: 'make-row-name' }, it.food_name, KH.foodSource.byId(it.food_id)),
           h('span', { class: 'make-row-sub' }, it.added ? `${amount(it)}${it.by ? ` · ${it.by === 'You' ? 'You' : it.by} added it` : ''}` : amount(it))), side);
       clear(live).append(...[
         todo.length ? h('h3', { class: 'make-h' }, 'Still to add') : null,
@@ -212,7 +212,7 @@
       if (mine !== run || turn !== st.turn) return;
       clear(list).append(...foods.map((f) => h('li', {}, h('button', { type: 'button', class: 'row-btn compact',
         onclick: () => take(f) },
-      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · ')))))));
+      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, f.name, KH.foodSource.warn(f)), h('div', { class: 'row-sub' }, [f.brand, f.serving_desc].filter(Boolean).join(' · ')))))));
       status.textContent = foods.length ? '' : 'Nothing in your food list has that name.';
       KH.foodPick.more(list, { q: text, foods, live: () => mine === run && turn === st.turn, onFood: take });
     };
