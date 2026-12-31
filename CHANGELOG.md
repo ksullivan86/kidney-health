@@ -11,13 +11,11 @@ See where your food numbers come from, and which ones to double check.
 
 ### Upgrading from 0.72 (read this first)
 
-There is no schema step. Change the image tag to `:0.73` and start it.
-
-### Upgrading from 0.72 (read this first)
-
 Schema step 79 adds one small, empty table. Going back to 0.72 works: it leaves the table alone, and no
 food is lost. Install the new iPhone app too: it sends the foods you
 checked to your server.
+
+Change the image tag to `:0.73` and start it.
 
 ### Added
 
