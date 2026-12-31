@@ -226,7 +226,7 @@ def test_an_old_token_of_someone_who_left_is_refused_and_removed_at_the_next_sta
     old, stays = make_token(sam)["token"], make_token(owner, name="Mine")["token"]
     conn = connect(owner.app.state.settings.db_path)
     try:
-        conn.execute("DELETE FROM household_members WHERE user_id = (SELECT id FROM users WHERE username = 'sam')")  # as leaving did before 0.70.0
+        conn.execute("DELETE FROM household_members WHERE user_id = (SELECT id FROM users WHERE username = 'sam')")  # as leaving did before 0.71.0
         conn.commit()
         assert call(owner.app, old, "GET", "/pantry").status_code == 401
         assert (kitchen.drop_left_behind(conn), kitchen.drop_left_behind(conn)) == (1, 0)

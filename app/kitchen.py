@@ -126,7 +126,7 @@ def _server_household(conn: sqlite3.Connection, name: str | None) -> tuple[int |
 
 
 def drop_left_behind(conn: sqlite3.Connection) -> int:
-    """Remove tokens whose maker is no longer in the household. Leaving removes them since 0.70.0. Commits."""
+    """Remove tokens whose maker is no longer in the household. Leaving removes them since 0.71.0. Commits."""
     if not table_exists(conn, "kitchen_tokens"):
         return 0
     gone = conn.execute("""DELETE FROM kitchen_tokens WHERE from_server = 0 AND NOT EXISTS (
